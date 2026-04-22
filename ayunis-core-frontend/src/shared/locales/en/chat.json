@@ -126,6 +126,8 @@
         "update_diagram": "Updated diagram",
         "create_spreadsheet": "Created spreadsheet",
         "update_spreadsheet": "Updated spreadsheet",
+        "create_jsx": "Created preview",
+        "update_jsx": "Updated preview",
         "chart": "Created chart",
         "map": "Created map",
         "generate_image": "Generated image",
@@ -333,6 +335,20 @@
         "updating": "Updating spreadsheet…",
         "generating": "Generating update…",
         "openInEditor": "Open spreadsheet"
+      },
+      "create_jsx": {
+        "title": "Interactive preview",
+        "created": "Preview created",
+        "creating": "Creating preview…",
+        "generating": "Generating preview…",
+        "openInEditor": "Open preview"
+      },
+      "update_jsx": {
+        "title": "Preview updated",
+        "updated": "Preview updated",
+        "updating": "Updating preview…",
+        "generating": "Generating update…",
+        "openInEditor": "Open preview"
       },
       "create_calendar_event": {
         "title": "Title",

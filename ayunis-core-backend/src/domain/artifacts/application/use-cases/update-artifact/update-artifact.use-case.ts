@@ -6,6 +6,7 @@ import {
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
   ArtifactLetterheadNotSupportedError,
+  ArtifactTypeMismatchError,
   UnexpectedArtifactError,
 } from 'src/domain/artifacts/application/artifacts.errors';
 import { ArtifactContentTooLargeError } from 'src/domain/artifacts/domain/artifact-content.errors';
@@ -56,6 +57,7 @@ export class UpdateArtifactUseCase {
       throw new ArtifactNotFoundError(command.artifactId);
     }
 
+    this.assertExpectedType(command, artifact);
     const isDocument = artifact instanceof DocumentArtifact;
     this.assertLetterheadAllowed(command, artifact, isDocument);
 
@@ -78,6 +80,19 @@ export class UpdateArtifactUseCase {
       throw new ArtifactContentTooLargeError(
         content.length,
         ARTIFACT_MAX_CONTENT_LENGTH,
+      );
+    }
+  }
+
+  private assertExpectedType(
+    command: UpdateArtifactCommand,
+    artifact: Artifact,
+  ): void {
+    if (command.expectedType && command.expectedType !== artifact.type) {
+      throw new ArtifactTypeMismatchError(
+        artifact.id,
+        command.expectedType,
+        artifact.type,
       );
     }
   }

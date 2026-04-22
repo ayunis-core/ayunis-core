@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Manages versioned artifacts (documents, diagrams, and spreadsheets) attached to threads. Artifacts are created and updated by AI tools (`create_document`, `update_document`, `edit_document`) or by users via the WYSIWYG editor. Each modification creates a new version, enabling full version history with revert capability. Document artifacts can also be linked to an optional organization letterhead for DOCX and PDF exports.
+Manages versioned artifacts (documents, diagrams, spreadsheets, and JSX components) attached to threads. Artifacts are created and updated by AI tools (`create_document`, `update_document`, `edit_document`, `create_jsx`, `update_jsx`, …) or by users via the WYSIWYG editor. Each modification creates a new version, enabling full version history with revert capability. Document artifacts can also be linked to an optional organization letterhead for DOCX and PDF exports.
 
 ## Domain Concepts
 
@@ -10,8 +10,9 @@ Manages versioned artifacts (documents, diagrams, and spreadsheets) attached to 
 - **DocumentArtifact** — An artifact whose version content is sanitized HTML and may be exported to DOCX or PDF.
 - **DiagramArtifact** — An artifact whose version content is stored without document HTML sanitization or spreadsheet normalization.
 - **SpreadsheetArtifact** — An artifact whose version content is validated and canonicalized `spreadsheet-v1` JSON.
+- **JsxArtifact** — An artifact whose version content is the JSX source of a self-contained React component, stored as-is; the frontend renders it in a sandboxed iframe.
 - **ArtifactVersion** — An immutable snapshot of an artifact's serialized content at a specific version number. The content representation depends on the artifact type, and each version tracks who authored it (user or assistant).
-- **ArtifactType** — Enum distinguishing `DOCUMENT`, `DIAGRAM`, and `SPREADSHEET` artifacts.
+- **ArtifactType** — Enum distinguishing `DOCUMENT`, `DIAGRAM`, `SPREADSHEET`, and `JSX` artifacts.
 - **AuthorType** — Enum distinguishing whether a version was created by a `USER` or `ASSISTANT`.
 
 ## Architecture
@@ -91,7 +92,7 @@ artifacts/
 - XLSX export applies one fixed default format: columns sized to their displayed text (computed formula results, capped at 60), wrapped cells for text that doesn't fit or has line breaks, top alignment and a frozen header row. No row heights are written so spreadsheet apps grow wrapped rows on open
 - Document HTML sanitization (XSS prevention, `sanitizeHtmlContent` from `src/common/util`) before storage and export
 - Spreadsheet content uses the versioned `spreadsheet-v1` JSON contract owned by `@ayunis/spreadsheet-format`; the `SpreadsheetContent` value object parses, validates and serializes it, mapping its shared shape, size, formula-length, and row-canonicalization failures to the artifact content errors in `domain/artifact-content.errors.ts`, and formulas remain inert until export
-- Diagram content is stored without document HTML or spreadsheet normalization
+- Diagram and JSX content is stored without document HTML or spreadsheet normalization
 - Content size validation (max ~512K characters) on create and update
 - Thread ownership verification when creating artifacts
 - Artifact lookups by id or by thread (detail, update, edits, revert, export, thread list) require, for an artifact in a workspace chat, that its creator is still a member of the workspace; the repository applies the same `workspace_members` condition as the threads module's chat queries. Workspace listings check membership through `AssertWorkspaceReadAccessUseCase` before filtering by user

@@ -11,8 +11,10 @@ import CreateDiagramWidget from './CreateDiagramWidget';
 import UpdateDiagramWidget from './UpdateDiagramWidget';
 import CreateSpreadsheetWidget from './CreateSpreadsheetWidget';
 import UpdateSpreadsheetWidget from './UpdateSpreadsheetWidget';
+import CreateJsxWidget from './CreateJsxWidget';
+import UpdateJsxWidget from './UpdateJsxWidget';
 
-export type ArtifactFamily = 'document' | 'diagram' | 'spreadsheet';
+export type ArtifactFamily = 'document' | 'diagram' | 'spreadsheet' | 'jsx';
 
 interface ArtifactWidgetProps {
   readonly content: ToolCardProps['toolUse'];
@@ -94,5 +96,15 @@ export const artifactToolCards = {
     UpdateSpreadsheetWidget,
     'chat.timeline.actions.update_spreadsheet',
     { artifactFamily: 'spreadsheet' },
+  ),
+  create_jsx: artifactCard(
+    CreateJsxWidget,
+    'chat.timeline.actions.create_jsx',
+    { createsArtifact: true },
+  ),
+  update_jsx: artifactCard(
+    UpdateJsxWidget,
+    'chat.timeline.actions.update_jsx',
+    { artifactFamily: 'jsx' },
   ),
 };

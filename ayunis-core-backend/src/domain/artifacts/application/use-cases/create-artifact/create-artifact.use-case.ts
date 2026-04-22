@@ -7,6 +7,7 @@ import {
   Artifact,
   DiagramArtifact,
   DocumentArtifact,
+  JsxArtifact,
   SpreadsheetArtifact,
 } from 'src/domain/artifacts/domain/artifact.entity';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
@@ -103,6 +104,8 @@ export class CreateArtifactUseCase {
         return new DiagramArtifact(base);
       case ArtifactType.SPREADSHEET:
         return new SpreadsheetArtifact(base);
+      case ArtifactType.JSX:
+        return new JsxArtifact(base);
     }
   }
 
@@ -125,6 +128,9 @@ export class CreateArtifactUseCase {
     }
     if (artifact instanceof SpreadsheetArtifact) {
       return new SpreadsheetArtifact(base);
+    }
+    if (artifact instanceof JsxArtifact) {
+      return new JsxArtifact(base);
     }
     return new DiagramArtifact(base);
   }

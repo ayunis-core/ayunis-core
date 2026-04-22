@@ -9,6 +9,7 @@ export enum ArtifactErrorCode {
   ARTIFACT_EDIT_NOT_FOUND = 'ARTIFACT_EDIT_NOT_FOUND',
   ARTIFACT_EDIT_AMBIGUOUS = 'ARTIFACT_EDIT_AMBIGUOUS',
   ARTIFACT_LETTERHEAD_NOT_SUPPORTED = 'ARTIFACT_LETTERHEAD_NOT_SUPPORTED',
+  ARTIFACT_TYPE_MISMATCH = 'ARTIFACT_TYPE_MISMATCH',
   ARTIFACT_NOT_EXPORTABLE = 'ARTIFACT_NOT_EXPORTABLE',
   ARTIFACT_UNEXPECTED = 'ARTIFACT_UNEXPECTED',
 }
@@ -112,6 +113,22 @@ export class ArtifactLetterheadNotSupportedError extends ArtifactError {
       ArtifactErrorCode.ARTIFACT_LETTERHEAD_NOT_SUPPORTED,
       400,
       { artifactType, ...metadata },
+    );
+  }
+}
+
+export class ArtifactTypeMismatchError extends ArtifactError {
+  constructor(
+    artifactId: string,
+    expectedType: string,
+    actualType: string,
+    metadata?: ErrorMetadata,
+  ) {
+    super(
+      `Artifact ${artifactId} is a ${actualType} artifact, not a ${expectedType} artifact`,
+      ArtifactErrorCode.ARTIFACT_TYPE_MISMATCH,
+      400,
+      { artifactId, expectedType, actualType, ...metadata },
     );
   }
 }

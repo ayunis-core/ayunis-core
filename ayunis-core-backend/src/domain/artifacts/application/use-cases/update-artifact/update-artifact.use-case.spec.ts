@@ -9,6 +9,7 @@ import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/arti
 import {
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
+  ArtifactTypeMismatchError,
   ArtifactVersionConflictError,
   UnexpectedArtifactError,
 } from 'src/domain/artifacts/application/artifacts.errors';
@@ -24,6 +25,7 @@ import {
 import { SPREADSHEET_CONTENT_FORMAT } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 import type { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
+import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import { ContextService } from 'src/common/context/services/context.service';
 import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.use-case';
 import { LetterheadNotFoundError } from 'src/domain/letterheads/application/letterheads.errors';
@@ -635,6 +637,33 @@ describe('UpdateArtifactUseCase', () => {
     expect(findLetterheadUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({ letterheadId: mockLetterheadId }),
     );
+  });
+
+  it('should not let a type-bound update overwrite an artifact of another type', async () => {
+    artifactsRepository.findById.mockResolvedValue(
+      new DocumentArtifact({
+        id: mockArtifactId,
+        threadId: mockThreadId,
+        userId: mockUserId,
+        title: 'Budget Report',
+        currentVersionNumber: 1,
+      }),
+    );
+
+    const command = new UpdateArtifactCommand({
+      artifactId: mockArtifactId,
+      content: 'function App() { return <div />; }',
+      authorType: AuthorType.ASSISTANT,
+      expectedVersionNumber: 1,
+      expectedType: ArtifactType.JSX,
+    });
+
+    await expect(useCase.execute(command)).rejects.toThrow(
+      ArtifactTypeMismatchError,
+    );
+    expect(
+      artifactsRepository.addVersionAndUpdateArtifact,
+    ).not.toHaveBeenCalled();
   });
 
   describe('retry on version conflict', () => {
