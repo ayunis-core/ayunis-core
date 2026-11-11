@@ -53,8 +53,6 @@ export function ResourceOwnerCard({
   }
 
   const warningKey = LINKS_WARNING_KEYS[kind];
-  // Recordings cannot be shared.
-  const canHaveShares = kind !== 'recording';
 
   const moveDescription = (owner: OwnerSelection): string => {
     switch (owner.ownerType) {
@@ -80,10 +78,6 @@ export function ResourceOwnerCard({
         title: t('change.title'),
         description: [
           moveDescription(owner),
-          // Only personal items can have shares.
-          canHaveShares && current.ownerType === 'personal'
-            ? t('change.sharesRemoved')
-            : '',
           warningKey && unlinkedCount > 0
             ? t(warningKey, { count: unlinkedCount })
             : '',

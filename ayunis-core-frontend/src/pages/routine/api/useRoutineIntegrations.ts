@@ -65,7 +65,7 @@ export function useToggleRoutineIntegration(
     },
     onError: (error, _variables, context) => {
       queryClient.setQueryData(queryKey, context?.previous);
-      // What made it fail (a disconnected integration, a revoked share) may
+      // What made it fail (a disconnected integration) may
       // change what can be switched on.
       void queryClient.invalidateQueries({
         queryKey: getMcpIntegrationsControllerListAvailableQueryKey(),

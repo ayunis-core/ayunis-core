@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@ayunis/ui/components/badge';
 import { Switch } from '@ayunis/ui/components/switch';
 import {
   useRoutineKnowledgeBases,
@@ -35,16 +34,7 @@ export function RoutineKnowledgeBasesTab({
         emptyText={t('detail.context.knowledgeBasesEmpty')}
         rows={knowledgeBases.map((knowledgeBase) => ({
           id: knowledgeBase.id,
-          title: (
-            <>
-              {knowledgeBase.name}
-              {knowledgeBase.isShared && (
-                <Badge variant="secondary" className="ml-2 text-xs">
-                  {t('detail.context.sharedBadge')}
-                </Badge>
-              )}
-            </>
-          ),
+          title: knowledgeBase.name,
           description: knowledgeBase.description,
           control: (
             <Switch

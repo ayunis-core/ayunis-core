@@ -106,8 +106,7 @@
       "knowledgeBasesEmpty": "Sie haben noch keine Wissenssammlungen.",
       "loadError": "Diese Liste konnte nicht geladen werden.",
       "retry": "Erneut versuchen",
-      "toggleAriaLabel": "{{name}} umschalten",
-      "sharedBadge": "Freigegeben"
+      "toggleAriaLabel": "{{name}} umschalten"
     }
   },
   "schedule": {

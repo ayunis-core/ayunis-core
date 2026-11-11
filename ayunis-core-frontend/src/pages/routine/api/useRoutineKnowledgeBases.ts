@@ -13,7 +13,7 @@ import extractErrorData from '@/shared/api/extract-error-data';
 import { personalKnowledgeBaseListParams } from '@/shared/api/knowledge-base-scopes';
 import { showError } from '@/shared/lib/toast';
 
-/** The user's own and shared personal knowledge bases, and the routine's. */
+/** The user's personal knowledge bases, and the routine's. */
 export function useRoutineKnowledgeBases(routineId: string) {
   const available = useKnowledgeBasesControllerFindAll(
     personalKnowledgeBaseListParams,
@@ -70,7 +70,7 @@ export function useToggleRoutineKnowledgeBase(
     },
     onError: (error, _variables, context) => {
       queryClient.setQueryData(queryKey, context?.previous);
-      // What made it fail (a disconnected integration, a revoked share) may
+      // What made it fail (a knowledge base that is no longer personal) may
       // change what can be switched on.
       void queryClient.invalidateQueries({
         queryKey: getKnowledgeBasesControllerFindAllQueryKey(

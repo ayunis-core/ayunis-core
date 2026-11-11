@@ -6,9 +6,9 @@ import { FindAccessibleKnowledgeBasesByIdsUseCase } from 'src/domain/knowledge-b
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 
 /**
- * A routine uses personal knowledge bases the current user can access: their
- * own and ones shared with them. One whose access was lost counts as removed
- * until access is granted again, so nothing has to clean up its link.
+ * A routine uses the current user's own personal knowledge bases. One that is
+ * no longer accessible as personal counts as removed until it is again, so
+ * nothing has to clean up its link.
  */
 @Injectable()
 export class RoutineKnowledgeBaseService {

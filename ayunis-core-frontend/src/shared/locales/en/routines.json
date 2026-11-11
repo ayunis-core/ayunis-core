@@ -106,8 +106,7 @@
       "knowledgeBasesEmpty": "You have no knowledge bases yet.",
       "loadError": "This list could not be loaded.",
       "retry": "Try again",
-      "toggleAriaLabel": "Toggle {{name}}",
-      "sharedBadge": "Shared"
+      "toggleAriaLabel": "Toggle {{name}}"
     }
   },
   "schedule": {
