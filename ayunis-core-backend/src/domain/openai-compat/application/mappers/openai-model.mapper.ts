@@ -3,26 +3,27 @@ import type { LanguageModel } from 'src/domain/models/domain/models/language.mod
 import type {
   OpenAIModelListResponse,
   OpenAIModelObject,
-} from '../types/openai-model.types';
+} from 'src/domain/openai-compat/application/types/openai-model.types';
 
 @Injectable()
 export class OpenAIModelMapper {
-  toModelObject(model: LanguageModel): OpenAIModelObject {
-    return {
-      // `id` must be the internal model name — chat/completions resolves the
-      // request's "model" field against `Model.name`, so whatever this list
-      // returns has to be directly usable there.
-      id: model.name,
+  /**
+   * One entry per alias: chat/completions resolves the request's "model"
+   * field against the aliases, so every listed id is directly usable there.
+   */
+  toModelObjects(model: LanguageModel): OpenAIModelObject[] {
+    return model.aliases.map((alias) => ({
+      id: alias,
       object: 'model',
       created: Math.floor(model.createdAt.getTime() / 1000),
       owned_by: model.provider,
-    };
+    }));
   }
 
   toListResponse(models: LanguageModel[]): OpenAIModelListResponse {
     return {
       object: 'list',
-      data: models.map((model) => this.toModelObject(model)),
+      data: models.flatMap((model) => this.toModelObjects(model)),
     };
   }
 }

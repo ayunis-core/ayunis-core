@@ -6,6 +6,7 @@ import { UpdateLanguageModelRequestDto } from './update-language-model-request.d
 
 const inputWithoutContextWindow = {
   name: 'gpt-4o',
+  aliases: ['gpt-4o'],
   provider: ModelProvider.AZURE,
   displayName: 'GPT-4o',
   canStream: true,
@@ -54,6 +55,36 @@ describe('language model provider fault request validation', () => {
       );
     },
   );
+});
+
+describe('language model alias request validation', () => {
+  it.each([CreateLanguageModelRequestDto, UpdateLanguageModelRequestDto])(
+    '%s trims each alias so API clients can match it exactly',
+    async (Dto) => {
+      const dto = plainToInstance(Dto, {
+        ...validInput,
+        aliases: [' ayunis-gpt ', 'gpt-4o'],
+      });
+
+      await expect(validate(dto)).resolves.toHaveLength(0);
+      expect(dto.aliases).toEqual(['ayunis-gpt', 'gpt-4o']);
+    },
+  );
+
+  it.each([
+    ['no alias', []],
+    ['a blank alias', ['gpt-4o', '   ']],
+    ['an alias listed twice after trimming', ['gpt-4o', ' gpt-4o']],
+  ])('rejects %s', async (_case, aliases) => {
+    const dto = plainToInstance(CreateLanguageModelRequestDto, {
+      ...validInput,
+      aliases,
+    });
+
+    const errors = await validate(dto);
+
+    expect(errors.map(({ property }) => property)).toEqual(['aliases']);
+  });
 });
 
 describe('language model context window request validation', () => {

@@ -2292,7 +2292,7 @@
             "description": "User not authenticated or not authorized as super admin"
           },
           "409": {
-            "description": "Model already exists"
+            "description": "Model or alias already exists"
           },
           "500": {
             "description": "Internal server error"
@@ -2348,6 +2348,9 @@
           },
           "404": {
             "description": "Model not found"
+          },
+          "409": {
+            "description": "Model or alias already exists"
           },
           "500": {
             "description": "Internal server error"
@@ -17777,6 +17780,13 @@
             "type": "boolean",
             "description": "Whether the model supports vision (image processing)"
           },
+          "aliases": {
+            "description": "Model IDs for the OpenAI-compatible API. Undefined for non-language models.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "contextWindowSize": {
             "type": "integer",
             "description": "Maximum context window size in tokens. Undefined for non-language models.",
@@ -18277,6 +18287,14 @@
             "description": "The name of the model",
             "example": "gpt-4"
           },
+          "aliases": {
+            "description": "Stable public model IDs for the OpenAI-compatible API, each unique across the catalog",
+            "example": ["gpt-4"],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "provider": {
             "type": "string",
             "enum": [
@@ -18378,6 +18396,7 @@
         "required": [
           "id",
           "name",
+          "aliases",
           "provider",
           "displayName",
           "type",
@@ -18685,6 +18704,14 @@
             "description": "The name of the model",
             "example": "gpt-4"
           },
+          "aliases": {
+            "description": "Stable public model IDs for the OpenAI-compatible API, each unique across the catalog. Keep them when swapping the provider model for a newer version. To rename one without breaking API clients, add the new alias first and remove the old one once clients have switched.",
+            "example": ["gpt-4"],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "provider": {
             "type": "string",
             "description": "The provider of the model",
@@ -18774,6 +18801,7 @@
         },
         "required": [
           "name",
+          "aliases",
           "provider",
           "displayName",
           "canStream",
@@ -18791,6 +18819,14 @@
             "type": "string",
             "description": "The name of the model",
             "example": "gpt-4"
+          },
+          "aliases": {
+            "description": "Stable public model IDs for the OpenAI-compatible API, each unique across the catalog. Keep them when swapping the provider model for a newer version. To rename one without breaking API clients, add the new alias first and remove the old one once clients have switched.",
+            "example": ["gpt-4"],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "provider": {
             "type": "string",
@@ -18880,6 +18916,7 @@
         },
         "required": [
           "name",
+          "aliases",
           "provider",
           "displayName",
           "canStream",

@@ -364,6 +364,8 @@ export interface ModelWithConfigResponseDto {
   canUseTools: boolean;
   /** Whether the model supports vision (image processing) */
   canVision: boolean;
+  /** Model IDs for the OpenAI-compatible API. Undefined for non-language models. */
+  aliases?: string[];
   /**
      * Maximum context window size in tokens. Undefined for non-language models.
      * @minimum 1
@@ -752,6 +754,8 @@ export interface LanguageModelResponseDto {
   id: string;
   /** The name of the model */
   name: string;
+  /** Stable public model IDs for the OpenAI-compatible API, each unique across the catalog */
+  aliases: string[];
   /** The provider of the model */
   provider: LanguageModelResponseDtoProvider;
   /** The display name of the model */
@@ -1003,6 +1007,8 @@ export const CreateLanguageModelRequestDtoTier = {
 export interface CreateLanguageModelRequestDto {
   /** The name of the model */
   name: string;
+  /** Stable public model IDs for the OpenAI-compatible API, each unique across the catalog. Keep them when swapping the provider model for a newer version. To rename one without breaking API clients, add the new alias first and remove the old one once clients have switched. */
+  aliases: string[];
   /** The provider of the model */
   provider: CreateLanguageModelRequestDtoProvider;
   /** The display name of the model */
@@ -1081,6 +1087,8 @@ export const UpdateLanguageModelRequestDtoTier = {
 export interface UpdateLanguageModelRequestDto {
   /** The name of the model */
   name: string;
+  /** Stable public model IDs for the OpenAI-compatible API, each unique across the catalog. Keep them when swapping the provider model for a newer version. To rename one without breaking API clients, add the new alias first and remove the old one once clients have switched. */
+  aliases: string[];
   /** The provider of the model */
   provider: UpdateLanguageModelRequestDtoProvider;
   /** The display name of the model */

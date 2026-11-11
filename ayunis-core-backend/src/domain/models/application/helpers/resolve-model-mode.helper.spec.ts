@@ -20,6 +20,7 @@ const model = (
   new LanguageModel({
     id: randomUUID(),
     name,
+    aliases: [name],
     provider: ModelProvider.MISTRAL,
     displayName: name,
     canStream: true,

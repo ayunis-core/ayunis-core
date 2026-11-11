@@ -30,6 +30,7 @@ const tokenCostColumnOptions = {
 @TableInheritance({ column: { type: 'varchar', name: 'type' } })
 @Index(['name', 'provider'], { unique: true })
 @Check(`"type" <> 'language' OR "contextWindowSize" IS NOT NULL`)
+@Check(`"type" <> 'language' OR COALESCE(cardinality("aliases"), 0) > 0`)
 export abstract class ModelRecord extends BaseRecord {
   @Column()
   name: string;
@@ -52,6 +53,16 @@ export abstract class ModelRecord extends BaseRecord {
 
 @ChildEntity(ModelType.LANGUAGE)
 export class LanguageModelRecord extends ModelRecord {
+  // Nullable because the table is shared with embedding and image-generation
+  // models; the class-level check requires at least one for language models.
+  // LocalModelsRepository keeps each alias unique across the catalog.
+  @Column({
+    type: 'varchar',
+    array: true,
+    nullable: true,
+  })
+  aliases: string[];
+
   @Column({
     type: 'boolean',
     default: true,

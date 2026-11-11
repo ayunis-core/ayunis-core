@@ -41,7 +41,8 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
   const apiKeyId = randomUUID();
 
   const model = new LanguageModel({
-    name: 'gpt-4o',
+    name: 'gpt-4o-2024-11-20',
+    aliases: ['gpt-4o'],
     provider: ModelProvider.OPENAI,
     displayName: 'GPT-4o',
     canStream: true,
@@ -344,6 +345,43 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       expect(collectUsageAsyncService.collectCritical).not.toHaveBeenCalled();
     });
 
+    it('rejects the provider name so a provider model swap cannot break clients that rely on it', async () => {
+      await expect(
+        useCase.executeNonStreaming(baseCommand({ model: model.name })),
+      ).rejects.toThrow(OpenAIModelNotFoundError);
+      expect(getInferenceUseCase.execute).not.toHaveBeenCalled();
+    });
+
+    it('accepts each alias of a model being renamed and returns the one the client sent', async () => {
+      const renaming = new LanguageModel({
+        ...model,
+        aliases: ['gpt-4o', 'gpt'],
+      });
+      getPermittedLanguageModelsUseCase.execute.mockResolvedValue([
+        new PermittedLanguageModel({ model: renaming, orgId }),
+      ]);
+      getInferenceUseCase.execute.mockResolvedValue(
+        new InferenceResponse([new TextMessageContent('Hi')], {
+          inputTokens: 1,
+          outputTokens: 1,
+          totalTokens: 2,
+        }),
+      );
+
+      const results = await Promise.all(
+        ['gpt-4o', 'gpt'].map((alias) =>
+          useCase.executeNonStreaming(baseCommand({ model: alias })),
+        ),
+      );
+
+      expect(results.map((result) => result.model)).toEqual(['gpt-4o', 'gpt']);
+      expect(
+        getInferenceUseCase.execute.mock.calls.map(
+          ([command]) => command.model,
+        ),
+      ).toEqual([renaming, renaming]);
+    });
+
     it('propagates preflight failure and does not record usage', async () => {
       inferenceAdmissionGuard.preflight.mockRejectedValue(
         new QuotaExceededError(
@@ -430,6 +468,10 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       );
       subject.next(StreamInferenceResponseChunk.text('recovered'));
 
+      expect(visible).toEqual([
+        expect.objectContaining({ model: 'gpt-4o' }),
+        expect.objectContaining({ model: 'gpt-4o' }),
+      ]);
       expect(visible).toEqual([
         expect.objectContaining({
           choices: [expect.objectContaining({ delta: { role: 'assistant' } })],
@@ -565,6 +607,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       const logger = createLoggerMock();
       const freeModel = new LanguageModel({
         name: 'open-source-free',
+        aliases: ['open-source-free'],
         provider: ModelProvider.OLLAMA,
         displayName: 'Open Source Free',
         canStream: true,
@@ -582,7 +625,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       streamInferenceUseCase.execute.mockReturnValue(subject.asObservable());
 
       await useCase.executeStreaming(
-        baseCommand({ model: freeModel.name, stream: true }),
+        baseCommand({ model: 'open-source-free', stream: true }),
       );
       const onCallTerminal =
         streamInferenceUseCase.execute.mock.calls[0][0].onCallTerminal;

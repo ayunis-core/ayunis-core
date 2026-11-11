@@ -48,6 +48,7 @@ describe('DeletePermittedModelUseCase', () => {
   const mockLanguageModel = new LanguageModel({
     id: mockCatalogModelId,
     name: 'gpt-4',
+    aliases: ['gpt-4'],
     displayName: 'GPT-4',
     provider: ModelProvider.OPENAI,
     canStream: true,
@@ -61,6 +62,7 @@ describe('DeletePermittedModelUseCase', () => {
   const mockLanguageModel2 = new LanguageModel({
     id: mockModelId,
     name: 'claude-3',
+    aliases: ['claude-3'],
     displayName: 'Claude 3',
     provider: ModelProvider.ANTHROPIC,
     canStream: true,
