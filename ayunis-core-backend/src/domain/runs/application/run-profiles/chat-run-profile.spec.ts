@@ -1,3 +1,4 @@
+import { ToolLoaderCapability } from 'src/domain/runs/application/run-capabilities/capabilities/tool-loader.capability';
 import type { UUID } from 'crypto';
 import { FeatureFlag } from 'src/config/feature-flag';
 import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
@@ -190,6 +191,7 @@ function assembleChat(
     resolved({}),
     { toRuntimeTools: jest.fn() } as never,
     resolved([]),
+    new ToolLoaderCapability(createAssembleToolUseCase()),
   );
   return assembler.assemble(buildChatProfile(options.memory), {
     profile: { id: 'chat' },

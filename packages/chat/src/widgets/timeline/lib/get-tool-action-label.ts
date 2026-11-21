@@ -136,6 +136,7 @@ const textToolActions: ReadonlyMap<string, ToolAction> = new Map([
     { labelKey: 'chat.timeline.actions.oparl_list', targetParams: ['name'] },
   ],
   ['code_execution', { labelKey: 'chat.timeline.actions.code_execution' }],
+  ['load_tools', { labelKey: 'chat.timeline.actions.load_tools' }],
   ['http', { labelKey: 'chat.timeline.actions.http', targetParams: ['url'] }],
   ['chat_list', { labelKey: 'chat.timeline.actions.chat_list' }],
   ['chat_read', { labelKey: 'chat.timeline.actions.chat_read' }],

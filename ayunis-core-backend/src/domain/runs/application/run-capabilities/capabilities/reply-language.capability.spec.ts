@@ -27,6 +27,7 @@ function modelHook(thread: Thread) {
   const { hooks } = capability.contribute(aCapabilityContext({ thread }));
   return hooks?.[0]({
     refresh: () => Promise.resolve(),
+    capabilityCatalog: () => [],
   });
 }
 

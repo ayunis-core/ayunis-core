@@ -326,6 +326,40 @@ describe('concurrent tool calls', () => {
     expect(events.at(-1)).toMatchObject({ type: 'run_end', status: 'aborted' });
   });
 
+  it('queues a call to an unknown tool behind the limit, so aborting the run skips it', async () => {
+    const controller = new AbortController();
+    const log = new ExecutionLog();
+    const tool = delayedTool(log, (query) => (query === 'q1' ? 10 : 5_000));
+    const execute = tool.execute!;
+    tool.execute = async (input, ctx) => {
+      try {
+        return await execute(input, ctx);
+      } finally {
+        if (ctx.toolCallId === 'c1') controller.abort();
+      }
+    };
+    const model = new MockProvider([
+      multiCallTurn([
+        ...searchCalls(MAX_CONCURRENT_TOOL_CALLS),
+        { id: 'unknown', name: 'missing' },
+      ]),
+      textTurn('never reached'),
+    ]);
+
+    const events = await collectEvents(
+      baseInput(model, { tools: [tool], signal: controller.signal }),
+    );
+
+    expect(
+      toolResultMessage(events).find(
+        (content) => content.toolCallId === 'unknown',
+      ),
+    ).toMatchObject({
+      isError: true,
+      result: expect.stringContaining('aborted before'),
+    });
+  });
+
   it('reports calls cancelled mid-execution to afterToolCall as aborted', async () => {
     const controller = new AbortController();
     const outcomes: Record<string, string> = {};

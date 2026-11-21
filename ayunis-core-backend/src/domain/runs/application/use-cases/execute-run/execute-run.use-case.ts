@@ -56,7 +56,6 @@ import { RunModelAdmissionService } from 'src/domain/runs/application/services/r
 import { BackendToolAdapter } from 'src/domain/runs/application/agent-runtime/backend-tool.adapter';
 import { adaptRunEventsToStream } from 'src/domain/runs/application/agent-runtime/run-event-stream.adapter';
 import { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/agent-runtime/runtime-tool-integration.registry';
-import { isAwaitingClientResultTool } from 'src/domain/runs/application/agent-runtime/runtime-tool-policy';
 import type { RunExecutionOutcome } from 'src/domain/runs/application/run-execution-outcome';
 import type { ExecuteRunCommand } from 'src/domain/runs/application/use-cases/execute-run/execute-run.command';
 import type { OwnMessage, SeededInput } from './execute-run.types';
@@ -181,13 +180,16 @@ export class ExecuteRunUseCase {
       backendTools,
       toolsNeedingApproval,
     );
+    const toolIntegrations = new RuntimeToolIntegrationRegistry(
+      backendTools,
+      tools,
+    );
     return {
       tools,
       backendTools,
-      toolIntegrations: new RuntimeToolIntegrationRegistry(backendTools, tools),
-      awaitingClientResultToolNames: new Set(
-        backendTools.filter(isAwaitingClientResultTool).map((t) => t.name),
-      ),
+      toolIntegrations,
+      awaitingClientResultToolNames:
+        toolIntegrations.awaitingClientResultToolNames,
     };
   }
 
