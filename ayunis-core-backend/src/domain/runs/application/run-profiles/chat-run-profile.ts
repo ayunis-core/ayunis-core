@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { SURFACE_REGISTRY } from 'src/config/surface-registry';
-import type { RunCapability } from 'src/domain/runs/application/run-capabilities/run-capability';
 import { AnonymizationCapability } from 'src/domain/runs/application/run-capabilities/capabilities/anonymization.capability';
 import { ArtifactsCapability } from 'src/domain/runs/application/run-capabilities/capabilities/artifacts.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/run-capabilities/capabilities/behavior.capability';
@@ -34,6 +33,8 @@ import { AdoptionCapability } from 'src/domain/runs/application/run-capabilities
 import {
   AYUNIS_PREAMBLE,
   DONE_WHEN_MODEL_STOPS,
+  eager,
+  type ProfileCapability,
   type RunCompletionPolicy,
   type RunProfile,
 } from './run-profile';
@@ -81,7 +82,9 @@ export class ChatRunProfile implements RunProfile {
     private readonly mcp: McpCapability,
   ) {}
 
-  get capabilities(): readonly RunCapability[] {
-    return SURFACE_REGISTRY.web.run.capabilities.map((name) => this[name]);
+  get capabilities(): readonly ProfileCapability[] {
+    return eager(
+      ...SURFACE_REGISTRY.web.run.capabilities.map((name) => this[name]),
+    );
   }
 }

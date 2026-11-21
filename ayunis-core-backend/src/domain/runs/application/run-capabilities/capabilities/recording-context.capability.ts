@@ -24,6 +24,9 @@ const TRANSCRIPT_CONTEXT_SHARE = 0.5;
  */
 @Injectable()
 export class RecordingContextCapability implements RunCapability {
+  readonly id = 'recording_context';
+  readonly description = 'The meeting recording this chat is about.';
+
   constructor(
     private readonly getRecordingChatContext: GetRecordingChatContextUseCase,
   ) {}

@@ -5,6 +5,7 @@ import { PromptSlot } from 'src/domain/runs/application/run-capabilities/run-cap
 import {
   TEST_ORG_ID,
   aCapabilityContext,
+  anAssemblyState,
   aThread,
   createAssembleToolUseCase,
   sectionsIn,
@@ -40,16 +41,12 @@ describe('OnboardingCapability', () => {
   const withMemory = { memory: true, chatHistory: false };
   const withoutMemory = { memory: false, chatHistory: false };
 
-  const withSkillCreation = {
-    reservedToolNames: new Set<string>([ToolType.CREATE_SKILL]),
-  };
-  const withSkillsAndMarketplace = {
-    reservedToolNames: new Set<string>([
-      ToolType.CREATE_SKILL,
-      ToolType.MARKETPLACE_SEARCH,
-    ]),
-  };
-  const withoutSkillCreation = { reservedToolNames: new Set<string>() };
+  const withSkillCreation = anAssemblyState([ToolType.CREATE_SKILL]);
+  const withSkillsAndMarketplace = anAssemblyState([
+    ToolType.CREATE_SKILL,
+    ToolType.MARKETPLACE_SEARCH,
+  ]);
+  const withoutSkillCreation = anAssemblyState();
 
   function capability(options: { memoryEnabled?: boolean } = {}) {
     const onboarding = new OnboardingCapability(

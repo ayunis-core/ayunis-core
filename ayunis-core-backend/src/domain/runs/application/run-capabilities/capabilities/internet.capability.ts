@@ -18,6 +18,9 @@ import type { AllowedDomains } from 'src/domain/retrievers/url-retrievers/domain
  */
 @Injectable()
 export class InternetCapability implements RunCapability {
+  readonly id = 'internet';
+  readonly description = 'Search the web and read web pages.';
+
   private readonly logger = new Logger(InternetCapability.name);
 
   constructor(

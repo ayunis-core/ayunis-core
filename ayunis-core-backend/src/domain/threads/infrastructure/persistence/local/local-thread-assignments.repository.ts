@@ -184,8 +184,11 @@ export class LocalThreadAssignmentsRepository {
       'updateMcpIntegrations',
     );
 
+    // Only the id and the relation, so the save writes no other column back,
+    // e.g. capability ids loaded since this read.
     const threadEntity = await this.threadRepository.findOne({
       where: accessibleThread(params.threadId, params.userId),
+      select: { id: true, mcpIntegrations: { id: true } },
       relations: ['mcpIntegrations'],
     });
 

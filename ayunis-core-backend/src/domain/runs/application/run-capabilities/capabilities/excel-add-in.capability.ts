@@ -53,6 +53,10 @@ const EXCEL_TOOLS = [
 
 @Injectable()
 export class ExcelAddInCapability implements RunCapability {
+  readonly id = 'excel_add_in';
+  readonly description =
+    'Read ranges of the open workbook, and edit or delete its worksheets in Excel.';
+
   constructor(private readonly assembleToolUseCase: AssembleToolUseCase) {}
 
   async contribute(
