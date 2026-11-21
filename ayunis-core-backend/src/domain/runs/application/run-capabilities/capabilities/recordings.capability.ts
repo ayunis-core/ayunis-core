@@ -3,6 +3,7 @@ import { FeatureFlag } from 'src/config/feature-flag';
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
 import { RecordingSearchScope } from 'src/domain/tools/domain/tools/recording-search-tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
+import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
 import { assembleTools } from 'src/domain/runs/application/run-capabilities/assemble-tools.helper';
 import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
 import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
@@ -21,12 +22,17 @@ import type {
 export class RecordingsCapability implements RunCapability {
   readonly id = 'recordings';
   readonly description =
-    'Search the transcripts and summaries of meeting recordings when the user asks about meetings or what was said in them.';
+    'Search, list and read meeting recordings: their transcripts, summaries and speakers. Load it when the user asks about a meeting, what was said or decided in it, or who said what (Besprechung, Sitzung, Meeting, Protokoll, Aufnahme).';
 
   constructor(
     private readonly assembleToolUseCase: AssembleToolUseCase,
     private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
   ) {}
+
+  /** A chat started from a recording points to recording_search for it. */
+  isRequiredBy(context: RunCapabilityContext): boolean {
+    return context.thread.origin.kind === ThreadOriginKind.RECORDING;
+  }
 
   async contribute(
     context: RunCapabilityContext,

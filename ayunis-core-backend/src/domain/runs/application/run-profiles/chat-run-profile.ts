@@ -34,10 +34,27 @@ import {
   AYUNIS_PREAMBLE,
   DONE_WHEN_MODEL_STOPS,
   eager,
+  onDemand,
   type ProfileCapability,
   type RunCompletionPolicy,
   type RunProfile,
 } from './run-profile';
+
+type ChatCapabilityName =
+  (typeof SURFACE_REGISTRY.web.run.capabilities)[number];
+
+const ON_DEMAND: ReadonlySet<ChatCapabilityName> = new Set([
+  'codeExecution',
+  'emailCalendar',
+  'filesChartsMap',
+  'artifacts',
+  'skillManagement',
+  'routines',
+  'anonymizationException',
+  'imageGeneration',
+  'recordings',
+  'chatHistory',
+]);
 
 /** Interactive chat with a user who reads the answers as they stream. */
 @Injectable()
@@ -83,8 +100,8 @@ export class ChatRunProfile implements RunProfile {
   ) {}
 
   get capabilities(): readonly ProfileCapability[] {
-    return eager(
-      ...SURFACE_REGISTRY.web.run.capabilities.map((name) => this[name]),
+    return SURFACE_REGISTRY.web.run.capabilities.flatMap((name) =>
+      ON_DEMAND.has(name) ? onDemand(this[name]) : eager(this[name]),
     );
   }
 }

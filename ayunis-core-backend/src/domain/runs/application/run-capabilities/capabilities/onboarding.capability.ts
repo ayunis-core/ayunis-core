@@ -11,6 +11,7 @@ import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/asse
 import { assembleTools } from 'src/domain/runs/application/run-capabilities/assemble-tools.helper';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { RunCapabilityContext } from 'src/domain/runs/application/run-capabilities/run-capability-context';
+import { loadToolsHints } from 'src/domain/runs/application/run-capabilities/load-tools-hint.helper';
 import {
   PromptSlot,
   type CapabilityAssemblyState,
@@ -36,7 +37,8 @@ interface OnboardingPlan {
  * so onboarding works for users whose models have no memory access. The
  * whole onboarding stays behind the memory feature flag. Skills are created and
  * suggested from the marketplace through `SkillManagementCapability`; the
- * capability reads the tools contributed before it, so it must come after it.
+ * capability reads the tools contributed before it, offered or loadable, so it
+ * must come after it.
  */
 @Injectable()
 export class OnboardingCapability implements RunCapability {
@@ -57,11 +59,7 @@ export class OnboardingCapability implements RunCapability {
     if (origin.kind !== ThreadOriginKind.ONBOARDING) return {};
     if (!context.model.canUseTools) return {};
     if (!(await this.isEnabled(context.orgId))) return {};
-    const plan = await this.planFor(
-      origin.stage,
-      context,
-      state.reservedToolNames,
-    );
+    const plan = await this.planFor(origin.stage, context, state);
     if (!plan) return {};
     return {
       tools: await assembleTools(this.assembleToolUseCase, plan.tools),
@@ -72,14 +70,23 @@ export class OnboardingCapability implements RunCapability {
   private async planFor(
     stage: OnboardingStage,
     context: RunCapabilityContext,
-    tools: ReadonlySet<string>,
+    state: CapabilityAssemblyState,
   ): Promise<OnboardingPlan | null> {
-    const canCreateSkills = tools.has(ToolType.CREATE_SKILL);
-    const withMarketplace = tools.has(ToolType.MARKETPLACE_SEARCH);
+    const canCreateSkills = state.reservedToolNames.has(ToolType.CREATE_SKILL);
+    const withMarketplace = state.reservedToolNames.has(
+      ToolType.MARKETPLACE_SEARCH,
+    );
+    const loadHints = loadToolsHints(state, [
+      ToolType.CREATE_SKILL,
+      ToolType.MARKETPLACE_SEARCH,
+    ]);
     if (stage === OnboardingStage.FIRST_SKILL) {
       return canCreateSkills
         ? {
-            instructions: firstSkillInstructions({ withMarketplace }),
+            instructions: firstSkillInstructions({
+              withMarketplace,
+              loadHints,
+            }),
             tools: [ToolType.ASK_USER],
           }
         : null;
@@ -96,6 +103,7 @@ export class OnboardingCapability implements RunCapability {
         orgName: org.name,
         withSkills: canCreateSkills,
         withMarketplace,
+        loadHints,
       }),
       tools:
         store === 'instructions'

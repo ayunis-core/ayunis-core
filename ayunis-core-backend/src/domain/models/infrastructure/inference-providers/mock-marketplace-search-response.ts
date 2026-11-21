@@ -4,6 +4,7 @@ import type {
   ToolResultContent,
 } from '@ayunis/inference';
 import { mockTextResponse, mockToolCallResponse } from './mock-chunk-responses';
+import { mockLoadToolsFirst } from './mock-load-tools-response';
 
 const PREFIX = 'E2E search the marketplace';
 const TOOL_NAME = 'marketplace_search';
@@ -26,6 +27,8 @@ export function mockMarketplaceSearchResponse(
   prompt: string,
 ): AsyncIterable<ProviderChunk> | null {
   if (!prompt.startsWith(PREFIX)) return null;
+  const loading = mockLoadToolsFirst(request, TOOL_NAME);
+  if (loading) return loading;
   if (!request.tools.some((tool) => tool.name === TOOL_NAME)) {
     return mockTextResponse('marketplace-search::unavailable');
   }

@@ -20,6 +20,7 @@ import { mockRecordingSummaryText } from './mock-recording-summary-response';
 import { mockMemoryResponse } from './mock-memory-response';
 import { mockPastChatsResponse } from './mock-past-chats-response';
 import { mockMarketplaceSearchResponse } from './mock-marketplace-search-response';
+import { mockToolGroupsReport } from './mock-load-tools-response';
 import {
   mockNotifyRoutineResponse,
   mockQuoteNotificationResponse,
@@ -48,9 +49,12 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * summary, a recording search, list or turn listing, a recording's speaker
  * name suggestion (recognized by its instructions),
  * memory writes and reports, past-chat tool calls and reports, a
- * marketplace search); a recording summary starts with a title line;
+ * marketplace search, the loadable tool groups); a recording summary
+ * starts with a title line;
  * a routine task's trigger ends the routine run, optionally after sending
- * a notification.
+ * a notification. A trigger whose tool is not offered yet first loads every
+ * loadable tool group, as a model loads an on-demand capability; the slow
+ * tool preparation never completes its call, so it skips that step.
  *
  * The text is emitted as several delta chunks with a small delay between
  * them. An instant single-chunk response completes faster than any real
@@ -156,7 +160,8 @@ function mockExternalToolResponse(
     mockExcelToolResponse(request, userText) ??
     mockMemoryResponse(request, userText) ??
     mockPastChatsResponse(request, userText) ??
-    mockMarketplaceSearchResponse(request, userText)
+    mockMarketplaceSearchResponse(request, userText) ??
+    mockToolGroupsReport(request, userText)
   );
 }
 

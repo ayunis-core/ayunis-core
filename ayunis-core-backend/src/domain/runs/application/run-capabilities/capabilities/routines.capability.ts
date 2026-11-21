@@ -24,7 +24,7 @@ import type {
 export class RoutinesCapability implements RunCapability {
   readonly id = 'routine_management';
   readonly description =
-    "Create and edit routines: tasks that run unattended every day and report to the user's inbox.";
+    "Create and edit routines: tasks that run unattended on a schedule (daily, weekly on chosen weekdays or monthly) and report to the user's inbox. Load it when the user wants something done for them regularly, such as a morning news summary (Routine, täglich, wöchentlich, jeden Morgen, automatisch).";
 
   constructor(
     private readonly assembleToolUseCase: AssembleToolUseCase,
