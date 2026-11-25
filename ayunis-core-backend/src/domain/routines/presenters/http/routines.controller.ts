@@ -10,12 +10,20 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Req,
 } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
+import { RequestWithSubscriptionContext } from 'src/iam/authorization/application/guards/subscription.guard';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { CreateRoutineUseCase } from 'src/domain/routines/application/use-cases/create-routine/create-routine.use-case';
 import { CreateRoutineCommand } from 'src/domain/routines/application/use-cases/create-routine/create-routine.command';
@@ -30,7 +38,13 @@ import { RunRoutineNowUseCase } from 'src/domain/routines/application/use-cases/
 import { RunRoutineNowCommand } from 'src/domain/routines/application/use-cases/run-routine-now/run-routine-now.command';
 import { InstallRoutineFromMarketplaceUseCase } from 'src/domain/routines/application/use-cases/install-routine-from-marketplace/install-routine-from-marketplace.use-case';
 import { InstallRoutineFromMarketplaceCommand } from 'src/domain/routines/application/use-cases/install-routine-from-marketplace/install-routine-from-marketplace.command';
+import { ImproveRoutinePromptUseCase } from 'src/domain/routines/application/use-cases/improve-routine-prompt/improve-routine-prompt.use-case';
+import { ImproveRoutinePromptCommand } from 'src/domain/routines/application/use-cases/improve-routine-prompt/improve-routine-prompt.command';
 import { CreateRoutineDto } from './dto/create-routine.dto';
+import {
+  ImproveRoutinePromptDto,
+  ImprovedRoutinePromptResponseDto,
+} from './dto/improve-routine-prompt.dto';
 import { InstallRoutineFromMarketplaceDto } from './dto/install-routine-from-marketplace.dto';
 import { UpdateRoutineDto } from './dto/update-routine.dto';
 import { RoutineResponseDto } from './dto/routine-response.dto';
@@ -62,6 +76,7 @@ export class RoutinesController {
     private readonly deleteRoutineUseCase: DeleteRoutineUseCase,
     private readonly runRoutineNowUseCase: RunRoutineNowUseCase,
     private readonly installRoutineFromMarketplaceUseCase: InstallRoutineFromMarketplaceUseCase,
+    private readonly improveRoutinePromptUseCase: ImproveRoutinePromptUseCase,
     private readonly routineDtoMapper: RoutineDtoMapper,
   ) {}
 
@@ -119,6 +134,44 @@ export class RoutinesController {
       new InstallRoutineFromMarketplaceCommand(dto.identifier),
     );
     return this.routineDtoMapper.toDto(routine);
+  }
+
+  @Post('improve-prompt')
+  @RequireSubscription()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Rewrite a routine's task without saving it" })
+  @ApiBody({ type: ImproveRoutinePromptDto })
+  @ApiResponse({ status: 200, type: ImprovedRoutinePromptResponseDto })
+  @ApiResponse({
+    status: 403,
+    description: 'Subscription or the manage routines permission required',
+  })
+  @ApiResponse({
+    status: 422,
+    description:
+      'NO_DEFAULT_MODEL_FOUND when the caller may use no model at all; ROUTINE_PROMPT_IMPROVEMENT_UNAVAILABLE when every permitted model is anonymous-only',
+  })
+  @ApiResponse({
+    status: 502,
+    description:
+      'ROUTINE_PROMPT_IMPROVEMENT_FAILED when the model returned no usable text',
+  })
+  async improvePrompt(
+    @Body() dto: ImproveRoutinePromptDto,
+    @Req() request: RequestWithSubscriptionContext,
+  ): Promise<ImprovedRoutinePromptResponseDto> {
+    this.logger.log('improvePrompt');
+    const text = await this.improveRoutinePromptUseCase.execute(
+      new ImproveRoutinePromptCommand({
+        name: dto.name,
+        language: dto.language,
+        prompt: dto.prompt,
+        consumeTrialMessage: Boolean(
+          request.subscriptionContext?.hasRemainingTrialMessages,
+        ),
+      }),
+    );
+    return { text };
   }
 
   @Get(':id')

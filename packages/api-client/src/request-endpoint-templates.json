@@ -177,6 +177,7 @@
   "/role-permissions",
   "/role-permissions/{role}",
   "/routines",
+  "/routines/improve-prompt",
   "/routines/install-from-marketplace",
   "/routines/{id}",
   "/routines/{id}/run",
