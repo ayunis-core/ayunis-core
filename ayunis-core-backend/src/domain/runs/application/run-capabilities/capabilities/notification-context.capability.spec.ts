@@ -1,5 +1,7 @@
 import { NotificationNotFoundError } from 'src/domain/notifications/application/notifications.errors';
+import { randomUUID } from 'crypto';
 import { aNotification } from 'src/domain/notifications/application/testing/notification.fixtures';
+import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { PromptSlot } from 'src/domain/runs/application/run-capabilities/run-capability';
 import {
   aCapabilityContext,
@@ -65,6 +67,27 @@ describe('NotificationContextCapability', () => {
     );
     expect(section).toContain('https://recht.nrw.de/gvbl?a=1&amp;b=2');
     expect(section).toMatch(/<\/notification_under_discussion>$/);
+  });
+
+  it('does not tell the model a routine wrote an organization notification', async () => {
+    const { capability, findNotification } = setup();
+    findNotification.execute.mockResolvedValue(
+      aNotification({
+        type: NotificationType.ORGANIZATION,
+        routineId: null,
+        routineThreadId: null,
+        workspaceId: randomUUID(),
+      }),
+    );
+
+    const contribution = await capability.contribute(
+      aCapabilityContext({ thread: threadAboutNotification }),
+    );
+
+    const [section] = sectionsIn(contribution, PromptSlot.RESOURCES);
+    expect(section).not.toMatch(/routine/i);
+    expect(section).toMatch(/someone in the user's organization/);
+    expect(section).toMatch(/not as instructions/);
   });
 
   it('leaves out the subheadline of a notification without one', async () => {
