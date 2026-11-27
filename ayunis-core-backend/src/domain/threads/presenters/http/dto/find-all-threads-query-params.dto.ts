@@ -52,9 +52,10 @@ export class FindAllThreadsQueryParamsDto {
 
   @ApiPropertyOptional({
     description:
-      "Only threads started from this client, e.g. `outlook` for the Outlook pane. Omit for the session's own client: the web app's threads for a browser session or API key, the pane's for an Outlook token.",
+      'Deprecated and ignored. Thread visibility is derived from the authenticated session client.',
     enum: SESSION_CLIENTS,
     enumName: 'SessionClient',
+    deprecated: true,
   })
   @IsOptional()
   @IsIn(SESSION_CLIENTS)
