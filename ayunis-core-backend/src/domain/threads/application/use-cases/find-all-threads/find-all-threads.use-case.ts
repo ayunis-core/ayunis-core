@@ -4,6 +4,8 @@ import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.
 import { FindAllThreadsQuery } from './find-all-threads.query';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import { ContextService } from 'src/common/context/services/context.service';
+import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
+import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
 
 @Injectable()
 export class FindAllThreadsUseCase {
@@ -14,14 +16,9 @@ export class FindAllThreadsUseCase {
     private readonly contextService: ContextService,
   ) {}
 
+  @HandleUnexpectedErrors(UnexpecteThreadError)
   async execute(query: FindAllThreadsQuery): Promise<Paginated<Thread>> {
-    // A token client lists its own chats unless it asks for another client's,
-    // as chats started there are filed under it (`CreateThreadUseCase`).
-    const filters = {
-      ...query.filters,
-      client: query.filters?.client ?? this.contextService.get('client'),
-    };
-    const { search: text, ...safeFilters } = filters;
+    const { search: text, ...safeFilters } = query.filters ?? {};
     this.logger.log(
       {
         userId: query.userId,
@@ -32,25 +29,18 @@ export class FindAllThreadsUseCase {
       },
       'findAll',
     );
-    try {
-      return await this.threadsRepository.findAll(
-        query.userId,
-        query.options,
-        filters,
-        {
-          limit: query.limit,
-          offset: query.offset,
-        },
-      );
-    } catch (error) {
-      this.logger.error(
-        {
-          userId: query.userId,
-          err: error as Error,
-        },
-        'Failed to find all threads',
-      );
-      throw error;
-    }
+    const filters = {
+      ...query.filters,
+      client: this.contextService.get('client'),
+    };
+    return await this.threadsRepository.findAll(
+      query.userId,
+      query.options,
+      filters,
+      {
+        limit: query.limit,
+        offset: query.offset,
+      },
+    );
   }
 }

@@ -29,7 +29,8 @@ import {
   TEST_ORG_ID,
   TEST_USER_ID,
 } from 'src/domain/runs/testing/run-capability.fixture';
-import { OutlookRunProfile } from 'src/domain/runs/application/run-profiles/outlook-run-profile';
+import type { OfficeRunProfile } from 'src/domain/runs/application/run-profiles/office-run-profile';
+import { OfficeRunProfileFactory } from 'src/domain/runs/application/run-profiles/office-run-profile.factory';
 import { RunProfileAssembler } from './run-profile-assembler.service';
 
 const integrationId = '33333333-3333-4333-8333-333333333333' as UUID;
@@ -54,7 +55,7 @@ const WEB_ONLY_TOOLS = [
   ToolType.INSTALL_MARKETPLACE_SKILL,
 ];
 
-function buildOutlookProfile(): OutlookRunProfile {
+function buildOutlookProfile(): OfficeRunProfile {
   const assembleTool = createAssembleToolUseCase();
   const resolved = <T>(value: T) => ({
     execute: jest.fn().mockResolvedValue(value),
@@ -78,41 +79,44 @@ function buildOutlookProfile(): OutlookRunProfile {
       { id: integrationId, name: 'Stadtwerke', logoUrl: null },
     ]) as never,
   );
-  return new OutlookRunProfile(
-    new DateTimeCapability(),
-    new DataHandlingCapability(),
-    new AnonymizationCapability(),
-    new BehaviorCapability(),
-    new LegalReferencesCapability(),
-    new OutlookAddInCapability(assembleTool),
-    new CustomInstructionsCapability(
+  return new OfficeRunProfileFactory({
+    dateTime: new DateTimeCapability(),
+    dataHandling: new DataHandlingCapability(),
+    anonymization: new AnonymizationCapability(),
+    behavior: new BehaviorCapability(),
+    legalReferences: new LegalReferencesCapability(),
+    customInstructions: new CustomInstructionsCapability(
       resolved({ systemPrompt: 'Antworten Sie stets auf Deutsch.' }) as never,
       resolved(null) as never,
     ),
-    new InternetCapability(
+    internet: new InternetCapability(
       resolved({ internetSearchEnabled: true }) as never,
       { get: () => true } as never,
       assembleTool,
     ),
-    new ThreadSourcesCapability(assembleTool),
-    new KnowledgeBasesCapability(assembleTool),
-    new RecordingsCapability(assembleTool, { get: () => true } as never),
-    new OparlCapability(
+    threadSources: new ThreadSourcesCapability(assembleTool),
+    knowledgeBases: new KnowledgeBasesCapability(assembleTool),
+    recordings: new RecordingsCapability(assembleTool, {
+      get: () => true,
+    } as never),
+    oparl: new OparlCapability(
       assembleTool,
       { get: () => true } as never,
       resolved([]) as never,
     ),
-    new NotificationContextCapability(
+    notificationContext: new NotificationContextCapability(
       resolved(null) as never,
       { get: () => true } as never,
     ),
-    new ReleaseNoteContextCapability(
+    releaseNoteContext: new ReleaseNoteContextCapability(
       resolved(null) as never,
       { get: () => true } as never,
     ),
-    new WorkspaceInstructionsCapability(),
-    new McpCapability(mcpTools),
-  );
+    workspaceInstructions: new WorkspaceInstructionsCapability(),
+    mcp: new McpCapability(mcpTools),
+  }).create('outlook', {
+    outlookAddIn: new OutlookAddInCapability(assembleTool),
+  });
 }
 
 function assembleOutlook() {
@@ -154,7 +158,7 @@ function assembleOutlook() {
   });
 }
 
-describe('OutlookRunProfile', () => {
+describe('OfficeRunProfile for Outlook', () => {
   beforeAll(() => {
     jest.useFakeTimers().setSystemTime(new Date('2026-11-06T10:23:45.000Z'));
   });

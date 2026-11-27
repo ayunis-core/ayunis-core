@@ -31,6 +31,8 @@ export interface FeatureTogglesResponseDto {
   connectorsEnabled: boolean;
   /** Council information systems (OParl) are mirrored and managed by super admins */
   oparlEnabled: boolean;
+  /** The independently deployed Excel add-in surface is available */
+  excelAddinEnabled: boolean;
 }
 
 export interface CreateOrgRequestDto {
@@ -3404,6 +3406,7 @@ export type SessionClient = typeof SessionClient[keyof typeof SessionClient];
 
 export const SessionClient = {
   outlook: 'outlook',
+  excel: 'excel',
 } as const;
 
 export interface GetThreadsResponseDto {
@@ -7630,6 +7633,7 @@ export type SessionHandoffRequestDtoClient = typeof SessionHandoffRequestDtoClie
 
 export const SessionHandoffRequestDtoClient = {
   outlook: 'outlook',
+  excel: 'excel',
 } as const;
 
 export interface SessionHandoffRequestDto {
@@ -8287,7 +8291,7 @@ type?: ThreadType;
  */
 routineId?: string;
 /**
- * Only threads started from this client, e.g. `outlook` for the Outlook pane. Omit for the session's own client: the web app's threads for a browser session or API key, the pane's for an Outlook token.
+ * Deprecated and ignored. Thread visibility is derived from the authenticated session client.
  */
 client?: SessionClient;
 /**
