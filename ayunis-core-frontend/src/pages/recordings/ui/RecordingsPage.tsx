@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
+import { AudioLines } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
+import { NoSelectionHint } from '@/shared/ui/sub-menu';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
-import { OwnerSections } from '@/features/resource-ownership';
 import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import type { ChatStarterDefaults } from '@/widgets/chat-starter';
 import CreateRecordingDialog from './CreateRecordingDialog';
-import RecordingCard from './RecordingCard';
 import RecordingsEmptyState from './RecordingsEmptyState';
 
 interface RecordingsPageProps {
@@ -42,12 +42,10 @@ export default function RecordingsPage({
       <ContentAreaLayout
         contentHeader={header}
         contentArea={
-          <OwnerSections
-            items={recordings}
-            testIdPrefix="recordings"
-            renderItem={(recording) => (
-              <RecordingCard key={recording.id} recording={recording} />
-            )}
+          <NoSelectionHint
+            icon={AudioLines}
+            text={t('page.noSelection')}
+            testId="recordings-no-selection"
           />
         }
       />

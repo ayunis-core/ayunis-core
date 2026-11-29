@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Megaphone } from 'lucide-react';
-import { Link, useLocation } from '@tanstack/react-router';
+import { useLocation } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { SidebarMenuButton } from '@ayunis/ui/components/sidebar';
+import { Button } from '@ayunis/ui/components/button';
 import { useReleaseNotes } from '@/features/useReleaseNotes';
 import { useFeatureToggles } from '@/features/feature-toggles';
 import { useUnreadReleaseNoteCount } from '@/features/release-notes';
 import config from '@/shared/config';
+import { RailBadge, RailLink, RailTooltip } from './RailLink';
 
 /**
  * With release notes on, the megaphone opens the product updates page; with
@@ -15,7 +16,9 @@ import config from '@/shared/config';
  */
 export function ReleaseNotesButton() {
   const { toggles } = useFeatureToggles();
-  if (toggles?.releaseNotesEnabled) return <ProductUpdatesBell />;
+  if (toggles?.releaseNotesEnabled) {
+    return <ProductUpdatesBell />;
+  }
   if (toggles?.routinesEnabled !== false || !config.features.announcableOrgId) {
     return null;
   }
@@ -28,34 +31,27 @@ function ProductUpdatesBell() {
   const { unreadCount } = useUnreadReleaseNoteCount();
 
   return (
-    <SidebarMenuButton
-      asChild
-      className="relative size-8 flex-shrink-0"
-      size="sm"
+    <RailLink
+      to="/news"
+      label={t('bell.label')}
+      icon={Megaphone}
       isActive={location.pathname.startsWith('/news')}
-    >
-      <Link
-        to="/news"
-        aria-label={t('bell.label')}
-        title={t('bell.label')}
-        data-testid="sidebar-product-updates"
-      >
-        <Megaphone className="size-4" />
-        {unreadCount > 0 && (
-          <span
-            className="absolute top-1 right-1 size-2 rounded-full bg-brand"
-            role="img"
-            aria-label={t('bell.unread')}
-            data-testid="sidebar-product-updates-unread"
+      testId="sidebar-product-updates"
+      badge={
+        unreadCount > 0 && (
+          <RailBadge
+            label={t('bell.unread')}
+            testId="sidebar-product-updates-unread"
           />
-        )}
-      </Link>
-    </SidebarMenuButton>
+        )
+      }
+    />
   );
 }
 
 function AnnouncableReleaseNotesButton() {
   useReleaseNotes();
+  const { t } = useTranslation('release-notes');
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [hasNewReleaseNotes, setHasNewReleaseNotes] = useState(false);
@@ -75,17 +71,19 @@ function AnnouncableReleaseNotesButton() {
   }, []);
 
   return (
-    <SidebarMenuButton
-      asChild
-      className="relative size-8 flex-shrink-0"
-      size="sm"
+    <RailTooltip
+      label={t('bell.label')}
+      badge={hasNewReleaseNotes && <RailBadge />}
     >
-      <button ref={buttonRef} id="updates-button">
-        <Megaphone className="size-4" />
-        {hasNewReleaseNotes && (
-          <span className="absolute top-1 right-1 size-2 rounded-full bg-red-500" />
-        )}
-      </button>
-    </SidebarMenuButton>
+      <Button
+        ref={buttonRef}
+        id="updates-button"
+        variant="ghost"
+        size="icon"
+        aria-label={t('bell.label')}
+      >
+        <Megaphone />
+      </Button>
+    </RailTooltip>
   );
 }

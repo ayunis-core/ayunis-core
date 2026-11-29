@@ -9,10 +9,10 @@ import { dismissWelcomeVideo } from "../../src/clients/api/onboarding.client";
 import {
   createRoutine,
   finishingRoutine,
+  getRoutine,
 } from "../../src/clients/api/routines.client";
 import { createApiContext } from "../../src/factories/api-context.factory";
 import { createUser } from "../../src/factories/user.factory";
-import { routineCard } from "../../src/flows/routines.flow";
 import { test, expect } from "../../src/fixtures/test";
 
 test("a routine favorite is an explicit choice that opens the routine, follows its name and goes with it", async ({
@@ -25,35 +25,55 @@ test("a routine favorite is an explicit choice that opens the routine, follows i
   const favorite = (name: string) =>
     sidebar.getByRole("link", { name, exact: true });
 
-  await page.goto("/routines");
-  const card = routineCard(page, routine.name);
-  await expect(card).toBeVisible();
+  // Favourites are in the chat area's sub-menu; pinning is on the
+  // routine's page.
+  await page.goto("/chat");
   await expect(favorite(routine.name)).toHaveCount(0);
-  await card.getByRole("button", { name: "Zu Favoriten hinzufügen" }).click();
-  await expect(favorite(routine.name)).toBeVisible();
+  await page.goto(`/routines/${routine.id}`);
+  await page.getByRole("button", { name: "Zu Favoriten hinzufügen" }).click();
 
   await page.reload();
   await expect(
-    card.getByRole("button", { name: "Aus Favoriten entfernen" }),
+    page.getByRole("button", { name: "Aus Favoriten entfernen" }),
   ).toBeVisible();
+  await page.goto("/chat");
   await favorite(routine.name).click();
   await expect(page).toHaveURL(new RegExp(`/routines/${routine.id}$`));
   await expect(page.getByTestId("routine-detail")).toBeVisible();
 
   const renamed = `Gesetzblatt ${key}`;
+  const addButton = page.getByRole("button", {
+    name: "Zu Favoriten hinzufügen",
+  });
+  const removeButton = page.getByRole("button", {
+    name: "Aus Favoriten entfernen",
+  });
   await page.getByTestId("routine-form-name").fill(renamed);
   await page.getByTestId("routine-form-submit").click();
+  await expect
+    .poll(async () => (await getRoutine(api, routine.id)).name)
+    .toBe(renamed);
+  await page.goto("/chat");
   await expect(favorite(renamed)).toBeVisible();
   await expect(favorite(routine.name)).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Aus Favoriten entfernen" }).click();
+  await page.goto(`/routines/${routine.id}`);
+  await removeButton.click();
+  await expect(addButton).toBeVisible();
+  await page.goto("/chat");
   await expect(favorite(renamed)).toHaveCount(0);
-  await page.getByRole("button", { name: "Zu Favoriten hinzufügen" }).click();
+
+  await page.goto(`/routines/${routine.id}`);
+  await addButton.click();
+  await expect(removeButton).toBeVisible();
+  await page.goto("/chat");
   await expect(favorite(renamed)).toBeVisible();
 
+  await page.goto(`/routines/${routine.id}`);
   await page.getByTestId("routine-detail-delete").click();
   await page.getByTestId("confirmation-confirm").click();
   await expect(page).toHaveURL(/\/routines$/);
+  await page.goto("/chat");
   await expect(favorite(renamed)).toHaveCount(0);
   expect(await listFavoriteReferenceIds(api)).not.toContain(routine.id);
 });

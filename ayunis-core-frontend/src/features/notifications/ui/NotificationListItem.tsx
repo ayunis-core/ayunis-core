@@ -48,7 +48,7 @@ export function NotificationListItem({
           {isUnread && (
             <span
               className="size-2 shrink-0 rounded-full bg-brand"
-              data-testid="notification-unread-dot"
+              data-testid="notification-item-unread"
               aria-label={t('item.unread')}
             />
           )}
@@ -57,7 +57,7 @@ export function NotificationListItem({
             params={{ notificationId: notification.id }}
             className="outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
           >
-            <span data-testid="notification-item-headline">
+            <span data-testid="notification-item-title">
               {notification.headline}
             </span>
           </Link>

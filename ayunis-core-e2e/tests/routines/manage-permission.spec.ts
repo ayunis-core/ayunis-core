@@ -166,9 +166,11 @@ test("an admin takes routine management away from users and gives it back", asyn
       prompt: `E2E finish routine: ${name}`,
     });
     await memberPage.goto("/routines");
-    const card = routineCard(memberPage, name);
-    await card.getByTestId("routine-card-run-now").click();
-    await expect(card.getByTestId("routine-status")).toHaveAttribute(
+    // Run now lives on the routine's page; the list is the sub-menu.
+    await routineCard(memberPage, name).getByRole("link").click();
+    const detail = memberPage.getByTestId("routine-detail");
+    await memberPage.getByTestId("routine-detail-run-now").click();
+    await expect(detail.getByTestId("routine-status")).toHaveAttribute(
       "data-status",
       "succeeded",
       { timeout: 30_000 },

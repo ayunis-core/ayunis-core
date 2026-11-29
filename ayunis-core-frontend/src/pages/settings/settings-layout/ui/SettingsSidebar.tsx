@@ -7,10 +7,7 @@ import {
   User,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import {
-  SettingsSidebarWidget,
-  type SidebarMenuItem,
-} from '@/widgets/settings-sidebar/ui/SettingsSidebarWidget';
+import { SettingsNav, type SettingsNavItem } from '@/widgets/settings-nav';
 import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import { usePermittedModels } from '@/features/usePermittedModels';
 
@@ -24,7 +21,7 @@ export function SettingsSidebar() {
   const showMemory =
     isMemoryEnabled && models.some((model) => model.memoryAccess);
 
-  const menuItems: SidebarMenuItem[] = [
+  const menuItems: SettingsNavItem[] = [
     {
       to: '/settings/general',
       icon: <Settings />,
@@ -63,7 +60,8 @@ export function SettingsSidebar() {
   ];
 
   return (
-    <SettingsSidebarWidget
+    <SettingsNav
+      title={tCommon('sidebar.accountSettings')}
       translationNamespace="settings"
       menuItems={menuItems}
     />

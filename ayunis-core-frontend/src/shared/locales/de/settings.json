@@ -1,8 +1,5 @@
 {
   "layout": {
-    "goBack": "Zurück",
-    "returnToMainApp": "Zur Anwendung zurückkehren",
-    "settings": "Einstellungen",
     "general": "Allgemein",
     "chat": "Chat",
     "memory": "Erinnerung",

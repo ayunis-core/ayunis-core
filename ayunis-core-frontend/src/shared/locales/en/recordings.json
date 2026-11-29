@@ -1,6 +1,7 @@
 {
   "page": {
-    "title": "Meetings"
+    "title": "Meetings",
+    "noSelection": "Select a recording to open it."
   },
   "emptyState": {
     "title": "Turn meetings into minutes",

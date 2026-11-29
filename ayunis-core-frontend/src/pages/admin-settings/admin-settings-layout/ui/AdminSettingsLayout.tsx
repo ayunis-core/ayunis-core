@@ -28,7 +28,7 @@ export default function SettingsLayout({
   );
 
   return (
-    <AppLayout sidebar={<AdminSettingsSidebar />}>
+    <AppLayout secondaryNav={<AdminSettingsSidebar />}>
       <ContentAreaLayout contentHeader={contentHeader} contentArea={children} />
     </AppLayout>
   );

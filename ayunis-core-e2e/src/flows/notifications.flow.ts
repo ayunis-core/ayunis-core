@@ -5,7 +5,7 @@ export function inboxItem(page: Page, headline: string) {
   // Headlines are user data written by the routine, not translated copy.
   return page.getByTestId('notification-item').filter({
     has: page
-      .getByTestId('notification-item-headline')
+      .getByTestId('notification-item-title')
       .filter({ hasText: headline }),
   });
 }
@@ -34,7 +34,7 @@ export function releaseNoteItem(page: Page, headline: string) {
   // Headlines are written in Announcable, not translated copy.
   return page.getByTestId('release-note-item').filter({
     has: page
-      .getByTestId('release-note-item-headline')
+      .getByTestId('release-note-item-title')
       .filter({ hasText: headline }),
   });
 }
