@@ -1,0 +1,148 @@
+/** @type {import('dependency-cruiser').IConfiguration} */
+module.exports = {
+  forbidden: [
+    // ═══════════════════════════════════════════════════════════════════════════
+    // FEATURE-SLICED DESIGN — Layer hierarchy (top to bottom), as in the frontend:
+    // screens → widgets → features → shared
+    // Each layer can only import from layers BELOW it.
+    // ═══════════════════════════════════════════════════════════════════════════
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // SHARED — Base layer, cannot import anything above
+    // ─────────────────────────────────────────────────────────────────────────────
+    {
+      name: 'shared-no-features',
+      comment: 'shared/ cannot import from features/',
+      severity: 'error',
+      from: { path: '^src/shared/' },
+      to: { path: '^src/features/' },
+    },
+    {
+      name: 'shared-no-widgets',
+      comment: 'shared/ cannot import from widgets/',
+      severity: 'error',
+      from: { path: '^src/shared/' },
+      to: { path: '^src/widgets/' },
+    },
+    {
+      name: 'shared-no-screens',
+      comment: 'shared/ cannot import from screens/',
+      severity: 'error',
+      from: { path: '^src/shared/' },
+      to: { path: '^src/screens/' },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // FEATURES — Can only import from shared
+    // ─────────────────────────────────────────────────────────────────────────────
+    {
+      name: 'features-no-widgets',
+      comment: 'features/ cannot import from widgets/',
+      severity: 'error',
+      from: { path: '^src/features/' },
+      to: { path: '^src/widgets/' },
+    },
+    {
+      name: 'features-no-screens',
+      comment: 'features/ cannot import from screens/',
+      severity: 'error',
+      from: { path: '^src/features/' },
+      to: { path: '^src/screens/' },
+    },
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // WIDGETS — Can import from features and shared only
+    // ─────────────────────────────────────────────────────────────────────────────
+    {
+      name: 'widgets-no-screens',
+      comment: 'widgets/ cannot import from screens/',
+      severity: 'error',
+      from: { path: '^src/widgets/' },
+      to: { path: '^src/screens/' },
+    },
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // PUBLIC API
+    // ═══════════════════════════════════════════════════════════════════════════
+    {
+      name: 'no-slice-internals',
+      comment:
+        'Another slice is reached through its index.ts, never its internal files',
+      severity: 'error',
+      from: { path: '^src/(features|widgets|screens)/([^/]+)/' },
+      to: {
+        path: '^src/(features|widgets|screens)/[^/]+/',
+        pathNot: [
+          '^src/$1/$2/',
+          '^src/(features|widgets|screens)/[^/]+/index\\.ts$',
+        ],
+      },
+    },
+    {
+      name: 'entry-points-use-slice-index',
+      comment:
+        'Package entry points reach a slice through its index.ts, never its internal files',
+      severity: 'error',
+      from: { path: '^src/[^/]+\\.ts$' },
+      to: {
+        path: '^src/(features|widgets|screens)/[^/]+/',
+        pathNot: '^src/(features|widgets|screens)/[^/]+/index\\.ts$',
+      },
+    },
+    {
+      name: 'layers-no-entry-points',
+      comment:
+        'Layers import each other directly; the entry points are for hosts only',
+      severity: 'error',
+      from: { path: '^src/(shared|features|widgets|screens)/' },
+      to: { path: '^src/[^/]+\\.ts$' },
+    },
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // GENERAL RULES
+    // ═══════════════════════════════════════════════════════════════════════════
+    {
+      name: 'no-host-apps',
+      comment:
+        'Host configuration flows into the chat package through its public API.',
+      severity: 'error',
+      from: { path: '^src/' },
+      to: { path: '^\\.\\./\\.\\./(ayunis-core-frontend|apps)/' },
+    },
+    {
+      name: 'no-circular-dependencies',
+      comment: 'Circular dependencies indicate poor module design',
+      severity: 'error',
+      from: {},
+      to: {
+        circular: true,
+      },
+    },
+  ],
+
+  options: {
+    doNotFollow: {
+      path: ['node_modules'],
+    },
+    exclude: {
+      path: [
+        // Test files and the test host
+        '\\.test\\.(ts|tsx)$',
+        '^src/test-host/',
+      ],
+    },
+    tsPreCompilationDeps: true,
+    tsConfig: {
+      fileName: './tsconfig.json',
+    },
+    enhancedResolveOptions: {
+      exportsFields: ['exports'],
+      conditionNames: ['import', 'require', 'node', 'default'],
+    },
+    reporterOptions: {
+      text: {
+        highlightFocused: true,
+      },
+    },
+  },
+};

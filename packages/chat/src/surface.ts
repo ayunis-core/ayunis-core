@@ -31,29 +31,36 @@ export type {
   ChatUnreadNotifications,
   ChatViewConfig,
   ChatWorkspaces,
-} from './chat-config';
+} from '#/shared/config/chat-config.ts';
 export {
   createClientToolRegistry,
   type ClientToolCall,
   type ClientToolExecutor,
   type ClientToolRegistration,
-} from './client-tools';
-export { useContentScrollHeader } from './use-content-scroll-header';
-export { Conversation } from './conversation';
+} from '#/shared/model/client-tools.ts';
+export { useContentScrollHeader } from '#/shared/lib/use-content-scroll-header.ts';
+export { Conversation } from '#/screens/conversation/index.ts';
 export type {
   ChatThreadSnapshot,
   ConversationProps,
-} from './chat-conversation-config';
+} from '#/shared/config/chat-conversation-config.ts';
 export {
   NewChat,
   type NewChatContent,
   type NewChatPrefill,
   type NewChatProps,
-} from './new-chat';
+} from '#/screens/new-chat/index.ts';
 export {
   NewChatComposer,
   type NewChatComposerProps,
-} from './new-chat-composer';
-export { stopChatStart } from './use-chat-start';
-export { History, type HistoryPagination, type HistoryProps } from './history';
-export { chatHistoryQuery, type ChatHistoryPageRequest } from './history-query';
+} from '#/screens/new-chat/index.ts';
+export { stopChatStart } from '#/screens/new-chat/index.ts';
+export {
+  History,
+  type HistoryPagination,
+  type HistoryProps,
+} from '#/screens/history/index.ts';
+export {
+  chatHistoryQuery,
+  type ChatHistoryPageRequest,
+} from '#/shared/api/history-query.ts';

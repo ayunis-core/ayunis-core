@@ -3,55 +3,62 @@
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the canonical Web-derived
 experience, host-boundary ownership, dependency rules, and parity baseline.
 
-`@ayunis/chat/tool-cards` exposes the chat tool-card registration contract.
-The application supplies card components keyed by tool name. A registration
-can also supply an action label, mark a tool as creating an artifact, or group
-successive operations on the same artifact by family.
+Hosts render the chat's four screens, `NewChat`, `Conversation`, `History`
+and the embedded `NewChatComposer`, from `@ayunis/chat/surface`, each with a
+`ChatConfig`, and own only the frame around them. They import
+`@ayunis/chat/surface.css`, `@ayunis/chat/markdown.css` and
+`@ayunis/chat/composer.css` through their Tailwind stylesheet. The
+[public API](#public-api) lists the other entry points, each with the host
+need it serves.
 
+The configured composer inside `Conversation`, `NewChat` and
+`NewChatComposer` renders the canonical Web-derived toolbar, model picker,
+anonymous button, upload menu with the audio picker, prompt recall,
+paste/drop handling, voice input, send/stop lifecycle, attachment chips, and
+the academy, unavailable-model, provider-fault and long-chat notices. It has
+no slots.
+
+Tool cards are registered by tool name (`@ayunis/chat/tool-cards`). A
+registration can also supply an action label, mark a tool as creating an
+artifact, or group successive operations on the same artifact by family.
 Cards receive the tool call, its result, streaming state and an optional
 `onOpenArtifact` callback. The host decides how to open an artifact.
 
-`@ayunis/chat/runs` provides run execution, event streaming, local cancellation,
-and first-message handoff. A host supplies its send endpoint and can supply
-follow and cancel endpoints when available. The authenticated adapter connects
-to the existing thread run endpoints through the host's API transport.
-Authentication recovery, cache refreshes, analytics, and notifications stay
-with the host.
+`@ayunis/chat/runs` provides the session's run lifecycle and the transport
+contract. A host supplies its send endpoint and can supply follow and cancel
+endpoints when available; `createAuthenticatedRunEndpoints` connects to the
+thread run endpoints through the host's API transport. Authentication
+recovery, cache refreshes, analytics, and notifications stay with the host.
 
-The package also provides shared chat views:
+## Structure
 
-- `@ayunis/chat/messages` renders the message list, message bubbles, image
-  previews, and assistant message frame. The app supplies message actions,
-  authenticated image URLs, and rich run content.
-- `@ayunis/chat/markdown` renders Markdown, citations, and PII reveal controls.
-  The conversation provides the citation and mask handlers itself.
-- `@ayunis/chat/composer` renders the composer field and attachment previews.
-  The configured composer inside `Conversation`, `NewChat` and
-  `NewChatComposer` from `@ayunis/chat/surface` adds the canonical Web-derived toolbar, model picker,
-  anonymous button, upload menu with the audio picker, prompt recall,
-  paste/drop handling, voice input, send/stop lifecycle, attachment chips, and
-  the academy, unavailable-model, provider-fault and long-chat notices. It has
-  no slots. Import `@ayunis/chat/composer.css` for the styles.
-- `@ayunis/chat/attachments` renders the canonical source, knowledge-base, and
-  integration badges, including upload, processing, reindexing, and failure
-  states. Hosts supply source data and removal callbacks.
-- `@ayunis/chat/history` exports the chat row (`ChatHistoryEntry`) and the
-  rename dialog for Web's lists outside the chat (the sidebar, a workspace's
-  and a routine's chats). The chat history itself is the `History` screen.
-- `@ayunis/chat/model-presentation` owns the canonical academy gate,
-  unavailable-model, provider-fault, and long-chat notices. Hosts supply status
-  and actions such as academy navigation or starting a new chat.
+`src` follows the frontend's Feature-Sliced Design, with the layers that apply
+to a library (no `app/`, routes or layouts):
 
-- `@ayunis/chat/workspaces` renders workspace icons and the workspace picker
-  menu body, from the workspace's id, name, icon and colour.
-- `@ayunis/chat/notifications` renders a notification type's icon and its
-  unread count, which the new chat's unread tabs and the hosts' inbox share.
+| Layer      | Slices                                                                                                                                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `screens`  | `new-chat` (`NewChat`, `NewChatComposer`), `conversation`, `history`                                                                                                                                        |
+| `widgets`  | `composer`, `conversation-header`, `timeline`, `message-list`, `history-list`                                                                                                                               |
+| `features` | `attachments`, `voice`, `read-aloud`, `citations`, `pii-reveal`, `thread-actions` (rename/delete), `workspaces` (move to workspace, picker, icons), `model-presentation`, `notifications`                   |
+| `shared`   | `api` (data hooks on `@ayunis/api-client`), `config` (`ChatConfig`), `model` (registries, workspace type), `lib` (run lifecycle, stream, reconciliation, Markdown plugins), `ui` (Markdown, links, dialogs) |
 
-`@ayunis/chat/surface` provides the chat's four public screens, `NewChat`,
-`Conversation`, `History` and the embedded `NewChatComposer`, the run
-lifecycle, and the `ChatConfig` contract. Hosts import
-`@ayunis/chat/surface.css`; they render only these screens, each with a
-`ChatConfig`, and own only the frame around them.
+Send and stop live in the `composer` widget, over the run lifecycle in
+`shared/lib`. Inside a slice, files sit in the frontend's segments: `ui/`, `model/`, `api/`
+and `lib/`. Only the package entry points (`src/*.ts`, listed below) sit at
+the root of `src`, next to the screens' type test; `src/test-host` holds the
+neutral test host and the test setup.
+
+Files import each other through the package's private `#/` alias (the
+`imports` field of `package.json`, like the frontend's `@/`), with the file
+extension, or through `./` within a folder. `.dependency-cruiser.cjs` enforces
+the frontend's layer rules in `deps:check` (pre-commit and CI):
+
+- a layer imports only from layers below it (`screens` → `widgets` →
+  `features` → `shared`);
+- another slice is reached only through its `index.ts`;
+- the entry points reach slices through their `index.ts`, and no layer
+  imports an entry point;
+- no circular dependencies and no host imports.
 
 ## ChatConfig
 
@@ -146,7 +153,7 @@ citations through `@ayunis/api-client`, and renders the whole screen:
 - the header with the title, the anonymous badge, the ⋮ menu with Rename and
   Delete, the sidebar toggle when the chat sits inside a `@ayunis/ui`
   `SidebarProvider`, and the controls of the passed optional data. `layout:
-  'narrow'` keeps the header on one row;
+'narrow'` keeps the header on one row;
 - the timeline with copy, read aloud (following the instance's
   `readAloudEnabled`), message images loaded with the configured transport,
   routine nudges, the citation dialog, PII reveal through the unmask endpoint,
@@ -212,21 +219,25 @@ run in progress, switching chats mid-stream, completing a registered client
 tool, renaming and deleting, and the history's pages. It runs with the
 package's `test` script in CI.
 
-## Supported host entry points
+## Public API
 
-| Entry point | Purpose |
-| --- | --- |
-| `@ayunis/chat/surface` | `ChatConfig`, the `NewChat`, `Conversation` and `History` screens, the embedded `NewChatComposer`, `chatHistoryQuery`, and client-tool registration |
-| `@ayunis/chat/runs` | Transport contracts and the shared session lifecycle used for pre-navigation handoff |
-| `@ayunis/chat/new-chat` | The new-chat backdrop, for a host page in its place (e.g. without a model) |
-| `@ayunis/chat/notifications` | Notification type icons, appearance and unread-count formatting |
-| `@ayunis/chat/history` | The chat row and rename dialog for host lists outside the chat |
-| `@ayunis/chat/model-presentation` | Canonical selector hierarchy, modes, model metadata, and shared notices |
-| `@ayunis/chat/attachments` | Canonical source, knowledge-base, and integration badges |
-| `@ayunis/chat/messages`, `@ayunis/chat/timeline`, `@ayunis/chat/tool-cards` | Message/timeline rendering and registered rich tool cards |
-| `@ayunis/chat/markdown` | Markdown, citations, PII reveal, and legal-reference presentation |
-| `@ayunis/chat/workspaces` | Workspace icons, appearance catalogue, and picker menu body |
+`exports` lists only what hosts use. Everything else under `src` is internal.
 
-Internal files under `packages/chat/src` are not host APIs. The package exports
-no slot, render override or composer replacement; hosts frame the screens and
-resolve navigation in `events`.
+| Entry point                                                | Exports                                                                                                                                                 | Why a host needs it                                                                                                                                                                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@ayunis/chat/surface`                                     | The four screens and their props, `ChatConfig` and its types, `createClientToolRegistry`, `chatHistoryQuery`, `stopChatStart`, `useContentScrollHeader` | Every surface renders the screens from a `ChatConfig`; Outlook registers its client tools and stops a draft's start when leaving, Web prefetches the history in its route loader, and both frame their own pages with the scroll header |
+| `@ayunis/chat/surface.css`, `markdown.css`, `composer.css` | The screens' styles                                                                                                                                     | Hosts load the package styles through their Tailwind stylesheet                                                                                                                                                                         |
+| `@ayunis/chat/runs`                                        | `createChatRunLifecycle`, `createAuthenticatedRunEndpoints`, the transport and observer types, `latestToolMessages`, `listClientToolCalls`              | A host owns the session's lifecycle and transport, which `NewChat` and `Conversation` share for the first-message handoff, and types its `observeRun`; Outlook reads tool calls for its mail tools                                      |
+| `@ayunis/chat/tool-cards`                                  | `createToolCardRegistry`, `ToolCardProps`, `ToolCardRegistration`                                                                                       | Hosts register their rich tool cards (`ChatConfig.toolCards`)                                                                                                                                                                           |
+| `@ayunis/chat/markdown`                                    | `Markdown`, `CodeBlock`, `PiiText`, the PII mask and source citation providers, `resolvePiiTokens`, `SPEECH_TEXT_ATTRIBUTE`                             | Web's Markdown widget renders chat tool cards, notifications, release notes, recordings and diagrams, and its exports resolve PII tokens; Outlook's draft widget shows PII-masked text                                                  |
+| `@ayunis/chat/composer`                                    | `ProcessingGlow`, `ChatDraftStorage`, `createMemoryChatDraftStorage`                                                                                    | Web's form fields show the composer's processing glow; Outlook keeps drafts per email                                                                                                                                                   |
+| `@ayunis/chat/history`                                     | `ChatHistoryEntry`, `RenameThreadDialog`                                                                                                                | Web's chat lists outside the chat (sidebar, workspace and routine chats)                                                                                                                                                                |
+| `@ayunis/chat/model-presentation`                          | Model modes, provider flags, model and mode info cards, tier stars, the fault indicator and the academy notice                                          | Web's model settings, model catalogue, and routine and default-model fields present models as the chat does                                                                                                                             |
+| `@ayunis/chat/new-chat`                                    | `NewChatBackdrop`                                                                                                                                       | Web shows the new chat's backdrop on the page that replaces it without a model                                                                                                                                                          |
+| `@ayunis/chat/notifications`                               | `NotificationTypeIcon`, `formatUnreadCount`                                                                                                             | Web's inbox and sidebar show notifications as the new chat's unread tabs do                                                                                                                                                             |
+| `@ayunis/chat/upload-policy`                               | The accepted file types, size limits and `oversizedDocumentLimit`                                                                                       | Web's file handlers and recording uploads apply the chat's upload policy                                                                                                                                                                |
+| `@ayunis/chat/source-errors`                               | `getSourceProcessingErrorReason`                                                                                                                        | Web's knowledge-base documents and recordings explain a processing failure as the chat does                                                                                                                                             |
+| `@ayunis/chat/workspaces`                                  | `WorkspaceIcon`, the workspace appearance catalogue, `WorkspacePickerMenuWithCreate`                                                                    | Web's workspace pages, dialogs and sidebar show workspaces as the chat does                                                                                                                                                             |
+
+The package exports no slot, render override or composer replacement; hosts
+frame the screens and resolve navigation in `events`.
