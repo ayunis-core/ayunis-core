@@ -82,3 +82,33 @@ jobs:
           name: frontend-dependency-violations
           path: ayunis-core-frontend/dependency-violations.html
           retention-days: 7
+
+  chat:
+    name: Chat package (FSD)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/chat
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Run dependency check
+        run: pnpm run deps:check
+
+      - name: Generate violation report (on failure)
+        if: failure()
+        run: |
+          pnpm exec dependency-cruiser src --config .dependency-cruiser.cjs --output-type err-html > dependency-violations.html || true
+          echo "::error::Chat package FSD violations detected. See artifact for details."
+
+      - name: Upload violation report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: chat-dependency-violations
+          path: packages/chat/dependency-violations.html
+          retention-days: 7

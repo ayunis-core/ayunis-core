@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
-import { AgentRunTimeline } from '@/pages/chat/ui/agent-run-timeline';
+import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations';
 import ReadDocumentWidget from './ReadDocumentWidget';
 
 vi.mock('react-i18next', () => ({
@@ -22,32 +22,18 @@ function readDocumentCall(): ToolUseMessageContent {
 describe('ReadDocumentWidget', () => {
   it('opens the document from the registered read card through the host callback', () => {
     const onOpenArtifact = vi.fn();
+    const ReadCard = chatToolCards.get('read_document')?.render;
+    if (!ReadCard) throw new Error('read_document has no registered card');
     render(
-      <AgentRunTimeline
-        unit={{
-          kind: 'agent-run',
-          key: 'run-read',
-          isStreaming: false,
-          blocks: [
-            {
-              kind: 'rich-tool',
-              key: 'read',
-              steps: [
-                {
-                  kind: 'tool',
-                  key: 'read',
-                  status: 'done',
-                  toolUse: readDocumentCall(),
-                  result: JSON.stringify({
-                    artifactId: 'artifact-11',
-                    title: 'Script 11',
-                    version: 1,
-                  }),
-                },
-              ],
-            },
-          ],
-        }}
+      <ReadCard
+        toolUse={readDocumentCall()}
+        result={JSON.stringify({
+          artifactId: 'artifact-11',
+          title: 'Script 11',
+          version: 1,
+        })}
+        isStreaming={false}
+        index={0}
         onOpenArtifact={onOpenArtifact}
       />,
     );

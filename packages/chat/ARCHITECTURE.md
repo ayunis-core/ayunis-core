@@ -41,8 +41,18 @@ flowchart TB
 
 The dependency direction is one-way: hosts import `@ayunis/chat`; the package
 never imports a host. `ayunis-core-frontend/.dependency-cruiser.cjs` enforces
-that boundary for the Web application and every `apps/*` host. The package
-ESLint configuration rejects surface-named behavior and styling branches.
+that boundary for the Web application and every `apps/*` host. Hosts import
+only the entry points in `package.json` `exports`; the
+[README](./README.md#public-api) justifies each one. The package ESLint
+configuration rejects surface-named behavior and styling branches.
+
+Inside the package, `src` follows the frontend's Feature-Sliced Design:
+`screens` → `widgets` → `features` → `shared`, each slice with `ui/`,
+`model/`, `api/` and `lib/` segments and an `index.ts` as its API for other
+slices. `packages/chat/.dependency-cruiser.cjs` enforces the layer order, the
+slices' `index.ts` boundary and the absence of cycles in the package's
+`deps:check`, which pre-commit and CI run. The
+[README](./README.md#structure) maps the slices.
 
 ## Ownership contract
 
@@ -86,7 +96,7 @@ the document theme through `@ayunis/ui`.
 | New-chat start        | `events.onThreadStarted`, `stopChatStart`               | Open the started chat (timing from `settled`); stop a draft's start on leaving   |
 | First-message handoff | One `ChatRunLifecycle` for `NewChat` and `Conversation` | Share the session lifecycle; never start or stream the first message in the host |
 | Client tools          | `ClientToolDispatch` and the client-tool registry       | Execute host APIs; the package coordinates lifecycle and results                 |
-| Rich cards            | Tool-card registry and `TimelinePresentation`           | Register domain cards and artifact opening behavior                              |
+| Rich cards            | Tool-card registry (`ChatConfig.toolCards`)             | Register domain cards and artifact opening behavior                              |
 | Drafts                | `ChatDraftStorage`                                      | Persist drafts under a principal-, client-, and context-safe key                 |
 
 Web router/AppLayout, TanStack Query ownership, analytics, workspaces,

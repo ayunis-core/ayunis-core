@@ -1196,6 +1196,9 @@ importers:
       '@types/react-syntax-highlighter':
         specifier: ^15.5.13
         version: 15.5.13
+      dependency-cruiser:
+        specifier: ^17.3.8
+        version: 17.4.2
       eslint:
         specifier: ^10.9.1
         version: 10.9.1(jiti@2.7.0)
@@ -1217,9 +1220,6 @@ importers:
       jsdom:
         specifier: ^29.1.1
         version: 29.1.1
-      madge:
-        specifier: ^8.0.0
-        version: 8.0.0(typescript@6.0.3)
       prettier:
         specifier: ^3.9.6
         version: 3.9.6

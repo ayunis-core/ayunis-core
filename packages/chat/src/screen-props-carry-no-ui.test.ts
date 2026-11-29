@@ -1,10 +1,10 @@
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 import { describe, expectTypeOf, it } from 'vitest';
-import type { ChatConfig } from './chat-config';
-import type { ConversationProps } from './chat-conversation-config';
-import type { HistoryProps } from './history';
-import type { NewChatProps } from './new-chat';
-import type { NewChatComposerProps } from './new-chat-composer';
+import type { ChatConfig } from '#/shared/config/chat-config.ts';
+import type { ConversationProps } from '#/shared/config/chat-conversation-config.ts';
+import type { HistoryProps } from '#/screens/history/ui/history.tsx';
+import type { NewChatProps } from '#/screens/new-chat/ui/new-chat.tsx';
+import type { NewChatComposerProps } from '#/screens/new-chat/ui/new-chat-composer.tsx';
 
 /*
  * Config inside the chat carries no UI (AYC-2159): no ReactNode, component or

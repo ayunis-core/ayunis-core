@@ -27,13 +27,13 @@ import {
   NewChat,
   NewChatComposer,
   type ChatConfig,
-} from '@ayunis/chat/surface';
+} from '#/surface.ts';
 import {
   createChatRunLifecycle,
   type ChatRunLifecycle,
   type RunEndpoints,
   type RunMessagePayload,
-} from '@ayunis/chat/runs';
+} from '#/runs.ts';
 import { serveChatBackend, storedChat } from './serve-api';
 
 /*
