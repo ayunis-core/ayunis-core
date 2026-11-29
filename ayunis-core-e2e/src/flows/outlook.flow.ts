@@ -7,6 +7,13 @@ import type {
   OfficeStubReadItem,
   OfficeStubWindow,
 } from '../clients/office-host-stub';
+import {
+  answerOfficeDialog,
+  closeOfficeDialogByUser,
+  officeDialogMessage,
+  requestedOfficeDialogUrl,
+  submitOfficeDialogPasswordLogin,
+} from './office-addin.flow';
 
 const REFRESH_TOKEN_KEY = 'ayunis.outlook.refreshToken';
 
@@ -17,25 +24,12 @@ export async function submitDialogPasswordLogin(
   email: string,
   password: string,
 ): Promise<void> {
-  await dialog.getByTestId('email').fill(email);
-  await dialog.getByTestId('login-continue').click();
-  await dialog.getByTestId('password').fill(password);
-  await dialog.getByTestId('submit').click();
+  await submitOfficeDialogPasswordLogin(dialog, email, password);
 }
 
 /** Waits for the dialog's handoff page and returns what it sent the pane. */
 export async function dialogMessage(dialog: Page): Promise<string> {
-  await dialog.waitForURL(/\/outlook\/dialog\.html/);
-  await expect
-    .poll(() =>
-      dialog.evaluate(
-        () => (window as unknown as OfficeStubWindow).__officeStub.messages.length,
-      ),
-    )
-    .toBe(1);
-  return dialog.evaluate(
-    () => (window as unknown as OfficeStubWindow).__officeStub.messages[0],
-  );
+  return officeDialogMessage(dialog, /\/outlook\/dialog\.html/);
 }
 
 export async function dialogTokens(dialog: Page): Promise<DialogTokens> {
@@ -46,24 +40,15 @@ export async function dialogTokens(dialog: Page): Promise<DialogTokens> {
 
 /** URL the pane asked Office to open as its sign-in dialog. */
 export async function requestedDialogUrl(pane: Page): Promise<string> {
-  const url = () =>
-    pane.evaluate(
-      () => (window as unknown as OfficeStubWindow).__officeStub.dialog?.url,
-    );
-  await expect.poll(url).toBeTruthy();
-  return (await url()) as string;
+  return requestedOfficeDialogUrl(pane);
 }
 
 export async function answerDialog(pane: Page, message: string): Promise<void> {
-  await pane.evaluate((value) => {
-    (window as unknown as OfficeStubWindow).__officeStub.dialog?.send(value);
-  }, message);
+  await answerOfficeDialog(pane, message);
 }
 
 export async function closeDialogByUser(pane: Page): Promise<void> {
-  await pane.evaluate(() => {
-    (window as unknown as OfficeStubWindow).__officeStub.dialog?.closeByUser();
-  });
+  await closeOfficeDialogByUser(pane);
 }
 
 export function storedRefreshToken(pane: Page): Promise<string | null> {
@@ -124,7 +109,9 @@ export async function openLaunchEventRuntime(runtime: Page): Promise<string[]> {
   await runtime.goto('/outlook/events.html');
   const registered = () =>
     runtime.evaluate(() =>
-      (window as unknown as OfficeStubWindow).__officeStub.launchEventHandlers(),
+      (
+        window as unknown as OfficeStubWindow
+      ).__officeStub.launchEventHandlers(),
     );
   await expect.poll(async () => (await registered()).length).toBeGreaterThan(0);
   return registered();

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { OfficeAddinAuthShell } from '@ayunis/office-addin/auth-shell';
 import type { OfficeAddinSession } from '@ayunis/office-addin/session';
 import type { OpenOfficeSignInDialog } from '@ayunis/office-addin/sign-in-dialog';
-import brandFullLight from '@/outlook/assets/brand-full-light.svg';
+import brandFullLight from '@ayunis/office-addin/brand-full-light.svg';
 
 export function TaskPane({
   session,

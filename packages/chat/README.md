@@ -171,8 +171,10 @@ new chat's first message; otherwise the conversation owns one per
 the user navigates away, and `observeRun` for host analytics, authentication
 recovery and translated transport errors. The package remains the only owner
 of run execution, event routing, cancellation, reattach, and first-message
-handoff. Hosts provide the translation resources and import the package styles
-through their Tailwind stylesheet.
+handoff. The package exports compact Office-host translations for narrow
+add-ins; Office hosts compose them with surface-specific overlays. Web keeps
+its richer product-page resources. Every host imports the package styles
+through its Tailwind stylesheet.
 
 Client tools can register an executor, a custom card, or both by tool name.
 The shared lifecycle coordinates execution and routes results to the run.
@@ -231,6 +233,7 @@ package's `test` script in CI.
 | `@ayunis/chat/tool-cards`                                  | `createToolCardRegistry`, `ToolCardProps`, `ToolCardRegistration`                                                                                       | Hosts register their rich tool cards (`ChatConfig.toolCards`)                                                                                                                                                                           |
 | `@ayunis/chat/markdown`                                    | `Markdown`, `CodeBlock`, `PiiText`, the PII mask and source citation providers, `resolvePiiTokens`, `SPEECH_TEXT_ATTRIBUTE`                             | Web's Markdown widget renders chat tool cards, notifications, release notes, recordings and diagrams, and its exports resolve PII tokens; Outlook's draft widget shows PII-masked text                                                  |
 | `@ayunis/chat/composer`                                    | `ProcessingGlow`, `ChatDraftStorage`, `createMemoryChatDraftStorage`                                                                                    | Web's form fields show the composer's processing glow; Outlook keeps drafts per email                                                                                                                                                   |
+| `@ayunis/chat/i18n`                                        | Compact German and English resources for package screens in narrow Office hosts                                                                         | Outlook, Excel, and later Office hosts share the same screen copy and compose only their surface-specific overlays                                                                                                                      |
 | `@ayunis/chat/history`                                     | `ChatHistoryEntry`, `RenameThreadDialog`                                                                                                                | Web's chat lists outside the chat (sidebar, workspace and routine chats)                                                                                                                                                                |
 | `@ayunis/chat/model-presentation`                          | Model modes, provider flags, model and mode info cards, tier stars, the fault indicator and the academy notice                                          | Web's model settings, model catalogue, and routine and default-model fields present models as the chat does                                                                                                                             |
 | `@ayunis/chat/new-chat`                                    | `NewChatBackdrop`                                                                                                                                       | Web shows the new chat's backdrop on the page that replaces it without a model                                                                                                                                                          |

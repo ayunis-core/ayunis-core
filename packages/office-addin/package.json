@@ -6,6 +6,8 @@
   "exports": {
     "./auth": "./src/auth.ts",
     "./auth-shell": "./src/auth-shell.tsx",
+    "./brand-full-light.svg": "./src/brand-full-light.svg",
+    "./greeting": "./src/greeting.ts",
     "./language": "./src/language.ts",
     "./office": "./src/office.ts",
     "./session": "./src/session.ts",

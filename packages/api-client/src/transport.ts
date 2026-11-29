@@ -6,7 +6,7 @@ import axios, {
 interface ApiAuthorization {
   getHeader(): string | Promise<string>;
   refresh?(this: void, rejectedHeader: string): Promise<void>;
-  onFetchUnauthorized?(): void;
+  onUnauthorized?(this: void): void;
 }
 
 interface ApiTransportOptions {
@@ -29,6 +29,7 @@ type AuthorizationRetryConfig = InternalAxiosRequestConfig & {
 function refreshAxiosAuthorization(
   client: AxiosInstance,
   refresh: NonNullable<ApiAuthorization['refresh']>,
+  onUnauthorized: ApiAuthorization['onUnauthorized'],
 ) {
   client.interceptors.response.use(undefined, async (error: unknown) => {
     if (!axios.isAxiosError(error) || error.response?.status !== 401) {
@@ -41,6 +42,7 @@ function refreshAxiosAuthorization(
       config.authorizationRetried ||
       typeof rejected !== 'string'
     ) {
+      onUnauthorized?.();
       throw error;
     }
     await refresh(rejected);
@@ -74,7 +76,7 @@ function createFetch({
       await authorization.refresh(header);
       response = await send(path, init, await authorization.getHeader());
     }
-    if (response.status === 401) authorization.onFetchUnauthorized?.();
+    if (response.status === 401) authorization.onUnauthorized?.();
     return response;
   };
 }
@@ -100,8 +102,13 @@ export function createApiTransport(options: ApiTransportOptions): ApiTransport {
       return config;
     });
   }
-  if (authorization?.refresh)
-    refreshAxiosAuthorization(client, authorization.refresh);
+  if (authorization?.refresh) {
+    refreshAxiosAuthorization(
+      client,
+      authorization.refresh,
+      authorization.onUnauthorized,
+    );
+  }
 
   return { baseUrl, credentials, axios: client, fetch: createFetch(options) };
 }

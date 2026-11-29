@@ -1,16 +1,8 @@
-export type GreetingSet = Record<
-  | 'earlyMorning'
-  | 'morningStart'
-  | 'lateMorning'
-  | 'lunchBreak'
-  | 'earlyAfternoon'
-  | 'lateAfternoon'
-  | 'evening'
-  | 'night',
-  { de: string; en: string }[]
->;
+import type { OfficeGreetingSet } from '@ayunis/office-addin/greeting';
 
-export const emailGreetings: GreetingSet = {
+type EmailGreeting = { de: string; en: string };
+
+export const emailGreetings: OfficeGreetingSet<EmailGreeting> = {
   // 6–8 Uhr
   earlyMorning: [
     {

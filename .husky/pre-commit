@@ -37,9 +37,11 @@ E2E_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^ayunis-core-e2e/.*\.(ts|tsx
 PKG_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^packages/[^/]+/(src|examples)/.*\.(ts|tsx)$' | grep -v '/generated/' || true)
 PKG_DIRS=$(printf "%s\n" "$PKG_TS_STAGED" | sed -E 's#^(packages/[^/]+)/.*#\1#' | sort -u)
 
-# Standalone apps (apps/*): staged TS/TSX files, plus the distinct app dirs touched
+# Standalone apps (apps/*): all staged files select the app checks; ESLint still
+# receives only TS/TSX files.
+APP_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^apps/[^/]+/' || true)
 APP_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^apps/[^/]+/.*\.(ts|tsx)$' || true)
-APP_DIRS=$(printf "%s\n" "$APP_TS_STAGED" | sed -E 's#^(apps/[^/]+)/.*#\1#' | sort -u)
+APP_DIRS=$(printf "%s\n" "$APP_STAGED" | sed -E 's#^(apps/[^/]+)/.*#\1#' | sort -u)
 
 # Complexity gate scope: ALL staged backend, workspace-package and app TS/TSX files. This
 # is intentionally broader than the lint scopes above (which target src/apps/
@@ -280,23 +282,26 @@ run_pkg_checks() {
   printf "%s" "$st" > "$STATUS_FILE"
 }
 
-# ESLint for one standalone app under apps/*. Complexity is owned by the
+# Full checks for one standalone app under apps/*. Complexity is owned by the
 # dedicated `run_complexity` job (same eslint.complexity.config.mjs check as CI).
 run_app_checks() {
   app_dir="$1"; STATUS_FILE="$2"
   app_name=$(basename "$app_dir")
   app_rel=$(printf "%s\n" "$APP_TS_STAGED" | grep -E "^${app_dir}/" | sed "s#^${app_dir}/##")
-  print_section "App ${app_name} • ESLint (staged TS/TSX)"
+  print_section "App ${app_name} • lint, typecheck, build, dependencies"
   printf "%s\n" "$app_rel" | sed 's#^# - #'
-  set +e
+  st=0
   (
     cd "$app_dir" >/dev/null 2>&1
-    printf "%s" "$app_rel" | tr '\n' '\0' \
-      | xargs -0 pnpm exec eslint --format stylish --max-warnings=0 --no-warn-ignored $ESLINT_FIX_ARGS
-  )
-  STATUS=$?
-  set -e
-  printf "%s" "$STATUS" > "$STATUS_FILE"
+    if [ -n "$app_rel" ]; then
+      printf "%s" "$app_rel" | tr '\n' '\0' \
+        | xargs -0 pnpm exec eslint --format stylish --max-warnings=0 --no-warn-ignored $ESLINT_FIX_ARGS
+    fi
+  ) || st=1
+  run_in_dir "$app_dir" pnpm run --if-present typecheck || st=1
+  run_in_dir "$app_dir" pnpm run build || st=1
+  run_in_dir "$app_dir" pnpm run --if-present deps:check || st=1
+  printf "%s" "$st" > "$STATUS_FILE"
 }
 
 run_e2e_checks() {
@@ -454,7 +459,7 @@ fi
 
 # Standalone app checks (apps/*) — one parallel job per touched app
 APP_STATUS_ENTRIES=""
-if [ -n "$APP_TS_STAGED" ]; then
+if [ -n "$APP_STAGED" ]; then
   for app_dir in $APP_DIRS; do
     app_safe=$(printf "%s" "$app_dir" | tr '/' '_')
     app_status_file="$STATUS_DIR/${app_safe}.status"
@@ -602,17 +607,17 @@ if [ -n "$PKG_TS_STAGED" ]; then
     fi
   done
 fi
-if [ -n "$APP_TS_STAGED" ]; then
+if [ -n "$APP_STAGED" ]; then
   for entry in $APP_STATUS_ENTRIES; do
     app_dir=${entry%%:*}
     app_status_file=${entry#*:}
     app_name=$(basename "$app_dir")
     app_status=$(cat "$app_status_file" 2>/dev/null || printf "0")
     if [ "$app_status" -ne 0 ]; then
-      printf "%b\n" "${RED}❌ App ${app_name} ESLint failed${NC}"
+      printf "%b\n" "${RED}❌ App ${app_name} checks failed${NC}"
       FAILED=1
     else
-      printf "%b\n" "${GREEN}✅ App ${app_name} ESLint passed${NC}"
+      printf "%b\n" "${GREEN}✅ App ${app_name} checks passed${NC}"
     fi
   done
 fi

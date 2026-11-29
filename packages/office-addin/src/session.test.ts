@@ -23,9 +23,9 @@ function tokens(n: number) {
   };
 }
 
-function createSession() {
+function createSession(baseUrl = '/api') {
   return createOfficeAddinSession({
-    baseUrl: '/api',
+    baseUrl,
     refreshTokenKey: REFRESH_TOKEN_KEY,
   });
 }
@@ -41,6 +41,23 @@ describe('createOfficeAddinSession', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     fetchMock.mockReset();
+  });
+
+  it('changes generation when a same-user session is replaced', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, user))
+      .mockResolvedValueOnce(json(200))
+      .mockResolvedValueOnce(json(200, user));
+    const session = createSession();
+    const initial = session.generation;
+
+    await session.signIn(tokens(1));
+    const firstSignIn = session.generation;
+    await session.signOut();
+    await session.signIn(tokens(2));
+
+    expect(firstSignIn).toBeGreaterThan(initial);
+    expect(session.generation).toBeGreaterThan(firstSignIn);
   });
 
   it('refreshes an expired access token once and keeps the user signed in', async () => {
@@ -60,6 +77,25 @@ describe('createOfficeAddinSession', () => {
       'Bearer access-2',
     );
     expect(window.localStorage.getItem(REFRESH_TOKEN_KEY)).toBe('refresh-2');
+  });
+
+  it('expires when a generated API request stays unauthorized after refresh', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, user))
+      .mockResolvedValueOnce(json(401))
+      .mockResolvedValueOnce(json(200, tokens(2)))
+      .mockResolvedValueOnce(json(401));
+    const session = createSession('http://localhost/api');
+    const onEnd = vi.fn();
+    session.onEnd(onEnd);
+    await session.signIn(tokens(1));
+
+    await expect(
+      session.transport.axios.get('/threads'),
+    ).rejects.toBeInstanceOf(OfficeAddinSessionExpiredError);
+
+    expect(onEnd).toHaveBeenCalledWith('expired');
+    expect(window.localStorage.getItem(REFRESH_TOKEN_KEY)).toBeNull();
   });
 
   it('keeps a caller header passed as a Headers instance', async () => {

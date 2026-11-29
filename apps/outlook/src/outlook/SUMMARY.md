@@ -10,6 +10,8 @@ The manifest and `/outlook/taskpane.html` URLs stay stable for installed copies.
   session handoff, bearer-session restore/refresh/sign-out, display-language
   mapping, and the signed-out shell. Sign-out and expiry dispose the
   principal's local run state and query cache.
+  Canonical chat translation resources come from `@ayunis/chat`; Outlook adds
+  only the mail-draft and mail-starter translation overlay it owns.
 - `ui/OutlookChatApp.tsx` owns the pane's new-chat, conversation, and history
   views. It supplies a `ChatConfig` with the bearer transport, the `narrow`
   layout, session-owned drafts, client tools and events to `@ayunis/chat`.
