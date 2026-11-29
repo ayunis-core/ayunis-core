@@ -1,23 +1,5 @@
 {
   "chat": {
-    "outlookDraft": {
-      "insert": "Insert into open reply",
-      "replyAll": "Reply all",
-      "reply": "Reply",
-      "status": {
-        "running": "Working in Outlook …",
-        "inserted": "Inserted into your reply",
-        "replaced": "Replaced the previous draft",
-        "saved": "Saved as draft",
-        "failed": {
-          "noItem": "No email is open.",
-          "noComposeItem": "Open a reply in Outlook to insert the draft.",
-          "nothingToSave": "Only an email you are writing can be saved.",
-          "officeFailed": "Outlook could not do this.",
-          "itemChanged": "The open email changed, so this was not done."
-        }
-      }
-    },
     "timeline": {
       "working": "Working…",
       "thoughtProcess": "Thought process",
@@ -153,10 +135,6 @@
   },
   "newChat": {
     "newChat": "New Chat",
-    "embedded": {
-      "prepareReply": "Prepare reply",
-      "summarizeEmail": "Summarize email"
-    },
     "privacyHint": "Only you can see your chats."
   },
   "attachments": {

@@ -1,19 +1,9 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
-import z from 'zod';
-import { SessionHandoffRequestDtoClient } from '@ayunis/api-client/schemas';
+import { createFileRoute } from '@tanstack/react-router';
+import { officeAddinAuth } from './-office-addin-auth';
 
-const searchSchema = z.object({
-  client: z.enum(SessionHandoffRequestDtoClient),
-});
+const auth = officeAddinAuth.outlook;
 
-// The handoff page is a separate document that loads Office.js, which the
-// SPA must not carry, so leave the app with a full page load.
 export const Route = createFileRoute('/(onboarding)/outlook/handoff')({
-  validateSearch: searchSchema,
-  beforeLoad: ({ search }) => {
-    throw redirect({
-      href: `/outlook/dialog.html?client=${search.client}`,
-      reloadDocument: true,
-    });
-  },
+  validateSearch: auth.handoffSearchSchema,
+  beforeLoad: () => auth.redirectToDialog(),
 });

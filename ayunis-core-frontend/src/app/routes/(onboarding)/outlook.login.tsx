@@ -1,13 +1,8 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
-import z from 'zod';
+import { createFileRoute } from '@tanstack/react-router';
 import LoginPage from '@/pages/auth/login';
-import { meQueryOptions } from '@/shared/api/me-query-options';
-import { SessionHandoffRequestDtoClient } from '@ayunis/api-client/schemas';
+import { officeAddinAuth } from './-office-addin-auth';
 
-const searchSchema = z.object({
-  client: z.enum(SessionHandoffRequestDtoClient),
-  prompt: z.literal('login').optional(),
-});
+const auth = officeAddinAuth.outlook;
 
 // Opened by the Outlook add-in in an Office dialog. The regular login runs
 // unchanged; every success path (password, two-factor, SSO) continues to
@@ -15,28 +10,12 @@ const searchSchema = z.object({
 // dialog already holds is handed over at once, unless the pane asked for the
 // form with `prompt=login` (the user wants a different account).
 export const Route = createFileRoute('/(onboarding)/outlook/login')({
-  validateSearch: searchSchema,
-  beforeLoad: async ({ context: { queryClient }, search }) => {
-    if (search.prompt === 'login') return;
-    const user = await queryClient
-      .query({ ...meQueryOptions(), staleTime: 0 })
-      .catch(() => null);
-    if (user) {
-      throw redirect({
-        to: '/outlook/handoff',
-        search: { client: search.client },
-      });
-    }
-  },
+  validateSearch: auth.loginSearchSchema,
+  beforeLoad: ({ context: { queryClient }, search }) =>
+    auth.redirectSignedInUser(queryClient, search.prompt),
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { client } = Route.useSearch();
-  return (
-    <LoginPage
-      redirect={`/outlook/handoff?client=${client}`}
-      showRegisterLink={false}
-    />
-  );
+  return <LoginPage redirect={auth.loginRedirect} showRegisterLink={false} />;
 }

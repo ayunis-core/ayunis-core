@@ -1,0 +1,40 @@
+{
+  "pane": {
+    "description": "Sign in with your Ayunis Core account to use Ayunis Core in Excel.",
+    "loading": "Loading …",
+    "signIn": "Sign in",
+    "signingIn": "Signing in …",
+    "switchAccount": "Use a different account",
+    "dialogClosed": "If you finished signing in in the sign-in window, select Sign in again to connect.",
+    "error": {
+      "signInFailed": "Sign-in failed. Please try again.",
+      "sessionExpired": "Your session has expired. Please sign in again.",
+      "unreachable": "Ayunis Core can't be reached right now. Please try again later.",
+      "hostRequired": "Open Ayunis Core from the add-in in Excel.",
+      "wrongHost": "Open this add-in in Excel to continue.",
+      "unsupportedApi": "This Excel version doesn't support the required workbook APIs. Update Excel for Microsoft 365 and try again.",
+      "unsupportedDialog": "This Excel client can't open the secure sign-in window. Use a supported Excel for Microsoft 365 client.",
+      "officeUnavailable": "Excel couldn't initialize the add-in. Close and reopen the task pane, then try again."
+    }
+  },
+  "dialog": {
+    "connecting": "Connecting to Excel …",
+    "hostRequired": "Close this window and select Sign in in the Ayunis Core add-in in Excel to finish."
+  },
+  "frame": {
+    "newChat": "New chat",
+    "history": "History",
+    "signOut": "Sign out",
+    "workbookTarget": "Target: current workbook",
+    "requestFailed": "The request failed. Try again.",
+    "dismiss": "Dismiss",
+    "chatUnavailable": "Chat is unavailable for this account."
+  },
+  "newChat": {
+    "starters": {
+      "summarize": "Summarize selected data",
+      "categorize": "Categorize table rows",
+      "createTable": "Create a structured table"
+    }
+  }
+}

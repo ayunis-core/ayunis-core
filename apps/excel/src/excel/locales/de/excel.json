@@ -1,0 +1,40 @@
+{
+  "pane": {
+    "description": "Melden Sie sich mit Ihrem Ayunis-Core-Konto an, um Ayunis Core in Excel zu nutzen.",
+    "loading": "Wird geladen …",
+    "signIn": "Anmelden",
+    "signingIn": "Anmeldung läuft …",
+    "switchAccount": "Anderes Konto verwenden",
+    "dialogClosed": "Wenn Sie die Anmeldung im Anmeldefenster abgeschlossen haben, wählen Sie erneut „Anmelden“, um die Verbindung herzustellen.",
+    "error": {
+      "signInFailed": "Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+      "unreachable": "Ayunis Core ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut.",
+      "hostRequired": "Öffnen Sie Ayunis Core über das Add-in in Excel.",
+      "wrongHost": "Öffnen Sie dieses Add-in in Excel, um fortzufahren.",
+      "unsupportedApi": "Diese Excel-Version unterstützt die erforderlichen Arbeitsmappen-APIs nicht. Aktualisieren Sie Excel für Microsoft 365 und versuchen Sie es erneut.",
+      "unsupportedDialog": "Dieser Excel-Client kann das sichere Anmeldefenster nicht öffnen. Verwenden Sie einen unterstützten Excel-für-Microsoft-365-Client.",
+      "officeUnavailable": "Excel konnte das Add-in nicht initialisieren. Schließen und öffnen Sie den Aufgabenbereich und versuchen Sie es erneut."
+    }
+  },
+  "dialog": {
+    "connecting": "Verbindung mit Excel wird hergestellt …",
+    "hostRequired": "Schließen Sie dieses Fenster und wählen Sie im Ayunis-Core-Add-in in Excel „Anmelden“, um die Anmeldung abzuschließen."
+  },
+  "frame": {
+    "newChat": "Neuer Chat",
+    "history": "Verlauf",
+    "signOut": "Abmelden",
+    "workbookTarget": "Ziel: aktuelle Arbeitsmappe",
+    "requestFailed": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
+    "dismiss": "Schließen",
+    "chatUnavailable": "Der Chat ist für dieses Konto nicht verfügbar."
+  },
+  "newChat": {
+    "starters": {
+      "summarize": "Ausgewählte Daten zusammenfassen",
+      "categorize": "Tabellenzeilen kategorisieren",
+      "createTable": "Strukturierte Tabelle erstellen"
+    }
+  }
+}

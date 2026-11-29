@@ -11,6 +11,8 @@ export type OfficeAddinSessionEndReason = 'expired' | 'signedOut';
 
 export interface OfficeAddinSession {
   readonly transport: ApiTransport;
+  /** Changes when the logical signed-in session is replaced or ended. */
+  readonly generation: number;
   signOut(this: void): Promise<void>;
   restore(): Promise<MeResponseDto | null>;
   signIn(tokens: SessionTokensResponseDto): Promise<MeResponseDto>;
@@ -43,6 +45,9 @@ export function createOfficeAddinSession(
   const manager = new OfficeAddinSessionManager(config);
   return {
     transport: manager.transport,
+    get generation() {
+      return manager.generation;
+    },
     restore: () => manager.restore(),
     signIn: (tokens) => manager.signIn(tokens),
     signOut: () => manager.signOut(),
@@ -70,11 +75,15 @@ class OfficeAddinSessionManager {
         getHeader: async () => `Bearer ${await this.currentAccessToken()}`,
         refresh: (header) =>
           this.refreshRejected(header.replace(/^Bearer /, '')),
-        onFetchUnauthorized: () => {
+        onUnauthorized: () => {
           throw this.expire();
         },
       },
     });
+  }
+
+  get generation(): number {
+    return this.signInVersion;
   }
 
   async restore(): Promise<MeResponseDto | null> {

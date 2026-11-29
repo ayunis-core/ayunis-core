@@ -6,10 +6,12 @@ Word, and PowerPoint task panes:
 - Office.js readiness, context access, display language, and dialog capability
 - Office dialog sign-in and same-origin session handoff
 - Cookie-free bearer sessions with serialized refresh and surface-specific
-  refresh-token storage
+  refresh-token storage; the session generation changes when a logical session
+  is replaced so hosts can reset principal-scoped chat state
 - A host-neutral runtime that creates the session and sign-in dialog, configures
   the shared API transport once, and synchronizes the Office display language
 - The canonical Ayunis brand, authentication state machine, and signed-out shell
+- Shared time windows and variant selection for host-owned greetings
 
 Consumers provide their surface client, login path, refresh-token key,
 localized copy, i18n factory, and signed-in application. Workbook, mail,

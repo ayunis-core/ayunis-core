@@ -192,6 +192,7 @@ export const SURFACE_REGISTRY = {
     },
     clientTools: [],
     featureFlag: FeatureFlag.ExcelAddin,
+    webShellPaths: ['/login', '/handoff'],
     framing: {
       documents: Object.values(excelLaunchDocuments),
       originsEnvKey: 'EXCEL_ADDIN_FRAME_ORIGINS',

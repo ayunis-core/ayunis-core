@@ -37,6 +37,10 @@ describe('Excel surface access', () => {
       SurfaceScope.VOICE,
     ]);
     expect(SURFACE_REGISTRY.excel.clientTools).toEqual([]);
+    expect(SURFACE_REGISTRY.excel.webShellPaths).toEqual([
+      '/login',
+      '/handoff',
+    ]);
     expect(SURFACE_REGISTRY.excel.manifest).toEqual({
       route: 'excel/manifest.xml',
       taskPane: 'taskpane.html',

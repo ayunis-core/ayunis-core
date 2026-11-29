@@ -13,6 +13,7 @@
     "./composer": "./src/composer.ts",
     "./composer.css": "./src/widgets/composer/ui/chat-input-glow.css",
     "./history": "./src/history.ts",
+    "./i18n": "./src/i18n.ts",
     "./model-presentation": "./src/model-presentation.ts",
     "./new-chat": "./src/new-chat.ts",
     "./notifications": "./src/notifications.ts",
