@@ -67,7 +67,7 @@ const NAVIGATION_TEST_IDS: Partial<Record<string, string>> = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const { user } = useMe();
   const authorization = useAuthorization();
   // Admins, managers granted a settings-relevant permission (e.g. team
@@ -152,7 +152,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <div className="flex h-12 items-center justify-between w-full p-2">
               <Link to="/" aria-label="Ayunis Core" className="inline-flex">
                 <img
-                  src={theme === 'dark' ? brandFullDark : brandFullLight}
+                  src={
+                    resolvedTheme === 'dark' ? brandFullDark : brandFullLight
+                  }
                   alt="Ayunis Logo"
                   className="w-full max-w-32"
                 />

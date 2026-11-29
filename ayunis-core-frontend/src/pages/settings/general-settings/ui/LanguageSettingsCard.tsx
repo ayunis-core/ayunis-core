@@ -44,6 +44,7 @@ export function LanguageSettingsCard() {
             <SelectTrigger
               id="language-select"
               className="w-full min-w-0 sm:w-[180px]"
+              data-testid="settings-language-select"
             >
               <SelectValue placeholder={t('general.selectLanguage')} />
             </SelectTrigger>
