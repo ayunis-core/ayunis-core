@@ -1,5 +1,8 @@
 import { handOffSessionToExcel } from '../../src/clients/api/session-tokens.client';
-import { stubOfficeHost } from '../../src/clients/office-host-stub';
+import {
+  stubOfficeHost,
+  type OfficeStubWindow,
+} from '../../src/clients/office-host-stub';
 import { config } from '../../src/config';
 import { createUser } from '../../src/factories/user.factory';
 import { expect, test } from '../../src/fixtures/test';
@@ -9,6 +12,7 @@ import {
   requestedOfficeDialogUrl,
   submitOfficeDialogPasswordLogin,
 } from '../../src/flows/office-addin.flow';
+import { sendMessage } from '../../src/flows/chat.flow';
 
 const REFRESH_TOKEN_KEY = 'ayunis.excel.refreshToken';
 const TASK_PANE_URL = new URL('/excel/taskpane.html', config.apiURL).href;
@@ -82,6 +86,65 @@ test('restores an Excel session and renders the package new-chat screen', async 
   await expect(
     page.getByRole('button', { name: 'New chat', exact: true }),
   ).toBeEnabled();
+});
+
+test('reads the selected range, continues the run, and keeps the result after navigation', async ({
+  page,
+  api,
+}) => {
+  await stubOfficeHost(page, {
+    host: 'Excel',
+    excelRange: {
+      address: 'Overview!A1:B2',
+      worksheetName: 'Overview',
+      values: [
+        ['Department', 'Total'],
+        ['Planning', 42],
+      ],
+      formulas: [
+        ['Department', 'Total'],
+        ['Planning', '=SUM(B2:B2)'],
+      ],
+      text: [
+        ['Department', 'Total'],
+        ['Planning', '42'],
+      ],
+      valueTypes: [
+        ['String', 'String'],
+        ['String', 'Double'],
+      ],
+    },
+  });
+  await page.goto(TASK_PANE_URL);
+  const { refreshToken } = await handOffSessionToExcel(api);
+  await page.evaluate(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [REFRESH_TOKEN_KEY, refreshToken] as const,
+  );
+  await page.reload();
+
+  await sendMessage(page, 'Summarize the selected Excel range.');
+  await expect(page.getByTestId('assistant-message').last()).toContainText(
+    'excel-summary::Overview!A1:B2::4 cells',
+  );
+
+  const calls = await page.evaluate(
+    () => (window as unknown as OfficeStubWindow).__officeStub.calls,
+  );
+  expect(calls.map(({ method }) => method)).toEqual([
+    'excel.getSelectedRange',
+    'excel.range.load',
+    'excel.worksheet.load',
+    'excel.sync',
+    'excel.range.load',
+    'excel.sync',
+  ]);
+
+  await page.getByRole('button', { name: 'History' }).click();
+  await page.getByTestId('chat-card').click();
+  await expect(page.getByTestId('assistant-message').last()).toContainText(
+    'excel-summary::Overview!A1:B2::4 cells',
+  );
 });
 
 test('shows an actionable state when the Excel API requirement is missing', async ({

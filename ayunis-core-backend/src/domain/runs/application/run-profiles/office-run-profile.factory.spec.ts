@@ -53,7 +53,8 @@ describe('OfficeRunProfileFactory', () => {
   });
 
   it('builds Excel from the registry-defined capability order', () => {
-    const profile = buildFactory().create('excel', {});
+    const excelAddIn = capability('excelAddIn');
+    const profile = buildFactory().create('excel', { excelAddIn });
 
     expect(profile.id).toBe('excel');
     expect(profile.capabilities).toEqual([
@@ -62,6 +63,7 @@ describe('OfficeRunProfileFactory', () => {
       common.anonymization,
       common.behavior,
       common.legalReferences,
+      excelAddIn,
       common.customInstructions,
       common.internet,
       common.threadSources,

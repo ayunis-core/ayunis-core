@@ -19,6 +19,7 @@ import { UpdateDocumentTool } from 'src/domain/tools/domain/tools/update-documen
 import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spreadsheet-tool.entity';
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
+import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
 
 export function isAcknowledgementOnlyTool(tool: Tool): boolean {
   return (
@@ -50,7 +51,8 @@ export function isExternallyHandledTool(tool: Tool): boolean {
 export function isAwaitingClientResultTool(tool: Tool): boolean {
   return (
     tool instanceof OutlookReadEmailTool ||
-    tool instanceof OutlookReadAttachmentTool
+    tool instanceof OutlookReadAttachmentTool ||
+    tool instanceof ExcelReadRangeTool
   );
 }
 

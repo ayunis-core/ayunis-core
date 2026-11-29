@@ -6,6 +6,7 @@ import {
   type TokenSurfaceId,
 } from 'src/config/surface-registry';
 import { SurfaceScope } from 'src/config/surface-scope';
+import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 
 const excel = 'excel' as TokenSurfaceId;
 
@@ -36,7 +37,9 @@ describe('Excel surface access', () => {
       SurfaceScope.UPLOADS,
       SurfaceScope.VOICE,
     ]);
-    expect(SURFACE_REGISTRY.excel.clientTools).toEqual([]);
+    expect(SURFACE_REGISTRY.excel.clientTools).toEqual([
+      ToolType.EXCEL_READ_RANGE,
+    ]);
     expect(SURFACE_REGISTRY.excel.webShellPaths).toEqual([
       '/login',
       '/handoff',
@@ -47,10 +50,10 @@ describe('Excel surface access', () => {
     });
   });
 
-  it('shares Outlook chat context without Outlook-specific mail tools', () => {
+  it('shares Outlook chat context but replaces the Outlook capability with Excel', () => {
     expect(SURFACE_REGISTRY.excel.run.capabilities).toEqual(
-      SURFACE_REGISTRY.outlook.run.capabilities.filter(
-        (capability) => capability !== 'outlookAddIn',
+      SURFACE_REGISTRY.outlook.run.capabilities.map((capability) =>
+        capability === 'outlookAddIn' ? 'excelAddIn' : capability,
       ),
     );
   });

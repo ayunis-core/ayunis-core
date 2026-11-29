@@ -26,7 +26,8 @@ describe('renderExcelManifest', () => {
     expect(manifest).toContain('xsi:type="TaskPaneApp"');
     expect(manifest).toContain('<Host Name="Workbook"/>');
     expect(manifest).toContain('<Host xsi:type="Workbook">');
-    expect(manifest).toContain('<Set Name="ExcelApi" MinVersion="1.1"/>');
+    expect(manifest).toContain('<Set Name="ExcelApi" MinVersion="1.2"/>');
+    expect(manifest).toContain('<bt:Sets DefaultMinVersion="1.2">');
     expect(manifest).toContain('<Permissions>ReadWriteDocument</Permissions>');
     expect(manifest).toContain('xsi:type="PrimaryCommandSurface"');
     expect(manifest).toContain('xsi:type="ShowTaskpane"');

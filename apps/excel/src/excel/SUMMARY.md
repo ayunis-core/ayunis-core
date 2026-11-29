@@ -12,15 +12,22 @@ synchronization. Its signed-in child remains the Excel application boundary
 and gives `@ayunis/chat` one narrow `ChatConfig`. The package owns all three
 chat screens (`NewChat`, `Conversation`, and `History`), their data access,
 composer, timeline, attachments, citations, speech controls, run lifecycle,
-and presentation. Excel supplies only its time-aware workbook greetings,
-approved starter text, empty typed extension registries, and host events.
-Optional Web features are omitted.
+and presentation. Excel supplies its time-aware workbook greetings, approved
+starter text, one typed `excel__read_range` client-tool registration, and host
+events. Optional Web features are omitted.
 
 `@ayunis/office-addin` owns the canonical brand, authentication state machine,
 and signed-out shell. Excel keeps its host support check outside the shared
 runtime because Office requirement-set policy is host-specific.
-`host/workbook-adapter.ts` owns only the Excel request-context lifetime; later
-issues define bounded reads and guarded deterministic writes above it.
+`host/workbook-adapter.ts` owns only the Excel request-context lifetime and the
+two synchronization stages used by bounded reads: metadata is synchronized and
+validated before cell contents are queued. `features/read-range` owns explicit
+target resolution (selection, named table, A1 range, or values-only used
+range), hidden-sheet and size refusal, cell normalization, and the serialized
+payload ceiling. The pane requires ExcelApi 1.2 because values-only used-range
+reads were introduced there. It reads only in response to the model tool call
+and stores no workbook data outside the normal chat result path. Later issues
+define guarded deterministic writes above the same adapter.
 
 The task pane is independently linted, type-checked, built, tested, and
 dependency-checked. Its dependency rules reject Web and Outlook implementation

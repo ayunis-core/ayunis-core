@@ -168,6 +168,7 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.INTERNET_SEARCH);
       expect(types).toContain(ToolType.WEBSITE_CONTENT);
       expect(types).toContain(ToolType.SEND_EMAIL);
+      expect(types).toContain(ToolType.EXCEL_READ_RANGE);
       expect(types).toContain(ToolType.CREATE_CALENDAR_EVENT);
       expect(types).toContain(ToolType.CREATE_FILE);
       expect(types).toContain(ToolType.CODE_EXECUTION);
@@ -209,7 +210,7 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.SEND_NOTIFICATION);
       expect(types).toContain(ToolType.ADD_ANONYMIZATION_EXCEPTION);
 
-      expect(types).toHaveLength(52);
+      expect(types).toHaveLength(53);
     });
   });
 });

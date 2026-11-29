@@ -71,6 +71,7 @@ import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook
 import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-draft-email-tool.entity';
 import { OutlookMoveEmailToComposerTool } from 'src/domain/tools/domain/tools/outlook/outlook-move-email-to-composer-tool.entity';
 import { OutlookSaveEmailToDraftTool } from 'src/domain/tools/domain/tools/outlook/outlook-save-email-to-draft-tool.entity';
+import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
 
 type ToolCreator = (params: { config?: ToolConfig; context?: unknown }) => Tool;
 
@@ -105,6 +106,7 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
     new OutlookMoveEmailToComposerTool(),
   [ToolType.OUTLOOK_SAVE_EMAIL_TO_DRAFT]: () =>
     new OutlookSaveEmailToDraftTool(),
+  [ToolType.EXCEL_READ_RANGE]: () => new ExcelReadRangeTool(),
   [ToolType.ADD_ANONYMIZATION_EXCEPTION]: () =>
     new AddAnonymizationExceptionTool(),
 };

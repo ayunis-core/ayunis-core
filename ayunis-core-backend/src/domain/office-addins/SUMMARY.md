@@ -11,8 +11,9 @@ Ayunis Core as an Office add-in. Outlook is always available; Excel is behind
 `GET /api/office-addins/excel/manifest.xml` is public, excluded from OpenAPI,
 and returns 404 while the Excel feature flag is off. When enabled it renders an
 add-in-only `TaskPaneApp` manifest for `FRONTEND_BASEURL` with Excel's
-`Workbook` host, ExcelApi 1.1, `ReadWriteDocument`, and one Home-ribbon button
-that opens the existing `/excel/taskpane.html` build.
+`Workbook` host, ExcelApi 1.2, `ReadWriteDocument`, and one Home-ribbon button
+that opens the existing `/excel/taskpane.html` build. ExcelApi 1.2 is the
+minimum for the values-only used-range reads performed by the task pane.
 
 Excel uses its own stable deployment-derived add-in ID namespace, so it can be
 installed beside Outlook and staging can be installed beside production. Its

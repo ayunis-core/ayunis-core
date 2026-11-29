@@ -6,7 +6,8 @@ import {
   withoutTrailingSlashes,
 } from './manifest-xml';
 
-export const EXCEL_MANIFEST_VERSION = '1.0.0';
+export const EXCEL_MANIFEST_VERSION = '1.0.1';
+const EXCEL_API_MIN_VERSION = '1.2';
 
 const ICON_SIZES = [16, 32, 64, 80, 128];
 
@@ -53,7 +54,7 @@ function baseSettings(urls: AddinUrls): string {
 </Hosts>
 <Requirements>
   <Sets>
-    <Set Name="ExcelApi" MinVersion="1.1"/>
+    <Set Name="ExcelApi" MinVersion="${EXCEL_API_MIN_VERSION}"/>
   </Sets>
 </Requirements>
 <DefaultSettings>
@@ -65,7 +66,7 @@ function baseSettings(urls: AddinUrls): string {
 function versionOverrides(urls: AddinUrls): string {
   return `<VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
   <Requirements>
-    <bt:Sets DefaultMinVersion="1.1">
+    <bt:Sets DefaultMinVersion="${EXCEL_API_MIN_VERSION}">
       <bt:Set Name="ExcelApi"/>
     </bt:Sets>
   </Requirements>
