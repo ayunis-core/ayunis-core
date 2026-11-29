@@ -47,16 +47,17 @@ test("a routine paused after three failed runs says so in the inbox and resumes 
   await expect(detail.getByTestId("notification-error-icon")).toBeVisible();
 
   await page.goto("/routines");
-  const card = routineCard(page, name);
-  const enabledSwitch = card.getByTestId("routine-card-enabled");
-  await expect(card.getByTestId("routine-paused")).toBeVisible();
-  await expect(card.getByTestId("routine-next-run")).toHaveCount(0);
+  await routineCard(page, name).getByRole("link").click();
+  const routineDetail = page.getByTestId("routine-detail");
+  const enabledSwitch = page.getByTestId("routine-detail-enabled");
+  await expect(routineDetail.getByTestId("routine-paused")).toBeVisible();
+  await expect(routineDetail.getByTestId("routine-next-run")).toHaveCount(0);
   await expect(enabledSwitch).not.toBeChecked();
 
   await enabledSwitch.click();
 
-  await expect(card.getByTestId("routine-paused")).toHaveCount(0);
-  await expect(card.getByTestId("routine-next-run")).toBeVisible();
+  await expect(routineDetail.getByTestId("routine-paused")).toHaveCount(0);
+  await expect(routineDetail.getByTestId("routine-next-run")).toBeVisible();
   await expect(enabledSwitch).toBeChecked();
   expect(await getRoutine(api, routine.id)).toMatchObject({
     enabled: true,

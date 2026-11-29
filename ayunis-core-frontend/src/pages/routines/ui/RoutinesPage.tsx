@@ -4,9 +4,10 @@ import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayou
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import type { ChatStarterDefaults } from '@/widgets/chat-starter';
-import { useRoutines } from '@/pages/routines/api/useRoutines';
+import { useRoutines } from '@/features/routines';
+import { RoutineListNav } from '@/widgets/routine-list-nav';
+import { CalendarClock } from 'lucide-react';
 import CreateRoutineMenu from './CreateRoutineMenu';
-import RoutineCard from './RoutineCard';
 import RoutinesEmptyState from './RoutinesEmptyState';
 
 interface RoutinesPageProps {
@@ -21,7 +22,7 @@ export default function RoutinesPage({
 
   if (!isLoading && routines.length === 0) {
     return (
-      <AppLayout>
+      <AppLayout secondaryNav={<RoutineListNav />}>
         <FullScreenMessageLayout
           header={
             <ContentAreaHeader breadcrumbs={[{ label: t('page.title') }]} />
@@ -34,7 +35,7 @@ export default function RoutinesPage({
   }
 
   return (
-    <AppLayout>
+    <AppLayout secondaryNav={<RoutineListNav />}>
       <ContentAreaLayout
         contentHeader={
           <ContentAreaHeader
@@ -43,10 +44,13 @@ export default function RoutinesPage({
           />
         }
         contentArea={
-          <div className="space-y-3" data-testid="routines-list">
-            {routines.map((routine) => (
-              <RoutineCard key={routine.id} routine={routine} />
-            ))}
+          // The list is the routines sub-menu next to the rail.
+          <div
+            className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground"
+            data-testid="routines-no-selection"
+          >
+            <CalendarClock className="size-6" aria-hidden />
+            {t('page.noSelection')}
           </div>
         }
       />

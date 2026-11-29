@@ -7,6 +7,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
+import { RecordingListNav } from '@/widgets/recording-list-nav';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import { useMyPermissions } from '@/features/permissions';
@@ -100,7 +101,7 @@ export function RecordingPage({
     });
 
   return (
-    <AppLayout>
+    <AppLayout secondaryNav={<RecordingListNav />}>
       <ContentAreaLayout
         fillHeight
         contentHeader={

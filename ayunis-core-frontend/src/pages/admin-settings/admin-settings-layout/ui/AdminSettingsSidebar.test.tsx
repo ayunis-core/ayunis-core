@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SidebarMenuGroup } from '@/widgets/settings-sidebar/ui/SettingsSidebarWidget';
+import type { SettingsNavGroup } from '@/widgets/settings-nav';
 import { AdminSettingsSidebar } from './AdminSettingsSidebar';
 
 const state = vi.hoisted(() => ({ isAdmin: true, hasBudget: true }));
@@ -19,8 +19,8 @@ vi.mock('@/features/permissions', () => ({
   allowedSettingsSections: () =>
     state.isAdmin ? ['/admin-settings'] : ['/admin-settings/teams'],
 }));
-vi.mock('@/widgets/settings-sidebar/ui/SettingsSidebarWidget', () => ({
-  SettingsSidebarWidget: ({ groups }: { groups: SidebarMenuGroup[] }) => (
+vi.mock('@/widgets/settings-nav', () => ({
+  SettingsNav: ({ groups }: { groups: SettingsNavGroup[] }) => (
     <nav>
       {groups.flatMap((group) =>
         group.items.map((item) => (

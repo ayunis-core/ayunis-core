@@ -28,7 +28,7 @@ export default function SuperAdminSettingsLayout({
   );
 
   return (
-    <AppLayout sidebar={<SuperAdminSettingsSidebar />}>
+    <AppLayout secondaryNav={<SuperAdminSettingsSidebar />}>
       <ContentAreaLayout contentHeader={contentHeader} contentArea={children} />
     </AppLayout>
   );

@@ -1,8 +1,6 @@
 {
   "layout": {
     "title": "Super Admin Settings",
-    "goBack": "Go Back",
-    "returnToMainApp": "Return to main app",
     "settings": "Settings",
     "orgs": "Organizations",
     "users": "Users",

@@ -22,6 +22,7 @@ import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdventCalendarRouteImport } from './routes/_authenticated/advent-calendar'
 import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/inbox'
 import { Route as AuthenticatedInstallRouteImport } from './routes/_authenticated/install'
+import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
 import { Route as AuthenticatedSuperAdminSettingsRouteImport } from './routes/_authenticated/super-admin-settings'
 import { Route as onboardingAccountActivateRouteImport } from './routes/(onboarding)/account.activate'
 import { Route as onboardingExcelHandoffRouteImport } from './routes/(onboarding)/excel.handoff'
@@ -165,6 +166,12 @@ const AuthenticatedInstallRoute = AuthenticatedInstallRouteImport.update({
   path: '/install',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedMarketplaceRoute =
+  AuthenticatedMarketplaceRouteImport.update({
+    id: '/marketplace',
+    path: '/marketplace',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSuperAdminSettingsRoute =
   AuthenticatedSuperAdminSettingsRouteImport.update({
     id: '/super-admin-settings',
@@ -625,6 +632,7 @@ export interface FileRoutesByFullPath {
   '/advent-calendar': typeof AuthenticatedAdventCalendarRoute
   '/inbox': typeof AuthenticatedInboxRouteWithChildren
   '/install': typeof AuthenticatedInstallRoute
+  '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/super-admin-settings': typeof AuthenticatedSuperAdminSettingsRouteWithChildren
   '/account/activate': typeof onboardingAccountActivateRoute
   '/excel/handoff': typeof onboardingExcelHandoffRoute
@@ -713,6 +721,7 @@ export interface FileRoutesByTo {
   '/two-factor': typeof onboardingTwoFactorRoute
   '/advent-calendar': typeof AuthenticatedAdventCalendarRoute
   '/install': typeof AuthenticatedInstallRoute
+  '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/account/activate': typeof onboardingAccountActivateRoute
   '/excel/handoff': typeof onboardingExcelHandoffRoute
   '/excel/login': typeof onboardingExcelLoginRoute
@@ -804,6 +813,7 @@ export interface FileRoutesById {
   '/_authenticated/advent-calendar': typeof AuthenticatedAdventCalendarRoute
   '/_authenticated/inbox': typeof AuthenticatedInboxRouteWithChildren
   '/_authenticated/install': typeof AuthenticatedInstallRoute
+  '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRoute
   '/_authenticated/super-admin-settings': typeof AuthenticatedSuperAdminSettingsRouteWithChildren
   '/(onboarding)/account/activate': typeof onboardingAccountActivateRoute
   '/(onboarding)/excel/handoff': typeof onboardingExcelHandoffRoute
@@ -896,6 +906,7 @@ export interface FileRouteTypes {
     | '/advent-calendar'
     | '/inbox'
     | '/install'
+    | '/marketplace'
     | '/super-admin-settings'
     | '/account/activate'
     | '/excel/handoff'
@@ -984,6 +995,7 @@ export interface FileRouteTypes {
     | '/two-factor'
     | '/advent-calendar'
     | '/install'
+    | '/marketplace'
     | '/account/activate'
     | '/excel/handoff'
     | '/excel/login'
@@ -1074,6 +1086,7 @@ export interface FileRouteTypes {
     | '/_authenticated/advent-calendar'
     | '/_authenticated/inbox'
     | '/_authenticated/install'
+    | '/_authenticated/marketplace'
     | '/_authenticated/super-admin-settings'
     | '/(onboarding)/account/activate'
     | '/(onboarding)/excel/handoff'
@@ -1265,6 +1278,13 @@ declare module '@tanstack/react-router' {
       path: '/install'
       fullPath: '/install'
       preLoaderRoute: typeof AuthenticatedInstallRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/marketplace': {
+      id: '/_authenticated/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof AuthenticatedMarketplaceRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/super-admin-settings': {
@@ -1941,6 +1961,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdventCalendarRoute: typeof AuthenticatedAdventCalendarRoute
   AuthenticatedInboxRoute: typeof AuthenticatedInboxRouteWithChildren
   AuthenticatedInstallRoute: typeof AuthenticatedInstallRoute
+  AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRoute
   AuthenticatedSuperAdminSettingsRoute: typeof AuthenticatedSuperAdminSettingsRouteWithChildren
   AuthenticatedAcademyChapterIdRoute: typeof AuthenticatedAcademyChapterIdRoute
   AuthenticatedChatsThreadIdRoute: typeof AuthenticatedChatsThreadIdRoute
@@ -1978,6 +1999,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdventCalendarRoute: AuthenticatedAdventCalendarRoute,
   AuthenticatedInboxRoute: AuthenticatedInboxRouteWithChildren,
   AuthenticatedInstallRoute: AuthenticatedInstallRoute,
+  AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRoute,
   AuthenticatedSuperAdminSettingsRoute:
     AuthenticatedSuperAdminSettingsRouteWithChildren,
   AuthenticatedAcademyChapterIdRoute: AuthenticatedAcademyChapterIdRoute,

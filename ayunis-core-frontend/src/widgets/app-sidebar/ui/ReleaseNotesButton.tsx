@@ -1,12 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Megaphone } from 'lucide-react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { SidebarMenuButton } from '@ayunis/ui/components/sidebar';
+import { cn } from '@ayunis/ui/lib/cn';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@ayunis/ui/components/tooltip';
 import { useReleaseNotes } from '@/features/useReleaseNotes';
 import { useFeatureToggles } from '@/features/feature-toggles';
 import { useUnreadReleaseNoteCount } from '@/features/release-notes';
 import config from '@/shared/config';
+import {
+  railActiveClass,
+  railBadgeClass,
+  railLinkClass,
+} from '@/widgets/app-sidebar/lib/rail-styles';
 
 /**
  * With release notes on, the megaphone opens the product updates page; with
@@ -15,47 +25,59 @@ import config from '@/shared/config';
  */
 export function ReleaseNotesButton() {
   const { toggles } = useFeatureToggles();
-  if (toggles?.releaseNotesEnabled) return <ProductUpdatesBell />;
+  if (toggles?.releaseNotesEnabled) {
+    return <ProductUpdatesBell />;
+  }
   if (toggles?.routinesEnabled !== false || !config.features.announcableOrgId) {
     return null;
   }
   return <AnnouncableReleaseNotesButton />;
 }
 
+function ButtonFrame({
+  label,
+  isActive = false,
+  children,
+}: Readonly<{ label: string; isActive?: boolean; children: ReactElement }>) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        asChild
+        className={cn(railLinkClass, isActive && railActiveClass)}
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function ProductUpdatesBell() {
   const { t } = useTranslation('release-notes');
   const location = useLocation();
   const { unreadCount } = useUnreadReleaseNoteCount();
+  const label = t('bell.label');
 
   return (
-    <SidebarMenuButton
-      asChild
-      className="relative size-8 flex-shrink-0"
-      size="sm"
-      isActive={location.pathname.startsWith('/news')}
-    >
-      <Link
-        to="/news"
-        aria-label={t('bell.label')}
-        title={t('bell.label')}
-        data-testid="sidebar-product-updates"
-      >
-        <Megaphone className="size-4" />
+    <ButtonFrame label={label} isActive={location.pathname.startsWith('/news')}>
+      <Link to="/news" aria-label={label} data-testid="sidebar-product-updates">
+        <Megaphone />
         {unreadCount > 0 && (
           <span
-            className="absolute top-1 right-1 size-2 rounded-full bg-brand"
+            className={cn(railBadgeClass, 'bg-brand')}
             role="img"
             aria-label={t('bell.unread')}
             data-testid="sidebar-product-updates-unread"
           />
         )}
       </Link>
-    </SidebarMenuButton>
+    </ButtonFrame>
   );
 }
 
 function AnnouncableReleaseNotesButton() {
   useReleaseNotes();
+  const { t } = useTranslation('release-notes');
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [hasNewReleaseNotes, setHasNewReleaseNotes] = useState(false);
@@ -75,17 +97,13 @@ function AnnouncableReleaseNotesButton() {
   }, []);
 
   return (
-    <SidebarMenuButton
-      asChild
-      className="relative size-8 flex-shrink-0"
-      size="sm"
-    >
-      <button ref={buttonRef} id="updates-button">
-        <Megaphone className="size-4" />
+    <ButtonFrame label={t('bell.label')}>
+      <button ref={buttonRef} id="updates-button" aria-label={t('bell.label')}>
+        <Megaphone />
         {hasNewReleaseNotes && (
-          <span className="absolute top-1 right-1 size-2 rounded-full bg-red-500" />
+          <span className={cn(railBadgeClass, 'bg-red-500')} />
         )}
       </button>
-    </SidebarMenuButton>
+    </ButtonFrame>
   );
 }

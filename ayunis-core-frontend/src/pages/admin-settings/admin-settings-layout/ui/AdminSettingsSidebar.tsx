@@ -16,10 +16,7 @@ import {
   Landmark,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import {
-  SettingsSidebarWidget,
-  type SidebarMenuGroup,
-} from '@/widgets/settings-sidebar/ui/SettingsSidebarWidget';
+import { SettingsNav, type SettingsNavGroup } from '@/widgets/settings-nav';
 import { useIsAcademyAddonActive } from '@/features/academy';
 import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import { useHasCreditBudget } from '@/features/credit-limits';
@@ -31,6 +28,7 @@ import {
 
 export function AdminSettingsSidebar() {
   const { t } = useTranslation('admin-settings-layout');
+  const { t: tCommon } = useTranslation('common');
   const academyAddonActive = useIsAcademyAddonActive();
   const isOparlEnabled = useIsFeatureEnabled('oparlEnabled');
   const authorization = useAuthorization();
@@ -41,7 +39,7 @@ export function AdminSettingsSidebar() {
   const canSee = (to: string) =>
     allowedSections.some((path) => to.startsWith(path));
 
-  const groups: SidebarMenuGroup[] = [
+  const groups: SettingsNavGroup[] = [
     {
       labelKey: 'groups.membersAccess',
       items: [
@@ -160,7 +158,8 @@ export function AdminSettingsSidebar() {
     .filter((group) => group.items.length > 0);
 
   return (
-    <SettingsSidebarWidget
+    <SettingsNav
+      title={tCommon('sidebar.adminSettings')}
       translationNamespace="admin-settings-layout"
       groups={visibleGroups}
     />

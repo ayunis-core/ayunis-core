@@ -2963,6 +2963,9 @@ export interface ModelResponseDto {
   isReasoning: boolean;
 }
 
+/**
+ * Why processing failed; the client localizes it
+ */
 export type SourceProcessingErrorCode = typeof SourceProcessingErrorCode[keyof typeof SourceProcessingErrorCode];
 
 

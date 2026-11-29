@@ -1,6 +1,7 @@
 {
   "page": {
-    "title": "Routines"
+    "title": "Routines",
+    "noSelection": "Select a routine to open it."
   },
   "createMenu": {
     "button": "New routine",
