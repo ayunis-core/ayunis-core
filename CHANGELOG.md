@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.88.0](https://github.com/ayunis-core/ayunis-core/compare/v2.87.0...v2.88.0) (2026-11-29)
+
+
+### Features
+
+* **advent-calendar:** add advent calendar page and sidebar entry (AYC-2155) ([#2591](https://github.com/ayunis-core/ayunis-core/issues/2591)) ([90009f7](https://github.com/ayunis-core/ayunis-core/commit/90009f7f801e365f5e60311c969404ed46bfe55a))
+* **advent-calendar:** add snow, lights, countdowns and sparkles (AYC-2156) ([#2593](https://github.com/ayunis-core/ayunis-core/issues/2593)) ([ff0a20f](https://github.com/ayunis-core/ayunis-core/commit/ff0a20f9ee46bed7b0c9ea9af6c3b034b5c8d7dc))
+* **advent-calendar:** add today's door card to the new chat page (AYC-2157) ([#2592](https://github.com/ayunis-core/ayunis-core/issues/2592)) ([3d80e48](https://github.com/ayunis-core/ayunis-core/commit/3d80e4868e8d11b53558f882423b70889d1b6ed7))
+* **chat:** render every chat surface from one ChatConfig (AYC-2169) ([#2603](https://github.com/ayunis-core/ayunis-core/issues/2603)) ([def5424](https://github.com/ayunis-core/ayunis-core/commit/def5424c654ecc46fb4465f6263ff21743207f87))
+* **settings:** add system option to the colour mode (AYC-2183) ([#2605](https://github.com/ayunis-core/ayunis-core/issues/2605)) ([6f3e482](https://github.com/ayunis-core/ayunis-core/commit/6f3e482bf4d55ded2c48abe2cb6c9c76ff9e5ba4))
+
+
+### Code Refactoring
+
+* **chat:** structure the chat package like the frontend (AYC-2182) ([#2606](https://github.com/ayunis-core/ayunis-core/issues/2606)) ([6685de9](https://github.com/ayunis-core/ayunis-core/commit/6685de91950e165ac1673f40cd4aad4dd316df82))
+
 ## [2.87.0](https://github.com/ayunis-core/ayunis-core/compare/v2.86.0...v2.87.0) (2026-11-27)
 
 
