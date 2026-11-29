@@ -5,9 +5,9 @@ import {
   NotificationInvalidError,
   NotificationLimitReachedError,
 } from 'src/domain/notifications/application/notifications.errors';
-import { CreateNotificationCommand } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.command';
-import { CreateNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.use-case';
-import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import { NotifyUserCommand } from 'src/domain/notifications/application/use-cases/notify-user/notify-user.command';
+import { NotifyUserUseCase } from 'src/domain/notifications/application/use-cases/notify-user/notify-user.use-case';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
@@ -32,7 +32,7 @@ export class SendNotificationToolHandler extends ToolExecutionHandler {
   private readonly logger = new Logger(SendNotificationToolHandler.name);
 
   constructor(
-    private readonly createNotificationUseCase: CreateNotificationUseCase,
+    private readonly notifyUserUseCase: NotifyUserUseCase,
     private readonly contextService: ContextService,
   ) {
     super();
@@ -50,18 +50,21 @@ export class SendNotificationToolHandler extends ToolExecutionHandler {
     );
     const { headline, subheadline, body } = this.validateInput(tool, input);
     const { userId } = getRequiredUserContext(this.contextService);
-    const notification = await this.createNotificationUseCase
+    const notification = await this.notifyUserUseCase
       .execute(
-        new CreateNotificationCommand({
+        new NotifyUserCommand({
           userId,
           orgId: context.orgId,
-          type: NotificationType.ROUTINE,
+          subject: {
+            kind: NotificationSubject.ROUTINE,
+            routineId: tool.origin.routineId,
+            routineThreadId: context.threadId,
+            failed: false,
+            limitPerRun: SEND_NOTIFICATION_LIMIT_PER_RUN,
+          },
           headline,
           subheadline,
           body,
-          routineId: tool.origin.routineId,
-          routineThreadId: context.threadId,
-          limitPerRoutineThread: SEND_NOTIFICATION_LIMIT_PER_RUN,
         }),
       )
       .catch((error: unknown) => {

@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { Paginated } from 'src/common/pagination/paginated.entity';
-import type { Notification } from 'src/domain/notifications/domain/notification.entity';
+import {
+  type Notification,
+  RoutineNotification,
+  WorkspaceNotification,
+} from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationMedia } from 'src/domain/notifications/domain/notification-media';
 import { isNotificationVideo } from 'src/domain/notifications/domain/notification-media';
 import type {
@@ -19,11 +23,27 @@ export class NotificationDtoMapper {
       subheadline: notification.subheadline,
       body: notification.body,
       media: notification.media && this.toMediaDto(notification.media),
-      routineId: notification.routineId,
-      routineThreadId: notification.routineThreadId,
-      workspaceId: notification.workspaceId,
+      ...this.toLinksDto(notification),
       readAt: notification.readAt,
       createdAt: notification.createdAt,
+    };
+  }
+
+  /** The API stays flat: links a notification's subject lacks are null. */
+  private toLinksDto(
+    notification: Notification,
+  ): Pick<
+    NotificationResponseDto,
+    'routineId' | 'routineThreadId' | 'workspaceId'
+  > {
+    const routine = notification instanceof RoutineNotification;
+    return {
+      routineId: routine ? notification.routineId : null,
+      routineThreadId: routine ? notification.routineThreadId : null,
+      workspaceId:
+        notification instanceof WorkspaceNotification
+          ? notification.workspaceId
+          : null,
     };
   }
 

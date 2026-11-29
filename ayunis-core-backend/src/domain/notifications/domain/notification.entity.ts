@@ -1,57 +1,99 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import type { NotificationMedia } from './notification-media';
-import type { NotificationType } from './notification-type.enum';
+import { NotificationSubject } from './notification-subject.enum';
+import { NotificationType } from './notification-type.enum';
+
+interface NotificationParams {
+  id?: UUID;
+  userId: UUID;
+  orgId: UUID;
+  headline: string;
+  subheadline?: string | null;
+  body: string;
+  media?: NotificationMedia | null;
+  readAt?: Date | null;
+  createdAt?: Date;
+}
 
 /**
- * A message in a user's inbox. The origin links are dropped, not the
- * notification, when the routine or its thread is deleted; deleting the
- * workspace deletes the notification.
+ * A message in a user's inbox. Subclasses add what it links to: the
+ * `subject` says which one, the `type` is the inbox category.
  */
-export class Notification {
+export abstract class Notification {
   readonly id: UUID;
   /** The recipient; only they can read the notification. */
   readonly userId: UUID;
   readonly orgId: UUID;
+  readonly subject: NotificationSubject;
   readonly type: NotificationType;
   readonly headline: string;
   readonly subheadline: string | null;
   /** Markdown; may contain links. */
   readonly body: string;
   readonly media: NotificationMedia | null;
-  readonly routineId: UUID | null;
-  readonly routineThreadId: UUID | null;
-  readonly workspaceId: UUID | null;
   readonly readAt: Date | null;
   readonly createdAt: Date;
 
-  constructor(params: {
-    id?: UUID;
-    userId: UUID;
-    orgId: UUID;
-    type: NotificationType;
-    headline: string;
-    subheadline?: string | null;
-    body: string;
-    media?: NotificationMedia | null;
-    routineId?: UUID | null;
-    routineThreadId?: UUID | null;
-    workspaceId?: UUID | null;
-    readAt?: Date | null;
-    createdAt?: Date;
-  }) {
+  protected constructor(
+    params: NotificationParams & {
+      subject: NotificationSubject;
+      type: NotificationType;
+    },
+  ) {
     this.id = params.id ?? randomUUID();
     this.userId = params.userId;
     this.orgId = params.orgId;
+    this.subject = params.subject;
     this.type = params.type;
     this.headline = params.headline;
     this.subheadline = params.subheadline ?? null;
     this.body = params.body;
     this.media = params.media ?? null;
-    this.routineId = params.routineId ?? null;
-    this.routineThreadId = params.routineThreadId ?? null;
-    this.workspaceId = params.workspaceId ?? null;
     this.readAt = params.readAt ?? null;
     this.createdAt = params.createdAt ?? new Date();
+  }
+}
+
+export type RoutineNotificationType =
+  NotificationType.ROUTINE | NotificationType.ROUTINE_ERROR;
+
+/**
+ * Posted by or about a routine run. Deleting the routine or its thread keeps
+ * the notification and drops only that link.
+ */
+export class RoutineNotification extends Notification {
+  declare readonly type: RoutineNotificationType;
+  readonly routineId: UUID | null;
+  readonly routineThreadId: UUID | null;
+
+  constructor(
+    params: NotificationParams & {
+      type: RoutineNotificationType;
+      routineId: UUID | null;
+      routineThreadId?: UUID | null;
+    },
+  ) {
+    super({ ...params, subject: NotificationSubject.ROUTINE });
+    this.routineId = params.routineId;
+    this.routineThreadId = params.routineThreadId ?? null;
+  }
+}
+
+/**
+ * Tells a user about a change to a workspace, such as being added to it.
+ * Deleting the workspace deletes the notification.
+ */
+export class WorkspaceNotification extends Notification {
+  declare readonly type: NotificationType.ORGANIZATION;
+  readonly workspaceId: UUID;
+
+  constructor(params: NotificationParams & { workspaceId: UUID }) {
+    super({
+      ...params,
+      subject: NotificationSubject.WORKSPACE,
+      type: NotificationType.ORGANIZATION,
+    });
+    this.workspaceId = params.workspaceId;
   }
 }
