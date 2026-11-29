@@ -6,6 +6,7 @@ import {
 } from '@/widgets/onboarding';
 import { WelcomeVideoDialog } from '@/widgets/welcome-video-dialog';
 import { ReleaseNoteAnnouncementDialog } from '@/widgets/release-note-announcement';
+import { ReleaseKeynote } from '@/widgets/release-keynote';
 
 export default function AuthenticatedLayout() {
   return (
@@ -22,6 +23,7 @@ function Onboarding() {
     <>
       <OnboardingReturnButton />
       <WelcomeVideoDialog />
+      <ReleaseKeynote />
       <ReleaseNoteAnnouncementDialog />
     </>
   );

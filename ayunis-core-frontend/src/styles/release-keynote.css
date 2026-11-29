@@ -1,0 +1,93 @@
+/*
+ * Release keynote surfaces: a white card (text always sits on white) inside a
+ * thick glass frame, over the app dimmed and frosted behind it. The card is
+ * light in both themes (`theme-core` restores the light tokens inside it);
+ * only the frame and the dimming follow the theme.
+ */
+:root {
+  --keynote-paper: oklch(1 0 0);
+  --keynote-veil: oklch(0.18 0.01 60 / 0.45);
+}
+
+.dark {
+  --keynote-veil: oklch(0.08 0.005 60 / 0.6);
+}
+
+.release-keynote-card {
+  --keynote-h: min(48rem, calc(100dvh - 5rem));
+  height: var(--keynote-h);
+  color-scheme: light;
+}
+
+/*
+ * The keynote dims and frosts the app itself (see KeynotePlayer), so the
+ * shared dialog overlay must stay out of the way.
+ */
+[data-slot='dialog-overlay']:has(+ [data-release-keynote]) {
+  background: transparent;
+}
+
+/*
+ * A violet light on the glass frame that turns towards the pointer (see
+ * usePointerGlow): a crisp edge on the frame and a soft halo around it. It
+ * rests at the top right until the pointer moves.
+ */
+@property --keynote-glow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 110deg;
+}
+
+.release-keynote-ring,
+.release-keynote-halo {
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--keynote-glow-angle),
+    transparent 0deg,
+    transparent 170deg,
+    color-mix(in oklab, var(--brand) 70%, transparent) 240deg,
+    color-mix(in oklab, var(--brand) 60%, white) 295deg,
+    color-mix(in oklab, var(--brand) 70%, transparent) 335deg,
+    transparent 360deg
+  );
+  transition: --keynote-glow-angle 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.release-keynote-ring {
+  inset: -2px;
+  padding: 2px;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.release-keynote-halo {
+  inset: -10px;
+  filter: blur(26px);
+  opacity: 1;
+}
+
+/*
+ * Headlines catch the same light: a gradient aimed where the light is on the
+ * frame, so the side facing it turns violet.
+ */
+.release-keynote-headline {
+  background-image: linear-gradient(
+    calc(var(--keynote-glow-angle) + 295deg),
+    var(--foreground) 35%,
+    color-mix(in oklab, var(--brand) 80%, var(--foreground)) 100%
+  );
+  background-clip: text;
+  color: transparent;
+  transition: --keynote-glow-angle 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .release-keynote-ring,
+  .release-keynote-halo,
+  .release-keynote-headline {
+    transition: none;
+  }
+}

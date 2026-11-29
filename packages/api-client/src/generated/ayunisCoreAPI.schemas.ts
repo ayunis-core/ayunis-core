@@ -31,6 +31,8 @@ export interface FeatureTogglesResponseDto {
   connectorsEnabled: boolean;
   /** Council information systems (OParl) are mirrored and managed by super admins */
   oparlEnabled: boolean;
+  /** Releases are presented to existing users in a full-screen keynote */
+  releaseKeynotesEnabled: boolean;
 }
 
 export interface CreateOrgRequestDto {
@@ -8085,6 +8087,13 @@ export interface SuperAdminAdventCalendarResponseDto {
   enabled: boolean;
   /** All 24 doors by day, with their full content */
   doors: SuperAdminAdventCalendarDoorResponseDto[];
+}
+
+export interface ReleaseKeynoteStateResponseDto {
+  /** When the current user was created; keynotes published before are not shown to them */
+  joinedAt: string;
+  /** Keys of the keynotes the current user has seen or skipped */
+  seenKeys: string[];
 }
 
 export type SuperAdminOrgsControllerGetAllOrgsParams = {

@@ -163,6 +163,8 @@
   "/recordings/{id}/transcript",
   "/recordings/{id}/uploads",
   "/recordings/{id}/uploads/{uploadId}/complete",
+  "/release-keynotes/state",
+  "/release-keynotes/{key}/seen",
   "/release-notes",
   "/release-notes/instant-open",
   "/release-notes/read-all",

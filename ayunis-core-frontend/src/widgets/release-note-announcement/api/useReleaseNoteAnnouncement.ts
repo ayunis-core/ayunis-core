@@ -6,6 +6,7 @@ import {
 } from '@ayunis/api-client/endpoints';
 import type { ReleaseNoteResponseDto } from '@ayunis/api-client/schemas';
 import { useIsFeatureEnabled } from '@/features/feature-toggles';
+import { useKeynoteSession } from '@/widgets/release-keynote';
 import {
   loadChatStarterDefaults,
   type ChatStarterDefaults,
@@ -30,12 +31,16 @@ export function useReleaseNoteAnnouncement(): ReleaseNoteAnnouncement | null {
   const welcomeVideoSeen = onboarding
     ? Boolean(onboarding.welcomeVideoSeenAt)
     : onboardingFailed;
+  // A keynote played this session is reveal enough; wait until that is decided.
+  const keynotesEnabled = useIsFeatureEnabled('releaseKeynotesEnabled');
+  const { status: keynoteStatus } = useKeynoteSession();
+  const keynoteDecided = !keynotesEnabled || keynoteStatus === 'none';
   const queryKey = getReleaseNotesControllerFindInstantOpenQueryKey();
 
   const { data } = useReleaseNotesControllerFindInstantOpen({
     query: {
       queryKey,
-      enabled: enabled && welcomeVideoSeen,
+      enabled: enabled && welcomeVideoSeen && keynoteDecided,
       staleTime: Infinity,
       refetchOnWindowFocus: false,
     },

@@ -110,6 +110,8 @@ import enGettingStarted from './shared/locales/en/getting-started.json';
 import deGettingStarted from './shared/locales/de/getting-started.json';
 import enWelcomeVideo from './shared/locales/en/welcome-video.json';
 import deWelcomeVideo from './shared/locales/de/welcome-video.json';
+import enReleaseKeynotes from './shared/locales/en/release-keynotes.json';
+import deReleaseKeynotes from './shared/locales/de/release-keynotes.json';
 
 const resources = {
   en: {
@@ -166,6 +168,7 @@ const resources = {
     'admin-settings-instructions': enAdminSettingsInstructions,
     'getting-started': enGettingStarted,
     'welcome-video': enWelcomeVideo,
+    'release-keynotes': enReleaseKeynotes,
   },
   de: {
     auth: deAuth,
@@ -221,6 +224,7 @@ const resources = {
     'admin-settings-instructions': deAdminSettingsInstructions,
     'getting-started': deGettingStarted,
     'welcome-video': deWelcomeVideo,
+    'release-keynotes': deReleaseKeynotes,
   },
 };
 

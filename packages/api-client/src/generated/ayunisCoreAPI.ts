@@ -220,6 +220,7 @@ import type {
   RecoveryCodesResponseDto,
   RefreshTokenRequestDto,
   RegisterDto,
+  ReleaseKeynoteStateResponseDto,
   ReleaseNoteResponseDto,
   RenameRecordingDto,
   ReorderChaptersRequestDto,
@@ -37191,4 +37192,163 @@ export const useSuperAdminAdventCalendarControllerSetEnabled = <TError = unknown
       > => {
       return useMutation(getSuperAdminAdventCalendarControllerSetEnabledMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Mark a keynote seen for the current user
+ */
+export const releaseKeynotesControllerMarkSeen = (
+    key: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/release-keynotes/${key}/seen`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getReleaseKeynotesControllerMarkSeenMutationKey = () => ['releaseKeynotesControllerMarkSeen'] as const;
+
+export const getReleaseKeynotesControllerMarkSeenMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof releaseKeynotesControllerMarkSeen>>, TError,ReleaseKeynotesControllerMarkSeenMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof releaseKeynotesControllerMarkSeen>>, TError,ReleaseKeynotesControllerMarkSeenMutationVariables, TContext> => {
+
+const mutationKey = getReleaseKeynotesControllerMarkSeenMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof releaseKeynotesControllerMarkSeen>>, ReleaseKeynotesControllerMarkSeenMutationVariables> = (props) => {
+          const {key} = props ?? {};
+
+          return  releaseKeynotesControllerMarkSeen(key,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReleaseKeynotesControllerMarkSeenMutationResult = NonNullable<Awaited<ReturnType<typeof releaseKeynotesControllerMarkSeen>>>
+
+    export type ReleaseKeynotesControllerMarkSeenMutationError = unknown
+    export type ReleaseKeynotesControllerMarkSeenMutationVariables = {key: string}
+
+    /**
+ * @summary Mark a keynote seen for the current user
+ */
+export const useReleaseKeynotesControllerMarkSeen = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof releaseKeynotesControllerMarkSeen>>, TError,ReleaseKeynotesControllerMarkSeenMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof releaseKeynotesControllerMarkSeen>>,
+        TError,
+        ReleaseKeynotesControllerMarkSeenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReleaseKeynotesControllerMarkSeenMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get what the frontend needs to pick a keynote for the user
+ */
+export const releaseKeynotesControllerFindState = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<ReleaseKeynoteStateResponseDto>(
+      {url: `/release-keynotes/state`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getReleaseKeynotesControllerFindStateQueryKey = () => {
+    return [
+    `/release-keynotes/state`
+    ] as const;
+    }
+
+
+export const getReleaseKeynotesControllerFindStateQueryOptions = <TData = Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReleaseKeynotesControllerFindStateQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>> = ({ signal }) => releaseKeynotesControllerFindState(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReleaseKeynotesControllerFindStateQueryResult = NonNullable<Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>>
+export type ReleaseKeynotesControllerFindStateQueryError = unknown
+
+
+export function useReleaseKeynotesControllerFindState<TData = Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>,
+          TError,
+          Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReleaseKeynotesControllerFindState<TData = Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>,
+          TError,
+          Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReleaseKeynotesControllerFindState<TData = Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get what the frontend needs to pick a keynote for the user
+ */
+
+export function useReleaseKeynotesControllerFindState<TData = Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof releaseKeynotesControllerFindState>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReleaseKeynotesControllerFindStateQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

@@ -10,6 +10,7 @@ import { EmptyState } from '@/widgets/empty-state';
 import { useReleaseNotes } from '@/pages/release-notes/api/useReleaseNotes';
 import { useMarkAllReleaseNotesRead } from '@/pages/release-notes/api/useMarkAllReleaseNotesRead';
 import { ReleaseNoteListItem } from './ReleaseNoteListItem';
+import { ReplayKeynoteButton } from './ReplayKeynoteButton';
 
 interface ReleaseNotesPageProps {
   releaseNotes: ReleaseNoteResponseDto[];
@@ -26,16 +27,19 @@ export default function ReleaseNotesPage(
     <ContentAreaHeader
       breadcrumbs={[{ label: t('page.title') }]}
       action={
-        <Button
-          variant="outline"
-          size="sm"
-          data-testid="release-notes-mark-all-read"
-          disabled={!hasUnread || markAllRead.isPending}
-          onClick={() => markAllRead.mutate()}
-        >
-          <CheckCheck />
-          {t('page.markAllRead')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <ReplayKeynoteButton />
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid="release-notes-mark-all-read"
+            disabled={!hasUnread || markAllRead.isPending}
+            onClick={() => markAllRead.mutate()}
+          >
+            <CheckCheck />
+            {t('page.markAllRead')}
+          </Button>
+        </div>
       }
     />
   );

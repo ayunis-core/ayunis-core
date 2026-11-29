@@ -17186,6 +17186,51 @@
         "summary": "Switch the advent calendar on or off for users",
         "tags": ["Super Admin Advent Calendar"]
       }
+    },
+    "/release-keynotes/{key}/seen": {
+      "post": {
+        "operationId": "ReleaseKeynotesController_markSeen",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "description": "The stable key of a keynote in the frontend registry",
+            "schema": {
+              "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
+              "example": "2026-12-routines",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Mark a keynote seen for the current user",
+        "tags": ["release-keynotes"]
+      }
+    },
+    "/release-keynotes/state": {
+      "get": {
+        "operationId": "ReleaseKeynotesController_findState",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseKeynoteStateResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get what the frontend needs to pick a keynote for the user",
+        "tags": ["release-keynotes"]
+      }
     }
   },
   "info": {
@@ -17266,6 +17311,11 @@
             "type": "boolean",
             "description": "Council information systems (OParl) are mirrored and managed by super admins",
             "default": false
+          },
+          "releaseKeynotesEnabled": {
+            "type": "boolean",
+            "description": "Releases are presented to existing users in a full-screen keynote",
+            "default": false
           }
         },
         "required": [
@@ -17277,7 +17327,8 @@
           "readAloudEnabled",
           "memoryEnabled",
           "connectorsEnabled",
-          "oparlEnabled"
+          "oparlEnabled",
+          "releaseKeynotesEnabled"
         ]
       },
       "CreateOrgRequestDto": {
@@ -30526,6 +30577,24 @@
           }
         },
         "required": ["enabled", "doors"]
+      },
+      "ReleaseKeynoteStateResponseDto": {
+        "type": "object",
+        "properties": {
+          "joinedAt": {
+            "type": "string",
+            "description": "When the current user was created; keynotes published before are not shown to them",
+            "format": "date-time"
+          },
+          "seenKeys": {
+            "description": "Keys of the keynotes the current user has seen or skipped",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["joinedAt", "seenKeys"]
       }
     }
   }

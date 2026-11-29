@@ -1,0 +1,44 @@
+{
+  "player": {
+    "description": "Eine Präsentation der Neuerungen in Ayunis Core. Mit den Pfeiltasten wechseln Sie zwischen den Szenen.",
+    "skip": "Überspringen",
+    "next": "Weiter",
+    "previous": "Zurück",
+    "goTo": "Szene {{current}} von {{total}}",
+    "replay": "Präsentation ansehen",
+    "progress": "Szenen",
+    "done": "Fertig"
+  },
+  "keynotes": {
+    "2026-12-routines": {
+      "title": "Neu in Ayunis Core: Routinen",
+      "hero": {
+        "eyebrow": "Neu in Ayunis Core",
+        "headline": "Routinen.",
+        "subline": "Ayunis arbeitet weiter, auch wenn Sie gerade nicht hinsehen."
+      },
+      "schedule": {
+        "eyebrow": "Einmal beschreiben",
+        "headline": "Aufgaben, die sich von selbst erledigen.",
+        "body": "Sagen Sie Ayunis einmal, was zu tun ist. Täglich, wöchentlich oder monatlich, pünktlich zur gewählten Uhrzeit.",
+        "alt": "Die Übersicht der Routinen in Ayunis Core"
+      },
+      "inbox": {
+        "eyebrow": "Ergebnisse im Posteingang",
+        "headline": "Immer auf dem neuesten Stand.",
+        "body": "Pressespiegel, neue Ausschreibungen, anstehende Fristen: Jedes Ergebnis landet in Ihrem Posteingang. Mit einem Klick führen Sie es im Chat weiter.",
+        "alt": "Eine Routine mit Zeitplan und letzten Ergebnissen"
+      },
+      "morning": {
+        "value": "07:00",
+        "label": "Ihr Pressespiegel liegt bereit, bevor der erste Kaffee durchgelaufen ist."
+      },
+      "finale": {
+        "headline": "Ihre erste Routine. In einer Minute.",
+        "body": "Beschreiben Sie eine wiederkehrende Aufgabe und legen Sie fest, wann sie laufen soll. Den Rest übernimmt Ayunis.",
+        "cta": "Routine anlegen",
+        "dismiss": "Später"
+      }
+    }
+  }
+}

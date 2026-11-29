@@ -61,4 +61,11 @@ export class FeatureTogglesResponseDto {
     default: false,
   })
   oparlEnabled: boolean;
+
+  @ApiProperty({
+    description:
+      'Releases are presented to existing users in a full-screen keynote',
+    default: false,
+  })
+  releaseKeynotesEnabled: boolean;
 }

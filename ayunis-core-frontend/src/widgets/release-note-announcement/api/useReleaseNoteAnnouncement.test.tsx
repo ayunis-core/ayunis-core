@@ -8,7 +8,8 @@ const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
 vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
 vi.mock('@/features/feature-toggles', () => ({
-  useIsFeatureEnabled: () => true,
+  useIsFeatureEnabled: (feature: string) =>
+    feature !== 'releaseKeynotesEnabled',
 }));
 vi.mock('@/widgets/chat-starter', () => ({
   loadChatStarterDefaults: () =>

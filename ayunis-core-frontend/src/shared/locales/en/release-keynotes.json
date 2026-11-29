@@ -1,0 +1,44 @@
+{
+  "player": {
+    "description": "A presentation of what is new in Ayunis Core. Use the arrow keys to move between scenes.",
+    "skip": "Skip",
+    "next": "Next",
+    "previous": "Back",
+    "goTo": "Scene {{current}} of {{total}}",
+    "replay": "Watch presentation",
+    "progress": "Scenes",
+    "done": "Done"
+  },
+  "keynotes": {
+    "2026-12-routines": {
+      "title": "New in Ayunis Core: Routines",
+      "hero": {
+        "eyebrow": "New in Ayunis Core",
+        "headline": "Routines.",
+        "subline": "Ayunis keeps working, even when you are not looking."
+      },
+      "schedule": {
+        "eyebrow": "Describe it once",
+        "headline": "Tasks that take care of themselves.",
+        "body": "Tell Ayunis once what needs doing. Daily, weekly or monthly, right on time.",
+        "alt": "The routines overview in Ayunis Core"
+      },
+      "inbox": {
+        "eyebrow": "Results in your inbox",
+        "headline": "Always up to date.",
+        "body": "Press reviews, new tenders, upcoming deadlines: every result lands in your inbox. One click continues it in a chat.",
+        "alt": "A routine with its schedule and latest results"
+      },
+      "morning": {
+        "value": "07:00",
+        "label": "Your press review is ready before the first coffee has brewed."
+      },
+      "finale": {
+        "headline": "Your first routine. In one minute.",
+        "body": "Describe a recurring task and choose when it should run. Ayunis takes care of the rest.",
+        "cta": "Create routine",
+        "dismiss": "Later"
+      }
+    }
+  }
+}

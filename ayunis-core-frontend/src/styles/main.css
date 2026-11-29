@@ -6,6 +6,7 @@
 @import '@ayunis/chat/composer.css';
 @import './interactions.css';
 @import './scrollbar.css';
+@import './release-keynote.css';
 @source '../../../packages/chat/src';
 
 html,

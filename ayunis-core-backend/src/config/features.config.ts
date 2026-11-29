@@ -27,6 +27,8 @@ export enum FeatureFlag {
    * its sync schedule and the super-admin catalog.
    */
   Oparl = 'oparlEnabled',
+  /** Off until released: full-screen keynotes presenting a release. */
+  ReleaseKeynotes = 'releaseKeynotesEnabled',
 }
 
 export type FeaturesConfig = Record<FeatureFlag, boolean>;
@@ -84,6 +86,10 @@ export const featuresConfig = registerAs('features', (): FeaturesConfig => {
     ),
     oparlEnabled: parseBooleanWithDefault(
       process.env.FEATURE_OPARL_ENABLED,
+      false,
+    ),
+    releaseKeynotesEnabled: parseBooleanWithDefault(
+      process.env.FEATURE_RELEASE_KEYNOTES_ENABLED,
       false,
     ),
   };
