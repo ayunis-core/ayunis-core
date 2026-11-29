@@ -9,6 +9,7 @@ import { useFileFromUrl } from '@/shared/hooks/useFileFromUrl';
 import { threadRunLifecycle } from '@/features/thread-run';
 import { useTimeBasedGreeting } from '@/pages/new-chat/model/useTimeBasedGreeting';
 import { useNewChatConfig } from '@/pages/new-chat/hooks/useNewChatConfig';
+import { AdventCalendarCard } from './AdventCalendarCard';
 
 interface NewChatPageProps {
   readonly sessionKey: string;
@@ -46,7 +47,12 @@ export default function NewChatPage({
         <div className="sticky top-0 z-10 mb-1.5 w-full shrink-0 bg-background px-3 pt-2">
           <ContentAreaHeader
             breadcrumbs={[{ label: t('newChat.newChat') }]}
-            action={<HelpLink path="" />}
+            action={
+              <>
+                <AdventCalendarCard />
+                <HelpLink path="" />
+              </>
+            }
           />
         </div>
         <NewChat
