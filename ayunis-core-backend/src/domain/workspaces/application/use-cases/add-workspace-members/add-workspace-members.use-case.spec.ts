@@ -23,7 +23,7 @@ import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import type { NotifyUsersCommand } from 'src/domain/notifications/application/use-cases/notify-users/notify-users.command';
 import type { NotifyUsersUseCase } from 'src/domain/notifications/application/use-cases/notify-users/notify-users.use-case';
-import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { AddWorkspaceMembersCommand } from './add-workspace-members.command';
 import { AddWorkspaceMembersUseCase } from './add-workspace-members.use-case';
@@ -179,11 +179,13 @@ describe(AddWorkspaceMembersUseCase.name, () => {
     expect(notifyUsers.execute.mock.calls[0][0]).toMatchObject({
       userIds: [clara],
       orgId: TEST_ORG_ID,
-      type: NotificationType.ORGANIZATION,
+      subject: {
+        kind: NotificationSubject.WORKSPACE,
+        workspaceId: TEST_WORKSPACE_ID,
+      },
       headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
       subheadline: 'Bürgeranfragen',
       body: 'Anna hat Sie zum Arbeitsbereich „Bürgeranfragen“ hinzugefügt.',
-      workspaceId: TEST_WORKSPACE_ID,
     });
   });
 

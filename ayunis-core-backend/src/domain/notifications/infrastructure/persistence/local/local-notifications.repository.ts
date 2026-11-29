@@ -3,7 +3,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { UUID } from 'crypto';
-import type { EntityManager, QueryDeepPartialEntity } from 'typeorm';
+import type { EntityManager, EntityTarget } from 'typeorm';
 import { IsNull, LessThan, Repository } from 'typeorm';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import type { PaginatedQueryParams } from 'src/common/pagination/paginated.query';
@@ -13,10 +13,17 @@ import type {
   NotificationsOrder,
 } from 'src/domain/notifications/application/ports/notifications.repository';
 import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository';
-import type { Notification } from 'src/domain/notifications/domain/notification.entity';
+import type {
+  Notification,
+  RoutineNotification,
+} from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { NotificationMapper } from './mappers/notification.mapper';
-import { NotificationRecord } from './schema/notification.record';
+import {
+  NotificationRecord,
+  RoutineNotificationRecord,
+  WorkspaceNotificationRecord,
+} from './schema/notification.record';
 
 @Injectable()
 export class LocalNotificationsRepository extends NotificationsRepository {
@@ -34,49 +41,58 @@ export class LocalNotificationsRepository extends NotificationsRepository {
     return manager?.getRepository(NotificationRecord) ?? this.defaultRepo;
   }
 
-  async create(notification: Notification): Promise<Notification> {
-    const saved = await this.repo.save(this.mapper.toRecord(notification));
-    return this.mapper.toDomain(saved);
-  }
-
   async createMany(notifications: Notification[]): Promise<void> {
-    if (notifications.length === 0) return;
-    await this.repo
-      .createQueryBuilder()
-      .insert()
-      .into(NotificationRecord)
-      .values(
-        notifications.map(
-          (notification) =>
-            // The record's relation properties stay unset; only their type
-            // recurses too deep for the insert's partial entity.
-            this.mapper.toRecord(
-              notification,
-            ) as QueryDeepPartialEntity<NotificationRecord>,
-        ),
-      )
-      .execute();
+    await this.insertBySubject(this.repo.manager, notifications);
   }
 
   createWithinRoutineThreadLimit(
-    notification: Notification & { routineThreadId: UUID },
+    notifications: RoutineNotification[],
+    routineThreadId: UUID,
     limit: number,
-  ): Promise<Notification | null> {
+  ): Promise<boolean> {
     return this.repo.manager.transaction(async (manager) => {
       // Held until the transaction ends, so a concurrent call for the same
-      // thread counts this notification before deciding.
+      // thread counts these notifications before deciding.
       await manager.query(
         'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
-        [`notification-limit:${notification.routineThreadId}`],
+        [`notification-limit:${routineThreadId}`],
       );
-      const repo = manager.getRepository(NotificationRecord);
-      const sent = await repo.count({
-        where: { routineThreadId: notification.routineThreadId },
-      });
-      if (sent >= limit) return null;
-      const saved = await repo.save(this.mapper.toRecord(notification));
-      return this.mapper.toDomain(saved);
+      const sent = await manager
+        .getRepository(RoutineNotificationRecord)
+        .count({ where: { routineThreadId } });
+      if (sent + notifications.length > limit) return false;
+      await this.insertBySubject(manager, notifications);
+      return true;
     });
+  }
+
+  // An insert writes the discriminator of its target, so each record class
+  // gets its own statement.
+  private async insertBySubject(
+    manager: EntityManager,
+    notifications: Notification[],
+  ): Promise<void> {
+    const byRecordClass = new Map<
+      EntityTarget<NotificationRecord>,
+      NotificationRecord[]
+    >();
+    for (const notification of notifications) {
+      const record = this.mapper.toRecord(notification);
+      const recordClass =
+        record.constructor as EntityTarget<NotificationRecord>;
+      byRecordClass.set(recordClass, [
+        ...(byRecordClass.get(recordClass) ?? []),
+        record,
+      ]);
+    }
+    for (const [recordClass, records] of byRecordClass) {
+      await manager
+        .createQueryBuilder()
+        .insert()
+        .into(recordClass)
+        .values(records)
+        .execute();
+    }
   }
 
   async findById(userId: UUID, id: UUID): Promise<Notification | null> {
@@ -183,7 +199,9 @@ export class LocalNotificationsRepository extends NotificationsRepository {
     userId: UUID,
     workspaceId: UUID,
   ): Promise<number> {
-    const result = await this.repo.delete({ userId, workspaceId });
+    const result = await this.repo.manager
+      .getRepository(WorkspaceNotificationRecord)
+      .delete({ userId, workspaceId });
     return result.affected ?? 0;
   }
 }

@@ -5,7 +5,11 @@ import {
 } from 'src/common/context/testing/context.fixtures';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import type { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository';
-import { Notification } from 'src/domain/notifications/domain/notification.entity';
+import {
+  type Notification,
+  RoutineNotification,
+  WorkspaceNotification,
+} from 'src/domain/notifications/domain/notification.entity';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 
 export { TEST_ORG_ID, TEST_USER_ID };
@@ -14,11 +18,13 @@ export const TEST_NOTIFICATION_ID =
 export const TEST_ROUTINE_ID = '44444444-4444-4444-8444-444444444444' as UUID;
 export const TEST_ROUTINE_THREAD_ID =
   '77777777-7777-4777-8777-777777777777' as UUID;
+export const TEST_WORKSPACE_ID = '88888888-8888-4888-8888-888888888888' as UUID;
 
+/** A routine's finding, the most common notification. */
 export function aNotification(
-  overrides: Partial<Notification> = {},
-): Notification {
-  return new Notification({
+  overrides: Partial<ConstructorParameters<typeof RoutineNotification>[0]> = {},
+): RoutineNotification {
+  return new RoutineNotification({
     id: TEST_NOTIFICATION_ID,
     userId: TEST_USER_ID,
     orgId: TEST_ORG_ID,
@@ -33,19 +39,28 @@ export function aNotification(
   });
 }
 
+export function aWorkspaceNotification(
+  overrides: Partial<
+    ConstructorParameters<typeof WorkspaceNotification>[0]
+  > = {},
+): WorkspaceNotification {
+  return new WorkspaceNotification({
+    id: TEST_NOTIFICATION_ID,
+    userId: TEST_USER_ID,
+    orgId: TEST_ORG_ID,
+    headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
+    subheadline: 'Bürgeranfragen',
+    body: 'Clara Weber hat Sie zum Arbeitsbereich „Bürgeranfragen“ hinzugefügt.',
+    workspaceId: TEST_WORKSPACE_ID,
+    createdAt: new Date('2026-11-07T06:35:00.000Z'),
+    ...overrides,
+  });
+}
+
 export function createMockNotificationsRepository(): jest.Mocked<NotificationsRepository> {
   return {
-    create: jest
-      .fn()
-      .mockImplementation((notification: Notification) =>
-        Promise.resolve(notification),
-      ),
     createMany: jest.fn().mockResolvedValue(undefined),
-    createWithinRoutineThreadLimit: jest
-      .fn()
-      .mockImplementation((notification: Notification) =>
-        Promise.resolve(notification),
-      ),
+    createWithinRoutineThreadLimit: jest.fn().mockResolvedValue(true),
     findById: jest.fn().mockResolvedValue(null),
     findPageByUserId: jest.fn().mockResolvedValue(
       new Paginated<Notification>({

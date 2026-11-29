@@ -10,8 +10,8 @@ import {
   TEST_ORG_ID,
   TEST_USER_ID,
 } from 'src/domain/notifications/application/testing/notification.fixtures';
-import type { CreateNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.use-case';
-import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import type { NotifyUserUseCase } from 'src/domain/notifications/application/use-cases/notify-user/notify-user.use-case';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import {
   SendNotificationOrigin,
@@ -33,7 +33,7 @@ describe('SendNotificationToolHandler', () => {
   function setup() {
     const createNotification = {
       execute: jest.fn().mockResolvedValue(aNotification()),
-    } as unknown as jest.Mocked<CreateNotificationUseCase>;
+    } as unknown as jest.Mocked<NotifyUserUseCase>;
     const handler = new SendNotificationToolHandler(
       createNotification,
       createMockContextService(),
@@ -52,11 +52,14 @@ describe('SendNotificationToolHandler', () => {
       expect.objectContaining({
         userId: TEST_USER_ID,
         orgId: TEST_ORG_ID,
-        type: NotificationType.ROUTINE,
+        subject: {
+          kind: NotificationSubject.ROUTINE,
+          routineId,
+          routineThreadId: threadId,
+          failed: false,
+          limitPerRun: 3,
+        },
         ...input,
-        routineId,
-        routineThreadId: threadId,
-        limitPerRoutineThread: 3,
       }),
     );
   });

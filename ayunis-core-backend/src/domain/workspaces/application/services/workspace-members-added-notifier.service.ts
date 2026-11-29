@@ -5,7 +5,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import { escapeMarkdown } from 'src/common/util/markdown.util';
 import { NotifyUsersCommand } from 'src/domain/notifications/application/use-cases/notify-users/notify-users.command';
 import { NotifyUsersUseCase } from 'src/domain/notifications/application/use-cases/notify-users/notify-users.use-case';
-import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import type { Workspace } from 'src/domain/workspaces/domain/workspace.entity';
 import { FindUserByIdQuery } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.query';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
@@ -52,11 +52,13 @@ export class WorkspaceMembersAddedNotifier {
       new NotifyUsersCommand({
         userIds,
         orgId,
-        type: NotificationType.ORGANIZATION,
+        subject: {
+          kind: NotificationSubject.WORKSPACE,
+          workspaceId: workspace.id,
+        },
         headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
         subheadline: workspace.name,
         body: `${escapeMarkdown(addedBy.name)} hat Sie zum Arbeitsbereich „${escapeMarkdown(workspace.name)}“ hinzugefügt.`,
-        workspaceId: workspace.id,
       }),
     );
   }
