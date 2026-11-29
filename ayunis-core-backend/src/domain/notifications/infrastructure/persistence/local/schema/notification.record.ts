@@ -1,4 +1,13 @@
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
+import {
+  Check,
+  ChildEntity,
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  TableInheritance,
+} from 'typeorm';
 import type { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
@@ -7,6 +16,7 @@ import { RoutineRecord } from 'src/domain/routines/infrastructure/persistence/lo
 import { ThreadRecord } from 'src/domain/threads/infrastructure/persistence/local/schema/thread.record';
 import { WorkspaceRecord } from 'src/domain/workspaces/infrastructure/persistence/local/schema/workspace.record';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import {
   NOTIFICATION_HEADLINE_MAX_LENGTH,
@@ -15,12 +25,14 @@ import {
 } from 'src/domain/notifications/domain/notifications.constants';
 
 @Entity({ name: 'notifications' })
+@TableInheritance({ column: { type: 'varchar', name: 'subject' } })
 @Index(['userId', 'createdAt'])
 @Index(['orgId', 'createdAt'])
 @Check(
   `("mediaType" IS NULL AND "mediaUrl" IS NULL AND "mediaStorageKey" IS NULL AND "mediaContentType" IS NULL) OR ("mediaType" IN ('loom', 'vimeo', 'supercut') AND "mediaUrl" IS NOT NULL AND "mediaStorageKey" IS NULL AND "mediaContentType" IS NULL) OR ("mediaType" = 'image' AND "mediaUrl" IS NULL AND "mediaStorageKey" IS NOT NULL AND "mediaContentType" IS NOT NULL)`,
 )
-export class NotificationRecord extends BaseRecord {
+@Check(`"subject" <> 'workspace' OR "workspaceId" IS NOT NULL`)
+export abstract class NotificationRecord extends BaseRecord {
   /** Deleting the user deletes their notifications. */
   @Column()
   userId: UUID;
@@ -35,6 +47,10 @@ export class NotificationRecord extends BaseRecord {
   @ManyToOne(() => OrgRecord, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'orgId' })
   org: OrgRecord;
+
+  /** Declared so raw `RETURNING *` rows and loaded records both carry it. */
+  @Column({ type: 'varchar' })
+  subject: NotificationSubject;
 
   @Column({ type: 'enum', enum: NotificationType })
   type: NotificationType;
@@ -70,6 +86,12 @@ export class NotificationRecord extends BaseRecord {
   @Column({ type: 'varchar', nullable: true })
   mediaContentType: string | null;
 
+  @Column({ type: 'timestamptz', nullable: true })
+  readAt: Date | null;
+}
+
+@ChildEntity(NotificationSubject.ROUTINE)
+export class RoutineNotificationRecord extends NotificationRecord {
   /** Deleting the routine keeps the notification; only the link goes. */
   @Column({ type: 'varchar', nullable: true })
   @Index()
@@ -87,16 +109,19 @@ export class NotificationRecord extends BaseRecord {
   @ManyToOne(() => ThreadRecord, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'routineThreadId' })
   routineThread?: ThreadRecord;
+}
 
-  /** Deleting the workspace deletes the notification, so no link dangles. */
+@ChildEntity(NotificationSubject.WORKSPACE)
+export class WorkspaceNotificationRecord extends NotificationRecord {
+  /**
+   * Nullable only because the table holds every subject; the check above
+   * requires it here. Deleting the workspace deletes the notification.
+   */
   @Column({ type: 'varchar', nullable: true })
   @Index()
-  workspaceId: UUID | null;
+  workspaceId: UUID;
 
   @ManyToOne(() => WorkspaceRecord, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'workspaceId' })
   workspace?: WorkspaceRecord;
-
-  @Column({ type: 'timestamptz', nullable: true })
-  readAt: Date | null;
 }

@@ -15,21 +15,24 @@ import {
   NOTIFICATION_HEADLINE_MAX_LENGTH,
   NOTIFICATION_MEDIA_URL_MAX_LENGTH,
 } from 'src/domain/notifications/domain/notifications.constants';
-import { CreateNotificationCommand } from './create-notification.command';
-import { CreateNotificationUseCase } from './create-notification.use-case';
+import { CreateRoutineNotificationCommand } from './create-routine-notification.command';
+import { CreateRoutineNotificationUseCase } from './create-routine-notification.use-case';
 
-describe('CreateNotificationUseCase', () => {
+describe('CreateRoutineNotificationUseCase', () => {
   function setup() {
     const repository = createMockNotificationsRepository();
-    return { repository, useCase: new CreateNotificationUseCase(repository) };
+    return {
+      repository,
+      useCase: new CreateRoutineNotificationUseCase(repository),
+    };
   }
 
   function aCommand(
     overrides: Partial<
-      ConstructorParameters<typeof CreateNotificationCommand>[0]
+      ConstructorParameters<typeof CreateRoutineNotificationCommand>[0]
     > = {},
   ) {
-    return new CreateNotificationCommand({
+    return new CreateRoutineNotificationCommand({
       userId: TEST_USER_ID,
       orgId: TEST_ORG_ID,
       type: NotificationType.ROUTINE,
@@ -145,7 +148,7 @@ describe('CreateNotificationUseCase', () => {
 
     function aCommandWithoutSubheadline(
       overrides: Partial<
-        ConstructorParameters<typeof CreateNotificationCommand>[0]
+        ConstructorParameters<typeof CreateRoutineNotificationCommand>[0]
       > = {},
     ) {
       return aCommand({

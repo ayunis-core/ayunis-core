@@ -4,7 +4,7 @@ import { UsersModule } from 'src/iam/users/users.module';
 import { WorkspaceMembersAddedListener } from './application/listeners/workspace-members-added.listener';
 import { NotificationsRepository } from './application/ports/notifications.repository';
 import { CountUnreadNotificationsUseCase } from './application/use-cases/count-unread-notifications/count-unread-notifications.use-case';
-import { CreateNotificationUseCase } from './application/use-cases/create-notification/create-notification.use-case';
+import { CreateRoutineNotificationUseCase } from './application/use-cases/create-routine-notification/create-routine-notification.use-case';
 import { DownloadNotificationImageUseCase } from './application/use-cases/download-notification-image/download-notification-image.use-case';
 import { DeleteExpiredNotificationsUseCase } from './application/use-cases/delete-expired-notifications/delete-expired-notifications.use-case';
 import { FindMyNotificationsUseCase } from './application/use-cases/find-my-notifications/find-my-notifications.use-case';
@@ -26,7 +26,7 @@ import { NotificationsController } from './presenters/http/notifications.control
       provide: NotificationsRepository,
       useExisting: LocalNotificationsRepository,
     },
-    CreateNotificationUseCase,
+    CreateRoutineNotificationUseCase,
     NotifyUsersUseCase,
     FindNotificationUseCase,
     FindMyNotificationsUseCase,
@@ -40,7 +40,7 @@ import { NotificationsController } from './presenters/http/notifications.control
     WorkspaceMembersAddedListener,
   ],
   exports: [
-    CreateNotificationUseCase,
+    CreateRoutineNotificationUseCase,
     NotifyUsersUseCase,
     FindNotificationUseCase,
     DeleteExpiredNotificationsUseCase,
