@@ -26,6 +26,7 @@ export const Variants: Story = {
           'link',
           'destructive',
           'destructive-ghost',
+          'fab',
         ] as const
       ).map((variant) => (
         <Button key={variant} variant={variant}>
@@ -33,6 +34,31 @@ export const Variants: Story = {
         </Button>
       ))}
       <Button size="icon" aria-label="Add">
+        <PlusIcon />
+      </Button>
+    </div>
+  ),
+};
+
+/** Navigation entries mark the open page with `aria-current="page"`. */
+export const CurrentPage: Story = {
+  render: () => (
+    <div className="flex gap-3">
+      <Button variant="ghost" size="icon" aria-label="Inbox">
+        <PlusIcon />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Inbox"
+        aria-current="page"
+      >
+        <PlusIcon />
+      </Button>
+      <Button variant="fab" size="icon" aria-label="New">
+        <PlusIcon />
+      </Button>
+      <Button variant="fab" size="icon" aria-label="New" aria-current="page">
         <PlusIcon />
       </Button>
     </div>

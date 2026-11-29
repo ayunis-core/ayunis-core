@@ -2963,6 +2963,9 @@ export interface ModelResponseDto {
   isReasoning: boolean;
 }
 
+/**
+ * Why processing failed; the client localizes it
+ */
 export type SourceProcessingErrorCode = typeof SourceProcessingErrorCode[keyof typeof SourceProcessingErrorCode];
 
 
@@ -8325,6 +8328,11 @@ search?: string;
  * Only threads filed under this workspace. Omit for all threads.
  */
 workspaceId?: string;
+/**
+ * Only threads filed under one of these workspaces, as a repeated key (`workspaceIds=a&workspaceIds=b`). Omit for all threads.
+ * @maxItems 100
+ */
+workspaceIds?: string[];
 /**
  * Only threads of this type, e.g. `chat` to hide routine threads. Omit for all threads.
  */

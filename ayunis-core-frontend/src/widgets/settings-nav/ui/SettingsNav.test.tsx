@@ -1,7 +1,7 @@
-import type { PropsWithChildren, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SettingsSidebarWidget } from './SettingsSidebarWidget';
+import { SettingsNav } from './SettingsNav';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -12,28 +12,27 @@ vi.mock('@tanstack/react-router', () => ({
     <a href={to}>{children}</a>
   ),
 }));
-vi.mock('@ayunis/ui/components/sidebar', () => {
-  const Passthrough = ({ children }: PropsWithChildren) => <>{children}</>;
 
+vi.mock('@ayunis/ui/components/sidebar', () => {
+  const Pass = ({ children }: { children: ReactNode }) => children;
   return {
-    Sidebar: Passthrough,
-    SidebarContent: Passthrough,
-    SidebarFooter: Passthrough,
-    SidebarGroup: Passthrough,
-    SidebarGroupLabel: Passthrough,
-    SidebarHeader: Passthrough,
-    SidebarMenu: Passthrough,
-    SidebarMenuButton: Passthrough,
-    SidebarMenuItem: Passthrough,
+    SidebarContent: Pass,
+    SidebarGroup: Pass,
+    SidebarGroupLabel: Pass,
+    SidebarHeader: Pass,
+    SidebarMenu: Pass,
+    SidebarMenuButton: Pass,
+    SidebarMenuItem: Pass,
   };
 });
 
 afterEach(cleanup);
 
-describe(SettingsSidebarWidget.name, () => {
+describe(SettingsNav.name, () => {
   it('opens an external menu item in a new tab without an opener reference', () => {
     render(
-      <SettingsSidebarWidget
+      <SettingsNav
+        title="Super-Admin"
         translationNamespace="super-admin-settings-layout"
         groups={[
           {

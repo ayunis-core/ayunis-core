@@ -45,7 +45,9 @@ export default function ContentAreaHeader({
   return (
     <header className={classes.header}>
       <div className="flex min-w-0 flex-1 items-center gap-2 lg:pl-2">
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* The navigation toggle for layouts whose sidebar has none of its
+            own; on desktop the app sidebar brings its own (data-own-toggle). */}
+        <div className="flex items-center gap-2 lg:hidden md:group-has-[[data-own-toggle]]/sidebar-wrapper:hidden">
           <SidebarTrigger />
           <Separator
             orientation="vertical"
