@@ -17,7 +17,7 @@ test("skill improver uses the current UI language after a language switch", asyn
   );
 
   await page.goto("/settings/general");
-  await page.getByRole("combobox").first().click();
+  await page.getByTestId("settings-language-select").click();
   await page.getByRole("option", { name: "English", exact: true }).click();
   await page.goto(`/skills/${skill.id}`);
 
@@ -36,7 +36,7 @@ test("skill improver uses the current UI language after a language switch", asyn
   await expect(page.getByTestId("improve-skill-trigger-retry")).toBeVisible();
 
   await page.goto("/settings/general");
-  await page.getByRole("combobox").first().click();
+  await page.getByTestId("settings-language-select").click();
   await page.getByRole("option", { name: "Deutsch", exact: true }).click();
   await page.goto(`/skills/${skill.id}`);
 

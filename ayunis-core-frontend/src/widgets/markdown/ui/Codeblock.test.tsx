@@ -10,8 +10,8 @@ const theme = vi.hoisted(() => ({
 vi.mock('@/features/theme', () => ({
   useTheme: () => ({
     theme: theme.current,
+    resolvedTheme: theme.current,
     setTheme: () => undefined,
-    toggleTheme: () => undefined,
   }),
 }));
 

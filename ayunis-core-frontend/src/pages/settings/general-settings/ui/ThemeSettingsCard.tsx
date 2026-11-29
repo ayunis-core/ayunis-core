@@ -5,18 +5,24 @@ import {
   CardTitle,
 } from '@ayunis/ui/components/card';
 import { Label } from '@ayunis/ui/components/label';
-import { Switch } from '@ayunis/ui/components/switch';
-import { useTheme } from '@/features/theme';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@ayunis/ui/components/select';
+import {
+  THEME_PREFERENCES,
+  isThemePreference,
+  useTheme,
+} from '@/features/theme';
 import { useTranslation } from 'react-i18next';
 import { SettingsFieldRow } from '@/pages/settings/settings-layout';
 
 export function ThemeSettingsCard() {
   const { t } = useTranslation('settings');
   const { theme, setTheme } = useTheme();
-
-  const handleThemeChange = (checked: boolean) => {
-    setTheme(checked ? 'dark' : 'light');
-  };
 
   return (
     <Card>
@@ -26,17 +32,32 @@ export function ThemeSettingsCard() {
       <CardContent className="space-y-4">
         <SettingsFieldRow>
           <div className="min-w-0 space-y-0.5">
-            <Label htmlFor="dark-mode">{t('general.darkMode')}</Label>
+            <Label htmlFor="color-scheme">{t('general.colorScheme')}</Label>
             <div className="text-sm text-muted-foreground">
-              {t('general.darkModeDescription')}
+              {t('general.colorSchemeDescription')}
             </div>
           </div>
-          <Switch
-            id="dark-mode"
-            className="shrink-0"
-            checked={theme === 'dark'}
-            onCheckedChange={handleThemeChange}
-          />
+          <Select
+            value={theme}
+            onValueChange={(value) => {
+              if (isThemePreference(value)) setTheme(value);
+            }}
+          >
+            <SelectTrigger
+              id="color-scheme"
+              className="w-40 shrink-0"
+              data-testid="settings-color-scheme-select"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {THEME_PREFERENCES.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {t(`general.colorSchemes.${option}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </SettingsFieldRow>
       </CardContent>
     </Card>

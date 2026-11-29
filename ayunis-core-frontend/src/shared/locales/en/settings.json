@@ -129,8 +129,13 @@
   "general": {
     "title": "General Settings",
     "appearance": "Appearance",
-    "darkMode": "Dark mode",
-    "darkModeDescription": "Switch between light and dark themes",
+    "colorScheme": "Colour mode",
+    "colorSchemeDescription": "Light, dark or whatever your operating system uses",
+    "colorSchemes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
     "languageRegion": "Language & Region",
     "displayLanguage": "Display language",
     "displayLanguageDescription": "Choose the language for menus and messages",

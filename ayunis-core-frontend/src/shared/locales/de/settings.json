@@ -129,8 +129,13 @@
   "general": {
     "title": "Allgemeine Einstellungen",
     "appearance": "Erscheinungsbild",
-    "darkMode": "Dunkler Modus",
-    "darkModeDescription": "Zwischen hellen und dunklen Themen wechseln",
+    "colorScheme": "Farbmodus",
+    "colorSchemeDescription": "Hell, dunkel oder wie im Betriebssystem eingestellt",
+    "colorSchemes": {
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    },
     "languageRegion": "Sprache & Region",
     "displayLanguage": "Anzeigesprache",
     "displayLanguageDescription": "Wählen Sie die Sprache für Menüs und Nachrichten",

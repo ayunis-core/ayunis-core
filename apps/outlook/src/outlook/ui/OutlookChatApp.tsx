@@ -43,11 +43,16 @@ type PaneProps = Readonly<{
   session: OfficeAddinSession;
 }>;
 
-function storedPaneTheme() {
+// The web app stores light, dark or system under the same key.
+function storedPaneTheme(): 'light' | 'dark' {
   try {
-    return window.localStorage.getItem('ayunis-theme') === 'dark'
-      ? 'dark'
-      : 'light';
+    const stored = window.localStorage.getItem('ayunis-theme');
+    if (stored === 'system') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
+    }
+    return stored === 'dark' ? 'dark' : 'light';
   } catch {
     return 'light';
   }

@@ -23,7 +23,7 @@ export function MermaidRenderer({
   className,
   containerRef: externalRef,
 }: MermaidRendererProps) {
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const { t } = useTranslation('artifacts');
   const internalRef = useRef<HTMLDivElement>(null);
   const containerRef = externalRef ?? internalRef;
@@ -51,8 +51,8 @@ export function MermaidRenderer({
         primaryTextColor: '#ffffff',
         mainBkg: BRAND_PRIMARY,
         nodeTextColor: '#ffffff',
-        lineColor: theme === 'dark' ? '#a6a3b8' : '#3b3a4a',
-        background: theme === 'dark' ? '#1a1825' : '#ffffff',
+        lineColor: resolvedTheme === 'dark' ? '#a6a3b8' : '#3b3a4a',
+        background: resolvedTheme === 'dark' ? '#1a1825' : '#ffffff',
       },
     });
 
@@ -84,7 +84,7 @@ export function MermaidRenderer({
     return () => {
       cancelled = true;
     };
-  }, [source, theme, renderId]);
+  }, [source, resolvedTheme, renderId]);
 
   return (
     <div className={cn('flex h-full flex-col', className)}>
