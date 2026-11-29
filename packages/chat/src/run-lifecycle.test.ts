@@ -32,7 +32,7 @@ describe('package run lifecycle', () => {
   it('keeps streams and subscribers isolated between runtimes with the same thread id', async () => {
     const first = controlledStream();
     const second = controlledStream();
-    const web = createChatRunLifecycle({
+    const firstSession = createChatRunLifecycle({
       send: () => Promise.resolve(first.response),
     });
     const otherSession = createChatRunLifecycle({
@@ -40,10 +40,13 @@ describe('package run lifecycle', () => {
     });
     const receiveFirst = vi.fn();
     const receiveSecond = vi.fn();
-    web.subscribe('thread', receiveFirst);
+    firstSession.subscribe('thread', receiveFirst);
     otherSession.subscribe('thread', receiveSecond);
 
-    const firstRun = web.run({ threadId: 'thread', text: 'First session' });
+    const firstRun = firstSession.run({
+      threadId: 'thread',
+      text: 'First session',
+    });
     const secondRun = otherSession.run({
       threadId: 'thread',
       text: 'Second session',

@@ -3,8 +3,24 @@ import {
   groupMessagesIntoRuns as groupTimeline,
   type GroupingOptions,
 } from '@ayunis/chat/timeline';
-import { chatToolCards } from './tool-card-registrations';
-import type { Message } from '@/pages/chat/model/openapi';
+import { createToolCardRegistry } from '@ayunis/chat/tool-cards';
+import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
+
+type Message = GetThreadResponseDto['messages'][number];
+
+const render = () => null;
+
+/** Rich cards as a host registers them: artifact tools by family, plus charts and email. */
+const chatToolCards = createToolCardRegistry({
+  create_document: { render, createsArtifact: true },
+  update_document: { render, artifactFamily: 'document' },
+  edit_document: { render, artifactFamily: 'document' },
+  read_document: { render, artifactFamily: 'document' },
+  update_diagram: { render, artifactFamily: 'diagram' },
+  update_spreadsheet: { render, artifactFamily: 'spreadsheet' },
+  bar_chart: { render, createsArtifact: true },
+  send_email: { render },
+});
 
 function groupMessagesIntoRuns(
   messages: readonly Message[],
@@ -357,7 +373,7 @@ describe('groupMessagesIntoRuns', () => {
       userMessage('do work'),
       assistantMessage([
         { type: 'thinking', thinking: 'planning' },
-        { type: 'tool_use', id: 't1', name: 'web_search' },
+        { type: 'tool_use', id: 't1', name: 'internet_search' },
       ]),
       toolResultMessage('t1', 'search results'),
       assistantMessage([{ type: 'tool_use', id: 't2', name: 'read_document' }]),
@@ -449,7 +465,9 @@ describe('groupMessagesIntoRuns', () => {
   it('marks tool steps without results as in_progress', () => {
     const messages = [
       userMessage('go'),
-      assistantMessage([{ type: 'tool_use', id: 't1', name: 'web_search' }]),
+      assistantMessage([
+        { type: 'tool_use', id: 't1', name: 'internet_search' },
+      ]),
     ];
     const units = groupMessagesIntoRuns(messages, {
       isStreaming: true,
@@ -513,7 +531,7 @@ describe('groupMessagesIntoRuns', () => {
       userMessage('go'),
       assistantMessage([
         { type: 'text', text: 'Let me search...' },
-        { type: 'tool_use', id: 't1', name: 'web_search' },
+        { type: 'tool_use', id: 't1', name: 'internet_search' },
       ]),
     ];
     const units = groupMessagesIntoRuns(messages, {
@@ -532,7 +550,7 @@ describe('groupMessagesIntoRuns', () => {
       userMessage('chart it'),
       assistantMessage([
         { type: 'tool_use', id: 't1', name: 'bar_chart' },
-        { type: 'tool_use', id: 't2', name: 'web_search' },
+        { type: 'tool_use', id: 't2', name: 'internet_search' },
       ]),
       toolResultMessage('t1', '{}'),
       toolResultMessage('t2', 'results'),
@@ -629,7 +647,9 @@ describe('groupMessagesIntoRuns', () => {
       userMessage('first'),
       assistantMessage([{ type: 'text', text: 'reply 1' }]),
       userMessage('second'),
-      assistantMessage([{ type: 'tool_use', id: 't1', name: 'web_search' }]),
+      assistantMessage([
+        { type: 'tool_use', id: 't1', name: 'internet_search' },
+      ]),
     ];
     const units = groupMessagesIntoRuns(messages, {
       isStreaming: true,
@@ -649,7 +669,7 @@ describe('groupMessagesIntoRuns', () => {
       assistantMessage([
         { type: 'thinking', thinking: 'first part' },
         { type: 'thinking', thinking: 'second part' },
-        { type: 'tool_use', id: 't1', name: 'web_search' },
+        { type: 'tool_use', id: 't1', name: 'internet_search' },
       ]),
     ];
     const units = groupMessagesIntoRuns(messages, {

@@ -107,7 +107,7 @@ user-visible behavior behind each state.
 | ------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | New chat            | Web greeting, workspace context, backdrop, composer lift, privacy hint | Same product shell at pane width with mail greeting and starter prompts             | `new-chat-first-message.spec.ts`, `new-chat.test.tsx`, `use-chat-start.test.tsx`, `onboarding-hint.spec.ts`, `pane-new-chat.spec.ts`, `embedded-pane.spec.ts`         |
 | Active conversation | Shared messages/timeline, streaming, Stop, citations, PII reveal       | Same conversation/runtime with Office tools and pane navigation                     | `send-message.spec.ts`, `background-run.spec.ts`, `pane-chat.spec.ts`, `pane-review-regressions.spec.ts`                                                              |
-| Composer            | Web spacing, prompt history, send/stop, voice, anonymous mode          | Same hierarchy and interactions within the narrow pane                              | `NewChatComposer.test.tsx`, `draft-persistence.spec.ts`, `pane-review-regressions.spec.ts`                                                                            |
+| Composer            | Web spacing, prompt history, send/stop, voice, anonymous mode          | Same hierarchy and interactions within the narrow pane                              | `new-chat-composer.test.tsx`, `draft-persistence.spec.ts`, `pane-review-regressions.spec.ts`                                                                          |
 | Model picker        | Desktop modes plus `More models`; phone lists models inline            | `layout: 'narrow'` keeps the desktop hierarchy; existing-chat selector stays locked | `ModelSelectorMenu.test.tsx`, `model-modes.spec.ts`, `embedded-pane.spec.ts`                                                                                          |
 | Attachments         | Pending/processing/error/ready states and send gating                  | Same states through the bearer transport                                            | `new-chat-slow-file.spec.ts`, `pdf-upload.spec.ts`, `pane-upload.spec.ts`, `pane-new-chat.spec.ts`                                                                    |
 | History             | Web-scoped rows, pin, Move to workspace, delete, pagination in the URL | Outlook-scoped rows; Back to start preserves draft while New chat clears it         | `test-host/neutral-host.test.tsx`, `history-scope.spec.ts`, `content-search.spec.ts`, `pane-chat.spec.ts`, `embedded-pane.spec.ts`, `pane-review-regressions.spec.ts` |
@@ -122,6 +122,7 @@ parallel run lifecycle or a second implementation of package-owned product UI.
 Web and Outlook render only the package screens, each with a `ChatConfig`.
 The neutral test host (`src/test-host`) builds the chat from `ChatConfig`
 alone and proves send, stream, stop, rejoin, switching chats mid-stream, a
-client tool, rename, delete and the history's pages; Web's
-`ChatSurface.composition.test.tsx` covers the conversation in more depth. Visitor endpoint adaptation remains in AYC-2049 and does not
-change this ownership contract.
+client tool, rename, delete and the history's pages;
+`conversation.composition.test.tsx` covers the conversation in more depth.
+Visitor endpoint adaptation remains in AYC-2049 and does not change this
+ownership contract.

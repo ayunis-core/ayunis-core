@@ -33,7 +33,7 @@ import {
   serveChatApi,
   serveThreads,
   type ServedThread,
-} from '@/shared/api/serve-chat-api';
+} from './test-host/serve-chat-api';
 
 vi.mock('@ayunis/ui/lib/toast', () => ({
   toast: { error: vi.fn(), success: vi.fn() },

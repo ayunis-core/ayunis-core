@@ -1,21 +1,20 @@
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Message } from '@/pages/chat/model/openapi';
-import { useRenderUnits } from '@ayunis/chat/timeline';
-import AgentRunTimeline from '@/pages/chat/ui/agent-run-timeline/ui/AgentRunTimeline';
-import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations';
+import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
+import type * as Timeline from '@ayunis/chat/timeline';
+import { AgentRunTimeline, useRenderUnits } from '@ayunis/chat/timeline';
+import { createToolCardRegistry } from '@ayunis/chat/tool-cards';
+
+type Message = GetThreadResponseDto['messages'][number];
 
 const markdownRenders = vi.hoisted(() => ({
   byText: new Map<string, number>(),
 }));
 
-vi.mock(
-  '@/pages/chat/ui/agent-run-timeline/ui/AgentRunTimeline',
-  async (importOriginal) => {
-    const actual = await importOriginal<{ default: typeof AgentRunTimeline }>();
-    return { default: vi.fn(actual.default) };
-  },
-);
+vi.mock('@ayunis/chat/timeline', async (importOriginal) => {
+  const actual = await importOriginal<typeof Timeline>();
+  return { ...actual, AgentRunTimeline: vi.fn(actual.AgentRunTimeline) };
+});
 
 vi.mock('@ayunis/chat/markdown', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -28,9 +27,10 @@ vi.mock('@ayunis/chat/markdown', async (importOriginal) => ({
   },
 }));
 
-vi.mock('@/pages/chat/ui/ReadAloudButton', () => ({
-  default: () => null,
-}));
+const chatToolCards = createToolCardRegistry({
+  bar_chart: { render: () => null, createsArtifact: true },
+});
+const presentation = { toolCards: chatToolCards };
 
 function message(
   id: string,
@@ -62,6 +62,7 @@ function Thread({
           <AgentRunTimeline
             key={unit.key}
             unit={unit}
+            presentation={presentation}
             threadId="thread-id"
             onOpenArtifact={onOpenArtifact}
           />

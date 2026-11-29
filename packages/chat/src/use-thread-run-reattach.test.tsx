@@ -1,19 +1,17 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  forgetStoppedThreadRunsExcept,
-  markThreadRunStopped,
-  threadRunLifecycle,
-} from '@/features/thread-run/model/thread-run-lifecycle';
 import type { ActiveThreadRunResponseDto } from '@ayunis/api-client/schemas';
 import {
   createChatRunLifecycle,
   useThreadRunReattach as useRunReattach,
 } from '@ayunis/chat/runs';
-import { useActiveThreadRuns } from '@/features/thread-run';
+
+const threadRunLifecycle = createChatRunLifecycle({ send: vi.fn() });
+const { forgetStoppedThreadRunsExcept, markThreadRunStopped } =
+  threadRunLifecycle;
 
 function useThreadRunReattach(params: Parameters<typeof useRunReattach>[1]) {
-  const { runsByThreadId, dataUpdatedAt, isFetching } = useActiveThreadRuns();
+  const { runsByThreadId, dataUpdatedAt, isFetching } = activeRuns.current;
   return useRunReattach(threadRunLifecycle, params, {
     run: runsByThreadId.get(params.threadId),
     dataUpdatedAt,
@@ -24,19 +22,13 @@ function useThreadRunReattach(params: Parameters<typeof useRunReattach>[1]) {
 const threadId = '00000000-0000-0000-0000-000000000001';
 const otherThreadId = '00000000-0000-0000-0000-000000000002';
 
-const activeRuns = vi.hoisted(() => ({
+const activeRuns = {
   current: {
     runsByThreadId: new Map<string, ActiveThreadRunResponseDto>(),
     dataUpdatedAt: 0,
     isFetching: false,
   },
-}));
-vi.mock('@/features/thread-run', () => ({
-  useActiveThreadRuns: () => activeRuns.current,
-  get threadRunLifecycle() {
-    return threadRunLifecycle;
-  },
-}));
+};
 
 function listRuns(
   runs: ActiveThreadRunResponseDto[],

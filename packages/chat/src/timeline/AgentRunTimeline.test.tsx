@@ -2,9 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { AgentRunUnit } from '@ayunis/chat/timeline';
 import type { ToolCardProps } from '@ayunis/chat/tool-cards';
-import { AgentRunTimeline as SharedAgentRunTimeline } from '@ayunis/chat/timeline';
-import AgentRunTimeline from './AgentRunTimeline';
-import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations';
+import {
+  AgentRunTimeline as SharedAgentRunTimeline,
+  type AgentRunTimelineProps,
+} from '@ayunis/chat/timeline';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -36,22 +37,24 @@ vi.mock('@ayunis/chat/markdown', async (importOriginal) => ({
   ),
 }));
 
-const renderCard = vi.hoisted(() => vi.fn<(props: ToolCardProps) => void>());
-vi.mock(
-  '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations',
-  () => {
-    function TestCard(props: ToolCardProps) {
-      renderCard(props);
-      return <div data-testid="rich-card" />;
-    }
-    return {
-      chatToolCards: new Map([
-        ['bar_chart', { render: TestCard }],
-        ['edit_document', { render: TestCard, artifactFamily: 'document' }],
-      ]),
-    };
-  },
-);
+const renderCard = vi.fn<(props: ToolCardProps) => void>();
+
+function TestCard(props: ToolCardProps) {
+  renderCard(props);
+  return <div data-testid="rich-card" />;
+}
+
+const chatToolCards = new Map([
+  ['bar_chart', { render: TestCard }],
+  ['edit_document', { render: TestCard, artifactFamily: 'document' }],
+]);
+const presentation = { toolCards: chatToolCards };
+
+function AgentRunTimeline(
+  props: Readonly<Omit<AgentRunTimelineProps, 'presentation'>>,
+) {
+  return <SharedAgentRunTimeline {...props} presentation={presentation} />;
+}
 
 /** The timeline as the conversation presents it, with its response-start orb. */
 function OrbTimeline({ unit }: Readonly<{ unit: AgentRunUnit }>) {
