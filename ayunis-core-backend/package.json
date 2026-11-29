@@ -53,7 +53,8 @@
     "contracts:fixtures": "ts-node -r tsconfig-paths/register scripts/generate-core-connect-fixtures.ts",
     "contracts:openapi": "ts-node -r tsconfig-paths/register scripts/generate-core-connect-openapi.ts",
     "contracts:test-openapi": "ts-node -r tsconfig-paths/register scripts/build-core-connect-openapi.test.ts",
-    "office-addins:outlook-manifest": "ts-node -r tsconfig-paths/register scripts/render-outlook-manifest.ts"
+    "office-addins:outlook-manifest": "ts-node -r tsconfig-paths/register scripts/render-outlook-manifest.ts",
+    "office-addins:excel-manifest": "ts-node -r tsconfig-paths/register scripts/render-excel-manifest.ts"
   },
   "dependencies": {
     "@appsignal/nodejs": "^3.8.1",

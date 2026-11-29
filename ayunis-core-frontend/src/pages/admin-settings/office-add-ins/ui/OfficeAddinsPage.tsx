@@ -1,16 +1,21 @@
 import { useTranslation } from 'react-i18next';
+import { Sparkles } from 'lucide-react';
 import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@ayunis/ui/components/card';
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from '@ayunis/ui/components/item';
+import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import SettingsLayout from '@/pages/admin-settings/admin-settings-layout';
-import { OutlookAddinSection } from './OutlookAddinSection';
+import { OfficeAddinCard } from './OfficeAddinCard';
+import { OfficeAddinDeployment } from './OfficeAddinDeployment';
 
 export function OfficeAddinsPage() {
   const { t } = useTranslation('admin-settings-integrations');
   const { t: tLayout } = useTranslation('admin-settings-layout');
+  const excelEnabled = useIsFeatureEnabled('excelAddinEnabled');
 
   return (
     <SettingsLayout
@@ -23,17 +28,24 @@ export function OfficeAddinsPage() {
       ]}
     >
       <div className="space-y-4">
-        <OutlookAddinSection />
-        <Card data-testid="office-add-ins-coming-soon">
-          <CardHeader>
-            <CardTitle>
+        <OfficeAddinDeployment />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <OfficeAddinCard host="outlook" />
+          {excelEnabled ? <OfficeAddinCard host="excel" /> : null}
+        </div>
+        <Item variant="muted" data-testid="office-add-ins-coming-soon">
+          <ItemMedia variant="icon">
+            <Sparkles />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>
               {t('integrations.officeAddins.comingSoon.title')}
-            </CardTitle>
-            <CardDescription>
+            </ItemTitle>
+            <ItemDescription>
               {t('integrations.officeAddins.comingSoon.description')}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+            </ItemDescription>
+          </ItemContent>
+        </Item>
       </div>
     </SettingsLayout>
   );

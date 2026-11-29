@@ -168,26 +168,33 @@
     "officeAddins": {
       "title": "Microsoft Office add-ins",
       "description": "Use Ayunis Core in your Office tools.",
+      "deployment": {
+        "title": "Deploy through Microsoft 365",
+        "description": "Follow these steps, then copy the manifest URL for the add-in you want to deploy. You need Microsoft 365 or Exchange administrator rights.",
+        "manifestUrl": "Manifest URL",
+        "openIntegratedApps": "Open Integrated apps",
+        "downloadManifest": "Download manifest",
+        "steps": {
+          "openAddins": "Sign in to the Microsoft 365 admin center and select the Add-ins link near the top of the Integrated apps page.",
+          "deployAddin": "Select Deploy Add-in, then Next, and choose to upload a custom add-in.",
+          "provideUrl": "Under Choose how to upload app, choose to provide a URL, paste the matching manifest URL below, and select Upload.",
+          "assign": "Select Everyone, Specific users/groups or Just me, then select Deploy.",
+          "outlookGuide": "Outlook deployment guide",
+          "guideAnchor": "deploy-the-add-in"
+        }
+      },
       "comingSoon": {
         "title": "Coming soon",
         "description": "Add-ins for all the other Office tools."
       }
     },
     "outlook": {
-      "title": "Microsoft Office",
-      "description": "With the Ayunis Core add-in, your staff use Ayunis Core right inside Outlook. It is deployed in the Microsoft 365 admin center by someone with Microsoft 365 or Exchange admin rights.",
-      "manifestUrl": "Manifest URL",
-      "openIntegratedApps": "Open Integrated apps",
-      "downloadManifest": "Download manifest",
-      "steps": {
-        "title": "How to deploy the add-in",
-        "openAddins": "Sign in to the Microsoft 365 admin center and select the Add-ins link near the top of the Integrated apps page.",
-        "deployAddin": "Select Deploy Add-in, then Next, and choose to upload a custom add-in.",
-        "provideUrl": "Under Choose how to upload app, choose to provide a URL, paste the manifest URL above, and select Upload.",
-        "assign": "Select Everyone, Specific users/groups or Just me, then select Deploy.",
-        "guide": "Full guide",
-        "guideAnchor": "deploy-the-add-in"
-      }
+      "title": "Microsoft Outlook",
+      "description": "Draft and summarize email with Ayunis Core directly in Outlook."
+    },
+    "excel": {
+      "title": "Microsoft Excel",
+      "description": "Analyze and edit Excel tables with Ayunis Core."
     },
     "emptyState": {
       "title": "Connect the AI to your systems",

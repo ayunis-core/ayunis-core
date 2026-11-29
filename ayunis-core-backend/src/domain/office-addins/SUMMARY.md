@@ -3,7 +3,23 @@
 ## Purpose
 
 Serves the manifests that Microsoft 365 and Exchange admins deploy to install
-Ayunis Core as an Office add-in. Only Outlook exists so far.
+Ayunis Core as an Office add-in. Outlook is always available; Excel is behind
+`FEATURE_EXCEL_ADDIN_ENABLED`.
+
+## Excel manifest
+
+`GET /api/office-addins/excel/manifest.xml` is public, excluded from OpenAPI,
+and returns 404 while the Excel feature flag is off. When enabled it renders an
+add-in-only `TaskPaneApp` manifest for `FRONTEND_BASEURL` with Excel's
+`Workbook` host, ExcelApi 1.1, `ReadWriteDocument`, and one Home-ribbon button
+that opens the existing `/excel/taskpane.html` build.
+
+Excel uses its own stable deployment-derived add-in ID namespace, so it can be
+installed beside Outlook and staging can be installed beside production. Its
+icons are served by the Excel build under `/excel/assets`. The `Excel manifest`
+workflow renders the XML with
+`pnpm --filter core-backend office-addins:excel-manifest` and validates it with
+Microsoft's `office-addin-manifest` validator.
 
 ## Outlook manifest
 
@@ -14,7 +30,8 @@ supplies the manifest route, static prefix and launch document
 paths. How admins install it is in
 `DEPLOYMENT.md` ("Outlook Add-in").
 
-- **Id** is derived from the base URL (`outlookAddinId`): stable across
+- **Id** is derived from the base URL and Outlook's namespace
+  (`outlookAddinId`): stable across
   releases, different per deployment, so staging and production can be
   installed side by side in one tenant. Changing the derivation or the base URL
   makes it a new add-in that every tenant must deploy again.
@@ -62,9 +79,7 @@ The `Outlook manifest` workflow renders the manifest with
 with Microsoft's `office-addin-manifest` validator, which calls Microsoft's
 online validation service.
 
-The task pane runs the frontend's own build in embedded mode: the build writes
-`/outlook/taskpane.html` from the web page's asset tags (see
-`ayunis-core-frontend/src/outlook/SUMMARY.md`); the icons are static files in
-`ayunis-core-frontend/public/outlook/assets`. Outlook on the web shows the pane
-and runs `events.html` in an iframe, so both pages must stay frameable by the
-Outlook origins.
+The Outlook task pane and event runtime are built by `apps/outlook`; its icons
+are static files in `apps/outlook/public/assets`. Outlook on the web shows the
+pane and runs `events.html` in an iframe, so both pages must stay frameable by
+the Outlook origins.
