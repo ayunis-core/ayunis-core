@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Message } from '@/pages/chat/model/openapi';
+import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import { reconcileMessages } from '@ayunis/chat/runs';
+
+type Message = GetThreadResponseDto['messages'][number];
 
 function message(
   id: string,

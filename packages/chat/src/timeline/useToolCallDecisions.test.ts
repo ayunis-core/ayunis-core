@@ -1,7 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Message } from '@/pages/chat/model/openapi';
+import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import { useToolCallDecisions } from '@ayunis/chat/timeline';
+
+type Message = GetThreadResponseDto['messages'][number];
 
 function pausedTurn(...toolCallIds: string[]): Message[] {
   return [

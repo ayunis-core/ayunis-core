@@ -24,7 +24,7 @@ import {
   renderWithQueryClient,
   serveChatApi,
   type ServedRequest,
-} from '@/shared/api/serve-chat-api';
+} from './test-host/serve-chat-api';
 
 const voiceRecorder = vi.hoisted(() => ({
   errorKey: undefined as string | undefined,

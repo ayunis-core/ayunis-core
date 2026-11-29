@@ -4,8 +4,26 @@ import { ChatAttachments } from '@ayunis/chat/attachments';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { TooltipProvider } from '@ayunis/ui/components/tooltip';
-import de from '@/shared/locales/de/common.json';
-import en from '@/shared/locales/en/common.json';
+
+const common = {
+  sources: {
+    removeFile: 'Remove file {{name}}',
+    processingErrors: {
+      unreadable: 'Couldn’t read this file.',
+      failed: 'Couldn’t process this file.',
+    },
+  },
+};
+
+async function createI18n() {
+  const i18n = createInstance();
+  await i18n.init({
+    lng: 'en',
+    resources: { en: { common } },
+    defaultNS: 'common',
+  });
+  return i18n;
+}
 
 const LONG_SOURCE_NAME =
   'Benutzungs- und Gebu\u0308hrenordnung fu\u0308r o\u0308ffentliche Einrichtungen.pdf';
@@ -24,51 +42,39 @@ beforeAll(() => {
 afterEach(cleanup);
 
 describe('ChatAttachments', () => {
-  it.each(['de', 'en'])(
-    'localizes failed PDF guidance in %s and preserves removal in the current chat',
-    async (language) => {
-      const i18n = createInstance();
-      await i18n.init({
-        lng: language,
-        resources: { de: { common: de }, en: { common: en } },
-        defaultNS: 'common',
-      });
-      const onRemoveSource = vi.fn();
-      render(
-        <I18nextProvider i18n={i18n}>
-          <TooltipProvider delayDuration={0}>
-            <ChatAttachments
-              sources={[
-                {
-                  id: 'invoice-source',
-                  name: 'Rechnung.pdf',
-                  type: 'text',
-                  status: 'failed',
-                  processingErrorCode: 'DOCUMENT_UNREADABLE',
-                },
-              ]}
-              onRemoveSource={onRemoveSource}
-            />
-          </TooltipProvider>
-        </I18nextProvider>,
-      );
+  it('explains a failed PDF by its error code and preserves removal in the current chat', async () => {
+    const i18n = await createI18n();
+    const onRemoveSource = vi.fn();
+    render(
+      <I18nextProvider i18n={i18n}>
+        <TooltipProvider delayDuration={0}>
+          <ChatAttachments
+            sources={[
+              {
+                id: 'invoice-source',
+                name: 'Rechnung.pdf',
+                type: 'text',
+                status: 'failed',
+                processingErrorCode: 'DOCUMENT_UNREADABLE',
+              },
+            ]}
+            onRemoveSource={onRemoveSource}
+          />
+        </TooltipProvider>
+      </I18nextProvider>,
+    );
 
-      fireEvent.pointerMove(screen.getByText('Rechnung.pdf'));
-      const tooltip = await screen.findByRole('tooltip');
-      expect(tooltip.textContent).toContain(
-        language === 'de'
-          ? 'Diese Datei konnte nicht gelesen werden. Entfernen Sie sie und laden Sie sie erneut hoch.'
-          : 'Couldn’t read this file. Remove it and try uploading it again.',
-      );
-      expect(tooltip.textContent).not.toContain(
-        'The document could not be processed',
-      );
-      const content = tooltip.closest('[data-slot="tooltip-content"]');
-      expect(content?.getAttribute('data-align')).toBe('start');
-      fireEvent.click(screen.getByTestId('chat-source-remove'));
-      expect(onRemoveSource).toHaveBeenCalledWith('invoice-source');
-    },
-  );
+    fireEvent.pointerMove(screen.getByText('Rechnung.pdf'));
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip.textContent).toContain('Couldn’t read this file.');
+    expect(tooltip.textContent).not.toContain(
+      'The document could not be processed',
+    );
+    const content = tooltip.closest('[data-slot="tooltip-content"]');
+    expect(content?.getAttribute('data-align')).toBe('start');
+    fireEvent.click(screen.getByTestId('chat-source-remove'));
+    expect(onRemoveSource).toHaveBeenCalledWith('invoice-source');
+  });
 
   it('shows processing sources as removable and transfer progress as non-removable', () => {
     const onRemoveSource = vi.fn();
@@ -110,12 +116,7 @@ describe('ChatAttachments', () => {
   });
 
   it('never exposes an untrusted provider diagnostic for an unknown failure', async () => {
-    const i18n = createInstance();
-    await i18n.init({
-      lng: 'en',
-      resources: { en: { common: en } },
-      defaultNS: 'common',
-    });
+    const i18n = await createI18n();
     const source = {
       id: 'invoice-source',
       name: 'Invoice.pdf',
@@ -136,19 +137,14 @@ describe('ChatAttachments', () => {
 
     fireEvent.focus(screen.getByTestId('chat-source'));
     const tooltip = await screen.findByRole('tooltip');
-    expect(tooltip.textContent).toContain('upload it again');
+    expect(tooltip.textContent).toContain('Couldn’t process this file.');
     expect(tooltip.textContent).not.toContain('secret');
   });
 
   it('renders context attachments and source names through the shared layout', async () => {
     const onRemoveKnowledgeBase = vi.fn();
     const onRemoveIntegration = vi.fn();
-    const i18n = createInstance();
-    await i18n.init({
-      lng: 'en',
-      resources: { en: { common: en } },
-      defaultNS: 'common',
-    });
+    const i18n = await createI18n();
     render(
       <I18nextProvider i18n={i18n}>
         <ChatAttachments

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/unbound-method -- spies on the media element's prototype methods */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReadAloudPlayer } from './read-aloud-player';
 
