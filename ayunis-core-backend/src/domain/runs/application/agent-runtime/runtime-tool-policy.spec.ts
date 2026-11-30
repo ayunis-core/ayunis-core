@@ -22,6 +22,7 @@ import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook
 import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-draft-email-tool.entity';
 import { OutlookMoveEmailToComposerTool } from 'src/domain/tools/domain/tools/outlook/outlook-move-email-to-composer-tool.entity';
 import { OutlookSaveEmailToDraftTool } from 'src/domain/tools/domain/tools/outlook/outlook-save-email-to-draft-tool.entity';
+import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
 import {
   isAcknowledgementOnlyTool,
   isAwaitingClientResultTool,
@@ -86,6 +87,13 @@ describe('runtime tool policy', () => {
     )('settles the %s call with the placeholder, as today', (_, tool) => {
       expect(isAwaitingClientResultTool(tool)).toBe(false);
     });
+  });
+
+  it('keeps the Excel read call open until the pane posts its result', () => {
+    const tool = new ExcelReadRangeTool();
+
+    expect(isExternallyHandledTool(tool)).toBe(true);
+    expect(isAwaitingClientResultTool(tool)).toBe(true);
   });
 
   it('classifies chart tools as acknowledgement-only', () => {

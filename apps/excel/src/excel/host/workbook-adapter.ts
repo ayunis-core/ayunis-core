@@ -3,7 +3,9 @@ export type WorkbookWriteOperation<Result> = (
 ) => Promise<Result>;
 
 export interface WorkbookReadOperation<Loaded, Result> {
-  load(context: Excel.RequestContext): Loaded | Promise<Loaded>;
+  loadMetadata(context: Excel.RequestContext): Loaded | Promise<Loaded>;
+  validateMetadata(loaded: Loaded): void | Promise<void>;
+  loadData(loaded: Loaded): void | Promise<void>;
   project(loaded: Loaded): Result | Promise<Result>;
 }
 
@@ -23,7 +25,10 @@ async function runRead<Loaded, Result>(
   operation: WorkbookReadOperation<Loaded, Result>,
 ): Promise<Result> {
   return Excel.run(async (context) => {
-    const loaded = await operation.load(context);
+    const loaded = await operation.loadMetadata(context);
+    await context.sync();
+    await operation.validateMetadata(loaded);
+    await operation.loadData(loaded);
     await context.sync();
     return operation.project(loaded);
   });

@@ -38,6 +38,16 @@ export interface OfficeStubCall {
   args: unknown[];
 }
 
+export interface OfficeStubExcelRange {
+  address: string;
+  worksheetName: string;
+  visibility?: 'Visible' | 'Hidden' | 'VeryHidden';
+  values: unknown[][];
+  formulas: unknown[][];
+  text: string[][];
+  valueTypes: string[][];
+}
+
 export interface OfficeStubState {
   messages: string[];
   calls: OfficeStubCall[];
@@ -70,6 +80,7 @@ const officeStub = (
   readItem: OfficeStubReadItem | null,
   host: 'Outlook' | 'Excel',
   excelApiSupported: boolean,
+  excelRange: OfficeStubExcelRange | null,
 ) => `(() => {
   const mailboxHandlers = {};
   const state = { messages: [], calls: [], dialog: null };
@@ -170,6 +181,40 @@ const officeStub = (
     mailbox.item = readItemFrom(read) ?? undefined;
     mailboxHandlers.olkItemSelectedChanged?.({ type: 'olkItemSelectedChanged' });
   };
+  const selectedRange = ${JSON.stringify(excelRange)};
+  const excelWorksheet = selectedRange && {
+    name: selectedRange.worksheetName,
+    visibility: selectedRange.visibility ?? 'Visible',
+    load: (properties) => state.calls.push({
+      method: 'excel.worksheet.load',
+      args: [properties],
+    }),
+  };
+  const excelRange = selectedRange && {
+    ...selectedRange,
+    rowCount: selectedRange.values.length,
+    columnCount: selectedRange.values[0]?.length ?? 0,
+    cellCount:
+      selectedRange.values.length * (selectedRange.values[0]?.length ?? 0),
+    worksheet: excelWorksheet,
+    load: (properties) => state.calls.push({
+      method: 'excel.range.load',
+      args: [properties],
+    }),
+  };
+  window.Excel = {
+    run: async (callback) => callback({
+      workbook: {
+        getSelectedRange: () => {
+          state.calls.push({ method: 'excel.getSelectedRange', args: [] });
+          return excelRange;
+        },
+      },
+      sync: async () => {
+        state.calls.push({ method: 'excel.sync', args: [] });
+      },
+    }),
+  };
   window.Office = {
     AsyncResultStatus: { Succeeded: 'succeeded', Failed: 'failed' },
     CoercionType: { Text: 'text', Html: 'html' },
@@ -237,6 +282,7 @@ export async function stubOfficeHost(
     readItem?: OfficeStubReadItem;
     host?: 'Outlook' | 'Excel';
     excelApiSupported?: boolean;
+    excelRange?: OfficeStubExcelRange;
   } = {},
 ): Promise<void> {
   const body = officeStub(
@@ -244,6 +290,7 @@ export async function stubOfficeHost(
     options.readItem ?? null,
     options.host ?? 'Outlook',
     options.excelApiSupported ?? true,
+    options.excelRange ?? null,
   );
   await target.route(OFFICE_JS_URL, (route) =>
     route.fulfill({ contentType: 'application/javascript', body }),

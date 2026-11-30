@@ -13,21 +13,65 @@ function stubExcelRun(context: Excel.RequestContext) {
 describe("createExcelWorkbookAdapter", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("projects a read only after loaded workbook values are synchronized", async () => {
-    const loaded = { value: "before sync" };
+  it("validates metadata before queuing and synchronizing workbook contents", async () => {
+    const order: string[] = [];
+    const loaded = { value: "metadata" };
     const context = {
       sync: vi.fn(async () => {
-        loaded.value = "after sync";
+        order.push(`sync:${loaded.value}`);
       }),
     } as unknown as Excel.RequestContext;
     stubExcelRun(context);
 
     const result = await createExcelWorkbookAdapter().runRead({
-      load: () => loaded,
-      project: (current) => current.value,
+      loadMetadata: () => {
+        order.push("load metadata");
+        return loaded;
+      },
+      validateMetadata: () => {
+        order.push("validate metadata");
+      },
+      loadData: (current) => {
+        order.push("load data");
+        current.value = "data";
+      },
+      project: (current) => {
+        order.push("project");
+        return current.value;
+      },
     });
 
-    expect(result).toBe("after sync");
+    expect(result).toBe("data");
+    expect(order).toEqual([
+      "load metadata",
+      "sync:metadata",
+      "validate metadata",
+      "load data",
+      "sync:data",
+      "project",
+    ]);
+    expect(context.sync).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not queue workbook contents when metadata validation refuses the range", async () => {
+    const context = {
+      sync: vi.fn().mockResolvedValue(undefined),
+    } as unknown as Excel.RequestContext;
+    stubExcelRun(context);
+    const loadData = vi.fn();
+
+    await expect(
+      createExcelWorkbookAdapter().runRead({
+        loadMetadata: () => ({ cells: 20_000 }),
+        validateMetadata: () => {
+          throw new Error("range too large");
+        },
+        loadData,
+        project: () => "unreachable",
+      }),
+    ).rejects.toThrow("range too large");
+
+    expect(loadData).not.toHaveBeenCalled();
     expect(context.sync).toHaveBeenCalledOnce();
   });
 

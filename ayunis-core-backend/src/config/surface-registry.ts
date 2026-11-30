@@ -178,6 +178,7 @@ export const SURFACE_REGISTRY = {
         'anonymization',
         'behavior',
         'legalReferences',
+        'excelAddIn',
         'customInstructions',
         'internet',
         'threadSources',
@@ -190,7 +191,7 @@ export const SURFACE_REGISTRY = {
         'mcp',
       ],
     },
-    clientTools: [],
+    clientTools: [ToolType.EXCEL_READ_RANGE],
     featureFlag: FeatureFlag.ExcelAddin,
     webShellPaths: ['/login', '/handoff'],
     framing: {

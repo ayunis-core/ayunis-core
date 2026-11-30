@@ -1,4 +1,5 @@
 import type { FactoryProvider } from '@nestjs/common';
+import { ExcelAddInCapability } from 'src/domain/runs/application/run-capabilities/capabilities/excel-add-in.capability';
 import { OutlookAddInCapability } from 'src/domain/runs/application/run-capabilities/capabilities/outlook-add-in.capability';
 import { OfficeRunProfileFactory } from './office-run-profile.factory';
 import type { OfficeRunProfile } from './office-run-profile';
@@ -9,12 +10,17 @@ export const officeRunProfilesProvider: FactoryProvider<
   readonly OfficeRunProfile[]
 > = {
   provide: OFFICE_RUN_PROFILES,
-  inject: [OfficeRunProfileFactory, OutlookAddInCapability],
+  inject: [
+    OfficeRunProfileFactory,
+    OutlookAddInCapability,
+    ExcelAddInCapability,
+  ],
   useFactory: (
     factory: OfficeRunProfileFactory,
     outlookAddIn: OutlookAddInCapability,
+    excelAddIn: ExcelAddInCapability,
   ) => [
     factory.create('outlook', { outlookAddIn }),
-    factory.create('excel', {}),
+    factory.create('excel', { excelAddIn }),
   ],
 };

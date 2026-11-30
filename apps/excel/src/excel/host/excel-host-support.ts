@@ -1,5 +1,7 @@
 import { officeReady, officeUi } from "@ayunis/office-addin/office";
 
+const EXCEL_API_MIN_VERSION = "1.2";
+
 export type ExcelHostSupport =
   | "supported"
   | "officeUnavailable"
@@ -31,7 +33,7 @@ export async function checkExcelHostSupport(): Promise<ExcelHostSupport> {
       host: Office.context.host,
       excelApiSupported: Office.context.requirements.isSetSupported(
         "ExcelApi",
-        "1.1",
+        EXCEL_API_MIN_VERSION,
       ),
       dialogSupported: typeof officeUi()?.displayDialogAsync === "function",
     });

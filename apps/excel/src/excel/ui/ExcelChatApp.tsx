@@ -28,11 +28,13 @@ import { Button } from "@ayunis/ui/components/button";
 import { Toaster } from "@ayunis/ui/components/sonner";
 import { usePaneNavigation } from "@/excel/lib/use-pane-navigation";
 import { useWorkbookGreeting } from "@/excel/lib/use-workbook-greeting";
+import { createExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
 import {
-  excelClientTools,
+  createExcelClientTools,
   excelToolCards,
 } from "@/excel/model/chat-extensions";
 import { ExcelPaneFrame } from "@/excel/ui/ExcelPaneFrame";
+import type { ExcelReadRangeDependencies } from "@/features/read-range/lib/read-range";
 
 interface PaneProps {
   readonly user: MeResponseDto;
@@ -83,6 +85,9 @@ function usePaneRuntime({ user, session }: PaneProps) {
   );
   const [lifecycle] = useState(() => createChatRunLifecycle(transport));
   const [drafts] = useState(createMemoryChatDraftStorage);
+  const [clientTools] = useState(() =>
+    createExcelClientTools(createExcelWorkbookAdapter()),
+  );
   const queryClient = useQueryClient();
   const { view, navigation } = usePaneNavigation();
   useEffect(
@@ -93,17 +98,27 @@ function usePaneRuntime({ user, session }: PaneProps) {
       }),
     [session, lifecycle, queryClient],
   );
-  return { user, transport, lifecycle, drafts, view, navigation, queryClient };
+  return {
+    user,
+    transport,
+    lifecycle,
+    drafts,
+    clientTools,
+    view,
+    navigation,
+    queryClient,
+  };
 }
 
 type PaneRuntime = ReturnType<typeof usePaneRuntime>;
+type ExcelChatConfig = ChatConfig<ExcelReadRangeDependencies, string>;
 
 function useChatConfig(
   runtime: PaneRuntime,
   session: OfficeAddinSession,
   onError: () => void,
   startNewChat: () => void,
-): ChatConfig {
+): ExcelChatConfig {
   const { user, view, navigation, queryClient } = runtime;
   const preparedRevision = view.kind === "new" ? view.revision : undefined;
   const openStarted = useCallback(
@@ -124,7 +139,7 @@ function useChatConfig(
     layout: "narrow",
     drafts: runtime.drafts,
     toolCards: excelToolCards,
-    clientTools: excelClientTools,
+    clientTools: runtime.clientTools,
     newChat: { start: startNewChat },
     events: {
       onNewChat: startNewChat,
@@ -172,7 +187,7 @@ function ExcelPane(props: PaneProps) {
 function PaneScreen({
   runtime,
   config,
-}: Readonly<{ runtime: PaneRuntime; config: ChatConfig }>) {
+}: Readonly<{ runtime: PaneRuntime; config: ExcelChatConfig }>) {
   const greeting = useWorkbookGreeting();
   const { view, lifecycle, navigation } = runtime;
   if (view.kind === "history") {
@@ -215,7 +230,7 @@ function ExcelNewChat({
 }: Readonly<{
   revision: number;
   lifecycle: PaneRuntime["lifecycle"];
-  config: ChatConfig;
+  config: ExcelChatConfig;
   greeting: string;
 }>) {
   const { t } = useTranslation("excel");
