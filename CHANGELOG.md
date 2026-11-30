@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.89.0](https://github.com/ayunis-core/ayunis-core/compare/v2.88.0...v2.89.0) (2026-11-30)
+
+
+### Features
+
+* **advent-calendar:** redesign the calendar in ayunis lavender (AYC-2156) ([#2624](https://github.com/ayunis-core/ayunis-core/issues/2624)) ([520b7c5](https://github.com/ayunis-core/ayunis-core/commit/520b7c518f2ec0fcf8365739232a4a4d7cfe832a))
+
 ## [2.88.0](https://github.com/ayunis-core/ayunis-core/compare/v2.87.0...v2.88.0) (2026-11-29)
 
 
