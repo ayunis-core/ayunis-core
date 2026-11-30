@@ -92,6 +92,11 @@ describe("createExcelSpreadsheetProposal", () => {
     });
     expect(result.proposal.preview.rows).toHaveLength(5);
     expect(result.proposal.preview.rows[0]?.[2]).toBe("=B2*2");
+    expect(result.proposal.content.columns).toHaveLength(6);
+    expect(result.proposal.content.rows).toHaveLength(7);
+    expect(result.proposal.content.rows[6]?.[5]).toBe(
+      "Visible only outside the preview",
+    );
   });
 
   it.each([

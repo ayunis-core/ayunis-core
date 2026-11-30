@@ -45,7 +45,11 @@ describe("createExcelClientTools", () => {
 
 describe("createExcelToolCards", () => {
   it("registers only the spreadsheet proposal as a typed artifact card", () => {
-    const cards = createExcelToolCards();
+    const adapter = {
+      runRead: vi.fn(),
+      runWrite: vi.fn(),
+    } as unknown as ExcelWorkbookAdapter;
+    const cards = createExcelToolCards(adapter);
 
     expect([...cards.keys()]).toEqual(["create_spreadsheet"]);
     expect(cards.get("create_spreadsheet")).toMatchObject({

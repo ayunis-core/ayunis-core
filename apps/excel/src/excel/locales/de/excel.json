@@ -44,9 +44,24 @@
     "formulas": "Enthält Formeln",
     "previewCaption": "Vorschau von {{title}}",
     "previewRemainder": "Die Vorschau blendet {{hiddenRows}} weitere Zeilen und {{hiddenColumns}} weitere Spalten aus.",
-    "noChanges": "An der Arbeitsmappe wurden keine Änderungen vorgenommen.",
+    "noChanges": "Erst nach Ihrer Bestätigung wird etwas in die Arbeitsmappe geschrieben.",
     "generating": "Der Tabellenvorschlag wird erstellt …",
     "loading": "Die Tabellenvorschau wird vorbereitet …",
-    "unavailable": "Dieser Tabellenvorschlag kann nicht angezeigt werden. Bitten Sie Ayunis Core, ihn erneut zu erstellen."
+    "unavailable": "Dieser Tabellenvorschlag kann nicht angezeigt werden. Bitten Sie Ayunis Core, ihn erneut zu erstellen.",
+    "apply": {
+      "button": "Auf neues Arbeitsblatt anwenden",
+      "applying": "Wird angewendet …",
+      "confirmTitle": "Neues Arbeitsblatt erstellen?",
+      "confirmDescription": "Ayunis Core fügt diese Tabelle einem neuen Arbeitsblatt hinzu. Bestehende Arbeitsblätter werden nicht geändert.",
+      "cancel": "Abbrechen",
+      "confirm": "Arbeitsblatt erstellen",
+      "success": "Arbeitsblatt erstellt:",
+      "error": {
+        "changed": "Dieser Vorschlag wurde geändert. Prüfen Sie die aktualisierte Vorschau, bevor Sie ihn anwenden.",
+        "unavailable": "Der Vorschlag konnte nicht überprüft werden. Versuchen Sie es erneut.",
+        "writeFailed": "Excel konnte das Arbeitsblatt nicht erstellen. Bestehende Arbeitsblätter wurden nicht geändert.",
+        "cleanupFailed": "Excel konnte das neue Arbeitsblatt weder fertigstellen noch sicher entfernen. Prüfen Sie die Arbeitsmappe, bevor Sie es erneut versuchen."
+      }
+    }
   }
 }

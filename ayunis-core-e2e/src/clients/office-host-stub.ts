@@ -81,6 +81,7 @@ const officeStub = (
   host: 'Outlook' | 'Excel',
   excelApiSupported: boolean,
   excelRange: OfficeStubExcelRange | null,
+  excelWorksheetNames: string[],
 ) => `(() => {
   const mailboxHandlers = {};
   const state = { messages: [], calls: [], dialog: null };
@@ -202,9 +203,71 @@ const officeStub = (
       args: [properties],
     }),
   };
+  const excelWorksheetNames = ${JSON.stringify(excelWorksheetNames)};
+  const writableRange = (worksheetName, address) => {
+    const range = {
+      format: {
+        autofitColumns: () => state.calls.push({
+          method: 'excel.range.autofitColumns',
+          args: [worksheetName, address],
+        }),
+      },
+      select: () => state.calls.push({
+        method: 'excel.range.select',
+        args: [worksheetName, address],
+      }),
+    };
+    Object.defineProperty(range, 'values', {
+      set: (value) => state.calls.push({
+        method: 'excel.range.values.set',
+        args: [worksheetName, address, value],
+      }),
+    });
+    Object.defineProperty(range, 'formulas', {
+      set: (value) => state.calls.push({
+        method: 'excel.range.formulas.set',
+        args: [worksheetName, address, value],
+      }),
+    });
+    return range;
+  };
+  const writableWorksheet = (name) => ({
+    name,
+    getRange: (address) => writableRange(name, address),
+    tables: {
+      add: (address, hasHeaders) => state.calls.push({
+        method: 'excel.tables.add',
+        args: [name, address, hasHeaders],
+      }),
+    },
+    activate: () => state.calls.push({
+      method: 'excel.worksheet.activate',
+      args: [name],
+    }),
+    delete: () => {
+      state.calls.push({ method: 'excel.worksheet.delete', args: [name] });
+      const index = excelWorksheetNames.indexOf(name);
+      if (index >= 0) excelWorksheetNames.splice(index, 1);
+    },
+  });
+  const excelWorksheets = {
+    get items() {
+      return excelWorksheetNames.map((name) => ({ name }));
+    },
+    load: (properties) => state.calls.push({
+      method: 'excel.worksheets.load',
+      args: [properties],
+    }),
+    add: (name) => {
+      state.calls.push({ method: 'excel.worksheets.add', args: [name] });
+      excelWorksheetNames.push(name);
+      return writableWorksheet(name);
+    },
+  };
   window.Excel = {
     run: async (callback) => callback({
       workbook: {
+        worksheets: excelWorksheets,
         getSelectedRange: () => {
           state.calls.push({ method: 'excel.getSelectedRange', args: [] });
           return excelRange;
@@ -283,6 +346,7 @@ export async function stubOfficeHost(
     host?: 'Outlook' | 'Excel';
     excelApiSupported?: boolean;
     excelRange?: OfficeStubExcelRange;
+    excelWorksheetNames?: string[];
   } = {},
 ): Promise<void> {
   const body = officeStub(
@@ -291,6 +355,7 @@ export async function stubOfficeHost(
     options.host ?? 'Outlook',
     options.excelApiSupported ?? true,
     options.excelRange ?? null,
+    options.excelWorksheetNames ?? [],
   );
   await target.route(OFFICE_JS_URL, (route) =>
     route.fulfill({ contentType: 'application/javascript', body }),

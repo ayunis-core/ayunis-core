@@ -198,13 +198,16 @@ test('reads the selected range, continues the run, and keeps the result after na
   );
 });
 
-test('previews a created spreadsheet without changing the workbook', async ({
+test('previews and explicitly applies a spreadsheet to a new worksheet', async ({
   page,
   api,
   mail,
   org,
 }) => {
-  await stubOfficeHost(page, { host: 'Excel' });
+  await stubOfficeHost(page, {
+    host: 'Excel',
+    excelWorksheetNames: ['Overview', 'Department overview'],
+  });
   await page.goto(TASK_PANE_URL);
   const pane = await handOffFreshAdminSession(org.admin, 'excel');
   await page.evaluate(
@@ -222,12 +225,76 @@ test('previews a created spreadsheet without changing the workbook', async ({
   await expect(proposal).toContainText('2 rows × 3 columns');
   await expect(proposal).toContainText('Includes formulas');
   await expect(proposal.getByRole('cell', { name: '=B2*2' })).toBeVisible();
-  await expect(proposal).toContainText('No workbook changes have been made.');
+  await expect(proposal).toContainText(
+    'Nothing is written to the workbook until you confirm.',
+  );
 
   const calls = await page.evaluate(
     () => (window as unknown as OfficeStubWindow).__officeStub.calls,
   );
   expect(calls).toEqual([]);
+
+  await proposal.getByTestId('excel-proposal-apply').click();
+  await expect(page.getByTestId('excel-proposal-confirmation')).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => (window as unknown as OfficeStubWindow).__officeStub.calls,
+    ),
+  ).toEqual([]);
+  await page.getByTestId('excel-proposal-confirm').click();
+  await expect(proposal.getByTestId('excel-proposal-result')).toContainText(
+    'Department overview (2)',
+  );
+
+  const writeCalls = await page.evaluate(
+    () => (window as unknown as OfficeStubWindow).__officeStub.calls,
+  );
+  expect(writeCalls).toEqual([
+    { method: 'excel.worksheets.load', args: ['items/name'] },
+    { method: 'excel.sync', args: [] },
+    { method: 'excel.worksheets.add', args: ['Department overview (2)'] },
+    { method: 'excel.sync', args: [] },
+    {
+      method: 'excel.range.values.set',
+      args: [
+        'Department overview (2)',
+        'A1:C1',
+        [["'Department", "'Total", "'Forecast"]],
+      ],
+    },
+    { method: 'excel.sync', args: [] },
+    {
+      method: 'excel.range.formulas.set',
+      args: [
+        'Department overview (2)',
+        'A2:C3',
+        [
+          ['Planning', 42, '=B2*2'],
+          ['Building', 18, '=B3*2'],
+        ],
+      ],
+    },
+    { method: 'excel.sync', args: [] },
+    {
+      method: 'excel.tables.add',
+      args: ['Department overview (2)', 'A1:C3', true],
+    },
+    {
+      method: 'excel.range.autofitColumns',
+      args: ['Department overview (2)', 'A1:C3'],
+    },
+    {
+      method: 'excel.worksheet.activate',
+      args: ['Department overview (2)'],
+    },
+    {
+      method: 'excel.range.select',
+      args: ['Department overview (2)', 'A1:C3'],
+    },
+    { method: 'excel.sync', args: [] },
+    { method: 'excel.sync', args: [] },
+  ]);
 
   const [threadId] = await listThreadIdsForAccessToken(pane.accessToken);
   expect(threadId).toBeDefined();

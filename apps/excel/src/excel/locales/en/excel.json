@@ -44,9 +44,24 @@
     "formulas": "Includes formulas",
     "previewCaption": "Preview of {{title}}",
     "previewRemainder": "Preview hides {{hiddenRows}} more rows and {{hiddenColumns}} more columns.",
-    "noChanges": "No workbook changes have been made.",
+    "noChanges": "Nothing is written to the workbook until you confirm.",
     "generating": "Creating the spreadsheet proposal …",
     "loading": "Preparing the spreadsheet preview …",
-    "unavailable": "This spreadsheet proposal can't be previewed. Ask Ayunis Core to create it again."
+    "unavailable": "This spreadsheet proposal can't be previewed. Ask Ayunis Core to create it again.",
+    "apply": {
+      "button": "Apply to new worksheet",
+      "applying": "Applying …",
+      "confirmTitle": "Create a new worksheet?",
+      "confirmDescription": "Ayunis Core will add this table to a new worksheet. Existing worksheets won't be changed.",
+      "cancel": "Cancel",
+      "confirm": "Create worksheet",
+      "success": "Created worksheet",
+      "error": {
+        "changed": "This proposal changed. Review the refreshed preview before applying it.",
+        "unavailable": "The proposal couldn't be verified. Try again.",
+        "writeFailed": "Excel couldn't create the worksheet. No existing worksheet was changed.",
+        "cleanupFailed": "Excel couldn't finish or safely remove the new worksheet. Review the workbook before trying again."
+      }
+    }
   }
 }
