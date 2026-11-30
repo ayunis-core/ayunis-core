@@ -9,6 +9,8 @@ import {
 } from "@ayunis/chat/tool-cards";
 import type { ClientToolDispatch } from "@ayunis/chat/runs";
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
+import { createNewWorksheetStrategy } from "@/features/spreadsheet-apply/lib/new-worksheet-strategy";
+import { createSpreadsheetApplyPipeline } from "@/features/spreadsheet-apply/model/apply-pipeline";
 import {
   EXCEL_READ_RANGE_TOOL,
   executeExcelReadRange,
@@ -42,14 +44,21 @@ export function createExcelClientTools(
   };
 }
 
-export function createExcelToolCards() {
+export function createExcelToolCards(adapter: ExcelWorkbookAdapter) {
+  const applyPipeline = createSpreadsheetApplyPipeline(
+    createNewWorksheetStrategy(adapter),
+  );
   const spreadsheetProposal: ToolCardRegistration = {
     createsArtifact: true,
     action: {
       labelKey: "chat.timeline.actions.create_spreadsheet",
       targetParams: ["title"],
     },
-    render: (props) => createElement(SpreadsheetProposalCard, props),
+    render: (props) =>
+      createElement(SpreadsheetProposalCard, {
+        ...props,
+        applyPipeline,
+      }),
   };
   return createToolCardRegistry({ create_spreadsheet: spreadsheetProposal });
 }

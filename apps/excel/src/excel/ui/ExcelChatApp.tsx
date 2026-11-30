@@ -87,7 +87,7 @@ function usePaneRuntime({ user, session }: PaneProps) {
   const [drafts] = useState(createMemoryChatDraftStorage);
   const [workbook] = useState(createExcelWorkbookAdapter);
   const [clientTools] = useState(() => createExcelClientTools(workbook));
-  const [toolCards] = useState(createExcelToolCards);
+  const [toolCards] = useState(() => createExcelToolCards(workbook));
   const queryClient = useQueryClient();
   const { view, navigation } = usePaneNavigation();
   useEffect(

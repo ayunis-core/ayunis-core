@@ -17,6 +17,7 @@ export interface ExcelSpreadsheetProposal {
   readonly title: string;
   readonly shape: { readonly dataRows: number; readonly columns: number };
   readonly hasFormulas: boolean;
+  readonly content: SpreadsheetGrid;
   readonly preview: SpreadsheetGrid & {
     readonly hiddenRows: number;
     readonly hiddenColumns: number;
@@ -76,6 +77,7 @@ export function createExcelSpreadsheetProposal(
         columns: content.columns.length,
       },
       hasFormulas: content.rows.some((row) => row.some(isFormulaCell)),
+      content,
       preview: projectPreview(content),
     },
   };
