@@ -35,6 +35,7 @@ import {
 } from "@/excel/model/chat-extensions";
 import { ExcelPaneFrame } from "@/excel/ui/ExcelPaneFrame";
 import type { ExcelReadRangeDependencies } from "@/features/read-range/lib/read-range";
+import { createWorkbookSourceSnapshotRegistry } from "@/shared/model/workbook-source-snapshot";
 
 interface PaneProps {
   readonly user: MeResponseDto;
@@ -86,17 +87,21 @@ function usePaneRuntime({ user, session }: PaneProps) {
   const [lifecycle] = useState(() => createChatRunLifecycle(transport));
   const [drafts] = useState(createMemoryChatDraftStorage);
   const [workbook] = useState(createExcelWorkbookAdapter);
-  const [clientTools] = useState(() => createExcelClientTools(workbook));
-  const [toolCards] = useState(() => createExcelToolCards(workbook));
+  const [snapshots] = useState(createWorkbookSourceSnapshotRegistry);
+  const [clientTools] = useState(() =>
+    createExcelClientTools(workbook, snapshots),
+  );
+  const [toolCards] = useState(() => createExcelToolCards(workbook, snapshots));
   const queryClient = useQueryClient();
   const { view, navigation } = usePaneNavigation();
   useEffect(
     () =>
       session.onEnd(() => {
         lifecycle.reset();
+        snapshots.clear();
         queryClient.clear();
       }),
-    [session, lifecycle, queryClient],
+    [session, lifecycle, queryClient, snapshots],
   );
   return {
     user,

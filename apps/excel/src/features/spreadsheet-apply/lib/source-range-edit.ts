@@ -1,0 +1,170 @@
+import { isFormulaCell } from "@ayunis/spreadsheet-format";
+import type { ExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
+import type { WorkbookSourceSnapshot } from "@/shared/model/workbook-source-snapshot";
+
+const MAX_WORKSHEET_ROWS = 1_048_576;
+const MAX_WORKSHEET_COLUMNS = 16_384;
+
+interface Bounds {
+  readonly rowCount: number;
+  readonly columnCount: number;
+}
+
+type ShapeError = {
+  readonly ok: false;
+  readonly code: "source_unavailable" | "transform_shape_invalid";
+};
+
+type WriteCell = string | number | boolean | null;
+type FormulaArea = Pick<
+  Excel.Range,
+  "rowIndex" | "columnIndex" | "rowCount" | "columnCount"
+>;
+
+interface CellEdit {
+  readonly write: WriteCell;
+  readonly restore: WriteCell;
+}
+
+export type SourceTransformPlan =
+  | (Bounds & {
+      readonly ok: true;
+      readonly changedColumns: readonly string[];
+      readonly edits: CellEdit[][];
+    })
+  | ShapeError
+  | {
+      readonly ok: false;
+      readonly code: "transform_no_changes" | "target_unsafe";
+    };
+
+export function sourceTransformBounds(
+  proposal: ExcelSpreadsheetProposal,
+  snapshot: WorkbookSourceSnapshot,
+): (Bounds & { readonly ok: true }) | ShapeError {
+  const rowCount = proposal.content.rows.length + 1;
+  const columnCount = proposal.content.columns.length;
+  if (
+    rowCount !== snapshot.rowCount ||
+    columnCount < snapshot.columnCount ||
+    snapshot.rowIndex + rowCount > MAX_WORKSHEET_ROWS ||
+    snapshot.columnIndex + columnCount > MAX_WORKSHEET_COLUMNS
+  )
+    return { ok: false, code: "transform_shape_invalid" };
+  const hasShape = (grid: WorkbookSourceSnapshot["values"]) =>
+    grid.length === snapshot.rowCount &&
+    grid.every((row) => row.length === snapshot.columnCount);
+  if (!hasShape(snapshot.values) || !hasShape(snapshot.formulas)) {
+    return { ok: false, code: "source_unavailable" };
+  }
+  return { ok: true, rowCount, columnCount };
+}
+
+function formulaIndexes(
+  snapshot: WorkbookSourceSnapshot,
+  areas: readonly FormulaArea[],
+) {
+  const indexes = new Set<number>();
+  for (const area of areas) {
+    const rowOffset = area.rowIndex - snapshot.rowIndex;
+    const columnOffset = area.columnIndex - snapshot.columnIndex;
+    for (let row = rowOffset; row < rowOffset + area.rowCount; row += 1) {
+      for (
+        let col = columnOffset;
+        col < columnOffset + area.columnCount;
+        col += 1
+      ) {
+        indexes.add(row * snapshot.columnCount + col);
+      }
+    }
+  }
+  return indexes;
+}
+
+function isWorkbookScalar(value: unknown): value is WriteCell | undefined {
+  return (
+    value === null ||
+    value === undefined ||
+    ["string", "number", "boolean"].includes(typeof value)
+  );
+}
+
+// Office interprets null as "leave unchanged" and parses unquoted strings as input.
+// eslint-disable-next-line sonarjs/function-return-type
+function encode(
+  value: WriteCell | undefined,
+  formula: boolean,
+): Exclude<WriteCell, null> {
+  if (typeof value === "string" && value !== "" && !formula) return `'${value}`;
+  return value ?? "";
+}
+
+function sourceCellEdit(
+  input: Readonly<{
+    current: unknown;
+    proposed: string | number | null;
+    currentFormula: boolean;
+    proposedFormula: boolean;
+    expansion: boolean;
+  }>,
+): CellEdit {
+  const { current, proposed, currentFormula, proposedFormula, expansion } =
+    input;
+  if (!expansion && (current ?? "") === (proposed ?? "")) {
+    return { write: null, restore: null };
+  }
+  if (!isWorkbookScalar(current))
+    throw new TypeError("Unsupported original Excel cell");
+  return {
+    write: encode(proposed, proposedFormula),
+    restore: encode(current, currentFormula),
+  };
+}
+
+function planEdits(
+  proposal: ExcelSpreadsheetProposal,
+  snapshot: WorkbookSourceSnapshot,
+  indexes: ReadonlySet<number>,
+): CellEdit[][] {
+  const { columns, rows } = proposal.content;
+  return [columns, ...rows].map((cells, row) =>
+    cells.map((proposed, col) => {
+      const currentFormula =
+        indexes.has(row * snapshot.columnCount + col) &&
+        col < snapshot.columnCount;
+      return sourceCellEdit({
+        current: currentFormula
+          ? snapshot.formulas[row][col]
+          : snapshot.values[row][col],
+        proposed,
+        currentFormula,
+        proposedFormula: row > 0 && isFormulaCell(proposed),
+        expansion: col >= snapshot.columnCount,
+      });
+    }),
+  );
+}
+
+export function planSourceTransformation(
+  proposal: ExcelSpreadsheetProposal,
+  snapshot: WorkbookSourceSnapshot,
+  areas: readonly FormulaArea[] = [],
+): SourceTransformPlan {
+  const bounds = sourceTransformBounds(proposal, snapshot);
+  if (!bounds.ok) return bounds;
+  try {
+    const edits = planEdits(
+      proposal,
+      snapshot,
+      formulaIndexes(snapshot, areas),
+    );
+    const changedColumns = proposal.content.columns.filter((_, column) =>
+      edits.some((row) => row[column].write !== null),
+    );
+    return changedColumns.length
+      ? { ...bounds, changedColumns, edits }
+      : { ok: false, code: "transform_no_changes" };
+  } catch {
+    return { ok: false, code: "target_unsafe" };
+  }
+}

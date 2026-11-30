@@ -40,6 +40,7 @@
   "spreadsheetProposal": {
     "badge": "Vorschlag",
     "target": "Wählen Sie, wo diese Tabelle eingefügt wird",
+    "sourceFormulaTarget": "Diese Formeln beziehen sich auf das ursprüngliche Arbeitsblatt. Wenden Sie den Vorschlag auf seinen Quellbereich an.",
     "dimensions": "{{dataRows}} Zeilen × {{columns}} Spalten",
     "formulas": "Enthält Formeln",
     "previewCaption": "Vorschau von {{title}}",
@@ -60,6 +61,9 @@
         "changed": "Dieser Vorschlag wurde geändert. Prüfen Sie die aktualisierte Vorschau, bevor Sie ihn anwenden.",
         "unavailable": "Der Vorschlag konnte nicht überprüft werden. Versuchen Sie es erneut.",
         "selectionInvalid": "Wählen Sie eine einzelne leere Zelle als obere linke Ecke der Tabelle aus.",
+        "sourceChanged": "Die Quelldaten wurden geändert, nachdem Ayunis Core sie gelesen hat. Bitten Sie Core, sie erneut zu lesen und umzuwandeln. Es wurden keine Zellen geändert.",
+        "sourceResized": "Der Quellbereich wurde geändert, nachdem Ayunis Core ihn gelesen hat. Bitten Sie Core, ihn erneut zu lesen und umzuwandeln. Es wurden keine Zellen geändert.",
+        "sourceUnavailable": "Dieser Vorschlag ist nicht mehr mit seinem Quellbereich verknüpft. Bitten Sie Ayunis Core, den Bereich erneut zu lesen und umzuwandeln.",
         "targetChanged": "Die Auswahl wurde geändert. Prüfen Sie das Ziel vor dem Einfügen erneut.",
         "targetFiltered": "Das Ziel enthält ausgeblendete oder gefilterte Zeilen oder Spalten. Wählen Sie einen vollständig sichtbaren leeren Bereich.",
         "targetOccupied": "Der Zielbereich ist nicht leer. Wählen Sie eine andere Zelle, damit vorhandene Daten nicht überschrieben werden.",
@@ -67,6 +71,8 @@
         "targetUnavailable": "Excel konnte das ausgewählte Ziel nicht prüfen. Wählen Sie eine einzelne leere Zelle und versuchen Sie es erneut.",
         "targetUnsafe": "Das Ziel enthält verbundene Zellen oder grenzt an eine vorhandene Tabelle. Wählen Sie eine andere leere Zelle.",
         "targetUnsupported": "Diese Excel-Version kann das ausgewählte Ziel nicht sicher prüfen. Aktualisieren Sie Excel für Microsoft 365 oder erstellen Sie stattdessen ein neues Arbeitsblatt.",
+        "transformNoChanges": "Dieser Vorschlag entspricht dem Quellbereich. Es gibt nichts anzuwenden.",
+        "transformShapeInvalid": "Bei einer Quellumwandlung müssen alle Quellzeilen erhalten bleiben. Spalten dürfen nur rechts ergänzt werden. Bitten Sie Ayunis Core, die Umwandlung erneut zu erstellen.",
         "writeFailed": "Excel konnte die Tabelle nicht vollständig anwenden. Prüfen Sie die Arbeitsmappe, bevor Sie es erneut versuchen.",
         "cleanupFailed": "Excel konnte die Arbeitsmappe nach dem fehlgeschlagenen Anwenden nicht sicher wiederherstellen. Prüfen Sie die Arbeitsmappe, bevor Sie es erneut versuchen."
       }
@@ -79,6 +85,23 @@
       "confirmDescription": "Die ausgewählte Zelle ist die obere linke Ecke der Tabelle. Nur der unten angezeigte leere Bereich wird geändert.",
       "confirm": "Tabelle einfügen",
       "success": "Tabelle eingefügt in"
+    },
+    "transform": {
+      "button": "Auf Quellbereich anwenden",
+      "preparing": "Quelle wird geprüft …",
+      "applying": "Quelle wird aktualisiert …",
+      "confirmTitle": "Diesen Quellbereich ersetzen?",
+      "confirmDescription": "Nur die Zellen im angezeigten Bereich werden geändert. Ayunis Core lehnt die Aktualisierung ab, wenn die Quelle nach dem Lesen geändert wurde.",
+      "changedColumns": "Geänderte Spalten:",
+      "confirm": "Quelle aktualisieren",
+      "success": "Quellbereich aktualisiert:",
+      "error": {
+        "changed": "Das Ziel hat sich seit der Vorschau geändert. Prüfen Sie die Vorschau des Quellbereichs erneut, bevor Sie die Umwandlung anwenden.",
+        "expansionOccupied": "Zellen rechts neben der Quelle sind nicht leer. Leeren Sie den angezeigten Erweiterungsbereich oder bitten Sie Core um eine Umwandlung mit gleicher Breite.",
+        "unsafe": "Die Quelle enthält verbundene Zellen oder überschneidet sich mit einer nicht unterstützten Excel-Tabelle. Wählen Sie einen einfachen sichtbaren Bereich und bitten Sie Core erneut um die Umwandlung.",
+        "unavailable": "Excel konnte den ursprünglichen Quellbereich nicht prüfen. Bitten Sie Core, ihn erneut zu lesen und umzuwandeln.",
+        "unsupported": "Dieser Excel-Client kann den Quellbereich nicht sicher prüfen. Öffnen Sie die Arbeitsmappe in einem aktuellen Excel-für-Microsoft-365-Client und versuchen Sie es erneut."
+      }
     }
   }
 }

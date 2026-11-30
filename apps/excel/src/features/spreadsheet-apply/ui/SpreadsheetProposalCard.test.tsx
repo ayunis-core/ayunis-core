@@ -38,6 +38,7 @@ function targetRegistry(): SpreadsheetApplyTargetRegistry {
     new_worksheet: {
       kind: "new_worksheet",
       strategy: {
+        isAvailable: () => true,
         prepare: vi.fn().mockResolvedValue({
           ok: true,
           target: { kind: "new_worksheet" },
@@ -48,7 +49,11 @@ function targetRegistry(): SpreadsheetApplyTargetRegistry {
     },
     selected_range: {
       kind: "selected_range",
-      strategy: { prepare: vi.fn(), apply: vi.fn() },
+      strategy: {
+        isAvailable: () => true,
+        prepare: vi.fn(),
+        apply: vi.fn(),
+      },
       presentation: {
         ...basePresentation,
         buttonKey: "spreadsheetProposal.insert.button",
@@ -64,10 +69,42 @@ function targetRegistry(): SpreadsheetApplyTargetRegistry {
         testId: "excel-proposal-insert-selection",
       },
     },
+    source_range: {
+      kind: "source_range",
+      strategy: {
+        isAvailable: (proposal) => Boolean(proposal.sourceSnapshotId),
+        prepare: vi.fn().mockResolvedValue({
+          ok: false,
+          code: "source_unavailable",
+        }),
+        apply: vi.fn(),
+      },
+      presentation: {
+        ...basePresentation,
+        buttonKey: "spreadsheetProposal.transform.button",
+        preparingKey: "spreadsheetProposal.transform.preparing",
+        applyingKey: "spreadsheetProposal.transform.applying",
+        confirmButtonKey: "spreadsheetProposal.transform.confirm",
+        confirmTitleKey: "spreadsheetProposal.transform.confirmTitle",
+        confirmDescriptionKey:
+          "spreadsheetProposal.transform.confirmDescription",
+        successKey: "spreadsheetProposal.transform.success",
+        successValue: "address",
+        emphasis: "secondary",
+        testId: "excel-proposal-transform-source",
+      },
+    },
   };
 }
 
 describe("SpreadsheetProposalCard", () => {
+  it("hides source transformation when the proposal has no source snapshot", () => {
+    const fixture = readyFixture();
+    const view = renderCard(fixture);
+
+    expect(view.queryByTestId("excel-proposal-transform-source")).toBeNull();
+  });
+
   it("does not preview an older spreadsheet when the result has no artifact ID", () => {
     const artifact = {
       id: "8fd8f6d3-49c1-46bf-8ca9-3573e098c39e",
@@ -165,6 +202,56 @@ describe("SpreadsheetProposalCard", () => {
     );
     expect(fixture.applyPipeline.apply).toHaveBeenCalledWith(
       fixture.proposal,
+      target,
+      expect.any(Function),
+    );
+  });
+
+  it("previews the guarded source rectangle and changed columns inline", async () => {
+    const fixture = readyFixture();
+    const target = {
+      kind: "source_range" as const,
+      sourceSnapshotId: "snapshot-1",
+      worksheetName: "Overview",
+      sourceAddress: "Overview!A1:B3",
+      address: "Overview!A1:C3",
+      rowIndex: 0,
+      columnIndex: 0,
+      rowCount: 3,
+      columnCount: 3,
+      changedColumns: ["Category"],
+      confirmationDetails: [
+        { value: "Overview!A1:C3" },
+        {
+          labelKey: "spreadsheetProposal.transform.changedColumns",
+          value: "Category",
+        },
+      ],
+    };
+    vi.mocked(fixture.sourceRangeStrategy.prepare).mockResolvedValue({
+      ok: true,
+      target,
+    });
+    vi.mocked(fixture.applyPipeline.apply).mockResolvedValue({
+      ok: true,
+      worksheetName: "Overview",
+      address: target.address,
+    });
+    const view = renderCard(fixture, "snapshot-1");
+
+    fireEvent.click(view.getByTestId("excel-proposal-transform-source"));
+
+    await waitFor(() =>
+      expect(
+        view.getByTestId("excel-proposal-confirmation").textContent,
+      ).toContain("Category"),
+    );
+    fireEvent.click(view.getByTestId("excel-proposal-confirm"));
+    await waitFor(() =>
+      expect(fixture.applyPipeline.apply).toHaveBeenCalledOnce(),
+    );
+    expect(fixture.applyPipeline.apply).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceSnapshotId: "snapshot-1" }),
       target,
       expect.any(Function),
     );
@@ -352,6 +439,7 @@ function readyFixture() {
     refetch,
     targetRegistry: registry,
     selectedRangeStrategy: registry.selected_range.strategy,
+    sourceRangeStrategy: registry.source_range.strategy,
   };
 }
 
@@ -383,11 +471,17 @@ function artifact(version: number): ArtifactResponseDto {
   };
 }
 
-function renderCard(fixture: ReturnType<typeof readyFixture>) {
-  return render(card(fixture));
+function renderCard(
+  fixture: ReturnType<typeof readyFixture>,
+  sourceSnapshotId?: string,
+) {
+  return render(card(fixture, sourceSnapshotId));
 }
 
-function card(fixture: ReturnType<typeof readyFixture>) {
+function card(
+  fixture: ReturnType<typeof readyFixture>,
+  sourceSnapshotId?: string,
+) {
   return (
     <SpreadsheetProposalCard
       applyPipeline={fixture.applyPipeline}
@@ -400,7 +494,10 @@ function card(fixture: ReturnType<typeof readyFixture>) {
         type: "tool_use",
         id: "call-1",
         name: "create_spreadsheet",
-        params: { title: "Plan" },
+        params: {
+          title: "Plan",
+          ...(sourceSnapshotId && { source_snapshot_id: sourceSnapshotId }),
+        },
       }}
     />
   );

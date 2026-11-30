@@ -1,4 +1,9 @@
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
+import type {
+  WorkbookSourceKind,
+  WorkbookSourceSnapshotInput,
+  WorkbookSourceSnapshotRegistry,
+} from "@/shared/model/workbook-source-snapshot";
 
 export const EXCEL_READ_RANGE_TOOL = "excel__read_range";
 // Keep the pre-read cell budget aligned with Core's anonymous result ceiling;
@@ -24,6 +29,7 @@ export type ExcelReadTarget =
 export interface ExcelReadRangeDependencies {
   readonly adapter: ExcelWorkbookAdapter;
   readonly signal: AbortSignal;
+  readonly snapshots: WorkbookSourceSnapshotRegistry;
 }
 
 interface ResolvedReadTarget {
@@ -36,11 +42,16 @@ interface ReadRangeSnapshot {
   readonly target: ExcelReadTarget;
   readonly worksheetName: string;
   readonly address: string;
+  readonly rowIndex: number;
+  readonly columnIndex: number;
+  readonly rowCount: number;
+  readonly columnCount: number;
   readonly values: readonly (readonly unknown[])[];
   readonly formulas: readonly (readonly unknown[])[];
   readonly text: readonly (readonly string[])[];
   readonly valueTypes: readonly (readonly string[])[];
   readonly tableHeadersVisible?: boolean;
+  readonly tableId?: string;
 }
 
 class ExcelReadRangeError extends Error {
@@ -167,9 +178,16 @@ function assertRangeIsReadable({ range }: ResolvedReadTarget): void {
 }
 
 function loadRangeMetadata(resolved: ResolvedReadTarget): ResolvedReadTarget {
-  resolved.range.load(["address", "rowCount", "columnCount", "cellCount"]);
+  resolved.range.load([
+    "address",
+    "rowCount",
+    "columnCount",
+    "cellCount",
+    "rowIndex",
+    "columnIndex",
+  ]);
   resolved.range.worksheet.load(["name", "visibility"]);
-  resolved.table?.load("showHeaders");
+  resolved.table?.load("id,showHeaders");
   return resolved;
 }
 
@@ -186,11 +204,16 @@ function snapshotRange({
     target,
     worksheetName: range.worksheet.name,
     address: range.address,
+    rowIndex: range.rowIndex,
+    columnIndex: range.columnIndex,
+    rowCount: range.rowCount,
+    columnCount: range.columnCount,
     values: range.values,
     formulas: range.formulas,
     text: range.text,
     valueTypes: range.valueTypes,
     ...(table && { tableHeadersVisible: table.showHeaders }),
+    ...(table && { tableId: table.id }),
   };
 }
 
@@ -281,7 +304,9 @@ export function normalizeReadRange(snapshot: ReadRangeSnapshot) {
 }
 
 function serializeResult(
-  result: ReturnType<typeof normalizeReadRange>,
+  result: ReturnType<typeof normalizeReadRange> & {
+    readonly sourceSnapshotId?: string;
+  },
 ): string {
   const payload = JSON.stringify(result);
   if (payload.length > MAX_READ_PAYLOAD_CHARACTERS) {
@@ -291,6 +316,48 @@ function serializeResult(
     );
   }
   return payload;
+}
+
+function sourceKind(target: ExcelReadTarget): WorkbookSourceKind {
+  if (target.target === "table") return "table";
+  return target.target === "used_range" ? "used_range" : "fixed";
+}
+
+function sourceSnapshotInput(
+  snapshot: ReadRangeSnapshot,
+): WorkbookSourceSnapshotInput {
+  return {
+    kind: sourceKind(snapshot.target),
+    worksheetName: snapshot.worksheetName,
+    address: snapshot.address,
+    rowIndex: snapshot.rowIndex,
+    columnIndex: snapshot.columnIndex,
+    rowCount: snapshot.rowCount,
+    columnCount: snapshot.columnCount,
+    values: snapshot.values,
+    formulas: snapshot.formulas,
+    ...(snapshot.target.target === "table" && {
+      tableName: snapshot.target.tableName,
+      tableId: snapshot.tableId,
+      tableHeadersVisible: snapshot.tableHeadersVisible,
+    }),
+  };
+}
+
+function captureAndSerialize(
+  snapshot: ReadRangeSnapshot,
+  snapshots: WorkbookSourceSnapshotRegistry,
+): string {
+  const sourceSnapshotId = snapshots.capture(sourceSnapshotInput(snapshot));
+  try {
+    return serializeResult({
+      ...normalizeReadRange(snapshot),
+      sourceSnapshotId,
+    });
+  } catch (error) {
+    snapshots.delete(sourceSnapshotId);
+    throw error;
+  }
 }
 
 function errorResult(error: unknown): string {
@@ -309,7 +376,7 @@ function errorResult(error: unknown): string {
 
 export async function executeExcelReadRange(
   params: Record<string, unknown>,
-  { adapter, signal }: ExcelReadRangeDependencies,
+  { adapter, signal, snapshots }: ExcelReadRangeDependencies,
 ): Promise<string> {
   try {
     const target = parseReadTarget(params);
@@ -327,7 +394,7 @@ export async function executeExcelReadRange(
         loadRangeData(resolved);
       },
       project: (resolved) =>
-        serializeResult(normalizeReadRange(snapshotRange(resolved))),
+        captureAndSerialize(snapshotRange(resolved), snapshots),
     });
   } catch (error) {
     if (signal.aborted) throw error;

@@ -9,6 +9,7 @@ import {
   EXCEL_READ_RANGE_TOOL,
   type ExcelReadRangeDependencies,
 } from "@/features/read-range/lib/read-range";
+import { createWorkbookSourceSnapshotRegistry } from "@/shared/model/workbook-source-snapshot";
 
 describe("createExcelClientTools", () => {
   it("registers one result-bearing tool scoped to this workbook pane", async () => {
@@ -16,7 +17,10 @@ describe("createExcelClientTools", () => {
       runRead: vi.fn().mockResolvedValue("range result"),
       runWrite: vi.fn(),
     } as unknown as ExcelWorkbookAdapter;
-    const dispatch = createExcelClientTools(adapter);
+    const dispatch = createExcelClientTools(
+      adapter,
+      createWorkbookSourceSnapshotRegistry(),
+    );
     const registration = dispatch.registry.get(EXCEL_READ_RANGE_TOOL);
     const call = {
       id: "call-1",
@@ -49,7 +53,10 @@ describe("createExcelToolCards", () => {
       runRead: vi.fn(),
       runWrite: vi.fn(),
     } as unknown as ExcelWorkbookAdapter;
-    const cards = createExcelToolCards(adapter);
+    const cards = createExcelToolCards(
+      adapter,
+      createWorkbookSourceSnapshotRegistry(),
+    );
 
     expect([...cards.keys()]).toEqual(["create_spreadsheet"]);
     expect(cards.get("create_spreadsheet")).toMatchObject({

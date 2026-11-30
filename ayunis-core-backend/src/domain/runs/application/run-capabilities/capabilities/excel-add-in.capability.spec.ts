@@ -33,6 +33,10 @@ describe('ExcelAddInCapability', () => {
     const [spreadsheetUsage] = sectionsIn(contribution, PromptSlot.TOOL_USAGE);
     expect(spreadsheetUsage).toContain('<spreadsheet_usage>');
     expect(spreadsheetUsage).toContain('create_spreadsheet');
+    expect(spreadsheetUsage).toContain('source_snapshot_id');
+    expect(spreadsheetUsage).toContain('exactly unchanged');
+    expect(spreadsheetUsage).toContain('actual worksheet coordinates');
+    expect(spreadsheetUsage).toContain('artifact-local coordinates');
     expect(spreadsheetUsage).not.toContain('update_spreadsheet');
     expect(spreadsheetUsage).not.toContain('code_execution');
   });

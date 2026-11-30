@@ -18,6 +18,7 @@ export interface ExcelSpreadsheetProposal {
   readonly shape: { readonly dataRows: number; readonly columns: number };
   readonly hasFormulas: boolean;
   readonly content: SpreadsheetGrid;
+  readonly sourceSnapshotId?: string;
   readonly preview: SpreadsheetGrid & {
     readonly hiddenRows: number;
     readonly hiddenColumns: number;
@@ -27,6 +28,12 @@ export interface ExcelSpreadsheetProposal {
 export type ExcelSpreadsheetProposalResult =
   | { readonly ok: true; readonly proposal: ExcelSpreadsheetProposal }
   | { readonly ok: false; readonly reason: string };
+
+export function hasWorksheetBoundFormulas(
+  proposal: ExcelSpreadsheetProposal,
+): boolean {
+  return Boolean(proposal.sourceSnapshotId && proposal.hasFormulas);
+}
 
 export function artifactIdFromSpreadsheetResult(
   result: string | undefined,
@@ -56,6 +63,7 @@ function projectPreview(content: SpreadsheetGrid) {
 export function createExcelSpreadsheetProposal(
   artifact: ArtifactResponseDto,
   threadId: string,
+  sourceSnapshotId?: string,
 ): ExcelSpreadsheetProposalResult {
   if (artifact.type !== "spreadsheet" || artifact.threadId !== threadId) {
     return { ok: false, reason: "artifact_mismatch" };
@@ -78,6 +86,7 @@ export function createExcelSpreadsheetProposal(
       },
       hasFormulas: content.rows.some((row) => row.some(isFormulaCell)),
       content,
+      ...(sourceSnapshotId && { sourceSnapshotId }),
       preview: projectPreview(content),
     },
   };

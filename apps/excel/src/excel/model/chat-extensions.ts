@@ -12,6 +12,7 @@ import { isExcelApiSupported } from "@/excel/host/excel-host-support";
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
 import { createNewWorksheetStrategy } from "@/features/spreadsheet-apply/lib/new-worksheet-strategy";
 import { createSelectedRangeStrategy } from "@/features/spreadsheet-apply/lib/selected-range-strategy";
+import { createSourceRangeStrategy } from "@/features/spreadsheet-apply/lib/source-range-strategy";
 import {
   createSpreadsheetApplyPipeline,
   createSpreadsheetApplyTargetRouter,
@@ -23,6 +24,7 @@ import {
   type ExcelReadRangeDependencies,
 } from "@/features/read-range/lib/read-range";
 import { SpreadsheetProposalCard } from "@/features/spreadsheet-apply/ui/SpreadsheetProposalCard";
+import type { WorkbookSourceSnapshotRegistry } from "@/shared/model/workbook-source-snapshot";
 
 const readRangeRegistration: ClientToolRegistration<
   ExcelReadRangeDependencies,
@@ -67,8 +69,30 @@ const SELECTED_RANGE_PRESENTATION = {
   testId: "excel-proposal-insert-selection",
 } as const;
 
+const SOURCE_RANGE_PRESENTATION = {
+  buttonKey: "spreadsheetProposal.transform.button",
+  preparingKey: "spreadsheetProposal.transform.preparing",
+  applyingKey: "spreadsheetProposal.transform.applying",
+  confirmButtonKey: "spreadsheetProposal.transform.confirm",
+  confirmTitleKey: "spreadsheetProposal.transform.confirmTitle",
+  confirmDescriptionKey: "spreadsheetProposal.transform.confirmDescription",
+  successKey: "spreadsheetProposal.transform.success",
+  successValue: "address",
+  confirmationDetail: "none",
+  emphasis: "secondary",
+  testId: "excel-proposal-transform-source",
+  errorKeys: {
+    target_changed: "spreadsheetProposal.transform.error.changed",
+    target_occupied: "spreadsheetProposal.transform.error.expansionOccupied",
+    target_unsafe: "spreadsheetProposal.transform.error.unsafe",
+    target_unavailable: "spreadsheetProposal.transform.error.unavailable",
+    target_unsupported: "spreadsheetProposal.transform.error.unsupported",
+  },
+} as const;
+
 function createSpreadsheetApplyTargetRegistry(
   adapter: ExcelWorkbookAdapter,
+  snapshots: WorkbookSourceSnapshotRegistry,
 ): SpreadsheetApplyTargetRegistry {
   return {
     new_worksheet: {
@@ -81,22 +105,39 @@ function createSpreadsheetApplyTargetRegistry(
       strategy: createSelectedRangeStrategy(adapter, isExcelApiSupported),
       presentation: SELECTED_RANGE_PRESENTATION,
     },
+    source_range: {
+      kind: "source_range",
+      strategy: createSourceRangeStrategy(
+        adapter,
+        snapshots,
+        isExcelApiSupported,
+      ),
+      presentation: SOURCE_RANGE_PRESENTATION,
+    },
   };
 }
 
 export function createExcelClientTools(
   adapter: ExcelWorkbookAdapter,
+  snapshots: WorkbookSourceSnapshotRegistry,
 ): ClientToolDispatch<ExcelReadRangeDependencies, string> {
   return {
     registry: clientToolRegistry,
     contextKey: adapter,
     expectsResult: ({ name }) => name === EXCEL_READ_RANGE_TOOL,
-    invoke: (execute, call, signal) => execute(call, { adapter, signal }),
+    invoke: (execute, call, signal) =>
+      execute(call, { adapter, signal, snapshots }),
   };
 }
 
-export function createExcelToolCards(adapter: ExcelWorkbookAdapter) {
-  const targetRegistry = createSpreadsheetApplyTargetRegistry(adapter);
+export function createExcelToolCards(
+  adapter: ExcelWorkbookAdapter,
+  snapshots: WorkbookSourceSnapshotRegistry,
+) {
+  const targetRegistry = createSpreadsheetApplyTargetRegistry(
+    adapter,
+    snapshots,
+  );
   const applyPipeline = createSpreadsheetApplyPipeline(
     createSpreadsheetApplyTargetRouter(targetRegistry),
   );

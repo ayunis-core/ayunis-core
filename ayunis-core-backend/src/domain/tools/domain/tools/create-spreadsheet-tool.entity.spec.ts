@@ -32,4 +32,16 @@ describe('CreateSpreadsheetTool', () => {
 
     expect(tool.validateParams(input)).toEqual(input);
   });
+
+  it('retains an Excel source snapshot ID as structured proposal provenance', () => {
+    const tool = new CreateSpreadsheetTool();
+    const input = {
+      title: 'Categorized departments',
+      columns: ['Department', 'Category'],
+      rows: [['Planning', 'Administration']],
+      source_snapshot_id: 'snapshot-1',
+    };
+
+    expect(tool.validateParams(input)).toEqual(input);
+  });
 });

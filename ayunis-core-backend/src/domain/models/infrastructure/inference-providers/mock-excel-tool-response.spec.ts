@@ -8,6 +8,7 @@ const tool = {
   parameters: { type: 'object' as const, properties: {} },
 };
 const createSpreadsheetPrompt = 'Create a spreadsheet proposal in Excel.';
+const transformSpreadsheetPrompt = 'Categorize the selected Excel range.';
 const createSpreadsheetTool = {
   name: 'create_spreadsheet',
   description: 'Create a spreadsheet.',
@@ -100,5 +101,66 @@ describe('mockExcelToolResponse', () => {
     expect(response.at(-1)?.textDelta).toBe(
       'excel-summary::Overview!A1:B2::4 cells',
     );
+  });
+
+  it('carries the exact read snapshot into a deterministic transformation proposal', async () => {
+    const initial = await collect(
+      mockExcelToolResponse(
+        {
+          instructions: '',
+          messages: [
+            {
+              role: 'user',
+              content: [{ type: 'text', text: transformSpreadsheetPrompt }],
+            },
+          ],
+          tools: [tool, createSpreadsheetTool],
+        },
+        transformSpreadsheetPrompt,
+      ),
+    );
+    expect(initial.at(-1)?.toolCallDeltas?.[0]).toMatchObject({
+      name: 'excel__read_range',
+      argumentsDelta: JSON.stringify({ target: 'selection' }),
+    });
+
+    const afterRead = await collect(
+      mockExcelToolResponse(
+        {
+          instructions: '',
+          messages: [
+            {
+              role: 'user',
+              content: [{ type: 'text', text: transformSpreadsheetPrompt }],
+            },
+            {
+              role: 'tool_result',
+              content: [
+                {
+                  type: 'tool_result',
+                  toolCallId: 'mock-excel-transform-read-call',
+                  toolName: 'excel__read_range',
+                  result: JSON.stringify({ sourceSnapshotId: 'snapshot-1' }),
+                },
+              ],
+            },
+          ],
+          tools: [tool, createSpreadsheetTool],
+        },
+        transformSpreadsheetPrompt,
+      ),
+    );
+    expect(afterRead.at(-1)?.toolCallDeltas?.[0]).toMatchObject({
+      name: 'create_spreadsheet',
+      argumentsDelta: JSON.stringify({
+        title: 'Categorized departments',
+        columns: ['Department', 'Total', 'Category'],
+        rows: [
+          ['Planning', 42, 'Administration'],
+          ['Building', 18, 'Operations'],
+        ],
+        source_snapshot_id: 'snapshot-1',
+      }),
+    });
   });
 });

@@ -99,6 +99,23 @@ describe("createExcelSpreadsheetProposal", () => {
     );
   });
 
+  it("retains the read snapshot provenance carried by the tool call", () => {
+    const result = createExcelSpreadsheetProposal(
+      artifact({
+        format: "spreadsheet-v1",
+        columns: ["Name"],
+        rows: [["Ayunis"]],
+      }),
+      "thread-1",
+      "snapshot-1",
+    );
+
+    expect(result).toMatchObject({
+      ok: true,
+      proposal: { sourceSnapshotId: "snapshot-1" },
+    });
+  });
+
   it.each([
     ["wrong artifact type", { type: "document" }],
     ["another thread", { threadId: "thread-2" }],

@@ -27,6 +27,7 @@ import type {
 import {
   artifactIdFromSpreadsheetResult,
   createExcelSpreadsheetProposal,
+  hasWorksheetBoundFormulas,
   type ExcelSpreadsheetProposal,
 } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 
@@ -121,7 +122,13 @@ function ProposalHeader({
       <CardTitle>
         <span className="wrap-anywhere">{proposal.title}</span>
       </CardTitle>
-      <CardDescription>{t("spreadsheetProposal.target")}</CardDescription>
+      <CardDescription>
+        {t(
+          hasWorksheetBoundFormulas(proposal)
+            ? "spreadsheetProposal.sourceFormulaTarget"
+            : "spreadsheetProposal.target",
+        )}
+      </CardDescription>
       <CardAction>
         <Badge variant="secondary">{t("spreadsheetProposal.badge")}</Badge>
       </CardAction>
@@ -203,6 +210,10 @@ function useProposalState(
   props: SpreadsheetProposalCardProps,
 ): ProposalViewState {
   const artifactId = artifactIdFromSpreadsheetResult(props.result);
+  const sourceSnapshotId =
+    typeof props.toolUse.params.source_snapshot_id === "string"
+      ? props.toolUse.params.source_snapshot_id
+      : undefined;
   const canLoad = Boolean(!props.isStreaming && props.threadId && artifactId);
   const artifact = useArtifactsControllerFindOne(artifactId ?? "", {
     query: { enabled: canLoad, retry: false },
@@ -219,11 +230,16 @@ function useProposalState(
   const proposal = createExcelSpreadsheetProposal(
     artifact.data,
     props.threadId ?? "",
+    sourceSnapshotId,
   );
   const revalidate: SpreadsheetProposalRevalidation = async () => {
     const current = await artifact.refetch();
     return !current.isError && current.data
-      ? createExcelSpreadsheetProposal(current.data, props.threadId ?? "")
+      ? createExcelSpreadsheetProposal(
+          current.data,
+          props.threadId ?? "",
+          sourceSnapshotId,
+        )
       : { ok: false, reason: "artifact_unavailable" };
   };
   return proposalResultState(proposal, revalidate);

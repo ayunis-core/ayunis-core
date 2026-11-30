@@ -9,8 +9,12 @@ import {
   SpreadsheetWriteError,
   writeProposalToRange,
 } from "@/features/spreadsheet-apply/lib/write-proposal";
-import type { ExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
+import {
+  hasWorksheetBoundFormulas,
+  type ExcelSpreadsheetProposal,
+} from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
+import { loadTargetTables } from "@/features/spreadsheet-apply/lib/load-target-tables";
 
 const SAFE_TARGET_API_VERSION = "1.13";
 const MAX_WORKSHEET_ROWS = 1_048_576;
@@ -23,20 +27,13 @@ interface TargetInspection {
   readonly worksheet: Excel.Worksheet;
   target?: Excel.Range;
   merged?: Excel.RangeAreas;
-  tables?: readonly Excel.TableScopedCollection[];
+  tables?: ReturnType<typeof loadTargetTables>;
 }
 
 class TargetInspectionError extends Error {
   constructor(readonly code: SpreadsheetApplyErrorCode) {
     super(code);
   }
-}
-
-interface RangeCoordinates {
-  readonly rowIndex: number;
-  readonly columnIndex: number;
-  readonly rowCount: number;
-  readonly columnCount: number;
 }
 
 function targetDimensions(proposal: ExcelSpreadsheetProposal) {
@@ -74,74 +71,6 @@ function validateSelection(
   }
 }
 
-function rangeWhen(
-  condition: boolean,
-  worksheet: Excel.Worksheet,
-  coordinates: RangeCoordinates,
-): Excel.Range[] {
-  const { rowIndex, columnIndex, rowCount, columnCount } = coordinates;
-  return condition
-    ? [
-        worksheet.getRangeByIndexes(
-          rowIndex,
-          columnIndex,
-          rowCount,
-          columnCount,
-        ),
-      ]
-    : [];
-}
-
-function neighboringRanges(
-  worksheet: Excel.Worksheet,
-  selection: Excel.Range,
-  proposal: ExcelSpreadsheetProposal,
-): Excel.Range[] {
-  const { rowCount, columnCount } = targetDimensions(proposal);
-  return [
-    ...rangeWhen(selection.rowIndex > 0, worksheet, {
-      rowIndex: selection.rowIndex - 1,
-      columnIndex: selection.columnIndex,
-      rowCount: 1,
-      columnCount,
-    }),
-    ...rangeWhen(
-      selection.rowIndex + rowCount < MAX_WORKSHEET_ROWS,
-      worksheet,
-      {
-        rowIndex: selection.rowIndex + rowCount,
-        columnIndex: selection.columnIndex,
-        rowCount: 1,
-        columnCount,
-      },
-    ),
-    ...rangeWhen(selection.columnIndex > 0, worksheet, {
-      rowIndex: selection.rowIndex,
-      columnIndex: selection.columnIndex - 1,
-      rowCount,
-      columnCount: 1,
-    }),
-    ...rangeWhen(
-      selection.columnIndex + columnCount < MAX_WORKSHEET_COLUMNS,
-      worksheet,
-      {
-        rowIndex: selection.rowIndex,
-        columnIndex: selection.columnIndex + columnCount,
-        rowCount,
-        columnCount: 1,
-      },
-    ),
-  ];
-}
-
-function loadTables(ranges: readonly Excel.Range[]) {
-  return ranges.map((range) => {
-    const tables = range.getTables(false);
-    tables.load("items/name");
-    return tables;
-  });
-}
-
 function loadTarget(
   inspection: TargetInspection,
   proposal: ExcelSpreadsheetProposal,
@@ -158,10 +87,12 @@ function loadTarget(
   worksheet.protection.load("protected");
   const merged = target.getMergedAreasOrNullObject();
   merged.load("isNullObject");
-  const tables = loadTables([
-    target,
-    ...neighboringRanges(worksheet, selection, proposal),
-  ]);
+  const tables = loadTargetTables(worksheet, target, {
+    rowIndex: selection.rowIndex,
+    columnIndex: selection.columnIndex,
+    rowCount,
+    columnCount,
+  });
   inspection.target = target;
   inspection.merged = merged;
   inspection.tables = tables;
@@ -176,8 +107,10 @@ function hasContent(formulas: unknown[][]): boolean {
 function hasUnsafeStructure(inspection: TargetInspection): boolean {
   return (
     inspection.merged?.isNullObject === false ||
-    inspection.tables?.some((collection) => collection.items.length > 0) ===
-      true
+    (inspection.tables?.inside.items.length ?? 0) > 0 ||
+    inspection.tables?.adjacent.some(
+      (collection) => collection.items.length > 0,
+    ) === true
   );
 }
 
@@ -336,9 +269,13 @@ export function createSelectedRangeStrategy(
   supportsApi: SupportsApi,
 ): SpreadsheetApplyTargetStrategy<SelectedRangeTarget> {
   return {
+    isAvailable: (proposal) => !hasWorksheetBoundFormulas(proposal),
     async prepare(
       proposal,
     ): Promise<SpreadsheetApplyTargetPlanResult<SelectedRangeTarget>> {
+      if (hasWorksheetBoundFormulas(proposal)) {
+        return { ok: false, code: "source_formula_target" };
+      }
       if (!supportsSafeInspection(supportsApi)) {
         return { ok: false, code: "target_unsupported" };
       }
@@ -349,6 +286,9 @@ export function createSelectedRangeStrategy(
       }
     },
     async apply(proposal, target) {
+      if (hasWorksheetBoundFormulas(proposal)) {
+        return { ok: false, code: "source_formula_target" };
+      }
       if (!supportsSafeInspection(supportsApi)) {
         return { ok: false, code: "target_unsupported" };
       }

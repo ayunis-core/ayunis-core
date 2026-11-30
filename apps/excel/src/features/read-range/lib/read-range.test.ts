@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
 import {
+  createWorkbookSourceSnapshotRegistry,
+  type WorkbookSourceSnapshotRegistry,
+} from "@/shared/model/workbook-source-snapshot";
+import {
   EXCEL_READ_RANGE_TOOL,
   MAX_READ_COLUMNS,
   executeExcelReadRange,
@@ -16,6 +20,8 @@ function aRange(overrides: Record<string, unknown> = {}) {
   };
   return {
     address: "Overview!A1:B2",
+    rowIndex: 0,
+    columnIndex: 0,
     rowCount: 2,
     columnCount: 2,
     cellCount: 4,
@@ -50,6 +56,17 @@ function adapterFor(context: Excel.RequestContext): ExcelWorkbookAdapter {
       return operation.project(loaded);
     },
     runWrite: vi.fn(),
+  };
+}
+
+function dependencies(
+  context: Excel.RequestContext,
+  snapshots: WorkbookSourceSnapshotRegistry = createWorkbookSourceSnapshotRegistry(),
+) {
+  return {
+    adapter: adapterFor(context),
+    signal: new AbortController().signal,
+    snapshots,
   };
 }
 
@@ -104,6 +121,10 @@ describe("normalizeReadRange", () => {
       target: { target: "table", tableName: "Budget" },
       worksheetName: "Overview",
       address: "Overview!A1:D2",
+      rowIndex: 0,
+      columnIndex: 0,
+      rowCount: 2,
+      columnCount: 4,
       values: [
         ["Date", "Total", "Comment", "Status"],
         [46_325, 3, "", "#DIV/0!"],
@@ -142,6 +163,10 @@ describe("normalizeReadRange", () => {
         target: { target: "used_range" },
         worksheetName: "Blank",
         address: "Blank!A1",
+        rowIndex: 0,
+        columnIndex: 0,
+        rowCount: 1,
+        columnCount: 1,
         values: [[""]],
         formulas: [[""]],
         text: [[""]],
@@ -158,6 +183,10 @@ describe("normalizeReadRange", () => {
       target: { target: "selection" },
       worksheetName: "Overview",
       address: "Overview!A1",
+      rowIndex: 0,
+      columnIndex: 0,
+      rowCount: 1,
+      columnCount: 1,
       values: [["=pending"]],
       formulas: [["=pending"]],
       text: [["=pending"]],
@@ -185,7 +214,7 @@ describe("executeExcelReadRange", () => {
 
     const result = await executeExcelReadRange(
       { target: "selection" },
-      { adapter: adapterFor(context), signal: new AbortController().signal },
+      dependencies(context),
     );
 
     expect(JSON.parse(result)).toMatchObject({
@@ -206,7 +235,7 @@ describe("executeExcelReadRange", () => {
 
     const result = await executeExcelReadRange(
       { target: "selection" },
-      { adapter: adapterFor(context), signal: new AbortController().signal },
+      dependencies(context),
     );
 
     expect(JSON.parse(result)).toMatchObject({
@@ -218,6 +247,8 @@ describe("executeExcelReadRange", () => {
       "rowCount",
       "columnCount",
       "cellCount",
+      "rowIndex",
+      "columnIndex",
     ]);
   });
 
@@ -230,7 +261,7 @@ describe("executeExcelReadRange", () => {
 
     const result = await executeExcelReadRange(
       { target: "selection" },
-      { adapter: adapterFor(context), signal: new AbortController().signal },
+      dependencies(context),
     );
 
     expect(JSON.parse(result)).toMatchObject({
@@ -247,7 +278,7 @@ describe("executeExcelReadRange", () => {
 
     const result = await executeExcelReadRange(
       { target: "selection" },
-      { adapter: adapterFor(context), signal: new AbortController().signal },
+      dependencies(context),
     );
 
     expect(JSON.parse(result)).toMatchObject({
@@ -265,6 +296,36 @@ describe("executeExcelReadRange", () => {
     ]);
   });
 
+  it("returns the opaque ID of the exact source snapshot captured by the read", async () => {
+    const range = aRange({ rowIndex: 4, columnIndex: 2 });
+    const capture = vi.fn().mockReturnValue("snapshot-1");
+    const context = {
+      workbook: { getSelectedRange: () => range },
+    } as unknown as Excel.RequestContext;
+
+    const result = await executeExcelReadRange(
+      { target: "selection" },
+      {
+        ...dependencies(context),
+        snapshots: { capture, delete: vi.fn(), get: vi.fn(), clear: vi.fn() },
+      },
+    );
+
+    expect(JSON.parse(result)).toMatchObject({
+      sourceSnapshotId: "snapshot-1",
+    });
+    expect(capture).toHaveBeenCalledWith(
+      expect.objectContaining({
+        worksheetName: "Overview",
+        address: "Overview!A1:B2",
+        rowIndex: 4,
+        columnIndex: 2,
+        rowCount: 2,
+        columnCount: 2,
+      }),
+    );
+  });
+
   it("treats a null optional worksheet name like an omitted value", async () => {
     const range = aRange();
     const worksheet = { getRange: vi.fn(() => range) };
@@ -276,7 +337,7 @@ describe("executeExcelReadRange", () => {
 
     const result = await executeExcelReadRange(
       { target: "range", address: "A1:B2", worksheetName: null },
-      { adapter: adapterFor(context), signal: new AbortController().signal },
+      dependencies(context),
     );
 
     expect(JSON.parse(result)).toMatchObject({
@@ -290,6 +351,7 @@ describe("executeExcelReadRange", () => {
   it("does not report the first data row as headers when table headers are hidden", async () => {
     const range = aRange();
     const table = {
+      id: "table-1",
       showHeaders: false,
       load: vi.fn(),
       getRange: () => range,
@@ -300,11 +362,11 @@ describe("executeExcelReadRange", () => {
 
     const result = await executeExcelReadRange(
       { target: "table", tableName: "Budget" },
-      { adapter: adapterFor(context), signal: new AbortController().signal },
+      dependencies(context),
     );
 
     expect(JSON.parse(result)).not.toHaveProperty("headers");
-    expect(table.load).toHaveBeenCalledWith("showHeaders");
+    expect(table.load).toHaveBeenCalledWith("id,showHeaders");
   });
 
   it("refuses a serialized payload that Core would truncate in anonymous mode", async () => {
@@ -325,7 +387,7 @@ describe("executeExcelReadRange", () => {
 
     const result = await executeExcelReadRange(
       { target: "selection" },
-      { adapter: adapterFor(context), signal: new AbortController().signal },
+      dependencies(context),
     );
 
     expect(JSON.parse(result)).toMatchObject({
@@ -341,7 +403,11 @@ describe("executeExcelReadRange", () => {
 
     const result = await executeExcelReadRange(
       { target: "range", address: "Other!A1:B2" },
-      { adapter, signal: new AbortController().signal },
+      {
+        adapter,
+        signal: new AbortController().signal,
+        snapshots: createWorkbookSourceSnapshotRegistry(),
+      },
     );
 
     expect(JSON.parse(result)).toMatchObject({

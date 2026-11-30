@@ -1,76 +1,23 @@
 import type { BrowserContext, Page } from '@playwright/test';
+import { officeExcelWriteSupport } from './office-excel-write-stub';
+import type {
+  OfficeStubComposeItem,
+  OfficeStubExcelRange,
+  OfficeStubReadItem,
+} from './office-host-stub.types';
+export type {
+  DialogTokens,
+  OfficeStubAddress,
+  OfficeStubCall,
+  OfficeStubComposeItem,
+  OfficeStubExcelRange,
+  OfficeStubReadItem,
+  OfficeStubState,
+  OfficeStubWindow,
+} from './office-host-stub.types';
 
 const OFFICE_JS_URL =
   'https://officeapis.public.onecdn.static.microsoft/1/office.js';
-
-export interface DialogTokens {
-  type: 'session';
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-}
-
-export interface OfficeStubAddress {
-  displayName: string;
-  emailAddress: string;
-}
-
-/** A mail being composed, the item the pane's tools read and write. */
-export interface OfficeStubComposeItem {
-  inReplyTo?: string;
-  subject: string;
-  body: string;
-  from: OfficeStubAddress;
-  to: OfficeStubAddress[];
-}
-
-/** A received mail open in the reading pane, identified by its item id. */
-export interface OfficeStubReadItem {
-  internetMessageId?: string;
-  itemId: string;
-  subject: string;
-  body: string;
-  from: OfficeStubAddress;
-}
-
-export interface OfficeStubCall {
-  method: string;
-  args: unknown[];
-}
-
-export interface OfficeStubExcelRange {
-  address: string;
-  worksheetName: string;
-  rowIndex: number;
-  columnIndex: number;
-  visibility?: 'Visible' | 'Hidden' | 'VeryHidden';
-  values: unknown[][];
-  formulas: unknown[][];
-  text: string[][];
-  valueTypes: string[][];
-}
-
-export interface OfficeStubState {
-  messages: string[];
-  calls: OfficeStubCall[];
-  /**
-   * The launch-event handlers the page registered, once it has started the
-   * Office.js handshake Outlook waits for before it dispatches an event.
-   */
-  launchEventHandlers(): string[];
-  /** Dispatches a launch event; true if the handler completed it at once. */
-  dispatchLaunchEvent(functionName: string): boolean;
-  dialog: {
-    url: string;
-    closed: boolean;
-    send(message: string): void;
-    closeByUser(): void;
-  } | null;
-  /** Selects another item in a pinned pane, as Outlook does on a click. */
-  selectItem(item: OfficeStubReadItem | null): void;
-}
-
-export type OfficeStubWindow = Window & { __officeStub: OfficeStubState };
 
 // Playwright has no Outlook host, so office.js is replaced by the subset of
 // the Office API the add-in pages call. messageParent records what the dialog
@@ -219,13 +166,51 @@ const officeStub = (
   const excelRangeAddress = (rowIndex, columnIndex, rowCount, columnCount) =>
     excelColumnName(columnIndex) + (rowIndex + 1) + ':' +
     excelColumnName(columnIndex + columnCount - 1) + (rowIndex + rowCount);
-  const writableRange = (worksheetName, address) => {
-    let values = [];
-    let formulas = [];
+  const excelRanges = new Map();
+  ${officeExcelWriteSupport}
+  const seededGrid = (rowIndex, columnIndex, rowCount, columnCount, field) =>
+    Array.from({ length: rowCount }, (_, rowOffset) =>
+      Array.from({ length: columnCount }, (_, columnOffset) => {
+        if (!selectedRange) return null;
+        const sourceRow = rowIndex + rowOffset - selectedRange.rowIndex;
+        const sourceColumn = columnIndex + columnOffset - selectedRange.columnIndex;
+        return selectedRange[field]?.[sourceRow]?.[sourceColumn] ?? null;
+      }),
+    );
+  const writableRange = (
+    worksheetName,
+    address,
+    rowIndex,
+    columnIndex,
+    rowCount,
+    columnCount,
+  ) => {
+    const key = worksheetName + '!' + address;
+    const existing = excelRanges.get(key);
+    if (existing) return existing;
+    let values = seededGrid(
+      rowIndex,
+      columnIndex,
+      rowCount,
+      columnCount,
+      'values',
+    );
+    let formulas = seededGrid(
+      rowIndex,
+      columnIndex,
+      rowCount,
+      columnCount,
+      'formulas',
+    );
     const range = {
       address: worksheetName + '!' + address,
+      rowIndex,
+      columnIndex,
+      rowCount,
+      columnCount,
       rowHidden: false,
       columnHidden: false,
+      hasSpill: false,
       load: (properties) => state.calls.push({
         method: 'excel.range.load',
         args: [properties],
@@ -237,6 +222,7 @@ const officeStub = (
           args: [properties],
         }),
       }),
+      getSpecialCellsOrNullObject: () => formulaAreas(formulas, values, rowIndex, columnIndex),
       getTables: () => ({
         items: [],
         load: (properties) => state.calls.push({
@@ -262,6 +248,18 @@ const officeStub = (
         method: 'excel.range.select',
         args: [worksheetName, address],
       }),
+      __setCell: (absoluteRow, absoluteColumn, value) => {
+        const localRow = absoluteRow - rowIndex;
+        const localColumn = absoluteColumn - columnIndex;
+        if (
+          localRow < 0 ||
+          localColumn < 0 ||
+          localRow >= rowCount ||
+          localColumn >= columnCount
+        ) return;
+        values[localRow][localColumn] = value;
+        formulas[localRow][localColumn] = value;
+      },
     };
     Object.defineProperty(range, 'values', {
       get: () => values,
@@ -276,14 +274,41 @@ const officeStub = (
     Object.defineProperty(range, 'formulas', {
       get: () => formulas,
       set: (value) => {
-        formulas = value;
+        formulas = applyFormulaPatch(formulas, value);
         state.calls.push({
           method: 'excel.range.formulas.set',
           args: [worksheetName, address, value],
         });
       },
     });
+    excelRanges.set(key, range);
     return range;
+  };
+  const excelAddressCoordinates = (address) => {
+    const match = address.match(/^([A-Z]+)(\\d+):([A-Z]+)(\\d+)$/);
+    if (!match) throw new Error('Unsupported Excel range address: ' + address);
+    const columnIndex = (letters) =>
+      [...letters].reduce((value, letter) => value * 26 + letter.charCodeAt(0) - 64, 0) - 1;
+    const firstColumn = columnIndex(match[1]);
+    const firstRow = Number(match[2]) - 1;
+    const lastColumn = columnIndex(match[3]);
+    const lastRow = Number(match[4]) - 1;
+    return {
+      rowIndex: firstRow,
+      columnIndex: firstColumn,
+      rowCount: lastRow - firstRow + 1,
+      columnCount: lastColumn - firstColumn + 1,
+    };
+  };
+  state.setExcelRangeCell = (rowOffset, columnOffset, value) => {
+    if (!selectedRange) return;
+    selectedRange.values[rowOffset][columnOffset] = value;
+    selectedRange.formulas[rowOffset][columnOffset] = value;
+    const absoluteRow = selectedRange.rowIndex + rowOffset;
+    const absoluteColumn = selectedRange.columnIndex + columnOffset;
+    excelRanges.forEach((range) =>
+      range.__setCell(absoluteRow, absoluteColumn, value),
+    );
   };
   const writableWorksheet = (name) => ({
     name,
@@ -298,12 +323,33 @@ const officeStub = (
         args: [properties],
       }),
     },
-    getRange: (address) => writableRange(name, address),
-    getRangeByIndexes: (rowIndex, columnIndex, rowCount, columnCount) =>
-      writableRange(
+    getRange: (address) => {
+      const coordinates = excelAddressCoordinates(address);
+      return writableRange(
         name,
-        excelRangeAddress(rowIndex, columnIndex, rowCount, columnCount),
-      ),
+        address,
+        coordinates.rowIndex,
+        coordinates.columnIndex,
+        coordinates.rowCount,
+        coordinates.columnCount,
+      );
+    },
+    getRangeByIndexes: (rowIndex, columnIndex, rowCount, columnCount) => {
+      const address = excelRangeAddress(
+        rowIndex,
+        columnIndex,
+        rowCount,
+        columnCount,
+      );
+      return writableRange(
+        name,
+        address,
+        rowIndex,
+        columnIndex,
+        rowCount,
+        columnCount,
+      );
+    },
     tables: {
       add: (address, hasHeaders) => {
         state.calls.push({
@@ -337,6 +383,8 @@ const officeStub = (
       method: 'excel.worksheets.load',
       args: [properties],
     }),
+    getItem: (name) =>
+      excelWorksheet?.name === name ? excelWorksheet : writableWorksheet(name),
     add: (name) => {
       state.calls.push({ method: 'excel.worksheets.add', args: [name] });
       excelWorksheetNames.push(name);
@@ -354,6 +402,7 @@ const officeStub = (
       },
       sync: async () => {
         state.calls.push({ method: 'excel.sync', args: [] });
+        syncFormulaWrites();
       },
     }),
   };

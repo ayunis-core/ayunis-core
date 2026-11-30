@@ -24,8 +24,10 @@ export class SpreadsheetWriteError extends Error {
 // eslint-disable-next-line sonarjs/function-return-type
 function safeFormulaCell(
   cell: SpreadsheetCell,
-  target: SpreadsheetWriteTarget,
+  target: Pick<SpreadsheetWriteTarget, "rowIndex" | "columnIndex">,
 ): SpreadsheetCell {
+  // Office ignores null in formula grids. An empty string clears the cell.
+  if (cell === null) return "";
   if (typeof cell !== "string") return cell;
   return /^[+-]/.test(cell)
     ? `'${cell}`
@@ -47,7 +49,7 @@ function columnName(index: number): string {
   return result;
 }
 
-function rangeAddress(
+export function rangeAddress(
   rowIndex: number,
   columnIndex: number,
   rowCount: number,
