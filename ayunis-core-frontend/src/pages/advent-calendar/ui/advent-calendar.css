@@ -423,10 +423,6 @@
   background: color-mix(in oklab, var(--advent-accent) 75%, transparent);
 }
 
-.advent-door[data-state='opened']:hover .advent-door__motif {
-  transform: scale(1.08) rotate(-4deg);
-}
-
 .advent-door[data-opening='true'] .advent-door__frame {
   animation: advent-press 1.5s var(--advent-ease) both;
 }
