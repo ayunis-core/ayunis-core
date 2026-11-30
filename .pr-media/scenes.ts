@@ -32,22 +32,5 @@ export default [
       await ask(page, expect, 'Wann tagt der Bauausschuss im Dezember?');
       return page.getByTestId('message-edit').first();
     },
-    demos: [
-      {
-        name: 'edit-first-prompt',
-        action: async ({ page, expect }) => {
-          await page.getByTestId('message-edit').first().click();
-          await page
-            .getByTestId('message-edit-input')
-            .fill('Wann tagt der Hauptausschuss im Dezember?');
-          await page.getByTestId('message-edit-submit').click();
-          await expect(page.getByTestId('message-edit-input')).toHaveCount(0);
-          await expect(page.getByTestId('user-message').first()).toContainText(
-            'Hauptausschuss',
-          );
-          await expect(page.getByTestId('assistant-message')).toHaveCount(1);
-        },
-      },
-    ],
   },
 ] satisfies PrMediaScene[];
