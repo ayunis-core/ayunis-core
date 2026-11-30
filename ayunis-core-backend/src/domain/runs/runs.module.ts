@@ -5,6 +5,8 @@ import { ToolsModule } from 'src/domain/tools/tools.module';
 import { MessagesModule } from 'src/domain/messages/messages.module';
 import { ThreadsModule } from 'src/domain/threads/threads.module';
 import { RunsController } from './presenters/http/runs.controller';
+import { ThreadMessagesController } from './presenters/http/thread-messages.controller';
+import { EditUserMessageUseCase } from './application/use-cases/edit-user-message/edit-user-message.use-case';
 import { ThreadAiContextController } from './presenters/http/thread-ai-context.controller';
 import { ActiveRunsController } from './presenters/http/active-runs.controller';
 import { ActiveThreadRuns } from './application/services/active-thread-runs.service';
@@ -142,9 +144,11 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     ActiveRunsController,
     ThreadAiContextController,
     ThreadSourceCitationsController,
+    ThreadMessagesController,
   ],
   providers: [
     ExecuteRunUseCase,
+    EditUserMessageUseCase,
     GetThreadAiContextUseCase,
     GetThreadSourceCitationUseCase,
     BackendToolAdapter,

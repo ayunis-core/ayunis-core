@@ -93,6 +93,14 @@
     "errorRemoveAgent": "Agent could not be removed",
     "skillInstructions": "Skill instructions",
     "copyToClipboard": "Copy to clipboard",
+    "editMessage": {
+      "action": "Edit message",
+      "title": "Edit message",
+      "description": "Only this message changes. The answers in this chat stay as they are.",
+      "label": "Message",
+      "submit": "Save",
+      "error": "The message could not be saved."
+    },
     "readAloud": "Read aloud",
     "stopReadingAloud": "Stop reading aloud",
     "readAloudError": "The message could not be read aloud.",

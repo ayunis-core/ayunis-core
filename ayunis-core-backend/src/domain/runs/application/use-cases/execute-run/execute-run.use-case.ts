@@ -5,15 +5,13 @@ import type {
   PreparedTools,
 } from 'src/domain/runs/application/services/run-assembly.types';
 import { Injectable, Logger } from '@nestjs/common';
-import { AnonymizationInputTooLongError } from 'src/common/anonymization/application/anonymization.errors';
-import { ProviderUnavailableError } from 'src/common/errors/provider.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { Tool as BackendTool } from 'src/domain/tools/domain/tool.entity';
 import { SkillActivationService } from 'src/domain/skills/application/services/skill-activation.service';
 import { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
-import { AnonymizeTextForThreadCommand } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.command';
+import { anonymizeUserText } from 'src/domain/runs/application/helpers/anonymize-user-text.helper';
 import type { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { ThreadPiiMaskThreadMissingError } from 'src/domain/thread-pii-masks/application/thread-pii-masks.errors';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
@@ -37,7 +35,6 @@ import {
   type RunStreamItem,
 } from 'src/domain/runs/domain/run-pii-masks-update.entity';
 import {
-  RunAnonymizationUnavailableError,
   RunInvalidInputError,
   UnexpectedRunError,
 } from 'src/domain/runs/application/runs.errors';
@@ -380,35 +377,15 @@ export class ExecuteRunUseCase {
     return message && [message];
   }
 
-  private async anonymizeUserText(
+  private anonymizeUserText(
     prepared: PreparedRun,
     text: string,
   ): Promise<{ anonymizedText: string; masks: ThreadPiiMask[] }> {
-    try {
-      const result = await this.anonymizeTextForThreadUseCase.execute(
-        new AnonymizeTextForThreadCommand(
-          text,
-          prepared.orgId,
-          prepared.thread.id,
-        ),
-      );
-      return { anonymizedText: result.anonymizedText, masks: result.masks };
-    } catch (error) {
-      if (
-        error instanceof AnonymizationInputTooLongError ||
-        error instanceof ProviderUnavailableError ||
-        error instanceof ThreadPiiMaskThreadMissingError
-      ) {
-        throw error;
-      }
-      throw new RunAnonymizationUnavailableError(
-        {
-          originalError:
-            error instanceof Error ? error.message : 'Unknown error',
-        },
-        error,
-      );
-    }
+    return anonymizeUserText(this.anonymizeTextForThreadUseCase, {
+      text,
+      orgId: prepared.orgId,
+      threadId: prepared.thread.id,
+    });
   }
 
   private async persistToolResultSeed(

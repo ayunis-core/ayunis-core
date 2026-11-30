@@ -86,6 +86,14 @@
       }
     },
     "copyToClipboard": "In die Zwischenablage kopieren",
+    "editMessage": {
+      "action": "Nachricht bearbeiten",
+      "title": "Nachricht bearbeiten",
+      "description": "Nur diese Nachricht wird geändert. Die Antworten im Chat bleiben unverändert.",
+      "label": "Nachricht",
+      "submit": "Speichern",
+      "error": "Die Nachricht konnte nicht gespeichert werden."
+    },
     "skillInstructions": "Fähigkeits-Anweisungen",
     "inputDisclaimer": "Eingaben werden nicht für Training verwendet. KI kann Fehler machen—Antworten prüfen.",
     "chats": "Chats",

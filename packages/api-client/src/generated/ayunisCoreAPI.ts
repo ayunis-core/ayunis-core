@@ -111,6 +111,7 @@ import type {
   DeleteOrgRequestDto,
   DiscoverSsoDto,
   DocumentTypographyDto,
+  EditUserMessageDto,
   EmbeddingModelEnabledResponseDto,
   EmbeddingModelResponseDto,
   ErrorResponseDto,
@@ -37190,5 +37191,75 @@ export const useSuperAdminAdventCalendarControllerSetEnabled = <TError = unknown
         TContext
       > => {
       return useMutation(getSuperAdminAdventCalendarControllerSetEnabledMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Edit the text of a prompt the user sent; the rest of the chat stays as it is
+ */
+export const threadMessagesControllerEditMessage = (
+    threadId: string,
+    messageId: string,
+    editUserMessageDto: EditUserMessageDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/threads/${threadId}/messages/${messageId}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: editUserMessageDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getThreadMessagesControllerEditMessageMutationKey = () => ['threadMessagesControllerEditMessage'] as const;
+
+export const getThreadMessagesControllerEditMessageMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEditMessage>>, TError,ThreadMessagesControllerEditMessageMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEditMessage>>, TError,ThreadMessagesControllerEditMessageMutationVariables, TContext> => {
+
+const mutationKey = getThreadMessagesControllerEditMessageMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadMessagesControllerEditMessage>>, ThreadMessagesControllerEditMessageMutationVariables> = (props) => {
+          const {threadId,messageId,data} = props ?? {};
+
+          return  threadMessagesControllerEditMessage(threadId,messageId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ThreadMessagesControllerEditMessageMutationResult = NonNullable<Awaited<ReturnType<typeof threadMessagesControllerEditMessage>>>
+    export type ThreadMessagesControllerEditMessageMutationBody = EditUserMessageDto
+    export type ThreadMessagesControllerEditMessageMutationError = void
+    export type ThreadMessagesControllerEditMessageMutationVariables = {threadId: string;messageId: string;data: EditUserMessageDto}
+
+    /**
+ * @summary Edit the text of a prompt the user sent; the rest of the chat stays as it is
+ */
+export const useThreadMessagesControllerEditMessage = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEditMessage>>, TError,ThreadMessagesControllerEditMessageMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof threadMessagesControllerEditMessage>>,
+        TError,
+        ThreadMessagesControllerEditMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getThreadMessagesControllerEditMessageMutationOptions(options), queryClient);
     }
 
