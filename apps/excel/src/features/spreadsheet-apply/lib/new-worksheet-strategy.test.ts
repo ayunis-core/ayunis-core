@@ -148,6 +148,25 @@ function proposal(
 }
 
 describe("createNewWorksheetStrategy", () => {
+  it("does not copy worksheet-bound formulas into a new worksheet", async () => {
+    const harness = officeHarness();
+    const strategy = createNewWorksheetStrategy(harness.adapter);
+    const bound = {
+      ...proposal([["Ayunis", "=D6*$B$1"]]),
+      sourceSnapshotId: "source",
+      hasFormulas: true,
+    };
+    expect(strategy.isAvailable(bound)).toBe(false);
+    await expect(strategy.prepare(bound)).resolves.toEqual({
+      ok: false,
+      code: "source_formula_target",
+    });
+    await expect(
+      strategy.apply(bound, { kind: "new_worksheet" }),
+    ).resolves.toEqual({ ok: false, code: "source_formula_target" });
+    expect(harness.adapter.runWrite).not.toHaveBeenCalled();
+  });
+
   it("prepares its target without reading or writing the workbook", async () => {
     const harness = officeHarness();
 

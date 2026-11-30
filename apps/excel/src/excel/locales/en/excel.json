@@ -40,6 +40,7 @@
   "spreadsheetProposal": {
     "badge": "Proposal",
     "target": "Choose where to add this table",
+    "sourceFormulaTarget": "These formulas refer to the original worksheet. Apply the proposal to its source range.",
     "dimensions": "{{dataRows}} rows × {{columns}} columns",
     "formulas": "Includes formulas",
     "previewCaption": "Preview of {{title}}",
@@ -60,6 +61,9 @@
         "changed": "This proposal changed. Review the refreshed preview before applying it.",
         "unavailable": "The proposal couldn't be verified. Try again.",
         "selectionInvalid": "Select one empty cell to use as the table's top-left corner.",
+        "sourceChanged": "The source data changed after Ayunis Core read it. Ask Core to read and transform it again; no cells were changed.",
+        "sourceResized": "The source range was resized after Ayunis Core read it. Ask Core to read and transform it again; no cells were changed.",
+        "sourceUnavailable": "This proposal is no longer linked to its source range. Ask Ayunis Core to read and transform the range again.",
         "targetChanged": "The selection changed. Review the target again before inserting.",
         "targetFiltered": "The target contains hidden or filtered rows or columns. Choose a fully visible empty range.",
         "targetOccupied": "The target range isn't empty. Choose another cell so existing data isn't overwritten.",
@@ -67,6 +71,8 @@
         "targetUnavailable": "Excel couldn't inspect the selected target. Select one empty cell and try again.",
         "targetUnsafe": "The target contains merged cells or touches an existing table. Choose another empty cell.",
         "targetUnsupported": "This Excel version can't safely verify the selected target. Update Excel for Microsoft 365 or create a new worksheet instead.",
+        "transformNoChanges": "This proposal matches the source range, so there is nothing to apply.",
+        "transformShapeInvalid": "A source transformation must keep every source row and may only add columns to the right. Ask Ayunis Core to create the transformation again.",
         "writeFailed": "Excel couldn't finish applying the table. Review the workbook before trying again.",
         "cleanupFailed": "Excel couldn't safely restore the workbook after Apply failed. Review the workbook before trying again."
       }
@@ -79,6 +85,23 @@
       "confirmDescription": "The selected cell is the table's top-left corner. Only the empty range shown below will change.",
       "confirm": "Insert table",
       "success": "Inserted table at"
+    },
+    "transform": {
+      "button": "Apply to source range",
+      "preparing": "Checking source …",
+      "applying": "Updating source …",
+      "confirmTitle": "Replace this source range?",
+      "confirmDescription": "Only the cells in the previewed rectangle will change. Ayunis Core will refuse the update if the source changed after it was read.",
+      "changedColumns": "Changed columns:",
+      "confirm": "Update source",
+      "success": "Updated source range",
+      "error": {
+        "changed": "The source target changed after preview. Preview the source range again before applying.",
+        "expansionOccupied": "Cells to the right of the source aren't empty. Clear the previewed expansion area or ask Core for a same-width transformation.",
+        "unsafe": "The source contains merged cells or overlaps an unsupported Excel table. Select a simple visible range and ask Core to transform it again.",
+        "unavailable": "Excel couldn't inspect the original source range. Ask Core to read and transform it again.",
+        "unsupported": "This Excel client can't safely verify the source range. Open the workbook in an up-to-date Excel for Microsoft 365 client and try again."
+      }
     }
   }
 }

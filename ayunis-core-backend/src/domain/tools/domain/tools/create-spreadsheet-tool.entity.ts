@@ -19,6 +19,13 @@ const createSpreadsheetToolParameters = {
       description:
         'UUID of a CSV data source in this conversation to import as the complete spreadsheet. The CSV header becomes the columns and every row is copied server-side. Cell values are kept as text, except that empty cells become null and plain numbers (including German amounts like 1.234,56) become numbers; zero-padded values and values with more than 15 significant digits stay text. Omit columns and rows when using this.',
     },
+    source_snapshot_id: {
+      type: 'string' as const,
+      minLength: 1,
+      maxLength: 128,
+      description:
+        'Opaque source snapshot ID returned by excel__read_range. Pass it exactly unchanged only when this spreadsheet is a transformed replacement of that read range.',
+    },
     columns: {
       type: 'array' as const,
       items: { type: 'string' as const },
@@ -41,7 +48,7 @@ const createSpreadsheetToolParameters = {
         },
       },
       description:
-        'Required unless data_source_id is given. The data rows. Each row is an array of cells in column order. Use numbers for numeric values (not strings), and null for empty cells. A string starting with "=" is an Excel formula, e.g. "=SUM(B2:B10)"; headers are row 1, so the first data row is row 2.',
+        'Required unless data_source_id is given. Each row is an array of cells in column order. Use numbers for numeric values, strings for text, and null for empty cells. A string starting with "=" is an Excel formula. With source_snapshot_id, formulas use the actual worksheet coordinates. Otherwise headers are row 1 and the first data row is row 2.',
     },
   },
   required: ['title'],

@@ -1,4 +1,4 @@
-import { request } from '@playwright/test';
+import { request, type Page } from '@playwright/test';
 import { login } from '../../src/clients/api/auth.client';
 import {
   handOffSession,
@@ -198,6 +198,177 @@ test('reads the selected range, continues the run, and keeps the result after na
   await expect(page.getByTestId('assistant-message').last()).toContainText(
     'excel-summary::Overview!A1:B2::4 cells',
   );
+});
+
+async function openTransformProposal(
+  page: Page,
+  admin: OrgAdmin,
+  firstDepartment: string,
+) {
+  const cells = [
+    ["Department", "Total"],
+    [firstDepartment, 42],
+    ["Building", 18],
+  ];
+  await stubOfficeHost(page, {
+    host: "Excel",
+    excelRange: {
+      address: "Overview!A1:B3",
+      worksheetName: "Overview",
+      rowIndex: 0,
+      columnIndex: 0,
+      values: cells,
+      formulas: cells,
+      text: cells.map((row) => row.map(String)),
+      valueTypes: [
+        ["String", "String"],
+        ["String", "Double"],
+        ["String", "Double"],
+      ],
+    },
+  });
+  await page.goto(TASK_PANE_URL);
+  const pane = await handOffFreshAdminSession(admin, "excel");
+  await page.evaluate(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [REFRESH_TOKEN_KEY, pane.refreshToken] as const,
+  );
+  await page.reload();
+
+  await sendMessage(page, "Categorize the selected Excel range.");
+  const proposal = page.getByTestId("excel-spreadsheet-proposal");
+  await proposal.getByTestId("excel-proposal-transform-source").click();
+  return proposal;
+}
+
+test("previews and applies a guarded transformation without rewriting unchanged cells", async ({
+  page,
+  org,
+}) => {
+  const proposal = await openTransformProposal(page, org.admin, "Planning");
+  const confirmation = page.getByTestId("excel-proposal-confirmation");
+  await expect(confirmation).toContainText("Overview!A1:C3");
+  await expect(confirmation).toContainText("Category");
+  await page.getByTestId("excel-proposal-confirm").click();
+  await expect(proposal.getByTestId("excel-proposal-result")).toContainText(
+    "Overview!A1:C3",
+  );
+
+  const writeCalls = await page.evaluate(() =>
+    (window as unknown as OfficeStubWindow).__officeStub.calls.filter(
+      ({ method }) =>
+        method.endsWith(".set") || method === "excel.range.select",
+    ),
+  );
+  expect(writeCalls).toEqual([
+    {
+      method: "excel.range.formulas.set",
+      args: [
+        "Overview",
+        "A1:C3",
+        [
+          [null, null, "'Category"],
+          [null, null, "'Administration"],
+          [null, null, "'Operations"],
+        ],
+      ],
+    },
+    {
+      method: "excel.range.select",
+      args: ["Overview", "A1:C3"],
+    },
+  ]);
+});
+
+test("restores text and clears expansion cells after a failed guarded Apply", async ({
+  page,
+  org,
+}) => {
+  const proposal = await openTransformProposal(page, org.admin, "01067");
+  await expect(page.getByTestId("excel-proposal-confirmation")).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as OfficeStubWindow).__officeStub.failNextExcelWrite(),
+  );
+  await page.getByTestId("excel-proposal-confirm").click();
+  await expect(proposal.getByTestId("excel-proposal-result")).toContainText(
+    "Excel couldn't finish",
+  );
+  const cells = await page.evaluate(() =>
+    (window as unknown as OfficeStubWindow).__officeStub.getExcelFormulas(
+      "Overview",
+      "A1:C3",
+    ),
+  );
+  expect(cells).toEqual([
+    ["Department", "Total", ""],
+    ["01067", 42, ""],
+    ["Building", 18, ""],
+  ]);
+});
+
+test('refuses a guarded transformation when the source changes after preview', async ({
+  page,
+  org,
+}) => {
+  await stubOfficeHost(page, {
+    host: 'Excel',
+    excelRange: {
+      address: 'Overview!A1:B3',
+      worksheetName: 'Overview',
+      rowIndex: 0,
+      columnIndex: 0,
+      values: [
+        ['Department', 'Total'],
+        ['Planning', 42],
+        ['Building', 18],
+      ],
+      formulas: [
+        ['Department', 'Total'],
+        ['Planning', 42],
+        ['Building', 18],
+      ],
+      text: [
+        ['Department', 'Total'],
+        ['Planning', '42'],
+        ['Building', '18'],
+      ],
+      valueTypes: [
+        ['String', 'String'],
+        ['String', 'Double'],
+        ['String', 'Double'],
+      ],
+    },
+  });
+  await page.goto(TASK_PANE_URL);
+  const pane = await handOffFreshAdminSession(org.admin, 'excel');
+  await page.evaluate(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [REFRESH_TOKEN_KEY, pane.refreshToken] as const,
+  );
+  await page.reload();
+
+  await sendMessage(page, 'Categorize the selected Excel range.');
+  const proposal = page.getByTestId('excel-spreadsheet-proposal');
+  await proposal.getByTestId('excel-proposal-transform-source').click();
+  await expect(page.getByTestId('excel-proposal-confirmation')).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as OfficeStubWindow).__officeStub.setExcelRangeCell(
+      1,
+      1,
+      43,
+    ),
+  );
+  await page.getByTestId('excel-proposal-confirm').click();
+
+  await expect(proposal.getByTestId('excel-proposal-result')).toContainText(
+    'changed after Ayunis Core read it',
+  );
+  const writes = await page.evaluate(() =>
+    (window as unknown as OfficeStubWindow).__officeStub.calls.filter(
+      ({ method }) => method.endsWith('.set'),
+    ),
+  );
+  expect(writes).toEqual([]);
 });
 
 test('rebases formulas when inserting a spreadsheet at the selected cell', async ({

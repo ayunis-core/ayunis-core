@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@ayunis/ui/components/button";
 import type {
+  ApplyConfirmationDetail,
   SpreadsheetApplyErrorCode,
   SpreadsheetApplyPipeline,
   SpreadsheetApplyResult,
@@ -18,6 +19,10 @@ const ERROR_TRANSLATIONS = {
   proposal_changed: "spreadsheetProposal.apply.error.changed",
   proposal_unavailable: "spreadsheetProposal.apply.error.unavailable",
   selection_invalid: "spreadsheetProposal.apply.error.selectionInvalid",
+  source_formula_target: "spreadsheetProposal.sourceFormulaTarget",
+  source_changed: "spreadsheetProposal.apply.error.sourceChanged",
+  source_resized: "spreadsheetProposal.apply.error.sourceResized",
+  source_unavailable: "spreadsheetProposal.apply.error.sourceUnavailable",
   target_changed: "spreadsheetProposal.apply.error.targetChanged",
   target_filtered: "spreadsheetProposal.apply.error.targetFiltered",
   target_occupied: "spreadsheetProposal.apply.error.targetOccupied",
@@ -25,6 +30,9 @@ const ERROR_TRANSLATIONS = {
   target_unavailable: "spreadsheetProposal.apply.error.targetUnavailable",
   target_unsafe: "spreadsheetProposal.apply.error.targetUnsafe",
   target_unsupported: "spreadsheetProposal.apply.error.targetUnsupported",
+  transform_no_changes: "spreadsheetProposal.apply.error.transformNoChanges",
+  transform_shape_invalid:
+    "spreadsheetProposal.apply.error.transformShapeInvalid",
   write_failed: "spreadsheetProposal.apply.error.writeFailed",
   cleanup_failed: "spreadsheetProposal.apply.error.cleanupFailed",
 } as const;
@@ -69,7 +77,10 @@ function ApplyResultMessage({
           <strong>{result[presentation.successValue]}</strong>
         </>
       ) : (
-        t(ERROR_TRANSLATIONS[result.code])
+        t(
+          presentation.errorKeys?.[result.code] ??
+            ERROR_TRANSLATIONS[result.code],
+        )
       )}
     </p>
   );
@@ -119,6 +130,8 @@ function ApplyConfirmation({
     presentation.confirmationDetail === "address" && "address" in target
       ? target.address
       : null;
+  const details =
+    "confirmationDetails" in target ? target.confirmationDetails : [];
   return (
     <div
       aria-label={t(presentation.confirmTitleKey)}
@@ -131,14 +144,7 @@ function ApplyConfirmation({
         <p className="text-xs text-muted-foreground">
           {t(presentation.confirmDescriptionKey)}
         </p>
-        {detail && (
-          <strong
-            className="block break-all text-xs"
-            data-testid="excel-proposal-target"
-          >
-            {detail}
-          </strong>
-        )}
+        <ConfirmationDetails detail={detail} details={details} />
       </div>
       <ConfirmationActions
         onApply={onApply}
@@ -146,6 +152,39 @@ function ApplyConfirmation({
         presentation={presentation}
       />
     </div>
+  );
+}
+
+function ConfirmationDetails({
+  detail,
+  details,
+}: Readonly<{
+  detail: string | null;
+  details: readonly ApplyConfirmationDetail[];
+}>) {
+  const { t } = useTranslation("excel");
+  return (
+    <>
+      {detail && (
+        <strong
+          className="block break-all text-xs"
+          data-testid="excel-proposal-target"
+        >
+          {detail}
+        </strong>
+      )}
+      {details.map((item) => (
+        <p
+          className="text-xs"
+          key={`${item.labelKey ?? "detail"}-${item.value}`}
+        >
+          {item.labelKey && (
+            <span className="text-muted-foreground">{t(item.labelKey)} </span>
+          )}
+          <strong className="break-all">{item.value}</strong>
+        </p>
+      ))}
+    </>
   );
 }
 
@@ -194,11 +233,13 @@ function useProposalConfirmation(onConfirm: (approved: PreparedApply) => void) {
 function ApplyTargetButtons({
   applyingTargetKind,
   preparingTargetKind,
+  proposal,
   targetRegistry,
   onPrepare,
 }: Readonly<{
   applyingTargetKind: TargetKind | null;
   preparingTargetKind: TargetKind | null;
+  proposal: ExcelSpreadsheetProposal;
   targetRegistry: SpreadsheetApplyTargetRegistry;
   onPrepare: (definition: SpreadsheetApplyTargetDefinition) => void;
 }>) {
@@ -206,28 +247,30 @@ function ApplyTargetButtons({
   const disabled = applyingTargetKind !== null || preparingTargetKind !== null;
   return (
     <div className="grid gap-2">
-      {Object.values(targetRegistry).map((definition) => {
-        const { presentation } = definition;
-        const labelKey = targetButtonKey(
-          definition,
-          applyingTargetKind,
-          preparingTargetKind,
-        );
-        return (
-          <Button
-            data-testid={presentation.testId}
-            disabled={disabled}
-            key={definition.kind}
-            onClick={() => onPrepare(definition)}
-            size="sm"
-            variant={
-              presentation.emphasis === "secondary" ? "outline" : "default"
-            }
-          >
-            {t(labelKey)}
-          </Button>
-        );
-      })}
+      {Object.values(targetRegistry)
+        .filter((definition) => definition.strategy.isAvailable(proposal))
+        .map((definition) => {
+          const { presentation } = definition;
+          const labelKey = targetButtonKey(
+            definition,
+            applyingTargetKind,
+            preparingTargetKind,
+          );
+          return (
+            <Button
+              data-testid={presentation.testId}
+              disabled={disabled}
+              key={definition.kind}
+              onClick={() => onPrepare(definition)}
+              size="sm"
+              variant={
+                presentation.emphasis === "secondary" ? "outline" : "default"
+              }
+            >
+              {t(labelKey)}
+            </Button>
+          );
+        })}
     </div>
   );
 }
@@ -334,6 +377,7 @@ export function SpreadsheetApplyControls({
         <ApplyTargetButtons
           applyingTargetKind={applyingTargetKind}
           preparingTargetKind={preparingTargetKind}
+          proposal={proposal}
           targetRegistry={targetRegistry}
           onPrepare={(definition) => void prepareTarget(definition)}
         />

@@ -178,6 +178,21 @@ async function preparedTarget(
 }
 
 describe("createSelectedRangeStrategy", () => {
+  it("cannot insert worksheet-bound formulas at another selection", async () => {
+    const harness = officeHarness();
+    const strategy = createSelectedRangeStrategy(harness.adapter, supported);
+    const bound = { ...proposal(), sourceSnapshotId: "source" };
+    expect(strategy.isAvailable(bound)).toBe(false);
+    await expect(strategy.prepare(bound)).resolves.toEqual({
+      ok: false,
+      code: "source_formula_target",
+    });
+    await expect(
+      strategy.apply(bound, await preparedTarget(harness)),
+    ).resolves.toEqual({ ok: false, code: "source_formula_target" });
+    expect(harness.adapter.runWrite).not.toHaveBeenCalled();
+  });
+
   it("previews the exact rectangle anchored at a single selected cell", async () => {
     const harness = officeHarness();
     const result = await createSelectedRangeStrategy(

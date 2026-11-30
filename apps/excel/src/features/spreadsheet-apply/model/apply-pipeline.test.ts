@@ -3,6 +3,7 @@ import {
   createSpreadsheetApplyPipeline,
   createSpreadsheetApplyTargetRouter,
   type SelectedRangeTarget,
+  type SourceRangeTarget,
   type SpreadsheetApplyTarget,
   type SpreadsheetApplyTargetPresentation,
   type SpreadsheetApplyTargetRegistry,
@@ -45,6 +46,7 @@ function strategy<Target extends SpreadsheetApplyTarget>(
   target: Target,
 ): SpreadsheetApplyTargetStrategy<Target> {
   return {
+    isAvailable: () => true,
     prepare: vi.fn().mockResolvedValue({ ok: true, target }),
     apply: vi.fn().mockResolvedValue({
       ok: true,
@@ -57,7 +59,21 @@ function strategy<Target extends SpreadsheetApplyTarget>(
 function registry(
   newWorksheet: SpreadsheetApplyTargetStrategy<{ kind: "new_worksheet" }>,
   selectedRange: SpreadsheetApplyTargetStrategy<SelectedRangeTarget>,
+  sourceRange?: SpreadsheetApplyTargetStrategy<SourceRangeTarget>,
 ): SpreadsheetApplyTargetRegistry {
+  const sourceTarget: SourceRangeTarget = {
+    kind: "source_range",
+    sourceSnapshotId: "snapshot-1",
+    worksheetName: "Sheet1",
+    sourceAddress: "Sheet1!A1:A2",
+    address: "Sheet1!A1:B2",
+    rowIndex: 0,
+    columnIndex: 0,
+    rowCount: 2,
+    columnCount: 2,
+    changedColumns: ["Category"],
+    confirmationDetails: [],
+  };
   return {
     new_worksheet: {
       kind: "new_worksheet",
@@ -67,6 +83,11 @@ function registry(
     selected_range: {
       kind: "selected_range",
       strategy: selectedRange,
+      presentation: { ...presentation, successValue: "address" },
+    },
+    source_range: {
+      kind: "source_range",
+      strategy: sourceRange ?? strategy(sourceTarget),
       presentation: { ...presentation, successValue: "address" },
     },
   };
@@ -188,5 +209,42 @@ describe("createSpreadsheetApplyTargetRouter", () => {
       selectedTarget,
     );
     expect(newWorksheet.apply).not.toHaveBeenCalled();
+  });
+
+  it("dispatches a source transformation only to its registered strategy", async () => {
+    const sourceTarget: SourceRangeTarget = {
+      kind: "source_range",
+      sourceSnapshotId: "snapshot-1",
+      worksheetName: "Overview",
+      sourceAddress: "Overview!A1:B3",
+      address: "Overview!A1:C3",
+      rowIndex: 0,
+      columnIndex: 0,
+      rowCount: 3,
+      columnCount: 3,
+      changedColumns: ["Category"],
+      confirmationDetails: [],
+    };
+    const newWorksheet = strategy({ kind: "new_worksheet" });
+    const selectedRange = strategy({
+      kind: "selected_range",
+      worksheetName: "Overview",
+      address: "Overview!D1:D2",
+      anchorAddress: "Overview!D1",
+      rowIndex: 0,
+      columnIndex: 3,
+      rowCount: 2,
+      columnCount: 1,
+    });
+    const sourceRange = strategy(sourceTarget);
+    const router = createSpreadsheetApplyTargetRouter(
+      registry(newWorksheet, selectedRange, sourceRange),
+    );
+
+    await router.apply(proposal(), sourceTarget);
+
+    expect(sourceRange.apply).toHaveBeenCalledWith(proposal(), sourceTarget);
+    expect(newWorksheet.apply).not.toHaveBeenCalled();
+    expect(selectedRange.apply).not.toHaveBeenCalled();
   });
 });

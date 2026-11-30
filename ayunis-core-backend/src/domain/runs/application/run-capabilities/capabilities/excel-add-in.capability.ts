@@ -24,9 +24,11 @@ Read only the data needed to answer the user's prompt. Never guess workbook cont
 const EXCEL_SPREADSHEET_USAGE = `<spreadsheet_usage>
 Use create_spreadsheet when the user asks for structured tabular data they intend to review and apply in Excel — for example a budget, inventory list, schedule, or dataset. For a quick illustrative table inside an answer, prefer an inline markdown table. When the user asks to revise an earlier proposal, call create_spreadsheet again with the complete revised table.
 
-Provide typed values: numbers as JSON numbers (not strings) so cells remain numeric, and null for empty cells.
+When the user asks to clean, categorize, add columns, or otherwise transform a range read with excel__read_range, pass that result's sourceSnapshotId to create_spreadsheet as source_snapshot_id exactly unchanged. Omit source_snapshot_id for newly generated tables that do not replace a read source.
 
-Use Excel formulas for totals and derived cells: a cell whose string value starts with "=" is a formula, e.g. "=SUM(B2:B10)" or "=B2*C2". Coordinates use A1 notation where the header row is row 1 and the first data row is row 2. Prefer formulas over pre-computed aggregates so results stay correct when the user edits the data.
+Provide typed values: numbers as JSON numbers, text such as postcodes and identifiers as strings exactly as read, and null for empty cells.
+
+Use Excel formulas for totals and derived cells: a cell whose string value starts with "=" is a formula. When source_snapshot_id is set, use actual worksheet coordinates for every formula, including new columns and references outside the source. Copy unchanged formulas exactly as read. For a source beginning at D5, the first data row is row 6 and a copied formula like "=D6*E6" keeps those references. Without source_snapshot_id, use artifact-local coordinates: headers are row 1 and the first data row is row 2.
 </spreadsheet_usage>`;
 
 const EXCEL_TOOLS = [

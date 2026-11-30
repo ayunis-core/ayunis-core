@@ -9,7 +9,10 @@ import type {
   SpreadsheetApplyTargetPlanResult,
   SpreadsheetApplyTargetStrategy,
 } from "@/features/spreadsheet-apply/model/apply-pipeline";
-import type { ExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
+import {
+  hasWorksheetBoundFormulas,
+  type ExcelSpreadsheetProposal,
+} from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 
 const MAX_WORKSHEET_NAME_LENGTH = 31;
 const FALLBACK_WORKSHEET_NAME = "Ayunis table";
@@ -124,13 +127,19 @@ export function createNewWorksheetStrategy(
   workbook: ExcelWorkbookAdapter,
 ): SpreadsheetApplyTargetStrategy<NewWorksheetTarget> {
   return {
-    prepare(): Promise<SpreadsheetApplyTargetPlanResult<NewWorksheetTarget>> {
-      return Promise.resolve({
-        ok: true,
-        target: { kind: "new_worksheet" },
-      });
+    isAvailable: (proposal) => !hasWorksheetBoundFormulas(proposal),
+    prepare(
+      proposal,
+    ): Promise<SpreadsheetApplyTargetPlanResult<NewWorksheetTarget>> {
+      if (hasWorksheetBoundFormulas(proposal)) {
+        return Promise.resolve({ ok: false, code: "source_formula_target" });
+      }
+      return Promise.resolve({ ok: true, target: { kind: "new_worksheet" } });
     },
     async apply(proposal) {
+      if (hasWorksheetBoundFormulas(proposal)) {
+        return { ok: false, code: "source_formula_target" };
+      }
       try {
         return await workbook.runWrite((context) =>
           writeProposal(context, proposal),

@@ -7,10 +7,13 @@ import { mockTextResponse, mockToolCallResponse } from './mock-chunk-responses';
 
 const SUMMARIZE_SELECTION_PROMPT = 'Summarize the selected Excel range.';
 const CREATE_SPREADSHEET_PROMPT = 'Create a spreadsheet proposal in Excel.';
+const TRANSFORM_SELECTION_PROMPT = 'Categorize the selected Excel range.';
 const READ_RANGE_TOOL = 'excel__read_range';
 const CREATE_SPREADSHEET_TOOL = 'create_spreadsheet';
 const READ_CALL_ID_PREFIX = 'mock-excel-read-';
 const CREATE_CALL_ID_PREFIX = 'mock-excel-create-';
+const TRANSFORM_READ_CALL_ID_PREFIX = 'mock-excel-transform-read-';
+const TRANSFORM_CREATE_CALL_ID_PREFIX = 'mock-excel-transform-create-';
 const SPREADSHEET_INPUT = {
   title: 'Department overview',
   columns: ['Department', 'Total', 'Forecast'],
@@ -19,11 +22,26 @@ const SPREADSHEET_INPUT = {
     ['Building', 18, '=B3*2'],
   ],
 };
+const TRANSFORM_INPUT = {
+  title: 'Categorized departments',
+  columns: ['Department', 'Total', 'Category'],
+  rows: [
+    ['Planning', 42, 'Administration'],
+    ['Building', 18, 'Operations'],
+  ],
+};
 
 export function mockExcelToolResponse(
   request: ProviderRequest,
   userText: string,
 ): AsyncIterable<ProviderChunk> | null {
+  if (
+    userText === TRANSFORM_SELECTION_PROMPT &&
+    request.tools.some((tool) => tool.name === READ_RANGE_TOOL) &&
+    request.tools.some((tool) => tool.name === CREATE_SPREADSHEET_TOOL)
+  ) {
+    return mockTransformResponse(request);
+  }
   if (
     userText === CREATE_SPREADSHEET_PROMPT &&
     request.tools.some((tool) => tool.name === CREATE_SPREADSHEET_TOOL)
@@ -42,6 +60,42 @@ export function mockExcelToolResponse(
     : mockToolCallResponse(READ_CALL_ID_PREFIX, READ_RANGE_TOOL, {
         target: 'selection',
       });
+}
+
+function mockTransformResponse(
+  request: ProviderRequest,
+): AsyncIterable<ProviderChunk> {
+  const created = excelResultSinceLastUserMessage(
+    request,
+    TRANSFORM_CREATE_CALL_ID_PREFIX,
+  );
+  if (created) return mockTextResponse('excel-transformation-created');
+  const read = excelResultSinceLastUserMessage(
+    request,
+    TRANSFORM_READ_CALL_ID_PREFIX,
+  );
+  const sourceSnapshotId = read && snapshotIdFrom(read.result);
+  return sourceSnapshotId
+    ? mockToolCallResponse(
+        TRANSFORM_CREATE_CALL_ID_PREFIX,
+        CREATE_SPREADSHEET_TOOL,
+        { ...TRANSFORM_INPUT, source_snapshot_id: sourceSnapshotId },
+      )
+    : mockToolCallResponse(TRANSFORM_READ_CALL_ID_PREFIX, READ_RANGE_TOOL, {
+        target: 'selection',
+      });
+}
+
+function snapshotIdFrom(result: string): string | null {
+  try {
+    const parsed: unknown = JSON.parse(result);
+    if (typeof parsed !== 'object' || parsed === null) return null;
+    const sourceSnapshotId = (parsed as Record<string, unknown>)
+      .sourceSnapshotId;
+    return typeof sourceSnapshotId === 'string' ? sourceSnapshotId : null;
+  } catch {
+    return null;
+  }
 }
 
 function mockSpreadsheetResponse(

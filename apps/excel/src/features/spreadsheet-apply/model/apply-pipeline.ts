@@ -18,13 +18,37 @@ export interface SelectedRangeTarget {
   readonly columnCount: number;
 }
 
-export type SpreadsheetApplyTarget = NewWorksheetTarget | SelectedRangeTarget;
+export interface ApplyConfirmationDetail {
+  readonly labelKey?: string;
+  readonly value: string;
+}
+
+export interface SourceRangeTarget {
+  readonly kind: "source_range";
+  readonly sourceSnapshotId: string;
+  readonly worksheetName: string;
+  readonly sourceAddress: string;
+  readonly address: string;
+  readonly rowIndex: number;
+  readonly columnIndex: number;
+  readonly rowCount: number;
+  readonly columnCount: number;
+  readonly changedColumns: readonly string[];
+  readonly confirmationDetails: readonly ApplyConfirmationDetail[];
+}
+
+export type SpreadsheetApplyTarget =
+  NewWorksheetTarget | SelectedRangeTarget | SourceRangeTarget;
 type SpreadsheetApplyTargetKind = SpreadsheetApplyTarget["kind"];
 
 export type SpreadsheetApplyErrorCode =
   | "proposal_changed"
   | "proposal_unavailable"
   | "selection_invalid"
+  | "source_formula_target"
+  | "source_changed"
+  | "source_resized"
+  | "source_unavailable"
   | "target_changed"
   | "target_filtered"
   | "target_occupied"
@@ -32,6 +56,8 @@ export type SpreadsheetApplyErrorCode =
   | "target_unavailable"
   | "target_unsafe"
   | "target_unsupported"
+  | "transform_no_changes"
+  | "transform_shape_invalid"
   | "write_failed"
   | "cleanup_failed";
 
@@ -55,6 +81,7 @@ export type SpreadsheetApplyTargetPlanResult<
 export interface SpreadsheetApplyTargetStrategy<
   Target extends SpreadsheetApplyTarget = SpreadsheetApplyTarget,
 > {
+  isAvailable(proposal: ExcelSpreadsheetProposal): boolean;
   prepare(
     proposal: ExcelSpreadsheetProposal,
   ): Promise<SpreadsheetApplyTargetPlanResult<Target>>;
@@ -76,6 +103,7 @@ export interface SpreadsheetApplyTargetPresentation {
   readonly confirmationDetail: "address" | "none";
   readonly emphasis: "primary" | "secondary";
   readonly testId: string;
+  readonly errorKeys?: Partial<Record<SpreadsheetApplyErrorCode, string>>;
 }
 
 export interface SpreadsheetApplyTargetDefinition<
@@ -153,6 +181,8 @@ export function createSpreadsheetApplyTargetRouter(
           return registry.new_worksheet.strategy.apply(proposal, target);
         case "selected_range":
           return registry.selected_range.strategy.apply(proposal, target);
+        case "source_range":
+          return registry.source_range.strategy.apply(proposal, target);
       }
     },
   };

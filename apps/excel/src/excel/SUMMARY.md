@@ -28,8 +28,7 @@ synchronization and cleanup inside the same request context.
 A1 range, or values-only used range), hidden-sheet and size refusal, cell
 normalization, and the serialized payload ceiling. The pane requires ExcelApi
 1.2 because values-only used-range reads were introduced there. It reads only
-in response to the model tool call and stores no workbook data outside the
-normal chat result path.
+in response to the model tool call.
 
 `features/spreadsheet-proposal` extracts the exact artifact UUID from the
 completed `create_spreadsheet` tool result, fetches that artifact through the
@@ -64,6 +63,23 @@ insertion. Both strategies share the same proposal writer, inline confirmation,
 artifact revalidation, and result lifecycle. The proposal registry, read-range
 registry, and Apply pipeline share one workbook adapter instance, so no action
 can silently target another host.
+
+Every successful bounded read also captures a bounded, in-memory source
+snapshot and returns its opaque ID in the normal tool result. When
+`create_spreadsheet` echoes that ID as structured provenance, the guarded
+source-range strategy previews the exact replacement or right-side expansion
+rectangle and its changed columns. It requires the same rows and at least the
+same columns, re-resolves and fingerprints the original source immediately
+before Apply, and refuses stale, resized, protected, filtered, merged, spilled,
+occupied-expansion targets or targets overlapping or touching unrelated tables.
+Existing Excel tables are identified by their stable Office ID and resized in
+place. The source planner compares raw workbook content and writes only changed
+or new cells, encoding literal strings separately from formulas. Source-backed
+formulas keep their worksheet coordinates and can only be applied to the
+original range. Standalone proposals still use artifact-local A1 references.
+Partial writes restore the touched cells and the original table size. Snapshot state is
+cleared with the signed-in pane runtime and is never persisted as a second
+workbook-content store.
 
 The task pane is independently linted, type-checked, built, tested, and
 dependency-checked. Its dependency rules reject Web and Outlook implementation
