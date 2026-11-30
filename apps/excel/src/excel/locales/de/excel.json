@@ -39,7 +39,7 @@
   },
   "spreadsheetProposal": {
     "badge": "Vorschlag",
-    "target": "Ziel: neues Arbeitsblatt in dieser Arbeitsmappe",
+    "target": "Wählen Sie, wo diese Tabelle eingefügt wird",
     "dimensions": "{{dataRows}} Zeilen × {{columns}} Spalten",
     "formulas": "Enthält Formeln",
     "previewCaption": "Vorschau von {{title}}",
@@ -59,9 +59,26 @@
       "error": {
         "changed": "Dieser Vorschlag wurde geändert. Prüfen Sie die aktualisierte Vorschau, bevor Sie ihn anwenden.",
         "unavailable": "Der Vorschlag konnte nicht überprüft werden. Versuchen Sie es erneut.",
-        "writeFailed": "Excel konnte das Arbeitsblatt nicht erstellen. Bestehende Arbeitsblätter wurden nicht geändert.",
-        "cleanupFailed": "Excel konnte das neue Arbeitsblatt weder fertigstellen noch sicher entfernen. Prüfen Sie die Arbeitsmappe, bevor Sie es erneut versuchen."
+        "selectionInvalid": "Wählen Sie eine einzelne leere Zelle als obere linke Ecke der Tabelle aus.",
+        "targetChanged": "Die Auswahl wurde geändert. Prüfen Sie das Ziel vor dem Einfügen erneut.",
+        "targetFiltered": "Das Ziel enthält ausgeblendete oder gefilterte Zeilen oder Spalten. Wählen Sie einen vollständig sichtbaren leeren Bereich.",
+        "targetOccupied": "Der Zielbereich ist nicht leer. Wählen Sie eine andere Zelle, damit vorhandene Daten nicht überschrieben werden.",
+        "targetProtected": "Dieses Arbeitsblatt ist geschützt. Wählen Sie ein bearbeitbares Arbeitsblatt.",
+        "targetUnavailable": "Excel konnte das ausgewählte Ziel nicht prüfen. Wählen Sie eine einzelne leere Zelle und versuchen Sie es erneut.",
+        "targetUnsafe": "Das Ziel enthält verbundene Zellen oder grenzt an eine vorhandene Tabelle. Wählen Sie eine andere leere Zelle.",
+        "targetUnsupported": "Diese Excel-Version kann das ausgewählte Ziel nicht sicher prüfen. Aktualisieren Sie Excel für Microsoft 365 oder erstellen Sie stattdessen ein neues Arbeitsblatt.",
+        "writeFailed": "Excel konnte die Tabelle nicht vollständig anwenden. Prüfen Sie die Arbeitsmappe, bevor Sie es erneut versuchen.",
+        "cleanupFailed": "Excel konnte die Arbeitsmappe nach dem fehlgeschlagenen Anwenden nicht sicher wiederherstellen. Prüfen Sie die Arbeitsmappe, bevor Sie es erneut versuchen."
       }
+    },
+    "insert": {
+      "button": "An aktueller Auswahl einfügen",
+      "preparing": "Auswahl wird geprüft …",
+      "inserting": "Wird eingefügt …",
+      "confirmTitle": "Tabelle an dieser Auswahl einfügen?",
+      "confirmDescription": "Die ausgewählte Zelle ist die obere linke Ecke der Tabelle. Nur der unten angezeigte leere Bereich wird geändert.",
+      "confirm": "Tabelle einfügen",
+      "success": "Tabelle eingefügt in"
     }
   }
 }

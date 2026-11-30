@@ -41,6 +41,8 @@ export interface OfficeStubCall {
 export interface OfficeStubExcelRange {
   address: string;
   worksheetName: string;
+  rowIndex: number;
+  columnIndex: number;
   visibility?: 'Visible' | 'Hidden' | 'VeryHidden';
   values: unknown[][];
   formulas: unknown[][];
@@ -204,8 +206,52 @@ const officeStub = (
     }),
   };
   const excelWorksheetNames = ${JSON.stringify(excelWorksheetNames)};
+  const excelColumnName = (columnIndex) => {
+    let value = columnIndex + 1;
+    let name = '';
+    while (value > 0) {
+      value -= 1;
+      name = String.fromCharCode(65 + (value % 26)) + name;
+      value = Math.floor(value / 26);
+    }
+    return name;
+  };
+  const excelRangeAddress = (rowIndex, columnIndex, rowCount, columnCount) =>
+    excelColumnName(columnIndex) + (rowIndex + 1) + ':' +
+    excelColumnName(columnIndex + columnCount - 1) + (rowIndex + rowCount);
   const writableRange = (worksheetName, address) => {
+    let values = [];
+    let formulas = [];
     const range = {
+      address: worksheetName + '!' + address,
+      rowHidden: false,
+      columnHidden: false,
+      load: (properties) => state.calls.push({
+        method: 'excel.range.load',
+        args: [properties],
+      }),
+      getMergedAreasOrNullObject: () => ({
+        isNullObject: true,
+        load: (properties) => state.calls.push({
+          method: 'excel.mergedAreas.load',
+          args: [properties],
+        }),
+      }),
+      getTables: () => ({
+        items: [],
+        load: (properties) => state.calls.push({
+          method: 'excel.tables.load',
+          args: [properties],
+        }),
+      }),
+      clear: (applyTo) => {
+        values = [];
+        formulas = [];
+        state.calls.push({
+          method: 'excel.range.clear',
+          args: [worksheetName, address, applyTo],
+        });
+      },
       format: {
         autofitColumns: () => state.calls.push({
           method: 'excel.range.autofitColumns',
@@ -218,27 +264,59 @@ const officeStub = (
       }),
     };
     Object.defineProperty(range, 'values', {
-      set: (value) => state.calls.push({
-        method: 'excel.range.values.set',
-        args: [worksheetName, address, value],
-      }),
+      get: () => values,
+      set: (value) => {
+        values = value;
+        state.calls.push({
+          method: 'excel.range.values.set',
+          args: [worksheetName, address, value],
+        });
+      },
     });
     Object.defineProperty(range, 'formulas', {
-      set: (value) => state.calls.push({
-        method: 'excel.range.formulas.set',
-        args: [worksheetName, address, value],
-      }),
+      get: () => formulas,
+      set: (value) => {
+        formulas = value;
+        state.calls.push({
+          method: 'excel.range.formulas.set',
+          args: [worksheetName, address, value],
+        });
+      },
     });
     return range;
   };
   const writableWorksheet = (name) => ({
     name,
-    getRange: (address) => writableRange(name, address),
-    tables: {
-      add: (address, hasHeaders) => state.calls.push({
-        method: 'excel.tables.add',
-        args: [name, address, hasHeaders],
+    load: (properties) => state.calls.push({
+      method: 'excel.worksheet.load',
+      args: [properties],
+    }),
+    protection: {
+      protected: false,
+      load: (properties) => state.calls.push({
+        method: 'excel.worksheet.protection.load',
+        args: [properties],
       }),
+    },
+    getRange: (address) => writableRange(name, address),
+    getRangeByIndexes: (rowIndex, columnIndex, rowCount, columnCount) =>
+      writableRange(
+        name,
+        excelRangeAddress(rowIndex, columnIndex, rowCount, columnCount),
+      ),
+    tables: {
+      add: (address, hasHeaders) => {
+        state.calls.push({
+          method: 'excel.tables.add',
+          args: [name, address, hasHeaders],
+        });
+        return {
+          delete: () => state.calls.push({
+            method: 'excel.table.delete',
+            args: [name, address],
+          }),
+        };
+      },
     },
     activate: () => state.calls.push({
       method: 'excel.worksheet.activate',
@@ -250,6 +328,7 @@ const officeStub = (
       if (index >= 0) excelWorksheetNames.splice(index, 1);
     },
   });
+  if (excelWorksheet) Object.assign(excelWorksheet, writableWorksheet(excelWorksheet.name));
   const excelWorksheets = {
     get items() {
       return excelWorksheetNames.map((name) => ({ name }));

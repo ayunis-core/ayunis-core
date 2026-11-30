@@ -148,6 +148,8 @@ test('reads the selected range, continues the run, and keeps the result after na
     excelRange: {
       address: 'Overview!A1:B2',
       worksheetName: 'Overview',
+      rowIndex: 0,
+      columnIndex: 0,
       values: [
         ['Department', 'Total'],
         ['Planning', 42],
@@ -198,6 +200,78 @@ test('reads the selected range, continues the run, and keeps the result after na
   );
 });
 
+test('rebases formulas when inserting a spreadsheet at the selected cell', async ({
+  page,
+  org,
+}) => {
+  await stubOfficeHost(page, {
+    host: 'Excel',
+    excelRange: {
+      address: 'Overview!D4',
+      worksheetName: 'Overview',
+      rowIndex: 3,
+      columnIndex: 3,
+      values: [[null]],
+      formulas: [[null]],
+      text: [['']],
+      valueTypes: [['Empty']],
+    },
+  });
+  await page.goto(TASK_PANE_URL);
+  const pane = await handOffFreshAdminSession(org.admin, 'excel');
+  await page.evaluate(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [REFRESH_TOKEN_KEY, pane.refreshToken] as const,
+  );
+  await page.reload();
+
+  await sendMessage(page, 'Create a spreadsheet proposal in Excel.');
+  const proposal = page.getByTestId('excel-spreadsheet-proposal');
+  await proposal.getByTestId('excel-proposal-insert-selection').click();
+  await expect(page.getByTestId('excel-proposal-target')).toContainText(
+    'Overview!D4:F6',
+  );
+  await page.getByTestId('excel-proposal-confirm').click();
+  await expect(proposal.getByTestId('excel-proposal-result')).toContainText(
+    'Overview!D4:F6',
+  );
+
+  const writeCalls = await page.evaluate(
+    () =>
+      (window as unknown as OfficeStubWindow).__officeStub.calls.filter(
+        ({ method }) =>
+          method.endsWith('.set') ||
+          method === 'excel.tables.add' ||
+          method === 'excel.range.select',
+      ),
+  );
+  expect(writeCalls).toEqual([
+    {
+      method: 'excel.range.values.set',
+      args: ['Overview', 'D4:F4', [["'Department", "'Total", "'Forecast"]]],
+    },
+    {
+      method: 'excel.range.formulas.set',
+      args: [
+        'Overview',
+        'D5:F6',
+        [
+          ['Planning', 42, '=E5*2'],
+          ['Building', 18, '=E6*2'],
+        ],
+      ],
+    },
+    {
+      method: 'excel.tables.add',
+      args: ['Overview', 'Overview!D4:F6', true],
+    },
+    {
+      method: 'excel.range.select',
+      args: ['Overview', 'D4:F6'],
+    },
+  ]);
+});
+
 test('previews and explicitly applies a spreadsheet to a new worksheet', async ({
   page,
   api,
@@ -221,7 +295,12 @@ test('previews and explicitly applies a spreadsheet to a new worksheet', async (
   const proposal = page.getByTestId('excel-spreadsheet-proposal');
   await expect(proposal).toBeVisible();
   await expect(proposal).toContainText('Department overview');
-  await expect(proposal).toContainText('Target: new worksheet');
+  await expect(
+    proposal.getByRole('button', { name: 'Apply to new worksheet' }),
+  ).toBeVisible();
+  await expect(
+    proposal.getByRole('button', { name: 'Insert at current selection' }),
+  ).toBeVisible();
   await expect(proposal).toContainText('2 rows × 3 columns');
   await expect(proposal).toContainText('Includes formulas');
   await expect(proposal.getByRole('cell', { name: '=B2*2' })).toBeVisible();
@@ -280,6 +359,7 @@ test('previews and explicitly applies a spreadsheet to a new worksheet', async (
       method: 'excel.tables.add',
       args: ['Department overview (2)', 'A1:C3', true],
     },
+    { method: 'excel.sync', args: [] },
     {
       method: 'excel.range.autofitColumns',
       args: ['Department overview (2)', 'A1:C3'],

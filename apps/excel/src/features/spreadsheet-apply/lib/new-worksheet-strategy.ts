@@ -1,22 +1,19 @@
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
-import type { SpreadsheetCell } from "@ayunis/spreadsheet-format";
+import {
+  SpreadsheetWriteError,
+  writeProposalToRange,
+} from "@/features/spreadsheet-apply/lib/write-proposal";
 import type {
+  NewWorksheetTarget,
   SpreadsheetApplyResult,
+  SpreadsheetApplyTargetPlanResult,
   SpreadsheetApplyTargetStrategy,
 } from "@/features/spreadsheet-apply/model/apply-pipeline";
 import type { ExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 
 const MAX_WORKSHEET_NAME_LENGTH = 31;
-const ROWS_PER_BATCH = 500;
 const FALLBACK_WORKSHEET_NAME = "Ayunis table";
 const INVALID_WORKSHEET_NAME = /[\\/?*:[\]]/g;
-
-class SpreadsheetWriteError extends Error {
-  constructor(readonly code: "write_failed" | "cleanup_failed") {
-    super(code);
-  }
-}
-
 function trimBoundaryApostrophes(value: string): string {
   let start = 0;
   let end = value.length;
@@ -72,42 +69,6 @@ function tableAddress(rowCount: number, columnCount: number): string {
   return `A1:${columnName(columnCount)}${rowCount + 1}`;
 }
 
-function rowBatchAddress(
-  startIndex: number,
-  rowCount: number,
-  columnCount: number,
-): string {
-  const firstRow = startIndex + 2;
-  return `A${firstRow}:${columnName(columnCount)}${firstRow + rowCount - 1}`;
-}
-
-// Spreadsheet cells intentionally preserve their validated scalar type for Excel.
-// eslint-disable-next-line sonarjs/function-return-type
-function safeFormulaCell(cell: SpreadsheetCell): SpreadsheetCell {
-  if (typeof cell !== "string") return cell;
-  return /^[+-]/.test(cell) ? `'${cell}` : cell;
-}
-
-function literalHeaderCell(cell: string): string {
-  return `'${cell}`;
-}
-
-async function writeRows(
-  context: Excel.RequestContext,
-  worksheet: Excel.Worksheet,
-  proposal: ExcelSpreadsheetProposal,
-): Promise<void> {
-  const { rows, columns } = proposal.content;
-  for (let start = 0; start < rows.length; start += ROWS_PER_BATCH) {
-    const batch = rows.slice(start, start + ROWS_PER_BATCH);
-    const address = rowBatchAddress(start, batch.length, columns.length);
-    worksheet.getRange(address).formulas = batch.map((row) =>
-      row.map(safeFormulaCell),
-    );
-    await context.sync();
-  }
-}
-
 async function deletePartialWorksheet(
   context: Excel.RequestContext,
   worksheet: Excel.Worksheet,
@@ -143,16 +104,16 @@ async function writeProposal(
     proposal.content.columns.length,
   );
   try {
-    worksheet.getRange(
-      `A1:${columnName(proposal.content.columns.length)}1`,
-    ).values = [proposal.content.columns.map(literalHeaderCell)];
-    await context.sync();
-    await writeRows(context, worksheet, proposal);
-    worksheet.tables.add(address, true);
-    worksheet.getRange(address).format.autofitColumns();
-    worksheet.activate();
-    worksheet.getRange(address).select();
-    await context.sync();
+    const range = worksheet.getRange(address);
+    await writeProposalToRange(context, worksheet, proposal, {
+      address,
+      rowIndex: 0,
+      columnIndex: 0,
+      range,
+      autofitColumns: true,
+      activateWorksheet: true,
+      clearOnFailure: false,
+    });
     return { ok: true, worksheetName, address };
   } catch {
     return deletePartialWorksheet(context, worksheet);
@@ -161,8 +122,14 @@ async function writeProposal(
 
 export function createNewWorksheetStrategy(
   workbook: ExcelWorkbookAdapter,
-): SpreadsheetApplyTargetStrategy {
+): SpreadsheetApplyTargetStrategy<NewWorksheetTarget> {
   return {
+    prepare(): Promise<SpreadsheetApplyTargetPlanResult<NewWorksheetTarget>> {
+      return Promise.resolve({
+        ok: true,
+        target: { kind: "new_worksheet" },
+      });
+    },
     async apply(proposal) {
       try {
         return await workbook.runWrite((context) =>

@@ -54,6 +54,7 @@ interface OfficeHarness {
     delete: ReturnType<typeof vi.fn>;
     activate: ReturnType<typeof vi.fn>;
     getRange: ReturnType<typeof vi.fn>;
+    getRangeByIndexes: ReturnType<typeof vi.fn>;
     tables: { add: ReturnType<typeof vi.fn> };
   };
   readonly ranges: Map<
@@ -84,6 +85,10 @@ function officeHarness(existingNames: string[] = []): OfficeHarness {
     delete: vi.fn(),
     activate: vi.fn(),
     getRange: vi.fn(rangeFor),
+    getRangeByIndexes: vi.fn(
+      (row: number, column: number, rows: number, columns: number) =>
+        rangeFor(indexedAddress(row, column, rows, columns)),
+    ),
     tables: { add: vi.fn() },
   };
   const worksheets = {
@@ -98,6 +103,28 @@ function officeHarness(existingNames: string[] = []): OfficeHarness {
     runWrite: vi.fn((operation) => operation(context)),
   } as unknown as ExcelWorkbookAdapter;
   return { adapter, worksheets, worksheet, ranges, sync };
+}
+
+function indexedAddress(
+  row: number,
+  column: number,
+  rows: number,
+  columns: number,
+): string {
+  const first = `${columnName(column + 1)}${row + 1}`;
+  const last = `${columnName(column + columns)}${row + rows}`;
+  return `${first}:${last}`;
+}
+
+function columnName(index: number): string {
+  let value = index;
+  let result = "";
+  while (value > 0) {
+    value -= 1;
+    result = String.fromCharCode(65 + (value % 26)) + result;
+    value = Math.floor(value / 26);
+  }
+  return result;
 }
 
 function proposal(
@@ -121,6 +148,18 @@ function proposal(
 }
 
 describe("createNewWorksheetStrategy", () => {
+  it("prepares its target without reading or writing the workbook", async () => {
+    const harness = officeHarness();
+
+    await expect(
+      createNewWorksheetStrategy(harness.adapter).prepare(
+        proposal([["Ayunis", 1]]),
+      ),
+    ).resolves.toEqual({ ok: true, target: { kind: "new_worksheet" } });
+    expect(harness.adapter.runRead).not.toHaveBeenCalled();
+    expect(harness.adapter.runWrite).not.toHaveBeenCalled();
+  });
+
   it("writes formulas in bounded batches and finishes as a selected table", async () => {
     const harness = officeHarness(["Plan"]);
     const rows = Array.from(
@@ -133,6 +172,7 @@ describe("createNewWorksheetStrategy", () => {
     );
     const result = await createNewWorksheetStrategy(harness.adapter).apply(
       proposal(rows),
+      { kind: "new_worksheet" },
     );
 
     expect(result).toEqual({
@@ -162,6 +202,7 @@ describe("createNewWorksheetStrategy", () => {
     const harness = officeHarness();
     const result = await createNewWorksheetStrategy(harness.adapter).apply(
       proposal([]),
+      { kind: "new_worksheet" },
     );
 
     expect(result).toEqual({
@@ -188,10 +229,13 @@ describe("createNewWorksheetStrategy", () => {
   ])("writes %j headers as literal text", async (columns, encoded) => {
     const harness = officeHarness();
     const base = proposal([["Ayunis", 1]]);
-    const result = await createNewWorksheetStrategy(harness.adapter).apply({
-      ...base,
-      content: { ...base.content, columns },
-    });
+    const result = await createNewWorksheetStrategy(harness.adapter).apply(
+      {
+        ...base,
+        content: { ...base.content, columns },
+      },
+      { kind: "new_worksheet" },
+    );
 
     expect(result.ok).toBe(true);
     expect(harness.ranges.get("A1:B1")?.values).toEqual([encoded]);
@@ -206,6 +250,7 @@ describe("createNewWorksheetStrategy", () => {
       .mockResolvedValueOnce(undefined);
     const result = await createNewWorksheetStrategy(harness.adapter).apply(
       proposal([["Ayunis", 1]]),
+      { kind: "new_worksheet" },
     );
 
     expect(result).toEqual({ ok: false, code: "write_failed" });
@@ -221,6 +266,7 @@ describe("createNewWorksheetStrategy", () => {
       .mockRejectedValueOnce(new Error("cleanup failed"));
     const result = await createNewWorksheetStrategy(harness.adapter).apply(
       proposal([["Ayunis", 1]]),
+      { kind: "new_worksheet" },
     );
 
     expect(result).toEqual({ ok: false, code: "cleanup_failed" });

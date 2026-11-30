@@ -2,9 +2,13 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useArtifactsControllerFindOne } from "@ayunis/api-client/endpoints";
 import type { ArtifactResponseDto } from "@ayunis/api-client/schemas";
-import type { SpreadsheetApplyPipeline } from "@/features/spreadsheet-apply/model/apply-pipeline";
+import type {
+  SpreadsheetApplyPipeline,
+  SpreadsheetApplyTargetPresentation,
+  SpreadsheetApplyTargetRegistry,
+} from "@/features/spreadsheet-apply/model/apply-pipeline";
+import { SpreadsheetProposalCard } from "@/features/spreadsheet-apply/ui/SpreadsheetProposalCard";
 import { createExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
-import { SpreadsheetProposalCard } from "@/features/spreadsheet-proposal/ui/SpreadsheetProposalCard";
 
 vi.mock("@ayunis/api-client/endpoints", () => ({
   useArtifactsControllerFindOne: vi.fn(),
@@ -14,6 +18,54 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
+
+const basePresentation: SpreadsheetApplyTargetPresentation = {
+  buttonKey: "spreadsheetProposal.apply.button",
+  preparingKey: "spreadsheetProposal.apply.applying",
+  applyingKey: "spreadsheetProposal.apply.applying",
+  confirmButtonKey: "spreadsheetProposal.apply.confirm",
+  confirmTitleKey: "spreadsheetProposal.apply.confirmTitle",
+  confirmDescriptionKey: "spreadsheetProposal.apply.confirmDescription",
+  successKey: "spreadsheetProposal.apply.success",
+  successValue: "worksheetName",
+  confirmationDetail: "none",
+  emphasis: "primary",
+  testId: "excel-proposal-apply",
+};
+
+function targetRegistry(): SpreadsheetApplyTargetRegistry {
+  return {
+    new_worksheet: {
+      kind: "new_worksheet",
+      strategy: {
+        prepare: vi.fn().mockResolvedValue({
+          ok: true,
+          target: { kind: "new_worksheet" },
+        }),
+        apply: vi.fn(),
+      },
+      presentation: basePresentation,
+    },
+    selected_range: {
+      kind: "selected_range",
+      strategy: { prepare: vi.fn(), apply: vi.fn() },
+      presentation: {
+        ...basePresentation,
+        buttonKey: "spreadsheetProposal.insert.button",
+        preparingKey: "spreadsheetProposal.insert.preparing",
+        applyingKey: "spreadsheetProposal.insert.inserting",
+        confirmButtonKey: "spreadsheetProposal.insert.confirm",
+        confirmTitleKey: "spreadsheetProposal.insert.confirmTitle",
+        confirmDescriptionKey: "spreadsheetProposal.insert.confirmDescription",
+        successKey: "spreadsheetProposal.insert.success",
+        successValue: "address",
+        confirmationDetail: "address",
+        emphasis: "secondary",
+        testId: "excel-proposal-insert-selection",
+      },
+    },
+  };
+}
 
 describe("SpreadsheetProposalCard", () => {
   it("does not preview an older spreadsheet when the result has no artifact ID", () => {
@@ -29,10 +81,12 @@ describe("SpreadsheetProposalCard", () => {
       isPending: true,
     } as unknown as ReturnType<typeof useArtifactsControllerFindOne>);
     const applyPipeline = { apply: vi.fn() } as SpreadsheetApplyPipeline;
+    const registry = targetRegistry();
 
     const { container } = render(
       <SpreadsheetProposalCard
         applyPipeline={applyPipeline}
+        targetRegistry={registry}
         index={0}
         isStreaming={false}
         result="Failed to execute create_spreadsheet tool"
@@ -57,13 +111,15 @@ describe("SpreadsheetProposalCard", () => {
     });
   });
 
-  it("requires confirmation and cancelling performs no write", () => {
+  it("requires confirmation and cancelling performs no write", async () => {
     const fixture = readyFixture();
     const view = renderCard(fixture);
 
     fireEvent.click(view.getByTestId("excel-proposal-apply"));
 
-    expect(view.getByTestId("excel-proposal-confirmation")).toBeTruthy();
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-confirmation")).toBeTruthy(),
+    );
     expect(view.queryByRole("alertdialog")).toBeNull();
     expect(fixture.applyPipeline.apply).not.toHaveBeenCalled();
     fireEvent.click(view.getByTestId("excel-proposal-cancel"));
@@ -72,10 +128,88 @@ describe("SpreadsheetProposalCard", () => {
     expect(view.getByTestId("excel-proposal-apply")).toBeTruthy();
   });
 
+  it("previews the exact selected target before confirmation", async () => {
+    const fixture = readyFixture();
+    const target = {
+      kind: "selected_range" as const,
+      worksheetName: "Sheet1",
+      address: "Sheet1!D4:E5",
+      anchorAddress: "Sheet1!D4",
+      rowIndex: 3,
+      columnIndex: 3,
+      rowCount: 2,
+      columnCount: 2,
+    };
+    vi.mocked(fixture.selectedRangeStrategy.prepare).mockResolvedValue({
+      ok: true,
+      target,
+    });
+    vi.mocked(fixture.applyPipeline.apply).mockResolvedValue({
+      ok: true,
+      worksheetName: "Sheet1",
+      address: target.address,
+    });
+    const view = renderCard(fixture);
+
+    fireEvent.click(view.getByTestId("excel-proposal-insert-selection"));
+
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-target").textContent).toBe(
+        target.address,
+      ),
+    );
+    expect(fixture.applyPipeline.apply).not.toHaveBeenCalled();
+    fireEvent.click(view.getByTestId("excel-proposal-confirm"));
+    await waitFor(() =>
+      expect(fixture.applyPipeline.apply).toHaveBeenCalledOnce(),
+    );
+    expect(fixture.applyPipeline.apply).toHaveBeenCalledWith(
+      fixture.proposal,
+      target,
+      expect.any(Function),
+    );
+  });
+
+  it("shows an actionable target error without opening confirmation", async () => {
+    const fixture = readyFixture();
+    vi.mocked(fixture.selectedRangeStrategy.prepare).mockResolvedValue({
+      ok: false,
+      code: "target_occupied",
+    });
+    const view = renderCard(fixture);
+
+    fireEvent.click(view.getByTestId("excel-proposal-insert-selection"));
+
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-result")).toBeTruthy(),
+    );
+    expect(view.queryByTestId("excel-proposal-confirmation")).toBeNull();
+    expect(fixture.applyPipeline.apply).not.toHaveBeenCalled();
+  });
+
+  it("clears an old target error when a new confirmation opens", async () => {
+    const fixture = readyFixture();
+    vi.mocked(fixture.selectedRangeStrategy.prepare).mockResolvedValue({
+      ok: false,
+      code: "target_occupied",
+    });
+    const view = renderCard(fixture);
+    fireEvent.click(view.getByTestId("excel-proposal-insert-selection"));
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-result")).toBeTruthy(),
+    );
+
+    fireEvent.click(view.getByTestId("excel-proposal-apply"));
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-confirmation")).toBeTruthy(),
+    );
+    expect(view.queryByTestId("excel-proposal-result")).toBeNull();
+  });
+
   it("revalidates on confirmation and reports the created worksheet", async () => {
     const fixture = readyFixture();
     vi.mocked(fixture.applyPipeline.apply).mockImplementation(
-      async (approved, revalidate) => {
+      async (approved, _target, revalidate) => {
         const current = await revalidate();
         expect(current).toEqual({ ok: true, proposal: approved });
         return { ok: true, worksheetName: "Plan (2)", address: "A1:B2" };
@@ -84,6 +218,9 @@ describe("SpreadsheetProposalCard", () => {
     const view = renderCard(fixture);
 
     fireEvent.click(view.getByTestId("excel-proposal-apply"));
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-confirm")).toBeTruthy(),
+    );
     fireEvent.click(view.getByTestId("excel-proposal-confirm"));
 
     await waitFor(() => {
@@ -102,7 +239,7 @@ describe("SpreadsheetProposalCard", () => {
       isError: true,
     });
     vi.mocked(fixture.applyPipeline.apply).mockImplementation(
-      async (_approved, revalidate) => {
+      async (_approved, _target, revalidate) => {
         expect(await revalidate()).toEqual({
           ok: false,
           reason: "artifact_unavailable",
@@ -113,6 +250,9 @@ describe("SpreadsheetProposalCard", () => {
     const view = renderCard(fixture);
 
     fireEvent.click(view.getByTestId("excel-proposal-apply"));
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-confirm")).toBeTruthy(),
+    );
     fireEvent.click(view.getByTestId("excel-proposal-confirm"));
 
     await waitFor(() =>
@@ -128,6 +268,9 @@ describe("SpreadsheetProposalCard", () => {
     const fixture = readyFixture();
     const view = renderCard(fixture);
     fireEvent.click(view.getByTestId("excel-proposal-apply"));
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-confirm")).toBeTruthy(),
+    );
     fixture.queryResult.data = artifact(3);
     view.rerender(card(fixture));
 
@@ -138,6 +281,7 @@ describe("SpreadsheetProposalCard", () => {
     );
     expect(fixture.applyPipeline.apply).toHaveBeenCalledWith(
       fixture.proposal,
+      { kind: "new_worksheet" },
       expect.any(Function),
     );
   });
@@ -154,6 +298,9 @@ describe("SpreadsheetProposalCard", () => {
     const view = renderCard(fixture);
 
     fireEvent.click(view.getByTestId("excel-proposal-apply"));
+    await waitFor(() =>
+      expect(view.getByTestId("excel-proposal-confirm")).toBeTruthy(),
+    );
     const confirm = view.getByTestId("excel-proposal-confirm");
     fireEvent.click(confirm);
     fireEvent.click(confirm);
@@ -196,12 +343,15 @@ function readyFixture() {
   const applyPipeline = {
     apply: vi.fn(),
   } as unknown as SpreadsheetApplyPipeline;
+  const registry = targetRegistry();
   return {
     applyPipeline,
     artifact: currentArtifact,
     proposal,
     queryResult,
     refetch,
+    targetRegistry: registry,
+    selectedRangeStrategy: registry.selected_range.strategy,
   };
 }
 
@@ -241,6 +391,7 @@ function card(fixture: ReturnType<typeof readyFixture>) {
   return (
     <SpreadsheetProposalCard
       applyPipeline={fixture.applyPipeline}
+      targetRegistry={fixture.targetRegistry}
       index={0}
       isStreaming={false}
       result="Spreadsheet created. Artifact ID: 8fd8f6d3-49c1-46bf-8ca9-3573e098c39e"

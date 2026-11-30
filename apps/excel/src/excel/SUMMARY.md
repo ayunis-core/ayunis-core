@@ -42,15 +42,28 @@ thread or title lookup. The user must explicitly confirm Apply; the pipeline
 then refetches the exact artifact and refuses a missing, invalid, or changed
 version before any write.
 
-`features/spreadsheet-apply` owns the single reusable Apply pipeline and target
-strategy contract. Its first strategy creates a collision-safe new worksheet,
+`features/spreadsheet-apply` owns the proposal card, single reusable Apply
+pipeline, and exhaustive target registry. Each registry entry supplies the
+same `prepare`/`apply` strategy contract plus data-only button, confirmation,
+and result metadata. The router, card, and controls contain no concrete target
+branches, so another target extends the proposal union and registry without
+changing those shared components. `features/spreadsheet-proposal` remains the
+lower-level artifact model and has no dependency back on Apply. The first
+strategy creates a collision-safe new worksheet,
 writes values and formulas in bounded row batches, creates and autofits an Excel
 table, selects the result, and reports the worksheet name. A failed partial
 write attempts to delete only the newly created worksheet and never reports
-success. Later target modes reuse the validation/result pipeline and replace
-only the target strategy. The proposal registry, read-range registry, and Apply
-pipeline share one workbook adapter instance, so no action can silently target
-another host.
+success. Its selected-range strategy treats the current single cell as an
+anchor, previews the exact target rectangle, and revalidates selection,
+occupancy, protection, visibility, merged cells, and table overlap immediately
+before writing. Occupancy includes dynamic-array spill values, and the target
+must not touch an existing table that Excel could auto-expand into it. Safe
+merged-area inspection requires ExcelApi 1.13; older hosts
+keep the new-worksheet path and receive actionable guidance for selected-range
+insertion. Both strategies share the same proposal writer, inline confirmation,
+artifact revalidation, and result lifecycle. The proposal registry, read-range
+registry, and Apply pipeline share one workbook adapter instance, so no action
+can silently target another host.
 
 The task pane is independently linted, type-checked, built, tested, and
 dependency-checked. Its dependency rules reject Web and Outlook implementation
