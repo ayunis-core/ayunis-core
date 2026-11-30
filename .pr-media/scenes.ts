@@ -42,10 +42,11 @@ export default [
             .getByTestId('message-edit-input')
             .fill('Wann tagt der Hauptausschuss im Dezember?');
           await page.getByTestId('message-edit-submit').click();
-          await expect(page.getByTestId('assistant-message')).toHaveCount(1, {
-            timeout: 30_000,
-          });
-          await expect(page.getByTestId('message-edit').first()).toBeEnabled();
+          await expect(page.getByTestId('message-edit-input')).toHaveCount(0);
+          await expect(page.getByTestId('user-message').first()).toContainText(
+            'Hauptausschuss',
+          );
+          await expect(page.getByTestId('assistant-message')).toHaveCount(2);
         },
       },
     ],
