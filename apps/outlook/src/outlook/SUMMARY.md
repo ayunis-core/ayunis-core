@@ -4,12 +4,14 @@ The standalone pane is a Vite app under `apps/outlook`. Its task pane, sign-in
 handoff, launch events, and classic event script are served under `/outlook`.
 The manifest and `/outlook/taskpane.html` URLs stay stable for installed copies.
 
-- `taskpane.tsx` configures the host-neutral `@ayunis/office-addin` foundation
-  with Outlook's client, login path, refresh-token key, localized copy, and
-  signed-in chat. The shared package owns Office.js readiness, dialog sign-in,
-  session handoff, bearer-session restore/refresh/sign-out, display-language
-  mapping, and the signed-out shell. Sign-out and expiry dispose the
-  principal's local run state and query cache.
+- `taskpane.tsx` creates one host-neutral `@ayunis/office-addin` runtime with
+  Outlook's client, login path, refresh-token key, and i18n factory. The runtime
+  owns session creation, shared API transport configuration, Office.js
+  readiness, dialog sign-in, bearer-session restore/refresh/sign-out, and
+  display-language synchronization. The shared authentication shell owns the
+  canonical brand and signed-out presentation; its signed-in child remains the
+  Outlook application boundary. Sign-out and expiry dispose the principal's
+  local run state and query cache.
 - `ui/OutlookChatApp.tsx` owns the pane's new-chat, conversation, and history
   views. It supplies a `ChatConfig` with the bearer transport, the `narrow`
   layout, session-owned drafts, client tools and events to `@ayunis/chat`.

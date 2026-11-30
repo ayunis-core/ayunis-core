@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import type { MeResponseDto } from '@ayunis/api-client/schemas';
 import { Button } from '@ayunis/ui/components/button';
+import brandFullLight from './brand-full-light.svg';
 import { useOfficeAddinAuth, type OfficeAddinPaneError } from './auth';
 import type { OfficeAddinSession } from './session';
-import type {
-  OfficeSignInOptions,
-  OpenOfficeSignInDialog,
-} from './sign-in-dialog';
+import type { OfficeAddinRuntime } from './runtime';
+import type { OfficeSignInOptions } from './sign-in-dialog';
 
 export type OfficeAddinAuthCopy = {
   loading: string;
@@ -19,39 +18,31 @@ export type OfficeAddinAuthCopy = {
 };
 
 export function OfficeAddinAuthShell({
-  session,
-  officeAvailable,
-  openSignInDialog,
-  brandSrc,
-  brandAlt,
+  runtime,
   copy,
   testIdPrefix,
   children,
 }: Readonly<{
-  session: OfficeAddinSession;
-  officeAvailable: () => Promise<boolean>;
-  openSignInDialog: OpenOfficeSignInDialog;
-  brandSrc: string;
-  brandAlt: string;
+  runtime: OfficeAddinRuntime;
   copy: OfficeAddinAuthCopy;
   testIdPrefix: string;
-  children: (user: MeResponseDto) => ReactNode;
+  children: (user: MeResponseDto, session: OfficeAddinSession) => ReactNode;
 }>) {
   const { state, signIn } = useOfficeAddinAuth(
-    session,
-    officeAvailable,
-    openSignInDialog,
+    runtime.session,
+    runtime.officeAvailable,
+    runtime.openSignInDialog,
   );
   if (state.status === 'signedIn') {
     return (
       <div className="h-full" data-testid={`${testIdPrefix}-signed-in`}>
-        {children(state.user)}
+        {children(state.user, runtime.session)}
       </div>
     );
   }
   return (
     <main className="flex min-h-full flex-col items-center gap-6 px-6 py-10 text-center">
-      <img src={brandSrc} alt={brandAlt} className="h-9" />
+      <img src={brandFullLight} alt="Ayunis Core" className="h-9" />
       {state.status === 'loading' && (
         <p className="text-sm text-muted-foreground">{copy.loading}</p>
       )}

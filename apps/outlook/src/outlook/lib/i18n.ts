@@ -1,9 +1,6 @@
 import i18next, { type i18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import {
-  applyOfficeAddinLanguage,
-  resolveOfficeAddinLanguage,
-} from '@ayunis/office-addin/language';
+import { resolveOfficeAddinLanguage } from '@ayunis/office-addin/language';
 import deOutlook from '@/outlook/locales/de/outlook.json';
 import enOutlook from '@/outlook/locales/en/outlook.json';
 
@@ -48,5 +45,3 @@ export function createOutlookI18n(displayLanguage: string): i18n {
   document.documentElement.lang = resolveOfficeAddinLanguage(displayLanguage);
   return instance;
 }
-
-export const applyOutlookLanguage = applyOfficeAddinLanguage;

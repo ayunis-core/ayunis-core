@@ -2,29 +2,20 @@ import type { ReactNode } from 'react';
 import type { MeResponseDto } from '@ayunis/api-client/schemas';
 import { useTranslation } from 'react-i18next';
 import { OfficeAddinAuthShell } from '@ayunis/office-addin/auth-shell';
+import type { OfficeAddinRuntime } from '@ayunis/office-addin/runtime';
 import type { OfficeAddinSession } from '@ayunis/office-addin/session';
-import type { OpenOfficeSignInDialog } from '@ayunis/office-addin/sign-in-dialog';
-import brandFullLight from '@/outlook/assets/brand-full-light.svg';
 
 export function TaskPane({
-  session,
-  officeAvailable,
-  openSignInDialog,
+  runtime,
   children,
 }: Readonly<{
-  session: OfficeAddinSession;
-  officeAvailable: () => Promise<boolean>;
-  openSignInDialog: OpenOfficeSignInDialog;
-  children: (user: MeResponseDto) => ReactNode;
+  runtime: OfficeAddinRuntime;
+  children: (user: MeResponseDto, session: OfficeAddinSession) => ReactNode;
 }>) {
   const { t } = useTranslation();
   return (
     <OfficeAddinAuthShell
-      session={session}
-      officeAvailable={officeAvailable}
-      openSignInDialog={openSignInDialog}
-      brandSrc={brandFullLight}
-      brandAlt="Ayunis Core"
+      runtime={runtime}
       testIdPrefix="outlook-pane"
       copy={{
         loading: t('pane.loading'),
