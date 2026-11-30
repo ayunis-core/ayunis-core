@@ -7,9 +7,12 @@ Word, and PowerPoint task panes:
 - Office dialog sign-in and same-origin session handoff
 - Cookie-free bearer sessions with serialized refresh and surface-specific
   refresh-token storage
-- The host-neutral authentication state machine and signed-out shell
+- A host-neutral runtime that creates the session and sign-in dialog, configures
+  the shared API transport once, and synchronizes the Office display language
+- The canonical Ayunis brand, authentication state machine, and signed-out shell
 
 Consumers provide their surface client, login path, refresh-token key,
-localized copy, brand asset, and signed-in application. Workbook, mail,
-document, slide, chat, and model behavior must stay in the consuming app or its
-domain package. This package must not grow a generic Office command layer.
+localized copy, i18n factory, and signed-in application. Workbook, mail,
+document, slide, chat, and model behavior stays in the consuming app or its
+domain package. Dependency checks prevent this package from importing host apps
+or the chat package; it must not grow a generic Office command layer.
