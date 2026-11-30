@@ -7,6 +7,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 export enum MessageErrorCode {
   MESSAGE_CONTENT_INVALID = 'MESSAGE_CONTENT_INVALID',
   MESSAGE_TOO_LONG = 'MESSAGE_TOO_LONG',
+  MESSAGE_NOT_EDITABLE = 'MESSAGE_NOT_EDITABLE',
 }
 
 /**
@@ -51,6 +52,17 @@ export class MessageTooLongError extends MessageError {
   }
 }
 
+export class MessageNotEditableError extends MessageError {
+  constructor(messageId: string) {
+    super(
+      'Only text the user wrote can be edited',
+      MessageErrorCode.MESSAGE_NOT_EDITABLE,
+      400,
+      { messageId },
+    );
+  }
+}
+
 export class MessageThreadMissingError extends Error {
   constructor(readonly threadId: string) {
     super(`Message parent thread '${threadId}' no longer exists`);
@@ -76,6 +88,14 @@ export class MessageCreationError extends ApplicationError {
 export class UnexpectedToolResultMessageError extends MessageCreationError {
   constructor(error: Error) {
     super('tool', error);
+  }
+}
+
+export class UnexpectedMessageUpdateError extends ApplicationError {
+  constructor(error: Error) {
+    super('Failed to update message', 'MESSAGE_UPDATE_FAILED', 500, {
+      originalError: error.message,
+    });
   }
 }
 

@@ -3,7 +3,7 @@ Thread messages with typed roles and rich content
 
 Messages represent individual conversation entries within threads, supporting user, assistant, system, and tool-result roles. Each message contains typed content blocks including text, images, thinking, tool-use, and tool-result entries.
 
-The messages module owns message creation, persistence, and image storage. `Message` specializes into user, assistant, system, and tool-result entities with typed content blocks. Tool-use content may carry a transient SSE stream envelope; that envelope is never persisted. Use cases create messages, save assistant responses, delete history, estimate thread size, and clean up orphaned images. The runs module owns complete-turn selection.
+The messages module owns message creation, persistence, and image storage. `Message` specializes into user, assistant, system, and tool-result entities with typed content blocks. Tool-use content may carry a transient SSE stream envelope; that envelope is never persisted. Use cases create messages, save assistant responses, replace a message's content (`UpdateMessageContentUseCase`, used to edit a prompt; `UserMessage.isEditable` and `withEditedText` decide what may change), delete history, estimate thread size, and clean up orphaned images. The runs module owns complete-turn selection.
 
 Assistant and tool-result persistence treats a messages-to-thread foreign-key violation as an expected no-op when the thread disappears during inference. Other tool-result persistence failures remain `MESSAGE_CREATION_FAILED`.
 

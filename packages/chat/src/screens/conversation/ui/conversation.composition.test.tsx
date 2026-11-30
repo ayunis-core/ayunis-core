@@ -804,6 +804,80 @@ describe('shared chat composition', () => {
     expect(onMessageCopied).toHaveBeenCalledWith('user');
   });
 
+  describe('editing a sent prompt', () => {
+    const chat = {
+      ...first,
+      messages: [
+        userMessage('u1', [{ type: 'text', text: 'Wann tagt der Rat?' }]),
+        answer(first.id, 'a1', 'Am Dienstag.').message,
+        userMessage('u2', [{ type: 'text', text: 'Und der Bauausschuss?' }]),
+        answer(first.id, 'a2', 'Am Donnerstag.').message,
+      ],
+    } as ServedThread;
+
+    async function editSecondPrompt(send: RunEndpoints['send']) {
+      render(
+        <Conversation threadId={chat.id} config={chatConfig({ send })} />,
+        [chat],
+      );
+      const edits = await screen.findAllByRole('button', {
+        name: 'chat.editMessage.action',
+      });
+      fireEvent.click(edits[1]);
+      fireEvent.change(await screen.findByTestId('message-edit-input'), {
+        target: { value: 'Und der Hauptausschuss?' },
+      });
+      fireEvent.click(
+        screen.getByRole('button', { name: 'chat.editMessage.submit' }),
+      );
+    }
+
+    it('saves only the new text and keeps every answer, without starting a run', async () => {
+      const saved = vi.fn(() => {
+        serveThreads([
+          {
+            ...chat,
+            messages: chat.messages.map((message) =>
+              message.id === 'u2'
+                ? userMessage('u2', [
+                    { type: 'text', text: 'Und der Hauptausschuss?' },
+                  ])
+                : message,
+            ),
+          },
+        ]);
+        return undefined;
+      });
+      serveConversation({ 'PATCH /threads/first/messages/u2': saved });
+      const send = vi.fn<RunEndpoints['send']>();
+      await editSecondPrompt(send);
+
+      await waitFor(() =>
+        expect(screen.queryByTestId('message-edit-input')).toBeNull(),
+      );
+      expect(saved).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: JSON.stringify({ text: 'Und der Hauptausschuss?' }),
+        }),
+      );
+      expect(screen.getByText('Und der Hauptausschuss?')).toBeTruthy();
+      expect(screen.queryByText('Und der Bauausschuss?')).toBeNull();
+      expect(screen.getByText('Am Dienstag.')).toBeTruthy();
+      expect(screen.getByText('Am Donnerstag.')).toBeTruthy();
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('keeps the new text in the dialog when it could not be saved', async () => {
+      await editSecondPrompt(vi.fn<RunEndpoints['send']>());
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      expect(
+        screen.getByTestId<HTMLTextAreaElement>('message-edit-input').value,
+      ).toBe('Und der Hauptausschuss?');
+      expect(screen.getByText('Und der Bauausschuss?')).toBeTruthy();
+    });
+  });
+
   it('reports a copied code block of an answer to the host', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,

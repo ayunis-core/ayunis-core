@@ -11,6 +11,7 @@ import { CreateSystemMessageUseCase } from './application/use-cases/create-syste
 import { SaveAssistantMessageUseCase } from './application/use-cases/save-assistant-message/save-assistant-message.use-case';
 import { CreateToolResultMessageUseCase } from './application/use-cases/create-tool-result-message/create-tool-result-message.use-case';
 import { DeleteMessageUseCase } from './application/use-cases/delete-message/delete-message.use-case';
+import { UpdateMessageContentUseCase } from './application/use-cases/update-message-content/update-message-content.use-case';
 import { CleanupOrphanedImagesUseCase } from './application/use-cases/cleanup-orphaned-images/cleanup-orphaned-images.use-case';
 import { CountMessagesTokensUseCase } from './application/use-cases/count-messages-tokens/count-messages-tokens.use-case';
 
@@ -41,6 +42,7 @@ import { OrphanedImagesCleanupTask } from './infrastructure/tasks/orphaned-image
     SaveAssistantMessageUseCase,
     CreateToolResultMessageUseCase,
     DeleteMessageUseCase,
+    UpdateMessageContentUseCase,
     CleanupOrphanedImagesUseCase,
     CountMessagesTokensUseCase,
     // Services
@@ -56,6 +58,7 @@ import { OrphanedImagesCleanupTask } from './infrastructure/tasks/orphaned-image
     SaveAssistantMessageUseCase,
     CreateToolResultMessageUseCase,
     DeleteMessageUseCase,
+    UpdateMessageContentUseCase,
     CleanupOrphanedImagesUseCase,
     CountMessagesTokensUseCase,
     // Services

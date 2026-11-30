@@ -232,6 +232,11 @@ function ConversationView<Context, Outcome>(
           pendingSubmission={submission.pendingSubmission}
           processing={activity.unit}
           showOrb={!activity.processing}
+          canEdit={
+            !run.isStreaming &&
+            !run.isCheckingForRun &&
+            submission.pendingSubmission === null
+          }
         />
       }
       composer={<ViewComposer key={thread.id} props={props} view={view} />}

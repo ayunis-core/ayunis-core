@@ -327,6 +327,7 @@
   "/threads/{id}/workspace",
   "/threads/{threadId}/ai-context",
   "/threads/{threadId}/generated-images/{imageId}",
+  "/threads/{threadId}/messages/{messageId}",
   "/threads/{threadId}/messages/{messageId}/images/{index}",
   "/threads/{threadId}/source-chunks/{chunkId}",
   "/transcriptions",
