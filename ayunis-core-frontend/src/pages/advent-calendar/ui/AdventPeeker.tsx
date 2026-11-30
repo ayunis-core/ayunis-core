@@ -70,27 +70,24 @@ const PEEKERS = {
 } as const;
 
 type Move = 'walk-ltr';
-type Edge = 'bottom' | 'side' | 'top';
 
 interface Cameo {
   kind: keyof typeof PEEKERS;
-  edge?: Edge;
   x?: number;
   move?: Move;
   says?: boolean;
-  anchor?: boolean;
   hoverPeek?: boolean;
   peekLoop?: boolean;
 }
 
 const CAMEOS: Partial<Record<number, Cameo>> = {
-  4: { kind: 'tree', anchor: true },
-  6: { kind: 'santa', x: 50, says: true, anchor: true },
+  4: { kind: 'tree' },
+  6: { kind: 'santa', x: 50, says: true },
   11: { kind: 'reindeer', x: 62, hoverPeek: true },
-  12: { kind: 'polarBear', x: 30, anchor: true },
-  17: { kind: 'reindeer', x: 64, anchor: true, peekLoop: true },
-  20: { kind: 'gingerbread', x: 66, anchor: true },
-  23: { kind: 'penguin', move: 'walk-ltr', anchor: true },
+  12: { kind: 'polarBear', x: 30 },
+  17: { kind: 'reindeer', x: 64, peekLoop: true },
+  20: { kind: 'gingerbread', x: 66 },
+  23: { kind: 'penguin', move: 'walk-ltr' },
 };
 
 interface AdventPeekerProps {
@@ -101,16 +98,11 @@ interface AdventPeekerProps {
 export function AdventPeeker({ day, still }: Readonly<AdventPeekerProps>) {
   const { t } = useTranslation('advent-calendar');
   const cameo = CAMEOS[day];
-  if (!cameo || (still && !cameo.anchor && !cameo.hoverPeek)) return null;
-  const move = cameo.move;
-  const appears = !cameo.anchor && !cameo.hoverPeek && !move;
-  const edge = cameo.edge ?? 'bottom';
+  if (!cameo) return null;
   const Figure = PEEKERS[cameo.kind];
   const style = {
     '--i': day,
-    '--x': `${cameo.move ? 60 : (cameo.x ?? 60)}%`,
-    '--appear-duration': `${22 + ((day * 7) % 17)}s`,
-    '--appear-delay': `${-((day * 11.3) % 30)}s`,
+    '--x': `${cameo.x ?? 60}%`,
     animationDelay: `${-((day * 3.7) % 11)}s`,
   } as CSSProperties;
 
@@ -121,10 +113,8 @@ export function AdventPeeker({ day, still }: Readonly<AdventPeekerProps>) {
         viewBox="0 0 40 44"
         className="advent-peeker"
         data-kind={cameo.kind}
-        data-edge={edge}
-        data-move={move}
+        data-move={cameo.move}
         data-still={still}
-        data-appear={appears}
         data-hover-peek={cameo.hoverPeek === true}
         data-peek-loop={cameo.peekLoop === true}
         style={style}
