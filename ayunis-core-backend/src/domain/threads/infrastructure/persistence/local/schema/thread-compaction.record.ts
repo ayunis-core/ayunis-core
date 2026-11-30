@@ -19,7 +19,8 @@ import { ThreadRecord } from './thread.record';
  * failed-run rollback, which deletes the newest messages, so a deleted message
  * at or before a cut takes the cut message with it. A feature that edits,
  * regenerates or branches history breaks that invariant and must delete the
- * thread's compactions itself.
+ * thread's compactions itself, as editing a prompt does
+ * (`deleteCoveringMessage`).
  */
 @Entity({ name: 'thread_compactions' })
 @Index(['threadId', 'createdAt'])

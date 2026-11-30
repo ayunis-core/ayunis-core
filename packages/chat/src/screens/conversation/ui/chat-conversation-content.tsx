@@ -23,6 +23,7 @@ import {
   CompactionStatus,
   CopyMessageButton,
   copyableMessageContent,
+  EditMessageButton,
   UserMessage,
   ConversationMessageImage,
   ResponseStartOrb,
@@ -30,6 +31,7 @@ import {
   ReadAloudAction,
 } from '#/widgets/message-list/index.ts';
 import { resolvedPromptText } from '#/screens/conversation/lib/sent-prompts.ts';
+import { useEditMessage } from '#/screens/conversation/api/use-edit-message.ts';
 import {
   AgentRunTimeline,
   ToolCallConfirmationContext,
@@ -86,6 +88,8 @@ interface ContentProps {
   readonly processing?: AgentRunUnit;
   /** False while files are processing: their activity shows instead of the orb. */
   readonly showOrb: boolean;
+  /** False while a run would overwrite what the chat shows. */
+  readonly canEdit: boolean;
 }
 
 export function useConversationTimeline<Context, Outcome>(
@@ -198,6 +202,7 @@ function ConversationMessages({
   showLoading: boolean;
 }>) {
   const { config } = content;
+  const editMessage = useEditMessage(content.threadId);
   const waiting = content.pendingSubmission !== null && content.processing;
   return (
     <ChatMessageList<AgentRunUnit>
@@ -210,6 +215,8 @@ function ConversationMessages({
         <ConversationUserMessage
           message={message}
           onCopied={config.events.onMessageCopied}
+          canEdit={content.canEdit}
+          onEdit={editMessage}
         />
       )}
       renderRun={(unit, grouped) => (
@@ -280,9 +287,13 @@ const ConversationAssistantRun = memo(function ConversationAssistantRun({
 const ConversationUserMessage = memo(function ConversationUserMessage({
   message,
   onCopied,
+  canEdit,
+  onEdit,
 }: Readonly<{
   message: Message;
   onCopied: ChatViewConfig['events']['onMessageCopied'];
+  canEdit: boolean;
+  onEdit: ReturnType<typeof useEditMessage>;
 }>) {
   const masks = usePiiMasks();
   return (
@@ -300,12 +311,21 @@ const ConversationUserMessage = memo(function ConversationUserMessage({
         />
       )}
       actions={
-        <CopyMessageButton
-          getContent={() => ({
-            text: resolvedPromptText(message, masks),
-          })}
-          onCopied={() => onCopied?.('user')}
-        />
+        <div className="flex items-center gap-0.5">
+          <CopyMessageButton
+            getContent={() => ({
+              text: resolvedPromptText(message, masks),
+            })}
+            onCopied={() => onCopied?.('user')}
+          />
+          {message.role === 'user' && (
+            <EditMessageButton
+              getText={() => resolvedPromptText(message, masks)}
+              disabled={!canEdit}
+              onSave={(text) => onEdit(message.id, text)}
+            />
+          )}
+        </div>
       }
     />
   );

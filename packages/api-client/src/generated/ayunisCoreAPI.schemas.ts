@@ -8195,6 +8195,11 @@ export interface RunCompactionResponseDto {
   timestamp: string;
 }
 
+export interface EditUserMessageDto {
+  /** The new text of the prompt; skill instructions and images of the message stay */
+  text: string;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

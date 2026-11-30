@@ -94,6 +94,14 @@
     "errorRemoveAgent": "Agent konnte nicht entfernt werden",
     "skillInstructions": "Fähigkeits-Anweisungen",
     "copyToClipboard": "In die Zwischenablage kopieren",
+    "editMessage": {
+      "action": "Nachricht bearbeiten",
+      "title": "Nachricht bearbeiten",
+      "description": "Nur diese Nachricht wird geändert. Die Antworten im Chat bleiben unverändert.",
+      "label": "Nachricht",
+      "submit": "Speichern",
+      "error": "Die Nachricht konnte nicht gespeichert werden."
+    },
     "readAloud": "Vorlesen",
     "stopReadingAloud": "Vorlesen beenden",
     "readAloudError": "Die Nachricht konnte nicht vorgelesen werden.",
