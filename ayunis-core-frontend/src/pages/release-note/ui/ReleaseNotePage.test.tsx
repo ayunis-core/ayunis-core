@@ -90,12 +90,15 @@ describe('ReleaseNotePage', () => {
     ).toMatch(new RegExp(`/release-notes/${ID}/image$`));
   });
 
-  it('embeds a Loom video instead of an image', () => {
-    const url = 'https://www.loom.com/embed/4f7c2d9e1b8a4c6d9e2f1a3b5c7d9e0f';
-    renderPage({ media: { type: 'loom', url } });
+  it.each([
+    ['loom', 'https://www.loom.com/embed/4f7c2d9e1b8a4c6d9e2f1a3b5c7d9e0f'],
+    ['vimeo', 'https://player.vimeo.com/video/76979871?h=8272103f6e'],
+    ['supercut', 'https://supercut.ai/embed/ayunis/lmJBuUlOgCzHsrBDOWGZz5'],
+  ] as const)('embeds a %s video instead of an image', (type, url) => {
+    renderPage({ media: { type, url } });
 
     expect(
-      screen.getByTestId<HTMLIFrameElement>('release-note-detail-loom').src,
+      screen.getByTestId<HTMLIFrameElement>('release-note-detail-video').src,
     ).toBe(url);
     expect(screen.queryByTestId('release-note-detail-image')).toBeNull();
   });

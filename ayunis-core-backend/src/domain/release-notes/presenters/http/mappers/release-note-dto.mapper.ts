@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
+import { isNotificationVideo } from 'src/domain/notifications/domain/notification-media';
 import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note';
 import type { ReleaseNoteResponseDto } from 'src/domain/release-notes/presenters/http/dto/release-note-response.dto';
 
@@ -13,7 +13,7 @@ export class ReleaseNoteDtoMapper {
       body: note.body,
       media: media && {
         type: media.type,
-        url: media.type === NotificationMediaType.LOOM ? media.url : null,
+        url: isNotificationVideo(media) ? media.url : null,
       },
       unread,
       date: note.date,

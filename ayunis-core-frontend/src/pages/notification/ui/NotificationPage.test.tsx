@@ -145,7 +145,7 @@ describe('NotificationPage', () => {
       expect(image.src).toMatch(
         new RegExp(`/notifications/${notification().id}/image$`),
       );
-      expect(screen.queryByTestId('notification-detail-loom')).toBeNull();
+      expect(screen.queryByTestId('notification-detail-video')).toBeNull();
     });
 
     it('embeds a Loom video', () => {
@@ -153,7 +153,7 @@ describe('NotificationPage', () => {
       renderWithoutSubheadline({ media: { type: 'loom', url } });
 
       const video = screen.getByTestId<HTMLIFrameElement>(
-        'notification-detail-loom',
+        'notification-detail-video',
       );
       expect(video.src).toBe(url);
       expect(video.title).toBe('Routinen sind da');
@@ -164,7 +164,7 @@ describe('NotificationPage', () => {
       renderWithoutSubheadline();
 
       expect(screen.queryByTestId('notification-detail-image')).toBeNull();
-      expect(screen.queryByTestId('notification-detail-loom')).toBeNull();
+      expect(screen.queryByTestId('notification-detail-video')).toBeNull();
     });
   });
 });

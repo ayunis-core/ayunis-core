@@ -75,8 +75,7 @@ function ReleaseNoteThumbnail({
       </div>
     );
   }
-  const Icon =
-    releaseNote.media?.type === NotificationMediaType.loom ? Play : Megaphone;
+  const Icon = releaseNote.media?.url ? Play : Megaphone;
   return (
     <div className={frame} data-testid="release-note-item-placeholder">
       <Icon className="size-6" aria-hidden />

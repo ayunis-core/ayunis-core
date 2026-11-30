@@ -15,6 +15,10 @@ export const TEST_IMAGE_PATH =
 export const TEST_IMAGE_SRC = `${TEST_IMAGE_PATH}?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261107T170718Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=f56793b60ec2`;
 export const TEST_LOOM_URL =
   'https://www.loom.com/embed/198aa66c0e684eb891a4a6d4ee74512d';
+export const TEST_VIMEO_URL =
+  'https://player.vimeo.com/video/76979871?h=8272103f6e';
+export const TEST_SUPERCUT_URL =
+  'https://supercut.ai/embed/ayunis/lmJBuUlOgCzHsrBDOWGZz5';
 
 /** A note as the feed sends it; without media unless overridden. */
 export function anAnnouncableNote(

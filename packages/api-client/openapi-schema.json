@@ -24677,7 +24677,7 @@
       },
       "NotificationMediaType": {
         "type": "string",
-        "enum": ["image", "loom"]
+        "enum": ["image", "loom", "vimeo", "supercut"]
       },
       "NotificationMediaResponseDto": {
         "type": "object",
@@ -24692,7 +24692,7 @@
           "url": {
             "type": "string",
             "nullable": true,
-            "description": "The Loom embed URL of a Loom video; null for an image, which `GET /notifications/{id}/image` serves"
+            "description": "The embed URL of a video; null for an image, which `GET /notifications/{id}/image` serves"
           }
         },
         "required": ["type", "url"]
@@ -24830,7 +24830,7 @@
           "url": {
             "type": "string",
             "nullable": true,
-            "description": "The Loom embed URL of a Loom video; null for an image, which `GET /release-notes/{id}/image` serves"
+            "description": "The embed URL of a video; null for an image, which `GET /release-notes/{id}/image` serves"
           }
         },
         "required": ["type", "url"]

@@ -3,6 +3,8 @@ import {
   aReleaseNote,
   TEST_IMAGE_PATH,
   TEST_LOOM_URL,
+  TEST_SUPERCUT_URL,
+  TEST_VIMEO_URL,
 } from 'src/domain/release-notes/application/testing/release-note.fixtures';
 import { ReleaseNoteMapper } from './release-note.mapper';
 
@@ -26,6 +28,18 @@ describe('ReleaseNoteMapper', () => {
       'a Loom video',
       aReleaseNote({
         media: { type: NotificationMediaType.LOOM, url: TEST_LOOM_URL },
+      }),
+    ],
+    [
+      'a Vimeo video',
+      aReleaseNote({
+        media: { type: NotificationMediaType.VIMEO, url: TEST_VIMEO_URL },
+      }),
+    ],
+    [
+      'a Supercut video',
+      aReleaseNote({
+        media: { type: NotificationMediaType.SUPERCUT, url: TEST_SUPERCUT_URL },
       }),
     ],
     ['no media', aReleaseNote()],

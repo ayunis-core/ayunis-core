@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { NotificationMedia } from 'src/domain/notifications/domain/notification-media';
-import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
+import {
+  isNotificationVideo,
+  NotificationMediaType,
+} from 'src/domain/notifications/domain/notification-media';
 import { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
 import { ReleaseNoteRecord } from 'src/domain/release-notes/infrastructure/persistence/local/schema/release-note.record';
 
@@ -30,8 +33,7 @@ export class ReleaseNoteMapper {
     record.headline = domain.headline;
     record.body = domain.body;
     record.mediaType = media?.type ?? null;
-    record.mediaUrl =
-      media?.type === NotificationMediaType.LOOM ? media.url : null;
+    record.mediaUrl = media && isNotificationVideo(media) ? media.url : null;
     record.mediaStorageKey =
       media?.type === NotificationMediaType.IMAGE ? media.storageKey : null;
     record.mediaContentType =
@@ -48,8 +50,12 @@ export class ReleaseNoteMapper {
 }
 
 function mediaToDomain(record: ReleaseNoteRecord): NotificationMedia | null {
-  if (record.mediaType === NotificationMediaType.LOOM && record.mediaUrl) {
-    return { type: NotificationMediaType.LOOM, url: record.mediaUrl };
+  if (
+    record.mediaType &&
+    record.mediaType !== NotificationMediaType.IMAGE &&
+    record.mediaUrl
+  ) {
+    return { type: record.mediaType, url: record.mediaUrl };
   }
   if (
     record.mediaType === NotificationMediaType.IMAGE &&

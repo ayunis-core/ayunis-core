@@ -184,6 +184,38 @@ describe('CreateNotificationUseCase', () => {
       });
     });
 
+    it.each([
+      [NotificationMediaType.VIMEO, 'https://player.vimeo.com/video/76979871'],
+      [
+        NotificationMediaType.SUPERCUT,
+        'https://supercut.ai/embed/ayunis/lmJBuUlOgCzHsrBDOWGZz5',
+      ],
+    ] as const)('keeps a %s video', async (type, url) => {
+      const { useCase } = setup();
+
+      const created = await useCase.execute(
+        aCommandWithoutSubheadline({ media: { type, url } }),
+      );
+
+      expect(created.media).toEqual({ type, url });
+    });
+
+    it('rejects a Vimeo URL as a Loom video without writing', async () => {
+      const { repository, useCase } = setup();
+
+      await expect(
+        useCase.execute(
+          aCommandWithoutSubheadline({
+            media: {
+              type: NotificationMediaType.LOOM,
+              url: 'https://player.vimeo.com/video/76979871',
+            },
+          }),
+        ),
+      ).rejects.toThrow(NotificationInvalidError);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+
     it('keeps a stored image', async () => {
       const { useCase } = setup();
       const image = {

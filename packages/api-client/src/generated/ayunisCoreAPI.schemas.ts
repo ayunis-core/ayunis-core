@@ -4927,12 +4927,14 @@ export type NotificationMediaType = typeof NotificationMediaType[keyof typeof No
 export const NotificationMediaType = {
   image: 'image',
   loom: 'loom',
+  vimeo: 'vimeo',
+  supercut: 'supercut',
 } as const;
 
 export interface NotificationMediaResponseDto {
   type: NotificationMediaType;
   /**
-     * The Loom embed URL of a Loom video; null for an image, which `GET /notifications/{id}/image` serves
+     * The embed URL of a video; null for an image, which `GET /notifications/{id}/image` serves
      * @nullable
      */
   url: string | null;
@@ -4984,7 +4986,7 @@ export interface UnreadNotificationCountResponseDto {
 export interface ReleaseNoteMediaResponseDto {
   type: NotificationMediaType;
   /**
-     * The Loom embed URL of a Loom video; null for an image, which `GET /release-notes/{id}/image` serves
+     * The embed URL of a video; null for an image, which `GET /release-notes/{id}/image` serves
      * @nullable
      */
   url: string | null;

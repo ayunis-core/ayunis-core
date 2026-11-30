@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Paginated } from 'src/common/pagination/paginated.entity';
 import type { Notification } from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationMedia } from 'src/domain/notifications/domain/notification-media';
-import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
+import { isNotificationVideo } from 'src/domain/notifications/domain/notification-media';
 import type {
   NotificationMediaResponseDto,
   NotificationResponseDto,
@@ -29,7 +29,7 @@ export class NotificationDtoMapper {
   private toMediaDto(media: NotificationMedia): NotificationMediaResponseDto {
     return {
       type: media.type,
-      url: media.type === NotificationMediaType.LOOM ? media.url : null,
+      url: isNotificationVideo(media) ? media.url : null,
     };
   }
 

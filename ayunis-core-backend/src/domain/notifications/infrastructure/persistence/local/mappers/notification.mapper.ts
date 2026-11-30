@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Notification } from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationMedia } from 'src/domain/notifications/domain/notification-media';
-import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
+import {
+  isNotificationVideo,
+  NotificationMediaType,
+} from 'src/domain/notifications/domain/notification-media';
 import { NotificationRecord } from 'src/domain/notifications/infrastructure/persistence/local/schema/notification.record';
 
 @Injectable()
@@ -49,7 +52,7 @@ function mediaToRecord(
 > {
   return {
     mediaType: media?.type ?? null,
-    mediaUrl: media?.type === NotificationMediaType.LOOM ? media.url : null,
+    mediaUrl: media && isNotificationVideo(media) ? media.url : null,
     mediaStorageKey:
       media?.type === NotificationMediaType.IMAGE ? media.storageKey : null,
     mediaContentType:
@@ -58,8 +61,12 @@ function mediaToRecord(
 }
 
 function mediaToDomain(record: NotificationRecord): NotificationMedia | null {
-  if (record.mediaType === NotificationMediaType.LOOM && record.mediaUrl) {
-    return { type: NotificationMediaType.LOOM, url: record.mediaUrl };
+  if (
+    record.mediaType &&
+    record.mediaType !== NotificationMediaType.IMAGE &&
+    record.mediaUrl
+  ) {
+    return { type: record.mediaType, url: record.mediaUrl };
   }
   if (
     record.mediaType === NotificationMediaType.IMAGE &&

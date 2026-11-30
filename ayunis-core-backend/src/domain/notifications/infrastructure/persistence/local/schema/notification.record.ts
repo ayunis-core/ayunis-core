@@ -17,7 +17,7 @@ import {
 @Index(['userId', 'createdAt'])
 @Index(['orgId', 'createdAt'])
 @Check(
-  `("mediaType" IS NULL AND "mediaUrl" IS NULL AND "mediaStorageKey" IS NULL AND "mediaContentType" IS NULL) OR ("mediaType" = 'loom' AND "mediaUrl" IS NOT NULL AND "mediaStorageKey" IS NULL AND "mediaContentType" IS NULL) OR ("mediaType" = 'image' AND "mediaUrl" IS NULL AND "mediaStorageKey" IS NOT NULL AND "mediaContentType" IS NOT NULL)`,
+  `("mediaType" IS NULL AND "mediaUrl" IS NULL AND "mediaStorageKey" IS NULL AND "mediaContentType" IS NULL) OR ("mediaType" IN ('loom', 'vimeo', 'supercut') AND "mediaUrl" IS NOT NULL AND "mediaStorageKey" IS NULL AND "mediaContentType" IS NULL) OR ("mediaType" = 'image' AND "mediaUrl" IS NULL AND "mediaStorageKey" IS NOT NULL AND "mediaContentType" IS NOT NULL)`,
 )
 export class NotificationRecord extends BaseRecord {
   /** Deleting the user deletes their notifications. */
@@ -54,7 +54,7 @@ export class NotificationRecord extends BaseRecord {
   @Column({ type: 'enum', enum: NotificationMediaType, nullable: true })
   mediaType: NotificationMediaType | null;
 
-  /** The Loom embed URL of a Loom video. */
+  /** The embed URL of a video. */
   @Column({
     type: 'varchar',
     length: NOTIFICATION_MEDIA_URL_MAX_LENGTH,

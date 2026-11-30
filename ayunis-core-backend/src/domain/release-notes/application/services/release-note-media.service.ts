@@ -11,6 +11,7 @@ import type {
 import {
   NotificationMediaType,
   notificationMediaViolation,
+  videoFromEmbedUrl,
 } from 'src/domain/notifications/domain/notification-media';
 import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
 import { AnnouncableFeed } from 'src/domain/release-notes/application/ports/announcable-feed.port';
@@ -52,17 +53,12 @@ export class ReleaseNoteMediaService {
     private readonly deleteObject: DeleteObjectUseCase,
   ) {}
 
-  /** A usable Loom video wins over an image when a note has both. */
+  /** A usable video wins over an image when a note has both. */
   async resolve(
     note: AnnouncableReleaseNote,
     stored: ReleaseNote | null,
   ): Promise<ResolvedReleaseNoteMedia> {
-    const video =
-      note.mediaLink &&
-      this.allowed(note, {
-        type: NotificationMediaType.LOOM,
-        url: note.mediaLink,
-      });
+    const video = note.mediaLink && this.embeddableVideo(note);
     if (video) return { media: video, imageSourcePath: null };
     const path = note.imageSrc ? imageSourcePath(note.imageSrc) : null;
     if (!path) return NO_MEDIA;
@@ -122,6 +118,18 @@ export class ReleaseNoteMediaService {
       new UploadSystemObjectCommand(storageKey, download.data, { contentType }),
     );
     return { type: NotificationMediaType.IMAGE, storageKey, contentType };
+  }
+
+  private embeddableVideo(
+    note: AnnouncableReleaseNote,
+  ): NotificationMedia | null {
+    const video = videoFromEmbedUrl(note.mediaLink);
+    if (video) return this.allowed(note, video);
+    this.logMediaLeftOut(
+      note,
+      'the media link is not a Loom, Vimeo or Supercut embed URL',
+    );
+    return null;
   }
 
   private allowed(
