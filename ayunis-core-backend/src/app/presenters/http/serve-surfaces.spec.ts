@@ -30,6 +30,7 @@ function writeFixture(rootPath: string): void {
   writeFileSync(join(rootPath, 'outlook/assets/icon.png'), 'icon');
   writeFileSync(join(rootPath, 'outlook/events-classic.js'), '(() => {})()');
   writeFileSync(join(rootPath, 'excel/taskpane.html'), '<div>excel</div>');
+  writeFileSync(join(rootPath, 'excel/dialog.html'), '<div>excel dialog</div>');
   writeFileSync(join(rootPath, 'website/widget.html'), '<div>widget</div>');
 }
 
@@ -139,6 +140,7 @@ describe('serveSurfaces', () => {
 
   it('returns 404 for the disabled Excel task pane', async () => {
     expect((await fetchPath('/excel/taskpane.html')).status).toBe(404);
+    expect((await fetchPath('/excel/login?client=excel')).status).toBe(404);
   });
 
   it('serves Excel from an independently enabled application instance', async () => {
@@ -154,6 +156,13 @@ describe('serveSurfaces', () => {
       expect(taskPane.headers.get('content-security-policy')).toBe(
         `${SELF} https://excel.cloud.microsoft`,
       );
+      const login = await fetch(`${enabledUrl}/excel/login?client=excel`);
+      expect(login.status).toBe(200);
+      expect(await login.text()).toBe(WEB_SHELL);
+
+      const handoff = await fetch(`${enabledUrl}/excel/handoff?client=excel`);
+      expect(handoff.status).toBe(200);
+      expect(await handoff.text()).toBe(WEB_SHELL);
     } finally {
       await enabledApp.close();
     }

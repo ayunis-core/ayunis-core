@@ -1,17 +1,25 @@
 import i18next, { type i18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { resolveOfficeAddinLanguage } from '@ayunis/office-addin/language';
+import { compactChatTranslationResources } from '@ayunis/chat/i18n';
 import deOutlook from '@/outlook/locales/de/outlook.json';
 import enOutlook from '@/outlook/locales/en/outlook.json';
+import deChatOverlay from '@/outlook/locales/de/chat-overlay.json';
+import enChatOverlay from '@/outlook/locales/en/chat-overlay.json';
 
-import deAcademy from '@/outlook/locales/de/academy.json';
-import deCommon from '@/outlook/locales/de/common.json';
-import deChat from '@/outlook/locales/de/chat.json';
-import deChats from '@/outlook/locales/de/chats.json';
-import enAcademy from '@/outlook/locales/en/academy.json';
-import enCommon from '@/outlook/locales/en/common.json';
-import enChat from '@/outlook/locales/en/chat.json';
-import enChats from '@/outlook/locales/en/chats.json';
+type ChatResource = (typeof compactChatTranslationResources)['de']['chat'];
+type ChatOverlay = typeof deChatOverlay;
+
+function withOutlookChat(
+  shared: ChatResource,
+  overlay: ChatOverlay,
+): ChatResource & ChatOverlay {
+  return {
+    ...shared,
+    chat: { ...shared.chat, ...overlay.chat },
+    newChat: { ...shared.newChat, ...overlay.newChat },
+  };
+}
 
 /**
  * The add-in pages don't load the app's i18n setup with its many namespaces;
@@ -25,18 +33,20 @@ export function createOutlookI18n(displayLanguage: string): i18n {
     defaultNS: 'outlook',
     resources: {
       de: {
+        ...compactChatTranslationResources.de,
         outlook: deOutlook,
-        chat: deChat,
-        chats: deChats,
-        common: deCommon,
-        academy: deAcademy,
+        chat: withOutlookChat(
+          compactChatTranslationResources.de.chat,
+          deChatOverlay,
+        ),
       },
       en: {
+        ...compactChatTranslationResources.en,
         outlook: enOutlook,
-        chat: enChat,
-        chats: enChats,
-        common: enCommon,
-        academy: enAcademy,
+        chat: withOutlookChat(
+          compactChatTranslationResources.en.chat,
+          enChatOverlay,
+        ),
       },
     },
     interpolation: { escapeValue: false },

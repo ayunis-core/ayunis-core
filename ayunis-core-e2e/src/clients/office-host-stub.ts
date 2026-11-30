@@ -68,6 +68,8 @@ export type OfficeStubWindow = Window & { __officeStub: OfficeStubState };
 const officeStub = (
   item: OfficeStubComposeItem | null,
   readItem: OfficeStubReadItem | null,
+  host: 'Outlook' | 'Excel',
+  excelApiSupported: boolean,
 ) => `(() => {
   const mailboxHandlers = {};
   const state = { messages: [], calls: [], dialog: null };
@@ -191,13 +193,17 @@ const officeStub = (
     },
     onReady: () => {
       officeReadyRequested = true;
-      return Promise.resolve({ host: 'Outlook', platform: 'OfficeOnline' });
+      return Promise.resolve({ host: '${host}', platform: 'OfficeOnline' });
     },
     context: {
+      host: '${host}',
       displayLanguage: 'en-US',
       requirements: {
         isSetSupported: (name, version) =>
-          name === 'Mailbox' && Number(version.split('.')[1] ?? 0) <= 14,
+          ('${host}' === 'Outlook' &&
+            name === 'Mailbox' &&
+            Number(version.split('.')[1] ?? 0) <= 14) ||
+          ('${host}' === 'Excel' && name === 'ExcelApi' && ${excelApiSupported}),
       },
       mailbox,
       ui: {
@@ -229,11 +235,15 @@ export async function stubOfficeHost(
   options: {
     composeItem?: OfficeStubComposeItem;
     readItem?: OfficeStubReadItem;
+    host?: 'Outlook' | 'Excel';
+    excelApiSupported?: boolean;
   } = {},
 ): Promise<void> {
   const body = officeStub(
     options.composeItem ?? null,
     options.readItem ?? null,
+    options.host ?? 'Outlook',
+    options.excelApiSupported ?? true,
   );
   await target.route(OFFICE_JS_URL, (route) =>
     route.fulfill({ contentType: 'application/javascript', body }),

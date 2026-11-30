@@ -35,7 +35,8 @@ vi.mock('./sign-in-dialog', () => ({
 
 import { createOfficeAddinRuntime } from './runtime';
 
-const outlookClient = Object.values(SessionHandoffRequestDtoClient)[0];
+const { outlook: outlookClient, excel: excelClient } =
+  SessionHandoffRequestDtoClient;
 
 function createSession(name: string): OfficeAddinSession {
   return {
@@ -56,10 +57,10 @@ describe('createOfficeAddinRuntime', () => {
 
   it('keeps host runtime configuration isolated', () => {
     const outlookSession = createSession('outlook');
-    const secondSession = createSession('second');
+    const excelSession = createSession('excel');
     fakes.createSession
       .mockReturnValueOnce(outlookSession)
-      .mockReturnValueOnce(secondSession);
+      .mockReturnValueOnce(excelSession);
     const createI18n = vi.fn(() => ({ language: 'en' }) as i18n);
 
     const outlook = createOfficeAddinRuntime({
@@ -69,28 +70,28 @@ describe('createOfficeAddinRuntime', () => {
       refreshTokenKey: 'ayunis.outlook.refresh-token',
       createI18n,
     });
-    const second = createOfficeAddinRuntime({
+    const excel = createOfficeAddinRuntime({
       apiBaseUrl: '/api',
-      client: outlookClient,
-      loginPath: '/second/login',
-      refreshTokenKey: 'ayunis.second.refresh-token',
+      client: excelClient,
+      loginPath: '/excel/login',
+      refreshTokenKey: 'ayunis.excel.refresh-token',
       createI18n,
     });
 
     expect(fakes.createSession.mock.calls).toEqual([
       [{ baseUrl: '/api', refreshTokenKey: 'ayunis.outlook.refresh-token' }],
-      [{ baseUrl: '/api', refreshTokenKey: 'ayunis.second.refresh-token' }],
+      [{ baseUrl: '/api', refreshTokenKey: 'ayunis.excel.refresh-token' }],
     ]);
     expect(fakes.createSignInDialog.mock.calls).toEqual([
       [{ client: outlookClient, loginPath: '/outlook/login' }],
-      [{ client: outlookClient, loginPath: '/second/login' }],
+      [{ client: excelClient, loginPath: '/excel/login' }],
     ]);
     expect(fakes.configureTransport.mock.calls).toEqual([
       [outlookSession.transport],
-      [secondSession.transport],
+      [excelSession.transport],
     ]);
     expect(outlook.session).toBe(outlookSession);
-    expect(second.session).toBe(secondSession);
+    expect(excel.session).toBe(excelSession);
     expect(outlook.officeAvailable).toBe(fakes.officeAvailable);
   });
 

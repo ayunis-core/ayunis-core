@@ -24,6 +24,8 @@ import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedInstallRouteImport } from './routes/_authenticated/install'
 import { Route as AuthenticatedSuperAdminSettingsRouteImport } from './routes/_authenticated/super-admin-settings'
 import { Route as onboardingAccountActivateRouteImport } from './routes/(onboarding)/account.activate'
+import { Route as onboardingExcelHandoffRouteImport } from './routes/(onboarding)/excel.handoff'
+import { Route as onboardingExcelLoginRouteImport } from './routes/(onboarding)/excel.login'
 import { Route as onboardingOutlookHandoffRouteImport } from './routes/(onboarding)/outlook.handoff'
 import { Route as onboardingOutlookLoginRouteImport } from './routes/(onboarding)/outlook.login'
 import { Route as onboardingPasswordForgotRouteImport } from './routes/(onboarding)/password.forgot'
@@ -175,6 +177,16 @@ const onboardingAccountActivateRoute =
     path: '/account/activate',
     getParentRoute: () => rootRouteImport,
   } as any)
+const onboardingExcelHandoffRoute = onboardingExcelHandoffRouteImport.update({
+  id: '/(onboarding)/excel/handoff',
+  path: '/excel/handoff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const onboardingExcelLoginRoute = onboardingExcelLoginRouteImport.update({
+  id: '/(onboarding)/excel/login',
+  path: '/excel/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const onboardingOutlookHandoffRoute =
   onboardingOutlookHandoffRouteImport.update({
     id: '/(onboarding)/outlook/handoff',
@@ -615,6 +627,8 @@ export interface FileRoutesByFullPath {
   '/install': typeof AuthenticatedInstallRoute
   '/super-admin-settings': typeof AuthenticatedSuperAdminSettingsRouteWithChildren
   '/account/activate': typeof onboardingAccountActivateRoute
+  '/excel/handoff': typeof onboardingExcelHandoffRoute
+  '/excel/login': typeof onboardingExcelLoginRoute
   '/outlook/handoff': typeof onboardingOutlookHandoffRoute
   '/outlook/login': typeof onboardingOutlookLoginRoute
   '/password/forgot': typeof onboardingPasswordForgotRoute
@@ -700,6 +714,8 @@ export interface FileRoutesByTo {
   '/advent-calendar': typeof AuthenticatedAdventCalendarRoute
   '/install': typeof AuthenticatedInstallRoute
   '/account/activate': typeof onboardingAccountActivateRoute
+  '/excel/handoff': typeof onboardingExcelHandoffRoute
+  '/excel/login': typeof onboardingExcelLoginRoute
   '/outlook/handoff': typeof onboardingOutlookHandoffRoute
   '/outlook/login': typeof onboardingOutlookLoginRoute
   '/password/forgot': typeof onboardingPasswordForgotRoute
@@ -790,6 +806,8 @@ export interface FileRoutesById {
   '/_authenticated/install': typeof AuthenticatedInstallRoute
   '/_authenticated/super-admin-settings': typeof AuthenticatedSuperAdminSettingsRouteWithChildren
   '/(onboarding)/account/activate': typeof onboardingAccountActivateRoute
+  '/(onboarding)/excel/handoff': typeof onboardingExcelHandoffRoute
+  '/(onboarding)/excel/login': typeof onboardingExcelLoginRoute
   '/(onboarding)/outlook/handoff': typeof onboardingOutlookHandoffRoute
   '/(onboarding)/outlook/login': typeof onboardingOutlookLoginRoute
   '/(onboarding)/password/forgot': typeof onboardingPasswordForgotRoute
@@ -880,6 +898,8 @@ export interface FileRouteTypes {
     | '/install'
     | '/super-admin-settings'
     | '/account/activate'
+    | '/excel/handoff'
+    | '/excel/login'
     | '/outlook/handoff'
     | '/outlook/login'
     | '/password/forgot'
@@ -965,6 +985,8 @@ export interface FileRouteTypes {
     | '/advent-calendar'
     | '/install'
     | '/account/activate'
+    | '/excel/handoff'
+    | '/excel/login'
     | '/outlook/handoff'
     | '/outlook/login'
     | '/password/forgot'
@@ -1054,6 +1076,8 @@ export interface FileRouteTypes {
     | '/_authenticated/install'
     | '/_authenticated/super-admin-settings'
     | '/(onboarding)/account/activate'
+    | '/(onboarding)/excel/handoff'
+    | '/(onboarding)/excel/login'
     | '/(onboarding)/outlook/handoff'
     | '/(onboarding)/outlook/login'
     | '/(onboarding)/password/forgot'
@@ -1139,6 +1163,8 @@ export interface RootRouteChildren {
   onboardingRegisterRoute: typeof onboardingRegisterRoute
   onboardingTwoFactorRoute: typeof onboardingTwoFactorRoute
   onboardingAccountActivateRoute: typeof onboardingAccountActivateRoute
+  onboardingExcelHandoffRoute: typeof onboardingExcelHandoffRoute
+  onboardingExcelLoginRoute: typeof onboardingExcelLoginRoute
   onboardingOutlookHandoffRoute: typeof onboardingOutlookHandoffRoute
   onboardingOutlookLoginRoute: typeof onboardingOutlookLoginRoute
   onboardingPasswordForgotRoute: typeof onboardingPasswordForgotRoute
@@ -1253,6 +1279,20 @@ declare module '@tanstack/react-router' {
       path: '/account/activate'
       fullPath: '/account/activate'
       preLoaderRoute: typeof onboardingAccountActivateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(onboarding)/excel/handoff': {
+      id: '/(onboarding)/excel/handoff'
+      path: '/excel/handoff'
+      fullPath: '/excel/handoff'
+      preLoaderRoute: typeof onboardingExcelHandoffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(onboarding)/excel/login': {
+      id: '/(onboarding)/excel/login'
+      path: '/excel/login'
+      fullPath: '/excel/login'
+      preLoaderRoute: typeof onboardingExcelLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(onboarding)/outlook/handoff': {
@@ -1993,6 +2033,8 @@ const rootRouteChildren: RootRouteChildren = {
   onboardingRegisterRoute: onboardingRegisterRoute,
   onboardingTwoFactorRoute: onboardingTwoFactorRoute,
   onboardingAccountActivateRoute: onboardingAccountActivateRoute,
+  onboardingExcelHandoffRoute: onboardingExcelHandoffRoute,
+  onboardingExcelLoginRoute: onboardingExcelLoginRoute,
   onboardingOutlookHandoffRoute: onboardingOutlookHandoffRoute,
   onboardingOutlookLoginRoute: onboardingOutlookLoginRoute,
   onboardingPasswordForgotRoute: onboardingPasswordForgotRoute,
