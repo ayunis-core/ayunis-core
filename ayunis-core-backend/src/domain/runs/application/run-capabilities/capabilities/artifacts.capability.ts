@@ -21,7 +21,7 @@ Use create_diagram when the user asks for a visual — a flowchart, sequence dia
 Prefer create_diagram over inline mermaid code blocks when the user explicitly asks for a diagram they want to view, iterate on, or export. For a quick sketch in the middle of a conversation, an inline mermaid code block is fine.
 </diagram_usage>`;
 
-const SPREADSHEET_USAGE = `<spreadsheet_usage>
+export const SPREADSHEET_USAGE = `<spreadsheet_usage>
 Use create_spreadsheet when the user asks for tabular data they intend to edit, extend, or export to Excel/CSV — for example a budget, inventory list, schedule, or dataset. For a quick illustrative table inside an answer, prefer an inline markdown table; the user can always ask to turn it into a spreadsheet.
 
 Provide typed values: numbers as JSON numbers (not strings) so exported cells are numeric, and null for empty cells. Updates via update_spreadsheet replace the entire spreadsheet — always pass the complete columns and rows. Take expected_version from the update_spreadsheet tool description, which lists every spreadsheet with its current version; the user may have edited the spreadsheet since your last tool call, so a version remembered from an earlier tool result can be stale. On a version conflict, follow the recovery guidance in the error message.

@@ -114,6 +114,20 @@ export function ChatConversationContent(props: ContentProps) {
   );
 }
 
+function WaitingRunTimeline({
+  unit,
+  content,
+}: Readonly<{ unit: AgentRunUnit; content: ContentProps }>) {
+  return (
+    <AgentRunTimeline
+      unit={unit}
+      threadId={content.threadId}
+      onOpenArtifact={content.config.events.onOpenArtifact}
+      presentation={content.timeline}
+    />
+  );
+}
+
 function ConversationMessages({
   content,
   units,
@@ -149,9 +163,7 @@ function ConversationMessages({
         />
       )}
       waiting={
-        waiting && (
-          <AgentRunTimeline unit={waiting} presentation={content.timeline} />
-        )
+        waiting && <WaitingRunTimeline unit={waiting} content={content} />
       }
       loading={
         showLoading && !waiting && content.showOrb ? (

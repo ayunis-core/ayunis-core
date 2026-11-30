@@ -32,6 +32,10 @@ class FixtureController {
   @Get('session')
   session() {}
 
+  @RequireSurfaceScope(SurfaceScope.ARTIFACTS_READ)
+  @Get('artifacts')
+  artifacts() {}
+
   @SetMetadata(SURFACE_SCOPE_KEY, 'ungranted-test-scope')
   @Get('ungranted')
   ungranted() {}
@@ -129,6 +133,13 @@ describe(SurfaceScopeGuard.name, () => {
     features.excelAddinEnabled = true;
 
     expect(guard.canActivate(contextFor('marked', excelUser))).toBe(true);
+    expect(guard.canActivate(contextFor('artifacts', excelUser))).toBe(true);
+  });
+
+  it('keeps artifact reads unavailable to Outlook', () => {
+    expect(() => guard.canActivate(contextFor('artifacts', paneUser))).toThrow(
+      ClientNotAllowedError,
+    );
   });
 
   it.each(['marked', 'ungranted', 'unmarked'] as const)(

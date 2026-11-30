@@ -1,10 +1,12 @@
+import {
+  MAX_SPREADSHEET_COLUMNS,
+  MAX_SPREADSHEET_ROWS,
+} from '@ayunis/spreadsheet-format';
 import { createAjv } from 'src/common/validators/ajv.factory';
-import { ToolType } from '../value-objects/tool-type.enum';
+import { Tool } from 'src/domain/tools/domain/tool.entity';
+import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
-import { Tool } from '../tool.entity';
 
-// maxItems values must match MAX_SPREADSHEET_COLUMNS / MAX_SPREADSHEET_ROWS
-// enforced by the artifacts module on every write.
 const updateSpreadsheetToolParameters = {
   type: 'object' as const,
   properties: {
@@ -16,12 +18,12 @@ const updateSpreadsheetToolParameters = {
       type: 'array' as const,
       items: { type: 'string' as const },
       minItems: 1,
-      maxItems: 100,
+      maxItems: MAX_SPREADSHEET_COLUMNS,
       description: 'The complete column header labels, in order',
     },
     rows: {
       type: 'array' as const,
-      maxItems: 5000,
+      maxItems: MAX_SPREADSHEET_ROWS,
       items: {
         type: 'array' as const,
         items: {

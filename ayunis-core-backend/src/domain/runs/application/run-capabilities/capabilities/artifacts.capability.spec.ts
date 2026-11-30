@@ -35,6 +35,8 @@ describe('ArtifactsCapability', () => {
     expect(usage).toContain('Word/PDF');
     expect(usage).toContain('<diagram_usage>');
     expect(usage).toContain('<spreadsheet_usage>');
+    expect(usage).toContain('code_execution');
+    expect(usage).toContain('data_source_id');
   });
 
   it('keeps the guidance but offers no tools when the model cannot use tools', async () => {

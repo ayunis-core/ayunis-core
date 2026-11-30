@@ -90,6 +90,23 @@ function closedRoutes(threadId: string): RouteCall[] {
 
 const label = ({ method, path }: RouteCall) => `${method} ${path}`;
 const OFFICE_CLIENTS: OfficeSessionClient[] = ["outlook", "excel"];
+const SHARED_OFFICE_SCOPES = [
+  "academy:read",
+  "chat",
+  "chat-settings:read",
+  "models:read",
+  "session",
+  "uploads",
+  "voice",
+];
+const OFFICE_SCOPES: Record<OfficeSessionClient, string[]> = {
+  outlook: SHARED_OFFICE_SCOPES,
+  excel: [
+    SHARED_OFFICE_SCOPES[0],
+    "artifacts:read",
+    ...SHARED_OFFICE_SCOPES.slice(1),
+  ],
+};
 
 async function handOffFreshAdminSession(
   admin: OrgAdmin,
@@ -185,24 +202,15 @@ test("reports granted scopes for Outlook and Excel sessions before and after rot
   const browser = await generatedApi.authenticationControllerMe({ api });
   expect(browser).toMatchObject({ scopes: [] });
 
-  const scopes = [
-    "academy:read",
-    "chat",
-    "chat-settings:read",
-    "models:read",
-    "session",
-    "uploads",
-    "voice",
-  ];
   for (const client of OFFICE_CLIENTS) {
     const pane = await handOffFreshAdminSession(org.admin, client);
     expect(await currentUserForAccessToken(pane.accessToken)).toMatchObject({
-      scopes,
+      scopes: OFFICE_SCOPES[client],
     });
 
     const rotated = await refreshPaneTokens(pane.refreshToken);
     expect(await currentUserForAccessToken(rotated.accessToken)).toMatchObject({
-      scopes,
+      scopes: OFFICE_SCOPES[client],
     });
   }
 });

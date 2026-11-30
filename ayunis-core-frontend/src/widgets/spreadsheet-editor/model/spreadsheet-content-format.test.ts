@@ -75,6 +75,16 @@ describe('parseSpreadsheetContent', () => {
 });
 
 describe('serializeSpreadsheetContent', () => {
+  it('encodes a recovered empty draft for server-side validation', () => {
+    const { data } = parseSpreadsheetContent('corrupt artifact');
+
+    expect(JSON.parse(serializeSpreadsheetContent(data))).toEqual({
+      format: SPREADSHEET_CONTENT_FORMAT,
+      columns: [],
+      rows: [],
+    });
+  });
+
   it('round-trips content through serialize and parse', () => {
     const { data } = parseSpreadsheetContent(validRaw);
 

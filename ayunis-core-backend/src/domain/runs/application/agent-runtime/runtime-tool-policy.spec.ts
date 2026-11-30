@@ -15,6 +15,7 @@ import { ActivateSkillTool } from 'src/domain/tools/domain/tools/activate-skill-
 import { UpdateDocumentTool } from 'src/domain/tools/domain/tools/update-document-tool.entity';
 import { EditDocumentTool } from 'src/domain/tools/domain/tools/edit-document-tool.entity';
 import { UpdateDiagramTool } from 'src/domain/tools/domain/tools/update-diagram-tool.entity';
+import { CreateSpreadsheetTool } from 'src/domain/tools/domain/tools/create-spreadsheet-tool.entity';
 import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spreadsheet-tool.entity';
 import { WebsiteContentTool } from 'src/domain/tools/domain/tools/website-content-tool.entity';
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
@@ -106,6 +107,10 @@ describe('runtime tool policy', () => {
   it('classifies document tools as hybrid artifact tools', () => {
     expect(isHybridArtifactTool(new CreateDocumentTool())).toBe(true);
     expect(isHybridArtifactTool(new InstallMarketplaceSkillTool())).toBe(false);
+  });
+
+  it('preserves the create_spreadsheet result for exact artifact access', () => {
+    expect(isHybridArtifactTool(new CreateSpreadsheetTool())).toBe(false);
   });
 
   describe(requiresExclusiveExecution.name, () => {

@@ -163,6 +163,7 @@ export const SURFACE_REGISTRY = {
     staticPrefix: excelPrefix,
     scopes: [
       SurfaceScope.ACADEMY_READ,
+      SurfaceScope.ARTIFACTS_READ,
       SurfaceScope.CHAT,
       SurfaceScope.CHAT_SETTINGS_READ,
       SurfaceScope.MODELS_READ,

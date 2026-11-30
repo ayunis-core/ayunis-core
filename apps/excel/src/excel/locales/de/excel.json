@@ -36,5 +36,17 @@
       "categorize": "Tabellenzeilen kategorisieren",
       "createTable": "Strukturierte Tabelle erstellen"
     }
+  },
+  "spreadsheetProposal": {
+    "badge": "Vorschlag",
+    "target": "Ziel: neues Arbeitsblatt in dieser Arbeitsmappe",
+    "dimensions": "{{dataRows}} Zeilen × {{columns}} Spalten",
+    "formulas": "Enthält Formeln",
+    "previewCaption": "Vorschau von {{title}}",
+    "previewRemainder": "Die Vorschau blendet {{hiddenRows}} weitere Zeilen und {{hiddenColumns}} weitere Spalten aus.",
+    "noChanges": "An der Arbeitsmappe wurden keine Änderungen vorgenommen.",
+    "generating": "Der Tabellenvorschlag wird erstellt …",
+    "loading": "Die Tabellenvorschau wird vorbereitet …",
+    "unavailable": "Dieser Tabellenvorschlag kann nicht angezeigt werden. Bitten Sie Ayunis Core, ihn erneut zu erstellen."
   }
 }

@@ -1,10 +1,12 @@
+import {
+  MAX_SPREADSHEET_COLUMNS,
+  MAX_SPREADSHEET_ROWS,
+} from '@ayunis/spreadsheet-format';
 import { createAjv } from 'src/common/validators/ajv.factory';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 
-// maxItems values must match MAX_SPREADSHEET_COLUMNS / MAX_SPREADSHEET_ROWS
-// enforced by the artifacts module on every write.
 const createSpreadsheetToolParameters = {
   type: 'object' as const,
   properties: {
@@ -21,13 +23,13 @@ const createSpreadsheetToolParameters = {
       type: 'array' as const,
       items: { type: 'string' as const },
       minItems: 1,
-      maxItems: 100,
+      maxItems: MAX_SPREADSHEET_COLUMNS,
       description:
         'The column header labels, in order. Required unless data_source_id is given.',
     },
     rows: {
       type: 'array' as const,
-      maxItems: 5000,
+      maxItems: MAX_SPREADSHEET_ROWS,
       items: {
         type: 'array' as const,
         items: {
@@ -55,7 +57,7 @@ export class CreateSpreadsheetTool extends Tool {
     super({
       name: ToolType.CREATE_SPREADSHEET,
       description:
-        'Create a new spreadsheet with tabular data that the user can view, edit in a grid, and export to Excel (.xlsx) or CSV. Use this when the user asks for a table, budget, list, or dataset they will want to edit or export. For a quick illustrative table inside an answer, prefer an inline markdown table instead. Prefer Excel formulas (cells starting with "=") over pre-computed totals so derived values stay correct when the user edits the data. When the rows come from a CSV data source or a code_execution result, never type them out: write the finished table with code_execution to /execution/output/<name>.csv and pass the data source ID it reports as data_source_id, which copies every row server-side.',
+        'Create a new spreadsheet with tabular data that the user can view, edit in a grid, and export to Excel (.xlsx) or CSV. Use this when the user asks for a table, budget, list, or dataset they will want to edit or export. For a quick illustrative table inside an answer, prefer an inline markdown table instead. Prefer Excel formulas (cells starting with "=") over pre-computed totals so derived values stay correct when the user edits the data. If a CSV data source is already available, pass its data_source_id to import every row server-side.',
       parameters: createSpreadsheetToolParameters,
       type: ToolType.CREATE_SPREADSHEET,
     });

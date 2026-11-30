@@ -11,17 +11,30 @@ import { ExcelAddInCapability } from './excel-add-in.capability';
 describe('ExcelAddInCapability', () => {
   const capability = new ExcelAddInCapability(createAssembleToolUseCase());
 
-  it('offers only the bounded Excel read tool and its targeting policy', async () => {
+  it('offers bounded workbook reads and reusable spreadsheet creation', async () => {
     const contribution = await capability.contribute(
       aCapabilityContext({ profile: { id: 'excel' } }),
     );
 
-    expect(toolNames(contribution)).toEqual([ToolType.EXCEL_READ_RANGE]);
+    expect(toolNames(contribution)).toEqual([
+      ToolType.EXCEL_READ_RANGE,
+      ToolType.CREATE_SPREADSHEET,
+    ]);
+    const spreadsheetTool = contribution.tools?.find(
+      (tool) => tool.type === ToolType.CREATE_SPREADSHEET,
+    );
+    expect(spreadsheetTool?.description).toEqual(expect.any(String));
+    expect(spreadsheetTool?.description).not.toContain('code_execution');
     expect(sectionsIn(contribution, PromptSlot.POLICIES)).toEqual([
       expect.stringMatching(
         /<excel_context>[\s\S]*current selection[\s\S]*named table[\s\S]*explicit range[\s\S]*used range[\s\S]*<\/excel_context>/,
       ),
     ]);
+    const [spreadsheetUsage] = sectionsIn(contribution, PromptSlot.TOOL_USAGE);
+    expect(spreadsheetUsage).toContain('<spreadsheet_usage>');
+    expect(spreadsheetUsage).toContain('create_spreadsheet');
+    expect(spreadsheetUsage).not.toContain('update_spreadsheet');
+    expect(spreadsheetUsage).not.toContain('code_execution');
   });
 
   it('adds nothing when the model cannot use tools', async () => {

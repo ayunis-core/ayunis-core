@@ -7,6 +7,12 @@ const tool = {
   description: 'Read a range.',
   parameters: { type: 'object' as const, properties: {} },
 };
+const createSpreadsheetPrompt = 'Create a spreadsheet proposal in Excel.';
+const createSpreadsheetTool = {
+  name: 'create_spreadsheet',
+  description: 'Create a spreadsheet.',
+  parameters: { type: 'object' as const, properties: {} },
+};
 const userMessage = {
   role: 'user' as const,
   content: [{ type: 'text' as const, text: prompt }],
@@ -20,6 +26,36 @@ async function collect(stream: AsyncIterable<ProviderChunk> | null) {
 }
 
 describe('mockExcelToolResponse', () => {
+  it('creates a deterministic spreadsheet proposal when that tool is offered', async () => {
+    const response = await collect(
+      mockExcelToolResponse(
+        {
+          instructions: '',
+          messages: [
+            {
+              role: 'user',
+              content: [{ type: 'text', text: createSpreadsheetPrompt }],
+            },
+          ],
+          tools: [createSpreadsheetTool],
+        },
+        createSpreadsheetPrompt,
+      ),
+    );
+
+    expect(response.at(-1)?.toolCallDeltas?.[0]).toMatchObject({
+      name: 'create_spreadsheet',
+      argumentsDelta: JSON.stringify({
+        title: 'Department overview',
+        columns: ['Department', 'Total', 'Forecast'],
+        rows: [
+          ['Planning', 42, '=B2*2'],
+          ['Building', 18, '=B3*2'],
+        ],
+      }),
+    });
+  });
+
   it('requests the current selection when the Excel read tool is offered', async () => {
     const response = await collect(
       mockExcelToolResponse(
@@ -50,7 +86,7 @@ describe('mockExcelToolResponse', () => {
           content: [
             {
               type: 'tool_result',
-              toolCallId: 'mock-excel-call',
+              toolCallId: 'mock-excel-read-call',
               toolName: 'excel__read_range',
               result,
             },

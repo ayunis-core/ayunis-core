@@ -13,8 +13,9 @@ and gives `@ayunis/chat` one narrow `ChatConfig`. The package owns all three
 chat screens (`NewChat`, `Conversation`, and `History`), their data access,
 composer, timeline, attachments, citations, speech controls, run lifecycle,
 and presentation. Excel supplies its time-aware workbook greetings, approved
-starter text, one typed `excel__read_range` client-tool registration, and host
-events. Optional Web features are omitted.
+starter text, one typed `excel__read_range` client-tool registration, the
+`create_spreadsheet` proposal card, and host events. Optional Web features are
+omitted.
 
 `@ayunis/office-addin` owns the canonical brand, authentication state machine,
 and signed-out shell. Excel keeps its host support check outside the shared
@@ -28,6 +29,18 @@ payload ceiling. The pane requires ExcelApi 1.2 because values-only used-range
 reads were introduced there. It reads only in response to the model tool call
 and stores no workbook data outside the normal chat result path. Later issues
 define guarded deterministic writes above the same adapter.
+
+`features/spreadsheet-proposal` extracts the exact artifact UUID from the
+completed `create_spreadsheet` tool result, fetches that artifact through the
+Excel token's read-only detail scope, validates the `spreadsheet-v1` shape
+through the shared `@ayunis/spreadsheet-format` contract, and renders at most
+five rows by five columns. A missing UUID is an
+unavailable proposal; the pane never substitutes another artifact through a
+thread or title lookup. It reports the eventual new-worksheet target and
+formula presence but does not call Office.js or expose an Apply action;
+workbook mutation starts in AYC-2148. The proposal registry and the read-range
+registry share one workbook adapter instance, so later Apply behavior cannot
+silently target another host.
 
 The task pane is independently linted, type-checked, built, tested, and
 dependency-checked. Its dependency rules reject Web and Outlook implementation

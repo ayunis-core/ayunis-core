@@ -40,6 +40,7 @@
     "@ayunis/api-client": "workspace:*",
     "@ayunis/chat": "workspace:*",
     "@ayunis/office-addin": "workspace:*",
+    "@ayunis/spreadsheet-format": "workspace:*",
     "@ayunis/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "i18next": "^26.4.0",

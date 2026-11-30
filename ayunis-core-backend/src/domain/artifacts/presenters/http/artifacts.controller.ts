@@ -52,6 +52,8 @@ import {
 } from './dtos/artifact-response.dto';
 import { ArtifactListResponseDto } from './dtos/artifact-list-response.dto';
 import { ArtifactDtoMapper } from './mappers/artifact-dto.mapper';
+import { SurfaceScope } from 'src/config/surface-scope';
+import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 
 @ApiTags('artifacts')
 @Controller('artifacts')
@@ -59,7 +61,6 @@ export class ArtifactsController {
   private readonly logger = new Logger(ArtifactsController.name);
 
   // NestJS injects each use case explicitly to keep the HTTP adapter composition visible.
-  // eslint-disable-next-line max-params
   constructor(
     private readonly createArtifactUseCase: CreateArtifactUseCase,
     private readonly updateArtifactUseCase: UpdateArtifactUseCase,
@@ -132,6 +133,7 @@ export class ArtifactsController {
   }
 
   @Get(':id')
+  @RequireSurfaceScope(SurfaceScope.ARTIFACTS_READ)
   @ApiOperation({ summary: 'Get an artifact by ID with all versions' })
   @ApiParam({
     name: 'id',

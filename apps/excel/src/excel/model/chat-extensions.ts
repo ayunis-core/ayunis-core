@@ -1,8 +1,12 @@
+import { createElement } from "react";
 import {
   createClientToolRegistry,
   type ClientToolRegistration,
 } from "@ayunis/chat/surface";
-import { createToolCardRegistry } from "@ayunis/chat/tool-cards";
+import {
+  createToolCardRegistry,
+  type ToolCardRegistration,
+} from "@ayunis/chat/tool-cards";
 import type { ClientToolDispatch } from "@ayunis/chat/runs";
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
 import {
@@ -10,6 +14,7 @@ import {
   executeExcelReadRange,
   type ExcelReadRangeDependencies,
 } from "@/features/read-range/lib/read-range";
+import { SpreadsheetProposalCard } from "@/features/spreadsheet-proposal/ui/SpreadsheetProposalCard";
 
 const readRangeRegistration: ClientToolRegistration<
   ExcelReadRangeDependencies,
@@ -37,4 +42,14 @@ export function createExcelClientTools(
   };
 }
 
-export const excelToolCards = createToolCardRegistry({});
+export function createExcelToolCards() {
+  const spreadsheetProposal: ToolCardRegistration = {
+    createsArtifact: true,
+    action: {
+      labelKey: "chat.timeline.actions.create_spreadsheet",
+      targetParams: ["title"],
+    },
+    render: (props) => createElement(SpreadsheetProposalCard, props),
+  };
+  return createToolCardRegistry({ create_spreadsheet: spreadsheetProposal });
+}

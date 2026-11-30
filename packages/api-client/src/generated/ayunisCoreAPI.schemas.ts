@@ -7579,6 +7579,7 @@ export type SurfaceScope = typeof SurfaceScope[keyof typeof SurfaceScope];
 
 export const SurfaceScope = {
   'academy:read': 'academy:read',
+  'artifacts:read': 'artifacts:read',
   chat: 'chat',
   'chat-settings:read': 'chat-settings:read',
   'models:read': 'models:read',
