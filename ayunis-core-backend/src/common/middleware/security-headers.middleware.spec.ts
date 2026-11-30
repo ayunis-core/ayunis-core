@@ -63,10 +63,12 @@ describe('SecurityHeadersMiddleware', () => {
     expect(policy).not.toContain('https://analytics.ayunis.de');
   });
 
-  it('allows release-note Loom videos to be embedded', async () => {
+  it('allows release-note Loom, Vimeo and Supercut videos to be embedded', async () => {
     const policy = await contentSecurityPolicy();
 
-    expect(policy).toContain("frame-src 'self' https://www.loom.com");
+    expect(policy).toContain(
+      "frame-src 'self' https://www.loom.com https://player.vimeo.com https://supercut.ai",
+    );
   });
 
   it('allows the default basemap origin for map tile requests', async () => {

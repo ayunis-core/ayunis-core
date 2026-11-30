@@ -15,6 +15,8 @@ import {
   TEST_IMAGE_PATH,
   TEST_IMAGE_SRC,
   TEST_LOOM_URL,
+  TEST_SUPERCUT_URL,
+  TEST_VIMEO_URL,
 } from 'src/domain/release-notes/application/testing/release-note.fixtures';
 import { ReleaseNoteMediaService } from './release-note-media.service';
 
@@ -66,14 +68,43 @@ describe('ReleaseNoteMediaService', () => {
       expect(feed.downloadImage).not.toHaveBeenCalled();
     });
 
-    it('drops a Loom link that is not an embed URL', async () => {
+    it.each([
+      [NotificationMediaType.VIMEO, TEST_VIMEO_URL],
+      [NotificationMediaType.SUPERCUT, TEST_SUPERCUT_URL],
+    ])('embeds the %s video of a note', async (type, url) => {
       const { service } = setup();
 
       const resolved = await service.resolve(
-        anAnnouncableNote({
-          mediaLink:
-            'https://www.loom.com/share/198aa66c0e684eb891a4a6d4ee74512d',
-        }),
+        anAnnouncableNote({ mediaLink: url, imageSrc: TEST_IMAGE_SRC }),
+        null,
+      );
+
+      expect(resolved).toEqual({
+        media: { type, url },
+        imageSourcePath: null,
+      });
+    });
+
+    it.each([
+      [
+        'a Loom share link',
+        'https://www.loom.com/share/198aa66c0e684eb891a4a6d4ee74512d',
+      ],
+      ['a Vimeo page', 'https://vimeo.com/76979871'],
+      [
+        'a Supercut share link',
+        'https://supercut.ai/share/ayunis/lmJBuUlOgCzHsrBDOWGZz5',
+      ],
+      [
+        'a look-alike host',
+        'https://supercut.ai.example.org/embed/ayunis/lmJB',
+      ],
+      ['another video host', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
+    ])('drops %s, which is not an embed URL', async (_label, mediaLink) => {
+      const { service } = setup();
+
+      const resolved = await service.resolve(
+        anAnnouncableNote({ mediaLink }),
         null,
       );
 

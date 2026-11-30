@@ -73,7 +73,7 @@ test("product updates sit behind the bell, not in the inbox: unread until opened
         image.evaluate((element: HTMLImageElement) => element.naturalWidth),
       )
       .toBe(320);
-    await expect(page.getByTestId("release-note-detail-loom")).toHaveCount(0);
+    await expect(page.getByTestId("release-note-detail-video")).toHaveCount(0);
     await expect
       .poll(async () => (await getReleaseNote(userApi, imageNoteId)).unread)
       .toBe(false);
@@ -86,7 +86,7 @@ test("product updates sit behind the bell, not in the inbox: unread until opened
     await releaseNoteItem(page, loomHeadline)
       .getByTestId("release-note-item-headline")
       .click();
-    const video = page.getByTestId("release-note-detail-loom");
+    const video = page.getByTestId("release-note-detail-video");
     await expect(video).toHaveAttribute("src", LOOM_EMBED_URL);
     await expect.poll(() => loomRequests).toBeGreaterThan(0);
     const box = await video.boundingBox();

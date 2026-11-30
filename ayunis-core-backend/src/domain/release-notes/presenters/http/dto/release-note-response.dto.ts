@@ -12,7 +12,7 @@ export class ReleaseNoteMediaResponseDto {
     type: String,
     nullable: true,
     description:
-      'The Loom embed URL of a Loom video; null for an image, which `GET /release-notes/{id}/image` serves',
+      'The embed URL of a video; null for an image, which `GET /release-notes/{id}/image` serves',
   })
   url: string | null;
 }

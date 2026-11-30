@@ -11,7 +11,7 @@ interface NotificationMediaProps {
   testIdPrefix: string;
 }
 
-/** The image or Loom video of a notification or a release note. */
+/** The image or video of a notification or a release note. */
 export function NotificationMedia({
   media,
   imageSrc,
@@ -28,7 +28,7 @@ export function NotificationMedia({
       />
     );
   }
-  if (media?.type === NotificationMediaType.loom && media.url) {
+  if (media?.url) {
     return (
       <iframe
         src={media.url}
@@ -37,7 +37,7 @@ export function NotificationMedia({
         allow="fullscreen; picture-in-picture"
         allowFullScreen
         loading="lazy"
-        data-testid={`${testIdPrefix}-loom`}
+        data-testid={`${testIdPrefix}-video`}
       />
     );
   }

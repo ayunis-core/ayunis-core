@@ -22,7 +22,12 @@ export class SecurityHeadersMiddleware implements NestMiddleware {
         'script-src': ["'self'", "'unsafe-inline'"],
         'style-src': ["'self'", "'unsafe-inline'"],
         'img-src': ["'self'", 'data:', 'blob:', basemapOrigin()],
-        'frame-src': ["'self'", 'https://www.loom.com'],
+        'frame-src': [
+          "'self'",
+          'https://www.loom.com',
+          'https://player.vimeo.com',
+          'https://supercut.ai',
+        ],
         'connect-src': [
           "'self'",
           'https://appsignal-endpoint.net',
