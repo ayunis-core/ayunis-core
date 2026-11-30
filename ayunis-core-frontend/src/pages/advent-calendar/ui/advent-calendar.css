@@ -1,198 +1,1567 @@
-.advent-calendar-scene {
-  --advent-snow: color-mix(in oklab, var(--brand) 45%, var(--background));
+:is(.advent-calendar, .advent-door-card) {
+  --advent-accent: var(--brand);
+  --advent-accent-light: color-mix(in oklab, var(--brand) 72%, white);
+  --advent-accent-deep: color-mix(in oklab, var(--brand) 78%, black);
+  --advent-accent-soft: color-mix(in oklab, var(--brand) 9%, var(--background));
+  --advent-glass: color-mix(in oklab, var(--background) 70%, transparent);
+  --advent-hairline: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --advent-snow: color-mix(in oklab, var(--brand) 30%, var(--background));
+  --advent-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --advent-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --advent-warm: #f3c969;
 }
 
-.dark .advent-calendar-scene {
-  --advent-snow: oklch(0.97 0 0);
+:is(.dark .advent-calendar, .dark .advent-door-card) {
+  --advent-accent-soft: color-mix(
+    in oklab,
+    var(--brand) 16%,
+    var(--background)
+  );
+  --advent-glass: color-mix(in oklab, var(--background) 55%, transparent);
+  --advent-hairline: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --advent-snow: oklch(0.96 0.01 285);
 }
 
-/* String of lights */
+:is(.advent-calendar, .advent-door-card)[data-effects='off'] *,
+:is(.advent-calendar, .advent-door-card)[data-effects='off'] *::before,
+:is(.advent-calendar, .advent-door-card)[data-effects='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
 
-.advent-calendar-bulb {
+[data-effects='off'] .advent-door__frame {
+  transform: none;
+}
+
+[data-effects='off'] .advent-foreground {
+  display: none;
+}
+
+@property --advent-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Backdrop */
+
+.advent-backdrop {
   position: absolute;
-  width: 8px;
-  height: 12px;
-  margin-top: 2px;
-  margin-left: -4px;
-  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-  background: var(--bulb);
-  box-shadow: 0 0 8px 1px color-mix(in oklab, var(--bulb) 75%, transparent);
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: advent-fade 1.8s var(--advent-ease) both;
 }
 
-.advent-calendar-bulb::before {
-  content: '';
+.advent-backdrop__wash {
   position: absolute;
-  top: -3px;
-  left: 1.5px;
-  width: 5px;
-  height: 4px;
-  border-radius: 1px;
-  background: var(--muted-foreground);
+  inset: 0;
+  background: radial-gradient(
+    90% 45% at 50% 110%,
+    color-mix(in oklab, var(--advent-accent) 7%, transparent),
+    transparent 75%
+  );
 }
 
-.advent-calendar-bulb:nth-of-type(4n + 1) {
-  --bulb: var(--destructive);
+.advent-bottom-fade {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 4.5rem;
+  background: linear-gradient(to bottom, transparent, var(--background));
+  pointer-events: none;
 }
 
-.advent-calendar-bulb:nth-of-type(4n + 2) {
-  --bulb: var(--warning);
-}
-
-.advent-calendar-bulb:nth-of-type(4n + 3) {
-  --bulb: var(--chart-2);
-}
-
-.advent-calendar-bulb:nth-of-type(4n + 4) {
-  --bulb: var(--brand);
-}
-
-.advent-calendar-scene[data-effects='on'] .advent-calendar-bulb {
-  animation: advent-calendar-twinkle ease-in-out infinite alternate;
-}
-
-/* Snow: each column falls the height of the scene, its flake sways. */
-
-.advent-calendar-snowfall {
+.advent-snowfall {
   position: absolute;
   top: 0;
   bottom: 0;
-  animation: advent-calendar-snowfall linear infinite;
+  animation: advent-snowfall linear infinite;
   will-change: transform, opacity;
 }
 
-.advent-calendar-flake {
+.advent-flake {
   display: block;
   border-radius: 9999px;
   background: var(--advent-snow);
-  box-shadow: 0 0 3px var(--advent-snow);
-  animation: advent-calendar-sway ease-in-out infinite alternate;
+  filter: blur(0.3px);
+  animation: advent-sway ease-in-out infinite alternate;
 }
 
-/* Doors */
-
-.advent-calendar-door {
-  perspective: 700px;
-}
-
-.advent-calendar-door:hover,
-.advent-calendar-door:focus-visible {
-  z-index: 1;
-}
-
-.advent-calendar-door__leaf {
-  transform-origin: left center;
-  backface-visibility: hidden;
-}
-
-.advent-calendar-door__leaf::before {
-  content: '';
+.advent-snow-front {
   position: absolute;
-  inset: 6%;
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) - 4px);
-  pointer-events: none;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.7;
 }
 
-.advent-calendar-door__knob {
-  position: absolute;
-  top: 50%;
-  right: 13%;
-  width: 7px;
-  height: 7px;
-  margin-top: -3.5px;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle at 35% 35%,
-    color-mix(in oklab, var(--warning) 35%, white),
-    var(--warning) 55%,
-    color-mix(in oklab, var(--warning) 55%, black)
+.advent-snow-front .advent-flake {
+  background: white;
+  box-shadow: 0 0 4px
+    color-mix(in oklab, var(--advent-accent-light) 70%, transparent);
+}
+
+/* Hero */
+
+.advent-hero__title {
+  position: relative;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+
+.advent-hero__line {
+  display: block;
+  animation: advent-rise 1.1s var(--advent-ease)
+    calc(var(--intro-delay, 0s) + 120ms) both;
+}
+
+.advent-hero__subline {
+  color: var(--muted-foreground);
+  animation-delay: calc(var(--intro-delay, 0s) + 240ms);
+}
+
+.advent-hero__intro {
+  animation: advent-rise 1.1s var(--advent-ease)
+    calc(var(--intro-delay, 0s) + 380ms) both;
+}
+
+.advent-hero__glow-word {
+  background-image: linear-gradient(
+    100deg,
+    var(--advent-accent) 0%,
+    var(--advent-accent-light) 35%,
+    color-mix(in oklab, var(--advent-accent-light) 40%, white) 50%,
+    var(--advent-accent-light) 65%,
+    var(--advent-accent) 100%
   );
-  box-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: advent-shimmer 5s ease-in-out 1.4s infinite;
 }
 
-.advent-calendar-door[data-state='empty'] .advent-calendar-door__knob {
-  filter: grayscale(1);
-  opacity: 0.5;
+.advent-hero__candles {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.06em;
+  margin-left: 0.16em;
+  vertical-align: -0.02em;
 }
 
-.advent-calendar-door__inside {
+.advent-hero__candle {
+  display: block;
+  width: 0.36em;
+  height: 0.6em;
+  overflow: visible;
+  color: color-mix(in oklab, var(--advent-accent-light) 45%, transparent);
+}
+
+.advent-hero__candle[data-lit='true'] {
+  color: var(--advent-accent-light);
+}
+
+.advent-hero__candle[data-lit='true']
+  :is(.advent-hero__flame, .advent-hero__halo) {
+  animation-delay: calc(1s + var(--i) * 0.25s), calc(var(--i) * -0.4s);
+}
+
+.advent-hero__flame {
+  fill: var(--advent-warm);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation:
+    advent-sparkle-in 0.7s var(--advent-spring) both,
+    advent-flicker 1.3s ease-in-out infinite alternate;
+}
+
+.advent-hero__halo {
+  fill: color-mix(in oklab, var(--advent-warm) 45%, transparent);
+  filter: blur(3px);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    advent-fade 0.9s ease both,
+    advent-halo-breathe 2.2s ease-in-out infinite alternate;
+}
+
+/* Board */
+
+.advent-board-frame {
+  container: advent-board / inline-size;
+}
+
+.advent-board {
+  --cols: 3;
+  --gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  grid-auto-flow: row dense;
+  gap: var(--gap);
+}
+
+.advent-door[data-day='7'] {
+  grid-column: span 2;
+}
+
+.advent-door[data-day='24'] {
+  grid-column: 1 / -1;
+  grid-row: 9;
+}
+
+@container advent-board (width >= 34rem) {
+  .advent-board {
+    --cols: 6;
+    --gap: 14px;
+  }
+
+  .advent-door:is([data-day='4'], [data-day='6']) {
+    grid-row: span 2;
+  }
+
+  .advent-door[data-day='24'] {
+    grid-column: 5 / span 2;
+    grid-row: 4 / span 2;
+  }
+}
+
+/* Door */
+
+.advent-door {
+  position: relative;
+  container-type: size;
+  border-radius: 22px;
+  perspective: 1000px;
+  outline: none;
+  cursor: pointer;
+  animation: advent-door-in 1s var(--advent-ease) both;
+  animation-delay: calc(var(--intro-delay, 0s) + 380ms + var(--i) * 30ms);
+}
+
+.advent-door:disabled {
+  cursor: default;
+}
+
+.advent-door[data-opening='true'] {
+  z-index: 4;
+}
+
+.advent-door__frame {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 1.1s var(--advent-ease),
+    translate 0.9s var(--advent-ease);
+}
+
+.advent-door:focus-visible .advent-door__frame {
+  box-shadow: 0 0 0 3px
+    color-mix(in oklab, var(--advent-accent) 40%, transparent);
+}
+
+.advent-door__inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--advent-accent);
   background:
     radial-gradient(
-      circle at 75% 50%,
-      color-mix(in oklab, var(--warning) 40%, transparent),
-      transparent 65%
+      circle at 50% 40%,
+      color-mix(in oklab, var(--background) 80%, transparent),
+      transparent 70%
     ),
-    var(--muted);
+    var(--advent-accent-soft);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--advent-accent) 14%, transparent),
+    inset 0 6px 18px color-mix(in oklab, var(--advent-accent) 10%, transparent);
 }
 
-.advent-calendar-door[data-state='opened'] .advent-calendar-door__leaf {
-  transform: rotateY(-48deg);
+.advent-door__motif {
+  position: relative;
+  width: 40cqmin;
+  height: 40cqmin;
+  transition: transform 0.6s var(--advent-spring);
 }
 
-.advent-calendar-scene[data-effects='on'] .advent-calendar-door__leaf {
+.advent-door__motif * {
+  stroke-width: 1.6px;
+  vector-effect: non-scaling-stroke;
+}
+
+.advent-door__leaf {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(12px, 11cqmin);
+  overflow: hidden;
+  border-radius: inherit;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  background: var(--advent-glass);
+  box-shadow:
+    inset 0 0 0 1px var(--advent-hairline),
+    0 1px 2px rgb(20 16 60 / 0.04),
+    0 10px 30px -18px rgb(20 16 60 / 0.25);
+  backdrop-filter: blur(20px) saturate(1.4);
   transition:
-    transform 450ms cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 450ms ease;
+    transform 1.1s var(--advent-ease),
+    box-shadow 0.8s var(--advent-ease),
+    opacity 0.4s ease;
 }
 
-.advent-calendar-scene[data-effects='on']
-  .advent-calendar-door[data-state='openable']:is(:hover, :focus-visible)
-  .advent-calendar-door__leaf {
-  transform: rotateY(-32deg);
-  box-shadow: 8px 4px 16px -8px rgb(0 0 0 / 0.45);
+.advent-door__number {
+  font-size: 34cqmin;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
 }
 
-.advent-calendar-scene[data-effects='on']
-  .advent-calendar-door[data-state='opened']:is(:hover, :focus-visible)
-  .advent-calendar-door__leaf {
-  transform: rotateY(-60deg);
+.advent-door__meta {
+  position: relative;
+  z-index: 2;
+  min-height: 1.2em;
+  font-size: clamp(10px, 9cqmin, 13px);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.advent-calendar-scene[data-effects='on']
-  .advent-calendar-door[data-today='true']::before {
+.advent-door__dot {
+  position: absolute;
+  top: max(14px, 13cqmin);
+  right: max(14px, 13cqmin);
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--advent-accent);
+  box-shadow: 0 0 0 4px
+    color-mix(in oklab, var(--advent-accent) 14%, transparent);
+}
+
+.advent-door:is([data-state='locked'], [data-state='empty'])
+  .advent-door__number {
+  color: color-mix(in oklab, var(--foreground) 28%, transparent);
+}
+
+.advent-door[data-state='locked'] .advent-door__meta {
+  color: var(--muted-foreground);
+}
+
+.advent-door[data-state='empty'] .advent-door__leaf {
+  background: color-mix(in oklab, var(--background) 45%, transparent);
+  box-shadow: inset 0 0 0 1px var(--advent-hairline);
+}
+
+.advent-door:hover .advent-door__leaf {
+  box-shadow:
+    inset 0 0 0 1px var(--advent-hairline),
+    0 2px 4px rgb(20 16 60 / 0.04),
+    0 22px 40px -20px rgb(20 16 60 / 0.35);
+}
+
+.advent-door[data-state='openable']:is(:hover, :focus-visible)
+  .advent-door__leaf {
+  transform: rotateY(-24deg);
+  box-shadow:
+    inset -2px 0 0 rgb(255 255 255 / 0.7),
+    14px 4px 26px -12px rgb(20 16 60 / 0.4);
+}
+
+.advent-door[data-state='openable'] .advent-door__inside,
+.advent-door[data-state='opened'] .advent-door__inside {
+  color: var(--advent-accent);
+  background:
+    radial-gradient(
+      circle at 62% 50%,
+      rgb(255 255 255 / 0.95),
+      transparent 55%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--advent-accent) 16%, var(--background)),
+      color-mix(in oklab, var(--advent-accent) 30%, var(--background))
+    );
+  box-shadow:
+    inset 16px 0 22px -12px
+      color-mix(in oklab, var(--advent-accent-deep) 35%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--advent-accent) 18%, transparent);
+}
+
+.advent-door__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3em 0.85em;
+  border-radius: 2rem;
+  font-size: clamp(10px, 8cqmin, 13px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: white;
+  background: rgb(18 18 18 / 0.12);
+  box-shadow:
+    -1px -1px 0 0 rgb(255 255 255 / 0.1),
+    1px 1px 0 0 rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(5px);
+}
+
+.advent-door:not([data-next='true']) .advent-door__pill[data-pill='today'] {
+  background: color-mix(in oklab, var(--advent-accent) 75%, transparent);
+}
+
+.advent-door[data-opening='true'] .advent-door__frame {
+  animation: advent-press 1.5s var(--advent-ease) both;
+}
+
+.advent-door[data-opening='true'] .advent-door__leaf {
+  animation: advent-swing 1.15s var(--advent-ease) 0.2s both;
+}
+
+.advent-door[data-opening='true'] .advent-door__motif {
+  animation: advent-motif-pop 0.9s var(--advent-spring) 0.55s both;
+}
+
+.advent-door__pill:is([data-pill='catchUp'], [data-pill='tomorrow']) {
+  font-weight: 500;
+  color: var(--advent-accent);
+  background: color-mix(in oklab, var(--advent-accent) 12%, var(--background));
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.advent-door[data-tomorrow='true'] .advent-door__leaf::after {
   content: '';
   position: absolute;
-  inset: -4px;
-  border-radius: calc(var(--radius) + 4px);
-  box-shadow: 0 0 20px 4px color-mix(in oklab, var(--brand) 60%, transparent);
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in oklab, var(--advent-accent) 45%, transparent);
   pointer-events: none;
-  animation: advent-calendar-glow 2.4s ease-in-out infinite alternate;
+  animation: advent-glow 3.2s ease-in-out infinite alternate;
 }
 
-/* Candle flames on the wreath */
+.advent-door[data-state='locked'] .advent-door__leaf,
+.advent-door[data-state='locked']:hover .advent-door__leaf {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--advent-accent) 11%, var(--background)),
+    color-mix(in oklab, var(--advent-accent) 22%, var(--background))
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--advent-accent) 22%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 10px 26px -18px color-mix(in oklab, var(--advent-accent) 45%, transparent);
+}
 
-.advent-calendar-flame {
+.advent-door[data-state='locked'] .advent-door__number {
+  font-weight: 500;
+  color: var(--advent-accent);
+}
+
+.dark .advent-door[data-state='locked'] .advent-door__leaf {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--advent-accent) 16%, var(--background)),
+    color-mix(in oklab, var(--advent-accent) 26%, var(--background))
+  );
+}
+
+.advent-door[data-missed='true'] .advent-door__leaf {
+  background: color-mix(in oklab, var(--advent-accent) 5%, var(--background));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--advent-accent) 12%, transparent);
+}
+
+.advent-door[data-missed='true'] .advent-door__number {
+  color: color-mix(in oklab, var(--advent-accent) 38%, transparent);
+}
+
+/* Opened door */
+
+.advent-door[data-state='opened'] .advent-door__inside {
+  display: grid;
+}
+
+.advent-door[data-state='opened'] .advent-door__leaf {
+  opacity: 1;
+  transform: rotateY(var(--ajar, -20deg));
+  box-shadow:
+    inset -2px 0 0 rgb(255 255 255 / 0.7),
+    12px 4px 24px -12px rgb(20 16 60 / 0.35);
+  transition: transform 1.1s var(--advent-ease);
+}
+
+.advent-door[data-state='opened']:is(:hover, :focus-visible)
+  .advent-door__leaf {
+  transform: rotateY(var(--ajar-hover, -34deg));
+}
+
+.advent-door:is([data-day='7'], [data-day='24']) {
+  --ajar: -11deg;
+  --ajar-hover: -20deg;
+}
+
+.advent-door[data-state='opened'] .advent-door__number {
+  color: color-mix(in oklab, var(--advent-accent) 60%, transparent);
+}
+
+/* Decor: baubles and lights */
+
+.advent-bauble {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  pointer-events: none;
+  animation: advent-bauble-sway 5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+.advent-bauble__string {
+  width: 1px;
+  height: var(--drop);
+  background: color-mix(in oklab, var(--foreground) 25%, transparent);
+}
+
+.advent-bauble__cap {
+  width: 5cqmin;
+  height: 3cqmin;
+  border-radius: 1cqmin 1cqmin 0 0;
+  background: color-mix(in oklab, var(--advent-warm) 80%, black);
+}
+
+.advent-bauble__ball {
+  --tone: var(--advent-accent);
+  width: 15cqmin;
+  height: 15cqmin;
+  margin-top: -0.5cqmin;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.7), transparent 32%),
+    radial-gradient(
+      circle at 50% 50%,
+      var(--tone),
+      color-mix(in oklab, var(--tone) 70%, black)
+    );
+  box-shadow: 0 3cqmin 5cqmin -2cqmin
+    color-mix(in oklab, var(--tone) 60%, transparent);
+}
+
+.advent-bauble[data-tone='light'] .advent-bauble__ball {
+  --tone: color-mix(in oklab, var(--advent-accent) 55%, #6f9bff);
+}
+
+.advent-bauble[data-tone='warm'] .advent-bauble__ball {
+  --tone: var(--advent-warm);
+}
+
+.advent-bauble[data-tone='blush'] .advent-bauble__ball {
+  --tone: #e8789c;
+}
+
+.advent-board-frame {
+  position: relative;
+}
+
+/* Decor */
+
+.advent-sky-star {
+  position: absolute;
+  color: color-mix(in oklab, var(--advent-accent) 35%, transparent);
+  animation: advent-sparkle-twinkle 4s ease-in-out infinite alternate;
+}
+
+.advent-sky-star:nth-child(4n) {
+  color: color-mix(in oklab, var(--advent-warm) 70%, transparent);
+}
+
+.advent-trees {
+  position: absolute;
+  bottom: 0;
+  width: min(220px, 28%);
+  height: auto;
+  fill: color-mix(in oklab, var(--advent-accent) 16%, transparent);
+}
+
+.advent-trees.is-left {
+  left: 1.5rem;
+}
+
+.advent-trees.is-right {
+  right: 1.5rem;
+}
+
+.advent-trees:is(.is-back-left, .is-back-right) {
+  width: min(380px, 36%);
+  fill: color-mix(in oklab, var(--advent-accent) 9%, transparent);
+}
+
+.advent-trees.is-back-left {
+  left: -2rem;
+}
+
+.advent-trees.is-back-right {
+  right: -2rem;
+}
+
+.advent-door[data-state='opened'] .advent-door__frame,
+.advent-door[data-state='opened']:hover .advent-door__frame,
+.advent-door:disabled .advent-door__frame,
+.advent-door:disabled:hover .advent-door__frame {
+  transform: none;
+  translate: none;
+  transition: none;
+}
+
+.advent-door[data-state='opened'] .advent-door__motif {
+  animation: none;
+  transition: none;
+}
+
+.advent-door[data-state='opened']:hover .advent-door__motif {
+  transform: none;
+}
+
+.advent-door:disabled:hover .advent-door__leaf {
+  box-shadow:
+    inset 0 0 0 1px var(--advent-hairline),
+    0 1px 2px rgb(20 16 60 / 0.04),
+    0 10px 30px -18px rgb(20 16 60 / 0.25);
+}
+
+.advent-door[data-state='empty']:hover .advent-door__leaf {
+  box-shadow: inset 0 0 0 1px var(--advent-hairline);
+}
+
+.advent-foreground {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.advent-peeker {
+  position: absolute;
+  left: calc(var(--x) - 16cqmin);
+  bottom: -15cqmin;
+  z-index: -1;
+  width: 32cqmin;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.advent-door[data-day='4'] .advent-peeker {
+  left: auto;
+  right: -10%;
+  bottom: -7cqmin;
+  width: 84cqmin;
+}
+
+.advent-door[data-day='6'] .advent-peeker {
+  bottom: -24cqmin;
+  width: 62cqmin;
+}
+
+.advent-door[data-day='6'] .advent-peeker-bubble {
+  bottom: 42cqmin;
+}
+
+.advent-peeker[data-move='walk-ltr'] {
+  animation: advent-walk-ltr 16s linear infinite;
+}
+
+.advent-peeker__appear {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
-.advent-calendar-scene[data-effects='on'] .advent-calendar-flame {
-  animation: advent-calendar-flicker 1.4s ease-in-out infinite alternate;
+.advent-peeker[data-hover-peek='true'] .advent-peeker__appear {
+  transform: translateY(115%);
+  transition: transform 0.6s var(--advent-spring);
 }
 
-.advent-calendar-scene[data-effects='on']
-  .advent-calendar-candle:nth-of-type(even)
-  .advent-calendar-flame {
-  animation-duration: 1.1s;
-  animation-delay: -0.4s;
+.advent-door:hover
+  .advent-peeker[data-hover-peek='true']
+  .advent-peeker__appear {
+  transform: translateY(0);
+  transition-delay: 0.1s;
 }
 
-@keyframes advent-calendar-twinkle {
+.advent-peeker[data-peek-loop='true'] .advent-peeker__appear {
+  animation: advent-peek-up 6.5s var(--advent-ease) infinite;
+  animation-delay: -2s;
+}
+
+.advent-peeker[data-kind='gingerbread'] .advent-peeker__bob {
+  animation: advent-ginger-lean 4.8s ease-in-out infinite;
+}
+
+.advent-peeker__arm {
+  transform-box: view-box;
+  transform-origin: 29px 34px;
+  animation: advent-ginger-wave 4.8s ease-in-out infinite;
+}
+
+.advent-peeker__bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.7s var(--advent-spring);
+}
+
+.advent-peeker[data-move^='walk'] .advent-peeker__bob {
+  animation: advent-hop 0.42s ease-in-out infinite alternate;
+}
+
+.advent-peeker__ear.is-left {
+  transform-origin: right center;
+  rotate: -25deg;
+}
+
+.advent-peeker__ear.is-right {
+  transform-origin: left center;
+  rotate: 25deg;
+}
+
+.advent-peeker__wing.is-left {
+  transform-origin: 80% 15%;
+  rotate: 20deg;
+}
+
+.advent-peeker__wing.is-right {
+  transform-origin: 20% 15%;
+  rotate: -20deg;
+}
+
+.advent-peeker__hat {
+  transform-origin: 50% 100%;
+}
+
+.advent-peeker[data-still='false'] .advent-peeker__eyes {
+  animation: advent-blink 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+.advent-peeker__snow {
+  fill: white;
+  stroke: color-mix(in oklab, var(--advent-accent) 35%, transparent);
+  stroke-width: 1;
+}
+
+.advent-peeker-bubble {
+  position: absolute;
+  bottom: 21cqmin;
+  left: max(6%, calc(var(--x) - 30cqmin));
+  z-index: 1;
+  padding: 0.25em 0.6em;
+  border-radius: 9999px;
+  background: white;
+  color: var(--advent-accent);
+  font-size: clamp(9px, 8.5cqmin, 13px);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px -4px
+    color-mix(in oklab, var(--advent-accent) 45%, transparent);
+  transform-origin: 40% 100%;
+  scale: 0;
+  opacity: 0;
+  animation: advent-bubble 18s var(--advent-spring) infinite;
+  animation-delay: calc(var(--i) * -1.3s);
+}
+
+.advent-peeker-bubble__word {
+  display: inline-block;
+  margin-inline-end: 0.25em;
+  animation: advent-ho 18s var(--advent-spring) infinite;
+  animation-delay: calc(var(--i) * -1.3s + var(--w) * 0.14s);
+}
+
+.advent-peeker-bubble__word:last-child {
+  margin-inline-end: 0;
+}
+
+.advent-door[data-next='true']::before {
+  --glow-strength: 42%;
+  content: '';
+  position: absolute;
+  inset: 8% -4% -6%;
+  z-index: -1;
+  border-radius: 28px;
+  background: color-mix(
+    in oklab,
+    var(--advent-accent) var(--glow-strength),
+    transparent
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  animation: advent-glow 4.5s ease-in-out infinite alternate;
+}
+
+.advent-next-sparkle {
+  position: absolute;
+  z-index: 3;
+  color: var(--advent-accent-light);
+  filter: drop-shadow(0 0 6px var(--advent-accent-light));
+  pointer-events: none;
+  animation:
+    advent-sparkle-in 0.8s var(--advent-spring) 0.5s both,
+    advent-sparkle-twinkle 1.8s ease-in-out 1.3s infinite alternate;
+}
+
+.advent-door[data-next='true'] {
+  z-index: 3;
+}
+
+.advent-door__aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: advent-fade 0.9s var(--advent-ease)
+    calc(var(--intro-delay, 0s) + 0.35s) both;
+}
+
+.advent-door[data-next='true'] .advent-door__leaf {
+  background: color-mix(in oklab, var(--advent-accent) 9%, var(--background));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--advent-accent) 22%, transparent),
+    0 14px 34px -18px color-mix(in oklab, var(--advent-accent) 55%, transparent);
+}
+
+.advent-door__aura {
+  background: linear-gradient(
+    180deg,
+    transparent 35%,
+    color-mix(in oklab, var(--advent-accent) 10%, transparent) 100%
+  );
+}
+
+.advent-door[data-next='true'] .advent-door__leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--advent-angle),
+    var(--advent-accent),
+    var(--advent-accent-light),
+    color-mix(in oklab, var(--advent-accent-light) 40%, white),
+    var(--advent-accent-light),
+    var(--advent-accent)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: advent-spin 3.6s linear infinite;
+}
+
+.advent-rising-sparkle {
+  position: absolute;
+  bottom: 30%;
+  z-index: 3;
+  color: var(--advent-accent);
+  filter: drop-shadow(0 0 5px var(--advent-accent-light));
+  pointer-events: none;
+  opacity: 0;
+  animation: advent-rise-sparkle linear infinite;
+}
+
+.advent-rising-sparkle[data-tone='light'] {
+  color: var(--advent-accent-light);
+}
+
+.advent-door__wave {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--advent-accent);
+  will-change: transform;
+}
+
+.advent-door__wave.is-1 {
+  right: -70%;
+  bottom: -78%;
+  width: 190%;
+  height: 120%;
+  opacity: 0.45;
+  filter: blur(22cqmin);
+  animation: advent-wave-one 7s ease-in-out infinite alternate;
+}
+
+.advent-door__wave.is-2 {
+  right: -48%;
+  bottom: -62%;
+  width: 150%;
+  height: 90%;
+  opacity: 0.75;
+  filter: blur(17cqmin);
+  animation: advent-wave-two 9s ease-in-out infinite alternate;
+}
+
+.advent-door__wave.is-3 {
+  right: -34%;
+  bottom: -52%;
+  width: 130%;
+  height: 62%;
+  opacity: 0.9;
+  filter: blur(12cqmin);
+  animation: advent-wave-three 11s ease-in-out infinite alternate;
+}
+
+.advent-door[data-next='true'] .advent-door__number {
+  color: var(--advent-accent-deep);
+}
+
+.advent-door:is([data-state='locked'], [data-state='empty']) .advent-door__leaf,
+.advent-door:disabled:hover .advent-door__leaf {
+  box-shadow:
+    inset 0 0 0 1px var(--advent-hairline),
+    0 8px 24px -18px rgb(20 16 60 / 0.12);
+}
+
+/* Small door trims */
+
+.advent-trim {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.advent-trim:not([data-trim='holly']) {
+  --pattern: color-mix(in oklab, var(--advent-accent) 30%, transparent);
+  --tile: 12cqmin;
+  --fade-at: 100% 100%;
+  background: var(--pattern);
+  mask-image:
+    radial-gradient(120% 100% at var(--fade-at), black 20%, transparent 75%),
+    var(--motif);
+  mask-size:
+    100% 100%,
+    var(--tile) var(--tile);
+  mask-composite: intersect;
+}
+
+.advent-trim[data-size='sm'] {
+  --tile: 9cqmin;
+}
+
+.advent-trim[data-size='lg'] {
+  --tile: 16cqmin;
+}
+
+.advent-trim[data-corner='bl'] {
+  --fade-at: 0% 100%;
+}
+
+.advent-trim[data-corner='bottom'] {
+  --fade-at: 50% 120%;
+}
+
+.advent-trim[data-trim='stars'] {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate(0 0) scale(1)'%3E%3Cpath d='M12 4c.4 4.4 3.2 7.2 7.6 7.6-4.4.4-7.2 3.2-7.6 7.6-.4-4.4-3.2-7.2-7.6-7.6 4.4-.4 7.2-3.2 7.6-7.6Z'/%3E%3C/g%3E%3Cg transform='translate(30 28) scale(0.55)'%3E%3Cpath d='M12 4c.4 4.4 3.2 7.2 7.6 7.6-4.4.4-7.2 3.2-7.6 7.6-.4-4.4-3.2-7.2-7.6-7.6 4.4-.4 7.2-3.2 7.6-7.6Z'/%3E%3C/g%3E%3Ccircle cx='38' cy='8' r='1.2'/%3E%3C/svg%3E");
+}
+
+.advent-trim[data-trim='snowflakes'] {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate(0 0) scale(1)'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7M10.2 6.6 12 8l1.8-1.4M10.2 17.4 12 16l1.8 1.4'/%3E%3C/g%3E%3Cg transform='translate(27 26) scale(0.65)'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7M10.2 6.6 12 8l1.8-1.4M10.2 17.4 12 16l1.8 1.4'/%3E%3C/g%3E%3Ccircle cx='40' cy='10' r='1.3'/%3E%3Ccircle cx='8' cy='38' r='1'/%3E%3C/svg%3E");
+}
+
+.advent-trim[data-trim='trees'] {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate(0 0) scale(1)'%3E%3Cpath d='M12 3.5l4.2 5.2h-2.1l3.2 4.2h-2.4l3.6 4.6H5.5l3.6-4.6H6.7l3.2-4.2H7.8z'/%3E%3Cpath d='M11 17.5h2v2.6h-2z'/%3E%3C/g%3E%3Cg transform='translate(28 25) scale(0.7)'%3E%3Cpath d='M12 3.5l4.2 5.2h-2.1l3.2 4.2h-2.4l3.6 4.6H5.5l3.6-4.6H6.7l3.2-4.2H7.8z'/%3E%3Cpath d='M11 17.5h2v2.6h-2z'/%3E%3C/g%3E%3Cg transform='translate(32 2) scale(0.45)'%3E%3Cpath d='M12 4c.4 4.4 3.2 7.2 7.6 7.6-4.4.4-7.2 3.2-7.6 7.6-.4-4.4-3.2-7.2-7.6-7.6 4.4-.4 7.2-3.2 7.6-7.6Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.advent-trim[data-trim='snow'] {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='7' cy='9' r='2.4'/%3E%3Ccircle cx='28' cy='5' r='1.3'/%3E%3Ccircle cx='19' cy='22' r='1.7'/%3E%3Ccircle cx='41' cy='19' r='2.2'/%3E%3Ccircle cx='9' cy='37' r='1.3'/%3E%3Ccircle cx='33' cy='38' r='2.6'/%3E%3Ccircle cx='24' cy='44' r='1'/%3E%3C/svg%3E");
+}
+
+.advent-trim[data-trim='mixed'] {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate(0 0) scale(0.85)'%3E%3Cpath d='M12 4c.4 4.4 3.2 7.2 7.6 7.6-4.4.4-7.2 3.2-7.6 7.6-.4-4.4-3.2-7.2-7.6-7.6 4.4-.4 7.2-3.2 7.6-7.6Z'/%3E%3C/g%3E%3Cg transform='translate(25 2) scale(0.7)'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7M10.2 6.6 12 8l1.8-1.4M10.2 17.4 12 16l1.8 1.4'/%3E%3C/g%3E%3Cg transform='translate(4 25) scale(0.75)'%3E%3Cpath d='M12 3.5l4.2 5.2h-2.1l3.2 4.2h-2.4l3.6 4.6H5.5l3.6-4.6H6.7l3.2-4.2H7.8z'/%3E%3Cpath d='M11 17.5h2v2.6h-2z'/%3E%3C/g%3E%3Cg transform='translate(29 29) scale(0.5)'%3E%3Cpath d='M12 4c.4 4.4 3.2 7.2 7.6 7.6-4.4.4-7.2 3.2-7.6 7.6-.4-4.4-3.2-7.2-7.6-7.6 4.4-.4 7.2-3.2 7.6-7.6Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.advent-trim__holly {
+  position: absolute;
+  right: 8cqmin;
+  bottom: 8cqmin;
+  width: 30cqmin;
+  height: auto;
+  rotate: -12deg;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.12));
+}
+
+/* Door 24: a wrapped present */
+
+.advent-board .advent-door[data-day='24'] .advent-door__leaf,
+.advent-board
+  .advent-door[data-day='24']:is(:hover, :focus-visible)
+  .advent-door__leaf {
+  transform: none;
+  --ribbon: color-mix(in oklab, var(--advent-warm) 92%, white);
+  --ribbon-shade: color-mix(in oklab, var(--advent-warm) 80%, black);
+  color: white;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(64% - 5.5cqmin),
+      var(--ribbon-shade) calc(64% - 5.5cqmin),
+      var(--ribbon) calc(64% - 3.5cqmin),
+      var(--ribbon) calc(64% + 3.5cqmin),
+      var(--ribbon-shade) calc(64% + 5.5cqmin),
+      transparent calc(64% + 5.5cqmin)
+    ),
+    linear-gradient(
+      180deg,
+      transparent calc(42% - 5.5cqmin),
+      var(--ribbon-shade) calc(42% - 5.5cqmin),
+      var(--ribbon) calc(42% - 3.5cqmin),
+      var(--ribbon) calc(42% + 3.5cqmin),
+      var(--ribbon-shade) calc(42% + 5.5cqmin),
+      transparent calc(42% + 5.5cqmin)
+    ),
+    radial-gradient(
+        circle,
+        rgb(255 255 255 / 0.28) 0.3cqmin,
+        transparent 0.42cqmin
+      )
+      0 0 / 3.6cqmin 3.6cqmin,
+    linear-gradient(
+      150deg,
+      var(--advent-accent-light),
+      var(--advent-accent) 55%,
+      var(--advent-accent-deep)
+    );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 20px 44px -20px color-mix(in oklab, var(--advent-accent) 80%, transparent);
+}
+
+.advent-board .advent-door[data-day='24'] .advent-door__number,
+.advent-board .advent-door[data-day='24'] .advent-door__meta {
+  color: white;
+}
+
+.advent-gift-bow {
+  position: absolute;
+  top: 42%;
+  left: 64%;
+  width: 40cqmin;
+  height: auto;
+  translate: -50% -78%;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.18));
+}
+
+.advent-gift-bow__loop,
+.advent-gift-bow__tail {
+  fill: color-mix(in oklab, var(--advent-warm) 92%, white);
+  stroke: color-mix(in oklab, var(--advent-warm) 75%, black);
+  stroke-width: 0.8;
+}
+
+.advent-gift-bow__knot {
+  fill: color-mix(in oklab, var(--advent-warm) 82%, black);
+}
+
+/* Sleigh intro */
+
+.advent-calendar[data-intro='true'] {
+  --intro-delay: 1.3s;
+}
+
+.advent-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.advent-sleigh {
+  position: absolute;
+  top: 52%;
+  left: -50%;
+  width: min(460px, 55%);
+  animation: advent-sleigh-fly 4.2s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+.advent-sleigh__art {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 58 / 30;
+  overflow: visible;
+  filter: drop-shadow(0 10px 18px rgb(20 16 60 / 0.16));
+  animation: advent-sleigh-bob 1.4s ease-in-out infinite alternate;
+}
+
+.advent-sleigh__trail {
+  position: absolute;
+  top: 62%;
+  left: 2%;
+  width: 4px;
+  height: 22%;
+}
+
+.advent-sleigh__spark {
+  position: absolute;
+  left: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 0 6px 1px var(--advent-accent-light);
+  opacity: 0;
+  animation: advent-sleigh-dust ease-out infinite;
+}
+
+/* Door card */
+
+.advent-door-card {
+  --from-x: 0px;
+  --from-y: 0px;
+  --from-scale: 0.3;
+}
+
+[data-slot='dialog-overlay']:has(+ .advent-door-card) {
+  background: oklch(0.22 0.04 285 / 0.32);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.advent-door-card[data-effects='on'][data-state='open'] {
+  animation: advent-card-in 0.9s var(--advent-ease) both;
+}
+
+.advent-door-card[data-effects='on'][data-state='closed'] {
+  animation: advent-card-out 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.advent-door-card > [data-slot='dialog-close'] {
+  z-index: 2;
+  color: white;
+}
+
+.advent-door-card__hero {
+  position: relative;
+  overflow: hidden;
+  padding: 1.75rem 1.75rem 2rem;
+  color: white;
+  background: linear-gradient(
+    160deg,
+    var(--advent-accent-light),
+    var(--advent-accent) 55%,
+    var(--advent-accent-deep)
+  );
+}
+
+.advent-door-card__hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    70% 90% at 90% 0%,
+    rgb(255 255 255 / 0.18),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.advent-door-card__day {
+  position: absolute;
+  right: 0.12em;
+  bottom: -0.2em;
+  font-size: 10rem;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.42);
+  animation: advent-day-in 1.2s var(--advent-ease) 0.3s both;
+}
+
+.advent-door-card__star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 0 6px white;
+  animation: advent-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+.advent-door-card__motif {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  animation: advent-motif-pop 0.9s var(--advent-spring) 0.4s both;
+}
+
+.advent-door-card__motif svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.advent-door-card__motif svg * {
+  stroke-width: 1.6px;
+  vector-effect: non-scaling-stroke;
+}
+
+.advent-door-card__heading {
+  position: relative;
+  z-index: 1;
+  max-width: 78%;
+  animation: advent-rise 0.9s var(--advent-ease) 0.35s both;
+}
+
+.advent-door-card__kicker {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.advent-door-card__title {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.advent-door-card__body > * {
+  animation: advent-rise 0.8s var(--advent-ease) both;
+}
+
+.advent-door-card__body > :nth-child(1) {
+  animation-delay: 0.45s;
+}
+
+.advent-door-card__body > :nth-child(2) {
+  animation-delay: 0.53s;
+}
+
+.advent-door-card__body > :nth-child(3) {
+  animation-delay: 0.61s;
+}
+
+.advent-door-card__body > :nth-child(4) {
+  animation-delay: 0.69s;
+}
+
+/* Keyframes */
+
+@keyframes advent-sleigh-fly {
+  0% {
+    top: 52%;
+    left: -50%;
+    rotate: -4deg;
+  }
+  35% {
+    top: 30%;
+    rotate: -9deg;
+  }
+  70% {
+    top: 10%;
+    rotate: -8deg;
+  }
+  100% {
+    top: -14%;
+    left: 110%;
+    rotate: -6deg;
+  }
+}
+
+@keyframes advent-sleigh-bob {
   from {
+    translate: 0 -3px;
+  }
+  to {
+    translate: 0 3px;
+  }
+}
+
+@keyframes advent-sleigh-dust {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-140px, 18px) scale(0.3);
+  }
+}
+
+@keyframes advent-rise-sparkle {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -110cqmin) scale(1) rotate(160deg);
+  }
+}
+
+@keyframes advent-bauble-sway {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+
+@keyframes advent-wave-one {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, -3%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-4%, 2%, 0) scale(0.96);
+  }
+}
+
+@keyframes advent-wave-two {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-7%, -2%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(4%, 3%, 0) scale(1.02);
+  }
+}
+
+@keyframes advent-wave-three {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  50% {
+    transform: translate3d(-12%, -4%, 0) scale(1.06, 1.04);
+  }
+  100% {
+    transform: translate3d(-6%, 2%, 0) scale(0.98, 1);
+  }
+}
+
+@keyframes advent-card-in {
+  0% {
+    opacity: 0;
+    filter: blur(6px) brightness(1.3);
+    transform: perspective(1400px) translate(var(--from-x), var(--from-y))
+      scale(var(--from-scale)) rotateX(16deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    filter: blur(0) brightness(1);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: perspective(1400px) translate(0, 0) scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes advent-card-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: perspective(1400px) translate(var(--from-x), var(--from-y))
+      scale(var(--from-scale)) rotateX(10deg);
+  }
+}
+
+@keyframes advent-walk-ltr {
+  0% {
+    left: -40%;
+  }
+  34%,
+  100% {
+    left: 110%;
+  }
+}
+
+@keyframes advent-hop {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-7%) rotate(3deg);
+  }
+}
+
+@keyframes advent-bubble {
+  0%,
+  80% {
+    scale: 0;
+    opacity: 0;
+  }
+
+  83% {
+    scale: 1.08;
+    opacity: 1;
+  }
+
+  85%,
+  96% {
+    scale: 1;
+    opacity: 1;
+  }
+
+  99%,
+  100% {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+@keyframes advent-shimmer {
+  0%,
+  45% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes advent-flicker {
+  0% {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  50% {
+    transform: scale(0.9, 1.1) rotate(2deg);
+  }
+  100% {
+    transform: scale(1.06, 0.94) rotate(-1deg);
+  }
+}
+
+@keyframes advent-halo-breathe {
+  from {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes advent-blink {
+  0%,
+  92%,
+  100% {
+    scale: 1 1;
+  }
+  95% {
+    scale: 1 0.1;
+  }
+}
+
+@keyframes advent-sparkle-in {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-90deg);
+  }
+}
+
+@keyframes advent-sparkle-twinkle {
+  from {
+    scale: 1;
     opacity: 1;
   }
   to {
-    opacity: 0.35;
+    scale: 0.7;
+    opacity: 0.45;
   }
 }
 
-@keyframes advent-calendar-snowfall {
+@keyframes advent-spin {
+  to {
+    --advent-angle: 360deg;
+  }
+}
+
+@keyframes advent-glow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+@keyframes advent-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes advent-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(8px);
+  }
+}
+
+@keyframes advent-door-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    filter: blur(10px);
+  }
+}
+
+@keyframes advent-snowfall {
   0% {
     opacity: 0;
     transform: translateY(-8px);
   }
-  8%,
-  90% {
+  12%,
+  85% {
     opacity: 1;
   }
   100% {
@@ -201,32 +1570,171 @@
   }
 }
 
-@keyframes advent-calendar-sway {
+@keyframes advent-sway {
   from {
-    transform: translateX(-6px);
+    translate: -8px 0;
   }
   to {
-    transform: translateX(6px);
+    translate: 8px 0;
   }
 }
 
-@keyframes advent-calendar-glow {
+@keyframes advent-twinkle {
   from {
-    opacity: 0.35;
+    opacity: 1;
   }
   to {
+    opacity: 0.3;
+  }
+}
+
+@keyframes advent-press {
+  0% {
+    scale: 1;
+  }
+  12% {
+    scale: 0.95;
+  }
+  40%,
+  100% {
+    scale: 1.04;
+  }
+}
+
+@keyframes advent-swing {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+  65% {
+    transform: rotateY(-112deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateY(-100deg);
+    opacity: 0;
+  }
+}
+
+@keyframes advent-motif-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-14deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.14) rotate(5deg);
+  }
+  80% {
+    transform: scale(0.97) rotate(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes advent-day-in {
+  from {
+    opacity: 0;
+    transform: translateY(30%) scale(0.85);
+  }
+}
+
+@keyframes advent-peek-up {
+  0%,
+  12% {
+    transform: translateY(115%);
+  }
+
+  24% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  38% {
+    transform: translateY(0) rotate(-7deg);
+  }
+
+  52% {
+    transform: translateY(0) rotate(6deg);
+  }
+
+  64% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  76%,
+  100% {
+    transform: translateY(115%);
+  }
+}
+
+@keyframes advent-ho {
+  0%,
+  81% {
+    translate: 0 0.6em;
+    opacity: 0;
+  }
+
+  84% {
+    translate: 0 -0.35em;
+    opacity: 1;
+  }
+
+  86%,
+  89% {
+    translate: 0 0;
+  }
+
+  91% {
+    translate: 0 -0.2em;
+  }
+
+  93%,
+  100% {
+    translate: 0 0;
     opacity: 1;
   }
 }
 
-@keyframes advent-calendar-flicker {
-  0% {
-    transform: scale(1, 1);
-  }
-  50% {
-    transform: scale(0.9, 1.08) skewX(3deg);
-  }
+@keyframes advent-ginger-wave {
+  0%,
+  8%,
+  44%,
   100% {
-    transform: scale(1.05, 0.94) skewX(-3deg);
+    rotate: 0deg;
+  }
+
+  14%,
+  26%,
+  38% {
+    rotate: -28deg;
+  }
+
+  20%,
+  32% {
+    rotate: 6deg;
+  }
+}
+
+@keyframes advent-ginger-lean {
+  0%,
+  6%,
+  48%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  16%,
+  38% {
+    transform: rotate(-5deg);
+  }
+
+  62% {
+    transform: translateY(-6%);
+  }
+
+  70% {
+    transform: translateY(0);
   }
 }

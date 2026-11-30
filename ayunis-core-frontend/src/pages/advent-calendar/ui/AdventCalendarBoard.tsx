@@ -1,26 +1,26 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   AdventCalendarDoorState,
   type AdventCalendarResponseDto,
 } from '@ayunis/api-client/schemas';
-import { litCandleCount, todaysDoor } from '@/features/advent-calendar';
-import { doorDisplayState } from '@/pages/advent-calendar/model/door-display-state';
-import {
-  doorCountdown,
-  doorOpensAt,
-} from '@/pages/advent-calendar/lib/door-countdown';
+import { todaysDoor } from '@/features/advent-calendar';
+import type { AdventDoorDisplayState } from '@/pages/advent-calendar/model/door-display-state';
+import { doorOpensAt } from '@/pages/advent-calendar/lib/door-countdown';
 import { sparkleFrom } from '@/pages/advent-calendar/lib/door-sparkles';
 import { useAdventClock } from '@/pages/advent-calendar/lib/useAdventClock';
-import { AdventWreath } from './AdventWreath';
+import { boardPosition } from '@/pages/advent-calendar/lib/door-order';
 import { AdventCalendarDoor } from './AdventCalendarDoor';
-import { AdventLights } from './AdventLights';
-import { AdventSnow } from './AdventSnow';
-import './advent-calendar.css';
+
+const DOOR_SPARKLE_MS = 320;
+const CARD_MS = 1050;
+const DOOR_HANDOVER_MS = 120;
 
 interface AdventCalendarBoardProps {
   calendar: AdventCalendarResponseDto;
   receivedAt: number;
   effectsOn: boolean;
-  isOpened: (day: number) => boolean;
+  selectedDoor?: number;
+  displayState: (day: number) => AdventDoorDisplayState;
   onOpen: (day: number) => void;
   onDoorDue: () => void;
 }
@@ -29,7 +29,8 @@ export function AdventCalendarBoard({
   calendar,
   receivedAt,
   effectsOn,
-  isOpened,
+  selectedDoor,
+  displayState,
   onOpen,
   onDoorDue,
 }: Readonly<AdventCalendarBoardProps>) {
@@ -41,49 +42,68 @@ export function AdventCalendarBoard({
     lockedDays.length > 0
       ? doorOpensAt(calendarNow.getTime(), Math.min(...lockedDays))
       : null;
-  const now = useAdventClock({
+  useAdventClock({
     serverNow: calendar.now,
     receivedAt,
     nextOpening,
     onDue: onDoorDue,
   });
   const today = todaysDoor(calendarNow);
-
-  const openDoor = (day: number, door: HTMLElement) => {
-    if (effectsOn) sparkleFrom(door);
-    onOpen(day);
-  };
+  const todayState = today === null ? undefined : displayState(today);
+  const highlightDay = todayState === 'openable' ? today : null;
+  const tomorrowDay =
+    today !== null && today < 24 && todayState !== 'openable'
+      ? today + 1
+      : null;
+  const { openingDay, openDoor } = useDoorSwing(effectsOn, onOpen);
 
   return (
-    <div
-      className="advent-calendar-scene relative isolate rounded-xl border bg-gradient-to-b from-brand/10 via-transparent to-transparent px-3 pt-12 pb-4 sm:px-6 sm:pb-6"
-      data-effects={effectsOn ? 'on' : 'off'}
-      data-testid="advent-calendar-scene"
-    >
-      <AdventLights />
-      {effectsOn && <AdventSnow />}
-      <div className="advent-calendar-board grid grid-flow-row-dense grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3">
-        <div className="col-span-2 col-start-2 row-span-2 row-start-3 flex items-center sm:col-start-3 sm:row-span-3 sm:row-start-2">
-          <AdventWreath litCandles={litCandleCount(calendarNow)} />
-        </div>
-        {calendar.doors.map((door) => (
-          <AdventCalendarDoor
-            key={door.day}
-            day={door.day}
-            state={doorDisplayState(door, isOpened)}
-            isToday={door.day === today}
-            countdown={
-              door.state === AdventCalendarDoorState.locked
-                ? doorCountdown(
-                    doorOpensAt(calendarNow.getTime(), door.day),
-                    now,
-                  )
-                : null
-            }
-            onOpen={openDoor}
-          />
-        ))}
+    <div className="advent-board-frame" data-testid="advent-calendar-scene">
+      <div className="advent-board">
+        {[...calendar.doors]
+          .sort((a, b) => boardPosition(a.day) - boardPosition(b.day))
+          .map((door) => (
+            <AdventCalendarDoor
+              key={door.day}
+              day={door.day}
+              state={displayState(door.day)}
+              isToday={door.day === today}
+              isNext={door.day === highlightDay && openingDay === null}
+              isMissed={today !== null && door.day < today}
+              isTomorrow={door.day === tomorrowDay}
+              isOpening={
+                effectsOn &&
+                (door.day === openingDay || door.day === selectedDoor)
+              }
+              onOpen={openDoor}
+            />
+          ))}
       </div>
     </div>
   );
+}
+
+function useDoorSwing(effectsOn: boolean, onOpen: (day: number) => void) {
+  const [openingDay, setOpeningDay] = useState<number | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const after = (ms: number, run: () => void) => {
+    timers.current.push(setTimeout(run, ms));
+  };
+
+  const openDoor = (day: number, door: HTMLElement) => {
+    if (!effectsOn || door.dataset.state === 'opened') {
+      onOpen(day);
+      return;
+    }
+    if (openingDay !== null) return;
+    setOpeningDay(day);
+    after(DOOR_SPARKLE_MS, () => sparkleFrom(door));
+    after(CARD_MS, () => onOpen(day));
+    after(CARD_MS + DOOR_HANDOVER_MS, () => setOpeningDay(null));
+  };
+
+  return { openingDay, openDoor };
 }

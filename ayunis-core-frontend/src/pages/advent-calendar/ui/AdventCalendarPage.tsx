@@ -1,15 +1,8 @@
-import { useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { CalendarX, Eye } from 'lucide-react';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from '@ayunis/ui/components/alert';
+import { CalendarX } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
-import { Label } from '@ayunis/ui/components/label';
-import { Switch } from '@ayunis/ui/components/switch';
 import {
   Empty,
   EmptyContent,
@@ -22,14 +15,24 @@ import type { AdventCalendarResponseDto } from '@ayunis/api-client/schemas';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
+import { useMe } from '@/widgets/app-sidebar/api/useMe';
 import {
   adventSeasonYear,
+  clearAdventIntroRequest,
+  isAdventIntroRequested,
   useAdventCalendar,
   useOpenedAdventDoors,
 } from '@/features/advent-calendar';
-import { useAdventEffects } from '@/pages/advent-calendar/lib/useAdventEffects';
+import { doorDisplayState } from '@/pages/advent-calendar/model/door-display-state';
+import { useReducedMotion } from '@/pages/advent-calendar/lib/useReducedMotion';
+import { greetingName } from '@/pages/advent-calendar/lib/greeting-name';
+import { AdventBackdrop } from './AdventBackdrop';
+import { AdventForegroundSnow } from './AdventDecor';
 import { AdventCalendarBoard } from './AdventCalendarBoard';
 import { AdventCalendarDoorDialog } from './AdventCalendarDoorDialog';
+import { AdventCalendarHero } from './AdventCalendarHero';
+import { AdventSleighIntro } from './AdventSleighIntro';
+import './advent-calendar.css';
 
 interface AdventCalendarPageProps {
   door?: number;
@@ -41,7 +44,7 @@ export default function AdventCalendarPage({
   const { t } = useTranslation('advent-calendar');
   const { calendar, receivedAt, isShown, isLoading, error, refetch } =
     useAdventCalendar();
-  const { effectsOn, setEffectsOn } = useAdventEffects();
+  const effectsOn = !useReducedMotion();
 
   let content = null;
   if (calendar && isShown) {
@@ -78,40 +81,13 @@ export default function AdventCalendarPage({
   return (
     <AppLayout>
       <ContentAreaLayout
+        fullWidth
         contentHeader={
-          <ContentAreaHeader
-            breadcrumbs={[{ label: t('page.title') }]}
-            action={
-              calendar &&
-              isShown && (
-                <EffectsSwitch checked={effectsOn} onChange={setEffectsOn} />
-              )
-            }
-          />
+          <ContentAreaHeader breadcrumbs={[{ label: t('page.title') }]} />
         }
         contentArea={content}
       />
     </AppLayout>
-  );
-}
-
-interface EffectsSwitchProps {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}
-
-function EffectsSwitch({ checked, onChange }: Readonly<EffectsSwitchProps>) {
-  const { t } = useTranslation('advent-calendar');
-  return (
-    <div className="flex items-center gap-2">
-      <Switch
-        id="advent-calendar-effects"
-        checked={checked}
-        onCheckedChange={onChange}
-        data-testid="advent-calendar-effects-switch"
-      />
-      <Label htmlFor="advent-calendar-effects">{t('effects.label')}</Label>
-    </div>
   );
 }
 
@@ -130,7 +106,65 @@ function AdventCalendar({
   selectedDoor,
   onDoorDue,
 }: Readonly<AdventCalendarProps>) {
-  const { t } = useTranslation('advent-calendar');
+  const { user } = useMe();
+  const now = new Date(calendar.now);
+  const { openDoor, stateOf, selectDoor } = useDoorSelection(
+    calendar,
+    selectedDoor,
+  );
+  const { introRequested, introPlaying, finishIntro } =
+    useSleighIntro(effectsOn);
+
+  return (
+    <div
+      className="advent-calendar"
+      data-effects={effectsOn ? 'on' : 'off'}
+      data-intro={introRequested}
+      data-testid="advent-calendar"
+    >
+      {introPlaying && <AdventSleighIntro onDone={finishIntro} />}
+      <AdventBackdrop effectsOn={effectsOn} />
+      <div aria-hidden className="advent-bottom-fade" />
+      {effectsOn && <AdventForegroundSnow />}
+      <div className="relative z-[1] mx-auto flex w-full max-w-[1080px] flex-col gap-10 px-2 pt-4 pb-16 sm:px-6 lg:px-10">
+        <AdventCalendarHero now={now} firstName={greetingName(user?.name)} />
+        <AdventCalendarBoard
+          calendar={calendar}
+          receivedAt={receivedAt}
+          effectsOn={effectsOn}
+          selectedDoor={openDoor?.day}
+          displayState={stateOf}
+          onOpen={selectDoor}
+          onDoorDue={onDoorDue}
+        />
+      </div>
+      <AdventCalendarDoorDialog
+        door={
+          openDoor?.content
+            ? { day: openDoor.day, content: openDoor.content }
+            : null
+        }
+        effectsOn={effectsOn}
+        onClose={() => selectDoor(undefined)}
+      />
+    </div>
+  );
+}
+
+function useSleighIntro(effectsOn: boolean) {
+  const [introRequested] = useState(
+    () => effectsOn && isAdventIntroRequested(),
+  );
+  const [introPlaying, setIntroPlaying] = useState(introRequested);
+  useEffect(() => clearAdventIntroRequest(), []);
+  const finishIntro = useCallback(() => setIntroPlaying(false), []);
+  return { introRequested, introPlaying, finishIntro };
+}
+
+function useDoorSelection(
+  calendar: AdventCalendarResponseDto,
+  selectedDoor: number | undefined,
+) {
   const navigate = useNavigate({ from: '/advent-calendar' });
   const { isOpened, markOpened } = useOpenedAdventDoors(
     adventSeasonYear(new Date(calendar.now)),
@@ -146,36 +180,16 @@ function AdventCalendar({
     if (openDay !== undefined && remembersOpened) markOpened(openDay);
   }, [openDay, remembersOpened, markOpened]);
 
+  const doors = calendar.doors.map((door) => ({
+    day: door.day,
+    state: doorDisplayState(door, isOpened),
+  }));
+  const stateOf = (day: number) =>
+    doors.find((door) => door.day === day)?.state ?? 'locked';
   const selectDoor = (day: number | undefined) =>
     void navigate({ search: { door: day }, replace: true });
 
-  return (
-    <div className="flex flex-col gap-6 py-2" data-testid="advent-calendar">
-      {calendar.preview && (
-        <Alert data-testid="advent-calendar-preview-banner">
-          <Eye />
-          <AlertTitle>{t('preview.title')}</AlertTitle>
-          <AlertDescription>{t('preview.description')}</AlertDescription>
-        </Alert>
-      )}
-      <AdventCalendarBoard
-        calendar={calendar}
-        receivedAt={receivedAt}
-        effectsOn={effectsOn}
-        isOpened={isOpened}
-        onOpen={selectDoor}
-        onDoorDue={onDoorDue}
-      />
-      <AdventCalendarDoorDialog
-        door={
-          openDoor?.content
-            ? { day: openDoor.day, content: openDoor.content }
-            : null
-        }
-        onClose={() => selectDoor(undefined)}
-      />
-    </div>
-  );
+  return { openDoor, doors, stateOf, selectDoor };
 }
 
 interface CalendarMessageProps {

@@ -5,6 +5,7 @@ import { Button } from '@ayunis/ui/components/button';
 import { Item } from '@ayunis/ui/components/item';
 import { cn } from '@ayunis/ui/lib/cn';
 import type { AdventCalendarQuizButtonDto } from '@ayunis/api-client/schemas';
+import { sparkleFrom } from '@/pages/advent-calendar/lib/door-sparkles';
 
 interface AdventCalendarQuizProps {
   quiz: AdventCalendarQuizButtonDto;
@@ -31,7 +32,12 @@ export function AdventCalendarQuiz({
               type="button"
               className="enabled:cursor-pointer enabled:hover:bg-accent/50"
               disabled={answered}
-              onClick={() => setPicked(index)}
+              onClick={(event) => {
+                setPicked(index);
+                if (index === quiz.correctAnswerIndex) {
+                  sparkleFrom(event.currentTarget);
+                }
+              }}
               data-testid={`advent-calendar-quiz-answer-${index}`}
             >
               <span className="flex-1 text-left">{answer}</span>

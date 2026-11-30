@@ -153,9 +153,7 @@ test("with the switch off users see no calendar while a super admin previews it"
   try {
     const superAdminPage = await superAdminContext.newPage();
     await superAdminPage.goto(`/advent-calendar?door=${LOCKED_DOOR}`);
-    await expect(
-      superAdminPage.getByTestId("advent-calendar-preview-banner"),
-    ).toBeVisible();
+    await expect(superAdminPage.getByTestId("advent-calendar")).toBeVisible();
     await expect(
       superAdminPage.getByTestId("advent-calendar-door-title"),
     ).toHaveText(`Geheim ${key}`);
