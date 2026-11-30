@@ -1,9 +1,7 @@
-import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useArtifactsControllerFindOne } from "@ayunis/api-client/endpoints";
 import type { ToolCardProps } from "@ayunis/chat/tool-cards";
 import { Badge } from "@ayunis/ui/components/badge";
-import { Button } from "@ayunis/ui/components/button";
 import {
   Card,
   CardAction,
@@ -20,9 +18,10 @@ import {
   TableHeader,
   TableRow,
 } from "@ayunis/ui/components/table";
+import { SpreadsheetApplyControls } from "@/features/spreadsheet-apply/ui/SpreadsheetApplyControls";
 import type {
   SpreadsheetApplyPipeline,
-  SpreadsheetApplyResult,
+  SpreadsheetApplyTargetRegistry,
   SpreadsheetProposalRevalidation,
 } from "@/features/spreadsheet-apply/model/apply-pipeline";
 import {
@@ -33,6 +32,7 @@ import {
 
 export interface SpreadsheetProposalCardProps extends ToolCardProps {
   readonly applyPipeline: SpreadsheetApplyPipeline;
+  readonly targetRegistry: SpreadsheetApplyTargetRegistry;
 }
 
 type ProposalStatusKey = "generating" | "loading" | "unavailable";
@@ -112,154 +112,20 @@ function PreviewRemainder({
   );
 }
 
-const ERROR_TRANSLATIONS = {
-  proposal_changed: "spreadsheetProposal.apply.error.changed",
-  proposal_unavailable: "spreadsheetProposal.apply.error.unavailable",
-  write_failed: "spreadsheetProposal.apply.error.writeFailed",
-  cleanup_failed: "spreadsheetProposal.apply.error.cleanupFailed",
-} as const;
-
-function ApplyResultMessage({
-  result,
-}: Readonly<{ result: SpreadsheetApplyResult | null }>) {
-  const { t } = useTranslation("excel");
-  if (!result) return null;
-  return (
-    <p
-      className={result.ok ? "text-xs" : "text-xs text-destructive"}
-      data-testid="excel-proposal-result"
-      aria-live="polite"
-    >
-      {result.ok ? (
-        <>
-          {t("spreadsheetProposal.apply.success")}{" "}
-          <strong>{result.worksheetName}</strong>
-        </>
-      ) : (
-        t(ERROR_TRANSLATIONS[result.code])
-      )}
-    </p>
-  );
-}
-
-function ApplyConfirmation({
-  onApply,
-  onCancel,
-}: Readonly<{
-  onApply: () => void;
-  onCancel: () => void;
-}>) {
-  const { t } = useTranslation("excel");
-  return (
-    <div
-      aria-label={t("spreadsheetProposal.apply.confirmTitle")}
-      className="space-y-2 border-t pt-3"
-      data-testid="excel-proposal-confirmation"
-      role="group"
-    >
-      <div className="space-y-1">
-        <p className="text-sm font-medium">
-          {t("spreadsheetProposal.apply.confirmTitle")}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {t("spreadsheetProposal.apply.confirmDescription")}
-        </p>
-      </div>
-      <div className="flex items-center justify-end gap-2">
-        <Button
-          data-testid="excel-proposal-cancel"
-          onClick={onCancel}
-          size="sm"
-          variant="outline"
-        >
-          {t("spreadsheetProposal.apply.cancel")}
-        </Button>
-        <Button
-          data-testid="excel-proposal-confirm"
-          onClick={onApply}
-          size="sm"
-        >
-          {t("spreadsheetProposal.apply.confirm")}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function useApplyProposal(
-  pipeline: SpreadsheetApplyPipeline,
-  revalidate: SpreadsheetProposalRevalidation,
-) {
-  const [isApplying, setIsApplying] = useState(false);
-  const [result, setResult] = useState<SpreadsheetApplyResult | null>(null);
-  const applyLock = useRef(false);
-  const apply = async (approved: ExcelSpreadsheetProposal) => {
-    if (applyLock.current) return;
-    applyLock.current = true;
-    setIsApplying(true);
-    setResult(null);
-    setResult(await pipeline.apply(approved, revalidate));
-    setIsApplying(false);
-    applyLock.current = false;
-  };
-  return { apply, isApplying, result };
-}
-
-function useProposalConfirmation(
-  proposal: ExcelSpreadsheetProposal,
-  onConfirm: (approved: ExcelSpreadsheetProposal) => void,
-) {
-  const [approved, setApproved] = useState<ExcelSpreadsheetProposal | null>(
-    null,
-  );
-  const open = () => setApproved(proposal);
-  const cancel = () => setApproved(null);
-  const confirm = () => {
-    if (!approved) return;
-    setApproved(null);
-    onConfirm(approved);
-  };
-  return { cancel, confirm, isConfirming: approved !== null, open };
-}
-
-function ApplyControls({
-  pipeline,
+function ProposalHeader({
   proposal,
-  revalidate,
-}: Readonly<{
-  pipeline: SpreadsheetApplyPipeline;
-  proposal: ExcelSpreadsheetProposal;
-  revalidate: SpreadsheetProposalRevalidation;
-}>) {
+}: Readonly<{ proposal: ExcelSpreadsheetProposal }>) {
   const { t } = useTranslation("excel");
-  const { apply, isApplying, result } = useApplyProposal(pipeline, revalidate);
-  const confirmation = useProposalConfirmation(proposal, (approved) => {
-    void apply(approved);
-  });
   return (
-    <div className="space-y-2">
-      {confirmation.isConfirming ? (
-        <ApplyConfirmation
-          onApply={confirmation.confirm}
-          onCancel={confirmation.cancel}
-        />
-      ) : (
-        <Button
-          className="w-full"
-          data-testid="excel-proposal-apply"
-          disabled={isApplying}
-          onClick={confirmation.open}
-          size="sm"
-        >
-          {t(
-            isApplying
-              ? "spreadsheetProposal.apply.applying"
-              : "spreadsheetProposal.apply.button",
-          )}
-        </Button>
-      )}
-      <ApplyResultMessage result={result} />
-    </div>
+    <CardHeader>
+      <CardTitle>
+        <span className="wrap-anywhere">{proposal.title}</span>
+      </CardTitle>
+      <CardDescription>{t("spreadsheetProposal.target")}</CardDescription>
+      <CardAction>
+        <Badge variant="secondary">{t("spreadsheetProposal.badge")}</Badge>
+      </CardAction>
+    </CardHeader>
   );
 }
 
@@ -267,24 +133,18 @@ function ProposalDetails({
   pipeline,
   proposal,
   revalidate,
+  targetRegistry,
 }: Readonly<{
   pipeline: SpreadsheetApplyPipeline;
   proposal: ExcelSpreadsheetProposal;
   revalidate: SpreadsheetProposalRevalidation;
+  targetRegistry: SpreadsheetApplyTargetRegistry;
 }>) {
   const { t } = useTranslation("excel");
   return (
     <div className="my-2 min-w-0">
       <Card data-testid="excel-spreadsheet-proposal">
-        <CardHeader>
-          <CardTitle>
-            <span className="wrap-anywhere">{proposal.title}</span>
-          </CardTitle>
-          <CardDescription>{t("spreadsheetProposal.target")}</CardDescription>
-          <CardAction>
-            <Badge variant="secondary">{t("spreadsheetProposal.badge")}</Badge>
-          </CardAction>
-        </CardHeader>
+        <ProposalHeader proposal={proposal} />
         <CardContent>
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
@@ -302,10 +162,11 @@ function ProposalDetails({
             <p className="text-xs text-muted-foreground">
               {t("spreadsheetProposal.noChanges")}
             </p>
-            <ApplyControls
+            <SpreadsheetApplyControls
               pipeline={pipeline}
               proposal={proposal}
               revalidate={revalidate}
+              targetRegistry={targetRegistry}
             />
           </div>
         </CardContent>
@@ -376,6 +237,7 @@ export function SpreadsheetProposalCard(props: SpreadsheetProposalCardProps) {
       pipeline={props.applyPipeline}
       proposal={state.proposal}
       revalidate={state.revalidate}
+      targetRegistry={props.targetRegistry}
     />
   ) : (
     <ProposalStatus text={t(STATUS_TRANSLATIONS[state.status])} />

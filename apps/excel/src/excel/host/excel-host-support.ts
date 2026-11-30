@@ -2,6 +2,10 @@ import { officeReady, officeUi } from "@ayunis/office-addin/office";
 
 const EXCEL_API_MIN_VERSION = "1.2";
 
+export function isExcelApiSupported(version: string): boolean {
+  return Office.context.requirements.isSetSupported("ExcelApi", version);
+}
+
 export type ExcelHostSupport =
   | "supported"
   | "officeUnavailable"
@@ -31,10 +35,7 @@ export async function checkExcelHostSupport(): Promise<ExcelHostSupport> {
     await officeReady();
     return resolveExcelHostSupport({
       host: Office.context.host,
-      excelApiSupported: Office.context.requirements.isSetSupported(
-        "ExcelApi",
-        EXCEL_API_MIN_VERSION,
-      ),
+      excelApiSupported: isExcelApiSupported(EXCEL_API_MIN_VERSION),
       dialogSupported: typeof officeUi()?.displayDialogAsync === "function",
     });
   } catch {

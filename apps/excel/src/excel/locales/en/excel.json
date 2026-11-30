@@ -39,7 +39,7 @@
   },
   "spreadsheetProposal": {
     "badge": "Proposal",
-    "target": "Target: new worksheet in this workbook",
+    "target": "Choose where to add this table",
     "dimensions": "{{dataRows}} rows × {{columns}} columns",
     "formulas": "Includes formulas",
     "previewCaption": "Preview of {{title}}",
@@ -59,9 +59,26 @@
       "error": {
         "changed": "This proposal changed. Review the refreshed preview before applying it.",
         "unavailable": "The proposal couldn't be verified. Try again.",
-        "writeFailed": "Excel couldn't create the worksheet. No existing worksheet was changed.",
-        "cleanupFailed": "Excel couldn't finish or safely remove the new worksheet. Review the workbook before trying again."
+        "selectionInvalid": "Select one empty cell to use as the table's top-left corner.",
+        "targetChanged": "The selection changed. Review the target again before inserting.",
+        "targetFiltered": "The target contains hidden or filtered rows or columns. Choose a fully visible empty range.",
+        "targetOccupied": "The target range isn't empty. Choose another cell so existing data isn't overwritten.",
+        "targetProtected": "This worksheet is protected. Choose an editable worksheet.",
+        "targetUnavailable": "Excel couldn't inspect the selected target. Select one empty cell and try again.",
+        "targetUnsafe": "The target contains merged cells or touches an existing table. Choose another empty cell.",
+        "targetUnsupported": "This Excel version can't safely verify the selected target. Update Excel for Microsoft 365 or create a new worksheet instead.",
+        "writeFailed": "Excel couldn't finish applying the table. Review the workbook before trying again.",
+        "cleanupFailed": "Excel couldn't safely restore the workbook after Apply failed. Review the workbook before trying again."
       }
+    },
+    "insert": {
+      "button": "Insert at current selection",
+      "preparing": "Checking selection …",
+      "inserting": "Inserting …",
+      "confirmTitle": "Insert table at this selection?",
+      "confirmDescription": "The selected cell is the table's top-left corner. Only the empty range shown below will change.",
+      "confirm": "Insert table",
+      "success": "Inserted table at"
     }
   }
 }
