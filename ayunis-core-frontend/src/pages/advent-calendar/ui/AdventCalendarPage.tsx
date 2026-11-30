@@ -27,7 +27,7 @@ import { doorDisplayState } from '@/pages/advent-calendar/model/door-display-sta
 import { useReducedMotion } from '@/pages/advent-calendar/lib/useReducedMotion';
 import { greetingName } from '@/pages/advent-calendar/lib/greeting-name';
 import { AdventBackdrop } from './AdventBackdrop';
-import { AdventShootingStars } from './AdventDecor';
+import { AdventForegroundSnow } from './AdventDecor';
 import { AdventCalendarBoard } from './AdventCalendarBoard';
 import { AdventCalendarDoorDialog } from './AdventCalendarDoorDialog';
 import { AdventCalendarHero } from './AdventCalendarHero';
@@ -125,7 +125,7 @@ function AdventCalendar({
       {introPlaying && <AdventSleighIntro onDone={finishIntro} />}
       <AdventBackdrop effectsOn={effectsOn} />
       <div aria-hidden className="advent-bottom-fade" />
-      {effectsOn && <AdventShootingStars />}
+      {effectsOn && <AdventForegroundSnow />}
       <div className="relative z-[1] mx-auto flex w-full max-w-[1080px] flex-col gap-10 px-2 pt-4 pb-16 sm:px-6 lg:px-10">
         <AdventCalendarHero now={now} firstName={greetingName(user?.name)} />
         <AdventCalendarBoard

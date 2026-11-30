@@ -51,10 +51,9 @@ export function AdventSkyStars() {
   );
 }
 
-export function AdventShootingStars() {
+export function AdventForegroundSnow() {
   return (
     <div aria-hidden className="advent-foreground">
-      <span className="advent-shooting-star" />
       <AdventSnow front />
     </div>
   );

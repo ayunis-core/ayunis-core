@@ -659,40 +659,6 @@
   pointer-events: none;
 }
 
-.advent-shooting-star {
-  position: absolute;
-  width: 190px;
-  height: 2px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--advent-accent-light) 60%, white),
-    color-mix(in oklab, var(--advent-accent-light) 40%, transparent) 40%,
-    transparent
-  );
-  filter: drop-shadow(0 0 6px var(--advent-accent-light));
-  rotate: -28deg;
-  opacity: 0;
-  top: 12%;
-  left: 80%;
-  animation: advent-shoot 12s cubic-bezier(0.3, 0, 0.7, 1) 2.6s 1 both;
-}
-
-.advent-shooting-star::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  background: white;
-  box-shadow:
-    0 0 8px 2px var(--advent-accent-light),
-    0 0 18px 4px color-mix(in oklab, var(--advent-accent) 50%, transparent);
-  translate: -50% -50%;
-}
-
 .advent-peeker {
   position: absolute;
   left: calc(var(--x) - 16cqmin);
@@ -1549,24 +1515,6 @@
   to {
     scale: 0.7;
     opacity: 0.45;
-  }
-}
-
-@keyframes advent-shoot {
-  0% {
-    opacity: 0;
-    translate: 0 0;
-  }
-  1% {
-    opacity: 1;
-  }
-  8% {
-    opacity: 0;
-    translate: -760px 404px;
-  }
-  100% {
-    opacity: 0;
-    translate: -760px 404px;
   }
 }
 
