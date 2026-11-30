@@ -1,27 +1,34 @@
-const FLAKE_COUNT = 36;
+function flakes(count: number, offset: number) {
+  return Array.from({ length: count }, (_, step) => {
+    const index = step + offset;
+    return {
+      left: ((index * 37) % 100) + ((index * 13) % 7) / 7,
+      size: 2 + ((index * 7) % 4),
+      fall: 12 + ((index * 11) % 10),
+      delay: -((index * 17) % 20),
+      sway: 2.5 + ((index * 3) % 5) * 0.5,
+      opacity: 0.45 + ((index * 5) % 4) * 0.12,
+    };
+  });
+}
 
-// Spread over the width and staggered in time; the negative delays make it
-// already snow when the page opens.
-const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, index) => ({
-  left: ((index * 37) % 100) + ((index * 13) % 7) / 7,
-  size: 3 + ((index * 7) % 4),
-  fall: 9 + ((index * 11) % 8),
-  delay: -((index * 17) % 16),
-  sway: 2.5 + ((index * 3) % 5) * 0.5,
-  opacity: 0.55 + ((index * 5) % 4) * 0.12,
-}));
+const BACK_FLAKES = flakes(56, 0);
+const FRONT_FLAKES = flakes(18, 57);
 
-export function AdventSnow() {
+export function AdventSnow({ front = false }: Readonly<{ front?: boolean }>) {
+  const list = front ? FRONT_FLAKES : BACK_FLAKES;
   return (
     <div
       aria-hidden
-      className="advent-calendar-snow pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-xl"
+      className={
+        front ? 'advent-snow-front' : 'absolute inset-0 overflow-hidden'
+      }
       data-testid="advent-calendar-snow"
     >
-      {FLAKES.map((flake) => (
+      {list.map((flake) => (
         <span
           key={flake.left}
-          className="advent-calendar-snowfall"
+          className="advent-snowfall"
           style={{
             left: `${flake.left}%`,
             animationDuration: `${flake.fall}s`,
@@ -29,7 +36,7 @@ export function AdventSnow() {
           }}
         >
           <span
-            className="advent-calendar-flake"
+            className="advent-flake"
             style={{
               width: flake.size,
               height: flake.size,

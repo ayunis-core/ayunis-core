@@ -2,12 +2,14 @@
   "page": {
     "title": "Adventskalender"
   },
-  "effects": {
-    "label": "Effekte"
-  },
-  "preview": {
-    "title": "Vorschau",
-    "description": "Als Super Admin sehen Sie alle Türchen mit Inhalt. Nutzer sehen ein Türchen erst ab seinem Tag und nur, solange der Kalender eingeschaltet ist."
+  "hero": {
+    "greeting": "Hallo {{name}}.",
+    "greetingWithoutName": "Hallo.",
+    "daysLeft_one": "Noch {{count}} Tag bis <glow>Heiligabend</glow> <candle/>",
+    "daysLeft_other": "Noch {{count}} Tage bis <glow>Heiligabend</glow> <candle/>",
+    "christmasEve": "Heute ist <glow>Heiligabend</glow> <candle/>",
+    "afterChristmas": "<glow>Frohe Festtage</glow> <candle/>",
+    "intro": "Hinter jedem Türchen steckt eine kleine Hilfe für Ihren Arbeitsalltag: eine E-Mail leichter beantworten, Informationen schneller finden oder eine Aufgabe weniger selbst erledigen. Entdecken Sie jeden Tag in wenigen Minuten, was Ayunis Core Ihnen abnehmen kann."
   },
   "notAvailable": {
     "title": "Der Adventskalender ist gerade nicht verfügbar",
@@ -17,20 +19,16 @@
     "title": "Der Adventskalender konnte nicht geladen werden",
     "retry": "Erneut versuchen"
   },
-  "wreath": {
-    "label_one": "Adventskranz: {{count}} von 4 Kerzen brennt",
-    "label_other": "Adventskranz: {{count}} von 4 Kerzen brennen"
-  },
   "door": {
     "today": "Heute",
-    "daysLeft_one": "noch {{count}} Tag",
-    "daysLeft_other": "noch {{count}} Tage",
     "label": {
       "locked": "Türchen {{day}}, öffnet am {{day}}. Dezember",
       "empty": "Türchen {{day}}, leer",
       "openable": "Türchen {{day}} öffnen",
       "opened": "Türchen {{day}}, bereits geöffnet"
-    }
+    },
+    "catchUp": "Nachholen",
+    "tomorrow": "Morgen"
   },
   "dialog": {
     "kicker": "Türchen {{day}}"
@@ -39,5 +37,8 @@
     "correct": "Richtig!",
     "incorrect": "Leider falsch.",
     "tryAgain": "Noch einmal versuchen"
+  },
+  "peeker": {
+    "santa": "Ho ho ho!"
   }
 }

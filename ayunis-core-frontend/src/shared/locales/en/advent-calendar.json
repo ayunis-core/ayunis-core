@@ -2,12 +2,14 @@
   "page": {
     "title": "Advent calendar"
   },
-  "effects": {
-    "label": "Effects"
-  },
-  "preview": {
-    "title": "Preview",
-    "description": "As a super admin, you see every door with content. Users see a door only from its day on, and only while the calendar is switched on."
+  "hero": {
+    "greeting": "Hi {{name}}.",
+    "greetingWithoutName": "Hi.",
+    "daysLeft_one": "{{count}} day until <glow>Christmas Eve</glow> <candle/>",
+    "daysLeft_other": "{{count}} days until <glow>Christmas Eve</glow> <candle/>",
+    "christmasEve": "It's <glow>Christmas Eve</glow> <candle/>",
+    "afterChristmas": "<glow>Happy holidays</glow> <candle/>",
+    "intro": "Behind every door is a small help for your working day: answering an email more easily, finding information faster or handing off a task. Discover in a few minutes each day what Ayunis Core can take off your plate."
   },
   "notAvailable": {
     "title": "The advent calendar isn't available right now",
@@ -17,20 +19,16 @@
     "title": "The advent calendar couldn't be loaded",
     "retry": "Try again"
   },
-  "wreath": {
-    "label_one": "Advent wreath: {{count}} of 4 candles lit",
-    "label_other": "Advent wreath: {{count}} of 4 candles lit"
-  },
   "door": {
     "today": "Today",
-    "daysLeft_one": "in {{count}} day",
-    "daysLeft_other": "in {{count}} days",
     "label": {
       "locked": "Door {{day}}, opens on {{day}} December",
       "empty": "Door {{day}}, empty",
       "openable": "Open door {{day}}",
       "opened": "Door {{day}}, already opened"
-    }
+    },
+    "catchUp": "Catch up",
+    "tomorrow": "Tomorrow"
   },
   "dialog": {
     "kicker": "Door {{day}}"
@@ -39,5 +37,8 @@
     "correct": "Correct!",
     "incorrect": "Not quite.",
     "tryAgain": "Try again"
+  },
+  "peeker": {
+    "santa": "Ho ho ho!"
   }
 }

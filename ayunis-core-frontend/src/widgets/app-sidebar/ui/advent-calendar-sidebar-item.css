@@ -1,0 +1,60 @@
+.advent-sidebar-item svg {
+  color: var(--brand);
+  transform-origin: 50% 85%;
+  animation: advent-sidebar-gift 7s ease-in-out 1.5s infinite;
+}
+
+.advent-sidebar-item > span {
+  font-weight: 500;
+  background-image: linear-gradient(
+    100deg,
+    var(--brand) 0%,
+    var(--brand) 38%,
+    color-mix(in oklab, var(--brand) 30%, white) 50%,
+    var(--brand) 62%,
+    var(--brand) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: advent-sidebar-shimmer 4.5s ease-in-out infinite;
+}
+
+@keyframes advent-sidebar-shimmer {
+  0%,
+  40% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes advent-sidebar-gift {
+  0%,
+  86%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  89% {
+    rotate: -14deg;
+    scale: 1.12;
+  }
+  92% {
+    rotate: 11deg;
+    scale: 1.12;
+  }
+  95% {
+    rotate: -6deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advent-sidebar-item svg,
+  .advent-sidebar-item > span {
+    animation: none;
+  }
+}

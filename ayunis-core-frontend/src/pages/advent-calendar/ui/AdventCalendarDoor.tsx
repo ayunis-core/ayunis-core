@@ -1,18 +1,20 @@
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Star } from 'lucide-react';
-import { cn } from '@ayunis/ui/lib/cn';
 import type { AdventDoorDisplayState } from '@/pages/advent-calendar/model/door-display-state';
-import {
-  formatCountdownClock,
-  type DoorCountdown,
-} from '@/pages/advent-calendar/lib/door-countdown';
+import { AdventMotif } from './AdventMotif';
+import { AdventPeeker } from './AdventPeeker';
+import { AdventNextDoorSparkles } from './AdventDecor';
+import { AdventBauble } from './AdventBauble';
+import { AdventDoorTrim } from './AdventDoorTrim';
 
 interface AdventCalendarDoorProps {
   day: number;
   state: AdventDoorDisplayState;
   isToday: boolean;
-  /** Set for a locked door. */
-  countdown: DoorCountdown | null;
+  isOpening: boolean;
+  isNext: boolean;
+  isMissed: boolean;
+  isTomorrow: boolean;
   onOpen: (day: number, door: HTMLElement) => void;
 }
 
@@ -20,7 +22,10 @@ export function AdventCalendarDoor({
   day,
   state,
   isToday,
-  countdown,
+  isOpening,
+  isNext,
+  isMissed,
+  isTomorrow,
   onOpen,
 }: Readonly<AdventCalendarDoorProps>) {
   const { t } = useTranslation('advent-calendar');
@@ -35,60 +40,104 @@ export function AdventCalendarDoor({
       aria-current={isToday ? 'date' : undefined}
       data-testid={`advent-calendar-door-${day}`}
       data-state={state}
+      data-day={day}
       data-today={isToday}
-      className={cn(
-        'advent-calendar-door group relative aspect-square rounded-lg',
-        'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-        'disabled:cursor-not-allowed',
-      )}
+      data-opening={isOpening}
+      data-next={isNext}
+      data-tomorrow={isTomorrow}
+      data-missed={isMissed && state === 'openable'}
+      className="advent-door"
+      style={{ '--i': day } as CSSProperties}
     >
-      <span
-        aria-hidden
-        className="advent-calendar-door__inside absolute inset-0 flex items-center justify-end rounded-lg border pr-[12%]"
-      >
-        {state === 'opened' ? (
-          <Check className="size-5 text-brand" />
-        ) : (
-          <Star className="size-5 fill-warning text-warning" />
-        )}
-      </span>
-      <span
-        className={cn(
-          'advent-calendar-door__leaf absolute inset-0 flex flex-col items-center justify-center gap-0.5 rounded-lg border bg-card text-card-foreground shadow-xs',
-          state === 'openable' && 'group-hover:bg-accent',
-          state === 'empty' && 'bg-muted text-muted-foreground',
-          state === 'locked' && 'text-muted-foreground',
-          isToday && 'border-brand ring-2 ring-brand',
-        )}
-      >
-        <span className="text-2xl font-semibold tabular-nums sm:text-3xl">
-          {day}
-        </span>
-        {countdown && <DoorCountdownText countdown={countdown} />}
-        {isToday && (
-          <span className="text-xs font-medium text-brand">
-            {t('door.today')}
+      <span className="advent-door__frame">
+        {isNext && <AdventNextDoorSparkles />}
+        {canOpen && (
+          <span className="advent-door__inside">
+            <AdventMotif day={day} className="advent-door__motif" />
           </span>
         )}
-        <span aria-hidden className="advent-calendar-door__knob" />
+        <DoorLeaf
+          day={day}
+          state={state}
+          pill={doorPill(state, isToday, isMissed, isTomorrow)}
+          isNext={isNext}
+        />
       </span>
     </button>
   );
 }
 
-function DoorCountdownText({
-  countdown,
-}: Readonly<{ countdown: DoorCountdown }>) {
+type DoorPill = 'today' | 'catchUp' | 'tomorrow';
+
+function doorPill(
+  state: AdventDoorDisplayState,
+  isToday: boolean,
+  isMissed: boolean,
+  isTomorrow: boolean,
+): DoorPill | null {
+  if (isToday) return 'today';
+  if (isTomorrow) return 'tomorrow';
+  if (isMissed && state === 'openable') return 'catchUp';
+  return null;
+}
+
+interface DoorLeafProps {
+  day: number;
+  state: AdventDoorDisplayState;
+  pill: DoorPill | null;
+  isNext: boolean;
+}
+
+function DoorLeaf({ day, state, pill, isNext }: Readonly<DoorLeafProps>) {
   const { t } = useTranslation('advent-calendar');
   return (
-    <span
-      className="text-[10px] leading-none font-medium whitespace-nowrap tabular-nums sm:text-xs"
-      data-testid="advent-calendar-countdown"
-      data-kind={countdown.kind}
-    >
-      {countdown.kind === 'days'
-        ? t('door.daysLeft', { count: countdown.days })
-        : formatCountdownClock(countdown.msLeft)}
+    <span className="advent-door__leaf">
+      {isNext && (
+        <span aria-hidden className="advent-door__aura">
+          <span className="advent-door__wave is-1" />
+          <span className="advent-door__wave is-2" />
+          <span className="advent-door__wave is-3" />
+        </span>
+      )}
+      <span className="advent-door__number">{day}</span>
+      <span className="advent-door__meta">
+        {pill && (
+          <span className="advent-door__pill" data-pill={pill}>
+            {t(`door.${pill}`)}
+          </span>
+        )}
+      </span>
+      {state === 'openable' && pill !== 'today' && (
+        <span aria-hidden className="advent-door__dot" />
+      )}
+      {day === 24 && <GiftBow />}
+      <AdventPeeker day={day} still={state !== 'openable'} />
+      <AdventBauble day={day} />
+      <AdventDoorTrim day={day} plain={isNext} />
     </span>
+  );
+}
+
+function GiftBow() {
+  return (
+    <svg aria-hidden viewBox="0 0 60 36" className="advent-gift-bow">
+      <path d="M28 22 14 34l-2-8Z" className="advent-gift-bow__tail" />
+      <path d="M32 22 46 34l2-8Z" className="advent-gift-bow__tail" />
+      <path
+        d="M30 20C22 4 6 2 8 14c1.4 7.6 13 8 22 6Z"
+        className="advent-gift-bow__loop"
+      />
+      <path
+        d="M30 20C38 4 54 2 52 14c-1.4 7.6-13 8-22 6Z"
+        className="advent-gift-bow__loop"
+      />
+      <ellipse
+        cx="30"
+        cy="19.5"
+        rx="5"
+        ry="4.6"
+        className="advent-gift-bow__knot"
+      />
+    </svg>
   );
 }
