@@ -4,9 +4,11 @@ import { ApplicationError } from 'src/common/errors/base.error';
 /** Maximum allowed artifact content length in characters (~500 KB). */
 export const ARTIFACT_MAX_CONTENT_LENGTH = 512_000;
 
-export const MAX_SPREADSHEET_COLUMNS = 100;
-export const MAX_SPREADSHEET_ROWS = 5000;
-export const MAX_SPREADSHEET_FORMULA_LENGTH = 500;
+export {
+  MAX_SPREADSHEET_COLUMNS,
+  MAX_SPREADSHEET_FORMULA_LENGTH,
+  MAX_SPREADSHEET_ROWS,
+} from '@ayunis/spreadsheet-format';
 
 export enum ArtifactErrorCode {
   ARTIFACT_NOT_FOUND = 'ARTIFACT_NOT_FOUND',

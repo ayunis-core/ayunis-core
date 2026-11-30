@@ -1,10 +1,24 @@
-import { handOffSessionToExcel } from '../../src/clients/api/session-tokens.client';
+import { request } from '@playwright/test';
+import { login } from '../../src/clients/api/auth.client';
+import {
+  handOffSession,
+  listThreadIdsForAccessToken,
+  routeDenialWithBearer,
+  withPaneApi,
+  type OfficeSessionClient,
+} from '../../src/clients/api/session-tokens.client';
+import { getThread } from '../../src/clients/api/threads.client';
+import type { GetThreadResponseDto } from '../../src/clients/generated/ayunisCoreAPI.schemas';
 import {
   stubOfficeHost,
   type OfficeStubWindow,
 } from '../../src/clients/office-host-stub';
 import { config } from '../../src/config';
-import { createUser } from '../../src/factories/user.factory';
+import {
+  createMemberSession,
+  createUser,
+} from '../../src/factories/user.factory';
+import type { OrgAdmin } from '../../src/factories/org.factory';
 import { expect, test } from '../../src/fixtures/test';
 import {
   answerOfficeDialog,
@@ -15,7 +29,44 @@ import {
 import { sendMessage } from '../../src/flows/chat.flow';
 
 const REFRESH_TOKEN_KEY = 'ayunis.excel.refreshToken';
-const TASK_PANE_URL = new URL('/excel/taskpane.html', config.apiURL).href;
+const TASK_PANE_URL =
+  process.env.E2E_EXCEL_TASK_PANE_URL ??
+  new URL('/excel/taskpane.html', config.apiURL).href;
+const ARTIFACT_ID_PATTERN =
+  /Artifact ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+
+async function handOffFreshAdminSession(
+  admin: OrgAdmin,
+  client: OfficeSessionClient,
+) {
+  const api = await request.newContext({
+    baseURL: config.apiURL,
+    storageState: { cookies: [], origins: [] },
+  });
+  try {
+    await login(api, admin.email, admin.password);
+    return await handOffSession(api, client);
+  } finally {
+    await api.dispose();
+  }
+}
+
+function createdSpreadsheetArtifactId(thread: GetThreadResponseDto): string {
+  for (const message of thread.messages) {
+    if (message.role !== 'tool') continue;
+    for (const content of message.content) {
+      if (
+        content.type !== 'tool_result' ||
+        content.toolName !== 'create_spreadsheet'
+      ) {
+        continue;
+      }
+      const artifactId = content.result.match(ARTIFACT_ID_PATTERN)?.[1];
+      if (artifactId) return artifactId;
+    }
+  }
+  throw new Error('create_spreadsheet result did not contain an artifact ID');
+}
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -55,13 +106,13 @@ test('signs in through the Excel dialog and renders the shared chat', async ({
 
 test('restores an Excel session and renders the package new-chat screen', async ({
   page,
-  api,
+  org,
 }) => {
   await stubOfficeHost(page, { host: 'Excel' });
   await page.goto(TASK_PANE_URL);
   await expect(page.getByTestId('excel-pane-signed-out')).toBeVisible();
 
-  const { refreshToken } = await handOffSessionToExcel(api);
+  const { refreshToken } = await handOffFreshAdminSession(org.admin, 'excel');
   await page.evaluate(
     ([key, value]) => window.localStorage.setItem(key, value),
     [REFRESH_TOKEN_KEY, refreshToken] as const,
@@ -90,7 +141,7 @@ test('restores an Excel session and renders the package new-chat screen', async 
 
 test('reads the selected range, continues the run, and keeps the result after navigation', async ({
   page,
-  api,
+  org,
 }) => {
   await stubOfficeHost(page, {
     host: 'Excel',
@@ -116,7 +167,7 @@ test('reads the selected range, continues the run, and keeps the result after na
     },
   });
   await page.goto(TASK_PANE_URL);
-  const { refreshToken } = await handOffSessionToExcel(api);
+  const { refreshToken } = await handOffFreshAdminSession(org.admin, 'excel');
   await page.evaluate(
     ([key, value]) => window.localStorage.setItem(key, value),
     [REFRESH_TOKEN_KEY, refreshToken] as const,
@@ -145,6 +196,81 @@ test('reads the selected range, continues the run, and keeps the result after na
   await expect(page.getByTestId('assistant-message').last()).toContainText(
     'excel-summary::Overview!A1:B2::4 cells',
   );
+});
+
+test('previews a created spreadsheet without changing the workbook', async ({
+  page,
+  api,
+  mail,
+  org,
+}) => {
+  await stubOfficeHost(page, { host: 'Excel' });
+  await page.goto(TASK_PANE_URL);
+  const pane = await handOffFreshAdminSession(org.admin, 'excel');
+  await page.evaluate(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [REFRESH_TOKEN_KEY, pane.refreshToken] as const,
+  );
+  await page.reload();
+
+  await sendMessage(page, 'Create a spreadsheet proposal in Excel.');
+
+  const proposal = page.getByTestId('excel-spreadsheet-proposal');
+  await expect(proposal).toBeVisible();
+  await expect(proposal).toContainText('Department overview');
+  await expect(proposal).toContainText('Target: new worksheet');
+  await expect(proposal).toContainText('2 rows × 3 columns');
+  await expect(proposal).toContainText('Includes formulas');
+  await expect(proposal.getByRole('cell', { name: '=B2*2' })).toBeVisible();
+  await expect(proposal).toContainText('No workbook changes have been made.');
+
+  const calls = await page.evaluate(
+    () => (window as unknown as OfficeStubWindow).__officeStub.calls,
+  );
+  expect(calls).toEqual([]);
+
+  const [threadId] = await listThreadIdsForAccessToken(pane.accessToken);
+  expect(threadId).toBeDefined();
+  const thread = await withPaneApi(pane.accessToken, (paneApi) =>
+    getThread(paneApi, threadId ?? ''),
+  );
+  const artifactId = createdSpreadsheetArtifactId(thread);
+  expect(
+    await routeDenialWithBearer(pane.accessToken, {
+      method: 'GET',
+      path: `/artifacts/thread/${threadId}`,
+    }),
+  ).toEqual({ status: 403, code: 'CLIENT_NOT_ALLOWED' });
+
+  const outlook = await handOffFreshAdminSession(org.admin, 'outlook');
+  expect(
+    await routeDenialWithBearer(outlook.accessToken, {
+      method: 'GET',
+      path: `/artifacts/${artifactId}`,
+    }),
+  ).toEqual({ status: 403, code: 'CLIENT_NOT_ALLOWED' });
+
+  await withPaneApi(pane.accessToken, async (paneApi) => {
+    const response = await paneApi.get(`/api/artifacts/${artifactId}`);
+    expect(response.status()).toBe(200);
+  });
+
+  const member = await createMemberSession(
+    api,
+    mail,
+    `excel-artifact-scope-${Date.now()}`,
+  );
+  try {
+    const memberPane = await handOffSession(member.api, 'excel');
+    expect(
+      await routeDenialWithBearer(memberPane.accessToken, {
+        method: 'GET',
+        path: `/artifacts/${artifactId}`,
+      }),
+    ).toMatchObject({ status: 404 });
+  } finally {
+    await member.api.dispose();
+  }
 });
 
 test('shows an actionable state when the Excel API requirement is missing', async ({

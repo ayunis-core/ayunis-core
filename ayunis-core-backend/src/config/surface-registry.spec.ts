@@ -30,6 +30,7 @@ describe('Excel surface access', () => {
     expect(isTokenSurfaceEnabled(excel, features)).toBe(true);
     expect(getTokenSurfaceScopes(excel, features)).toEqual([
       SurfaceScope.ACADEMY_READ,
+      SurfaceScope.ARTIFACTS_READ,
       SurfaceScope.CHAT,
       SurfaceScope.CHAT_SETTINGS_READ,
       SurfaceScope.MODELS_READ,

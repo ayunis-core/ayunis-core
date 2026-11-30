@@ -31,7 +31,7 @@ import { useWorkbookGreeting } from "@/excel/lib/use-workbook-greeting";
 import { createExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
 import {
   createExcelClientTools,
-  excelToolCards,
+  createExcelToolCards,
 } from "@/excel/model/chat-extensions";
 import { ExcelPaneFrame } from "@/excel/ui/ExcelPaneFrame";
 import type { ExcelReadRangeDependencies } from "@/features/read-range/lib/read-range";
@@ -85,9 +85,9 @@ function usePaneRuntime({ user, session }: PaneProps) {
   );
   const [lifecycle] = useState(() => createChatRunLifecycle(transport));
   const [drafts] = useState(createMemoryChatDraftStorage);
-  const [clientTools] = useState(() =>
-    createExcelClientTools(createExcelWorkbookAdapter()),
-  );
+  const [workbook] = useState(createExcelWorkbookAdapter);
+  const [clientTools] = useState(() => createExcelClientTools(workbook));
+  const [toolCards] = useState(createExcelToolCards);
   const queryClient = useQueryClient();
   const { view, navigation } = usePaneNavigation();
   useEffect(
@@ -104,6 +104,7 @@ function usePaneRuntime({ user, session }: PaneProps) {
     lifecycle,
     drafts,
     clientTools,
+    toolCards,
     view,
     navigation,
     queryClient,
@@ -138,7 +139,7 @@ function useChatConfig(
     transport: runtime.transport,
     layout: "narrow",
     drafts: runtime.drafts,
-    toolCards: excelToolCards,
+    toolCards: runtime.toolCards,
     clientTools: runtime.clientTools,
     newChat: { start: startNewChat },
     events: {

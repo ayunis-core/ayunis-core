@@ -8,6 +8,7 @@ import {
   type RunCapability,
 } from 'src/domain/runs/application/run-capabilities/run-capability';
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
+import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 
 const EXCEL_INSTRUCTIONS = `<excel_context>
 The user is chatting with you in the Ayunis pane inside Microsoft Excel. The excel__read_range tool reads one bounded target from the open workbook without changing it.
@@ -20,6 +21,19 @@ The user is chatting with you in the Ayunis pane inside Microsoft Excel. The exc
 Read only the data needed to answer the user's prompt. Never guess workbook contents, request hidden sheets, or probe unrelated worksheets. If a range is refused as too large, ask the user to select a smaller range or name a smaller table.
 </excel_context>`;
 
+const EXCEL_SPREADSHEET_USAGE = `<spreadsheet_usage>
+Use create_spreadsheet when the user asks for structured tabular data they intend to review and apply in Excel — for example a budget, inventory list, schedule, or dataset. For a quick illustrative table inside an answer, prefer an inline markdown table. When the user asks to revise an earlier proposal, call create_spreadsheet again with the complete revised table.
+
+Provide typed values: numbers as JSON numbers (not strings) so cells remain numeric, and null for empty cells.
+
+Use Excel formulas for totals and derived cells: a cell whose string value starts with "=" is a formula, e.g. "=SUM(B2:B10)" or "=B2*C2". Coordinates use A1 notation where the header row is row 1 and the first data row is row 2. Prefer formulas over pre-computed aggregates so results stay correct when the user edits the data.
+</spreadsheet_usage>`;
+
+const EXCEL_TOOLS = [
+  ...SURFACE_REGISTRY.excel.clientTools,
+  ToolType.CREATE_SPREADSHEET,
+];
+
 @Injectable()
 export class ExcelAddInCapability implements RunCapability {
   constructor(private readonly assembleToolUseCase: AssembleToolUseCase) {}
@@ -29,11 +43,11 @@ export class ExcelAddInCapability implements RunCapability {
   ): Promise<CapabilityContribution> {
     if (!context.model.canUseTools) return {};
     return {
-      tools: await assembleTools(
-        this.assembleToolUseCase,
-        SURFACE_REGISTRY.excel.clientTools,
-      ),
-      sections: [{ slot: PromptSlot.POLICIES, content: EXCEL_INSTRUCTIONS }],
+      tools: await assembleTools(this.assembleToolUseCase, EXCEL_TOOLS),
+      sections: [
+        { slot: PromptSlot.POLICIES, content: EXCEL_INSTRUCTIONS },
+        { slot: PromptSlot.TOOL_USAGE, content: EXCEL_SPREADSHEET_USAGE },
+      ],
     };
   }
 }

@@ -8,7 +8,6 @@ import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integratio
 import { BarChartTool } from 'src/domain/tools/domain/tools/bar-chart-tool.entity';
 import { CreateDiagramTool } from 'src/domain/tools/domain/tools/create-diagram-tool.entity';
 import { CreateDocumentTool } from 'src/domain/tools/domain/tools/create-document-tool.entity';
-import { CreateSpreadsheetTool } from 'src/domain/tools/domain/tools/create-spreadsheet-tool.entity';
 import { EditDocumentTool } from 'src/domain/tools/domain/tools/edit-document-tool.entity';
 import { FinishRoutineTool } from 'src/domain/tools/domain/tools/finish-routine-tool.entity';
 import { LineChartTool } from 'src/domain/tools/domain/tools/line-chart-tool.entity';
@@ -75,6 +74,11 @@ export function awaitsClientResult(
   );
 }
 
+/**
+ * Hybrid artifact tools hide their backend result behind a display
+ * acknowledgement. create_spreadsheet preserves its result so consumers can
+ * use the returned artifact ID for an exact, scoped detail request.
+ */
 export function isHybridArtifactTool(tool: Tool): boolean {
   return (
     tool instanceof CreateDocumentTool ||
@@ -82,7 +86,6 @@ export function isHybridArtifactTool(tool: Tool): boolean {
     tool instanceof EditDocumentTool ||
     tool instanceof CreateDiagramTool ||
     tool instanceof UpdateDiagramTool ||
-    tool instanceof CreateSpreadsheetTool ||
     tool instanceof UpdateSpreadsheetTool
   );
 }

@@ -220,7 +220,6 @@ describe('BackendToolAdapter', () => {
     new EditDocumentTool(),
     new CreateDiagramTool(),
     new UpdateDiagramTool(),
-    new CreateSpreadsheetTool(),
     new UpdateSpreadsheetTool(),
   ])(
     'executes $name once and returns a display acknowledgement',
@@ -237,6 +236,21 @@ describe('BackendToolAdapter', () => {
       expect(execute).toHaveBeenCalledTimes(1);
     },
   );
+
+  it('returns the create_spreadsheet result with its exact artifact ID', async () => {
+    execute.mockResolvedValue(
+      'Spreadsheet created successfully. Artifact ID: artifact-id, version: 1',
+    );
+
+    const [tool] = adapter.toRuntimeTools([new CreateSpreadsheetTool()]);
+    const result = await tool.execute!({}, toolCtx());
+
+    expect(result).toEqual({
+      result:
+        'Spreadsheet created successfully. Artifact ID: artifact-id, version: 1',
+      isError: false,
+    });
+  });
 
   it('returns a hybrid tool execution error instead of a display acknowledgement', async () => {
     execute.mockRejectedValue(

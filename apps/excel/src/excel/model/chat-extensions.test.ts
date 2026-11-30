@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ClientToolExecutor } from "@ayunis/chat/surface";
 import type { ExcelWorkbookAdapter } from "@/excel/host/workbook-adapter";
-import { createExcelClientTools } from "@/excel/model/chat-extensions";
+import {
+  createExcelClientTools,
+  createExcelToolCards,
+} from "@/excel/model/chat-extensions";
 import {
   EXCEL_READ_RANGE_TOOL,
   type ExcelReadRangeDependencies,
@@ -37,5 +40,21 @@ describe("createExcelClientTools", () => {
         signal,
       ),
     ).resolves.toBe("range result");
+  });
+});
+
+describe("createExcelToolCards", () => {
+  it("registers only the spreadsheet proposal as a typed artifact card", () => {
+    const cards = createExcelToolCards();
+
+    expect([...cards.keys()]).toEqual(["create_spreadsheet"]);
+    expect(cards.get("create_spreadsheet")).toMatchObject({
+      createsArtifact: true,
+      action: {
+        labelKey: "chat.timeline.actions.create_spreadsheet",
+        targetParams: ["title"],
+      },
+    });
+    expect(cards.get("create_spreadsheet")?.render).toBeTypeOf("function");
   });
 });

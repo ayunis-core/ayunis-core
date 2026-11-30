@@ -10,6 +10,7 @@ on:
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/office-addin/**'
+      - 'packages/spreadsheet-format/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/frontend-build.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
@@ -23,6 +24,7 @@ on:
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/office-addin/**'
+      - 'packages/spreadsheet-format/**'
       - 'pnpm-lock.yaml'
 
 permissions:
@@ -32,8 +34,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# The frontend consumes @ayunis/ui from source, so none of these jobs needs
-# another's output; they run in parallel instead of one ~3-minute chain.
+# Each job builds any required dependencies locally, so the jobs can run in parallel.
 jobs:
   build:
     name: Frontend build
@@ -81,7 +82,7 @@ jobs:
 
       - name: Run linter
         working-directory: ayunis-core-frontend
-        run: pnpm run lint
+        run: pnpm run build:deps && pnpm run lint
 
       - name: Lint Outlook
         working-directory: apps/outlook
@@ -109,9 +110,13 @@ jobs:
         working-directory: packages/office-addin
         run: pnpm run test
 
+      - name: Run spreadsheet format package tests
+        working-directory: packages/spreadsheet-format
+        run: pnpm run test
+
       - name: Run tests
         working-directory: ayunis-core-frontend
-        run: pnpm run test
+        run: pnpm run build:deps && pnpm run test
 
       - name: Run Outlook tests
         working-directory: apps/outlook

@@ -36,5 +36,17 @@
       "categorize": "Categorize table rows",
       "createTable": "Create a structured table"
     }
+  },
+  "spreadsheetProposal": {
+    "badge": "Proposal",
+    "target": "Target: new worksheet in this workbook",
+    "dimensions": "{{dataRows}} rows × {{columns}} columns",
+    "formulas": "Includes formulas",
+    "previewCaption": "Preview of {{title}}",
+    "previewRemainder": "Preview hides {{hiddenRows}} more rows and {{hiddenColumns}} more columns.",
+    "noChanges": "No workbook changes have been made.",
+    "generating": "Creating the spreadsheet proposal …",
+    "loading": "Preparing the spreadsheet preview …",
+    "unavailable": "This spreadsheet proposal can't be previewed. Ask Ayunis Core to create it again."
   }
 }

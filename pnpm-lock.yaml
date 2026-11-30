@@ -88,6 +88,9 @@ importers:
       '@ayunis/office-addin':
         specifier: workspace:*
         version: link:../../packages/office-addin
+      '@ayunis/spreadsheet-format':
+        specifier: workspace:*
+        version: link:../../packages/spreadsheet-format
       '@ayunis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -318,6 +321,9 @@ importers:
       '@ayunis/provider-openai':
         specifier: workspace:*
         version: link:../packages/provider-openai
+      '@ayunis/spreadsheet-format':
+        specifier: workspace:*
+        version: link:../packages/spreadsheet-format
       '@bull-board/api':
         specifier: ^9.10.4
         version: 9.10.4(@bull-board/ui@9.10.4(bullmq@5.79.3)(typescript@6.0.3))(bullmq@5.79.3)(typescript@6.0.3)
@@ -814,6 +820,9 @@ importers:
       '@ayunis/chat':
         specifier: workspace:*
         version: link:../packages/chat
+      '@ayunis/spreadsheet-format':
+        specifier: workspace:*
+        version: link:../packages/spreadsheet-format
       '@ayunis/ui':
         specifier: workspace:*
         version: link:../packages/ui
@@ -1795,6 +1804,45 @@ importers:
       knip:
         specifier: ^6.24.0
         version: 6.34.0
+      madge:
+        specifier: ^8.0.0
+        version: 8.0.0(typescript@6.0.3)
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      tsup:
+        specifier: ^9.0.0
+        version: 9.0.0(@swc/core@1.16.1)(jiti@2.7.0)(postcss@8.5.31)(tsx@4.22.4)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
+
+  packages/spreadsheet-format:
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
       madge:
         specifier: ^8.0.0
         version: 8.0.0(typescript@6.0.3)

@@ -12,7 +12,10 @@ server uses the registry keys to find the built surfaces and the prefixes to
 route requests. Outlook and Excel use `webShellPaths` for their login and
 handoff routes. Framing can use a validated environment key or an asynchronous
 request resolver. Outlook is available by default. `features.config.ts`
-resolves the independent, boot-time Excel add-in flag.
+resolves the independent, boot-time Excel add-in flag. Excel alone receives the
+`artifacts:read` token scope used by its spreadsheet proposal card to fetch the
+exact artifact returned by `create_spreadsheet`; Outlook remains denied on the
+artifact detail route.
 
 The other configuration files cover environment bootstrap and config factories.
 
