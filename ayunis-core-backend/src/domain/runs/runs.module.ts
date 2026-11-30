@@ -80,7 +80,9 @@ import { AdoptionCapability } from './application/run-capabilities/capabilities/
 import { MemoryModule } from 'src/domain/memory/memory.module';
 import { RoutineInternetCapability } from './application/run-capabilities/capabilities/routine-internet.capability';
 import { ChatRunProfile } from './application/run-profiles/chat-run-profile';
-import { OutlookRunProfile } from './application/run-profiles/outlook-run-profile';
+import { commonOfficeRunCapabilitiesProvider } from './application/run-profiles/common-office-run-capabilities.provider';
+import { OfficeRunProfileFactory } from './application/run-profiles/office-run-profile.factory';
+import { officeRunProfilesProvider } from './application/run-profiles/office-run-profiles.provider';
 import { RoutineRunProfile } from './application/run-profiles/routine-run-profile';
 import { ExecuteUnattendedRunUseCase } from './application/use-cases/execute-unattended-run/execute-unattended-run.use-case';
 import { RunProfileAssembler } from './application/run-profiles/run-profile-assembler.service';
@@ -177,10 +179,12 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     RunModelAdmissionService,
     UnmaskedTermsService,
     RunProfileRegistry,
+    commonOfficeRunCapabilitiesProvider,
+    OfficeRunProfileFactory,
+    officeRunProfilesProvider,
     RunProfileAssembler,
     RunCapabilityContextFactory,
     ChatRunProfile,
-    OutlookRunProfile,
     RoutineRunProfile,
     AnonymizationCapability,
     ArtifactsCapability,
