@@ -30,7 +30,6 @@ export default [
     viewports: ['desktop'],
     waitFor: async ({ page, expect }) => {
       await ask(page, expect, 'Wann tagt der Bauausschuss im Dezember?');
-      await ask(page, expect, 'Und im Januar?');
       return page.getByTestId('message-edit').first();
     },
     demos: [
@@ -46,7 +45,7 @@ export default [
           await expect(page.getByTestId('user-message').first()).toContainText(
             'Hauptausschuss',
           );
-          await expect(page.getByTestId('assistant-message')).toHaveCount(2);
+          await expect(page.getByTestId('assistant-message')).toHaveCount(1);
         },
       },
     ],
