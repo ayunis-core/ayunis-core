@@ -536,6 +536,7 @@ jobs:
           E2E_ROUTINES_DISABLED_BASE_URL: http://localhost:3003
           E2E_RECORDINGS_DISABLED_BASE_URL: http://localhost:3003
           E2E_MEMORY_DISABLED_API_URL: http://localhost:3003
+          E2E_EXCEL_DISABLED_BASE_URL: http://localhost:3003
           E2E_EXCEL_DISABLED_API_URL: http://localhost:3003
           E2E_RELEASE_NOTES_DISABLED_BASE_URL: http://localhost:3004
           E2E_BASE_URL: http://localhost:3000

@@ -9,8 +9,10 @@ import {
 } from "../../src/clients/api/session-tokens.client";
 import { expect, test } from "../../src/fixtures/test";
 
+const disabledBaseUrl =
+  process.env.E2E_EXCEL_DISABLED_BASE_URL ?? "http://localhost:3003";
 const disabledApiUrl =
-  process.env.E2E_EXCEL_DISABLED_API_URL ?? "http://localhost:3003";
+  process.env.E2E_EXCEL_DISABLED_API_URL ?? disabledBaseUrl;
 
 async function expectSurfaceContract(
   api: APIRequestContext,
@@ -33,6 +35,9 @@ async function expectSurfaceContract(
     (await api.get("/api/office-addins/outlook/manifest.xml")).status(),
   ).toBe(200);
   expect(
+    (await api.get("/api/office-addins/excel/manifest.xml")).status(),
+  ).toBe(excelEnabled ? 200 : 404);
+  expect(
     (
       await api.post("/api/auth/session/handoff", {
         data: { client: "outlook" },
@@ -44,7 +49,9 @@ async function expectSurfaceContract(
   return toggleValues;
 }
 
-test("the Excel surface follows its boot-time flag without affecting Outlook or session cleanup", async () => {
+test("the Excel surface follows its boot-time flag without affecting Outlook or session cleanup", async ({
+  page,
+}) => {
   const enabledApi = await request.newContext({
     baseURL: config.apiURL,
     storageState: { cookies: [], origins: [] },
@@ -52,6 +59,9 @@ test("the Excel surface follows its boot-time flag without affecting Outlook or 
   expect(await expectSurfaceContract(enabledApi, true)).toMatchObject({
     excelAddinEnabled: true,
   });
+  await page.goto("/admin-settings/integrations/office-add-ins");
+  await expect(page.getByTestId("outlook-addin-section")).toBeVisible();
+  await expect(page.getByTestId("excel-addin-section")).toBeVisible();
 
   const disabledApi = await request.newContext({
     baseURL: disabledApiUrl,
@@ -61,9 +71,11 @@ test("the Excel surface follows its boot-time flag without affecting Outlook or 
     expect(await expectSurfaceContract(disabledApi, false)).toMatchObject({
       excelAddinEnabled: false,
     });
-    expect(
-      (await disabledApi.get("/api/office-addins/excel/manifest.xml")).status(),
-    ).toBe(404);
+    await page.goto(
+      `${disabledBaseUrl}/admin-settings/integrations/office-add-ins`,
+    );
+    await expect(page.getByTestId("outlook-addin-section")).toBeVisible();
+    await expect(page.getByTestId("excel-addin-section")).toHaveCount(0);
   } finally {
     await enabledApi.dispose();
     await disabledApi.dispose();

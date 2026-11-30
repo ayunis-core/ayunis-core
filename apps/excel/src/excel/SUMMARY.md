@@ -24,4 +24,7 @@ issues define bounded reads and guarded deterministic writes above it.
 
 The task pane is independently linted, type-checked, built, tested, and
 dependency-checked. Its dependency rules reject Web and Outlook implementation
-imports. Shared chat translations and styles come from `@ayunis/chat`.
+imports. Shared chat translations and styles come from `@ayunis/chat`. Its
+public assets contain the generic Ayunis ribbon icons referenced by the Excel
+manifest; the manifest itself is rendered and feature-gated by the backend's
+Office add-ins module.

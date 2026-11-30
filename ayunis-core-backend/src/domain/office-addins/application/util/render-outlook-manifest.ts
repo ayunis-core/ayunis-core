@@ -1,4 +1,9 @@
 import { SURFACE_REGISTRY } from 'src/config/surface-registry';
+import {
+  escapeXmlAttribute,
+  indent,
+  withoutTrailingSlashes,
+} from './manifest-xml';
 import { outlookAddinId } from './outlook-addin-id';
 
 // Outlook and the Microsoft 365 admin center only apply a manifest update
@@ -244,26 +249,4 @@ function addinUrls(baseUrl: string): AddinUrls {
     eventsRuntime: `${addinBaseUrl}/${manifest.events}`,
     classicEventsRuntime: `${addinBaseUrl}/${manifest.classicEvents}`,
   };
-}
-
-function withoutTrailingSlashes(url: string): string {
-  let end = url.length;
-  while (end > 0 && url[end - 1] === '/') end--;
-  return url.slice(0, end);
-}
-
-function indent(xml: string, spaces: number): string {
-  const prefix = ' '.repeat(spaces);
-  return xml
-    .split('\n')
-    .map((line) => prefix + line)
-    .join('\n');
-}
-
-function escapeXmlAttribute(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
