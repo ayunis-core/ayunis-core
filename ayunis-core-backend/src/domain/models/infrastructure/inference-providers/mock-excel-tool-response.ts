@@ -7,7 +7,16 @@ import { mockTextResponse, mockToolCallResponse } from './mock-chunk-responses';
 
 const SUMMARIZE_SELECTION_PROMPT = 'Summarize the selected Excel range.';
 const CREATE_SPREADSHEET_PROMPT = 'Create a spreadsheet proposal in Excel.';
-const TRANSFORM_SELECTION_PROMPT = 'Categorize the selected Excel range.';
+type TransformTarget =
+  { target: 'selection' } | { target: 'table'; tableName: string };
+
+const TRANSFORM_TARGETS = new Map<string, TransformTarget>([
+  ['Categorize the selected Excel range.', { target: 'selection' }],
+  [
+    'Add a Category column to the ServiceRequests Excel table.',
+    { target: 'table', tableName: 'ServiceRequests' },
+  ],
+]);
 const READ_RANGE_TOOL = 'excel__read_range';
 const CREATE_SPREADSHEET_TOOL = 'create_spreadsheet';
 const READ_CALL_ID_PREFIX = 'mock-excel-read-';
@@ -65,12 +74,13 @@ export function mockExcelToolResponse(
   request: ProviderRequest,
   userText: string,
 ): AsyncIterable<ProviderChunk> | null {
+  const transformTarget = TRANSFORM_TARGETS.get(userText);
   if (
-    userText === TRANSFORM_SELECTION_PROMPT &&
+    transformTarget &&
     request.tools.some((tool) => tool.name === READ_RANGE_TOOL) &&
     request.tools.some((tool) => tool.name === CREATE_SPREADSHEET_TOOL)
   ) {
-    return mockTransformResponse(request);
+    return mockTransformResponse(request, transformTarget);
   }
   if (
     userText === CREATE_SPREADSHEET_PROMPT &&
@@ -94,6 +104,7 @@ export function mockExcelToolResponse(
 
 function mockTransformResponse(
   request: ProviderRequest,
+  target: TransformTarget,
 ): AsyncIterable<ProviderChunk> {
   const created = excelResultSinceLastUserMessage(
     request,
@@ -111,9 +122,11 @@ function mockTransformResponse(
         CREATE_SPREADSHEET_TOOL,
         { ...TRANSFORM_INPUT, source_snapshot_id: sourceSnapshotId },
       )
-    : mockToolCallResponse(TRANSFORM_READ_CALL_ID_PREFIX, READ_RANGE_TOOL, {
-        target: 'selection',
-      });
+    : mockToolCallResponse(
+        TRANSFORM_READ_CALL_ID_PREFIX,
+        READ_RANGE_TOOL,
+        target,
+      );
 }
 
 function snapshotIdFrom(result: string): string | null {

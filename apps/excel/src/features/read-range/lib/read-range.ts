@@ -264,7 +264,7 @@ function normalizeCell(
 }
 
 function normalizedCells(snapshot: ReadRangeSnapshot) {
-  return snapshot.values.map((row, rowIndex) =>
+  const cells = snapshot.values.map((row, rowIndex) =>
     row.map((value, columnIndex) =>
       normalizeCell(
         value,
@@ -274,17 +274,21 @@ function normalizedCells(snapshot: ReadRangeSnapshot) {
       ),
     ),
   );
+  return snapshot.target.target === "used_range" &&
+    cells.every((row) => row.every((cell) => cell.type === "blank"))
+    ? []
+    : cells;
 }
 
 export function normalizeReadRange(snapshot: ReadRangeSnapshot) {
-  let cells = normalizedCells(snapshot);
-  if (
-    snapshot.target.target === "used_range" &&
-    cells.every((row) => row.every((cell) => cell.type === "blank"))
-  ) {
-    cells = [];
-  }
-  const columns = cells[0]?.length ?? 0;
+  const cells = normalizedCells(snapshot);
+  const hasTableHeaders =
+    snapshot.target.target === "table" &&
+    snapshot.tableHeadersVisible !== false;
+  const headers = hasTableHeaders
+    ? (cells.shift()?.map((cell) => cell.displayText) ?? [])
+    : undefined;
+  const columns = cells.at(0)?.length ?? headers?.length ?? 0;
   return {
     tool: EXCEL_READ_RANGE_TOOL,
     target: snapshot.target,
@@ -295,10 +299,7 @@ export function normalizeReadRange(snapshot: ReadRangeSnapshot) {
       columns,
       cells: cells.length * columns,
     },
-    ...(snapshot.target.target === "table" &&
-      snapshot.tableHeadersVisible !== false && {
-        headers: cells[0]?.map((cell) => cell.displayText) ?? [],
-      }),
+    ...(headers && { headers, headerRow: snapshot.rowIndex + 1 }),
     cells,
   };
 }

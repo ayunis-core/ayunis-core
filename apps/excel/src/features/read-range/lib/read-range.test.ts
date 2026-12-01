@@ -144,7 +144,9 @@ describe("normalizeReadRange", () => {
     });
 
     expect(result.headers).toEqual(["Date", "Total", "Comment", "Status"]);
-    expect(result.cells[1]).toEqual([
+    expect(result.dimensions).toEqual({ rows: 1, columns: 4, cells: 4 });
+    expect(result.cells).toHaveLength(1);
+    expect(result.cells[0]).toEqual([
       { type: "number", value: 46_325, displayText: "29.10.2026" },
       {
         type: "number",
@@ -155,6 +157,28 @@ describe("normalizeReadRange", () => {
       { type: "blank", value: null, displayText: "" },
       { type: "error", value: "#DIV/0!", displayText: "#DIV/0!" },
     ]);
+  });
+
+  it("reports the headings and width of a table with no rows below its header", () => {
+    const result = normalizeReadRange({
+      target: { target: "table", tableName: "ServiceRequests" },
+      worksheetName: "Overview",
+      address: "Overview!D5:E5",
+      rowIndex: 4,
+      columnIndex: 3,
+      rowCount: 1,
+      columnCount: 2,
+      values: [["Request", "Priority"]],
+      formulas: [["Request", "Priority"]],
+      text: [["Request", "Priority"]],
+      valueTypes: [["String", "String"]],
+    });
+
+    expect(result).toMatchObject({
+      headers: ["Request", "Priority"],
+      dimensions: { rows: 0, columns: 2, cells: 0 },
+      cells: [],
+    });
   });
 
   it("normalizes a blank used range to no cells", () => {
@@ -296,32 +320,78 @@ describe("executeExcelReadRange", () => {
     ]);
   });
 
-  it("returns the opaque ID of the exact source snapshot captured by the read", async () => {
-    const range = aRange({ rowIndex: 4, columnIndex: 2 });
+  it("reports twelve table rows and keeps the full source snapshot for Apply", async () => {
+    const headings = ["Request", "Priority"];
+    const rows = Array.from({ length: 12 }, (_, index) => [
+      `REQ-${index + 1}`,
+      index + 1,
+    ]);
+    const values = [headings, ...rows];
+    const formulas = [
+      headings,
+      ...rows.map(([request, priority], index) => [
+        request,
+        index === 0 ? "=C6+1" : priority,
+      ]),
+    ];
+    const range = aRange({
+      address: "Overview!D5:E17",
+      rowIndex: 4,
+      columnIndex: 3,
+      rowCount: 13,
+      columnCount: 2,
+      cellCount: 26,
+      values,
+      formulas,
+      text: values.map((row) => row.map(String)),
+      valueTypes: [
+        ["String", "String"],
+        ...rows.map(() => ["String", "Integer"]),
+      ],
+    });
+    const table = {
+      id: "requests-table",
+      showHeaders: true,
+      load: vi.fn(),
+      getRange: () => range,
+    };
     const capture = vi.fn().mockReturnValue("snapshot-1");
     const context = {
-      workbook: { getSelectedRange: () => range },
+      workbook: { tables: { getItem: () => table } },
     } as unknown as Excel.RequestContext;
 
     const result = await executeExcelReadRange(
-      { target: "selection" },
+      { target: "table", tableName: "ServiceRequests" },
       {
         ...dependencies(context),
         snapshots: { capture, delete: vi.fn(), get: vi.fn(), clear: vi.fn() },
       },
     );
 
-    expect(JSON.parse(result)).toMatchObject({
+    const read = JSON.parse(result) as ReturnType<typeof normalizeReadRange>;
+    expect(read).toMatchObject({
       sourceSnapshotId: "snapshot-1",
+      headers: headings,
+      headerRow: 5,
+      address: "Overview!D5:E17",
+      dimensions: { rows: 12, columns: 2, cells: 24 },
     });
+    expect(read.cells).toHaveLength(12);
+    expect(read.cells[0]).toMatchObject([
+      { value: "REQ-1" },
+      { value: 1, formula: "=C6+1" },
+    ]);
     expect(capture).toHaveBeenCalledWith(
       expect.objectContaining({
         worksheetName: "Overview",
-        address: "Overview!A1:B2",
+        address: "Overview!D5:E17",
         rowIndex: 4,
-        columnIndex: 2,
-        rowCount: 2,
+        columnIndex: 3,
+        rowCount: 13,
         columnCount: 2,
+        tableId: "requests-table",
+        values,
+        formulas,
       }),
     );
   });
@@ -365,7 +435,10 @@ describe("executeExcelReadRange", () => {
       dependencies(context),
     );
 
-    expect(JSON.parse(result)).not.toHaveProperty("headers");
+    const read = JSON.parse(result) as ReturnType<typeof normalizeReadRange>;
+    expect(read).not.toHaveProperty("headers");
+    expect(read.dimensions).toEqual({ rows: 2, columns: 2, cells: 4 });
+    expect(read.cells[0][0].value).toBe("Date");
     expect(table.load).toHaveBeenCalledWith("id,showHeaders");
   });
 

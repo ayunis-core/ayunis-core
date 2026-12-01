@@ -30,6 +30,11 @@ normalization, and the serialized payload ceiling. The pane requires ExcelApi
 1.2 because values-only used-range reads were introduced there. It reads only
 in response to the model tool call.
 
+Named-table reads return visible headings in `headers`, their worksheet row
+in `headerRow`, and the rows below the heading in `cells`. The source snapshot
+keeps the complete range so Apply can still verify the original heading and
+every cell before writing.
+
 `features/spreadsheet-proposal` extracts the exact artifact UUID from the
 completed `create_spreadsheet` tool result, fetches that artifact through the
 Excel token's read-only detail scope, validates the `spreadsheet-v1` shape

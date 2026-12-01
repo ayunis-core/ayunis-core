@@ -38,6 +38,7 @@ export interface OfficeStubExcelRange {
   worksheetName: string;
   rowIndex: number;
   columnIndex: number;
+  tableName?: string;
   visibility?: 'Visible' | 'Hidden' | 'VeryHidden';
   values: unknown[][];
   formulas: unknown[][];

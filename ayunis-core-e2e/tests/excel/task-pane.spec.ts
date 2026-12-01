@@ -202,6 +202,7 @@ async function openTransformProposal(
   admin: OrgAdmin,
   firstDepartment: string,
   firstApproved = true,
+  tableName?: string,
 ) {
   const columns = [
     'Department',
@@ -242,6 +243,7 @@ async function openTransformProposal(
       worksheetName: 'Overview',
       rowIndex: 0,
       columnIndex: 0,
+      tableName,
       values,
       formulas: sourceFormulas,
       text: values.map((row) => row.map(String)),
@@ -256,7 +258,12 @@ async function openTransformProposal(
   );
   await page.reload();
 
-  await sendMessage(page, 'Categorize the selected Excel range.');
+  await sendMessage(
+    page,
+    tableName
+      ? `Add a Category column to the ${tableName} Excel table.`
+      : 'Categorize the selected Excel range.',
+  );
   const proposal = page.getByTestId('excel-spreadsheet-proposal');
   await expect(
     proposal.getByRole('cell', { name: 'FALSE', exact: true }),
@@ -267,7 +274,7 @@ async function openTransformProposal(
 
 const categoryFormula = '=IF(B2>40,"Administration","Operations")';
 
-test('previews the ninth column and preserves existing cells during source Apply', async ({
+test('previews the ninth column of a named table and preserves existing cells during Apply', async ({
   page,
   org,
 }) => {
@@ -276,6 +283,8 @@ test('previews the ninth column and preserves existing cells during source Apply
     page,
     org.admin,
     'Planning',
+    true,
+    'ServiceRequests',
   );
   const confirmation = page.getByTestId('excel-proposal-confirmation');
   await expect(confirmation).toContainText('Overview!A1:I3');
@@ -306,11 +315,17 @@ test('previews the ninth column and preserves existing cells during source Apply
   const writeCalls = await page.evaluate(() =>
     (window as unknown as OfficeStubWindow).__officeStub.calls.filter(
       ({ method }) =>
-        method.endsWith('.set') || method === 'excel.range.select',
+        method.endsWith('.set') ||
+        method === 'excel.range.select' ||
+        method === 'excel.table.resize',
     ),
   );
   const untouched = Array<null>(8).fill(null);
   expect(writeCalls).toEqual([
+    {
+      method: 'excel.table.resize',
+      args: ['Overview!A1:I3'],
+    },
     {
       method: 'excel.range.formulas.set',
       args: [
