@@ -115,7 +115,10 @@ function SummaryState({
       ) : null}
       {content ? (
         <div data-testid="recording-summary-content">
-          <Markdown renderImages={false} className="text-sm">
+          <Markdown
+            renderImages={false}
+            className="text-sm [&>*:first-child]:mt-0!"
+          >
             {content}
           </Markdown>
         </div>

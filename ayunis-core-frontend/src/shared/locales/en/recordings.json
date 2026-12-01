@@ -122,14 +122,6 @@
     },
     "transcript": {
       "title": "Transcript",
-      "description": "What was said, by speaker. Speaker labels come from the transcription and are not names.",
-      "status": {
-        "uploading": "Uploading",
-        "transcribing": "Transcribing",
-        "summarizing": "Summarizing",
-        "ready": "Ready",
-        "failed": "Failed"
-      },
       "transcribing": "The audio is being transcribed. This can take a few minutes.",
       "speaker": "Speaker {{number}}",
       "unknownSpeaker": "Unknown speaker",

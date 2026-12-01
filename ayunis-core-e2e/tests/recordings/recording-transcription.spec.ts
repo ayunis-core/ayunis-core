@@ -44,11 +44,12 @@ test('a recording created with its audio is transcribed into speaker turns that 
   await expect(page.getByTestId('recording-page')).toBeVisible();
   const recordingId = new URL(page.url()).pathname.split('/').pop()!;
 
-  await expect(page.getByTestId('recording-status')).toHaveAttribute(
-    'data-status',
-    'ready',
-    { timeout: 60_000 },
-  );
+  await expect
+    .poll(async () => (await getRecording(api, recordingId)).status, {
+      timeout: 60_000,
+    })
+    .toBe('ready');
+  await page.getByTestId('recording-tab-transcript').click();
   const turns = page.getByTestId('recording-transcript-turn');
   await expect(turns).toHaveCount(3);
   expect(
@@ -142,6 +143,7 @@ test('a recording over the duration cap fails asking to cut it, and files that a
     'data-failure-code',
     'RECORDING_TOO_LONG',
   );
+  await page.getByTestId('recording-tab-transcript').click();
   await expect(page.getByTestId('recording-transcript-turn')).toHaveCount(0);
 });
 

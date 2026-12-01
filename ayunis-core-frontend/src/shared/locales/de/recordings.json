@@ -122,14 +122,6 @@
     },
     "transcript": {
       "title": "Transkript",
-      "description": "Was gesagt wurde, nach Sprechern. Die Sprecherkennzeichnungen stammen aus der Transkription und sind keine Namen.",
-      "status": {
-        "uploading": "Wird hochgeladen",
-        "transcribing": "Wird transkribiert",
-        "summarizing": "Wird zusammengefasst",
-        "ready": "Fertig",
-        "failed": "Fehlgeschlagen"
-      },
       "transcribing": "Das Audio wird transkribiert. Das kann einige Minuten dauern.",
       "speaker": "Sprecher {{number}}",
       "unknownSpeaker": "Unbekannter Sprecher",

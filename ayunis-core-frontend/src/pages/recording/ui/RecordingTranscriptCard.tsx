@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
-import { Badge } from '@ayunis/ui/components/badge';
 import {
   Card,
-  CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@ayunis/ui/components/card';
@@ -21,7 +18,7 @@ import {
 } from './RecordingAudioEmpty';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
 
-/** Status, audio upload and transcript of a recording. */
+/** Audio upload and transcript of a recording. */
 export function RecordingTranscriptCard({
   recording,
   canManage,
@@ -43,18 +40,6 @@ export function RecordingTranscriptCard({
     <Card data-testid="recording-transcript-card">
       <CardHeader>
         <CardTitle>{t('detail.transcript.title')}</CardTitle>
-        <CardDescription>{t('detail.transcript.description')}</CardDescription>
-        {status === 'uploading' ? null : (
-          <CardAction>
-            <Badge
-              variant={status === 'failed' ? 'destructive' : 'secondary'}
-              data-testid="recording-status"
-              data-status={status}
-            >
-              {t(`detail.transcript.status.${status}`)}
-            </Badge>
-          </CardAction>
-        )}
       </CardHeader>
       <CardContent className="space-y-4">
         {status === 'uploading' ? (
