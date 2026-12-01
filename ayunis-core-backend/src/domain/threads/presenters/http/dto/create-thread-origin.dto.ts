@@ -61,6 +61,20 @@ export class FeatureGuideThreadOriginDto {
   feature: GuideFeature;
 }
 
+export class RecordingThreadOriginDto {
+  @ApiProperty({ enum: [ThreadOriginKind.RECORDING] })
+  @IsIn([ThreadOriginKind.RECORDING])
+  kind: ThreadOriginKind.RECORDING;
+
+  @ApiProperty({
+    description:
+      'The recording to chat about; its summary and transcript are given to the model. A workspace recording only in a chat of its workspace.',
+    format: 'uuid',
+  })
+  @IsUUID()
+  recordingId: UUID;
+}
+
 /**
  * What an origin of any other kind is validated as. The validation pipe lets a
  * plain object without rules through, so without it the origin would be
@@ -72,6 +86,7 @@ export class UnsupportedThreadOriginDto {
     ThreadOriginKind.RELEASE_NOTE,
     ThreadOriginKind.ONBOARDING,
     ThreadOriginKind.FEATURE_GUIDE,
+    ThreadOriginKind.RECORDING,
   ])
   kind: unknown;
 }
@@ -81,4 +96,5 @@ export type CreateThreadOriginDto =
   | NotificationThreadOriginDto
   | ReleaseNoteThreadOriginDto
   | OnboardingThreadOriginDto
-  | FeatureGuideThreadOriginDto;
+  | FeatureGuideThreadOriginDto
+  | RecordingThreadOriginDto;

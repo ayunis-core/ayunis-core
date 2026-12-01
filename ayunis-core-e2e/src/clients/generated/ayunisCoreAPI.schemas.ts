@@ -2551,6 +2551,19 @@ export interface FeatureGuideThreadOriginDto {
   feature: GuideFeature;
 }
 
+export type RecordingThreadOriginDtoKind = typeof RecordingThreadOriginDtoKind[keyof typeof RecordingThreadOriginDtoKind];
+
+
+export const RecordingThreadOriginDtoKind = {
+  recording: 'recording',
+} as const;
+
+export interface RecordingThreadOriginDto {
+  kind: RecordingThreadOriginDtoKind;
+  /** The recording to chat about; its summary and transcript are given to the model. A workspace recording only in a chat of its workspace. */
+  recordingId: string;
+}
+
 export interface CreateThreadDto {
   /** The id of the model */
   modelId?: string;
@@ -2561,7 +2574,7 @@ export interface CreateThreadDto {
   /** File the new thread under this workspace */
   workspaceId?: string;
   /** Why the thread exists; a plain chat when omitted. Routine threads are only created by routine runs, and an onboarding stage is not checked against the user's current one. */
-  origin?: NotificationThreadOriginDto | ReleaseNoteThreadOriginDto | OnboardingThreadOriginDto | FeatureGuideThreadOriginDto;
+  origin?: NotificationThreadOriginDto | ReleaseNoteThreadOriginDto | OnboardingThreadOriginDto | FeatureGuideThreadOriginDto | RecordingThreadOriginDto;
 }
 
 export type ChatThreadOriginResponseDtoKind = typeof ChatThreadOriginResponseDtoKind[keyof typeof ChatThreadOriginResponseDtoKind];
@@ -3331,6 +3344,22 @@ export interface McpIntegrationSummaryResponseDto {
   logoUrl?: string | null;
 }
 
+export type RecordingThreadOriginResponseDtoKind = typeof RecordingThreadOriginResponseDtoKind[keyof typeof RecordingThreadOriginResponseDtoKind];
+
+
+export const RecordingThreadOriginResponseDtoKind = {
+  recording: 'recording',
+} as const;
+
+export interface RecordingThreadOriginResponseDto {
+  kind: RecordingThreadOriginResponseDtoKind;
+  /**
+     * The recording this chat was started about; null once the recording is deleted
+     * @nullable
+     */
+  recordingId: string | null;
+}
+
 export interface GetThreadResponseDto {
   /** Creation timestamp */
   createdAt: string;
@@ -3345,8 +3374,8 @@ export interface GetThreadResponseDto {
      * @nullable
      */
   workspaceId: string | null;
-  /** Why the thread exists: a chat a user started, a routine run, a chat about a notification or a release note, an onboarding chat, or a chat explaining a feature */
-  origin: ChatThreadOriginResponseDto | RoutineThreadOriginResponseDto | NotificationThreadOriginResponseDto | ReleaseNoteThreadOriginResponseDto | OnboardingThreadOriginResponseDto | FeatureGuideThreadOriginResponseDto;
+  /** Why the thread exists: a chat a user started, a routine run, a chat about a notification, a release note or a recording, an onboarding chat, or a chat explaining a feature */
+  origin: ChatThreadOriginResponseDto | RoutineThreadOriginResponseDto | NotificationThreadOriginResponseDto | ReleaseNoteThreadOriginResponseDto | OnboardingThreadOriginResponseDto | FeatureGuideThreadOriginResponseDto | RecordingThreadOriginResponseDto;
   /** Unique identifier for the thread */
   id: string;
   /** User ID who owns this thread */
@@ -3385,8 +3414,8 @@ export interface GetThreadsResponseDtoItem {
      * @nullable
      */
   workspaceId: string | null;
-  /** Why the thread exists: a chat a user started, a routine run, a chat about a notification or a release note, an onboarding chat, or a chat explaining a feature */
-  origin: ChatThreadOriginResponseDto | RoutineThreadOriginResponseDto | NotificationThreadOriginResponseDto | ReleaseNoteThreadOriginResponseDto | OnboardingThreadOriginResponseDto | FeatureGuideThreadOriginResponseDto;
+  /** Why the thread exists: a chat a user started, a routine run, a chat about a notification, a release note or a recording, an onboarding chat, or a chat explaining a feature */
+  origin: ChatThreadOriginResponseDto | RoutineThreadOriginResponseDto | NotificationThreadOriginResponseDto | ReleaseNoteThreadOriginResponseDto | OnboardingThreadOriginResponseDto | FeatureGuideThreadOriginResponseDto | RecordingThreadOriginResponseDto;
   /** Unique identifier for the thread */
   id: string;
   /** Title of the thread */

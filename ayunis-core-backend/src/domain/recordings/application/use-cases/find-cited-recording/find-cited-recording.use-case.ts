@@ -13,9 +13,9 @@ import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recor
 import { FindCitedRecordingQuery } from './find-cited-recording.query';
 
 /**
- * A recording cited in a chat, while the recording search could still find
- * it there: recordings are enabled, the user can read it and a workspace
- * recording is cited in that workspace's chat.
+ * A recording cited in a chat or a chat is about, while the recording search
+ * could still find it there: recordings are enabled, the user can read it and
+ * a workspace recording is in that workspace's chat.
  */
 @Injectable()
 export class FindCitedRecordingUseCase {

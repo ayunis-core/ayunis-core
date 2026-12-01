@@ -77,6 +77,7 @@ export const SURFACE_REGISTRY = {
         'oparl',
         'notificationContext',
         'releaseNoteContext',
+        'recordingContext',
         'onboarding',
         'featureGuide',
         'workspaceInstructions',

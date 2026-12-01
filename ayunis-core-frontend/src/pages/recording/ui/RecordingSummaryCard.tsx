@@ -42,6 +42,7 @@ export function RecordingSummaryCard({
 
   return (
     <Card
+      className="min-h-0"
       data-testid="recording-summary-card"
       data-summary-status={summary?.status}
     >
@@ -61,7 +62,7 @@ export function RecordingSummaryCard({
           </CardAction>
         ) : null}
       </CardHeader>
-      <CardContent>
+      <CardContent className="min-h-0 overflow-y-auto">
         {recording.status === 'uploading' ? (
           <RecordingAudioEmpty
             canManage={canManage}

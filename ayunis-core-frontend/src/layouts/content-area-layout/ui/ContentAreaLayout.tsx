@@ -11,6 +11,11 @@ interface ContentAreaLayoutProps {
    * allowing children to span the full width of the scroll region.
    */
   fullWidth?: boolean;
+  /**
+   * When true, the content area fills the height below the header instead of
+   * scrolling as a whole; its children scroll their own overflow.
+   */
+  fillHeight?: boolean;
 }
 
 export const ContentAreaLayout: React.FC<ContentAreaLayoutProps> = ({
@@ -19,6 +24,7 @@ export const ContentAreaLayout: React.FC<ContentAreaLayoutProps> = ({
   className = '',
   resetKey,
   fullWidth = false,
+  fillHeight = false,
 }) => {
   const { scrollRef, headerScrolled, onScroll } =
     useContentScrollHeader(resetKey);
@@ -28,14 +34,14 @@ export const ContentAreaLayout: React.FC<ContentAreaLayoutProps> = ({
       <div className="content-scroll-region relative flex min-h-0 flex-1 flex-col">
         <div
           ref={scrollRef}
-          className="content-scroll-viewport min-h-0 flex-1 overflow-x-hidden overflow-y-auto w-full"
+          className={`content-scroll-viewport min-h-0 flex-1 overflow-x-hidden w-full ${fillHeight ? 'flex flex-col overflow-y-hidden' : 'overflow-y-auto'}`}
           onScroll={onScroll}
         >
           {contentHeader && (
             <div className="content-scroll-header-offset" aria-hidden />
           )}
           <div
-            className={`mx-auto w-full min-w-0 px-1 pb-3 sm:px-2 ${fullWidth ? '' : 'max-w-[800px]'}`}
+            className={`mx-auto w-full min-w-0 px-1 pb-3 sm:px-2 ${fullWidth ? '' : 'max-w-[800px]'} ${fillHeight ? 'flex min-h-0 flex-1 flex-col' : ''}`}
           >
             {contentArea}
           </div>

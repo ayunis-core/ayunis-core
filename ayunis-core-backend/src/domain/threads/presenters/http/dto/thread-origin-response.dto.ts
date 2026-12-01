@@ -74,10 +74,25 @@ export class FeatureGuideThreadOriginResponseDto {
   feature: GuideFeature;
 }
 
+export class RecordingThreadOriginResponseDto {
+  @ApiProperty({ enum: [ThreadOriginKind.RECORDING] })
+  kind: ThreadOriginKind.RECORDING;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'The recording this chat was started about; null once the recording is deleted',
+    format: 'uuid',
+    nullable: true,
+  })
+  recordingId: string | null;
+}
+
 export type ThreadOriginResponseDto =
   | ChatThreadOriginResponseDto
   | RoutineThreadOriginResponseDto
   | NotificationThreadOriginResponseDto
   | ReleaseNoteThreadOriginResponseDto
   | OnboardingThreadOriginResponseDto
-  | FeatureGuideThreadOriginResponseDto;
+  | FeatureGuideThreadOriginResponseDto
+  | RecordingThreadOriginResponseDto;

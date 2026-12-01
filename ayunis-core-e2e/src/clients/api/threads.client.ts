@@ -1,5 +1,8 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import type { GetThreadResponseDto } from '../generated/ayunisCoreAPI.schemas';
+import type {
+  CreateThreadDto,
+  GetThreadResponseDto,
+} from '../generated/ayunisCoreAPI.schemas';
 import { generatedApi } from './generated-api';
 import { config } from '../../config';
 
@@ -11,6 +14,14 @@ export async function createEmptyThread(
     { modelId: permittedModelId, isAnonymous: false },
     { api },
   );
+}
+
+export function requestThreadCreation(
+  api: APIRequestContext,
+  body: CreateThreadDto,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.post(`${apiURL}/api/threads`, { data: body });
 }
 
 export function getThread(

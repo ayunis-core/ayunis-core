@@ -68,6 +68,7 @@ import { FinishRoutineCapability } from './application/run-capabilities/capabili
 import { NotificationsCapability } from './application/run-capabilities/capabilities/notifications.capability';
 import { NotificationContextCapability } from './application/run-capabilities/capabilities/notification-context.capability';
 import { ReleaseNoteContextCapability } from './application/run-capabilities/capabilities/release-note-context.capability';
+import { RecordingContextCapability } from './application/run-capabilities/capabilities/recording-context.capability';
 import { OnboardingCapability } from './application/run-capabilities/capabilities/onboarding.capability';
 import { FeatureGuideCapability } from 'src/domain/runs/application/run-capabilities/capabilities/feature-guide.capability';
 import { OutlookAddInCapability } from 'src/domain/runs/application/run-capabilities/capabilities/outlook-add-in.capability';
@@ -213,6 +214,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     WorkspaceInstructionsCapability,
     NotificationContextCapability,
     ReleaseNoteContextCapability,
+    RecordingContextCapability,
     OnboardingCapability,
     FeatureGuideCapability,
     MemoryCapability,

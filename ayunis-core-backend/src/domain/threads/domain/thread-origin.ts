@@ -9,12 +9,13 @@ export enum ThreadOriginKind {
   RELEASE_NOTE = 'release_note',
   ONBOARDING = 'onboarding',
   FEATURE_GUIDE = 'feature_guide',
+  RECORDING = 'recording',
 }
 
 /**
  * Why a thread exists; every thread has exactly one origin. Deleting the
- * routine, notification or release note a thread came from clears its id but
- * keeps the kind.
+ * routine, notification, release note or recording a thread came from clears
+ * its id but keeps the kind.
  */
 export type ThreadOrigin =
   | { readonly kind: ThreadOriginKind.CHAT }
@@ -34,6 +35,10 @@ export type ThreadOrigin =
   | {
       readonly kind: ThreadOriginKind.FEATURE_GUIDE;
       readonly feature: GuideFeature;
+    }
+  | {
+      readonly kind: ThreadOriginKind.RECORDING;
+      readonly recordingId: UUID | null;
     };
 
 export const CHAT_ORIGIN: ThreadOrigin = { kind: ThreadOriginKind.CHAT };

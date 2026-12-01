@@ -21111,6 +21111,9 @@
               },
               {
                 "$ref": "#/components/schemas/FeatureGuideThreadOriginDto"
+              },
+              {
+                "$ref": "#/components/schemas/RecordingThreadOriginDto"
               }
             ],
             "discriminator": {
@@ -22060,7 +22063,7 @@
             "nullable": true
           },
           "origin": {
-            "description": "Why the thread exists: a chat a user started, a routine run, a chat about a notification or a release note, an onboarding chat, or a chat explaining a feature",
+            "description": "Why the thread exists: a chat a user started, a routine run, a chat about a notification, a release note or a recording, an onboarding chat, or a chat explaining a feature",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ChatThreadOriginResponseDto"
@@ -22079,6 +22082,9 @@
               },
               {
                 "$ref": "#/components/schemas/FeatureGuideThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/RecordingThreadOriginResponseDto"
               }
             ],
             "discriminator": {
@@ -22216,7 +22222,7 @@
             "nullable": true
           },
           "origin": {
-            "description": "Why the thread exists: a chat a user started, a routine run, a chat about a notification or a release note, an onboarding chat, or a chat explaining a feature",
+            "description": "Why the thread exists: a chat a user started, a routine run, a chat about a notification, a release note or a recording, an onboarding chat, or a chat explaining a feature",
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ChatThreadOriginResponseDto"
@@ -22235,6 +22241,9 @@
               },
               {
                 "$ref": "#/components/schemas/FeatureGuideThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/RecordingThreadOriginResponseDto"
               }
             ],
             "discriminator": {
@@ -30557,6 +30566,37 @@
           }
         },
         "required": ["enabled", "doors"]
+      },
+      "RecordingThreadOriginDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["recording"]
+          },
+          "recordingId": {
+            "type": "string",
+            "description": "The recording to chat about; its summary and transcript are given to the model. A workspace recording only in a chat of its workspace.",
+            "format": "uuid"
+          }
+        },
+        "required": ["kind", "recordingId"]
+      },
+      "RecordingThreadOriginResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["recording"]
+          },
+          "recordingId": {
+            "type": "string",
+            "description": "The recording this chat was started about; null once the recording is deleted",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": ["kind", "recordingId"]
       }
     }
   }

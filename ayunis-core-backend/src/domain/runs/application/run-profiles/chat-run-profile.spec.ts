@@ -31,6 +31,7 @@ import { AnonymizationExceptionCapability } from 'src/domain/runs/application/ru
 import { ThreadSourcesCapability } from 'src/domain/runs/application/run-capabilities/capabilities/thread-sources.capability';
 import { WorkspaceInstructionsCapability } from 'src/domain/runs/application/run-capabilities/capabilities/workspace-instructions.capability';
 import { NotificationContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/notification-context.capability';
+import { RecordingContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/recording-context.capability';
 import { ReleaseNoteContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/release-note-context.capability';
 import { OnboardingCapability } from 'src/domain/runs/application/run-capabilities/capabilities/onboarding.capability';
 import { FeatureGuideCapability } from 'src/domain/runs/application/run-capabilities/capabilities/feature-guide.capability';
@@ -149,6 +150,7 @@ function buildChatProfile(memory?: MemoryEntry[]): ChatRunProfile {
       resolved(null) as never,
       { get: () => true } as never,
     ),
+    new RecordingContextCapability(resolved(null) as never),
     new OnboardingCapability({ get: () => true } as never),
     new FeatureGuideCapability(
       { get: () => true } as never,

@@ -20,6 +20,7 @@ import type {
   RecordingResponseDto,
   WorkspaceResponseDto,
 } from '@ayunis/api-client/schemas';
+import type { ChatStarterDefaults } from '@/widgets/chat-starter';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import { ResourceOwnerCard } from '@/widgets/resource-owner-card';
@@ -30,15 +31,18 @@ import {
   useRecording,
   useRenameRecording,
 } from '@/pages/recording/api';
+import { RecordingChatStarter } from './RecordingChatStarter';
 import { RecordingTabs } from './RecordingTabs';
 
 export function RecordingPage({
   recording: loaded,
   workspace,
+  chatStarter,
 }: Readonly<{
   recording: RecordingResponseDto;
   /** The owning workspace of a workspace recording. */
   workspace?: WorkspaceResponseDto;
+  chatStarter: ChatStarterDefaults;
 }>) {
   const recording = useRecording(loaded);
   const { t } = useTranslation('recordings');
@@ -98,6 +102,7 @@ export function RecordingPage({
   return (
     <AppLayout>
       <ContentAreaLayout
+        fillHeight
         contentHeader={
           <ContentAreaHeader
             breadcrumbs={breadcrumbs}
@@ -130,7 +135,10 @@ export function RecordingPage({
           />
         }
         contentArea={
-          <div data-testid="recording-page">
+          <div
+            data-testid="recording-page"
+            className="flex min-h-0 flex-1 flex-col gap-6"
+          >
             <RecordingTabs
               recording={recording}
               canManage={isManageable}
@@ -152,6 +160,10 @@ export function RecordingPage({
                   />
                 </>
               }
+            />
+            <RecordingChatStarter
+              recording={recording}
+              selectedModelId={chatStarter.selectedModelId}
             />
           </div>
         }

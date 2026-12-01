@@ -74,6 +74,7 @@ import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-mas
 import { McpModule } from 'src/domain/mcp/mcp.module';
 import { ReleaseNotesModule } from 'src/domain/release-notes/release-notes.module';
 import { NotificationsModule } from 'src/domain/notifications/notifications.module';
+import { RecordingsModule } from 'src/domain/recordings/recordings.module';
 @Module({
   imports: [
     LocalThreadsRepositoryModule,
@@ -92,6 +93,7 @@ import { NotificationsModule } from 'src/domain/notifications/notifications.modu
     McpModule,
     NotificationsModule,
     ReleaseNotesModule,
+    forwardRef(() => RecordingsModule), // Threads → Recordings → Models → Threads (circular)
   ],
   controllers: [
     ThreadsController,

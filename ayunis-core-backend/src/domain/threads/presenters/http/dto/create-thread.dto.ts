@@ -20,6 +20,7 @@ import {
   ReleaseNoteThreadOriginDto,
   OnboardingThreadOriginDto,
   FeatureGuideThreadOriginDto,
+  RecordingThreadOriginDto,
   UnsupportedThreadOriginDto,
   type CreateThreadOriginDto,
 } from 'src/domain/threads/presenters/http/dto/create-thread-origin.dto';
@@ -29,6 +30,7 @@ import {
   ReleaseNoteThreadOriginDto,
   OnboardingThreadOriginDto,
   FeatureGuideThreadOriginDto,
+  RecordingThreadOriginDto,
 )
 export class CreateThreadDto {
   @ApiPropertyOptional({
@@ -79,6 +81,7 @@ export class CreateThreadDto {
       { $ref: getSchemaPath(ReleaseNoteThreadOriginDto) },
       { $ref: getSchemaPath(OnboardingThreadOriginDto) },
       { $ref: getSchemaPath(FeatureGuideThreadOriginDto) },
+      { $ref: getSchemaPath(RecordingThreadOriginDto) },
     ],
     discriminator: { propertyName: 'kind' },
   })
@@ -101,6 +104,7 @@ export class CreateThreadDto {
           value: FeatureGuideThreadOriginDto,
           name: ThreadOriginKind.FEATURE_GUIDE,
         },
+        { value: RecordingThreadOriginDto, name: ThreadOriginKind.RECORDING },
       ],
     },
     keepDiscriminatorProperty: true,

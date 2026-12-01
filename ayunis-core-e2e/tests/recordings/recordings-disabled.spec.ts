@@ -17,7 +17,10 @@ import {
   requestRecordingSummaryModelChange,
   setRecordingSummaryModel,
 } from '../../src/clients/api/recording-summary-model.client';
-import { getEffectiveLanguageModels } from '../../src/clients/api/models.client';
+import {
+  getEffectiveDefaultModel,
+  getEffectiveLanguageModels,
+} from '../../src/clients/api/models.client';
 import { getRolePermissions } from '../../src/clients/api/role-permissions.client';
 import {
   getRecordingFairUseLimit,
@@ -28,6 +31,7 @@ import { permitEmbeddingModel } from '../../src/clients/api/models.client';
 import {
   getThread,
   getThreadSourceCitationResponse,
+  requestThreadCreation,
   sendThreadMessage,
   uploadThreadTextSource,
 } from '../../src/clients/api/threads.client';
@@ -96,6 +100,18 @@ test('with recordings disabled there are no recording endpoints or pages, and sk
       await requestRecordingCreation(
         api,
         { ownerType: 'personal', name: `Nicht möglich ${key}` },
+        disabledApiUrl,
+      )
+    ).status(),
+  ).toBe(404);
+  expect(
+    (
+      await requestThreadCreation(
+        api,
+        {
+          modelId: (await getEffectiveDefaultModel(api))!.id,
+          origin: { kind: 'recording', recordingId: recording.id },
+        },
         disabledApiUrl,
       )
     ).status(),
