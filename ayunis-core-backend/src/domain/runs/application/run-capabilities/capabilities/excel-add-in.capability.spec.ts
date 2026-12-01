@@ -41,6 +41,18 @@ describe('ExcelAddInCapability', () => {
     expect(spreadsheetUsage).not.toContain('code_execution');
   });
 
+  it('instructs the model to read the active worksheet for questions about the open file', async () => {
+    const contribution = await capability.contribute(
+      aCapabilityContext({ profile: { id: 'excel' } }),
+    );
+
+    expect(sectionsIn(contribution, PromptSlot.POLICIES)).toEqual([
+      expect.stringMatching(
+        /What is this file about\?[\s\S]*excel__read_range with target "used_range" and omit worksheetName/,
+      ),
+    ]);
+  });
+
   it('adds nothing when the model cannot use tools', async () => {
     expect(
       await capability.contribute(
