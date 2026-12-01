@@ -64,7 +64,7 @@ describe('parseSpreadsheetContent', () => {
     const raw = JSON.stringify({
       format: SPREADSHEET_CONTENT_FORMAT,
       columns: ['A', 'B'],
-      rows: [[true, { nested: 1 }]],
+      rows: [[[true], { nested: 1 }]],
     });
 
     const { data, isValid } = parseSpreadsheetContent(raw);

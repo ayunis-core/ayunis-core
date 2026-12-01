@@ -6,11 +6,13 @@ import type {
 export const MAX_SPREADSHEET_COLUMNS = 100;
 export const MAX_SPREADSHEET_ROWS = 5000;
 
+export type GridCell = string | boolean | null;
+
 /**
  * Grid rows use positional keys (c0..cN) instead of header labels so renaming
  * a column doesn't orphan its cells and duplicate labels stay unambiguous.
  */
-export type GridRow = Record<string, string | null>;
+export type GridRow = Record<string, GridCell>;
 
 export interface GridState {
   columns: string[];
@@ -28,9 +30,11 @@ const NUMERIC_CELL_RE = /^-?(0|[1-9]\d*)(\.\d+)?$/;
 const parseNumericCell = (value: string): SpreadsheetCell =>
   NUMERIC_CELL_RE.test(value) ? Number(value) : value;
 
-export const coerceCell = (
-  value: string | null | undefined,
-): SpreadsheetCell => (value ? parseNumericCell(value) : null);
+// eslint-disable-next-line sonarjs/function-return-type -- Spreadsheet cells retain their scalar type.
+export const coerceCell = (value: GridCell | undefined): SpreadsheetCell => {
+  if (typeof value !== 'string') return value ?? null;
+  return value ? parseNumericCell(value) : null;
+};
 
 export function toGridState(data: SpreadsheetContent): GridState {
   return {
@@ -39,7 +43,7 @@ export function toGridState(data: SpreadsheetContent): GridState {
       Object.fromEntries(
         row.map((cell, i) => [
           columnKey(i),
-          cell === null ? null : String(cell),
+          typeof cell === 'number' ? String(cell) : cell,
         ]),
       ),
     ),

@@ -264,7 +264,8 @@ const officeStub = (
     Object.defineProperty(range, 'values', {
       get: () => values,
       set: (value) => {
-        values = value;
+        values = applyCellPatch(values, value);
+        formulas = applyCellPatch(formulas, value);
         state.calls.push({
           method: 'excel.range.values.set',
           args: [worksheetName, address, value],
@@ -274,7 +275,7 @@ const officeStub = (
     Object.defineProperty(range, 'formulas', {
       get: () => formulas,
       set: (value) => {
-        formulas = applyFormulaPatch(formulas, value);
+        formulas = applyCellPatch(formulas, value);
         state.calls.push({
           method: 'excel.range.formulas.set',
           args: [worksheetName, address, value],
@@ -402,7 +403,7 @@ const officeStub = (
       },
       sync: async () => {
         state.calls.push({ method: 'excel.sync', args: [] });
-        syncFormulaWrites();
+        syncCellWrites();
       },
     }),
   };

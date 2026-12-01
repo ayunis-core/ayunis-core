@@ -1,7 +1,7 @@
 import { UpdateSpreadsheetTool } from './update-spreadsheet-tool.entity';
 
 describe('UpdateSpreadsheetTool', () => {
-  it('accepts string, number, and null spreadsheet cells', () => {
+  it('accepts string, number, Boolean, and null spreadsheet cells', () => {
     const tool = new UpdateSpreadsheetTool();
 
     expect(
@@ -11,6 +11,7 @@ describe('UpdateSpreadsheetTool', () => {
         rows: [
           ['Rent', 1200],
           ['Notes', null],
+          [true, false],
         ],
         expected_version: 2,
       }),
@@ -20,6 +21,7 @@ describe('UpdateSpreadsheetTool', () => {
       rows: [
         ['Rent', 1200],
         ['Notes', null],
+        [true, false],
       ],
       expected_version: 2,
     });

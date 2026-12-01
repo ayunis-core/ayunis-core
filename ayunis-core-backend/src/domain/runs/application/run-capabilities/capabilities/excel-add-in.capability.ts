@@ -27,7 +27,7 @@ Use create_spreadsheet when the user asks for structured tabular data they inten
 
 When the user asks to clean, categorize, add columns, or otherwise transform a range read with excel__read_range, pass that result's sourceSnapshotId to create_spreadsheet as source_snapshot_id exactly unchanged. Omit source_snapshot_id for newly generated tables that do not replace a read source.
 
-Provide typed values: numbers as JSON numbers, text such as postcodes and identifiers as strings exactly as read, and null for empty cells.
+Provide typed values: numbers as JSON numbers, logical constants as JSON true or false, text such as "TRUE", postcodes and identifiers as strings exactly as read, and null for empty cells. If a read cell includes a formula, keep the formula string even when its evaluated value is true or false.
 
 Use Excel formulas for totals and derived cells: a cell whose string value starts with "=" is a formula. When source_snapshot_id is set, use actual worksheet coordinates for every formula, including new columns and references outside the source. Copy unchanged formulas exactly as read. For a source beginning at D5, the first data row is row 6 and a copied formula like "=D6*E6" keeps those references. Without source_snapshot_id, use artifact-local coordinates: headers are row 1 and the first data row is row 2.
 </spreadsheet_usage>`;

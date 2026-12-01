@@ -10,7 +10,7 @@ import {
   MAX_SPREADSHEET_COLUMNS,
   MAX_SPREADSHEET_FORMULA_LENGTH,
   MAX_SPREADSHEET_ROWS,
-} from '../artifacts.errors';
+} from 'src/domain/artifacts/application/artifacts.errors';
 
 describe('spreadsheet-content-format', () => {
   const validContent = JSON.stringify({
@@ -138,22 +138,22 @@ describe('spreadsheet-content-format', () => {
       );
     });
 
-    it('should reject cells that are not string, number, or null', () => {
+    it('should reject non-scalar cells', () => {
       const withObject = JSON.stringify({
         format: SPREADSHEET_CONTENT_FORMAT,
         columns: ['A'],
         rows: [[{ nested: true }]],
       });
-      const withBoolean = JSON.stringify({
+      const withArray = JSON.stringify({
         format: SPREADSHEET_CONTENT_FORMAT,
         columns: ['A'],
-        rows: [[true]],
+        rows: [[[true]]],
       });
 
       expect(() => parseSpreadsheetContent(withObject)).toThrow(
         InvalidSpreadsheetContentError,
       );
-      expect(() => parseSpreadsheetContent(withBoolean)).toThrow(
+      expect(() => parseSpreadsheetContent(withArray)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });

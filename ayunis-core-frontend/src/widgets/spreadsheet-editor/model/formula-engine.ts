@@ -1,7 +1,7 @@
 import FormulaParser, { FormulaError } from 'fast-formula-parser';
 import type { CellRef } from 'fast-formula-parser';
 import { isFormulaValue, isSpreadsheetErrorValue } from './formula-values';
-import type { GridState } from './spreadsheet-grid-state';
+import type { GridCell, GridState } from './spreadsheet-grid-state';
 import { coerceCell, columnKey } from './spreadsheet-grid-state';
 
 /**
@@ -38,11 +38,7 @@ interface EvaluationContext {
 
 let context: EvaluationContext | null = null;
 
-function rawCell(
-  state: GridState,
-  dataRow: number,
-  col: number,
-): string | null {
+function rawCell(state: GridState, dataRow: number, col: number): GridCell {
   return state.rows[dataRow]?.[columnKey(col)] ?? null;
 }
 
@@ -182,7 +178,7 @@ export function computeDisplayValues(state: GridState): string[][] {
         if (isFormulaValue(raw)) {
           return toDisplay(evaluateFormulaCell(dataRow, col, raw).value);
         }
-        return raw;
+        return toDisplay(raw);
       }),
     );
   } finally {

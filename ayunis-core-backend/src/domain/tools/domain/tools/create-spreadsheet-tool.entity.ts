@@ -43,12 +43,13 @@ const createSpreadsheetToolParameters = {
           anyOf: [
             { type: 'string' as const },
             { type: 'number' as const },
+            { type: 'boolean' as const },
             { type: 'null' as const },
           ],
         },
       },
       description:
-        'Required unless data_source_id is given. Each row is an array of cells in column order. Use numbers for numeric values, strings for text, and null for empty cells. A string starting with "=" is an Excel formula. With source_snapshot_id, formulas use the actual worksheet coordinates. Otherwise headers are row 1 and the first data row is row 2.',
+        'Required unless data_source_id is given. Each row is an array of cells in column order. Use numbers for numeric values, true or false for logical constants, strings for text, and null for empty cells. A string starting with "=" is an Excel formula. With source_snapshot_id, formulas use the actual worksheet coordinates. Otherwise headers are row 1 and the first data row is row 2.',
     },
   },
   required: ['title'],

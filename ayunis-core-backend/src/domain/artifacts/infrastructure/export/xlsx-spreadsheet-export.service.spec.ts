@@ -55,10 +55,10 @@ describe('XlsxSpreadsheetExportService', () => {
       ]);
     });
 
-    it('should write numbers as numeric cells and strings as text cells', async () => {
+    it('writes numbers, text and Boolean constants with their native types', async () => {
       const buffer = await exportXlsx({
-        columns: ['Label', 'Value'],
-        rows: [['Total', 42]],
+        columns: ['Label', 'Value', 'Approved', 'Closed'],
+        rows: [['Total', 42, true, false]],
       });
 
       const workbook = XLSX.read(buffer, { type: 'buffer' });
@@ -68,6 +68,8 @@ describe('XlsxSpreadsheetExportService', () => {
       expect(sheet.A2.v).toBe('Total');
       expect(sheet.B2.t).toBe('n');
       expect(sheet.B2.v).toBe(42);
+      expect(sheet.C2).toMatchObject({ t: 'b', v: true });
+      expect(sheet.D2).toMatchObject({ t: 'b', v: false });
     });
 
     it('should leave null cells empty', async () => {

@@ -2,9 +2,8 @@
  * A string starting with '=' is an Excel formula (A1 notation against the
  * exported layout: headers are row 1, data starts at row 2).
  */
-export const isFormulaValue = (
-  value: string | null | undefined,
-): value is string => typeof value === 'string' && value.startsWith('=');
+export const isFormulaValue = (value: unknown): value is string =>
+  typeof value === 'string' && value.startsWith('=');
 
 const SPREADSHEET_ERROR_VALUES = new Set([
   '#CALC!',

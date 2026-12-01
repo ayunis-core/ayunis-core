@@ -16,7 +16,10 @@ import {
   isFormulaValue,
   isSpreadsheetErrorValue,
 } from '@/widgets/spreadsheet-editor/model/formula-values';
-import type { GridRow } from '@/widgets/spreadsheet-editor/model/spreadsheet-grid-state';
+import type {
+  GridCell,
+  GridRow,
+} from '@/widgets/spreadsheet-editor/model/spreadsheet-grid-state';
 import { columnKey } from '@/widgets/spreadsheet-editor/model/spreadsheet-grid-state';
 import { columnIndexToLetter } from '@/widgets/spreadsheet-editor/model/formula-references';
 import { attachGridClipboardWrite } from '@/widgets/spreadsheet-editor/lib/grid-clipboard';
@@ -37,11 +40,10 @@ interface GridSourceRow extends GridRow {
  */
 function FormulaCell(props: Readonly<CellTemplateProp>) {
   const model = props.model as GridSourceRow;
-  const raw = model[props.prop] as string | null | undefined;
-  if (!isFormulaValue(raw)) {
-    return <span>{raw}</span>;
-  }
   const display = model[DISPLAY_VALUES_KEY][props.colIndex];
+  if (!isFormulaValue(model[String(props.prop)])) {
+    return <span>{display}</span>;
+  }
   return (
     <span
       className={
@@ -100,17 +102,16 @@ function measureAutoFitWidth(
   }
   const textWidths = rows.map((row) => {
     const raw = row[columnKey(colIndex)];
-    if (!raw) {
-      return 0;
-    }
-    return isFormulaValue(raw)
-      ? formulaMetrics.measure(row[DISPLAY_VALUES_KEY][colIndex] ?? '')
-      : cellMetrics.measure(raw);
+    const display = row[DISPLAY_VALUES_KEY][colIndex] ?? '';
+    const metrics = isFormulaValue(raw) ? formulaMetrics : cellMetrics;
+    return metrics.measure(display);
   });
   return fitColumnWidth(headerWidth, textWidths, cellMetrics.padding);
 }
 
-function normalizeCellValue(value: unknown): string | null {
+// eslint-disable-next-line sonarjs/function-return-type -- Grid edits can carry either native Boolean values or text.
+function normalizeCellValue(value: unknown): GridCell {
+  if (typeof value === 'boolean') return value;
   if (typeof value === 'string') {
     return value.trim() ? value : null;
   }

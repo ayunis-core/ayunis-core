@@ -5,7 +5,10 @@ import {
   sourceTransformBounds,
   type SourceTransformPlan,
 } from "@/features/spreadsheet-apply/lib/source-range-edit";
-import { SpreadsheetWriteError } from "@/features/spreadsheet-apply/lib/write-proposal";
+import {
+  SpreadsheetWriteError,
+  writeCellGrid,
+} from "@/features/spreadsheet-apply/lib/write-proposal";
 import type {
   SourceRangeTarget,
   SpreadsheetApplyErrorCode,
@@ -334,8 +337,9 @@ async function restoreSource(
     if (tableWasResized && inspection.sourceTable) {
       restoreTable(inspection, inspection.sourceTable, plan);
     } else {
-      inspection.target.formulas = plan.edits.map((row) =>
-        row.map((cell) => cell.restore),
+      writeCellGrid(
+        inspection.target,
+        plan.edits.map((row) => row.map((cell) => cell.restore)),
       );
     }
     await context.sync();
@@ -352,8 +356,11 @@ function restoreTable(
 ): void {
   const { rowIndex, columnIndex, rowCount, columnCount } = snapshot;
   table.resize(source);
-  source.formulas = plan.edits.map((row) =>
-    row.slice(0, columnCount).map((cell) => cell.restore),
+  writeCellGrid(
+    source,
+    plan.edits.map((row) =>
+      row.slice(0, columnCount).map((cell) => cell.restore),
+    ),
   );
   // A cell write beside the restored table can make Excel auto-expand it again.
   worksheet
@@ -387,8 +394,9 @@ async function writeTransformation(
       inspection.sourceTable?.resize(inspection.target);
       await context.sync();
     }
-    inspection.target.formulas = plan.edits.map((row) =>
-      row.map((cell) => cell.write),
+    writeCellGrid(
+      inspection.target,
+      plan.edits.map((row) => row.map((cell) => cell.write)),
     );
     await context.sync();
     inspection.target.select();

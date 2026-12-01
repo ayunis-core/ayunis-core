@@ -30,12 +30,13 @@ const updateSpreadsheetToolParameters = {
           anyOf: [
             { type: 'string' as const },
             { type: 'number' as const },
+            { type: 'boolean' as const },
             { type: 'null' as const },
           ],
         },
       },
       description:
-        'The complete data rows. Each row is an array of cells in column order. Use numbers for numeric values (not strings), and null for empty cells. A string starting with "=" is an Excel formula, e.g. "=SUM(B2:B10)"; headers are row 1, so the first data row is row 2.',
+        'The complete data rows. Each row is an array of cells in column order. Use numbers for numeric values, true or false for logical constants, and null for empty cells. A string starting with "=" is an Excel formula, e.g. "=SUM(B2:B10)"; headers are row 1, so the first data row is row 2.',
     },
     expected_version: {
       type: 'integer' as const,
@@ -61,7 +62,7 @@ export class UpdateSpreadsheetTool extends Tool {
         'Use update_spreadsheet when a spreadsheet already exists in the conversation (was previously created with create_spreadsheet). ' +
         'Use create_spreadsheet instead when the user wants a brand new spreadsheet. ' +
         'Always provide the complete columns and rows, not a diff — the update replaces the entire spreadsheet. ' +
-        'Use numbers for numeric values and null for empty cells. ' +
+        'Use numbers for numeric values, true or false for logical constants, and null for empty cells. ' +
         'Cells starting with "=" are Excel formulas (headers are row 1, data starts at row 2); prefer formulas over pre-computed aggregates. ' +
         'You must pass expected_version with the version number from your last tool result. ' +
         'If the spreadsheet was modified by the user since then, the operation will fail.',
