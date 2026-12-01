@@ -44,13 +44,13 @@ export function OfficeAddinCard({ host }: OfficeAddinCardProps) {
   );
   const copy = HOSTS[host];
   const label = t('integrations.officeAddins.deployment.manifestUrl');
+  const downloadLabel = t(
+    'integrations.officeAddins.deployment.downloadManifest',
+  );
 
   return (
-    <Card
-      className="lg:flex-row lg:items-center"
-      data-testid={`${host}-addin-section`}
-    >
-      <Item className="flex-1 px-6 py-0">
+    <Card data-testid={`${host}-addin-section`}>
+      <Item className="px-6 py-0">
         <ItemMedia variant="icon">
           <copy.Icon />
         </ItemMedia>
@@ -61,7 +61,7 @@ export function OfficeAddinCard({ host }: OfficeAddinCardProps) {
           </ItemDescription>
         </ItemContent>
       </Item>
-      <CardContent className="space-y-3 lg:w-80 lg:shrink-0">
+      <CardContent className="space-y-3">
         <div className="space-y-1">
           <p className="text-sm font-medium">{label}</p>
           <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-1.5">
@@ -76,18 +76,19 @@ export function OfficeAddinCard({ host }: OfficeAddinCardProps) {
               label={label}
               testId={`${host}-addin-copy-manifest-url`}
             />
+            <Button variant="ghost" size="icon-sm" asChild>
+              <a
+                href={manifestUrl}
+                download={copy.filename}
+                aria-label={downloadLabel}
+                title={downloadLabel}
+                data-testid={`${host}-addin-download-manifest`}
+              >
+                <Download />
+              </a>
+            </Button>
           </div>
         </div>
-        <Button variant="outline" size="sm" asChild>
-          <a
-            href={manifestUrl}
-            download={copy.filename}
-            data-testid={`${host}-addin-download-manifest`}
-          >
-            <Download className="size-4" />
-            {t('integrations.officeAddins.deployment.downloadManifest')}
-          </a>
-        </Button>
       </CardContent>
     </Card>
   );
