@@ -203,134 +203,177 @@ async function openTransformProposal(
   firstDepartment: string,
   firstApproved = true,
 ) {
-  const columns = ['Department', 'Total', 'Approved', 'Text', 'Check'];
-  const values = [
+  const columns = [
+    'Department',
+    'Total',
+    'Approved',
+    'Text',
+    'Check',
+    'Office',
+    'Region',
+    'Priority',
+  ];
+  const sourceFormulas = [
     columns,
-    [firstDepartment, 42, firstApproved, 'TRUE', firstApproved],
-    ['Building', 18, false, '01067', false],
+    [firstDepartment, 42, firstApproved, 'TRUE', '=C2', 'HQ', 'North', 'High'],
+    ['Building', 18, false, '01067', '=C3', 'Branch', 'South', 'Low'],
+  ];
+  const values = sourceFormulas.map((row, index) =>
+    index === 0
+      ? row
+      : row.map((cell, column) =>
+          column === 4 ? index === 1 && firstApproved : cell,
+        ),
+  );
+  const sourceTypes = [
+    'String',
+    'Double',
+    'Boolean',
+    'String',
+    'Boolean',
+    'String',
+    'String',
+    'String',
   ];
   await stubOfficeHost(page, {
     host: 'Excel',
     excelRange: {
-      address: 'Overview!A1:E3',
+      address: 'Overview!A1:H3',
       worksheetName: 'Overview',
       rowIndex: 0,
       columnIndex: 0,
       values,
-      formulas: [
-        columns,
-        [firstDepartment, 42, firstApproved, 'TRUE', '=C2'],
-        ['Building', 18, false, '01067', '=C3'],
-      ],
+      formulas: sourceFormulas,
       text: values.map((row) => row.map(String)),
-      valueTypes: [
-        columns.map(() => 'String'),
-        ['String', 'Double', 'Boolean', 'String', 'Boolean'],
-        ['String', 'Double', 'Boolean', 'String', 'Boolean'],
-      ],
+      valueTypes: [columns.map(() => 'String'), sourceTypes, sourceTypes],
     },
   });
   await page.goto(TASK_PANE_URL);
-  const pane = await handOffFreshAdminSession(admin, "excel");
+  const pane = await handOffFreshAdminSession(admin, 'excel');
   await page.evaluate(
     ([key, value]) => window.localStorage.setItem(key, value),
     [REFRESH_TOKEN_KEY, pane.refreshToken] as const,
   );
   await page.reload();
 
-  await sendMessage(page, "Categorize the selected Excel range.");
-  const proposal = page.getByTestId("excel-spreadsheet-proposal");
-  await proposal.getByTestId("excel-proposal-transform-source").click();
-  return proposal;
-}
-
-test("preserves Boolean constants, text and formulas during guarded source Apply", async ({
-  page,
-  org,
-}) => {
-  const proposal = await openTransformProposal(page, org.admin, "Planning");
-  const confirmation = page.getByTestId("excel-proposal-confirmation");
-  await expect(confirmation).toContainText("Overview!A1:F3");
-  await expect(confirmation).toContainText('Category');
-  await expect(confirmation).not.toContainText('Approved');
-  await expect(confirmation).not.toContainText('Check');
+  await sendMessage(page, 'Categorize the selected Excel range.');
+  const proposal = page.getByTestId('excel-spreadsheet-proposal');
   await expect(
     proposal.getByRole('cell', { name: 'FALSE', exact: true }),
   ).toBeVisible();
-  await page.getByTestId("excel-proposal-confirm").click();
-  await expect(proposal.getByTestId("excel-proposal-result")).toContainText(
-    "Overview!A1:F3",
+  await proposal.getByTestId('excel-proposal-transform-source').click();
+  return { proposal, sourceFormulas };
+}
+
+const categoryFormula = '=IF(B2>40,"Administration","Operations")';
+
+test('previews the ninth column and preserves existing cells during source Apply', async ({
+  page,
+  org,
+}) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  const { proposal, sourceFormulas } = await openTransformProposal(
+    page,
+    org.admin,
+    'Planning',
+  );
+  const confirmation = page.getByTestId('excel-proposal-confirmation');
+  await expect(confirmation).toContainText('Overview!A1:I3');
+  await expect(confirmation).toContainText('Category');
+  await expect(confirmation).not.toContainText('Approved');
+  await expect(confirmation).not.toContainText('Check');
+  const changes = confirmation.getByRole('table', { name: 'Proposed changes' });
+  await expect(
+    changes.getByRole('cell', { name: 'I2', exact: true }),
+  ).toBeVisible();
+  await expect(
+    changes.getByRole('cell', { name: categoryFormula, exact: true }),
+  ).toBeVisible();
+  await expect(
+    changes.getByRole('cell', { name: 'Operations', exact: true }),
+  ).toBeVisible();
+  expect(
+    await changes.evaluate(
+      (table) => table.getBoundingClientRect().right <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await page.getByTestId('excel-proposal-confirm').click();
+  await expect(proposal.getByTestId('excel-proposal-result')).toContainText(
+    'Overview!A1:I3',
   );
 
   const writeCalls = await page.evaluate(() =>
     (window as unknown as OfficeStubWindow).__officeStub.calls.filter(
       ({ method }) =>
-        method.endsWith(".set") || method === "excel.range.select",
+        method.endsWith('.set') || method === 'excel.range.select',
     ),
   );
+  const untouched = Array<null>(8).fill(null);
   expect(writeCalls).toEqual([
     {
-      method: "excel.range.formulas.set",
+      method: 'excel.range.formulas.set',
       args: [
-        "Overview",
-        "A1:F3",
+        'Overview',
+        'A1:I3',
         [
-          [null, null, null, null, null, "'Category"],
-          [null, null, null, null, null, "'Administration"],
-          [null, null, null, null, null, "'Operations"],
+          [...untouched, "'Category"],
+          [...untouched, categoryFormula],
+          [...untouched, "'Operations"],
         ],
       ],
     },
     {
-      method: "excel.range.select",
-      args: ["Overview", "A1:F3"],
+      method: 'excel.range.select',
+      args: ['Overview', 'A1:I3'],
     },
   ]);
   const cells = await page.evaluate(() =>
     (window as unknown as OfficeStubWindow).__officeStub.getExcelFormulas(
       'Overview',
-      'A1:F3',
+      'A1:I3',
     ),
   );
-  expect(cells).toEqual([
-    ['Department', 'Total', 'Approved', 'Text', 'Check', 'Category'],
-    ['Planning', 42, true, 'TRUE', '=C2', 'Administration'],
-    ['Building', 18, false, '01067', '=C3', 'Operations'],
-  ]);
+  const newColumn = ['Category', categoryFormula, 'Operations'];
+  expect(cells).toEqual(
+    sourceFormulas.map((row, index) => [...row, newColumn[index]]),
+  );
 });
 
-test("restores mixed cell types and clears expansion cells after a failed guarded Apply", async ({
+test('restores mixed cell types and clears expansion cells after a failed guarded Apply', async ({
   page,
   org,
 }) => {
-  const proposal = await openTransformProposal(page, org.admin, "01067", false);
-  await expect(page.getByTestId("excel-proposal-confirmation")).toBeVisible();
+  const { proposal, sourceFormulas } = await openTransformProposal(
+    page,
+    org.admin,
+    '01067',
+    false,
+  );
+  await expect(page.getByTestId('excel-proposal-confirmation')).toBeVisible();
   await page.evaluate(() =>
     (window as unknown as OfficeStubWindow).__officeStub.failNextExcelWrite(),
   );
-  await page.getByTestId("excel-proposal-confirm").click();
-  await expect(proposal.getByTestId("excel-proposal-result")).toContainText(
+  await page.getByTestId('excel-proposal-confirm').click();
+  await expect(proposal.getByTestId('excel-proposal-result')).toContainText(
     "Excel couldn't finish",
   );
   const { cells, valueWrites } = await page.evaluate(() => {
     const stub = (window as unknown as OfficeStubWindow).__officeStub;
     return {
-      cells: stub.getExcelFormulas('Overview', 'A1:F3'),
+      cells: stub.getExcelFormulas('Overview', 'A1:I3'),
       valueWrites: stub.calls
         .filter(({ method }) => method === 'excel.range.values.set')
         .map(({ args }) => args[2]),
     };
   });
-  expect(cells).toEqual([
-    ['Department', 'Total', 'Approved', 'Text', 'Check', ''],
-    ['01067', 42, false, 'TRUE', '=C2', ''],
-    ['Building', 18, false, '01067', '=C3', ''],
-  ]);
+  expect(cells).toEqual(sourceFormulas.map((row) => [...row, '']));
+  const untouched = Array<null>(9).fill(null);
   expect(valueWrites).toEqual(
     [true, false].map((approved) => [
-      [null, null, null, null, null, null],
-      [null, null, approved, null, null, null],
-      [null, null, null, null, null, null],
+      untouched,
+      [null, null, approved, ...untouched.slice(3)],
+      untouched,
     ]),
   );
 });
@@ -339,7 +382,7 @@ test('refuses a guarded transformation when the source changes after preview', a
   page,
   org,
 }) => {
-  const proposal = await openTransformProposal(page, org.admin, 'Planning');
+  const { proposal } = await openTransformProposal(page, org.admin, 'Planning');
   await expect(page.getByTestId('excel-proposal-confirmation')).toBeVisible();
   await page.evaluate(() =>
     (window as unknown as OfficeStubWindow).__officeStub.setExcelRangeCell(

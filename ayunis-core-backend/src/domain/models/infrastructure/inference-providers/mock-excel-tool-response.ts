@@ -24,10 +24,40 @@ const SPREADSHEET_INPUT = {
 };
 const TRANSFORM_INPUT = {
   title: 'Categorized departments',
-  columns: ['Department', 'Total', 'Approved', 'Text', 'Check', 'Category'],
+  columns: [
+    'Department',
+    'Total',
+    'Approved',
+    'Text',
+    'Check',
+    'Office',
+    'Region',
+    'Priority',
+    'Category',
+  ],
   rows: [
-    ['Planning', 42, true, 'TRUE', '=C2', 'Administration'],
-    ['Building', 18, false, '01067', '=C3', 'Operations'],
+    [
+      'Planning',
+      42,
+      true,
+      'TRUE',
+      '=C2',
+      'HQ',
+      'North',
+      'High',
+      '=IF(B2>40,"Administration","Operations")',
+    ],
+    [
+      'Building',
+      18,
+      false,
+      '01067',
+      '=C3',
+      'Branch',
+      'South',
+      'Low',
+      'Operations',
+    ],
   ],
 };
 

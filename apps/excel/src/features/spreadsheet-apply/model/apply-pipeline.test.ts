@@ -71,8 +71,7 @@ function registry(
     columnIndex: 0,
     rowCount: 2,
     columnCount: 2,
-    changedColumns: ["Category"],
-    confirmationDetails: [],
+    changes: [{ columnIndex: 1, rowOffsets: [0, 1] }],
   };
   return {
     new_worksheet: {
@@ -222,8 +221,7 @@ describe("createSpreadsheetApplyTargetRouter", () => {
       columnIndex: 0,
       rowCount: 3,
       columnCount: 3,
-      changedColumns: ["Category"],
-      confirmationDetails: [],
+      changes: [{ columnIndex: 2, rowOffsets: [0, 1, 2] }],
     };
     const newWorksheet = strategy({ kind: "new_worksheet" });
     const selectedRange = strategy({

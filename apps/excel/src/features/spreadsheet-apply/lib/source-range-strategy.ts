@@ -242,19 +242,6 @@ function validateInspectionData(inspection: SourceInspection): void {
   }
 }
 
-function confirmationDetails(
-  address: string,
-  changedColumns: readonly string[],
-) {
-  return [
-    { value: address },
-    {
-      labelKey: "spreadsheetProposal.transform.changedColumns",
-      value: changedColumns.join(", "),
-    },
-  ];
-}
-
 function inspectedPlan(inspection: SourceInspection): ValidTransformPlan {
   validateInspectionData(inspection);
   const { snapshot, proposal, formulas } = inspection;
@@ -278,11 +265,7 @@ function projectTarget(
     columnIndex: snapshot.columnIndex,
     rowCount: plan.rowCount,
     columnCount: plan.columnCount,
-    changedColumns: plan.changedColumns,
-    confirmationDetails: confirmationDetails(
-      target.address,
-      plan.changedColumns,
-    ),
+    changes: plan.changes,
   };
 }
 
@@ -308,8 +291,7 @@ function sameTarget(expected: SourceRangeTarget, current: SourceRangeTarget) {
     expected.address === current.address &&
     expected.rowCount === current.rowCount &&
     expected.columnCount === current.columnCount &&
-    expected.changedColumns.join("\u0000") ===
-      current.changedColumns.join("\u0000")
+    JSON.stringify(expected.changes) === JSON.stringify(current.changes)
   );
 }
 

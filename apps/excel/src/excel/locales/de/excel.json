@@ -91,7 +91,17 @@
       "applying": "Quelle wird aktualisiert …",
       "confirmTitle": "Diesen Quellbereich ersetzen?",
       "confirmDescription": "Nur die Zellen im angezeigten Bereich werden geändert. Ayunis Core lehnt die Aktualisierung ab, wenn die Quelle nach dem Lesen geändert wurde.",
-      "changedColumns": "Geänderte Spalten:",
+      "preview": {
+        "column": "Geänderte Spalten ({{total}})",
+        "scope": "Die Vorschau zeigt geänderte Zellen. Beim Aktualisieren werden alle Änderungen übernommen.",
+        "proposedChanges": "Vorgeschlagene Änderungen",
+        "cell": "Zelle",
+        "value": "Vorgeschlagener Wert",
+        "blank": "Leer",
+        "page": "Änderungen {{start}}–{{end}} von {{total}}",
+        "previous": "Zurück",
+        "next": "Weiter"
+      },
       "confirm": "Quelle aktualisieren",
       "success": "Quellbereich aktualisiert:",
       "error": {

@@ -1,6 +1,13 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useArtifactsControllerFindOne } from "@ayunis/api-client/endpoints";
+import type { SpreadsheetGrid } from "@ayunis/spreadsheet-format";
 import type { ArtifactResponseDto } from "@ayunis/api-client/schemas";
 import type {
   SpreadsheetApplyPipeline,
@@ -90,6 +97,7 @@ function targetRegistry(): SpreadsheetApplyTargetRegistry {
           "spreadsheetProposal.transform.confirmDescription",
         successKey: "spreadsheetProposal.transform.success",
         successValue: "address",
+        confirmationDetail: "address",
         emphasis: "secondary",
         testId: "excel-proposal-transform-source",
       },
@@ -207,26 +215,29 @@ describe("SpreadsheetProposalCard", () => {
     );
   });
 
-  it("previews the guarded source rectangle and changed columns inline", async () => {
-    const fixture = readyFixture();
+  it("shows proposed values in the ninth column before applying the source change", async () => {
+    const sourceColumns = Array.from(
+      { length: 8 },
+      (_, index) => `Field ${index + 1}`,
+    );
+    const fixture = readyFixture({
+      columns: [...sourceColumns, "Escalation"],
+      rows: Array.from({ length: 6 }, (_, index) => [
+        ...sourceColumns.map(() => "Existing"),
+        index === 0 ? "=B9>10" : `Status ${index + 1}`,
+      ]),
+    });
     const target = {
       kind: "source_range" as const,
       sourceSnapshotId: "snapshot-1",
       worksheetName: "Overview",
-      sourceAddress: "Overview!A1:B3",
-      address: "Overview!A1:C3",
-      rowIndex: 0,
-      columnIndex: 0,
-      rowCount: 3,
-      columnCount: 3,
-      changedColumns: ["Category"],
-      confirmationDetails: [
-        { value: "Overview!A1:C3" },
-        {
-          labelKey: "spreadsheetProposal.transform.changedColumns",
-          value: "Category",
-        },
-      ],
+      sourceAddress: "Overview!B8:I14",
+      address: "Overview!B8:J14",
+      rowIndex: 7,
+      columnIndex: 1,
+      rowCount: 7,
+      columnCount: 9,
+      changes: [{ columnIndex: 8, rowOffsets: [0, 1, 2, 3, 4, 5, 6] }],
     };
     vi.mocked(fixture.sourceRangeStrategy.prepare).mockResolvedValue({
       ok: true,
@@ -241,11 +252,17 @@ describe("SpreadsheetProposalCard", () => {
 
     fireEvent.click(view.getByTestId("excel-proposal-transform-source"));
 
-    await waitFor(() =>
-      expect(
-        view.getByTestId("excel-proposal-confirmation").textContent,
-      ).toContain("Category"),
+    const confirmation = within(
+      await view.findByTestId("excel-proposal-confirmation"),
     );
+    expect(confirmation.getByText("Overview!B8:J14")).toBeTruthy();
+    expect(confirmation.getByText("=B9>10")).toBeTruthy();
+    expect(view.queryByText("Existing")).toBeNull();
+    expect(confirmation.queryByText("Status 6")).toBeNull();
+    fireEvent.click(confirmation.getByTestId("excel-source-preview-next"));
+    expect(confirmation.getByText("Status 6")).toBeTruthy();
+    expect(confirmation.getByText("J14")).toBeTruthy();
+    expect(fixture.applyPipeline.apply).not.toHaveBeenCalled();
     fireEvent.click(view.getByTestId("excel-proposal-confirm"));
     await waitFor(() =>
       expect(fixture.applyPipeline.apply).toHaveBeenCalledOnce(),
@@ -255,6 +272,54 @@ describe("SpreadsheetProposalCard", () => {
       target,
       expect.any(Function),
     );
+  });
+
+  it("distinguishes duplicate column labels and previews cleared cells", async () => {
+    const fixture = readyFixture({
+      columns: ["Status", "Status"],
+      rows: [[true, null]],
+    });
+    vi.mocked(fixture.sourceRangeStrategy.prepare).mockResolvedValue({
+      ok: true,
+      target: {
+        kind: "source_range",
+        sourceSnapshotId: "snapshot-1",
+        worksheetName: "Overview",
+        sourceAddress: "Overview!B8:C9",
+        address: "Overview!B8:C9",
+        rowIndex: 7,
+        columnIndex: 1,
+        rowCount: 2,
+        columnCount: 2,
+        changes: [
+          { columnIndex: 0, rowOffsets: [1] },
+          { columnIndex: 1, rowOffsets: [1] },
+        ],
+      },
+    });
+    const view = renderCard(fixture, "snapshot-1");
+    fireEvent.click(view.getByTestId("excel-proposal-transform-source"));
+    const confirmation = within(
+      await view.findByTestId("excel-proposal-confirmation"),
+    );
+    expect(confirmation.getByText("B9")).toBeTruthy();
+    expect(confirmation.getByText("TRUE")).toBeTruthy();
+
+    fireEvent.change(confirmation.getByRole("combobox"), {
+      target: { value: "1" },
+    });
+
+    expect(
+      confirmation.getByRole("option", { name: "C · Status" }),
+    ).toBeTruthy();
+    expect(confirmation.getByText("C9")).toBeTruthy();
+    expect(
+      confirmation.getByText("spreadsheetProposal.transform.preview.blank"),
+    ).toBeTruthy();
+    expect(confirmation.queryByText("B9")).toBeNull();
+    fireEvent.click(confirmation.getByTestId("excel-proposal-cancel"));
+    expect(view.queryByTestId("excel-proposal-confirmation")).toBeNull();
+    expect(fixture.applyPipeline.apply).not.toHaveBeenCalled();
   });
 
   it("shows an actionable target error without opening confirmation", async () => {
@@ -409,8 +474,8 @@ describe("SpreadsheetProposalCard", () => {
   });
 });
 
-function readyFixture() {
-  const currentArtifact = artifact(2);
+function readyFixture(content?: SpreadsheetGrid) {
+  const currentArtifact = artifact(2, content);
   const proposalResult = createExcelSpreadsheetProposal(
     currentArtifact,
     "thread-1",
@@ -443,12 +508,14 @@ function readyFixture() {
   };
 }
 
-function artifact(version: number): ArtifactResponseDto {
-  const content = JSON.stringify({
-    format: "spreadsheet-v1",
+function artifact(
+  version: number,
+  grid: SpreadsheetGrid = {
     columns: ["Name", "Total"],
     rows: [["Ayunis", version]],
-  });
+  },
+): ArtifactResponseDto {
+  const content = JSON.stringify({ format: "spreadsheet-v1", ...grid });
   return {
     id: "8fd8f6d3-49c1-46bf-8ca9-3573e098c39e",
     type: "spreadsheet",

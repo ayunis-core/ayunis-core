@@ -1,4 +1,5 @@
 import type { SpreadsheetCell } from "@ayunis/spreadsheet-format";
+import { columnLetter } from "@/features/spreadsheet-apply/lib/column-letter";
 import { rebaseFormula } from "@/features/spreadsheet-apply/lib/rebase-formula";
 import type { ExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 
@@ -38,25 +39,14 @@ function literalHeaderCell(cell: string): string {
   return `'${cell}`;
 }
 
-function columnName(index: number): string {
-  let value = index;
-  let result = "";
-  while (value > 0) {
-    value -= 1;
-    result = String.fromCharCode(65 + (value % 26)) + result;
-    value = Math.floor(value / 26);
-  }
-  return result;
-}
-
 export function rangeAddress(
   rowIndex: number,
   columnIndex: number,
   rowCount: number,
   columnCount: number,
 ): string {
-  const first = `${columnName(columnIndex + 1)}${rowIndex + 1}`;
-  const last = `${columnName(columnIndex + columnCount)}${rowIndex + rowCount}`;
+  const first = `${columnLetter(columnIndex)}${rowIndex + 1}`;
+  const last = `${columnLetter(columnIndex + columnCount - 1)}${rowIndex + rowCount}`;
   return `${first}:${last}`;
 }
 

@@ -2,6 +2,7 @@ import {
   isFormulaCell,
   type SpreadsheetCell,
 } from "@ayunis/spreadsheet-format";
+import type { SourceColumnChanges } from "@/features/spreadsheet-apply/model/apply-pipeline";
 import type { ExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 import type { WorkbookSourceSnapshot } from "@/shared/model/workbook-source-snapshot";
 
@@ -31,7 +32,7 @@ interface CellEdit {
 export type SourceTransformPlan =
   | (Bounds & {
       readonly ok: true;
-      readonly changedColumns: readonly string[];
+      readonly changes: readonly SourceColumnChanges[];
       readonly edits: CellEdit[][];
     })
   | ShapeError
@@ -149,6 +150,20 @@ function planEdits(
   );
 }
 
+function changedCellsByColumn(
+  edits: CellEdit[][],
+  columnCount: number,
+): SourceColumnChanges[] {
+  const changes: SourceColumnChanges[] = [];
+  for (let columnIndex = 0; columnIndex < columnCount; columnIndex += 1) {
+    const rowOffsets = edits.flatMap((row, offset) =>
+      row[columnIndex].write === null ? [] : [offset],
+    );
+    if (rowOffsets.length) changes.push({ columnIndex, rowOffsets });
+  }
+  return changes;
+}
+
 export function planSourceTransformation(
   proposal: ExcelSpreadsheetProposal,
   snapshot: WorkbookSourceSnapshot,
@@ -162,11 +177,9 @@ export function planSourceTransformation(
       snapshot,
       formulaIndexes(snapshot, areas),
     );
-    const changedColumns = proposal.content.columns.filter((_, column) =>
-      edits.some((row) => row[column].write !== null),
-    );
-    return changedColumns.length
-      ? { ...bounds, changedColumns, edits }
+    const changes = changedCellsByColumn(edits, bounds.columnCount);
+    return changes.length
+      ? { ...bounds, changes, edits }
       : { ok: false, code: "transform_no_changes" };
   } catch {
     return { ok: false, code: "target_unsafe" };

@@ -18,9 +18,9 @@ export interface SelectedRangeTarget {
   readonly columnCount: number;
 }
 
-export interface ApplyConfirmationDetail {
-  readonly labelKey?: string;
-  readonly value: string;
+export interface SourceColumnChanges {
+  readonly columnIndex: number;
+  readonly rowOffsets: readonly number[];
 }
 
 export interface SourceRangeTarget {
@@ -33,8 +33,7 @@ export interface SourceRangeTarget {
   readonly columnIndex: number;
   readonly rowCount: number;
   readonly columnCount: number;
-  readonly changedColumns: readonly string[];
-  readonly confirmationDetails: readonly ApplyConfirmationDetail[];
+  readonly changes: readonly SourceColumnChanges[];
 }
 
 export type SpreadsheetApplyTarget =

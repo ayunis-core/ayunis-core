@@ -44,11 +44,11 @@ version before any write.
 `features/spreadsheet-apply` owns the proposal card, single reusable Apply
 pipeline, and exhaustive target registry. Each registry entry supplies the
 same `prepare`/`apply` strategy contract plus data-only button, confirmation,
-and result metadata. The router, card, and controls contain no concrete target
-branches, so another target extends the proposal union and registry without
-changing those shared components. `features/spreadsheet-proposal` remains the
-lower-level artifact model and has no dependency back on Apply. The first
-strategy creates a collision-safe new worksheet,
+and result metadata. The router dispatches each target kind to its registered
+strategy. Shared controls render the prepared destination and replace the
+proposal sample with the changed-cell preview when a source target supplies
+those details. `features/spreadsheet-proposal` owns the lower-level artifact
+model. The new-worksheet strategy creates a collision-safe worksheet,
 writes values and formulas in bounded row batches, creates and autofits an Excel
 table, selects the result, and reports the worksheet name. A failed partial
 write attempts to delete only the newly created worksheet and never reports
@@ -68,8 +68,11 @@ Every successful bounded read also captures a bounded, in-memory source
 snapshot and returns its opaque ID in the normal tool result. When
 `create_spreadsheet` echoes that ID as structured provenance, the guarded
 source-range strategy previews the exact replacement or right-side expansion
-rectangle and its changed columns. It requires the same rows and at least the
-same columns, re-resolves and fingerprints the original source immediately
+rectangle and its proposed cell changes in the inline confirmation. Users can
+select a changed column and page through its proposed values and formulas at
+worksheet coordinates. The preview comes from the same plan used to apply the
+edit. The strategy requires the same rows and at least the same columns,
+re-resolves and fingerprints the original source immediately
 before Apply, and refuses stale, resized, protected, filtered, merged, spilled,
 occupied-expansion targets or targets overlapping or touching unrelated tables.
 Existing Excel tables are identified by their stable Office ID and resized in
