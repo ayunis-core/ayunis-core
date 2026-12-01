@@ -92,7 +92,7 @@ describe('Word surface access', () => {
     },
   );
 
-  it('allows only the declared Word scopes and no client tools when Word is enabled', () => {
+  it('allows only the declared Word scopes and the document read tool', () => {
     const features = flags(true, false);
 
     expect(getTokenSurfaceScopes(word, features)).toEqual([
@@ -105,10 +105,21 @@ describe('Word surface access', () => {
       SurfaceScope.UPLOADS,
       SurfaceScope.VOICE,
     ]);
-    expect(SURFACE_REGISTRY.word.clientTools).toEqual([]);
+    expect(SURFACE_REGISTRY.word.clientTools).toEqual(['word__read_document']);
     expect(getTokenSurfaceScopes(excel, features)).toEqual([
       SurfaceScope.SESSION,
     ]);
+  });
+
+  it('offers the Word document tool only to the Word surface', () => {
+    const surfaces = Object.entries(SURFACE_REGISTRY)
+      .filter(([, surface]) =>
+        surface.clientTools.some(
+          (tool: string) => tool === 'word__read_document',
+        ),
+      )
+      .map(([id]) => id);
+    expect(surfaces).toEqual(['word']);
   });
 
   it('shares Excel chat context, past chats included, but replaces the Excel capability with Word', () => {

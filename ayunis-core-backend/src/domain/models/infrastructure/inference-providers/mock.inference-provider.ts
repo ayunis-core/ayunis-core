@@ -11,6 +11,7 @@ import { mockAnonymizationExceptionResponse } from './mock-anonymization-excepti
 import { mockMcpToolResponse } from './mock-mcp-tool-response';
 import { mockOutlookToolResponse } from './mock-outlook-tool-response';
 import { mockExcelToolResponse } from './mock-excel-tool-response';
+import { mockWordToolResponse } from './mock-word-tool-response';
 import { mockSlowResponse } from './mock-slow-response';
 import { mockMemoryResponse } from './mock-memory-response';
 import { mockPastChatsResponse } from './mock-past-chats-response';
@@ -139,6 +140,7 @@ function mockExternalToolResponse(
     mockMcpToolResponse(request, userText) ??
     mockOutlookToolResponse(request, userText) ??
     mockExcelToolResponse(request, userText) ??
+    mockWordToolResponse(request, userText) ??
     mockMemoryResponse(request, userText) ??
     mockPastChatsResponse(request, userText) ??
     mockMarketplaceSearchResponse(request, userText)

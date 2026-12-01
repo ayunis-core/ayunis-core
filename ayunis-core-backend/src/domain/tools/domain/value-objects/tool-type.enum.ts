@@ -52,5 +52,6 @@ export enum ToolType {
   OUTLOOK_MOVE_EMAIL_TO_COMPOSER = 'outlook__move_email_to_composer',
   OUTLOOK_SAVE_EMAIL_TO_DRAFT = 'outlook__save_email_to_draft',
   EXCEL_READ_RANGE = 'excel__read_range',
+  WORD_READ_DOCUMENT = 'word__read_document',
   ADD_ANONYMIZATION_EXCEPTION = 'add_anonymization_exception',
 }
