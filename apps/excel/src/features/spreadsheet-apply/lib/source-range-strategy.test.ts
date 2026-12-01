@@ -21,7 +21,7 @@ interface RangeFixture {
   values: unknown[][];
   rowHidden: boolean | null;
   columnHidden: boolean | null;
-  hasSpill: boolean;
+  hasSpill: boolean | null;
   load: ReturnType<typeof vi.fn>;
   getMergedAreasOrNullObject: ReturnType<typeof vi.fn>;
   getSpecialCellsOrNullObject: ReturnType<typeof vi.fn>;
@@ -615,11 +615,18 @@ describe("createSourceRangeStrategy", () => {
       "target_unsafe",
     ],
     [
-      "a dynamic-array spill",
+      "a full dynamic-array spill",
       (office: Harness) => {
         office.target.hasSpill = true;
       },
-      "target_unsafe",
+      "target_spill",
+    ],
+    [
+      "a mixed dynamic-array spill",
+      (office: Harness) => {
+        office.target.hasSpill = null;
+      },
+      "target_spill",
     ],
     [
       "an unrelated Excel table",
@@ -643,6 +650,45 @@ describe("createSourceRangeStrategy", () => {
     ).resolves.toEqual({ ok: false, code });
     expect(office.worksheet.tables.add).not.toHaveBeenCalled();
   });
+
+  it.each([true, null])(
+    "refuses a spill (hasSpill %s) that appears after preview before resizing or writing",
+    async (hasSpill) => {
+      const office = harness();
+      const { registry } = tableSnapshots();
+      const table = {
+        id: "table-1",
+        name: "Budget",
+        showHeaders: true,
+        load: vi.fn(),
+        getRange: vi.fn().mockReturnValue(office.source),
+        resize: vi.fn(),
+      } as unknown as Excel.Table;
+      const getTable = office.context.workbook.tables
+        .getItem as unknown as ReturnType<typeof vi.fn>;
+      getTable.mockReturnValue(table);
+      office.target.getTables.mockReturnValue({
+        items: [{ id: "table-1", name: "Budget" }],
+        load: vi.fn(),
+      });
+      const strategy = createSourceRangeStrategy(
+        office.adapter,
+        registry,
+        supported,
+      );
+      const prepared = await strategy.prepare(proposal());
+      if (!prepared.ok) throw new Error(prepared.code);
+      office.target.hasSpill = hasSpill;
+
+      await expect(
+        strategy.apply(proposal(), prepared.target),
+      ).resolves.toEqual({ ok: false, code: "target_spill" });
+      expect(table.resize).not.toHaveBeenCalled();
+      expect(office.target.formulas).toEqual(ORIGINAL);
+      expect(office.target.select).not.toHaveBeenCalled();
+      expect(strategy.isAvailable(proposal())).toBe(true);
+    },
+  );
 
   it("revalidates the source immediately before applying the preview", async () => {
     const office = harness();

@@ -27,6 +27,7 @@ const ERROR_TRANSLATIONS = {
   target_filtered: "spreadsheetProposal.apply.error.targetFiltered",
   target_occupied: "spreadsheetProposal.apply.error.targetOccupied",
   target_protected: "spreadsheetProposal.apply.error.targetProtected",
+  target_spill: "spreadsheetProposal.transform.error.spill",
   target_unavailable: "spreadsheetProposal.apply.error.targetUnavailable",
   target_unsafe: "spreadsheetProposal.apply.error.targetUnsafe",
   target_unsupported: "spreadsheetProposal.apply.error.targetUnsupported",

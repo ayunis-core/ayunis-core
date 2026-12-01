@@ -227,8 +227,9 @@ function validateInspectionData(inspection: SourceInspection): void {
   ) {
     throw new SourceTargetError("target_filtered");
   }
-  if (inspection.target.hasSpill) {
-    throw new SourceTargetError("target_unsafe");
+  // Office.js reports null when the range mixes spill and non-spill cells.
+  if (inspection.target.hasSpill !== false) {
+    throw new SourceTargetError("target_spill");
   }
   if (inspection.merged?.isNullObject === false || !tablesAreSafe(inspection)) {
     throw new SourceTargetError("target_unsafe");

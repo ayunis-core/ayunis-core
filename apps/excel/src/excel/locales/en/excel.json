@@ -98,6 +98,7 @@
       "error": {
         "changed": "The source target changed after preview. Preview the source range again before applying.",
         "expansionOccupied": "Cells to the right of the source aren't empty. Clear the previewed expansion area or ask Core for a same-width transformation.",
+        "spill": "The source range contains a dynamic-array spill. Updating it could change calculated cells outside the preview, so no cells were changed. Convert the spill to values or ask Core to transform a range without one.",
         "unsafe": "The source contains merged cells or overlaps an unsupported Excel table. Select a simple visible range and ask Core to transform it again.",
         "unavailable": "Excel couldn't inspect the original source range. Ask Core to read and transform it again.",
         "unsupported": "This Excel client can't safely verify the source range. Open the workbook in an up-to-date Excel for Microsoft 365 client and try again."
