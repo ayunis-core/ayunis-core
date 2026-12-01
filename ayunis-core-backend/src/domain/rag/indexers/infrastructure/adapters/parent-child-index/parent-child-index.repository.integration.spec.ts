@@ -318,4 +318,23 @@ describe('ParentChildIndexerRepository against Postgres', () => {
 
     expect(statements).toEqual([]);
   });
+
+  it("deletes only the given chunks' entries of a document, with their vectors", async () => {
+    const [summary, transcript] = [parent(0, 2), parent(1, 2)];
+    const otherDocument = searchable(randomUUID(), 'Satzung', [0]);
+    await repository.saveMany([summary, transcript, otherDocument]);
+
+    await repository.delete(DOCUMENT_ID, [summary.relatedChunkId]);
+
+    const remaining: { relatedChunkId: string }[] = await runner.query(
+      'SELECT "relatedChunkId" FROM parent_chunks',
+    );
+    expect(new Set(remaining.map((row) => row.relatedChunkId))).toEqual(
+      new Set([transcript.relatedChunkId, otherDocument.relatedChunkId]),
+    );
+    expect(await count('child_chunks')).toBe(3);
+
+    await repository.delete(DOCUMENT_ID, []);
+    expect(await count('parent_chunks')).toBe(2);
+  });
 });

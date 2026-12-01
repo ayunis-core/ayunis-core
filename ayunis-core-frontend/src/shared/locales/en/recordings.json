@@ -104,13 +104,35 @@
     "summary": {
       "title": "Summary",
       "description": "The minutes of the meeting, generated from the transcript.",
-      "generatedWith": "Generated with {{model}} on {{date}}",
       "summarizing": "The summary is being generated. This can take a few minutes.",
       "retry": "Try again",
       "retryError": "The summary could not be restarted. Please try again.",
       "retryNotFound": "The meeting no longer exists or you have lost access.",
       "retryNotRetryable": "The summary is already being generated or is done.",
       "retryNoPermission": "You are not allowed to manage this meeting.",
+      "edit": {
+        "action": "Edit",
+        "title": "Edit summary",
+        "description": "The summary is written in Markdown. After saving, search and chats use the edited text.",
+        "contentLabel": "Summary",
+        "contentRequired": "The summary must not be empty.",
+        "contentTooLong": "The summary is too long.",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving...",
+        "success": "The summary was saved.",
+        "error": "The summary could not be saved. Please try again.",
+        "notFound": "The meeting no longer exists or you no longer have access to it.",
+        "notEditable": "The summary cannot be edited right now.",
+        "noPermission": "You are not allowed to manage this meeting.",
+        "validation": {
+          "content": {
+            "isNotEmpty": "The summary must not be empty.",
+            "maxLength": "The summary is too long."
+          },
+          "invalid": "The summary is invalid."
+        }
+      },
       "failure": {
         "noModel": "The summary could not be generated: no language model is available for it. An admin can choose one in the model settings.",
         "creditBudget": "The summary could not be generated: the organization's credits for this month are used up.",

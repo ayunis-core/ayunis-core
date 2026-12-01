@@ -56,11 +56,9 @@ export class ParentChildIndexerAdapter extends IndexerPort {
     return await this.searchContentUseCase.executeMulti(input);
   }
 
-  async delete(documentId: UUID): Promise<void> {
+  async delete(documentId: UUID, chunkIds?: UUID[]): Promise<void> {
     await this.deleteContentUseCase.execute(
-      new DeleteContentCommand({
-        documentId,
-      }),
+      new DeleteContentCommand({ documentId, chunkIds }),
     );
   }
 

@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Loader2, RotateCcw } from 'lucide-react';
+import { AlertCircle, Loader2, Pencil, RotateCcw } from 'lucide-react';
 import { Alert, AlertDescription } from '@ayunis/ui/components/alert';
 import { Button } from '@ayunis/ui/components/button';
 import {
@@ -14,7 +15,6 @@ import type {
   RecordingResponseDto,
   RecordingSummaryStateDto,
 } from '@ayunis/api-client/schemas';
-import { formatDate } from '@/shared/lib/format-date';
 import { Markdown } from '@/widgets/markdown';
 import {
   useRecordingSummary,
@@ -25,6 +25,7 @@ import {
   RecordingAudioEmpty,
   type RecordingAudioUpload,
 } from './RecordingAudioEmpty';
+import { EditRecordingSummaryDialog } from './EditRecordingSummaryDialog';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
 
 /** The minutes generated from the transcript, or why they are missing. */
@@ -48,17 +49,15 @@ export function RecordingSummaryCard({
     >
       <CardHeader>
         <CardTitle>{t('detail.summary.title')}</CardTitle>
-        <CardDescription>
-          {summary?.status === 'ready' && summary.generatedAt
-            ? t('detail.summary.generatedWith', {
-                model: summary.modelName ?? '',
-                date: formatDate(summary.generatedAt),
-              })
-            : t('detail.summary.description')}
-        </CardDescription>
+        <CardDescription>{t('detail.summary.description')}</CardDescription>
         {summary?.status === 'failed' && canManage ? (
           <CardAction>
             <RetryButton recordingId={recording.id} />
+          </CardAction>
+        ) : null}
+        {summary?.status === 'ready' && canManage ? (
+          <CardAction>
+            <EditButton recordingId={recording.id} />
           </CardAction>
         ) : null}
       </CardHeader>
@@ -142,5 +141,31 @@ function RetryButton({ recordingId }: Readonly<{ recordingId: string }>) {
       {retry.isPending ? <Loader2 className="animate-spin" /> : <RotateCcw />}
       {t('detail.summary.retry')}
     </Button>
+  );
+}
+
+function EditButton({ recordingId }: Readonly<{ recordingId: string }>) {
+  const { t } = useTranslation('recordings');
+  const [open, setOpen] = useState(false);
+  const { content } = useRecordingSummary(recordingId, true);
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setOpen(true)}
+        disabled={content === undefined}
+        data-testid="recording-summary-edit"
+      >
+        <Pencil />
+        {t('detail.summary.edit.action')}
+      </Button>
+      <EditRecordingSummaryDialog
+        recordingId={recordingId}
+        content={content ?? ''}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </>
   );
 }

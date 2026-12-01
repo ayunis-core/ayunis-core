@@ -217,6 +217,30 @@ describe('Recording summary persistence', () => {
     ).resolves.toMatchObject({ content: generated.content });
   });
 
+  it('replaces only the text of a generated summary and keeps who and what generated it', async () => {
+    const { runId } = await start();
+    await repository.claim(recordingId, runId);
+    await repository.saveContent(recordingId, runId, generated);
+
+    await expect(
+      repository.replaceContent(recordingId, '## Bearbeitet'),
+    ).resolves.toBe(false);
+    await repository.markReady(recordingId, runId);
+    await expect(
+      repository.replaceContent(recordingId, '## Bearbeitet'),
+    ).resolves.toBe(true);
+
+    await expect(
+      repository.findByRecordingId(recordingId),
+    ).resolves.toMatchObject({
+      status: RecordingSummaryStatus.READY,
+      runId,
+      content: '## Bearbeitet',
+      modelId: generated.modelId,
+      triggeredByUserId: uploaderId,
+    });
+  });
+
   it('writes nothing for a run whose recording was deleted meanwhile', async () => {
     const { runId } = await start();
     await repository.claim(recordingId, runId);

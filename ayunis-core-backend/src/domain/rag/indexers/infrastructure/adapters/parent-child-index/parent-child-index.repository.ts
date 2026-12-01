@@ -103,13 +103,19 @@ export class ParentChildIndexerRepository extends ParentChildIndexerRepositoryPo
     });
   }
 
-  async delete(relatedDocumentId: UUID) {
-    await this.parentChunkRepository
+  async delete(relatedDocumentId: UUID, relatedChunkIds?: UUID[]) {
+    if (relatedChunkIds?.length === 0) return;
+    const query = this.parentChunkRepository
       .createQueryBuilder()
       .delete()
       .from(ParentChunkRecord)
-      .where('relatedDocumentId = :relatedDocumentId', { relatedDocumentId })
-      .execute();
+      .where('relatedDocumentId = :relatedDocumentId', { relatedDocumentId });
+    if (relatedChunkIds) {
+      query.andWhere('relatedChunkId IN (:...relatedChunkIds)', {
+        relatedChunkIds,
+      });
+    }
+    await query.execute();
   }
 
   async deleteMany(relatedDocumentIds: UUID[]): Promise<void> {

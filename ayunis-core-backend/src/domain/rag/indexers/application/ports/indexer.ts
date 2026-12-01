@@ -39,6 +39,7 @@ export abstract class IndexerPort {
     input: PrepareEmbeddingsInput,
   ): Promise<PreparedContentEmbeddings | undefined>;
   abstract searchMulti(input: SearchMultiInput): Promise<IndexMatch[]>;
-  abstract delete(documentId: UUID): Promise<void>;
+  /** The document's entries; with `chunkIds`, only those of these ingested chunks. */
+  abstract delete(documentId: UUID, chunkIds?: UUID[]): Promise<void>;
   abstract deleteMany(documentIds: UUID[]): Promise<void>;
 }

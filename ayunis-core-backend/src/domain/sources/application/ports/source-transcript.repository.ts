@@ -21,4 +21,13 @@ export abstract class SourceTranscriptRepository {
     sourceId: UUID,
     chunks: TextSourceContentChunk[],
   ): Promise<SummaryChunksOutcome>;
+  /**
+   * Replaces the summary chunks of a READY or REINDEXING transcript source,
+   * locking the source until the ambient transaction ends. Returns the ids of
+   * the removed chunks, or null when the source is gone or not indexed.
+   */
+  abstract replaceSummaryChunks(
+    sourceId: UUID,
+    chunks: TextSourceContentChunk[],
+  ): Promise<UUID[] | null>;
 }

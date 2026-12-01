@@ -8139,6 +8139,14 @@ export interface SuperAdminAdventCalendarResponseDto {
   doors: SuperAdminAdventCalendarDoorResponseDto[];
 }
 
+export interface EditRecordingSummaryDto {
+  /**
+     * The edited summary in Markdown
+     * @maxLength 100000
+     */
+  content: string;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

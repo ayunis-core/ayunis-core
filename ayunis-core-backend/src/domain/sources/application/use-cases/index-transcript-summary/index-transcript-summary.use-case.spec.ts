@@ -14,6 +14,7 @@ import {
   TextChunk,
 } from 'src/domain/rag/splitters/domain/split-result.entity';
 import type { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository';
+import { TranscriptSummaryIndexer } from 'src/domain/sources/application/services/transcript-summary-indexer.service';
 import { createMockSourceReindexRepository } from 'src/domain/sources/application/testing/source.fixtures';
 import { IndexTranscriptSummaryCommand } from './index-transcript-summary.command';
 import { IndexTranscriptSummaryUseCase } from './index-transcript-summary.use-case';
@@ -41,9 +42,12 @@ describe('IndexTranscriptSummaryUseCase', () => {
     const reindexRepository = createMockSourceReindexRepository();
     const useCase = new IndexTranscriptSummaryUseCase(
       transcripts as unknown as SourceTranscriptRepository,
-      splitText as unknown as SplitTextUseCase,
-      ingest as unknown as IngestBulkContentUseCase,
-      reindexRepository,
+      new TranscriptSummaryIndexer(
+        splitText as unknown as SplitTextUseCase,
+        ingest as unknown as IngestBulkContentUseCase,
+        { execute: jest.fn() } as never,
+        reindexRepository,
+      ),
     );
 
     await expect(

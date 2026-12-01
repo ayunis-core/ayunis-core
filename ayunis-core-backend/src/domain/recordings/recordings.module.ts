@@ -33,6 +33,7 @@ import { CreateRecordingUseCase } from './application/use-cases/create-recording
 import { DeleteRecordingUseCase } from './application/use-cases/delete-recording/delete-recording.use-case';
 import { FindRecordingUseCase } from './application/use-cases/find-recording/find-recording.use-case';
 import { FindCitedRecordingUseCase } from './application/use-cases/find-cited-recording/find-cited-recording.use-case';
+import { EditRecordingSummaryUseCase } from './application/use-cases/edit-recording-summary/edit-recording-summary.use-case';
 import { GetRecordingChatContextUseCase } from './application/use-cases/get-recording-chat-context/get-recording-chat-context.use-case';
 import { SearchRecordingsUseCase } from './application/use-cases/search-recordings/search-recordings.use-case';
 import { ListRecordingsUseCase } from './application/use-cases/list-recordings/list-recordings.use-case';
@@ -85,6 +86,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     SearchRecordingsUseCase,
     FindCitedRecordingUseCase,
     GetRecordingChatContextUseCase,
+    EditRecordingSummaryUseCase,
     RecordingSummaryConsumer,
     RecordingDtoMapper,
     RecordingsUserDeletionRequestedListener,
