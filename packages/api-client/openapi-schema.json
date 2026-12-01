@@ -17246,6 +17246,55 @@
         "summary": "Switch the advent calendar on or off for users",
         "tags": ["Super Admin Advent Calendar"]
       }
+    },
+    "/recordings/{id}/summary/export": {
+      "get": {
+        "operationId": "RecordingSummaryController_export",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the recording",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": true,
+            "in": "query",
+            "description": "The document format",
+            "schema": {
+              "example": "docx",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/RecordingSummaryExportFormat"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The summary document, titled with the recording name",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recording not found, or its summary is not generated"
+          }
+        },
+        "summary": "Download a recording's generated summary as Word or PDF",
+        "tags": ["recordings"]
+      }
     }
   },
   "info": {
@@ -30661,6 +30710,10 @@
           }
         },
         "required": ["content"]
+      },
+      "RecordingSummaryExportFormat": {
+        "type": "string",
+        "enum": ["docx", "pdf"]
       }
     }
   }

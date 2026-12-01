@@ -8147,6 +8147,14 @@ export interface EditRecordingSummaryDto {
   content: string;
 }
 
+export type RecordingSummaryExportFormat = typeof RecordingSummaryExportFormat[keyof typeof RecordingSummaryExportFormat];
+
+
+export const RecordingSummaryExportFormat = {
+  docx: 'docx',
+  pdf: 'pdf',
+} as const;
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan
@@ -8782,5 +8790,12 @@ status?: CertificateValidityStatus;
 
 export type SuperAdminAdventCalendarControllerUploadDoorImageBody = {
   file: Blob | File;
+};
+
+export type RecordingSummaryControllerExportParams = {
+/**
+ * The document format
+ */
+format: RecordingSummaryExportFormat;
 };
 

@@ -124,6 +124,7 @@
     "jose": "^6.2.10",
     "json-schema-to-ts": "^3.1.1",
     "mailparser": "^3.9.17",
+    "marked": "^16.4.2",
     "minio": "^8.0.5",
     "mjml": "^5.4.1",
     "multer": "^2.2.0",

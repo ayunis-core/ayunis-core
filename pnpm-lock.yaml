@@ -501,6 +501,9 @@ importers:
       mailparser:
         specifier: ^3.9.17
         version: 3.9.20
+      marked:
+        specifier: ^16.4.2
+        version: 16.4.2
       minio:
         specifier: ^8.0.5
         version: 8.0.7

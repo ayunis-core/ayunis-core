@@ -159,6 +159,7 @@
   "/recordings/{id}",
   "/recordings/{id}/owner",
   "/recordings/{id}/summary",
+  "/recordings/{id}/summary/export",
   "/recordings/{id}/summary/retry",
   "/recordings/{id}/transcript",
   "/recordings/{id}/uploads",
