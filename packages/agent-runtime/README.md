@@ -112,7 +112,11 @@ signal while retaining the terminal classified timeout.
 
 ## Lifecycle hooks
 
-Hooks run sequentially in registration order.
+Hooks run sequentially in registration order. Custom events emitted in
+`beforeModelTurn` are yielded as soon as they are emitted, so a long-running
+hook can report progress before it finishes; the turn's model call and an
+early-closed iterator still wait for the phase to settle. Emits from the other
+phases are yielded after their phase.
 
 | Phase             | Frequency                     | Typical use                                     |
 | ----------------- | ----------------------------- | ----------------------------------------------- |
