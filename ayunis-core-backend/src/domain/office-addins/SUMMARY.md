@@ -3,8 +3,8 @@
 ## Purpose
 
 Serves the manifests that Microsoft 365 and Exchange admins deploy to install
-Ayunis Core as an Office add-in. Outlook is always available; Excel is behind
-`FEATURE_EXCEL_ADDIN_ENABLED`.
+Ayunis Core as an Office add-in. Outlook is always available. Excel and Word
+have independent boot-time feature flags.
 
 ## Serving manifests
 
@@ -16,13 +16,13 @@ surface whose registry `featureFlag` is off; only a rendered manifest gets
 
 `OFFICE_ADDIN_MANIFESTS` maps every surface whose registry entry has a
 `manifest` to its renderer; the compiler requires an entry for each.
-Task-pane hosts (Excel; later Word and PowerPoint) are one `TaskPaneHost`
+Task-pane hosts (Excel and Word) each supply one `TaskPaneHost`
 value rendered by `renderTaskPaneManifest`: name, localized display name
 and description, permissions, add-in ID namespace, manifest version,
 Office host and requirement set. Outlook is a `MailApp`
 with launch events and keeps its own renderer.
 
-`application/testing/*.golden.xml` hold the Outlook and Excel manifests as
+`application/testing/*.golden.xml` hold the Outlook, Excel and Word manifests as
 deployed. Their spec fails on any byte change: a changed Id is a new add-in
 every tenant must redeploy, and other changes only apply with a higher
 version. Update a golden file only together with a deliberate version bump.
@@ -45,6 +45,15 @@ minimum for the values-only used-range reads performed by the task pane.
 Excel uses its own stable deployment-derived add-in ID namespace, so it can be
 installed beside Outlook and staging can be installed beside production. Its
 icons are served by the Excel build under `/excel/assets`.
+
+## Word manifest
+
+`GET /api/office-addins/word/manifest.xml` returns 404 while the Word flag is
+off. When enabled it renders a `TaskPaneApp` for the `Document` host with
+WordApi 1.1, matching the Word pane's startup check, and `ReadWriteDocument`
+permissions. Its Home-ribbon button loads `/word/taskpane.html`, and its
+icons are served by the Word build under `/word/assets`. Word's stable
+deployment-derived ID uses its own namespace.
 
 ## Outlook manifest
 

@@ -10,8 +10,9 @@ This guide covers deploying Ayunis Core to production and managing configuration
 4. [Database Migrations](#database-migrations)
 5. [MCP Integration Setup](#mcp-integration-setup)
 6. [Outlook Add-in](#outlook-add-in)
-7. [Configuration Updates](#configuration-updates)
-8. [Troubleshooting](#troubleshooting)
+7. [Word Add-in](#word-add-in)
+8. [Configuration Updates](#configuration-updates)
+9. [Troubleshooting](#troubleshooting)
 
 ## Initial Deployment
 
@@ -426,11 +427,10 @@ At least one must be configured:
   Excel task pane. Unset allows Excel on the web
   (`https://excel.cloud.microsoft`); setting it replaces that list. The Excel
   manifest and Microsoft 365 deployment are added separately.
-- `FEATURE_WORD_ADDIN_ENABLED`: `true` permits Word session handoff and scoped
-  API access. Off by default and independent of Outlook and Excel. Restart the
-  backend after changing it; rolling back is setting it to `false` and
-  restarting, which leaves existing Word sessions only able to sign out. The
-  Word application and manifest are delivered by the follow-up add-in work.
+- `FEATURE_WORD_ADDIN_ENABLED`: `true` serves the Word pane and manifest,
+  exposes the Word card, and permits Word session handoff and scoped API access.
+  Off by default and independent of Outlook and Excel. Restart the backend
+  after changing it. After rollback, existing Word sessions can still sign out.
 - `WORD_ADDIN_FRAME_ORIGINS`: comma-separated origins allowed to frame the Word
   task pane. Unset allows none until the Word for the web frame chain has been
   verified; setting it replaces that (empty) default list.
@@ -644,6 +644,35 @@ download the file and install it with
 Exchange Server supports Outlook API requirement sets up to Mailbox 1.5, which
 is what the add-in requires. Microsoft documents pinning the add-in pane for
 Microsoft 365 subscribers only.
+
+## Word Add-in
+
+The production surface build includes Word. Set `FRONTEND_BASEURL` to the
+deployment's public HTTPS address, set `FEATURE_WORD_ADDIN_ENABLED=true`, and
+restart the backend. In Ayunis Core, go to **Admin settings > Integrations >
+Office Add-ins > Microsoft Word** and download the manifest. The same file
+is available at:
+
+```text
+https://<your-ayunis-host>/api/office-addins/word/manifest.xml
+```
+
+In the Microsoft 365 admin center, go to **Settings > Integrated apps >
+Upload custom apps**, choose **Office Add-in**, upload the XML, and assign
+it to the intended users or groups.
+[Microsoft centralized deployment guidance](https://learn.microsoft.com/microsoft-365/admin/manage/centralized-deployment-faq)
+
+Open Word and select **Home > Ayunis Core** to load the pane. WordApi 1.1 is
+the minimum for startup. The add-in ID is stable for a given deployment URL.
+Keep that URL and the Word namespace stable when updating an installation.
+Ship XML changes with a higher manifest version and upload the updated manifest.
+
+Word for the web embeds the task pane. Before enabling web access, record the
+full frame chain in the target tenant and set `WORD_ADDIN_FRAME_ORIGINS` to the
+verified HTTPS origins as a comma-separated list. This replaces the default
+list, which is empty. The setting applies to `/word/taskpane.html`. The sign-in
+pages and dialog keep same-origin framing. Match these rules in any framing
+headers set by the reverse proxy.
 
 ## Configuration Updates
 
