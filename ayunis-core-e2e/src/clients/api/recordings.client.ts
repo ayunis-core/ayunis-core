@@ -183,6 +183,17 @@ export function requestRecordingSummary(
   return api.get(`${apiURL}/api/recordings/${recordingId}/summary`);
 }
 
+export function requestRecordingSummaryEdit(
+  api: APIRequestContext,
+  recordingId: string,
+  content: string,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.put(`${apiURL}/api/recordings/${recordingId}/summary`, {
+    data: { content },
+  });
+}
+
 export function requestRecordingSummaryRetry(
   api: APIRequestContext,
   recordingId: string,

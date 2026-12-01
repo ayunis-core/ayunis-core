@@ -7,6 +7,7 @@ export enum RecordingErrorCode {
   AUDIO_ALREADY_UPLOADED = 'RECORDING_AUDIO_ALREADY_UPLOADED',
   SUMMARY_NOT_FOUND = 'RECORDING_SUMMARY_NOT_FOUND',
   SUMMARY_NOT_RETRYABLE = 'RECORDING_SUMMARY_NOT_RETRYABLE',
+  SUMMARY_NOT_EDITABLE = 'RECORDING_SUMMARY_NOT_EDITABLE',
   TRANSCRIPT_TOO_LONG = 'RECORDING_TRANSCRIPT_TOO_LONG',
   TRANSCRIPT_EMPTY = 'RECORDING_TRANSCRIPT_EMPTY',
   SUMMARY_GENERATION_FAILED = 'RECORDING_SUMMARY_GENERATION_FAILED',
@@ -76,6 +77,18 @@ export class RecordingSummaryNotRetryableError extends RecordingError {
     super(
       'Only a failed summary can be tried again',
       RecordingErrorCode.SUMMARY_NOT_RETRYABLE,
+      409,
+      { recordingId },
+    );
+  }
+}
+
+/** Only a generated summary can be edited, not one being written or failed. */
+export class RecordingSummaryNotEditableError extends RecordingError {
+  constructor(recordingId: string) {
+    super(
+      'Only a generated summary can be edited',
+      RecordingErrorCode.SUMMARY_NOT_EDITABLE,
       409,
       { recordingId },
     );

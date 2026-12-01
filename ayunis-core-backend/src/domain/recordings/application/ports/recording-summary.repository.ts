@@ -57,6 +57,8 @@ export abstract class RecordingSummaryRepository {
     runId: UUID,
     generated: GeneratedRecordingSummary,
   ): Promise<boolean>;
+  /** Replaces the content of a generated summary; false when it is not ready. */
+  abstract replaceContent(recordingId: UUID, content: string): Promise<boolean>;
   /** Completes a running run whose content is stored. */
   abstract markReady(recordingId: UUID, runId: UUID): Promise<boolean>;
   /** Fails a queued or running run. */

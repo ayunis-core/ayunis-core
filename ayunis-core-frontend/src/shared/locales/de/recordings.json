@@ -104,13 +104,35 @@
     "summary": {
       "title": "Zusammenfassung",
       "description": "Das Protokoll der Besprechung, erstellt aus dem Transkript.",
-      "generatedWith": "Erstellt mit {{model}} am {{date}}",
       "summarizing": "Die Zusammenfassung wird erstellt. Das kann einige Minuten dauern.",
       "retry": "Erneut versuchen",
       "retryError": "Die Zusammenfassung konnte nicht neu gestartet werden. Bitte versuchen Sie es erneut.",
       "retryNotFound": "Die Besprechung existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
       "retryNotRetryable": "Die Zusammenfassung wird bereits erstellt oder ist fertig.",
       "retryNoPermission": "Sie dürfen diese Besprechung nicht verwalten.",
+      "edit": {
+        "action": "Bearbeiten",
+        "title": "Zusammenfassung bearbeiten",
+        "description": "Die Zusammenfassung ist in Markdown geschrieben. Suche und Chats verwenden nach dem Speichern den bearbeiteten Text.",
+        "contentLabel": "Zusammenfassung",
+        "contentRequired": "Die Zusammenfassung darf nicht leer sein.",
+        "contentTooLong": "Die Zusammenfassung ist zu lang.",
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "saving": "Wird gespeichert...",
+        "success": "Die Zusammenfassung wurde gespeichert.",
+        "error": "Die Zusammenfassung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+        "notFound": "Die Besprechung existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
+        "notEditable": "Die Zusammenfassung kann gerade nicht bearbeitet werden.",
+        "noPermission": "Sie dürfen diese Besprechung nicht verwalten.",
+        "validation": {
+          "content": {
+            "isNotEmpty": "Die Zusammenfassung darf nicht leer sein.",
+            "maxLength": "Die Zusammenfassung ist zu lang."
+          },
+          "invalid": "Die Zusammenfassung ist ungültig."
+        }
+      },
       "failure": {
         "noModel": "Die Zusammenfassung konnte nicht erstellt werden: Dafür ist kein Sprachmodell verfügbar. Administratoren können eines in den Modelleinstellungen auswählen.",
         "creditBudget": "Die Zusammenfassung konnte nicht erstellt werden: Die Credits der Organisation für diesen Monat sind aufgebraucht.",

@@ -12,7 +12,10 @@ export interface ScoredParentChunk {
 export abstract class ParentChildIndexerRepositoryPort {
   abstract save(input: ParentChunk): Promise<void>;
   abstract saveMany(inputs: ParentChunk[]): Promise<void>;
-  abstract delete(relatedDocumentId: UUID): Promise<void>;
+  abstract delete(
+    relatedDocumentId: UUID,
+    relatedChunkIds?: UUID[],
+  ): Promise<void>;
   abstract deleteMany(relatedDocumentIds: UUID[]): Promise<void>;
   abstract findByDocumentIds(
     queryVector: number[],

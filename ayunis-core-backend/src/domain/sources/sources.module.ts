@@ -70,6 +70,8 @@ import { SourceUploadSweepTask } from './infrastructure/tasks/source-upload-swee
 import { StaleProcessingCleanupTask } from './infrastructure/tasks/stale-processing-cleanup.task';
 import { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
 import { IndexTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.use-case';
+import { ReplaceTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/replace-transcript-summary/replace-transcript-summary.use-case';
+import { TranscriptSummaryIndexer } from 'src/domain/sources/application/services/transcript-summary-indexer.service';
 import { SourceUploadsController } from './presenters/http/source-uploads.controller';
 import { CheckSourceFileAcceptanceUseCase } from './application/use-cases/check-source-file-acceptance/check-source-file-acceptance.use-case';
 import { CreateProcessingFileSourcesUseCase } from './application/use-cases/create-processing-file-sources/create-processing-file-sources.use-case';
@@ -158,6 +160,8 @@ const SOURCE_UPLOAD_USE_CASES = [
     GetSourcesByKnowledgeBaseIdUseCase,
     GetSourceTranscriptSegmentsUseCase,
     IndexTranscriptSummaryUseCase,
+    ReplaceTranscriptSummaryUseCase,
+    TranscriptSummaryIndexer,
     CreateProcessingSourceUseCase,
     MarkSourceFailedUseCase,
     EnqueueDocumentProcessingUseCase,
@@ -199,6 +203,7 @@ const SOURCE_UPLOAD_USE_CASES = [
     GetSourcesByKnowledgeBaseIdUseCase,
     GetSourceTranscriptSegmentsUseCase,
     IndexTranscriptSummaryUseCase,
+    ReplaceTranscriptSummaryUseCase,
     CreateProcessingSourceUseCase,
     MarkSourceFailedUseCase,
     EnqueueDocumentProcessingUseCase,

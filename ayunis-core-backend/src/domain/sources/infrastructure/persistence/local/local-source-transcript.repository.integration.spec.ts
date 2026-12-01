@@ -225,5 +225,48 @@ describe('Recording transcript segments', () => {
         await expect(summaryContents(sourceId)).resolves.toEqual([]);
       }
     });
+
+    it("replaces an edited summary's chunks and keeps the transcript chunks", async () => {
+      const sourceId = randomUUID();
+      await dataSource
+        .getRepository('SourceRecord')
+        .insert({ id: sourceId, status: 'ready' });
+      const generated = [summaryChunk('## Thema'), summaryChunk('## Alt')];
+      await inTransaction((repo) => repo.addSummaryChunks(sourceId, generated));
+      const transcriptChunkId = randomUUID();
+      await dataSource.query(
+        `INSERT INTO "${schemaName}".source_content_chunks (id, content, meta, "sourceId")
+         VALUES ($1, 'Speaker 1: Guten Morgen', '{"start": 0, "end": 2}', $2)`,
+        [transcriptChunkId, sourceId],
+      );
+
+      const removed = await inTransaction((repo) =>
+        repo.replaceSummaryChunks(sourceId, [summaryChunk('## Neu')]),
+      );
+
+      expect(new Set(removed)).toEqual(new Set(generated.map(({ id }) => id)));
+      await expect(summaryContents(sourceId)).resolves.toEqual(['## Neu']);
+      const [transcript]: { id: string }[] = await dataSource.query(
+        `SELECT id FROM "${schemaName}".source_content_chunks WHERE id = $1`,
+        [transcriptChunkId],
+      );
+      expect(transcript).toEqual({ id: transcriptChunkId });
+    });
+
+    it('replaces nothing on a transcript that is gone or not ready', async () => {
+      const processingId = randomUUID();
+      await dataSource
+        .getRepository('SourceRecord')
+        .insert({ id: processingId, status: 'processing' });
+
+      for (const sourceId of [processingId, randomUUID()]) {
+        await expect(
+          inTransaction((repo) =>
+            repo.replaceSummaryChunks(sourceId, [summaryChunk('## Neu')]),
+          ),
+        ).resolves.toBeNull();
+        await expect(summaryContents(sourceId)).resolves.toEqual([]);
+      }
+    });
   });
 });

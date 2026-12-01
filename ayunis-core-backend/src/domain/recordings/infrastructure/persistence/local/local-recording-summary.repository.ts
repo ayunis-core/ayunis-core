@@ -144,6 +144,15 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
     );
   }
 
+  async replaceContent(recordingId: UUID, content: string): Promise<boolean> {
+    return (
+      (await this.updateReturning(
+        { content },
+        { recordingId, statuses: [RecordingSummaryStatus.READY] },
+      )) !== null
+    );
+  }
+
   async markReady(recordingId: UUID, runId: UUID): Promise<boolean> {
     return (
       (await this.updateReturning(

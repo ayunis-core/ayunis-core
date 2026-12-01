@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -7,11 +8,14 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { RequireFeature } from 'src/common/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
+import { EditRecordingSummaryCommand } from 'src/domain/recordings/application/use-cases/edit-recording-summary/edit-recording-summary.command';
+import { EditRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/edit-recording-summary/edit-recording-summary.use-case';
 import { FindRecordingQuery } from 'src/domain/recordings/application/use-cases/find-recording/find-recording.query';
 import { FindRecordingUseCase } from 'src/domain/recordings/application/use-cases/find-recording/find-recording.use-case';
 import { GetRecordingSummaryQuery } from 'src/domain/recordings/application/use-cases/get-recording-summary/get-recording-summary.query';
@@ -20,6 +24,7 @@ import { RetryRecordingSummaryCommand } from 'src/domain/recordings/application/
 import { RetryRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/retry-recording-summary/retry-recording-summary.use-case';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
+import { EditRecordingSummaryDto } from './dto/edit-recording-summary.dto';
 import { RecordingResponseDto } from './dto/recording-response.dto';
 import { RecordingSummaryResponseDto } from './dto/recording-summary-response.dto';
 import { RecordingDtoMapper } from './mappers/recording-dto.mapper';
@@ -41,6 +46,7 @@ export class RecordingSummaryController {
   constructor(
     private readonly getSummary: GetRecordingSummaryUseCase,
     private readonly retrySummary: RetryRecordingSummaryUseCase,
+    private readonly editSummary: EditRecordingSummaryUseCase,
     private readonly findRecording: FindRecordingUseCase,
     private readonly mapper: RecordingDtoMapper,
   ) {}
@@ -60,6 +66,33 @@ export class RecordingSummaryController {
       new GetRecordingSummaryQuery(id),
     );
     return { content: content ?? '' };
+  }
+
+  @RequirePermission(Permission.MANAGE_RECORDINGS)
+  @Put(':id/summary')
+  @ApiOperation({
+    summary: "Edit a recording's generated summary",
+    description:
+      'Replaces the summary text and its search index entries, so search, citations and chats about the recording use the edited text.',
+  })
+  @ApiParam(RECORDING_ID_PARAM)
+  @ApiResponse({ status: 200, type: RecordingSummaryResponseDto })
+  @ApiResponse({ status: 400, description: 'Empty or too long summary' })
+  @ApiResponse({ status: 403, description: 'The recording is read-only' })
+  @ApiResponse({ status: 404, description: 'Recording not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'The summary is not generated, or is being written',
+  })
+  async edit(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() dto: EditRecordingSummaryDto,
+  ): Promise<RecordingSummaryResponseDto> {
+    this.logger.log({ recordingId: id }, 'edit');
+    const content = await this.editSummary.execute(
+      new EditRecordingSummaryCommand(id, dto.content),
+    );
+    return { content };
   }
 
   @RequirePermission(Permission.MANAGE_RECORDINGS)

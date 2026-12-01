@@ -253,6 +253,8 @@ export interface RecordingAudioRows {
   chunkRanges: { start: number; end: number }[];
   /** Search index entries of the recording's summary, kept under the same source. */
   summaryIndexEntries: number;
+  /** What the summary's index entries contain. */
+  summaryIndexContents: string[];
 }
 
 /** What the database keeps of a recording's audio; null once it is gone. */
@@ -282,9 +284,10 @@ export async function findRecordingAudioRows(
       start: number;
       end: number;
       summary: boolean;
+      content: string;
     }>(
       `SELECT (c.meta->>'start')::float AS start, (c.meta->>'end')::float AS "end",
-         c.meta->>'kind' IS NOT DISTINCT FROM 'summary' AS summary
+         c.meta->>'kind' IS NOT DISTINCT FROM 'summary' AS summary, p.content
        FROM parent_chunks p JOIN source_content_chunks c ON c.id = p."relatedChunkId"
        WHERE p."relatedDocumentId" = $1`,
       [audio.id],
@@ -296,6 +299,9 @@ export async function findRecordingAudioRows(
       indexEntries: transcriptChunks.length,
       chunkRanges: transcriptChunks.map(({ start, end }) => ({ start, end })),
       summaryIndexEntries: chunks.rows.length - transcriptChunks.length,
+      summaryIndexContents: chunks.rows
+        .filter(({ summary }) => summary)
+        .map(({ content }) => content),
     };
   } finally {
     await client.end();

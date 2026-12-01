@@ -13,11 +13,11 @@ export class DeleteContentUseCase {
     try {
       if (command.type) {
         const index = this.indexRegistry.get(command.type);
-        return index.delete(command.documentId);
+        return index.delete(command.documentId, command.chunkIds);
       }
       const indices = this.indexRegistry.getAll();
       for (const index of indices) {
-        await index.delete(command.documentId);
+        await index.delete(command.documentId, command.chunkIds);
       }
     } catch (error) {
       this.logger.error({ err: error as Error }, 'Failed to delete content');

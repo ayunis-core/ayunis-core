@@ -72,21 +72,47 @@ export class LocalSourceTranscriptRepository extends SourceTranscriptRepository 
     sourceId: UUID,
     chunks: TextSourceContentChunk[],
   ): Promise<SummaryChunksOutcome> {
-    const { manager } = this.repository;
-    // A source being re-indexed takes the summary too: the re-index re-reads
-    // the chunks under this same lock before replacing the index.
-    const ready: unknown[] = await manager.query(
-      'SELECT 1 FROM sources WHERE id = $1 AND status IN ($2, $3) FOR UPDATE',
-      [sourceId, SourceStatus.READY, SourceStatus.REINDEXING],
-    );
-    if (ready.length === 0) return 'source_gone';
-    const summarized: unknown[] = await manager.query(
+    if (!(await this.lockIndexedSource(sourceId))) return 'source_gone';
+    const summarized: unknown[] = await this.repository.manager.query(
       `SELECT 1 FROM source_content_chunks
        WHERE "sourceId" = $1 AND meta->>'kind' = $2 LIMIT 1`,
       [sourceId, TRANSCRIPT_SUMMARY_CHUNK_KIND],
     );
     if (summarized.length > 0) return 'already_added';
-    await manager.query(
+    await this.insertChunks(sourceId, chunks);
+    return 'added';
+  }
+
+  async replaceSummaryChunks(
+    sourceId: UUID,
+    chunks: TextSourceContentChunk[],
+  ): Promise<UUID[] | null> {
+    if (!(await this.lockIndexedSource(sourceId))) return null;
+    const [removed]: [{ id: UUID }[], number] =
+      await this.repository.manager.query(
+        `DELETE FROM source_content_chunks
+         WHERE "sourceId" = $1 AND meta->>'kind' = $2 RETURNING id`,
+        [sourceId, TRANSCRIPT_SUMMARY_CHUNK_KIND],
+      );
+    await this.insertChunks(sourceId, chunks);
+    return removed.map(({ id }) => id);
+  }
+
+  // A source being re-indexed takes the summary too: the re-index re-reads
+  // the chunks under this same lock before replacing the index.
+  private async lockIndexedSource(sourceId: UUID): Promise<boolean> {
+    const locked: unknown[] = await this.repository.manager.query(
+      'SELECT 1 FROM sources WHERE id = $1 AND status IN ($2, $3) FOR UPDATE',
+      [sourceId, SourceStatus.READY, SourceStatus.REINDEXING],
+    );
+    return locked.length > 0;
+  }
+
+  private async insertChunks(
+    sourceId: UUID,
+    chunks: TextSourceContentChunk[],
+  ): Promise<void> {
+    await this.repository.manager.query(
       `INSERT INTO source_content_chunks (id, content, meta, "sourceId")
        SELECT id, content, meta, $4
        FROM unnest($1::varchar[], $2::text[], $3::jsonb[]) AS chunk(id, content, meta)`,
@@ -97,6 +123,5 @@ export class LocalSourceTranscriptRepository extends SourceTranscriptRepository 
         sourceId,
       ],
     );
-    return 'added';
   }
 }

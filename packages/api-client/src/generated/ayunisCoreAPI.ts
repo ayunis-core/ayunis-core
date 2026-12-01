@@ -111,6 +111,7 @@ import type {
   DeleteOrgRequestDto,
   DiscoverSsoDto,
   DocumentTypographyDto,
+  EditRecordingSummaryDto,
   EmbeddingModelEnabledResponseDto,
   EmbeddingModelResponseDto,
   ErrorResponseDto,
@@ -26492,6 +26493,76 @@ export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<
 
 
 
+
+/**
+ * Replaces the summary text and its search index entries, so search, citations and chats about the recording use the edited text.
+ * @summary Edit a recording's generated summary
+ */
+export const recordingSummaryControllerEdit = (
+    id: string,
+    editRecordingSummaryDto: EditRecordingSummaryDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingSummaryResponseDto>(
+      {url: `/recordings/${id}/summary`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: editRecordingSummaryDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingSummaryControllerEditMutationKey = () => ['recordingSummaryControllerEdit'] as const;
+
+export const getRecordingSummaryControllerEditMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext> => {
+
+const mutationKey = getRecordingSummaryControllerEditMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, RecordingSummaryControllerEditMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  recordingSummaryControllerEdit(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingSummaryControllerEditMutationResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>>
+    export type RecordingSummaryControllerEditMutationBody = EditRecordingSummaryDto
+    export type RecordingSummaryControllerEditMutationError = void
+    export type RecordingSummaryControllerEditMutationVariables = {id: string;data: EditRecordingSummaryDto}
+
+    /**
+ * @summary Edit a recording's generated summary
+ */
+export const useRecordingSummaryControllerEdit = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingSummaryControllerEdit>>,
+        TError,
+        RecordingSummaryControllerEditMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingSummaryControllerEditMutationOptions(options), queryClient);
+    }
 
 /**
  * Queues a new summary run, billed to the caller. While a run is queued or running, nothing more is queued.

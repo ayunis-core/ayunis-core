@@ -14,7 +14,10 @@ export class DeleteContentUseCase {
 
   async execute(command: DeleteContentCommand): Promise<void> {
     try {
-      await this.parentChildIndexerRepository.delete(command.documentId);
+      await this.parentChildIndexerRepository.delete(
+        command.documentId,
+        command.chunkIds,
+      );
     } catch (error) {
       if (error instanceof ApplicationError) {
         throw error;
