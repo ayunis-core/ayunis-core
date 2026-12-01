@@ -46,6 +46,7 @@ interface TurnRequest {
   instructions?: string;
   tools?: Tool[];
   tokenEstimator?: TokenEstimator;
+  maxImagesPerRequest?: number;
 }
 
 function buildHook(contextWindowTokens: number): BudgetHook {
@@ -70,6 +71,7 @@ function getTransform(
         name: 'mock',
         stream: jest.fn(),
         tokenEstimator: request.tokenEstimator,
+        maxImagesPerRequest: request.maxImagesPerRequest,
       },
       instructions: request.instructions ?? '',
       tools: request.tools ?? [],
@@ -84,6 +86,23 @@ const conversation = [
   textMessage('user', 'c'.repeat(30)),
   textMessage('assistant', 'd'.repeat(30)),
 ];
+
+const userWithImages = (label: string, imageCount: number): Message => ({
+  role: 'user',
+  content: Array.from({ length: imageCount }, (_, index) => [
+    { type: 'text' as const, text: `[image ref: ${label}-${index}]` },
+    {
+      type: 'image' as const,
+      data: `${label}-${index}`,
+      mediaType: 'image/png',
+    },
+  ]).flat(),
+});
+
+const sentImages = (messages: readonly Message[]): string[] =>
+  messages.flatMap((message) =>
+    message.content.flatMap((c) => (c.type === 'image' ? [c.data] : [])),
+  );
 
 describe('ContextBudgetHookFactory', () => {
   it('does not inherit the root model context budget into child runs', () => {
@@ -135,6 +154,49 @@ describe('ContextBudgetHookFactory', () => {
     })(messages);
 
     expect(trimmed).toEqual(messages.slice(2));
+  });
+
+  it('sends only the newest images when the history exceeds the provider image limit', () => {
+    const messages = [
+      userWithImages('first', 4),
+      textMessage('assistant', 'noted'),
+      userWithImages('second', 4),
+      textMessage('assistant', 'noted'),
+      userWithImages('third', 2),
+    ];
+
+    const trimmed = getTransform(buildHook(100_000), {
+      tokenEstimator: fixedEstimator(1),
+      maxImagesPerRequest: 8,
+    })(messages);
+
+    expect(sentImages(trimmed)).toEqual([
+      'first-2',
+      'first-3',
+      ...['second-0', 'second-1', 'second-2', 'second-3'],
+      ...['third-0', 'third-1'],
+    ]);
+    expect(trimmed[0].content.slice(0, 2)).toEqual([
+      { type: 'text', text: '[image ref: first-0]' },
+      {
+        type: 'text',
+        text: '[image omitted: the model accepts at most 8 images per request]',
+      },
+    ]);
+  });
+
+  it('rejects a latest message with more images than the provider accepts instead of dropping them', () => {
+    expect(() =>
+      getTransform(buildHook(100_000), {
+        tokenEstimator: fixedEstimator(1),
+        maxImagesPerRequest: 8,
+      })([userWithImages('only', 9)]),
+    ).toThrow(
+      expect.objectContaining({
+        code: 'IMAGE_LIMIT_EXCEEDED',
+        details: { maxImages: 8 },
+      }),
+    );
   });
 
   it('fails explicitly when the latest complete turn exceeds the budget', () => {

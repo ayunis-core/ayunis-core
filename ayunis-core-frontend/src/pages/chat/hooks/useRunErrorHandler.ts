@@ -53,6 +53,13 @@ export function useRunErrorHandler() {
         case 'RUN_CONTEXT_BUDGET_EXCEEDED':
           showError(t('chat.errorContextBudgetExceeded'));
           break;
+        case 'RUN_IMAGE_LIMIT_EXCEEDED':
+          showError(
+            t('chat.errorImageLimitExceeded', {
+              max: Number(error.details?.maxImages),
+            }),
+          );
+          break;
         case 'RUN_THREAD_BUSY':
           showError(t('chat.errorThreadBusy'));
           break;

@@ -27,6 +27,10 @@ import {
 // idle watchdog's job. Failures report `timeoutSource: 'response_start'`.
 export const DEFAULT_TIMEOUT_MS = 120_000;
 
+// https://docs.mistral.ai/inference/conversations/vision — the API rejects a ninth image
+// with "Total number of images exceeds the maximum allowed of 8."
+const MAX_IMAGES_PER_REQUEST = 8;
+
 export interface MistralProviderOptions {
   apiKey: string;
   /** Mistral model id, e.g. 'mistral-large-latest'. */
@@ -57,6 +61,7 @@ export const mistral = (options: MistralProviderOptions): ModelProvider => {
   });
   return {
     name: `mistral:${options.model}`,
+    maxImagesPerRequest: MAX_IMAGES_PER_REQUEST,
     stream: (request) => streamChat(client, options.model, request, timeoutMs),
   };
 };

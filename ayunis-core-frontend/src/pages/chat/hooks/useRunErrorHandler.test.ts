@@ -84,6 +84,23 @@ describe('useRunErrorHandler', () => {
     expect(showError).toHaveBeenCalledWith('chat.errorContextBudgetExceeded');
   });
 
+  it('explains the model image limit instead of a generic failure when a message has too many images', () => {
+    const { result } = renderHook(() => useRunErrorHandler());
+    const error: RunErrorResponseDto = {
+      type: 'error',
+      message:
+        'The latest message has more images than the model accepts in one request.',
+      threadId: 'thread-1',
+      timestamp: '2026-12-01T08:00:00.000Z',
+      code: 'RUN_IMAGE_LIMIT_EXCEEDED',
+      details: { maxImages: 8 },
+    };
+
+    act(() => result.current(error));
+
+    expect(showError).toHaveBeenCalledWith('chat.errorImageLimitExceeded');
+  });
+
   it('shows the tool-failure explanation when the repeated-failure breaker aborts the run', () => {
     const { result } = renderHook(() => useRunErrorHandler());
     const error: RunErrorResponseDto = {

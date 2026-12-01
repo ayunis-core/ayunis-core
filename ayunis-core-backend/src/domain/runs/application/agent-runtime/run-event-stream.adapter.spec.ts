@@ -1742,6 +1742,26 @@ describe('adaptRunEventsToStream', () => {
       ),
     ).rejects.toBeInstanceOf(RunContextBudgetExceededError);
   });
+
+  it('maps a latest message over the provider image limit to an image-limit error clients can act on', async () => {
+    await expect(
+      collect(
+        eventsFrom([
+          {
+            type: 'error',
+            code: 'IMAGE_LIMIT_EXCEEDED',
+            message: 'The latest message has too many images',
+            details: { maxImages: 8 },
+          },
+          { type: 'run_end', status: 'error', usage: {} },
+        ]),
+      ),
+    ).rejects.toMatchObject({
+      code: 'RUN_IMAGE_LIMIT_EXCEEDED',
+      statusCode: 400,
+      metadata: { maxImages: 8 },
+    });
+  });
 });
 
 function collectProviderFailure(error: ModelProviderError) {

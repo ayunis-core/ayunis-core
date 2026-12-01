@@ -26,6 +26,7 @@ import {
   RunAnonymizationUnavailableError,
   RunContextBudgetExceededError,
   RunExecutionFailedError,
+  RunImageLimitExceededError,
   RunMaxIterationsReachedError,
   RunToolRepeatedlyFailingError,
 } from 'src/domain/runs/application/runs.errors';
@@ -411,6 +412,15 @@ const RUN_ERROR_MAPPERS = new Map<
     },
   ],
   ['CONTEXT_BUDGET_EXCEEDED', () => new RunContextBudgetExceededError()],
+  [
+    'IMAGE_LIMIT_EXCEEDED',
+    (event) => {
+      const max = event.details?.maxImages;
+      return new RunImageLimitExceededError(
+        typeof max === 'number' ? max : undefined,
+      );
+    },
+  ],
 ]);
 
 function mapRunError(
