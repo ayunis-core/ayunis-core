@@ -81,16 +81,24 @@ describe('PersonalContextAccessService', () => {
     });
   });
 
-  it.each<RunProfileInput>([
-    {
-      id: 'routine',
-      routine: { name: 'Pressespiegel', internetEnabled: true },
+  it.each<RunProfileInput>([{ id: 'outlook' }, { id: 'excel' }])(
+    'gives $id runs the user’s past chats but not memory, which stays with the web app',
+    (profile) => {
+      expect(resolve({ profile })).toEqual({
+        memory: false,
+        chatHistory: true,
+      });
     },
-    { id: 'outlook' },
-  ])('gives $id runs no personal context', (profile) => {
-    expect(resolve({ profile })).toEqual({
-      memory: false,
-      chatHistory: false,
-    });
+  );
+
+  it('gives routine runs no memory', () => {
+    expect(
+      resolve({
+        profile: {
+          id: 'routine',
+          routine: { name: 'Pressespiegel', internetEnabled: true },
+        },
+      }).memory,
+    ).toBe(false);
   });
 });

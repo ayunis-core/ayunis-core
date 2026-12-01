@@ -18,6 +18,7 @@ const common = {
   notificationContext: capability('notificationContext'),
   releaseNoteContext: capability('releaseNoteContext'),
   workspaceInstructions: capability('workspaceInstructions'),
+  chatHistory: capability('chatHistory'),
   mcp: capability('mcp'),
 };
 
@@ -48,6 +49,7 @@ describe('OfficeRunProfileFactory', () => {
       common.notificationContext,
       common.releaseNoteContext,
       common.workspaceInstructions,
+      common.chatHistory,
       common.mcp,
     ]);
   });
@@ -73,6 +75,7 @@ describe('OfficeRunProfileFactory', () => {
       common.notificationContext,
       common.releaseNoteContext,
       common.workspaceInstructions,
+      common.chatHistory,
       common.mcp,
     ]);
   });

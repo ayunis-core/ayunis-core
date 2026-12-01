@@ -15,13 +15,17 @@ export interface PersonalContextAccess {
 }
 
 /**
- * The one gate for personal context. Only chat runs get it, never anonymous
- * ones (anonymization does not cover the system prompt, and stored memory
- * would hold `{{pii:…}}` placeholders that mean nothing outside the thread),
- * only with the feature on, and each part only when the effective grant of
- * the run's model allows it. Memory follows `isMemoryAvailable`, which the
- * onboarding stage also uses, so its hint and the run cannot disagree. Runs
- * resolve it afresh, so a changed grant applies from the next message.
+ * The one gate for personal context. Anonymous runs never get it
+ * (anonymization does not cover the system prompt, and stored memory would
+ * hold `{{pii:…}}` placeholders that mean nothing outside the thread), nor
+ * runs while the feature is off, and each part only when the effective grant
+ * of the run's model allows it. Memory is for chat runs only. Chat history
+ * needs no profile check: only profiles whose surface lists `chatHistory` in
+ * `SURFACE_REGISTRY` carry the capability, and they see all of the user's
+ * chats whichever surface started them. Memory follows `isMemoryAvailable`,
+ * which the onboarding stage also uses, so its hint and the run cannot
+ * disagree. Runs resolve it afresh, so a changed grant applies from the next
+ * message.
  */
 @Injectable()
 export class PersonalContextAccessService {
@@ -32,10 +36,12 @@ export class PersonalContextAccessService {
     isAnonymous: boolean;
     permit: PermittedLanguageModel;
   }): PersonalContextAccess {
-    const eligible =
-      params.profile.id === 'chat' && !params.isAnonymous && this.isEnabled();
+    const eligible = !params.isAnonymous && this.isEnabled();
     return {
-      memory: eligible && isMemoryAvailable(params.permit),
+      memory:
+        eligible &&
+        params.profile.id === 'chat' &&
+        isMemoryAvailable(params.permit),
       chatHistory: eligible && params.permit.chatHistoryAccess,
     };
   }
