@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import {
@@ -11,12 +12,15 @@ import type {
   RecordingTranscriptTurnDto,
 } from '@ayunis/api-client/schemas';
 import { useRecordingTranscript } from '@/pages/recording/api';
+import type { TranscriptTextPart } from '@/pages/recording/lib/transcript-search';
+import { useTranscriptSearch } from '@/pages/recording/model/useTranscriptSearch';
 import { formatTranscriptTime } from '@/shared/lib/format-transcript-time';
 import {
   RecordingAudioEmpty,
   type RecordingAudioUpload,
 } from './RecordingAudioEmpty';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
+import { RecordingTranscriptSearch } from './RecordingTranscriptSearch';
 
 /** Audio upload and transcript of a recording. */
 export function RecordingTranscriptCard({
@@ -35,13 +39,37 @@ export function RecordingTranscriptCard({
     recording.id,
     isTranscribed,
   );
+  const texts = useMemo(() => turns.map((turn) => turn.text), [turns]);
+  const search = useTranscriptSearch(texts);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    contentRef.current
+      ?.querySelector('[data-active-hit]')
+      ?.scrollIntoView({ block: 'center' });
+  }, [search.active, search.query]);
 
   return (
     <Card className="min-h-0" data-testid="recording-transcript-card">
       <CardHeader>
         <CardTitle>{t('detail.transcript.title')}</CardTitle>
       </CardHeader>
-      <CardContent className="min-h-0 space-y-4 overflow-y-auto">
+      {turns.length > 0 ? (
+        <div className="px-6">
+          <RecordingTranscriptSearch
+            query={search.query}
+            onQueryChange={search.setQuery}
+            total={search.total}
+            active={search.active}
+            onNext={search.next}
+            onPrevious={search.previous}
+          />
+        </div>
+      ) : null}
+      <CardContent
+        ref={contentRef}
+        className="min-h-0 space-y-4 overflow-y-auto"
+      >
         {status === 'uploading' ? (
           <RecordingAudioEmpty
             canManage={canManage}
@@ -52,7 +80,13 @@ export function RecordingTranscriptCard({
         {isTranscribed && isLoading ? (
           <Loader2 className="size-4 animate-spin text-muted-foreground" />
         ) : null}
-        {turns.length > 0 ? <TranscriptTurns turns={turns} /> : null}
+        {turns.length > 0 ? (
+          <TranscriptTurns
+            turns={turns}
+            parts={search.parts}
+            active={search.active}
+          />
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -60,7 +94,13 @@ export function RecordingTranscriptCard({
 
 function TranscriptTurns({
   turns,
-}: Readonly<{ turns: RecordingTranscriptTurnDto[] }>) {
+  parts,
+  active,
+}: Readonly<{
+  turns: RecordingTranscriptTurnDto[];
+  parts: TranscriptTextPart[][];
+  active: number | null;
+}>) {
   const { t } = useTranslation('recordings');
   return (
     <ol className="space-y-4" data-testid="recording-transcript">
@@ -86,9 +126,31 @@ function TranscriptTurns({
               {formatTranscriptTime(turn.start)}
             </time>
           </p>
-          <p className="text-sm">{turn.text}</p>
+          <p className="text-sm">
+            <HighlightedText parts={parts[index] ?? []} active={active} />
+          </p>
         </li>
       ))}
     </ol>
+  );
+}
+
+function HighlightedText({
+  parts,
+  active,
+}: Readonly<{ parts: TranscriptTextPart[]; active: number | null }>) {
+  return parts.map((part, index) =>
+    part.match === undefined ? (
+      part.text
+    ) : (
+      <mark
+        key={`${part.match}-${index}`}
+        className="rounded-sm bg-yellow-200 text-inherit data-[active-hit]:bg-orange-300 dark:bg-yellow-500/40 dark:data-[active-hit]:bg-orange-500/70"
+        data-active-hit={part.match === active ? '' : undefined}
+        data-testid="recording-transcript-hit"
+      >
+        {part.text}
+      </mark>
+    ),
   );
 }
