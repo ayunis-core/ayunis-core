@@ -241,6 +241,7 @@ export const SURFACE_REGISTRY = {
       ],
     },
     clientTools: [],
+    webShellPaths: ['/login', '/handoff'],
     featureFlag: FeatureFlag.WordAddin,
     framing: {
       documents: Object.values(wordLaunchDocuments),

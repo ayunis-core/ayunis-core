@@ -6,6 +6,7 @@ on:
       - 'ayunis-core-frontend/**'
       - 'apps/outlook/**'
       - 'apps/excel/**'
+      - 'apps/word/**'
       - 'packages/ui/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
@@ -20,6 +21,7 @@ on:
       - 'ayunis-core-frontend/**'
       - 'apps/outlook/**'
       - 'apps/excel/**'
+      - 'apps/word/**'
       - 'packages/ui/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
@@ -70,6 +72,10 @@ jobs:
         working-directory: apps/excel
         run: pnpm run build && pnpm run typecheck && pnpm run deps:check
 
+      - name: Build and type-check Word
+        working-directory: apps/word
+        run: pnpm run build && pnpm run typecheck
+
   lint:
     name: Frontend lint
     runs-on: ubuntu-latest
@@ -90,6 +96,10 @@ jobs:
 
       - name: Lint Excel
         working-directory: apps/excel
+        run: pnpm run lint
+
+      - name: Lint Word
+        working-directory: apps/word
         run: pnpm run lint
 
   test:
@@ -124,6 +134,10 @@ jobs:
 
       - name: Run Excel tests
         working-directory: apps/excel
+        run: pnpm run test
+
+      - name: Run Word tests
+        working-directory: apps/word
         run: pnpm run test
 
   ui-package:

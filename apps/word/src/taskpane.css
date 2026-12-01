@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+@import '@ayunis/ui/styles.css';
+@import '@ayunis/chat/surface.css';
+@import '@ayunis/chat/markdown.css';
+@import '@ayunis/chat/composer.css';
+@source '../../../packages/chat/src';
+@source '../../../packages/office-addin/src';
+
+html,
+body,
+#app {
+  @apply m-0 h-full overflow-hidden;
+  font-family: system-ui, sans-serif;
+}
