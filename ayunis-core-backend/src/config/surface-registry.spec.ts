@@ -46,7 +46,6 @@ describe('Excel surface access', () => {
       '/handoff',
     ]);
     expect(SURFACE_REGISTRY.excel.manifest).toEqual({
-      route: 'excel/manifest.xml',
       taskPane: 'taskpane.html',
     });
   });
