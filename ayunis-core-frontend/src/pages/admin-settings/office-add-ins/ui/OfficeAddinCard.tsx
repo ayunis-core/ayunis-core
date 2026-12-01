@@ -47,19 +47,21 @@ export function OfficeAddinCard({ host }: OfficeAddinCardProps) {
 
   return (
     <Card
-      className="flex h-full flex-col"
+      className="lg:flex-row lg:items-center"
       data-testid={`${host}-addin-section`}
     >
-      <Item>
+      <Item className="flex-1 px-6 py-0">
         <ItemMedia variant="icon">
           <copy.Icon />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>{t(copy.title)}</ItemTitle>
-          <ItemDescription>{t(copy.description)}</ItemDescription>
+          <ItemDescription className="line-clamp-none">
+            {t(copy.description)}
+          </ItemDescription>
         </ItemContent>
       </Item>
-      <CardContent className="mt-auto space-y-3">
+      <CardContent className="space-y-3 lg:w-80 lg:shrink-0">
         <div className="space-y-1">
           <p className="text-sm font-medium">{label}</p>
           <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-1.5">

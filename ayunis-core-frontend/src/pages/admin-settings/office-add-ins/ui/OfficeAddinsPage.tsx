@@ -29,10 +29,8 @@ export function OfficeAddinsPage() {
     >
       <div className="space-y-4">
         <OfficeAddinDeployment />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <OfficeAddinCard host="outlook" />
-          {excelEnabled ? <OfficeAddinCard host="excel" /> : null}
-        </div>
+        <OfficeAddinCard host="outlook" />
+        {excelEnabled ? <OfficeAddinCard host="excel" /> : null}
         <Item variant="muted" data-testid="office-add-ins-coming-soon">
           <ItemMedia variant="icon">
             <Sparkles />
