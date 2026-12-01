@@ -6,6 +6,7 @@ import { ThreadKnowledgeBasesController } from './presenters/http/thread-knowled
 import { ThreadMcpIntegrationsController } from './presenters/http/thread-mcp-integrations.controller';
 import { ThreadsRepository } from './application/ports/threads.repository';
 import { GeneratedImagesRepository } from './application/ports/generated-images.repository';
+import { ThreadCompactionsRepository } from './application/ports/thread-compactions.repository';
 import { LocalThreadsRepositoryModule } from './infrastructure/persistence/local/local-threads-repository.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { ModelsModule } from 'src/domain/models/models.module';
@@ -39,6 +40,9 @@ import { AssignThreadToWorkspaceUseCase } from './application/use-cases/assign-t
 import { GenerateAndSetThreadTitleUseCase } from './application/use-cases/generate-and-set-thread-title/generate-and-set-thread-title.use-case';
 import { LocalThreadsRepository } from './infrastructure/persistence/local/local-threads.repository';
 import { LocalGeneratedImagesRepository } from './infrastructure/persistence/local/local-generated-images.repository';
+import { LocalThreadCompactionsRepository } from './infrastructure/persistence/local/local-thread-compactions.repository';
+import { AppendThreadCompactionUseCase } from './application/use-cases/append-thread-compaction/append-thread-compaction.use-case';
+import { UpdateThreadContextTokensUseCase } from './application/use-cases/update-thread-context-tokens/update-thread-context-tokens.use-case';
 import { GetThreadsDtoMapper } from './presenters/http/mappers/get-threads.mapper';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { ReplaceModelWithUserDefaultUseCase } from './application/use-cases/replace-model-with-user-default/replace-model-with-user-default.use-case';
@@ -111,6 +115,10 @@ import { NotificationsModule } from 'src/domain/notifications/notifications.modu
       provide: GeneratedImagesRepository,
       useExisting: LocalGeneratedImagesRepository,
     },
+    {
+      provide: ThreadCompactionsRepository,
+      useExisting: LocalThreadCompactionsRepository,
+    },
     // Use cases
     CreateThreadUseCase,
     FindThreadUseCase,
@@ -150,6 +158,8 @@ import { NotificationsModule } from 'src/domain/notifications/notifications.modu
     CleanupStaleThreadSourcesUseCase,
     RecordThreadActivityUseCase,
     FindExpiredThreadRefsByOrgUseCase,
+    AppendThreadCompactionUseCase,
+    UpdateThreadContextTokensUseCase,
     // Listeners
     ShareDeletedListener,
     ThreadActivityListener,
@@ -197,6 +207,8 @@ import { NotificationsModule } from 'src/domain/notifications/notifications.modu
     SaveGeneratedImageUseCase,
     DownloadReferenceImagesUseCase,
     FindExpiredThreadRefsByOrgUseCase,
+    AppendThreadCompactionUseCase,
+    UpdateThreadContextTokensUseCase,
     // Export mappers
     GetThreadDtoMapper,
     GetThreadsDtoMapper,
