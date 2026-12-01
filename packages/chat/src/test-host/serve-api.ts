@@ -59,7 +59,6 @@ export function storedChat(
     modelId: model.modelId,
     workspaceId: null,
     origin: { kind: 'chat' },
-    isLongChat: false,
     createdAt: '2026-11-27T12:00:00Z',
     updatedAt: '2026-11-27T12:00:00Z',
   } as unknown as GetThreadResponseDto;

@@ -2,7 +2,6 @@ import { randomUUID, type UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import type { CountMessagesTokensUseCase } from 'src/domain/messages/application/use-cases/count-messages-tokens/count-messages-tokens.use-case';
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import type { Source } from 'src/domain/sources/domain/source.entity';
 import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
@@ -75,9 +74,6 @@ describe('ResolveThreadFileUseCase', () => {
           })[key],
       ),
     } as unknown as ContextService;
-    const countTokens = {
-      execute: jest.fn().mockReturnValue(0),
-    } as unknown as CountMessagesTokensUseCase;
     const objectStorage = {
       presignDownload: (url: StorageUrl, request: DownloadRequest) => {
         const signed = new URL(`https://files.example.org/${url.objectName}`);
@@ -95,7 +91,6 @@ describe('ResolveThreadFileUseCase', () => {
           findLatestByThreadId: () => Promise.resolve(null),
         } as unknown as ThreadCompactionsRepository,
         contextService,
-        countTokens,
       ),
       new PresignDownloadUseCase(objectStorage),
     );

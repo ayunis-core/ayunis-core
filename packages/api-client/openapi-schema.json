@@ -13553,6 +13553,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/RunIntegrationWarningResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunCompactionResponseDto"
                     }
                   ],
                   "discriminator": {
@@ -13563,7 +13566,8 @@
                       "error": "#/components/schemas/RunErrorResponseDto",
                       "thread": "#/components/schemas/RunThreadResponseDto",
                       "masks": "#/components/schemas/RunMasksResponseDto",
-                      "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto"
+                      "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto",
+                      "compaction": "#/components/schemas/RunCompactionResponseDto"
                     }
                   }
                 }
@@ -13672,6 +13676,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/RunIntegrationWarningResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunCompactionResponseDto"
                     }
                   ],
                   "discriminator": {
@@ -13682,7 +13689,8 @@
                       "error": "#/components/schemas/RunErrorResponseDto",
                       "thread": "#/components/schemas/RunThreadResponseDto",
                       "masks": "#/components/schemas/RunMasksResponseDto",
-                      "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto"
+                      "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto",
+                      "compaction": "#/components/schemas/RunCompactionResponseDto"
                     }
                   }
                 }
@@ -22222,11 +22230,6 @@
               "$ref": "#/components/schemas/SourceResponseDto"
             }
           },
-          "isLongChat": {
-            "type": "boolean",
-            "description": "Whether the thread has exceeded the token threshold for optimal performance",
-            "example": false
-          },
           "knowledgeBases": {
             "description": "Knowledge bases attached to this thread",
             "type": "array",
@@ -22261,7 +22264,6 @@
           "permittedModelId",
           "messages",
           "sources",
-          "isLongChat",
           "knowledgeBases",
           "piiMasks",
           "mcpIntegrations"
@@ -30712,6 +30714,27 @@
           }
         },
         "required": ["memoryEnabled"]
+      },
+      "RunCompactionResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["compaction"]
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Started while the chat summarizes its older history; ended once that finished or fell back to trimming",
+            "enum": ["started", "ended"]
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["type", "threadId", "status", "timestamp"]
       }
     }
   }

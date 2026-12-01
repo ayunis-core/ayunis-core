@@ -238,6 +238,7 @@ export class RunMasksResponseDto {
 
 // Union type for TypeScript usage
 export type RunResponse =
+  | RunCompactionResponseDto
   | RunIntegrationWarningResponseDto
   | RunSessionResponseDto
   | RunMessageResponseDto
@@ -257,4 +258,22 @@ export class RunIntegrationWarningResponseDto {
   integrationId: string;
   @ApiProperty()
   integrationName: string;
+}
+
+export class RunCompactionResponseDto {
+  @ApiProperty({ enum: ['compaction'] })
+  type: 'compaction';
+
+  @ApiProperty()
+  threadId: string;
+
+  @ApiProperty({
+    description:
+      'Started while the chat summarizes its older history; ended once that finished or fell back to trimming',
+    enum: ['started', 'ended'],
+  })
+  status: 'started' | 'ended';
+
+  @ApiProperty()
+  timestamp: string;
 }

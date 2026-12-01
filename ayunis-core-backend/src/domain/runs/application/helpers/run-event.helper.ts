@@ -1,10 +1,12 @@
 import { RunIntegrationWarning } from 'src/domain/runs/domain/run-integration-warning';
+import { RunCompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
 import type { UUID } from 'crypto';
 import {
   ApplicationError,
   INTERNAL_SERVER_ERROR_MESSAGE,
 } from 'src/common/errors/base.error';
 import type {
+  RunCompactionEvent,
   RunErrorEvent,
   RunIntegrationWarningEvent,
   RunMasksEvent,
@@ -31,7 +33,18 @@ export function runSessionEvent(
 export function runStreamItemEvent(
   item: RunStreamItem,
   threadId: UUID,
-): RunMasksEvent | RunMessageEvent | RunIntegrationWarningEvent {
+):
+  | RunMasksEvent
+  | RunMessageEvent
+  | RunIntegrationWarningEvent
+  | RunCompactionEvent {
+  if (item instanceof RunCompactionStatus)
+    return {
+      type: 'compaction',
+      threadId,
+      status: item.status,
+      timestamp: new Date().toISOString(),
+    };
   if (item instanceof RunIntegrationWarning)
     return {
       type: 'integration_warning',

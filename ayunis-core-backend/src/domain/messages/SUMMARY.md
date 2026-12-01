@@ -3,7 +3,7 @@ Thread messages with typed roles and rich content
 
 Messages represent individual conversation entries within threads, supporting user, assistant, system, and tool-result roles. Each message contains typed content blocks including text, images, thinking, tool-use, and tool-result entries.
 
-The messages module owns message creation, persistence, and image storage. `Message` specializes into user, assistant, system, and tool-result entities with typed content blocks. Tool-use content may carry a transient SSE stream envelope; that envelope is never persisted. Use cases create messages, save assistant responses, delete history, estimate thread size, and clean up orphaned images. The runs module owns complete-turn selection.
+The messages module owns message creation, persistence, and image storage. `Message` specializes into user, assistant, system, and tool-result entities with typed content blocks. Tool-use content may carry a transient SSE stream envelope; that envelope is never persisted. Use cases create messages, save assistant responses, delete history, and clean up orphaned images. The runs module owns complete-turn selection.
 
 Assistant and tool-result persistence treats a messages-to-thread foreign-key violation as an expected no-op when the thread disappears during inference. Other tool-result persistence failures remain `MESSAGE_CREATION_FAILED`.
 
@@ -11,7 +11,7 @@ Upload policy lives in `application/utils/image-upload.policy.ts`. `CreateUserMe
 
 `MapMessagesToInferenceUseCase` (exported) converts thread messages into the provider-agnostic `@ayunis/inference` messages that the agent runtime and the models module's inference use cases consume. `application/mappers/message-to-inference.mapper.ts` loads stored images through `ImageContentService.loadImage` and puts each image's reference label before it. The use case then removes schema-disallowed nulls from replayed tool calls (`stripReplayedToolNulls` in `src/common/util`) and runs `pairToolResults` (`application/utils/pair-tool-results.util.ts`), which makes every assistant tool call directly followed by one result message answering it. A call's result is taken from wherever it was persisted, so a result stored after a later message (a stopped run still finishing) moves back next to its call. Only a call with no result anywhere (e.g. an ignored interactive widget) gets a "Not completed" placeholder, and results that answer no call are dropped. A repair is logged as `Repaired unpaired tool results in thread history` (AYC-1259).
 
-`CountMessagesTokensUseCase` supplies an approximate long-chat warning using the shared estimator, counted per message part. `toBudgetParts` includes each image's reference label and fixed token cost. Runtime trimming uses the actual provider estimator and fixed request overhead, so its budget remains authoritative. The domain exposes image reference IDs; `image-reference-label.util.ts` owns the prompt label shared by mapping and estimation.
+`toBudgetParts` splits a message into the parts the context budget prices, including each image's reference label and fixed token cost. The domain exposes image reference IDs; `image-reference-label.util.ts` owns the prompt label shared by mapping and estimation.
 
 Domain events are defined in `application/events/`: `UserMessageCreatedEvent` (emitted when a user sends a message, includes userId, orgId, threadId, messageId) and `AssistantMessageCreatedEvent` (emitted when an assistant message is persisted, includes userId, orgId, threadId, messageId). Each event class exposes a static `EVENT_NAME` string for type-safe listener registration.
 
@@ -19,6 +19,6 @@ Tool results flow through the message system as follows: an assistant message co
 
 Message deletion only removes the newest messages of a thread (the failed-run rollback). Thread compactions (see threads) rely on that: their foreign key to the cut message is their only invalidation, so a feature that edits, regenerates or branches history must delete the thread's compactions itself.
 
-The module integrates tightly with **threads** as the parent container, **storage** for persisting image content, **runs** which orchestrate message creation during AI execution, and **models** for token counting against model context limits.
+The module integrates tightly with **threads** as the parent container, **storage** for persisting image content, **runs**, which orchestrate message creation during AI execution and price messages against the model's context budget through `toBudgetParts`, and **models**, whose inference use cases consume `MapMessagesToInferenceUseCase`.
 
 User text content can carry `isNudge`: `CreateUserMessageCommand` takes it for the nudges an unattended run sends (see runs), and it is persisted only when true, like `isSkillInstruction`. The persistence mapper maps each content block through small per-type functions.

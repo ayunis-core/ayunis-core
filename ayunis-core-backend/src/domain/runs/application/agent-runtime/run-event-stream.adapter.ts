@@ -37,9 +37,13 @@ import {
 } from './inference-message.mapper';
 import { THREAD_PII_MASKS_EVENT } from './masks-event';
 import {
+  COMPACTION_FAILED_EVENT,
+  COMPACTION_FINISHED_EVENT,
+  COMPACTION_STARTED_EVENT,
   persistFinishedCompaction,
   type FinishedCompaction,
 } from './compaction-events';
+import { RunCompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
 import type { RuntimeToolIntegrationRegistry } from './runtime-tool-integration.registry';
 import { awaitsClientResult } from './runtime-tool-policy';
 import {
@@ -297,11 +301,7 @@ function toSideStreamItem(
   models?: RuntimeModelRegistry,
 ): RunStreamItem | ApplicationError | null {
   if (event.type === 'custom') {
-    if (event.name === MCP_INTEGRATION_WARNING_EVENT)
-      return new RunIntegrationWarning(event.data as IntegrationWarning);
-    return event.name === THREAD_PII_MASKS_EVENT
-      ? new RunPiiMasksUpdate(event.data as ThreadPiiMask[])
-      : null;
+    return toCustomStreamItem(event);
   }
   if (event.type === 'error') {
     return mapRunError(event, logger, models);
@@ -310,6 +310,25 @@ function toSideStreamItem(
     return mapFinalizationError(event, logger);
   }
   return null;
+}
+
+function toCustomStreamItem(
+  event: Extract<RunEvent, { type: 'custom' }>,
+): RunStreamItem | null {
+  switch (event.name) {
+    case MCP_INTEGRATION_WARNING_EVENT:
+      return new RunIntegrationWarning(event.data as IntegrationWarning);
+    case THREAD_PII_MASKS_EVENT:
+      return new RunPiiMasksUpdate(event.data as ThreadPiiMask[]);
+    case COMPACTION_STARTED_EVENT:
+      return new RunCompactionStatus('started');
+    // The finished event's summary stays server-side.
+    case COMPACTION_FINISHED_EVENT:
+    case COMPACTION_FAILED_EVENT:
+      return new RunCompactionStatus('ended');
+    default:
+      return null;
+  }
 }
 
 function mapFinalizationError(

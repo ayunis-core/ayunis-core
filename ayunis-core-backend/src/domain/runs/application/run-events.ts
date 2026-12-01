@@ -1,5 +1,6 @@
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import type { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
+import type { CompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
 
 export interface RunSessionEvent {
   type: 'session';
@@ -49,6 +50,7 @@ export interface RunMasksEvent {
 }
 
 export type RunEvent =
+  | RunCompactionEvent
   | RunIntegrationWarningEvent
   | RunSessionEvent
   | RunMessageEvent
@@ -62,4 +64,11 @@ export interface RunIntegrationWarningEvent {
   timestamp: string;
   integrationId: string;
   integrationName: string;
+}
+
+export interface RunCompactionEvent {
+  type: 'compaction';
+  threadId: string;
+  status: CompactionStatus;
+  timestamp: string;
 }

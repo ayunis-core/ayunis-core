@@ -115,8 +115,7 @@ export class ThreadsController {
         origin: toCreateThreadOrigin(createThreadDto.origin),
       }),
     );
-    // New threads are never long chats
-    return this.getThreadDtoMapper.toDto({ thread, isLongChat: false });
+    return this.getThreadDtoMapper.toDto(thread);
   }
 
   @RequireSurfaceScope(SurfaceScope.CHAT)
@@ -201,7 +200,11 @@ export class ThreadsController {
     const mcpIntegrations = await this.getMcpIntegrationsByIdsUseCase.execute(
       new GetMcpIntegrationsByIdsQuery(result.thread.mcpIntegrationIds),
     );
-    return this.getThreadDtoMapper.toDto(result, piiMasks, mcpIntegrations);
+    return this.getThreadDtoMapper.toDto(
+      result.thread,
+      piiMasks,
+      mcpIntegrations,
+    );
   }
 
   @RequireSurfaceScope(SurfaceScope.CHAT)

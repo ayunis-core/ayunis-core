@@ -50,6 +50,7 @@ import {
   RunThreadResponseDto,
   RunMasksResponseDto,
   RunIntegrationWarningResponseDto,
+  RunCompactionResponseDto,
 } from './dto/run-response.dto';
 import { PiiMaskResponseDto } from 'src/domain/thread-pii-masks/presenters/http/dtos/pii-mask-response.dto';
 import { SendMessageUseCase } from 'src/domain/runs/application/use-cases/send-message/send-message.use-case';
@@ -89,6 +90,7 @@ import { RequireAcademyCertificate } from 'src/iam/academy-access/application/de
   RunThreadResponseDto,
   RunMasksResponseDto,
   RunIntegrationWarningResponseDto,
+  RunCompactionResponseDto,
   PiiMaskResponseDto,
   SendMessageDto,
   TextInput,
