@@ -401,7 +401,7 @@ The same transport supplies credentials for generated and streamed requests.
 
 Office add-ins run in a cross-site iframe or WebView where session cookies are
 blocked or partitioned, so they hold their session as tokens instead. The value
-identifying such a client (`outlook` or independently flagged `excel`) comes
+identifying such a client (`outlook`, or independently flagged `excel` and `word`) comes
 from the token sign-in entries in the [backend surface registry](../../ayunis-core-backend/src/config/surface-registry.ts).
 That ID is carried in the access token and persisted on refresh sessions.
 
@@ -424,18 +424,22 @@ authentication and authorization checks.
 
 A chat records the session client it was started from, and `GET /threads`
 lists only the current session client's chats. An Outlook token therefore sees
-only Outlook chats, an Excel token only Excel chats, and a browser session only
+only Outlook chats, an Excel token only Excel chats, a Word token only Word
+chats, and a browser session only
 web chats; ownership still limits each to the user's own. The deprecated
 `client` query on `GET /threads` is accepted for compatibility but ignored, so
 a request parameter cannot select another surface's list.
 
-When the Excel flag is off, new handoffs return 404. An existing
-Excel token retains only the `session` scope so `/auth/me`, body-token refresh,
+When the Excel or Word flag is off, new handoffs to that surface return 404.
+An existing token of that surface retains only the `session` scope so `/auth/me`, body-token refresh,
 and sign-out can finish or clear the session; chat and all other operations are
 denied. Outlook has no feature flag and keeps its full grant in either state.
-The Excel task-pane shell and manifest are delivered by the add-in follow-up;
-the registry reserves their routes and framing policy without making a generic
-web shell impersonate the not-yet-implemented Excel application.
+The Word task-pane shell and manifest are delivered by the add-in follow-ups;
+the registry reserves Word's static prefix and framing policy without making a
+generic web shell impersonate the not-yet-implemented Word application. Where the
+model's chat-history access allows it, agents in every surface may still read
+the user's chats from all surfaces; only the visible History list is per
+surface.
 
 `GET /api/auth/me` returns `scopes` from the registry for the current token
 surface. Browser sessions receive an empty scope list. User roles, resource
