@@ -18,10 +18,6 @@
   },
   "success": "Routine installed",
   "error": {
-    "disabled": {
-      "title": "Routines not available",
-      "description": "Routines are not available in your organisation, so this routine cannot be installed."
-    },
     "noPermission": {
       "title": "Installation not available",
       "description": "You are not allowed to install routines from the Marketplace. Please contact your administration."

@@ -110,20 +110,14 @@ describe('FeatureGuideCapability', () => {
     },
   );
 
-  it.each([
-    [GuideFeature.ROUTINES, FeatureFlag.Routines],
-    [GuideFeature.RECORDINGS, FeatureFlag.Recordings],
-  ])(
-    'adds nothing for %s while its feature is turned off',
-    async (feature, flag) => {
-      expect(
-        await capability({ disabledFlags: [flag] }).contribute(
-          guideChat(feature),
-          tools(ToolType.CREATE_ROUTINE),
-        ),
-      ).toEqual({});
-    },
-  );
+  it('adds nothing for recordings while its feature is turned off', async () => {
+    expect(
+      await capability({ disabledFlags: [FeatureFlag.Recordings] }).contribute(
+        guideChat(GuideFeature.RECORDINGS),
+        tools(ToolType.CREATE_ROUTINE),
+      ),
+    ).toEqual({});
+  });
 
   it('offers to build a skill and to search the marketplace when the run has those tools', async () => {
     const section = await guideFor(

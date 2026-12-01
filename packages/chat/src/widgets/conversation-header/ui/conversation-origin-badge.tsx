@@ -12,7 +12,6 @@ export function OriginBadge({
   events,
 }: Readonly<{ origin?: GetThreadResponseDto['origin']; events: ChatEvents }>) {
   const { t } = useTranslation('chat');
-  const routinesEnabled = useChatFeature('routinesEnabled');
   const releaseNotesEnabled = useChatFeature('releaseNotesEnabled');
   const releaseNoteId =
     origin?.kind === 'release_note' ? origin.releaseNoteId : null;
@@ -33,7 +32,7 @@ export function OriginBadge({
       </Badge>
     );
   }
-  if (routinesEnabled && notificationId) {
+  if (notificationId) {
     return (
       <Badge variant="outline" asChild>
         <ChatLink

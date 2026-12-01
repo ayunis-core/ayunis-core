@@ -6,18 +6,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@ayunis/ui/components/sidebar';
-import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import { formatUnreadCount } from '@ayunis/chat/notifications';
 import { useUnreadNotificationCount } from '@/features/notifications';
 
 /** Not tied to manage_routines: notifications stay readable without it. */
 export function InboxSidebarItem() {
-  const routinesEnabled = useIsFeatureEnabled('routinesEnabled');
-  if (!routinesEnabled) return null;
-  return <RoutinesInboxSidebarItem />;
-}
-
-function RoutinesInboxSidebarItem() {
   const { t } = useTranslation('common');
   const location = useLocation();
   const { unreadCount } = useUnreadNotificationCount();

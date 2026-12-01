@@ -129,8 +129,8 @@ export class FavoriteReferenceResolver {
     };
   }
 
-  // Owner-scoped, and empty while routines are off or the user lacks
-  // `manage_routines`, so their routine favorites stay hidden until then.
+  // Owner-scoped, and empty while the user lacks `manage_routines`, so their
+  // routine favorites stay hidden until then.
   // Looked up at call time: the routines module reaches this one through
   // threads, so importing it here would make the modules depend on each other.
   private async findManageableRoutines(): Promise<Routine[]> {

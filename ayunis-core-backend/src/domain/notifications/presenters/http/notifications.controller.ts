@@ -15,8 +15,6 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { Response } from 'express';
 import { Readable } from 'stream';
-import { RequireFeature } from 'src/common/guards/feature.guard';
-import { FeatureFlag } from 'src/config/features.config';
 import { CountUnreadNotificationsUseCase } from 'src/domain/notifications/application/use-cases/count-unread-notifications/count-unread-notifications.use-case';
 import { DownloadNotificationImageQuery } from 'src/domain/notifications/application/use-cases/download-notification-image/download-notification-image.query';
 import { DownloadNotificationImageUseCase } from 'src/domain/notifications/application/use-cases/download-notification-image/download-notification-image.use-case';
@@ -53,7 +51,6 @@ const NOTIFICATION_ID_PARAM = {
  * stay readable when it is revoked.
  */
 @ApiTags('notifications')
-@RequireFeature(FeatureFlag.Routines)
 @Controller('notifications')
 export class NotificationsController {
   private readonly logger = new Logger(NotificationsController.name);

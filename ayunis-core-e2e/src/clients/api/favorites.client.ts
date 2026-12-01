@@ -21,15 +21,7 @@ export function toggleFavorite(
   );
 }
 
-// Raw requests for asserting denied access; `apiURL` targets another backend
-// (e.g. the one started with routines disabled).
-export function requestFavorites(
-  api: APIRequestContext,
-  apiURL = config.apiURL,
-): Promise<APIResponse> {
-  return api.get(`${apiURL}/api/favorites`);
-}
-
+// Raw request for asserting denied access.
 export function requestFavoriteToggle(
   api: APIRequestContext,
   referenceType: ToggleFavoriteDtoReferenceType,

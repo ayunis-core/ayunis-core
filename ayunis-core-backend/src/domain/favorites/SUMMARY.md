@@ -46,7 +46,7 @@ prevents duplicate favorites, and a user/position constraint protects order.
   workspace, thread or routine display fields. Routines come from the routines
   module's `FindManageableRoutinesUseCase`, looked up through `ModuleRef` at
   call time because the routines module reaches this one through threads. It
-  returns nothing while routines are off or the user lacks `manage_routines`,
+  returns nothing while the user lacks `manage_routines`,
   so routine favorites are hidden and cannot be added then; the rows stay and
   reappear once routines are available again.
 

@@ -1,9 +1,7 @@
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger, type OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Job, Queue } from 'bullmq';
 import { ContextService } from 'src/common/context/services/context.service';
-import { FeatureFlag } from 'src/config/features.config';
 import { SweepDueRoutinesUseCase } from 'src/domain/routines/application/use-cases/sweep-due-routines/sweep-due-routines.use-case';
 import { SweepDueRoutinesCommand } from 'src/domain/routines/application/use-cases/sweep-due-routines/sweep-due-routines.command';
 import { observeJob } from 'src/domain/sources/infrastructure/queue/job-telemetry';
@@ -18,8 +16,7 @@ import {
  * The daily schedule. A BullMQ job scheduler adds one sweep job per interval
  * for all replicas together (upserting it from every instance is
  * idempotent), and one worker takes each job. A separate queue keeps sweeps
- * from waiting behind long routine runs. Registered and started only when
- * routines are enabled, so with the flag off nothing is swept.
+ * from waiting behind long routine runs.
  */
 @Processor(ROUTINE_SWEEP_QUEUE, { autorun: false })
 export class RoutineSweepConsumer
@@ -32,16 +29,11 @@ export class RoutineSweepConsumer
     private readonly contextService: ContextService,
     private readonly sweepDueRoutinesUseCase: SweepDueRoutinesUseCase,
     @InjectQueue(ROUTINE_SWEEP_QUEUE) private readonly queue: Queue,
-    private readonly configService: ConfigService,
   ) {
     super();
   }
 
   onApplicationBootstrap(): void {
-    if (!this.configService.get<boolean>(`features.${FeatureFlag.Routines}`)) {
-      this.logger.log('Routines are disabled, not sweeping due routines');
-      return;
-    }
     // Not awaited: an unreachable Redis must not block the boot.
     this.queue
       .upsertJobScheduler(

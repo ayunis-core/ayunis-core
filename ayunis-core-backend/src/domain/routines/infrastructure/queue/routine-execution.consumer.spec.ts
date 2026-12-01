@@ -29,13 +29,12 @@ describe('RoutineExecutionConsumer', () => {
     },
   } as Job<RoutineExecutionJobData>;
 
-  const consumer = (routinesEnabled: boolean, workerConcurrency = 3) => {
+  const consumer = (workerConcurrency = 3) => {
     const instance = new RoutineExecutionConsumer(
       new ContextService(new AsyncLocalStorage<MyClsStore>()),
       executeRoutine as unknown as ExecuteRoutineUseCase,
       {
         get: (key: string, fallback?: unknown) => {
-          if (key === 'features.routinesEnabled') return routinesEnabled;
           if (key === 'routines.workerConcurrency') return workerConcurrency;
           return fallback;
         },
@@ -52,7 +51,7 @@ describe('RoutineExecutionConsumer', () => {
   beforeEach(() => jest.resetAllMocks());
 
   it('starts taking routine runs with the configured concurrency', () => {
-    const { instance, worker } = consumer(true, 3);
+    const { instance, worker } = consumer(3);
 
     instance.onApplicationBootstrap();
 
@@ -60,18 +59,10 @@ describe('RoutineExecutionConsumer', () => {
     expect(worker.run).toHaveBeenCalledTimes(1);
   });
 
-  it('takes no routine runs while routines are disabled', () => {
-    const { instance, worker } = consumer(false);
-
-    instance.onApplicationBootstrap();
-
-    expect(worker.run).not.toHaveBeenCalled();
-  });
-
   it('executes the routine of the job with its trigger', async () => {
     executeRoutine.execute.mockResolvedValue({ status: 'succeeded' });
 
-    await consumer(true).instance.process(job);
+    await consumer().instance.process(job);
 
     expect(executeRoutine.execute).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -85,7 +76,7 @@ describe('RoutineExecutionConsumer', () => {
   it('fails the job when the execution fails unexpectedly', async () => {
     executeRoutine.execute.mockRejectedValue(new Error('database gone'));
 
-    await expect(consumer(true).instance.process(job)).rejects.toThrow(
+    await expect(consumer().instance.process(job)).rejects.toThrow(
       'database gone',
     );
   });

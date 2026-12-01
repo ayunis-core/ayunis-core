@@ -4,31 +4,18 @@ import type { ReactNode } from 'react';
 import { ReleaseNotesButton } from './ReleaseNotesButton';
 
 interface BellState {
-  toggles?: { routinesEnabled: boolean; releaseNotesEnabled?: boolean };
+  toggles?: { releaseNotesEnabled: boolean };
   unreadCount: number;
-  announcableOrgId?: string;
 }
 
-const { state, useReleaseNotes } = vi.hoisted(() => {
+const { state } = vi.hoisted(() => {
   const state: BellState = { unreadCount: 0 };
-  return { state, useReleaseNotes: vi.fn() };
+  return { state };
 });
-
-vi.mock('@/shared/config', () => ({
-  default: {
-    features: {
-      get announcableOrgId() {
-        return state.announcableOrgId;
-      },
-    },
-  },
-}));
 
 vi.mock('@/features/feature-toggles', () => ({
   useFeatureToggles: () => ({ toggles: state.toggles }),
 }));
-
-vi.mock('@/features/useReleaseNotes', () => ({ useReleaseNotes }));
 
 vi.mock('@/features/release-notes', () => ({
   useUnreadReleaseNoteCount: () => ({ unreadCount: state.unreadCount }),
@@ -51,66 +38,45 @@ vi.mock('@ayunis/ui/components/sidebar', () => ({
   SidebarMenuButton: ({ children }: { children: ReactNode }) => children,
 }));
 
-function renderBell() {
-  const { container } = render(<ReleaseNotesButton />);
-  return container.querySelector('#updates-button');
-}
-
 describe('ReleaseNotesButton', () => {
   afterEach(cleanup);
 
   beforeEach(() => {
     state.toggles = undefined;
-    state.announcableOrgId = 'org-id';
     state.unreadCount = 0;
-    useReleaseNotes.mockClear();
   });
 
-  it('shows the Announcable bell while routines are off', () => {
-    state.toggles = { routinesEnabled: false };
+  it('shows no bell with release notes off', () => {
+    state.toggles = { releaseNotesEnabled: false };
 
-    expect(renderBell()).not.toBeNull();
-    expect(useReleaseNotes).toHaveBeenCalled();
-  });
+    render(<ReleaseNotesButton />);
 
-  it('shows no bell and loads no widget with routines on but release notes off', () => {
-    state.toggles = { routinesEnabled: true, releaseNotesEnabled: false };
-
-    expect(renderBell()).toBeNull();
     expect(screen.queryByTestId('sidebar-product-updates')).toBeNull();
-    expect(useReleaseNotes).not.toHaveBeenCalled();
   });
 
-  it('links to the product updates page with release notes on, without the widget', () => {
-    state.toggles = { routinesEnabled: true, releaseNotesEnabled: true };
+  it('links to the product updates page with release notes on', () => {
+    state.toggles = { releaseNotesEnabled: true };
 
-    expect(renderBell()).toBeNull();
+    render(<ReleaseNotesButton />);
+
     expect(
       screen.getByTestId('sidebar-product-updates').getAttribute('href'),
     ).toBe('/news');
     expect(screen.queryByTestId('sidebar-product-updates-unread')).toBeNull();
-    expect(useReleaseNotes).not.toHaveBeenCalled();
   });
 
   it('shows a dot while a product update is unread', () => {
-    state.toggles = { routinesEnabled: true, releaseNotesEnabled: true };
+    state.toggles = { releaseNotesEnabled: true };
     state.unreadCount = 2;
 
-    renderBell();
+    render(<ReleaseNotesButton />);
 
     expect(screen.getByTestId('sidebar-product-updates-unread')).toBeTruthy();
   });
 
-  it('loads no widget before the feature toggles are known', () => {
-    expect(renderBell()).toBeNull();
-    expect(useReleaseNotes).not.toHaveBeenCalled();
-  });
+  it('shows no bell before the feature toggles are known', () => {
+    render(<ReleaseNotesButton />);
 
-  it('hides the bell without an Announcable org ID', () => {
-    state.toggles = { routinesEnabled: false };
-    state.announcableOrgId = undefined;
-
-    expect(renderBell()).toBeNull();
-    expect(useReleaseNotes).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('sidebar-product-updates')).toBeNull();
   });
 });

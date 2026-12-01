@@ -32,10 +32,10 @@ The marketplace module provides integration with the external Ayunis Marketplace
 - `MarketplaceController` — REST controller exposing:
   - `GET /marketplace/config` — Reports local marketplace availability and public URL (derived from `MARKETPLACE_SERVICE_URL`); used by the frontend to gate the Marketplace sidebar entry and skills-page promo card
   - `GET /marketplace/suggested-skills` — The suggested skills (identifier, name, short description, icon) as `MarketplaceSuggestionResponseDto[]`; any signed-in member may read it
-  - `GET /marketplace/suggested-routines` — The suggested routines, additionally with their `schedule`, as `MarketplaceRoutineSuggestionResponseDto[]`. Behind the `routines` feature flag (404 when off)
+  - `GET /marketplace/suggested-routines` — The suggested routines, additionally with their `schedule`, as `MarketplaceRoutineSuggestionResponseDto[]`
   - `GET /marketplace/skills/:identifier` — Preview a marketplace skill before installation
   - `GET /marketplace/integrations/:identifier` — Preview a marketplace integration before installation
-  - `GET /marketplace/routines/:identifier` — Preview a marketplace routine before installation (name, descriptions, icon, schedule, internet mode and allowed domains; not the prompt). Behind the `routines` feature flag (404 when off); like the skill preview, any signed-in member may read it
+  - `GET /marketplace/routines/:identifier` — Preview a marketplace routine before installation (name, descriptions, icon, schedule, internet mode and allowed domains; not the prompt). Like the skill preview, any signed-in member may read it
 
 **DTOs:**
 
