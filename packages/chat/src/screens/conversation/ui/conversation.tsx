@@ -226,6 +226,7 @@ function ConversationView<Context, Outcome>(
           messages={run.messages}
           masks={run.piiMasks}
           isStreaming={run.isStreaming}
+          isCompacting={run.isCompacting}
           canDecide={!run.isStreaming && !run.isCheckingForRun}
           decide={run.sendToolCallDecisions}
           timeline={view.timeline}

@@ -3361,8 +3361,6 @@ export interface GetThreadResponseDto {
   messages: (UserMessageResponseDto | SystemMessageResponseDto | AssistantMessageResponseDto | ToolResultMessageResponseDto)[];
   /** Array of sources in the thread */
   sources: SourceResponseDto[];
-  /** Whether the thread has exceeded the token threshold for optimal performance */
-  isLongChat: boolean;
   /** Knowledge bases attached to this thread */
   knowledgeBases: KnowledgeBaseSummaryResponseDto[];
   /** PII mask dictionary for anonymous threads — resolves {{pii:...}} tokens in message text to their original values. Empty for non-anonymous threads. */
@@ -8108,6 +8106,32 @@ export interface SuperAdminAdventCalendarResponseDto {
   enabled: boolean;
   /** All 24 doors by day, with their full content */
   doors: SuperAdminAdventCalendarDoorResponseDto[];
+}
+
+export type RunCompactionResponseDtoType = typeof RunCompactionResponseDtoType[keyof typeof RunCompactionResponseDtoType];
+
+
+export const RunCompactionResponseDtoType = {
+  compaction: 'compaction',
+} as const;
+
+/**
+ * Started while the chat summarizes its older history; ended once that finished or fell back to trimming
+ */
+export type RunCompactionResponseDtoStatus = typeof RunCompactionResponseDtoStatus[keyof typeof RunCompactionResponseDtoStatus];
+
+
+export const RunCompactionResponseDtoStatus = {
+  started: 'started',
+  ended: 'ended',
+} as const;
+
+export interface RunCompactionResponseDto {
+  type: RunCompactionResponseDtoType;
+  threadId: string;
+  /** Started while the chat summarizes its older history; ended once that finished or fell back to trimming */
+  status: RunCompactionResponseDtoStatus;
+  timestamp: string;
 }
 
 export type SuperAdminOrgsControllerGetAllOrgsParams = {

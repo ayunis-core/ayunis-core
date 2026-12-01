@@ -70,6 +70,11 @@ function useRunObserver<Context, Outcome>(
     lifecycle.getActiveThreadRunIds,
     lifecycle.getActiveThreadRunIds,
   ).has(thread.id);
+  const isCompacting = useSyncExternalStore(
+    lifecycle.subscribeToCompactingThreads,
+    lifecycle.getCompactingThreadIds,
+    lifecycle.getCompactingThreadIds,
+  ).has(thread.id);
   const state = useChatThreadState(thread, isStreaming);
   const run = useChatRunLifecycle(
     lifecycle,
@@ -84,7 +89,7 @@ function useRunObserver<Context, Outcome>(
     { transport: props.transport, observeRequest },
   );
 
-  return { isStreaming, state, run, selected, onAccepted };
+  return { isStreaming, isCompacting, state, run, selected, onAccepted };
 }
 
 interface ConversationRunOptions<Context, Outcome> {
@@ -221,7 +226,8 @@ export function useConversationRun<Context, Outcome>(
 ) {
   const { thread, activeRun, clientTools, transport, adapters } = props;
   const observed = useRunObserver(props, lifecycle);
-  const { isStreaming, state, run, selected, onAccepted } = observed;
+  const { isStreaming, isCompacting, state, run, selected, onAccepted } =
+    observed;
   const status = useConversationRunStatus(
     lifecycle,
     thread.id,
@@ -254,7 +260,14 @@ export function useConversationRun<Context, Outcome>(
     onAccepted,
     adapters,
   });
-  return { ...state, ...status, ...run, isStreaming, ...controls };
+  return {
+    ...state,
+    ...status,
+    ...run,
+    isStreaming,
+    isCompacting,
+    ...controls,
+  };
 }
 
 interface ConversationControlsOptions {

@@ -215,6 +215,7 @@ import type {
   RolePermissionsResponseDto,
   RoutineFavoriteResponseDto,
   RoutineResponseDto,
+  RunCompactionResponseDto,
   RunErrorResponseDto,
   RunIntegrationWarningResponseDto,
   RunMasksResponseDto,
@@ -5281,7 +5282,7 @@ const memoryControllerDelete = (
  */
 const runsControllerSendMessage = (
     runsControllerSendMessageBody: RunsControllerSendMessageBody,
- options?: SecondParameter<typeof playwrightApiClient<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto>>,) => {const formData = new FormData();
+ options?: SecondParameter<typeof playwrightApiClient<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto>>,) => {const formData = new FormData();
 formData.append(`threadId`, runsControllerSendMessageBody.threadId);
 if(runsControllerSendMessageBody.text !== undefined) {
  formData.append(`text`, runsControllerSendMessageBody.text);
@@ -5305,7 +5306,7 @@ if(runsControllerSendMessageBody.streaming !== undefined) {
  formData.append(`streaming`, runsControllerSendMessageBody.streaming.toString())
  }
 
-      return playwrightApiClient<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto>(
+      return playwrightApiClient<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto>(
       {url: `/runs/send-message`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData
@@ -5331,8 +5332,8 @@ const activeRunsControllerFindActive = (
  */
 const activeRunsControllerAttach = (
     threadId: string,
- options?: SecondParameter<typeof playwrightApiClient<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | void>>,) => {
-      return playwrightApiClient<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | void>(
+ options?: SecondParameter<typeof playwrightApiClient<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto | void>>,) => {
+      return playwrightApiClient<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto | void>(
       {url: `/runs/threads/${threadId}/events`, method: 'GET'
     },
       options);

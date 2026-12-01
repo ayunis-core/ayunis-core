@@ -65,7 +65,7 @@ describe('CreateArtifactUseCase', () => {
     } as unknown as jest.Mocked<ContextService>;
 
     const mockFindThreadUseCase = {
-      execute: jest.fn().mockResolvedValue({ thread: {}, isLongChat: false }),
+      execute: jest.fn().mockResolvedValue({ thread: {} }),
     };
 
     const mockFindLetterheadUseCase = {

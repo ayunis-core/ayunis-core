@@ -15,8 +15,7 @@ The configured composer inside `Conversation`, `NewChat` and
 `NewChatComposer` renders the canonical Web-derived toolbar, model picker,
 anonymous button, upload menu with the audio picker, prompt recall,
 paste/drop handling, voice input, send/stop lifecycle, attachment chips, and
-the academy, unavailable-model, provider-fault and long-chat notices. It has
-no slots.
+the academy, unavailable-model and provider-fault notices. It has no slots.
 
 Tool cards are registered by tool name (`@ayunis/chat/tool-cards`). A
 registration can also supply an action label, mark a tool as creating an
@@ -157,7 +156,9 @@ citations through `@ayunis/api-client`, and renders the whole screen:
 - the timeline with copy, read aloud (following the instance's
   `readAloudEnabled`), message images loaded with the configured transport,
   routine nudges, the citation dialog, PII reveal through the unmask endpoint,
-  the response-start orb and the per-file processing rows;
+  the response-start orb, the per-file processing rows, and the compaction
+  status, which takes the orb's place while the run summarizes the chat's
+  older history;
 - the composer. A sent message leaves the composer at once and shows as
   pending; one that fails comes back into it. While a file of the chat is
   processing, a message waits for it and Stop takes it back. A host can keep

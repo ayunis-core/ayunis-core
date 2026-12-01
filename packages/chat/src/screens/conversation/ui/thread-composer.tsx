@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import type { PermittedLanguageModelResponseDto } from '@ayunis/api-client/schemas';
 import {
   AcademyGateNotice,
-  LongChatWarning,
   ProviderFaultNotice,
   getModeValue,
 } from '#/features/model-presentation/index.ts';
@@ -72,12 +71,10 @@ export function useThreadComposer(thread: ChatThreadSnapshot) {
 }
 
 export function ThreadComposerNotices({
-  thread,
   model,
   academyGated,
   events,
 }: Readonly<{
-  thread: ChatThreadSnapshot;
   model?: PermittedLanguageModelResponseDto;
   academyGated: boolean;
   events: ChatEvents;
@@ -89,9 +86,6 @@ export function ThreadComposerNotices({
       <p className="mb-2 text-center text-xs text-muted-foreground">
         {t('chat.inputDisclaimer')}
       </p>
-      {thread.isLongChat && (
-        <LongChatWarning key={thread.id} onNewChat={events.onNewChat} />
-      )}
       {academyGated && (
         <AcademyGateNotice
           className="mb-2"
