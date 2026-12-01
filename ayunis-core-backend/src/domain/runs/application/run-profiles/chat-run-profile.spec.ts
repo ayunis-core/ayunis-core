@@ -141,10 +141,7 @@ function buildChatProfile(memory?: MemoryEntry[]): ChatRunProfile {
       { get: () => true } as never,
       resolved([]) as never,
     ),
-    new NotificationContextCapability(
-      resolved(notification) as never,
-      { get: () => true } as never,
-    ),
+    new NotificationContextCapability(resolved(notification) as never),
     new ReleaseNoteContextCapability(
       resolved(null) as never,
       { get: () => true } as never,

@@ -16,7 +16,6 @@ describe('FindManageableRoutinesUseCase', () => {
   });
 
   function useCase({
-    routinesEnabled = true,
     permitted = true,
     contextService = createMockContextService(),
   } = {}) {
@@ -33,18 +32,11 @@ describe('FindManageableRoutinesUseCase', () => {
       repository,
       contextService,
       hasPermission,
-      { get: () => routinesEnabled } as never,
     );
   }
 
   it("returns the current user's own routines when they may manage routines", async () => {
     await expect(useCase().execute()).resolves.toEqual([ownRoutine]);
-  });
-
-  it('returns null with the routines feature turned off', async () => {
-    await expect(
-      useCase({ routinesEnabled: false }).execute(),
-    ).resolves.toBeNull();
   });
 
   it('returns null for a user without the manage_routines permission', async () => {

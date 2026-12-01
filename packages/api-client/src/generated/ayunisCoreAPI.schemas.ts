@@ -15,11 +15,9 @@ export interface IsCloudResponseDto {
 export interface FeatureTogglesResponseDto {
   /** Cloud subscriptions are managed externally */
   externalSubscriptionsEnabled: boolean;
-  /** Users can create routines that run on their behalf */
-  routinesEnabled: boolean;
   /** Users can keep meeting recordings owned by them, a team, a workspace or the organization */
   recordingsEnabled: boolean;
-  /** Release notes of Ayunis arrive in the inbox (needs routines and a configured release-note source) */
+  /** Release notes of Ayunis arrive in the inbox (needs a configured release-note source) */
   releaseNotesEnabled: boolean;
   /** Voice input is available (needs a configured Mistral API key) */
   voiceEnabled: boolean;

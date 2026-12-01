@@ -66,22 +66,6 @@ export function listRoutineNotifications(
     .then((page) => page.data);
 }
 
-// Raw requests for asserting denied access; `apiURL` targets another backend
-// (e.g. the one started with routines disabled).
-export function requestNotifications(
-  api: APIRequestContext,
-  apiURL = config.apiURL,
-): Promise<APIResponse> {
-  return api.get(`${apiURL}/api/notifications`);
-}
-
-export function requestUnreadNotificationCount(
-  api: APIRequestContext,
-  apiURL = config.apiURL,
-): Promise<APIResponse> {
-  return api.get(`${apiURL}/api/notifications/unread-count`);
-}
-
 export function requestNotification(
   api: APIRequestContext,
   notificationId: string,

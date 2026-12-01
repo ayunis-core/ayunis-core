@@ -78,10 +78,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const navigate = useNavigate();
   const handleMobileNavigation = useMobileSidebarNavigationHandler();
   const marketplaceUrl = useSkillMarketplaceUrl();
-  const routinesEnabled = useIsFeatureEnabled('routinesEnabled');
   const recordingsEnabled = useIsFeatureEnabled('recordingsEnabled');
-  const canManageRoutines =
-    routinesEnabled && authorization.can('manage_routines');
+  const canManageRoutines = authorization.can('manage_routines');
   const academyAddonActive = useIsAcademyAddonActive();
   const { isGated: isAcademyGated } = useAcademyAccessStatus();
   const location = useLocation();

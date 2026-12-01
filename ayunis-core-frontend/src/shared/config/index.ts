@@ -17,7 +17,6 @@ const config = {
   },
   features: {
     devtools: import.meta.env.MODE !== 'production',
-    announcableOrgId: runtimeEnv('VITE_ANNOUNCABLE_ORG_ID'),
   },
   analytics: {
     gtmContainerId: runtimeEnv('VITE_GTM_CONTAINER_ID'),

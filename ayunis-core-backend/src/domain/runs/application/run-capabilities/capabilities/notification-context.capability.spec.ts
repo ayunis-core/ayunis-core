@@ -23,13 +23,12 @@ describe('NotificationContextCapability', () => {
     },
   });
 
-  function setup(options: { routinesEnabled?: boolean } = {}) {
+  function setup() {
     const findNotification = {
       execute: jest.fn().mockResolvedValue(notification),
     };
     const capability = new NotificationContextCapability(
       findNotification as never,
-      { get: () => options.routinesEnabled ?? true } as never,
     );
     return { capability, findNotification };
   }
@@ -105,16 +104,5 @@ describe('NotificationContextCapability', () => {
         aCapabilityContext({ thread: threadAboutNotification }),
       ),
     ).resolves.toEqual({});
-  });
-
-  it('adds nothing with the routines feature turned off', async () => {
-    const { capability, findNotification } = setup({ routinesEnabled: false });
-
-    await expect(
-      capability.contribute(
-        aCapabilityContext({ thread: threadAboutNotification }),
-      ),
-    ).resolves.toEqual({});
-    expect(findNotification.execute).not.toHaveBeenCalled();
   });
 });

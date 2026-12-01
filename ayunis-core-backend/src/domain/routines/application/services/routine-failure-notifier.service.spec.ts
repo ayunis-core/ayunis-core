@@ -11,11 +11,10 @@ import { RoutineFailureNotifier } from './routine-failure-notifier.service';
 const THREAD_ID = '77777777-7777-4777-8777-777777777777' as UUID;
 
 describe('RoutineFailureNotifier', () => {
-  function setup(options: { routinesEnabled?: boolean } = {}) {
+  function setup() {
     const createNotification = { execute: jest.fn().mockResolvedValue({}) };
     const notifier = new RoutineFailureNotifier(
       createNotification as never,
-      { get: () => options.routinesEnabled ?? true } as never,
       { frontend: { baseUrl: 'https://core.example.test' } } as never,
     );
     return { createNotification, notifier };
@@ -75,18 +74,5 @@ describe('RoutineFailureNotifier', () => {
         routineThreadId: null,
       }),
     ).resolves.toBeUndefined();
-  });
-
-  it('posts nothing with the routines feature turned off', async () => {
-    const { createNotification, notifier } = setup({ routinesEnabled: false });
-
-    await notifier.notify({
-      routine: aRoutine(),
-      failureReason: 'timeout',
-      paused: false,
-      routineThreadId: null,
-    });
-
-    expect(createNotification.execute).not.toHaveBeenCalled();
   });
 });

@@ -3,9 +3,7 @@ import { releaseNotesConfig } from './release-notes.config';
 
 export enum FeatureFlag {
   ExternalSubscriptions = 'externalSubscriptionsEnabled',
-  Routines = 'routinesEnabled',
   Recordings = 'recordingsEnabled',
-  /** Release notes arrive in the routines' inbox, so they need both. */
   ReleaseNotes = 'releaseNotesEnabled',
   /** Voice input and read-aloud both run on Mistral, so they need its key. */
   Voice = 'voiceEnabled',
@@ -43,10 +41,6 @@ export const parseBooleanWithDefault = (
 };
 
 export const featuresConfig = registerAs('features', (): FeaturesConfig => {
-  const routinesEnabled = parseBooleanWithDefault(
-    process.env.FEATURE_ROUTINES_ENABLED,
-    false,
-  );
   const voiceEnabled = Boolean(process.env.MISTRAL_API_KEY?.trim());
   return {
     externalSubscriptionsEnabled:
@@ -55,13 +49,11 @@ export const featuresConfig = registerAs('features', (): FeaturesConfig => {
         process.env.FEATURE_EXTERNAL_SUBSCRIPTIONS_ENABLED,
         false,
       ),
-    routinesEnabled,
     recordingsEnabled: parseBooleanWithDefault(
       process.env.FEATURE_RECORDINGS_ENABLED,
       false,
     ),
-    releaseNotesEnabled:
-      routinesEnabled && releaseNotesConfig().announcableOrgId !== null,
+    releaseNotesEnabled: releaseNotesConfig().announcableOrgId !== null,
     voiceEnabled,
     readAloudEnabled:
       voiceEnabled &&

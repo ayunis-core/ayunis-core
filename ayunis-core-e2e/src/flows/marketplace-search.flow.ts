@@ -14,7 +14,7 @@ export interface MarketplaceSearchArguments {
 
 /**
  * Asks in a new chat, so every answer is the last message of its own thread.
- * `baseUrl` targets another frontend, e.g. the one with routines disabled.
+ * `baseUrl` targets another frontend, e.g. one with a feature disabled.
  */
 export async function searchMarketplaceInNewChat(
   page: Page,

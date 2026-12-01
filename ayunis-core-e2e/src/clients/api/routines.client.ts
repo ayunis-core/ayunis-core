@@ -160,7 +160,7 @@ export function requestRoutineLinkRemoval(
 }
 
 // Raw requests for asserting denied access; `apiURL` targets another backend
-// (e.g. the one started with routines disabled).
+// (e.g. one started with a feature disabled).
 export function requestRoutines(
   api: APIRequestContext,
   apiURL = config.apiURL,

@@ -13,7 +13,6 @@ test("release notes are on, and the first sync records Announcable's notes witho
 }) => {
   const toggles = await requestFeatureToggles(api);
   expect(await toggles.json()).toMatchObject({
-    routinesEnabled: true,
     releaseNotesEnabled: true,
   });
 

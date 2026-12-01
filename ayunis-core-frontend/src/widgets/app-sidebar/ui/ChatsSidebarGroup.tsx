@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { RenameThreadDialog } from '@/widgets/rename-thread-dialog';
 import { TOUR_TARGET, findAssignTourThread } from '@/widgets/onboarding';
-import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import { useShowRoutineThreads } from '@/widgets/app-sidebar/hooks/useShowRoutineThreads';
 import { useRunningThreadIds } from '@/widgets/app-sidebar/hooks/useRunningThreadIds';
 import { ChatSidebarItem } from './ChatSidebarItem';
@@ -65,10 +64,9 @@ function EmptyChats() {
 
 export function ChatsSidebarGroup() {
   const { t } = useTranslation('common');
-  const routinesEnabled = useIsFeatureEnabled('routinesEnabled');
   const [showRoutineThreads, setShowRoutineThreads] = useShowRoutineThreads();
   const { threads, isLoading, hasMore } = useThreads({
-    hideRoutineThreads: routinesEnabled && !showRoutineThreads,
+    hideRoutineThreads: !showRoutineThreads,
   });
   const { confirm } = useConfirmation();
   const { deleteChat } = useDeleteThread({});
@@ -117,12 +115,10 @@ export function ChatsSidebarGroup() {
         storageKey="sidebar_chats_open"
         action={
           <div className="flex items-center gap-2">
-            {routinesEnabled && (
-              <RoutineThreadsFilter
-                showRoutineThreads={showRoutineThreads}
-                onShowRoutineThreadsChange={setShowRoutineThreads}
-              />
-            )}
+            <RoutineThreadsFilter
+              showRoutineThreads={showRoutineThreads}
+              onShowRoutineThreadsChange={setShowRoutineThreads}
+            />
             <ChatsSearchLink />
           </div>
         }

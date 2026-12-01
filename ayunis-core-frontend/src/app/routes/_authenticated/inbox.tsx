@@ -1,9 +1,4 @@
-import {
-  createFileRoute,
-  Outlet,
-  redirect,
-  useMatch,
-} from '@tanstack/react-router';
+import { createFileRoute, Outlet, useMatch } from '@tanstack/react-router';
 import { z } from 'zod';
 import { InboxPage, notificationsPageParams } from '@/pages/inbox';
 import {
@@ -11,7 +6,6 @@ import {
   notificationsControllerFindAll,
 } from '@ayunis/api-client/endpoints';
 import { NotificationType } from '@ayunis/api-client/schemas';
-import { getFeatureToggles } from './-routines-enabled-query';
 
 const searchSchema = z.object({
   page: z.number().min(1).optional().catch(1),
@@ -19,16 +13,8 @@ const searchSchema = z.object({
   showRead: z.boolean().optional().catch(undefined),
 });
 
-// The list stays mounted next to whichever notification is open, so the
-// toggle checks run in beforeLoad, before the notification route loads.
 export const Route = createFileRoute('/_authenticated/inbox')({
   validateSearch: searchSchema,
-  beforeLoad: async ({ context: { queryClient } }) => {
-    const toggles = await getFeatureToggles(queryClient);
-    if (!toggles.routinesEnabled) {
-      throw redirect({ to: '/chat' });
-    }
-  },
   loaderDeps: ({ search }) => search,
   component: RouteComponent,
   loader: async ({

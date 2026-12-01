@@ -73,10 +73,6 @@ export class EnvironmentVariables {
 
   @IsOptional()
   @IsIn(BOOLEAN_STRINGS)
-  FEATURE_ROUTINES_ENABLED?: string;
-
-  @IsOptional()
-  @IsIn(BOOLEAN_STRINGS)
   FEATURE_MEMORY_ENABLED?: string;
 
   @IsOptional()
