@@ -42,6 +42,7 @@ import {
   UnexpectedRunError,
 } from 'src/domain/runs/application/runs.errors';
 import { MessageCleanupService } from 'src/domain/runs/application/services/message-cleanup.service';
+import { ThreadCompactionRecorder } from 'src/domain/runs/application/services/thread-compaction-recorder.service';
 import { ThreadRunLock } from 'src/domain/runs/application/services/thread-run-lock.service';
 import { RunTelemetryService } from 'src/domain/runs/application/services/run-telemetry.service';
 import { ToolResultCollectorService } from 'src/domain/runs/application/services/tool-result-collector.service';
@@ -91,6 +92,7 @@ export class ExecuteRunUseCase {
     private readonly runProfileAssembler: RunProfileAssembler,
     private readonly threadRunLock: ThreadRunLock,
     private readonly toolCallConfirmationService: ToolCallConfirmationService,
+    private readonly threadCompactionRecorder: ThreadCompactionRecorder,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRunError)
@@ -276,6 +278,8 @@ export class ExecuteRunUseCase {
         integrations: prepared.toolIntegrations,
         models: started.models,
         awaitingClientResultToolNames: prepared.awaitingClientResultToolNames,
+        persistCompaction: (compaction) =>
+          this.threadCompactionRecorder.record(prepared.thread.id, compaction),
       },
     );
   }
