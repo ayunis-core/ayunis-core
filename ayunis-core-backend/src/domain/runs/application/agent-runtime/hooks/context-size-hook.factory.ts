@@ -35,7 +35,10 @@ export class ContextSizeHookFactory {
   }
 }
 
-function measuredContextTokens(usage: Readonly<Usage>): number | undefined {
+/** The call's whole context: what it was sent and what it returned. */
+export function measuredContextTokens(
+  usage: Readonly<Usage>,
+): number | undefined {
   const counts = [
     usage.inputTokens,
     usage.cacheReadInputTokens,

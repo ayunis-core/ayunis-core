@@ -101,6 +101,8 @@ import {
 import type { RunProfileRegistry } from 'src/domain/runs/application/run-profiles/run-profile.registry';
 import { ContextBudgetHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-budget-hook.factory';
 import { ContextSizeHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-size-hook.factory';
+import { ContextCompactionHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-compaction-hook.factory';
+import { ConversationSummarizer } from 'src/domain/runs/application/services/conversation-summarizer.service';
 import type { RuntimeHistoryMaterializer } from 'src/domain/runs/application/agent-runtime/runtime-history-materializer';
 import { ModelCallObservabilityHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/model-call-observability-hook.factory';
 import { InferenceCompletedEvent } from 'src/domain/runs/application/events/inference-completed.event';
@@ -448,6 +450,12 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     modelCallObservabilityHookFactory,
     persistenceHookFactory,
     toolUsageHookFactory,
+    new ContextCompactionHookFactory(
+      new ConversationSummarizer(
+        inferenceAdmissionGuard,
+        collectUsageAsyncService,
+      ),
+    ),
     contextBudgetHookFactory,
   );
   const useCase = new ExecuteRunUseCase(
@@ -476,6 +484,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     new ToolCallConfirmationService({
       execute: allowTool,
     } as unknown as AllowMcpToolUseCase),
+    { record: jest.fn().mockResolvedValue(undefined) } as never,
   );
 
   return {
