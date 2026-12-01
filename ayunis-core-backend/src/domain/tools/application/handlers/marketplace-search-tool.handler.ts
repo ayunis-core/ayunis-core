@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ConfigService, ConfigType } from '@nestjs/config';
+import { ConfigType } from '@nestjs/config';
 import type {
   IntegrationListResponseDto,
   RoutineInternetAccess,
@@ -10,7 +10,6 @@ import type {
 import { getUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { appConfig } from 'src/config/app.config';
-import { FeatureFlag } from 'src/config/features.config';
 import { marketplaceConfig } from 'src/config/marketplace.config';
 import { MarketplaceUnavailableError } from 'src/domain/marketplace/application/marketplace.errors';
 import { ListMarketplaceIntegrationsUseCase } from 'src/domain/marketplace/application/use-cases/list-marketplace-integrations/list-marketplace-integrations.use-case';
@@ -72,7 +71,6 @@ export class MarketplaceSearchToolHandler extends ToolExecutionHandler {
     private readonly listMarketplaceRoutineCategoriesUseCase: ListMarketplaceRoutineCategoriesUseCase,
     private readonly hasPermissionUseCase: HasPermissionUseCase,
     private readonly contextService: ContextService,
-    private readonly configService: ConfigService,
     @Inject(marketplaceConfig.KEY)
     private readonly marketplace: ConfigType<typeof marketplaceConfig>,
     @Inject(appConfig.KEY)
@@ -139,8 +137,7 @@ export class MarketplaceSearchToolHandler extends ToolExecutionHandler {
   }
 
   // Routine entries carry install links, so they are listed only for users
-  // who could follow them: with routines enabled and the permissions the
-  // install endpoint checks. Everyone else gets none, whatever the type.
+  // who could follow them: with the permissions the install endpoint checks. Everyone else gets none, whatever the type.
   private async listRoutineEntries(
     installBaseUrl: string,
     onlyRoutines: boolean,
@@ -180,9 +177,6 @@ export class MarketplaceSearchToolHandler extends ToolExecutionHandler {
   }
 
   private async mayInstallRoutines(): Promise<boolean> {
-    if (!this.configService.get<boolean>(`features.${FeatureFlag.Routines}`)) {
-      return false;
-    }
     const user = getUserContext(this.contextService);
     if (!user) return false;
     const granted = await Promise.all(

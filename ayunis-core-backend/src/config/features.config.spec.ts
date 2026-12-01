@@ -21,25 +21,6 @@ describe('Externally managed subscriptions', () => {
   });
 });
 
-describe('Routines', () => {
-  const original = process.env;
-  afterEach(() => {
-    process.env = original;
-  });
-
-  it.each([
-    [undefined, false],
-    ['', false],
-    ['false', false],
-    ['true', true],
-  ])('resolves flag %p to %s', (flag, expected) => {
-    process.env = { ...original };
-    if (flag === undefined) delete process.env.FEATURE_ROUTINES_ENABLED;
-    else process.env.FEATURE_ROUTINES_ENABLED = flag;
-    expect(featuresConfig().routinesEnabled).toBe(expected);
-  });
-});
-
 describe('Release notes', () => {
   const original = process.env;
   afterEach(() => {
@@ -47,22 +28,15 @@ describe('Release notes', () => {
   });
 
   it.each([
-    ['true', 'bbcb0cc9-f4b8-4e54-a2a7-bfcac8b98154', true],
-    ['true', undefined, false],
-    ['true', ' ', false],
-    ['false', 'bbcb0cc9-f4b8-4e54-a2a7-bfcac8b98154', false],
-    [undefined, 'bbcb0cc9-f4b8-4e54-a2a7-bfcac8b98154', false],
-  ])(
-    'with routines flag %p and Announcable org ID %p resolves to %s',
-    (routines, orgId, expected) => {
-      process.env = { ...original };
-      if (routines === undefined) delete process.env.FEATURE_ROUTINES_ENABLED;
-      else process.env.FEATURE_ROUTINES_ENABLED = routines;
-      if (orgId === undefined) delete process.env.ANNOUNCABLE_ORG_ID;
-      else process.env.ANNOUNCABLE_ORG_ID = orgId;
-      expect(featuresConfig().releaseNotesEnabled).toBe(expected);
-    },
-  );
+    ['bbcb0cc9-f4b8-4e54-a2a7-bfcac8b98154', true],
+    [undefined, false],
+    [' ', false],
+  ])('with Announcable org ID %p resolves to %s', (orgId, expected) => {
+    process.env = { ...original };
+    if (orgId === undefined) delete process.env.ANNOUNCABLE_ORG_ID;
+    else process.env.ANNOUNCABLE_ORG_ID = orgId;
+    expect(featuresConfig().releaseNotesEnabled).toBe(expected);
+  });
 });
 
 describe('Voice', () => {

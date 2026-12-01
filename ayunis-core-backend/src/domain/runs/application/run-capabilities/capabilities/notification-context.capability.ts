@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
-import { FeatureFlag } from 'src/config/features.config';
 import { NotificationNotFoundError } from 'src/domain/notifications/application/notifications.errors';
 import { FindNotificationQuery } from 'src/domain/notifications/application/use-cases/find-notification/find-notification.query';
 import { FindNotificationUseCase } from 'src/domain/notifications/application/use-cases/find-notification/find-notification.use-case';
@@ -24,7 +22,6 @@ import {
 export class NotificationContextCapability implements RunCapability {
   constructor(
     private readonly findNotificationUseCase: FindNotificationUseCase,
-    private readonly configService: ConfigService,
   ) {}
 
   async contribute(
@@ -33,8 +30,7 @@ export class NotificationContextCapability implements RunCapability {
     const { origin } = context.thread;
     if (
       origin.kind !== ThreadOriginKind.NOTIFICATION ||
-      !origin.notificationId ||
-      !this.configService.get<boolean>(`features.${FeatureFlag.Routines}`)
+      !origin.notificationId
     ) {
       return {};
     }

@@ -16672,7 +16672,7 @@
             }
           },
           "404": {
-            "description": "Marketplace routine not found or not published, or routines are disabled"
+            "description": "Marketplace routine not found or not published"
           },
           "503": {
             "description": "Marketplace unavailable"
@@ -16742,9 +16742,6 @@
                 }
               }
             }
-          },
-          "404": {
-            "description": "Routines are disabled"
           },
           "503": {
             "description": "Marketplace unavailable"
@@ -17274,11 +17271,6 @@
             "description": "Cloud subscriptions are managed externally",
             "default": false
           },
-          "routinesEnabled": {
-            "type": "boolean",
-            "description": "Users can create routines that run on their behalf",
-            "default": false
-          },
           "recordingsEnabled": {
             "type": "boolean",
             "description": "Users can keep meeting recordings owned by them, a team, a workspace or the organization",
@@ -17286,7 +17278,7 @@
           },
           "releaseNotesEnabled": {
             "type": "boolean",
-            "description": "Release notes of Ayunis arrive in the inbox (needs routines and a configured release-note source)",
+            "description": "Release notes of Ayunis arrive in the inbox (needs a configured release-note source)",
             "default": false
           },
           "voiceEnabled": {
@@ -17322,7 +17314,6 @@
         },
         "required": [
           "externalSubscriptionsEnabled",
-          "routinesEnabled",
           "recordingsEnabled",
           "releaseNotesEnabled",
           "voiceEnabled",

@@ -32,7 +32,7 @@ export function installMarketplaceRoutine(
 }
 
 // Raw requests for asserting status codes; `apiURL` targets another backend
-// (e.g. the one started with routines disabled).
+// (e.g. one started with a feature disabled).
 export function requestMarketplaceRoutine(
   api: APIRequestContext,
   identifier: string,
@@ -49,11 +49,4 @@ export function requestMarketplaceRoutineInstall(
   return api.post(`${apiURL}/api/routines/install-from-marketplace`, {
     data: { identifier },
   });
-}
-
-export function requestSuggestedMarketplaceRoutines(
-  api: APIRequestContext,
-  apiURL = config.apiURL,
-): Promise<APIResponse> {
-  return api.get(`${apiURL}/api/marketplace/suggested-routines`);
 }

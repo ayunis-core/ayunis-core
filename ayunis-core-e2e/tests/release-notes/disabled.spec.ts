@@ -5,8 +5,8 @@ import { createMemberSession } from "../../src/factories/user.factory";
 import { sidebarInbox } from "../../src/flows/notifications.flow";
 import { test, expect } from "../../src/fixtures/test";
 
-// Same database and frontend build, served by a backend started with routines
-// on but without ANNOUNCABLE_ORG_ID (see .github/workflows/e2e-tests.yml).
+// Same database and frontend build, served by a backend started without
+// ANNOUNCABLE_ORG_ID (see .github/workflows/e2e-tests.yml).
 const disabledBaseUrl =
   process.env.E2E_RELEASE_NOTES_DISABLED_BASE_URL ?? "http://localhost:3004";
 // Locally the dev frontend and backend listen on different ports.
@@ -20,7 +20,6 @@ test("without an Announcable org ID there is no bell, no product updates page an
 }) => {
   const toggles = await requestFeatureToggles(api, disabledApiUrl);
   expect(await toggles.json()).toMatchObject({
-    routinesEnabled: true,
     releaseNotesEnabled: false,
   });
 

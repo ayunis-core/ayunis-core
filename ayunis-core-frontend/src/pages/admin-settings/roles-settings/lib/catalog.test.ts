@@ -24,26 +24,28 @@ describe.each(Object.entries(LOCALES))('%s translations', (_lang, locale) => {
 });
 
 describe('visiblePermissionSections', () => {
-  const groups = (routinesEnabled: boolean) =>
-    visiblePermissionSections({ routinesEnabled }).map(
+  const groups = (recordingsEnabled: boolean) =>
+    visiblePermissionSections({ recordingsEnabled }).map(
       (section) => section.group,
     );
 
-  it('shows the routines group while routines are enabled', () => {
+  it('shows the recordings group while recordings are enabled', () => {
     expect(groups(true)).toEqual([
       'teams',
       'skills',
       'knowledge_bases',
       'routines',
+      'recordings',
       'workspace',
     ]);
   });
 
-  it('hides the routines group while routines are disabled', () => {
+  it('hides the recordings group while recordings are disabled', () => {
     expect(groups(false)).toEqual([
       'teams',
       'skills',
       'knowledge_bases',
+      'routines',
       'workspace',
     ]);
   });

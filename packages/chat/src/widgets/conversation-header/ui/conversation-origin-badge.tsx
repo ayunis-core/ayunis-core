@@ -15,10 +15,13 @@ import { useChatFeature } from '#/widgets/conversation-header/api/use-chat-featu
 type Origin = GetThreadResponseDto['origin'];
 
 interface OriginLink {
-  readonly feature: keyof Pick<
-    FeatureTogglesResponseDto,
-    'routinesEnabled' | 'releaseNotesEnabled' | 'recordingsEnabled'
-  >;
+  /** The feature toggle the target needs; null when it is always available. */
+  readonly feature:
+    | keyof Pick<
+        FeatureTogglesResponseDto,
+        'releaseNotesEnabled' | 'recordingsEnabled'
+      >
+    | null;
   readonly to: ChatNavigationTarget;
   readonly testId: string;
   readonly icon: LucideIcon;
@@ -50,7 +53,7 @@ function originLink(origin?: Origin): OriginLink | null {
     case 'notification':
       return origin.notificationId
         ? {
-            feature: 'routinesEnabled',
+            feature: null,
             to: { kind: 'notification', notificationId: origin.notificationId },
             testId: 'chat-source-notification',
             icon: Inbox,
@@ -69,12 +72,12 @@ export function OriginBadge({
 }: Readonly<{ origin?: Origin; events: ChatEvents }>) {
   const { t } = useTranslation('chat');
   const enabled = {
-    routinesEnabled: useChatFeature('routinesEnabled'),
     releaseNotesEnabled: useChatFeature('releaseNotesEnabled'),
     recordingsEnabled: useChatFeature('recordingsEnabled'),
   };
   const link = originLink(origin);
-  if (!events.onNavigate || !link || !enabled[link.feature]) return null;
+  if (!events.onNavigate || !link) return null;
+  if (link.feature && !enabled[link.feature]) return null;
   const Icon = link.icon;
   return (
     <Badge variant="outline" asChild>

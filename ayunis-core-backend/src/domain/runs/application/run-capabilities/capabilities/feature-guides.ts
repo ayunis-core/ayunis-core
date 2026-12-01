@@ -90,7 +90,6 @@ const WORKSPACES: FeatureGuide = {
 const ROUTINES: FeatureGuide = {
   page: `"Routines" / "Routinen"`,
   plural: 'routines',
-  flag: FeatureFlag.Routines,
   createPermission: {
     permission: Permission.MANAGE_ROUTINES,
     otherwise: `The user's role does not have the "Manage routines" / "Routinen verwalten" permission. Don't walk them through creating a routine: explain what routines can do for them and tell them to ask an administrator for the permission.`,

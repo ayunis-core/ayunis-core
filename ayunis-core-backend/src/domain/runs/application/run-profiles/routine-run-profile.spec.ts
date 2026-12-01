@@ -56,7 +56,7 @@ function buildRoutineProfile(orgAllowsInternet = true): RoutineRunProfile {
         assembleTool,
       ),
     ),
-    new NotificationsCapability(assembleTool, { get: () => true } as never),
+    new NotificationsCapability(assembleTool),
     new FinishRoutineCapability(assembleTool),
     new McpCapability(
       new McpToolAssemblerService(

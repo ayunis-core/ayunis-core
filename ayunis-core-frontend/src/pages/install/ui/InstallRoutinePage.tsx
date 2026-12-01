@@ -1,10 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
-import {
-  useIsFeatureEnabled,
-  useFeatureToggles,
-} from '@/features/feature-toggles';
 import { useMyPermissions } from '@/features/permissions';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { useMarketplaceControllerGetRoutine } from '@/pages/install/api/useFetchMarketplaceRoutine';
@@ -33,30 +29,16 @@ function InstallRoutineContent({
   routineIdentifier,
 }: Readonly<{ routineIdentifier: string }>) {
   const { t } = useTranslation('install-routine');
-  const { isLoading: isLoadingToggles } = useFeatureToggles();
-  const routinesEnabled = useIsFeatureEnabled('routinesEnabled');
   const { can, isLoading: isLoadingPermissions } = useMyPermissions();
   const mayInstall =
     can('manage_routines') && can('install_marketplace_routines');
   const preview = useMarketplaceControllerGetRoutine(routineIdentifier, {
-    query: { enabled: routinesEnabled && mayInstall },
+    query: { enabled: mayInstall },
   });
   const installMutation = useInstallRoutineFromMarketplace();
 
-  if (isLoadingToggles || isLoadingPermissions) {
+  if (isLoadingPermissions) {
     return <InstallLoadingSkeleton />;
-  }
-
-  if (!routinesEnabled) {
-    return (
-      <InstallErrorState
-        title={t('error.disabled.title')}
-        description={t('error.disabled.description')}
-        backTo="/"
-        backLabel={t('action.backToChat')}
-        testId="install-routine-disabled"
-      />
-    );
   }
 
   if (!mayInstall) {

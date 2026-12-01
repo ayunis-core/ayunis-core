@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
-import { FeatureFlag } from 'src/config/features.config';
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
 import { SendNotificationOrigin } from 'src/domain/tools/domain/tools/send-notification-tool.entity';
 import {
@@ -20,18 +18,12 @@ import type {
 /** `send_notification`, a routine run's way to reach its owner's inbox. */
 @Injectable()
 export class NotificationsCapability implements RunCapability {
-  constructor(
-    private readonly assembleToolUseCase: AssembleToolUseCase,
-    private readonly configService: ConfigService,
-  ) {}
+  constructor(private readonly assembleToolUseCase: AssembleToolUseCase) {}
 
   async contribute(
     context: RunCapabilityContext,
   ): Promise<CapabilityContribution> {
     routineOf(context);
-    if (!this.configService.get<boolean>(`features.${FeatureFlag.Routines}`)) {
-      return {};
-    }
     const tools = await assembleTools(
       this.assembleToolUseCase,
       [ToolType.SEND_NOTIFICATION],
