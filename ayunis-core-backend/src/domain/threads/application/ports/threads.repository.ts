@@ -145,6 +145,15 @@ export abstract class ThreadsRepository {
     threadId: UUID;
     lastActivityAt: Date;
   }): Promise<void>;
+  /**
+   * Overwrites the thread's measured context size. Scoped by threadId only:
+   * the run that measured it already holds the thread. A no-op if the thread
+   * is gone.
+   */
+  abstract updateContextTokens(params: {
+    threadId: UUID;
+    contextTokens: number;
+  }): Promise<void>;
   abstract addSourceAssignment(params: {
     threadId: UUID;
     userId: UUID;

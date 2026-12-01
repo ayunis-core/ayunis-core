@@ -3,6 +3,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import type { CountMessagesTokensUseCase } from 'src/domain/messages/application/use-cases/count-messages-tokens/count-messages-tokens.use-case';
 import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
@@ -10,6 +11,10 @@ import { FindThreadQuery } from './find-thread.query';
 import { FindThreadUseCase } from './find-thread.use-case';
 
 describe('FindThreadUseCase', () => {
+  const threadCompactionsRepository = {
+    findLatestByThreadId: jest.fn().mockResolvedValue(null),
+  } as unknown as ThreadCompactionsRepository;
+
   it.each([
     { tokenCount: 560_000, expectedIsLongChat: false },
     { tokenCount: 560_001, expectedIsLongChat: true },
@@ -35,6 +40,7 @@ describe('FindThreadUseCase', () => {
       } as unknown as jest.Mocked<CountMessagesTokensUseCase>;
       const useCase = new FindThreadUseCase(
         threadsRepository,
+        threadCompactionsRepository,
         contextService,
         countMessagesTokensUseCase,
       );
@@ -64,6 +70,7 @@ describe('FindThreadUseCase', () => {
       } as unknown as jest.Mocked<CountMessagesTokensUseCase>;
       const useCase = new FindThreadUseCase(
         threadsRepository,
+        threadCompactionsRepository,
         contextService,
         countMessagesTokensUseCase,
       );
@@ -86,6 +93,7 @@ describe('FindThreadUseCase', () => {
     } as unknown as jest.Mocked<CountMessagesTokensUseCase>;
     const useCase = new FindThreadUseCase(
       threadsRepository,
+      threadCompactionsRepository,
       contextService,
       countMessagesTokensUseCase,
     );
@@ -109,6 +117,7 @@ describe('FindThreadUseCase', () => {
     } as unknown as jest.Mocked<CountMessagesTokensUseCase>;
     const useCase = new FindThreadUseCase(
       threadsRepository,
+      threadCompactionsRepository,
       contextService,
       countMessagesTokensUseCase,
     );
