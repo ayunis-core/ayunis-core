@@ -249,7 +249,7 @@ export const SURFACE_REGISTRY = {
       // Empty until the Word for the web frame chain is verified (AYC-2208).
       defaultOrigins: [],
     },
-    manifest: null,
+    manifest: wordLaunchDocuments,
   },
   website: {
     signIn: 'visitor',

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Download, Mail, Table2 } from 'lucide-react';
+import { Download, FileText, Mail, Table2 } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { Card, CardContent } from '@ayunis/ui/components/card';
 import {
@@ -28,6 +28,12 @@ const HOSTS = {
     description: 'integrations.outlook.description',
     filename: 'ayunis-outlook-manifest.xml',
     Icon: Mail,
+  },
+  word: {
+    title: 'integrations.word.title',
+    description: 'integrations.word.description',
+    filename: 'ayunis-word-manifest.xml',
+    Icon: FileText,
   },
 } as const;
 
