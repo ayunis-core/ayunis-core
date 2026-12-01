@@ -35,6 +35,10 @@ import {
   toBackendToolResultMessage,
 } from './inference-message.mapper';
 import { THREAD_PII_MASKS_EVENT } from './masks-event';
+import {
+  persistFinishedCompaction,
+  type FinishedCompaction,
+} from './compaction-events';
 import type { RuntimeToolIntegrationRegistry } from './runtime-tool-integration.registry';
 import { awaitsClientResult } from './runtime-tool-policy';
 import {
@@ -71,6 +75,7 @@ export interface RunEventStreamOptions {
   models?: RuntimeModelRegistry;
   throttle?: SnapshotThrottle;
   awaitingClientResultToolNames?: ReadonlySet<string>;
+  persistCompaction?: (compaction: FinishedCompaction) => Promise<void>;
 }
 
 /** Delays mapped errors until runtime terminal hooks have completed. */
@@ -90,6 +95,13 @@ export async function* adaptRunEventsToStream(
     for await (const item of throttle.pace(events, () =>
       translator.hasUnsentSnapshot(),
     )) {
+      if (item !== SNAPSHOT_DUE) {
+        await persistFinishedCompaction(
+          item,
+          logger,
+          options.persistCompaction,
+        );
+      }
       yield* translator.translate(item);
     }
   } catch (error) {

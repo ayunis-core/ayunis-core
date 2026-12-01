@@ -57,7 +57,7 @@ describe('RuntimeHistoryMaterializer', () => {
         instructions: '',
         tools: [],
         model: {
-          contextWindowSize: 2_000,
+          contextWindowSize: 1_850,
         },
         tokenEstimator: fixedEstimator(30),
       },
@@ -124,7 +124,7 @@ describe('RuntimeHistoryMaterializer', () => {
         instructions: '',
         tools: [],
         model: {
-          contextWindowSize: 1_112,
+          contextWindowSize: 900,
         },
         tokenEstimator: fixedEstimator(10),
       },
@@ -264,6 +264,14 @@ it('reserves instruction and tool overhead before materializing history', async 
   const messages = [
     new UserMessage({
       threadId,
+      content: [new TextMessageContent('y'.repeat(30))],
+    }),
+    new AssistantMessage({
+      threadId,
+      content: [new TextMessageContent('z'.repeat(30))],
+    }),
+    new UserMessage({
+      threadId,
       content: [new TextMessageContent('a'.repeat(30))],
     }),
     new AssistantMessage({
@@ -284,7 +292,7 @@ it('reserves instruction and tool overhead before materializing history', async 
     orgId: randomUUID(),
     backendTools: [],
     request: {
-      model: { contextWindowSize: 200 },
+      model: { contextWindowSize: 160 },
       instructions: 'i'.repeat(50),
       tools: [
         { name: 'search', description: 'Search records', parameters: {} },
@@ -299,6 +307,8 @@ it('reserves instruction and tool overhead before materializing history', async 
     },
   });
   expect(result.map((message) => message.content)).toMatchObject([
+    [{ type: 'text', text: 'a'.repeat(30) }],
+    [{ type: 'text', text: 'b'.repeat(30) }],
     [{ type: 'text', text: 'c'.repeat(30) }],
     [{ type: 'text', text: 'd'.repeat(30) }],
   ]);

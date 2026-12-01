@@ -46,6 +46,10 @@ import { adaptRunEventsToStream } from './run-event-stream.adapter';
 import { SnapshotThrottle } from './snapshot-throttle';
 import { ManualClock } from 'src/domain/runs/testing/snapshot-throttle.fixture';
 import { THREAD_PII_MASKS_EVENT } from './masks-event';
+import {
+  COMPACTION_FINISHED_EVENT,
+  COMPACTION_STARTED_EVENT,
+} from './compaction-events';
 import { RuntimeModelRegistry } from './runtime-model.registry';
 import { ModelCallObservabilityHookFactory } from './hooks/model-call-observability-hook.factory';
 import { UsageHookFactory } from './hooks/usage-hook.factory';
@@ -481,6 +485,60 @@ describe('adaptRunEventsToStream', () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toBeInstanceOf(RunPiiMasksUpdate);
     expect((items[0] as RunPiiMasksUpdate).masks).toBe(masks);
+  });
+
+  describe('compaction events', () => {
+    const compaction = {
+      summary: '{{pii:PERSON_1}} fragt nach einem Termin.',
+      lastCompactedMessageId: '0b7e5a3c-55c1-4f53-9b1e-0c5d3f0f6a11' as UUID,
+    };
+    const compactionEvents: RunEventPayload[] = [
+      { type: 'custom', name: COMPACTION_STARTED_EVENT, data: {} },
+      { type: 'custom', name: COMPACTION_FINISHED_EVENT, data: compaction },
+      { type: 'run_end', status: 'completed', usage: {} },
+    ];
+
+    async function adapt(
+      persistCompaction: jest.Mock,
+      logger = createLoggerMock(),
+    ) {
+      const generator = adaptRunEventsToStream(
+        eventsFrom(compactionEvents),
+        threadId,
+        logger,
+        {
+          throttle: new SnapshotThrottle(new ManualClock()),
+          persistCompaction,
+        },
+      );
+      const items: RunStreamItem[] = [];
+      for (;;) {
+        const next = await generator.next();
+        if (next.done) return { items, outcome: next.value };
+        items.push(next.value);
+      }
+    }
+
+    it('stores a finished compaction without sending its summary to the client', async () => {
+      const persistCompaction = jest.fn().mockResolvedValue(undefined);
+
+      const { items } = await adapt(persistCompaction);
+
+      expect(persistCompaction).toHaveBeenCalledWith(compaction);
+      expect(items).toEqual([]);
+    });
+
+    it('completes the run when the compaction cannot be stored', async () => {
+      const logger = createLoggerMock();
+
+      const { outcome } = await adapt(
+        jest.fn().mockRejectedValue(new Error('cut message deleted')),
+        logger,
+      );
+
+      expect(outcome).toBe('completed');
+      expect(logger.warn).toHaveBeenCalled();
+    });
   });
 
   it('throws RunMaxIterationsReachedError only after draining the stream', async () => {
