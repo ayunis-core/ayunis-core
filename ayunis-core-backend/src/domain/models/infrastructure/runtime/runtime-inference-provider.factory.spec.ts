@@ -1,4 +1,8 @@
-import type { ModelProvider, ProviderChunk } from '@ayunis/inference';
+import {
+  estimatedTokens,
+  type ModelProvider,
+  type ProviderChunk,
+} from '@ayunis/inference';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import type { ChunkTransform } from './chunk-transform';
 import { RuntimeInferenceProviderFactory } from './runtime-inference-provider.factory';
@@ -42,6 +46,24 @@ describe('RuntimeInferenceProviderFactory', () => {
     });
 
     expect(factory.createProvider).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the request limits the provider declares', () => {
+    const tokenEstimator = estimatedTokens();
+    class LimitedFactory extends RuntimeInferenceProviderFactory {
+      protected createProvider(): ModelProvider {
+        return {
+          name: 'test:limited',
+          stream: jest.fn(),
+          tokenEstimator,
+          maxImagesPerRequest: 8,
+        };
+      }
+    }
+
+    const provider = new LimitedFactory().resolveProvider(model);
+
+    expect(provider).toMatchObject({ tokenEstimator, maxImagesPerRequest: 8 });
   });
 
   it('applies a fresh chunk transform to every stream call', async () => {

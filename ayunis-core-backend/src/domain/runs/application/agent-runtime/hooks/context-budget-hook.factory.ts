@@ -24,6 +24,7 @@ import {
   selectBudgetedHistory,
   tightenBudgetReduction,
 } from 'src/domain/runs/application/agent-runtime/context-budget.policy';
+import { capRequestImages } from 'src/domain/runs/application/agent-runtime/request-image-limit.policy';
 import { toRuntimeBudgetParts } from 'src/domain/runs/application/agent-runtime/runtime-message-parts.helper';
 
 interface ContextBudgetHookParams {
@@ -55,12 +56,16 @@ export class ContextBudgetHookFactory {
     const state = budgetState(ctx.context);
     state.rejectedMessageTokens = undefined;
     ctx.transformMessages((messages) =>
-      trimHistory(messages, state, {
-        instructions: ctx.instructions,
-        tools: ctx.tools,
-        model,
-        tokenEstimator: ctx.model.tokenEstimator,
-      }),
+      trimHistory(
+        capRequestImages(messages, ctx.model.maxImagesPerRequest),
+        state,
+        {
+          instructions: ctx.instructions,
+          tools: ctx.tools,
+          model,
+          tokenEstimator: ctx.model.tokenEstimator,
+        },
+      ),
     );
   }
 
@@ -68,12 +73,16 @@ export class ContextBudgetHookFactory {
     const state = budgetState(ctx.context);
     // Recovery calls can change instructions and tools, so price the actual call.
     ctx.transformMessages((messages) =>
-      trimHistory(messages, state, {
-        instructions: ctx.request.instructions,
-        tools: ctx.request.tools,
-        model,
-        tokenEstimator: ctx.model.tokenEstimator,
-      }),
+      trimHistory(
+        capRequestImages(messages, ctx.model.maxImagesPerRequest),
+        state,
+        {
+          instructions: ctx.request.instructions,
+          tools: ctx.request.tools,
+          model,
+          tokenEstimator: ctx.model.tokenEstimator,
+        },
+      ),
     );
   }
 

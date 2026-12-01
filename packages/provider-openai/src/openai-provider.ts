@@ -126,6 +126,11 @@ const buildAzureV1BaseUrl = (endpoint: string): string => {
   return url.toString();
 };
 
+// https://learn.microsoft.com/azure/ai-foundry/openai/quotas-limits documents it
+// for GPT-4o and GPT-4.1; production shows Azure enforcing it for newer models
+// too, although OpenAI itself accepts more.
+const AZURE_MAX_IMAGES_PER_REQUEST = 50;
+
 /**
  * Azure OpenAI ModelProvider using the versionless v1 Responses API.
  * Responses are never stored; conversation state remains host-managed.
@@ -148,6 +153,7 @@ const createResponsesProvider = (
 ): ModelProvider => ({
   name: `azure:${options.model}`,
   tokenEstimator: openAITokens(options.underlyingModel ?? options.model),
+  maxImagesPerRequest: AZURE_MAX_IMAGES_PER_REQUEST,
   stream: (request) => streamResponses(client, options, request),
 });
 

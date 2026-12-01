@@ -67,4 +67,9 @@ export interface ModelProvider {
   stream(request: ProviderRequest): AsyncIterable<ProviderChunk>;
   /** How this provider counts a request; absent when it has no better answer than the host's estimate. */
   readonly tokenEstimator?: TokenEstimator;
+  /**
+   * Most images the provider accepts in one request, counted across the whole
+   * conversation history; absent when the provider documents no such ceiling.
+   */
+  readonly maxImagesPerRequest?: number;
 }

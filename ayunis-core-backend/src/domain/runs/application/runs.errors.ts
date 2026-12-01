@@ -16,6 +16,7 @@ export enum RunErrorCode {
   RUN_ANONYMIZATION_UNAVAILABLE = 'RUN_ANONYMIZATION_UNAVAILABLE',
   UNEXPECTED_RUN_ERROR = 'UNEXPECTED_RUN_ERROR',
   RUN_CONTEXT_BUDGET_EXCEEDED = 'RUN_CONTEXT_BUDGET_EXCEEDED',
+  RUN_IMAGE_LIMIT_EXCEEDED = 'RUN_IMAGE_LIMIT_EXCEEDED',
   RUN_THREAD_BUSY = 'RUN_THREAD_BUSY',
   SOURCE_CITATION_NOT_FOUND = 'SOURCE_CITATION_NOT_FOUND',
 }
@@ -195,6 +196,17 @@ export class RunContextBudgetExceededError extends RunError {
       RunErrorCode.RUN_CONTEXT_BUDGET_EXCEEDED,
       400,
       metadata,
+    );
+  }
+}
+
+export class RunImageLimitExceededError extends RunError {
+  constructor(maxImages?: number) {
+    super(
+      'The latest message has more images than the model accepts in one request.',
+      RunErrorCode.RUN_IMAGE_LIMIT_EXCEEDED,
+      400,
+      maxImages === undefined ? undefined : { maxImages },
     );
   }
 }

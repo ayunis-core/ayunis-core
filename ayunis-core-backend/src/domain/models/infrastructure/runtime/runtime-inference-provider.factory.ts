@@ -33,7 +33,7 @@ export abstract class RuntimeInferenceProviderFactory extends InferenceProviderF
   resolveProvider(model: Model): InferenceProvider {
     const provider = this.getProvider(model);
     return {
-      name: provider.name,
+      ...provider,
       stream: (request) =>
         applyChunkTransform(
           provider.stream(request),
