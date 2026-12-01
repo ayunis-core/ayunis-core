@@ -6,6 +6,29 @@ export const officeExcelWriteSupport = `
   state.getExcelFormulas = (worksheetName, address) =>
     excelRanges.get(worksheetName + '!' + address)?.formulas;
 
+  let tableRange = excelRange;
+  const namedTable = selectedRange?.tableName && {
+    id: 'named-table',
+    name: selectedRange.tableName,
+    showHeaders: true,
+    load: () => {},
+    getRange: () => tableRange,
+    resize: (next) => {
+      state.calls.push({ method: 'excel.table.resize', args: [next.address] });
+      tableRange = next;
+    },
+  };
+  const tableAt = (name, rowIndex, columnIndex, rowCount, columnCount) => {
+    if (!namedTable || !tableRange || name !== selectedRange.worksheetName)
+      return [];
+    return rowIndex < tableRange.rowIndex + tableRange.rowCount &&
+      tableRange.rowIndex < rowIndex + rowCount &&
+      columnIndex < tableRange.columnIndex + tableRange.columnCount &&
+      tableRange.columnIndex < columnIndex + columnCount
+      ? [namedTable]
+      : [];
+  };
+
   const formulaAreas = (formulas, values, rowIndex, columnIndex) => {
     const items = formulas.flatMap((row, r) =>
       row.flatMap((cell, c) =>

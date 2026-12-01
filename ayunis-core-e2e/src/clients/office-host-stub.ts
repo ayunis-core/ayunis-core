@@ -224,7 +224,7 @@ const officeStub = (
       }),
       getSpecialCellsOrNullObject: () => formulaAreas(formulas, values, rowIndex, columnIndex),
       getTables: () => ({
-        items: [],
+        items: tableAt(worksheetName, rowIndex, columnIndex, rowCount, columnCount),
         load: (properties) => state.calls.push({
           method: 'excel.tables.load',
           args: [properties],
@@ -396,6 +396,13 @@ const officeStub = (
     run: async (callback) => callback({
       workbook: {
         worksheets: excelWorksheets,
+        tables: {
+          getItem: (key) => {
+            if (namedTable && (key === namedTable.id || key === namedTable.name))
+              return namedTable;
+            throw new Error('Unknown Excel table: ' + key);
+          },
+        },
         getSelectedRange: () => {
           state.calls.push({ method: 'excel.getSelectedRange', args: [] });
           return excelRange;

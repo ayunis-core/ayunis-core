@@ -71,7 +71,7 @@
         "targetUnsafe": "The target contains merged cells or touches an existing table. Choose another empty cell.",
         "targetUnsupported": "This Excel version can't safely verify the selected target. Update Excel for Microsoft 365 or create a new worksheet instead.",
         "transformNoChanges": "This proposal matches the source range, so there is nothing to apply.",
-        "transformShapeInvalid": "A source transformation must keep every source row and may only add columns to the right. Ask Ayunis Core to create the transformation again.",
+        "transformShapeInvalid": "Ask Ayunis Core to regenerate the proposal with the original number of data rows and all existing columns. Put headings only in the column list and add new columns on the right.",
         "writeFailed": "Excel couldn't finish applying the table. Review the workbook before trying again.",
         "cleanupFailed": "Excel couldn't safely restore the workbook after Apply failed. Review the workbook before trying again."
       }
