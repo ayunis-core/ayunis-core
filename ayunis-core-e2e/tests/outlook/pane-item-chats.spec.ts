@@ -5,7 +5,9 @@ import {
 } from '../../src/clients/office-host-stub';
 import { generatedApi } from '../../src/clients/api/generated-api';
 import { expect, test } from '../../src/fixtures/outlook';
+import { createMemberSession } from '../../src/factories/user.factory';
 import { sendMessage } from '../../src/flows/chat.flow';
+import { delayThreadCreate } from '../../src/flows/delayed-thread-create';
 import {
   openSignedInPane,
   selectOutlookItem,
@@ -122,8 +124,16 @@ test('keeps a chat with the mail it was started on when the user switches straig
   await stubOfficeHost(page, { readItem: a });
   await openSignedInPane(page, api);
 
-  await sendMessage(page, `E2E started on A ${key}`);
-  await selectOutlookItem(page, b);
+  const create = await delayThreadCreate(page);
+  const pending = create.started();
+  try {
+    await sendMessage(page, `E2E started on A ${key}`);
+    await pending;
+    await selectOutlookItem(page, b);
+    await expect(page.getByTestId('input')).toHaveValue('');
+  } finally {
+    create.release();
+  }
 
   await expect.poll(() => rememberedChat(page, a)).toBeTruthy();
   await expect(page.getByTestId('embedded-history')).toBeVisible();
@@ -149,3 +159,60 @@ test('starts a fresh composer when switching to a mail without a chat', async ({
   await expect(page.getByTestId('input')).toHaveValue('');
 });
 
+test('resumes the unsent draft from empty History when no mail is selected', async ({
+  page,
+  api,
+  mail,
+}) => {
+  const member = await createMemberSession(
+    api,
+    mail,
+    `pane-draft-${Date.now()}`,
+  );
+  try {
+    await stubOfficeHost(page);
+    await openSignedInPane(page, member.api);
+    const input = page.getByTestId('input');
+    await input.fill('Draft without a selected email');
+    await page.getByTestId('embedded-history').click();
+    await page.getByTestId('embedded-back-to-start').click();
+    await expect(input).toHaveValue('Draft without a selected email');
+
+    await page.getByTestId('embedded-history').click();
+    await page.getByRole('button', { name: 'Start New Chat' }).click();
+    await expect(input).toHaveValue('Draft without a selected email');
+  } finally {
+    await member.api.dispose();
+  }
+});
+
+test('New Chat from a reopened mail conversation cancels that mail’s pending start', async ({
+  page,
+  api,
+}) => {
+  const key = `${Date.now()}`;
+  const a = mail(key, 'A');
+  const b = mail(key, 'B');
+  const firstMessage = `Existing chat for A ${key}`;
+  await stubOfficeHost(page, { readItem: a });
+  await openSignedInPane(page, api);
+  await chatAbout(page, firstMessage);
+
+  await page.getByTestId('chat-header-new-chat').click();
+  const create = await delayThreadCreate(page);
+  const pending = create.started();
+  try {
+    await sendMessage(page, 'Abandoned chat start');
+    await pending;
+    await selectOutlookItem(page, b);
+    await expect(page.getByTestId('input')).toHaveValue('');
+    await selectOutlookItem(page, a);
+    await expect(userMessages(page)).toHaveText([firstMessage]);
+    const cancelled = create.cancelled();
+    await page.getByTestId('chat-header-new-chat').click();
+    await cancelled;
+    await expect(page.getByTestId('input')).toHaveValue('');
+  } finally {
+    create.release();
+  }
+});

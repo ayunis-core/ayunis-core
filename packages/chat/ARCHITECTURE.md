@@ -84,6 +84,13 @@ the document theme through `@ayunis/ui`.
 
 ## Public host boundaries
 
+The compact signed-in entry point takes a transport and session identity from
+the host and owns the query client, drafts, run lifecycle and new/history/thread
+screen selection. The host frame gets view state, navigation actions and a
+renderer for the selected canonical screen. Its domain integrations flow
+through typed events and the existing tool/card registries. Web continues to
+compose the screens through its router and query client.
+
 | Boundary              | Contract                                                | Valid host responsibility                                                        |
 | --------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Configuration         | `ChatConfig`                                            | Session key, run transport, layout, surface-specific data, events, tour targets  |

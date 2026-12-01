@@ -21,6 +21,7 @@ import {
 } from 'vitest';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import {
+  CompactChat,
   Conversation,
   createClientToolRegistry,
   History,
@@ -222,6 +223,44 @@ beforeEach(() => {
     storedChat('first', 'First chat'),
     storedChat('second', 'Second chat'),
   ]);
+});
+
+it('runs a compact pane with only a session, content and frame, and cleans up on session end', async () => {
+  let endSession = () => {};
+  const cleanup = vi.fn();
+  const session = {
+    key: 'org:user:1',
+    fetch: vi.fn(),
+    onEnd: (end: () => void) => {
+      endSession = end;
+      return () => {
+        endSession = () => {};
+      };
+    },
+    signOut: () => Promise.resolve(),
+  };
+  const renderPane = (onSessionEnd: () => void) => (
+    <CompactChat
+      session={session}
+      content={{ greeting: { title: 'Hello' }, starterPrompts: [] }}
+      frame={({ renderScreen }) => <main>{renderScreen()}</main>}
+      onSessionEnd={onSessionEnd}
+    />
+  );
+  const pane = render(renderPane(() => cleanup()));
+  const input = await screen.findByTestId<HTMLInputElement>('input');
+  fireEvent.change(input, { target: { value: 'Unsent draft' } });
+  expect(input.value).toBe('Unsent draft');
+
+  pane.rerender(renderPane(() => cleanup()));
+  expect(input.value).toBe('Unsent draft');
+
+  act(() => endSession());
+
+  expect(input.value).toBe('');
+  expect(cleanup).toHaveBeenCalledOnce();
+  pane.unmount();
+  expect(cleanup).toHaveBeenCalledOnce();
 });
 
 describe('a host configuring the chat only through ChatConfig', () => {

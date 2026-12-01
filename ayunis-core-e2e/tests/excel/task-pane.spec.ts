@@ -27,6 +27,7 @@ import {
   submitOfficeDialogPasswordLogin,
 } from '../../src/flows/office-addin.flow';
 import { sendMessage } from '../../src/flows/chat.flow';
+import { delayThreadCreate } from '../../src/flows/delayed-thread-create';
 
 const REFRESH_TOKEN_KEY = 'ayunis.excel.refreshToken';
 const TASK_PANE_URL =
@@ -134,6 +135,34 @@ test('restores an Excel session and renders the package new-chat screen', async 
   await expect(
     page.getByRole('button', { name: 'New chat', exact: true }),
   ).toBeEnabled();
+});
+
+test('opening History cancels a pending Excel chat start and keeps History selected', async ({
+  page,
+  org,
+}) => {
+  await stubOfficeHost(page, { host: 'Excel' });
+  await page.goto(TASK_PANE_URL);
+  const { refreshToken } = await handOffFreshAdminSession(org.admin, 'excel');
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    REFRESH_TOKEN_KEY,
+    refreshToken,
+  ] as const);
+  await page.reload();
+
+  const create = await delayThreadCreate(page);
+  const pending = create.started();
+  const cancelled = create.cancelled();
+  try {
+    await sendMessage(page, 'Leave during this chat start');
+    await pending;
+    await page.getByRole('button', { name: 'History' }).click();
+    await cancelled;
+    await expect(page.getByRole('button', { name: 'History' })).toBeDisabled();
+    await expect(page.getByTestId('excel-conversation')).toHaveCount(0);
+  } finally {
+    create.release();
+  }
 });
 
 test('reads the selected range, continues the run, and keeps the result after navigation', async ({

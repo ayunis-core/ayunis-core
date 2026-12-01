@@ -200,9 +200,6 @@ importers:
       '@ayunis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@tanstack/react-query':
-        specifier: 'catalog:'
-        version: 5.104.5(@types/react@19.3.0)(react@19.3.1)
       axios:
         specifier: 'catalog:'
         version: 1.20.0
@@ -1532,6 +1529,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      react-i18next:
+        specifier: ^15.5.3
+        version: 15.7.4(i18next@26.4.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

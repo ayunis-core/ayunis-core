@@ -18,6 +18,17 @@ paste/drop handling, voice input, send/stop lifecycle, attachment chips, and
 the academy, unavailable-model, provider-fault and long-chat notices. It has
 no slots.
 
+Signed-in task panes use `CompactChat` from the same entry point. Supply an
+authenticated fetch function, a principal/session key, end and sign-out
+callbacks, new-chat content, and an outer frame. The package owns the query
+client, in-memory drafts, run lifecycle, screen selection, errors and
+first-message handoff. The frame places the canonical screen using
+`renderScreen` and can supply typed tool and card registrations or events.
+`onThreadCreating` captures the host's context synchronously at send. Its
+completion callback receives the prepared thread ID or `undefined` when the
+start fails or is stopped. A host can observe the thread opening and apply its
+own platform navigation policy through the pane's typed controls.
+
 Tool cards are registered by tool name (`@ayunis/chat/tool-cards`). A
 registration can also supply an action label, mark a tool as creating an
 artifact, or group successive operations on the same artifact by family.

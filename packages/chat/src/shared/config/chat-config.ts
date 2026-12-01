@@ -201,6 +201,8 @@ export interface ChatStarted {
 
 export interface ChatEvents {
   readonly onNewChat: () => void;
+  /** Capture host context at send. The callback settles once, with a thread id only on success. */
+  readonly onThreadCreating?: () => (threadId?: string) => void;
   /** A new chat was created and its first message handed off; the host opens it. */
   readonly onThreadStarted?: (started: ChatStarted) => void;
   /** Without it, links that leave the chat (academy, origin, recordings) are not shown. */

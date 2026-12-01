@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { History, LogOut, MessageSquarePlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@ayunis/ui/components/button";
-import type { PaneView } from "@/excel/lib/use-pane-navigation";
+import type { CompactChatView } from "@ayunis/chat/surface";
 
 interface FrameProps {
-  readonly view: PaneView;
+  readonly view: CompactChatView;
   readonly error: boolean;
   readonly onDismissError: () => void;
   readonly onNewChat: () => void;
