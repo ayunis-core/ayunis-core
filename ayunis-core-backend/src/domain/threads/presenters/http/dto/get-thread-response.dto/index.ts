@@ -100,13 +100,6 @@ export class GetThreadResponseDto extends ThreadMetadataResponseDto {
   sources: SourceResponseDto[];
 
   @ApiProperty({
-    description:
-      'Whether the thread has exceeded the token threshold for optimal performance',
-    example: false,
-  })
-  isLongChat: boolean;
-
-  @ApiProperty({
     description: 'Knowledge bases attached to this thread',
     type: [KnowledgeBaseSummaryResponseDto],
   })

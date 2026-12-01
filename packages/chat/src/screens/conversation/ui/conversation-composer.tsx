@@ -38,7 +38,6 @@ export function ConversationComposer(props: ConversationComposerProps) {
   return (
     <>
       <ThreadComposerNotices
-        thread={thread}
         model={composer.model}
         academyGated={composer.academyGated}
         events={config.events}

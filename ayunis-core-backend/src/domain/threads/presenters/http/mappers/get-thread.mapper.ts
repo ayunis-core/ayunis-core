@@ -5,7 +5,6 @@ import { GetThreadResponseDto } from 'src/domain/threads/presenters/http/dto/get
 import { McpIntegrationSummaryResponseDto } from 'src/domain/threads/presenters/http/dto/mcp-integration-summary-response.dto';
 import { MessageDtoMapper } from './message.mapper';
 import { SourceDtoMapper } from './source.mapper';
-import { FindThreadResult } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { PiiMaskDtoMapper } from 'src/domain/thread-pii-masks/presenters/http/mappers/pii-mask.mapper';
 import type { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
@@ -20,12 +19,10 @@ export class GetThreadDtoMapper {
   ) {}
 
   toDto(
-    result: FindThreadResult,
+    thread: Thread,
     piiMasks: ThreadPiiMask[] = [],
     mcpIntegrations: McpIntegration[] = [],
   ): GetThreadResponseDto {
-    const { thread, isLongChat } = result;
-
     return {
       id: thread.id,
       userId: thread.userId,
@@ -43,7 +40,6 @@ export class GetThreadDtoMapper {
       mode: thread.mode,
       workspaceId: thread.workspaceId ?? null,
       origin: toThreadOriginDto(thread.origin),
-      isLongChat,
       knowledgeBases: thread.getUniqueKnowledgeBases(),
       piiMasks: this.piiMaskDtoMapper.toDtoArray(piiMasks),
       mcpIntegrations: mcpIntegrations.map((integration) =>
@@ -53,7 +49,7 @@ export class GetThreadDtoMapper {
   }
 
   toDtoArray(threads: Thread[]): GetThreadResponseDto[] {
-    return threads.map((thread) => this.toDto({ thread, isLongChat: false }));
+    return threads.map((thread) => this.toDto(thread));
   }
 
   private toMcpIntegrationSummaryDto(

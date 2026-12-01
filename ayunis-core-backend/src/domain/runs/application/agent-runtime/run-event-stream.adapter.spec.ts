@@ -47,9 +47,11 @@ import { SnapshotThrottle } from './snapshot-throttle';
 import { ManualClock } from 'src/domain/runs/testing/snapshot-throttle.fixture';
 import { THREAD_PII_MASKS_EVENT } from './masks-event';
 import {
+  COMPACTION_FAILED_EVENT,
   COMPACTION_FINISHED_EVENT,
   COMPACTION_STARTED_EVENT,
 } from './compaction-events';
+import { RunCompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
 import { RuntimeModelRegistry } from './runtime-model.registry';
 import { ModelCallObservabilityHookFactory } from './hooks/model-call-observability-hook.factory';
 import { UsageHookFactory } from './hooks/usage-hook.factory';
@@ -501,9 +503,10 @@ describe('adaptRunEventsToStream', () => {
     async function adapt(
       persistCompaction: jest.Mock,
       logger = createLoggerMock(),
+      events = compactionEvents,
     ) {
       const generator = adaptRunEventsToStream(
-        eventsFrom(compactionEvents),
+        eventsFrom(events),
         threadId,
         logger,
         {
@@ -525,7 +528,24 @@ describe('adaptRunEventsToStream', () => {
       const { items } = await adapt(persistCompaction);
 
       expect(persistCompaction).toHaveBeenCalledWith(compaction);
-      expect(items).toEqual([]);
+      expect(items).toEqual([
+        new RunCompactionStatus('started'),
+        new RunCompactionStatus('ended'),
+      ]);
+      expect(JSON.stringify(items)).not.toContain('Termin');
+    });
+
+    it('ends the compacting status when the compaction fails', async () => {
+      const { items } = await adapt(jest.fn(), createLoggerMock(), [
+        { type: 'custom', name: COMPACTION_STARTED_EVENT, data: {} },
+        { type: 'custom', name: COMPACTION_FAILED_EVENT, data: {} },
+        { type: 'run_end', status: 'completed', usage: {} },
+      ]);
+
+      expect(items).toEqual([
+        new RunCompactionStatus('started'),
+        new RunCompactionStatus('ended'),
+      ]);
     });
 
     it('completes the run when the compaction cannot be stored', async () => {

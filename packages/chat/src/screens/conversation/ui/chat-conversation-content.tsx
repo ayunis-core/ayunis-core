@@ -2,7 +2,14 @@ import type {
   GetThreadResponseDto,
   ToolCallDecisionDto,
 } from '@ayunis/api-client/schemas';
-import { memo, useMemo, useState, type RefObject } from 'react';
+import {
+  createContext,
+  memo,
+  useContext,
+  useMemo,
+  useState,
+  type RefObject,
+} from 'react';
 import {
   Markdown,
   PiiMaskProvider,
@@ -13,6 +20,7 @@ import {
 import {
   AssistantMessageFrame,
   ChatMessageList,
+  CompactionStatus,
   CopyMessageButton,
   copyableMessageContent,
   UserMessage,
@@ -40,8 +48,18 @@ import { usePiiUnmask } from '#/features/pii-reveal/index.ts';
 
 type Message = GetThreadResponseDto['messages'][number];
 
+const CompactingContext = createContext(false);
+
+function ResponsePendingIndicator() {
+  return useContext(CompactingContext) ? (
+    <CompactionStatus />
+  ) : (
+    <ResponseStartOrb />
+  );
+}
+
 // One element for every render: the timeline presentation is memoized on it.
-const RESPONSE_START_ORB = <ResponseStartOrb />;
+const RESPONSE_PENDING = <ResponsePendingIndicator />;
 
 interface ContentProps {
   readonly config: ChatViewConfig;
@@ -49,6 +67,7 @@ interface ContentProps {
   readonly messages: Message[];
   readonly masks: GetThreadResponseDto['piiMasks'];
   readonly isStreaming: boolean;
+  readonly isCompacting: boolean;
   readonly canDecide: boolean;
   readonly decide: (decisions: ToolCallDecisionDto[]) => Promise<void>;
   readonly timeline: TimelinePresentation;
@@ -69,7 +88,7 @@ export function useConversationTimeline<Context, Outcome>(
     for (const [name, { render }] of registry ?? []) {
       if (render && !toolCards.has(name)) toolCards.set(name, { render });
     }
-    return { toolCards, pendingIndicator: RESPONSE_START_ORB, onCodeCopied };
+    return { toolCards, pendingIndicator: RESPONSE_PENDING, onCodeCopied };
   }, [registeredCards, onCodeCopied, registry]);
 }
 
@@ -94,11 +113,13 @@ export function ChatConversationContent(props: ContentProps) {
     <PiiMaskProvider masks={props.masks} onUnmaskRequest={pii.onUnmaskRequest}>
       <SourceCitationProvider onCitationClick={setCitation}>
         <ToolCallConfirmationContext.Provider value={confirmation}>
-          <ConversationMessages
-            content={props}
-            units={units}
-            showLoading={showLoading}
-          />
+          <CompactingContext.Provider value={props.isCompacting}>
+            <ConversationMessages
+              content={props}
+              units={units}
+              showLoading={showLoading}
+            />
+          </CompactingContext.Provider>
         </ToolCallConfirmationContext.Provider>
       </SourceCitationProvider>
       {citation && (
@@ -167,7 +188,7 @@ function ConversationMessages({
       }
       loading={
         showLoading && !waiting && content.showOrb ? (
-          <div className="mt-4">{RESPONSE_START_ORB}</div>
+          <div className="mt-4">{RESPONSE_PENDING}</div>
         ) : undefined
       }
     />

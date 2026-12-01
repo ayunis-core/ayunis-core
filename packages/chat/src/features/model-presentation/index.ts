@@ -27,7 +27,6 @@ export {
   ModelSelector,
   type ModelSelectorProps,
 } from '#/features/model-presentation/ui/ModelSelector.tsx';
-export { LongChatWarning } from '#/features/model-presentation/ui/LongChatWarning.tsx';
 export { ProviderFaultNotice } from '#/features/model-presentation/ui/ProviderFaultNotice.tsx';
 export { UnavailableModelNotice } from '#/features/model-presentation/ui/UnavailableModelNotice.tsx';
 export { AcademyGateNotice } from '#/features/model-presentation/ui/AcademyGateNotice.tsx';

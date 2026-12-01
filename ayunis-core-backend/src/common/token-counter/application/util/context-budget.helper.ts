@@ -6,12 +6,6 @@ import {
 
 export const DEFAULT_CONTEXT_WINDOW_TOKENS = 200_000;
 
-// History is trimmed at the tokenizer's safety ratio of the window minus the
-// instructions and tool schemas sent with every call, so the warning allows
-// for those and fires before any turn is dropped unless the request's fixed
-// parts are unusually large.
-const LONG_CHAT_WARNING_RATIO = 0.8;
-
 // An exact tokenizer still misses a little request framing; an estimate from
 // another provider's tokenizer needs real headroom (AYC-1255).
 const EXACT_TOKENIZER_SAFETY_RATIO = 0.97;
@@ -93,28 +87,6 @@ export function countMessageTokens(
         ? estimator.tokensPerImage
         : estimator.countText(part.text)),
     estimator.tokensPerMessage,
-  );
-}
-
-/**
- * Prices a whole thread part by part, so the estimator's cache serves every
- * part it has counted before instead of re-tokenizing the history.
- */
-export function countThreadTokens(
-  estimator: TokenEstimator,
-  messages: ReadonlyArray<readonly MessagePart[]>,
-): number {
-  return messages.reduce(
-    (total, parts) => total + countMessageTokens(estimator, parts),
-    0,
-  );
-}
-
-export function getLongChatWarningThresholdTokens(
-  contextWindowSize?: number,
-): number {
-  return Math.floor(
-    getContextWindowTokens(contextWindowSize) * LONG_CHAT_WARNING_RATIO,
   );
 }
 
