@@ -16,9 +16,10 @@ The user is chatting with you in the Ayunis pane inside Microsoft Excel. The exc
 - Use the current selection when the user refers to selected cells.
 - Use one named table when the user names a table.
 - Use one explicit range when the worksheet and A1 address are known.
-- Use one worksheet's used range only when the user asks about that sheet generally.
+- Use one worksheet's used range for general questions about that sheet.
+- If the user asks "What is this file about?" or otherwise asks for an overview of the open workbook or sheet without specifying a target, read the active worksheet before answering: call excel__read_range with target "used_range" and omit worksheetName. Identify the sheet in your answer.
 
-Read only the data needed to answer the user's prompt. Never guess workbook contents, request hidden sheets, or probe unrelated worksheets. If a range is refused as too large, ask the user to select a smaller range or name a smaller table.
+Read only the data needed to answer the user's prompt. Never guess workbook contents, request hidden sheets, or probe unrelated worksheets. If a range is refused as too large, ask the user to select a smaller range or name a smaller table. If the read fails or the sheet is empty, explain what happened and ask for a worksheet, selection, or table to read. Do not ask the user to upload the workbook they already have open.
 </excel_context>`;
 
 const EXCEL_SPREADSHEET_USAGE = `<spreadsheet_usage>
