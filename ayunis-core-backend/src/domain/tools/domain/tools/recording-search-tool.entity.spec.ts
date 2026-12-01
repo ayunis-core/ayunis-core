@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import {
   RecordingSearchScope,
   RecordingSearchTool,
@@ -24,5 +25,23 @@ describe(RecordingSearchTool.name, () => {
     });
 
     expect(uploadedTo).toEqual(new Date('2026-03-31T10:00:00.000Z'));
+  });
+
+  it('ignores recording ids that are no UUIDs, so they find nothing rather than every recording', () => {
+    const id = randomUUID();
+
+    expect(
+      tool.validateParams({
+        queries: ['Haushalt'],
+        recordingIds: ['Gemeinderat März', id, id.toUpperCase()],
+      }).recordingIds,
+    ).toEqual([id]);
+    expect(
+      tool.validateParams({ queries: ['Haushalt'], recordingIds: ['42'] })
+        .recordingIds,
+    ).toEqual([]);
+    expect(
+      tool.validateParams({ queries: ['Haushalt'] }).recordingIds,
+    ).toBeUndefined();
   });
 });

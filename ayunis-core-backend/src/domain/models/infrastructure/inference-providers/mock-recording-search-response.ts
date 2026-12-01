@@ -9,13 +9,15 @@ interface RecordingMatch {
   chunkId: string;
   recordingName: string;
   position: string;
+  speakers?: string[];
 }
 
 /**
  * `E2E search recordings` calls recording_search, optionally with the JSON
  * arguments after a colon, then lists every match with its citation:
  * `recording-search::<count>` and one `<name> (<position>) {{source:…}}`
- * line per match, or `recording-search::unavailable` without the tool.
+ * line per match, followed by `speakers: <names>` for a transcript match, or
+ * `recording-search::unavailable` without the tool.
  */
 export function mockRecordingSearchResponse(
   request: ProviderRequest,
@@ -56,9 +58,15 @@ function answer(toolResult: string): string {
     `recording-search::${matches.length}`,
     ...matches.map(
       (match) =>
-        `- ${match.recordingName} (${match.position}) {{source:${match.chunkId}|${label(match.recordingName)}}}`,
+        `- ${match.recordingName} (${match.position}) {{source:${match.chunkId}|${label(match.recordingName)}}}${speakers(match)}`,
     ),
   ].join('\n');
+}
+
+function speakers(match: RecordingMatch): string {
+  return match.speakers?.length
+    ? ` speakers: ${match.speakers.join(', ')}`
+    : '';
 }
 
 function label(name: string): string {

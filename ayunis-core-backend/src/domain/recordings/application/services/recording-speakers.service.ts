@@ -32,14 +32,7 @@ export class RecordingSpeakersService {
   ) {}
 
   async transcriptOf(recordingId: UUID): Promise<RecordingTranscript> {
-    const audio = (await this.recordings.findAudio([recordingId])).get(
-      recordingId,
-    );
-    if (!audio) return { turns: [], speakers: [] };
-    const segments = await this.getSegments.execute(
-      new GetSourceTranscriptSegmentsQuery(audio.sourceId),
-    );
-    const turns = toTranscriptTurns(segments);
+    const turns = await this.turnsOf(recordingId);
     if (!turns.some((turn) => turn.speakerId !== undefined)) {
       return { turns, speakers: [] };
     }
@@ -49,5 +42,26 @@ export class RecordingSpeakersService {
 
   async speakersOf(recordingId: UUID): Promise<RecordingSpeaker[]> {
     return (await this.transcriptOf(recordingId)).speakers;
+  }
+
+  /**
+   * Enough speakers to resolve names in the recording's text. While no
+   * speaker is named, that is none, and the transcript is not read.
+   */
+  async namedSpeakersOf(recordingId: UUID): Promise<RecordingSpeaker[]> {
+    const names = await this.names.findByRecordingId(recordingId);
+    if (names.size === 0) return [];
+    return recordingSpeakers(await this.turnsOf(recordingId), names);
+  }
+
+  private async turnsOf(recordingId: UUID): Promise<TranscriptTurn[]> {
+    const audio = (await this.recordings.findAudio([recordingId])).get(
+      recordingId,
+    );
+    if (!audio) return [];
+    const segments = await this.getSegments.execute(
+      new GetSourceTranscriptSegmentsQuery(audio.sourceId),
+    );
+    return toTranscriptTurns(segments);
   }
 }

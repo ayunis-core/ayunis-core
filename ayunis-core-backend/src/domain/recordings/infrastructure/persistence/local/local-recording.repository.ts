@@ -9,11 +9,13 @@ import {
   QueryFailedError,
   Repository,
   type EntityManager,
+  type SelectQueryBuilder,
 } from 'typeorm';
 import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio';
 import type {
   SearchableRecording,
   SearchableRecordingFilter,
+  UploadTimeRange,
 } from 'src/domain/recordings/application/models/recording-search';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/local/schema/source.record';
@@ -103,7 +105,9 @@ export class LocalRecordingRepository extends RecordingRepository {
     owners,
     workspaceId,
     uploaded,
+    recordingIds,
   }: SearchableRecordingFilter): Promise<SearchableRecording[]> {
+    if (recordingIds?.length === 0) return [];
     const query = this.repository
       .createQueryBuilder('recording')
       // The audio turns ready once its transcript is indexed.
@@ -134,16 +138,10 @@ export class LocalRecordingRepository extends RecordingRepository {
           }
         }),
       );
-    if (uploaded.from) {
-      query.andWhere('recording.createdAt >= :uploadedFrom', {
-        uploadedFrom: uploaded.from,
-      });
+    if (recordingIds) {
+      query.andWhere('recording.id IN (:...recordingIds)', { recordingIds });
     }
-    if (uploaded.to) {
-      query.andWhere('recording.createdAt <= :uploadedTo', {
-        uploadedTo: uploaded.to,
-      });
-    }
+    whereUploadedWithin(query, uploaded);
     return query.getRawMany<SearchableRecording>();
   }
 
@@ -231,4 +229,20 @@ function isUniqueViolation(error: unknown): boolean {
   if (!(error instanceof QueryFailedError)) return false;
   const driverError: unknown = error.driverError;
   return (driverError as { code?: string } | undefined)?.code === '23505';
+}
+
+function whereUploadedWithin(
+  query: SelectQueryBuilder<RecordingRecord>,
+  uploaded: UploadTimeRange,
+): void {
+  if (uploaded.from) {
+    query.andWhere('recording.createdAt >= :uploadedFrom', {
+      uploadedFrom: uploaded.from,
+    });
+  }
+  if (uploaded.to) {
+    query.andWhere('recording.createdAt <= :uploadedTo', {
+      uploadedTo: uploaded.to,
+    });
+  }
 }

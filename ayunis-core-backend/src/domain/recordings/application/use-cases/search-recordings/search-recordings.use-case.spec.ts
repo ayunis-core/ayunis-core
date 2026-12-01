@@ -2,13 +2,16 @@ import { randomUUID, type UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker';
 import type { CollectiveRecordingAccessService } from 'src/domain/recordings/application/services/collective-recording-access.service';
+import type { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import type { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.use-case';
 import { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';
 import { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
 import type { FindContentChunksByIdsUseCase } from 'src/domain/sources/application/use-cases/find-content-chunks-by-ids/find-content-chunks-by-ids.use-case';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
+import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/application/util/transcript-chunks';
 import type { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 import { SearchRecordingsQuery } from './search-recordings.query';
@@ -43,10 +46,12 @@ describe(SearchRecordingsUseCase.name, () => {
     recordings = [council],
     chunks = [transcriptChunk()],
     workspaceReadable = true,
+    speakers = [],
   }: {
     recordings?: SearchableRecording[];
     chunks?: TextSourceContentChunk[];
     workspaceReadable?: boolean;
+    speakers?: RecordingSpeaker[];
   } = {}) {
     const findSearchable = jest.fn().mockResolvedValue(recordings);
     const executeMulti = jest.fn().mockResolvedValue(
@@ -90,6 +95,9 @@ describe(SearchRecordingsUseCase.name, () => {
               })),
           ),
       } as unknown as FindContentChunksByIdsUseCase,
+      {
+        namedSpeakersOf: () => Promise.resolve(speakers),
+      } as unknown as RecordingSpeakersService,
       context,
     );
     return { useCase, findSearchable, executeMulti };
@@ -110,7 +118,34 @@ describe(SearchRecordingsUseCase.name, () => {
         uploadedAt: council.uploadedAt,
       },
       position: { kind: 'transcript', start: 3, end: 3.9, speakerNumbers: [1] },
+      speakers: ['Speaker 1'],
       matchedQueries: ['Haushalt'],
+    });
+  });
+
+  it('names the speakers of transcript and summary matches as they are named now, without reindexing', async () => {
+    const summaryChunk = new TextSourceContentChunk({
+      content: '## Teilnehmende\n\n- {{speaker:1}}\n- {{speaker:2}}',
+      meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND },
+    });
+    const { useCase } = setup({
+      chunks: [transcriptChunk(), summaryChunk],
+      speakers: [{ number: 1, label: 'speaker_0', name: 'Daniel Benner' }],
+    });
+
+    const [transcript, summary] = await useCase.execute(
+      new SearchRecordingsQuery(['Haushalt'], null),
+    );
+
+    expect(transcript).toMatchObject({
+      content:
+        '[00:00:03.000 - 00:00:03.900] Daniel Benner: Der Haushalt ist beschlossen.',
+      position: { speakerNumbers: [1] },
+      speakers: ['Daniel Benner'],
+    });
+    expect(summary).toMatchObject({
+      content: '## Teilnehmende\n\n- Daniel Benner\n- Speaker 2',
+      speakers: [],
     });
   });
 

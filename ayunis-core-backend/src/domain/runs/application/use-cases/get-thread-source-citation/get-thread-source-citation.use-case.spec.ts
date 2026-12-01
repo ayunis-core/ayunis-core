@@ -22,7 +22,7 @@ import {
   DocumentNotInKnowledgeBaseError,
   KnowledgeBaseNotFoundError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
-import type { FindCitedRecordingUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.use-case';
+import type { FindCitedRecordingContentUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording-content/find-cited-recording-content.use-case';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import { GetThreadSourceCitationQuery } from './get-thread-source-citation.query';
 import { GetThreadSourceCitationUseCase } from './get-thread-source-citation.use-case';
@@ -38,7 +38,7 @@ describe('GetThreadSourceCitationUseCase', () => {
   let getKnowledgeBaseDocumentTextUseCase: jest.Mocked<GetKnowledgeBaseDocumentTextUseCase>;
   let findActiveKnowledgeBasesUseCase: jest.Mocked<FindActiveKnowledgeBasesUseCase>;
   let buildWorkspaceRunContextUseCase: jest.Mocked<BuildWorkspaceRunContextUseCase>;
-  let findCitedRecordingUseCase: jest.Mocked<FindCitedRecordingUseCase>;
+  let findCitedRecordingContentUseCase: jest.Mocked<FindCitedRecordingContentUseCase>;
   let useCase: GetThreadSourceCitationUseCase;
 
   beforeEach(() => {
@@ -60,9 +60,9 @@ describe('GetThreadSourceCitationUseCase', () => {
     buildWorkspaceRunContextUseCase = {
       execute: jest.fn(),
     } as unknown as jest.Mocked<BuildWorkspaceRunContextUseCase>;
-    findCitedRecordingUseCase = {
+    findCitedRecordingContentUseCase = {
       execute: jest.fn(),
-    } as unknown as jest.Mocked<FindCitedRecordingUseCase>;
+    } as unknown as jest.Mocked<FindCitedRecordingContentUseCase>;
     useCase = new GetThreadSourceCitationUseCase(
       findThreadCitationContextUseCase,
       findCitationTargetUseCase,
@@ -70,7 +70,7 @@ describe('GetThreadSourceCitationUseCase', () => {
       getKnowledgeBaseDocumentTextUseCase,
       findActiveKnowledgeBasesUseCase,
       buildWorkspaceRunContextUseCase,
-      findCitedRecordingUseCase,
+      findCitedRecordingContentUseCase,
     );
   });
 
@@ -442,14 +442,20 @@ describe('GetThreadSourceCitationUseCase', () => {
       };
     }
 
-    it('returns the recording and the time range while the recording search can still find it in this chat', async () => {
-      findCitedRecordingUseCase.execute.mockResolvedValue(recording);
+    it('returns the recording, the time range and the text with its speakers named while the recording search can still find it in this chat', async () => {
+      const named =
+        '[00:00:01.600 - 00:00:02.800] Daniel Benner: Danke, wir beginnen mit dem Haushalt.';
+      findCitedRecordingContentUseCase.execute.mockResolvedValue({
+        recording,
+        content: named,
+      });
 
       const result = await executeFor(
         thread({ workspaceId }),
         transcriptTarget(),
       );
 
+      expect(result.chunk.content).toBe(named);
       expect(result.recording).toEqual({
         ...recording,
         position: {
@@ -459,13 +465,17 @@ describe('GetThreadSourceCitationUseCase', () => {
           speakerNumbers: [2],
         },
       });
-      expect(findCitedRecordingUseCase.execute).toHaveBeenCalledWith(
-        expect.objectContaining({ recordingId, workspaceId }),
+      expect(findCitedRecordingContentUseCase.execute).toHaveBeenCalledWith(
+        expect.objectContaining({
+          recordingId,
+          workspaceId,
+          content: transcriptTarget().chunk.content,
+        }),
       );
     });
 
     it('returns the citation 404 once the recording can no longer be read in this chat', async () => {
-      findCitedRecordingUseCase.execute.mockRejectedValue(
+      findCitedRecordingContentUseCase.execute.mockRejectedValue(
         new RecordingNotFoundError(recordingId),
       );
 

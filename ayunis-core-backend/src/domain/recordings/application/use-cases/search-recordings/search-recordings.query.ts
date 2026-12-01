@@ -7,5 +7,7 @@ export class SearchRecordingsQuery {
     /** The workspace of the chat searching, if any. */
     public readonly workspaceId: UUID | null,
     public readonly uploaded: UploadTimeRange = {},
+    /** Only these recordings, when given; ids the user cannot read find nothing. */
+    public readonly recordingIds?: UUID[],
   ) {}
 }

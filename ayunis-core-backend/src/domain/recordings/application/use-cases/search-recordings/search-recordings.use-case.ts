@@ -7,15 +7,22 @@ import type {
   RecordingSearchResult,
   SearchableRecording,
 } from 'src/domain/recordings/application/models/recording-search';
+import {
+  resolveSpeakerNames,
+  speakerName,
+  type RecordingSpeaker,
+} from 'src/domain/recordings/application/models/recording-speaker';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { CollectiveRecordingAccessService } from 'src/domain/recordings/application/services/collective-recording-access.service';
+import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { SearchMultiContentQuery } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.query';
 import { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.use-case';
 import type { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
 import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-type.enum';
 import { FindContentChunksByIdsQuery } from 'src/domain/sources/application/use-cases/find-content-chunks-by-ids/find-content-chunks-by-ids.query';
 import { FindContentChunksByIdsUseCase } from 'src/domain/sources/application/use-cases/find-content-chunks-by-ids/find-content-chunks-by-ids.use-case';
+import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { transcriptChunkPosition } from 'src/domain/sources/application/util/transcript-chunks';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
@@ -39,6 +46,7 @@ export class SearchRecordingsUseCase {
     private readonly workspaceRead: AssertWorkspaceReadAccessUseCase,
     private readonly searchContent: SearchContentUseCase,
     private readonly findContentChunks: FindContentChunksByIdsUseCase,
+    private readonly speakers: RecordingSpeakersService,
     private readonly context: ContextService,
   ) {}
 
@@ -52,6 +60,7 @@ export class SearchRecordingsUseCase {
         queryCount: query.queries.length,
         workspaceId: query.workspaceId,
         uploaded: query.uploaded,
+        recordingIds: query.recordingIds,
       },
       'Searching recordings',
     );
@@ -60,6 +69,7 @@ export class SearchRecordingsUseCase {
       owners: await this.collectiveAccess.readableOwners(),
       workspaceId: await this.readableWorkspace(query.workspaceId),
       uploaded: query.uploaded,
+      recordingIds: query.recordingIds,
     });
     if (recordings.length === 0) return [];
     const matches = await this.searchContent.executeMulti(
@@ -101,23 +111,58 @@ export class SearchRecordingsUseCase {
     const recordingsByAudio = new Map(
       recordings.map((recording) => [recording.audioSourceId, recording]),
     );
-    return matches.flatMap(({ entry, matchedQueries }) => {
-      const found = chunksById.get(entry.relatedChunkId);
-      const recording = found && recordingsByAudio.get(found.sourceId);
-      if (!found || !recording) return [];
-      return [
-        {
-          chunkId: found.chunk.id,
-          content: found.chunk.content,
-          recording: {
-            id: recording.id,
-            name: recording.name,
-            uploadedAt: recording.uploadedAt,
-          },
-          position: transcriptChunkPosition(found.chunk),
-          matchedQueries,
-        },
-      ];
+    const found = matches.flatMap(({ entry, matchedQueries }) => {
+      const withSource = chunksById.get(entry.relatedChunkId);
+      const recording =
+        withSource && recordingsByAudio.get(withSource.sourceId);
+      if (!withSource || !recording) return [];
+      return [{ chunk: withSource.chunk, recording, matchedQueries }];
     });
+    const speakers = await this.speakersOf(
+      found.map(({ recording }) => recording.id),
+    );
+    return found.map(({ chunk, recording, matchedQueries }) =>
+      toResult(
+        chunk,
+        recording,
+        speakers.get(recording.id) ?? [],
+        matchedQueries,
+      ),
+    );
   }
+
+  /** Read when the search runs, so a rename applies without reindexing. */
+  private async speakersOf(
+    recordingIds: UUID[],
+  ): Promise<Map<UUID, RecordingSpeaker[]>> {
+    const unique = [...new Set(recordingIds)];
+    const speakers = await Promise.all(
+      unique.map((id) => this.speakers.namedSpeakersOf(id)),
+    );
+    return new Map(unique.map((id, index) => [id, speakers[index]]));
+  }
+}
+
+function toResult(
+  chunk: TextSourceContentChunk,
+  recording: SearchableRecording,
+  speakers: RecordingSpeaker[],
+  matchedQueries: string[],
+): RecordingSearchResult {
+  const position = transcriptChunkPosition(chunk);
+  return {
+    chunkId: chunk.id,
+    content: resolveSpeakerNames(chunk.content, speakers),
+    recording: {
+      id: recording.id,
+      name: recording.name,
+      uploadedAt: recording.uploadedAt,
+    },
+    position,
+    speakers:
+      position.kind === 'transcript'
+        ? position.speakerNumbers.map((number) => speakerName(number, speakers))
+        : [],
+    matchedQueries,
+  };
 }

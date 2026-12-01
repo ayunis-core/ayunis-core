@@ -35,7 +35,7 @@ describe(ExportRecordingSummaryUseCase.name, () => {
               runId: randomUUID(),
               status,
               triggeredByUserId: null,
-              content: '## Beschlüsse',
+              content: '## Beschlüsse\n\n{{speaker:1}} eröffnet.',
             }),
           ),
       } as never,
@@ -44,13 +44,17 @@ describe(ExportRecordingSummaryUseCase.name, () => {
           ? () => Promise.resolve()
           : () => Promise.reject(new RecordingNotFoundError(recording.id)),
       } as never,
+      {
+        namedSpeakersOf: () =>
+          Promise.resolve([{ number: 1, label: 'speaker_0', name: 'Weber' }]),
+      } as never,
       { execute: () => Promise.resolve(typography) } as never,
       exportHtml as never,
     );
     return { useCase, exportHtml };
   }
 
-  it('renders the summary under the recording name in the org typography for a reader', async () => {
+  it('renders the summary with its speakers named under the recording name in the org typography for a reader', async () => {
     const { useCase, exportHtml } = setup();
 
     await expect(
@@ -61,7 +65,9 @@ describe(ExportRecordingSummaryUseCase.name, () => {
     });
     expect(exportHtml.execute).toHaveBeenCalledWith(
       expect.objectContaining({
-        html: expect.stringContaining('<h2>Beschlüsse</h2>') as string,
+        html: expect.stringContaining(
+          '<h2>Beschlüsse</h2>\n<p>Weber eröffnet.</p>',
+        ) as string,
         format: 'pdf',
         typography,
       }),

@@ -23,6 +23,7 @@ describe('RecordingContextCapability', () => {
       '[00:00:00.100 - 00:00:04.000] Speaker 1: Ich eröffne die Sitzung & begrüße alle.',
     ],
     transcriptOmitted: false,
+    namedSpeakers: [],
   };
 
   function contextAbout(
@@ -86,6 +87,29 @@ describe('RecordingContextCapability', () => {
       'Speaker 1: Ich eröffne die Sitzung &amp; begrüße alle.',
     );
     expect(section.match(/<\/recording_under_discussion>/g)).toHaveLength(1);
+  });
+
+  it('names the speakers behind the labels a summary written before they were named may still use', async () => {
+    const unnamed = sectionsIn(
+      await setup().capability.contribute(contextAbout()),
+      PromptSlot.RESOURCES,
+    );
+    const named = sectionsIn(
+      await setup({
+        ...recording,
+        summary: '## Teilnehmende\n- Speaker 1 (Vorsitz)',
+        transcriptLines: [
+          '[00:00:00.100 - 00:00:04.000] Weber & Co: Ich eröffne die Sitzung.',
+        ],
+        namedSpeakers: [{ label: 'Speaker 1', name: 'Weber & Co' }],
+      }).capability.contribute(contextAbout()),
+      PromptSlot.RESOURCES,
+    );
+
+    expect(unnamed[0]).not.toContain('<speaker_names>');
+    expect(named[0]).toMatch(
+      /<speaker_names>\n.*\nSpeaker 1: Weber &amp; Co\n<\/speaker_names>/,
+    );
   });
 
   it('points to the recording search when the transcript was too long to include', async () => {
