@@ -4,6 +4,7 @@ import type {
   CreateRecordingDto,
   CreateSourceUploadDto,
   RecordingResponseDto,
+  RecordingSpeakerDto,
   RecordingTranscriptTurnDto,
   RecordingTransferOwnerDto,
 } from "../generated/ayunisCoreAPI.schemas";
@@ -211,4 +212,31 @@ export function requestRecordingSummaryRetry(
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
   return api.post(`${apiURL}/api/recordings/${recordingId}/summary/retry`);
+}
+
+/** The speakers as the transcript and the summary report them. */
+export async function getRecordingSpeakers(
+  api: APIRequestContext,
+  recordingId: string,
+): Promise<{
+  transcript: RecordingSpeakerDto[];
+  summary: RecordingSpeakerDto[];
+}> {
+  const [transcript, summary] = await Promise.all([
+    generatedApi.recordingsControllerTranscript(recordingId, { api }),
+    generatedApi.recordingSummaryControllerSummary(recordingId, { api }),
+  ]);
+  return { transcript: transcript.speakers, summary: summary.speakers };
+}
+
+export function requestRecordingSpeakerRename(
+  api: APIRequestContext,
+  recordingId: string,
+  label: string,
+  name: string | null,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.patch(`${apiURL}/api/recordings/${recordingId}/speakers`, {
+    data: { label, name },
+  });
 }

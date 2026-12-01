@@ -6,6 +6,7 @@ import {
   requestRecording,
   requestRecordingCreation,
   requestRecordings,
+  requestRecordingSpeakerRename,
   requestRecordingSummary,
   requestRecordingSummaryRetry,
   requestRecordingTranscript,
@@ -93,6 +94,17 @@ test('with recordings disabled there are no recording endpoints or pages, and sk
   expect(
     (
       await requestRecordingSummaryRetry(api, recording.id, disabledApiUrl)
+    ).status(),
+  ).toBe(404);
+  expect(
+    (
+      await requestRecordingSpeakerRename(
+        api,
+        recording.id,
+        'speaker_0',
+        'Anna Schmidt',
+        disabledApiUrl,
+      )
     ).status(),
   ).toBe(404);
   expect(

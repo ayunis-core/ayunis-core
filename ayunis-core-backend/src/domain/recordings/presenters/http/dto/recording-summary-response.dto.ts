@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
+import { RecordingSpeakerDto } from './recording-speaker-response.dto';
 
 export enum RecordingSummaryState {
   SUMMARIZING = 'summarizing',
@@ -44,4 +45,11 @@ export class RecordingSummaryResponseDto {
     example: '## Thema\n\nHaushalt 2027',
   })
   content: string;
+
+  @ApiProperty({
+    type: [RecordingSpeakerDto],
+    description:
+      'Every labelled speaker of the transcript, by number, with the name a manager gave it',
+  })
+  speakers: RecordingSpeakerDto[];
 }

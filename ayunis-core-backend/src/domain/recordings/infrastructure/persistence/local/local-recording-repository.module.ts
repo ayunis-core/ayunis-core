@@ -1,12 +1,15 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
 import { LocalRecordingRepository } from './local-recording.repository';
+import { LocalRecordingSpeakerNameRepository } from './local-recording-speaker-name.repository';
 import { LocalRecordingSummaryRepository } from './local-recording-summary.repository';
 import { RecordingMapper } from './mappers/recording.mapper';
 import { RecordingSummaryMapper } from './mappers/recording-summary.mapper';
 import { RecordingRecord } from './schema/recording.record';
+import { RecordingSpeakerNameRecord } from './schema/recording-speaker-name.record';
 import { RecordingSummaryRecord } from './schema/recording-summary.record';
 import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/local/schema/source.record';
 
@@ -15,6 +18,7 @@ import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/loca
     TypeOrmModule.forFeature([
       RecordingRecord,
       RecordingSummaryRecord,
+      RecordingSpeakerNameRecord,
       SourceRecord,
     ]),
   ],
@@ -26,7 +30,15 @@ import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/loca
       provide: RecordingSummaryRepository,
       useClass: LocalRecordingSummaryRepository,
     },
+    {
+      provide: RecordingSpeakerNameRepository,
+      useClass: LocalRecordingSpeakerNameRepository,
+    },
   ],
-  exports: [RecordingRepository, RecordingSummaryRepository],
+  exports: [
+    RecordingRepository,
+    RecordingSummaryRepository,
+    RecordingSpeakerNameRepository,
+  ],
 })
 export class LocalRecordingRepositoryModule {}

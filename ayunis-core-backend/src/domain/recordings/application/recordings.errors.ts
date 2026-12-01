@@ -5,6 +5,7 @@ export enum RecordingErrorCode {
   RECORDING_NOT_FOUND = 'RECORDING_NOT_FOUND',
   OWNER_CHANGE_NOT_ALLOWED = 'RECORDING_OWNER_CHANGE_NOT_ALLOWED',
   AUDIO_ALREADY_UPLOADED = 'RECORDING_AUDIO_ALREADY_UPLOADED',
+  SPEAKER_NOT_FOUND = 'RECORDING_SPEAKER_NOT_FOUND',
   SUMMARY_NOT_FOUND = 'RECORDING_SUMMARY_NOT_FOUND',
   SUMMARY_NOT_RETRYABLE = 'RECORDING_SUMMARY_NOT_RETRYABLE',
   SUMMARY_NOT_EDITABLE = 'RECORDING_SUMMARY_NOT_EDITABLE',
@@ -54,6 +55,18 @@ export class RecordingAudioAlreadyUploadedError extends RecordingError {
       'The recording already has its audio',
       RecordingErrorCode.AUDIO_ALREADY_UPLOADED,
       409,
+      { recordingId },
+    );
+  }
+}
+
+/** No speaker of the recording's transcript has the label. */
+export class RecordingSpeakerNotFoundError extends RecordingError {
+  constructor(recordingId: string) {
+    super(
+      'The recording has no speaker with this label',
+      RecordingErrorCode.SPEAKER_NOT_FOUND,
+      404,
       { recordingId },
     );
   }

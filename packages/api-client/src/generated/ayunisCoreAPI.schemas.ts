@@ -6199,9 +6199,23 @@ export interface RecordingTranscriptTurnDto {
   text: string;
 }
 
+export interface RecordingSpeakerDto {
+  /** Speakers numbered in order of first appearance, as in the transcript turns */
+  number: number;
+  /** The speaker label the transcription provider assigned (the turns' speakerId) */
+  label: string;
+  /**
+     * The name a manager gave the speaker; null shows "Speaker N"
+     * @nullable
+     */
+  name: string | null;
+}
+
 export interface RecordingTranscriptResponseDto {
   /** Empty until the recording is transcribed */
   turns: RecordingTranscriptTurnDto[];
+  /** Every labelled speaker of the turns, by number, with the name a manager gave it */
+  speakers: RecordingSpeakerDto[];
 }
 
 export interface RenameRecordingDto {
@@ -6230,6 +6244,8 @@ export interface RecordingTransferOwnerDto {
 export interface RecordingSummaryResponseDto {
   /** The summary in Markdown */
   content: string;
+  /** Every labelled speaker of the transcript, by number, with the name a manager gave it */
+  speakers: RecordingSpeakerDto[];
 }
 
 /**
@@ -8154,6 +8170,26 @@ export const RecordingSummaryExportFormat = {
   docx: 'docx',
   pdf: 'pdf',
 } as const;
+
+export interface RecordingSpeakersResponseDto {
+  /** Every labelled speaker of the transcript, by number */
+  speakers: RecordingSpeakerDto[];
+}
+
+export interface RenameRecordingSpeakerDto {
+  /**
+     * The label of the speaker, as in the transcript turns
+     * @maxLength 255
+     */
+  label: string;
+  /**
+     * The new name, trimmed; null clears it, so the speaker shows as "Speaker N" again
+     * @minLength 1
+     * @maxLength 100
+     * @nullable
+     */
+  name: string | null;
+}
 
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
