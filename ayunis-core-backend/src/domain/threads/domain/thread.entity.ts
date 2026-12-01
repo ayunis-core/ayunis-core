@@ -8,6 +8,7 @@ import type { KnowledgeBaseAssignment } from './thread-knowledge-base-assignment
 import type { KnowledgeBaseSummary } from 'src/domain/knowledge-bases/domain/knowledge-base-summary';
 import { CHAT_ORIGIN, type ThreadOrigin } from './thread-origin';
 import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { ThreadCompaction } from './thread-compaction.entity';
 
 export class Thread {
   id: UUID;
@@ -25,6 +26,10 @@ export class Thread {
   origin: ThreadOrigin;
   /** The token client (e.g. the Outlook pane) the chat was started from; null for the web app. */
   client: SessionClient | null;
+  /** The provider-measured context size of the last root-run model call. */
+  contextTokens: number;
+  /** The newest compaction; only `FindThreadUseCase` loads it. */
+  compaction: ThreadCompaction | null;
   lastActivityAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -43,6 +48,8 @@ export class Thread {
     workspaceId?: UUID | null;
     origin?: ThreadOrigin;
     client?: SessionClient | null;
+    contextTokens?: number;
+    compaction?: ThreadCompaction | null;
     lastActivityAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;
@@ -60,6 +67,8 @@ export class Thread {
     this.workspaceId = params.workspaceId ?? null;
     this.origin = params.origin ?? CHAT_ORIGIN;
     this.client = params.client ?? null;
+    this.contextTokens = params.contextTokens ?? 0;
+    this.compaction = params.compaction ?? null;
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
     // A freshly created thread's last activity is its creation time; it is
