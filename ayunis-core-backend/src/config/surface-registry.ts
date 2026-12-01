@@ -46,6 +46,9 @@ const outlookLaunchDocuments = {
 const excelLaunchDocuments = {
   taskPane: 'taskpane.html',
 } as const;
+const wordLaunchDocuments = {
+  taskPane: 'taskpane.html',
+} as const;
 
 // Capability order is observable in the tools and the composed prompt.
 export const SURFACE_REGISTRY = {
@@ -206,6 +209,51 @@ export const SURFACE_REGISTRY = {
       route: `${excelPrefix.slice(1)}/manifest.xml`,
       ...excelLaunchDocuments,
     },
+  },
+  word: {
+    signIn: 'token',
+    staticPrefix: '/word',
+    scopes: [
+      SurfaceScope.ACADEMY_READ,
+      SurfaceScope.ARTIFACTS_READ,
+      SurfaceScope.CHAT,
+      SurfaceScope.CHAT_SETTINGS_READ,
+      SurfaceScope.MODELS_READ,
+      SurfaceScope.SESSION,
+      SurfaceScope.UPLOADS,
+      SurfaceScope.VOICE,
+    ],
+    run: {
+      profile: { id: 'word' },
+      capabilities: [
+        'dateTime',
+        'dataHandling',
+        'anonymization',
+        'behavior',
+        'legalReferences',
+        'wordAddIn',
+        'customInstructions',
+        'internet',
+        'threadSources',
+        'knowledgeBases',
+        'recordings',
+        'oparl',
+        'notificationContext',
+        'releaseNoteContext',
+        'workspaceInstructions',
+        'chatHistory',
+        'mcp',
+      ],
+    },
+    clientTools: [],
+    featureFlag: FeatureFlag.WordAddin,
+    framing: {
+      documents: Object.values(wordLaunchDocuments),
+      originsEnvKey: 'WORD_ADDIN_FRAME_ORIGINS',
+      // Empty until the Word for the web frame chain is verified (AYC-2208).
+      defaultOrigins: [],
+    },
+    manifest: null,
   },
   website: {
     signIn: 'visitor',

@@ -89,7 +89,7 @@ function closedRoutes(threadId: string): RouteCall[] {
 }
 
 const label = ({ method, path }: RouteCall) => `${method} ${path}`;
-const OFFICE_CLIENTS: OfficeSessionClient[] = ["outlook", "excel"];
+const OFFICE_CLIENTS: OfficeSessionClient[] = ["outlook", "excel", "word"];
 const SHARED_OFFICE_SCOPES = [
   "academy:read",
   "chat",
@@ -99,13 +99,15 @@ const SHARED_OFFICE_SCOPES = [
   "uploads",
   "voice",
 ];
+const DOCUMENT_OFFICE_SCOPES = [
+  SHARED_OFFICE_SCOPES[0],
+  "artifacts:read",
+  ...SHARED_OFFICE_SCOPES.slice(1),
+];
 const OFFICE_SCOPES: Record<OfficeSessionClient, string[]> = {
   outlook: SHARED_OFFICE_SCOPES,
-  excel: [
-    SHARED_OFFICE_SCOPES[0],
-    "artifacts:read",
-    ...SHARED_OFFICE_SCOPES.slice(1),
-  ],
+  excel: DOCUMENT_OFFICE_SCOPES,
+  word: DOCUMENT_OFFICE_SCOPES,
 };
 
 async function handOffFreshAdminSession(
@@ -195,7 +197,7 @@ test("Office tokens reach only the routes the embedded chat app calls; browser s
   }
 });
 
-test("reports granted scopes for Outlook and Excel sessions before and after rotation", async ({
+test("reports granted scopes for each Office session before and after rotation", async ({
   api,
   org,
 }) => {
@@ -266,31 +268,33 @@ test("the authenticated surface selects the listed threads and request parameter
   org,
 }) => {
   const permittedModelId = (await defaultModel(api)).id;
-  const browserThread = await createChat(api, permittedModelId);
-  const outlook = await handOffFreshAdminSession(org.admin, "outlook");
-  const excel = await handOffFreshAdminSession(org.admin, "excel");
-  const outlookThread = await withAccessToken(outlook.accessToken, (paneApi) =>
-    createChat(paneApi, permittedModelId),
-  );
-  const excelThread = await withAccessToken(excel.accessToken, (paneApi) =>
-    createChat(paneApi, permittedModelId),
-  );
+  const threads: Record<string, string> = {
+    web: await createChat(api, permittedModelId),
+  };
+  const listed: Record<string, string[]> = {};
+  const panes = new Map<OfficeSessionClient, string>();
+  for (const client of OFFICE_CLIENTS) {
+    const { accessToken } = await handOffFreshAdminSession(org.admin, client);
+    panes.set(client, accessToken);
+    threads[client] = await withAccessToken(accessToken, (paneApi) =>
+      createChat(paneApi, permittedModelId),
+    );
+  }
 
-  const browserIds = await listedThreadIds(api, "?client=excel");
-  const outlookIds = await withAccessToken(outlook.accessToken, (paneApi) =>
-    listedThreadIds(paneApi, "?client=excel"),
-  );
-  const excelIds = await withAccessToken(excel.accessToken, (paneApi) =>
-    listedThreadIds(paneApi, "?client=outlook"),
-  );
+  // Every surface asks for another surface's list and still gets its own.
+  listed.web = await listedThreadIds(api, "?client=excel");
+  for (const [client, accessToken] of panes) {
+    const other = OFFICE_CLIENTS.find((candidate) => candidate !== client);
+    listed[client] = await withAccessToken(accessToken, (paneApi) =>
+      listedThreadIds(paneApi, `?client=${other}`),
+    );
+  }
 
-  expect(browserIds).toContain(browserThread);
-  expect(browserIds).not.toContain(outlookThread);
-  expect(browserIds).not.toContain(excelThread);
-  expect(outlookIds).toContain(outlookThread);
-  expect(outlookIds).not.toContain(browserThread);
-  expect(outlookIds).not.toContain(excelThread);
-  expect(excelIds).toContain(excelThread);
-  expect(excelIds).not.toContain(browserThread);
-  expect(excelIds).not.toContain(outlookThread);
+  for (const [surface, ids] of Object.entries(listed)) {
+    for (const [owner, thread] of Object.entries(threads)) {
+      expect
+        .soft(ids.includes(thread), `${surface} lists the ${owner} thread`)
+        .toBe(surface === owner);
+    }
+  }
 });
