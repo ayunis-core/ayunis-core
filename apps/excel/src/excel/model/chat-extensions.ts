@@ -78,7 +78,7 @@ const SOURCE_RANGE_PRESENTATION = {
   confirmDescriptionKey: "spreadsheetProposal.transform.confirmDescription",
   successKey: "spreadsheetProposal.transform.success",
   successValue: "address",
-  confirmationDetail: "none",
+  confirmationDetail: "address",
   emphasis: "secondary",
   testId: "excel-proposal-transform-source",
   errorKeys: {

@@ -1,8 +1,7 @@
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@ayunis/ui/components/button";
 import type {
-  ApplyConfirmationDetail,
   SpreadsheetApplyErrorCode,
   SpreadsheetApplyPipeline,
   SpreadsheetApplyResult,
@@ -11,6 +10,7 @@ import type {
   SpreadsheetApplyTargetRegistry,
   SpreadsheetProposalRevalidation,
 } from "@/features/spreadsheet-apply/model/apply-pipeline";
+import { SourceChangePreview } from "@/features/spreadsheet-apply/ui/SourceChangePreview";
 import type { ExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 
 type TargetKind = SpreadsheetApplyTarget["kind"];
@@ -49,6 +49,7 @@ interface PreparedApply {
 }
 
 interface SpreadsheetApplyControlsProps {
+  readonly proposalPreview: ReactNode;
   readonly pipeline: SpreadsheetApplyPipeline;
   readonly proposal: ExcelSpreadsheetProposal;
   readonly revalidate: SpreadsheetProposalRevalidation;
@@ -115,24 +116,23 @@ function ConfirmationActions({
 }
 
 function ApplyConfirmation({
-  target,
+  approved,
   targetRegistry,
   onApply,
   onCancel,
 }: Readonly<{
-  target: SpreadsheetApplyTarget;
+  approved: PreparedApply;
   targetRegistry: SpreadsheetApplyTargetRegistry;
   onApply: () => void;
   onCancel: () => void;
 }>) {
   const { t } = useTranslation("excel");
+  const { target, proposal } = approved;
   const presentation = targetRegistry[target.kind].presentation;
   const detail =
     presentation.confirmationDetail === "address" && "address" in target
       ? target.address
       : null;
-  const details =
-    "confirmationDetails" in target ? target.confirmationDetails : [];
   return (
     <div
       aria-label={t(presentation.confirmTitleKey)}
@@ -145,47 +145,24 @@ function ApplyConfirmation({
         <p className="text-xs text-muted-foreground">
           {t(presentation.confirmDescriptionKey)}
         </p>
-        <ConfirmationDetails detail={detail} details={details} />
+        {detail && (
+          <strong
+            className="block break-all text-xs"
+            data-testid="excel-proposal-target"
+          >
+            {detail}
+          </strong>
+        )}
       </div>
+      {"changes" in target && (
+        <SourceChangePreview target={target} content={proposal.content} />
+      )}
       <ConfirmationActions
         onApply={onApply}
         onCancel={onCancel}
         presentation={presentation}
       />
     </div>
-  );
-}
-
-function ConfirmationDetails({
-  detail,
-  details,
-}: Readonly<{
-  detail: string | null;
-  details: readonly ApplyConfirmationDetail[];
-}>) {
-  const { t } = useTranslation("excel");
-  return (
-    <>
-      {detail && (
-        <strong
-          className="block break-all text-xs"
-          data-testid="excel-proposal-target"
-        >
-          {detail}
-        </strong>
-      )}
-      {details.map((item) => (
-        <p
-          className="text-xs"
-          key={`${item.labelKey ?? "detail"}-${item.value}`}
-        >
-          {item.labelKey && (
-            <span className="text-muted-foreground">{t(item.labelKey)} </span>
-          )}
-          <strong className="break-all">{item.value}</strong>
-        </p>
-      ))}
-    </>
   );
 }
 
@@ -348,6 +325,7 @@ function useTargetPreparation({
 }
 
 export function SpreadsheetApplyControls({
+  proposalPreview,
   pipeline,
   proposal,
   revalidate,
@@ -366,24 +344,32 @@ export function SpreadsheetApplyControls({
     showError,
   });
   return (
-    <div className="space-y-2">
-      {confirmation.approved ? (
-        <ApplyConfirmation
-          target={confirmation.approved.target}
+    <>
+      {(!confirmation.approved ||
+        !("changes" in confirmation.approved.target)) &&
+        proposalPreview}
+      <div className="space-y-2">
+        {confirmation.approved ? (
+          <ApplyConfirmation
+            approved={confirmation.approved}
+            targetRegistry={targetRegistry}
+            onApply={confirmation.confirm}
+            onCancel={confirmation.cancel}
+          />
+        ) : (
+          <ApplyTargetButtons
+            applyingTargetKind={applyingTargetKind}
+            preparingTargetKind={preparingTargetKind}
+            proposal={proposal}
+            targetRegistry={targetRegistry}
+            onPrepare={(definition) => void prepareTarget(definition)}
+          />
+        )}
+        <ApplyResultMessage
+          feedback={feedback}
           targetRegistry={targetRegistry}
-          onApply={confirmation.confirm}
-          onCancel={confirmation.cancel}
         />
-      ) : (
-        <ApplyTargetButtons
-          applyingTargetKind={applyingTargetKind}
-          preparingTargetKind={preparingTargetKind}
-          proposal={proposal}
-          targetRegistry={targetRegistry}
-          onPrepare={(definition) => void prepareTarget(definition)}
-        />
-      )}
-      <ApplyResultMessage feedback={feedback} targetRegistry={targetRegistry} />
-    </div>
+      </div>
+    </>
   );
 }

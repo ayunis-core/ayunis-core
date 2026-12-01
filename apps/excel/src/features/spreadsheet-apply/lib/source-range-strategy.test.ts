@@ -284,7 +284,7 @@ describe("planSourceTransformation", () => {
 
     expect(planSourceTransformation(proposal(), snapshot)).toMatchObject({
       ok: true,
-      changedColumns: ["Category"],
+      changes: [{ columnIndex: 2, rowOffsets: [0, 1, 2] }],
       rowCount: 3,
       columnCount: 3,
     });
@@ -411,7 +411,10 @@ describe("planSourceTransformation", () => {
 
     expect(planned).toMatchObject({
       ok: true,
-      changedColumns: ["Value", "Total"],
+      changes: [
+        { columnIndex: 0, rowOffsets: [1, 2] },
+        { columnIndex: 1, rowOffsets: [1, 2] },
+      ],
       edits: [
         [
           { write: null, restore: null },
@@ -942,14 +945,7 @@ describe("createSourceRangeStrategy", () => {
       target: {
         kind: "source_range",
         address: "Overview!A1:C3",
-        changedColumns: ["Category"],
-        confirmationDetails: [
-          { value: "Overview!A1:C3" },
-          {
-            labelKey: "spreadsheetProposal.transform.changedColumns",
-            value: "Category",
-          },
-        ],
+        changes: [{ columnIndex: 2, rowOffsets: [0, 1, 2] }],
       } satisfies Partial<SourceRangeTarget>,
     });
   });

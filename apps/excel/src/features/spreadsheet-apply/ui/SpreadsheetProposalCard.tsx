@@ -168,12 +168,16 @@ function ProposalDetails({
                 </Badge>
               )}
             </div>
-            <SpreadsheetPreview proposal={proposal} />
-            <PreviewRemainder proposal={proposal} />
-            <p className="text-xs text-muted-foreground">
-              {t("spreadsheetProposal.noChanges")}
-            </p>
             <SpreadsheetApplyControls
+              proposalPreview={
+                <>
+                  <SpreadsheetPreview proposal={proposal} />
+                  <PreviewRemainder proposal={proposal} />
+                  <p className="text-xs text-muted-foreground">
+                    {t("spreadsheetProposal.noChanges")}
+                  </p>
+                </>
+              }
               pipeline={pipeline}
               proposal={proposal}
               revalidate={revalidate}

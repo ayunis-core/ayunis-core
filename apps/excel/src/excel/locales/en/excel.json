@@ -91,7 +91,17 @@
       "applying": "Updating source …",
       "confirmTitle": "Replace this source range?",
       "confirmDescription": "Only the cells in the previewed rectangle will change. Ayunis Core will refuse the update if the source changed after it was read.",
-      "changedColumns": "Changed columns:",
+      "preview": {
+        "column": "Changed columns ({{total}})",
+        "scope": "This preview shows changed cells. Updating the source applies every change.",
+        "proposedChanges": "Proposed changes",
+        "cell": "Cell",
+        "value": "Proposed value",
+        "blank": "Blank",
+        "page": "Showing {{start}}–{{end}} of {{total}} changes",
+        "previous": "Previous",
+        "next": "Next"
+      },
       "confirm": "Update source",
       "success": "Updated source range",
       "error": {
