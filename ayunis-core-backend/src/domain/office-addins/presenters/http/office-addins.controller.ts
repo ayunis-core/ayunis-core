@@ -1,37 +1,34 @@
-import { Controller, Get, Header } from '@nestjs/common';
+import { Controller, Get, Param, Res } from '@nestjs/common';
 import { ApiExcludeEndpoint } from '@nestjs/swagger';
-import { RequireFeature } from 'src/common/guards/feature.guard';
+import type { Response } from 'express';
 import { Public } from 'src/common/guards/public.guard';
-import { FeatureFlag } from 'src/config/features.config';
-import { SURFACE_REGISTRY } from 'src/config/surface-registry';
-import { GetExcelManifestUseCase } from 'src/domain/office-addins/application/use-cases/get-excel-manifest/get-excel-manifest.use-case';
-import { GetOutlookManifestUseCase } from 'src/domain/office-addins/application/use-cases/get-outlook-manifest/get-outlook-manifest.use-case';
+import { GetOfficeAddinManifestCommand } from 'src/domain/office-addins/application/use-cases/get-office-addin-manifest/get-office-addin-manifest.command';
+import { GetOfficeAddinManifestUseCase } from 'src/domain/office-addins/application/use-cases/get-office-addin-manifest/get-office-addin-manifest.use-case';
 
 // Downloaded by tenant admins to deploy the add-in, not by the frontend, so
 // it stays out of the OpenAPI spec and the generated client.
 @Controller('office-addins')
 export class OfficeAddinsController {
   constructor(
-    private readonly getExcelManifestUseCase: GetExcelManifestUseCase,
-    private readonly getOutlookManifestUseCase: GetOutlookManifestUseCase,
+    private readonly getOfficeAddinManifestUseCase: GetOfficeAddinManifestUseCase,
   ) {}
 
-  @Public()
-  @RequireFeature(FeatureFlag.ExcelAddin)
-  @ApiExcludeEndpoint()
-  @Get(SURFACE_REGISTRY.excel.manifest.route)
-  @Header('Content-Type', 'application/xml; charset=utf-8')
-  @Header('Cache-Control', 'no-cache')
-  getExcelManifest(): Promise<string> {
-    return this.getExcelManifestUseCase.execute();
-  }
-
+  // Headers are set after rendering: @Header would also label the JSON
+  // 404 of an unknown or disabled surface as XML.
   @Public()
   @ApiExcludeEndpoint()
-  @Get(SURFACE_REGISTRY.outlook.manifest.route)
-  @Header('Content-Type', 'application/xml; charset=utf-8')
-  @Header('Cache-Control', 'no-cache')
-  getOutlookManifest(): Promise<string> {
-    return this.getOutlookManifestUseCase.execute();
+  @Get(':surface/manifest.xml')
+  async getManifest(
+    @Param('surface') surface: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<string> {
+    const manifest = await this.getOfficeAddinManifestUseCase.execute(
+      new GetOfficeAddinManifestCommand({ surface }),
+    );
+    response.set({
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'no-cache',
+    });
+    return manifest;
   }
 }

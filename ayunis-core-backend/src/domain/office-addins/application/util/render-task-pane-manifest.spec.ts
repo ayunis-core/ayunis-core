@@ -1,5 +1,7 @@
+import { OFFICE_ADDIN_MANIFESTS } from './office-addin-manifests';
 import { renderOutlookManifest } from './render-outlook-manifest';
-import { renderExcelManifest } from './render-excel-manifest';
+
+const renderExcelManifest = OFFICE_ADDIN_MANIFESTS.excel;
 
 function addinId(manifest: string): string | undefined {
   return /<Id>([^<]+)<\/Id>/.exec(manifest)?.[1];
@@ -11,7 +13,7 @@ function urls(manifest: string): string[] {
   );
 }
 
-describe('renderExcelManifest', () => {
+describe('renderTaskPaneManifest for Excel', () => {
   it('keeps the Excel add-in id stable and distinct from Outlook', () => {
     const excel = renderExcelManifest('https://app.ayunis.example');
     const outlook = renderOutlookManifest('https://app.ayunis.example');

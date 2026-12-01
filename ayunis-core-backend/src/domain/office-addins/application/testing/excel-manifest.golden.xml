@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+  <Id>a0644ad2-616b-82a4-a8f9-9a7ab4313256</Id>
+  <Version>1.0.1</Version>
+  <ProviderName>Ayunis</ProviderName>
+  <DefaultLocale>de-DE</DefaultLocale>
+  <DisplayName DefaultValue="Ayunis Core für Excel">
+    <Override Locale="en-US" Value="Ayunis Core for Excel"/>
+  </DisplayName>
+  <Description DefaultValue="Ihr KI-Assistent Ayunis Core direkt in Excel.">
+    <Override Locale="en-US" Value="Your Ayunis Core AI assistant, right inside Excel."/>
+  </Description>
+  <IconUrl DefaultValue="https://app.ayunis.example/excel/assets/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://app.ayunis.example/excel/assets/icon-128.png"/>
+  <SupportUrl DefaultValue="https://help.ayunis.com"/>
+  <AppDomains>
+    <AppDomain>https://app.ayunis.example</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="ExcelApi" MinVersion="1.2"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://app.ayunis.example/excel/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.2">
+        <bt:Set Name="ExcelApi"/>
+      </bt:Sets>
+    </Requirements>
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Ayunis.Excel.Group">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Ayunis.Excel.Open">
+                  <Label resid="Button.Label"/>
+                  <Supertip>
+                    <Title resid="Button.Title"/>
+                    <Description resid="Button.Description"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://app.ayunis.example/excel/assets/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://app.ayunis.example/excel/assets/icon-32.png"/>
+        <bt:Image id="Icon.64" DefaultValue="https://app.ayunis.example/excel/assets/icon-64.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://app.ayunis.example/excel/assets/icon-80.png"/>
+        <bt:Image id="Icon.128" DefaultValue="https://app.ayunis.example/excel/assets/icon-128.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://app.ayunis.example/excel/taskpane.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://app.ayunis.example/excel/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Group.Label" DefaultValue="Ayunis Core"/>
+        <bt:String id="Button.Label" DefaultValue="Ayunis Core"/>
+        <bt:String id="Button.Title" DefaultValue="Ayunis Core öffnen">
+          <bt:Override Locale="en-US" Value="Open Ayunis Core"/>
+        </bt:String>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Button.Description" DefaultValue="Öffnet Ayunis Core im Seitenbereich.">
+          <bt:Override Locale="en-US" Value="Opens Ayunis Core in the side pane."/>
+        </bt:String>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

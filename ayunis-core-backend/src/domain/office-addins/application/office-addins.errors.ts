@@ -2,6 +2,7 @@ import type { ErrorMetadata } from 'src/common/errors/base.error';
 import { ApplicationError } from 'src/common/errors/base.error';
 
 export enum OfficeAddinErrorCode {
+  OFFICE_ADDIN_MANIFEST_NOT_FOUND = 'OFFICE_ADDIN_MANIFEST_NOT_FOUND',
   UNEXPECTED_OFFICE_ADDIN_ERROR = 'UNEXPECTED_OFFICE_ADDIN_ERROR',
 }
 
@@ -25,5 +26,15 @@ export class UnexpectedOfficeAddinError extends OfficeAddinError {
       metadata,
     );
     this.cause = error;
+  }
+}
+
+export class OfficeAddinManifestNotFoundError extends OfficeAddinError {
+  constructor() {
+    super(
+      'Office add-in manifest not found',
+      OfficeAddinErrorCode.OFFICE_ADDIN_MANIFEST_NOT_FOUND,
+      404,
+    );
   }
 }

@@ -567,7 +567,7 @@ authorization through the [shared API client](packages/api-client/README.md)
 and uses the [shared chat runtime](packages/chat/README.md).
 
 The [backend surface registry](ayunis-core-backend/src/config/surface-registry.ts)
-defines the manifest route and the HTML documents allowed to load inside Outlook.
+defines the static prefix and the HTML documents allowed to load inside Outlook.
 Each deployment renders its manifest for its `FRONTEND_BASEURL` at this address.
 
 ```text

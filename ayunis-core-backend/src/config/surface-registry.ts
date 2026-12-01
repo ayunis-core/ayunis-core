@@ -30,7 +30,6 @@ export interface SurfaceDefinition {
   readonly featureFlag: FeatureFlag | null;
   readonly framing: SurfaceFraming | null;
   readonly manifest: {
-    readonly route: string;
     readonly taskPane: string;
     readonly events?: string;
     readonly classicEvents?: string;
@@ -153,7 +152,6 @@ export const SURFACE_REGISTRY = {
       ],
     },
     manifest: {
-      route: `${outlookPrefix.slice(1)}/manifest.xml`,
       ...outlookLaunchDocuments,
       classicEvents: 'events-classic.js',
     },
@@ -200,10 +198,7 @@ export const SURFACE_REGISTRY = {
       originsEnvKey: 'EXCEL_ADDIN_FRAME_ORIGINS',
       defaultOrigins: ['https://excel.cloud.microsoft'],
     },
-    manifest: {
-      route: `${excelPrefix.slice(1)}/manifest.xml`,
-      ...excelLaunchDocuments,
-    },
+    manifest: excelLaunchDocuments,
   },
   website: {
     signIn: 'visitor',
@@ -222,6 +217,10 @@ type SurfaceId = keyof Registry;
 
 export type TokenSurfaceId = {
   [Id in SurfaceId]: Registry[Id]['signIn'] extends 'token' ? Id : never;
+}[SurfaceId];
+
+export type ManifestSurfaceId = {
+  [Id in SurfaceId]: Registry[Id]['manifest'] extends null ? never : Id;
 }[SurfaceId];
 
 export const TOKEN_SURFACES = (
