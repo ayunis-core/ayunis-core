@@ -33,6 +33,8 @@ import { Route as onboardingPasswordResetRouteImport } from './routes/(onboardin
 import { Route as onboardingSsoIdentifierRouteImport } from './routes/(onboarding)/sso.$identifier'
 import { Route as onboardingSsoErrorRouteImport } from './routes/(onboarding)/sso.error'
 import { Route as onboardingSsoSuccessRouteImport } from './routes/(onboarding)/sso.success'
+import { Route as onboardingWordHandoffRouteImport } from './routes/(onboarding)/word.handoff'
+import { Route as onboardingWordLoginRouteImport } from './routes/(onboarding)/word.login'
 import { Route as AuthenticatedAcademyIndexRouteImport } from './routes/_authenticated/academy.index'
 import { Route as AuthenticatedAcademyChapterIdRouteImport } from './routes/_authenticated/academy.$chapterId'
 import { Route as AuthenticatedAdminSettingsIndexRouteImport } from './routes/_authenticated/admin-settings.index'
@@ -222,6 +224,16 @@ const onboardingSsoErrorRoute = onboardingSsoErrorRouteImport.update({
 const onboardingSsoSuccessRoute = onboardingSsoSuccessRouteImport.update({
   id: '/(onboarding)/sso/success',
   path: '/sso/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const onboardingWordHandoffRoute = onboardingWordHandoffRouteImport.update({
+  id: '/(onboarding)/word/handoff',
+  path: '/word/handoff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const onboardingWordLoginRoute = onboardingWordLoginRouteImport.update({
+  id: '/(onboarding)/word/login',
+  path: '/word/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAcademyIndexRoute =
@@ -636,6 +648,8 @@ export interface FileRoutesByFullPath {
   '/sso/$identifier': typeof onboardingSsoIdentifierRoute
   '/sso/error': typeof onboardingSsoErrorRoute
   '/sso/success': typeof onboardingSsoSuccessRoute
+  '/word/handoff': typeof onboardingWordHandoffRoute
+  '/word/login': typeof onboardingWordLoginRoute
   '/academy/$chapterId': typeof AuthenticatedAcademyChapterIdRoute
   '/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
@@ -723,6 +737,8 @@ export interface FileRoutesByTo {
   '/sso/$identifier': typeof onboardingSsoIdentifierRoute
   '/sso/error': typeof onboardingSsoErrorRoute
   '/sso/success': typeof onboardingSsoSuccessRoute
+  '/word/handoff': typeof onboardingWordHandoffRoute
+  '/word/login': typeof onboardingWordLoginRoute
   '/academy/$chapterId': typeof AuthenticatedAcademyChapterIdRoute
   '/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
@@ -815,6 +831,8 @@ export interface FileRoutesById {
   '/(onboarding)/sso/$identifier': typeof onboardingSsoIdentifierRoute
   '/(onboarding)/sso/error': typeof onboardingSsoErrorRoute
   '/(onboarding)/sso/success': typeof onboardingSsoSuccessRoute
+  '/(onboarding)/word/handoff': typeof onboardingWordHandoffRoute
+  '/(onboarding)/word/login': typeof onboardingWordLoginRoute
   '/_authenticated/academy/$chapterId': typeof AuthenticatedAcademyChapterIdRoute
   '/_authenticated/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/_authenticated/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
@@ -907,6 +925,8 @@ export interface FileRouteTypes {
     | '/sso/$identifier'
     | '/sso/error'
     | '/sso/success'
+    | '/word/handoff'
+    | '/word/login'
     | '/academy/$chapterId'
     | '/admin-settings/academy'
     | '/admin-settings/anonymization'
@@ -994,6 +1014,8 @@ export interface FileRouteTypes {
     | '/sso/$identifier'
     | '/sso/error'
     | '/sso/success'
+    | '/word/handoff'
+    | '/word/login'
     | '/academy/$chapterId'
     | '/admin-settings/academy'
     | '/admin-settings/anonymization'
@@ -1085,6 +1107,8 @@ export interface FileRouteTypes {
     | '/(onboarding)/sso/$identifier'
     | '/(onboarding)/sso/error'
     | '/(onboarding)/sso/success'
+    | '/(onboarding)/word/handoff'
+    | '/(onboarding)/word/login'
     | '/_authenticated/academy/$chapterId'
     | '/_authenticated/admin-settings/academy'
     | '/_authenticated/admin-settings/anonymization'
@@ -1172,6 +1196,8 @@ export interface RootRouteChildren {
   onboardingSsoIdentifierRoute: typeof onboardingSsoIdentifierRoute
   onboardingSsoErrorRoute: typeof onboardingSsoErrorRoute
   onboardingSsoSuccessRoute: typeof onboardingSsoSuccessRoute
+  onboardingWordHandoffRoute: typeof onboardingWordHandoffRoute
+  onboardingWordLoginRoute: typeof onboardingWordLoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1342,6 +1368,20 @@ declare module '@tanstack/react-router' {
       path: '/sso/success'
       fullPath: '/sso/success'
       preLoaderRoute: typeof onboardingSsoSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(onboarding)/word/handoff': {
+      id: '/(onboarding)/word/handoff'
+      path: '/word/handoff'
+      fullPath: '/word/handoff'
+      preLoaderRoute: typeof onboardingWordHandoffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(onboarding)/word/login': {
+      id: '/(onboarding)/word/login'
+      path: '/word/login'
+      fullPath: '/word/login'
+      preLoaderRoute: typeof onboardingWordLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/academy/': {
@@ -2042,6 +2082,8 @@ const rootRouteChildren: RootRouteChildren = {
   onboardingSsoIdentifierRoute: onboardingSsoIdentifierRoute,
   onboardingSsoErrorRoute: onboardingSsoErrorRoute,
   onboardingSsoSuccessRoute: onboardingSsoSuccessRoute,
+  onboardingWordHandoffRoute: onboardingWordHandoffRoute,
+  onboardingWordLoginRoute: onboardingWordLoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

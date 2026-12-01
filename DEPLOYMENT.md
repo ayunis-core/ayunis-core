@@ -426,6 +426,14 @@ At least one must be configured:
   Excel task pane. Unset allows Excel on the web
   (`https://excel.cloud.microsoft`); setting it replaces that list. The Excel
   manifest and Microsoft 365 deployment are added separately.
+- `FEATURE_WORD_ADDIN_ENABLED`: `true` permits Word session handoff and scoped
+  API access. Off by default and independent of Outlook and Excel. Restart the
+  backend after changing it; rolling back is setting it to `false` and
+  restarting, which leaves existing Word sessions only able to sign out. The
+  Word application and manifest are delivered by the follow-up add-in work.
+- `WORD_ADDIN_FRAME_ORIGINS`: comma-separated origins allowed to frame the Word
+  task pane. Unset allows none until the Word for the web frame chain has been
+  verified; setting it replaces that (empty) default list.
 - `FEATURE_OPARL_ENABLED`: `true` lets super admins add council information
   systems (OParl) whose data is mirrored and synced daily from the API or
   ingestion worker, which then makes outbound requests to those public hosts.

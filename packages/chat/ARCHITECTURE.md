@@ -111,7 +111,8 @@ onboarding, and artifact panels stay in the Web host. Office authentication,
 Office.js, current mail/document context, Reply/Reply All, and client-tool
 executors stay in the Office host. The history request names no surface: the
 backend lists the authenticated session client's chats, and request parameters
-cannot select another surface, so Web, Outlook, and Excel histories do not mix.
+cannot select another surface, so Web, Outlook, Excel, and Word histories do not
+mix.
 Office manifests and task-pane URLs are outside the package contract.
 
 ## Parity baseline

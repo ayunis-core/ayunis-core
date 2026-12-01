@@ -19,7 +19,7 @@ export type {
 const OFFICE_JS_URL =
   'https://officeapis.public.onecdn.static.microsoft/1/office.js';
 
-// Playwright has no Outlook host, so office.js is replaced by the subset of
+// Playwright has no Office host, so office.js is replaced by the subset of
 // the Office API the add-in pages call. messageParent records what the dialog
 // would send; displayDialogAsync hands the test a handle to answer for it.
 // Given a compose item, the mailbox serves it and records every call the
@@ -27,8 +27,8 @@ const OFFICE_JS_URL =
 const officeStub = (
   item: OfficeStubComposeItem | null,
   readItem: OfficeStubReadItem | null,
-  host: 'Outlook' | 'Excel',
-  excelApiSupported: boolean,
+  host: 'Outlook' | 'Excel' | 'Word',
+  officeApiSupported: boolean,
   excelRange: OfficeStubExcelRange | null,
   excelWorksheetNames: string[],
 ) => `(() => {
@@ -432,6 +432,7 @@ const officeStub = (
       officeReadyRequested = true;
       return Promise.resolve({ host: '${host}', platform: 'OfficeOnline' });
     },
+    HostType: { Word: 'Word' },
     context: {
       host: '${host}',
       displayLanguage: 'en-US',
@@ -440,7 +441,8 @@ const officeStub = (
           ('${host}' === 'Outlook' &&
             name === 'Mailbox' &&
             Number(version.split('.')[1] ?? 0) <= 14) ||
-          ('${host}' === 'Excel' && name === 'ExcelApi' && ${excelApiSupported}),
+          ('${host}' === 'Excel' && name === 'ExcelApi' && ${officeApiSupported}) ||
+          ('${host}' === 'Word' && name === 'WordApi' && version === '1.1' && ${officeApiSupported}),
       },
       mailbox,
       ui: {
@@ -472,8 +474,9 @@ export async function stubOfficeHost(
   options: {
     composeItem?: OfficeStubComposeItem;
     readItem?: OfficeStubReadItem;
-    host?: 'Outlook' | 'Excel';
+    host?: 'Outlook' | 'Excel' | 'Word';
     excelApiSupported?: boolean;
+    wordApiSupported?: boolean;
     excelRange?: OfficeStubExcelRange;
     excelWorksheetNames?: string[];
   } = {},
@@ -482,7 +485,9 @@ export async function stubOfficeHost(
     options.composeItem ?? null,
     options.readItem ?? null,
     options.host ?? 'Outlook',
-    options.excelApiSupported ?? true,
+    (options.host === 'Word'
+      ? options.wordApiSupported
+      : options.excelApiSupported) ?? true,
     options.excelRange ?? null,
     options.excelWorksheetNames ?? [],
   );

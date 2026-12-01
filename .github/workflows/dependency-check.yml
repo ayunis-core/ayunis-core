@@ -10,6 +10,7 @@ on:
       - "ayunis-core-frontend/.dependency-cruiser.cjs"
       - "packages/chat/**"
       - "apps/excel/**"
+      - "apps/word/**"
       - ".github/workflows/dependency-check.yml"
       - ".github/actions/setup-node-pnpm/action.yml"
 
@@ -120,6 +121,22 @@ jobs:
     defaults:
       run:
         working-directory: apps/excel
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Run dependency check
+        run: pnpm run deps:check
+
+  word:
+    name: Word host boundaries
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/word
 
     steps:
       - uses: actions/checkout@v7.0.1
