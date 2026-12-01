@@ -176,5 +176,5 @@ export function deleteRow(state: GridState, index: number): GridState {
 
 export function columnHasData(state: GridState, index: number): boolean {
   const key = columnKey(index);
-  return state.rows.some((row) => Boolean(row[key]));
+  return state.rows.some((row) => (row[key] ?? '') !== '');
 }

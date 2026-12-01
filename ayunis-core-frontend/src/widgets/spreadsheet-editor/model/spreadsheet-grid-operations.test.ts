@@ -12,6 +12,7 @@ import {
 import {
   MAX_SPREADSHEET_COLUMNS,
   MAX_SPREADSHEET_ROWS,
+  type GridState,
 } from './spreadsheet-grid-state';
 
 const state = {
@@ -101,17 +102,18 @@ describe('spreadsheet grid operations', () => {
     expect(moveColumn(state, -1, 0)).toBe(state);
   });
 
-  it('columnHasData detects non-empty cells', () => {
-    const sparse = {
-      columns: ['A', 'B'],
+  it('columnHasData detects non-empty cells, including false constants', () => {
+    const sparse: GridState = {
+      columns: ['A', 'B', 'C'],
       rows: [
         { c0: 'x', c1: null },
-        { c0: '', c1: '' },
+        { c0: '', c1: '', c2: false },
       ],
     };
 
     expect(columnHasData(sparse, 0)).toBe(true);
     expect(columnHasData(sparse, 1)).toBe(false);
+    expect(columnHasData(sparse, 2)).toBe(true);
   });
 
   it('deleteRow removes a row and rewrites references below it', () => {

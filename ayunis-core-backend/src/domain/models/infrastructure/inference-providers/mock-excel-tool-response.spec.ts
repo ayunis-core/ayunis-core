@@ -154,10 +154,17 @@ describe('mockExcelToolResponse', () => {
       name: 'create_spreadsheet',
       argumentsDelta: JSON.stringify({
         title: 'Categorized departments',
-        columns: ['Department', 'Total', 'Category'],
+        columns: [
+          'Department',
+          'Total',
+          'Approved',
+          'Text',
+          'Check',
+          'Category',
+        ],
         rows: [
-          ['Planning', 42, 'Administration'],
-          ['Building', 18, 'Operations'],
+          ['Planning', 42, true, 'TRUE', '=C2', 'Administration'],
+          ['Building', 18, false, '01067', '=C3', 'Operations'],
         ],
         source_snapshot_id: 'snapshot-1',
       }),

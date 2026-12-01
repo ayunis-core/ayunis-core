@@ -1,7 +1,7 @@
 import { CreateSpreadsheetTool } from './create-spreadsheet-tool.entity';
 
 describe('CreateSpreadsheetTool', () => {
-  it('accepts string, number, and null spreadsheet cells', () => {
+  it('accepts string, number, Boolean, and null spreadsheet cells', () => {
     const tool = new CreateSpreadsheetTool();
 
     expect(
@@ -11,6 +11,7 @@ describe('CreateSpreadsheetTool', () => {
         rows: [
           ['Rent', 1200],
           ['Notes', null],
+          [true, false],
         ],
       }),
     ).toEqual({
@@ -19,6 +20,7 @@ describe('CreateSpreadsheetTool', () => {
       rows: [
         ['Rent', 1200],
         ['Notes', null],
+        [true, false],
       ],
     });
   });

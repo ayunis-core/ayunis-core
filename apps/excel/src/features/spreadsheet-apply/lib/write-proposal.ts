@@ -60,6 +60,23 @@ export function rangeAddress(
   return `${first}:${last}`;
 }
 
+export function writeCellGrid(
+  range: Pick<Excel.Range, "formulas" | "values">,
+  cells: SpreadsheetCell[][],
+): void {
+  if (!cells.some((row) => row.some((cell) => typeof cell === "boolean"))) {
+    range.formulas = cells;
+    return;
+  }
+  // Use raw values for logical constants. Null entries leave the other cells untouched.
+  range.formulas = cells.map((row) =>
+    row.map((cell) => (typeof cell === "boolean" ? null : cell)),
+  );
+  range.values = cells.map((row) =>
+    row.map((cell) => (typeof cell === "boolean" ? cell : null)),
+  );
+}
+
 async function writeRows(
   context: Excel.RequestContext,
   worksheet: Excel.Worksheet,
@@ -75,8 +92,9 @@ async function writeRows(
       batch.length,
       columns.length,
     );
-    worksheet.getRange(address).formulas = batch.map((row) =>
-      row.map((cell) => safeFormulaCell(cell, target)),
+    writeCellGrid(
+      worksheet.getRange(address),
+      batch.map((row) => row.map((cell) => safeFormulaCell(cell, target))),
     );
     await context.sync();
   }

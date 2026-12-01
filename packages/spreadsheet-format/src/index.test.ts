@@ -26,6 +26,18 @@ describe('parseSpreadsheetContent', () => {
     ).toEqual([['Ayunis']]);
   });
 
+  it('round-trips Boolean constants, Boolean text and Boolean formulas', () => {
+    const grid = {
+      columns: ['Enabled', 'Visible', 'Text', 'Formula'],
+      rows: [[true, false, 'TRUE', '=TRUE()']],
+    };
+    const raw = content(grid);
+
+    expect(parseSpreadsheetContent(raw)).toMatchObject(grid);
+    expect(parseSpreadsheetContentLenient(raw).data).toEqual(grid);
+    expect(JSON.parse(serializeSpreadsheetContent(grid))).toMatchObject(grid);
+  });
+
   it('can require canonical rows for workbook application', () => {
     expect(() =>
       parseSpreadsheetContent(content({ rows: [['Ayunis']] }), {
@@ -55,9 +67,9 @@ describe('parseSpreadsheetContent', () => {
   });
 
   it('rejects invalid cells and oversized formulas', () => {
-    expect(() =>
-      parseSpreadsheetContent(content({ rows: [[true, 2]] })),
-    ).toThrow(SpreadsheetFormatError);
+    expect(() => parseSpreadsheetContent(content({ rows: [[{}, 2]] }))).toThrow(
+      SpreadsheetFormatError,
+    );
     expect(() =>
       parseSpreadsheetContent(
         content({
@@ -71,7 +83,7 @@ describe('parseSpreadsheetContent', () => {
 describe('parseSpreadsheetContentLenient', () => {
   it('normalizes rows and replaces invalid cells for the editor recovery path', () => {
     const result = parseSpreadsheetContentLenient(
-      content({ rows: [['Ayunis'], [true, 'kept', 'ignored']] }),
+      content({ rows: [['Ayunis'], [{}, 'kept', 'ignored']] }),
     );
 
     expect(result).toEqual({

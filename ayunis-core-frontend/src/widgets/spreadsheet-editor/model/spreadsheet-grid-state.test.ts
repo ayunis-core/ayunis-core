@@ -54,6 +54,18 @@ describe('grid state mapping', () => {
     expect(fromGridState(state)).toEqual(data);
   });
 
+  it('preserves Boolean constants and Boolean text when another cell is edited', () => {
+    const state = toGridState({
+      columns: ['Name', 'Active', 'Closed', 'Text'],
+      rows: [['Planning', true, false, 'TRUE']],
+    });
+    state.rows[0].c0 = 'Planning office';
+
+    expect(fromGridState(state).rows).toEqual([
+      ['Planning office', true, false, 'TRUE'],
+    ]);
+  });
+
   it('coerces on the way back only', () => {
     const state = {
       columns: ['A'],

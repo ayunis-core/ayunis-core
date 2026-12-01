@@ -89,7 +89,11 @@ function SpreadsheetPreview({
             <TableRow key={rowIndex}>
               {row.map((cell, columnIndex) => (
                 <TableCell key={columnIndex}>
-                  <span className="block max-w-40 truncate">{cell ?? ""}</span>
+                  <span className="block max-w-40 truncate">
+                    {typeof cell === "boolean"
+                      ? String(cell).toUpperCase()
+                      : cell}
+                  </span>
                 </TableCell>
               ))}
             </TableRow>

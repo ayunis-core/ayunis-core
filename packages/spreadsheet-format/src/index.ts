@@ -3,7 +3,7 @@ export const MAX_SPREADSHEET_COLUMNS = 100;
 export const MAX_SPREADSHEET_ROWS = 5_000;
 export const MAX_SPREADSHEET_FORMULA_LENGTH = 500;
 
-export type SpreadsheetCell = string | number | null;
+export type SpreadsheetCell = string | number | boolean | null;
 
 export interface SpreadsheetGrid {
   columns: string[];
@@ -56,6 +56,7 @@ function isSpreadsheetCell(value: unknown): value is SpreadsheetCell {
   return (
     value === null ||
     typeof value === 'string' ||
+    typeof value === 'boolean' ||
     (typeof value === 'number' && Number.isFinite(value))
   );
 }
@@ -107,7 +108,7 @@ function validateCell(cell: unknown, rowIndex: number): void {
   if (!isSpreadsheetCell(cell)) {
     throw new SpreadsheetFormatError(
       'invalid_cell',
-      `row ${rowIndex} contains an invalid cell; cells must be strings, finite numbers, or null`,
+      `row ${rowIndex} contains an invalid cell; cells must be strings, finite numbers, booleans, or null`,
     );
   }
   if (isFormulaCell(cell) && cell.length > MAX_SPREADSHEET_FORMULA_LENGTH) {

@@ -1,4 +1,7 @@
-import { isFormulaCell } from "@ayunis/spreadsheet-format";
+import {
+  isFormulaCell,
+  type SpreadsheetCell,
+} from "@ayunis/spreadsheet-format";
 import type { ExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 import type { WorkbookSourceSnapshot } from "@/shared/model/workbook-source-snapshot";
 
@@ -15,15 +18,14 @@ type ShapeError = {
   readonly code: "source_unavailable" | "transform_shape_invalid";
 };
 
-type WriteCell = string | number | boolean | null;
 type FormulaArea = Pick<
   Excel.Range,
   "rowIndex" | "columnIndex" | "rowCount" | "columnCount"
 >;
 
 interface CellEdit {
-  readonly write: WriteCell;
-  readonly restore: WriteCell;
+  readonly write: SpreadsheetCell;
+  readonly restore: SpreadsheetCell;
 }
 
 export type SourceTransformPlan =
@@ -81,7 +83,9 @@ function formulaIndexes(
   return indexes;
 }
 
-function isWorkbookScalar(value: unknown): value is WriteCell | undefined {
+function isWorkbookScalar(
+  value: unknown,
+): value is SpreadsheetCell | undefined {
   return (
     value === null ||
     value === undefined ||
@@ -92,9 +96,9 @@ function isWorkbookScalar(value: unknown): value is WriteCell | undefined {
 // Office interprets null as "leave unchanged" and parses unquoted strings as input.
 // eslint-disable-next-line sonarjs/function-return-type
 function encode(
-  value: WriteCell | undefined,
+  value: SpreadsheetCell | undefined,
   formula: boolean,
-): Exclude<WriteCell, null> {
+): Exclude<SpreadsheetCell, null> {
   if (typeof value === "string" && value !== "" && !formula) return `'${value}`;
   return value ?? "";
 }
@@ -102,7 +106,7 @@ function encode(
 function sourceCellEdit(
   input: Readonly<{
     current: unknown;
-    proposed: string | number | null;
+    proposed: SpreadsheetCell;
     currentFormula: boolean;
     proposedFormula: boolean;
     expansion: boolean;
