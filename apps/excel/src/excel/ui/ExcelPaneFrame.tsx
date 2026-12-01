@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { History, LogOut, MessageSquarePlus, Sheet } from "lucide-react";
+import { History, LogOut, MessageSquarePlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@ayunis/ui/components/button";
 import type { PaneView } from "@/excel/lib/use-pane-navigation";
@@ -48,16 +48,7 @@ function PaneHeader(props: FrameProps) {
   ];
   return (
     <header className="flex shrink-0 items-center gap-2 border-b px-3 py-2">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">Ayunis Core</p>
-        <p
-          className="flex items-center gap-1 truncate text-xs text-muted-foreground"
-          data-testid="excel-workbook-target"
-        >
-          <Sheet className="h-3.5 w-3.5" aria-hidden />
-          {t("frame.workbookTarget")}
-        </p>
-      </div>
+      <p className="min-w-0 flex-1 truncate text-sm font-medium">Ayunis Core</p>
       {actions.map((action) => (
         <Button
           key={action.label}

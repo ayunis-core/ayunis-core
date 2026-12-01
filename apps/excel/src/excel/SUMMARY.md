@@ -1,8 +1,8 @@
 # Excel add-in host
 
 `apps/excel` is the thin Excel task-pane host. It owns Office host support,
-screen navigation, the current-workbook target indicator, error framing, and
-the adapter boundary through which later workbook features use Office.js.
+screen navigation, error framing, and the adapter boundary through which
+workbook features use Office.js.
 
 The host creates one `@ayunis/office-addin` runtime with Excel's client, login
 path, refresh-token key, API base URL, and i18n factory. The runtime owns

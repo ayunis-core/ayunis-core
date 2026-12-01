@@ -121,9 +121,6 @@ test('restores an Excel session and renders the package new-chat screen', async 
 
   await expect(page.getByTestId('excel-pane-signed-in')).toBeVisible();
   await expect(page.getByTestId('excel-new-chat')).toBeVisible();
-  await expect(page.getByTestId('excel-workbook-target')).toContainText(
-    'Target: current workbook',
-  );
   await expect(page.getByTestId('chat-input')).toBeVisible();
 
   const chatInput = page.getByTestId('chat-input').getByRole('textbox');

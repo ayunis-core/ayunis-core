@@ -25,7 +25,6 @@
     "newChat": "New chat",
     "history": "History",
     "signOut": "Sign out",
-    "workbookTarget": "Target: current workbook",
     "requestFailed": "The request failed. Try again.",
     "dismiss": "Dismiss",
     "chatUnavailable": "Chat is unavailable for this account."
