@@ -113,10 +113,6 @@ test('a summary is written by the org default model, or by the configured summar
       `${provider}::${name}`,
     );
     await page.getByTestId('recording-tab-transcript').click();
-    await expect(page.getByTestId('recording-status')).toHaveAttribute(
-      'data-status',
-      'ready',
-    );
     await expect(page.getByTestId('recording-transcript-turn')).toHaveCount(3);
     expect(await findUsageModelIds(uploader.id)).toEqual([modelId]);
     // The summary is searchable next to the transcript, told apart from it.

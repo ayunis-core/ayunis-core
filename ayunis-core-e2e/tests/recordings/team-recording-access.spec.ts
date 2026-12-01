@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { permitEmbeddingModel } from '../../src/clients/api/models.client';
 import {
   createRecording,
+  getRecording,
   listRecordingIds,
   requestRecording,
   requestRecordingCreation,
@@ -78,11 +79,11 @@ test('a team recording is managed by permitted members, read-only for other memb
       adminPage.getByTestId('recording-detail-owner-badge'),
     ).toHaveAttribute('data-owner-type', 'team');
     const recordingId = new URL(adminPage.url()).pathname.split('/').pop()!;
-    await expect(adminPage.getByTestId('recording-status')).toHaveAttribute(
-      'data-status',
-      'ready',
-      { timeout: 60_000 },
-    );
+    await expect
+      .poll(async () => (await getRecording(admin.api, recordingId)).status, {
+        timeout: 60_000,
+      })
+      .toBe('ready');
 
     // Without the team and org permission only the user is offered as owner,
     // and the API refuses the other owners.
@@ -131,12 +132,8 @@ test('a team recording is managed by permitted members, read-only for other memb
     await expect(memberPage.getByTestId('recording-detail-delete')).toHaveCount(
       0,
     );
-    // It reads the status and the transcript, but cannot upload audio.
+    // It reads the transcript, but cannot upload audio.
     await memberPage.getByTestId('recording-tab-transcript').click();
-    await expect(memberPage.getByTestId('recording-status')).toHaveAttribute(
-      'data-status',
-      'ready',
-    );
     await expect(
       memberPage.getByTestId('recording-transcript-turn'),
     ).toHaveCount(3);

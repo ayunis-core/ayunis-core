@@ -25,13 +25,13 @@ export function RecordingTabs({
   const audioUpload = useUploadRecordingAudio(recording.id);
 
   return (
-    <Tabs defaultValue="transcript" className="w-full">
+    <Tabs defaultValue="summary" className="w-full">
       <TabsList data-testid="recording-tabs">
-        <TabsTrigger value="transcript" data-testid="recording-tab-transcript">
-          {t('detail.tabs.transcript')}
-        </TabsTrigger>
         <TabsTrigger value="summary" data-testid="recording-tab-summary">
           {t('detail.tabs.summary')}
+        </TabsTrigger>
+        <TabsTrigger value="transcript" data-testid="recording-tab-transcript">
+          {t('detail.tabs.transcript')}
         </TabsTrigger>
         <TabsTrigger
           value="configuration"
@@ -40,15 +40,15 @@ export function RecordingTabs({
           {t('detail.tabs.configuration')}
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="transcript">
-        <RecordingTranscriptCard
+      <TabsContent value="summary">
+        <RecordingSummaryCard
           recording={recording}
           canManage={canManage}
           audioUpload={audioUpload}
         />
       </TabsContent>
-      <TabsContent value="summary">
-        <RecordingSummaryCard
+      <TabsContent value="transcript">
+        <RecordingTranscriptCard
           recording={recording}
           canManage={canManage}
           audioUpload={audioUpload}
