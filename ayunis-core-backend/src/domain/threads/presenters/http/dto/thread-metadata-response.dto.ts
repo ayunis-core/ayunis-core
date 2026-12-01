@@ -6,6 +6,7 @@ import {
   ReleaseNoteThreadOriginResponseDto,
   OnboardingThreadOriginResponseDto,
   FeatureGuideThreadOriginResponseDto,
+  RecordingThreadOriginResponseDto,
   RoutineThreadOriginResponseDto,
   type ThreadOriginResponseDto,
 } from 'src/domain/threads/presenters/http/dto/thread-origin-response.dto';
@@ -21,6 +22,7 @@ import {
   ReleaseNoteThreadOriginResponseDto,
   OnboardingThreadOriginResponseDto,
   FeatureGuideThreadOriginResponseDto,
+  RecordingThreadOriginResponseDto,
 )
 export class ThreadMetadataResponseDto {
   @ApiProperty({
@@ -61,7 +63,7 @@ export class ThreadMetadataResponseDto {
 
   @ApiProperty({
     description:
-      'Why the thread exists: a chat a user started, a routine run, a chat about a notification or a release note, an onboarding chat, or a chat explaining a feature',
+      'Why the thread exists: a chat a user started, a routine run, a chat about a notification, a release note or a recording, an onboarding chat, or a chat explaining a feature',
     oneOf: [
       { $ref: getSchemaPath(ChatThreadOriginResponseDto) },
       { $ref: getSchemaPath(RoutineThreadOriginResponseDto) },
@@ -69,6 +71,7 @@ export class ThreadMetadataResponseDto {
       { $ref: getSchemaPath(ReleaseNoteThreadOriginResponseDto) },
       { $ref: getSchemaPath(OnboardingThreadOriginResponseDto) },
       { $ref: getSchemaPath(FeatureGuideThreadOriginResponseDto) },
+      { $ref: getSchemaPath(RecordingThreadOriginResponseDto) },
     ],
     discriminator: { propertyName: 'kind' },
   })

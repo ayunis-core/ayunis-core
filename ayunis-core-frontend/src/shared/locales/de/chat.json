@@ -395,6 +395,7 @@
     "errorModeUnavailable": "Für diesen Modus ist gerade kein Modell verfügbar. Bitte wählen Sie ein Modell unter „Weitere Modelle“.",
     "fromNotification": "Benachrichtigung",
     "fromReleaseNote": "Produkt-Update",
+    "fromRecording": "Besprechung",
     "outlookDraft": {
       "insert": "In offene Antwort einfügen",
       "replyAll": "Allen antworten",

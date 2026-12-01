@@ -68,6 +68,7 @@
   },
   "detail": {
     "deleteLabel": "Delete",
+    "chatPlaceholder": "What would you like to know about this meeting?",
     "tabs": {
       "transcript": "Transcript",
       "summary": "Summary",

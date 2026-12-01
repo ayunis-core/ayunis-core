@@ -68,6 +68,7 @@
   },
   "detail": {
     "deleteLabel": "Löschen",
+    "chatPlaceholder": "Was möchten Sie zu dieser Besprechung wissen?",
     "tabs": {
       "transcript": "Transkript",
       "summary": "Zusammenfassung",

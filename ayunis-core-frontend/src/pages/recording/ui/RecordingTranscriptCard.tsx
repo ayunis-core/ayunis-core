@@ -37,11 +37,11 @@ export function RecordingTranscriptCard({
   );
 
   return (
-    <Card data-testid="recording-transcript-card">
+    <Card className="min-h-0" data-testid="recording-transcript-card">
       <CardHeader>
         <CardTitle>{t('detail.transcript.title')}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="min-h-0 space-y-4 overflow-y-auto">
         {status === 'uploading' ? (
           <RecordingAudioEmpty
             canManage={canManage}

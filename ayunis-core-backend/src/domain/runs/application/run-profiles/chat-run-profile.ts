@@ -24,6 +24,7 @@ import { AnonymizationExceptionCapability } from 'src/domain/runs/application/ru
 import { ThreadSourcesCapability } from 'src/domain/runs/application/run-capabilities/capabilities/thread-sources.capability';
 import { WorkspaceInstructionsCapability } from 'src/domain/runs/application/run-capabilities/capabilities/workspace-instructions.capability';
 import { ReleaseNoteContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/release-note-context.capability';
+import { RecordingContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/recording-context.capability';
 import { NotificationContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/notification-context.capability';
 import { OnboardingCapability } from 'src/domain/runs/application/run-capabilities/capabilities/onboarding.capability';
 import { FeatureGuideCapability } from 'src/domain/runs/application/run-capabilities/capabilities/feature-guide.capability';
@@ -70,6 +71,7 @@ export class ChatRunProfile implements RunProfile {
     private readonly oparl: OparlCapability,
     private readonly notificationContext: NotificationContextCapability,
     private readonly releaseNoteContext: ReleaseNoteContextCapability,
+    private readonly recordingContext: RecordingContextCapability,
     private readonly onboarding: OnboardingCapability,
     private readonly featureGuide: FeatureGuideCapability,
     private readonly workspaceInstructions: WorkspaceInstructionsCapability,

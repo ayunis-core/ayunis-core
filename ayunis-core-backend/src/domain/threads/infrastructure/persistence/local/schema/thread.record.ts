@@ -20,6 +20,7 @@ import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/sche
 import { WorkspaceRecord } from 'src/domain/workspaces/infrastructure/persistence/local/schema/workspace.record';
 import { ReleaseNoteRecord } from 'src/domain/release-notes/infrastructure/persistence/local/schema/release-note.record';
 import { RoutineRecord } from 'src/domain/routines/infrastructure/persistence/local/schema/routine.record';
+import { RecordingRecord } from 'src/domain/recordings/infrastructure/persistence/local/schema/recording.record';
 import { NotificationRecord } from 'src/domain/notifications/infrastructure/persistence/local/schema/notification.record';
 import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
 import { OnboardingStage } from 'src/iam/onboarding/domain/value-objects/onboarding-stage.enum';
@@ -32,6 +33,7 @@ import type { SessionClient } from 'src/iam/sessions/domain/value-objects/sessio
 @Check(`"routineId" IS NULL OR "origin" = 'routine'`)
 @Check(`"sourceNotificationId" IS NULL OR "origin" = 'notification'`)
 @Check(`"sourceReleaseNoteId" IS NULL OR "origin" = 'release_note'`)
+@Check(`"sourceRecordingId" IS NULL OR "origin" = 'recording'`)
 @Check(`("onboardingStage" IS NOT NULL) = ("origin" = 'onboarding')`)
 @Check(`("guideFeature" IS NOT NULL) = ("origin" = 'feature_guide')`)
 export class ThreadRecord extends BaseRecord {
@@ -126,6 +128,18 @@ export class ThreadRecord extends BaseRecord {
   @ManyToOne(() => ReleaseNoteRecord, { onDelete: 'SET NULL' })
   @JoinColumn({ name: 'sourceReleaseNoteId' })
   sourceReleaseNote?: ReleaseNoteRecord;
+
+  /**
+   * The recording this chat was started about. Deleting the recording keeps
+   * the chat; only the link goes.
+   */
+  @Column({ type: 'varchar', nullable: true })
+  @Index()
+  sourceRecordingId: UUID | null;
+
+  @ManyToOne(() => RecordingRecord, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'sourceRecordingId' })
+  sourceRecording?: RecordingRecord;
 
   /**
    * The token client the chat was started from. A varchar, not an enum, so a

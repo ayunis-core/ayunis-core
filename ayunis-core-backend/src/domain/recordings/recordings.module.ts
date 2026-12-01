@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ContextModule } from 'src/common/context/context.module';
 import { TokenCounterModule } from 'src/common/token-counter/token-counter.module';
@@ -33,6 +33,7 @@ import { CreateRecordingUseCase } from './application/use-cases/create-recording
 import { DeleteRecordingUseCase } from './application/use-cases/delete-recording/delete-recording.use-case';
 import { FindRecordingUseCase } from './application/use-cases/find-recording/find-recording.use-case';
 import { FindCitedRecordingUseCase } from './application/use-cases/find-cited-recording/find-cited-recording.use-case';
+import { GetRecordingChatContextUseCase } from './application/use-cases/get-recording-chat-context/get-recording-chat-context.use-case';
 import { SearchRecordingsUseCase } from './application/use-cases/search-recordings/search-recordings.use-case';
 import { ListRecordingsUseCase } from './application/use-cases/list-recordings/list-recordings.use-case';
 import { RenameRecordingUseCase } from './application/use-cases/rename-recording/rename-recording.use-case';
@@ -52,7 +53,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     RecordingSummaryQueueModule,
     SourcesModule,
     IndexersModule,
-    ModelsModule,
+    forwardRef(() => ModelsModule), // Recordings → Models → Threads → Recordings (circular)
     QuotasModule,
     UsageModule,
     TokenCounterModule,
@@ -83,6 +84,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     GetRecordingSummaryUseCase,
     SearchRecordingsUseCase,
     FindCitedRecordingUseCase,
+    GetRecordingChatContextUseCase,
     RecordingSummaryConsumer,
     RecordingDtoMapper,
     RecordingsUserDeletionRequestedListener,
@@ -95,6 +97,10 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     RecordingUploadsController,
     RecordingSummaryController,
   ],
-  exports: [SearchRecordingsUseCase, FindCitedRecordingUseCase],
+  exports: [
+    SearchRecordingsUseCase,
+    FindCitedRecordingUseCase,
+    GetRecordingChatContextUseCase,
+  ],
 })
 export class RecordingsModule {}

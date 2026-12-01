@@ -40,6 +40,19 @@ describe('CreateThreadDto origin', () => {
     ).toEqual(['origin']);
   });
 
+  it('accepts a chat about a recording and rejects one without a valid recording id', async () => {
+    expect(
+      await errorsFor({
+        origin: { kind: 'recording', recordingId: RELEASE_NOTE_ID },
+      }),
+    ).toEqual([]);
+    expect(
+      await errorsFor({
+        origin: { kind: 'recording', recordingId: 'not-a-uuid' },
+      }),
+    ).toEqual(['origin']);
+  });
+
   it.each(['profile', 'first_skill'])(
     'accepts an onboarding chat for the %s stage',
     async (stage) => {

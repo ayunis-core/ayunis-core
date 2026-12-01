@@ -11,6 +11,7 @@ import { BackfillReleaseNoteThreadOrigin1795122030542 } from 'src/db/migrations/
 import { CheckReleaseNoteThreadOrigin1795122030543 } from 'src/db/migrations/1795122030543-CheckReleaseNoteThreadOrigin';
 import { AddOnboardingOriginToThreads1795162997413 } from 'src/db/migrations/1795162997413-AddOnboardingOriginToThreads';
 import { AddFeatureGuideOriginToThreads1795247743188 } from 'src/db/migrations/1795247743188-AddFeatureGuideOriginToThreads';
+import { AddRecordingOriginToThreads1796152539361 } from 'src/db/migrations/1796152539361-AddRecordingOriginToThreads';
 
 const migrations: MigrationInterface[] = [
   new AddOriginToThreads1795121973900(),
@@ -21,6 +22,7 @@ const migrations: MigrationInterface[] = [
   new CheckReleaseNoteThreadOrigin1795122030543(),
   new AddOnboardingOriginToThreads1795162997413(),
   new AddFeatureGuideOriginToThreads1795247743188(),
+  new AddRecordingOriginToThreads1796152539361(),
 ];
 const liveRoutine = randomUUID();
 const deletedRoutine = randomUUID();
@@ -28,6 +30,7 @@ const liveNotification = randomUUID();
 const deletedNotification = randomUUID();
 const liveReleaseNote = randomUUID();
 const deletedReleaseNote = randomUUID();
+const liveRecording = randomUUID();
 const userId = randomUUID();
 
 interface ThreadRow {
@@ -39,6 +42,7 @@ interface ThreadRow {
   sourceReleaseNoteId: string | null;
   onboardingStage?: string | null;
   guideFeature?: string | null;
+  sourceRecordingId?: string | null;
 }
 
 describe('thread origin migrations', () => {
@@ -90,6 +94,7 @@ describe('thread origin migrations', () => {
     await runner.query('CREATE TABLE routines (id varchar PRIMARY KEY)');
     await runner.query('CREATE TABLE notifications (id varchar PRIMARY KEY)');
     await runner.query('CREATE TABLE release_notes (id varchar PRIMARY KEY)');
+    await runner.query('CREATE TABLE recordings (id varchar PRIMARY KEY)');
     await runner.query(
       `CREATE TYPE threads_type_enum AS ENUM('chat', 'routine')`,
     );
@@ -115,6 +120,7 @@ describe('thread origin migrations', () => {
       liveReleaseNote,
       deletedReleaseNote,
     ]);
+    await runner.query('INSERT INTO recordings VALUES ($1)', [liveRecording]);
   }
 
   async function insertThread(
@@ -478,7 +484,7 @@ describe('thread origin migrations', () => {
       onboardingStage: 'profile',
     });
 
-    for (const migration of migrations.slice(-2).reverse()) {
+    for (const migration of migrations.slice(-3).reverse()) {
       await migration.down(runner);
     }
 
@@ -590,7 +596,9 @@ describe('thread origin migrations', () => {
       onboardingStage: 'profile',
     });
 
-    await migrations.at(-1)!.down(runner);
+    for (const migration of migrations.slice(-2).reverse()) {
+      await migration.down(runner);
+    }
 
     expect(
       await runner.query(
@@ -603,6 +611,57 @@ describe('thread origin migrations', () => {
     expect(
       await errorCodeOf(() =>
         insertThread('chat-with-stage', { onboardingStage: 'profile' }),
+      ),
+    ).toBe('23514');
+  });
+
+  it('rejects a recording link on a thread of another origin, with 23514, and keeps the origin when the recording is deleted', async () => {
+    await up();
+
+    expect(
+      await errorCodeOf(() =>
+        insertThread('chat-with-recording', {
+          sourceRecordingId: liveRecording,
+        }),
+      ),
+    ).toBe('23514');
+    await insertThread('recording', {
+      origin: 'recording',
+      sourceRecordingId: liveRecording,
+    });
+    await runner.query('DELETE FROM recordings WHERE id = $1', [liveRecording]);
+
+    expect(
+      await runner.query(
+        'SELECT id, origin, "sourceRecordingId" FROM threads ORDER BY id',
+      ),
+    ).toEqual([
+      { id: 'recording', origin: 'recording', sourceRecordingId: null },
+    ]);
+  });
+
+  it('turns recording chats into plain chats and keeps the other origins and their checks when the recording origin is rolled back', async () => {
+    await up();
+    await insertThread('recording', {
+      origin: 'recording',
+      sourceRecordingId: liveRecording,
+    });
+    await insertThread('feature-guide', {
+      origin: 'feature_guide',
+      guideFeature: 'routines',
+    });
+
+    await migrations.at(-1)!.down(runner);
+
+    expect(
+      await runner.query('SELECT id, origin FROM threads ORDER BY id'),
+    ).toEqual([
+      { id: 'feature-guide', origin: 'feature_guide' },
+      { id: 'recording', origin: 'chat' },
+    ]);
+    expect(
+      await errorCodeOf(() =>
+        insertThread('chat-with-feature', { guideFeature: 'skills' }),
       ),
     ).toBe('23514');
   });

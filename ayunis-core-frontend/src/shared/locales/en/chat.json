@@ -395,6 +395,7 @@
     "errorModeUnavailable": "No model is currently available for this mode. Please choose a model under \"More models\".",
     "fromNotification": "Notification",
     "fromReleaseNote": "Product update",
+    "fromRecording": "Meeting",
     "outlookDraft": {
       "insert": "Insert into open reply",
       "replyAll": "Reply all",

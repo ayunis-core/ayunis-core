@@ -92,6 +92,8 @@ export class ThreadMapper {
       origin.kind === ThreadOriginKind.RELEASE_NOTE
         ? origin.releaseNoteId
         : null;
+    record.sourceRecordingId =
+      origin.kind === ThreadOriginKind.RECORDING ? origin.recordingId : null;
     record.onboardingStage =
       origin.kind === ThreadOriginKind.ONBOARDING ? origin.stage : null;
     record.guideFeature =
@@ -125,6 +127,11 @@ export class ThreadMapper {
           kind: ThreadOriginKind.FEATURE_GUIDE,
           // The check constraint guarantees a feature on every feature-guide thread.
           feature: record.guideFeature as GuideFeature,
+        };
+      case ThreadOriginKind.RECORDING:
+        return {
+          kind: ThreadOriginKind.RECORDING,
+          recordingId: record.sourceRecordingId,
         };
     }
   }

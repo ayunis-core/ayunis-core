@@ -29,6 +29,8 @@ import {
 import { FindNotificationUseCase } from 'src/domain/notifications/application/use-cases/find-notification/find-notification.use-case';
 import { NotificationNotFoundError } from 'src/domain/notifications/application/notifications.errors';
 import { aNotification } from 'src/domain/notifications/application/testing/notification.fixtures';
+import { FindCitedRecordingUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.use-case';
+import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import { FindReleaseNoteUseCase } from 'src/domain/release-notes/application/use-cases/find-release-note/find-release-note.use-case';
 import { ReleaseNoteNotFoundError } from 'src/domain/release-notes/application/release-notes.errors';
 import { TEST_RELEASE_NOTE_ID } from 'src/domain/release-notes/application/testing/release-note.fixtures';
@@ -52,6 +54,7 @@ describe('CreateThreadUseCase', () => {
   const resolveModelModes = { execute: jest.fn() };
   const findNotification = { execute: jest.fn() };
   const findReleaseNote = { execute: jest.fn() };
+  const findCitedRecording = { execute: jest.fn() };
   const getMcpIntegrationsByIds = { execute: jest.fn() };
   const findAccessibleKnowledgeBases = { execute: jest.fn() };
 
@@ -96,6 +99,7 @@ describe('CreateThreadUseCase', () => {
         },
         { provide: FindNotificationUseCase, useValue: findNotification },
         { provide: FindReleaseNoteUseCase, useValue: findReleaseNote },
+        { provide: FindCitedRecordingUseCase, useValue: findCitedRecording },
         {
           provide: GetMcpIntegrationsByIdsUseCase,
           useValue: getMcpIntegrationsByIds,
@@ -644,6 +648,48 @@ describe('CreateThreadUseCase', () => {
           }),
         ),
       ).rejects.toThrow(ReleaseNoteNotFoundError);
+      expect(threadsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it("checks a recording the chat is about within the chat's workspace", async () => {
+      const recordingId = '77777777-7777-4777-8777-777777777777' as UUID;
+      const workspaceId = '88888888-8888-4888-8888-888888888888' as UUID;
+      findCitedRecording.execute.mockResolvedValue({});
+
+      const thread = await useCase.execute(
+        new CreateThreadCommand({
+          modelId: mockModelId,
+          workspaceId,
+          origin: { kind: ThreadOriginKind.RECORDING, recordingId },
+        }),
+      );
+
+      expect(findCitedRecording.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ recordingId, workspaceId }),
+      );
+      expect(thread.origin).toEqual({
+        kind: ThreadOriginKind.RECORDING,
+        recordingId,
+      });
+    });
+
+    it('refuses a recording the user cannot read without creating a thread', async () => {
+      const recordingId = '77777777-7777-4777-8777-777777777777' as UUID;
+      findCitedRecording.execute.mockRejectedValue(
+        new RecordingNotFoundError(recordingId),
+      );
+
+      await expect(
+        useCase.execute(
+          new CreateThreadCommand({
+            modelId: mockModelId,
+            origin: { kind: ThreadOriginKind.RECORDING, recordingId },
+          }),
+        ),
+      ).rejects.toThrow(RecordingNotFoundError);
+      expect(findCitedRecording.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ recordingId, workspaceId: null }),
+      );
       expect(threadsRepository.create).not.toHaveBeenCalled();
     });
   });

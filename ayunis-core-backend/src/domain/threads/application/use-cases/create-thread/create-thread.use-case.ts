@@ -25,6 +25,8 @@ import { FindNotificationUseCase } from 'src/domain/notifications/application/us
 import { FindNotificationQuery } from 'src/domain/notifications/application/use-cases/find-notification/find-notification.query';
 import { FindReleaseNoteUseCase } from 'src/domain/release-notes/application/use-cases/find-release-note/find-release-note.use-case';
 import { FindReleaseNoteQuery } from 'src/domain/release-notes/application/use-cases/find-release-note/find-release-note.query';
+import { FindCitedRecordingUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.use-case';
+import { FindCitedRecordingQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.query';
 import { GetMcpIntegrationsByIdsUseCase } from 'src/domain/mcp/application/use-cases/get-mcp-integrations-by-ids/get-mcp-integrations-by-ids.use-case';
 import { GetMcpIntegrationsByIdsQuery } from 'src/domain/mcp/application/use-cases/get-mcp-integrations-by-ids/get-mcp-integrations-by-ids.query';
 import { McpIntegrationNotFoundError } from 'src/domain/mcp/application/mcp.errors';
@@ -45,6 +47,7 @@ export class CreateThreadUseCase {
     private readonly workspaceReadAccess: AssertWorkspaceReadAccessUseCase,
     private readonly findNotificationUseCase: FindNotificationUseCase,
     private readonly findReleaseNoteUseCase: FindReleaseNoteUseCase,
+    private readonly findCitedRecordingUseCase: FindCitedRecordingUseCase,
     private readonly getMcpIntegrationsByIdsUseCase: GetMcpIntegrationsByIdsUseCase,
     private readonly findAccessibleKnowledgeBasesByIdsUseCase: FindAccessibleKnowledgeBasesByIdsUseCase,
   ) {}
@@ -105,6 +108,7 @@ export class CreateThreadUseCase {
       });
     }
     await this.assertOriginReadable(command.origin);
+    await this.assertRecordingReadable(command.origin, command.workspaceId);
     return {
       mcpIntegrationIds: await this.findMcpIntegrations(
         command.mcpIntegrationIds ?? [],
@@ -167,6 +171,19 @@ export class CreateThreadUseCase {
         new FindReleaseNoteQuery(origin.releaseNoteId),
       );
     }
+  }
+
+  /** Throws RecordingNotFoundError unless the chat could cite the recording. */
+  private async assertRecordingReadable(
+    origin: ThreadOrigin | undefined,
+    workspaceId: UUID | undefined,
+  ): Promise<void> {
+    if (origin?.kind !== ThreadOriginKind.RECORDING || !origin.recordingId) {
+      return;
+    }
+    await this.findCitedRecordingUseCase.execute(
+      new FindCitedRecordingQuery(origin.recordingId, workspaceId ?? null),
+    );
   }
 
   private async resolveModel(

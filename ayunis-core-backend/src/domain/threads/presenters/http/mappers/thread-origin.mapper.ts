@@ -22,6 +22,8 @@ export function toThreadOriginDto(
       return { kind: origin.kind, stage: origin.stage };
     case ThreadOriginKind.FEATURE_GUIDE:
       return { kind: origin.kind, feature: origin.feature };
+    case ThreadOriginKind.RECORDING:
+      return { kind: origin.kind, recordingId: origin.recordingId };
   }
 }
 
@@ -43,5 +45,7 @@ export function toCreateThreadOrigin(
       return { kind: origin.kind, stage: origin.stage };
     case ThreadOriginKind.FEATURE_GUIDE:
       return { kind: origin.kind, feature: origin.feature };
+    case ThreadOriginKind.RECORDING:
+      return { kind: origin.kind, recordingId: origin.recordingId };
   }
 }
