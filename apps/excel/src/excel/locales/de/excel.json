@@ -98,6 +98,7 @@
       "error": {
         "changed": "Das Ziel hat sich seit der Vorschau geändert. Prüfen Sie die Vorschau des Quellbereichs erneut, bevor Sie die Umwandlung anwenden.",
         "expansionOccupied": "Zellen rechts neben der Quelle sind nicht leer. Leeren Sie den angezeigten Erweiterungsbereich oder bitten Sie Core um eine Umwandlung mit gleicher Breite.",
+        "spill": "Der Quellbereich enthält einen Überlaufbereich eines dynamischen Arrays. Eine Aktualisierung könnte berechnete Zellen außerhalb der Vorschau ändern, daher wurden keine Zellen geändert. Wandeln Sie den Überlauf in Werte um oder bitten Sie Core, einen Bereich ohne Überlauf umzuwandeln.",
         "unsafe": "Die Quelle enthält verbundene Zellen oder überschneidet sich mit einer nicht unterstützten Excel-Tabelle. Wählen Sie einen einfachen sichtbaren Bereich und bitten Sie Core erneut um die Umwandlung.",
         "unavailable": "Excel konnte den ursprünglichen Quellbereich nicht prüfen. Bitten Sie Core, ihn erneut zu lesen und umzuwandeln.",
         "unsupported": "Dieser Excel-Client kann den Quellbereich nicht sicher prüfen. Öffnen Sie die Arbeitsmappe in einem aktuellen Excel-für-Microsoft-365-Client und versuchen Sie es erneut."

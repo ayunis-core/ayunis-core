@@ -53,6 +53,7 @@ export type SpreadsheetApplyErrorCode =
   | "target_filtered"
   | "target_occupied"
   | "target_protected"
+  | "target_spill"
   | "target_unavailable"
   | "target_unsafe"
   | "target_unsupported"
