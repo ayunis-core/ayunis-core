@@ -40,6 +40,14 @@ export {
 } from '#/shared/model/client-tools.ts';
 export { useContentScrollHeader } from '#/shared/lib/use-content-scroll-header.ts';
 export { Conversation } from '#/screens/conversation/index.ts';
+export {
+  CompactChat,
+  type CompactChatFrameProps,
+  type CompactChatNavigation,
+  type CompactChatProps,
+  type CompactChatSession,
+  type CompactChatView,
+} from '#/compact-chat/index.ts';
 export type {
   ChatThreadSnapshot,
   ConversationProps,

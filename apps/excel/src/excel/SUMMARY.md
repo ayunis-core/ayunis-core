@@ -1,7 +1,7 @@
 # Excel add-in host
 
 `apps/excel` is the thin Excel task-pane host. It owns Office host support,
-screen navigation, error framing, and the adapter boundary through which
+the pane frame, and the adapter boundary through which
 workbook features use Office.js.
 
 The host creates one `@ayunis/office-addin` runtime with Excel's client, login
@@ -9,7 +9,9 @@ path, refresh-token key, API base URL, and i18n factory. The runtime owns
 session creation, shared API transport configuration, Office.js readiness,
 dialog sign-in, bearer-session restore/refresh/sign-out, and display-language
 synchronization. Its signed-in child remains the Excel application boundary
-and gives `@ayunis/chat` one narrow `ChatConfig`. The package owns all three
+and gives `@ayunis/chat` a session, content and frame through `CompactChat`.
+The shared pane owns the session cache, drafts, navigation and cleanup,
+including the host's snapshot cleanup callback. The package owns all three
 chat screens (`NewChat`, `Conversation`, and `History`), their data access,
 composer, timeline, attachments, citations, speech controls, run lifecycle,
 and presentation. Excel supplies its time-aware workbook greetings, approved

@@ -1,16 +1,16 @@
-import type { ReactNode } from 'react';
-import type { MeResponseDto } from '@ayunis/api-client/schemas';
 import { useTranslation } from 'react-i18next';
-import { OfficeAddinAuthShell } from '@ayunis/office-addin/auth-shell';
+import {
+  OfficeAddinAuthShell,
+  type RenderOfficeAddinSession,
+} from '@ayunis/office-addin/auth-shell';
 import type { OfficeAddinRuntime } from '@ayunis/office-addin/runtime';
-import type { OfficeAddinSession } from '@ayunis/office-addin/session';
 
 export function TaskPane({
   runtime,
   children,
 }: Readonly<{
   runtime: OfficeAddinRuntime;
-  children: (user: MeResponseDto, session: OfficeAddinSession) => ReactNode;
+  children: RenderOfficeAddinSession;
 }>) {
   const { t } = useTranslation();
   return (

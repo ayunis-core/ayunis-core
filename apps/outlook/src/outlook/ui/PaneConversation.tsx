@@ -1,23 +1,19 @@
 import { useState } from 'react';
-import {
-  Conversation,
-  type ChatConfig,
-  type ChatThreadState,
+import type {
+  ChatThreadState,
+  CompactChatFrameProps,
 } from '@ayunis/chat/surface';
-import type { ChatRunLifecycle } from '@ayunis/chat/runs';
+import type {
+  OutlookToolDependencies,
+  OutlookToolOutcome,
+} from '@/features/outlook-tools';
 import { OutlookToolBridgeContext } from '@/outlook/model/outlook-tool-bridge';
-import { usePaneThreadActions } from '@/outlook/lib/use-pane-chat-data';
 import { useStandaloneOutlookTools } from '@/outlook/lib/use-standalone-outlook-tools';
 
-type PaneChatConfig = Omit<ChatConfig, 'clientTools' | 'events'> & {
-  readonly events: Omit<ChatConfig['events'], 'onRunSettled' | 'onThreadState'>;
-};
-
-interface PaneConversationProps {
-  readonly threadId: string;
-  readonly config: PaneChatConfig;
-  readonly lifecycle: ChatRunLifecycle;
-}
+export type OutlookChatFrameProps = CompactChatFrameProps<
+  OutlookToolDependencies,
+  OutlookToolOutcome
+>;
 
 const NO_STATE: Pick<ChatThreadState, 'messages' | 'piiMasks'> = {
   messages: [],
@@ -26,11 +22,12 @@ const NO_STATE: Pick<ChatThreadState, 'messages' | 'piiMasks'> = {
 
 export function PaneConversation({
   threadId,
-  config,
-  lifecycle,
-}: PaneConversationProps) {
+  renderScreen,
+}: Readonly<{
+  threadId: string;
+  renderScreen: OutlookChatFrameProps['renderScreen'];
+}>) {
   const [threadState, setThreadState] = useState<ChatThreadState>();
-  const { refreshRun } = usePaneThreadActions();
   const current = threadState?.id === threadId ? threadState : NO_STATE;
   const { bridge, dispatch } = useStandaloneOutlookTools({
     threadId,
@@ -40,19 +37,10 @@ export function PaneConversation({
 
   return (
     <OutlookToolBridgeContext.Provider value={bridge}>
-      <Conversation
-        threadId={threadId}
-        config={{
-          ...config,
-          clientTools: dispatch,
-          events: {
-            ...config.events,
-            onRunSettled: refreshRun,
-            onThreadState: setThreadState,
-          },
-        }}
-        lifecycle={lifecycle}
-      />
+      {renderScreen({
+        clientTools: dispatch,
+        events: { onThreadState: setThreadState },
+      })}
     </OutlookToolBridgeContext.Provider>
   );
 }

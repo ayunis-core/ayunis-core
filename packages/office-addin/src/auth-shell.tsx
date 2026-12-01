@@ -6,6 +6,7 @@ import { useOfficeAddinAuth, type OfficeAddinPaneError } from './auth';
 import type { OfficeAddinSession } from './session';
 import type { OfficeAddinRuntime } from './runtime';
 import type { OfficeSignInOptions } from './sign-in-dialog';
+import { officeAddinSessionKey } from './session';
 
 export type OfficeAddinAuthCopy = {
   loading: string;
@@ -17,6 +18,12 @@ export type OfficeAddinAuthCopy = {
   errors: Record<OfficeAddinPaneError, string>;
 };
 
+export type RenderOfficeAddinSession = (
+  user: MeResponseDto,
+  session: OfficeAddinSession,
+  sessionKey: string,
+) => ReactNode;
+
 export function OfficeAddinAuthShell({
   runtime,
   copy,
@@ -26,7 +33,7 @@ export function OfficeAddinAuthShell({
   runtime: OfficeAddinRuntime;
   copy: OfficeAddinAuthCopy;
   testIdPrefix: string;
-  children: (user: MeResponseDto, session: OfficeAddinSession) => ReactNode;
+  children: RenderOfficeAddinSession;
 }>) {
   const { state, signIn } = useOfficeAddinAuth(
     runtime.session,
@@ -34,9 +41,14 @@ export function OfficeAddinAuthShell({
     runtime.openSignInDialog,
   );
   if (state.status === 'signedIn') {
+    const key = officeAddinSessionKey(state.user, runtime.session);
     return (
-      <div className="h-full" data-testid={`${testIdPrefix}-signed-in`}>
-        {children(state.user, runtime.session)}
+      <div
+        key={key}
+        className="h-full"
+        data-testid={`${testIdPrefix}-signed-in`}
+      >
+        {children(state.user, runtime.session, key)}
       </div>
     );
   }

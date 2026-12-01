@@ -10,6 +10,7 @@
     "./greeting": "./src/greeting.ts",
     "./language": "./src/language.ts",
     "./microphone": "./src/microphone.ts",
+    "./mount": "./src/mount.tsx",
     "./office": "./src/office.ts",
     "./runtime": "./src/runtime.ts",
     "./session": "./src/session.ts",
@@ -31,7 +32,8 @@
   "peerDependencies": {
     "i18next": "^26.4.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-i18next": "^15.5.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -49,6 +51,7 @@
     "jsdom": "^29.1.1",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-i18next": "^15.5.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.68.0",
     "vitest": "^4.1.11"

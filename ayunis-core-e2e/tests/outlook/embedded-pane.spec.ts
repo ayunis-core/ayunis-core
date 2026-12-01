@@ -2,6 +2,7 @@ import { stubOfficeHost } from "../../src/clients/office-host-stub";
 import { expect, test } from "../../src/fixtures/outlook";
 import { sendMessage } from "../../src/flows/chat.flow";
 import { getEffectiveDefaultModel } from "../../src/clients/api/models.client";
+import type { GetThreadResponseDto } from "../../src/clients/generated/ayunisCoreAPI.schemas";
 import {
   openSignedInPane,
   storedRefreshToken,
@@ -108,16 +109,24 @@ test("can reach Outlook chats on an older history page", async ({ page }) => {
 });
 
 test("can retry a saved Outlook chat that fails to load", async ({ page }) => {
+  const created = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/threads" &&
+      response.ok(),
+  );
   await sendMessage(page, "E2E conversation to load again");
+  const response = await created;
+  const { id } = (await response.json()) as GetThreadResponseDto;
   await expect(page.getByTestId("assistant-message").last()).toBeVisible();
   await page.reload();
   await page.getByTestId("embedded-history").click();
   await page.route(
-    "**/api/threads/*",
+    `**/api/threads/${id}`,
     (route) => route.fulfill({ status: 503 }),
     { times: 1 },
   );
-  await page.getByTestId("chat-card").click();
+  await page.getByRole("link").and(page.locator(`[href="#chat-${id}"]`)).click();
   await page.getByTestId("chat-thread-retry").click();
   await expect(page.getByTestId("assistant-message").last()).toBeVisible();
 });
