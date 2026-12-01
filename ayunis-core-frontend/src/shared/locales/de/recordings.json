@@ -123,6 +123,11 @@
     },
     "transcript": {
       "title": "Transkript",
+      "search": {
+        "placeholder": "Im Transkript suchen...",
+        "previous": "Vorheriger Treffer",
+        "next": "Nächster Treffer"
+      },
       "transcribing": "Das Audio wird transkribiert. Das kann einige Minuten dauern.",
       "speaker": "Sprecher {{number}}",
       "unknownSpeaker": "Unbekannter Sprecher",
