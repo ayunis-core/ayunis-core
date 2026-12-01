@@ -1,5 +1,38 @@
 # Changelog
 
+## [2.90.0](https://github.com/ayunis-core/ayunis-core/compare/v2.89.0...v2.90.0) (2026-12-01)
+
+
+### Features
+
+* **knowledge-bases:** keep websites in sync as knowledge base sources (AYC-2037) ([#2501](https://github.com/ayunis-core/ayunis-core/issues/2501)) ([132236c](https://github.com/ayunis-core/ayunis-core/commit/132236c543d44348771fa00c4780e1710ccb65d7))
+* **recordings:** chat about a meeting from its detail page (AYC-2194) ([#2654](https://github.com/ayunis-core/ayunis-core/issues/2654)) ([6fd8fd4](https://github.com/ayunis-core/ayunis-core/commit/6fd8fd4367f9392165d09b136315223b1a7d9407))
+* **recordings:** download and copy a meeting's summary (AYC-2194) ([#2658](https://github.com/ayunis-core/ayunis-core/issues/2658)) ([73aef0e](https://github.com/ayunis-core/ayunis-core/commit/73aef0e385709630b06bedcc863efa8ce18c9199))
+* **recordings:** edit a meeting's summary (AYC-2194) ([#2657](https://github.com/ayunis-core/ayunis-core/issues/2657)) ([18d7f55](https://github.com/ayunis-core/ayunis-core/commit/18d7f551b4e494ded12178b9232087cdc7232786))
+* **recordings:** open meeting detail on the summary tab (AYC-2194) ([#2652](https://github.com/ayunis-core/ayunis-core/issues/2652)) ([18b936f](https://github.com/ayunis-core/ayunis-core/commit/18b936fddbb697857234161f1c6a5bdf9e09ba4a))
+* **recordings:** search the transcript of a meeting (AYC-2194) ([#2656](https://github.com/ayunis-core/ayunis-core/issues/2656)) ([90cb2b5](https://github.com/ayunis-core/ayunis-core/commit/90cb2b573b0a0933f35989fd0efebd33a4c00371))
+* **release-notes:** embed vimeo and supercut videos (AYC-2188) ([#2618](https://github.com/ayunis-core/ayunis-core/issues/2618)) ([23d3897](https://github.com/ayunis-core/ayunis-core/commit/23d3897af1734ac7ffe7a985ece8f2b5981eba6b))
+* **runs:** let outlook and excel chats use the user's past chats (AYC-2185) ([#2631](https://github.com/ayunis-core/ayunis-core/issues/2631)) ([3204852](https://github.com/ayunis-core/ayunis-core/commit/320485233d92374e62c877ba681c82795c074825))
+
+
+### Bug Fixes
+
+* **excel:** add toolbar tooltips (AYC-2222) ([#2642](https://github.com/ayunis-core/ayunis-core/issues/2642)) ([f970651](https://github.com/ayunis-core/ayunis-core/commit/f9706510e9e7756c7d27c6be58aaa753baffe5c0))
+* **excel:** default open-file summaries to the active worksheet (AYC-2215) ([#2634](https://github.com/ayunis-core/ayunis-core/issues/2634)) ([433168d](https://github.com/ayunis-core/ayunis-core/commit/433168ddcde7d7ddb88f14507d7da7f542b7395d))
+* **excel:** preserve Boolean cells during source apply (AYC-2219) ([#2635](https://github.com/ayunis-core/ayunis-core/issues/2635)) ([b97347a](https://github.com/ayunis-core/ayunis-core/commit/b97347ac51946101a7189e54e080ccc84e5a2978))
+* **excel:** reject mixed dynamic-array spills before source apply (AYC-2197) ([#2630](https://github.com/ayunis-core/ayunis-core/issues/2630)) ([ef58a30](https://github.com/ayunis-core/ayunis-core/commit/ef58a30ab1eeaf222108fcf2b81f071049e809e4))
+* **excel:** remove static workbook target label (AYC-2220) ([#2636](https://github.com/ayunis-core/ayunis-core/issues/2636)) ([bd0ddc0](https://github.com/ayunis-core/ayunis-core/commit/bd0ddc0255f132108d90f6fa226bdfaa63f7236a))
+* **excel:** separate table headers from source rows (AYC-2221) ([#2641](https://github.com/ayunis-core/ayunis-core/issues/2641)) ([0b9eaa6](https://github.com/ayunis-core/ayunis-core/commit/0b9eaa65fee40ea387b3429bbe6260356f7220c2))
+* **excel:** show changed cells before source apply (AYC-2218) ([#2637](https://github.com/ayunis-core/ayunis-core/issues/2637)) ([1283f64](https://github.com/ayunis-core/ayunis-core/commit/1283f6468a10c80875220ca4f6d92b5b01b28a0e))
+* **office-add-ins:** lay out add-in cards as full-width rows (AYC-000) ([#2629](https://github.com/ayunis-core/ayunis-core/issues/2629)) ([b67e2c0](https://github.com/ayunis-core/ayunis-core/commit/b67e2c027020817f54bd25520905180c0bf66faa))
+* **office-add-ins:** stack add-in card content and inline the download (AYC-000) ([#2632](https://github.com/ayunis-core/ayunis-core/issues/2632)) ([d34b3f4](https://github.com/ayunis-core/ayunis-core/commit/d34b3f4ab47694f166980278f31dfdf8882eb187))
+* **runs:** keep requests within provider image-count limits (AYC-2200) ([#2628](https://github.com/ayunis-core/ayunis-core/issues/2628)) ([8bb360c](https://github.com/ayunis-core/ayunis-core/commit/8bb360ccb333f3d8d7363f8387c1a568ad58e008))
+
+
+### Miscellaneous
+
+* **deps:** bump cross-spawn to 7.1.2 for GHSA-ghv9-86vm-4v8m (AYC-2224) ([#2640](https://github.com/ayunis-core/ayunis-core/issues/2640)) ([f966f09](https://github.com/ayunis-core/ayunis-core/commit/f966f0973bb7a554717212187b1ad29b35f9d69d))
+
 ## [2.89.0](https://github.com/ayunis-core/ayunis-core/compare/v2.88.0...v2.89.0) (2026-11-30)
 
 
