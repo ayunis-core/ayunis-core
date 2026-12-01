@@ -1,13 +1,13 @@
-import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { config } from '../../config';
+import type { APIRequestContext, APIResponse } from "@playwright/test";
+import { config } from "../../config";
 import type {
   CreateRecordingDto,
   CreateSourceUploadDto,
   RecordingResponseDto,
   RecordingTranscriptTurnDto,
   RecordingTransferOwnerDto,
-} from '../generated/ayunisCoreAPI.schemas';
-import { generatedApi } from './generated-api';
+} from "../generated/ayunisCoreAPI.schemas";
+import { generatedApi } from "./generated-api";
 
 export function createRecording(
   api: APIRequestContext,
@@ -27,7 +27,7 @@ export async function listRecordingIds(
   api: APIRequestContext,
 ): Promise<string[]> {
   const { data } = await generatedApi.recordingsControllerFindAll(
-    { ownerType: 'personal' },
+    { ownerType: "personal" },
     { api },
   );
   return data.map(({ id }) => id);
@@ -50,7 +50,7 @@ export function requestRecordings(
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
   return api.get(`${apiURL}/api/recordings`, {
-    params: { ownerType: 'personal' },
+    params: { ownerType: "personal" },
   });
 }
 
@@ -120,7 +120,7 @@ export async function uploadRecordingAudio(
   );
   const signed = await generatedApi.sourceUploadsControllerSign(
     session.id,
-    { method: 'PUT' },
+    { method: "PUT" },
     { api },
   );
   const stored = await api.put(signed.url, { data: file.buffer });
@@ -181,6 +181,17 @@ export function requestRecordingSummary(
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
   return api.get(`${apiURL}/api/recordings/${recordingId}/summary`);
+}
+
+export function requestRecordingSummaryExport(
+  api: APIRequestContext,
+  recordingId: string,
+  format: "docx" | "pdf",
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.get(`${apiURL}/api/recordings/${recordingId}/summary/export`, {
+    params: { format },
+  });
 }
 
 export function requestRecordingSummaryEdit(

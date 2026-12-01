@@ -103,13 +103,19 @@
     },
     "summary": {
       "title": "Zusammenfassung",
-      "description": "Das Protokoll der Besprechung, erstellt aus dem Transkript.",
       "summarizing": "Die Zusammenfassung wird erstellt. Das kann einige Minuten dauern.",
       "retry": "Erneut versuchen",
       "retryError": "Die Zusammenfassung konnte nicht neu gestartet werden. Bitte versuchen Sie es erneut.",
       "retryNotFound": "Die Besprechung existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
       "retryNotRetryable": "Die Zusammenfassung wird bereits erstellt oder ist fertig.",
       "retryNoPermission": "Sie dürfen diese Besprechung nicht verwalten.",
+      "download": {
+        "action": "Herunterladen",
+        "word": "Word (.docx)",
+        "pdf": "PDF (.pdf)",
+        "error": "Die Zusammenfassung konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut."
+      },
+      "copy": "Kopieren",
       "edit": {
         "action": "Bearbeiten",
         "title": "Zusammenfassung bearbeiten",

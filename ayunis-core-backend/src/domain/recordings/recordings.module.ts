@@ -33,6 +33,9 @@ import { CreateRecordingUseCase } from './application/use-cases/create-recording
 import { DeleteRecordingUseCase } from './application/use-cases/delete-recording/delete-recording.use-case';
 import { FindRecordingUseCase } from './application/use-cases/find-recording/find-recording.use-case';
 import { FindCitedRecordingUseCase } from './application/use-cases/find-cited-recording/find-cited-recording.use-case';
+import { ExportRecordingSummaryUseCase } from './application/use-cases/export-recording-summary/export-recording-summary.use-case';
+import { DocumentExportModule } from 'src/domain/artifacts/document-export.module';
+import { LetterheadsModule } from 'src/domain/letterheads/letterheads.module';
 import { EditRecordingSummaryUseCase } from './application/use-cases/edit-recording-summary/edit-recording-summary.use-case';
 import { GetRecordingChatContextUseCase } from './application/use-cases/get-recording-chat-context/get-recording-chat-context.use-case';
 import { SearchRecordingsUseCase } from './application/use-cases/search-recordings/search-recordings.use-case';
@@ -62,6 +65,8 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     TeamsApplicationModule,
     UsersModule,
     WorkspacesModule,
+    DocumentExportModule,
+    LetterheadsModule,
   ],
   providers: [
     CollectiveRecordingAccessService,
@@ -87,6 +92,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     FindCitedRecordingUseCase,
     GetRecordingChatContextUseCase,
     EditRecordingSummaryUseCase,
+    ExportRecordingSummaryUseCase,
     RecordingSummaryConsumer,
     RecordingDtoMapper,
     RecordingsUserDeletionRequestedListener,

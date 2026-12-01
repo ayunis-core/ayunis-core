@@ -83,6 +83,8 @@ artifacts/
 - **DocumentExportPort** — Converts HTML content to DOCX/PDF buffers. PDF export composites stored letterhead backgrounds with configured margins. Word export rasterizes those backgrounds for first-page and continuation headers behind editable text. PDF letterhead exports render a header-less table as the DIN 5008 head block (recipient address left, sender information block right), tagged at render time by `letter-layout-tables.ts` because the editor schema would drop a stored marker
 - **SpreadsheetExportPort** — Converts validated spreadsheet content to XLSX or CSV buffers
 
+`DocumentExportModule` exports `ExportHtmlDocumentUseCase` for other modules: HTML (sanitized like artifact content) to a DOCX or PDF buffer in a given typography, without letterhead. The recordings module downloads summaries through it.
+
 ## Key Behaviors
 
 - Creating an artifact also creates version 1

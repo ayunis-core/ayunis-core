@@ -103,13 +103,19 @@
     },
     "summary": {
       "title": "Summary",
-      "description": "The minutes of the meeting, generated from the transcript.",
       "summarizing": "The summary is being generated. This can take a few minutes.",
       "retry": "Try again",
       "retryError": "The summary could not be restarted. Please try again.",
       "retryNotFound": "The meeting no longer exists or you have lost access.",
       "retryNotRetryable": "The summary is already being generated or is done.",
       "retryNoPermission": "You are not allowed to manage this meeting.",
+      "download": {
+        "action": "Download",
+        "word": "Word (.docx)",
+        "pdf": "PDF (.pdf)",
+        "error": "The summary could not be downloaded. Please try again."
+      },
+      "copy": "Copy",
       "edit": {
         "action": "Edit",
         "title": "Edit summary",

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Loader2, Pencil, RotateCcw } from 'lucide-react';
 import { Alert, AlertDescription } from '@ayunis/ui/components/alert';
@@ -7,7 +7,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@ayunis/ui/components/card';
@@ -26,6 +25,8 @@ import {
   type RecordingAudioUpload,
 } from './RecordingAudioEmpty';
 import { EditRecordingSummaryDialog } from './EditRecordingSummaryDialog';
+import { RecordingSummaryCopyButton } from './RecordingSummaryCopyButton';
+import { RecordingSummaryDownloadMenu } from './RecordingSummaryDownloadMenu';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
 
 /** The minutes generated from the transcript, or why they are missing. */
@@ -40,6 +41,7 @@ export function RecordingSummaryCard({
 }>) {
   const { t } = useTranslation('recordings');
   const { summary } = recording;
+  const renderedRef = useRef<HTMLDivElement>(null);
 
   return (
     <Card
@@ -49,15 +51,22 @@ export function RecordingSummaryCard({
     >
       <CardHeader>
         <CardTitle>{t('detail.summary.title')}</CardTitle>
-        <CardDescription>{t('detail.summary.description')}</CardDescription>
         {summary?.status === 'failed' && canManage ? (
           <CardAction>
             <RetryButton recordingId={recording.id} />
           </CardAction>
         ) : null}
-        {summary?.status === 'ready' && canManage ? (
-          <CardAction>
-            <EditButton recordingId={recording.id} />
+        {summary?.status === 'ready' ? (
+          <CardAction className="flex gap-2">
+            {canManage ? <EditButton recordingId={recording.id} /> : null}
+            <RecordingSummaryCopyButton
+              recordingId={recording.id}
+              renderedRef={renderedRef}
+            />
+            <RecordingSummaryDownloadMenu
+              recordingId={recording.id}
+              recordingName={recording.name}
+            />
           </CardAction>
         ) : null}
       </CardHeader>
@@ -69,7 +78,11 @@ export function RecordingSummaryCard({
           />
         ) : null}
         {summary ? (
-          <SummaryState recordingId={recording.id} summary={summary} />
+          <SummaryState
+            recordingId={recording.id}
+            summary={summary}
+            renderedRef={renderedRef}
+          />
         ) : (
           <RecordingTranscriptionState recording={recording} />
         )}
@@ -81,7 +94,12 @@ export function RecordingSummaryCard({
 function SummaryState({
   recordingId,
   summary,
-}: Readonly<{ recordingId: string; summary: RecordingSummaryStateDto }>) {
+  renderedRef,
+}: Readonly<{
+  recordingId: string;
+  summary: RecordingSummaryStateDto;
+  renderedRef: RefObject<HTMLDivElement | null>;
+}>) {
   const { t } = useTranslation('recordings');
   const { content, isLoading } = useRecordingSummary(
     recordingId,
@@ -114,7 +132,7 @@ function SummaryState({
         <Loader2 className="size-4 animate-spin text-muted-foreground" />
       ) : null}
       {content ? (
-        <div data-testid="recording-summary-content">
+        <div ref={renderedRef} data-testid="recording-summary-content">
           <Markdown
             renderImages={false}
             className="text-sm [&>*:first-child]:mt-0!"

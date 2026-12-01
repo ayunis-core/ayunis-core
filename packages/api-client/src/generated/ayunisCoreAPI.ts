@@ -214,6 +214,7 @@ import type {
   RecordModuleHeartbeatRequestDto,
   RecordingListResponseDto,
   RecordingResponseDto,
+  RecordingSummaryControllerExportParams,
   RecordingSummaryResponseDto,
   RecordingTranscriptResponseDto,
   RecordingTransferOwnerDto,
@@ -37263,4 +37264,106 @@ export const useSuperAdminAdventCalendarControllerSetEnabled = <TError = unknown
       > => {
       return useMutation(getSuperAdminAdventCalendarControllerSetEnabledMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Download a recording's generated summary as Word or PDF
+ */
+export const recordingSummaryControllerExport = (
+    id: string,
+    params: RecordingSummaryControllerExportParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<Blob>(
+      {url: `/recordings/${id}/summary/export`, method: 'GET',
+        params,
+        responseType: 'blob', signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingSummaryControllerExportQueryKey = (id: string,
+    params?: RecordingSummaryControllerExportParams,) => {
+    return [
+    `/recordings/${id}/summary/export`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRecordingSummaryControllerExportQueryOptions = <TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(id: string,
+    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRecordingSummaryControllerExportQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingSummaryControllerExport>>> = ({ signal }) => recordingSummaryControllerExport(id,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RecordingSummaryControllerExportQueryResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerExport>>>
+export type RecordingSummaryControllerExportQueryError = void
+
+
+export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
+ id: string,
+    params: RecordingSummaryControllerExportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingSummaryControllerExport>>,
+          TError,
+          Awaited<ReturnType<typeof recordingSummaryControllerExport>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
+ id: string,
+    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingSummaryControllerExport>>,
+          TError,
+          Awaited<ReturnType<typeof recordingSummaryControllerExport>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
+ id: string,
+    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Download a recording's generated summary as Word or PDF
+ */
+
+export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
+ id: string,
+    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRecordingSummaryControllerExportQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
