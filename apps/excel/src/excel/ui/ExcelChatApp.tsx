@@ -23,6 +23,7 @@ import {
   type ChatConfig,
   type ChatStarted,
 } from "@ayunis/chat/surface";
+import { createOfficeMicrophoneAcquirer } from "@ayunis/office-addin/microphone";
 import type { OfficeAddinSession } from "@ayunis/office-addin/session";
 import { Button } from "@ayunis/ui/components/button";
 import { Toaster } from "@ayunis/ui/components/sonner";
@@ -42,6 +43,7 @@ interface PaneProps {
   readonly session: OfficeAddinSession;
 }
 
+const acquireOfficeMicrophone = createOfficeMicrophoneAcquirer();
 const newChatDraftKey = (revision: number) => `excel:new:${revision}`;
 
 export function ExcelChatApp(props: PaneProps) {
@@ -125,6 +127,7 @@ function useChatConfig(
   onError: () => void,
   startNewChat: () => void,
 ): ExcelChatConfig {
+  const { t } = useTranslation("common");
   const { user, view, navigation, queryClient } = runtime;
   const preparedRevision = view.kind === "new" ? view.revision : undefined;
   const openStarted = useCallback(
@@ -144,6 +147,11 @@ function useChatConfig(
     transport: runtime.transport,
     layout: "narrow",
     drafts: runtime.drafts,
+    acquireMicrophone: (signal) =>
+      acquireOfficeMicrophone(signal, {
+        message: t("chatInput.microphoneReloadHint"),
+        label: t("chatInput.microphoneReload"),
+      }),
     toolCards: runtime.toolCards,
     clientTools: runtime.clientTools,
     newChat: { start: startNewChat },

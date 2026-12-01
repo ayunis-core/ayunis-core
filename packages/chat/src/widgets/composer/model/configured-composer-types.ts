@@ -9,7 +9,12 @@ import type { SendMessageInput } from '#/shared/lib/use-chat-run-lifecycle.ts';
 
 export type ComposerConfig = Pick<
   ChatConfig,
-  'layout' | 'skills' | 'knowledgeBases' | 'integrations' | 'tourTargets'
+  | 'acquireMicrophone'
+  | 'layout'
+  | 'skills'
+  | 'knowledgeBases'
+  | 'integrations'
+  | 'tourTargets'
 >;
 
 export interface ComposerModelControl {

@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
+type AcquireMicrophone = (signal: AbortSignal) => Promise<MediaStream | null>;
+
 type RecordingState = 'idle' | 'starting' | 'recording' | 'transcribing';
 type Transcribe = (
   audio: Blob,
@@ -78,16 +80,25 @@ function stopRecording(capture?: Capture) {
 }
 
 interface CaptureHandlers {
+  cancelled: () => void;
   ready: () => void;
   received: (blob: Blob) => void;
   failed: (key: string) => void;
 }
 
-async function startCapture(capture: Capture, handlers: CaptureHandlers) {
+async function startCapture(
+  capture: Capture,
+  acquireMicrophone: AcquireMicrophone,
+  handlers: CaptureHandlers,
+) {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await acquireMicrophone(capture.controller.signal);
     if (capture.controller.signal.aborted) {
-      stopTracks(stream);
+      if (stream) stopTracks(stream);
+      return;
+    }
+    if (!stream) {
+      handlers.cancelled();
       return;
     }
 
@@ -140,6 +151,8 @@ export function useVoiceRecording(
   onTranscriptionComplete: (text: string) => void,
   onError: (errorKey: string) => void,
   transcribe: Transcribe,
+  acquireMicrophone: AcquireMicrophone = () =>
+    navigator.mediaDevices.getUserMedia({ audio: true }),
 ) {
   const [state, setState] = useState<RecordingState>('idle');
   const current = useRef<Capture | undefined>(undefined);
@@ -157,7 +170,8 @@ export function useVoiceRecording(
       setState('idle');
     }
 
-    await startCapture(capture, {
+    await startCapture(capture, acquireMicrophone, {
+      cancelled: finish,
       ready: () => setState('recording'),
       received: (blob) => {
         void transcribeCapture(capture, blob, transcribe, {

@@ -55,6 +55,8 @@
     "microphoneRecording": "Aufnahme... Klicken zum Stoppen",
     "transcribing": "Wird transkribiert...",
     "microphonePermissionDenied": "Mikrofonzugriff verweigert",
+    "microphoneReloadHint": "Schließen Sie Ihre Nachricht ab und laden Sie das Add-in neu, um zu diktieren.",
+    "microphoneReload": "Add-in neu laden",
     "recordingNotSupported": "Sprachaufnahme wird in diesem Browser nicht unterstützt",
     "transcriptionFailed": "Transkription fehlgeschlagen",
     "modelSelectorAriaLabel": "KI-Modell auswählen",

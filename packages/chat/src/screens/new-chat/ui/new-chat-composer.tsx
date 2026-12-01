@@ -45,6 +45,7 @@ export interface NewChatComposerProps {
     ChatConfig,
     | 'layout'
     | 'drafts'
+    | 'acquireMicrophone'
     | 'knowledgeBases'
     | 'integrations'
     | 'tourTargets'

@@ -14,6 +14,7 @@ import { useComposerAttachmentSelection } from '#/features/attachments/index.ts'
 import { useVoiceRecording } from './ChatComposer';
 import { useChatAction } from '#/widgets/composer/lib/use-chat-action.ts';
 import { showComposerError } from '#/shared/lib/composer-errors.ts';
+import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
 
 const TRANSCRIPTION_TIMEOUT_MS = 30_000;
 
@@ -65,7 +66,11 @@ async function transcribe(audio: Blob, filename: string, signal: AbortSignal) {
 
 export function VoiceField({
   onTranscript,
-}: Readonly<{ onTranscript: (text: string) => void }>) {
+  acquireMicrophone,
+}: Readonly<{
+  onTranscript: (text: string) => void;
+  acquireMicrophone: ChatViewConfig['acquireMicrophone'];
+}>) {
   const { t } = useTranslation('common');
   const action = useChatAction();
   const voice = useVoiceRecording(
@@ -78,6 +83,7 @@ export function VoiceField({
       });
       return text;
     },
+    acquireMicrophone,
   );
   if (!voice.isSupported) return null;
   const { isRecording: recording, isStarting, isTranscribing } = voice;

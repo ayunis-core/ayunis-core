@@ -9,6 +9,7 @@
     "./brand-full-light.svg": "./src/brand-full-light.svg",
     "./greeting": "./src/greeting.ts",
     "./language": "./src/language.ts",
+    "./microphone": "./src/microphone.ts",
     "./office": "./src/office.ts",
     "./runtime": "./src/runtime.ts",
     "./session": "./src/session.ts",

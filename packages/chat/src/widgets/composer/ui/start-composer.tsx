@@ -62,6 +62,7 @@ export interface StartComposerProps {
     ChatConfig,
     | 'layout'
     | 'drafts'
+    | 'acquireMicrophone'
     | 'skills'
     | 'knowledgeBases'
     | 'integrations'

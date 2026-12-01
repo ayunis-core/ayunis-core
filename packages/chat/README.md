@@ -69,6 +69,9 @@ Each surface describes itself with one `ChatConfig`:
 - `layout`: `'page'` or `'narrow'`. It never changes which features show; the narrow layout
   keeps the desktop model-picker hierarchy at pane width.
 - `drafts`: principal-scoped `ChatDraftStorage`; in memory by default.
+- `acquireMicrophone`: optional host device access for dictation. The chat
+  owns recording and transcription. Returning `null` ends the attempt without
+  recording. By default the chat uses the browser microphone directly.
 - `knowledgeBases`, `integrations`, `skills`: surface-specific data. A feature
   shows when its data is passed and is absent, with no requests, otherwise.
   Hosts load the menu items themselves and keep the attached or selected items.
