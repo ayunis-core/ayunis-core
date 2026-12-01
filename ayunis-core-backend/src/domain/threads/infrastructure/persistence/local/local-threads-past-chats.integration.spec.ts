@@ -18,6 +18,7 @@ import {
   PastMessageSearchTimeoutError,
 } from 'src/domain/threads/application/threads.errors';
 import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
+import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
 import type { LocalThreadAssignmentsRepository } from './local-thread-assignments.repository';
 import { LocalThreadsRepository } from './local-threads.repository';
 import type { ThreadMapper } from './mappers/thread.mapper';
@@ -36,6 +37,7 @@ const threadSchema = new EntitySchema<ThreadRecord>({
     workspaceId: { type: 'uuid', nullable: true },
     isAnonymous: { type: Boolean, default: false },
     origin: { type: String, default: ThreadOriginKind.CHAT },
+    client: { type: String, nullable: true },
     createdAt: { type: 'timestamp' },
     lastActivityAt: { type: 'timestamp', nullable: true },
   },
@@ -150,6 +152,7 @@ describe('Past chats a run may look back on (PostgreSQL)', () => {
       workspaceId?: UUID;
       isAnonymous?: boolean;
       origin?: ThreadOriginKind;
+      client?: SessionClient;
       createdAt?: string;
       /** Null for a chat from before activity was recorded. */
       lastActivity?: string | null;
@@ -164,6 +167,7 @@ describe('Past chats a run may look back on (PostgreSQL)', () => {
       workspaceId: rest.workspaceId ?? null,
       isAnonymous: rest.isAnonymous ?? false,
       origin: rest.origin ?? ThreadOriginKind.CHAT,
+      client: rest.client ?? null,
       createdAt: at(rest.createdAt ?? '2026-10-01T08:00:00'),
       lastActivityAt: lastActivity === null ? () => 'NULL' : at(lastActivity),
     });
@@ -254,6 +258,27 @@ describe('Past chats a run may look back on (PostgreSQL)', () => {
     }
     expect(await readable(own)).toBe(true);
     expect(await readable(aboutNotification)).toBe(true);
+  });
+
+  it('offers the chats of every surface alike, so a run in one surface recalls those started in another', async () => {
+    const web = await chat({ lastActivity: '2026-11-03T10:00:00' });
+    const outlook = await chat({
+      client: 'outlook',
+      lastActivity: '2026-11-02T10:00:00',
+    });
+    const excel = await chat({
+      client: 'excel',
+      lastActivity: '2026-11-01T10:00:00',
+    });
+    for (const id of [web, outlook, excel]) {
+      await message(id, '2026-11-01T09:00:00', MessageRole.USER, 'Hundesteuer');
+    }
+
+    expect(await listed()).toEqual([web, outlook, excel]);
+    for (const id of [web, outlook, excel]) {
+      expect(await readable(id)).toBe(true);
+    }
+    expect(await grepped('Hundesteuer')).toHaveLength(3);
   });
 
   it('offers a workspace chat only that workspace’s chats, any other chat all of them', async () => {

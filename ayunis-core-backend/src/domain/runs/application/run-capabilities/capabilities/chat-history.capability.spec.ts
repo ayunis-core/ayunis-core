@@ -59,8 +59,8 @@ describe('ChatHistoryCapability', () => {
     });
   });
 
-  // Covers the flag being off, anonymous runs and non-chat profiles, which
-  // PersonalContextAccessService all resolves to no chat history.
+  // Covers the flag being off, anonymous runs and permits without past-chat
+  // access, which PersonalContextAccessService all resolves to no chat history.
   it('contributes nothing to a run without chat history', async () => {
     await expect(
       contribute({ personalContext: { memory: true, chatHistory: false } }),

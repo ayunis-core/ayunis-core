@@ -8,6 +8,7 @@ import { McpToolAssemblerService } from 'src/domain/runs/application/services/mc
 import { RunCapabilityContextFactory } from 'src/domain/runs/application/run-capabilities/run-capability-context.factory';
 import { AnonymizationCapability } from 'src/domain/runs/application/run-capabilities/capabilities/anonymization.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/run-capabilities/capabilities/behavior.capability';
+import { ChatHistoryCapability } from 'src/domain/runs/application/run-capabilities/capabilities/chat-history.capability';
 import { CustomInstructionsCapability } from 'src/domain/runs/application/run-capabilities/capabilities/custom-instructions.capability';
 import { DataHandlingCapability } from 'src/domain/runs/application/run-capabilities/capabilities/data-handling.capability';
 import { DateTimeCapability } from 'src/domain/runs/application/run-capabilities/capabilities/date-time.capability';
@@ -113,13 +114,16 @@ function buildOutlookProfile(): OfficeRunProfile {
       { get: () => true } as never,
     ),
     workspaceInstructions: new WorkspaceInstructionsCapability(),
+    chatHistory: new ChatHistoryCapability(assembleTool),
     mcp: new McpCapability(mcpTools),
   }).create('outlook', {
     outlookAddIn: new OutlookAddInCapability(assembleTool),
   });
 }
 
-function assembleOutlook() {
+function assembleOutlook(
+  personalContext = { memory: false, chatHistory: false },
+) {
   const resolved = <T>(value: T) =>
     ({ execute: jest.fn().mockResolvedValue(value) }) as never;
   const assembler = new RunProfileAssembler(
@@ -154,7 +158,7 @@ function assembleOutlook() {
     userId: TEST_USER_ID,
     orgId: TEST_ORG_ID,
     isAnonymous: false,
-    personalContext: { memory: false, chatHistory: false },
+    personalContext,
   });
 }
 
@@ -202,6 +206,27 @@ describe('OfficeRunProfile for Outlook', () => {
     expect(names.at(-1)).toBe(
       `mcp__tool__ratsinfo.search__${integrationId.slice(0, 8)}`,
     );
+  });
+
+  it('offers the past-chat tools only when the user’s chats are open to the run', async () => {
+    const pastChatTools = [
+      ToolType.CHAT_LIST,
+      ToolType.CHAT_GREP,
+      ToolType.CHAT_READ,
+    ];
+    const namesWith = async (chatHistory: boolean) =>
+      (await assembleOutlook({ memory: false, chatHistory })).tools.map(
+        (tool) => tool.name,
+      );
+
+    expect(await namesWith(true)).toEqual(
+      expect.arrayContaining(pastChatTools),
+    );
+    expect(
+      (await namesWith(false)).filter((name) =>
+        pastChatTools.includes(name as ToolType),
+      ),
+    ).toEqual([]);
   });
 
   it('places the Outlook context after the platform information and before the custom instructions', async () => {

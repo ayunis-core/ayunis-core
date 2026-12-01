@@ -2,6 +2,7 @@ import type { FactoryProvider, Type } from '@nestjs/common';
 import type { RunCapability } from 'src/domain/runs/application/run-capabilities/run-capability';
 import { AnonymizationCapability } from 'src/domain/runs/application/run-capabilities/capabilities/anonymization.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/run-capabilities/capabilities/behavior.capability';
+import { ChatHistoryCapability } from 'src/domain/runs/application/run-capabilities/capabilities/chat-history.capability';
 import { CustomInstructionsCapability } from 'src/domain/runs/application/run-capabilities/capabilities/custom-instructions.capability';
 import { DataHandlingCapability } from 'src/domain/runs/application/run-capabilities/capabilities/data-handling.capability';
 import { DateTimeCapability } from 'src/domain/runs/application/run-capabilities/capabilities/date-time.capability';
@@ -31,6 +32,7 @@ const COMMON_CAPABILITY_ENTRIES = [
   ['notificationContext', NotificationContextCapability],
   ['releaseNoteContext', ReleaseNoteContextCapability],
   ['workspaceInstructions', WorkspaceInstructionsCapability],
+  ['chatHistory', ChatHistoryCapability],
   ['mcp', McpCapability],
 ] as const satisfies readonly (readonly [string, Type<RunCapability>])[];
 
