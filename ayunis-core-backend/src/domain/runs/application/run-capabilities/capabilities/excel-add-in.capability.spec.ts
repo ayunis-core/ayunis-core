@@ -11,13 +11,14 @@ import { ExcelAddInCapability } from './excel-add-in.capability';
 describe('ExcelAddInCapability', () => {
   const capability = new ExcelAddInCapability(createAssembleToolUseCase());
 
-  it('offers bounded workbook reads and reusable spreadsheet creation', async () => {
+  it('offers bounded workbook reads, confirmed worksheet edits and reusable spreadsheet creation', async () => {
     const contribution = await capability.contribute(
       aCapabilityContext({ profile: { id: 'excel' } }),
     );
 
     expect(toolNames(contribution)).toEqual([
       ToolType.EXCEL_READ_RANGE,
+      ToolType.EXCEL_EDIT_WORKSHEET,
       ToolType.CREATE_SPREADSHEET,
     ]);
     const spreadsheetTool = contribution.tools?.find(

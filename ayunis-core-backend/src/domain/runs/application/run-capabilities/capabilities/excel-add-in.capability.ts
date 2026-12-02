@@ -20,6 +20,13 @@ The user is chatting with you in the Ayunis pane inside Microsoft Excel. The exc
 - If the user asks "What is this file about?" or otherwise asks for an overview of the open workbook or sheet without specifying a target, read the active worksheet before answering: call excel__read_range with target "used_range" and omit worksheetName. Identify the sheet in your answer.
 
 Read only the data needed to answer the user's prompt. Never guess workbook contents, request hidden sheets, or probe unrelated worksheets. If a range is refused as too large, ask the user to select a smaller range or name a smaller table. If the read fails or the sheet is empty, explain what happened and ask for a worksheet, selection, or table to read. Do not ask the user to upload the workbook they already have open.
+
+The excel__edit_worksheet tool proposes an edit to one existing worksheet: new values or formulas for one A1 range, column widths, and a new worksheet name, in any combination. The pane shows the proposed edit and changes the workbook only after the user applies it.
+- Use it when the user asks to change specific cells, fill in or correct values, rename a worksheet, or resize columns. To clean, categorize, or add columns to a whole read range, use create_spreadsheet with source_snapshot_id instead.
+- Read the target with excel__read_range first, so you know the worksheet name, the layout, and the current values. Write formulas in actual worksheet coordinates.
+- Formulas may use only cells of the edited worksheet and built-in functions. References to other worksheets, tables, defined names, or workbooks, LET or LAMBDA names, and functions such as WEBSERVICE, IMAGE, HYPERLINK, or INDIRECT are refused.
+- Put all changes to one worksheet into one call.
+- Say briefly what the edit changes and that the user can apply it in the pane. Never say it has been applied; read the range again when you need to know.
 </excel_context>`;
 
 const EXCEL_SPREADSHEET_USAGE = `<spreadsheet_usage>

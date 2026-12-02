@@ -52,6 +52,109 @@ export function isFormulaCell(cell: SpreadsheetCell): cell is string {
   return typeof cell === 'string' && cell.startsWith('=');
 }
 
+// ponytail: a curated allowlist of common built-in functions; add a name when
+// a legitimate edit needs it. Named LAMBDAs, add-in functions and functions
+// that reach outside Excel (WEBSERVICE, HYPERLINK, INDIRECT, ...) stay out.
+const SAME_SHEET_FUNCTIONS = new Set(
+  `
+  ABS AGGREGATE AND AVERAGE AVERAGEA AVERAGEIF AVERAGEIFS CEILING
+  CEILING.MATH CHAR CHOOSE CLEAN CODE COLUMN COLUMNS CONCAT CONCATENATE COUNT
+  COUNTA COUNTBLANK COUNTIF COUNTIFS DATE DATEDIF DATEVALUE DAY DAYS DOLLAR
+  EDATE EOMONTH EVEN EXACT EXP FALSE FILTER FIND FIXED FLOOR FLOOR.MATH FV
+  HLOOKUP HOUR IF IFERROR IFNA IFS INDEX INT IPMT IRR ISBLANK ISERROR ISEVEN
+  ISLOGICAL ISNA ISNUMBER ISODD ISOWEEKNUM ISTEXT LARGE LEFT LEN LN LOG LOG10
+  LOOKUP LOWER MATCH MAX MAXA MAXIFS MEDIAN MID MIN MINA MINIFS MINUTE MOD
+  MODE MODE.SNGL MONTH MROUND N NA NETWORKDAYS NETWORKDAYS.INTL NOT NOW NPER
+  NPV NUMBERVALUE ODD OR PERCENTILE PERCENTILE.INC PI PMT POWER PPMT PRODUCT
+  PROPER PV QUARTILE QUARTILE.INC QUOTIENT RAND RANDBETWEEN RANK RANK.EQ RATE
+  REPLACE REPT RIGHT ROUND ROUNDDOWN ROUNDUP ROW ROWS SEARCH SECOND SEQUENCE
+  SIGN SMALL SORT SORTBY SQRT STDEV STDEV.P STDEV.S SUBSTITUTE SUBTOTAL SUM
+  SUMIF SUMIFS SUMPRODUCT SWITCH TEXT TEXTAFTER TEXTBEFORE TEXTJOIN TEXTSPLIT
+  TIME TIMEVALUE TODAY TRANSPOSE TRIM TRUE TRUNC UNICHAR UNICODE UNIQUE UPPER
+  VALUE VAR VAR.P VAR.S VLOOKUP WEEKDAY WEEKNUM WORKDAY WORKDAY.INTL XLOOKUP
+  XMATCH XOR YEAR YEARFRAC
+`.split(/\s+/),
+);
+// ASCII formula syntax without sheet, table, workbook, DDE or path characters
+// (`! ' [ ] | \`) and without names Excel allows outside ASCII.
+const SAME_SHEET_SYNTAX = /^[\w.$:,;()+\-*/^&=<>%#@{}\s]*$/;
+const CELL_REFERENCE = /\$?\b([A-Z]{1,3})\$?(\d+)\b/gi;
+const COLUMN_RANGE = /\$?\b([A-Z]{1,3}):\$?([A-Z]{1,3})\b/gi;
+// Number literals, so the exponent `E` in `1E6` or `1.5E-3` is not a name.
+// Run after cell references are blanked; `$A$1` would otherwise lose its row.
+const NUMBER = /(?:\b\d+\.?\d*|\.\d+)(?:E[+-]?\d+)?/gi;
+const IDENTIFIER = /[A-Z_][\w.]*/gi;
+// Only Excel's own namespaces for newer built-ins; `_xludf.` (user-defined)
+// and other prefixes stay part of the name and fail the allowlist.
+const BUILT_IN_PREFIX = /^_XLFN\.(?:_XLWS\.)?/;
+const MAX_COLUMN = 16_384;
+const MAX_ROW = 1_048_576;
+
+function columnNumber(letters: string): number {
+  return [...letters.toUpperCase()].reduce(
+    (total, letter) => total * 26 + letter.charCodeAt(0) - 64,
+    0,
+  );
+}
+
+const isColumn = (letters: string) => columnNumber(letters) <= MAX_COLUMN;
+
+/** The formula with string literals blanked; null when one is left open. */
+function withoutStrings(formula: string): string | null {
+  let code = '';
+  let inString = false;
+  let index = 0;
+  while (index < formula.length) {
+    const char = formula[index];
+    if (char === '"' && inString && formula[index + 1] === '"') {
+      index += 1;
+    } else if (char === '"') {
+      inString = !inString;
+      code += ' ';
+    } else if (!inString) {
+      code += char;
+    }
+    index += 1;
+  }
+  return inString ? null : code;
+}
+
+/** Blanks references inside the grid; beyond it, a token may be a name. */
+function withoutReferences(code: string): string {
+  return code
+    .replace(COLUMN_RANGE, (range, first: string, last: string) =>
+      isColumn(first) && isColumn(last) ? ' ' : range,
+    )
+    .replace(CELL_REFERENCE, (reference, column: string, row: string) =>
+      isColumn(column) && Number(row) >= 1 && Number(row) <= MAX_ROW
+        ? ' '
+        : reference,
+    );
+}
+
+function isAllowedName(code: string, match: RegExpExecArray): boolean {
+  const name = match[0].toUpperCase().replace(BUILT_IN_PREFIX, '');
+  if (name === 'TRUE' || name === 'FALSE') return true;
+  const isCall = code[match.index + match[0].length] === '(';
+  return isCall && SAME_SHEET_FUNCTIONS.has(name);
+}
+
+/**
+ * Whether a formula only uses cells of its own worksheet and common built-in
+ * functions. Everything else is refused rather than parsed: other sheets,
+ * tables, defined names (also LAMBDA, LET and non-ASCII names), other
+ * workbooks, DDE links and paths, and any function outside the allowlist.
+ */
+export function isSameSheetFormula(formula: string): boolean {
+  const code = withoutStrings(formula.slice(1));
+  if (!formula.startsWith('=') || code === null) return false;
+  if (!SAME_SHEET_SYNTAX.test(code)) return false;
+  const names = withoutReferences(code).replace(NUMBER, ' ');
+  return [...names.matchAll(IDENTIFIER)].every((match) =>
+    isAllowedName(names, match),
+  );
+}
+
 function isSpreadsheetCell(value: unknown): value is SpreadsheetCell {
   return (
     value === null ||

@@ -7,6 +7,7 @@ import { mockTextResponse, mockToolCallResponse } from './mock-chunk-responses';
 
 const SUMMARIZE_SELECTION_PROMPT = 'Summarize the selected Excel range.';
 const CREATE_SPREADSHEET_PROMPT = 'Create a spreadsheet proposal in Excel.';
+const EDIT_WORKSHEET_PROMPT = 'Tidy up the Overview worksheet in Excel.';
 type TransformTarget =
   | { target: 'selection' }
   | { target: 'table'; tableName: string }
@@ -14,6 +15,14 @@ type TransformTarget =
 
 const READ_RANGE_TOOL = 'excel__read_range';
 const CREATE_SPREADSHEET_TOOL = 'create_spreadsheet';
+const EDIT_WORKSHEET_TOOL = 'excel__edit_worksheet';
+const EDIT_CALL_ID_PREFIX = 'mock-excel-edit-';
+const EDIT_WORKSHEET_INPUT = {
+  worksheetName: 'Overview',
+  cells: { address: 'D6:E6', values: [['Infrastructure', 43]] },
+  columnWidths: [{ columns: 'D:E', width: 96 }],
+  newName: 'Overview 2026',
+};
 const READ_CALL_ID_PREFIX = 'mock-excel-read-';
 const CREATE_CALL_ID_PREFIX = 'mock-excel-create-';
 const TRANSFORM_READ_CALL_ID_PREFIX = 'mock-excel-transform-read-';
@@ -111,6 +120,8 @@ export function mockExcelToolResponse(
   ) {
     return mockTransformResponse(request, transform);
   }
+  const edit = mockEditWorksheetResponse(request, userText);
+  if (edit) return edit;
   if (
     userText === CREATE_SPREADSHEET_PROMPT &&
     request.tools.some((tool) => tool.name === CREATE_SPREADSHEET_TOOL)
@@ -129,6 +140,20 @@ export function mockExcelToolResponse(
     : mockToolCallResponse(READ_CALL_ID_PREFIX, READ_RANGE_TOOL, {
         target: 'selection',
       });
+}
+
+function mockEditWorksheetResponse(
+  request: ProviderRequest,
+  userText: string,
+): AsyncIterable<ProviderChunk> | null {
+  return userText === EDIT_WORKSHEET_PROMPT &&
+    request.tools.some((tool) => tool.name === EDIT_WORKSHEET_TOOL)
+    ? mockToolCallResponse(
+        EDIT_CALL_ID_PREFIX,
+        EDIT_WORKSHEET_TOOL,
+        EDIT_WORKSHEET_INPUT,
+      )
+    : null;
 }
 
 function mockTransformResponse(

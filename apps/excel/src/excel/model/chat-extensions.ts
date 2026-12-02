@@ -24,6 +24,10 @@ import {
   type ExcelReadRangeDependencies,
 } from "@/features/read-range/lib/read-range";
 import { SpreadsheetProposalCard } from "@/features/spreadsheet-apply/ui/SpreadsheetProposalCard";
+import { createWorksheetDeletions } from "@/features/worksheet-edit/lib/worksheet-deletions";
+import { createWorksheetEditor } from "@/features/worksheet-edit/lib/worksheet-editor";
+import { EXCEL_EDIT_WORKSHEET_TOOL } from "@/features/worksheet-edit/model/worksheet-edit";
+import { WorksheetEditCard } from "@/features/worksheet-edit/ui/WorksheetEditCard";
 import type { WorkbookSourceSnapshotRegistry } from "@/shared/model/workbook-source-snapshot";
 
 const readRangeRegistration: ClientToolRegistration<
@@ -154,5 +158,13 @@ export function createExcelToolCards(
         targetRegistry,
       }),
   };
-  return createToolCardRegistry({ create_spreadsheet: spreadsheetProposal });
+  const deletions = createWorksheetDeletions();
+  const editor = createWorksheetEditor(adapter, isExcelApiSupported, deletions);
+  const worksheetEdit: ToolCardRegistration = {
+    render: (props) => createElement(WorksheetEditCard, { ...props, editor }),
+  };
+  return createToolCardRegistry({
+    create_spreadsheet: spreadsheetProposal,
+    [EXCEL_EDIT_WORKSHEET_TOOL]: worksheetEdit,
+  });
 }

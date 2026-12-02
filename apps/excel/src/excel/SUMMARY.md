@@ -14,7 +14,8 @@ chat screens (`NewChat`, `Conversation`, and `History`), their data access,
 composer, timeline, attachments, citations, speech controls, run lifecycle,
 and presentation. Excel supplies its time-aware workbook greetings, approved
 starter text, one typed `excel__read_range` client-tool registration, the
-`create_spreadsheet` proposal card, and host events. Optional Web features are
+`create_spreadsheet` proposal card, the `excel__edit_worksheet` edit card, and
+host events. Optional Web features are
 omitted.
 
 `@ayunis/office-addin` owns the canonical brand, authentication state machine,
@@ -88,6 +89,45 @@ original range. Standalone proposals still use artifact-local A1 references.
 Partial writes restore the touched cells and the original table size. Snapshot state is
 cleared with the signed-in pane runtime and is never persisted as a second
 workbook-content store.
+
+`features/worksheet-edit` owns the `excel__edit_worksheet` card (AYC-2228).
+The tool is not in the client-tool registry, so nothing runs when the model
+calls it: the card shows the requested cells, column widths, and new name, and
+Review reads the worksheet. Review refuses a missing, hidden, or protected
+worksheet, a new name another worksheet uses (case-insensitive; a case-only
+rename is allowed), values that do not match the range, an edit the worksheet
+already matches, any `{{pii:…}}` token the thread's masks cannot resolve or that
+sits inside a formula, and any formula that is not `isSameSheetFormula` (from
+`@ayunis/spreadsheet-format`). Edit formulas may only use cells of the edited
+worksheet (inside Excel's grid) and an allowlist of common built-in
+functions; other sheets, tables, defined, LET/LAMBDA or non-ASCII names,
+workbooks, quoted or path syntax, and add-in or outward functions are refused
+instead of parsed. Cross-sheet tables go
+through `create_spreadsheet` proposals. The
+parser repeats the backend's address, column, width, name and cell limits,
+because a call the backend rejected still renders.
+The card offers Review only once Core stored the accepted-call result for the
+tool call; a call the backend rejected shows as unavailable. Strict providers'
+`null` placeholders count as omitted. Edits need ExcelApi 1.7 (worksheet
+lookup, column ranges, deletion events), and cell writes 1.13. Review binds
+to the worksheet's ID and fingerprints its name, the target cells' formulas
+and the requested column widths. Apply looks the worksheet up by that ID and
+refuses when any of these changed, or when the worksheet was deleted since
+Review (`worksheet-deletions.ts` listens to `onDeleted`, because Excel for
+Mac can reuse a deleted worksheet's ID). Which cells hold formulas comes from
+Excel (`getSpecialCellsOrNullObject`), so rollback restores a formula even
+when its result equals its own text. A new name is checked against Excel's
+rules after anonymization tokens are resolved.
+A cell edit also refuses targets where Excel would change cells outside the
+confirmed grid: spill ranges, merged areas, cells that touch a table Excel
+could extend, and formulas written into a table column. Like the source-range
+path, it needs ExcelApi 1.13; older hosts can still rename and resize. The
+inline confirmation lists the changed cells with current and new content.
+Apply reads the worksheet again and refuses it if the reviewed cells changed.
+It writes only the changed cells and keeps literal strings as text. It syncs
+before checking for a new spill and before autofit, so widths measure the
+new contents, then renames last. A new spill or an Excel rejection restores
+the cells, column widths, and name.
 
 The task pane is independently linted, type-checked, built, tested, and
 dependency-checked. Its dependency rules reject Web and Outlook implementation

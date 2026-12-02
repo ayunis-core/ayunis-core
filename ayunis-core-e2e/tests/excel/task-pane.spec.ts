@@ -459,6 +459,92 @@ test('applies one cell edit to a plain range and retains headings and data rows'
   ]);
 });
 
+test('writes a proposed worksheet edit only after the user reviews and applies it', async ({
+  page,
+  org,
+}) => {
+  const worksheetName = 'Overview';
+  const source = [
+    ['Department', 'Total', 'Approved', 'Forecast'],
+    ['Planning', 42, true, '=E6*2'],
+    ['Building', 18, false, '=E7*2'],
+  ];
+  const values = source.map((row, index) =>
+    index === 0 ? row : [...row.slice(0, 3), Number(row[1]) * 2],
+  );
+  await stubOfficeHost(page, {
+    host: 'Excel',
+    excelRange: {
+      address: `${worksheetName}!D5:G7`,
+      worksheetName,
+      rowIndex: 4,
+      columnIndex: 3,
+      values,
+      formulas: source,
+      text: values.map((row) => row.map(String)),
+      valueTypes: [
+        ['String', 'String', 'String', 'String'],
+        ...source.slice(1).map(() => ['String', 'Double', 'Boolean', 'Double']),
+      ],
+    },
+  });
+  await page.goto(TASK_PANE_URL);
+  const { refreshToken } = await handOffFreshAdminSession(org.admin, 'excel');
+  await page.evaluate(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [REFRESH_TOKEN_KEY, refreshToken] as const,
+  );
+  await page.reload();
+  await sendMessage(page, 'Tidy up the Overview worksheet in Excel.');
+
+  const card = page.getByTestId('excel-worksheet-edit');
+  await card.getByTestId('excel-worksheet-edit-review').click();
+  const changes = card
+    .getByTestId('excel-worksheet-edit-confirmation')
+    .getByRole('table', { name: 'Changed cells' });
+  await expect(changes.getByRole('row')).toHaveCount(3);
+  await expect(
+    changes.getByRole('cell', { name: 'Infrastructure', exact: true }),
+  ).toBeVisible();
+  const writesOf = () =>
+    page.evaluate(() =>
+      (window as unknown as OfficeStubWindow).__officeStub.calls.filter(
+        ({ method }) => method.endsWith('.set'),
+      ),
+    );
+  expect(await writesOf()).toEqual([]);
+
+  await card.getByTestId('excel-worksheet-edit-apply').click();
+  await expect(card.getByTestId('excel-worksheet-edit-result')).toContainText(
+    'Overview 2026',
+  );
+  const { cells, widths } = await page.evaluate(() => {
+    const stub = (window as unknown as OfficeStubWindow).__officeStub;
+    return {
+      cells: stub.getExcelFormulas('Overview', 'D6:E6'),
+      widths: [3, 4, 5].map((column) =>
+        stub.getExcelColumnWidth('Overview', column),
+      ),
+    };
+  });
+  expect(cells).toEqual([['Infrastructure', 43]]);
+  expect(widths).toEqual([96, 96, 48]);
+  expect(await writesOf()).toEqual([
+    {
+      method: 'excel.range.formulas.set',
+      args: [worksheetName, 'D6:E6', [["'Infrastructure", 43]]],
+    },
+    {
+      method: 'excel.range.columnWidth.set',
+      args: [worksheetName, `${worksheetName}!D1:E1`, 96],
+    },
+    {
+      method: 'excel.worksheet.name.set',
+      args: [worksheetName, 'Overview 2026'],
+    },
+  ]);
+});
+
 test('restores mixed cell types and clears expansion cells after a failed guarded Apply', async ({
   page,
   org,

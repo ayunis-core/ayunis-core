@@ -195,7 +195,7 @@ export const SURFACE_REGISTRY = {
         'mcp',
       ],
     },
-    clientTools: [ToolType.EXCEL_READ_RANGE],
+    clientTools: [ToolType.EXCEL_READ_RANGE, ToolType.EXCEL_EDIT_WORKSHEET],
     featureFlag: FeatureFlag.ExcelAddin,
     webShellPaths: ['/login', '/handoff'],
     framing: {

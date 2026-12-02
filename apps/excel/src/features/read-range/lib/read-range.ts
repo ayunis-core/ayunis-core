@@ -14,7 +14,8 @@ export const MAX_READ_CELLS = 500;
 // Core anonymizes PII-bearing tool results after limiting them to 30,000
 // characters. Refuse larger JSON here so Core never receives a partial object.
 export const MAX_READ_PAYLOAD_CHARACTERS = 30_000;
-const A1_RANGE = /^\$?[A-Z]{1,3}\$?[1-9]\d*(?::\$?[A-Z]{1,3}\$?[1-9]\d*)?$/i;
+export const A1_RANGE =
+  /^\$?[A-Z]{1,3}\$?[1-9]\d*(?::\$?[A-Z]{1,3}\$?[1-9]\d*)?$/i;
 
 export type ExcelReadTarget =
   | { readonly target: "selection" }
