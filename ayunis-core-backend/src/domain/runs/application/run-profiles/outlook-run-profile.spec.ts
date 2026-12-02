@@ -20,6 +20,7 @@ import { LegalReferencesCapability } from 'src/domain/runs/application/run-capab
 import { McpCapability } from 'src/domain/runs/application/run-capabilities/capabilities/mcp.capability';
 import { NotificationContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/notification-context.capability';
 import { ReleaseNoteContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/release-note-context.capability';
+import { ReplyLanguageCapability } from 'src/domain/runs/application/run-capabilities/capabilities/reply-language.capability';
 import { OutlookAddInCapability } from 'src/domain/runs/application/run-capabilities/capabilities/outlook-add-in.capability';
 import { ThreadSourcesCapability } from 'src/domain/runs/application/run-capabilities/capabilities/thread-sources.capability';
 import { WorkspaceInstructionsCapability } from 'src/domain/runs/application/run-capabilities/capabilities/workspace-instructions.capability';
@@ -85,6 +86,7 @@ function buildOutlookProfile(): OfficeRunProfile {
     dataHandling: new DataHandlingCapability(),
     anonymization: new AnonymizationCapability(),
     behavior: new BehaviorCapability(),
+    replyLanguage: new ReplyLanguageCapability(),
     legalReferences: new LegalReferencesCapability(),
     customInstructions: new CustomInstructionsCapability(
       resolved({ systemPrompt: 'Antworten Sie stets auf Deutsch.' }) as never,

@@ -11,6 +11,7 @@ import { KnowledgeBasesCapability } from 'src/domain/runs/application/run-capabi
 import { LegalReferencesCapability } from 'src/domain/runs/application/run-capabilities/capabilities/legal-references.capability';
 import { McpCapability } from 'src/domain/runs/application/run-capabilities/capabilities/mcp.capability';
 import { NotificationContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/notification-context.capability';
+import { ReplyLanguageCapability } from 'src/domain/runs/application/run-capabilities/capabilities/reply-language.capability';
 import { OparlCapability } from 'src/domain/runs/application/run-capabilities/capabilities/oparl.capability';
 import { RecordingsCapability } from 'src/domain/runs/application/run-capabilities/capabilities/recordings.capability';
 import { ReleaseNoteContextCapability } from 'src/domain/runs/application/run-capabilities/capabilities/release-note-context.capability';
@@ -22,6 +23,7 @@ const COMMON_CAPABILITY_ENTRIES = [
   ['dataHandling', DataHandlingCapability],
   ['anonymization', AnonymizationCapability],
   ['behavior', BehaviorCapability],
+  ['replyLanguage', ReplyLanguageCapability],
   ['legalReferences', LegalReferencesCapability],
   ['customInstructions', CustomInstructionsCapability],
   ['internet', InternetCapability],
