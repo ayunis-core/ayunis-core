@@ -47,6 +47,7 @@
     "generating": "Creating the spreadsheet proposal …",
     "loading": "Preparing the spreadsheet preview …",
     "unavailable": "This spreadsheet proposal can't be previewed. Ask Ayunis Core to create it again.",
+    "unsafeFormula": "This proposal can't be applied: a formula uses more than cells of this worksheet and common functions, for example another sheet, a web address or another workbook. Ask Ayunis Core to create it again with formulas that use only cells of this worksheet.",
     "apply": {
       "button": "Apply to new worksheet",
       "applying": "Applying …",

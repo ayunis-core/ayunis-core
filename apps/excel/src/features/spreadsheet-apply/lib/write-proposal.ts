@@ -30,7 +30,8 @@ function safeFormulaCell(
   // Office ignores null in formula grids. An empty string clears the cell.
   if (cell === null) return "";
   if (typeof cell !== "string") return cell;
-  return /^[+-]/.test(cell)
+  // Excel's cell entry also reads + - @ as the start of a formula.
+  return /^[+\-@]/.test(cell)
     ? `'${cell}`
     : rebaseFormula(cell, target.rowIndex, target.columnIndex);
 }
