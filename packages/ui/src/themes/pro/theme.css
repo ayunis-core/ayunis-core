@@ -1,0 +1,731 @@
+/*
+ * Ayunis Core Pro: the regular Ayunis Core, refined in a macOS spirit.
+ *
+ * Calm canvas, one window-like content surface, hairline separators,
+ * layered soft shadows, system typography, frosted menus and Ayunis lavender
+ * as the single accent. Every rule reads the `--p-*` variables below, so the
+ * dark variant only swaps variables.
+ *
+ * Unlayered on purpose (beats Tailwind's layered utilities); states are
+ * restated here.
+ */
+
+/* ── Light ───────────────────────────────────────────────────────────── */
+
+/* `:root.theme-pro` outranks the default `:root` tokens in styles.css. */
+:root.theme-pro,
+.theme-pro {
+  /* Accent: Ayunis lavender */
+  --p-accent: #5f55a6;
+  --p-accent-hover: #554b98;
+  --p-accent-top: #6c62b6;
+  --p-accent-soft: rgb(95 85 166 / 0.12);
+  --p-accent-softer: rgb(95 85 166 / 0.07);
+  --p-accent-text: #4d4587;
+  --p-focus: 0 0 0 3.5px rgb(95 85 166 / 0.32);
+
+  /* Labels */
+  --p-label: #1d1d1f;
+  --p-label-2: #6e6e73;
+  --p-label-3: #8e8e93;
+
+  /* Surfaces */
+  --p-canvas: #f3f3f5;
+  --p-ambient:
+    radial-gradient(
+      1100px 700px at 0% 0%,
+      rgb(95 85 166 / 0.09),
+      transparent 62%
+    ),
+    radial-gradient(
+      900px 600px at 100% 100%,
+      rgb(255 168 120 / 0.07),
+      transparent 60%
+    );
+  /* Across the whole canvas, top left to bottom right */
+  --p-canvas-tint: linear-gradient(
+    135deg,
+    rgb(95 85 166 / 0.1) 0%,
+    rgb(95 85 166 / 0.04) 40%,
+    transparent 75%
+  );
+  --p-window: #fafafb;
+  --p-surface: #ffffff;
+  --p-surface-hover: #ffffff;
+  --p-fill: rgb(120 120 128 / 0.08);
+  --p-fill-2: rgb(120 120 128 / 0.14);
+  --p-fill-3: rgb(120 120 128 / 0.2);
+  --p-hairline: rgb(0 0 0 / 0.08);
+  --p-hairline-strong: rgb(0 0 0 / 0.13);
+  --p-material: rgb(248 248 250 / 0.78);
+  --p-tooltip: rgb(36 36 40 / 0.9);
+
+  /* Depth: soft, layered, no hard rings. A blurred 0.5px contact shadow
+     traces the edge; wide blurs with negative spread lift the surface. */
+  --p-shadow-xs: 0 0 0.5px rgb(0 0 0 / 0.1), 0 0.5px 2px rgb(0 0 0 / 0.04);
+  --p-shadow-sm:
+    0 0.5px 2px rgb(0 0 0 / 0.06), 0 2px 16px -4px rgb(0 0 0 / 0.08);
+  --p-shadow-md:
+    0 0.5px 2px rgb(0 0 0 / 0.06), 0 8px 28px -8px rgb(0 0 0 / 0.14);
+  --p-shadow-window:
+    0 0.25px 2px rgb(0 0 0 / 0.02), 0 0.75px 6px rgb(0 0 0 / 0.03),
+    0 2px 14px rgb(0 0 0 / 0.035), 0 6px 48px rgb(0 0 0 / 0.045);
+  --p-shadow-pop:
+    0 0 0.5px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.04),
+    0 16px 48px -12px rgb(0 0 0 / 0.16);
+  --p-shadow-control: 0 0 0.5px rgb(0 0 0 / 0.16), 0 1px 4px rgb(0 0 0 / 0.06);
+  --p-shadow-control-hover:
+    0 0 0.5px rgb(0 0 0 / 0.16), 0 4px 12px -4px rgb(0 0 0 / 0.14);
+  --p-shadow-knob: 0 0 0.5px rgb(0 0 0 / 0.18), 0 1px 4px rgb(0 0 0 / 0.16);
+  --p-sheen:
+    inset 0 1px 1px rgb(255 255 255 / 0.25),
+    inset 0 0 10px rgb(255 255 255 / 0.12);
+  --p-drop: 0 6px 6px -6px rgb(48 43 84 / 0.45);
+
+  --p-font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI',
+    Roboto, 'Helvetica Neue', sans-serif;
+  --p-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  /* Design tokens */
+  --background: var(--p-window);
+  --foreground: var(--p-label);
+  --card: var(--p-surface);
+  --card-foreground: var(--p-label);
+  --popover: var(--p-surface);
+  --popover-foreground: var(--p-label);
+  --primary: var(--p-accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--p-fill);
+  --secondary-foreground: var(--p-label);
+  --muted: var(--p-fill);
+  --muted-foreground: var(--p-label-2);
+  --accent: var(--p-accent-softer);
+  --accent-foreground: var(--p-label);
+  --brand: var(--p-accent);
+  --brand-foreground: #ffffff;
+  --destructive: #e5484d;
+  --destructive-foreground: #d93036;
+  --warning: #f5a524;
+  --warning-foreground: #9a5b00;
+  --border: var(--p-hairline);
+  --input: var(--p-hairline-strong);
+  --ring: var(--p-accent);
+  --chart-1: #5f55a6;
+  --chart-2: #0a84ff;
+  --chart-3: #30b0c7;
+  --chart-4: #ff9f0a;
+  --chart-5: #bf5af2;
+  --radius: 0.75rem;
+  --sidebar: transparent;
+  --sidebar-foreground: var(--p-label);
+  --sidebar-primary: var(--p-accent);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--p-fill);
+  --sidebar-accent-foreground: var(--p-label);
+  --sidebar-border: var(--p-hairline);
+  --sidebar-ring: var(--p-accent);
+  --scrollbar-thumb: var(--p-fill-3);
+  --shadow-sidebar-inset: var(--p-shadow-window);
+
+  font-family: var(--p-font);
+}
+
+/* ── Dark ────────────────────────────────────────────────────────────── */
+
+:root.theme-pro.dark,
+.theme-pro.dark {
+  --p-accent: #8a80d4;
+  --p-accent-hover: #978ede;
+  --p-accent-top: #978ede;
+  --p-accent-soft: rgb(138 128 212 / 0.24);
+  --p-accent-softer: rgb(138 128 212 / 0.14);
+  --p-accent-text: #c5bff0;
+  --p-focus: 0 0 0 3.5px rgb(138 128 212 / 0.45);
+
+  --p-label: #f5f5f7;
+  --p-label-2: rgb(235 235 245 / 0.62);
+  --p-label-3: rgb(235 235 245 / 0.4);
+
+  --p-canvas: #161618;
+  --p-ambient:
+    radial-gradient(
+      1100px 700px at 0% 0%,
+      rgb(138 128 212 / 0.14),
+      transparent 62%
+    ),
+    radial-gradient(
+      900px 600px at 100% 100%,
+      rgb(255 140 90 / 0.06),
+      transparent 60%
+    );
+  --p-canvas-tint: linear-gradient(
+    135deg,
+    rgb(138 128 212 / 0.13) 0%,
+    rgb(138 128 212 / 0.05) 40%,
+    transparent 75%
+  );
+  --p-window: #1e1e20;
+  --p-surface: #2a2a2d;
+  --p-surface-hover: #303034;
+  --p-fill: rgb(120 120 128 / 0.18);
+  --p-fill-2: rgb(120 120 128 / 0.26);
+  --p-fill-3: rgb(120 120 128 / 0.36);
+  --p-hairline: rgb(255 255 255 / 0.08);
+  --p-hairline-strong: rgb(255 255 255 / 0.14);
+  --p-material: rgb(44 44 48 / 0.78);
+  --p-tooltip: rgb(70 70 76 / 0.92);
+
+  --p-shadow-xs:
+    0 0 0.5px rgb(255 255 255 / 0.12), 0 0.5px 2px rgb(0 0 0 / 0.3);
+  --p-shadow-sm:
+    0 0 0.5px rgb(255 255 255 / 0.12), 0 2px 16px -4px rgb(0 0 0 / 0.45);
+  --p-shadow-md:
+    0 0 0.5px rgb(255 255 255 / 0.14), 0 8px 28px -8px rgb(0 0 0 / 0.55);
+  --p-shadow-window:
+    0 0 0.5px rgb(255 255 255 / 0.1), 0 2px 14px rgb(0 0 0 / 0.25),
+    0 6px 48px rgb(0 0 0 / 0.35);
+  --p-shadow-pop:
+    0 0 0.5px rgb(255 255 255 / 0.16), 0 16px 48px -12px rgb(0 0 0 / 0.65);
+  --p-shadow-control:
+    0 0 0.5px rgb(255 255 255 / 0.16), 0 1px 4px rgb(0 0 0 / 0.3);
+  --p-shadow-control-hover:
+    0 0 0.5px rgb(255 255 255 / 0.18), 0 4px 12px -4px rgb(0 0 0 / 0.5);
+  --p-shadow-knob: 0 0 0.5px rgb(0 0 0 / 0.3), 0 1px 4px rgb(0 0 0 / 0.35);
+  --p-sheen:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    inset 0 0 10px rgb(255 255 255 / 0.1);
+  --p-drop: 0 6px 6px -6px rgb(0 0 0 / 0.6);
+
+  --primary-foreground: #ffffff;
+  --brand-foreground: #ffffff;
+  --destructive: #ff6369;
+  --destructive-foreground: #ff6369;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────── */
+
+.theme-pro body {
+  font-family: var(--p-font);
+  -webkit-font-smoothing: antialiased;
+}
+.theme-pro ::selection {
+  background: var(--p-accent-soft);
+}
+.theme-pro h1,
+.theme-pro h2,
+.theme-pro [data-slot='card-title'],
+.theme-pro [data-slot='dialog-title'],
+.theme-pro [data-slot='alert-dialog-title'],
+.theme-pro [data-slot='sheet-title'],
+.theme-pro [data-slot='empty-title'] {
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+.theme-pro [data-slot='card-description'],
+.theme-pro [data-slot='item-description'],
+.theme-pro [data-slot='dialog-description'],
+.theme-pro [data-slot='empty-description'] {
+  color: var(--p-label-2);
+}
+
+/* ── Canvas, navigation and the content window ───────────────────────── */
+
+.theme-pro [data-slot='sidebar-wrapper'] {
+  background: var(--p-canvas-tint), var(--p-ambient), var(--p-canvas);
+}
+.theme-pro [data-slot='sidebar-inner'],
+.theme-pro [data-slot='sidebar'] {
+  background: transparent;
+}
+/* The tint lives on the canvas behind navigation and window, so the
+   background is one surface; the mobile sheet sits above the page and
+   repeats it */
+.theme-pro [data-slot='sidebar'][data-mobile='true'] {
+  background: var(--p-canvas-tint), var(--p-ambient), var(--p-canvas);
+}
+.theme-pro [data-slot='sidebar-inset'] {
+  background: var(--p-window);
+  border-radius: 1rem;
+  box-shadow: var(--p-shadow-window);
+}
+/* The sticky header inside the window: frosted, with a hairline */
+.theme-pro .content-scroll-header {
+  background: color-mix(in srgb, var(--p-window) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+.theme-pro [data-slot='sidebar-menu-button'],
+.theme-pro [data-slot='sidebar-menu-sub-button'],
+.theme-pro [data-slot='sidebar-group-label'] {
+  border-radius: 0.5rem;
+  transition: background-color 150ms var(--p-ease);
+}
+.theme-pro [data-slot='sidebar-menu-button']:hover,
+.theme-pro [data-slot='sidebar-menu-sub-button']:hover {
+  background: var(--p-fill);
+}
+.theme-pro [data-slot='sidebar-menu-button'][data-active='true'],
+.theme-pro [data-slot='sidebar-menu-sub-button'][data-active='true'] {
+  background: var(--p-accent-soft);
+  color: var(--p-accent-text);
+  font-weight: 600;
+}
+.theme-pro [data-slot='sidebar-menu-button'][data-active='true'] svg {
+  color: var(--p-accent);
+}
+.theme-pro [data-slot='sidebar-group-label'] {
+  color: var(--p-label-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+
+.theme-pro :is([data-slot='button'], [data-slot$='-trigger'][data-variant]),
+.theme-pro [data-slot='pagination-link'] {
+  border-radius: 0.625rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition:
+    background 150ms var(--p-ease),
+    box-shadow 150ms var(--p-ease),
+    transform 120ms var(--p-ease);
+}
+.theme-pro
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):active:not(
+    :disabled
+  ) {
+  transform: scale(0.98);
+}
+/* Primary: accent with a fine top light, like a macOS default button */
+.theme-pro
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='default'] {
+  background: linear-gradient(180deg, var(--p-accent-top), var(--p-accent));
+  color: #ffffff;
+  box-shadow:
+    var(--p-sheen),
+    0 0 0.5px rgb(48 43 84 / 0.5),
+    var(--p-drop);
+}
+.theme-pro
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='default']:hover {
+  background: linear-gradient(180deg, var(--p-accent), var(--p-accent-hover));
+}
+/* Secondary and outline: a white key with a hairline */
+.theme-pro
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is(
+    [data-variant='secondary'],
+    [data-variant='outline']
+  ) {
+  background: var(--p-surface);
+  color: var(--p-label);
+  border: none;
+  box-shadow: var(--p-shadow-control);
+}
+.theme-pro
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is(
+    [data-variant='secondary'],
+    [data-variant='outline']
+  ):hover {
+  background: var(--p-surface-hover);
+  box-shadow: var(--p-shadow-control-hover);
+}
+.theme-pro
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is(
+    [data-variant='ghost'],
+    [data-variant='destructive-ghost']
+  ):hover {
+  background: var(--p-fill);
+}
+.theme-pro
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive'] {
+  background: linear-gradient(180deg, #ef5a5f, #e5484d);
+  color: #ffffff;
+  box-shadow:
+    var(--p-sheen),
+    0 0 0.5px rgb(120 20 24 / 0.5),
+    0 6px 6px -6px rgb(120 20 24 / 0.45);
+}
+.theme-pro
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='link'] {
+  color: var(--p-accent);
+}
+.theme-pro
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  ):focus-visible {
+  outline: none;
+  box-shadow: var(--p-focus);
+}
+
+/* Disabled buttons lie flat: no lift, no light edge. */
+.theme-pro
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):disabled {
+  box-shadow: none;
+}
+
+/* ── Fields ──────────────────────────────────────────────────────────── */
+
+.theme-pro [data-slot='input'],
+.theme-pro [data-slot='textarea'],
+.theme-pro [data-slot='select-trigger'],
+.theme-pro [data-slot='combobox-trigger'],
+.theme-pro [data-slot='combobox-chips'],
+.theme-pro [data-slot='input-group'],
+.theme-pro [data-slot='sidebar-input'] {
+  background: var(--p-surface);
+  border-color: var(--p-hairline);
+  border-radius: 0.625rem;
+  box-shadow: var(--p-shadow-control);
+  transition:
+    box-shadow 150ms var(--p-ease),
+    border-color 150ms var(--p-ease);
+}
+.theme-pro [data-slot='input-group'] [data-slot='input-group-control'] {
+  border: none;
+  box-shadow: none;
+}
+.theme-pro [data-slot='input']:focus-visible,
+.theme-pro [data-slot='textarea']:focus-visible,
+.theme-pro [data-slot='select-trigger']:focus-visible,
+.theme-pro [data-slot='input-group']:focus-within {
+  border-color: var(--p-accent);
+  box-shadow: var(--p-focus);
+}
+.theme-pro [data-slot='input']::placeholder,
+.theme-pro [data-slot='textarea']::placeholder {
+  color: var(--p-label-3);
+}
+
+.theme-pro [data-slot='checkbox'] {
+  border-radius: 0.3125rem;
+  border-color: var(--p-hairline);
+  background: var(--p-surface);
+  box-shadow: var(--p-shadow-control);
+}
+.theme-pro [data-slot='checkbox'][data-state='checked'] {
+  background: var(--p-accent);
+  border-color: var(--p-accent);
+  color: #ffffff;
+}
+
+/* iOS-style switch */
+.theme-pro [data-slot='switch'] {
+  height: 1.375rem;
+  width: 2.375rem;
+  padding: 2px;
+  border: none;
+  transition: background-color 200ms var(--p-ease);
+}
+.theme-pro [data-slot='switch'][data-state='unchecked'] {
+  background: var(--p-fill-3);
+}
+.theme-pro [data-slot='switch'][data-state='checked'] {
+  background: var(--p-accent);
+}
+.theme-pro [data-slot='switch-thumb'] {
+  width: 1.125rem;
+  height: 1.125rem;
+  background: #ffffff;
+  box-shadow: var(--p-shadow-knob);
+  transition: translate 220ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.theme-pro [data-slot='switch-thumb'][data-state='checked'] {
+  /* Tailwind moves the thumb with `translate`, not `transform`. */
+  translate: 1rem 0;
+}
+
+/* ── Cards, items, lists ─────────────────────────────────────────────── */
+
+/* A card that drops its own shadow is a plain layout container (e.g. the
+   login form): it sits on the page without a surface, and its fields reach
+   its edges, so their focus ring must not be clipped */
+.theme-pro [data-slot='card'].shadow-none {
+  background: transparent;
+  overflow: visible;
+}
+.theme-pro [data-slot='card']:not([data-variant='plain']):not(.shadow-none) {
+  background: var(--p-surface);
+  border: none;
+  border-radius: 0.875rem;
+  box-shadow: var(--p-shadow-sm);
+}
+
+.theme-pro [data-slot='item'][data-variant='outline'] {
+  background: var(--p-surface);
+  border-color: transparent;
+  border-radius: 0.75rem;
+  box-shadow: var(--p-shadow-xs);
+  transition:
+    box-shadow 180ms var(--p-ease),
+    transform 180ms var(--p-ease);
+}
+.theme-pro [data-slot='item'][data-variant='muted'] {
+  background: var(--p-fill);
+  border-radius: 0.75rem;
+}
+.theme-pro a[data-slot='item']:hover,
+.theme-pro [data-slot='item'].cursor-pointer:hover,
+.theme-pro [data-slot='item']:has(a:hover) {
+  background: var(--p-surface);
+  box-shadow: var(--p-shadow-md);
+  transform: translateY(-1px);
+}
+.theme-pro [data-slot='item-media'][data-variant='icon'],
+.theme-pro [data-slot='empty-icon'][data-variant='icon'] {
+  background: var(--p-accent-softer);
+  border: none;
+  border-radius: 0.5rem;
+  color: var(--p-accent);
+}
+.theme-pro [data-slot='empty-icon'][data-variant='icon'] {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.875rem;
+}
+
+.theme-pro [data-slot='badge'] {
+  border-radius: 999px;
+  font-weight: 500;
+}
+.theme-pro [data-slot='badge'][data-variant='secondary'],
+.theme-pro [data-slot='badge'][data-variant='outline'] {
+  background: var(--p-fill-2);
+  color: var(--p-label-2);
+  border-color: transparent;
+}
+
+.theme-pro [data-slot='alert'] {
+  border-radius: 0.875rem;
+  border-color: var(--p-hairline);
+  box-shadow: var(--p-shadow-xs);
+}
+
+.theme-pro [data-slot='table-container'] {
+  background: var(--p-surface);
+  border-radius: 0.875rem;
+  box-shadow: var(--p-shadow-sm);
+}
+.theme-pro [data-slot='table-head'] {
+  color: var(--p-label-2);
+  font-weight: 500;
+  font-size: 12px;
+}
+.theme-pro [data-slot='table-row'] {
+  border-color: var(--p-hairline);
+}
+.theme-pro [data-slot='table-body'] [data-slot='table-row']:hover {
+  background: var(--p-accent-softer);
+}
+
+/* ── Segmented control (tabs) ────────────────────────────────────────── */
+
+.theme-pro [data-slot='tabs-list'] {
+  background: var(--p-fill-2);
+  border-radius: 0.5625rem;
+  padding: 2px;
+  height: auto;
+}
+.theme-pro [data-slot='tabs-trigger'] {
+  border-radius: 0.4375rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--p-label);
+  border: none;
+  transition:
+    background 160ms var(--p-ease),
+    box-shadow 160ms var(--p-ease);
+}
+.theme-pro [data-slot='tabs-trigger'][data-state='active'] {
+  background: var(--p-surface);
+  box-shadow: var(--p-shadow-control);
+}
+.theme-pro [data-slot='tabs-trigger'] [data-slot='badge'] {
+  background: var(--p-fill-2);
+  color: var(--p-label-2);
+}
+
+/* ── Dialogs and sheets ──────────────────────────────────────────────── */
+
+.theme-pro [data-slot='dialog-overlay'],
+.theme-pro [data-slot='alert-dialog-overlay'],
+.theme-pro [data-slot='sheet-overlay'] {
+  background: rgb(0 0 0 / 0.18);
+  backdrop-filter: blur(2px);
+}
+.theme-pro [data-slot='dialog-content'],
+.theme-pro [data-slot='alert-dialog-content'] {
+  background: var(--p-window);
+  border: none;
+  border-radius: 1.25rem;
+  box-shadow: var(--p-shadow-pop);
+  padding: 1.5rem;
+}
+.theme-pro [data-slot='dialog-close'] {
+  top: 1rem;
+  right: 1rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--p-fill);
+  opacity: 1;
+  color: var(--p-label-2);
+  transition: background 150ms var(--p-ease);
+}
+.theme-pro [data-slot='dialog-close']:hover {
+  background: var(--p-fill-2);
+}
+.theme-pro [data-slot='sheet-content'] {
+  background: var(--p-window);
+  box-shadow: var(--p-shadow-pop);
+}
+
+/* --warning stays bright for the tinted backgrounds; text on them needs
+   the darker foreground to reach 4.5:1 */
+.theme-pro:not(.dark) .text-warning {
+  color: var(--warning-foreground);
+}
+
+/* ── Menus and tooltips: macOS materials ─────────────────────────────── */
+
+.theme-pro [data-slot='dropdown-menu-content'],
+.theme-pro [data-slot='dropdown-menu-sub-content'],
+.theme-pro [data-slot='select-content'],
+.theme-pro [data-slot='combobox-content'],
+.theme-pro [data-slot='popover-content'] {
+  background: var(--p-material);
+  backdrop-filter: blur(40px) saturate(1.8);
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: var(--p-shadow-pop);
+}
+/* Popovers hold content cards built for the default p-4 (their separators
+   use -mx-4), so only list menus get the tight macOS inset */
+.theme-pro [data-slot='dropdown-menu-content'],
+.theme-pro [data-slot='dropdown-menu-sub-content'],
+.theme-pro [data-slot='select-content'],
+.theme-pro [data-slot='combobox-content'] {
+  padding: 0.3125rem;
+}
+.theme-pro [data-slot='dropdown-menu-item'],
+.theme-pro [data-slot='dropdown-menu-checkbox-item'],
+.theme-pro [data-slot='dropdown-menu-radio-item'],
+.theme-pro [data-slot='dropdown-menu-sub-trigger'],
+.theme-pro [data-slot='select-item'],
+.theme-pro [data-slot='combobox-item'] {
+  border-radius: 0.375rem;
+  padding-top: 0.3125rem;
+  padding-bottom: 0.3125rem;
+}
+/* Menu selection in the accent colour, white text */
+.theme-pro [data-slot='dropdown-menu-item'][data-highlighted],
+.theme-pro [data-slot='dropdown-menu-checkbox-item'][data-highlighted],
+.theme-pro [data-slot='dropdown-menu-radio-item'][data-highlighted],
+.theme-pro [data-slot='dropdown-menu-sub-trigger'][data-highlighted],
+.theme-pro [data-slot='dropdown-menu-sub-trigger'][data-state='open'],
+.theme-pro [data-slot='select-item'][data-highlighted],
+.theme-pro [data-slot='combobox-item'][data-highlighted] {
+  background: var(--p-accent);
+  color: #ffffff;
+}
+.theme-pro [data-highlighted] *,
+.theme-pro [data-highlighted] svg {
+  color: #ffffff !important;
+}
+.theme-pro [data-slot='dropdown-menu-separator'],
+.theme-pro [data-slot='select-separator'],
+.theme-pro [data-slot='combobox-separator'] {
+  background: var(--p-hairline);
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+.theme-pro [data-slot='dropdown-menu-label'],
+.theme-pro [data-slot='select-label'] {
+  color: var(--p-label-3);
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.theme-pro [data-slot='tooltip-content'] {
+  background: var(--p-tooltip);
+  backdrop-filter: blur(20px);
+  color: #ffffff;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  font-size: 12px;
+}
+.theme-pro [data-slot='tooltip-content'] svg {
+  display: none;
+}
+
+/* ── Progress and slider ─────────────────────────────────────────────── */
+
+.theme-pro [data-slot='progress'] {
+  background: var(--p-fill-2);
+  height: 0.375rem;
+}
+.theme-pro [data-slot='progress-indicator'] {
+  background: var(--p-accent);
+  border-radius: 999px;
+}
+.theme-pro [data-slot='slider-track'] {
+  background: var(--p-fill-2);
+  height: 0.25rem;
+}
+.theme-pro [data-slot='slider-range'] {
+  background: var(--p-accent);
+}
+.theme-pro [data-slot='slider-thumb'] {
+  background: #ffffff;
+  border: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  box-shadow: var(--p-shadow-knob);
+}
+
+/* ── Scroll bars: thin overlay style ─────────────────────────────────── */
+
+.theme-pro ::-webkit-scrollbar-thumb {
+  background-color: var(--p-fill-3);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+/* ── Chat send button ────────────────────────────────────────────────── */
+/* The chat package styles its send button itself (with !important) in
+   packages/chat/src/composer/chat-input-glow.css. The primary-button
+   gradient above is a background-image and would sit on top of its
+   disabled colours, hiding the arrow, so the states are restated here. */
+
+.theme-pro .chat-input-send-button {
+  border-radius: 999px !important;
+}
+.theme-pro .chat-input-send-button--disabled:disabled {
+  background-image: none !important;
+  background-color: var(--p-fill-2) !important;
+  color: var(--p-label-3) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.theme-pro .chat-input-send-button--ready:not(:disabled) {
+  color: #ffffff !important;
+}
