@@ -6,15 +6,16 @@ import {
   UnexpectedRecordingError,
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
-import { GetSourceTranscriptSegmentsQuery } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.query';
-import { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
 import {
-  toTranscriptTurns,
-  type TranscriptTurn,
-} from 'src/domain/transcriptions/domain/transcript-turns';
+  RecordingSpeakersService,
+  type RecordingTranscript,
+} from 'src/domain/recordings/application/services/recording-speakers.service';
 import { GetRecordingTranscriptQuery } from './get-recording-transcript.query';
 
-/** The recording's transcript as speaker turns; empty until it is transcribed. */
+/**
+ * The recording's transcript as speaker turns, with its named speakers;
+ * empty until it is transcribed.
+ */
 @Injectable()
 export class GetRecordingTranscriptUseCase {
   private readonly logger = new Logger(GetRecordingTranscriptUseCase.name);
@@ -22,23 +23,18 @@ export class GetRecordingTranscriptUseCase {
   constructor(
     private readonly repository: RecordingRepository,
     private readonly access: RecordingAccessService,
-    private readonly getSegments: GetSourceTranscriptSegmentsUseCase,
+    private readonly speakers: RecordingSpeakersService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRecordingError)
-  async execute(query: GetRecordingTranscriptQuery): Promise<TranscriptTurn[]> {
+  async execute(
+    query: GetRecordingTranscriptQuery,
+  ): Promise<RecordingTranscript> {
     const { recordingId } = query;
     this.logger.log({ recordingId }, 'Reading recording transcript');
     const recording = await this.repository.findById(recordingId);
     if (!recording) throw new RecordingNotFoundError(recordingId);
     await this.access.requireRead(recording);
-    const audio = (await this.repository.findAudio([recordingId])).get(
-      recordingId,
-    );
-    if (!audio) return [];
-    const segments = await this.getSegments.execute(
-      new GetSourceTranscriptSegmentsQuery(audio.sourceId),
-    );
-    return toTranscriptTurns(segments);
+    return this.speakers.transcriptOf(recording.id);
   }
 }

@@ -19,6 +19,7 @@ import { CollectiveRecordingAccessService } from './application/services/collect
 import { RecordingAccessService } from './application/services/recording-access.service';
 import { RecordingCleanupService } from './application/services/recording-cleanup.service';
 import { RecordingDetailsService } from './application/services/recording-details.service';
+import { RecordingSpeakersService } from './application/services/recording-speakers.service';
 import { RecordingSummaryScheduler } from './application/services/recording-summary-scheduler.service';
 import { RecordingSummaryWriter } from './application/services/recording-summary-writer.service';
 import { FailRecordingSummaryUseCase } from './application/use-cases/fail-recording-summary/fail-recording-summary.use-case';
@@ -41,6 +42,7 @@ import { GetRecordingChatContextUseCase } from './application/use-cases/get-reco
 import { SearchRecordingsUseCase } from './application/use-cases/search-recordings/search-recordings.use-case';
 import { ListRecordingsUseCase } from './application/use-cases/list-recordings/list-recordings.use-case';
 import { RenameRecordingUseCase } from './application/use-cases/rename-recording/rename-recording.use-case';
+import { RenameRecordingSpeakerUseCase } from './application/use-cases/rename-recording-speaker/rename-recording-speaker.use-case';
 import { LocalRecordingRepositoryModule } from './infrastructure/persistence/local/local-recording-repository.module';
 import { RecordingSummaryConsumer } from './infrastructure/queue/recording-summary.consumer';
 import { RecordingSummaryQueueModule } from './infrastructure/queue/recording-summary-queue.module';
@@ -73,10 +75,12 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     RecordingAccessService,
     RecordingCleanupService,
     RecordingDetailsService,
+    RecordingSpeakersService,
     CreateRecordingUseCase,
     ListRecordingsUseCase,
     FindRecordingUseCase,
     RenameRecordingUseCase,
+    RenameRecordingSpeakerUseCase,
     ChangeRecordingOwnerUseCase,
     DeleteRecordingUseCase,
     CreateRecordingUploadUseCase,

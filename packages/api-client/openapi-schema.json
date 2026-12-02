@@ -17295,6 +17295,55 @@
         "summary": "Download a recording's generated summary as Word or PDF",
         "tags": ["recordings"]
       }
+    },
+    "/recordings/{id}/speakers": {
+      "patch": {
+        "description": "Only changes the name mapping: the summary and the search index are not rewritten.",
+        "operationId": "RecordingsController_renameSpeaker",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameRecordingSpeakerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingSpeakersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty or too long name"
+          },
+          "403": {
+            "description": "The recording is read-only"
+          },
+          "404": {
+            "description": "Recording not found, or it has no speaker with the label"
+          }
+        },
+        "summary": "Name a speaker of a recording's transcript, or clear its name",
+        "tags": ["recordings"]
+      }
     }
   },
   "info": {
@@ -27231,9 +27280,16 @@
             "items": {
               "$ref": "#/components/schemas/RecordingTranscriptTurnDto"
             }
+          },
+          "speakers": {
+            "description": "Every labelled speaker of the turns, by number, with the name a manager gave it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordingSpeakerDto"
+            }
           }
         },
-        "required": ["turns"]
+        "required": ["turns", "speakers"]
       },
       "RenameRecordingDto": {
         "type": "object",
@@ -27269,9 +27325,16 @@
             "type": "string",
             "description": "The summary in Markdown",
             "example": "## Thema\n\nHaushalt 2027"
+          },
+          "speakers": {
+            "description": "Every labelled speaker of the transcript, by number, with the name a manager gave it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordingSpeakerDto"
+            }
           }
         },
-        "required": ["content"]
+        "required": ["content", "speakers"]
       },
       "CreateSkillTemplateDto": {
         "type": "object",
@@ -30714,6 +30777,61 @@
       "RecordingSummaryExportFormat": {
         "type": "string",
         "enum": ["docx", "pdf"]
+      },
+      "RecordingSpeakerDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number",
+            "description": "Speakers numbered in order of first appearance, as in the transcript turns",
+            "example": 1
+          },
+          "label": {
+            "type": "string",
+            "description": "The speaker label the transcription provider assigned (the turns' speakerId)",
+            "example": "speaker_0"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name a manager gave the speaker; null shows \"Speaker N\"",
+            "example": "Daniel Benner"
+          }
+        },
+        "required": ["number", "label", "name"]
+      },
+      "RecordingSpeakersResponseDto": {
+        "type": "object",
+        "properties": {
+          "speakers": {
+            "description": "Every labelled speaker of the transcript, by number",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordingSpeakerDto"
+            }
+          }
+        },
+        "required": ["speakers"]
+      },
+      "RenameRecordingSpeakerDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The label of the speaker, as in the transcript turns",
+            "example": "speaker_0",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The new name, trimmed; null clears it, so the speaker shows as \"Speaker N\" again",
+            "example": "Daniel Benner",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": ["label", "name"]
       }
     }
   }

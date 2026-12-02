@@ -214,6 +214,7 @@ import type {
   RecordModuleHeartbeatRequestDto,
   RecordingListResponseDto,
   RecordingResponseDto,
+  RecordingSpeakersResponseDto,
   RecordingSummaryControllerExportParams,
   RecordingSummaryResponseDto,
   RecordingTranscriptResponseDto,
@@ -224,6 +225,7 @@ import type {
   RegisterDto,
   ReleaseNoteResponseDto,
   RenameRecordingDto,
+  RenameRecordingSpeakerDto,
   ReorderChaptersRequestDto,
   ReorderCourseModulesRequestDto,
   ReorderFavoritesDto,
@@ -37366,4 +37368,74 @@ export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<t
 
 
 
+
+/**
+ * Only changes the name mapping: the summary and the search index are not rewritten.
+ * @summary Name a speaker of a recording's transcript, or clear its name
+ */
+export const recordingsControllerRenameSpeaker = (
+    id: string,
+    renameRecordingSpeakerDto: RenameRecordingSpeakerDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingSpeakersResponseDto>(
+      {url: `/recordings/${id}/speakers`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: renameRecordingSpeakerDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingsControllerRenameSpeakerMutationKey = () => ['recordingsControllerRenameSpeaker'] as const;
+
+export const getRecordingsControllerRenameSpeakerMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingsControllerRenameSpeaker>>, TError,RecordingsControllerRenameSpeakerMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingsControllerRenameSpeaker>>, TError,RecordingsControllerRenameSpeakerMutationVariables, TContext> => {
+
+const mutationKey = getRecordingsControllerRenameSpeakerMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingsControllerRenameSpeaker>>, RecordingsControllerRenameSpeakerMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  recordingsControllerRenameSpeaker(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingsControllerRenameSpeakerMutationResult = NonNullable<Awaited<ReturnType<typeof recordingsControllerRenameSpeaker>>>
+    export type RecordingsControllerRenameSpeakerMutationBody = RenameRecordingSpeakerDto
+    export type RecordingsControllerRenameSpeakerMutationError = void
+    export type RecordingsControllerRenameSpeakerMutationVariables = {id: string;data: RenameRecordingSpeakerDto}
+
+    /**
+ * @summary Name a speaker of a recording's transcript, or clear its name
+ */
+export const useRecordingsControllerRenameSpeaker = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingsControllerRenameSpeaker>>, TError,RecordingsControllerRenameSpeakerMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingsControllerRenameSpeaker>>,
+        TError,
+        RecordingsControllerRenameSpeakerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingsControllerRenameSpeakerMutationOptions(options), queryClient);
+    }
 

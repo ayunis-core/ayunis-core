@@ -30,6 +30,8 @@ import { ListRecordingsQuery } from 'src/domain/recordings/application/use-cases
 import { ListRecordingsUseCase } from 'src/domain/recordings/application/use-cases/list-recordings/list-recordings.use-case';
 import { RenameRecordingCommand } from 'src/domain/recordings/application/use-cases/rename-recording/rename-recording.command';
 import { RenameRecordingUseCase } from 'src/domain/recordings/application/use-cases/rename-recording/rename-recording.use-case';
+import { RenameRecordingSpeakerCommand } from 'src/domain/recordings/application/use-cases/rename-recording-speaker/rename-recording-speaker.command';
+import { RenameRecordingSpeakerUseCase } from 'src/domain/recordings/application/use-cases/rename-recording-speaker/rename-recording-speaker.use-case';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { CreateRecordingDto } from './dto/create-recording.dto';
@@ -45,7 +47,9 @@ import {
   RecordingResponseDto,
 } from './dto/recording-response.dto';
 import { RecordingTranscriptResponseDto } from './dto/recording-transcript-response.dto';
+import { RecordingSpeakersResponseDto } from './dto/recording-speaker-response.dto';
 import { RenameRecordingDto } from './dto/rename-recording.dto';
+import { RenameRecordingSpeakerDto } from './dto/rename-recording-speaker.dto';
 import { RecordingDtoMapper } from './mappers/recording-dto.mapper';
 
 @ApiTags('recordings')
@@ -59,6 +63,7 @@ export class RecordingsController {
     private readonly listRecordings: ListRecordingsUseCase,
     private readonly findRecording: FindRecordingUseCase,
     private readonly renameRecording: RenameRecordingUseCase,
+    private readonly renameRecordingSpeaker: RenameRecordingSpeakerUseCase,
     private readonly changeRecordingOwner: ChangeRecordingOwnerUseCase,
     private readonly deleteRecording: DeleteRecordingUseCase,
     private readonly getTranscript: GetRecordingTranscriptUseCase,
@@ -113,10 +118,32 @@ export class RecordingsController {
   async transcript(
     @Param('id', ParseUUIDPipe) id: UUID,
   ): Promise<RecordingTranscriptResponseDto> {
-    const turns = await this.getTranscript.execute(
-      new GetRecordingTranscriptQuery(id),
+    return this.getTranscript.execute(new GetRecordingTranscriptQuery(id));
+  }
+
+  @RequirePermission(Permission.MANAGE_RECORDINGS)
+  @Patch(':id/speakers')
+  @ApiOperation({
+    summary: "Name a speaker of a recording's transcript, or clear its name",
+    description:
+      'Only changes the name mapping: the summary and the search index are not rewritten.',
+  })
+  @ApiResponse({ status: 200, type: RecordingSpeakersResponseDto })
+  @ApiResponse({ status: 400, description: 'Empty or too long name' })
+  @ApiResponse({ status: 403, description: 'The recording is read-only' })
+  @ApiResponse({
+    status: 404,
+    description: 'Recording not found, or it has no speaker with the label',
+  })
+  async renameSpeaker(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() dto: RenameRecordingSpeakerDto,
+  ): Promise<RecordingSpeakersResponseDto> {
+    this.logger.log({ id }, 'renameSpeaker');
+    const speakers = await this.renameRecordingSpeaker.execute(
+      new RenameRecordingSpeakerCommand(id, dto.label, dto.name),
     );
-    return { turns };
+    return { speakers };
   }
 
   @RequirePermission(Permission.MANAGE_RECORDINGS)

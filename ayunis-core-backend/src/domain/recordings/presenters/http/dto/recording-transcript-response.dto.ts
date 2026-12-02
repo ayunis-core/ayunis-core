@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { RecordingSpeakerDto } from './recording-speaker-response.dto';
 
 export class RecordingTranscriptTurnDto {
   @ApiPropertyOptional({
@@ -30,4 +31,11 @@ export class RecordingTranscriptResponseDto {
     description: 'Empty until the recording is transcribed',
   })
   turns: RecordingTranscriptTurnDto[];
+
+  @ApiProperty({
+    type: [RecordingSpeakerDto],
+    description:
+      'Every labelled speaker of the turns, by number, with the name a manager gave it',
+  })
+  speakers: RecordingSpeakerDto[];
 }

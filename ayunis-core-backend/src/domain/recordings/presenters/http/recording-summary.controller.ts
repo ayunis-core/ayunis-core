@@ -70,10 +70,10 @@ export class RecordingSummaryController {
   async summary(
     @Param('id', ParseUUIDPipe) id: UUID,
   ): Promise<RecordingSummaryResponseDto> {
-    const { content } = await this.getSummary.execute(
+    const { summary, speakers } = await this.getSummary.execute(
       new GetRecordingSummaryQuery(id),
     );
-    return { content: content ?? '' };
+    return { content: summary.content ?? '', speakers };
   }
 
   @Get(':id/summary/export')
@@ -133,10 +133,10 @@ export class RecordingSummaryController {
     @Body() dto: EditRecordingSummaryDto,
   ): Promise<RecordingSummaryResponseDto> {
     this.logger.log({ recordingId: id }, 'edit');
-    const content = await this.editSummary.execute(
+    await this.editSummary.execute(
       new EditRecordingSummaryCommand(id, dto.content),
     );
-    return { content };
+    return this.summary(id);
   }
 
   @RequirePermission(Permission.MANAGE_RECORDINGS)

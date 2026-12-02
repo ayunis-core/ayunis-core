@@ -379,6 +379,23 @@ export async function countRecordingSummaryRows(
   }
 }
 
+/** Speaker names stored for a recording, also after it was deleted. */
+export async function countRecordingSpeakerNames(
+  recordingId: string,
+): Promise<number> {
+  const client = createDatabaseClient();
+  await client.connect();
+  try {
+    const result = await client.query<{ count: string }>(
+      'SELECT COUNT(*) AS count FROM recording_speaker_names WHERE "recordingId" = $1',
+      [recordingId],
+    );
+    return Number(result.rows[0]?.count ?? 0);
+  } finally {
+    await client.end();
+  }
+}
+
 /** The catalogue models of the usage recorded for the user, oldest first. */
 export async function findUsageModelIds(userId: string): Promise<string[]> {
   const client = createDatabaseClient();
