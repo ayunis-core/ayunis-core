@@ -2,6 +2,7 @@ import { randomUUID, type UUID } from 'crypto';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
+import { toTranscriptTurns } from 'src/domain/transcriptions/domain/transcript-turns';
 import { GetRecordingChatContextQuery } from './get-recording-chat-context.query';
 import { GetRecordingChatContextUseCase } from './get-recording-chat-context.use-case';
 
@@ -25,7 +26,10 @@ describe(GetRecordingChatContextUseCase.name, () => {
       runId: randomUUID(),
       status,
       triggeredByUserId: null,
-      content: status === RecordingSummaryStatus.READY ? '## Betreff' : null,
+      content:
+        status === RecordingSummaryStatus.READY
+          ? '## Betreff\n\n{{speaker:1}} leitet, {{speaker:2}} protokolliert.'
+          : null,
     });
   }
 
@@ -45,28 +49,28 @@ describe(GetRecordingChatContextUseCase.name, () => {
           : Promise.reject(new RecordingNotFoundError(query.recordingId)),
       ),
     };
-    const recordings = {
-      findAudio: jest
-        .fn()
-        .mockResolvedValue(
-          new Map([[recordingId, { sourceId: randomUUID() }]]),
-        ),
-    };
     const summaries = {
       findByRecordingId: jest
         .fn()
         .mockResolvedValue(summaryStatus && summary(summaryStatus)),
     };
-    const getSegments = { execute: jest.fn().mockResolvedValue(segments) };
+    const speakers = {
+      transcriptOf: jest.fn().mockResolvedValue({
+        turns: toTranscriptTurns(segments),
+        speakers: [
+          { number: 1, label: 'speaker_0', name: 'Daniel Benner' },
+          { number: 2, label: 'speaker_1', name: null },
+        ],
+      }),
+    };
     const countTokens = {
       execute: jest.fn().mockReturnValue(transcriptTokens),
     };
     return {
       useCase: new GetRecordingChatContextUseCase(
         findCited as never,
-        recordings as never,
         summaries as never,
-        getSegments as never,
+        speakers as never,
         countTokens as never,
       ),
       findCited,
@@ -79,18 +83,19 @@ describe(GetRecordingChatContextUseCase.name, () => {
     1000,
   );
 
-  it('returns the generated summary and the transcript as speaker lines', async () => {
+  it('returns the generated summary and the transcript as speaker lines, with the speakers named as they are named now', async () => {
     const { useCase } = setup();
 
     await expect(useCase.execute(query)).resolves.toEqual({
       name: 'Bauausschuss',
       uploadedAt,
-      summary: '## Betreff',
+      summary: '## Betreff\n\nDaniel Benner leitet, Speaker 2 protokolliert.',
       transcriptLines: [
-        '[00:00:00.000 - 00:00:02.000] Speaker 1: Ich eröffne die Sitzung.',
+        '[00:00:00.000 - 00:00:02.000] Daniel Benner: Ich eröffne die Sitzung.',
         '[00:00:02.500 - 00:00:03.000] Speaker 2: Danke.',
       ],
       transcriptOmitted: false,
+      namedSpeakers: [{ label: 'Speaker 1', name: 'Daniel Benner' }],
     });
   });
 
@@ -98,7 +103,7 @@ describe(GetRecordingChatContextUseCase.name, () => {
     const { useCase } = setup({ transcriptTokens: 1001 });
 
     await expect(useCase.execute(query)).resolves.toMatchObject({
-      summary: '## Betreff',
+      summary: expect.stringContaining('## Betreff') as string,
       transcriptLines: [],
       transcriptOmitted: true,
     });

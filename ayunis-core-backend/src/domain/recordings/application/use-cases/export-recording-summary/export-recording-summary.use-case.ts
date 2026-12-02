@@ -12,6 +12,7 @@ import {
   UnexpectedRecordingError,
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
+import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { ExportRecordingSummaryQuery } from './export-recording-summary.query';
 
@@ -39,6 +40,7 @@ export class ExportRecordingSummaryUseCase {
     private readonly recordings: RecordingRepository,
     private readonly summaries: RecordingSummaryRepository,
     private readonly access: RecordingAccessService,
+    private readonly speakers: RecordingSpeakersService,
     private readonly documentDefaults: GetDocumentDefaultsUseCase,
     private readonly exportHtmlDocument: ExportHtmlDocumentUseCase,
   ) {}
@@ -58,7 +60,11 @@ export class ExportRecordingSummaryUseCase {
     }
     const buffer = await this.exportHtmlDocument.execute(
       new ExportHtmlDocumentCommand(
-        recordingSummaryDocumentHtml(recording.name, summary.content),
+        recordingSummaryDocumentHtml(
+          recording.name,
+          summary.content,
+          await this.speakers.namedSpeakersOf(recording.id),
+        ),
         format,
         await this.documentDefaults.execute(),
       ),

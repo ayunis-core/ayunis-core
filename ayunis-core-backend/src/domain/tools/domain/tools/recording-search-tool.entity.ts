@@ -5,6 +5,9 @@ import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 
 const MAX_QUERIES = 5;
+const MAX_RECORDING_IDS = 50;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // No `format: 'date-time'`: strict-mode providers reject it, so the times are
 // checked in validateParams.
@@ -18,6 +21,14 @@ const recordingSearchToolParameters = {
       items: { type: 'string' as const, minLength: 1 },
       minItems: 1,
       maxItems: MAX_QUERIES,
+    },
+    recordingIds: {
+      type: 'array' as const,
+      description:
+        'Only search these recordings (their recordingId). Omit to search every readable recording.',
+      items: { type: 'string' as const },
+      minItems: 1,
+      maxItems: MAX_RECORDING_IDS,
     },
     uploadedFrom: {
       type: 'string' as const,
@@ -40,6 +51,8 @@ type RecordingSearchToolParameters = FromSchema<
 
 export interface RecordingSearchParameters {
   queries: string[];
+  /** Ids that are no UUIDs are left out: they name no recording. */
+  recordingIds?: UUID[];
   uploadedFrom?: Date;
   uploadedTo?: Date;
 }
@@ -54,10 +67,11 @@ export class RecordingSearchTool extends Tool {
     super({
       name: ToolType.RECORDING_SEARCH,
       description:
-        'Search the transcripts and summaries of all meeting recordings the user can read through semantic search. Pass all phrasings or sub-questions as queries in a single call, optionally limited to recordings uploaded within a time range.',
+        'Search the transcripts and summaries of all meeting recordings the user can read through semantic search. Pass all phrasings or sub-questions as queries in a single call, optionally limited to specific recordings or to recordings uploaded within a time range.',
       descriptionLong: [
         'Search the recordings BEFORE answering questions about meetings or what was said in them. If the recordings do not contain the answer, say so rather than guessing.',
-        'Each result names its recording (recordingId, recordingName, uploadedAt) and where it lies: a time range of the transcript with its speakers, or the summary of the recording. Speaker labels come from the transcription and are not names.',
+        'Each result names its recording (recordingId, recordingName, uploadedAt) and where it lies: a time range of the transcript with its speakers, or the summary of the recording. Speakers appear by the name a user gave them, or as "Speaker N" while unnamed.',
+        'To search within recordings you already know, pass their recordingId as recordingIds.',
         'Cite every result you use with {{source:<chunkId>|<recording name>}}.',
       ].join(' '),
       parameters: recordingSearchToolParameters,
@@ -78,7 +92,12 @@ export class RecordingSearchTool extends Tool {
     if (uploadedFrom && uploadedTo && uploadedFrom > uploadedTo) {
       throw new Error("'uploadedFrom' must not be after 'uploadedTo'");
     }
-    return { queries: [...validated.queries], uploadedFrom, uploadedTo };
+    return {
+      queries: [...validated.queries],
+      recordingIds: validated.recordingIds && uuidsIn(validated.recordingIds),
+      uploadedFrom,
+      uploadedTo,
+    };
   }
 
   get returnsPii(): boolean {
@@ -87,6 +106,13 @@ export class RecordingSearchTool extends Tool {
 }
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+function uuidsIn(ids: readonly string[]): UUID[] {
+  const uuids = ids
+    .filter((id) => UUID_PATTERN.test(id))
+    .map((id) => id.toLowerCase() as UUID);
+  return [...new Set(uuids)];
+}
 
 // A date without a time parses as midnight UTC; as an upper bound it means
 // the whole day, so it ends at the day's last millisecond.

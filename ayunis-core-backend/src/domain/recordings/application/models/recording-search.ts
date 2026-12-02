@@ -14,6 +14,8 @@ export interface SearchableRecordingFilter {
   /** The workspace of the chat, whose recordings are searched as well. */
   workspaceId: UUID | null;
   uploaded: UploadTimeRange;
+  /** Only these recordings, when given; an empty list finds none. */
+  recordingIds?: UUID[];
 }
 
 /** A readable recording whose transcript is indexed under its audio source. */
@@ -32,8 +34,11 @@ export interface CitedRecording {
 
 export interface RecordingSearchResult {
   chunkId: UUID;
+  /** The chunk's text with its speakers named. */
   content: string;
   recording: CitedRecording;
   position: TranscriptChunkPosition;
+  /** The names of a transcript chunk's speakers, by `position.speakerNumbers`. */
+  speakers: string[];
   matchedQueries: string[];
 }

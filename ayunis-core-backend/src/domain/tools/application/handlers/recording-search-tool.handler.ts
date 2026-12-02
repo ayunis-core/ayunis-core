@@ -32,16 +32,16 @@ export class RecordingSearchToolHandler extends ToolExecutionHandler {
       { threadId: context.threadId, workspaceId: tool.scope.workspaceId },
       'execute',
     );
-    const { queries, uploadedFrom, uploadedTo } = this.validateInput(
-      tool,
-      input,
-    );
+    const { queries, recordingIds, uploadedFrom, uploadedTo } =
+      this.validateInput(tool, input);
     try {
       const results = await this.searchRecordings.execute(
-        new SearchRecordingsQuery(queries, tool.scope.workspaceId, {
-          from: uploadedFrom,
-          to: uploadedTo,
-        }),
+        new SearchRecordingsQuery(
+          queries,
+          tool.scope.workspaceId,
+          { from: uploadedFrom, to: uploadedTo },
+          recordingIds,
+        ),
       );
       return JSON.stringify(results.map(toToolResult));
     } catch (error) {
@@ -80,7 +80,7 @@ function toToolResult(result: RecordingSearchResult) {
     ...(position.kind === 'transcript' && {
       start: formatTimestamp(position.start),
       end: formatTimestamp(position.end),
-      speakers: position.speakerNumbers.map((number) => `Speaker ${number}`),
+      speakers: result.speakers,
     }),
     matchedQueries: result.matchedQueries,
   };

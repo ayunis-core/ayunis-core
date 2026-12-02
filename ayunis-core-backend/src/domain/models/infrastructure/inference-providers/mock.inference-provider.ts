@@ -1,4 +1,5 @@
 import { mockSourceReadingResponse } from './mock-source-reading-response';
+import { mockQuoteRecordingSpeakersResponse } from './mock-recording-context-response';
 import { mockRecordingSearchResponse } from './mock-recording-search-response';
 import { mockOparlResponse } from './mock-oparl-response';
 import { mockImageEditResponse } from './mock-image-edit-response';
@@ -126,6 +127,7 @@ function mockRetrievalToolResponse(
   return (
     mockSourceReadingResponse(request, userText) ??
     mockRecordingSearchResponse(request, userText) ??
+    mockQuoteRecordingSpeakersResponse(request, userText) ??
     mockOparlResponse(request, userText)
   );
 }

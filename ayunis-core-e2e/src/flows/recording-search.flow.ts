@@ -14,10 +14,12 @@ import { sendMessage } from './chat.flow';
 /**
  * The mock model calls recording_search with these arguments and answers
  * `recording-search::<count>` followed by one cited line per match:
- * `<recording name> (transcript|summary) {{source:…}}`.
+ * `<recording name> (transcript|summary) {{source:…}}`, then
+ * `speakers: <names>` for a transcript match.
  */
 export interface RecordingSearchArguments {
   queries?: string[];
+  recordingIds?: string[];
   uploadedFrom?: string;
   uploadedTo?: string;
 }

@@ -15,8 +15,11 @@ import {
 } from 'src/domain/runs/application/runs.errors';
 import type { CitedRecording } from 'src/domain/recordings/application/models/recording-search';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
-import { FindCitedRecordingQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.query';
-import { FindCitedRecordingUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.use-case';
+import { FindCitedRecordingContentQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording-content/find-cited-recording-content.query';
+import {
+  FindCitedRecordingContentUseCase,
+  type CitedRecordingContent,
+} from 'src/domain/recordings/application/use-cases/find-cited-recording-content/find-cited-recording-content.use-case';
 import { FindOneSkillQuery } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.query';
 import { FindOneSkillUseCase } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.use-case';
 import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
@@ -62,7 +65,7 @@ export class GetThreadSourceCitationUseCase {
     private readonly getKnowledgeBaseDocumentTextUseCase: GetKnowledgeBaseDocumentTextUseCase,
     private readonly findActiveKnowledgeBasesUseCase: FindActiveKnowledgeBasesUseCase,
     private readonly buildWorkspaceRunContextUseCase: BuildWorkspaceRunContextUseCase,
-    private readonly findCitedRecordingUseCase: FindCitedRecordingUseCase,
+    private readonly findCitedRecordingContentUseCase: FindCitedRecordingContentUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRunError)
@@ -78,14 +81,16 @@ export class GetThreadSourceCitationUseCase {
       throw new SourceCitationNotFoundError();
     }
     if (target.source.recordingId) {
-      const recording = await this.findCitedRecording(
+      const { recording, content } = await this.findCitedRecording(
         target.source.recordingId,
         thread,
+        target.chunk.content,
       );
-      return this.toResult(target, {
-        ...recording,
-        position: transcriptChunkPosition(target.chunk),
-      });
+      return this.toResult(
+        target,
+        { ...recording, position: transcriptChunkPosition(target.chunk) },
+        content,
+      );
     }
     if (
       !(await this.isAvailable(thread, target, query.orgId, query.threadId))
@@ -95,14 +100,22 @@ export class GetThreadSourceCitationUseCase {
     return this.toResult(target, null);
   }
 
-  /** Read access is checked again: the user may have lost it since the search. */
+  /**
+   * Read access is checked again: the user may have lost it since the search.
+   * The content names the speakers like the search result the model saw.
+   */
   private async findCitedRecording(
     recordingId: UUID,
     thread: ThreadCitationContext,
-  ): Promise<CitedRecording> {
+    content: string,
+  ): Promise<CitedRecordingContent> {
     try {
-      return await this.findCitedRecordingUseCase.execute(
-        new FindCitedRecordingQuery(recordingId, thread.workspaceId),
+      return await this.findCitedRecordingContentUseCase.execute(
+        new FindCitedRecordingContentQuery(
+          recordingId,
+          thread.workspaceId,
+          content,
+        ),
       );
     } catch (error) {
       if (error instanceof RecordingNotFoundError) {
@@ -285,12 +298,13 @@ export class GetThreadSourceCitationUseCase {
   private toResult(
     target: SourceCitationTarget,
     recording: ThreadSourceCitation['recording'],
+    content = target.chunk.content,
   ): ThreadSourceCitation {
     return {
       recording,
       chunk: {
         id: target.chunk.id,
-        content: target.chunk.content,
+        content,
         startLine: this.numberMeta(target.chunk.meta.startLine),
         endLine: this.numberMeta(target.chunk.meta.endLine),
       },

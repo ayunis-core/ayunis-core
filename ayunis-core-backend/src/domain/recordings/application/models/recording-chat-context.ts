@@ -8,4 +8,9 @@ export interface RecordingChatContext {
   transcriptLines: string[];
   /** The transcript exists but exceeds the token budget, so it is left out. */
   transcriptOmitted: boolean;
+  /**
+   * The named speakers by their transcript label ("Speaker 1"), which a
+   * summary written before they were named may still use.
+   */
+  namedSpeakers: { label: string; name: string }[];
 }

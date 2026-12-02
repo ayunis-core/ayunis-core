@@ -400,6 +400,30 @@ describe('Recording persistence', () => {
         }),
       ).resolves.toEqual(['ownTeam']);
     });
+
+    it('keeps only the asked recordings the user can read: an unreadable, foreign or unknown id finds nothing', async () => {
+      await expect(
+        searchable({ recordingIds: [ids.personal, ids.ownTeam] }),
+      ).resolves.toEqual(['ownTeam', 'personal']);
+      await expect(
+        searchable({
+          recordingIds: [
+            ids.colleaguePersonal,
+            ids.otherTeam,
+            ids.colleagueWorkspace,
+            ids.otherOrg,
+            randomUUID(),
+          ],
+        }),
+      ).resolves.toEqual([]);
+      await expect(searchable({ recordingIds: [] })).resolves.toEqual([]);
+      await expect(
+        searchable({
+          workspaceId: ownWorkspaceId,
+          recordingIds: [ids.ownWorkspace, ids.colleagueWorkspace],
+        }),
+      ).resolves.toEqual(['ownWorkspace']);
+    });
   });
 
   it('rejects a recording without exactly one owner', async () => {
