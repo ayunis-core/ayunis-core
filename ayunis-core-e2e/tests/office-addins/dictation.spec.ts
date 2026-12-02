@@ -34,14 +34,15 @@ async function stubOfficeMicrophoneConsent(page: Page, host: OfficeHost) {
       return destination.stream;
     };
 
+    type PermissionId = string | number;
     let office: {
-      HostType?: { Outlook: 'Outlook' };
+      HostType?: { Excel: 'Excel'; Outlook: 'Outlook' };
       PlatformType?: { OfficeOnline: string };
-      DevicePermissionType?: { microphone: string };
+      DevicePermissionType?: { microphone: PermissionId };
       devicePermission?: {
-        requestPermissions?: (permissions: string[]) => Promise<boolean>;
+        requestPermissions?: (permissions: PermissionId[]) => Promise<boolean>;
         requestPermissionsAsync?: (
-          permissions: string[],
+          permissions: PermissionId[],
           callback: (result: { status: 'succeeded'; value: boolean }) => void,
         ) => void;
       };
@@ -54,12 +55,14 @@ async function stubOfficeMicrophoneConsent(page: Page, host: OfficeHost) {
       get: () => office,
       set: (value: typeof office) => {
         office = value;
-        value.HostType = { Outlook: 'Outlook' };
+        value.HostType = { Excel: 'Excel', Outlook: 'Outlook' };
         value.PlatformType = { OfficeOnline: 'OfficeOnline' };
         value.context.platform = 'OfficeOnline';
-        value.DevicePermissionType = { microphone: 'microphone' };
-        const grantMicrophone = (permissions: string[]) => {
-          if (permissions.join(',') !== 'microphone') {
+        value.DevicePermissionType = {
+          microphone: host === 'Outlook' ? 1 : 'microphone',
+        };
+        const grantMicrophone = (permissions: PermissionId[]) => {
+          if (permissions.length !== 1 || permissions[0] !== 1) {
             throw new Error('Expected only microphone');
           }
           const previouslyGranted = sessionStorage.getItem(grantKey) === 'true';

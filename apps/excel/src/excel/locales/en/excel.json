@@ -22,7 +22,6 @@
     "hostRequired": "Close this window and select Sign in in the Ayunis Core add-in in Excel to finish."
   },
   "frame": {
-    "newChat": "New chat",
     "history": "History",
     "signOut": "Sign out",
     "requestFailed": "The request failed. Try again.",

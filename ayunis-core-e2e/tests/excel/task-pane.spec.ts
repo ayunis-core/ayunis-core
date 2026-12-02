@@ -124,16 +124,18 @@ test('restores an Excel session and renders the package new-chat screen', async 
   await expect(page.getByTestId('chat-input')).toBeVisible();
 
   const chatInput = page.getByTestId('chat-input').getByRole('textbox');
+  const backToStart = page.getByRole('button', { name: 'Back to start' });
+  await expect(page.getByRole('button', { name: /^new chat$/i })).toHaveCount(
+    0,
+  );
   await chatInput.fill('draft that must not return');
   await page.getByRole('button', { name: 'History' }).click();
-  await page.getByRole('button', { name: 'New chat', exact: true }).click();
+  await backToStart.click();
   await expect(page.getByTestId('chat-input').getByRole('textbox')).toHaveValue(
     '',
   );
   await page.getByRole('button', { name: 'History' }).click();
-  await expect(
-    page.getByRole('button', { name: 'New chat', exact: true }),
-  ).toBeEnabled();
+  await expect(backToStart).toBeEnabled();
 });
 
 test('reads the selected range, continues the run, and keeps the result after navigation', async ({
@@ -195,6 +197,10 @@ test('reads the selected range, continues the run, and keeps the result after na
   await expect(page.getByTestId('assistant-message').last()).toContainText(
     'excel-summary::Overview!A1:B2::4 cells',
   );
+  const newChat = page.getByRole('button', { name: /^new chat$/i });
+  await expect(newChat).toHaveCount(1);
+  await newChat.click();
+  await expect(page.getByTestId('excel-new-chat')).toBeVisible();
 });
 
 async function openTransformProposal(

@@ -189,7 +189,7 @@ function ExcelPane(props: PaneProps) {
       view={view}
       error={failed}
       onDismissError={() => setFailed(false)}
-      onNewChat={startNewChat}
+      onBackToStart={startNewChat}
       onHistory={showHistory}
       onSignOut={() => void props.session.signOut().catch(onError)}
     >
