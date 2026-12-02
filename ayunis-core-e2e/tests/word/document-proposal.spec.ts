@@ -63,7 +63,9 @@ test("Word previews the exact stored draft and revision and handles a missing ar
     cards.first().getByRole("list").last().getByRole("listitem"),
   ).toHaveText("Review supporting figures");
   await expect(cards.first().getByRole("link")).toHaveCount(0);
-  await expect(cards.first().getByRole("button")).toHaveCount(0);
+  await expect(
+    cards.first().getByRole("button", { name: "Apply", exact: true }),
+  ).toHaveCount(0);
   await expect(page.getByTestId("assistant-message").last()).toContainText(
     "The planning report draft is ready.",
   );

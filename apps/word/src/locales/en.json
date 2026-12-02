@@ -52,5 +52,19 @@
     "unavailable": "This document proposal is unavailable.",
     "preview": "Document proposal preview",
     "truncated": "This preview shows part of the proposal."
+  },
+  "apply": {
+    "insert": "Insert into Word",
+    "confirmation": "Insert this proposal at the cursor or after the selection?",
+    "confirm": "Apply",
+    "cancel": "Cancel",
+    "preparing": "Checking the insertion point …",
+    "applying": "Inserting into Word …",
+    "applied": "Inserted. You can undo this in Word.",
+    "proposalUnavailable": "This proposal is unavailable. Reopen it and try again.",
+    "proposalChanged": "This proposal has changed. Review the latest draft in chat.",
+    "targetChanged": "The insertion point has changed. Place the cursor and preview again.",
+    "targetProtected": "Word protects this insertion point. Choose an editable location.",
+    "failed": "Word couldn’t insert the proposal. Check the document before trying again."
   }
 }

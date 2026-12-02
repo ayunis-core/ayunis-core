@@ -11,6 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@ayunis/ui/components/card';
+import { WordApplyControls } from '@/document-apply/WordApplyControls';
+import { supportsWordInsertion } from '@/host/word-insert';
 import { parseProposalReference, resolveProposal } from './proposal';
 
 export function WordProposalCard({
@@ -23,7 +25,13 @@ export function WordProposalCard({
   if (isStreaming) return <ProposalStatus text={t('proposal.preparing')} />;
   if (!threadId || !reference)
     return <ProposalStatus text={t('proposal.unavailable')} />;
-  return <WordProposalDetail reference={reference} threadId={threadId} />;
+  return (
+    <WordProposalDetail
+      key={`${threadId}:${reference.artifactId}:${reference.version}`}
+      reference={reference}
+      threadId={threadId}
+    />
+  );
 }
 
 function WordProposalDetail({
@@ -60,21 +68,44 @@ function WordProposalDetail({
         <CardTitle className="wrap-anywhere">{proposal.title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div
-          aria-label={t('proposal.preview')}
-          className="word-proposal-preview max-h-80 overflow-auto text-sm wrap-anywhere"
-          role="region"
-          tabIndex={0}
-        >
-          {proposal.preview.content}
-        </div>
-        {proposal.preview.truncated && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t('proposal.truncated')}
-          </p>
+        <WordProposalPreview preview={proposal.preview} />
+        {supportsWordInsertion() && (
+          <WordApplyControls
+            reference={reference}
+            threadId={threadId}
+            revalidate={async () => {
+              const result = await artifact.refetch();
+              return result.isSuccess ? result.data : undefined;
+            }}
+          />
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function WordProposalPreview({
+  preview,
+}: Readonly<{
+  preview: NonNullable<ReturnType<typeof resolveProposal>>['preview'];
+}>) {
+  const { t } = useTranslation('word');
+  return (
+    <>
+      <div
+        aria-label={t('proposal.preview')}
+        className="word-proposal-preview max-h-80 overflow-auto text-sm wrap-anywhere"
+        role="region"
+        tabIndex={0}
+      >
+        {preview.content}
+      </div>
+      {preview.truncated && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          {t('proposal.truncated')}
+        </p>
+      )}
+    </>
   );
 }
 

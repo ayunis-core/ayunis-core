@@ -1,7 +1,7 @@
 import type { ArtifactResponseDto } from '@ayunis/api-client/schemas';
 import { previewDocumentHtml } from './preview';
 
-interface ProposalReference {
+export interface ProposalReference {
   readonly artifactId: string;
   readonly version: number;
 }
@@ -32,7 +32,7 @@ export function parseProposalReference(
   }
 }
 
-export function resolveProposal(
+export function findProposalVersion(
   reference: ProposalReference,
   threadId: string,
   artifact: ArtifactResponseDto | undefined,
@@ -44,12 +44,20 @@ export function resolveProposal(
   ) {
     return undefined;
   }
-  const version = artifact.versions?.find(
+  return artifact.versions?.find(
     ({ artifactId, versionNumber }) =>
       artifactId === reference.artifactId &&
       versionNumber === reference.version,
   );
-  if (!version) return undefined;
+}
+
+export function resolveProposal(
+  reference: ProposalReference,
+  threadId: string,
+  artifact: ArtifactResponseDto | undefined,
+) {
+  const version = findProposalVersion(reference, threadId, artifact);
+  if (!artifact || !version) return undefined;
 
   const preview = previewDocumentHtml(version.content);
   return preview ? { title: artifact.title, preview } : undefined;
