@@ -433,6 +433,7 @@ const officeStub = (
       return Promise.resolve({ host: '${host}', platform: 'OfficeOnline' });
     },
     HostType: { Word: 'Word' },
+    DocumentMode: { ReadOnly: 'readOnly', ReadWrite: 'readWrite' },
     context: {
       host: '${host}',
       displayLanguage: 'en-US',
@@ -442,7 +443,7 @@ const officeStub = (
             name === 'Mailbox' &&
             Number(version.split('.')[1] ?? 0) <= 14) ||
           ('${host}' === 'Excel' && name === 'ExcelApi' && ${officeApiSupported}) ||
-          ('${host}' === 'Word' && name === 'WordApi' && version === '1.1' && ${officeApiSupported}),
+          ('${host}' === 'Word' && name === 'WordApi' && ['1.1', '1.3'].includes(version) && ${officeApiSupported}),
       },
       mailbox,
       ui: {

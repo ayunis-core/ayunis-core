@@ -25,13 +25,20 @@ snapshots retain a Word-tracked range, local document identity and a SHA-256
 fingerprint of the structured content for future rewrite validation. They are
 released on eviction and signed-in pane teardown. The tool result itself is
 retained in its chat thread under Core's existing anonymization and retention
-policy. Word does not index documents or write to them.
+policy.
 
 Word registers preview cards for the Core `create_document` and
 `update_document` tools. Each card reads the exact artifact ID from the tool
 result and renders its referenced version after checking the artifact and thread
 identities. The bounded preview preserves document structure and displays link
 labels without loading resources from the artifact.
+
+On WordApi 1.3 hosts, the proposal card captures a collapsed insertion point
+at the end of the current selection and offers inline confirmation. At
+confirmation Word refetches the artifact, checks its ID, thread and current
+version, then rechecks the tracked position and editability. Word inserts
+the HTML with one host write and releases the tracked range. The insertion
+uses the document’s current Track Changes setting.
 
 The production build serves both entry documents and assets under `/word/` and
 calls the same-origin `/api`. Core's boot-time Word feature flag controls that

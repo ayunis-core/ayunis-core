@@ -52,5 +52,19 @@
     "unavailable": "Dieser Dokumentvorschlag ist nicht verfügbar.",
     "preview": "Vorschau des Dokumentvorschlags",
     "truncated": "Diese Vorschau zeigt einen Teil des Vorschlags."
+  },
+  "apply": {
+    "insert": "In Word einfügen",
+    "confirmation": "Diesen Vorschlag an der Cursorposition oder nach der Auswahl einfügen?",
+    "confirm": "Übernehmen",
+    "cancel": "Abbrechen",
+    "preparing": "Einfügeposition wird geprüft …",
+    "applying": "Wird in Word eingefügt …",
+    "applied": "Eingefügt. Sie können dies in Word rückgängig machen.",
+    "proposalUnavailable": "Dieser Vorschlag ist nicht verfügbar. Öffnen Sie ihn erneut und versuchen Sie es noch einmal.",
+    "proposalChanged": "Dieser Vorschlag wurde geändert. Prüfen Sie den neuesten Entwurf im Chat.",
+    "targetChanged": "Die Einfügeposition wurde geändert. Platzieren Sie den Cursor und prüfen Sie die Vorschau erneut.",
+    "targetProtected": "Word schützt diese Einfügeposition. Wählen Sie eine bearbeitbare Position.",
+    "failed": "Word konnte den Vorschlag nicht einfügen. Prüfen Sie das Dokument, bevor Sie es erneut versuchen."
   }
 }
