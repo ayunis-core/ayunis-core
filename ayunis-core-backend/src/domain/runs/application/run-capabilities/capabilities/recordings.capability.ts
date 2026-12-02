@@ -12,9 +12,9 @@ import type {
 } from 'src/domain/runs/application/run-capabilities/run-capability';
 
 /**
- * `recording_search` and `recording_list` in every chat. The readable
- * recordings are resolved when a tool runs and never listed in the prompt, so
- * their number does not grow the prompt.
+ * `recording_search`, `recording_list` and `recording_list_turns` in every
+ * chat. The readable recordings are resolved when a tool runs and never
+ * listed in the prompt, so their number does not grow the prompt.
  */
 @Injectable()
 export class RecordingsCapability implements RunCapability {
@@ -34,7 +34,11 @@ export class RecordingsCapability implements RunCapability {
     }
     const tools = await assembleTools(
       this.assembleToolUseCase,
-      [ToolType.RECORDING_SEARCH, ToolType.RECORDING_LIST],
+      [
+        ToolType.RECORDING_SEARCH,
+        ToolType.RECORDING_LIST,
+        ToolType.RECORDING_LIST_TURNS,
+      ],
       new RecordingSearchScope(context.thread.workspaceId ?? null),
     );
     return { tools };

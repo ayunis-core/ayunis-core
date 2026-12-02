@@ -34,6 +34,7 @@ import {
   RecordingSearchTool,
 } from 'src/domain/tools/domain/tools/recording-search-tool.entity';
 import { RecordingListTool } from 'src/domain/tools/domain/tools/recording-list-tool.entity';
+import { RecordingListTurnsTool } from 'src/domain/tools/domain/tools/recording-list-turns-tool.entity';
 import { OparlToolScope } from 'src/domain/tools/domain/tools/oparl-tool-scope';
 import { OparlSearchTool } from 'src/domain/tools/domain/tools/oparl-search-tool.entity';
 import { OparlGetTool } from 'src/domain/tools/domain/tools/oparl-get-tool.entity';
@@ -146,6 +147,10 @@ const RECORDING_TOOLS: Record<string, ToolCreator> = {
   [ToolType.RECORDING_LIST]: (p) =>
     new RecordingListTool(
       requireRecordingSearchScope(p.context, ToolType.RECORDING_LIST),
+    ),
+  [ToolType.RECORDING_LIST_TURNS]: (p) =>
+    new RecordingListTurnsTool(
+      requireRecordingSearchScope(p.context, ToolType.RECORDING_LIST_TURNS),
     ),
 };
 

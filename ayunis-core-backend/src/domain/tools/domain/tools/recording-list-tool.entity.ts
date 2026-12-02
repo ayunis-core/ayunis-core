@@ -10,7 +10,7 @@ import {
 } from './recording-upload-time';
 
 export const RECORDING_LIST_LIMIT = 50;
-const MAX_NAME_LENGTH = 200;
+export const MAX_NAME_LENGTH = 200;
 const WORD = /[\p{L}\p{N}]/u;
 
 const recordingListToolParameters = {
@@ -53,6 +53,7 @@ export class RecordingListTool extends Tool {
       descriptionLong: [
         'Names are matched by whole words, ignoring case: every word you pass must be a word of the name, so "Benner" finds "Daniel Benner" but "Dan" does not.',
         'Speakers are matched by the name a user gave them; an unnamed speaker is called "Speaker N", as in the transcript.',
+        "Use it to find the recordings for the other recording tools: for what a person said in a meeting, list the meeting by name, then read that person's turns with recording_list_turns (recordingId, speaker); for everything a person said, list their recordings by speaker, then call recording_list_turns with that speaker for each of them; for what a person said about a topic, list their recordings by speaker, then search them with recording_search (queries, recordingIds).",
       ].join(' '),
       parameters: recordingListToolParameters,
       type: ToolType.RECORDING_LIST,
@@ -77,7 +78,10 @@ export class RecordingListTool extends Tool {
 }
 
 // A filter without a word would match every name.
-function withWord(name: string, value: string | undefined): string | undefined {
+export function withWord(
+  name: string,
+  value: string | undefined,
+): string | undefined {
   if (value !== undefined && !WORD.test(value)) {
     throw new Error(`'${name}' must contain a letter or digit`);
   }

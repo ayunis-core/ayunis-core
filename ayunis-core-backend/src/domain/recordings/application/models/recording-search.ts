@@ -49,3 +49,21 @@ export interface RecordingList {
   /** Whether more recordings match than are listed. */
   more: boolean;
 }
+
+/** A turn of a recording's transcript as the recording tools give it. */
+export interface RecordingTurn {
+  /** Seconds from the start of the recording. */
+  start: number;
+  end: number;
+  /** The speaker's name, "Speaker N" while unnamed, null without a speaker. */
+  speaker: string | null;
+  text: string;
+  /** The transcript chunk containing the turn, which cites it. */
+  chunkId: UUID | null;
+}
+
+export interface RecordingTurns {
+  recording: CitedRecording;
+  /** In time order. */
+  turns: RecordingTurn[];
+}

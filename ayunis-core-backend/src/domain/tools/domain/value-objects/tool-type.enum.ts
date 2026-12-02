@@ -28,6 +28,7 @@ export enum ToolType {
   KNOWLEDGE_GET_TEXT = 'knowledge_get_text',
   RECORDING_SEARCH = 'recording_search',
   RECORDING_LIST = 'recording_list',
+  RECORDING_LIST_TURNS = 'recording_list_turns',
   OPARL_SEARCH = 'oparl_search',
   OPARL_GET = 'oparl_get',
   OPARL_READ_FILE = 'oparl_read_file',

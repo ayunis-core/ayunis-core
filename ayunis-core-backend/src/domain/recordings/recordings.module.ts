@@ -43,6 +43,7 @@ import { EditRecordingSummaryUseCase } from './application/use-cases/edit-record
 import { GetRecordingChatContextUseCase } from './application/use-cases/get-recording-chat-context/get-recording-chat-context.use-case';
 import { SearchRecordingsUseCase } from './application/use-cases/search-recordings/search-recordings.use-case';
 import { ListSearchableRecordingsUseCase } from './application/use-cases/list-searchable-recordings/list-searchable-recordings.use-case';
+import { ListRecordingTurnsUseCase } from './application/use-cases/list-recording-turns/list-recording-turns.use-case';
 import { ListRecordingsUseCase } from './application/use-cases/list-recordings/list-recordings.use-case';
 import { RenameRecordingUseCase } from './application/use-cases/rename-recording/rename-recording.use-case';
 import { RenameRecordingSpeakerUseCase } from './application/use-cases/rename-recording-speaker/rename-recording-speaker.use-case';
@@ -98,6 +99,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     GetRecordingSummaryUseCase,
     SearchRecordingsUseCase,
     ListSearchableRecordingsUseCase,
+    ListRecordingTurnsUseCase,
     FindCitedRecordingUseCase,
     FindCitedRecordingContentUseCase,
     GetRecordingChatContextUseCase,
@@ -118,6 +120,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
   exports: [
     SearchRecordingsUseCase,
     ListSearchableRecordingsUseCase,
+    ListRecordingTurnsUseCase,
     FindCitedRecordingUseCase,
     FindCitedRecordingContentUseCase,
     GetRecordingChatContextUseCase,

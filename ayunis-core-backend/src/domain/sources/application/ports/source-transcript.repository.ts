@@ -13,6 +13,10 @@ export abstract class SourceTranscriptRepository {
   ): Promise<void>;
   /** The segments in transcript order. */
   abstract findBySourceId(sourceId: UUID): Promise<TranscriptSegment[]>;
+  /** The chunks of the transcript, without those of its summary; unordered. */
+  abstract findTranscriptChunks(
+    sourceId: UUID,
+  ): Promise<TextSourceContentChunk[]>;
   /**
    * Adds the summary chunks to a READY or REINDEXING transcript source that
    * has none yet, locking the source until the ambient transaction ends.

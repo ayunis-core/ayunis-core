@@ -9,6 +9,7 @@ const BUILT_IN_TOOL_NAMES: ReadonlySet<string> = new Set<string>([
   'knowledge_get_text',
   'recording_search',
   'recording_list',
+  'recording_list_turns',
   'oparl_search',
   'oparl_get',
   'oparl_read_file',

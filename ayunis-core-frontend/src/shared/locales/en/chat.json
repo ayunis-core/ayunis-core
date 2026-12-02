@@ -139,6 +139,7 @@
         "knowledge_query": "Searched knowledge base",
         "recording_search": "Searched meetings",
         "recording_list": "Listed meetings",
+        "recording_list_turns": "Read meeting transcript",
         "oparl_search": "Searched council information",
         "oparl_get": "Read council information",
         "oparl_read_file": "Read council document",

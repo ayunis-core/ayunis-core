@@ -18,6 +18,7 @@ import { KnowledgeQueryToolHandler } from './handlers/knowledge-query-tool.handl
 import { KnowledgeGetTextToolHandler } from './handlers/knowledge-get-text-tool.handler';
 import { RecordingSearchToolHandler } from './handlers/recording-search-tool.handler';
 import { RecordingListToolHandler } from './handlers/recording-list-tool.handler';
+import { RecordingListTurnsToolHandler } from './handlers/recording-list-turns-tool.handler';
 import { OparlSearchToolHandler } from './handlers/oparl-search-tool.handler';
 import { OparlGetToolHandler } from './handlers/oparl-get-tool.handler';
 import { OparlReadFileToolHandler } from './handlers/oparl-read-file-tool.handler';
@@ -52,6 +53,7 @@ import { KnowledgeQueryTool } from 'src/domain/tools/domain/tools/knowledge-quer
 import { KnowledgeGetTextTool } from 'src/domain/tools/domain/tools/knowledge-get-text-tool.entity';
 import { RecordingSearchTool } from 'src/domain/tools/domain/tools/recording-search-tool.entity';
 import { RecordingListTool } from 'src/domain/tools/domain/tools/recording-list-tool.entity';
+import { RecordingListTurnsTool } from 'src/domain/tools/domain/tools/recording-list-turns-tool.entity';
 import { OparlSearchTool } from 'src/domain/tools/domain/tools/oparl-search-tool.entity';
 import { OparlGetTool } from 'src/domain/tools/domain/tools/oparl-get-tool.entity';
 import { OparlReadFileTool } from 'src/domain/tools/domain/tools/oparl-read-file-tool.entity';
@@ -93,6 +95,7 @@ const TOOL_HANDLER_PAIRS: readonly (readonly [
   [KnowledgeGetTextTool, KnowledgeGetTextToolHandler],
   [RecordingSearchTool, RecordingSearchToolHandler],
   [RecordingListTool, RecordingListToolHandler],
+  [RecordingListTurnsTool, RecordingListTurnsToolHandler],
   [OparlSearchTool, OparlSearchToolHandler],
   [OparlGetTool, OparlGetToolHandler],
   [OparlReadFileTool, OparlReadFileToolHandler],

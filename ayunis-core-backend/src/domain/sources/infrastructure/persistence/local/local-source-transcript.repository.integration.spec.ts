@@ -170,6 +170,40 @@ describe('Recording transcript segments', () => {
       return rows.map(({ content }) => content);
     }
 
+    it("lists a transcript's chunks without its summary chunks or another source's chunks", async () => {
+      const [sourceId, otherId] = [randomUUID(), randomUUID()];
+      await dataSource.getRepository('SourceRecord').insert([
+        { id: sourceId, status: 'ready' },
+        { id: otherId, status: 'ready' },
+      ]);
+      const insert = (id: string, source: string, meta: object) =>
+        dataSource.query(
+          `INSERT INTO "${schemaName}".source_content_chunks (id, content, meta, "sourceId")
+           VALUES ($1, $2, $3, $4)`,
+          [id, `Inhalt ${id}`, JSON.stringify(meta), source],
+        );
+      const transcriptIds = [randomUUID(), randomUUID()];
+      await insert(transcriptIds[0], sourceId, { start: 0, end: 2 });
+      await insert(transcriptIds[1], sourceId, { start: 2, end: 4 });
+      await insert(randomUUID(), sourceId, {
+        kind: TRANSCRIPT_SUMMARY_CHUNK_KIND,
+      });
+      await insert(randomUUID(), otherId, { start: 0, end: 2 });
+
+      const chunks = await inTransaction((repo) =>
+        repo.findTranscriptChunks(sourceId),
+      );
+
+      expect(new Set(chunks.map(({ id }) => id))).toEqual(
+        new Set(transcriptIds),
+      );
+      expect(chunks).toHaveLength(2);
+      expect(chunks.find(({ id }) => id === transcriptIds[1])).toMatchObject({
+        content: `Inhalt ${transcriptIds[1]}`,
+        meta: { start: 2, end: 4 },
+      });
+    });
+
     it('adds a summary to a ready transcript once, so a retried job does not index it twice', async () => {
       const sourceId = randomUUID();
       await dataSource
