@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
+import { trimToUndefined } from 'src/common/util/trim-to-undefined';
 import { IsInt, IsOptional, IsString, Min } from 'class-validator';
 import type { SortOrder } from 'src/common/sorting/sort';
 import {
@@ -14,6 +15,7 @@ export class GetInvitesQueryParamsDto {
     example: 'john@example.com',
   })
   @IsOptional()
+  @Transform(trimToUndefined)
   @IsString()
   search?: string;
 
