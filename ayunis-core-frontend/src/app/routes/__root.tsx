@@ -6,7 +6,7 @@ import {
   ConfirmationProvider,
   ConfirmationModal,
 } from '@/widgets/confirmation-modal';
-import { getTheme, setTheme } from '@/features/theme';
+import { getAppTheme, getTheme, setAppTheme, setTheme } from '@/features/theme';
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -15,6 +15,7 @@ export const Route = createRootRouteWithContext<{
   beforeLoad: () => {
     const theme = getTheme();
     setTheme(theme);
+    setAppTheme(getAppTheme());
   },
   component: () => (
     <>
