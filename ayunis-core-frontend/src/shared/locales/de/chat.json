@@ -139,6 +139,7 @@
         "knowledge_query": "Wissenssammlung durchsucht",
         "recording_search": "Besprechungen durchsucht",
         "recording_list": "Besprechungen aufgelistet",
+        "recording_list_turns": "Besprechung nachgelesen",
         "oparl_search": "Ratsinformationssystem durchsucht",
         "oparl_get": "Ratsinformationen abgerufen",
         "oparl_read_file": "Ratsdokument gelesen",

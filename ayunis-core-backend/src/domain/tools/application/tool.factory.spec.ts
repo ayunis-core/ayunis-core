@@ -187,6 +187,7 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.KNOWLEDGE_GET_TEXT);
       expect(types).toContain(ToolType.RECORDING_SEARCH);
       expect(types).toContain(ToolType.RECORDING_LIST);
+      expect(types).toContain(ToolType.RECORDING_LIST_TURNS);
       expect(types).toContain(ToolType.OPARL_SEARCH);
       expect(types).toContain(ToolType.OPARL_GET);
       expect(types).toContain(ToolType.OPARL_READ_FILE);
@@ -211,7 +212,7 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.SEND_NOTIFICATION);
       expect(types).toContain(ToolType.ADD_ANONYMIZATION_EXCEPTION);
 
-      expect(types).toHaveLength(54);
+      expect(types).toHaveLength(55);
     });
   });
 });

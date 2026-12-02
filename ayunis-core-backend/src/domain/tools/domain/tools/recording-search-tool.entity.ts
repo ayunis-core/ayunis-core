@@ -11,7 +11,7 @@ import {
 
 const MAX_QUERIES = 5;
 const MAX_RECORDING_IDS = 50;
-const UUID_PATTERN =
+export const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const recordingSearchToolParameters = {
@@ -64,9 +64,9 @@ export class RecordingSearchTool extends Tool {
       description:
         'Search the transcripts and summaries of all meeting recordings the user can read through semantic search. Pass all phrasings or sub-questions as queries in a single call, optionally limited to specific recordings or to recordings uploaded within a time range.',
       descriptionLong: [
-        'Search the recordings BEFORE answering questions about meetings or what was said in them. If the recordings do not contain the answer, say so rather than guessing.',
+        'Use the recording tools BEFORE answering questions about meetings or what was said in them. If the recordings do not contain the answer, say so rather than guessing.',
         'Each result names its recording (recordingId, recordingName, uploadedAt) and where it lies: a time range of the transcript with its speakers, or the summary of the recording. Speakers appear by the name a user gave them, or as "Speaker N" while unnamed.',
-        'To search within recordings you already know, pass their recordingId as recordingIds.',
+        'To search within recordings you already know, pass their recordingId as recordingIds. For what a person said about a topic, list their recordings with recording_list (speaker) and search those. To read what a person said in a meeting, or everything they said, use recording_list_turns instead: the search finds passages by meaning, not by speaker.',
         'Cite every result you use with {{source:<chunkId>|<recording name>}}.',
       ].join(' '),
       parameters: recordingSearchToolParameters,

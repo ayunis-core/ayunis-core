@@ -99,6 +99,34 @@ export async function listRecordingsInNewChat(
   return answer;
 }
 
+/**
+ * The mock model calls recording_list_turns with these arguments and answers
+ * `recording-turns::<count>`, one cited `- <start> <speaker>: <text>` line per
+ * turn and `recording-turns::from <fromSeconds>` when cut off.
+ */
+export interface RecordingTurnsArguments {
+  recordingId: string;
+  speaker?: string;
+  fromSeconds?: number;
+}
+
+/** Asks for a recording's turns in a new chat, in the workspace if one is given. */
+export async function listTurnsInNewChat(
+  page: Page,
+  api: APIRequestContext,
+  turns: RecordingTurnsArguments,
+  options: { workspaceId?: string } = {},
+): Promise<{ threadId: string; answer: Locator }> {
+  const thread = options.workspaceId
+    ? await createProjectThread(api, options.workspaceId)
+    : await createPersonalThread(api);
+  await page.goto(`/chats/${thread.id}`);
+  await sendMessage(page, `E2E list turns: ${JSON.stringify(turns)}`);
+  const answer = page.getByTestId('assistant-message').last();
+  await expect(answer).toContainText('recording-turns::', SEARCH_TIMEOUT);
+  return { threadId: thread.id, answer };
+}
+
 /** The chunk IDs the answer cites. */
 export async function citedChunkIds(answer: Locator): Promise<string[]> {
   const citations = answer.getByTestId('source-citation');

@@ -9,7 +9,7 @@ import {
   type SummaryChunksOutcome,
 } from 'src/domain/sources/application/ports/source-transcript.repository';
 import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/application/util/transcript-chunks';
-import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
+import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
 import { SourceTranscriptSegmentRecord } from './schema/source-transcript-segment.record';
@@ -66,6 +66,21 @@ export class LocalSourceTranscriptRepository extends SourceTranscriptRepository 
       end: record.endSeconds,
       ...(record.speaker !== null && { speakerId: record.speaker }),
     }));
+  }
+
+  async findTranscriptChunks(
+    sourceId: UUID,
+  ): Promise<TextSourceContentChunk[]> {
+    const rows: {
+      id: UUID;
+      content: string;
+      meta: Record<string, unknown>;
+    }[] = await this.repository.manager.query(
+      `SELECT id, content, meta FROM source_content_chunks
+       WHERE "sourceId" = $1 AND meta->>'kind' IS DISTINCT FROM $2`,
+      [sourceId, TRANSCRIPT_SUMMARY_CHUNK_KIND],
+    );
+    return rows.map((row) => new TextSourceContentChunk(row));
   }
 
   async addSummaryChunks(

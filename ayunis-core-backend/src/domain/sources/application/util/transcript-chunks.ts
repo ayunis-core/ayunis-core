@@ -1,9 +1,11 @@
+import type { UUID } from 'crypto';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
 import {
   formatTurn,
   speakerNumbersIn,
   toTranscriptTurns,
+  type TranscriptTurn,
 } from 'src/domain/transcriptions/domain/transcript-turns';
 
 /** Same size as the document splitter's chunks; a longer single turn stays whole. */
@@ -90,4 +92,43 @@ export function transcriptChunks(
   }
   flush();
   return chunks;
+}
+
+/**
+ * The id of the transcript chunk that contains each turn: the chunk with the
+ * turn's line, else one whose time range holds the turn (a chunk written
+ * before its lines were formatted as now), else null.
+ */
+export function chunkIdsOfTurns(
+  turns: TranscriptTurn[],
+  chunks: TextSourceContentChunk[],
+): (UUID | null)[] {
+  const transcript = chunks.filter(
+    (chunk) => transcriptChunkPosition(chunk).kind === 'transcript',
+  );
+  const byLine = new Map<string, UUID>();
+  for (const chunk of transcript) {
+    for (const line of chunk.content.split('\n')) {
+      if (!byLine.has(line)) byLine.set(line, chunk.id);
+    }
+  }
+  return turns.map(
+    (turn) =>
+      byLine.get(formatTurn(turn)) ?? chunkHoldingTime(turn, transcript),
+  );
+}
+
+function chunkHoldingTime(
+  turn: TranscriptTurn,
+  chunks: TextSourceContentChunk[],
+): UUID | null {
+  const chunk = chunks.find((candidate) => {
+    const position = transcriptChunkPosition(candidate);
+    return (
+      position.kind === 'transcript' &&
+      position.start <= turn.start &&
+      turn.end <= position.end
+    );
+  });
+  return chunk?.id ?? null;
 }

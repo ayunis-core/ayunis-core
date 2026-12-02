@@ -265,7 +265,7 @@ test('with recordings disabled the platform settings hide the recording upload l
 
 // Uploads a recording as the admin of its own organization: the worker
 // admin's recording upload limit is shared with the other recording specs.
-test('with recordings disabled chats offer no recording search or list and recording citations are not found, while other citations stay', async ({
+test('with recordings disabled chats offer no recording search, list or turns and recording citations are not found, while other citations stay', async ({
   browser,
 }) => {
   test.setTimeout(180_000);
@@ -337,6 +337,22 @@ test('with recordings disabled chats offer no recording search or list and recor
     const listed = await getThread(adminApi, listThread.id);
     expect(JSON.stringify(listed.messages.at(-1)?.content)).toContain(
       'recording-list::unavailable',
+    );
+    // Nor recording_list_turns.
+    const turnsThread = await createPersonalThread(adminApi);
+    expect(
+      (
+        await sendThreadMessage(
+          adminApi,
+          turnsThread.id,
+          `E2E list turns: ${JSON.stringify({ recordingId: recording.id })}`,
+          disabledApiUrl,
+        )
+      ).ok(),
+    ).toBe(true);
+    const turns = await getThread(adminApi, turnsThread.id);
+    expect(JSON.stringify(turns.messages.at(-1)?.content)).toContain(
+      'recording-turns::unavailable',
     );
 
     // A chat file is still cited on the backend with recordings disabled.

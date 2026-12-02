@@ -69,6 +69,7 @@ import { SourceUploadQueueingService } from './application/services/source-uploa
 import { SourceUploadSweepTask } from './infrastructure/tasks/source-upload-sweep.task';
 import { StaleProcessingCleanupTask } from './infrastructure/tasks/stale-processing-cleanup.task';
 import { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
+import { GetSourceTranscriptTurnsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-turns/get-source-transcript-turns.use-case';
 import { IndexTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.use-case';
 import { ReplaceTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/replace-transcript-summary/replace-transcript-summary.use-case';
 import { TranscriptSummaryIndexer } from 'src/domain/sources/application/services/transcript-summary-indexer.service';
@@ -159,6 +160,7 @@ const SOURCE_UPLOAD_USE_CASES = [
     ExtractTextLinesUseCase,
     GetSourcesByKnowledgeBaseIdUseCase,
     GetSourceTranscriptSegmentsUseCase,
+    GetSourceTranscriptTurnsUseCase,
     IndexTranscriptSummaryUseCase,
     ReplaceTranscriptSummaryUseCase,
     TranscriptSummaryIndexer,
@@ -202,6 +204,7 @@ const SOURCE_UPLOAD_USE_CASES = [
     ExtractTextLinesUseCase,
     GetSourcesByKnowledgeBaseIdUseCase,
     GetSourceTranscriptSegmentsUseCase,
+    GetSourceTranscriptTurnsUseCase,
     IndexTranscriptSummaryUseCase,
     ReplaceTranscriptSummaryUseCase,
     CreateProcessingSourceUseCase,
