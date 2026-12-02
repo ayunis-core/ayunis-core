@@ -63,6 +63,7 @@ export interface OfficeStubState {
     worksheetName: string,
     address: string,
   ): unknown[][] | undefined;
+  getExcelColumnWidth(worksheetName: string, columnIndex: number): number;
   setExcelRangeCell(
     rowIndex: number,
     columnIndex: number,

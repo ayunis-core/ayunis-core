@@ -112,5 +112,45 @@
         "unsupported": "This Excel client can't safely verify the source range. Open the workbook in an up-to-date Excel for Microsoft 365 client and try again."
       }
     }
+  },
+  "worksheetEdit": {
+    "badge": "Edit",
+    "noChanges": "Nothing changes in the workbook until you apply the edit.",
+    "generating": "Preparing the worksheet edit …",
+    "unavailable": "This worksheet edit can't be shown. Ask Ayunis Core to propose it again.",
+    "cells": "Change cells {{address}}",
+    "columnWidth": "Set columns {{columns}} to {{width}} pt wide",
+    "columnAutofit": "Fit columns {{columns}} to their contents",
+    "rename": "Rename the worksheet to",
+    "review": "Review edit",
+    "preparing": "Checking the worksheet …",
+    "applying": "Applying …",
+    "confirmTitle": "Apply this edit?",
+    "confirmDescription": "Ayunis Core will change the worksheet",
+    "changesCaption": "Changed cells",
+    "cell": "Cell",
+    "before": "Current",
+    "after": "New",
+    "cancel": "Cancel",
+    "apply": "Apply edit",
+    "success": "Edited worksheet",
+    "error": {
+      "worksheet_missing": "This worksheet no longer exists. Ask Ayunis Core to read the workbook again.",
+      "worksheet_hidden": "This worksheet is hidden. Show it before applying the edit.",
+      "worksheet_protected": "This worksheet is protected. Unprotect it before applying the edit.",
+      "name_taken": "Another worksheet already has this name. Ask Ayunis Core for a different name.",
+      "shape_mismatch": "The new values don't fit the target range. Ask Ayunis Core to propose the edit again.",
+      "target_changed": "The cells changed after you reviewed the edit. Review it again; nothing was changed.",
+      "no_changes": "The worksheet already matches this edit.",
+      "write_failed": "Excel couldn't finish the edit. Ayunis Core restored the previous state.",
+      "cleanup_failed": "Excel couldn't finish the edit or restore the previous state. Check the worksheet.",
+      "unavailable": "Excel couldn't check the worksheet. Try again.",
+      "unresolved_pii": "This edit contains anonymized values that can't be restored here. Nothing was changed.",
+      "target_spill": "The cells hold or would create a dynamic-array spill, which changes cells outside this edit. Nothing was changed.",
+      "target_unsafe": "The cells touch merged cells or a table that Excel would extend, or put a formula into a table column. Ask Ayunis Core for another range.",
+      "target_unsupported": "This Excel version can't safely apply this edit. Update Excel for Microsoft 365 to edit worksheets.",
+      "formula_unsupported": "Formulas in an edit may only use cells of this worksheet and Excel's built-in functions. Ask Ayunis Core to propose a spreadsheet instead. Nothing was changed.",
+      "name_invalid": "Excel doesn't allow this worksheet name. Ask Ayunis Core for another name. Nothing was changed."
+    }
   }
 }

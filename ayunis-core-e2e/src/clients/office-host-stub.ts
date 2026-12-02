@@ -385,8 +385,8 @@ const officeStub = (
       method: 'excel.worksheets.load',
       args: [properties],
     }),
-    getItem: (name) =>
-      excelWorksheet?.name === name ? excelWorksheet : writableWorksheet(name),
+    getItem: (name) => excelWorksheet?.name === name ? excelWorksheet : writableWorksheet(name),
+    getItemOrNullObject: (name) => editableWorksheet(name), onDeleted: { add: () => ({}) },
     add: (name) => {
       state.calls.push({ method: 'excel.worksheets.add', args: [name] });
       excelWorksheetNames.push(name);
