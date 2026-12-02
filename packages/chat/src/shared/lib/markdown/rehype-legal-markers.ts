@@ -1,23 +1,11 @@
 import { splitLegalMarkers } from './legal-marker';
-
-interface HastText {
-  type: 'text';
-  value: string;
-}
-
-interface HastElement {
-  type: 'element';
-  tagName: string;
-  properties?: Record<string, unknown>;
-  children: HastNode[];
-}
-
-interface HastParent {
-  type: string;
-  children?: HastNode[];
-}
-
-type HastNode = HastText | HastElement | HastParent;
+import {
+  isElement,
+  isText,
+  type HastNode,
+  type HastParent,
+  type HastText,
+} from './hast';
 
 export function rehypeLegalMarkers() {
   return (tree: HastParent): void => {
@@ -59,17 +47,9 @@ function splitTextNode(node: HastText): HastNode[] | null {
   });
 }
 
-function isText(node: HastNode): node is HastText {
-  return node.type === 'text';
-}
-
 function isExcludedElement(node: HastNode): boolean {
   return (
     isElement(node) &&
     (node.tagName === 'code' || node.tagName === 'pre' || node.tagName === 'a')
   );
-}
-
-function isElement(node: HastNode): node is HastElement {
-  return node.type === 'element';
 }

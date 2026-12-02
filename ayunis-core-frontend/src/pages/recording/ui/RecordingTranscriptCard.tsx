@@ -11,6 +11,7 @@ import type {
   RecordingResponseDto,
   RecordingTranscriptTurnDto,
 } from '@ayunis/api-client/schemas';
+import { SpeakerName } from '@/widgets/markdown';
 import { useRecordingTranscript } from '@/pages/recording/api';
 import type { TranscriptTextPart } from '@/pages/recording/lib/transcript-search';
 import { useTranscriptSearch } from '@/pages/recording/model/useTranscriptSearch';
@@ -19,6 +20,7 @@ import {
   RecordingAudioEmpty,
   type RecordingAudioUpload,
 } from './RecordingAudioEmpty';
+import { RecordingSpeakers } from './RecordingSpeakers';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
 import { RecordingTranscriptSearch } from './RecordingTranscriptSearch';
 
@@ -35,7 +37,7 @@ export function RecordingTranscriptCard({
   const { t } = useTranslation('recordings');
   const { status } = recording;
   const isTranscribed = status === 'summarizing' || status === 'ready';
-  const { turns, isLoading } = useRecordingTranscript(
+  const { turns, speakers, isLoading } = useRecordingTranscript(
     recording.id,
     isTranscribed,
   );
@@ -81,11 +83,17 @@ export function RecordingTranscriptCard({
           <Loader2 className="size-4 animate-spin text-muted-foreground" />
         ) : null}
         {turns.length > 0 ? (
-          <TranscriptTurns
-            turns={turns}
-            parts={search.parts}
-            active={search.active}
-          />
+          <RecordingSpeakers
+            recordingId={recording.id}
+            speakers={speakers}
+            canManage={canManage}
+          >
+            <TranscriptTurns
+              turns={turns}
+              parts={search.parts}
+              active={search.active}
+            />
+          </RecordingSpeakers>
         ) : null}
       </CardContent>
     </Card>
@@ -116,11 +124,11 @@ function TranscriptTurns({
               className="font-medium text-foreground"
               data-testid="recording-transcript-speaker"
             >
-              {turn.speakerNumber === undefined
-                ? t('detail.transcript.unknownSpeaker')
-                : t('detail.transcript.speaker', {
-                    number: turn.speakerNumber,
-                  })}
+              {turn.speakerNumber === undefined ? (
+                t('detail.transcript.unknownSpeaker')
+              ) : (
+                <SpeakerName number={turn.speakerNumber} />
+              )}
             </span>{' '}
             <time data-testid="recording-transcript-time">
               {formatTranscriptTime(turn.start)}

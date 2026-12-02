@@ -4,10 +4,12 @@ import { Copy } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { useRecordingSummary } from '@/pages/recording/api';
 import { showError, showSuccess } from '@/shared/lib/toast';
+import { resolveSpeakerTokens } from '@/widgets/markdown';
 
 /**
  * Copies the summary as formatted HTML for pasting into documents and mails,
  * with its Markdown as the plain-text alternative, as the chat copies answers.
+ * Both name the speakers as the page shows them.
  */
 export function RecordingSummaryCopyButton({
   recordingId,
@@ -18,12 +20,19 @@ export function RecordingSummaryCopyButton({
 }>) {
   const { t } = useTranslation('recordings');
   const { t: tCommon } = useTranslation('common');
-  const { content } = useRecordingSummary(recordingId, true);
+  const { t: tChat } = useTranslation('chat');
+  const { content, speakers } = useRecordingSummary(recordingId, true);
 
   const copy = async () => {
     if (!content) return;
+    const text = resolveSpeakerTokens(
+      content,
+      (number) =>
+        speakers.find((speaker) => speaker.number === number)?.name ??
+        tChat('chat.speaker.unnamed', { number }),
+    );
     try {
-      await writeToClipboard(content, renderedRef.current?.innerHTML);
+      await writeToClipboard(text, renderedRef.current?.innerHTML);
       showSuccess(tCommon('common.copy.success'));
     } catch {
       showError(tCommon('common.copy.error'));

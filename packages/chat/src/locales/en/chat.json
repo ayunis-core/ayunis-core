@@ -61,6 +61,10 @@
       "confirmed": "Confirmed",
       "rejected": "Rejected"
     },
+    "speaker": {
+      "unnamed": "Speaker {{number}}",
+      "rename": "Rename speaker"
+    },
     "piiMask": {
       "tooltip": "{{category}} — anonymized before being sent to the AI model",
       "tooltipClickable": "{{category}} — anonymized before being sent to the AI model. Click to unmask.",

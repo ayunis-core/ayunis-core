@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rehypePiiMasks } from './rehype-pii-masks';
+import { rehypeInlineTokens } from './rehype-inline-tokens';
 
 interface TestNode {
   type: string;
@@ -22,11 +22,11 @@ function root(children: TestNode[]): TestNode {
 }
 
 function run(tree: TestNode): TestNode {
-  rehypePiiMasks()(tree);
+  rehypeInlineTokens()(tree);
   return tree;
 }
 
-describe('rehypePiiMasks', () => {
+describe('rehypeInlineTokens', () => {
   it('wraps tokens in paragraph text with marked spans', () => {
     const tree = root([
       element('p', [text('Hallo {{pii:PERSON_NAME_1}}, willkommen')]),
@@ -78,6 +78,33 @@ describe('rehypePiiMasks', () => {
     ]);
     expect(tree.children![1].children).toEqual([
       { type: 'text', value: '{{pii:LOCATION_1}}' },
+    ]);
+  });
+
+  it('marks speaker tokens by number next to PII tokens, so both render resolved', () => {
+    const tree = root([
+      element('p', [
+        text('{{speaker:2}} schreibt an {{pii:PERSON_NAME_1}}; {{speaker:x}}'),
+      ]),
+    ]);
+
+    run(tree);
+
+    expect(tree.children![0].children).toEqual([
+      {
+        type: 'element',
+        tagName: 'span',
+        properties: { 'data-speaker-token': '2' },
+        children: [{ type: 'text', value: '{{speaker:2}}' }],
+      },
+      { type: 'text', value: ' schreibt an ' },
+      {
+        type: 'element',
+        tagName: 'span',
+        properties: { 'data-pii-token': '{{pii:PERSON_NAME_1}}' },
+        children: [{ type: 'text', value: '{{pii:PERSON_NAME_1}}' }],
+      },
+      { type: 'text', value: '; {{speaker:x}}' },
     ]);
   });
 

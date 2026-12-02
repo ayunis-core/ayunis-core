@@ -28578,6 +28578,13 @@
             "items": {
               "type": "number"
             }
+          },
+          "speakers": {
+            "description": "Speakers of the transcript chunk with their names, as the chunk content names them",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceCitationRecordingSpeakerResponseDto"
+            }
           }
         },
         "required": [
@@ -28587,7 +28594,8 @@
           "position",
           "start",
           "end",
-          "speakerNumbers"
+          "speakerNumbers",
+          "speakers"
         ]
       },
       "SourceCitationResponseDto": {
@@ -30832,6 +30840,23 @@
           }
         },
         "required": ["label", "name"]
+      },
+      "SourceCitationRecordingSpeakerResponseDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number",
+            "description": "Numbered as in the transcript",
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name a manager gave the speaker; null shows \"Speaker N\"",
+            "example": "Daniel Benner"
+          }
+        },
+        "required": ["number", "name"]
       }
     }
   }

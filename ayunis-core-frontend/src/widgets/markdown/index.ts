@@ -7,6 +7,9 @@ export {
   SourceCitationProvider,
   useSourceCitationClick,
   resolvePiiTokens,
+  resolveSpeakerTokens,
+  SpeakerName,
+  SpeakerProvider,
   SPEECH_TEXT_ATTRIBUTE,
 } from '@ayunis/chat/markdown';
 export type {
@@ -14,4 +17,6 @@ export type {
   PiiUnmaskRequestHandler,
   SourceCitation,
   SourceCitationClickHandler,
+  SpeakerEditRequestHandler,
+  SpeakerEntry,
 } from '@ayunis/chat/markdown';

@@ -26,6 +26,7 @@ import {
 } from './RecordingAudioEmpty';
 import { EditRecordingSummaryDialog } from './EditRecordingSummaryDialog';
 import { RecordingSummaryCopyButton } from './RecordingSummaryCopyButton';
+import { RecordingSpeakers } from './RecordingSpeakers';
 import { RecordingSummaryDownloadMenu } from './RecordingSummaryDownloadMenu';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
 
@@ -81,6 +82,7 @@ export function RecordingSummaryCard({
           <SummaryState
             recordingId={recording.id}
             summary={summary}
+            canManage={canManage}
             renderedRef={renderedRef}
           />
         ) : (
@@ -94,14 +96,16 @@ export function RecordingSummaryCard({
 function SummaryState({
   recordingId,
   summary,
+  canManage,
   renderedRef,
 }: Readonly<{
   recordingId: string;
   summary: RecordingSummaryStateDto;
+  canManage: boolean;
   renderedRef: RefObject<HTMLDivElement | null>;
 }>) {
   const { t } = useTranslation('recordings');
-  const { content, isLoading } = useRecordingSummary(
+  const { content, speakers, isLoading } = useRecordingSummary(
     recordingId,
     summary.status === 'ready',
   );
@@ -132,14 +136,20 @@ function SummaryState({
         <Loader2 className="size-4 animate-spin text-muted-foreground" />
       ) : null}
       {content ? (
-        <div ref={renderedRef} data-testid="recording-summary-content">
-          <Markdown
-            renderImages={false}
-            className="text-sm [&>*:first-child]:mt-0!"
-          >
-            {content}
-          </Markdown>
-        </div>
+        <RecordingSpeakers
+          recordingId={recordingId}
+          speakers={speakers}
+          canManage={canManage}
+        >
+          <div ref={renderedRef} data-testid="recording-summary-content">
+            <Markdown
+              renderImages={false}
+              className="text-sm [&>*:first-child]:mt-0!"
+            >
+              {content}
+            </Markdown>
+          </div>
+        </RecordingSpeakers>
       ) : null}
     </>
   );

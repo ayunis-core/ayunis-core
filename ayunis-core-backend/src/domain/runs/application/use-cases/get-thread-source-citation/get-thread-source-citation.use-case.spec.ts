@@ -445,9 +445,11 @@ describe('GetThreadSourceCitationUseCase', () => {
     it('returns the recording, the time range and the text with its speakers named while the recording search can still find it in this chat', async () => {
       const named =
         '[00:00:01.600 - 00:00:02.800] Daniel Benner: Danke, wir beginnen mit dem Haushalt.';
+      const speakers = [{ number: 2, name: 'Daniel Benner' }];
       findCitedRecordingContentUseCase.execute.mockResolvedValue({
         recording,
         content: named,
+        speakers,
       });
 
       const result = await executeFor(
@@ -464,12 +466,14 @@ describe('GetThreadSourceCitationUseCase', () => {
           end: 2.8,
           speakerNumbers: [2],
         },
+        speakers,
       });
       expect(findCitedRecordingContentUseCase.execute).toHaveBeenCalledWith(
         expect.objectContaining({
           recordingId,
           workspaceId,
           content: transcriptTarget().chunk.content,
+          speakerNumbers: [2],
         }),
       );
     });

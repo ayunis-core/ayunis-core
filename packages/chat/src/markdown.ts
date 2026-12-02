@@ -4,7 +4,10 @@ export {
   PiiMaskProvider,
   PiiText,
   resolvePiiTokens,
+  resolveSpeakerTokens,
   SourceCitationProvider,
+  SpeakerName,
+  SpeakerProvider,
   SPEECH_TEXT_ATTRIBUTE,
   usePiiMasks,
   useSourceCitationClick,
@@ -14,4 +17,6 @@ export {
   type PiiUnmaskRequestHandler,
   type SourceCitation,
   type SourceCitationClickHandler,
+  type SpeakerEditRequestHandler,
+  type SpeakerEntry,
 } from '#/shared/ui/markdown/index.ts';

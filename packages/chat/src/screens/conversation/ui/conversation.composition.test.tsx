@@ -1667,6 +1667,7 @@ describe('package-owned conversation surface', () => {
             start: 12,
             end: 30,
             speakerNumbers: [1],
+            speakers: [{ number: 1, name: null }],
           },
         },
       });
