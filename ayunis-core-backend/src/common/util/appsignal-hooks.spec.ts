@@ -1,5 +1,6 @@
 // appsignal-hooks.cjs is a plain CJS module loaded by appsignal.cjs before
 // the app boots; require() mirrors how it is consumed there.
+import { brotliCompressSync, brotliDecompressSync } from 'node:zlib';
 import createHttpError from 'http-errors';
 import { DelayedError, WaitingChildrenError } from 'bullmq';
 import { errors as undiciErrors } from 'undici';
@@ -10,7 +11,10 @@ import {
   ProviderTimeoutError,
 } from 'src/common/errors/provider.errors';
 import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.helper';
-import { tagMalformedJsonBody } from 'src/common/middleware/json-body-parser.middleware';
+import {
+  tagMalformedJsonBody,
+  tagUndecodableRequestBody,
+} from 'src/common/middleware/body-parser.middleware';
 
 type UndiciRequest = {
   method?: string;
@@ -167,6 +171,24 @@ function createMalformedJsonError(): Error {
   );
 }
 
+// The zlib error Node raises for a truncated brotli stream (incident #1068).
+function createTruncatedBrotliError(): Error {
+  try {
+    brotliDecompressSync(brotliCompressSync('x'.repeat(1_000)).subarray(0, 5));
+  } catch (error) {
+    return error as Error;
+  }
+  throw new Error('expected truncated brotli input to fail');
+}
+
+// body-parser's read.js forwards a request decompression failure with 400.
+function createRequestDecompressionError(): Error {
+  return tagUndecodableRequestBody(
+    createHttpError(400, createTruncatedBrotliError()),
+    { headers: { 'content-encoding': 'br' } },
+  );
+}
+
 // A real instance of each error an `ignoreErrors` entry claims to suppress.
 // Keyed by suppression id so an entry cannot be added without one.
 const ERROR_SAMPLES: Record<string, () => Error> = {
@@ -189,6 +211,7 @@ const ERROR_SAMPLES: Record<string, () => Error> = {
       type: 'entity.too.large',
     }),
   'malformed-json-body': () => tagMalformedJsonBody(createMalformedJsonError()),
+  'undecodable-request-body': createRequestDecompressionError,
   'transport-headers-timeout': () => new undiciErrors.HeadersTimeoutError(),
   'transport-body-timeout': () => new undiciErrors.BodyTimeoutError(),
   'transport-connect-timeout': () => new undiciErrors.ConnectTimeoutError(),
@@ -358,6 +381,34 @@ describe('SUPPRESSIONS registry', () => {
     it('keeps aborted requests reportable', () => {
       const abortedRequest = tagMalformedJsonBody(
         createHttpError(400, 'request aborted', { type: 'request.aborted' }),
+      );
+
+      expect(ignoredErrorTypes).not.toContain(exceptionTypeOf(abortedRequest));
+    });
+
+    it('suppresses an unsupported request Content-Encoding', () => {
+      const unsupported = tagUndecodableRequestBody(
+        createHttpError(415, 'unsupported content encoding "x"', {
+          encoding: 'x',
+          type: 'encoding.unsupported',
+        }),
+        { headers: { 'content-encoding': 'x' } },
+      );
+
+      expect(ignoredErrorTypes).toContain(exceptionTypeOf(unsupported));
+    });
+
+    it('keeps decompression failures outside request parsing reportable', () => {
+      const outbound = createTruncatedBrotliError();
+
+      expect(exceptionTypeOf(outbound)).toBe('Z_BUF_ERROR');
+      expect(ignoredErrorTypes).not.toContain('Z_BUF_ERROR');
+    });
+
+    it('keeps aborted compressed requests reportable', () => {
+      const abortedRequest = tagUndecodableRequestBody(
+        createHttpError(400, 'request aborted', { type: 'request.aborted' }),
+        { headers: { 'content-encoding': 'br' } },
       );
 
       expect(ignoredErrorTypes).not.toContain(exceptionTypeOf(abortedRequest));

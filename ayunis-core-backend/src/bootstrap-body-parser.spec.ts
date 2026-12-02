@@ -2,10 +2,13 @@ import { Body, Controller, Module, Post } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { ErrorRequestHandler } from 'express';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import {
   MALFORMED_JSON_BODY,
+  UNDECODABLE_REQUEST_BODY,
   jsonBodyParser,
-} from 'src/common/middleware/json-body-parser.middleware';
+  urlencodedBodyParser,
+} from 'src/common/middleware/body-parser.middleware';
 
 // Guards the framework contract main.ts depends on: with `bodyParser: false`
 // Nest registers no parsers of its own, so the ones main.ts applies before
@@ -35,7 +38,7 @@ describe('body parsers configured as in main.ts', () => {
       bodyParser: false,
     });
     app.use(jsonBodyParser({ limit: '5mb' }));
-    app.useBodyParser('urlencoded', { limit: '5mb', extended: true });
+    app.use(urlencodedBodyParser({ limit: '5mb', extended: true }));
     // The express instrumentation records whatever the parser layer passes
     // to next(); this captures that same object before Nest handles it.
     const captureParserError: ErrorRequestHandler = (
@@ -128,6 +131,70 @@ describe('body parsers configured as in main.ts', () => {
       expect(parserErrors).toEqual([
         expect.objectContaining({ code: MALFORMED_JSON_BODY }),
       ]);
+    });
+  });
+
+  // Incidents #1068, #831 and #832 (AYC-2245): compressed client bodies that
+  // cannot be decoded, sent to `POST /`.
+  describe('undecodable request bodies from a client', () => {
+    const body = JSON.stringify({ payload: 'x'.repeat(1_000) });
+
+    async function postEncoded(
+      contentType: string,
+      contentEncoding: string,
+      encoded: Uint8Array,
+    ): Promise<number> {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': contentType,
+          'Content-Encoding': contentEncoding,
+        },
+        body: new Uint8Array(encoded),
+      });
+      return response.status;
+    }
+
+    it.each([
+      [
+        'truncated brotli JSON',
+        'application/json',
+        'br',
+        brotliCompressSync(body).subarray(0, 10),
+        400,
+      ],
+      [
+        'malformed brotli JSON',
+        'application/json',
+        'br',
+        Buffer.from('not brotli'),
+        400,
+      ],
+      [
+        'truncated gzip form',
+        'application/x-www-form-urlencoded',
+        'gzip',
+        gzipSync(`payload=${body}`).subarray(0, 15),
+        400,
+      ],
+      ['unsupported encoding', 'application/json', 'x', Buffer.from(body), 415],
+    ] as const)(
+      'answers a %s body with its client status and tags it before forwarding',
+      async (_case, contentType, contentEncoding, encoded, expectedStatus) => {
+        expect(await postEncoded(contentType, contentEncoding, encoded)).toBe(
+          expectedStatus,
+        );
+        expect(parserErrors).toEqual([
+          expect.objectContaining({ code: UNDECODABLE_REQUEST_BODY }),
+        ]);
+      },
+    );
+
+    it('parses a well-formed compressed body', async () => {
+      expect(
+        await postEncoded('application/json', 'br', brotliCompressSync(body)),
+      ).toBe(201);
+      expect(parserErrors).toHaveLength(0);
     });
   });
 });

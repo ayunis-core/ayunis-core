@@ -25,7 +25,10 @@ import { startBackendProcessHeartbeat } from './common/process/backend-process-h
 import { startMajorGcHeapRecorder } from './common/process/major-gc-heap-recorder';
 import { installNestLogger } from './common/logger/install-nest-logger';
 import { installHttp1GlobalDispatcher } from './common/http/http1-global-dispatcher';
-import { jsonBodyParser } from 'src/common/middleware/json-body-parser.middleware';
+import {
+  jsonBodyParser,
+  urlencodedBodyParser,
+} from 'src/common/middleware/body-parser.middleware';
 
 // bufferLogs replays boot logs with the flush time, so durations are measured
 // here and logged once the app listens (AYC-1186: ~20s deploy boots).
@@ -87,13 +90,14 @@ class Bootstrap {
    * Express defaults to a 100kb body limit, which rejects legitimate
    * OpenAI-compatible requests carrying long conversation histories and makes
    * the 512k artifact content cap unreachable — body-parser fails before any
-   * validation runs (AYC-553). Nest's own parsers are disabled so the JSON
-   * one can classify malformed client bodies for AppSignal (AYC-1226).
+   * validation runs (AYC-553). Nest's own parsers are disabled so ours can
+   * classify malformed and undecodable client bodies for AppSignal
+   * (AYC-1226, AYC-2245).
    */
   private static configureBodyParsers(app: NestExpressApplication) {
     const limit = process.env.HTTP_BODY_LIMIT ?? this.DEFAULT_BODY_LIMIT;
     app.use(jsonBodyParser({ limit }));
-    app.useBodyParser('urlencoded', { limit, extended: true });
+    app.use(urlencodedBodyParser({ limit, extended: true }));
   }
 
   private static configureApp(app: NestExpressApplication) {

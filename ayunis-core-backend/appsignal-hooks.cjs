@@ -339,6 +339,18 @@ const SUPPRESSIONS = [
     exceptionType: 'MALFORMED_JSON_BODY',
   },
   {
+    id: 'undecodable-request-body',
+    lever: 'ignoreErrors',
+    ticket: 'AYC-2245',
+    reason:
+      'A client body with an unsupported Content-Encoding (HTTP 415) or ' +
+      'compressed data that fails to decompress (HTTP 400; incidents #831, ' +
+      '#832, #1068). Only body-parser errors tagged UNDECODABLE_REQUEST_BODY ' +
+      'are ignored; zlib codes such as Z_BUF_ERROR from outbound or other ' +
+      'decompression remain reportable.',
+    exceptionType: 'UNDECODABLE_REQUEST_BODY',
+  },
+  {
     id: 'nestjs-core-instrumentation',
     lever: 'disableInstrumentation',
     ticket: 'AYC-479',
