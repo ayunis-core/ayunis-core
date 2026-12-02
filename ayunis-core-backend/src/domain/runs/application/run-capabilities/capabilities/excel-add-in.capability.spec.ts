@@ -53,6 +53,17 @@ describe('ExcelAddInCapability', () => {
     ]);
   });
 
+  it('maps the first row of a plain range to headings only for source-backed proposals', async () => {
+    const contribution = await capability.contribute(
+      aCapabilityContext({ profile: { id: 'excel' } }),
+    );
+    const [spreadsheetUsage] = sectionsIn(contribution, PromptSlot.TOOL_USAGE);
+
+    expect(spreadsheetUsage).toMatch(
+      /plain range[\s\S]*cells\[0\][\s\S]*columns[\s\S]*cells\.slice\(1\)[\s\S]*dimensions\.rows - 1/,
+    );
+  });
+
   it('adds nothing when the model cannot use tools', async () => {
     expect(
       await capability.contribute(
