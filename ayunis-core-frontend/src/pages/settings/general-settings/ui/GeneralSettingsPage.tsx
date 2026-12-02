@@ -1,8 +1,9 @@
-import { SettingsLayout } from '../../settings-layout';
+import { SettingsLayout } from '@/pages/settings/settings-layout';
 import { useTranslation } from 'react-i18next';
 import { HelpLink } from '@/shared/ui/help-link/HelpLink';
 import { OnboardingTourTarget, TOUR_TARGET } from '@/widgets/onboarding';
 import { ThemeSettingsCard } from './ThemeSettingsCard';
+import { AppThemeSettingsCard } from './AppThemeSettingsCard';
 import { LanguageSettingsCard } from './LanguageSettingsCard';
 
 export default function GeneralSettingsPage() {
@@ -17,6 +18,7 @@ export default function GeneralSettingsPage() {
         <OnboardingTourTarget name={TOUR_TARGET.themeSettings}>
           <ThemeSettingsCard />
         </OnboardingTourTarget>
+        <AppThemeSettingsCard />
         <LanguageSettingsCard />
       </div>
     </SettingsLayout>

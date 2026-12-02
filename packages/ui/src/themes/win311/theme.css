@@ -1,0 +1,658 @@
+/*
+ * Windows 3.11 theme (prototype).
+ *
+ * Activated by the `theme-win311` class on <html> (app) or on the Storybook
+ * wrapper. The rules are deliberately unlayered: Tailwind utilities live in
+ * cascade layers, and unlayered rules beat layered ones regardless of
+ * specificity, so this file restyles every component through its `data-slot`
+ * without touching component code. States (hover, focus, open) therefore have
+ * to be restated here.
+ */
+
+/* `:root.theme-win311` outranks the default `:root` tokens in styles.css. */
+:root.theme-win311,
+/* `:root.theme-win311` outranks the default `:root` tokens in styles.css. */
+:root.theme-win311,
+.theme-win311 {
+  /* Classic 16-colour palette */
+  --w-face: #c0c0c0;
+  --w-light: #ffffff;
+  --w-shadow: #808080;
+  --w-dark: #000000;
+  --w-navy: #000080;
+  --w-desktop: #008080;
+  --w-tooltip: #ffffe1;
+
+  /* Bevels: raised (buttons, chrome) and pressed */
+  --w-raised: inset 2px 2px var(--w-light), inset -2px -2px var(--w-shadow);
+  --w-raised-thin:
+    inset 1px 1px var(--w-light), inset -1px -1px var(--w-shadow);
+  --w-pressed: inset 2px 2px var(--w-shadow);
+  --w-sunken: inset 1px 1px var(--w-shadow), inset -1px -1px var(--w-light);
+
+  --w-font:
+    'MS Sans Serif', 'Microsoft Sans Serif', Geneva, Tahoma, Arial, sans-serif;
+
+  /* Design tokens */
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #000080;
+  --primary-foreground: #ffffff;
+  --secondary: #c0c0c0;
+  --secondary-foreground: #000000;
+  --muted: #c0c0c0;
+  --muted-foreground: #404040;
+  --accent: #000080;
+  --accent-foreground: #ffffff;
+  --brand: #000080;
+  --brand-foreground: #ffffff;
+  --destructive: #800000;
+  --destructive-foreground: #800000;
+  --warning: #808000;
+  --warning-foreground: #808000;
+  --border: #000000;
+  --input: #000000;
+  --ring: #000000;
+  --chart-1: #000080;
+  --chart-2: #008000;
+  --chart-3: #800000;
+  --chart-4: #808000;
+  --chart-5: #800080;
+  --radius: 0px;
+  --sidebar: #c0c0c0;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: #000080;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #000080;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #000000;
+  --sidebar-ring: #000000;
+  --scrollbar-thumb: #c0c0c0;
+  --shadow-sidebar-inset: none;
+
+  font-family: var(--w-font);
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: auto;
+}
+
+.theme-win311 body {
+  font-family: var(--w-font);
+  -webkit-font-smoothing: none;
+}
+
+.theme-win311 ::selection {
+  background: var(--w-navy);
+  color: var(--w-light);
+}
+
+/* No rounded corners, no soft shadows, no blur, no motion */
+.theme-win311 [data-slot] {
+  border-radius: 0;
+}
+.theme-win311 [data-state] {
+  animation: none !important;
+}
+.theme-win311 * {
+  transition: none !important;
+}
+
+/* Focus: the dotted rectangle */
+.theme-win311 :focus-visible {
+  outline: 1px dotted var(--w-dark) !important;
+  outline-offset: -4px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+
+.theme-win311 :is([data-slot='button'], [data-slot$='-trigger'][data-variant]),
+.theme-win311 [data-slot='pagination-link'],
+.theme-win311 [data-slot='sidebar-trigger'],
+.theme-win311 [data-slot='input-group-button'] {
+  background: var(--w-face);
+  color: var(--w-dark);
+  border: 1px solid var(--w-dark);
+  border-radius: 2px;
+  box-shadow: var(--w-raised);
+  font-weight: 700;
+}
+.theme-win311
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):hover,
+.theme-win311 [data-slot='pagination-link']:hover {
+  background: var(--w-face);
+  color: var(--w-dark);
+}
+.theme-win311
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):active:not(
+    :disabled
+  ),
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-state='open'],
+.theme-win311 [data-slot='pagination-link'][aria-current='page'] {
+  box-shadow: var(--w-pressed);
+  padding-top: 1px;
+  padding-left: 1px;
+}
+/* The default button carries the heavier frame */
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='default'] {
+  border-width: 2px;
+}
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive'],
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive-ghost'] {
+  color: var(--w-dark);
+}
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive']
+  svg,
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive-ghost']
+  svg {
+  color: var(--destructive);
+}
+/* Ghost buttons stay flat until hovered, like toolbar buttons */
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='ghost'],
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive-ghost'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: 400;
+}
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='ghost']:hover,
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive-ghost']:hover {
+  background: var(--w-face);
+  border-color: var(--w-dark);
+  box-shadow: var(--w-raised-thin);
+}
+.theme-win311
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='link'] {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--w-navy);
+  font-weight: 400;
+  text-decoration: underline;
+}
+.theme-win311
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):disabled {
+  opacity: 1;
+  color: var(--w-shadow);
+  text-shadow: 1px 1px var(--w-light);
+}
+
+/* ── Text fields ─────────────────────────────────────────────────────── */
+
+.theme-win311 [data-slot='input'],
+.theme-win311 [data-slot='textarea'],
+.theme-win311 [data-slot='select-trigger'],
+.theme-win311 [data-slot='combobox-trigger'],
+.theme-win311 [data-slot='combobox-chips'],
+.theme-win311 [data-slot='input-group'],
+.theme-win311 [data-slot='sidebar-input'],
+.theme-win311 [data-slot='input-otp-slot'] {
+  background: var(--w-light);
+  color: var(--w-dark);
+  border: 1px solid var(--w-dark);
+  box-shadow: none;
+}
+.theme-win311 [data-slot='input-group'] [data-slot='input-group-control'] {
+  border: none;
+}
+.theme-win311 [data-slot='input']:focus-visible,
+.theme-win311 [data-slot='textarea']:focus-visible,
+.theme-win311 [data-slot='select-trigger']:focus-visible {
+  outline: none !important;
+  box-shadow: inset 0 0 0 1px var(--w-dark);
+}
+.theme-win311 [data-slot='input']::placeholder,
+.theme-win311 [data-slot='textarea']::placeholder {
+  color: var(--w-shadow);
+}
+.theme-win311 [data-slot='input']:disabled,
+.theme-win311 [data-slot='textarea']:disabled {
+  opacity: 1;
+  background: var(--w-face);
+  color: var(--w-shadow);
+}
+/* The drop-down arrow sits on its own little button */
+.theme-win311 [data-slot='select-trigger'] > svg:last-child {
+  background: var(--w-face);
+  border-left: 1px solid var(--w-dark);
+  box-shadow: var(--w-raised-thin);
+  color: var(--w-dark) !important;
+  opacity: 1;
+  width: 18px;
+  height: calc(100% + 2px);
+  margin: -1px -12px -1px 0;
+  padding: 2px;
+}
+
+/* ── Check boxes and switches ────────────────────────────────────────── */
+
+.theme-win311 [data-slot='checkbox'] {
+  background: var(--w-light);
+  border: 1px solid var(--w-dark);
+  box-shadow: none;
+  color: var(--w-dark);
+}
+.theme-win311 [data-slot='checkbox'][data-state='checked'] {
+  background: var(--w-light);
+  border-color: var(--w-dark);
+  color: var(--w-dark);
+}
+
+.theme-win311 [data-slot='switch'] {
+  background: var(--w-light);
+  border: 1px solid var(--w-dark);
+  box-shadow: var(--w-sunken);
+  height: 18px;
+  width: 36px;
+  padding: 1px;
+}
+.theme-win311 [data-slot='switch'][data-state='checked'] {
+  background: var(--w-navy);
+}
+.theme-win311 [data-slot='switch-thumb'] {
+  background: var(--w-face);
+  border: 1px solid var(--w-dark);
+  box-shadow: var(--w-raised-thin);
+  border-radius: 0;
+  width: 16px;
+  height: 14px;
+}
+.theme-win311 [data-slot='switch-thumb'][data-state='checked'] {
+  /* Tailwind moves the thumb with `translate`, not `transform`. */
+  translate: 16px 0;
+}
+
+/* ── Windows: cards and dialogs ──────────────────────────────────────── */
+
+.theme-win311 [data-slot='card']:not([data-variant='plain']) {
+  background: var(--w-light);
+  border: 1px solid var(--w-dark);
+  box-shadow: 2px 2px 0 var(--w-dark);
+}
+/* A card with a header becomes a window with a title bar */
+.theme-win311
+  [data-slot='card']:not([data-variant='plain']):has(
+    > [data-slot='card-header']:first-child
+  ) {
+  padding-top: 0;
+}
+.theme-win311
+  [data-slot='card']:not([data-variant='plain'])
+  > [data-slot='card-header']:first-child {
+  background: var(--w-navy);
+  color: var(--w-light);
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--w-dark);
+}
+.theme-win311
+  [data-slot='card']:not([data-variant='plain'])
+  > [data-slot='card-header']:first-child
+  [data-slot='card-title'] {
+  font-size: 13px;
+  font-weight: 700;
+}
+.theme-win311
+  [data-slot='card']:not([data-variant='plain'])
+  > [data-slot='card-header']:first-child
+  [data-slot='card-description'] {
+  color: #dcdcff;
+}
+
+.theme-win311 [data-slot='dialog-overlay'],
+.theme-win311 [data-slot='alert-dialog-overlay'],
+.theme-win311 [data-slot='sheet-overlay'] {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.theme-win311 [data-slot='dialog-content'],
+.theme-win311 [data-slot='alert-dialog-content'],
+.theme-win311 [data-slot='sheet-content'] {
+  background: var(--w-light);
+  border: 4px solid var(--w-face);
+  outline: 1px solid var(--w-dark);
+  box-shadow:
+    inset 0 0 0 1px var(--w-dark),
+    3px 3px 0 1px var(--w-dark);
+  padding: 0 14px 14px;
+}
+.theme-win311 [data-slot='dialog-header'],
+.theme-win311 [data-slot='alert-dialog-header'],
+.theme-win311 [data-slot='sheet-header'] {
+  padding: 0;
+}
+/* Title bar */
+.theme-win311 [data-slot='dialog-title'],
+.theme-win311 [data-slot='alert-dialog-title'],
+.theme-win311 [data-slot='sheet-title'] {
+  margin: 0 -14px 6px;
+  padding: 3px 32px;
+  background: var(--w-navy);
+  color: var(--w-light);
+  border-bottom: 1px solid var(--w-dark);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+/* The close button becomes the control-menu box */
+.theme-win311 [data-slot='dialog-close'],
+.theme-win311 [data-slot='sheet-close'] {
+  top: 0;
+  left: 0;
+  right: auto;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  background: var(--w-face);
+  border-right: 1px solid var(--w-dark);
+  border-bottom: 1px solid var(--w-dark);
+  opacity: 1;
+  color: var(--w-dark);
+}
+
+/* ── Menus, pop-ups and tooltips ─────────────────────────────────────── */
+
+.theme-win311 [data-slot='dropdown-menu-content'],
+.theme-win311 [data-slot='dropdown-menu-sub-content'],
+.theme-win311 [data-slot='select-content'],
+.theme-win311 [data-slot='combobox-content'],
+.theme-win311 [data-slot='popover-content'] {
+  background: var(--w-light);
+  color: var(--w-dark);
+  border: 1px solid var(--w-dark);
+  box-shadow: 2px 2px 0 var(--w-dark);
+  padding: 2px;
+}
+.theme-win311 [data-slot='dropdown-menu-item'],
+.theme-win311 [data-slot='dropdown-menu-checkbox-item'],
+.theme-win311 [data-slot='dropdown-menu-radio-item'],
+.theme-win311 [data-slot='dropdown-menu-sub-trigger'],
+.theme-win311 [data-slot='select-item'],
+.theme-win311 [data-slot='combobox-item'] {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.theme-win311 [data-slot='dropdown-menu-item'][data-highlighted],
+.theme-win311 [data-slot='dropdown-menu-checkbox-item'][data-highlighted],
+.theme-win311 [data-slot='dropdown-menu-radio-item'][data-highlighted],
+.theme-win311 [data-slot='dropdown-menu-sub-trigger'][data-highlighted],
+.theme-win311 [data-slot='dropdown-menu-sub-trigger'][data-state='open'],
+.theme-win311 [data-slot='select-item'][data-highlighted],
+.theme-win311 [data-slot='combobox-item'][data-highlighted] {
+  background: var(--w-navy);
+  color: var(--w-light);
+}
+.theme-win311 [data-highlighted] svg,
+.theme-win311 [data-slot='dropdown-menu-sub-trigger'][data-state='open'] svg {
+  color: var(--w-light) !important;
+}
+.theme-win311 [data-slot='dropdown-menu-separator'],
+.theme-win311 [data-slot='select-separator'],
+.theme-win311 [data-slot='combobox-separator'] {
+  background: var(--w-dark);
+}
+
+.theme-win311 [data-slot='tooltip-content'] {
+  background: var(--w-tooltip);
+  color: var(--w-dark);
+  border: 1px solid var(--w-dark);
+  box-shadow: 1px 1px 0 var(--w-dark);
+}
+.theme-win311 [data-slot='tooltip-content'] svg {
+  /* The arrow */
+  display: none;
+}
+
+/* ── Tabs, badges, alerts, items ─────────────────────────────────────── */
+
+.theme-win311 [data-slot='tabs-list'] {
+  background: transparent;
+  padding: 0;
+  gap: 2px;
+  border-bottom: 1px solid var(--w-dark);
+  height: auto;
+  align-items: flex-end;
+}
+.theme-win311 [data-slot='tabs-trigger'] {
+  background: var(--w-face);
+  color: var(--w-dark);
+  border: 1px solid var(--w-dark);
+  border-bottom: none;
+  box-shadow: var(--w-raised-thin);
+  padding: 3px 10px;
+  margin-bottom: -1px;
+}
+.theme-win311 [data-slot='tabs-trigger'][data-state='active'] {
+  background: var(--w-light);
+  box-shadow: none;
+  font-weight: 700;
+  padding-bottom: 5px;
+}
+
+.theme-win311 [data-slot='badge'] {
+  background: var(--w-face);
+  color: var(--w-dark);
+  border: 1px solid var(--w-dark);
+  box-shadow: none;
+  font-weight: 400;
+}
+
+.theme-win311 [data-slot='alert'] {
+  background: var(--w-light);
+  border: 1px solid var(--w-dark);
+  box-shadow: 2px 2px 0 var(--w-dark);
+}
+
+.theme-win311 [data-slot='item'][data-variant='outline'],
+.theme-win311 [data-slot='item'][data-variant='muted'] {
+  background: var(--w-light);
+  border: 1px solid var(--w-dark);
+}
+.theme-win311 a[data-slot='item']:hover,
+.theme-win311 [data-slot='item'].cursor-pointer:hover {
+  background: var(--w-navy);
+  color: var(--w-light);
+}
+.theme-win311 a[data-slot='item']:hover *,
+.theme-win311 [data-slot='item'].cursor-pointer:hover * {
+  color: var(--w-light);
+}
+
+.theme-win311 [data-slot='accordion-item'] {
+  border-color: var(--w-dark);
+}
+
+.theme-win311 [data-slot='avatar'] {
+  border: 1px solid var(--w-dark);
+}
+
+.theme-win311 [data-slot='separator'] {
+  background: var(--w-shadow);
+  box-shadow: 1px 1px 0 var(--w-light);
+}
+
+.theme-win311 [data-slot='skeleton'] {
+  background: var(--w-face);
+  animation: none;
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────── */
+
+.theme-win311 [data-slot='table-container'] {
+  border: 1px solid var(--w-dark);
+}
+.theme-win311 [data-slot='table-head'] {
+  background: var(--w-face);
+  box-shadow: var(--w-raised-thin);
+  border-right: 1px solid var(--w-shadow);
+  color: var(--w-dark);
+  font-weight: 700;
+}
+.theme-win311 [data-slot='table-cell'] {
+  border-right: 1px solid var(--w-face);
+}
+.theme-win311 [data-slot='table-row'] {
+  border-color: var(--w-face);
+}
+.theme-win311 [data-slot='table-row']:hover {
+  background: var(--w-navy);
+  color: var(--w-light);
+}
+
+/* ── Progress and slider ─────────────────────────────────────────────── */
+
+.theme-win311 [data-slot='progress'] {
+  background: var(--w-light);
+  border: 1px solid var(--w-dark);
+  height: 16px;
+  padding: 1px;
+}
+.theme-win311 [data-slot='progress-indicator'] {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--w-navy) 0 10px,
+    transparent 10px 12px
+  );
+}
+
+.theme-win311 [data-slot='slider-track'] {
+  background: var(--w-light);
+  border: 1px solid var(--w-dark);
+  box-shadow: var(--w-sunken);
+  height: 6px;
+}
+.theme-win311 [data-slot='slider-range'] {
+  background: var(--w-navy);
+}
+.theme-win311 [data-slot='slider-thumb'] {
+  background: var(--w-face);
+  border: 1px solid var(--w-dark);
+  box-shadow: var(--w-raised-thin);
+  width: 12px;
+  height: 20px;
+  border-radius: 0;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+
+.theme-win311 [data-slot='sidebar-inner'],
+.theme-win311 [data-slot='sidebar'] {
+  background: var(--w-face);
+}
+.theme-win311 [data-slot='sidebar-container'] {
+  border-right: 1px solid var(--w-dark);
+}
+.theme-win311 [data-slot='sidebar-menu-button']:hover,
+.theme-win311 [data-slot='sidebar-menu-button'][data-active='true'],
+.theme-win311 [data-slot='sidebar-menu-sub-button']:hover,
+.theme-win311 [data-slot='sidebar-menu-sub-button'][data-active='true'] {
+  background: var(--w-navy);
+  color: var(--w-light);
+}
+
+/* ── Scroll bars ─────────────────────────────────────────────────────── */
+
+.theme-win311,
+.theme-win311 * {
+  /* Standard properties disable the ::-webkit-scrollbar styling below. */
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+.theme-win311 ::-webkit-scrollbar {
+  width: 17px;
+  height: 17px;
+}
+.theme-win311 ::-webkit-scrollbar-track {
+  background: var(--w-face)
+    repeating-conic-gradient(var(--w-light) 0 25%, transparent 0 50%) 0 0 / 2px
+    2px;
+}
+.theme-win311 ::-webkit-scrollbar-thumb {
+  background: var(--w-face);
+  border: 1px solid var(--w-dark);
+  border-radius: 0;
+  box-shadow: var(--w-raised);
+}
+.theme-win311 ::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 17px;
+  height: 17px;
+  background-color: var(--w-face);
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 1px solid var(--w-dark);
+  box-shadow: var(--w-raised);
+}
+.theme-win311 ::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
+}
+.theme-win311 ::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z'/%3E%3C/svg%3E");
+}
+.theme-win311 ::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 3.5 4 0v7z'/%3E%3C/svg%3E");
+}
+.theme-win311 ::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0l4 3.5L0 7z'/%3E%3C/svg%3E");
+}
+.theme-win311 ::-webkit-scrollbar-corner {
+  background: var(--w-face);
+}
+.theme-win311 [data-slot='scroll-area-scrollbar'] {
+  background: var(--w-face);
+  border-left: 1px solid var(--w-dark);
+}
+.theme-win311 [data-slot='scroll-area-thumb'] {
+  background: var(--w-face);
+  border: 1px solid var(--w-dark);
+  border-radius: 0;
+  box-shadow: var(--w-raised-thin);
+}

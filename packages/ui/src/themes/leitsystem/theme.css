@@ -1,0 +1,537 @@
+/*
+ * Leitsystem: Ayunis Core in the language of public wayfinding signs.
+ *
+ * DIN lettering (system fonts only: DIN Alternate on macOS, Bahnschrift on
+ * Windows), the RAL colours of traffic signs, plates with crisp edges, a
+ * blue signpost for the navigation and yellow for "you are here". Focus is a
+ * thick yellow ring with a black edge, readable from across the room.
+ *
+ * Unlayered on purpose (beats Tailwind's layered utilities); states are
+ * restated here. One look: light and dark do not apply.
+ */
+
+:root.theme-leitsystem,
+.theme-leitsystem {
+  /* Sign colours (RAL) */
+  --l-blue: #0e518d; /* RAL 5017 traffic blue */
+  --l-blue-hover: #0b4475;
+  --l-blue-deep: #0a3a66;
+  --l-yellow: #f7b500; /* RAL 1003 signal yellow */
+  --l-yellow-soft: #fff4cc;
+  --l-green: #008351; /* RAL 6024 traffic green */
+  --l-red: #c1121c; /* RAL 3020 traffic red */
+  --l-black: #1b1b1b; /* RAL 9017 traffic black */
+  --l-white: #ffffff;
+
+  /* Neutrals */
+  --l-canvas: #e7e9ec;
+  --l-plate: #ffffff;
+  --l-fill: #f1f2f4;
+  --l-fill-2: #e3e5e9;
+  --l-line: #c9cdd3;
+  --l-edge: #1b1b1b;
+  --l-label: #1b1b1b;
+  --l-label-2: #4a5059;
+  --l-label-3: #6b727c;
+
+  --l-radius: 0.25rem;
+  --l-plate-shadow:
+    0 1px 0 rgb(0 0 0 / 0.06), 0 6px 18px -10px rgb(0 0 0 / 0.25);
+  --l-focus: 0 0 0 3px var(--l-yellow), 0 0 0 5px var(--l-black);
+  --l-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  --l-font:
+    'DIN Alternate', 'DIN 1451', 'D-DIN', 'Bahnschrift', 'DIN', 'Barlow',
+    'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Design tokens */
+  --background: var(--l-plate);
+  --foreground: var(--l-label);
+  --card: var(--l-plate);
+  --card-foreground: var(--l-label);
+  --popover: var(--l-plate);
+  --popover-foreground: var(--l-label);
+  --primary: var(--l-blue);
+  --primary-foreground: var(--l-white);
+  --secondary: var(--l-fill);
+  --secondary-foreground: var(--l-label);
+  --muted: var(--l-fill);
+  --muted-foreground: var(--l-label-2);
+  --accent: var(--l-yellow-soft);
+  --accent-foreground: var(--l-label);
+  --brand: var(--l-blue);
+  --brand-foreground: var(--l-white);
+  --destructive: var(--l-red);
+  --destructive-foreground: var(--l-red);
+  --warning: var(--l-yellow);
+  --warning-foreground: #8a5a00;
+  --border: var(--l-line);
+  --input: var(--l-edge);
+  --ring: var(--l-yellow);
+  --chart-1: var(--l-blue);
+  --chart-2: var(--l-yellow);
+  --chart-3: var(--l-green);
+  --chart-4: var(--l-red);
+  --chart-5: #6b727c;
+  --radius: var(--l-radius);
+  --sidebar: var(--l-blue);
+  --sidebar-foreground: var(--l-white);
+  --sidebar-primary: var(--l-yellow);
+  --sidebar-primary-foreground: var(--l-black);
+  --sidebar-accent: rgb(255 255 255 / 0.12);
+  --sidebar-accent-foreground: var(--l-white);
+  --sidebar-border: rgb(255 255 255 / 0.18);
+  --sidebar-ring: var(--l-yellow);
+  --scrollbar-thumb: #9aa1aa;
+  --shadow-sidebar-inset: var(--l-plate-shadow);
+
+  font-family: var(--l-font);
+}
+
+/* ── Base ────────────────────────────────────────────────────────────── */
+
+.theme-leitsystem body {
+  font-family: var(--l-font);
+  -webkit-font-smoothing: antialiased;
+}
+.theme-leitsystem ::selection {
+  background: var(--l-yellow);
+  color: var(--l-black);
+}
+.theme-leitsystem h1,
+.theme-leitsystem h2,
+.theme-leitsystem [data-slot='card-title'],
+.theme-leitsystem [data-slot='dialog-title'],
+.theme-leitsystem [data-slot='alert-dialog-title'],
+.theme-leitsystem [data-slot='sheet-title'],
+.theme-leitsystem [data-slot='empty-title'] {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.theme-leitsystem [data-slot='card-description'],
+.theme-leitsystem [data-slot='item-description'],
+.theme-leitsystem [data-slot='dialog-description'],
+.theme-leitsystem [data-slot='empty-description'] {
+  color: var(--l-label-2);
+}
+/* Controls get the sign-yellow focus ring; text fields keep their own
+   (the chat composer focuses itself and would always wear it). */
+.theme-leitsystem
+  :is(
+    a,
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio']
+  ):focus-visible {
+  outline: none;
+  box-shadow: var(--l-focus) !important;
+}
+
+/* ── The signpost: navigation ────────────────────────────────────────── */
+
+.theme-leitsystem [data-slot='sidebar-wrapper'] {
+  background: var(--l-canvas);
+}
+.theme-leitsystem [data-slot='sidebar-inner'],
+.theme-leitsystem [data-slot='sidebar'] {
+  background: var(--l-blue);
+  color: var(--l-white);
+}
+/* A white edge inset in the sign plate, as on real signs */
+.theme-leitsystem [data-slot='sidebar-inner'] {
+  box-shadow:
+    inset 0 0 0 3px var(--l-blue),
+    inset 0 0 0 5px rgb(255 255 255 / 0.85);
+}
+.theme-leitsystem [data-slot='sidebar'] svg {
+  color: var(--l-white);
+}
+.theme-leitsystem [data-slot='sidebar-inset'] {
+  background: var(--l-plate);
+  border-radius: var(--l-radius);
+  box-shadow: var(--l-plate-shadow);
+}
+.theme-leitsystem [data-slot='sidebar-group-label'] {
+  color: rgb(255 255 255 / 0.7);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.theme-leitsystem [data-slot='sidebar-menu-button'],
+.theme-leitsystem [data-slot='sidebar-menu-sub-button'] {
+  color: var(--l-white);
+  border-radius: var(--l-radius);
+  font-weight: 500;
+  transition: background 120ms var(--l-ease);
+}
+.theme-leitsystem [data-slot='sidebar-menu-button']:hover,
+.theme-leitsystem [data-slot='sidebar-menu-sub-button']:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: var(--l-white);
+}
+/* "You are here": yellow plate, black lettering and an arrow */
+.theme-leitsystem [data-slot='sidebar-menu-button'][data-active='true'],
+.theme-leitsystem [data-slot='sidebar-menu-sub-button'][data-active='true'] {
+  background: var(--l-yellow);
+  color: var(--l-black);
+  font-weight: 700;
+}
+.theme-leitsystem [data-slot='sidebar-menu-button'][data-active='true'] svg,
+.theme-leitsystem
+  [data-slot='sidebar-menu-sub-button'][data-active='true']
+  svg {
+  color: var(--l-black);
+}
+.theme-leitsystem [data-slot='sidebar-menu-button'][data-active='true']::after {
+  content: '→';
+  margin-left: auto;
+  font-weight: 700;
+}
+.theme-leitsystem [data-slot='sidebar-input'] {
+  background: var(--l-white);
+  color: var(--l-black);
+}
+
+/* ── Buttons: direction signs ────────────────────────────────────────── */
+
+.theme-leitsystem
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]),
+.theme-leitsystem [data-slot='pagination-link'] {
+  border-radius: var(--l-radius);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition:
+    background 120ms var(--l-ease),
+    transform 120ms var(--l-ease);
+}
+.theme-leitsystem
+  :is([data-slot='button'], [data-slot$='-trigger'])[data-variant='default'] {
+  background: var(--l-blue);
+  color: var(--l-white);
+  border: 2px solid var(--l-blue);
+}
+.theme-leitsystem
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger']
+  )[data-variant='default']:hover {
+  background: var(--l-blue-hover);
+  border-color: var(--l-blue-hover);
+}
+/* A text-only main action points the way */
+.theme-leitsystem
+  [data-slot='button'][data-variant='default']:not(:has(svg)):not(
+    .chat-input-send-button
+  )::after {
+  content: '→';
+  margin-left: 0.5rem;
+  transition: translate 160ms var(--l-ease);
+}
+.theme-leitsystem
+  [data-slot='button'][data-variant='default']:not(:has(svg)):hover::after {
+  translate: 3px 0;
+}
+.theme-leitsystem
+  :is([data-slot='button'], [data-slot$='-trigger']):is(
+    [data-variant='outline'],
+    [data-variant='secondary']
+  ) {
+  background: var(--l-white);
+  color: var(--l-black);
+  border: 2px solid var(--l-black);
+  box-shadow: none;
+}
+.theme-leitsystem
+  :is([data-slot='button'], [data-slot$='-trigger']):is(
+    [data-variant='outline'],
+    [data-variant='secondary']
+  ):hover {
+  background: var(--l-yellow-soft);
+}
+.theme-leitsystem
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger']
+  )[data-variant='ghost']:hover {
+  background: var(--l-yellow-soft);
+  color: var(--l-black);
+}
+.theme-leitsystem
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger']
+  )[data-variant='destructive'] {
+  background: var(--l-red);
+  color: var(--l-white);
+  border: 2px solid var(--l-red);
+}
+.theme-leitsystem
+  :is([data-slot='button'], [data-slot$='-trigger'])[data-variant='link'] {
+  color: var(--l-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.theme-leitsystem
+  :is([data-slot='button'], [data-slot$='-trigger'])[data-variant]:active {
+  transform: translateY(1px);
+}
+.theme-leitsystem
+  :is([data-slot='button'], [data-slot$='-trigger'])[data-variant]:disabled {
+  opacity: 0.45;
+  transform: none;
+}
+
+/* ── Fields ──────────────────────────────────────────────────────────── */
+
+.theme-leitsystem [data-slot='input'],
+.theme-leitsystem [data-slot='textarea'],
+.theme-leitsystem [data-slot='select-trigger'],
+.theme-leitsystem [data-slot='combobox-trigger'],
+.theme-leitsystem [data-slot='combobox-chips'],
+.theme-leitsystem [data-slot='input-group'] {
+  background: var(--l-white);
+  border: 2px solid var(--l-label-2);
+  border-radius: var(--l-radius);
+  box-shadow: none;
+}
+.theme-leitsystem [data-slot='input-group'] [data-slot='input-group-control'] {
+  border: none;
+}
+.theme-leitsystem [data-slot='input']:focus-visible,
+.theme-leitsystem [data-slot='textarea']:focus-visible,
+.theme-leitsystem [data-slot='select-trigger']:focus-visible,
+.theme-leitsystem [data-slot='input-group']:focus-within {
+  border-color: var(--l-black);
+  box-shadow: var(--l-focus) !important;
+}
+.theme-leitsystem [data-slot='input']::placeholder,
+.theme-leitsystem [data-slot='textarea']::placeholder {
+  color: var(--l-label-3);
+}
+.theme-leitsystem [data-slot='checkbox'] {
+  border: 2px solid var(--l-black);
+  border-radius: 2px;
+}
+.theme-leitsystem [data-slot='checkbox'][data-state='checked'] {
+  background: var(--l-green);
+  border-color: var(--l-green);
+  color: var(--l-white);
+}
+.theme-leitsystem [data-slot='switch'] {
+  border: 2px solid var(--l-black);
+  border-radius: var(--l-radius);
+}
+.theme-leitsystem [data-slot='switch'][data-state='unchecked'] {
+  background: var(--l-fill-2);
+}
+.theme-leitsystem [data-slot='switch'][data-state='checked'] {
+  background: var(--l-green);
+}
+.theme-leitsystem [data-slot='switch-thumb'] {
+  background: var(--l-white);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--l-black);
+}
+
+/* ── Plates: cards, items, tables ────────────────────────────────────── */
+
+.theme-leitsystem [data-slot='card']:not([data-variant='plain']) {
+  background: var(--l-plate);
+  border: 1px solid var(--l-line);
+  border-top: 4px solid var(--l-blue);
+  border-radius: var(--l-radius);
+  box-shadow: var(--l-plate-shadow);
+}
+.theme-leitsystem [data-slot='item'][data-variant='outline'] {
+  border: 1px solid var(--l-line);
+  border-left: 4px solid var(--l-blue);
+  border-radius: var(--l-radius);
+}
+.theme-leitsystem [data-slot='item-media'] {
+  color: var(--l-blue);
+}
+.theme-leitsystem [data-slot='empty-icon'] {
+  background: var(--l-blue);
+  color: var(--l-white);
+  border-radius: var(--l-radius);
+}
+.theme-leitsystem [data-slot='badge'] {
+  background: var(--l-yellow);
+  color: var(--l-black);
+  border: none;
+  border-radius: 2px;
+  font-weight: 700;
+}
+.theme-leitsystem [data-slot='alert'] {
+  border: 2px solid var(--l-black);
+  border-left: 8px solid var(--l-yellow);
+  border-radius: var(--l-radius);
+}
+.theme-leitsystem [data-slot='table-container'] {
+  border: 1px solid var(--l-line);
+  border-radius: var(--l-radius);
+}
+.theme-leitsystem [data-slot='table-head'] {
+  background: var(--l-blue);
+  color: var(--l-white);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 12px;
+}
+.theme-leitsystem [data-slot='table-row'] {
+  border-color: var(--l-line);
+}
+.theme-leitsystem [data-slot='table-body'] [data-slot='table-row']:hover {
+  background: var(--l-yellow-soft);
+}
+
+/* ── Tabs: a row of signs ────────────────────────────────────────────── */
+
+.theme-leitsystem [data-slot='tabs-list'] {
+  background: transparent;
+  border-bottom: 2px solid var(--l-black);
+  border-radius: 0;
+  padding: 0;
+  height: auto;
+  gap: 2px;
+}
+.theme-leitsystem [data-slot='tabs-trigger'] {
+  border-radius: var(--l-radius) var(--l-radius) 0 0;
+  padding: 0.375rem 0.875rem;
+  font-weight: 700;
+  color: var(--l-label-2);
+  border: none;
+  background: var(--l-fill);
+}
+.theme-leitsystem [data-slot='tabs-trigger'][data-state='active'] {
+  background: var(--l-blue);
+  color: var(--l-white);
+  box-shadow: none;
+}
+
+/* ── Dialogs and sheets ──────────────────────────────────────────────── */
+
+.theme-leitsystem [data-slot='dialog-overlay'],
+.theme-leitsystem [data-slot='alert-dialog-overlay'],
+.theme-leitsystem [data-slot='sheet-overlay'] {
+  background: rgb(10 58 102 / 0.45);
+}
+.theme-leitsystem [data-slot='dialog-content'],
+.theme-leitsystem [data-slot='alert-dialog-content'] {
+  background: var(--l-plate);
+  border: 2px solid var(--l-black);
+  border-top: 8px solid var(--l-blue);
+  border-radius: var(--l-radius);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
+}
+.theme-leitsystem [data-slot='dialog-close'] {
+  opacity: 1;
+  color: var(--l-black);
+}
+.theme-leitsystem [data-slot='sheet-content'] {
+  background: var(--l-plate);
+  border-color: var(--l-black);
+}
+
+/* ── Menus and tooltips ──────────────────────────────────────────────── */
+
+.theme-leitsystem [data-slot='dropdown-menu-content'],
+.theme-leitsystem [data-slot='dropdown-menu-sub-content'],
+.theme-leitsystem [data-slot='select-content'],
+.theme-leitsystem [data-slot='combobox-content'],
+.theme-leitsystem [data-slot='popover-content'] {
+  background: var(--l-plate);
+  border: 2px solid var(--l-black);
+  border-radius: var(--l-radius);
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.35);
+}
+.theme-leitsystem [data-slot='dropdown-menu-item'],
+.theme-leitsystem [data-slot='dropdown-menu-checkbox-item'],
+.theme-leitsystem [data-slot='dropdown-menu-radio-item'],
+.theme-leitsystem [data-slot='dropdown-menu-sub-trigger'],
+.theme-leitsystem [data-slot='select-item'],
+.theme-leitsystem [data-slot='combobox-item'] {
+  border-radius: 2px;
+  font-weight: 500;
+}
+.theme-leitsystem [data-slot='dropdown-menu-item'][data-highlighted],
+.theme-leitsystem [data-slot='dropdown-menu-checkbox-item'][data-highlighted],
+.theme-leitsystem [data-slot='dropdown-menu-radio-item'][data-highlighted],
+.theme-leitsystem [data-slot='dropdown-menu-sub-trigger'][data-highlighted],
+.theme-leitsystem [data-slot='dropdown-menu-sub-trigger'][data-state='open'],
+.theme-leitsystem [data-slot='select-item'][data-highlighted],
+.theme-leitsystem [data-slot='combobox-item'][data-highlighted] {
+  background: var(--l-yellow);
+  color: var(--l-black);
+}
+.theme-leitsystem [data-slot='dropdown-menu-separator'],
+.theme-leitsystem [data-slot='select-separator'],
+.theme-leitsystem [data-slot='combobox-separator'] {
+  background: var(--l-line);
+}
+.theme-leitsystem [data-slot='dropdown-menu-label'],
+.theme-leitsystem [data-slot='select-label'] {
+  color: var(--l-label-3);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.theme-leitsystem [data-slot='tooltip-content'] {
+  background: var(--l-black);
+  color: var(--l-yellow);
+  border-radius: 2px;
+  font-weight: 700;
+}
+.theme-leitsystem [data-slot='tooltip-content'] svg {
+  display: none;
+}
+
+/* ── Progress and slider ─────────────────────────────────────────────── */
+
+.theme-leitsystem [data-slot='progress'] {
+  background: var(--l-fill-2);
+  border-radius: 2px;
+}
+.theme-leitsystem [data-slot='progress-indicator'] {
+  background: var(--l-green);
+}
+.theme-leitsystem [data-slot='slider-track'] {
+  background: var(--l-fill-2);
+}
+.theme-leitsystem [data-slot='slider-range'] {
+  background: var(--l-blue);
+}
+.theme-leitsystem [data-slot='slider-thumb'] {
+  background: var(--l-yellow);
+  border: 2px solid var(--l-black);
+  border-radius: 2px;
+}
+
+/* ── Chat send button ────────────────────────────────────────────────── */
+/* The chat package styles its send button itself (with !important) in
+   packages/chat/src/composer/chat-input-glow.css. */
+
+.theme-leitsystem .chat-input-send-button--ready:not(:disabled) {
+  background: var(--l-yellow) !important;
+  color: var(--l-black) !important;
+  border-color: var(--l-black) !important;
+}
+.theme-leitsystem .chat-input-send-button--disabled:disabled {
+  background: var(--l-fill-2) !important;
+  color: var(--l-label-3) !important;
+  border-color: transparent !important;
+}
+
+/* ── Logo on the signpost ────────────────────────────────────────────── */
+/* The app's logo is a dark image; on the blue sign plate it turns white. */
+
+.theme-leitsystem [data-slot='sidebar'] img[alt='Ayunis Logo'] {
+  filter: brightness(0) invert(1);
+}

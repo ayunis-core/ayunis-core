@@ -139,7 +139,16 @@
     "languageRegion": "Sprache & Region",
     "displayLanguage": "Anzeigesprache",
     "displayLanguageDescription": "Wählen Sie die Sprache für Menüs und Nachrichten",
-    "selectLanguage": "Sprache auswählen"
+    "selectLanguage": "Sprache auswählen",
+    "themes": {
+      "title": "Themes",
+      "label": "Theme",
+      "description": "Ändert das gesamte Aussehen. Hell und Dunkel gelten für Ayunis Core.",
+      "options": {
+        "core": "Ayunis Core"
+      },
+      "ignoresDarkMode": "Dieses Theme hat eigene Farben, Hell und Dunkel wirken hier nicht."
+    }
   },
   "chat": {
     "title": "Chat-Einstellungen",

@@ -1,0 +1,671 @@
+/*
+ * Windows 2000 (classic) theme pack.
+ *
+ * Activated by the `theme-win2000` class. Like every `styles` pack the rules
+ * are unlayered: Tailwind utilities live in cascade layers and unlayered rules
+ * beat them, so components are restyled through their `data-slot` alone.
+ * States (hover, focus, open) are restated here for the same reason.
+ */
+
+/* `:root.theme-win2000` outranks the default `:root` tokens in styles.css. */
+:root.theme-win2000,
+.theme-win2000 {
+  /* Classic system colours */
+  --w-face: #d4d0c8;
+  --w-highlight: #ffffff;
+  --w-shadow: #808080;
+  --w-dark-shadow: #404040;
+  --w-select: #0a246a;
+  --w-title: linear-gradient(90deg, #0a246a, #a6caf0);
+  --w-title-inactive: linear-gradient(90deg, #808080, #c0c0c0);
+  --w-tooltip: #ffffe1;
+
+  /* Two-step bevels */
+  --w-raised:
+    inset -1px -1px var(--w-dark-shadow), inset 1px 1px var(--w-highlight),
+    inset -2px -2px var(--w-shadow), inset 2px 2px var(--w-face);
+  --w-pressed:
+    inset -1px -1px var(--w-highlight), inset 1px 1px var(--w-dark-shadow),
+    inset -2px -2px var(--w-face), inset 2px 2px var(--w-shadow);
+  --w-sunken:
+    inset 1px 1px var(--w-shadow), inset -1px -1px var(--w-highlight),
+    inset 2px 2px var(--w-dark-shadow), inset -2px -2px var(--w-face);
+  --w-etched: inset 1px 1px var(--w-shadow), 1px 1px 0 var(--w-highlight);
+
+  --w-font: Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif;
+
+  /* Design tokens */
+  --background: #d4d0c8;
+  --foreground: #000000;
+  --card: #d4d0c8;
+  --card-foreground: #000000;
+  --popover: #d4d0c8;
+  --popover-foreground: #000000;
+  --primary: #0a246a;
+  --primary-foreground: #ffffff;
+  --secondary: #d4d0c8;
+  --secondary-foreground: #000000;
+  --muted: #d4d0c8;
+  --muted-foreground: #404040;
+  --accent: #0a246a;
+  --accent-foreground: #ffffff;
+  --brand: #0a246a;
+  --brand-foreground: #ffffff;
+  --destructive: #c00000;
+  --destructive-foreground: #c00000;
+  --warning: #808000;
+  --warning-foreground: #808000;
+  --border: #808080;
+  --input: #808080;
+  --ring: #000000;
+  --chart-1: #0a246a;
+  --chart-2: #008080;
+  --chart-3: #800000;
+  --chart-4: #808000;
+  --chart-5: #800080;
+  --radius: 0px;
+  --sidebar: #d4d0c8;
+  --sidebar-foreground: #000000;
+  --sidebar-primary: #0a246a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #0a246a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #808080;
+  --sidebar-ring: #000000;
+  --scrollbar-thumb: #d4d0c8;
+  --shadow-sidebar-inset: none;
+
+  font-family: var(--w-font);
+}
+
+.theme-win2000 body {
+  font-family: var(--w-font);
+}
+
+.theme-win2000 ::selection {
+  background: var(--w-select);
+  color: var(--w-highlight);
+}
+
+/* No rounded corners, soft shadows, blur or motion */
+.theme-win2000 [data-slot] {
+  border-radius: 0;
+}
+.theme-win2000 [data-state] {
+  animation: none !important;
+}
+.theme-win2000 * {
+  transition: none !important;
+}
+
+.theme-win2000 :focus-visible {
+  outline: 1px dotted #000000 !important;
+  outline-offset: -4px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+
+.theme-win2000 :is([data-slot='button'], [data-slot$='-trigger'][data-variant]),
+.theme-win2000 [data-slot='pagination-link'],
+.theme-win2000 [data-slot='sidebar-trigger'],
+.theme-win2000 [data-slot='input-group-button'] {
+  background: var(--w-face);
+  color: #000000;
+  border: none;
+  box-shadow: var(--w-raised);
+  font-weight: 400;
+}
+.theme-win2000
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):hover,
+.theme-win2000 [data-slot='pagination-link']:hover {
+  background: var(--w-face);
+  color: #000000;
+}
+.theme-win2000
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):active:not(
+    :disabled
+  ),
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-state='open'],
+.theme-win2000 [data-slot='pagination-link'][aria-current='page'] {
+  box-shadow: var(--w-pressed);
+  padding-top: 1px;
+  padding-left: 1px;
+}
+/* The default button carries a black frame */
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='default'] {
+  box-shadow:
+    0 0 0 1px #000000,
+    var(--w-raised);
+}
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive']
+  svg,
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive-ghost']
+  svg {
+  color: var(--destructive);
+}
+/* Toolbar buttons: flat until hovered, then a thin raised edge */
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='ghost'],
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive-ghost'] {
+  background: transparent;
+  box-shadow: none;
+}
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='ghost']:hover,
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='destructive-ghost']:hover {
+  background: var(--w-face);
+  box-shadow:
+    inset -1px -1px var(--w-shadow),
+    inset 1px 1px var(--w-highlight);
+}
+.theme-win2000
+  :is(
+    [data-slot='button'],
+    [data-slot$='-trigger'][data-variant]
+  )[data-variant='link'] {
+  background: transparent;
+  box-shadow: none;
+  color: #0000ff;
+  text-decoration: underline;
+}
+.theme-win2000
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):disabled {
+  opacity: 1;
+  color: var(--w-shadow);
+  text-shadow: 1px 1px var(--w-highlight);
+}
+
+/* ── Text fields ─────────────────────────────────────────────────────── */
+
+.theme-win2000 [data-slot='input'],
+.theme-win2000 [data-slot='textarea'],
+.theme-win2000 [data-slot='select-trigger'],
+.theme-win2000 [data-slot='combobox-trigger'],
+.theme-win2000 [data-slot='combobox-chips'],
+.theme-win2000 [data-slot='input-group'],
+.theme-win2000 [data-slot='sidebar-input'],
+.theme-win2000 [data-slot='input-otp-slot'] {
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  box-shadow: var(--w-sunken);
+  padding-left: 6px;
+}
+.theme-win2000 [data-slot='input-group'] [data-slot='input-group-control'] {
+  box-shadow: none;
+}
+.theme-win2000 [data-slot='input']:focus-visible,
+.theme-win2000 [data-slot='textarea']:focus-visible,
+.theme-win2000 [data-slot='select-trigger']:focus-visible {
+  outline: none !important;
+  box-shadow: var(--w-sunken);
+}
+.theme-win2000 [data-slot='input']::placeholder,
+.theme-win2000 [data-slot='textarea']::placeholder {
+  color: var(--w-shadow);
+}
+.theme-win2000 [data-slot='input']:disabled,
+.theme-win2000 [data-slot='textarea']:disabled {
+  opacity: 1;
+  background: var(--w-face);
+  color: var(--w-shadow);
+}
+/* The combo box arrow is its own raised button inside the field */
+.theme-win2000 [data-slot='select-trigger'] > svg:last-child {
+  background: var(--w-face);
+  box-shadow: var(--w-raised);
+  color: #000000 !important;
+  opacity: 1;
+  width: 17px;
+  height: calc(100% - 4px);
+  margin-right: -10px;
+  padding: 3px;
+}
+
+/* ── Check boxes and switches ────────────────────────────────────────── */
+
+.theme-win2000 [data-slot='checkbox'],
+.theme-win2000 [data-slot='checkbox'][data-state='checked'] {
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--w-sunken);
+  color: #000000;
+  width: 13px;
+  height: 13px;
+}
+
+.theme-win2000 [data-slot='switch'] {
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--w-sunken);
+  height: 18px;
+  width: 36px;
+  padding: 2px;
+}
+.theme-win2000 [data-slot='switch'][data-state='checked'] {
+  background: var(--w-select);
+}
+.theme-win2000 [data-slot='switch-thumb'] {
+  background: var(--w-face);
+  box-shadow: var(--w-raised);
+  border-radius: 0;
+  width: 15px;
+  height: 14px;
+}
+.theme-win2000 [data-slot='switch-thumb'][data-state='checked'] {
+  /* Tailwind moves the thumb with `translate`, not `transform`. */
+  translate: 17px 0;
+}
+
+/* ── Windows: cards and dialogs ──────────────────────────────────────── */
+
+.theme-win2000 [data-slot='card']:not([data-variant='plain']) {
+  background: var(--w-face);
+  border: none;
+  box-shadow: var(--w-raised);
+  padding-left: 3px;
+  padding-right: 3px;
+}
+/* A card with a header becomes a window with a title bar */
+.theme-win2000
+  [data-slot='card']:not([data-variant='plain']):has(
+    > [data-slot='card-header']:first-child
+  ) {
+  padding-top: 3px;
+}
+.theme-win2000
+  [data-slot='card']:not([data-variant='plain'])
+  > [data-slot='card-header'] {
+  background: var(--w-title);
+  color: #ffffff;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+.theme-win2000
+  [data-slot='card']:not([data-variant='plain'])
+  > [data-slot='card-header']
+  [data-slot='card-title'] {
+  font-size: 12px;
+  font-weight: 700;
+}
+.theme-win2000
+  [data-slot='card']:not([data-variant='plain'])
+  > [data-slot='card-header']
+  [data-slot='card-description'] {
+  color: #e8eefc;
+}
+.theme-win2000
+  [data-slot='card']:not([data-variant='plain'])
+  > [data-slot='card-header']
+  :is([data-slot='button'], [data-slot$='-trigger'][data-variant]):is(
+    [data-variant='ghost'],
+    [data-variant='link']
+  ) {
+  color: #ffffff;
+}
+
+.theme-win2000 [data-slot='dialog-overlay'],
+.theme-win2000 [data-slot='alert-dialog-overlay'],
+.theme-win2000 [data-slot='sheet-overlay'] {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.theme-win2000 [data-slot='dialog-content'],
+.theme-win2000 [data-slot='alert-dialog-content'],
+.theme-win2000 [data-slot='sheet-content'] {
+  background: var(--w-face);
+  border: none;
+  box-shadow: var(--w-raised);
+  padding: 3px 12px 12px;
+}
+.theme-win2000 [data-slot='dialog-header'],
+.theme-win2000 [data-slot='alert-dialog-header'],
+.theme-win2000 [data-slot='sheet-header'] {
+  padding: 0;
+  text-align: left;
+}
+/* Title bar: gradient, left-aligned bold Tahoma */
+.theme-win2000 [data-slot='dialog-title'],
+.theme-win2000 [data-slot='alert-dialog-title'],
+.theme-win2000 [data-slot='sheet-title'] {
+  margin: 0 -9px 8px;
+  padding: 3px 28px 3px 6px;
+  background: var(--w-title);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: left;
+}
+/* The close button sits in the title bar on the right */
+.theme-win2000 [data-slot='dialog-close'],
+.theme-win2000 [data-slot='sheet-close'] {
+  top: 5px;
+  right: 8px;
+  width: 16px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--w-face);
+  box-shadow: var(--w-raised);
+  opacity: 1;
+  color: #000000;
+}
+.theme-win2000 [data-slot='dialog-close'] svg,
+.theme-win2000 [data-slot='sheet-close'] svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+}
+
+/* ── Menus, pop-ups and tooltips ─────────────────────────────────────── */
+
+.theme-win2000 [data-slot='dropdown-menu-content'],
+.theme-win2000 [data-slot='dropdown-menu-sub-content'],
+.theme-win2000 [data-slot='popover-content'] {
+  background: var(--w-face);
+  color: #000000;
+  border: none;
+  box-shadow:
+    var(--w-raised),
+    2px 2px 3px rgb(0 0 0 / 0.4);
+  padding: 3px;
+}
+/* List boxes are white */
+.theme-win2000 [data-slot='select-content'],
+.theme-win2000 [data-slot='combobox-content'] {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #000000;
+  box-shadow: none;
+  padding: 0;
+}
+.theme-win2000 [data-slot='dropdown-menu-item'],
+.theme-win2000 [data-slot='dropdown-menu-checkbox-item'],
+.theme-win2000 [data-slot='dropdown-menu-radio-item'],
+.theme-win2000 [data-slot='dropdown-menu-sub-trigger'],
+.theme-win2000 [data-slot='select-item'],
+.theme-win2000 [data-slot='combobox-item'] {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.theme-win2000 [data-slot='dropdown-menu-item'][data-highlighted],
+.theme-win2000 [data-slot='dropdown-menu-checkbox-item'][data-highlighted],
+.theme-win2000 [data-slot='dropdown-menu-radio-item'][data-highlighted],
+.theme-win2000 [data-slot='dropdown-menu-sub-trigger'][data-highlighted],
+.theme-win2000 [data-slot='dropdown-menu-sub-trigger'][data-state='open'],
+.theme-win2000 [data-slot='select-item'][data-highlighted],
+.theme-win2000 [data-slot='combobox-item'][data-highlighted] {
+  background: var(--w-select);
+  color: #ffffff;
+}
+.theme-win2000 [data-highlighted] *,
+.theme-win2000 [data-highlighted] svg,
+.theme-win2000 [data-slot='dropdown-menu-sub-trigger'][data-state='open'] svg {
+  color: #ffffff !important;
+}
+.theme-win2000 [data-slot='dropdown-menu-separator'],
+.theme-win2000 [data-slot='select-separator'],
+.theme-win2000 [data-slot='combobox-separator'] {
+  background: var(--w-shadow);
+  box-shadow: 0 1px 0 var(--w-highlight);
+}
+
+.theme-win2000 [data-slot='tooltip-content'] {
+  background: var(--w-tooltip);
+  color: #000000;
+  border: 1px solid #000000;
+  box-shadow: none;
+}
+.theme-win2000 [data-slot='tooltip-content'] svg {
+  display: none;
+}
+
+/* ── Tabs: property-sheet tabs ───────────────────────────────────────── */
+
+.theme-win2000 [data-slot='tabs-list'] {
+  background: transparent;
+  padding: 2px 0 0 2px;
+  gap: 0;
+  height: auto;
+  align-items: flex-end;
+  box-shadow: inset 0 -1px var(--w-highlight);
+  overflow-y: hidden;
+}
+.theme-win2000 [data-slot='tabs-trigger'] {
+  background: var(--w-face);
+  color: #000000;
+  border: none;
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+  box-shadow:
+    inset 1px 1px var(--w-highlight),
+    inset -1px 0 var(--w-dark-shadow),
+    inset -2px 0 var(--w-shadow);
+  padding: 2px 8px;
+  margin-top: 2px;
+}
+.theme-win2000 [data-slot='tabs-trigger'][data-state='active'] {
+  margin-top: 0;
+  padding-bottom: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Badges, alerts, items ───────────────────────────────────────────── */
+
+.theme-win2000 [data-slot='badge'] {
+  background: var(--w-face);
+  color: #000000;
+  border: 1px solid var(--w-shadow);
+  box-shadow: none;
+  font-weight: 400;
+}
+
+.theme-win2000 [data-slot='alert'] {
+  background: var(--w-face);
+  border: none;
+  box-shadow: var(--w-raised);
+}
+
+/* Lists look like a list view: white, sunken, navy selection */
+.theme-win2000 [data-slot='item'][data-variant='outline'],
+.theme-win2000 [data-slot='item'][data-variant='muted'] {
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--w-sunken);
+}
+.theme-win2000 a[data-slot='item']:hover,
+.theme-win2000 [data-slot='item'].cursor-pointer:hover {
+  background: var(--w-select);
+  color: #ffffff;
+}
+.theme-win2000 a[data-slot='item']:hover *,
+.theme-win2000 [data-slot='item'].cursor-pointer:hover * {
+  color: #ffffff;
+}
+
+.theme-win2000 [data-slot='accordion-item'] {
+  border-color: var(--w-shadow);
+}
+
+.theme-win2000 [data-slot='avatar'] {
+  box-shadow: var(--w-sunken);
+}
+
+.theme-win2000 [data-slot='separator'] {
+  background: var(--w-shadow);
+  box-shadow: 1px 1px 0 var(--w-highlight);
+}
+
+.theme-win2000 [data-slot='skeleton'] {
+  background: #c0c0c0;
+  animation: none;
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────── */
+
+.theme-win2000 [data-slot='table-container'] {
+  background: #ffffff;
+  box-shadow: var(--w-sunken);
+  padding: 2px;
+}
+.theme-win2000 [data-slot='table-head'] {
+  background: var(--w-face);
+  box-shadow: var(--w-raised);
+  color: #000000;
+  font-weight: 400;
+}
+.theme-win2000 [data-slot='table-row'] {
+  border-color: transparent;
+}
+.theme-win2000 [data-slot='table-body'] [data-slot='table-row']:hover {
+  background: var(--w-select);
+  color: #ffffff;
+}
+
+/* ── Progress and slider ─────────────────────────────────────────────── */
+
+.theme-win2000 [data-slot='progress'] {
+  background: var(--w-face);
+  box-shadow: var(--w-sunken);
+  height: 18px;
+  padding: 3px;
+}
+.theme-win2000 [data-slot='progress-indicator'] {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--w-select) 0 8px,
+    transparent 8px 10px
+  );
+}
+
+.theme-win2000 [data-slot='slider-track'] {
+  background: var(--w-face);
+  box-shadow: var(--w-sunken);
+  height: 4px;
+}
+.theme-win2000 [data-slot='slider-range'] {
+  background: transparent;
+}
+.theme-win2000 [data-slot='slider-thumb'] {
+  background: var(--w-face);
+  border: none;
+  box-shadow: var(--w-raised);
+  width: 11px;
+  height: 21px;
+  border-radius: 0;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+
+.theme-win2000 [data-slot='sidebar-inner'],
+.theme-win2000 [data-slot='sidebar'] {
+  background: var(--w-face);
+}
+.theme-win2000 [data-slot='sidebar-container'] {
+  border-right: none;
+  box-shadow:
+    inset -1px 0 var(--w-shadow),
+    inset -2px 0 var(--w-highlight);
+}
+.theme-win2000 [data-slot='sidebar-menu-button']:hover,
+.theme-win2000 [data-slot='sidebar-menu-sub-button']:hover {
+  background: var(--w-face);
+  box-shadow:
+    inset -1px -1px var(--w-shadow),
+    inset 1px 1px var(--w-highlight);
+  color: #000000;
+}
+.theme-win2000 [data-slot='sidebar-menu-button'][data-active='true'],
+.theme-win2000 [data-slot='sidebar-menu-sub-button'][data-active='true'] {
+  background: var(--w-select);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+/* ── Scroll bars ─────────────────────────────────────────────────────── */
+
+.theme-win2000,
+.theme-win2000 * {
+  /* Standard properties disable the ::-webkit-scrollbar styling below. */
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+.theme-win2000 ::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.theme-win2000 ::-webkit-scrollbar-track {
+  background: var(--w-face)
+    repeating-conic-gradient(var(--w-highlight) 0 25%, transparent 0 50%) 0 0 /
+    2px 2px;
+}
+.theme-win2000 ::-webkit-scrollbar-thumb {
+  background: var(--w-face);
+  border-radius: 0;
+  box-shadow: var(--w-raised);
+}
+.theme-win2000 ::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-color: var(--w-face);
+  background-repeat: no-repeat;
+  background-position: center;
+  box-shadow: var(--w-raised);
+}
+.theme-win2000 ::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
+}
+.theme-win2000 ::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z'/%3E%3C/svg%3E");
+}
+.theme-win2000 ::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 3.5 4 0v7z'/%3E%3C/svg%3E");
+}
+.theme-win2000 ::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0l4 3.5L0 7z'/%3E%3C/svg%3E");
+}
+.theme-win2000 ::-webkit-scrollbar-corner {
+  background: var(--w-face);
+}
+.theme-win2000 [data-slot='scroll-area-scrollbar'] {
+  background: var(--w-face);
+}
+.theme-win2000 [data-slot='scroll-area-thumb'] {
+  background: var(--w-face);
+  border-radius: 0;
+  box-shadow: var(--w-raised);
+}
