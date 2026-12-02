@@ -152,5 +152,31 @@
       "formula_unsupported": "Formulas in an edit may only use cells of this worksheet and Excel's built-in functions. Ask Ayunis Core to propose a spreadsheet instead. Nothing was changed.",
       "name_invalid": "Excel doesn't allow this worksheet name. Ask Ayunis Core for another name. Nothing was changed."
     }
+  },
+  "worksheetDelete": {
+    "badge": "Delete",
+    "noChanges": "Nothing is deleted until you confirm.",
+    "generating": "Preparing the worksheet deletion …",
+    "unavailable": "This deletion can't be shown. Ask Ayunis Core to propose it again.",
+    "review": "Review deletion",
+    "preparing": "Checking the worksheet …",
+    "applying": "Deleting …",
+    "confirmTitle": "Delete this worksheet?",
+    "contents": "It has content or formatting in {{address}}.",
+    "empty": "The worksheet has no content or formatting.",
+    "confirmDescription": "Ayunis Core can't restore a deleted worksheet. Formulas in other worksheets that refer to it will show #REF!.",
+    "cancel": "Cancel",
+    "apply": "Delete worksheet",
+    "success": "Deleted worksheet",
+    "error": {
+      "worksheet_missing": "This worksheet no longer exists.",
+      "worksheet_hidden": "This worksheet is hidden. Show it before deleting it.",
+      "last_worksheet": "Excel can't delete the only visible worksheet.",
+      "target_changed": "The worksheet changed after you reviewed it. Review the deletion again; nothing was deleted.",
+      "delete_failed": "Excel couldn't delete the worksheet. The workbook structure may be protected.",
+      "unavailable": "Excel couldn't check the worksheet. Try again.",
+      "unresolved_pii": "This worksheet name contains anonymized values that can't be restored here. Nothing was deleted.",
+      "target_unsupported": "This Excel version can't safely delete worksheets. Update Excel for Microsoft 365."
+    }
   }
 }

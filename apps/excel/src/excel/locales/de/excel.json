@@ -152,5 +152,31 @@
       "formula_unsupported": "Formeln in einer Bearbeitung dürfen nur Zellen dieses Arbeitsblatts und die integrierten Excel-Funktionen verwenden. Bitten Sie Ayunis Core stattdessen um einen Tabellenvorschlag. Es wurde nichts geändert.",
       "name_invalid": "Excel erlaubt diesen Arbeitsblattnamen nicht. Bitten Sie Ayunis Core um einen anderen Namen. Es wurde nichts geändert."
     }
+  },
+  "worksheetDelete": {
+    "badge": "Löschen",
+    "noChanges": "Es wird nichts gelöscht, bis Sie bestätigen.",
+    "generating": "Löschung des Arbeitsblatts wird vorbereitet …",
+    "unavailable": "Diese Löschung kann nicht angezeigt werden. Bitten Sie Ayunis Core, sie erneut vorzuschlagen.",
+    "review": "Löschung prüfen",
+    "preparing": "Arbeitsblatt wird geprüft …",
+    "applying": "Wird gelöscht …",
+    "confirmTitle": "Dieses Arbeitsblatt löschen?",
+    "contents": "Es enthält Inhalte oder Formatierungen in {{address}}.",
+    "empty": "Das Arbeitsblatt hat keine Inhalte oder Formatierungen.",
+    "confirmDescription": "Ayunis Core kann ein gelöschtes Arbeitsblatt nicht wiederherstellen. Formeln in anderen Arbeitsblättern, die darauf verweisen, zeigen #BEZUG!.",
+    "cancel": "Abbrechen",
+    "apply": "Arbeitsblatt löschen",
+    "success": "Arbeitsblatt gelöscht:",
+    "error": {
+      "worksheet_missing": "Dieses Arbeitsblatt gibt es nicht mehr.",
+      "worksheet_hidden": "Dieses Arbeitsblatt ist ausgeblendet. Blenden Sie es ein, bevor Sie es löschen.",
+      "last_worksheet": "Excel kann das einzige sichtbare Arbeitsblatt nicht löschen.",
+      "target_changed": "Das Arbeitsblatt hat sich nach Ihrer Prüfung geändert. Prüfen Sie die Löschung erneut; es wurde nichts gelöscht.",
+      "delete_failed": "Excel konnte das Arbeitsblatt nicht löschen. Möglicherweise ist die Arbeitsmappenstruktur geschützt.",
+      "unavailable": "Excel konnte das Arbeitsblatt nicht prüfen. Bitte versuchen Sie es erneut.",
+      "unresolved_pii": "Der Name dieses Arbeitsblatts enthält anonymisierte Werte, die hier nicht wiederhergestellt werden können. Es wurde nichts gelöscht.",
+      "target_unsupported": "Diese Excel-Version kann Arbeitsblätter nicht sicher löschen. Aktualisieren Sie Excel für Microsoft 365."
+    }
   }
 }

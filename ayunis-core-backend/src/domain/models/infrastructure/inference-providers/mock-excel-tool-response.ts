@@ -8,6 +8,7 @@ import { mockTextResponse, mockToolCallResponse } from './mock-chunk-responses';
 const SUMMARIZE_SELECTION_PROMPT = 'Summarize the selected Excel range.';
 const CREATE_SPREADSHEET_PROMPT = 'Create a spreadsheet proposal in Excel.';
 const EDIT_WORKSHEET_PROMPT = 'Tidy up the Overview worksheet in Excel.';
+const DELETE_WORKSHEET_PROMPT = 'Delete the Archive worksheet in Excel.';
 type TransformTarget =
   | { target: 'selection' }
   | { target: 'table'; tableName: string }
@@ -17,6 +18,8 @@ const READ_RANGE_TOOL = 'excel__read_range';
 const CREATE_SPREADSHEET_TOOL = 'create_spreadsheet';
 const EDIT_WORKSHEET_TOOL = 'excel__edit_worksheet';
 const EDIT_CALL_ID_PREFIX = 'mock-excel-edit-';
+const DELETE_WORKSHEET_TOOL = 'excel__delete_worksheet';
+const DELETE_CALL_ID_PREFIX = 'mock-excel-delete-';
 const EDIT_WORKSHEET_INPUT = {
   worksheetName: 'Overview',
   cells: { address: 'D6:E6', values: [['Infrastructure', 43]] },
@@ -146,6 +149,14 @@ function mockEditWorksheetResponse(
   request: ProviderRequest,
   userText: string,
 ): AsyncIterable<ProviderChunk> | null {
+  if (
+    userText === DELETE_WORKSHEET_PROMPT &&
+    request.tools.some((tool) => tool.name === DELETE_WORKSHEET_TOOL)
+  ) {
+    return mockToolCallResponse(DELETE_CALL_ID_PREFIX, DELETE_WORKSHEET_TOOL, {
+      worksheetName: 'Archive',
+    });
+  }
   return userText === EDIT_WORKSHEET_PROMPT &&
     request.tools.some((tool) => tool.name === EDIT_WORKSHEET_TOOL)
     ? mockToolCallResponse(

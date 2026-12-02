@@ -41,6 +41,7 @@ describe('Excel surface access', () => {
     expect(SURFACE_REGISTRY.excel.clientTools).toEqual([
       ToolType.EXCEL_READ_RANGE,
       ToolType.EXCEL_EDIT_WORKSHEET,
+      ToolType.EXCEL_DELETE_WORKSHEET,
     ]);
     expect(SURFACE_REGISTRY.excel.webShellPaths).toEqual([
       '/login',

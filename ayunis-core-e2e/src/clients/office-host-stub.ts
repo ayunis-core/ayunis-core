@@ -379,7 +379,7 @@ const officeStub = (
   if (excelWorksheet) Object.assign(excelWorksheet, writableWorksheet(excelWorksheet.name));
   const excelWorksheets = {
     get items() {
-      return excelWorksheetNames.map((name) => ({ name }));
+      return excelWorksheetNames.map((name) => ({ name, visibility: 'Visible' }));
     },
     load: (properties) => state.calls.push({
       method: 'excel.worksheets.load',

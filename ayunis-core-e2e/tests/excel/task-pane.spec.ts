@@ -545,6 +545,45 @@ test('writes a proposed worksheet edit only after the user reviews and applies i
   ]);
 });
 
+test('deletes a worksheet only after the user reviews and confirms it', async ({
+  page,
+  org,
+}) => {
+  await stubOfficeHost(page, {
+    host: 'Excel',
+    excelWorksheetNames: ['Overview', 'Archive'],
+  });
+  await page.goto(TASK_PANE_URL);
+  const { refreshToken } = await handOffFreshAdminSession(org.admin, 'excel');
+  await page.evaluate(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [REFRESH_TOKEN_KEY, refreshToken] as const,
+  );
+  await page.reload();
+  await sendMessage(page, 'Delete the Archive worksheet in Excel.');
+
+  const card = page.getByTestId('excel-worksheet-delete');
+  await card.getByTestId('excel-worksheet-delete-review').click();
+  await expect(
+    card.getByTestId('excel-worksheet-delete-confirmation'),
+  ).toBeVisible();
+  const deletions = () =>
+    page.evaluate(() =>
+      (window as unknown as OfficeStubWindow).__officeStub.calls.filter(
+        ({ method }) => method === 'excel.worksheet.delete',
+      ),
+    );
+  expect(await deletions()).toEqual([]);
+
+  await card.getByTestId('excel-worksheet-delete-apply').click();
+  await expect(card.getByTestId('excel-worksheet-delete-result')).toContainText(
+    'Archive',
+  );
+  expect(await deletions()).toEqual([
+    { method: 'excel.worksheet.delete', args: ['Archive'] },
+  ]);
+});
+
 test('restores mixed cell types and clears expansion cells after a failed guarded Apply', async ({
   page,
   org,

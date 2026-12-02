@@ -27,6 +27,8 @@ The excel__edit_worksheet tool proposes an edit to one existing worksheet: new v
 - Formulas may use only cells of the edited worksheet and built-in functions. References to other worksheets, tables, defined names, or workbooks, LET or LAMBDA names, and functions such as WEBSERVICE, IMAGE, HYPERLINK, or INDIRECT are refused.
 - Put all changes to one worksheet into one call.
 - Say briefly what the edit changes and that the user can apply it in the pane. Never say it has been applied; read the range again when you need to know.
+
+The excel__delete_worksheet tool proposes deleting one worksheet tab; the pane deletes it only after the user confirms. Use it only when the user explicitly asks to delete or remove a worksheet, never to clear or tidy up contents. Name the worksheet exactly. Never say it has been deleted.
 </excel_context>`;
 
 const EXCEL_SPREADSHEET_USAGE = `<spreadsheet_usage>

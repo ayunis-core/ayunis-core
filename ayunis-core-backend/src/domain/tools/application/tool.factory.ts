@@ -75,6 +75,7 @@ import { OutlookMoveEmailToComposerTool } from 'src/domain/tools/domain/tools/ou
 import { OutlookSaveEmailToDraftTool } from 'src/domain/tools/domain/tools/outlook/outlook-save-email-to-draft-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
 import { ExcelEditWorksheetTool } from 'src/domain/tools/domain/tools/excel/excel-edit-worksheet-tool.entity';
+import { ExcelDeleteWorksheetTool } from 'src/domain/tools/domain/tools/excel/excel-delete-worksheet-tool.entity';
 
 type ToolCreator = (params: { config?: ToolConfig; context?: unknown }) => Tool;
 
@@ -111,6 +112,7 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
     new OutlookSaveEmailToDraftTool(),
   [ToolType.EXCEL_READ_RANGE]: () => new ExcelReadRangeTool(),
   [ToolType.EXCEL_EDIT_WORKSHEET]: () => new ExcelEditWorksheetTool(),
+  [ToolType.EXCEL_DELETE_WORKSHEET]: () => new ExcelDeleteWorksheetTool(),
   [ToolType.ADD_ANONYMIZATION_EXCEPTION]: () =>
     new AddAnonymizationExceptionTool(),
 };
