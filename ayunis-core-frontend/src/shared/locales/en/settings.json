@@ -136,7 +136,16 @@
     "languageRegion": "Language & Region",
     "displayLanguage": "Display language",
     "displayLanguageDescription": "Choose the language for menus and messages",
-    "selectLanguage": "Select language"
+    "selectLanguage": "Select language",
+    "themes": {
+      "title": "Themes",
+      "label": "Theme",
+      "description": "Changes the entire look. Light and dark apply to Ayunis Core.",
+      "options": {
+        "core": "Ayunis Core"
+      },
+      "ignoresDarkMode": "This theme brings its own colours; light and dark have no effect."
+    }
   },
   "chat": {
     "title": "Chat Settings",
