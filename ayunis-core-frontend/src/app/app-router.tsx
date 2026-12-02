@@ -1,8 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
-import { ErrorFallback } from '@/shared/ui/error-boundary/ErrorFallback';
-import { isChunkLoadError } from '@/shared/lib/is-chunk-load-error';
-import { attemptChunkReload } from '@/shared/lib/chunk-reload-guard';
+import { RouterErrorFallback } from '@/shared/ui/error-boundary/RouterErrorFallback';
 import { shouldRetryQuery } from '@/shared/api/client';
 import { routeTree } from '@/app/routeTree.gen';
 
@@ -29,14 +27,7 @@ export function createAppRouter(queryClient: QueryClient) {
     scrollRestoration: true,
     defaultStructuralSharing: true,
     defaultPreloadStaleTime: 0,
-    defaultErrorComponent: ({ error }) => {
-      // Auto-reload on chunk load errors (stale deployment)
-      if (isChunkLoadError(error) && attemptChunkReload()) {
-        return null;
-      }
-
-      return <ErrorFallback onReset={() => window.location.reload()} />;
-    },
+    defaultErrorComponent: RouterErrorFallback,
   });
 }
 
