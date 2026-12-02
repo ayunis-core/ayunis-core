@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Download, Mail, Table2 } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { Card, CardContent } from '@ayunis/ui/components/card';
 import {
@@ -10,6 +10,8 @@ import {
   ItemTitle,
 } from '@ayunis/ui/components/item';
 import config from '@/shared/config';
+import excelIcon from '@/pages/admin-settings/office-add-ins/assets/excel.png';
+import outlookIcon from '@/pages/admin-settings/office-add-ins/assets/outlook.png';
 import { CopyButton } from '@/shared/ui/copy-button';
 import {
   officeAddinManifestUrl,
@@ -21,13 +23,13 @@ const HOSTS = {
     title: 'integrations.excel.title',
     description: 'integrations.excel.description',
     filename: 'ayunis-excel-manifest.xml',
-    Icon: Table2,
+    icon: excelIcon,
   },
   outlook: {
     title: 'integrations.outlook.title',
     description: 'integrations.outlook.description',
     filename: 'ayunis-outlook-manifest.xml',
-    Icon: Mail,
+    icon: outlookIcon,
   },
 } as const;
 
@@ -51,8 +53,8 @@ export function OfficeAddinCard({ host }: OfficeAddinCardProps) {
   return (
     <Card data-testid={`${host}-addin-section`}>
       <Item className="px-6 py-0">
-        <ItemMedia variant="icon">
-          <copy.Icon />
+        <ItemMedia>
+          <img src={copy.icon} alt="" className="size-8 object-contain" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>{t(copy.title)}</ItemTitle>
