@@ -24,6 +24,22 @@
       crossorigin="use-credentials"
     />
     <title>Ayunis Core</title>
+    <!-- Applies the stored colour mode before first paint; the bundle applies
+         it only once loaded (src/features/theme), which flashes white. -->
+    <script id="theme-first-paint">
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('ayunis-theme');
+        } catch (e) {}
+        var dark =
+          theme === 'dark' ||
+          (theme === 'system' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
+      })();
+    </script>
     <!-- Runtime environment served by the backend (dev: stub from
          public/config.js). Must load before the app bundle. -->
     <script src="/config.js"></script>
