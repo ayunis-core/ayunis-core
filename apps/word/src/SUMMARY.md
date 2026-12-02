@@ -27,6 +27,12 @@ released on eviction and signed-in pane teardown. The tool result itself is
 retained in its chat thread under Core's existing anonymization and retention
 policy. Word does not index documents or write to them.
 
+Word registers preview cards for the Core `create_document` and
+`update_document` tools. Each card reads the exact artifact ID from the tool
+result and renders its referenced version after checking the artifact and thread
+identities. The bounded preview preserves document structure and displays link
+labels without loading resources from the artifact.
+
 The production build serves both entry documents and assets under `/word/` and
 calls the same-origin `/api`. Core's boot-time Word feature flag controls that
 surface. The development API base can be provided through `VITE_API_BASE_URL`.

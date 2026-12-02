@@ -7,6 +7,7 @@ import { Button } from '@ayunis/ui/components/button';
 import { Toaster } from '@ayunis/ui/components/sonner';
 import { createWordDocumentTools } from '@/document-context/word-client-tools';
 import type { WordReadDependencies } from '@/document-context/read-document';
+import { wordProposalToolCards } from '@/document-proposal/tool-cards';
 import { WordPaneFrame } from '@/ui/WordPaneFrame';
 
 const starterKeys = ['draftLetter', 'outlineReport', 'simplifyText'] as const;
@@ -65,7 +66,12 @@ function WordSignedInChat({
       frame={(props) => (
         <WordPaneFrame
           {...props}
-          renderScreen={() => props.renderScreen({ clientTools })}
+          renderScreen={() =>
+            props.renderScreen({
+              clientTools,
+              toolCards: wordProposalToolCards,
+            })
+          }
         />
       )}
     />

@@ -45,5 +45,12 @@
         "prompt": "Hilf mir, einen Text verständlicher zu formulieren. Bitte mich, den Text hier einzufügen."
       }
     }
+  },
+  "proposal": {
+    "preparing": "Dokumentvorschlag wird erstellt …",
+    "loading": "Dokumentvorschlag wird geladen …",
+    "unavailable": "Dieser Dokumentvorschlag ist nicht verfügbar.",
+    "preview": "Vorschau des Dokumentvorschlags",
+    "truncated": "Diese Vorschau zeigt einen Teil des Vorschlags."
   }
 }

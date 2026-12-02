@@ -10,6 +10,7 @@ import { mockRoutineWidgetResponse } from './mock-routine-widget-response';
 import { mockAnonymizationExceptionResponse } from './mock-anonymization-exception-response';
 import { mockMcpToolResponse } from './mock-mcp-tool-response';
 import { mockOutlookToolResponse } from './mock-outlook-tool-response';
+import { mockDocumentProposalResponse } from './mock-document-proposal-response';
 import { mockExcelToolResponse } from './mock-excel-tool-response';
 import { mockWordToolResponse } from './mock-word-tool-response';
 import { mockSlowResponse } from './mock-slow-response';
@@ -141,6 +142,7 @@ function mockExternalToolResponse(
     mockOutlookToolResponse(request, userText) ??
     mockExcelToolResponse(request, userText) ??
     mockWordToolResponse(request, userText) ??
+    mockDocumentProposalResponse(request, userText) ??
     mockMemoryResponse(request, userText) ??
     mockPastChatsResponse(request, userText) ??
     mockMarketplaceSearchResponse(request, userText)

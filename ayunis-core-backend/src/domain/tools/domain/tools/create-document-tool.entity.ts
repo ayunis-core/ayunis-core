@@ -30,11 +30,12 @@ type CreateDocumentToolParameters = FromSchema<
 >;
 
 export class CreateDocumentTool extends Tool {
-  constructor() {
+  constructor(readonly asProposal = false) {
     super({
       name: ToolType.CREATE_DOCUMENT,
-      description:
-        'Create a new document that the user can view and edit in a WYSIWYG editor. Only use this when the user explicitly asks for a document they can edit, export, or download — for example a letter, report, or formal text. Do not use this for regular conversational answers. This is the in-chat Ayunis document editor, not a document in an external system such as a wiki or document management tool; for those, use the tools of the connected integration.',
+      description: asProposal
+        ? 'Draft a new document proposal for the user to review in the Word pane. Use semantic HTML. The proposal does not change the open Word document.'
+        : 'Create a new document that the user can view and edit in a WYSIWYG editor. Only use this when the user explicitly asks for a document they can edit, export, or download — for example a letter, report, or formal text. Do not use this for regular conversational answers. This is the in-chat Ayunis document editor, not a document in an external system such as a wiki or document management tool; for those, use the tools of the connected integration.',
       parameters: createDocumentToolParameters,
       type: ToolType.CREATE_DOCUMENT,
     });

@@ -78,13 +78,14 @@ export function awaitsClientResult(
 
 /**
  * Hybrid artifact tools hide their backend result behind a display
- * acknowledgement. create_spreadsheet preserves its result so consumers can
- * use the returned artifact ID for an exact, scoped detail request.
+ * acknowledgement. Proposals preserve their result so callers can fetch
+ * the identified artifact version through the scoped API.
  */
 export function isHybridArtifactTool(tool: Tool): boolean {
   return (
-    tool instanceof CreateDocumentTool ||
-    tool instanceof UpdateDocumentTool ||
+    ((tool instanceof CreateDocumentTool ||
+      tool instanceof UpdateDocumentTool) &&
+      !tool.asProposal) ||
     tool instanceof EditDocumentTool ||
     tool instanceof CreateDiagramTool ||
     tool instanceof UpdateDiagramTool ||

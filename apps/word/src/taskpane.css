@@ -12,3 +12,33 @@ body,
   @apply m-0 h-full overflow-hidden;
   font-family: system-ui, sans-serif;
 }
+
+.word-proposal-preview {
+  & :is(h1, h2, h3, h4, h5, h6, th) {
+    @apply font-semibold;
+  }
+
+  & > * + * {
+    @apply mt-2;
+  }
+
+  & ol {
+    @apply list-decimal ps-5;
+  }
+
+  & ul {
+    @apply list-disc ps-5;
+  }
+
+  & table {
+    @apply w-full;
+  }
+
+  & :is(th, td) {
+    @apply min-w-20 border px-2 py-1 text-start align-top wrap-break-word;
+  }
+
+  & pre {
+    @apply whitespace-pre-wrap;
+  }
+}

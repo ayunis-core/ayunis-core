@@ -10,6 +10,7 @@ import { UpdateArtifactCommand } from 'src/domain/artifacts/application/use-case
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ArtifactExpectedVersionMismatchError } from 'src/domain/artifacts/application/artifacts.errors';
 import { UUID } from 'crypto';
+import { documentToolResult } from './document-tool-result';
 
 @Injectable()
 export class UpdateDocumentToolHandler extends ToolExecutionHandler {
@@ -24,7 +25,7 @@ export class UpdateDocumentToolHandler extends ToolExecutionHandler {
     input: Record<string, unknown>;
     context: ToolExecutionContext;
   }): Promise<string> {
-    const { tool, input } = params;
+    const { tool, input, context } = params;
     this.logger.log('Executing update_document tool');
 
     try {
@@ -37,6 +38,7 @@ export class UpdateDocumentToolHandler extends ToolExecutionHandler {
       const version = await this.updateArtifactUseCase.execute(
         new UpdateArtifactCommand({
           artifactId: validatedInput.artifact_id as UUID,
+          documentThreadId: tool.asProposal ? context.threadId : undefined,
           content: validatedInput.content,
           authorType: AuthorType.ASSISTANT,
           expectedVersionNumber: validatedInput.expected_version,
@@ -44,7 +46,12 @@ export class UpdateDocumentToolHandler extends ToolExecutionHandler {
         }),
       );
 
-      return `Document updated successfully. Artifact ID: ${validatedInput.artifact_id}, version: ${version?.versionNumber}`;
+      return documentToolResult(
+        'updated',
+        version?.artifactId ?? (validatedInput.artifact_id as UUID),
+        version?.versionNumber,
+        tool.asProposal,
+      );
     } catch (error) {
       if (error instanceof ToolExecutionFailedError) {
         throw error;

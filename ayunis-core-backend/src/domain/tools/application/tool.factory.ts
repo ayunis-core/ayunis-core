@@ -74,6 +74,8 @@ import { OutlookSaveEmailToDraftTool } from 'src/domain/tools/domain/tools/outlo
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
 import { WordReadDocumentTool } from 'src/domain/tools/domain/tools/word/word-read-document-tool.entity';
 
+import { DOCUMENT_PROPOSAL_TOOL_CONTEXT } from 'src/domain/tools/domain/value-objects/document-proposal-tool-context';
+
 type ToolCreator = (params: { config?: ToolConfig; context?: unknown }) => Tool;
 
 const SIMPLE_TOOLS: Record<string, () => Tool> = {
@@ -85,8 +87,6 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
   [ToolType.PIE_CHART]: () => new PieChartTool(),
   [ToolType.MAP]: () => new MapTool(),
   [ToolType.CREATE_SKILL]: () => new CreateSkillTool(),
-  [ToolType.CREATE_DOCUMENT]: () => new CreateDocumentTool(),
-  [ToolType.UPDATE_DOCUMENT]: () => new UpdateDocumentTool(),
   [ToolType.EDIT_DOCUMENT]: () => new EditDocumentTool(),
   [ToolType.READ_DOCUMENT]: () => new ReadDocumentTool(),
   [ToolType.GENERATE_IMAGE]: () => new GenerateImageTool(),
@@ -111,6 +111,13 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
   [ToolType.WORD_READ_DOCUMENT]: () => new WordReadDocumentTool(),
   [ToolType.ADD_ANONYMIZATION_EXCEPTION]: () =>
     new AddAnonymizationExceptionTool(),
+};
+
+const DOCUMENT_TOOLS: Record<string, ToolCreator> = {
+  [ToolType.CREATE_DOCUMENT]: ({ context }) =>
+    new CreateDocumentTool(context === DOCUMENT_PROPOSAL_TOOL_CONTEXT),
+  [ToolType.UPDATE_DOCUMENT]: ({ context }) =>
+    new UpdateDocumentTool(context === DOCUMENT_PROPOSAL_TOOL_CONTEXT),
 };
 
 const WEB_TOOLS: Record<string, ToolCreator> = {
@@ -148,6 +155,7 @@ export class ToolFactory {
       ...SIMPLE_TOOLS,
       ...WEB_TOOLS,
       ...OPARL_TOOLS,
+      ...DOCUMENT_TOOLS,
       [ToolType.HTTP]: (p) => this.createHttpTool(p.config),
       [ToolType.SOURCE_QUERY]: (p) =>
         new SourceQueryTool(

@@ -45,5 +45,12 @@
         "prompt": "Help me rewrite a passage in plain language. Ask me to paste it here."
       }
     }
+  },
+  "proposal": {
+    "preparing": "Preparing document proposal …",
+    "loading": "Loading document proposal …",
+    "unavailable": "This document proposal is unavailable.",
+    "preview": "Document proposal preview",
+    "truncated": "This preview shows part of the proposal."
   }
 }
