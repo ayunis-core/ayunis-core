@@ -54,13 +54,24 @@ export class RecordingSpeakersService {
     return recordingSpeakers(await this.turnsOf(recordingId), names);
   }
 
+  /** The speakers of a recording's audio, named by the names given. */
+  async speakersOfAudio(
+    audioSourceId: UUID,
+    names: Map<string, string>,
+  ): Promise<RecordingSpeaker[]> {
+    return recordingSpeakers(await this.turnsOfAudio(audioSourceId), names);
+  }
+
   private async turnsOf(recordingId: UUID): Promise<TranscriptTurn[]> {
     const audio = (await this.recordings.findAudio([recordingId])).get(
       recordingId,
     );
-    if (!audio) return [];
+    return audio ? this.turnsOfAudio(audio.sourceId) : [];
+  }
+
+  private async turnsOfAudio(audioSourceId: UUID): Promise<TranscriptTurn[]> {
     const segments = await this.getSegments.execute(
-      new GetSourceTranscriptSegmentsQuery(audio.sourceId),
+      new GetSourceTranscriptSegmentsQuery(audioSourceId),
     );
     return toTranscriptTurns(segments);
   }

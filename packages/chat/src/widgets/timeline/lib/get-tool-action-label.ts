@@ -109,6 +109,13 @@ const textToolActions: ReadonlyMap<string, ToolAction> = new Map([
     },
   ],
   [
+    'recording_list',
+    {
+      labelKey: 'chat.timeline.actions.recording_list',
+      targetParams: ['name', 'speaker'],
+    },
+  ],
+  [
     'oparl_search',
     {
       labelKey: 'chat.timeline.actions.oparl_search',

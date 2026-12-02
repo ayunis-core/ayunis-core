@@ -33,6 +33,28 @@ export class LocalRecordingSpeakerNameRepository extends RecordingSpeakerNameRep
     return new Map(records.map(({ label, name }) => [label, name]));
   }
 
+  async findByRecordingIds(
+    recordingIds: UUID[],
+  ): Promise<Map<UUID, Map<string, string>>> {
+    const names = new Map<UUID, Map<string, string>>();
+    if (recordingIds.length === 0) return names;
+    // One array parameter, so the number of recordings is not capped by the
+    // bind parameters of a statement.
+    const records = await this.repository
+      .createQueryBuilder('speaker')
+      .select('speaker.recordingId', 'recordingId')
+      .addSelect('speaker.label', 'label')
+      .addSelect('speaker.name', 'name')
+      .where('speaker.recordingId = ANY(:recordingIds)', { recordingIds })
+      .getRawMany<{ recordingId: UUID; label: string; name: string }>();
+    for (const { recordingId, label, name } of records) {
+      const recording = names.get(recordingId) ?? new Map<string, string>();
+      recording.set(label, name);
+      names.set(recordingId, recording);
+    }
+    return names;
+  }
+
   async setName(recordingId: UUID, label: string, name: string): Promise<void> {
     await this.repository
       .createQueryBuilder()

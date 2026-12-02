@@ -5,6 +5,7 @@ import type { RecordingRepository } from 'src/domain/recordings/application/port
 import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker';
 import type { CollectiveRecordingAccessService } from 'src/domain/recordings/application/services/collective-recording-access.service';
 import type { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
+import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';
 import type { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.use-case';
 import { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';
 import { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
@@ -70,7 +71,7 @@ describe(SearchRecordingsUseCase.name, () => {
       get: (key: string) =>
         ({ userId, orgId, role: 'user', systemRole: 'customer' })[key],
     } as unknown as ContextService;
-    const useCase = new SearchRecordingsUseCase(
+    const searchable = new SearchableRecordingsService(
       { findSearchable } as unknown as RecordingRepository,
       {
         readableOwners: () => Promise.resolve({ orgId, teamIds: [teamId] }),
@@ -81,6 +82,10 @@ describe(SearchRecordingsUseCase.name, () => {
             ? Promise.resolve()
             : Promise.reject(new WorkspaceNotFoundError(workspaceId)),
       } as unknown as AssertWorkspaceReadAccessUseCase,
+      context,
+    );
+    const useCase = new SearchRecordingsUseCase(
+      searchable,
       { executeMulti } as unknown as SearchContentUseCase,
       {
         execute: (query: { chunkIds: UUID[] }) =>

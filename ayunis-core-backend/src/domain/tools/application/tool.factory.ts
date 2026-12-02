@@ -33,6 +33,7 @@ import {
   RecordingSearchScope,
   RecordingSearchTool,
 } from 'src/domain/tools/domain/tools/recording-search-tool.entity';
+import { RecordingListTool } from 'src/domain/tools/domain/tools/recording-list-tool.entity';
 import { OparlToolScope } from 'src/domain/tools/domain/tools/oparl-tool-scope';
 import { OparlSearchTool } from 'src/domain/tools/domain/tools/oparl-search-tool.entity';
 import { OparlGetTool } from 'src/domain/tools/domain/tools/oparl-get-tool.entity';
@@ -137,6 +138,17 @@ const OPARL_TOOLS: Record<string, ToolCreator> = Object.fromEntries(
   ]),
 );
 
+const RECORDING_TOOLS: Record<string, ToolCreator> = {
+  [ToolType.RECORDING_SEARCH]: (p) =>
+    new RecordingSearchTool(
+      requireRecordingSearchScope(p.context, ToolType.RECORDING_SEARCH),
+    ),
+  [ToolType.RECORDING_LIST]: (p) =>
+    new RecordingListTool(
+      requireRecordingSearchScope(p.context, ToolType.RECORDING_LIST),
+    ),
+};
+
 @Injectable()
 export class ToolFactory {
   private readonly creators: Record<string, ToolCreator>;
@@ -146,6 +158,7 @@ export class ToolFactory {
       ...SIMPLE_TOOLS,
       ...WEB_TOOLS,
       ...OPARL_TOOLS,
+      ...RECORDING_TOOLS,
       [ToolType.HTTP]: (p) => this.createHttpTool(p.config),
       [ToolType.SOURCE_QUERY]: (p) =>
         new SourceQueryTool(
@@ -177,8 +190,6 @@ export class ToolFactory {
         new KnowledgeGetTextTool(
           requireKnowledgeBaseContext(p.context, ToolType.KNOWLEDGE_GET_TEXT),
         ),
-      [ToolType.RECORDING_SEARCH]: (p) =>
-        new RecordingSearchTool(requireRecordingSearchScope(p.context)),
       [ToolType.SEND_NOTIFICATION]: (p) =>
         new SendNotificationTool(requireSendNotificationOrigin(p.context)),
       [ToolType.CHAT_LIST]: (p) =>
@@ -299,10 +310,13 @@ function optionalAllowedDomains(
   });
 }
 
-function requireRecordingSearchScope(context: unknown): RecordingSearchScope {
+function requireRecordingSearchScope(
+  context: unknown,
+  toolType: ToolType,
+): RecordingSearchScope {
   if (context instanceof RecordingSearchScope) return context;
   throw new ToolInvalidContextError({
-    toolType: ToolType.RECORDING_SEARCH,
+    toolType,
     metadata: { contextType: contextTypeName(context) },
   });
 }

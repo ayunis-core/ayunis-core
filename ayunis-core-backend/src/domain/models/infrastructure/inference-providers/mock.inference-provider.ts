@@ -1,6 +1,7 @@
 import { mockSourceReadingResponse } from './mock-source-reading-response';
 import { mockQuoteRecordingSpeakersResponse } from './mock-recording-context-response';
 import { mockRecordingSearchResponse } from './mock-recording-search-response';
+import { mockRecordingListResponse } from './mock-recording-list-response';
 import { mockOparlResponse } from './mock-oparl-response';
 import { mockImageEditResponse } from './mock-image-edit-response';
 import { mockCreateFileResponse } from './mock-create-file-response';
@@ -40,7 +41,8 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * inline-document echo, the headline of the notification a chat is
  * about, routine widget proposals, an anonymization exception, a call to
  * the E2E MCP server's tool,
- * the Outlook and Excel panes' quick actions, a slow answer, a recording search,
+ * the Outlook and Excel panes' quick actions, a slow answer, a recording search
+ * or list,
  * memory writes and reports, past-chat tool calls and reports, a
  * marketplace search);
  * a routine task's trigger ends the routine run, optionally after sending
@@ -127,6 +129,7 @@ function mockRetrievalToolResponse(
   return (
     mockSourceReadingResponse(request, userText) ??
     mockRecordingSearchResponse(request, userText) ??
+    mockRecordingListResponse(request, userText) ??
     mockQuoteRecordingSpeakersResponse(request, userText) ??
     mockOparlResponse(request, userText)
   );
