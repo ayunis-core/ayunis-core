@@ -79,9 +79,11 @@ describe('Office microphone acquisition', () => {
     expect(getUserMedia).not.toHaveBeenCalled();
   });
 
-  it('uses Outlook’s callback permission API before opening the microphone', async () => {
-    stubOffice('OfficeOnline', true, 'Outlook');
-    requestPermissions.mockResolvedValue(false);
+  it.each([
+    ['OfficeOnline', 'OutlookWebApp'],
+    ['PC', 'newOutlookWindows'],
+  ])('uses the callback consent API on %s for %s', async (platform, client) => {
+    stubOffice(platform, true, 'Outlook', client);
     requestPermissionsAsync.mockImplementation((_, callback) =>
       callback({ status: Office.AsyncResultStatus.Succeeded, value: true }),
     );
@@ -128,13 +130,16 @@ describe('Office microphone acquisition', () => {
     expect(requestPermissionsAsync).not.toHaveBeenCalled();
   });
 
-  it('keeps direct capture in Outlook clients outside the documented web flow', async () => {
-    stubOffice('Mac', true, 'Outlook', 'Outlook');
-    await expect(
-      acquireMicrophone(new AbortController().signal, reloadCopy),
-    ).resolves.toBe(stream);
-    expect(requestPermissionsAsync).not.toHaveBeenCalled();
-  });
+  it.each(['Mac', 'PC'])(
+    'uses direct capture in classic Outlook on %s',
+    async (platform) => {
+      stubOffice(platform, true, 'Outlook', 'Outlook');
+      await expect(
+        acquireMicrophone(new AbortController().signal, reloadCopy),
+      ).resolves.toBe(stream);
+      expect(requestPermissionsAsync).not.toHaveBeenCalled();
+    },
+  );
 
   it('opens the microphone when Office already applied the grant', async () => {
     requestPermissions.mockResolvedValue(false);
@@ -144,6 +149,39 @@ describe('Office microphone acquisition', () => {
     expect(getUserMedia).toHaveBeenCalledWith({ audio: true });
     expect(toast.info).not.toHaveBeenCalled();
   });
+
+  it.each(['Excel', 'Outlook'])(
+    'lets %s request consent when the frame blocks capture and the requirement set is missing',
+    async (host) => {
+      stubOffice('OfficeOnline', false, host);
+      vi.stubGlobal('document', {
+        featurePolicy: {
+          allowsFeature: (feature: string) => feature !== 'microphone',
+        },
+      });
+      const blockedCapture = vi
+        .fn()
+        .mockRejectedValue(
+          new DOMException(
+            'The frame does not allow microphones',
+            'NotAllowedError',
+          ),
+        );
+      vi.stubGlobal('navigator', {
+        mediaDevices: { getUserMedia: blockedCapture },
+      });
+      requestPermissions.mockResolvedValue(true);
+      requestPermissionsAsync.mockImplementation((_, callback) =>
+        callback({ status: Office.AsyncResultStatus.Succeeded, value: true }),
+      );
+
+      await expect(
+        acquireMicrophone(new AbortController().signal, reloadCopy),
+      ).resolves.toBeNull();
+      expect(toast.info).toHaveBeenCalledOnce();
+      expect(blockedCapture).not.toHaveBeenCalled();
+    },
+  );
 
   it('does not open the microphone when Office refuses consent', async () => {
     requestPermissions.mockRejectedValue(
@@ -155,6 +193,15 @@ describe('Office microphone acquisition', () => {
       name: 'NotAllowedError',
     });
     expect(getUserMedia).not.toHaveBeenCalled();
+    expect(toast.info).not.toHaveBeenCalled();
+  });
+
+  it('uses browser capture if the host reports support but exposes no consent API', async () => {
+    vi.stubGlobal('Office', { ...Office, devicePermission: undefined });
+
+    await expect(
+      acquireMicrophone(new AbortController().signal, reloadCopy),
+    ).resolves.toBe(stream);
     expect(toast.info).not.toHaveBeenCalled();
   });
 
@@ -189,6 +236,7 @@ describe('Office microphone acquisition', () => {
 
   it.each([
     ['Mac', true],
+    ['PC', true],
     ['OfficeOnline', false],
   ] as const)(
     'uses browser capture when Office consent is unavailable (%s, %s)',

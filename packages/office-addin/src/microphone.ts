@@ -3,10 +3,11 @@ import { toast } from '@ayunis/ui/lib/toast';
 const DEVICE_PERMISSION = 'DevicePermissionService';
 
 function requestOutlookPermission(
+  devicePermission: Office.DevicePermission,
   permissions: Office.DevicePermissionType[],
 ): Promise<boolean> {
   return new Promise((resolve, reject) => {
-    Office.devicePermission.requestPermissionsAsync(permissions, (result) => {
+    devicePermission.requestPermissionsAsync(permissions, (result) => {
       if (result.status === Office.AsyncResultStatus.Succeeded) {
         resolve(result.value);
       } else {
@@ -16,25 +17,42 @@ function requestOutlookPermission(
   });
 }
 
+function frameNeedsMicrophoneDelegation(): boolean {
+  const { featurePolicy } = document as Document & {
+    featurePolicy?: { allowsFeature(feature: string): boolean };
+  };
+  return featurePolicy?.allowsFeature('microphone') === false;
+}
+
+function supportsOfficeConsent(outlook: boolean): boolean {
+  const outlookClient = Office.context.mailbox?.diagnostics?.hostName;
+  const isConsentHost = outlook
+    ? outlookClient === 'OutlookWebApp' || outlookClient === 'newOutlookWindows'
+    : Office.context.platform === Office.PlatformType.OfficeOnline;
+
+  // Office can expose the consent method without advertising the requirement set.
+  return (
+    isConsentHost &&
+    (Office.context.requirements.isSetSupported(DEVICE_PERMISSION, '1.1') ||
+      frameNeedsMicrophoneDelegation())
+  );
+}
+
 async function microphoneRequiresReload(): Promise<boolean> {
-  if (
-    typeof Office === 'undefined' ||
-    !Office.context.requirements.isSetSupported(DEVICE_PERMISSION, '1.1')
-  ) {
-    return false;
-  }
+  if (typeof Office === 'undefined') return false;
 
   const outlook = Office.context.host === Office.HostType.Outlook;
-  const requiresConsent = outlook
-    ? Office.context.mailbox?.diagnostics?.hostName === 'OutlookWebApp'
-    : Office.context.platform === Office.PlatformType.OfficeOnline;
-  if (!requiresConsent) return false;
+  if (!supportsOfficeConsent(outlook)) return false;
 
-  const permissions = [Office.DevicePermissionType.microphone];
+  const { devicePermission, DevicePermissionType } = Office;
+  const method = outlook ? 'requestPermissionsAsync' : 'requestPermissions';
+  if (typeof devicePermission?.[method] !== 'function') return false;
+
+  const permissions = [DevicePermissionType.microphone];
   try {
     return await (outlook
-      ? requestOutlookPermission(permissions)
-      : Office.devicePermission.requestPermissions(permissions));
+      ? requestOutlookPermission(devicePermission, permissions)
+      : devicePermission.requestPermissions(permissions));
   } catch {
     throw new DOMException(
       'Office denied microphone access',

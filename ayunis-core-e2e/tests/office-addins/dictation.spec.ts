@@ -48,20 +48,12 @@ async function stubOfficeMicrophoneConsent(page: Page, host: OfficeHost) {
       context: {
         platform?: string;
         mailbox: { diagnostics: { hostName: string } };
-        requirements: {
-          isSetSupported: (name: string, version: string) => boolean;
-        };
       };
     };
     Object.defineProperty(window, 'Office', {
       get: () => office,
       set: (value: typeof office) => {
         office = value;
-        const requirements = value.context.requirements;
-        const supports = requirements.isSetSupported;
-        requirements.isSetSupported = (name, version) =>
-          (name === 'DevicePermissionService' && version === '1.1') ||
-          supports(name, version);
         value.HostType = { Outlook: 'Outlook' };
         value.PlatformType = { OfficeOnline: 'OfficeOnline' };
         value.context.platform = 'OfficeOnline';
@@ -120,6 +112,20 @@ for (const { client, host } of officeHosts) {
       },
     );
     await stubOfficeMicrophoneConsent(page, host);
+    await page.route(
+      taskPaneUrl.href,
+      async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: {
+            ...response.headers(),
+            'permissions-policy': 'microphone=()',
+          },
+        });
+      },
+      { times: 1 },
+    );
     await page.route('**/api/feature-toggles', async (route) => {
       const response = await route.fetch();
       await route.fulfill({
