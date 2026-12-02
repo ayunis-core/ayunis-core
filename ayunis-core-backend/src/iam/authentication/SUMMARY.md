@@ -31,9 +31,9 @@ same IP budget as refresh) gives the Office add-in pane its own session,
 authenticated by the dialog's cookie session. `HandOffSessionUseCase` validates
 the refresh cookie like a refresh would, forks a separate family bound to the
 requested client, and returns its tokens without changing the cookie session.
-The handoff is accepted only from the frontend origin. Excel is independently
-boot-gated: while its flag is off, new handoffs return 404 and existing Excel
-tokens retain only `session` scope for `/auth/me`, refresh, and logout; Outlook
-remains fully available. Excel task-pane and manifest delivery belong to the
-add-in application follow-up. Body-token refresh and logout are accepted only
+The handoff is accepted only from the frontend origin. Excel and Word are each
+independently boot-gated: while a surface's flag is off, new handoffs to it
+return 404 and its existing tokens retain only `session` scope for `/auth/me`,
+refresh, and logout; Outlook remains fully available. Task-pane and manifest
+delivery belong to the add-in application follow-ups. Body-token refresh and logout are accepted only
 without a refresh cookie, remain client-bound, and write no cookies.

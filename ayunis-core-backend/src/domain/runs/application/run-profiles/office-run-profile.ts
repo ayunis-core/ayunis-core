@@ -7,7 +7,7 @@ import {
   type RunProfile,
 } from './run-profile';
 
-export type OfficeRunProfileSurface = 'outlook' | 'excel';
+export type OfficeRunProfileSurface = 'outlook' | 'excel' | 'word';
 
 export class OfficeRunProfile implements RunProfile {
   readonly id;
