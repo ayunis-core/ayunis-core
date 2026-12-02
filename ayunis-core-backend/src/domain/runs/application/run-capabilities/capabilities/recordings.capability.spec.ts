@@ -5,6 +5,7 @@ import {
   createAssembleToolUseCase,
   toolNames,
 } from 'src/domain/runs/testing/run-capability.fixture';
+import type { RecordingListTool } from 'src/domain/tools/domain/tools/recording-list-tool.entity';
 import type { RecordingSearchTool } from 'src/domain/tools/domain/tools/recording-search-tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { RecordingsCapability } from './recordings.capability';
@@ -16,27 +17,36 @@ describe('RecordingsCapability', () => {
     } as never);
   }
 
-  function scopeOf(tools: readonly unknown[] = []) {
-    return (tools[0] as RecordingSearchTool).scope;
+  function workspacesOf(tools: readonly unknown[] = []) {
+    return tools.map(
+      (tool) =>
+        (tool as RecordingSearchTool | RecordingListTool).scope.workspaceId,
+    );
   }
 
-  it('offers recording_search in a personal chat without workspace recordings', async () => {
+  it('offers recording_search and recording_list in a personal chat without workspace recordings', async () => {
     const contribution =
       await capability(true).contribute(aCapabilityContext());
 
-    expect(toolNames(contribution)).toEqual([ToolType.RECORDING_SEARCH]);
-    expect(scopeOf(contribution.tools).workspaceId).toBeNull();
+    expect(toolNames(contribution)).toEqual([
+      ToolType.RECORDING_SEARCH,
+      ToolType.RECORDING_LIST,
+    ]);
+    expect(workspacesOf(contribution.tools)).toEqual([null, null]);
     expect(contribution.sections ?? []).toEqual([]);
   });
 
-  it("scopes recording_search in a workspace chat to that workspace's recordings", async () => {
+  it("scopes the recording tools in a workspace chat to that workspace's recordings", async () => {
     const workspaceId = randomUUID();
 
     const contribution = await capability(true).contribute(
       aCapabilityContext({ thread: aThread({ workspaceId }) }),
     );
 
-    expect(scopeOf(contribution.tools).workspaceId).toBe(workspaceId);
+    expect(workspacesOf(contribution.tools)).toEqual([
+      workspaceId,
+      workspaceId,
+    ]);
   });
 
   it('offers nothing with recordings turned off', async () => {

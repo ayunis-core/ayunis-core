@@ -42,3 +42,10 @@ export interface RecordingSearchResult {
   speakers: string[];
   matchedQueries: string[];
 }
+
+export interface RecordingList {
+  /** Newest first. */
+  recordings: CitedRecording[];
+  /** Whether more recordings match than are listed. */
+  more: boolean;
+}

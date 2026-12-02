@@ -70,6 +70,35 @@ export async function searchRecordingsInNewChat(
   return { threadId: thread.id, answer };
 }
 
+/**
+ * The mock model calls recording_list with these arguments and answers
+ * `recording-list::<count>`, one `- <name> (<recordingId>)` line per
+ * recording, newest first, and `recording-list::more` when cut off.
+ */
+export interface RecordingListArguments {
+  name?: string;
+  speaker?: string;
+  uploadedFrom?: string;
+  uploadedTo?: string;
+}
+
+/** Asks for a list in a new chat, in the workspace if one is given. */
+export async function listRecordingsInNewChat(
+  page: Page,
+  api: APIRequestContext,
+  options: { workspaceId?: string; list?: RecordingListArguments } = {},
+): Promise<Locator> {
+  const thread = options.workspaceId
+    ? await createProjectThread(api, options.workspaceId)
+    : await createPersonalThread(api);
+  await page.goto(`/chats/${thread.id}`);
+  const list = options.list ? `: ${JSON.stringify(options.list)}` : '';
+  await sendMessage(page, `E2E list recordings${list}`);
+  const answer = page.getByTestId('assistant-message').last();
+  await expect(answer).toContainText('recording-list::', SEARCH_TIMEOUT);
+  return answer;
+}
+
 /** The chunk IDs the answer cites. */
 export async function citedChunkIds(answer: Locator): Promise<string[]> {
   const citations = answer.getByTestId('source-citation');

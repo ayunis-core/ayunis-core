@@ -47,6 +47,7 @@ describe(RenameRecordingSpeakerUseCase.name, () => {
     };
     const nameRepository = {
       findByRecordingId: () => Promise.resolve(new Map(stored)),
+      findByRecordingIds: () => Promise.reject(new Error('not used')),
       setName: (_recordingId: string, label: string, name: string) => {
         stored.set(label, name);
         return Promise.resolve();

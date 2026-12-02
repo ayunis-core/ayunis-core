@@ -12,10 +12,9 @@ import {
   speakerName,
   type RecordingSpeaker,
 } from 'src/domain/recordings/application/models/recording-speaker';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
-import { CollectiveRecordingAccessService } from 'src/domain/recordings/application/services/collective-recording-access.service';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
+import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';
 import { SearchMultiContentQuery } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.query';
 import { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.use-case';
 import type { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
@@ -24,8 +23,6 @@ import { FindContentChunksByIdsQuery } from 'src/domain/sources/application/use-
 import { FindContentChunksByIdsUseCase } from 'src/domain/sources/application/use-cases/find-content-chunks-by-ids/find-content-chunks-by-ids.use-case';
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { transcriptChunkPosition } from 'src/domain/sources/application/util/transcript-chunks';
-import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
-import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 import { SearchRecordingsQuery } from './search-recordings.query';
 
 const MAX_MATCHES_PER_QUERY = 10;
@@ -41,9 +38,7 @@ export class SearchRecordingsUseCase {
   private readonly logger = new Logger(SearchRecordingsUseCase.name);
 
   constructor(
-    private readonly repository: RecordingRepository,
-    private readonly collectiveAccess: CollectiveRecordingAccessService,
-    private readonly workspaceRead: AssertWorkspaceReadAccessUseCase,
+    private readonly searchable: SearchableRecordingsService,
     private readonly searchContent: SearchContentUseCase,
     private readonly findContentChunks: FindContentChunksByIdsUseCase,
     private readonly speakers: RecordingSpeakersService,
@@ -54,7 +49,7 @@ export class SearchRecordingsUseCase {
   async execute(
     query: SearchRecordingsQuery,
   ): Promise<RecordingSearchResult[]> {
-    const { userId, orgId } = getRequiredUserContext(this.context);
+    const { orgId } = getRequiredUserContext(this.context);
     this.logger.log(
       {
         queryCount: query.queries.length,
@@ -64,10 +59,7 @@ export class SearchRecordingsUseCase {
       },
       'Searching recordings',
     );
-    const recordings = await this.repository.findSearchable({
-      userId,
-      owners: await this.collectiveAccess.readableOwners(),
-      workspaceId: await this.readableWorkspace(query.workspaceId),
+    const recordings = await this.searchable.find(query.workspaceId, {
       uploaded: query.uploaded,
       recordingIds: query.recordingIds,
     });
@@ -82,19 +74,6 @@ export class SearchRecordingsUseCase {
       }),
     );
     return this.toResults(matches.slice(0, MAX_TOTAL_MATCHES), recordings);
-  }
-
-  private async readableWorkspace(
-    workspaceId: UUID | null,
-  ): Promise<UUID | null> {
-    if (!workspaceId) return null;
-    try {
-      await this.workspaceRead.execute({ workspaceId });
-      return workspaceId;
-    } catch (error) {
-      if (error instanceof WorkspaceNotFoundError) return null;
-      throw error;
-    }
   }
 
   private async toResults(

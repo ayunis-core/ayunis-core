@@ -127,6 +127,30 @@ describe('Recording speaker name persistence', () => {
     );
   });
 
+  it('reads the names of several recordings at once, each under its own recording', async () => {
+    await repository.setName(recordingId, 'speaker_0', 'Daniel');
+    await repository.setName(recordingId, 'speaker_1', 'Anna');
+    await repository.setName(otherRecordingId, 'speaker_0', 'Bernd');
+
+    expect(
+      await repository.findByRecordingIds([recordingId, otherRecordingId]),
+    ).toEqual(
+      new Map([
+        [
+          recordingId,
+          new Map([
+            ['speaker_0', 'Daniel'],
+            ['speaker_1', 'Anna'],
+          ]),
+        ],
+        [otherRecordingId, new Map([['speaker_0', 'Bernd']])],
+      ]),
+    );
+    expect(await repository.findByRecordingIds([otherRecordingId])).toEqual(
+      new Map([[otherRecordingId, new Map([['speaker_0', 'Bernd']])]]),
+    );
+  });
+
   it('deletes the names with their recording', async () => {
     await repository.setName(recordingId, 'speaker_0', 'Daniel');
     await repository.setName(otherRecordingId, 'speaker_0', 'Anna');
