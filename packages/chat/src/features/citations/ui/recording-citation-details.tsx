@@ -56,8 +56,11 @@ function RecordingPosition({
     start: formatTranscriptTime(recording.start ?? 0),
     end: formatTranscriptTime(recording.end ?? 0),
   });
-  const speakers = recording.speakerNumbers
-    .map((number) => t('chat.sourceCitation.recording.speaker', { number }))
+  const speakers = recording.speakers
+    .map(
+      ({ number, name }) =>
+        name ?? t('chat.sourceCitation.recording.speaker', { number }),
+    )
     .join(', ');
   return speakers ? `${range} · ${speakers}` : range;
 }

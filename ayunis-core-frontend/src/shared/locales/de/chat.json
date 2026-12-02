@@ -367,6 +367,10 @@
         "open": "Besprechung öffnen"
       }
     },
+    "speaker": {
+      "unnamed": "Sprecher {{number}}",
+      "rename": "Sprecher umbenennen"
+    },
     "piiMask": {
       "tooltip": "{{category}} — vor dem Senden an das KI-Modell anonymisiert",
       "tooltipClickable": "{{category}} — vor dem Senden an das KI-Modell anonymisiert. Klicken, um die Maskierung aufzuheben.",

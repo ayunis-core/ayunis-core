@@ -6,13 +6,14 @@ import remarkGfm from 'remark-gfm';
 import { useTranslation } from 'react-i18next';
 import DefaultCodeBlock, { type CodeBlockProps } from './Codeblock';
 import PiiMaskInline from './PiiMaskInline';
+import SpeakerName from './SpeakerName';
 import SourceCitationInline from './SourceCitationInline';
 import UrlReferenceInline from './UrlReferenceInline';
 import {
   protectUrlReferences,
   rehypeUrlReferences,
 } from '#/shared/lib/markdown/rehype-url-references.ts';
-import { rehypePiiMasks } from '#/shared/lib/markdown/rehype-pii-masks.ts';
+import { rehypeInlineTokens } from '#/shared/lib/markdown/rehype-inline-tokens.ts';
 import { resolvePiiTokens } from '#/shared/lib/markdown/pii-token.ts';
 import { usePiiMasks } from './pii-mask-context';
 import { rehypeLegalMarkers } from '#/shared/lib/markdown/rehype-legal-markers.ts';
@@ -23,8 +24,8 @@ import { remarkOpenCodeFences } from '#/shared/lib/markdown/remark-open-code-fen
 // Module constants so react-markdown doesn't re-parse on every render.
 const REMARK_PLUGINS = [remarkGfm];
 const STREAMING_REMARK_PLUGINS = [remarkGfm, remarkOpenCodeFences];
-const REHYPE_PLUGINS = [rehypePiiMasks];
-const LEGAL_REHYPE_PLUGINS = [rehypePiiMasks, rehypeLegalMarkers];
+const REHYPE_PLUGINS = [rehypeInlineTokens];
+const LEGAL_REHYPE_PLUGINS = [rehypeInlineTokens, rehypeLegalMarkers];
 
 export interface MarkdownProps {
   readonly codeBlock?: ComponentType<CodeBlockProps>;
@@ -44,6 +45,7 @@ interface SpanComponentProps {
   children?: ReactNode;
   // react-markdown delivers hast data attributes in kebab-case.
   'data-pii-token'?: string;
+  'data-speaker-token'?: string;
   'data-source-citation'?: string;
   'data-source-chunk-id'?: string;
   'data-source-label'?: string;
@@ -83,6 +85,10 @@ function MarkdownSpan(props: Readonly<SpanComponentProps>) {
   const token = props['data-pii-token'];
   if (typeof token === 'string') {
     return <PiiMaskInline token={token} />;
+  }
+  const speakerNumber = props['data-speaker-token'];
+  if (typeof speakerNumber === 'string') {
+    return <SpeakerName number={Number(speakerNumber)} />;
   }
   const isSourceCitation = props['data-source-citation'] === 'true';
   const chunkId = props['data-source-chunk-id'];

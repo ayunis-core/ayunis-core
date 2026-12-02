@@ -19,6 +19,7 @@ import { FindCitedRecordingContentQuery } from 'src/domain/recordings/applicatio
 import {
   FindCitedRecordingContentUseCase,
   type CitedRecordingContent,
+  type CitedRecordingSpeaker,
 } from 'src/domain/recordings/application/use-cases/find-cited-recording-content/find-cited-recording-content.use-case';
 import { FindOneSkillQuery } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.query';
 import { FindOneSkillUseCase } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.use-case';
@@ -51,7 +52,13 @@ export interface ThreadSourceCitation {
   };
   source: { id: string; name: string; url: string | null };
   /** Set when the chunk is part of a recording's transcript or summary. */
-  recording: (CitedRecording & { position: TranscriptChunkPosition }) | null;
+  recording:
+    | (CitedRecording & {
+        position: TranscriptChunkPosition;
+        /** The named speakers of a transcript chunk, by `position.speakerNumbers`. */
+        speakers: CitedRecordingSpeaker[];
+      })
+    | null;
 }
 
 @Injectable()
@@ -81,14 +88,16 @@ export class GetThreadSourceCitationUseCase {
       throw new SourceCitationNotFoundError();
     }
     if (target.source.recordingId) {
-      const { recording, content } = await this.findCitedRecording(
+      const position = transcriptChunkPosition(target.chunk);
+      const { recording, content, speakers } = await this.findCitedRecording(
         target.source.recordingId,
         thread,
         target.chunk.content,
+        position.kind === 'transcript' ? position.speakerNumbers : [],
       );
       return this.toResult(
         target,
-        { ...recording, position: transcriptChunkPosition(target.chunk) },
+        { ...recording, position, speakers },
         content,
       );
     }
@@ -108,6 +117,7 @@ export class GetThreadSourceCitationUseCase {
     recordingId: UUID,
     thread: ThreadCitationContext,
     content: string,
+    speakerNumbers: number[],
   ): Promise<CitedRecordingContent> {
     try {
       return await this.findCitedRecordingContentUseCase.execute(
@@ -115,6 +125,7 @@ export class GetThreadSourceCitationUseCase {
           recordingId,
           thread.workspaceId,
           content,
+          speakerNumbers,
         ),
       );
     } catch (error) {

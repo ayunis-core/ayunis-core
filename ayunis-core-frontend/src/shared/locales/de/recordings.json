@@ -170,6 +170,26 @@
         "failed": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch. Wenn das Problem bleibt, wenden Sie sich an den Support."
       }
     },
+    "speakers": {
+      "rename": {
+        "title": "Sprecher umbenennen",
+        "description": "Der Name erscheint in der Zusammenfassung und im Transkript. Leer lassen, um wieder „{{fallback}}“ anzuzeigen.",
+        "nameLabel": "Name",
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "saving": "Wird gespeichert...",
+        "error": "Der Sprecher konnte nicht umbenannt werden. Bitte versuchen Sie es erneut.",
+        "notFound": "Die Besprechung oder der Sprecher existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
+        "noPermission": "Sie dürfen diese Besprechung nicht verwalten.",
+        "validation": {
+          "name": {
+            "isLength": "Der Name darf höchstens 100 Zeichen lang sein.",
+            "invalid": "Der Name ist ungültig."
+          },
+          "invalid": "Die Eingabe ist ungültig."
+        }
+      }
+    },
     "audio": {
       "emptyTitle": "Noch kein Audio",
       "uploadHint": "Laden Sie das Audio hoch, um ein Transkript und eine Zusammenfassung zu erhalten.",

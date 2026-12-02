@@ -32,6 +32,7 @@ export class SourceCitationResponseMapper {
         start: null,
         end: null,
         speakerNumbers: [],
+        speakers: [],
       };
     }
     return {
@@ -40,6 +41,7 @@ export class SourceCitationResponseMapper {
       start: position.start,
       end: position.end,
       speakerNumbers: position.speakerNumbers,
+      speakers: recording.speakers,
     };
   }
 }

@@ -2,6 +2,7 @@ export { useChangeRecordingOwner } from './useChangeRecordingOwner';
 export { useDownloadRecordingSummary } from './useDownloadRecordingSummary';
 export { useEditRecordingSummary } from './useEditRecordingSummary';
 export { useRenameRecording } from './useRenameRecording';
+export { useRenameRecordingSpeaker } from './useRenameRecordingSpeaker';
 export { useRecording } from './useRecording';
 export { useRecordingSummary } from './useRecordingSummary';
 export { useRecordingTranscript } from './useRecordingTranscript';

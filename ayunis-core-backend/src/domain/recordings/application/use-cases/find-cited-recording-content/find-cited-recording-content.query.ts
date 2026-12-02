@@ -7,5 +7,7 @@ export class FindCitedRecordingContentQuery {
     public readonly workspaceId: UUID | null,
     /** The cited text of the recording's transcript or summary. */
     public readonly content: string,
+    /** The speakers of the cited transcript lines, by number. */
+    public readonly speakerNumbers: number[],
   ) {}
 }

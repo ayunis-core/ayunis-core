@@ -7022,6 +7022,16 @@ export const SourceCitationRecordingPosition = {
   summary: 'summary',
 } as const;
 
+export interface SourceCitationRecordingSpeakerResponseDto {
+  /** Numbered as in the transcript */
+  number: number;
+  /**
+     * The name a manager gave the speaker; null shows "Speaker N"
+     * @nullable
+     */
+  name: string | null;
+}
+
 export interface SourceCitationRecordingResponseDto {
   id: string;
   name: string;
@@ -7040,6 +7050,8 @@ export interface SourceCitationRecordingResponseDto {
   end: number | null;
   /** Speakers of the transcript chunk, numbered as in the transcript */
   speakerNumbers: number[];
+  /** Speakers of the transcript chunk with their names, as the chunk content names them */
+  speakers: SourceCitationRecordingSpeakerResponseDto[];
 }
 
 export interface SourceCitationResponseDto {

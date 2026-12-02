@@ -30,6 +30,19 @@ export class SourceCitationSourceResponseDto {
   url: string | null;
 }
 
+export class SourceCitationRecordingSpeakerResponseDto {
+  @ApiProperty({ description: 'Numbered as in the transcript', example: 2 })
+  number: number;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The name a manager gave the speaker; null shows "Speaker N"',
+    example: 'Daniel Benner',
+  })
+  name: string | null;
+}
+
 export class SourceCitationRecordingResponseDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
@@ -67,6 +80,13 @@ export class SourceCitationRecordingResponseDto {
       'Speakers of the transcript chunk, numbered as in the transcript',
   })
   speakerNumbers: number[];
+
+  @ApiProperty({
+    type: [SourceCitationRecordingSpeakerResponseDto],
+    description:
+      'Speakers of the transcript chunk with their names, as the chunk content names them',
+  })
+  speakers: SourceCitationRecordingSpeakerResponseDto[];
 }
 
 export class SourceCitationResponseDto {

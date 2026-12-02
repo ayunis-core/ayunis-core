@@ -28,13 +28,21 @@ export function recordingSpeakers(
   return [...speakers.values()];
 }
 
+/** A speaker's name on one line, or null while unnamed or unknown. */
+export function nameOfSpeaker(
+  number: number,
+  speakers: RecordingSpeaker[],
+): string | null {
+  const name = speakers.find((speaker) => speaker.number === number)?.name;
+  return name ? name.replace(/\s+/g, ' ') : null;
+}
+
 /** What a speaker is called: its name, or "Speaker N" while unnamed. */
 export function speakerName(
   number: number,
   speakers: RecordingSpeaker[],
 ): string {
-  const name = speakers.find((speaker) => speaker.number === number)?.name;
-  return name ? name.replace(/\s+/g, ' ') : `Speaker ${number}`;
+  return nameOfSpeaker(number, speakers) ?? `Speaker ${number}`;
 }
 
 // A transcript line's speaker as `formatTurn` writes it, or a speaker token

@@ -170,6 +170,26 @@
         "failed": "The audio could not be transcribed. Delete the meeting and upload the file again. If the problem persists, contact support."
       }
     },
+    "speakers": {
+      "rename": {
+        "title": "Rename speaker",
+        "description": "The name shows in the summary and the transcript. Leave it empty to show \"{{fallback}}\" again.",
+        "nameLabel": "Name",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving...",
+        "error": "The speaker could not be renamed. Please try again.",
+        "notFound": "The meeting or the speaker no longer exists, or you no longer have access to it.",
+        "noPermission": "You are not allowed to manage this meeting.",
+        "validation": {
+          "name": {
+            "isLength": "The name must be at most 100 characters long.",
+            "invalid": "The name is invalid."
+          },
+          "invalid": "The input is invalid."
+        }
+      }
+    },
     "audio": {
       "emptyTitle": "No audio yet",
       "uploadHint": "Upload the audio to get a transcript and a summary.",

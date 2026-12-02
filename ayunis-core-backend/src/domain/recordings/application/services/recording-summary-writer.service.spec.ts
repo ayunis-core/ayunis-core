@@ -150,7 +150,7 @@ describe(RecordingSummaryWriter.name, () => {
     expect(input).toContain('Speaker 2: Agreed.');
   });
 
-  it('asks for minutes in the language of the transcript and does not take speaker labels for names', async () => {
+  it('asks for minutes in the language of the transcript that refer to speakers by token, so their names can be shown', async () => {
     const { writer, inferences } = setup();
 
     await writer.write(recording, audioSourceId, billedUserId);
@@ -159,7 +159,7 @@ describe(RecordingSummaryWriter.name, () => {
       'Write the minutes in the language of the transcript',
     );
     expect(inferences[0].instructions).toContain(
-      'Speaker labels are not names',
+      'write the speaker token {{speaker:N}}',
     );
   });
 

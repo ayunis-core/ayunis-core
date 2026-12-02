@@ -129,11 +129,8 @@ test('the AI reads the speakers of a team recording by name, in search results, 
       'speakers: Daniel Benner, Speaker 2',
     );
     await expect(allowed.answer).not.toContainText(privateNotes.name);
-    const cited = await citations(
-      outsider.api,
-      allowed.threadId,
-      await citedChunkIds(allowed.answer),
-    );
+    const chunkIds = await citedChunkIds(allowed.answer);
+    const cited = await citations(outsider.api, allowed.threadId, chunkIds);
     const transcript = cited.find(
       (citation) => citation.recording?.position === 'transcript',
     );
@@ -143,6 +140,19 @@ test('the AI reads the speakers of a team recording by name, in search results, 
     expect(transcript?.chunk.content).toMatch(/^\[[^\]]+\] Daniel Benner: /m);
     expect(transcript?.chunk.content).toMatch(/^\[[^\]]+\] Speaker 2: /m);
     expect(transcript?.recording?.speakerNumbers).toEqual([1, 2]);
+    expect(transcript?.recording?.speakers).toEqual([
+      { number: 1, name: 'Daniel Benner' },
+      { number: 2, name: null },
+    ]);
+    await page
+      .locator(
+        `[data-source-chunk-id="${chunkIds[cited.indexOf(transcript!)]}"]`,
+      )
+      .click();
+    await expect(
+      page.getByTestId('source-citation-recording-position'),
+    ).toContainText('Daniel Benner');
+    await page.keyboard.press('Escape');
     expect(summary?.chunk.content).toBe(
       '## Teilnehmende\n\n- Daniel Benner (Vorsitz)\n- Speaker 2',
     );
