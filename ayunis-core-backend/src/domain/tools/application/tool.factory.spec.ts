@@ -209,8 +209,9 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.FINISH_ROUTINE);
       expect(types).toContain(ToolType.SEND_NOTIFICATION);
       expect(types).toContain(ToolType.ADD_ANONYMIZATION_EXCEPTION);
+      expect(types).toContain(ToolType.WORD_READ_DOCUMENT);
 
-      expect(types).toHaveLength(53);
+      expect(types).toHaveLength(54);
     });
   });
 });

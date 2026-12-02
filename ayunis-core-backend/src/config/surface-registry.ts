@@ -240,7 +240,7 @@ export const SURFACE_REGISTRY = {
         'mcp',
       ],
     },
-    clientTools: [],
+    clientTools: [ToolType.WORD_READ_DOCUMENT],
     webShellPaths: ['/login', '/handoff'],
     featureFlag: FeatureFlag.WordAddin,
     framing: {

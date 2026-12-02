@@ -11,7 +11,21 @@ Its Word client presents the Word surface's own token to Core.
 `@ayunis/chat` owns the authenticated run endpoints, narrow configuration,
 session cache, drafts, navigation state, and the New Chat, Conversation and
 History screens. Word provides localized data and displays the selected screen
-through `CompactChat` without enabling any optional extensions.
+through `CompactChat`. Word registers its typed `word__read_document` executor
+with the shared client-tool lifecycle.
+
+The executor uses WordApi 1.1 to read the selected range or document body
+only for an outstanding tool call. It decodes Word's OOXML into paragraphs,
+headings, nested list items and table cells. It sends at most 30,000 serialized
+characters including metadata. Empty or oversized targets return guidance
+without partial content. Raw OOXML and local document URLs stay in the pane.
+
+A successful selection read returns an opaque snapshot ID. At most 20
+snapshots retain a Word-tracked range, local document identity and a SHA-256
+fingerprint of the structured content for future rewrite validation. They are
+released on eviction and signed-in pane teardown. The tool result itself is
+retained in its chat thread under Core's existing anonymization and retention
+policy. Word does not index documents or write to them.
 
 The production build serves both entry documents and assets under `/word/` and
 calls the same-origin `/api`. Core's boot-time Word feature flag controls that
