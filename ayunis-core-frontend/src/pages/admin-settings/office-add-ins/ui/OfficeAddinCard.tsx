@@ -54,7 +54,7 @@ export function OfficeAddinCard({ host }: OfficeAddinCardProps) {
     <Card data-testid={`${host}-addin-section`}>
       <Item className="px-6 py-0">
         <ItemMedia>
-          <img src={copy.icon} alt="" className="size-10 object-contain" />
+          <img src={copy.icon} alt="" className="size-8 object-contain" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>{t(copy.title)}</ItemTitle>
