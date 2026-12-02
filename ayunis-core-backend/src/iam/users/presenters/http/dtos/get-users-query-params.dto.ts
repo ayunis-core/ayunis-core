@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
+import { trimToUndefined } from 'src/common/util/trim-to-undefined';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class GetUsersQueryParamsDto {
@@ -8,6 +9,7 @@ export class GetUsersQueryParamsDto {
     example: 'john',
   })
   @IsOptional()
+  @Transform(trimToUndefined)
   @IsString()
   search?: string;
 
