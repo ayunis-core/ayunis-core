@@ -235,6 +235,10 @@ export interface ChatConfig<Context = unknown, Outcome = unknown> {
   readonly transport: RunEndpoints;
   readonly layout: ChatLayout;
   readonly drafts?: ChatDraftStorage;
+  /** Optional device access for embedded hosts. A null result cancels this recording attempt. */
+  readonly acquireMicrophone?: (
+    signal: AbortSignal,
+  ) => Promise<MediaStream | null>;
   readonly skills?: ChatSkills;
   readonly knowledgeBases?: ChatKnowledgeBases;
   readonly integrations?: ChatIntegrations;

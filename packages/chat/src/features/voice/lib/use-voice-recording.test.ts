@@ -113,6 +113,23 @@ describe('useVoiceRecording', () => {
     },
   );
 
+  it('returns to idle without recording or reporting an error when the host defers capture', async () => {
+    const { result } = renderHook(() =>
+      useVoiceRecording(
+        onTranscriptionComplete,
+        onError,
+        transcribe,
+        async () => null,
+      ),
+    );
+    await act(() => result.current.startRecording());
+
+    expect(result.current.state).toBe('idle');
+    expect(recorders).toHaveLength(0);
+    expect(transcribe).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('skips transcription when stopped immediately', async () => {
     const result = await record(50, ONE_SECOND_WEBM_BYTES);
 

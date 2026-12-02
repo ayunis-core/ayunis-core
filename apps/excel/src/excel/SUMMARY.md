@@ -91,7 +91,10 @@ workbook-content store.
 
 The task pane is independently linted, type-checked, built, tested, and
 dependency-checked. Its dependency rules reject Web and Outlook implementation
-imports. Shared chat translations and styles come from `@ayunis/chat`. Its
+imports. The pane delegates microphone consent to `@ayunis/office-addin` on
+supported web clients before the shared chat records. The first grant offers a user-initiated
+reload, so the pane stays open while a draft is being edited. Shared chat
+translations and styles come from `@ayunis/chat`. Its
 public assets contain the generic Ayunis ribbon icons referenced by the Excel
 manifest; the manifest itself is rendered and feature-gated by the backend's
 Office add-ins module.

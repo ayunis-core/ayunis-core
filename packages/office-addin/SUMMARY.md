@@ -12,6 +12,9 @@ Word, and PowerPoint task panes:
   the shared API transport once, and synchronizes the Office display language
 - The canonical Ayunis brand, authentication state machine, and signed-out shell
 - Shared time windows and variant selection for host-owned greetings
+- Microphone-only permission for supported web hosts and a reload action after
+  the first grant. Outlook uses the callback API, and Excel uses the promise
+  API. The caller supplies localized copy and handles recording.
 
 Consumers provide their surface client, login path, refresh-token key,
 localized copy, i18n factory, and signed-in application. Workbook, mail,

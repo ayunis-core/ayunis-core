@@ -17,6 +17,8 @@ The manifest and `/outlook/taskpane.html` URLs stay stable for installed copies.
 - `ui/OutlookChatApp.tsx` owns the pane's new-chat, conversation, and history
   views. It supplies a `ChatConfig` with the bearer transport, the `narrow`
   layout, session-owned drafts, client tools and events to `@ayunis/chat`.
+  It uses `@ayunis/office-addin` to request Outlook web microphone consent
+  and offer a reload on the first grant.
   `ui/PaneNewChat.tsx` renders the package `NewChat` screen under the pane
   heading, with the time-of-day mail greeting and the Prepare reply and
   Summarize email starter prompts as its content and the email's draft key.

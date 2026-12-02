@@ -153,6 +153,7 @@ function ComposerVoiceControl(props: ComposerControls) {
   return (
     <TourTarget name={props.config.tourTargets?.voice} settles>
       <VoiceField
+        acquireMicrophone={props.config.acquireMicrophone}
         onTranscript={(text) => {
           props.onTranscript(text);
           props.markVoiceInput();

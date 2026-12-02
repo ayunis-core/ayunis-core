@@ -25,6 +25,7 @@ import { stopChatStart, type ChatStarted } from '@ayunis/chat/surface';
 import { Button } from '@ayunis/ui/components/button';
 import { History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { createOfficeMicrophoneAcquirer } from '@ayunis/office-addin/microphone';
 import type { OfficeAddinSession } from '@ayunis/office-addin/session';
 import { currentOutlookItemKey } from '@/features/outlook-tools';
 import { startPaneItemChats } from '@/outlook/lib/pane-item-chats';
@@ -42,6 +43,8 @@ type PaneProps = Readonly<{
   user: MeResponseDto;
   session: OfficeAddinSession;
 }>;
+
+const acquireOfficeMicrophone = createOfficeMicrophoneAcquirer();
 
 // The web app stores light, dark or system under the same key.
 function storedPaneTheme(): 'light' | 'dark' {
@@ -98,6 +101,7 @@ export function OutlookChatApp({ user, session }: PaneProps) {
 }
 
 function usePaneRuntime({ user, session }: PaneProps) {
+  const { t } = useTranslation('common');
   const [transport] = useState(() =>
     createAuthenticatedRunEndpoints(
       session.transport.fetch,
@@ -120,7 +124,12 @@ function usePaneRuntime({ user, session }: PaneProps) {
       }),
     [session, lifecycle, queryClient],
   );
-  return { transport, lifecycle, drafts, view, navigation };
+  const acquireMicrophone = (signal: AbortSignal) =>
+    acquireOfficeMicrophone(signal, {
+      message: t('chatInput.microphoneReloadHint'),
+      label: t('chatInput.microphoneReload'),
+    });
+  return { transport, lifecycle, drafts, view, navigation, acquireMicrophone };
 }
 
 type PaneRuntime = ReturnType<typeof usePaneRuntime>;
@@ -228,6 +237,7 @@ function paneChatConfig(
     transport: runtime.transport,
     layout: 'narrow',
     drafts: runtime.drafts,
+    acquireMicrophone: runtime.acquireMicrophone,
     newChat: { start: startNewChat },
     events: {
       onNewChat: startNewChat,
