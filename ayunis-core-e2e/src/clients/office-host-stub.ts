@@ -203,6 +203,7 @@ const officeStub = (
       'formulas',
     );
     const range = {
+      ...(key === selectedRange?.address ? excelRange : {}),
       address: worksheetName + '!' + address,
       rowIndex,
       columnIndex,

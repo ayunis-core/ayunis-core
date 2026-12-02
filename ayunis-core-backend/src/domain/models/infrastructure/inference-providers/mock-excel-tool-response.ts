@@ -8,15 +8,10 @@ import { mockTextResponse, mockToolCallResponse } from './mock-chunk-responses';
 const SUMMARIZE_SELECTION_PROMPT = 'Summarize the selected Excel range.';
 const CREATE_SPREADSHEET_PROMPT = 'Create a spreadsheet proposal in Excel.';
 type TransformTarget =
-  { target: 'selection' } | { target: 'table'; tableName: string };
+  | { target: 'selection' }
+  | { target: 'table'; tableName: string }
+  | { target: 'range'; worksheetName: string; address: string };
 
-const TRANSFORM_TARGETS = new Map<string, TransformTarget>([
-  ['Categorize the selected Excel range.', { target: 'selection' }],
-  [
-    'Add a Category column to the ServiceRequests Excel table.',
-    { target: 'table', tableName: 'ServiceRequests' },
-  ],
-]);
 const READ_RANGE_TOOL = 'excel__read_range';
 const CREATE_SPREADSHEET_TOOL = 'create_spreadsheet';
 const READ_CALL_ID_PREFIX = 'mock-excel-read-';
@@ -70,17 +65,51 @@ const TRANSFORM_INPUT = {
   ],
 };
 
+interface TransformScenario {
+  target: TransformTarget;
+  input: typeof TRANSFORM_INPUT;
+}
+
+const TRANSFORM_SCENARIOS = new Map<string, TransformScenario>([
+  [
+    'Categorize the selected Excel range.',
+    { target: { target: 'selection' }, input: TRANSFORM_INPUT },
+  ],
+  [
+    'Add a Category column to the ServiceRequests Excel table.',
+    {
+      target: { target: 'table', tableName: 'ServiceRequests' },
+      input: TRANSFORM_INPUT,
+    },
+  ],
+  [
+    'Rename Planning to Infrastructure in Overview!D5:G8.',
+    {
+      target: { target: 'range', worksheetName: 'Overview', address: 'D5:G8' },
+      input: {
+        title: 'Department names',
+        columns: ['Department', 'Total', 'Approved', 'Forecast'],
+        rows: [
+          ['Infrastructure', 42, true, '=E6*2'],
+          ['Building', 18, false, '=E7*2'],
+          ['Parks', 7, true, '=E8*2'],
+        ],
+      },
+    },
+  ],
+]);
+
 export function mockExcelToolResponse(
   request: ProviderRequest,
   userText: string,
 ): AsyncIterable<ProviderChunk> | null {
-  const transformTarget = TRANSFORM_TARGETS.get(userText);
+  const transform = TRANSFORM_SCENARIOS.get(userText);
   if (
-    transformTarget &&
+    transform &&
     request.tools.some((tool) => tool.name === READ_RANGE_TOOL) &&
     request.tools.some((tool) => tool.name === CREATE_SPREADSHEET_TOOL)
   ) {
-    return mockTransformResponse(request, transformTarget);
+    return mockTransformResponse(request, transform);
   }
   if (
     userText === CREATE_SPREADSHEET_PROMPT &&
@@ -104,7 +133,7 @@ export function mockExcelToolResponse(
 
 function mockTransformResponse(
   request: ProviderRequest,
-  target: TransformTarget,
+  { target, input }: TransformScenario,
 ): AsyncIterable<ProviderChunk> {
   const created = excelResultSinceLastUserMessage(
     request,
@@ -120,7 +149,7 @@ function mockTransformResponse(
     ? mockToolCallResponse(
         TRANSFORM_CREATE_CALL_ID_PREFIX,
         CREATE_SPREADSHEET_TOOL,
-        { ...TRANSFORM_INPUT, source_snapshot_id: sourceSnapshotId },
+        { ...input, source_snapshot_id: sourceSnapshotId },
       )
     : mockToolCallResponse(
         TRANSFORM_READ_CALL_ID_PREFIX,

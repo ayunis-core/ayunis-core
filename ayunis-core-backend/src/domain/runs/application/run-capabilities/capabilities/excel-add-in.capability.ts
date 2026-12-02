@@ -27,9 +27,10 @@ Use create_spreadsheet when the user asks for structured tabular data they inten
 
 When the user asks to clean, categorize, add columns, or otherwise transform a range read with excel__read_range, pass that result's sourceSnapshotId to create_spreadsheet as source_snapshot_id exactly unchanged. Omit source_snapshot_id for newly generated tables that do not replace a read source.
 
-For a named table, put the read result's headers only in columns and append any requested headings to the right.
-- If the read result includes headerRow, the entries in cells start on the worksheet row after headerRow. Keep exactly dimensions.rows rows when creating the proposal.
-- If an older result includes headers without headerRow, skip the first entry in cells because it is the worksheet header.
+For a source-backed proposal, keep the original column order and put any new headings to the right. Put each heading in columns only, even when the read result includes the heading row in cells.
+- If the read result includes headerRow, use headers for columns. All entries in cells are already data. Keep exactly dimensions.rows data rows.
+- If an older result includes headers without headerRow, use headers for columns and skip the first row in cells.
+- For a plain range with text headings (including a selection or used range), copy the exact heading values from cells[0] into columns and cells.slice(1) for data. Keep exactly dimensions.rows - 1 data rows, including unchanged or blank rows. For example, a plain range of four worksheet rows with headings yields three data rows. If the range does not start with text headings, ask the user to select a range with text headings before proposing a source update.
 
 Provide typed values: numbers as JSON numbers, logical constants as JSON true or false, text such as "TRUE", postcodes and identifiers as strings exactly as read, and null for empty cells. If a read cell includes a formula, keep the formula string even when its evaluated value is true or false.
 

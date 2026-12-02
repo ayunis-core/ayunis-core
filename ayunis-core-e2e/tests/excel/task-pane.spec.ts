@@ -355,6 +355,104 @@ test('previews the ninth column of a named table and preserves existing cells du
   );
 });
 
+test('applies one cell edit to a plain range and retains headings and data rows', async ({
+  page,
+  org,
+}) => {
+  const worksheetName = 'Overview';
+  const address = 'D5:G8';
+  const source = [
+    ['Department', 'Total', 'Approved', 'Forecast'],
+    ['Planning', 42, true, '=E6*2'],
+    ['Building', 18, false, '=E7*2'],
+    ['Parks', 7, true, '=E8*2'],
+  ];
+  const values = source.map((row, index) =>
+    index === 0 ? row : [...row.slice(0, 3), Number(row[1]) * 2],
+  );
+  await stubOfficeHost(page, {
+    host: 'Excel',
+    excelRange: {
+      address: `${worksheetName}!${address}`,
+      worksheetName,
+      rowIndex: 4,
+      columnIndex: 3,
+      values,
+      formulas: source,
+      text: values.map((row) => row.map(String)),
+      valueTypes: [
+        ['String', 'String', 'String', 'String'],
+        ...source.slice(1).map(() => ['String', 'Double', 'Boolean', 'Double']),
+      ],
+    },
+  });
+  await page.goto(TASK_PANE_URL);
+  const { refreshToken } = await handOffFreshAdminSession(org.admin, 'excel');
+  await page.evaluate(
+    ([key, value]) => window.localStorage.setItem(key, value),
+    [REFRESH_TOKEN_KEY, refreshToken] as const,
+  );
+  await page.reload();
+  await sendMessage(
+    page,
+    'Rename Planning to Infrastructure in Overview!D5:G8.',
+  );
+
+  const proposal = page.getByTestId('excel-spreadsheet-proposal');
+  await expect(proposal).toContainText('3 rows × 4 columns');
+  await proposal.getByTestId('excel-proposal-transform-source').click();
+  const confirmation = proposal.getByTestId('excel-proposal-confirmation');
+  await expect(confirmation).toContainText(`${worksheetName}!${address}`);
+  const changes = confirmation.getByRole('table', { name: 'Proposed changes' });
+  await expect(changes.getByRole('row')).toHaveCount(2);
+  await expect(
+    changes.getByRole('cell', { name: 'D6', exact: true }),
+  ).toBeVisible();
+  await expect(
+    changes.getByRole('cell', { name: 'Infrastructure', exact: true }),
+  ).toBeVisible();
+
+  await proposal.getByTestId('excel-proposal-confirm').click();
+  await expect(proposal.getByTestId('excel-proposal-result')).toContainText(
+    `${worksheetName}!${address}`,
+  );
+  const { cells, writes } = await page.evaluate(
+    ({ worksheetName, address }) => {
+      const stub = (window as unknown as OfficeStubWindow).__officeStub;
+      return {
+        cells: stub.getExcelFormulas(worksheetName, address),
+        writes: stub.calls.filter(
+          ({ method }) =>
+            method.endsWith('.set') || method === 'excel.table.resize',
+        ),
+      };
+    },
+    { worksheetName, address },
+  );
+  expect(cells).toEqual([
+    source[0],
+    ['Infrastructure', ...source[1].slice(1)],
+    source[2],
+    source[3],
+  ]);
+  const untouched = [null, null, null, null];
+  expect(writes).toEqual([
+    {
+      method: 'excel.range.formulas.set',
+      args: [
+        worksheetName,
+        address,
+        [
+          untouched,
+          ["'Infrastructure", null, null, null],
+          untouched,
+          untouched,
+        ],
+      ],
+    },
+  ]);
+});
+
 test('restores mixed cell types and clears expansion cells after a failed guarded Apply', async ({
   page,
   org,
