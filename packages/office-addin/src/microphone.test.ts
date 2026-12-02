@@ -10,7 +10,8 @@ const reloadCopy = {
 
 const stream = new EventTarget();
 const getUserMedia = vi.fn().mockResolvedValue(stream);
-const requestPermissions = vi.fn<() => Promise<boolean>>();
+const requestPermissions =
+  vi.fn<(permissions: Office.DevicePermissionType[]) => Promise<boolean>>();
 const requestPermissionsAsync =
   vi.fn<
     (
@@ -29,9 +30,9 @@ function stubOffice(
 ) {
   vi.stubGlobal('Office', {
     PlatformType: { OfficeOnline: 'OfficeOnline' },
-    HostType: { Outlook: 'Outlook' },
+    HostType: { Excel: 'Excel', Outlook: 'Outlook' },
     AsyncResultStatus: { Succeeded: 'succeeded', Failed: 'failed' },
-    DevicePermissionType: { microphone: 'microphone' },
+    DevicePermissionType: { microphone: host === 'Outlook' ? 1 : 'microphone' },
     devicePermission: { requestPermissions, requestPermissionsAsync },
     context: {
       platform,
@@ -64,12 +65,19 @@ describe('Office microphone acquisition', () => {
     vi.unstubAllGlobals();
   });
 
-  it('requests only the microphone and defers capture until reload on first grant', async () => {
-    requestPermissions.mockResolvedValue(true);
+  it('sends the Excel web microphone value and defers capture until reload on first grant', async () => {
+    requestPermissions.mockImplementation((permissions) => {
+      if (permissions.length !== 1 || permissions[0] !== 1) {
+        return Promise.reject(
+          new Error(`Invalid permission requested: ${permissions.join(',')}`),
+        );
+      }
+      return Promise.resolve(true);
+    });
     const signal = new AbortController().signal;
 
     await expect(acquireMicrophone(signal, reloadCopy)).resolves.toBeNull();
-    expect(requestPermissions).toHaveBeenCalledWith(['microphone']);
+    expect(requestPermissions).toHaveBeenCalledWith([1]);
     const [message, options] = vi.mocked(toast.info).mock.calls[0];
     expect(message).toBe(reloadCopy.message);
     expect(options?.duration).toBe(Infinity);
@@ -91,7 +99,7 @@ describe('Office microphone acquisition', () => {
       acquireMicrophone(new AbortController().signal, reloadCopy),
     ).resolves.toBeNull();
     expect(requestPermissionsAsync).toHaveBeenCalledWith(
-      ['microphone'],
+      [1],
       expect.any(Function),
     );
     expect(requestPermissions).not.toHaveBeenCalled();

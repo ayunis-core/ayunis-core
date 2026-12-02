@@ -1,6 +1,7 @@
 import { toast } from '@ayunis/ui/lib/toast';
 
 const DEVICE_PERMISSION = 'DevicePermissionService';
+const EXCEL_WEB_MICROPHONE_ID = 1;
 
 function requestOutlookPermission(
   devicePermission: Office.DevicePermission,
@@ -41,14 +42,21 @@ function supportsOfficeConsent(outlook: boolean): boolean {
 async function microphoneRequiresReload(): Promise<boolean> {
   if (typeof Office === 'undefined') return false;
 
-  const outlook = Office.context.host === Office.HostType.Outlook;
+  const { host } = Office.context;
+  const outlook = host === Office.HostType.Outlook;
   if (!supportsOfficeConsent(outlook)) return false;
 
   const { devicePermission, DevicePermissionType } = Office;
   const method = outlook ? 'requestPermissionsAsync' : 'requestPermissions';
   if (typeof devicePermission?.[method] !== 'function') return false;
 
-  const permissions = [DevicePermissionType.microphone];
+  const microphone = DevicePermissionType.microphone;
+  // Excel's web SDK can export "microphone" while its host expects the numeric ID.
+  const usesExcelStringId =
+    host === Office.HostType.Excel && String(microphone) === 'microphone';
+  const permissions = [
+    usesExcelStringId ? EXCEL_WEB_MICROPHONE_ID : microphone,
+  ];
   try {
     return await (outlook
       ? requestOutlookPermission(devicePermission, permissions)

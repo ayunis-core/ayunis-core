@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { History, LogOut, MessageSquarePlus } from "lucide-react";
+import { ArrowLeft, History, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@ayunis/ui/components/button";
 import {
@@ -13,7 +13,7 @@ interface FrameProps {
   readonly view: PaneView;
   readonly error: boolean;
   readonly onDismissError: () => void;
-  readonly onNewChat: () => void;
+  readonly onBackToStart: () => void;
   readonly onHistory: () => void;
   readonly onSignOut: () => void;
   readonly children: ReactNode;
@@ -30,33 +30,32 @@ export function ExcelPaneFrame(props: FrameProps) {
 }
 
 function PaneHeader(props: FrameProps) {
-  const { t } = useTranslation("excel");
-  const actions = [
-    {
-      label: t("frame.newChat"),
-      icon: <MessageSquarePlus />,
-      onClick: props.onNewChat,
-      disabled: props.view.kind === "new",
-    },
-    {
-      label: t("frame.history"),
-      icon: <History />,
-      onClick: props.onHistory,
-      disabled: props.view.kind === "history",
-    },
-    {
-      label: t("frame.signOut"),
-      icon: <LogOut />,
-      onClick: props.onSignOut,
-      disabled: false,
-    },
-  ];
+  const { t } = useTranslation(["excel", "chats"]);
+  const viewingHistory = props.view.kind === "history";
   return (
     <header className="flex shrink-0 items-center gap-2 border-b px-3 py-2">
-      <p className="min-w-0 flex-1 truncate text-sm font-medium">Ayunis Core</p>
-      {actions.map((action) => (
-        <PaneHeaderAction key={action.label} {...action} />
-      ))}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <img
+          src={`${import.meta.env.BASE_URL}assets/icon-64.png`}
+          alt=""
+          className="size-5 shrink-0 rounded-sm"
+        />
+        <p className="truncate text-sm font-medium">Ayunis Core</p>
+      </div>
+      <PaneHeaderAction
+        label={
+          viewingHistory
+            ? t("chats:page.embedded.backToStart")
+            : t("frame.history")
+        }
+        icon={viewingHistory ? <ArrowLeft /> : <History />}
+        onClick={viewingHistory ? props.onBackToStart : props.onHistory}
+      />
+      <PaneHeaderAction
+        label={t("frame.signOut")}
+        icon={<LogOut />}
+        onClick={props.onSignOut}
+      />
     </header>
   );
 }
@@ -65,30 +64,23 @@ function PaneHeaderAction({
   label,
   icon,
   onClick,
-  disabled,
 }: Readonly<{
   label: string;
   icon: ReactNode;
   onClick: () => void;
-  disabled: boolean;
 }>) {
-  const button = (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      onClick={onClick}
-      disabled={disabled}
-    >
-      {icon}
-    </Button>
-  );
-  // Reset the tooltip when the trigger switches between the button and its wrapper.
   return (
-    <Tooltip key={disabled ? "disabled" : "enabled"}>
+    <Tooltip>
       <TooltipTrigger asChild>
-        {disabled ? <span className="inline-flex">{button}</span> : button}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={label}
+          onClick={onClick}
+        >
+          {icon}
+        </Button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={4} collisionPadding={8}>
         {label}
