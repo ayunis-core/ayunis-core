@@ -2,6 +2,7 @@ import type { SpreadsheetCell } from "@ayunis/spreadsheet-format";
 import { A1_RANGE } from "@/features/read-range/lib/read-range";
 
 export const EXCEL_EDIT_WORKSHEET_TOOL = "excel__edit_worksheet";
+export const EXCEL_DELETE_WORKSHEET_TOOL = "excel__delete_worksheet";
 // The result Core stores for a client-handled call that passed validation
 // (`EXTERNAL_TOOL_RESULT` in the runs module). A rejected call stores its
 // validation error instead and must not become reviewable in the pane.
@@ -202,4 +203,18 @@ export function resolveWorksheetEditPii(
     ...(edit.newName !== undefined && { newName: text(edit.newName) }),
   };
   return unresolved.length > 0 ? null : resolved;
+}
+
+export function worksheetToDelete(
+  params: Record<string, unknown>,
+): string | null {
+  return parseName(params.worksheetName);
+}
+
+export function resolveWorksheetName(
+  name: string,
+  resolve: (text: string) => string,
+): string | null {
+  const resolved = resolve(name);
+  return resolved.includes(PII_TOKEN_START) ? null : resolved;
 }

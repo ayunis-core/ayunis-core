@@ -55,5 +55,6 @@ export enum ToolType {
   OUTLOOK_SAVE_EMAIL_TO_DRAFT = 'outlook__save_email_to_draft',
   EXCEL_READ_RANGE = 'excel__read_range',
   EXCEL_EDIT_WORKSHEET = 'excel__edit_worksheet',
+  EXCEL_DELETE_WORKSHEET = 'excel__delete_worksheet',
   ADD_ANONYMIZATION_EXCEPTION = 'add_anonymization_exception',
 }

@@ -110,6 +110,10 @@ export const officeExcelWriteSupport = `
         currentName = next;
       },
     });
+    worksheet.getUsedRangeOrNullObject = () =>
+      known === selectedRange?.worksheetName
+        ? { isNullObject: false, address: selectedRange.address, load: () => {} }
+        : { isNullObject: true, load: () => {} };
     const { getRange, getRangeByIndexes } = worksheet;
     worksheet.getRange = (address) =>
       withColumnFormat(known, getRange(

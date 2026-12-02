@@ -11,7 +11,7 @@ import { ExcelAddInCapability } from './excel-add-in.capability';
 describe('ExcelAddInCapability', () => {
   const capability = new ExcelAddInCapability(createAssembleToolUseCase());
 
-  it('offers bounded workbook reads, confirmed worksheet edits and reusable spreadsheet creation', async () => {
+  it('offers bounded workbook reads, confirmed worksheet edits and deletions, and reusable spreadsheet creation', async () => {
     const contribution = await capability.contribute(
       aCapabilityContext({ profile: { id: 'excel' } }),
     );
@@ -19,6 +19,7 @@ describe('ExcelAddInCapability', () => {
     expect(toolNames(contribution)).toEqual([
       ToolType.EXCEL_READ_RANGE,
       ToolType.EXCEL_EDIT_WORKSHEET,
+      ToolType.EXCEL_DELETE_WORKSHEET,
       ToolType.CREATE_SPREADSHEET,
     ]);
     const spreadsheetTool = contribution.tools?.find(

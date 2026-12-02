@@ -1,4 +1,3 @@
-import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PiiText, resolvePiiTokens, usePiiMasks } from "@ayunis/chat/markdown";
 import type { ToolCardProps } from "@ayunis/chat/tool-cards";
@@ -26,6 +25,8 @@ import type {
   WorksheetEditErrorCode,
   WorksheetEditor,
 } from "@/features/worksheet-edit/lib/worksheet-editor";
+import { useReviewedChange } from "@/features/worksheet-edit/ui/use-reviewed-change";
+import { WorksheetChangeStatus } from "@/features/worksheet-edit/ui/WorksheetChangeStatus";
 import {
   parseWorksheetEdit,
   toolCallOutcome,
@@ -44,8 +45,6 @@ type Feedback =
       readonly ok: false;
       readonly code: WorksheetEditErrorCode | "unresolved_pii";
     };
-
-type Busy = "preparing" | "applying" | null;
 
 function displayCell(cell: SpreadsheetCell): string {
   return cell === null ? "" : String(cell);
@@ -206,48 +205,17 @@ function FeedbackMessage({
 
 function useWorksheetEdit(edit: WorksheetEdit, editor: WorksheetEditor) {
   const masks = usePiiMasks();
-  const [busy, setBusy] = useState<Busy>(null);
-  const [prepared, setPrepared] = useState<PreparedWorksheetEdit | null>(null);
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const lock = useRef(false);
-  const run = async (kind: Exclude<Busy, null>, task: () => Promise<void>) => {
-    if (lock.current) return;
-    lock.current = true;
-    setBusy(kind);
-    setFeedback(null);
-    try {
-      await task();
-    } finally {
-      setBusy(null);
-      lock.current = false;
-    }
-  };
-  const review = () =>
-    run("preparing", async () => {
+  return useReviewedChange<PreparedWorksheetEdit, Feedback>(
+    async () => {
       const resolved = resolveWorksheetEditPii(edit, (text) =>
         resolvePiiTokens(text, masks),
       );
-      if (!resolved) {
-        setFeedback({ ok: false, code: "unresolved_pii" });
-        return;
-      }
+      if (!resolved) return { feedback: { ok: false, code: "unresolved_pii" } };
       const result = await editor.prepare(resolved);
-      if (result.ok) setPrepared(result.prepared);
-      else setFeedback(result);
-    });
-  const apply = () => {
-    if (!prepared) return;
-    setPrepared(null);
-    void run("applying", async () => setFeedback(await editor.apply(prepared)));
-  };
-  return {
-    busy,
-    prepared,
-    feedback,
-    review,
-    apply,
-    cancel: () => setPrepared(null),
-  };
+      return result.ok ? { prepared: result.prepared } : { feedback: result };
+    },
+    (prepared) => editor.apply(prepared),
+  );
 }
 
 function EditControls({
@@ -279,18 +247,6 @@ function EditControls({
   );
 }
 
-function StatusCard({ text }: Readonly<{ text: string }>) {
-  return (
-    <div className="my-2">
-      <Card data-testid="excel-worksheet-edit-status">
-        <CardContent>
-          <p className="text-sm text-muted-foreground">{text}</p>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
 export function WorksheetEditCard({
   toolUse,
   result,
@@ -304,7 +260,8 @@ export function WorksheetEditCard({
     outcome === "accepted" ? parseWorksheetEdit(toolUse.params ?? {}) : null;
   if (!edit) {
     return (
-      <StatusCard
+      <WorksheetChangeStatus
+        testId="excel-worksheet-edit-status"
         text={t(
           outcome === "pending"
             ? "worksheetEdit.generating"

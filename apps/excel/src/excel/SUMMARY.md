@@ -14,8 +14,8 @@ chat screens (`NewChat`, `Conversation`, and `History`), their data access,
 composer, timeline, attachments, citations, speech controls, run lifecycle,
 and presentation. Excel supplies its time-aware workbook greetings, approved
 starter text, one typed `excel__read_range` client-tool registration, the
-`create_spreadsheet` proposal card, the `excel__edit_worksheet` edit card, and
-host events. Optional Web features are
+`create_spreadsheet` proposal card, the `excel__edit_worksheet` edit card, the
+`excel__delete_worksheet` deletion card, and host events. Optional Web features are
 omitted.
 
 `@ayunis/office-addin` owns the canonical brand, authentication state machine,
@@ -128,6 +128,17 @@ It writes only the changed cells and keeps literal strings as text. It syncs
 before checking for a new spill and before autofit, so widths measure the
 new contents, then renames last. A new spill or an Excel rejection restores
 the cells, column widths, and name.
+
+The same feature owns the `excel__delete_worksheet` card (AYC-2227). Like the
+edit card, it offers Review only for an accepted call and needs ExcelApi 1.7.
+Review refuses a missing or hidden worksheet and the only visible worksheet,
+and the confirmation names the range with content or formatting, or says that
+there is none. Apply deletes the reviewed worksheet ID, and refuses if that
+worksheet was deleted since Review (shared `worksheet-deletions.ts`), or if
+its name or used range changed. A deletion Excel rejects (for example, in a workbook with a
+protected structure) is reported. The card cannot restore a deleted worksheet.
+Both cards share `useReviewedChange`: Review and Apply are separate clicks,
+and only one action runs at a time.
 
 The task pane is independently linted, type-checked, built, tested, and
 dependency-checked. Its dependency rules reject Web and Outlook implementation

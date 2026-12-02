@@ -9,7 +9,10 @@ import {
   EXCEL_READ_RANGE_TOOL,
   type ExcelReadRangeDependencies,
 } from "@/features/read-range/lib/read-range";
-import { EXCEL_EDIT_WORKSHEET_TOOL } from "@/features/worksheet-edit/model/worksheet-edit";
+import {
+  EXCEL_DELETE_WORKSHEET_TOOL,
+  EXCEL_EDIT_WORKSHEET_TOOL,
+} from "@/features/worksheet-edit/model/worksheet-edit";
 import { createWorkbookSourceSnapshotRegistry } from "@/shared/model/workbook-source-snapshot";
 
 describe("createExcelClientTools", () => {
@@ -49,7 +52,7 @@ describe("createExcelClientTools", () => {
 });
 
 describe("createExcelToolCards", () => {
-  it("registers the spreadsheet proposal as the only artifact card and the worksheet edit as a confirmation card", () => {
+  it("registers the spreadsheet proposal as the only artifact card and worksheet edits and deletions as confirmation cards", () => {
     const adapter = {
       runRead: vi.fn(),
       runWrite: vi.fn(),
@@ -62,6 +65,7 @@ describe("createExcelToolCards", () => {
     expect([...cards.keys()]).toEqual([
       "create_spreadsheet",
       EXCEL_EDIT_WORKSHEET_TOOL,
+      EXCEL_DELETE_WORKSHEET_TOOL,
     ]);
     expect(
       cards.get(EXCEL_EDIT_WORKSHEET_TOOL)?.createsArtifact,

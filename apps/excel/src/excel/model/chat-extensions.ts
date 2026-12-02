@@ -25,8 +25,13 @@ import {
 } from "@/features/read-range/lib/read-range";
 import { SpreadsheetProposalCard } from "@/features/spreadsheet-apply/ui/SpreadsheetProposalCard";
 import { createWorksheetDeletions } from "@/features/worksheet-edit/lib/worksheet-deletions";
+import { createWorksheetDeleter } from "@/features/worksheet-edit/lib/worksheet-deleter";
 import { createWorksheetEditor } from "@/features/worksheet-edit/lib/worksheet-editor";
-import { EXCEL_EDIT_WORKSHEET_TOOL } from "@/features/worksheet-edit/model/worksheet-edit";
+import {
+  EXCEL_DELETE_WORKSHEET_TOOL,
+  EXCEL_EDIT_WORKSHEET_TOOL,
+} from "@/features/worksheet-edit/model/worksheet-edit";
+import { WorksheetDeleteCard } from "@/features/worksheet-edit/ui/WorksheetDeleteCard";
 import { WorksheetEditCard } from "@/features/worksheet-edit/ui/WorksheetEditCard";
 import type { WorkbookSourceSnapshotRegistry } from "@/shared/model/workbook-source-snapshot";
 
@@ -163,8 +168,18 @@ export function createExcelToolCards(
   const worksheetEdit: ToolCardRegistration = {
     render: (props) => createElement(WorksheetEditCard, { ...props, editor }),
   };
+  const deleter = createWorksheetDeleter(
+    adapter,
+    isExcelApiSupported,
+    deletions,
+  );
+  const worksheetDelete: ToolCardRegistration = {
+    render: (props) =>
+      createElement(WorksheetDeleteCard, { ...props, deleter }),
+  };
   return createToolCardRegistry({
     create_spreadsheet: spreadsheetProposal,
     [EXCEL_EDIT_WORKSHEET_TOOL]: worksheetEdit,
+    [EXCEL_DELETE_WORKSHEET_TOOL]: worksheetDelete,
   });
 }
