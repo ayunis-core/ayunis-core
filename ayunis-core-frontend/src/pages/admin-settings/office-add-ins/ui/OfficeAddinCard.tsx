@@ -10,8 +10,8 @@ import {
   ItemTitle,
 } from '@ayunis/ui/components/item';
 import config from '@/shared/config';
-import excelIcon from '@/pages/admin-settings/office-add-ins/assets/excel.png';
-import outlookIcon from '@/pages/admin-settings/office-add-ins/assets/outlook.png';
+import excelIcon from '@/pages/admin-settings/office-add-ins/assets/excel.svg';
+import outlookIcon from '@/pages/admin-settings/office-add-ins/assets/outlook.svg';
 import { CopyButton } from '@/shared/ui/copy-button';
 import {
   officeAddinManifestUrl,
@@ -54,7 +54,7 @@ export function OfficeAddinCard({ host }: OfficeAddinCardProps) {
     <Card data-testid={`${host}-addin-section`}>
       <Item className="px-6 py-0">
         <ItemMedia>
-          <img src={copy.icon} alt="" className="size-8 object-contain" />
+          <img src={copy.icon} alt="" className="size-10 object-contain" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>{t(copy.title)}</ItemTitle>
