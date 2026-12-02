@@ -3,6 +3,7 @@ import {
   MAX_SPREADSHEET_ROWS,
 } from '@ayunis/spreadsheet-format';
 import { createAjv } from 'src/common/validators/ajv.factory';
+import { assertSameSheetFormulas } from 'src/domain/tools/domain/tools/spreadsheet-formula-params';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
@@ -80,7 +81,9 @@ export class UpdateSpreadsheetTool extends Tool {
     if (!valid) {
       throw new Error(JSON.stringify(validate.errors));
     }
-    return params as UpdateSpreadsheetToolParameters;
+    const validated = params as UpdateSpreadsheetToolParameters;
+    assertSameSheetFormulas(validated.rows);
+    return validated;
   }
 
   get returnsPii(): boolean {

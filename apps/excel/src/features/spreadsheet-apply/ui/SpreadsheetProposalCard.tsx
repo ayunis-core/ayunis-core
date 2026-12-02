@@ -36,7 +36,8 @@ export interface SpreadsheetProposalCardProps extends ToolCardProps {
   readonly targetRegistry: SpreadsheetApplyTargetRegistry;
 }
 
-type ProposalStatusKey = "generating" | "loading" | "unavailable";
+type ProposalStatusKey =
+  "generating" | "loading" | "unavailable" | "unsafeFormula";
 type ProposalViewState =
   | { readonly status: ProposalStatusKey }
   | {
@@ -49,6 +50,7 @@ const STATUS_TRANSLATIONS = {
   generating: "spreadsheetProposal.generating",
   loading: "spreadsheetProposal.loading",
   unavailable: "spreadsheetProposal.unavailable",
+  unsafeFormula: "spreadsheetProposal.unsafeFormula",
 } as const;
 
 function ProposalStatus({ text }: Readonly<{ text: string }>) {
@@ -211,7 +213,10 @@ function proposalResultState(
 ): ProposalViewState {
   return result.ok
     ? { status: "ready", proposal: result.proposal, revalidate }
-    : { status: "unavailable" };
+    : {
+        status:
+          result.reason === "unsafe_formula" ? "unsafeFormula" : "unavailable",
+      };
 }
 
 function useProposalState(

@@ -47,6 +47,7 @@
     "generating": "Der Tabellenvorschlag wird erstellt …",
     "loading": "Die Tabellenvorschau wird vorbereitet …",
     "unavailable": "Dieser Tabellenvorschlag kann nicht angezeigt werden. Bitten Sie Ayunis Core, ihn erneut zu erstellen.",
+    "unsafeFormula": "Dieser Vorschlag kann nicht übernommen werden: Eine Formel verwendet mehr als Zellen dieses Arbeitsblatts und gängige Funktionen, etwa ein anderes Blatt, eine Webadresse oder eine andere Arbeitsmappe. Bitten Sie Ayunis Core, ihn erneut mit Formeln zu erstellen, die nur Zellen dieses Arbeitsblatts verwenden.",
     "apply": {
       "button": "Auf neues Arbeitsblatt anwenden",
       "applying": "Wird angewendet …",

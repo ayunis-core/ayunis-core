@@ -86,6 +86,9 @@ place. The source planner compares raw workbook content and writes only changed
 or new cells, encoding literal strings separately from formulas. Source-backed
 formulas keep their worksheet coordinates and can only be applied to the
 original range. Standalone proposals still use artifact-local A1 references.
+A proposal with any formula that is not `isSameSheetFormula` is refused before
+any target is offered (AYC-2260), since persisted artifacts may predate the
+backend check.
 Partial writes restore the touched cells and the original table size. Snapshot state is
 cleared with the signed-in pane runtime and is never persisted as a second
 workbook-content store.

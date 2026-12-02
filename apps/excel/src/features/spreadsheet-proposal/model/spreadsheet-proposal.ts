@@ -1,7 +1,9 @@
 import type { ArtifactResponseDto } from "@ayunis/api-client/schemas";
 import {
   isFormulaCell,
+  isSameSheetFormula,
   parseSpreadsheetContent,
+  type SpreadsheetCell,
   type SpreadsheetContentV1,
   type SpreadsheetGrid,
 } from "@ayunis/spreadsheet-format";
@@ -74,6 +76,12 @@ export function createExcelSpreadsheetProposal(
   if (!current) return { ok: false, reason: "version_missing" };
   const content = parseProposalContent(current.content);
   if (!content) return { ok: false, reason: "invalid_content" };
+  // Persisted artifacts may predate the backend check, so Apply enforces it too.
+  const isUnsafe = (cell: SpreadsheetCell) =>
+    isFormulaCell(cell) && !isSameSheetFormula(cell);
+  if (content.rows.some((row) => row.some(isUnsafe))) {
+    return { ok: false, reason: "unsafe_formula" };
+  }
   return {
     ok: true,
     proposal: {

