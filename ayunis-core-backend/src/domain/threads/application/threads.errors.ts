@@ -294,9 +294,11 @@ export class ThreadFileAddedBySkillError extends ThreadError {
 }
 
 export class ThreadFileNotStoredError extends ThreadError {
-  constructor(sourceId: string) {
+  constructor(sourceId: string, { transcribedRecording = false } = {}) {
     super(
-      `File '${sourceId}' has no stored original`,
+      transcribedRecording
+        ? `File '${sourceId}' is a recording whose audio was deleted after transcription; only its transcript is available`
+        : `File '${sourceId}' has no stored original`,
       ThreadErrorCode.THREAD_FILE_NOT_STORED,
       422,
       { sourceId },

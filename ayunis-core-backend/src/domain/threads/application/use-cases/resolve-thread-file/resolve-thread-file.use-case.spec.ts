@@ -249,6 +249,23 @@ describe('ResolveThreadFileUseCase', () => {
     );
   });
 
+  it('says that a recording has only its transcript left once its audio was deleted', async () => {
+    const recording = new FileSource({
+      name: 'Ratssitzung.mp3',
+      fileType: FileType.AUDIO,
+      type: TextType.FILE,
+    });
+    const thread = chat(USER_A, attached(recording));
+    threads.push(thread);
+
+    await expect(resolve(thread, recording.id)).rejects.toThrow(
+      /recording whose audio was deleted after transcription; only its transcript is available/,
+    );
+    await expect(resolve(thread, recording.id)).rejects.toBeInstanceOf(
+      ThreadFileNotStoredError,
+    );
+  });
+
   it('returns the identical file object for a retry within one signing window', async () => {
     const source = pdf();
     const thread = chat(USER_A, attached(source));

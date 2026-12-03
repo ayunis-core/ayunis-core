@@ -429,6 +429,24 @@ export async function findRecordingUploadCount(
   }
 }
 
+/** Where the recording's audio was uploaded to, which its upload still records once the source has let go of it. */
+export async function findRecordingUploadStorageKey(
+  recordingId: string,
+): Promise<string | null> {
+  const client = createDatabaseClient();
+  await client.connect();
+  try {
+    const result = await client.query<{ storageKey: string }>(
+      `SELECT "storageKey" FROM source_upload_sessions
+       WHERE "targetType" = 'recording' AND "targetId" = $1`,
+      [recordingId],
+    );
+    return result.rows[0]?.storageKey ?? null;
+  } finally {
+    await client.end();
+  }
+}
+
 /** Moves the user's recording upload window into the past, as if it had passed. */
 export async function expireRecordingUploadWindow(
   userId: string,

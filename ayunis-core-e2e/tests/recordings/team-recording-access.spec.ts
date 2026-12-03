@@ -17,6 +17,7 @@ import {
   countOrphanedAudioRows,
   findRecordingAudioRows,
   findRecordingAudioSourceId,
+  findRecordingUploadStorageKey,
 } from '../../src/clients/database.client';
 import { objectExists } from '../../src/clients/object-storage.client';
 import { createSilentWav } from '../../src/factories/audio.factory';
@@ -193,15 +194,19 @@ test('a team recording is managed by permitted members, read-only for other memb
       404,
     );
 
-    // The admin manages it; deleting it removes its audio and transcript.
+    // The audio went when it was transcribed; the admin manages the
+    // recording, and deleting it removes its transcript.
     const sourceId = await findRecordingAudioSourceId(recordingId);
-    const storageKey = (await findRecordingAudioRows(recordingId))?.storageKey;
-    expect(await objectExists(storageKey!)).toBe(true);
+    const uploadedKey = await findRecordingUploadStorageKey(recordingId);
+    expect(uploadedKey).toBeTruthy();
+    await expect
+      .poll(async () => (await findRecordingAudioRows(recordingId))?.storageKey)
+      .toBeNull();
+    expect(await objectExists(uploadedKey!)).toBe(false);
     await adminPage.getByTestId('recording-detail-delete').click();
     await adminPage.getByTestId('confirmation-confirm').click();
     await expect(adminPage).toHaveURL(/\/recordings$/);
     expect((await requestRecording(admin.api, recordingId)).status()).toBe(404);
-    expect(await objectExists(storageKey!)).toBe(false);
     expect(await countOrphanedAudioRows([sourceId!])).toBe(0);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
