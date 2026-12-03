@@ -1526,6 +1526,9 @@ importers:
       jsdom:
         specifier: ^29.1.1
         version: 29.1.1
+      prettier:
+        specifier: ^3.9.6
+        version: 3.9.6
       react:
         specifier: 'catalog:'
         version: 19.3.1
