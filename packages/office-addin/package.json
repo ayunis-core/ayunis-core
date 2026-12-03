@@ -49,6 +49,7 @@
     "globals": "^16.5.0",
     "i18next": "^26.4.0",
     "jsdom": "^29.1.1",
+    "prettier": "^3.9.6",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-i18next": "^15.5.3",
