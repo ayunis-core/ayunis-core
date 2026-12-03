@@ -57,6 +57,7 @@
     "microphonePermissionDenied": "Microphone access denied",
     "microphoneReloadHint": "Finish any unsent message, then reload the add-in to use dictation.",
     "microphoneReload": "Reload add-in",
+    "microphoneUnavailable": "Dictation isn't available in this Office web app right now. Use the desktop app to dictate.",
     "recordingNotSupported": "Voice recording is not supported in this browser",
     "transcriptionFailed": "Transcription failed",
     "modelSelectorAriaLabel": "Select AI model",
