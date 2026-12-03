@@ -12,6 +12,9 @@ import {
 } from 'src/domain/threads/application/threads.errors';
 import type { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
+import type { Source } from 'src/domain/sources/domain/source.entity';
+import { FileType } from 'src/domain/sources/domain/source-type.enum';
+import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
 import { ResolveThreadFileQuery } from './resolve-thread-file.query';
@@ -46,7 +49,9 @@ export class ResolveThreadFileUseCase {
     }
     const original = assignment.source.storedOriginal();
     if (!original) {
-      throw new ThreadFileNotStoredError(query.sourceId);
+      throw new ThreadFileNotStoredError(query.sourceId, {
+        transcribedRecording: isRecording(assignment.source),
+      });
     }
 
     const downloadUrl = await this.presignDownloadUseCase.execute(
@@ -87,4 +92,8 @@ export class ResolveThreadFileUseCase {
     }
     return assignment;
   }
+}
+
+function isRecording(source: Source): boolean {
+  return source instanceof FileSource && source.fileType === FileType.AUDIO;
 }

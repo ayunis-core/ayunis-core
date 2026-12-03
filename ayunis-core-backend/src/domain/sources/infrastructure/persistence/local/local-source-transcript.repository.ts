@@ -113,6 +113,16 @@ export class LocalSourceTranscriptRepository extends SourceTranscriptRepository 
     return removed.map(({ id }) => id);
   }
 
+  async releaseAudio(sourceId: UUID, storageKey: string): Promise<boolean> {
+    const [, released]: [unknown[], number] =
+      await this.repository.manager.query(
+        `UPDATE sources SET "storageKey" = NULL
+         WHERE id = $1 AND "storageKey" = $2 AND status IN ($3, $4)`,
+        [sourceId, storageKey, SourceStatus.READY, SourceStatus.REINDEXING],
+      );
+    return released > 0;
+  }
+
   // A source being re-indexed takes the summary too: the re-index re-reads
   // the chunks under this same lock before replacing the index.
   private async lockIndexedSource(sourceId: UUID): Promise<boolean> {

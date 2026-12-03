@@ -34,4 +34,10 @@ export abstract class SourceTranscriptRepository {
     sourceId: UUID,
     chunks: TextSourceContentChunk[],
   ): Promise<UUID[] | null>;
+  /**
+   * Makes a READY or REINDEXING source forget its uploaded audio, if that is
+   * still `storageKey`. True when the source let go of it, so the caller may
+   * remove the file.
+   */
+  abstract releaseAudio(sourceId: UUID, storageKey: string): Promise<boolean>;
 }

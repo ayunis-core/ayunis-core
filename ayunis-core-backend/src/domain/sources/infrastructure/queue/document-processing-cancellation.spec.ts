@@ -102,6 +102,7 @@ async function interruptedDelivery(
       { tempDirectory: undefined } as never,
       {} as never,
     ),
+    { release: async () => undefined } as never,
   );
   await consumer.process({
     id: 'overlapping-delivery',
