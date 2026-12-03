@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.91.0](https://github.com/ayunis-core/ayunis-core/compare/v2.90.0...v2.91.0) (2026-12-02)
+
+
+### Features
+
+* **excel:** let the assistant delete worksheets after confirmation (AYC-2227) ([#2678](https://github.com/ayunis-core/ayunis-core/issues/2678)) ([2c34f25](https://github.com/ayunis-core/ayunis-core/commit/2c34f25dede73df4f138c2cb92d8b8ba7fff85b9))
+* **excel:** let the assistant edit worksheets after confirmation (AYC-2228) ([#2677](https://github.com/ayunis-core/ayunis-core/issues/2677)) ([835dcc8](https://github.com/ayunis-core/ayunis-core/commit/835dcc8fac4d903b37dfab4a86e055fea364a7ea))
+* **recordings:** name speakers and let the AI find what a person said (AYC-2239) ([#2666](https://github.com/ayunis-core/ayunis-core/issues/2666)) ([80e6845](https://github.com/ayunis-core/ayunis-core/commit/80e6845bac34e018e818d4964f17decabe23d931))
+
+
+### Bug Fixes
+
+* **excel:** send the microphone permission id expected by office (AYC-2226) ([#2681](https://github.com/ayunis-core/ayunis-core/issues/2681)) ([2c67484](https://github.com/ayunis-core/ayunis-core/commit/2c6748495e6a349281c977a9f284f20a913c44d2))
+* **excel:** separate plain-range headings from proposal rows (AYC-2255) ([#2671](https://github.com/ayunis-core/ayunis-core/issues/2671)) ([e41a4c5](https://github.com/ayunis-core/ayunis-core/commit/e41a4c51a96f38b96ff7db03a2de8b076072f1a2))
+* **frontend:** report errors caught by the router error page (AYC-000) ([#2684](https://github.com/ayunis-core/ayunis-core/issues/2684)) ([f361d63](https://github.com/ayunis-core/ayunis-core/commit/f361d6357540b7859d4ab6bbe08530ee1d625381))
+* **iam:** trim user and invite search terms (AYC-000) ([#2683](https://github.com/ayunis-core/ayunis-core/issues/2683)) ([853170c](https://github.com/ayunis-core/ayunis-core/commit/853170cc94f13658532f785866bababa92db8d94))
+* **office-add-ins:** follow the request language in chat (AYC-2217) ([#2672](https://github.com/ayunis-core/ayunis-core/issues/2672)) ([3f70d8f](https://github.com/ayunis-core/ayunis-core/commit/3f70d8f43bbb9385eb6e1a6cd56487e6d79488ef))
+* **office-add-ins:** request microphone consent for dictation (AYC-2226) ([#2645](https://github.com/ayunis-core/ayunis-core/issues/2645)) ([a31253a](https://github.com/ayunis-core/ayunis-core/commit/a31253ad7822f9f50329d7e390d81355e4956517))
+* **office-add-ins:** request microphone consent when the frame blocks capture (AYC-2226) ([#2676](https://github.com/ayunis-core/ayunis-core/issues/2676)) ([1788854](https://github.com/ayunis-core/ayunis-core/commit/1788854d646a4618f408ce9988ee8c79b8aeccad))
+* **office-add-ins:** show the app icons at 32px (AYC-000) ([#2674](https://github.com/ayunis-core/ayunis-core/issues/2674)) ([ba525d4](https://github.com/ayunis-core/ayunis-core/commit/ba525d473e37231b5133eb766f26ca1c8e388cb3))
+* **office-add-ins:** show the outlook and excel app icons (AYC-000) ([#2670](https://github.com/ayunis-core/ayunis-core/issues/2670)) ([f02d94b](https://github.com/ayunis-core/ayunis-core/commit/f02d94bd71c60cff5c939af4d5a0528f33e5bbb7))
+* **office-add-ins:** use the fy26 outlook and excel icons (AYC-000) ([#2673](https://github.com/ayunis-core/ayunis-core/issues/2673)) ([72cf198](https://github.com/ayunis-core/ayunis-core/commit/72cf1983e25bbe826dc8a00cc7a06e4087fabbaf))
+* **spreadsheets:** apply only worksheet formulas from spreadsheet proposals (AYC-2260) ([#2682](https://github.com/ayunis-core/ayunis-core/issues/2682)) ([ab73b46](https://github.com/ayunis-core/ayunis-core/commit/ab73b46d7fa732af255114d430a6c281b02531df))
+* **theme:** apply the colour mode before first paint (AYC-2241) ([#2663](https://github.com/ayunis-core/ayunis-core/issues/2663)) ([1af37a9](https://github.com/ayunis-core/ayunis-core/commit/1af37a9b50064afa62b0f7ab008db41e7504c479))
+
 ## [2.90.0](https://github.com/ayunis-core/ayunis-core/compare/v2.89.0...v2.90.0) (2026-12-01)
 
 
