@@ -13,7 +13,7 @@ import type {
 import type { Message, ToolUseContent } from '../contracts/message';
 import type { Usage } from '../contracts/provider';
 import type { ModelCallResult } from './accumulator';
-import { drainEmits } from './event-queue';
+import { drainEmits, drainEmitsUntil } from './event-queue';
 import {
   getToolUseContents,
   hasExternallyHandledToolCall,
@@ -90,8 +90,7 @@ async function* runModelTurn(
   const finalizer = new ModelTurnFinalizer(state, iteration, turn, record);
   try {
     applyPendingMutations(state);
-    await runBeforeModelTurn(state, iteration, turn);
-    yield* drainEmits(state);
+    yield* drainEmitsUntil(state, runBeforeModelTurn(state, iteration, turn));
     if (isAborted(state)) throw new RunAbortedError();
     applyPendingMutations(state);
     const call = yield* callModelRecovering(state, iteration, turn, record);
