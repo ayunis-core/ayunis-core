@@ -10,6 +10,9 @@ Word, and PowerPoint task panes:
   is replaced so hosts can reset principal-scoped chat state
 - A host-neutral runtime that creates the session and sign-in dialog, configures
   the shared API transport once, and synchronizes the Office display language
+- `mountOfficeAddin` mounts that runtime with the shared i18n provider.
+  The auth shell keys the signed-in subtree by organization, user, and session
+  generation and provides that same key to the host.
 - The canonical Ayunis brand, authentication state machine, and signed-out shell
 - Shared time windows and variant selection for host-owned greetings
 - Microphone-only Office consent in supported web hosts and new Outlook on

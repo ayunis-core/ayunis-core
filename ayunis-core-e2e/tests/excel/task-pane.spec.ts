@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { request, type Page } from '@playwright/test';
 import { login } from '../../src/clients/api/auth.client';
 import {
@@ -7,7 +8,12 @@ import {
   withPaneApi,
   type OfficeSessionClient,
 } from '../../src/clients/api/session-tokens.client';
-import { getThread } from '../../src/clients/api/threads.client';
+import { generatedApi } from '../../src/clients/api/generated-api';
+import { getEffectiveDefaultModel } from '../../src/clients/api/models.client';
+import {
+  createEmptyThread,
+  getThread,
+} from '../../src/clients/api/threads.client';
 import type { GetThreadResponseDto } from '../../src/clients/generated/ayunisCoreAPI.schemas';
 import {
   stubOfficeHost,
@@ -27,6 +33,7 @@ import {
   submitOfficeDialogPasswordLogin,
 } from '../../src/flows/office-addin.flow';
 import { sendMessage } from '../../src/flows/chat.flow';
+import { delayThreadCreate } from '../../src/flows/delayed-thread-create';
 
 const REFRESH_TOKEN_KEY = 'ayunis.excel.refreshToken';
 const TASK_PANE_URL =
@@ -136,6 +143,108 @@ test('restores an Excel session and renders the package new-chat screen', async 
   );
   await page.getByRole('button', { name: 'History' }).click();
   await expect(backToStart).toBeEnabled();
+});
+
+test('opening History cancels a pending Excel chat start and keeps History selected', async ({
+  page,
+  org,
+}) => {
+  await stubOfficeHost(page, { host: 'Excel' });
+  await page.goto(TASK_PANE_URL);
+  const { refreshToken } = await handOffFreshAdminSession(org.admin, 'excel');
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    REFRESH_TOKEN_KEY,
+    refreshToken,
+  ] as const);
+  await page.reload();
+
+  const create = await delayThreadCreate(page);
+  const pending = create.started();
+  const cancelled = create.cancelled();
+  try {
+    await sendMessage(page, 'Leave during this chat start');
+    await pending;
+    await page.getByRole('button', { name: 'History' }).click();
+    await cancelled;
+    await expect(
+      page.getByRole('button', { name: 'Back to start' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('chat-input')).toHaveCount(0);
+  } finally {
+    create.release();
+  }
+});
+
+test('a late Excel history deletion keeps the newly opened chat and its draft', async ({
+  api,
+  page,
+  org,
+}) => {
+  const { accessToken, refreshToken } = await handOffFreshAdminSession(
+    org.admin,
+    'excel',
+  );
+  const deletedTitle = 'Old workbook analysis';
+  const openTitle = 'Current workbook analysis';
+  const model = await getEffectiveDefaultModel(api);
+  assert(model, 'No default model is configured');
+  const [deletedThread] = await withPaneApi(accessToken, async (paneApi) => {
+    return Promise.all(
+      [deletedTitle, openTitle].map(async (title) => {
+        const thread = await createEmptyThread(paneApi, model.id);
+        await generatedApi.threadsControllerUpdateTitle(
+          thread.id,
+          { title },
+          { api: paneApi },
+        );
+        return thread;
+      }),
+    );
+  });
+  await stubOfficeHost(page, { host: 'Excel' });
+  await page.goto(TASK_PANE_URL);
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    REFRESH_TOKEN_KEY,
+    refreshToken,
+  ] as const);
+  await page.reload();
+
+  const deletePath = `/api/threads/${deletedThread.id}`;
+  let finishDeletion!: () => void;
+  const deletionCanFinish = new Promise<void>((resolve) => {
+    finishDeletion = resolve;
+  });
+  await page.route(`**${deletePath}`, async (route) => {
+    if (route.request().method() === 'DELETE') await deletionCanFinish;
+    await route.continue();
+  });
+
+  await page.getByRole('button', { name: 'History' }).click();
+  const oldChat = page.getByTestId('chat-card').filter({
+    has: page.getByRole('link', { name: deletedTitle, exact: true }),
+  });
+  try {
+    await oldChat.getByRole('button', { name: 'Delete Chat' }).click();
+    const deletionStarted = page.waitForRequest(
+      (request) =>
+        request.method() === 'DELETE' &&
+        new URL(request.url()).pathname === deletePath,
+    );
+    await page.getByTestId('confirmation-confirm').click();
+    await deletionStarted;
+    await page.getByRole('link', { name: openTitle, exact: true }).click();
+    const draft = page.getByTestId('chat-input').getByRole('textbox');
+    await draft.fill('Keep this unfinished message');
+
+    finishDeletion();
+    await expect(
+      page.getByRole('listitem').filter({ hasText: 'Chat deleted successfully!' }),
+    ).toBeVisible();
+    await expect(draft).toHaveValue('Keep this unfinished message');
+    await expect(page.getByRole('button', { name: 'History' })).toBeVisible();
+  } finally {
+    finishDeletion();
+  }
 });
 
 test('reads the selected range, continues the run, and keeps the result after navigation', async ({

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChatStarted } from '#/shared/config/chat-config.ts';
+import type { ChatEvents, ChatStarted } from '#/shared/config/chat-config.ts';
 import type { ChatStartRequest } from './chat-start';
 import { createChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import { stopChatStart, useChatStart } from './use-chat-start';
@@ -47,7 +47,22 @@ function withFiles(...names: string[]): ChatStartRequest {
   };
 }
 
-function setup(options: { draftKey?: string; settleMs?: number } = {}) {
+function delayCreate() {
+  let resolve!: (value: typeof thread) => void;
+  const pending = new Promise<typeof thread>((done) => {
+    resolve = done;
+  });
+  mocks.request.mockReturnValue(pending);
+  return () => resolve(thread);
+}
+
+function setup(
+  options: {
+    draftKey?: string;
+    settleMs?: number;
+    onThreadCreating?: NonNullable<ChatEvents['onThreadCreating']>;
+  } = {},
+) {
   const lifecycle = createChatRunLifecycle({
     send: () => Promise.resolve(new Response('')),
   });
@@ -66,7 +81,10 @@ function setup(options: { draftKey?: string; settleMs?: number } = {}) {
       () =>
         useChatStart({
           lifecycle,
-          events: { onThreadStarted },
+          events: {
+            onThreadStarted,
+            onThreadCreating: options.onThreadCreating,
+          },
           draftKey: options.draftKey,
           settleMs: options.settleMs ?? 0,
         }),
@@ -91,6 +109,45 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks());
 
 describe('useChatStart', () => {
+  it('associates the prepared thread with the external context captured at send', async () => {
+    let activeItem = 'mail-A';
+    const remember = vi.fn();
+    const chat = setup({
+      onThreadCreating: () => {
+        const item = activeItem;
+        return (threadId) => remember(item, threadId);
+      },
+    });
+    const resolve = delayCreate();
+    const { result } = chat.render();
+
+    await act(async () => {
+      const start = result.current.start(request);
+      activeItem = 'mail-B';
+      resolve();
+      await start;
+    });
+
+    expect(remember).toHaveBeenCalledExactlyOnceWith('mail-A', thread.id);
+  });
+
+  it('settles the host creation event without a thread after cancellation', async () => {
+    const complete = vi.fn();
+    const chat = setup({ onThreadCreating: () => complete, draftKey: 'draft' });
+    const resolve = delayCreate();
+    const { result } = chat.render();
+
+    await act(async () => {
+      const start = result.current.start(request);
+      stopChatStart(chat.lifecycle, 'draft');
+      resolve();
+      await start;
+    });
+
+    expect(complete).toHaveBeenCalledExactlyOnceWith(undefined);
+    expect(chat.onThreadStarted).not.toHaveBeenCalled();
+  });
+
   it('hands off the first message of a chat without files right away', async () => {
     const chat = setup();
     const { result } = chat.render();

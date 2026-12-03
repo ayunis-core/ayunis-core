@@ -96,7 +96,7 @@ function settleAfter(startedAt: number, settleMs: number) {
 
 interface ChatStartOptions {
   readonly lifecycle: ChatRunLifecycle;
-  readonly events: Pick<ChatEvents, 'onThreadStarted'>;
+  readonly events: Pick<ChatEvents, 'onThreadCreating' | 'onThreadStarted'>;
   /** Starts from the same draft share their state, also across remounts. */
   readonly draftKey?: string;
   /** How long the new chat settles before the host should open the chat. */
@@ -181,8 +181,6 @@ function useStartPreparation(lifecycle: ChatRunLifecycle, key: string) {
     () => starts.isPending(key),
   );
   const prepare = useMutation({
-    // Outlook ties a chat to its email by watching this mutation; it settles
-    // once the chat can take its first message.
     mutationKey: getThreadsControllerCreateMutationKey(),
     mutationFn: ({
       request,
@@ -254,9 +252,15 @@ export function useChatStart(options: ChatStartOptions) {
     const session = lifecycle.getSessionSignal();
     const abort = () => attempt.abort();
     session.addEventListener('abort', abort, { once: true });
+    let completeCreation:
+      ReturnType<NonNullable<ChatEvents['onThreadCreating']>> | undefined;
+    let preparedThreadId: string | undefined;
     try {
+      completeCreation = options.events.onThreadCreating?.();
       const thread = await prepare({ request, signal: attempt.signal });
       attempt.signal.throwIfAborted();
+      preparedThreadId = thread.id;
+      completeCreation?.(preparedThreadId);
       if (accepted) afterUnmount.schedule(accepted);
       started.handOff(thread, request, startedAt);
     } catch (error) {
@@ -264,6 +268,7 @@ export function useChatStart(options: ChatStartOptions) {
     } finally {
       session.removeEventListener('abort', abort);
       starts.finish(key, attempt);
+      if (preparedThreadId === undefined) completeCreation?.(undefined);
     }
   }
 

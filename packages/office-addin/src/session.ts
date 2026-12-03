@@ -16,7 +16,17 @@ export interface OfficeAddinSession {
   signOut(this: void): Promise<void>;
   restore(): Promise<MeResponseDto | null>;
   signIn(tokens: SessionTokensResponseDto): Promise<MeResponseDto>;
-  onEnd(listener: (reason: OfficeAddinSessionEndReason) => void): () => void;
+  onEnd(
+    this: void,
+    listener: (reason: OfficeAddinSessionEndReason) => void,
+  ): () => void;
+}
+
+export function officeAddinSessionKey(
+  user: Pick<MeResponseDto, 'orgId' | 'id'>,
+  session: Pick<OfficeAddinSession, 'generation'>,
+): string {
+  return `${user.orgId}:${user.id}:${session.generation}`;
 }
 
 export type OfficeAddinSessionConfig = {

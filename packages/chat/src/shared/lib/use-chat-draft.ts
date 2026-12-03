@@ -13,10 +13,17 @@ export interface ChatDraftStorage {
   readonly subscribe?: (listener: () => void) => () => void;
 }
 
-export function createMemoryChatDraftStorage(): ChatDraftStorage {
+export function createMemoryChatDraftStorage(): ChatDraftStorage & {
+  clear(): void;
+} {
   const messages = new Map<string, string>();
   const listeners = new Set<() => void>();
   return {
+    clear() {
+      if (messages.size === 0) return;
+      messages.clear();
+      listeners.forEach((notify) => notify());
+    },
     read: (id) => messages.get(id) ?? '',
     write(id, message) {
       if ((messages.get(id) ?? '') === message) return;

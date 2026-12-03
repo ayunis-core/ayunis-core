@@ -1,27 +1,20 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
-import {
-  History,
-  useContentScrollHeader,
-  type HistoryProps,
-} from '@ayunis/chat/surface';
+import { useContentScrollHeader } from '@ayunis/chat/surface';
 import { PaneHeading } from '@/outlook/ui/PaneHeading';
 
-type PaneHistoryProps = Pick<
-  HistoryProps,
-  'config' | 'lifecycle' | 'onSelect'
-> & {
+interface PaneHistoryProps {
   readonly onBack: () => void;
-  readonly onSignOut: () => Promise<void>;
-  readonly onError: (error: unknown) => void;
-};
+  readonly onSignOut: () => void;
+  readonly empty: boolean;
+  readonly children: ReactNode;
+}
 
 function HistoryHeader({
   onBack,
   onSignOut,
-  onError,
-}: Pick<PaneHistoryProps, 'onBack' | 'onSignOut' | 'onError'>) {
+}: Pick<PaneHistoryProps, 'onBack' | 'onSignOut'>) {
   const { t } = useTranslation('chats');
   return (
     <PaneHeading
@@ -42,9 +35,7 @@ function HistoryHeader({
             variant="ghost"
             size="sm"
             data-testid="embedded-sign-out"
-            onClick={() => {
-              void onSignOut().catch(onError);
-            }}
+            onClick={onSignOut}
           >
             {t('page.embedded.signOut')}
           </Button>
@@ -56,20 +47,11 @@ function HistoryHeader({
 
 /** The pane's frame around the package history: its heading, then the chats. */
 export function PaneChatHistory(props: PaneHistoryProps) {
-  const [empty, setEmpty] = useState(false);
   const header = <HistoryHeader {...props} />;
-  const history = (
-    <History
-      config={props.config}
-      lifecycle={props.lifecycle}
-      onSelect={props.onSelect}
-      onEmptyChange={setEmpty}
-    />
-  );
-  return empty ? (
-    <EmptyHistoryFrame header={header}>{history}</EmptyHistoryFrame>
+  return props.empty ? (
+    <EmptyHistoryFrame header={header}>{props.children}</EmptyHistoryFrame>
   ) : (
-    <HistoryFrame header={header}>{history}</HistoryFrame>
+    <HistoryFrame header={header}>{props.children}</HistoryFrame>
   );
 }
 

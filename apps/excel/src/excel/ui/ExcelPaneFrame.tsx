@@ -7,10 +7,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@ayunis/ui/components/tooltip";
-import type { PaneView } from "@/excel/lib/use-pane-navigation";
+import type { CompactChatView } from "@ayunis/chat/surface";
 
 interface FrameProps {
-  readonly view: PaneView;
+  readonly view: CompactChatView;
   readonly error: boolean;
   readonly onDismissError: () => void;
   readonly onBackToStart: () => void;

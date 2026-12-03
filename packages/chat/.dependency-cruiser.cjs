@@ -102,6 +102,13 @@ module.exports = {
     // GENERAL RULES
     // ═══════════════════════════════════════════════════════════════════════════
     {
+      name: 'layers-no-compact-composition',
+      comment: 'The compact chat composes the screens above the slice layers.',
+      severity: 'error',
+      from: { path: '^src/(shared|features|widgets|screens)/' },
+      to: { path: '^src/compact-chat/' },
+    },
+    {
       name: 'no-host-apps',
       comment:
         'Host configuration flows into the chat package through its public API.',

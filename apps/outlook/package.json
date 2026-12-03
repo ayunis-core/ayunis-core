@@ -38,7 +38,6 @@
     "@ayunis/chat": "workspace:*",
     "@ayunis/office-addin": "workspace:*",
     "@ayunis/ui": "workspace:*",
-    "@tanstack/react-query": "catalog:",
     "axios": "catalog:",
     "i18next": "^26.4.0",
     "lucide-react": "catalog:",

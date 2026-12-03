@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { MeResponseDto } from "@ayunis/api-client/schemas";
 import brandFullLight from "@ayunis/office-addin/brand-full-light.svg";
-import { OfficeAddinAuthShell } from "@ayunis/office-addin/auth-shell";
+import {
+  OfficeAddinAuthShell,
+  type RenderOfficeAddinSession,
+} from "@ayunis/office-addin/auth-shell";
 import type { OfficeAddinRuntime } from "@ayunis/office-addin/runtime";
-import type { OfficeAddinSession } from "@ayunis/office-addin/session";
 import {
   checkExcelHostSupport,
   type ExcelHostSupport,
@@ -12,10 +13,7 @@ import {
 
 interface TaskPaneProps {
   readonly runtime: OfficeAddinRuntime;
-  readonly children: (
-    user: MeResponseDto,
-    session: OfficeAddinSession,
-  ) => ReactNode;
+  readonly children: RenderOfficeAddinSession;
 }
 
 function useHostSupport() {

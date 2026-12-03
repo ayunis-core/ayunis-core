@@ -1,16 +1,24 @@
-import { refreshWithBodyToken } from '../../src/clients/api/session-tokens.client';
+import {
+  handOffSessionToOutlook,
+  refreshWithBodyToken,
+} from '../../src/clients/api/session-tokens.client';
 import { stubOfficeHost } from '../../src/clients/office-host-stub';
-import { createUser } from '../../src/factories/user.factory';
+import {
+  createMemberSession,
+  createUser,
+} from '../../src/factories/user.factory';
 import { expect, test } from '../../src/fixtures/outlook';
 import {
   answerDialog,
   closeDialogByUser,
   dialogMessage,
+  openSignedInPane,
   requestedDialogUrl,
   storeRefreshToken,
   storedRefreshToken,
   submitDialogPasswordLogin,
 } from '../../src/flows/outlook.flow';
+import { sendMessage } from '../../src/flows/chat.flow';
 
 // The add-in pane holds its session as tokens. Outlook isn't available here;
 // a stub replaces office.js and lets the test answer for the sign-in dialog.
@@ -112,6 +120,71 @@ test('drops a stored session that can no longer be refreshed', async ({
   await expect(page.getByTestId('outlook-pane-error')).toBeVisible();
   await expect(page.getByTestId('outlook-pane-signed-out')).toBeVisible();
   expect(await storedRefreshToken(page)).toBeNull();
+});
+
+test('recovers in the same pane after expiry and separates the next account’s draft and history', async ({
+  page,
+  api,
+  mail,
+}) => {
+  await openSignedInPane(page, api);
+  await sendMessage(page, 'Start a chat on the original account');
+  await expect(page.getByTestId('assistant-message').last()).toBeVisible();
+  await page.getByTestId('chat-header-new-chat').click();
+  await page.getByTestId('input').fill('original account draft');
+
+  await page.route('**/api/threads?**', (route) =>
+    route.fulfill({ status: 401 }),
+  );
+  await page.route('**/api/auth/refresh', (route) =>
+    route.fulfill({ status: 401 }),
+  );
+  await page.getByTestId('embedded-history').click();
+  await expect(page.getByTestId('outlook-pane-error')).toBeVisible();
+  await expect(page.getByTestId('outlook-pane-signed-out')).toBeVisible();
+  await page.unroute('**/api/threads?**');
+  await page.unroute('**/api/auth/refresh');
+
+  await page.getByTestId('outlook-pane-sign-in').click();
+  await requestedDialogUrl(page);
+  await answerDialog(
+    page,
+    JSON.stringify({
+      type: 'session',
+      ...(await handOffSessionToOutlook(api)),
+    }),
+  );
+  await expect(page.getByTestId('input')).toHaveValue('');
+  await page.getByTestId('embedded-history').click();
+  await expect(page.getByTestId('chat-card').first()).toBeVisible();
+  await page.getByTestId('embedded-back-to-start').click();
+  await page.getByTestId('input').fill('signed out draft');
+  await page.getByTestId('embedded-history').click();
+  await page.getByTestId('embedded-sign-out').click();
+  await expect(page.getByTestId('outlook-pane-signed-out')).toBeVisible();
+
+  const other = await createMemberSession(
+    api,
+    mail,
+    `pane-switch-${Date.now()}`,
+  );
+  try {
+    await page.getByTestId('outlook-pane-switch-account').click();
+    await requestedDialogUrl(page);
+    await answerDialog(
+      page,
+      JSON.stringify({
+        type: 'session',
+        ...(await handOffSessionToOutlook(other.api)),
+      }),
+    );
+    await expect(page.getByTestId('input')).toHaveValue('');
+    await page.getByTestId('embedded-history').click();
+    await expect(page.getByTestId('chat-card')).toHaveCount(0);
+    await expect(page.getByTestId('embedded-back-to-start')).toBeVisible();
+  } finally {
+    await other.api.dispose();
+  }
 });
 
 test('asks for a fresh login when switching account', async ({ page }) => {
