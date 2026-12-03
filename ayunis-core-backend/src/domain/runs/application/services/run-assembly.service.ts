@@ -6,11 +6,13 @@ import { ResolveModelProviderQuery } from 'src/domain/models/application/use-cas
 import { ResolveModelProviderUseCase } from 'src/domain/models/application/use-cases/resolve-model-provider/resolve-model-provider.use-case';
 import { ContextBudgetHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-budget-hook.factory';
 import { CreditGateHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/credit-gate-hook.factory';
+import { ContextSizeHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-size-hook.factory';
 import { ModelCallObservabilityHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/model-call-observability-hook.factory';
 import { PersistenceHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/persistence-hook.factory';
 import { ToolUsageHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/tool-usage-hook.factory';
 import { UsageHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/usage-hook.factory';
 import { RuntimeHistoryMaterializer } from 'src/domain/runs/application/agent-runtime/runtime-history-materializer';
+import { compactedHistory } from 'src/domain/runs/application/agent-runtime/compacted-history';
 import { RuntimeModelRegistry } from 'src/domain/runs/application/agent-runtime/runtime-model.registry';
 import { RUN_RETRY_CONFIG } from 'src/domain/runs/application/agent-runtime/run-retry.config';
 import type { PreparedRun } from './run-assembly.types';
@@ -28,6 +30,7 @@ export class RunAssemblyService {
     private readonly runtimeHistoryMaterializer: RuntimeHistoryMaterializer,
     private readonly creditGateHookFactory: CreditGateHookFactory,
     private readonly usageHookFactory: UsageHookFactory,
+    private readonly contextSizeHookFactory: ContextSizeHookFactory,
     private readonly modelCallObservabilityHookFactory: ModelCallObservabilityHookFactory,
     private readonly persistenceHookFactory: PersistenceHookFactory,
     private readonly toolUsageHookFactory: ToolUsageHookFactory,
@@ -40,7 +43,7 @@ export class RunAssemblyService {
     signal?: AbortSignal,
   ): Promise<AssembledRun> {
     const historyMessages = await this.unmaskedTermsService.revealUnmaskedTerms(
-      prepared.thread.messages,
+      compactedHistory(prepared.thread),
       prepared.thread.id,
       prepared.isAnonymous,
     );
@@ -100,6 +103,7 @@ export class RunAssemblyService {
         resolveModel: models.resolve,
         mode: prepared.thread.mode,
       }),
+      this.contextSizeHookFactory.create({ threadId: prepared.thread.id }),
       this.persistenceHookFactory.create({
         onMessagePersisted,
         thread: prepared.thread,

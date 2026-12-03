@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
 import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
 import { FindThreadQuery } from './find-thread.query';
 import {
   ThreadNotFoundError,
@@ -24,6 +25,7 @@ export class FindThreadUseCase {
 
   constructor(
     private readonly threadsRepository: ThreadsRepository,
+    private readonly threadCompactionsRepository: ThreadCompactionsRepository,
     private readonly contextService: ContextService,
     private readonly countMessagesTokensUseCase: CountMessagesTokensUseCase,
   ) {}
@@ -36,6 +38,8 @@ export class FindThreadUseCase {
     if (!thread) {
       throw new ThreadNotFoundError(query.id, userId);
     }
+    thread.compaction =
+      await this.threadCompactionsRepository.findLatestByThreadId(thread.id);
 
     const tokenCount = this.countMessagesTokensUseCase.execute(
       new CountMessagesTokensCommand(thread.messages),

@@ -12,6 +12,7 @@ import { PresignDownloadUseCase } from 'src/domain/storage/application/use-cases
 import type { DownloadRequest } from 'src/domain/storage/domain/download-request.object';
 import type { StorageUrl } from 'src/domain/storage/domain/storage-url.entity';
 import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
 import {
   ThreadFileAddedBySkillError,
   ThreadFileNotFoundError,
@@ -88,7 +89,14 @@ describe('ResolveThreadFileUseCase', () => {
       },
     } as unknown as ObjectStoragePort;
     useCase = new ResolveThreadFileUseCase(
-      new FindThreadUseCase(threadsRepository, contextService, countTokens),
+      new FindThreadUseCase(
+        threadsRepository,
+        {
+          findLatestByThreadId: () => Promise.resolve(null),
+        } as unknown as ThreadCompactionsRepository,
+        contextService,
+        countTokens,
+      ),
       new PresignDownloadUseCase(objectStorage),
     );
   });

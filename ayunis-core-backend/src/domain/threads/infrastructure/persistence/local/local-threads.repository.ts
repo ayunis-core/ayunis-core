@@ -33,6 +33,7 @@ import { applyThreadListFilters } from './queries/apply-thread-list-filters';
 import { applyThreadListRelations } from './queries/apply-thread-list-relations';
 import { findPastChat, findPastChats } from './queries/past-chats';
 import { grepPastMessages } from './queries/grep-past-messages';
+import { findExpiredThreadRefs } from './queries/find-expired-thread-refs';
 import {
   accessibleThread,
   personalOrMemberWorkspace,
@@ -296,6 +297,16 @@ export class LocalThreadsRepository extends ThreadsRepository {
     );
   }
 
+  async updateContextTokens(params: {
+    threadId: UUID;
+    contextTokens: number;
+  }): Promise<void> {
+    await this.threadRepository.update(
+      { id: params.threadId },
+      { contextTokens: params.contextTokens },
+    );
+  }
+
   async addSourceAssignment(params: {
     threadId: UUID;
     userId: UUID;
@@ -473,23 +484,6 @@ export class LocalThreadsRepository extends ThreadsRepository {
     params: FindExpiredThreadRefsParams,
   ): Promise<ExpiredThreadRef[]> {
     this.logger.log({ ...params }, 'findExpiredThreadRefsByOrg');
-    // Enforcement advances its offset past failed deletes. Stable ID ordering
-    // prevents equal timestamps from skipping rows on subsequent batches.
-    const rows = await this.threadRepository
-      .createQueryBuilder('thread')
-      .innerJoin('users', 'user', 'user.id = thread.userId')
-      .select('thread.id', 'id')
-      .addSelect('thread.userId', 'userId')
-      .where('user.orgId = :orgId', { orgId: params.orgId })
-      .andWhere(
-        'COALESCE(thread.lastActivityAt, thread.createdAt) < :activeBefore',
-        { activeBefore: params.activeBefore },
-      )
-      .orderBy('COALESCE(thread.lastActivityAt, thread.createdAt)', 'ASC')
-      .addOrderBy('thread.id', 'ASC')
-      .limit(params.limit)
-      .offset(params.offset)
-      .getRawMany<ExpiredThreadRef>();
-    return rows.map((row) => ({ id: row.id, userId: row.userId }));
+    return findExpiredThreadRefs(this.threadRepository, params);
   }
 }

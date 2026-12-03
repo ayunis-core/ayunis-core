@@ -3,8 +3,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThreadRecord } from './schema/thread.record';
 import { ThreadSourceAssignmentRecord } from './schema/thread-source-assignment.record';
 import { ThreadKnowledgeBaseAssignmentRecord } from './schema/thread-knowledge-base-assignment.record';
+import { ThreadCompactionRecord } from './schema/thread-compaction.record';
 import { LocalThreadsRepository } from './local-threads.repository';
 import { LocalThreadAssignmentsRepository } from './local-thread-assignments.repository';
+import { LocalThreadCompactionsRepository } from './local-thread-compactions.repository';
+import { ThreadCompactionMapper } from './mappers/thread-compaction.mapper';
 import { GeneratedImageRecord } from './schema/generated-image.record';
 import { LocalGeneratedImagesRepository } from './local-generated-images.repository';
 import { LocalMessagesRepositoryModule } from 'src/domain/messages/infrastructure/persistence/local/local-messages-repository.module';
@@ -21,6 +24,7 @@ import { LocalSourceRepositoryModule } from 'src/domain/sources/infrastructure/p
       ThreadRecord,
       ThreadSourceAssignmentRecord,
       ThreadKnowledgeBaseAssignmentRecord,
+      ThreadCompactionRecord,
       GeneratedImageRecord,
     ]),
     LocalMessagesRepositoryModule,
@@ -30,14 +34,17 @@ import { LocalSourceRepositoryModule } from 'src/domain/sources/infrastructure/p
   providers: [
     LocalThreadsRepository,
     LocalThreadAssignmentsRepository,
+    LocalThreadCompactionsRepository,
     LocalGeneratedImagesRepository,
     ThreadMapper,
+    ThreadCompactionMapper,
     ThreadSourceAssignmentMapper,
     ThreadKnowledgeBaseAssignmentMapper,
     GeneratedImageMapper,
   ],
   exports: [
     LocalThreadsRepository,
+    LocalThreadCompactionsRepository,
     LocalGeneratedImagesRepository,
     ThreadMapper,
     ThreadSourceAssignmentMapper,

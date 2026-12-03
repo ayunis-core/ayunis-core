@@ -160,6 +160,15 @@ export class ThreadRecord extends BaseRecord {
   @Index()
   lastActivityAt?: Date;
 
+  /**
+   * Size of the model's context at the last model call of a root run, as the
+   * provider measured it; overwritten after every such call. A rollback can
+   * leave it slightly high because it still counts the deleted messages; the
+   * next run's first call corrects it.
+   */
+  @Column({ name: 'context_tokens', type: 'int', default: 0 })
+  contextTokens: number;
+
   @OneToMany(() => MessageRecord, (message) => message.thread)
   messages?: MessageRecord[];
 
