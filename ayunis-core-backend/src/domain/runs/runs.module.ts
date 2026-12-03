@@ -25,6 +25,9 @@ import { BackendToolAdapter } from './application/agent-runtime/backend-tool.ada
 import { PersistenceHookFactory } from './application/agent-runtime/hooks/persistence-hook.factory';
 import { UsageHookFactory } from './application/agent-runtime/hooks/usage-hook.factory';
 import { ContextSizeHookFactory } from './application/agent-runtime/hooks/context-size-hook.factory';
+import { ContextCompactionHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-compaction-hook.factory';
+import { ConversationSummarizer } from 'src/domain/runs/application/services/conversation-summarizer.service';
+import { ThreadCompactionRecorder } from 'src/domain/runs/application/services/thread-compaction-recorder.service';
 import { CreditGateHookFactory } from './application/agent-runtime/hooks/credit-gate-hook.factory';
 import { ToolUsageHookFactory } from './application/agent-runtime/hooks/tool-usage-hook.factory';
 import { ContextBudgetHookFactory } from './application/agent-runtime/hooks/context-budget-hook.factory';
@@ -155,6 +158,9 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     CreditGateHookFactory,
     UsageHookFactory,
     ContextSizeHookFactory,
+    ContextCompactionHookFactory,
+    ConversationSummarizer,
+    ThreadCompactionRecorder,
     ToolUsageHookFactory,
     ContextBudgetHookFactory,
     RuntimeHistoryMaterializer,

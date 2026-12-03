@@ -1,0 +1,125 @@
+import {
+  RunAbortedError,
+  type FinishReason,
+  type ModelProvider,
+  type ProviderRequest,
+  type Usage,
+} from '@ayunis/agent-runtime';
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'crypto';
+import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
+import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import {
+  InferenceAdmissionGuard,
+  type InferencePrincipal,
+} from 'src/iam/quotas/application/services/inference-admission-guard.service';
+
+/** Ends a summary call that never finishes, so the run can trim instead. */
+const SUMMARY_TIMEOUT_MS = 600_000;
+
+export interface ConversationSummaryCall {
+  /** The run's own provider and model. */
+  provider: ModelProvider;
+  model: LanguageModel;
+  principal: InferencePrincipal;
+  mode: ModelMode | null;
+  request: Omit<ProviderRequest, 'signal'>;
+  signal?: AbortSignal;
+}
+
+interface SummaryResponse {
+  text: string;
+  usage: Usage;
+  finishReason: FinishReason;
+}
+
+/**
+ * Writes a conversation summary as one paid call outside the runtime loop:
+ * admitted like every model call of the run and recorded as usage of the
+ * run's model for the run's user. Throws when there is no usable summary. A
+ * paid call that reports no usage does not hand out its result, or the
+ * budget its admission checked would never be charged.
+ */
+@Injectable()
+export class ConversationSummarizer {
+  constructor(
+    private readonly admission: InferenceAdmissionGuard,
+    private readonly collectUsage: CollectUsageAsyncService,
+  ) {}
+
+  async summarize(call: ConversationSummaryCall): Promise<string> {
+    await this.admission.ensureModelCallAllowed(call.principal, call.model);
+    const response: SummaryResponse = {
+      text: '',
+      usage: {},
+      finishReason: null,
+    };
+    try {
+      await streamInto(response, call.provider, {
+        ...call.request,
+        signal: summarySignal(call.signal),
+      });
+    } finally {
+      await this.recordUsage(call, response.usage);
+    }
+    if (call.signal?.aborted) throw new RunAbortedError();
+    return summaryOf(response, call.model);
+  }
+
+  private async recordUsage(
+    call: ConversationSummaryCall,
+    usage: Usage,
+  ): Promise<void> {
+    if (!hasReportedUsage(usage)) return;
+    await this.collectUsage.collectCritical(
+      call.model,
+      (usage.inputTokens ?? 0) +
+        (usage.cacheReadInputTokens ?? 0) +
+        (usage.cacheWriteInputTokens ?? 0),
+      usage.outputTokens ?? 0,
+      randomUUID(),
+      'agent_runtime',
+      call.mode,
+    );
+  }
+}
+
+async function streamInto(
+  response: SummaryResponse,
+  provider: ModelProvider,
+  request: ProviderRequest,
+): Promise<void> {
+  for await (const chunk of provider.stream(request)) {
+    if (chunk.textDelta) response.text += chunk.textDelta;
+    if (chunk.usage) response.usage = { ...response.usage, ...chunk.usage };
+    if (chunk.finishReason) response.finishReason = chunk.finishReason;
+  }
+}
+
+function summarySignal(signal?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(SUMMARY_TIMEOUT_MS);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+function summaryOf(response: SummaryResponse, model: LanguageModel): string {
+  if (!hasReportedUsage(response.usage) && model.consumesCredits) {
+    throw new Error('The paid summary call reported no usage');
+  }
+  // A summary cut off at the output limit misses its end.
+  if (response.finishReason === 'length') {
+    throw new Error('The summary reached the output token limit');
+  }
+  const summary = response.text.trim();
+  if (!summary) throw new Error('The model returned an empty summary');
+  return summary;
+}
+
+function hasReportedUsage(usage: Usage): boolean {
+  return [
+    usage.inputTokens,
+    usage.outputTokens,
+    usage.cacheReadInputTokens,
+    usage.cacheWriteInputTokens,
+  ].some((count) => count !== undefined);
+}
