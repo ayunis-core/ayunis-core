@@ -18,7 +18,7 @@
     "jsdom": "^29.1.1",
     "vitest": "^4.1.11",
     "@testing-library/react": "^16.3.3",
-    "@types/office-js": "^1.0.616",
+    "@types/office-js": "^1.0.618",
     "@types/node": "^24.12.2",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.9.1",
