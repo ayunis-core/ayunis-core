@@ -11,7 +11,7 @@ import {
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
 import { KnowledgeBaseOwnerChangeService } from 'src/domain/knowledge-bases/application/services/knowledge-base-owner-change.service';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import { AbstractCollectiveKnowledgeBase } from 'src/domain/knowledge-bases/domain/collective-knowledge-base.entity';
 import type {
   KnowledgeBase,
@@ -20,7 +20,6 @@ import type {
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
-import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import { UnlinkKnowledgeBaseFromOtherOwnersCommand } from 'src/domain/skills/application/use-cases/unlink-knowledge-base-from-other-owners/unlink-knowledge-base-from-other-owners.command';
 import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/application/use-cases/unlink-knowledge-base-from-other-owners/unlink-knowledge-base-from-other-owners.use-case';
 import { RemoveDirectKnowledgeBaseFromThreadsCommand } from 'src/domain/threads/application/use-cases/remove-direct-knowledge-base-from-threads/remove-direct-knowledge-base-from-threads.command';
@@ -44,7 +43,7 @@ export class ChangeKnowledgeBaseOwnerUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly writeAccess: KnowledgeBaseWriteAccessService,
+    private readonly access: KnowledgeBaseAccessService,
     private readonly ownerChange: KnowledgeBaseOwnerChangeService,
     private readonly unlinkSkills: UnlinkKnowledgeBaseFromOtherOwnersUseCase,
     private readonly removeFromThreads: RemoveDirectKnowledgeBaseFromThreadsUseCase,
@@ -67,7 +66,7 @@ export class ChangeKnowledgeBaseOwnerUseCase {
     const knowledgeBase = await this.findMovable(command.knowledgeBaseId);
     const plan = await this.ownerChange.plan(knowledgeBase, command.owner);
     if (!plan.changed) return knowledgeBase;
-    await this.writeAccess.requireCreate(plan.target);
+    await this.access.requireCreate(plan.target);
 
     const moved = await this.repository.save(plan.target);
     const { userId, orgId } = getRequiredUserContext(this.context);
@@ -83,11 +82,7 @@ export class ChangeKnowledgeBaseOwnerUseCase {
     // The lock keeps a concurrent rename or activation from undoing the move.
     const knowledgeBase = await this.repository.findById(id, { lock: true });
     if (!knowledgeBase) throw new KnowledgeBaseNotFoundError(id);
-    await this.writeAccess.requireWrite(knowledgeBase);
-    if (knowledgeBase instanceof WorkspaceKnowledgeBase) {
-      throw new KnowledgeBaseOwnerChangeNotAllowedError(id);
-    }
-    return knowledgeBase;
+    return this.access.requireMovable(knowledgeBase);
   }
 
   /**

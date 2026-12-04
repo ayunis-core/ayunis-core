@@ -4,8 +4,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseReadAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-read-access.service';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
@@ -35,12 +34,10 @@ async function setup(knowledgeBase: KnowledgeBase) {
     activateForWorkspace: jest.fn(),
     deactivateForWorkspace: jest.fn(),
   };
-  const readAccess = {
+  const access = {
     requireRead: jest.fn(),
-  } as unknown as jest.Mocked<KnowledgeBaseReadAccessService>;
-  const writeAccess = {
     requireWrite: jest.fn(),
-  } as unknown as jest.Mocked<KnowledgeBaseWriteAccessService>;
+  } as unknown as jest.Mocked<KnowledgeBaseAccessService>;
   const context = {
     get: jest.fn((key: string) => {
       if (key === 'userId') return USER_ID;
@@ -54,16 +51,15 @@ async function setup(knowledgeBase: KnowledgeBase) {
     providers: [
       SetKnowledgeBaseActivationUseCase,
       { provide: KnowledgeBaseRepository, useValue: repository },
-      { provide: KnowledgeBaseReadAccessService, useValue: readAccess },
-      { provide: KnowledgeBaseWriteAccessService, useValue: writeAccess },
+      { provide: KnowledgeBaseAccessService, useValue: access },
       { provide: ContextService, useValue: context },
     ],
   }).compile();
   return {
     useCase: module.get(SetKnowledgeBaseActivationUseCase),
     repository,
-    readAccess,
-    writeAccess,
+    readAccess: access,
+    writeAccess: access,
   };
 }
 

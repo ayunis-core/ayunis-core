@@ -5,7 +5,7 @@ import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity'
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
-import type { CollectiveSkillAccessService } from 'src/domain/skills/application/services/collective-skill-access.service';
+import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import type { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { ListAccessibleSkillsQuery } from './list-accessible-skills.query';
@@ -35,7 +35,7 @@ describe(ListAccessibleSkillsUseCase.name, () => {
       repository as unknown as SkillRepository,
       { get: jest.fn().mockReturnValue(userId) } as unknown as ContextService,
       workspaceRead as unknown as AssertWorkspaceReadAccessUseCase,
-      {} as CollectiveSkillAccessService,
+      {} as ListReadableCollectiveOwnersUseCase,
     );
     const result = await useCase.execute(
       new ListAccessibleSkillsQuery({
@@ -84,14 +84,14 @@ describe(ListAccessibleSkillsUseCase.name, () => {
         getActiveSkillIds: jest.fn().mockResolvedValue(new Set([owned.id])),
         getPinnedSkillIds: jest.fn().mockResolvedValue(new Set()),
       };
-      const collectiveAccess = {
-        readableOwners: jest.fn().mockResolvedValue(owners),
+      const listReadableOwners = {
+        execute: jest.fn().mockResolvedValue(owners),
       };
       const useCase = new ListAccessibleSkillsUseCase(
         repository as unknown as SkillRepository,
         { get: jest.fn().mockReturnValue(userId) } as unknown as ContextService,
         {} as AssertWorkspaceReadAccessUseCase,
-        collectiveAccess as unknown as CollectiveSkillAccessService,
+        listReadableOwners as unknown as ListReadableCollectiveOwnersUseCase,
       );
       return { repository, useCase };
     }

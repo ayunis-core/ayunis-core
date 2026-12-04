@@ -8,6 +8,7 @@ import { IndexersModule } from 'src/domain/rag/indexers/indexers.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { UsageModule } from 'src/domain/usage/usage.module';
 import { WorkspacesModule } from 'src/domain/workspaces/workspaces.module';
+import { PermissionsModule } from 'src/iam/permissions/permissions.module';
 import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { UsersModule } from 'src/iam/users/users.module';
@@ -15,7 +16,6 @@ import { RecordingsOrgDeletionRequestedListener } from './application/listeners/
 import { RecordingsTeamDeletionRequestedListener } from './application/listeners/team-deletion-requested.listener';
 import { RecordingsUserDeletionRequestedListener } from './application/listeners/user-deletion-requested.listener';
 import { RecordingsWorkspaceDeletionRequestedListener } from './application/listeners/workspace-deletion-requested.listener';
-import { CollectiveRecordingAccessService } from './application/services/collective-recording-access.service';
 import { RecordingAccessService } from './application/services/recording-access.service';
 import { RecordingCleanupService } from './application/services/recording-cleanup.service';
 import { RecordingDetailsService } from './application/services/recording-details.service';
@@ -68,6 +68,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     UsageModule,
     TokenCounterModule,
     ContextModule,
+    PermissionsModule,
     TeamsApplicationModule,
     UsersModule,
     WorkspacesModule,
@@ -75,7 +76,6 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     LetterheadsModule,
   ],
   providers: [
-    CollectiveRecordingAccessService,
     RecordingAccessService,
     RecordingCleanupService,
     RecordingDetailsService,

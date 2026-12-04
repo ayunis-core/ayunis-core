@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import {
   DocumentNotInKnowledgeBaseError,
   KnowledgeBaseNotFoundError,
@@ -28,7 +28,7 @@ export class CompleteKnowledgeBaseUploadUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly access: KnowledgeBaseWriteAccessService,
+    private readonly access: KnowledgeBaseAccessService,
     private readonly completeUpload: CompleteSourceUploadUseCase,
   ) {}
 

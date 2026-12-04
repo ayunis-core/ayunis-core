@@ -16,7 +16,11 @@ describe(PreviewSkillOwnerChangeUseCase.name, () => {
   });
 
   function setup() {
-    const authorization = { requireWrite: jest.fn() };
+    const authorization = {
+      requireMovable: jest.fn((movable: PersonalSkill) =>
+        Promise.resolve(movable),
+      ),
+    };
     const planner = {
       plan: jest.fn().mockResolvedValue({
         changed: true,
@@ -42,12 +46,12 @@ describe(PreviewSkillOwnerChangeUseCase.name, () => {
         new PreviewSkillOwnerChangeQuery(skill.id, { type: 'org' }),
       ),
     ).resolves.toEqual({ unlinkedKnowledgeBaseCount: 2 });
-    expect(authorization.requireWrite).toHaveBeenCalledWith(skill);
+    expect(authorization.requireMovable).toHaveBeenCalledWith(skill);
   });
 
   it('reveals nothing to users who cannot manage the skill', async () => {
     const { useCase, authorization } = setup();
-    authorization.requireWrite.mockRejectedValue(
+    authorization.requireMovable.mockRejectedValue(
       new SkillNotFoundError(skill.id),
     );
 

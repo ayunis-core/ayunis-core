@@ -19,7 +19,6 @@ import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
-import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { RemoveKnowledgeBaseAssignmentsByOriginSkillCommand } from 'src/domain/threads/application/use-cases/remove-knowledge-base-assignments-by-origin-skill/remove-knowledge-base-assignments-by-origin-skill.command';
 import { RemoveKnowledgeBaseAssignmentsByOriginSkillUseCase } from 'src/domain/threads/application/use-cases/remove-knowledge-base-assignments-by-origin-skill/remove-knowledge-base-assignments-by-origin-skill.use-case';
 import { RemoveSkillSourcesFromThreadsCommand } from 'src/domain/threads/application/use-cases/remove-skill-sources-from-threads/remove-skill-sources-from-threads.command';
@@ -63,11 +62,8 @@ export class ChangeSkillOwnerUseCase {
       lock: true,
     });
     if (!skill) throw new SkillNotFoundError(command.skillId);
-    await this.authorization.requireWrite(skill);
-    if (skill instanceof WorkspaceSkill) {
-      throw new SkillOwnerChangeNotAllowedError(skill.id);
-    }
-    const plan = await this.ownerChange.plan(skill, command.owner);
+    const movable = await this.authorization.requireMovable(skill);
+    const plan = await this.ownerChange.plan(movable, command.owner);
     if (!plan.changed) return skill;
     await this.authorization.requireCreate(plan.target);
     await this.assertUniqueName(plan.target);

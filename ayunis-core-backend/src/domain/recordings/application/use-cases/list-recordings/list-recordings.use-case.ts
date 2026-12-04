@@ -5,7 +5,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import type { RecordingDetails } from 'src/domain/recordings/application/models/recording-details';
-import { CollectiveRecordingAccessService } from 'src/domain/recordings/application/services/collective-recording-access.service';
+import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { RecordingDetailsService } from 'src/domain/recordings/application/services/recording-details.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
@@ -21,7 +21,7 @@ export class ListRecordingsUseCase {
 
   constructor(
     private readonly repository: RecordingRepository,
-    private readonly collectiveAccess: CollectiveRecordingAccessService,
+    private readonly listReadableOwners: ListReadableCollectiveOwnersUseCase,
     private readonly workspaceRead: AssertWorkspaceReadAccessUseCase,
     private readonly details: RecordingDetailsService,
     private readonly context: ContextService,
@@ -41,7 +41,7 @@ export class ListRecordingsUseCase {
       });
       return this.repository.findAllByWorkspaceId(query.scope.workspaceId);
     }
-    const owners = await this.collectiveAccess.readableOwners();
+    const owners = await this.listReadableOwners.execute();
     return this.repository.findAllReadable(userId, owners);
   }
 }

@@ -1,35 +1,15 @@
 import type { UUID } from 'crypto';
-import { whereCollectiveOwner } from 'src/domain/ownership/infrastructure/persistence/collective-owner.db-query';
 import {
-  Brackets,
-  type Repository,
-  type SelectQueryBuilder,
-  type WhereExpressionBuilder,
-} from 'typeorm';
+  type CollectiveOwnerFilter,
+  whereCollectiveOwner,
+} from 'src/domain/ownership/infrastructure/persistence/collective-owner.db-query';
+import { Brackets, type Repository, type SelectQueryBuilder } from 'typeorm';
 import type {
   AccessibleKnowledgeBaseScope,
   KnowledgeBaseListOptions,
 } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
 import { KnowledgeBaseActivationRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base-activation.record';
 import type { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
-
-/** Omitting `orgId` leaves org-owned rows out. */
-export interface CollectiveOwnerFilter {
-  orgId?: UUID;
-  teamIds: UUID[];
-}
-
-/**
- * Restricts a `knowledgeBase` query to rows owned by the given teams or
- * organization. Org ownership is always tied to the organization ID, so a
- * query without its own tenant filter can never reach another organization.
- */
-export function whereCollectiveKnowledgeBaseOwner(
-  query: WhereExpressionBuilder,
-  owners: CollectiveOwnerFilter,
-): WhereExpressionBuilder {
-  return whereCollectiveOwner(query, 'knowledgeBase', owners);
-}
 
 /**
  * Non-workspace knowledge bases of the scope's organization the user may read:
@@ -61,7 +41,7 @@ export function buildAccessibleKnowledgeBaseQuery(
             new Brackets((collective) => {
               collective.where(
                 new Brackets((owner) =>
-                  whereCollectiveKnowledgeBaseOwner(owner, scope),
+                  whereCollectiveOwner(owner, 'knowledgeBase', scope),
                 ),
               );
               if (options.collectiveCondition) {
@@ -116,7 +96,7 @@ export function buildListKnowledgeBasesQuery(
           if (collectiveOwners) {
             accessQuery.orWhere(
               new Brackets((owner) =>
-                whereCollectiveKnowledgeBaseOwner(owner, collectiveOwners),
+                whereCollectiveOwner(owner, 'knowledgeBase', collectiveOwners),
               ),
             );
           }

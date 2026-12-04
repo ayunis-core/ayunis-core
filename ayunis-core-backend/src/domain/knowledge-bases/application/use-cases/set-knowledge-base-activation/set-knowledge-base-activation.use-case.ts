@@ -7,8 +7,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseReadAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-read-access.service';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { SetKnowledgeBaseActivationCommand } from './set-knowledge-base-activation.command';
@@ -22,8 +21,7 @@ export class SetKnowledgeBaseActivationUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly readAccess: KnowledgeBaseReadAccessService,
-    private readonly writeAccess: KnowledgeBaseWriteAccessService,
+    private readonly access: KnowledgeBaseAccessService,
     private readonly context: ContextService,
   ) {}
 
@@ -49,7 +47,7 @@ export class SetKnowledgeBaseActivationUseCase {
     }
 
     if (knowledgeBase instanceof AbstractCollectiveKnowledgeBase) {
-      await this.writeAccess.requireWrite(knowledgeBase);
+      await this.access.requireWrite(knowledgeBase);
       knowledgeBase.isActive = command.isActive;
       knowledgeBase.updatedAt = new Date();
       return this.repository.save(knowledgeBase);
@@ -66,7 +64,7 @@ export class SetKnowledgeBaseActivationUseCase {
     knowledgeBase: WorkspaceKnowledgeBase,
     isActive: boolean,
   ): Promise<void> {
-    await this.writeAccess.requireWrite(knowledgeBase);
+    await this.access.requireWrite(knowledgeBase);
     if (isActive) {
       await this.repository.activateForWorkspace(
         knowledgeBase.id,
@@ -84,7 +82,7 @@ export class SetKnowledgeBaseActivationUseCase {
     knowledgeBase: PersonalKnowledgeBase,
     isActive: boolean,
   ): Promise<void> {
-    await this.readAccess.requireRead(knowledgeBase);
+    await this.access.requireRead(knowledgeBase);
     const { userId } = getRequiredUserContext(this.context);
     if (isActive) {
       await this.repository.activate(knowledgeBase.id, userId);

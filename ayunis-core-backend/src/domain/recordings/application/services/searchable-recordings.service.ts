@@ -7,7 +7,7 @@ import type {
   UploadTimeRange,
 } from 'src/domain/recordings/application/models/recording-search';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import { CollectiveRecordingAccessService } from 'src/domain/recordings/application/services/collective-recording-access.service';
+import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 
@@ -20,7 +20,7 @@ import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/worksp
 export class SearchableRecordingsService {
   constructor(
     private readonly repository: RecordingRepository,
-    private readonly collectiveAccess: CollectiveRecordingAccessService,
+    private readonly listReadableOwners: ListReadableCollectiveOwnersUseCase,
     private readonly workspaceRead: AssertWorkspaceReadAccessUseCase,
     private readonly context: ContextService,
   ) {}
@@ -32,7 +32,7 @@ export class SearchableRecordingsService {
     const { userId } = getRequiredUserContext(this.context);
     return this.repository.findSearchable({
       userId,
-      owners: await this.collectiveAccess.readableOwners(),
+      owners: await this.listReadableOwners.execute(),
       workspaceId: await this.readableWorkspace(workspaceId),
       uploaded: filter.uploaded,
       recordingIds: filter.recordingIds,

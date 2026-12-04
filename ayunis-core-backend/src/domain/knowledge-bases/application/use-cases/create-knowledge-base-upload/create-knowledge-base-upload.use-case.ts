@@ -3,7 +3,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import {
   KnowledgeBaseNotFoundError,
   KnowledgeBaseSourceLimitExceededError,
@@ -24,7 +24,7 @@ export class CreateKnowledgeBaseUploadUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly access: KnowledgeBaseWriteAccessService,
+    private readonly access: KnowledgeBaseAccessService,
     private readonly createSession: CreateSourceUploadSessionUseCase,
   ) {}
 

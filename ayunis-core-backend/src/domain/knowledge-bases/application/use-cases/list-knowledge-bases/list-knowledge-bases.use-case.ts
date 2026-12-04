@@ -19,7 +19,7 @@ import { ListKnowledgeBasesQuery } from './list-knowledge-bases.query';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { AbstractCollectiveKnowledgeBase } from 'src/domain/knowledge-bases/domain/collective-knowledge-base.entity';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
-import { CollectiveKnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/collective-knowledge-base-access.service';
+import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 
 const DEFAULT_OFFSET = 0;
 
@@ -32,7 +32,7 @@ export class ListKnowledgeBasesUseCase {
     private readonly context: ContextService,
     @Inject(forwardRef(() => AssertWorkspaceReadAccessUseCase))
     private readonly workspaceRead: AssertWorkspaceReadAccessUseCase,
-    private readonly collectiveAccess: CollectiveKnowledgeBaseAccessService,
+    private readonly listReadableOwners: ListReadableCollectiveOwnersUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseError)
@@ -83,8 +83,8 @@ export class ListKnowledgeBasesUseCase {
     const [owned, activeIds, collective] = await Promise.all([
       this.repository.findAllByUserId(userId),
       this.repository.getActiveIds(userId),
-      this.collectiveAccess
-        .readableOwners()
+      this.listReadableOwners
+        .execute()
         .then((owners) => this.repository.findAllCollective(owners)),
     ]);
     return this.unpaginated([
@@ -105,7 +105,7 @@ export class ListKnowledgeBasesUseCase {
   ): Promise<Paginated<KnowledgeBaseWithUserContext>> {
     const [activeIds, owners] = await Promise.all([
       this.repository.getActiveIds(userId),
-      this.collectiveAccess.readableOwners(),
+      this.listReadableOwners.execute(),
     ]);
     const page = await this.repository.findPaginatedAccessible(
       userId,

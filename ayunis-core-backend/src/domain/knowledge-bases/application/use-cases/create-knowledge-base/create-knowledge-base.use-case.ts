@@ -13,7 +13,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import type { UUID } from 'crypto';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 
 @Injectable()
 export class CreateKnowledgeBaseUseCase {
@@ -24,7 +24,7 @@ export class CreateKnowledgeBaseUseCase {
     @Inject(forwardRef(() => AssertWorkspaceWriteAccessUseCase))
     private readonly workspaceWriteAccess: AssertWorkspaceWriteAccessUseCase,
     private readonly context: ContextService,
-    private readonly writeAccess: KnowledgeBaseWriteAccessService,
+    private readonly writeAccess: KnowledgeBaseAccessService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseError)

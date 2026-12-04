@@ -6,3 +6,6 @@ import type { WorkspaceSkill } from './workspace-skill.entity';
 export type CollectiveSkill = TeamSkill | OrgSkill;
 
 export type Skill = PersonalSkill | WorkspaceSkill | CollectiveSkill;
+
+/** The skills that can move between owners; workspace ones stay put. */
+export type TransferableSkill = PersonalSkill | CollectiveSkill;

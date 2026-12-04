@@ -7,7 +7,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseReadAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-read-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { FindKnowledgeBaseQuery } from './find-knowledge-base.query';
@@ -20,7 +20,7 @@ export class FindKnowledgeBaseUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly readAccess: KnowledgeBaseReadAccessService,
+    private readonly readAccess: KnowledgeBaseAccessService,
     private readonly context: ContextService,
   ) {}
 

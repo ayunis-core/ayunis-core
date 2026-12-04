@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
-import type { CollectiveSkillAccessService } from 'src/domain/skills/application/services/collective-skill-access.service';
+import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
@@ -30,8 +30,8 @@ describe(FindActiveCollectiveSkillByNameUseCase.name, () => {
     const useCase = new FindActiveCollectiveSkillByNameUseCase(
       repository as unknown as SkillRepository,
       {
-        readableOwners: jest.fn().mockResolvedValue(owners),
-      } as unknown as CollectiveSkillAccessService,
+        execute: jest.fn().mockResolvedValue(owners),
+      } as unknown as ListReadableCollectiveOwnersUseCase,
     );
     return { repository, useCase };
   }

@@ -6,7 +6,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import { DeleteFailedKnowledgeBaseSourcesCommand } from 'src/domain/sources/application/use-cases/delete-failed-knowledge-base-sources/delete-failed-knowledge-base-sources.command';
 import { DeleteFailedKnowledgeBaseSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-failed-knowledge-base-sources/delete-failed-knowledge-base-sources.use-case';
 import { RemoveFailedDocumentsFromKnowledgeBaseCommand } from './remove-failed-documents-from-knowledge-base.command';
@@ -19,7 +19,7 @@ export class RemoveFailedDocumentsFromKnowledgeBaseUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly writeAccess: KnowledgeBaseWriteAccessService,
+    private readonly writeAccess: KnowledgeBaseAccessService,
     private readonly deleteFailedSources: DeleteFailedKnowledgeBaseSourcesUseCase,
   ) {}
 

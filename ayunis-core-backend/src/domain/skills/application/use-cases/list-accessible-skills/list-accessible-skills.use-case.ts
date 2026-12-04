@@ -10,7 +10,7 @@ import { UnexpectedSkillError } from 'src/domain/skills/application/skills.error
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import type { CollectiveSkill, Skill } from 'src/domain/skills/domain/skill';
 import type { ReadableSkillOwners } from 'src/domain/skills/application/models/skill-owner';
-import { CollectiveSkillAccessService } from 'src/domain/skills/application/services/collective-skill-access.service';
+import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import type { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { SkillsConstants } from 'src/domain/skills/domain/skills.constants';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
@@ -26,7 +26,7 @@ export class ListAccessibleSkillsUseCase {
     private readonly context: ContextService,
     @Inject(forwardRef(() => AssertWorkspaceReadAccessUseCase))
     private readonly workspaceRead: AssertWorkspaceReadAccessUseCase,
-    private readonly collectiveAccess: CollectiveSkillAccessService,
+    private readonly listReadableOwners: ListReadableCollectiveOwnersUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedSkillError)
@@ -69,7 +69,7 @@ export class ListAccessibleSkillsUseCase {
     query: ListAccessibleSkillsQuery,
     userId: UUID,
   ): Promise<Paginated<SkillContext>> {
-    const owners = await this.collectiveAccess.readableOwners();
+    const owners = await this.listReadableOwners.execute();
     const page = this.hasPaging(query)
       ? await this.repository.findPaginatedAccessible(
           userId,

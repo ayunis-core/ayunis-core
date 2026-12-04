@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto';
 import { aUserContext } from 'src/common/context/testing/context.fixtures';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import type { KnowledgeBaseReadAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-read-access.service';
+import type { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import { GetAccessibleKnowledgeBaseContextsUseCase } from './get-accessible-knowledge-base-contexts.use-case';
@@ -39,7 +39,7 @@ describe(GetAccessibleKnowledgeBaseContextsUseCase.name, () => {
     };
     const useCase = new GetAccessibleKnowledgeBaseContextsUseCase(
       repository as unknown as KnowledgeBaseRepository,
-      readAccess as unknown as KnowledgeBaseReadAccessService,
+      readAccess as unknown as KnowledgeBaseAccessService,
       context as unknown as ContextService,
     );
 
@@ -72,7 +72,7 @@ describe(GetAccessibleKnowledgeBaseContextsUseCase.name, () => {
     const principal = aUserContext({ userId: randomUUID(), orgId });
     const useCase = new GetAccessibleKnowledgeBaseContextsUseCase(
       repository as unknown as KnowledgeBaseRepository,
-      { requireRead: jest.fn() } as unknown as KnowledgeBaseReadAccessService,
+      { requireRead: jest.fn() } as unknown as KnowledgeBaseAccessService,
       {
         get: jest.fn((key: keyof typeof principal) => principal[key]),
       } as unknown as ContextService,

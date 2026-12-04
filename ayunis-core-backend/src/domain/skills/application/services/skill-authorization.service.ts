@@ -1,21 +1,24 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
+import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
-import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
-import { AbstractCollectiveSkill } from 'src/domain/skills/domain/collective-skill.entity';
+import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner';
+import { ResourceAccessService } from 'src/domain/ownership/application/services/resource-access.service';
+import {
+  SkillNotFoundError,
+  SkillOwnerChangeNotAllowedError,
+} from 'src/domain/skills/application/skills.errors';
+import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
-import type { Skill } from 'src/domain/skills/domain/skill';
+import type { Skill, TransferableSkill } from 'src/domain/skills/domain/skill';
+import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { AssertWorkspaceExecutionAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-execution-access/assert-workspace-execution-access.use-case';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
-import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
-import { getRequiredUserContext } from 'src/common/context/required-context';
-import { CollectiveSkillAccessService } from 'src/domain/skills/application/services/collective-skill-access.service';
-import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
 import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
+import { GetCollectiveOwnerAccessUseCase } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.use-case';
 
 /**
  * Writing takes the permission of the owner: `manage_skills` for personal
@@ -24,62 +27,56 @@ import { Permission } from 'src/iam/permissions/domain/value-objects/permission.
  * therefore do not gate on `manage_skills` themselves.
  */
 @Injectable()
-export class SkillAuthorizationService {
+export class SkillAuthorizationService extends ResourceAccessService<
+  Skill,
+  TransferableSkill
+> {
   constructor(
     @Inject(forwardRef(() => AssertWorkspaceReadAccessUseCase))
-    private readonly workspaceRead: AssertWorkspaceReadAccessUseCase,
+    workspaceRead: AssertWorkspaceReadAccessUseCase,
     @Inject(forwardRef(() => AssertWorkspaceWriteAccessUseCase))
-    private readonly workspaceWrite: AssertWorkspaceWriteAccessUseCase,
+    workspaceWrite: AssertWorkspaceWriteAccessUseCase,
     @Inject(forwardRef(() => AssertWorkspaceExecutionAccessUseCase))
-    private readonly workspaceExecution: AssertWorkspaceExecutionAccessUseCase,
-    private readonly context: ContextService,
-    private readonly collectiveAccess: CollectiveSkillAccessService,
-    private readonly hasPermission: HasPermissionUseCase,
-  ) {}
-
-  async requireRead(skill: Skill): Promise<void> {
-    const skillId = skill.id;
-    const userId = this.requirePrincipal();
-    if (skill instanceof PersonalSkill) {
-      if (skill.userId !== userId) throw new SkillNotFoundError(skill.id);
-      return;
-    }
-    if (skill instanceof AbstractCollectiveSkill) {
-      return this.collectiveAccess.requireRead(skill);
-    }
-    if (!(skill instanceof WorkspaceSkill)) {
-      throw new SkillNotFoundError(skillId);
-    }
-    await this.authorizeWorkspace(skill, () =>
-      this.workspaceRead.execute({ workspaceId: skill.workspaceId }),
+    workspaceExecution: AssertWorkspaceExecutionAccessUseCase,
+    context: ContextService,
+    getCollectiveOwnerAccess: GetCollectiveOwnerAccessUseCase,
+    hasPermission: HasPermissionUseCase,
+  ) {
+    super(
+      {
+        context,
+        hasPermission,
+        getCollectiveOwnerAccess,
+        workspaceRead,
+        workspaceWrite,
+        workspaceExecution,
+      },
+      {
+        permissions: {
+          manage: Permission.MANAGE_SKILLS,
+          team: Permission.SHARE_SKILLS_WITH_TEAMS,
+          org: Permission.SHARE_SKILLS_WITH_ORG,
+        },
+        notFound: (id) => new SkillNotFoundError(id),
+        ownerChangeNotAllowed: (id) => new SkillOwnerChangeNotAllowedError(id),
+      },
     );
   }
 
-  async requireWrite(skill: Skill): Promise<void> {
-    const skillId = skill.id;
-    const userId = this.requirePrincipal();
+  ownerOf(skill: Skill): ResourceOwnerRef {
     if (skill instanceof PersonalSkill) {
-      if (skill.userId !== userId) throw new SkillNotFoundError(skill.id);
-      await this.requireManageSkills();
-      return;
+      return { type: 'personal', userId: skill.userId };
     }
-    if (skill instanceof AbstractCollectiveSkill) {
-      return this.collectiveAccess.requireWrite(skill);
+    if (skill instanceof WorkspaceSkill) {
+      return { type: 'workspace', workspaceId: skill.workspaceId };
     }
-    if (!(skill instanceof WorkspaceSkill)) {
-      throw new SkillNotFoundError(skillId);
+    if (skill instanceof TeamSkill) {
+      return { type: 'team', teamId: skill.teamId };
     }
-    await this.authorizeWorkspace(skill, () =>
-      this.workspaceWrite.execute({ workspaceId: skill.workspaceId }),
-    );
-  }
-
-  /** Creating for a team or the organization takes the right to manage it. */
-  async requireCreate(skill: Skill): Promise<void> {
-    if (skill instanceof AbstractCollectiveSkill) {
-      return this.collectiveAccess.requireManage(skill);
+    if (skill instanceof OrgSkill) {
+      return { type: 'org', orgId: skill.orgId };
     }
-    return this.requireWrite(skill);
+    throw new SkillNotFoundError((skill as Skill).id);
   }
 
   /**
@@ -87,59 +84,11 @@ export class SkillAuthorizationService {
    * there; every other editor takes `manage_skills`.
    */
   async requireTextImprovement(workspaceId?: UUID): Promise<void> {
-    this.requirePrincipal();
+    const user = getRequiredUserContext(this.deps.context);
     if (workspaceId) {
-      await this.workspaceWrite.execute({ workspaceId });
+      await this.deps.workspaceWrite.execute({ workspaceId });
       return;
     }
-    await this.requireManageSkills();
-  }
-
-  async requireExecution(skill: Skill, threadId: UUID): Promise<void> {
-    const skillId = skill.id;
-    this.requirePrincipal();
-    if (
-      skill instanceof PersonalSkill ||
-      skill instanceof AbstractCollectiveSkill
-    ) {
-      await this.requireRead(skill);
-      return;
-    }
-    if (!(skill instanceof WorkspaceSkill)) {
-      throw new SkillNotFoundError(skillId);
-    }
-    await this.authorizeWorkspace(skill, () =>
-      this.workspaceExecution.execute({
-        workspaceId: skill.workspaceId,
-        threadId,
-      }),
-    );
-  }
-
-  private async requireManageSkills(): Promise<void> {
-    const { orgId, role } = getRequiredUserContext(this.context);
-    const allowed = await this.hasPermission.execute(
-      new HasPermissionQuery(orgId, role, Permission.MANAGE_SKILLS),
-    );
-    if (!allowed) throw new UnauthorizedAccessError();
-  }
-
-  private requirePrincipal(): UUID {
-    const { userId } = getRequiredUserContext(this.context);
-    return userId;
-  }
-
-  private async authorizeWorkspace(
-    skill: WorkspaceSkill,
-    authorize: () => Promise<void>,
-  ): Promise<void> {
-    try {
-      await authorize();
-    } catch (error) {
-      if (error instanceof WorkspaceNotFoundError) {
-        throw new SkillNotFoundError(skill.id);
-      }
-      throw error;
-    }
+    await this.requireManagePermission(user);
   }
 }

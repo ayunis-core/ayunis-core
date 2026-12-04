@@ -3,7 +3,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker';
-import type { CollectiveRecordingAccessService } from 'src/domain/recordings/application/services/collective-recording-access.service';
+import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import type { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';
 import type { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.use-case';
@@ -74,8 +74,8 @@ describe(SearchRecordingsUseCase.name, () => {
     const searchable = new SearchableRecordingsService(
       { findSearchable } as unknown as RecordingRepository,
       {
-        readableOwners: () => Promise.resolve({ orgId, teamIds: [teamId] }),
-      } as unknown as CollectiveRecordingAccessService,
+        execute: () => Promise.resolve({ orgId, teamIds: [teamId] }),
+      } as unknown as ListReadableCollectiveOwnersUseCase,
       {
         execute: () =>
           workspaceReadable

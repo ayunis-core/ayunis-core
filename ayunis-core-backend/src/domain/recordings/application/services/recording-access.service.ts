@@ -1,103 +1,80 @@
 import { Injectable } from '@nestjs/common';
-import type { UUID } from 'crypto';
-import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
-import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
-import { CollectiveRecordingAccessService } from 'src/domain/recordings/application/services/collective-recording-access.service';
+import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner';
+import { ResourceAccessService } from 'src/domain/ownership/application/services/resource-access.service';
+import {
+  RecordingNotFoundError,
+  RecordingOwnerChangeNotAllowedError,
+} from 'src/domain/recordings/application/recordings.errors';
+import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity';
 import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
-import type { Recording } from 'src/domain/recordings/domain/recording';
+import type {
+  Recording,
+  TransferableRecording,
+} from 'src/domain/recordings/domain/recording';
+import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
 import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
+import { AssertWorkspaceExecutionAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-execution-access/assert-workspace-execution-access.use-case';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
-import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
+import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
+import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
+import { GetCollectiveOwnerAccessUseCase } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.use-case';
 
 /**
- * Who may read and manage a recording, decided by its owner. Unreadable
- * recordings are reported as not found; readable but unmanageable team and
- * organization recordings as forbidden. The `manage_recordings` permission
- * every managing route requires is checked by the route itself.
+ * Who may read and manage a recording, decided by its owner. Every managing
+ * route also requires `manage_recordings` itself, so workspace recordings take
+ * it on top of the workspace's write access.
  */
 @Injectable()
-export class RecordingAccessService {
+export class RecordingAccessService extends ResourceAccessService<
+  Recording,
+  TransferableRecording
+> {
   constructor(
-    private readonly context: ContextService,
-    private readonly collectiveAccess: CollectiveRecordingAccessService,
-    private readonly workspaceRead: AssertWorkspaceReadAccessUseCase,
-    private readonly workspaceWrite: AssertWorkspaceWriteAccessUseCase,
-  ) {}
+    context: ContextService,
+    getCollectiveOwnerAccess: GetCollectiveOwnerAccessUseCase,
+    hasPermission: HasPermissionUseCase,
+    workspaceRead: AssertWorkspaceReadAccessUseCase,
+    workspaceWrite: AssertWorkspaceWriteAccessUseCase,
+    workspaceExecution: AssertWorkspaceExecutionAccessUseCase,
+  ) {
+    super(
+      {
+        context,
+        hasPermission,
+        getCollectiveOwnerAccess,
+        workspaceRead,
+        workspaceWrite,
+        workspaceExecution,
+      },
+      {
+        permissions: {
+          manage: Permission.MANAGE_RECORDINGS,
+          team: Permission.MANAGE_TEAM_RECORDINGS,
+          org: Permission.MANAGE_ORG_RECORDINGS,
+        },
+        notFound: (id) => new RecordingNotFoundError(id),
+        ownerChangeNotAllowed: (id) =>
+          new RecordingOwnerChangeNotAllowedError(id),
+        organizationOf: (recording) => recording.orgId,
+      },
+    );
+  }
 
-  async requireRead(recording: Recording): Promise<void> {
-    const userId = this.requireSameOrganization(recording);
+  ownerOf(recording: Recording): ResourceOwnerRef {
     if (recording instanceof PersonalRecording) {
-      this.requirePersonalOwner(recording, userId);
-    } else if (recording instanceof WorkspaceRecording) {
-      await this.hideWorkspaceDenial(recording.id, () =>
-        this.workspaceRead.execute({ workspaceId: recording.workspaceId }),
-      );
-    } else {
-      await this.collectiveAccess.requireRead(recording);
+      return { type: 'personal', userId: recording.userId };
     }
-  }
-
-  async requireWrite(recording: Recording): Promise<void> {
-    const userId = this.requireSameOrganization(recording);
-    if (recording instanceof PersonalRecording) {
-      this.requirePersonalOwner(recording, userId);
-    } else if (recording instanceof WorkspaceRecording) {
-      await this.hideWorkspaceDenial(recording.id, () =>
-        this.workspaceWrite.execute({ workspaceId: recording.workspaceId }),
-      );
-    } else {
-      await this.collectiveAccess.requireWrite(recording);
+    if (recording instanceof WorkspaceRecording) {
+      return { type: 'workspace', workspaceId: recording.workspaceId };
     }
-  }
-
-  /**
-   * For recordings about to be created for, or moved to, their owner: a team
-   * or the organization the user may not manage is forbidden rather than
-   * hidden, and an inaccessible workspace is reported as such.
-   */
-  async requireCreate(recording: Recording): Promise<void> {
-    const userId = this.requireSameOrganization(recording);
-    if (recording instanceof PersonalRecording) {
-      this.requirePersonalOwner(recording, userId);
-    } else if (recording instanceof WorkspaceRecording) {
-      await this.workspaceWrite.execute({
-        workspaceId: recording.workspaceId,
-      });
-    } else {
-      await this.collectiveAccess.requireManage(recording);
+    if (recording instanceof TeamRecording) {
+      return { type: 'team', teamId: recording.teamId };
     }
-  }
-
-  private requireSameOrganization(recording: Recording): UUID {
-    const { userId, orgId } = getRequiredUserContext(this.context);
-    if (recording.orgId !== orgId) {
-      throw new RecordingNotFoundError(recording.id);
+    if (recording instanceof OrgRecording) {
+      return { type: 'org', orgId: recording.orgId };
     }
-    return userId;
-  }
-
-  private requirePersonalOwner(
-    recording: PersonalRecording,
-    userId: UUID,
-  ): void {
-    if (recording.userId !== userId) {
-      throw new RecordingNotFoundError(recording.id);
-    }
-  }
-
-  private async hideWorkspaceDenial(
-    recordingId: UUID,
-    authorize: () => Promise<void>,
-  ): Promise<void> {
-    try {
-      await authorize();
-    } catch (error) {
-      if (error instanceof WorkspaceNotFoundError) {
-        throw new RecordingNotFoundError(recordingId);
-      }
-      throw error;
-    }
+    throw new RecordingNotFoundError((recording as Recording).id);
   }
 }

@@ -6,7 +6,7 @@ import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseReadAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-read-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import { FindAccessibleKnowledgeBaseUseCase } from './find-accessible-knowledge-base.use-case';
@@ -25,7 +25,7 @@ async function setup() {
     providers: [
       FindAccessibleKnowledgeBaseUseCase,
       { provide: KnowledgeBaseRepository, useValue: repository },
-      { provide: KnowledgeBaseReadAccessService, useValue: readAccess },
+      { provide: KnowledgeBaseAccessService, useValue: readAccess },
       { provide: ContextService, useValue: context },
     ],
   }).compile();

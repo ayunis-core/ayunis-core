@@ -8,7 +8,7 @@ import { StartDocumentProcessingCommand } from 'src/domain/sources/application/u
 import { DeleteSourceUseCase } from 'src/domain/sources/application/use-cases/delete-source/delete-source.use-case';
 import { DeleteSourceCommand } from 'src/domain/sources/application/use-cases/delete-source/delete-source.command';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import {
   KnowledgeBaseNotFoundError,
   KnowledgeBaseSourceLimitExceededError,
@@ -22,7 +22,7 @@ export class AddDocumentToKnowledgeBaseUseCase {
   private readonly logger = new Logger(AddDocumentToKnowledgeBaseUseCase.name);
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly access: KnowledgeBaseWriteAccessService,
+    private readonly access: KnowledgeBaseAccessService,
     private readonly processing: StartDocumentProcessingUseCase,
     private readonly deleteSource: DeleteSourceUseCase,
     private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,

@@ -4,11 +4,9 @@ import { SkillRepository } from 'src/domain/skills/application/ports/skill.repos
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import { SkillOwnerChangeService } from 'src/domain/skills/application/services/skill-owner-change.service';
 import {
-  SkillOwnerChangeNotAllowedError,
   SkillNotFoundError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { PreviewSkillOwnerChangeQuery } from './preview-skill-owner-change.query';
 
 export interface SkillOwnerChangePreview {
@@ -36,11 +34,8 @@ export class PreviewSkillOwnerChangeUseCase {
     );
     const skill = await this.repository.findById(query.skillId);
     if (!skill) throw new SkillNotFoundError(query.skillId);
-    await this.authorization.requireWrite(skill);
-    if (skill instanceof WorkspaceSkill) {
-      throw new SkillOwnerChangeNotAllowedError(skill.id);
-    }
-    const plan = await this.ownerChange.plan(skill, query.owner);
+    const movable = await this.authorization.requireMovable(skill);
+    const plan = await this.ownerChange.plan(movable, query.owner);
     return { unlinkedKnowledgeBaseCount: plan.unlinkedKnowledgeBaseIds.length };
   }
 }

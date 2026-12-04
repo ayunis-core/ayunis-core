@@ -4,7 +4,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { UnexpectedKnowledgeBaseError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { AccessibleKnowledgeBasesByIdsRepository } from 'src/domain/knowledge-bases/application/ports/accessible-knowledge-bases-by-ids.repository';
 import type { NonWorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
-import { CollectiveKnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/collective-knowledge-base-access.service';
+import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 
@@ -17,7 +17,7 @@ export class FindAccessibleKnowledgeBasesByIdsUseCase {
   constructor(
     private readonly repository: AccessibleKnowledgeBasesByIdsRepository,
     private readonly contextService: ContextService,
-    private readonly collectiveAccess: CollectiveKnowledgeBaseAccessService,
+    private readonly listReadableOwners: ListReadableCollectiveOwnersUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseError)
@@ -32,7 +32,7 @@ export class FindAccessibleKnowledgeBasesByIdsUseCase {
     if (knowledgeBaseIds.length === 0) return [];
 
     const { userId } = getRequiredUserContext(this.contextService);
-    const owners = await this.collectiveAccess.readableOwners();
+    const owners = await this.listReadableOwners.execute();
 
     const accessibleKnowledgeBases = await this.repository.findAccessibleByIds(
       knowledgeBaseIds,
