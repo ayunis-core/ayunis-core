@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Loader2 } from 'lucide-react';
-import SuperAdminSettingsLayout from '../../super-admin-settings-layout';
+import SuperAdminSettingsLayout from '@/pages/super-admin-settings/super-admin-settings-layout';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Card,
@@ -10,8 +10,8 @@ import {
   CardTitle,
 } from '@ayunis/ui/components/card';
 import { Alert, AlertDescription } from '@ayunis/ui/components/alert';
-import { PII_CATEGORIES } from '@/shared/lib/pii-categories';
-import { useGlobalWhitelistWords } from '../api/useGlobalWhitelistWords';
+import { DISPLAYED_PII_CATEGORIES } from '@/shared/lib/pii-categories';
+import { useGlobalWhitelistWords } from '@/pages/super-admin-settings/anonymization-whitelist/api/useGlobalWhitelistWords';
 import { CategoryWordSection } from './CategoryWordSection';
 
 export default function AnonymizationWhitelistPage() {
@@ -59,7 +59,7 @@ export default function AnonymizationWhitelistPage() {
           <CardDescription>{t('description')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {PII_CATEGORIES.map((category) => (
+          {DISPLAYED_PII_CATEGORIES.map((category) => (
             <CategoryWordSection
               key={category}
               category={category}

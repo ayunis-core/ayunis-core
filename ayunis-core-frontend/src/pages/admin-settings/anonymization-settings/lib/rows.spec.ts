@@ -43,6 +43,18 @@ describe('toEntries', () => {
       { category: PiiCategory.email_address, pattern: null },
     ]);
   });
+
+  it('keeps a saved exception for a category the page no longer shows', () => {
+    const rows = buildRows([
+      { category: PiiCategory.organization, pattern: 'Stadt .*' },
+    ]);
+    rows[PiiCategory.email_address] = { enabled: true, pattern: '' };
+
+    expect(toEntries(rows)).toEqual([
+      { category: PiiCategory.organization, pattern: 'Stadt .*' },
+      { category: PiiCategory.email_address, pattern: null },
+    ]);
+  });
 });
 
 describe('validateRows', () => {
