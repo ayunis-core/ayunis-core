@@ -42,6 +42,7 @@ describe('CollectUsageUseCase', () => {
     return new LanguageModel({
       id: modelId,
       name: 'test-model',
+      aliases: ['test-model'],
       provider: ModelProvider.OPENAI,
       displayName: 'Test Model',
       canStream: true,

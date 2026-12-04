@@ -30,6 +30,7 @@ describe('GetPermittedLanguageModelUseCase', () => {
   const mockLanguageModel = new LanguageModel({
     id: mockCatalogModelId,
     name: 'gpt-4',
+    aliases: ['gpt-4'],
     displayName: 'GPT-4',
     provider: ModelProvider.OPENAI,
     canStream: true,

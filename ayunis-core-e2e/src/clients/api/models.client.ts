@@ -16,6 +16,7 @@ export interface DefaultModel {
 
 interface CreateLanguageCatalogModelInput {
   name: string;
+  aliases?: string[];
   displayName: string;
   provider?: LanguageModelResponseDtoProvider;
   contextWindowSize?: number;
@@ -29,6 +30,7 @@ export async function createLanguageCatalogModel(
   return generatedApi.superAdminLanguageCatalogModelsControllerCreateLanguageModel(
     {
       ...input,
+      aliases: input.aliases ?? [input.name],
       provider: input.provider ?? 'openai',
       contextWindowSize: input.contextWindowSize ?? 128_000,
       canStream: true,
@@ -51,6 +53,7 @@ export async function archiveLanguageCatalogModel(
     model.id,
     {
       name: model.name,
+      aliases: model.aliases,
       displayName: model.displayName,
       provider: model.provider,
       contextWindowSize: model.contextWindowSize,

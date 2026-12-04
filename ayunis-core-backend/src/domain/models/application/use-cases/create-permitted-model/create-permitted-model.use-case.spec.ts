@@ -120,6 +120,7 @@ describe('CreatePermittedModelUseCase', () => {
       const mockModel = new LanguageModel({
         id: mockModelId,
         name: 'gpt-4',
+        aliases: ['gpt-4'],
         displayName: 'gpt-4',
         provider: ModelProvider.OPENAI,
         canStream: true,
@@ -185,6 +186,7 @@ describe('CreatePermittedModelUseCase', () => {
       const mockModel = new LanguageModel({
         id: mockModelId,
         name: 'gpt-4',
+        aliases: ['gpt-4'],
         displayName: 'gpt-4',
         provider: ModelProvider.OPENAI,
         canStream: true,

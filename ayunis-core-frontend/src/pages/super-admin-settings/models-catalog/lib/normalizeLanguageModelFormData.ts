@@ -12,6 +12,7 @@ export function normalizeLanguageModelFormData(
   return {
     ...data,
     contextWindowSize,
+    aliases: data.aliases.map(({ value }) => value.trim()),
     description: data.description?.trim() || undefined,
   };
 }

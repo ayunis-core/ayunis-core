@@ -29,6 +29,7 @@ function permit(
   return new PermittedLanguageModel({
     model: new LanguageModel({
       name,
+      aliases: [name],
       displayName: name,
       provider: ModelProvider.MISTRAL,
       canStream: true,

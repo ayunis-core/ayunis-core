@@ -222,21 +222,21 @@ export class ExecuteOpenAIChatCompletionUseCase {
 
   private async resolveModel(
     orgId: ReturnType<typeof randomUUID>,
-    modelName: string,
+    alias: string,
   ): Promise<LanguageModel> {
     const permitted = await this.getPermittedLanguageModelsUseCase.execute(
       new GetPermittedLanguageModelsQuery(orgId),
     );
-    const match = permitted.find((pm) => pm.model.name === modelName);
+    const match = permitted.find((pm) => pm.model.aliases.includes(alias));
     if (!match) {
       this.logger.debug(
         {
           orgId,
-          requestedModel: modelName,
+          requestedModel: alias,
         },
         'OpenAI-compat model not found',
       );
-      throw new OpenAIModelNotFoundError(modelName);
+      throw new OpenAIModelNotFoundError(alias);
     }
     return match.model;
   }

@@ -635,6 +635,10 @@
         "createImageGenerationTitle": "Create image generation model",
         "editImageGenerationTitle": "Edit image generation model",
         "name": "Name",
+        "aliases": "Aliases",
+        "aliasPlaceholder": "e.g. gpt-4",
+        "addAlias": "Add alias",
+        "removeAlias": "Remove alias",
         "provider": "Provider",
         "providerPlaceholder": "Select a provider",
         "displayName": "Display name",
@@ -666,6 +670,13 @@
         "imageGenerationDisplayNamePlaceholder": "e.g. GPT Image 1"
       },
       "validation": {
+        "aliases": {
+          "isNotEmpty": "Alias is required",
+          "arrayNotEmpty": "Add at least one alias",
+          "arrayUnique": "Each alias may appear only once",
+          "taken": "This alias is already used by another model",
+          "invalid": "Enter valid aliases"
+        },
         "contextWindowSize": {
           "required": "Context window size is required",
           "isInt": "Context window size must be a whole number",

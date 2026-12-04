@@ -26,6 +26,7 @@ const permit = (name: string, anonymousOnly = false) =>
     model: new LanguageModel({
       id: randomUUID(),
       name,
+      aliases: [name],
       provider: ModelProvider.MISTRAL,
       displayName: name,
       canStream: true,

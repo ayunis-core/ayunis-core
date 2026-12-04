@@ -15,6 +15,7 @@ import extractErrorData from '@/shared/api/extract-error-data';
 import { resolveModelErrorToastKey } from '@/pages/super-admin-settings/models-catalog/lib/resolveModelErrorToastKey';
 import type { LanguageModelFormData } from '@/pages/super-admin-settings/models-catalog/model/types';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
+import { setTakenAliasErrors } from '@/pages/super-admin-settings/models-catalog/lib/setTakenAliasErrors';
 export function useCreateLanguageModel(
   form: UseFormReturn<LanguageModelFormData>,
   onSuccess?: () => void,
@@ -48,9 +49,15 @@ export function useCreateLanguageModel(
         },
         onError: (error: unknown) => {
           try {
-            const { code, errors } = extractErrorData(error);
+            const { code, errors, metadata } = extractErrorData(error);
             if (code === 'VALIDATION_ERROR' && errors?.length) {
               setValidationErrors(form, errors, t, 'models.catalog.validation');
+            } else if (code === 'MODEL_ALIAS_ALREADY_EXISTS') {
+              setTakenAliasErrors(
+                form,
+                metadata?.aliases,
+                t('models.catalog.validation.aliases.taken'),
+              );
             } else {
               showError(
                 t(resolveModelErrorToastKey(code, 'models.createError')),

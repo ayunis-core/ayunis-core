@@ -28,7 +28,7 @@ describe('LocalModelsRepository', () => {
   let localModelRepository: jest.Mocked<Repository<ModelRecord>>;
   let mapper: ModelMapper;
   let transactionManager: jest.Mocked<
-    Pick<EntityManager, 'delete' | 'findOne'>
+    Pick<EntityManager, 'delete' | 'find' | 'findOne' | 'query' | 'save'>
   >;
   let withTransaction: jest.Mock;
   let txHost: TransactionHost<TransactionalAdapterTypeOrm>;
@@ -45,7 +45,13 @@ describe('LocalModelsRepository', () => {
     } as unknown as jest.Mocked<Repository<ModelRecord>>;
 
     mapper = new ModelMapper();
-    transactionManager = { delete: jest.fn(), findOne: jest.fn() };
+    transactionManager = {
+      delete: jest.fn(),
+      find: jest.fn().mockResolvedValue([]),
+      findOne: jest.fn(),
+      query: jest.fn(),
+      save: jest.fn(),
+    };
     withTransaction = jest.fn(async (callback: () => Promise<unknown>) =>
       callback(),
     );
@@ -75,6 +81,7 @@ describe('LocalModelsRepository', () => {
     record.isArchived = false;
     record.createdAt = new Date('2025-01-01T00:00:00Z');
     record.updatedAt = new Date('2025-01-02T00:00:00Z');
+    record.aliases = ['gpt-4o'];
     return record;
   };
 
@@ -108,6 +115,7 @@ describe('LocalModelsRepository', () => {
       const model = new LanguageModel({
         id: modelId,
         name: 'gpt-4o',
+        aliases: ['gpt-4o'],
         provider: ModelProvider.OPENAI,
         displayName: 'GPT-4o',
         canStream: true,
@@ -121,7 +129,7 @@ describe('LocalModelsRepository', () => {
         code: '23505',
         constraint: 'IDX_7c11834d93fa8eaf208a48d66a',
       });
-      localModelRepository.save.mockRejectedValue(
+      transactionManager.save.mockRejectedValue(
         new QueryFailedError('UPDATE models', [], driverError),
       );
 
@@ -138,6 +146,7 @@ describe('LocalModelsRepository', () => {
       const model = new LanguageModel({
         id: modelId,
         name: 'gpt-4o',
+        aliases: ['gpt-4o'],
         provider: ModelProvider.OPENAI,
         displayName: 'GPT-4o',
         canStream: true,
@@ -152,7 +161,7 @@ describe('LocalModelsRepository', () => {
         constraint: 'PK_ef9ed7160ea69013636466bf2d5',
       });
       const queryError = new QueryFailedError('UPDATE models', [], driverError);
-      localModelRepository.save.mockRejectedValue(queryError);
+      transactionManager.save.mockRejectedValue(queryError);
 
       await expect(repository.save(model)).rejects.toBe(queryError);
     });

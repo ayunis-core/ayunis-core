@@ -34,6 +34,7 @@ describe(GetEffectiveLanguageModelsUseCase.name, () => {
       model: new LanguageModel({
         id: catalogModelId,
         name,
+        aliases: [name],
         displayName: name,
         provider: ModelProvider.OPENAI,
         canStream: true,
