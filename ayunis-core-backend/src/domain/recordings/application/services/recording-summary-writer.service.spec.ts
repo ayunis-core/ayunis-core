@@ -18,6 +18,18 @@ import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entit
 import type { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { ProviderServerError } from 'src/common/errors/provider.errors';
+import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt';
+import {
+  RECORDING_SUMMARY_INSTRUCTIONS,
+  recordingSummaryInput,
+} from 'src/domain/recordings/application/models/recording-summary-prompt';
+import {
+  formatTurn,
+  toTranscriptTurns,
+} from 'src/domain/transcriptions/domain/transcript-turns';
+import { RecordingModelCaller } from './recording-model-caller.service';
+import { RecordingSpeakerSuggester } from './recording-speaker-suggester.service';
 import type {
   InferenceAdmissionGuard,
   InferencePrincipal,
@@ -39,7 +51,12 @@ describe(RecordingSummaryWriter.name, () => {
     createdByUserId: randomUUID(),
   });
   const segments: TranscriptSegment[] = [
-    { text: 'We adopt the budget.', start: 0, end: 2, speakerId: 'speaker_0' },
+    {
+      text: 'My name is Anna Weber. We adopt the budget.',
+      start: 0,
+      end: 2,
+      speakerId: 'speaker_0',
+    },
     { text: 'Agreed.', start: 2, end: 3, speakerId: 'speaker_1' },
   ];
 
@@ -59,12 +76,19 @@ describe(RecordingSummaryWriter.name, () => {
     });
   }
 
+  interface Reply {
+    text?: string;
+    error?: Error;
+    finishReason?: NonNullable<InferenceResponse['finishReason']>;
+  }
+
   function setup(
     options: {
       contextWindowSize?: number;
       usage?: InferenceResponse['meta'];
       admission?: Error;
-      finishReason?: NonNullable<InferenceResponse['finishReason']>;
+      suggestion?: Reply;
+      summary?: Reply;
     } = {},
   ) {
     const summaryModel = model(options.contextWindowSize);
@@ -81,10 +105,18 @@ describe(RecordingSummaryWriter.name, () => {
     const getInference = {
       execute: async (command: GetInferenceCommand) => {
         inferences.push(command);
+        const reply =
+          command.instructions === RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS
+            ? {
+                text: '{"1": "Anna Weber", "2": null}',
+                ...options.suggestion,
+              }
+            : { text: '## Subject\n\nBudget 2027', ...options.summary };
+        if (reply.error) throw reply.error;
         const response = new InferenceResponse(
-          [new TextMessageContent('## Subject\n\nBudget 2027')],
+          [new TextMessageContent(reply.text)],
           options.usage ?? { inputTokens: 1200, outputTokens: 300 },
-          options.finishReason,
+          reply.finishReason,
         );
         await command.onUsage?.(response.meta);
         // As GetInferenceUseCase: a cut-off reply is billed, then refused
@@ -101,6 +133,11 @@ describe(RecordingSummaryWriter.name, () => {
     const collectUsage = {
       collectCritical: jest.fn().mockResolvedValue(undefined),
     };
+    const modelCaller = new RecordingModelCaller(
+      admission as unknown as InferenceAdmissionGuard,
+      getInference as unknown as GetInferenceUseCase,
+      collectUsage as unknown as CollectUsageAsyncService,
+    );
     const writer = new RecordingSummaryWriter(
       {
         execute: () =>
@@ -115,62 +152,157 @@ describe(RecordingSummaryWriter.name, () => {
         // One token per character keeps the arithmetic visible.
         execute: (command: CountTokensCommand) => command.text.length,
       } as unknown as CountTokensUseCase,
-      admission as unknown as InferenceAdmissionGuard,
-      getInference as unknown as GetInferenceUseCase,
-      collectUsage as unknown as CollectUsageAsyncService,
+      modelCaller,
+      new RecordingSpeakerSuggester(modelCaller),
     );
-    return { writer, summaryModel, admitted, inferences, collectUsage };
+    const callWith = (instructions: string) =>
+      inferences.find((inference) => inference.instructions === instructions);
+    const inputOf = (instructions: string) =>
+      (callWith(instructions)?.messages[0].content[0] as TextMessageContent)
+        .text;
+    return {
+      writer,
+      summaryModel,
+      admitted,
+      inferences,
+      collectUsage,
+      callWith,
+      inputOf,
+    };
   }
 
-  it('bills the summary of the speaker-labelled transcript to the given user, with the summary model', async () => {
-    const { writer, summaryModel, admitted, inferences, collectUsage } =
-      setup();
+  const write = (writer: RecordingSummaryWriter) =>
+    writer.write(recording, audioSourceId, billedUserId);
 
-    const generated = await writer.write(
-      recording,
-      audioSourceId,
-      billedUserId,
-    );
+  it('bills the speaker suggestion and the summary of the speaker-labelled transcript to the given user, with the summary model', async () => {
+    const { writer, summaryModel, admitted, collectUsage, inputOf } = setup();
 
-    expect(admitted).toEqual([{ userId: billedUserId, orgId }]);
-    expect(collectUsage.collectCritical).toHaveBeenCalledWith(
-      summaryModel,
-      1200,
-      300,
-    );
-    expect(generated).toMatchObject({
+    const { summary } = await write(writer);
+
+    expect(admitted).toEqual([
+      { userId: billedUserId, orgId },
+      { userId: billedUserId, orgId },
+    ]);
+    expect(collectUsage.collectCritical.mock.calls).toEqual([
+      [summaryModel, 1200, 300],
+      [summaryModel, 1200, 300],
+    ]);
+    expect(summary).toMatchObject({
       content: '## Subject\n\nBudget 2027',
       modelId: summaryModel.id,
       modelName: 'Mistral Large (Mistral)',
     });
-    const [inference] = inferences;
-    const input = (inference.messages[0].content[0] as TextMessageContent).text;
-    expect(input).toContain('Recording: Council meeting');
-    expect(input).toContain('Speaker 1: We adopt the budget.');
-    expect(input).toContain('Speaker 2: Agreed.');
+    for (const instructions of [
+      RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,
+      RECORDING_SUMMARY_INSTRUCTIONS,
+    ]) {
+      const input = inputOf(instructions);
+      expect(input).toContain('Recording: Council meeting');
+      expect(input).toContain(
+        'Speaker 1: My name is Anna Weber. We adopt the budget.',
+      );
+      expect(input).toContain('Speaker 2: Agreed.');
+    }
   });
 
   it('asks for minutes in the language of the transcript that refer to speakers by token, so their names can be shown', async () => {
-    const { writer, inferences } = setup();
+    const { writer, callWith } = setup();
 
-    await writer.write(recording, audioSourceId, billedUserId);
+    await write(writer);
 
-    expect(inferences[0].instructions).toContain(
+    const instructions = callWith(RECORDING_SUMMARY_INSTRUCTIONS)?.instructions;
+    expect(instructions).toContain(
       'Write the minutes in the language of the transcript',
     );
-    expect(inferences[0].instructions).toContain(
-      'write the speaker token {{speaker:N}}',
+    expect(instructions).toContain('write the speaker token {{speaker:N}}');
+  });
+
+  it('suggests the names the transcript states, and writes the summary knowing them so Participants does not repeat them', async () => {
+    const { writer, inputOf } = setup();
+
+    const { suggestedSpeakers } = await write(writer);
+
+    expect(suggestedSpeakers).toEqual([
+      { number: 1, label: 'speaker_0', name: 'Anna Weber', suggested: true },
+    ]);
+    expect(inputOf(RECORDING_SUMMARY_INSTRUCTIONS)).toContain(
+      'Named speakers:\nSpeaker 1: Anna Weber\n\nTranscript:',
     );
   });
 
-  it('refuses a transcript beyond the context window before the paid call', async () => {
+  it('takes the names from a reply in a code fence, with their whitespace collapsed', async () => {
+    const { writer } = setup({
+      suggestion: {
+        text: '```json\n{"1": null, "2": "  Herr \\n Müller "}\n```',
+      },
+    });
+
+    const { suggestedSpeakers } = await write(writer);
+
+    expect(suggestedSpeakers).toEqual([
+      { number: 2, label: 'speaker_1', name: 'Herr Müller', suggested: true },
+    ]);
+  });
+
+  it.each([
+    ['a reply that is not JSON', { text: 'Speaker 1 is Anna Weber.' }],
+    ['a JSON array', { text: '["Anna Weber"]' }],
+    ['an unknown speaker number', { text: '{"3": "Anna Weber"}' }],
+    ['an empty name', { text: '{"1": "  "}' }],
+    [
+      'a name longer than a person may type',
+      { text: `{"1": "${'A'.repeat(101)}"}` },
+    ],
+    ['a reply cut off at the token limit', { finishReason: 'length' as const }],
+    [
+      'a failed call',
+      { error: new ProviderServerError({ provider: 'mistral' }) },
+    ],
+  ])(
+    'writes the summary without suggestions after %s',
+    async (_case, suggestion: Reply) => {
+      const { writer, inputOf } = setup({ suggestion });
+
+      const { summary, suggestedSpeakers } = await write(writer);
+
+      expect(suggestedSpeakers).toEqual([]);
+      expect(summary.content).toBe('## Subject\n\nBudget 2027');
+      expect(inputOf(RECORDING_SUMMARY_INSTRUCTIONS)).not.toContain(
+        'Named speakers',
+      );
+    },
+  );
+
+  it('writes the summary without suggestions when the named speakers would not fit, instead of refusing it after the paid suggestion call', async () => {
+    const transcriptInput = recordingSummaryInput(
+      recording.name,
+      toTranscriptTurns(segments).map(formatTurn),
+    );
+    const instructionTokens = Math.max(
+      RECORDING_SUMMARY_INSTRUCTIONS.length,
+      RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS.length,
+    );
+    const { writer, inferences, inputOf } = setup({
+      contextWindowSize:
+        instructionTokens + transcriptInput.length + SUMMARY_OUTPUT_TOKENS + 5,
+    });
+
+    const { summary, suggestedSpeakers } = await write(writer);
+
+    expect(inferences).toHaveLength(2);
+    expect(suggestedSpeakers).toEqual([]);
+    expect(summary.content).toBe('## Subject\n\nBudget 2027');
+    expect(inputOf(RECORDING_SUMMARY_INSTRUCTIONS)).toBe(transcriptInput);
+  });
+
+  it('refuses a transcript beyond the context window before either paid call', async () => {
     const { writer, admitted, inferences } = setup({
       contextWindowSize: SUMMARY_OUTPUT_TOKENS + 100,
     });
 
-    await expect(
-      writer.write(recording, audioSourceId, billedUserId),
-    ).rejects.toBeInstanceOf(RecordingTranscriptTooLongError);
+    await expect(write(writer)).rejects.toBeInstanceOf(
+      RecordingTranscriptTooLongError,
+    );
     expect(admitted).toEqual([]);
     expect(inferences).toEqual([]);
   });
@@ -180,29 +312,29 @@ describe(RecordingSummaryWriter.name, () => {
       admission: new CreditBudgetExceededError(),
     });
 
-    await expect(
-      writer.write(recording, audioSourceId, billedUserId),
-    ).rejects.toBeInstanceOf(CreditBudgetExceededError);
+    await expect(write(writer)).rejects.toBeInstanceOf(
+      CreditBudgetExceededError,
+    );
     expect(inferences).toEqual([]);
   });
 
   it('fails a summary cut off at the token limit as too long, so the billed call is not retried and billed again', async () => {
     const { writer, inferences, collectUsage } = setup({
-      finishReason: 'length',
+      summary: { finishReason: 'length' },
     });
 
-    await expect(
-      writer.write(recording, audioSourceId, billedUserId),
-    ).rejects.toBeInstanceOf(RecordingTranscriptTooLongError);
-    expect(inferences).toHaveLength(1);
-    expect(collectUsage.collectCritical).toHaveBeenCalledTimes(1);
+    await expect(write(writer)).rejects.toBeInstanceOf(
+      RecordingTranscriptTooLongError,
+    );
+    expect(inferences).toHaveLength(2);
+    expect(collectUsage.collectCritical).toHaveBeenCalledTimes(2);
   });
 
-  it('hands out no summary of a paid call that reported no usage', async () => {
+  it('hands out neither suggestions nor a summary of paid calls that reported no usage', async () => {
     const { writer } = setup({ usage: {} });
 
-    await expect(
-      writer.write(recording, audioSourceId, billedUserId),
-    ).rejects.toBeInstanceOf(RecordingSummaryGenerationFailedError);
+    await expect(write(writer)).rejects.toBeInstanceOf(
+      RecordingSummaryGenerationFailedError,
+    );
   });
 });

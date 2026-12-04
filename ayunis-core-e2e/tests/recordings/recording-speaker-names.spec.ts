@@ -18,11 +18,12 @@ import { createRecordingAccessFixture } from '../../src/factories/recording-acce
 import { test, expect } from '../../src/fixtures/test';
 
 // The transcription contract server answers with speaker_0 (Speaker 1) and
-// speaker_1 (Speaker 2).
+// speaker_1 (Speaker 2), neither of whom introduces themselves, so the mock
+// model suggests no names.
 function speakers(first: string | null, second: string | null) {
   return [
-    { number: 1, label: 'speaker_0', name: first },
-    { number: 2, label: 'speaker_1', name: second },
+    { number: 1, label: 'speaker_0', name: first, suggested: false },
+    { number: 2, label: 'speaker_1', name: second, suggested: false },
   ];
 }
 

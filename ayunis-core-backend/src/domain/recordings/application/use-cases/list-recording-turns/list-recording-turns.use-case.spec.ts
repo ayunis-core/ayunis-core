@@ -37,7 +37,9 @@ describe(ListRecordingTurnsUseCase.name, () => {
     };
     const names = {
       findByRecordingId: () =>
-        Promise.resolve(new Map([['speaker_7', 'Daniel Benner']])),
+        Promise.resolve(
+          new Map([['speaker_7', { name: 'Daniel Benner', suggested: false }]]),
+        ),
     } as unknown as RecordingSpeakerNameRepository;
     const useCase = new ListRecordingTurnsUseCase(
       { find } as unknown as SearchableRecordingsService,

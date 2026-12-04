@@ -1,6 +1,14 @@
+jest.mock('@nestjs-cls/transactional', () => ({
+  Transactional:
+    () =>
+    (_target: unknown, _propertyName: string, descriptor: PropertyDescriptor) =>
+      descriptor,
+}));
+
 import { randomUUID, type UUID } from 'crypto';
 import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
 import type {
   GeneratedRecordingSummary,
   RecordingSummaryRepository,
@@ -39,6 +47,14 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     modelName: 'Mistral Large (Mistral)',
     generatedAt: new Date(),
   };
+  const suggestedSpeakers = [
+    {
+      number: 1,
+      label: 'speaker_0',
+      name: 'Anna Weber',
+      suggested: true as const,
+    },
+  ];
 
   function setup(
     options: {
@@ -73,7 +89,18 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
           ),
         ),
     };
-    const writer = { write: jest.fn().mockResolvedValue(generated) };
+    const writer = {
+      write: jest
+        .fn()
+        .mockResolvedValue({ summary: generated, suggestedSpeakers }),
+    };
+    const suggestions = new Map<string, string>();
+    const speakerNames = {
+      suggestNames: (_recordingId: UUID, names: Map<string, string>) => {
+        names.forEach((name, label) => suggestions.set(label, name));
+        return Promise.resolve();
+      },
+    };
     const indexed: IndexTranscriptSummaryCommand[] = [];
     const index = {
       execute: (command: IndexTranscriptSummaryCommand) => {
@@ -84,10 +111,11 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     const useCase = new GenerateRecordingSummaryUseCase(
       recordings as unknown as RecordingRepository,
       summaries as unknown as RecordingSummaryRepository,
+      speakerNames as unknown as RecordingSpeakerNameRepository,
       writer as unknown as RecordingSummaryWriter,
       index as unknown as IndexTranscriptSummaryUseCase,
     );
-    return { useCase, summaries, writer, indexed };
+    return { useCase, summaries, writer, indexed, suggestions };
   }
 
   const command = new GenerateRecordingSummaryCommand(
@@ -96,8 +124,8 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     uploaderId,
   );
 
-  it("bills the run to its user, stores the summary and indexes it with the recording's transcript", async () => {
-    const { useCase, summaries, writer, indexed } = setup();
+  it("bills the run to its user, stores the summary with its suggested speaker names and indexes it with the recording's transcript", async () => {
+    const { useCase, summaries, writer, indexed, suggestions } = setup();
 
     await useCase.execute(command);
 
@@ -111,31 +139,36 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       runId,
       generated,
     );
+    expect(suggestions).toEqual(new Map([['speaker_0', 'Anna Weber']]));
     expect(indexed).toEqual([
       { sourceId: audio.sourceId, orgId, summary: generated.content },
     ]);
     expect(summaries.markReady).toHaveBeenCalledWith(recording.id, runId);
   });
 
-  it('indexes a summary an earlier attempt stored without generating and billing it again', async () => {
-    const { useCase, writer, indexed, summaries } = setup({
+  it('indexes a summary an earlier attempt stored without generating and billing it again or suggesting names again', async () => {
+    const { useCase, writer, indexed, summaries, suggestions } = setup({
       storedContent: '## Thema\n\nFrüher erzeugt',
     });
 
     await useCase.execute(command);
 
     expect(writer.write).not.toHaveBeenCalled();
+    expect(suggestions.size).toBe(0);
     expect(indexed.map(({ summary }) => summary)).toEqual([
       '## Thema\n\nFrüher erzeugt',
     ]);
     expect(summaries.markReady).toHaveBeenCalled();
   });
 
-  it('indexes nothing when the recording was deleted while its summary was generated', async () => {
-    const { useCase, indexed, summaries } = setup({ contentSaved: false });
+  it('indexes nothing and suggests no names when the run was superseded or its recording deleted while its summary was generated', async () => {
+    const { useCase, indexed, summaries, suggestions } = setup({
+      contentSaved: false,
+    });
 
     await useCase.execute(command);
 
+    expect(suggestions.size).toBe(0);
     expect(indexed).toEqual([]);
     expect(summaries.markReady).not.toHaveBeenCalled();
   });

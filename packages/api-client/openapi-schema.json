@@ -27002,7 +27002,7 @@
             }
           },
           "speakers": {
-            "description": "Every labelled speaker of the turns, by number, with the name a manager gave it",
+            "description": "Every labelled speaker of the turns, by number, with its name, if any",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RecordingSpeakerDto"
@@ -27047,7 +27047,7 @@
             "example": "## Thema\n\nHaushalt 2027"
           },
           "speakers": {
-            "description": "Every labelled speaker of the transcript, by number, with the name a manager gave it",
+            "description": "Every labelled speaker of the transcript, by number, with its name, if any",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RecordingSpeakerDto"
@@ -30522,11 +30522,16 @@
           "name": {
             "type": "string",
             "nullable": true,
-            "description": "The name a manager gave the speaker; null shows \"Speaker N\"",
+            "description": "The name a manager gave the speaker or the AI suggested for it; null shows \"Speaker N\"",
             "example": "Daniel Benner"
+          },
+          "suggested": {
+            "type": "boolean",
+            "description": "Whether the name is the AI's suggestion from the transcript that no person has saved yet; false for a name a person saved and for an unnamed speaker",
+            "example": false
           }
         },
-        "required": ["number", "label", "name"]
+        "required": ["number", "label", "name", "suggested"]
       },
       "RecordingSpeakersResponseDto": {
         "type": "object",

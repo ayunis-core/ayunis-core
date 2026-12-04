@@ -35,7 +35,7 @@ export class RecordingTranscriptResponseDto {
   @ApiProperty({
     type: [RecordingSpeakerDto],
     description:
-      'Every labelled speaker of the turns, by number, with the name a manager gave it',
+      'Every labelled speaker of the turns, by number, with its name, if any',
   })
   speakers: RecordingSpeakerDto[];
 }

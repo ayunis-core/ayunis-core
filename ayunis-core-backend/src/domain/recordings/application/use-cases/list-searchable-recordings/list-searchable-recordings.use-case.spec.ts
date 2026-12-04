@@ -1,6 +1,9 @@
 import { randomUUID, type UUID } from 'crypto';
 import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search';
-import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker';
+import type {
+  RecordingSpeaker,
+  SpeakerName,
+} from 'src/domain/recordings/application/models/recording-speaker';
 import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
 import type { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import type { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';
@@ -53,13 +56,21 @@ describe(ListSearchableRecordingsUseCase.name, () => {
               )
               .map(({ recording, names }) => [
                 recording.id,
-                new Map(Object.entries(names ?? {})),
+                new Map(
+                  Object.entries(names ?? {}).map(([label, name]) => [
+                    label,
+                    { name, suggested: false },
+                  ]),
+                ),
               ]),
           ),
         ),
     } as unknown as RecordingSpeakerNameRepository;
     const speakers = {
-      speakersOfAudio: (audioSourceId: UUID, names: Map<string, string>) => {
+      speakersOfAudio: (
+        audioSourceId: UUID,
+        names: Map<string, SpeakerName>,
+      ) => {
         transcriptsRead.push(audioSourceId);
         const found = meetings.find(
           ({ recording }) => recording.audioSourceId === audioSourceId,
@@ -68,7 +79,8 @@ describe(ListSearchableRecordingsUseCase.name, () => {
           (found?.speakers ?? []).map((label, index): RecordingSpeaker => ({
             number: index + 1,
             label,
-            name: names.get(label) ?? null,
+            name: names.get(label)?.name ?? null,
+            suggested: false,
           })),
         );
       },

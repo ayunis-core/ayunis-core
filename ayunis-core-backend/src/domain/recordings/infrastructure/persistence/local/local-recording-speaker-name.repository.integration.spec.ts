@@ -4,6 +4,7 @@ import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/Postgres
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { AddRecordingSpeakerNames1796160367714 } from 'src/db/migrations/1796160367714-AddRecordingSpeakerNames';
+import { AddSuggestedToRecordingSpeakerNames1796382813513 } from 'src/db/migrations/1796382813513-AddSuggestedToRecordingSpeakerNames';
 import { LocalRecordingSpeakerNameRepository } from './local-recording-speaker-name.repository';
 import { RecordingSpeakerNameRecord } from './schema/recording-speaker-name.record';
 
@@ -20,8 +21,12 @@ const speakerNameSchema = new EntitySchema<RecordingSpeakerNameRecord>({
     recordingId: { type: String },
     label: { type: String },
     name: { type: String },
+    suggested: { type: Boolean },
   },
 });
+
+const named = (name: string) => ({ name, suggested: false });
+const suggested = (name: string) => ({ name, suggested: true });
 
 describe('Recording speaker name persistence', () => {
   let db: DataSource;
@@ -30,6 +35,7 @@ describe('Recording speaker name persistence', () => {
   let schema: string;
   let recordingId: UUID;
   let otherRecordingId: UUID;
+  const namedBeforeSuggestionsId = randomUUID();
 
   beforeAll(async () => {
     schema = `ayc2235_${randomUUID().replaceAll('-', '')}`;
@@ -47,6 +53,14 @@ describe('Recording speaker name persistence', () => {
     await setup.query(`SET search_path TO "${schema}"`);
     await setup.query(`CREATE TABLE "recordings" ("id" varchar PRIMARY KEY)`);
     await new AddRecordingSpeakerNames1796160367714().up(setup);
+    await setup.query(`INSERT INTO "recordings" ("id") VALUES ($1)`, [
+      namedBeforeSuggestionsId,
+    ]);
+    await setup.query(
+      `INSERT INTO "recording_speaker_names" ("id", "recordingId", "label", "name") VALUES ($1, $2, 'speaker_0', 'Daniel')`,
+      [randomUUID(), namedBeforeSuggestionsId],
+    );
+    await new AddSuggestedToRecordingSpeakerNames1796382813513().up(setup);
     await setup.query('SET search_path TO public');
     await setup.release();
   }, 30_000);
@@ -80,7 +94,8 @@ describe('Recording speaker name persistence', () => {
 
   async function countRows(): Promise<number> {
     const [{ count }] = (await runner.query(
-      `SELECT count(*)::int AS count FROM "recording_speaker_names"`,
+      `SELECT count(*)::int AS count FROM "recording_speaker_names" WHERE "recordingId" IN ($1, $2)`,
+      [recordingId, otherRecordingId],
     )) as { count: number }[];
     return count;
   }
@@ -90,7 +105,7 @@ describe('Recording speaker name persistence', () => {
     await repository.setName(recordingId, 'speaker_0', 'Daniel Benner');
 
     expect(await repository.findByRecordingId(recordingId)).toEqual(
-      new Map([['speaker_0', 'Daniel Benner']]),
+      new Map([['speaker_0', named('Daniel Benner')]]),
     );
     expect(await countRows()).toBe(1);
   });
@@ -101,7 +116,7 @@ describe('Recording speaker name persistence', () => {
     await repository.clearName(otherRecordingId, 'speaker_0');
 
     expect(await repository.findByRecordingId(recordingId)).toEqual(
-      new Map([['speaker_0', 'Daniel']]),
+      new Map([['speaker_0', named('Daniel')]]),
     );
     expect(await repository.findByRecordingId(otherRecordingId)).toEqual(
       new Map(),
@@ -114,15 +129,15 @@ describe('Recording speaker name persistence', () => {
     await repository.clearName(recordingId, 'speaker_0');
 
     expect(await repository.findByRecordingId(recordingId)).toEqual(
-      new Map([['speaker_1', 'Daniel']]),
+      new Map([['speaker_1', named('Daniel')]]),
     );
 
     await repository.setName(recordingId, 'speaker_0', 'Anna');
 
     expect(await repository.findByRecordingId(recordingId)).toEqual(
       new Map([
-        ['speaker_0', 'Anna'],
-        ['speaker_1', 'Daniel'],
+        ['speaker_0', named('Anna')],
+        ['speaker_1', named('Daniel')],
       ]),
     );
   });
@@ -139,15 +154,15 @@ describe('Recording speaker name persistence', () => {
         [
           recordingId,
           new Map([
-            ['speaker_0', 'Daniel'],
-            ['speaker_1', 'Anna'],
+            ['speaker_0', named('Daniel')],
+            ['speaker_1', named('Anna')],
           ]),
         ],
-        [otherRecordingId, new Map([['speaker_0', 'Bernd']])],
+        [otherRecordingId, new Map([['speaker_0', named('Bernd')]])],
       ]),
     );
     expect(await repository.findByRecordingIds([otherRecordingId])).toEqual(
-      new Map([[otherRecordingId, new Map([['speaker_0', 'Bernd']])]]),
+      new Map([[otherRecordingId, new Map([['speaker_0', named('Bernd')]])]]),
     );
   });
 
@@ -161,5 +176,63 @@ describe('Recording speaker name persistence', () => {
 
     expect(await repository.findByRecordingId(recordingId)).toEqual(new Map());
     expect(await countRows()).toBe(1);
+  });
+
+  it("stores suggestions only for speakers without a name, never replacing a person's", async () => {
+    await repository.setName(recordingId, 'speaker_0', 'Daniel');
+
+    await repository.suggestNames(
+      recordingId,
+      new Map([
+        ['speaker_0', 'Anna Weber'],
+        ['speaker_1', 'Herr Müller'],
+      ]),
+    );
+
+    expect(await repository.findByRecordingId(recordingId)).toEqual(
+      new Map([
+        ['speaker_0', named('Daniel')],
+        ['speaker_1', suggested('Herr Müller')],
+      ]),
+    );
+    expect(await countRows()).toBe(2);
+  });
+
+  it("makes a suggested name a person's when it is saved, even unchanged", async () => {
+    await repository.suggestNames(
+      recordingId,
+      new Map([
+        ['speaker_0', 'Anna Weber'],
+        ['speaker_1', 'Herr Müller'],
+      ]),
+    );
+
+    await repository.setName(recordingId, 'speaker_0', 'Anna Weber');
+
+    expect(await repository.findByRecordingId(recordingId)).toEqual(
+      new Map([
+        ['speaker_0', named('Anna Weber')],
+        ['speaker_1', suggested('Herr Müller')],
+      ]),
+    );
+    expect(
+      await repository.findByRecordingIds([recordingId, otherRecordingId]),
+    ).toEqual(
+      new Map([
+        [
+          recordingId,
+          new Map([
+            ['speaker_0', named('Anna Weber')],
+            ['speaker_1', suggested('Herr Müller')],
+          ]),
+        ],
+      ]),
+    );
+  });
+
+  it("reads names stored before suggestions existed as a person's", async () => {
+    expect(
+      await repository.findByRecordingId(namedBeforeSuggestionsId),
+    ).toEqual(new Map([['speaker_0', named('Daniel')]]));
   });
 });

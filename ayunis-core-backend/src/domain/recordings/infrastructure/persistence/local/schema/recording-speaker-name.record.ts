@@ -23,4 +23,8 @@ export class RecordingSpeakerNameRecord extends BaseRecord {
 
   @Column({ type: 'varchar' })
   name: string;
+
+  /** Suggested by the AI and not saved by a person since. */
+  @Column({ type: 'boolean', default: false })
+  suggested: boolean;
 }

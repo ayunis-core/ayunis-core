@@ -18,8 +18,13 @@ describe('recordingSummaryDocumentHtml', () => {
       'Bauausschuss',
       '## Teilnehmende\n\n- {{speaker:1}} (Vorsitz)\n- {{speaker:2}}',
       [
-        { number: 1, label: 'speaker_0', name: 'Weber <img src=x>' },
-        { number: 2, label: 'speaker_1', name: null },
+        {
+          number: 1,
+          label: 'speaker_0',
+          name: 'Weber <img src=x>',
+          suggested: false,
+        },
+        { number: 2, label: 'speaker_1', name: null, suggested: false },
       ],
     );
 

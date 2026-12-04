@@ -9,6 +9,9 @@ const speech = { requests: [], hold: false, releases: [] };
 // Recordings whose file name carries this marker are answered only once a
 // test releases them, so it can act while the transcription is running.
 const HELD_TRANSCRIPTION_MARKER = "transcription-hold";
+// In recordings whose file name carries this marker, the first speaker
+// introduces themselves, so the mock model suggests their name.
+const SPEAKER_INTRODUCTION_MARKER = "speaker-introduction";
 const transcriptions = { requests: [], held: new Map() };
 
 const server = createServer(async (request, response) => {
@@ -204,8 +207,11 @@ async function transcribe(request, response) {
     transcriptions.held.delete(fileName);
     if (response.destroyed) return;
   }
+  const welcome = fileName.includes(SPEAKER_INTRODUCTION_MARKER)
+    ? "Willkommen, mein Name ist Anna Weber."
+    : "Willkommen zur Sitzung des Gemeinderats.";
   const segments = [
-    ["speaker_0", 0.2, 1.4, "Willkommen zur Sitzung des Gemeinderats."],
+    ["speaker_0", 0.2, 1.4, welcome],
     ["speaker_1", 1.6, 2.8, "Danke, wir beginnen mit dem Haushalt."],
     ["speaker_0", 3.0, 3.9, "Der Haushalt ist beschlossen."],
   ].map(([speakerId, start, end, text]) => ({

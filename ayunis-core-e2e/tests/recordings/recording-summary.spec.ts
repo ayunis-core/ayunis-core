@@ -114,7 +114,8 @@ test('a summary is written by the org default model, or by the configured summar
     );
     await page.getByTestId('recording-tab-transcript').click();
     await expect(page.getByTestId('recording-transcript-turn')).toHaveCount(3);
-    expect(await findUsageModelIds(uploader.id)).toEqual([modelId]);
+    // One call suggests speaker names, the other writes the summary.
+    expect(await findUsageModelIds(uploader.id)).toEqual([modelId, modelId]);
     // The summary is searchable next to the transcript, told apart from it.
     const rows = await findRecordingAudioRows(recordingId);
     expect(rows?.summaryIndexEntries).toBeGreaterThan(0);
@@ -147,6 +148,8 @@ test('a summary is written by the org default model, or by the configured summar
     );
     expect(await findUsageModelIds(uploader.id)).toEqual([
       modelId,
+      modelId,
+      candidate.modelId,
       candidate.modelId,
     ]);
   } finally {
@@ -249,7 +252,10 @@ test('with the org budget used up the summary fails and the transcript stays; re
       manager.page.getByTestId('recording-summary-content'),
     ).toContainText(`${defaultModel.provider}::${defaultModel.name}`);
 
-    expect(await findUsageModelIds(admin.id)).toEqual([defaultModel.modelId]);
+    expect(await findUsageModelIds(admin.id)).toEqual([
+      defaultModel.modelId,
+      defaultModel.modelId,
+    ]);
     expect(await findUsageModelIds(member.id)).toEqual([]);
   } finally {
     await Promise.all(contexts.map(({ context }) => context.close()));
@@ -284,10 +290,11 @@ test('deleting a recording while its summary is written leaves no summary and no
       (await requestRecordingDeletion(uploader.api, recording.id)).status(),
     ).toBe(204);
 
-    // The model call still returns and is billed; nothing is written after it.
+    // The model calls (speaker names, then the held summary) still return
+    // and are billed; nothing is written after them.
     await expect
       .poll(() => findUsageModelIds(uploader.id), { timeout: 30_000 })
-      .toEqual([uploader.defaultModel.modelId]);
+      .toEqual([uploader.defaultModel.modelId, uploader.defaultModel.modelId]);
     expect(await countRecordingSummaryRows(recording.id, audioSourceId!)).toBe(
       0,
     );

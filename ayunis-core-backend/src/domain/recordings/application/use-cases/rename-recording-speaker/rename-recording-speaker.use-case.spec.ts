@@ -7,6 +7,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { randomUUID } from 'crypto';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
+import type { SpeakerName } from 'src/domain/recordings/application/models/recording-speaker';
 import {
   RecordingNotFoundError,
   RecordingSpeakerNotFoundError,
@@ -34,10 +35,10 @@ describe(RenameRecordingSpeakerUseCase.name, () => {
 
   function setup({
     access = () => Promise.resolve(),
-    names = new Map<string, string>(),
+    names = new Map<string, SpeakerName>(),
   }: {
     access?: () => Promise<void>;
-    names?: Map<string, string>;
+    names?: Map<string, SpeakerName>;
   } = {}) {
     const stored = new Map(names);
     const recordings = {
@@ -49,9 +50,10 @@ describe(RenameRecordingSpeakerUseCase.name, () => {
       findByRecordingId: () => Promise.resolve(new Map(stored)),
       findByRecordingIds: () => Promise.reject(new Error('not used')),
       setName: (_recordingId: string, label: string, name: string) => {
-        stored.set(label, name);
+        stored.set(label, { name, suggested: false });
         return Promise.resolve();
       },
+      suggestNames: () => Promise.reject(new Error('not used')),
       clearName: (_recordingId: string, label: string) => {
         stored.delete(label);
         return Promise.resolve();
@@ -73,7 +75,9 @@ describe(RenameRecordingSpeakerUseCase.name, () => {
 
   it('names the speaker and returns every speaker by number with its name', async () => {
     const { useCase, stored } = setup({
-      names: new Map([['speaker_1', 'Anna Schmidt']]),
+      names: new Map([
+        ['speaker_1', { name: 'Anna Schmidt', suggested: true }],
+      ]),
     });
 
     const speakers = await useCase.execute(
@@ -81,15 +85,43 @@ describe(RenameRecordingSpeakerUseCase.name, () => {
     );
 
     expect(speakers).toEqual([
-      { number: 1, label: 'speaker_1', name: 'Anna Schmidt' },
-      { number: 2, label: 'speaker_0', name: 'Daniel' },
+      { number: 1, label: 'speaker_1', name: 'Anna Schmidt', suggested: true },
+      { number: 2, label: 'speaker_0', name: 'Daniel', suggested: false },
     ]);
-    expect(stored.get('speaker_0')).toBe('Daniel');
+    expect(stored.get('speaker_0')).toEqual({
+      name: 'Daniel',
+      suggested: false,
+    });
+  });
+
+  it("makes a suggested name a person's name when it is saved unchanged", async () => {
+    const { useCase, stored } = setup({
+      names: new Map([['speaker_0', { name: 'Anna Weber', suggested: true }]]),
+    });
+
+    const speakers = await useCase.execute(
+      new RenameRecordingSpeakerCommand(
+        recording.id,
+        'speaker_0',
+        'Anna Weber',
+      ),
+    );
+
+    expect(speakers).toContainEqual({
+      number: 2,
+      label: 'speaker_0',
+      name: 'Anna Weber',
+      suggested: false,
+    });
+    expect(stored.get('speaker_0')).toEqual({
+      name: 'Anna Weber',
+      suggested: false,
+    });
   });
 
   it('clears the name so the speaker is unnamed again', async () => {
     const { useCase, stored } = setup({
-      names: new Map([['speaker_0', 'Daniel']]),
+      names: new Map([['speaker_0', { name: 'Daniel', suggested: true }]]),
     });
 
     const speakers = await useCase.execute(
@@ -100,6 +132,7 @@ describe(RenameRecordingSpeakerUseCase.name, () => {
       number: 2,
       label: 'speaker_0',
       name: null,
+      suggested: false,
     });
     expect(stored.has('speaker_0')).toBe(false);
   });
