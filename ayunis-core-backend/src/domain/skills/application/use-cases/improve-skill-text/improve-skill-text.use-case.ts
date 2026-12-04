@@ -8,6 +8,10 @@ import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { IncrementTrialMessagesCommand } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.command';
 import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
@@ -25,6 +29,7 @@ import { buildImproveSkillTextPrompt } from './improve-skill-text.prompt';
 import { normalizeSkillText } from 'src/domain/skills/application/util/normalize-skill-text.helper';
 
 type ReportedUsage = { inputTokens?: number; outputTokens?: number };
+type Principal = { userId: UUID; orgId: UUID };
 
 @Injectable()
 export class ImproveSkillTextUseCase {
@@ -55,7 +60,7 @@ export class ImproveSkillTextUseCase {
     }
 
     const response = await this.getInferenceUseCase.execute(
-      this.buildInferenceCommand(command, model),
+      this.buildInferenceCommand(command, model, principal),
     );
     const improved = normalizeSkillText(
       response.content
@@ -72,6 +77,7 @@ export class ImproveSkillTextUseCase {
   private buildInferenceCommand(
     command: ImproveSkillTextCommand,
     model: LanguageModel,
+    principal: Principal,
   ): GetInferenceCommand {
     const text = buildImproveSkillTextPrompt(command);
     return new GetInferenceCommand({
@@ -79,7 +85,8 @@ export class ImproveSkillTextUseCase {
       messages: [{ role: 'user', content: [{ type: 'text', text }] }],
       tools: [],
       toolChoice: ModelToolChoice.AUTO,
-      onUsage: (usage) => this.recordUsage(model, usage, command.field),
+      onUsage: (usage) =>
+        this.recordUsage(model, usage, command.field, principal),
     });
   }
 
@@ -107,6 +114,7 @@ export class ImproveSkillTextUseCase {
     model: LanguageModel,
     usage: ReportedUsage,
     field: SkillTextField,
+    principal: Principal,
   ): Promise<void> {
     const reported =
       usage.inputTokens !== undefined || usage.outputTokens !== undefined;
@@ -120,9 +128,16 @@ export class ImproveSkillTextUseCase {
       return;
     }
     await this.collectUsageAsyncService.collectCritical(
-      model,
-      usage.inputTokens ?? 0,
-      usage.outputTokens ?? 0,
+      new CollectUsageCommand({
+        organizationId: principal.orgId,
+        attribution: Attribution.user(principal.userId),
+        category: UsageCategory.CHAT,
+        consumption: tokenConsumptionOf(
+          model,
+          usage.inputTokens ?? 0,
+          usage.outputTokens ?? 0,
+        ),
+      }),
     );
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { randomUUID, type UUID } from 'crypto';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
 import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
@@ -15,6 +15,10 @@ import { GetPermittedLanguageModelsUseCase } from 'src/domain/models/application
 import { GetPermittedLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.query';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/mappers/openai-request.mapper';
 import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/mappers/openai-response.mapper';
 import {
@@ -28,7 +32,10 @@ import {
   OpenAIUnexpectedError,
   OpenAIUsageAccountingFailedError,
 } from 'src/domain/openai-compat/application/openai-compat.errors';
-import { ExecuteOpenAIChatCompletionCommand } from './execute-openai-chat-completion.command';
+import {
+  ExecuteOpenAIChatCompletionCommand,
+  type ChatCompletionPrincipal,
+} from './execute-openai-chat-completion.command';
 import { OpenAIFileContentService } from 'src/domain/openai-compat/application/services/openai-file-content.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { ChatCompletionResponse } from 'src/domain/openai-compat/application/types/openai-response.types';
@@ -78,7 +85,7 @@ export class ExecuteOpenAIChatCompletionUseCase {
       toolChoice: this.requestMapper.toModelToolChoice(request),
       instructions: systemPrompt || undefined,
       acceptTokenLimitCompletion: true,
-      onCallTerminal: this.accountCall(model),
+      onCallTerminal: this.accountCall(model, command.principal),
     });
     await this.inferenceAdmissionGuard.ensureModelCallAllowed(
       command.principal,
@@ -129,7 +136,7 @@ export class ExecuteOpenAIChatCompletionUseCase {
         systemPrompt,
         tools: this.requestMapper.toToolSchemas(request),
         toolChoice: this.requestMapper.toModelToolChoice(request),
-        onCallTerminal: this.accountCall(model),
+        onCallTerminal: this.accountCall(model, command.principal),
       }),
     );
 
@@ -155,7 +162,10 @@ export class ExecuteOpenAIChatCompletionUseCase {
     );
   }
 
-  private accountCall(model: LanguageModel): InferenceCallTerminalHandler {
+  private accountCall(
+    model: LanguageModel,
+    principal: ChatCompletionPrincipal,
+  ): InferenceCallTerminalHandler {
     return async ({ outcome, usage }) => {
       const requestId = this.requestMapper.newRequestId();
       if (!usage) {
@@ -181,10 +191,7 @@ export class ExecuteOpenAIChatCompletionUseCase {
       }
       try {
         await this.collectUsageAsyncService.collectCritical(
-          model,
-          usage.inputTokens,
-          usage.outputTokens,
-          requestId,
+          apiUsage(principal, model, usage, requestId),
         );
       } catch (error) {
         this.logger.error(
@@ -285,4 +292,23 @@ function filterNonNull<T>() {
         complete: () => subscriber.complete(),
       });
     });
+}
+
+function apiUsage(
+  principal: ChatCompletionPrincipal,
+  model: LanguageModel,
+  usage: { inputTokens: number; outputTokens: number },
+  requestId: UUID,
+): CollectUsageCommand {
+  return new CollectUsageCommand({
+    organizationId: principal.orgId,
+    attribution: Attribution.apiKey(principal.apiKeyId),
+    category: UsageCategory.API,
+    consumption: tokenConsumptionOf(
+      model,
+      usage.inputTokens,
+      usage.outputTokens,
+    ),
+    requestId,
+  });
 }

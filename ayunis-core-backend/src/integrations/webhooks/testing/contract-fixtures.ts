@@ -7,6 +7,9 @@ import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
@@ -111,15 +114,19 @@ function createUsageEvents(): AnyWebhookEvent[] {
     new UsageCollectedWebhookEvent(
       new Usage({
         id,
-        userId: id,
         organizationId: id,
-        providerModel: new ProviderModel(
-          ModelProvider.OPENAI,
-          'Municipal Model',
-        ),
-        inputTokens: 10,
-        outputTokens: 5,
-        totalTokens: 15,
+        attribution: Attribution.user(id),
+        category: UsageCategory.CHAT,
+        consumption: new TokenConsumption({
+          providerModel: new ProviderModel(
+            ModelProvider.OPENAI,
+            'Municipal Model',
+          ),
+          inputTokens: 10,
+          outputTokens: 5,
+          rate: null,
+        }),
+        charge: null,
         requestId: id,
         createdAt: date,
       }),

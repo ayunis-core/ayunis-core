@@ -9,7 +9,13 @@ import {
 } from '@ayunis/agent-runtime';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import type { UUID } from 'crypto';
+import { ModelProvider as CatalogProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { UsageHookFactory } from './usage-hook.factory';
 
 async function collectEvents(
@@ -41,9 +47,34 @@ const messages = [
 
 const catalogModel = {
   name: 'mistral-large-4',
-  provider: 'mistral',
+  provider: CatalogProvider.MISTRAL,
   consumesCredits: true,
 } as LanguageModel;
+const principal = {
+  userId: '77777777-7777-4777-8777-777777777777' as UUID,
+  orgId: '88888888-8888-4888-8888-888888888888' as UUID,
+};
+
+function recordedChatUsage(
+  inputTokens: number,
+  outputTokens: number,
+): CollectUsageCommand {
+  return expect.objectContaining({
+    organizationId: principal.orgId,
+    attribution: Attribution.user(principal.userId),
+    category: UsageCategory.CHAT,
+    consumption: expect.objectContaining({
+      providerModel: new ProviderModel(
+        CatalogProvider.MISTRAL,
+        'mistral-large-4',
+      ),
+      inputTokens,
+      outputTokens,
+    }) as unknown,
+    requestId: expect.any(String) as unknown,
+    mode: null,
+  }) as CollectUsageCommand;
+}
 const freeCatalogModel = {
   name: 'Open Municipal Assistant',
   consumesCredits: false,
@@ -103,7 +134,7 @@ describe('UsageHookFactory', () => {
               outcomes.push(ctx.outcome.type);
             },
           },
-          factory.create({ mode: null, resolveModel }),
+          factory.create({ principal, mode: null, resolveModel }),
         ],
         retry: { maxRetries: 1 },
       }),
@@ -115,25 +146,19 @@ describe('UsageHookFactory', () => {
     expect(resolveModel).toHaveBeenNthCalledWith(2, provider);
     expect(collectCritical).toHaveBeenNthCalledWith(
       1,
-      catalogModel,
-      7,
-      0,
-      expect.any(String),
+      recordedChatUsage(7, 0),
       'agent_runtime',
-      null,
     );
     expect(collectCritical).toHaveBeenNthCalledWith(
       2,
-      catalogModel,
-      17,
-      6,
-      expect.any(String),
+      recordedChatUsage(17, 6),
       'agent_runtime',
-      null,
     );
-    expect(collectCritical.mock.calls.map((call) => call[3])).toEqual(
-      modelCallIds,
-    );
+    expect(
+      collectCritical.mock.calls.map(
+        (call) => (call[0] as CollectUsageCommand).requestId,
+      ),
+    ).toEqual(modelCallIds);
   });
 
   it('records a reported zero-token dimension', async () => {
@@ -151,18 +176,18 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
       }),
     );
 
     expect(collectCritical).toHaveBeenCalledWith(
-      catalogModel,
-      0,
-      0,
-      expect.any(String),
+      recordedChatUsage(0, 0),
       'agent_runtime',
-      null,
     );
   });
 
@@ -179,7 +204,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
         retry: { maxRetries: 2 },
       }),
@@ -221,7 +250,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
         retry: { maxRetries: 2 },
       }),
@@ -258,7 +291,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
         signal: controller.signal,
       }),
@@ -317,7 +354,11 @@ describe('UsageHookFactory', () => {
               outcomes.push(ctx.outcome.type);
             },
           },
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
       })) {
         if (event.type === 'text_delta') break;
@@ -362,18 +403,20 @@ describe('UsageHookFactory', () => {
       instructions: 'Answer municipal service questions.',
       model: provider,
       messages,
-      hooks: [factory.create({ mode: null, resolveModel: () => catalogModel })],
+      hooks: [
+        factory.create({
+          principal,
+          mode: null,
+          resolveModel: () => catalogModel,
+        }),
+      ],
     })) {
       if (event.type === 'text_delta') break;
     }
 
     expect(collectCritical).toHaveBeenCalledWith(
-      catalogModel,
-      12,
-      0,
-      expect.any(String),
+      recordedChatUsage(12, 0),
       'agent_runtime',
-      null,
     );
   });
 
@@ -406,7 +449,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
         retry: { maxRetries: 2 },
       }),
@@ -449,7 +496,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
         retry: { maxRetries: 1 },
       }),
@@ -462,12 +513,8 @@ describe('UsageHookFactory', () => {
     });
     expect(collectCritical).toHaveBeenCalledTimes(1);
     expect(collectCritical).toHaveBeenCalledWith(
-      catalogModel,
-      12,
-      6,
-      expect.any(String),
+      recordedChatUsage(12, 6),
       'agent_runtime',
-      null,
     );
   });
 
@@ -490,7 +537,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
         retry: { maxRetries: 0 },
       }),
@@ -529,7 +580,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
         retry: { maxRetries: 2 },
       }),
@@ -559,7 +614,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => freeCatalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => freeCatalogModel,
+          }),
         ],
       }),
     );
@@ -594,7 +653,11 @@ describe('UsageHookFactory', () => {
         model: provider,
         messages,
         hooks: [
-          factory.create({ mode: null, resolveModel: () => catalogModel }),
+          factory.create({
+            principal,
+            mode: null,
+            resolveModel: () => catalogModel,
+          }),
         ],
         retry: { maxRetries: 1 },
       }),

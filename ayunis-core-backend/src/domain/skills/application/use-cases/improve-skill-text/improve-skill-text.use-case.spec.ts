@@ -9,6 +9,10 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import { InferenceCallService } from 'src/domain/models/application/services/inference-call.service';
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
+import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import type { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
@@ -193,9 +197,15 @@ describe('ImproveSkillTextUseCase', () => {
     await useCase.execute(aCommand());
 
     expect(collectUsage.collectCritical).toHaveBeenCalledWith(
-      permittedModel.model,
-      120,
-      30,
+      expect.objectContaining({
+        organizationId: orgId,
+        attribution: Attribution.user(userId),
+        category: UsageCategory.CHAT,
+        consumption: expect.objectContaining({
+          inputTokens: 120,
+          outputTokens: 30,
+        }) as unknown,
+      }),
     );
   });
 
@@ -449,11 +459,9 @@ describe('ImproveSkillTextUseCase with real inference accounting', () => {
         {
           provide: CollectUsageAsyncService,
           useValue: {
-            collectCritical: async (
-              _model: unknown,
-              inputTokens: number,
-              outputTokens: number,
-            ) => {
+            collectCritical: async ({ consumption }: CollectUsageCommand) => {
+              const { inputTokens, outputTokens } =
+                consumption as TokenConsumption;
               charges.push({ inputTokens, outputTokens });
             },
           },

@@ -520,6 +520,42 @@ describe("parseWebhookEvent — happy paths (one per event type)", () => {
     }
   });
 
+  it("parses usage.collected with its category and a consumption without token counts", () => {
+    const result = parseWebhookEvent(
+      envelope(WEBHOOK_EVENT_TYPE.USAGE_COLLECTED, {
+        id: USAGE_ID,
+        userId: USER_ID,
+        organizationId: ORG_ID,
+        modelName: "voxtral-mini-latest",
+        provider: "mistral",
+        cost: 0.0046,
+        creditsConsumed: 0.46,
+        requestId: REQUEST_ID,
+        createdAt: ISO_TIME,
+        category: "recordings",
+        consumptionKind: "audio",
+        quantity: 92.5,
+        unit: "seconds",
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (
+      result.ok &&
+      result.event.eventType === WEBHOOK_EVENT_TYPE.USAGE_COLLECTED
+    ) {
+      expect(result.event.data).toMatchObject({
+        category: "recordings",
+        consumptionKind: "audio",
+        quantity: 92.5,
+        unit: "seconds",
+      });
+      expect(result.event.data.totalTokens).toBeUndefined();
+    } else {
+      throw new Error("expected usage.collected variant");
+    }
+  });
+
   it("parses usage.collected with each mode, including null for a user-picked model", () => {
     for (const mode of ["auto", "max", null] as const) {
       const result = parseWebhookEvent(
@@ -672,6 +708,17 @@ describe("parseWebhookEvent — rejection paths", () => {
       envelope(WEBHOOK_EVENT_TYPE.USAGE_COLLECTED, {
         ...baseUsageCollected,
         inputTokens: "lots",
+      }),
+    );
+
+    expect(result.ok).toBe(false);
+  });
+
+  it("rejects usage.collected with an unknown category", () => {
+    const result = parseWebhookEvent(
+      envelope(WEBHOOK_EVENT_TYPE.USAGE_COLLECTED, {
+        ...baseUsageCollected,
+        category: "embeddings",
       }),
     );
 

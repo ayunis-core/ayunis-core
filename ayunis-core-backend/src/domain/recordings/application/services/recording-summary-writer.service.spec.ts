@@ -17,6 +17,10 @@ import {
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
 import type { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
 import { ProviderServerError } from 'src/common/errors/provider.errors';
 import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt';
@@ -185,9 +189,15 @@ describe(RecordingSummaryWriter.name, () => {
       { userId: billedUserId, orgId },
       { userId: billedUserId, orgId },
     ]);
+    const recordingUsage = new CollectUsageCommand({
+      organizationId: orgId,
+      attribution: Attribution.user(billedUserId),
+      category: UsageCategory.RECORDINGS,
+      consumption: tokenConsumptionOf(summaryModel, 1200, 300),
+    });
     expect(collectUsage.collectCritical.mock.calls).toEqual([
-      [summaryModel, 1200, 300],
-      [summaryModel, 1200, 300],
+      [recordingUsage],
+      [recordingUsage],
     ]);
     expect(summary).toMatchObject({
       content: '## Subject\n\nBudget 2027',

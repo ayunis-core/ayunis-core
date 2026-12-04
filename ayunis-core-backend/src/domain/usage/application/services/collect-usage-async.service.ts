@@ -1,24 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import type { UUID } from 'crypto';
-import { ContextService } from 'src/common/context/services/context.service';
-import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
-import { LanguageModel } from 'src/domain/models/domain/models/language.model';
-import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { RunUsageCollectionEvent } from 'src/domain/usage/application/events/run-usage-collection.event';
 import type {
   RunUsageCollectionOutcome,
   RunUsageExecutionPath,
 } from 'src/domain/usage/application/events/run-usage-collection.event';
-import { TokensConsumedEvent } from 'src/domain/usage/application/events/tokens-consumed.event';
+import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { CollectUsageUseCase } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.use-case';
-
-interface UsageCollection {
-  command: CollectUsageCommand;
-  event: TokensConsumedEvent;
-  executionPath?: RunUsageExecutionPath;
-}
+import type { Usage } from 'src/domain/usage/domain/usage.entity';
 
 /**
  * Collects usage fire-and-forget by default. Critical callers may await
@@ -30,96 +20,37 @@ export class CollectUsageAsyncService {
 
   constructor(
     private readonly collectUsageUseCase: CollectUsageUseCase,
-    private readonly contextService: ContextService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
   collect(
-    model: LanguageModel | ImageGenerationModel,
-    inputTokens: number,
-    outputTokens: number,
-    messageId?: UUID,
+    command: CollectUsageCommand,
     executionPath?: RunUsageExecutionPath,
   ): void {
-    void this.persist(
-      this.prepareCollection(
-        model,
-        inputTokens,
-        outputTokens,
-        messageId,
-        executionPath,
-      ),
-    ).catch(() => undefined);
+    void this.persist(command, executionPath).catch(() => undefined);
   }
 
   collectCritical(
-    model: LanguageModel | ImageGenerationModel,
-    inputTokens: number,
-    outputTokens: number,
-    messageId?: UUID,
+    command: CollectUsageCommand,
     executionPath?: RunUsageExecutionPath,
-    mode?: ModelMode | null,
   ): Promise<void> {
-    return this.persist(
-      this.prepareCollection(
-        model,
-        inputTokens,
-        outputTokens,
-        messageId,
-        executionPath,
-        mode,
-      ),
-    );
+    return this.persist(command, executionPath);
   }
 
-  private prepareCollection(
-    model: LanguageModel | ImageGenerationModel,
-    inputTokens: number,
-    outputTokens: number,
-    messageId?: UUID,
+  private async persist(
+    command: CollectUsageCommand,
     executionPath?: RunUsageExecutionPath,
-    mode?: ModelMode | null,
-  ): UsageCollection {
-    this.logger.debug(
-      {
-        modelId: model.id,
-        modelName: model.name,
-        inputTokens,
-        outputTokens,
-        messageId,
-      },
-      'Collecting usage',
-    );
-
-    const event = new TokensConsumedEvent(
-      this.contextService.get('userId'),
-      this.contextService.get('apiKeyId'),
-      this.contextService.get('orgId'),
-      model.name,
-      model.provider,
-      inputTokens,
-      outputTokens,
-    );
-    const command = new CollectUsageCommand({
-      model,
-      inputTokens,
-      outputTokens,
-      requestId: messageId,
-      mode,
-    });
-    return { command, event, executionPath };
-  }
-
-  private async persist(collection: UsageCollection): Promise<void> {
+  ): Promise<void> {
+    let usage: Usage;
     try {
-      await this.collectUsageUseCase.execute(collection.command);
+      usage = await this.collectUsageUseCase.execute(command);
     } catch (error) {
-      this.handlePersistenceFailure(error, collection.executionPath);
+      this.handlePersistenceFailure(error, executionPath);
       throw error;
     }
 
-    await this.emitTokensConsumed(collection.event);
-    this.emitRunUsageCollection(collection.executionPath, 'success');
+    await this.emitConsumptionRecorded(usage);
+    this.emitRunUsageCollection(executionPath, 'success');
   }
 
   private handlePersistenceFailure(
@@ -157,13 +88,16 @@ export class CollectUsageAsyncService {
     );
   }
 
-  private async emitTokensConsumed(event: TokensConsumedEvent): Promise<void> {
+  private async emitConsumptionRecorded(usage: Usage): Promise<void> {
     try {
-      await this.eventEmitter.emitAsync(TokensConsumedEvent.EVENT_NAME, event);
+      await this.eventEmitter.emitAsync(
+        ConsumptionRecordedEvent.EVENT_NAME,
+        new ConsumptionRecordedEvent(usage),
+      );
     } catch (error) {
       this.logger.error(
         { error: error instanceof Error ? error.message : 'Unknown error' },
-        'Failed to emit TokensConsumedEvent',
+        'Failed to emit ConsumptionRecordedEvent',
       );
     }
   }

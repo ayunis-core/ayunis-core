@@ -1,15 +1,19 @@
 import type { EventEmitter2 } from '@nestjs/event-emitter';
-import type { ContextService } from 'src/common/context/services/context.service';
-import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { RunUsageCollectionEvent } from 'src/domain/usage/application/events/run-usage-collection.event';
-import { TokensConsumedEvent } from 'src/domain/usage/application/events/tokens-consumed.event';
+import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
+import { buildTokenUsage } from 'src/domain/usage/application/testing/usage.fixtures';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import type { CollectUsageUseCase } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.use-case';
+import type { Usage } from 'src/domain/usage/domain/usage.entity';
 import { CollectUsageAsyncService } from './collect-usage-async.service';
 
-const model = {
-  name: 'Municipal Assistant',
-  provider: 'openai',
-} as LanguageModel;
+const usage = buildTokenUsage();
+const command = new CollectUsageCommand({
+  organizationId: usage.organizationId,
+  attribution: usage.attribution,
+  category: usage.category,
+  consumption: usage.consumption,
+});
 
 async function settleAsyncCollection(): Promise<void> {
   await new Promise((resolve) => setImmediate(resolve));
@@ -22,32 +26,28 @@ describe('CollectUsageAsyncService', () => {
 
   beforeEach(() => {
     collectUsageUseCase = {
-      execute: jest.fn().mockResolvedValue(undefined),
+      execute: jest.fn().mockResolvedValue(usage),
     } as unknown as jest.Mocked<CollectUsageUseCase>;
     eventEmitter = {
       emitAsync: jest.fn().mockResolvedValue([]),
     } as unknown as jest.Mocked<EventEmitter2>;
-    service = new CollectUsageAsyncService(
-      collectUsageUseCase,
-      { get: jest.fn() } as unknown as ContextService,
-      eventEmitter,
-    );
+    service = new CollectUsageAsyncService(collectUsageUseCase, eventEmitter);
   });
 
   it('keeps ordinary collection fire-and-forget', async () => {
-    let resolvePersistence: (() => void) | undefined;
+    let resolvePersistence: ((value: Usage) => void) | undefined;
     collectUsageUseCase.execute.mockReturnValue(
       new Promise((resolve) => {
         resolvePersistence = resolve;
       }),
     );
 
-    const result = service.collect(model, 120, 35, undefined, 'legacy');
+    const result = service.collect(command, 'legacy');
 
     expect(result).toBeUndefined();
     expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
 
-    resolvePersistence?.();
+    resolvePersistence?.(usage);
     await settleAsyncCollection();
     expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
       RunUsageCollectionEvent.EVENT_NAME,
@@ -56,7 +56,7 @@ describe('CollectUsageAsyncService', () => {
   });
 
   it('awaits critical persistence before resolving', async () => {
-    let resolvePersistence: (() => void) | undefined;
+    let resolvePersistence: ((value: Usage) => void) | undefined;
     collectUsageUseCase.execute.mockReturnValue(
       new Promise((resolve) => {
         resolvePersistence = resolve;
@@ -65,7 +65,7 @@ describe('CollectUsageAsyncService', () => {
     let settled = false;
 
     const collection = service
-      .collectCritical(model, 120, 35, undefined, 'agent_runtime')
+      .collectCritical(command, 'agent_runtime')
       .then(() => {
         settled = true;
       });
@@ -73,18 +73,18 @@ describe('CollectUsageAsyncService', () => {
 
     expect(settled).toBe(false);
 
-    resolvePersistence?.();
+    resolvePersistence?.(usage);
     await collection;
     expect(settled).toBe(true);
   });
 
-  it('emits token and run-usage events after successful critical persistence', async () => {
-    await service.collectCritical(model, 120, 35, undefined, 'agent_runtime');
+  it('emits the recorded usage and run-usage events after successful critical persistence', async () => {
+    await service.collectCritical(command, 'agent_runtime');
 
     expect(eventEmitter.emitAsync).toHaveBeenNthCalledWith(
       1,
-      TokensConsumedEvent.EVENT_NAME,
-      expect.any(TokensConsumedEvent),
+      ConsumptionRecordedEvent.EVENT_NAME,
+      new ConsumptionRecordedEvent(usage),
     );
     expect(eventEmitter.emitAsync).toHaveBeenNthCalledWith(
       2,
@@ -98,12 +98,12 @@ describe('CollectUsageAsyncService', () => {
     collectUsageUseCase.execute.mockRejectedValue(persistenceError);
 
     await expect(
-      service.collectCritical(model, 120, 35, undefined, 'agent_runtime'),
+      service.collectCritical(command, 'agent_runtime'),
     ).rejects.toBe(persistenceError);
 
     expect(eventEmitter.emitAsync).not.toHaveBeenCalledWith(
-      TokensConsumedEvent.EVENT_NAME,
-      expect.any(TokensConsumedEvent),
+      ConsumptionRecordedEvent.EVENT_NAME,
+      expect.any(ConsumptionRecordedEvent),
     );
     expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
       RunUsageCollectionEvent.EVENT_NAME,
@@ -117,7 +117,7 @@ describe('CollectUsageAsyncService', () => {
     );
 
     await expect(
-      service.collectCritical(model, 120, 35, undefined, 'agent_runtime'),
+      service.collectCritical(command, 'agent_runtime'),
     ).resolves.toBeUndefined();
   });
 
@@ -126,7 +126,7 @@ describe('CollectUsageAsyncService', () => {
       new Error('Usage database unavailable'),
     );
 
-    service.collect(model, 120, 35, undefined, 'agent_runtime');
+    service.collect(command, 'agent_runtime');
     await settleAsyncCollection();
 
     expect(eventEmitter.emitAsync).toHaveBeenCalledWith(

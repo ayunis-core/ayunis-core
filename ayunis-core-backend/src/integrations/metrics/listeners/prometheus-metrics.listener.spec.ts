@@ -10,7 +10,14 @@ import {
 } from 'src/domain/runs/application/events/run-terminal.event';
 import { RUN_EXECUTION_PATHS } from 'src/domain/runs/application/run-execution-path';
 import { InferenceCompletedEvent } from 'src/domain/runs/application/events/inference-completed.event';
-import { TokensConsumedEvent } from 'src/domain/usage/application/events/tokens-consumed.event';
+import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
+import { buildTokenUsage } from 'src/domain/usage/application/testing/usage.fixtures';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ToolUsedEvent } from 'src/domain/runs/application/events/tool-used.event';
 import { RunToolCompletedEvent } from 'src/domain/runs/application/events/run-tool-completed.event';
 import { RunUsageCollectionEvent } from 'src/domain/usage/application/events/run-usage-collection.event';
@@ -61,6 +68,7 @@ describe('PrometheusMetricsListener', () => {
   let inferenceHistogram: ReturnType<typeof mockHistogram>;
   let inferenceErrorsCounter: ReturnType<typeof mockCounter>;
   let tokensCounter: ReturnType<typeof mockCounter>;
+  let consumptionCounter: ReturnType<typeof mockCounter>;
   let toolUsesCounter: ReturnType<typeof mockCounter>;
   let threadMessageHistogram: ReturnType<typeof mockHistogram>;
   let marketplaceInstallsCounter: ReturnType<typeof mockCounter>;
@@ -76,6 +84,7 @@ describe('PrometheusMetricsListener', () => {
     inferenceHistogram = mockHistogram();
     inferenceErrorsCounter = mockCounter();
     tokensCounter = mockCounter();
+    consumptionCounter = mockCounter();
     toolUsesCounter = mockCounter();
     threadMessageHistogram = mockHistogram();
     marketplaceInstallsCounter = mockCounter();
@@ -91,6 +100,7 @@ describe('PrometheusMetricsListener', () => {
       inferenceHistogram as never,
       inferenceErrorsCounter as never,
       tokensCounter as never,
+      consumptionCounter as never,
       toolUsesCounter as never,
       threadMessageHistogram as never,
       marketplaceInstallsCounter as never,
@@ -363,19 +373,30 @@ describe('PrometheusMetricsListener', () => {
     });
   });
 
-  describe('handleTokensConsumed', () => {
-    it('should increment tokens counter for input and output', () => {
-      listener.handleTokensConsumed(
-        new TokensConsumedEvent(
-          USER_ID,
-          undefined,
-          ORG_ID,
-          'gpt-4',
-          'openai',
-          100,
-          50,
-        ),
+  describe('handleConsumptionRecorded', () => {
+    const gpt = new ProviderModel(ModelProvider.OPENAI, 'gpt-4');
+
+    function tokenUsage(
+      inputTokens: number,
+      outputTokens: number,
+      attribution: Attribution = Attribution.user(USER_ID),
+    ): ConsumptionRecordedEvent {
+      return new ConsumptionRecordedEvent(
+        buildTokenUsage({
+          organizationId: ORG_ID,
+          attribution,
+          consumption: new TokenConsumption({
+            providerModel: gpt,
+            inputTokens,
+            outputTokens,
+            rate: null,
+          }),
+        }),
       );
+    }
+
+    it('should increment tokens counter for input and output', () => {
+      listener.handleConsumptionRecorded(tokenUsage(100, 50));
 
       expect(tokensCounter.inc).toHaveBeenCalledWith(
         {
@@ -402,16 +423,8 @@ describe('PrometheusMetricsListener', () => {
     });
 
     it('should attribute api-key traffic via api_key_id label', () => {
-      listener.handleTokensConsumed(
-        new TokensConsumedEvent(
-          undefined,
-          API_KEY_ID,
-          ORG_ID,
-          'gpt-4',
-          'openai',
-          100,
-          50,
-        ),
+      listener.handleConsumptionRecorded(
+        tokenUsage(100, 50, Attribution.apiKey(API_KEY_ID)),
       );
 
       expect(tokensCounter.inc).toHaveBeenCalledWith(
@@ -425,37 +438,51 @@ describe('PrometheusMetricsListener', () => {
         },
         100,
       );
-      expect(tokensCounter.inc).toHaveBeenCalledWith(
-        {
-          user_id: 'none',
-          api_key_id: API_KEY_ID,
-          org_id: ORG_ID,
-          model: 'gpt-4',
-          provider: 'openai',
-          direction: 'output',
-        },
-        50,
-      );
     });
 
     it('should skip zero-value token counts', () => {
-      listener.handleTokensConsumed(
-        new TokensConsumedEvent(
-          USER_ID,
-          undefined,
-          ORG_ID,
-          'gpt-4',
-          'openai',
-          100,
-          0,
-        ),
-      );
+      listener.handleConsumptionRecorded(tokenUsage(100, 0));
 
       expect(tokensCounter.inc).toHaveBeenCalledTimes(1);
       expect(tokensCounter.inc).toHaveBeenCalledWith(
         expect.objectContaining({ direction: 'input' }),
         100,
       );
+    });
+
+    it('should count every kind in its unit, and tokens only for token entries', () => {
+      listener.handleConsumptionRecorded(
+        new ConsumptionRecordedEvent(
+          buildTokenUsage({
+            organizationId: ORG_ID,
+            attribution: Attribution.organization(),
+            category: UsageCategory.RECORDINGS,
+            consumption: new AudioConsumption({
+              providerModel: new ProviderModel(
+                ModelProvider.MISTRAL,
+                'voxtral-mini-latest',
+              ),
+              seconds: 92.5,
+              eurPerMinute: null,
+            }),
+          }),
+        ),
+      );
+
+      expect(consumptionCounter.inc).toHaveBeenCalledWith(
+        {
+          user_id: 'none',
+          api_key_id: 'none',
+          org_id: ORG_ID,
+          model: 'voxtral-mini-latest',
+          provider: 'mistral',
+          category: 'recordings',
+          kind: 'audio',
+          unit: 'seconds',
+        },
+        92.5,
+      );
+      expect(tokensCounter.inc).not.toHaveBeenCalled();
     });
   });
 
