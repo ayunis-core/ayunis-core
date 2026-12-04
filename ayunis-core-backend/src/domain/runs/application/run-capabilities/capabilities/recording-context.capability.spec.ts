@@ -89,26 +89,66 @@ describe('RecordingContextCapability', () => {
     expect(section.match(/<\/recording_under_discussion>/g)).toHaveLength(1);
   });
 
-  it('names the speakers behind the labels a summary written before they were named may still use', async () => {
-    const unnamed = sectionsIn(
-      await setup().capability.contribute(contextAbout()),
+  async function sectionAbout(
+    namedSpeakers: RecordingChatContext['namedSpeakers'],
+  ): Promise<string> {
+    const [section] = sectionsIn(
+      await setup({ ...recording, namedSpeakers }).capability.contribute(
+        contextAbout(),
+      ),
       PromptSlot.RESOURCES,
     );
-    const named = sectionsIn(
-      await setup({
-        ...recording,
-        summary: '## Teilnehmende\n- Speaker 1 (Vorsitz)',
-        transcriptLines: [
-          '[00:00:00.100 - 00:00:04.000] Weber & Co: Ich eröffne die Sitzung.',
-        ],
-        namedSpeakers: [{ label: 'Speaker 1', name: 'Weber & Co' }],
-      }).capability.contribute(contextAbout()),
-      PromptSlot.RESOURCES,
-    );
+    return section;
+  }
 
-    expect(unnamed[0]).not.toContain('<speaker_names>');
-    expect(named[0]).toMatch(
-      /<speaker_names>\n.*\nSpeaker 1: Weber &amp; Co\n<\/speaker_names>/,
+  it('names the speakers behind the labels a summary written before they were named may still use', async () => {
+    const unnamed = await sectionAbout([]);
+    const named = await sectionAbout([
+      { label: 'Speaker 1', name: 'Weber & Co', suggested: false },
+    ]);
+
+    expect(unnamed).not.toContain('<speaker_names>');
+    expect(unnamed).not.toContain('<suggested_speaker_names>');
+    expect(named).toContain(
+      'its speaker: the name a user gave the speaker, or a label such as "Speaker 1" while unnamed.',
+    );
+    expect(named).toContain(
+      [
+        '<speaker_names>',
+        'A user named these speakers. The transcript shows their names; a summary written before may still call them by their label.',
+        'Speaker 1: Weber &amp; Co',
+        '</speaker_names>',
+      ].join('\n'),
+    );
+    expect(named).not.toContain('suggest');
+  });
+
+  it('tells the model that a name the AI suggested is not one a user set', async () => {
+    const section = await sectionAbout([
+      { label: 'Speaker 1', name: 'Daniel Benner', suggested: false },
+      { label: 'Speaker 2', name: 'Anna <Weber>', suggested: true },
+    ]);
+
+    expect(section).toMatch(
+      /<speaker_names>\nA user named these speakers\..*\nSpeaker 1: Daniel Benner\n<\/speaker_names>/,
+    );
+    expect(section).toMatch(
+      /<suggested_speaker_names>\n.*AI suggested.*not confirmed.*\nSpeaker 2: Anna &lt;Weber&gt;\n<\/suggested_speaker_names>/,
+    );
+    expect(section).toContain(
+      'the name a user gave the speaker or the AI suggested',
+    );
+  });
+
+  it('does not say a user named the speakers when every name is a suggestion', async () => {
+    const section = await sectionAbout([
+      { label: 'Speaker 1', name: 'Anna Weber', suggested: true },
+    ]);
+
+    expect(section).not.toContain('<speaker_names>');
+    expect(section).not.toContain('A user named');
+    expect(section).toContain(
+      'Speaker 1: Anna Weber\n</suggested_speaker_names>',
     );
   });
 
