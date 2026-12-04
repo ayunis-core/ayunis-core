@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Pencil } from 'lucide-react';
+import { Pencil, Sparkles } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@ayunis/ui/components/avatar';
 import { Button } from '@ayunis/ui/components/button';
 import {
@@ -7,6 +7,7 @@ import {
   PopoverAnchor,
   PopoverContent,
 } from '@ayunis/ui/components/popover';
+import { cn } from '@ayunis/ui/lib/cn';
 import { useHoverOpen } from '#/shared/lib/use-hover-open.ts';
 import {
   useSpeakers,
@@ -21,8 +22,9 @@ interface SpeakerNameProps {
 /**
  * A recording's speaker by name, or "Speaker N" while unnamed or unknown.
  * Hovering or clicking it opens a card with the name and, where the provider
- * allows renaming a known speaker, an edit button. Only the name is rendered
- * in place, so copied text carries the name; the card lives in a portal.
+ * allows renaming a known speaker, an edit button. A name the AI suggested
+ * shows in the brand color with a sparkle. Only the name is rendered in place
+ * as text, so copied text carries the name; the card lives in a portal.
  * Outside a `SpeakerProvider` it is the literal `{{speaker:N}}` token.
  */
 export default function SpeakerName({ number }: SpeakerNameProps) {
@@ -61,12 +63,16 @@ function SpeakerHoverCard({
           tabIndex={0}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="cursor-default font-medium underline decoration-muted-foreground/50 decoration-dotted underline-offset-4"
+          className={cn(
+            'cursor-default font-medium underline decoration-muted-foreground/50 decoration-dotted underline-offset-4',
+            speaker.suggested && 'text-brand',
+          )}
           data-testid="speaker-name"
           data-speaker-number={speaker.number}
           {...trigger}
         >
           {name}
+          {speaker.suggested ? <SuggestedMarker /> : null}
         </span>
       </PopoverAnchor>
       <PopoverContent
@@ -106,7 +112,15 @@ function SpeakerCard({
           {name.charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>
-      <span className="min-w-0 truncate text-sm font-medium">{name}</span>
+      <span
+        className={cn(
+          'flex min-w-0 items-center text-sm font-medium',
+          speaker.suggested && 'text-brand',
+        )}
+      >
+        <span className="truncate">{name}</span>
+        {speaker.suggested ? <SuggestedMarker /> : null}
+      </span>
       {onEditRequest ? (
         <Button
           variant="ghost"
@@ -123,5 +137,18 @@ function SpeakerCard({
         </Button>
       ) : null}
     </div>
+  );
+}
+
+function SuggestedMarker() {
+  const { t } = useTranslation('chat');
+  return (
+    <Sparkles
+      role="img"
+      aria-label={t('chat.speaker.suggested')}
+      className="ml-0.5 inline size-[0.9em] shrink-0 align-[-0.1em] select-none"
+      data-testid="speaker-suggested-marker"
+      data-suggested-speaker-marker=""
+    />
   );
 }

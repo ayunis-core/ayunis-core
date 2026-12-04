@@ -6,6 +6,8 @@ export interface SpeakerEntry {
   number: number;
   /** Null while unnamed: the speaker shows as "Speaker N". */
   name: string | null;
+  /** The name was suggested by the AI and no person has set it yet. */
+  suggested?: boolean;
 }
 
 export type SpeakerEditRequestHandler = (speaker: SpeakerEntry) => void;

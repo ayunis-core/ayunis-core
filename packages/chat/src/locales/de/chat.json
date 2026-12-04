@@ -65,7 +65,8 @@
     },
     "speaker": {
       "unnamed": "Sprecher {{number}}",
-      "rename": "Sprecher umbenennen"
+      "rename": "Sprecher umbenennen",
+      "suggested": "Von KI vorgeschlagen"
     },
     "piiMask": {
       "tooltip": "{{category}} — vor dem Senden an das KI-Modell anonymisiert",

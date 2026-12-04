@@ -4,12 +4,16 @@ import { Copy } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { useRecordingSummary } from '@/pages/recording/api';
 import { showError, showSuccess } from '@/shared/lib/toast';
-import { resolveSpeakerTokens } from '@/widgets/markdown';
+import {
+  resolveSpeakerTokens,
+  SUGGESTED_SPEAKER_MARKER_ATTRIBUTE,
+} from '@/widgets/markdown';
 
 /**
  * Copies the summary as formatted HTML for pasting into documents and mails,
  * with its Markdown as the plain-text alternative, as the chat copies answers.
- * Both name the speakers as the page shows them.
+ * Both name the speakers as the page shows them, without the sparkle of a
+ * suggested name.
  */
 export function RecordingSummaryCopyButton({
   recordingId,
@@ -32,7 +36,7 @@ export function RecordingSummaryCopyButton({
         tChat('chat.speaker.unnamed', { number }),
     );
     try {
-      await writeToClipboard(text, renderedRef.current?.innerHTML);
+      await writeToClipboard(text, copyableHtml(renderedRef.current));
       showSuccess(tCommon('common.copy.success'));
     } catch {
       showError(tCommon('common.copy.error'));
@@ -51,6 +55,15 @@ export function RecordingSummaryCopyButton({
       {t('detail.summary.copy')}
     </Button>
   );
+}
+
+function copyableHtml(rendered: HTMLElement | null): string | undefined {
+  if (!rendered) return undefined;
+  const clone = rendered.cloneNode(true) as HTMLElement;
+  clone
+    .querySelectorAll(`[${SUGGESTED_SPEAKER_MARKER_ATTRIBUTE}]`)
+    .forEach((marker) => marker.remove());
+  return clone.innerHTML;
 }
 
 async function writeToClipboard(text: string, html: string | undefined) {
