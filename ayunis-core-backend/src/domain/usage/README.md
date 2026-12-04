@@ -14,6 +14,7 @@ This domain implements usage collection, aggregation, and reporting functionalit
 - **Deployment Mode Awareness**: Conditional cost information based on hosting type
 - **Time-based Analysis**: Flexible date range queries and time series data
 - **Pagination & Search**: Efficient handling of large user datasets
+- **Category Usage**: Credits per usage category, total and per day
 - **Model Distribution**: Usage statistics grouped by individual models
 - **User Activity Tracking**: Automatic detection of active vs inactive users
 
@@ -25,7 +26,7 @@ This domain implements usage collection, aggregation, and reporting functionalit
 
 - **Usage**: One credit ledger entry: organization, attribution (user, API key or organization), category, consumption (tokens, audio seconds or pages, with provider model and rate) and charge
 - **ProviderUsage**: Aggregated usage statistics grouped by model provider with time series data
-- **UsageStats**: Overall usage statistics including totals, active users, and top models
+- **UsageStats**: Overall usage statistics including totals and active users
 - **ModelDistribution**: Usage distribution by individual models with percentage breakdown
 - **UserUsageItem**: Per-user usage statistics
 - **TimeSeriesPoint**: Time-based data point for trend analysis
@@ -99,7 +100,7 @@ Usage data is automatically collected during AI inference through integration wi
 
 ## API Endpoints
 
-All endpoints are prefixed with `/usage` and require admin authentication.
+Organization-admin endpoints are prefixed with `/usage` and are scoped to the caller's organization. They show consumption by category only; model and provider breakdowns are super-admin only (`/super-admin/usage/:orgId/...`).
 
 ### Configuration
 
@@ -109,12 +110,8 @@ All endpoints are prefixed with `/usage` and require admin authentication.
 
 - `GET /usage/stats` - Get overall usage statistics
   - Query params: `startDate`, `endDate` (optional)
-- `GET /usage/providers` - Get provider usage breakdown with time series
-  - Query params: `startDate`, `endDate`, `includeTimeSeries`, `provider`, `modelName` (optional)
-- `GET /usage/providers/chart` - Get chart-ready provider time series aligned by date
-  - Query params: `startDate`, `endDate`, `provider`, `modelName` (optional)
-- `GET /usage/models` - Get model distribution
-  - Query params: `startDate`, `endDate`, `maxModels`, `provider`, `modelName` (optional)
+- `GET /usage/categories` - Get credits per category and a daily time series by category
+  - Query params: `startDate`, `endDate` (optional)
 - `GET /usage/users` - Get user usage with pagination and search
   - Query params: `startDate`, `endDate`, `limit`, `offset`, `search`, `sortBy`, `sortOrder` (optional)
 

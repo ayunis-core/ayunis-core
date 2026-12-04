@@ -39,7 +39,6 @@ export class GetUsageStatsUseCase {
           Math.max(0, stats.totalUsers),
         ),
         totalUsers: Math.max(0, stats.totalUsers),
-        topModels: stats.topModels,
       });
     } catch (error) {
       if (error instanceof ApplicationError) throw error;

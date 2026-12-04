@@ -6,17 +6,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ayunis/ui/components/select';
-import { MonthPicker } from '@/widgets/month-picker';
 
 interface FilterOption {
   value: string;
   label: string;
 }
 
-interface UsageOverviewFiltersProps {
-  year: number;
-  month: number;
-  onMonthChange: (year: number, month: number) => void;
+interface ModelBreakdownFiltersProps {
   selectedProvider?: string;
   onProviderChange: (provider?: string) => void;
   selectedModel?: string;
@@ -25,23 +21,18 @@ interface UsageOverviewFiltersProps {
   modelOptions: FilterOption[];
 }
 
-export function UsageOverviewFilters({
-  year,
-  month,
-  onMonthChange,
+export function ModelBreakdownFilters({
   selectedProvider,
   onProviderChange,
   selectedModel,
   onModelChange,
   providerOptions,
   modelOptions,
-}: Readonly<UsageOverviewFiltersProps>) {
+}: Readonly<ModelBreakdownFiltersProps>) {
   const { t } = useTranslation('admin-settings-usage');
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <MonthPicker year={year} month={month} onMonthChange={onMonthChange} />
-
       <Select
         value={selectedProvider ?? 'all'}
         onValueChange={(value) =>

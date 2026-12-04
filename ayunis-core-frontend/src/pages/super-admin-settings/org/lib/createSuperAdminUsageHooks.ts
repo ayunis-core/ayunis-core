@@ -4,6 +4,7 @@ import type {
   CreditUsageView,
 } from '@/widgets/usage-overview';
 import { useSuperAdminUsageStats } from '@/pages/super-admin-settings/org/api/useSuperAdminUsageStats';
+import { useSuperAdminCategoryUsage } from '@/pages/super-admin-settings/org/api/useSuperAdminCategoryUsage';
 import { useSuperAdminModelDistribution } from '@/pages/super-admin-settings/org/api/useSuperAdminModelDistribution';
 import { useSuperAdminProviderUsageChart } from '@/pages/super-admin-settings/org/api/useSuperAdminProviderUsageChart';
 import { useSuperAdminUserUsage } from '@/pages/super-admin-settings/org/api/useSuperAdminUserUsage';
@@ -44,13 +45,16 @@ export function createSuperAdminUsageHooks(orgId: string): UsageOverviewHooks {
   return {
     useCreditUsage: () => useSuperAdminCreditUsageView(orgId),
     useUsageStats: (params) => useSuperAdminUsageStats(orgId, params),
-    useModelDistribution: (params) =>
-      useSuperAdminModelDistribution(orgId, params),
-    useProviderUsageChart: (params) =>
-      useSuperAdminProviderUsageChart(orgId, params),
+    useCategoryUsage: (params) => useSuperAdminCategoryUsage(orgId, params),
     useUserUsage: (params) => useSuperAdminUserUsage(orgId, params),
     useApiKeyUsage: (params) => useSuperAdminApiKeyUsage(orgId, params),
-    usePermittedModels: () =>
-      useSuperAdminPermittedModelsControllerGetPermittedModels(orgId),
+    modelBreakdowns: {
+      useModelDistribution: (params) =>
+        useSuperAdminModelDistribution(orgId, params),
+      useProviderUsageChart: (params) =>
+        useSuperAdminProviderUsageChart(orgId, params),
+      usePermittedModels: () =>
+        useSuperAdminPermittedModelsControllerGetPermittedModels(orgId),
+    },
   };
 }

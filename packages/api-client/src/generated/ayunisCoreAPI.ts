@@ -60,6 +60,7 @@ import type {
   AssignThreadWorkspaceDto,
   BulkAddTeamMembersDto,
   CSVDataSourceResponseDto,
+  CategoryUsageResponseDto,
   ChangeSubscriptionRequestDto,
   ChapterConfirmationResponseDto,
   ChatCompletionRequestDto,
@@ -306,6 +307,7 @@ import type {
   SuperAdminTeamsControllerGetMembersParams,
   SuperAdminTrialResponseDto,
   SuperAdminTrialResponseDtoNullable,
+  SuperAdminUsageControllerGetCategoryUsageParams,
   SuperAdminUsageControllerGetModelDistributionParams,
   SuperAdminUsageControllerGetUsageStatsParams,
   SuperAdminUsageDataControllerGetApiKeyUsageParams,
@@ -377,8 +379,7 @@ import type {
   UpsertUserSystemPromptDto,
   UrlSourceResponseDto,
   UsageConfigResponseDto,
-  UsageControllerGetModelDistributionParams,
-  UsageControllerGetProviderUsageChartParams,
+  UsageControllerGetCategoryUsageParams,
   UsageControllerGetUsageStatsParams,
   UsageControllerGetUserUsageParams,
   UsageStatsResponseDto,
@@ -21140,194 +21141,6 @@ export function useUsageControllerGetUsageStats<TData = Awaited<ReturnType<typeo
 
 
 /**
- * @summary Get usage distribution by model for the current organization
- */
-export const usageControllerGetModelDistribution = (
-    params?: UsageControllerGetModelDistributionParams,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<ModelDistributionResponseDto>(
-      {url: `/usage/models`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getUsageControllerGetModelDistributionQueryKey = (params?: UsageControllerGetModelDistributionParams,) => {
-    return [
-    `/usage/models`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getUsageControllerGetModelDistributionQueryOptions = <TData = Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError = unknown>(params?: UsageControllerGetModelDistributionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getUsageControllerGetModelDistributionQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof usageControllerGetModelDistribution>>> = ({ signal }) => usageControllerGetModelDistribution(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type UsageControllerGetModelDistributionQueryResult = NonNullable<Awaited<ReturnType<typeof usageControllerGetModelDistribution>>>
-export type UsageControllerGetModelDistributionQueryError = unknown
-
-
-export function useUsageControllerGetModelDistribution<TData = Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError = unknown>(
- params: undefined |  UsageControllerGetModelDistributionParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof usageControllerGetModelDistribution>>,
-          TError,
-          Awaited<ReturnType<typeof usageControllerGetModelDistribution>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUsageControllerGetModelDistribution<TData = Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError = unknown>(
- params?: UsageControllerGetModelDistributionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof usageControllerGetModelDistribution>>,
-          TError,
-          Awaited<ReturnType<typeof usageControllerGetModelDistribution>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUsageControllerGetModelDistribution<TData = Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError = unknown>(
- params?: UsageControllerGetModelDistributionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get usage distribution by model for the current organization
- */
-
-export function useUsageControllerGetModelDistribution<TData = Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError = unknown>(
- params?: UsageControllerGetModelDistributionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetModelDistribution>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getUsageControllerGetModelDistributionQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Get provider usage time series for the current organization (chart-ready)
- */
-export const usageControllerGetProviderUsageChart = (
-    params?: UsageControllerGetProviderUsageChartParams,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<ProviderUsageChartResponseDto>(
-      {url: `/usage/providers/chart`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getUsageControllerGetProviderUsageChartQueryKey = (params?: UsageControllerGetProviderUsageChartParams,) => {
-    return [
-    `/usage/providers/chart`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getUsageControllerGetProviderUsageChartQueryOptions = <TData = Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError = unknown>(params?: UsageControllerGetProviderUsageChartParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getUsageControllerGetProviderUsageChartQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>> = ({ signal }) => usageControllerGetProviderUsageChart(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type UsageControllerGetProviderUsageChartQueryResult = NonNullable<Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>>
-export type UsageControllerGetProviderUsageChartQueryError = unknown
-
-
-export function useUsageControllerGetProviderUsageChart<TData = Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError = unknown>(
- params: undefined |  UsageControllerGetProviderUsageChartParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>,
-          TError,
-          Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUsageControllerGetProviderUsageChart<TData = Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError = unknown>(
- params?: UsageControllerGetProviderUsageChartParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>,
-          TError,
-          Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUsageControllerGetProviderUsageChart<TData = Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError = unknown>(
- params?: UsageControllerGetProviderUsageChartParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get provider usage time series for the current organization (chart-ready)
- */
-
-export function useUsageControllerGetProviderUsageChart<TData = Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError = unknown>(
- params?: UsageControllerGetProviderUsageChartParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetProviderUsageChart>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getUsageControllerGetProviderUsageChartQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
  * Returns token, request and credit usage for every API key of the current organization, including revoked and expired keys. startDate and endDate must be provided together or not at all; startDate is inclusive, endDate is exclusive. Without dates, all usage is returned.
  * @summary Get usage statistics by API key
  */
@@ -37302,4 +37115,201 @@ export const useSuperAdminPlatformConfigControllerSetConsumptionPrices = <TError
       > => {
       return useMutation(getSuperAdminPlatformConfigControllerSetConsumptionPricesMutationOptions(options), queryClient);
     }
+
+/**
+ * Returns the credits per category for the period and a chart-ready daily time series. Every category is listed, with 0 credits when it has no usage.
+ * @summary Get credits by usage category for an organization
+ */
+export const superAdminUsageControllerGetCategoryUsage = (
+    orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<CategoryUsageResponseDto>(
+      {url: `/super-admin/usage/${orgId}/categories`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminUsageControllerGetCategoryUsageQueryKey = (orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams,) => {
+    return [
+    `/super-admin/usage/${orgId}/categories`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSuperAdminUsageControllerGetCategoryUsageQueryOptions = <TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminUsageControllerGetCategoryUsageQueryKey(orgId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>> = ({ signal }) => superAdminUsageControllerGetCategoryUsage(orgId,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orgId !== null && orgId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminUsageControllerGetCategoryUsageQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>>
+export type SuperAdminUsageControllerGetCategoryUsageQueryError = unknown
+
+
+export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(
+ orgId: string,
+    params: undefined |  SuperAdminUsageControllerGetCategoryUsageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(
+ orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(
+ orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get credits by usage category for an organization
+ */
+
+export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(
+ orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminUsageControllerGetCategoryUsageQueryOptions(orgId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Returns the credits per category for the period and a chart-ready daily time series. Every category is listed, with 0 credits when it has no usage.
+ * @summary Get credits by usage category for the current organization
+ */
+export const usageControllerGetCategoryUsage = (
+    params?: UsageControllerGetCategoryUsageParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<CategoryUsageResponseDto>(
+      {url: `/usage/categories`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getUsageControllerGetCategoryUsageQueryKey = (params?: UsageControllerGetCategoryUsageParams,) => {
+    return [
+    `/usage/categories`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getUsageControllerGetCategoryUsageQueryOptions = <TData = Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError = unknown>(params?: UsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUsageControllerGetCategoryUsageQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>> = ({ signal }) => usageControllerGetCategoryUsage(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UsageControllerGetCategoryUsageQueryResult = NonNullable<Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>>
+export type UsageControllerGetCategoryUsageQueryError = unknown
+
+
+export function useUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError = unknown>(
+ params: undefined |  UsageControllerGetCategoryUsageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>,
+          TError,
+          Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError = unknown>(
+ params?: UsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>,
+          TError,
+          Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError = unknown>(
+ params?: UsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get credits by usage category for the current organization
+ */
+
+export function useUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError = unknown>(
+ params?: UsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof usageControllerGetCategoryUsage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUsageControllerGetCategoryUsageQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

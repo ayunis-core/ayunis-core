@@ -42,7 +42,6 @@ describe('GetUsageStatsUseCase', () => {
         totalRequests: 100,
         activeUsers: 10,
         totalUsers: 20,
-        topModels: ['Model 1', 'Model 2'],
       });
 
       jest
@@ -64,7 +63,6 @@ describe('GetUsageStatsUseCase', () => {
         totalRequests: -50,
         activeUsers: -5,
         totalUsers: -10,
-        topModels: [],
       });
 
       jest
@@ -86,7 +84,6 @@ describe('GetUsageStatsUseCase', () => {
         totalRequests: 100,
         activeUsers: 25,
         totalUsers: 20, // activeUsers > totalUsers
-        topModels: [],
       });
 
       jest
@@ -106,7 +103,6 @@ describe('GetUsageStatsUseCase', () => {
         totalRequests: 0,
         activeUsers: 0,
         totalUsers: 0,
-        topModels: [],
       });
 
       jest
@@ -182,7 +178,6 @@ describe('GetUsageStatsUseCase', () => {
         totalRequests: 0,
         activeUsers: 0,
         totalUsers: 0,
-        topModels: [],
       });
       jest
         .spyOn(mockUsageRepository, 'getUsageStats')
@@ -221,7 +216,6 @@ describe('GetUsageStatsUseCase', () => {
         totalRequests: 0,
         activeUsers: 0,
         totalUsers: 0,
-        topModels: [],
       });
       jest
         .spyOn(mockUsageRepository, 'getUsageStats')

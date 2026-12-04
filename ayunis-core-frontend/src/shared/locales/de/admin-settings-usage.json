@@ -8,11 +8,21 @@
     "activeUsers": "Aktive Nutzer",
     "estimatedCost": "Geschätzte Kosten"
   },
+  "categories": {
+    "chat": "Chat",
+    "recordings": "Besprechungen",
+    "document_processing": "Dokumentenverarbeitung",
+    "api": "API"
+  },
   "charts": {
     "noData": "Keine Daten verfügbar",
     "noDataDescription": "Für den ausgewählten Zeitraum sind keine Verbrauchsdaten verfügbar.",
     "errorTitle": "Fehler beim Laden der Daten",
     "errorUnknown": "Unbekannter Fehler",
+    "categoryConsumption": {
+      "title": "Verbrauch nach Kategorie",
+      "description": "Verbrauchte Credits pro Tag"
+    },
     "modelDistribution": {
       "title": "Modellverteilung",
       "description": "Verbrauch nach Modell",

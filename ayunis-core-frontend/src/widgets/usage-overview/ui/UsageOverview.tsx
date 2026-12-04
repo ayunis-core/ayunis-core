@@ -1,11 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { getMonthDateRange } from '@/shared/lib/getMonthDateRange';
 import { UsageStatsCardsWidget } from '@/widgets/usage-stats-cards';
-import { ProviderConsumptionWidget } from '@/widgets/provider-consumption-chart';
-import { ModelDistributionWidget } from '@/widgets/model-distribution-chart';
-import { buildModelFilterOptions } from '@/widgets/usage-overview/lib/buildModelFilterOptions';
+import { CategoryUsageWidget } from '@/widgets/category-usage-chart';
+import { MonthPicker } from '@/widgets/month-picker';
 import { CreditBudgetCard } from './CreditBudgetCard';
-import { UsageOverviewFilters } from './UsageOverviewFilters';
+import { ModelBreakdowns } from './ModelBreakdowns';
 import { UserUsageSection } from './UserUsageSection';
 import { ApiKeyUsageSection } from './ApiKeyUsageSection';
 import type { UsageOverviewHooks } from '@/widgets/usage-overview/model/types';
@@ -29,10 +28,6 @@ export function UsageOverview({
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
-  const [selectedProvider, setSelectedProvider] = useState<
-    string | undefined
-  >();
-  const [selectedModel, setSelectedModel] = useState<string | undefined>();
 
   const { startDate, endDate } = getMonthDateRange(year, month);
   const startIso = startDate.toISOString();
@@ -44,69 +39,41 @@ export function UsageOverview({
   };
 
   const creditUsage = hooks.useCreditUsage();
-  const { data: permittedModels } = hooks.usePermittedModels();
-  const { providerOptions, modelOptions, providerDisplayNames } = useMemo(
-    () => buildModelFilterOptions(permittedModels),
-    [permittedModels],
-  );
-  const modelFilter = modelOptions.find(
-    (option) => option.value === selectedModel,
-  );
-
   const { data: stats, isLoading: statsLoading } = hooks.useUsageStats({
     startDate: startIso,
     endDate: endIso,
   });
   const {
-    data: providerChart,
-    isLoading: providerLoading,
-    error: providerError,
-  } = hooks.useProviderUsageChart({
-    startDate: startIso,
-    endDate: endIso,
-    provider: selectedProvider,
-  });
-  const {
-    data: modelDistribution,
-    isLoading: modelLoading,
-    error: modelError,
-  } = hooks.useModelDistribution({
-    startDate: startIso,
-    endDate: endIso,
-    provider: modelFilter?.provider,
-    modelName: modelFilter?.modelName,
-  });
+    data: categoryUsage,
+    isLoading: categoryLoading,
+    error: categoryError,
+  } = hooks.useCategoryUsage({ startDate: startIso, endDate: endIso });
 
   return (
     <div className="space-y-8">
       <CreditBudgetCard creditUsage={creditUsage} />
 
-      <UsageOverviewFilters
+      <MonthPicker
         year={year}
         month={month}
         onMonthChange={handleMonthChange}
-        selectedProvider={selectedProvider}
-        onProviderChange={setSelectedProvider}
-        selectedModel={selectedModel}
-        onModelChange={setSelectedModel}
-        providerOptions={providerOptions}
-        modelOptions={modelOptions}
       />
 
       <UsageStatsCardsWidget stats={stats} isLoading={statsLoading} />
 
-      <ProviderConsumptionWidget
-        timeSeries={providerChart?.timeSeries}
-        providerDisplayNames={providerDisplayNames}
-        isLoading={providerLoading}
-        error={providerError}
+      <CategoryUsageWidget
+        data={categoryUsage}
+        isLoading={categoryLoading}
+        error={categoryError}
       />
 
-      <ModelDistributionWidget
-        models={modelDistribution?.models}
-        isLoading={modelLoading}
-        error={modelError}
-      />
+      {hooks.modelBreakdowns && (
+        <ModelBreakdowns
+          hooks={hooks.modelBreakdowns}
+          startDate={startIso}
+          endDate={endIso}
+        />
+      )}
 
       {showIndividualUsage && (
         <UserUsageSection

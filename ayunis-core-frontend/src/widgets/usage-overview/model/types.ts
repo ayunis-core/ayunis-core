@@ -1,5 +1,6 @@
 import type {
   ApiKeyUsageResponseDto,
+  CategoryUsageResponseDto,
   UsageStatsResponseDto,
   ModelDistributionResponseDto,
   ProviderUsageChartResponseDto,
@@ -42,11 +43,23 @@ export interface PermittedModelOption {
   displayName: string;
 }
 
+/** Model and provider breakdowns, internal data only super admins see. */
+export interface ModelBreakdownHooks {
+  useModelDistribution: (
+    params: DateRangeParams & { provider?: string; modelName?: string },
+  ) => QueryResult<ModelDistributionResponseDto>;
+  useProviderUsageChart: (
+    params: DateRangeParams & { provider?: string },
+  ) => QueryResult<ProviderUsageChartResponseDto>;
+  usePermittedModels: () => { data?: PermittedModelOption[] };
+}
+
 /**
  * Pre-bound data hooks for the consolidated usage view. Each surface (org admin
  * for its own org, super admin for a specific org) supplies an adapter that
  * calls its own generated hooks, so the widget never sees an orgId and each
  * adapter hook is always invoked unconditionally (rules-of-hooks safe).
+ * Without `modelBreakdowns` the view shows no model or provider data.
  */
 export interface UsageOverviewHooks {
   useCreditUsage: () => CreditUsageView;
@@ -54,17 +67,14 @@ export interface UsageOverviewHooks {
     data?: UsageStatsResponseDto;
     isLoading: boolean;
   };
-  useModelDistribution: (
-    params: DateRangeParams & { provider?: string; modelName?: string },
-  ) => QueryResult<ModelDistributionResponseDto>;
-  useProviderUsageChart: (
-    params: DateRangeParams & { provider?: string },
-  ) => QueryResult<ProviderUsageChartResponseDto>;
+  useCategoryUsage: (
+    params: DateRangeParams,
+  ) => QueryResult<CategoryUsageResponseDto>;
   useUserUsage: (
     params: UserUsageQueryParams,
   ) => QueryResult<UserUsageResponseDto>;
   useApiKeyUsage: (
     params: DateRangeParams,
   ) => QueryResult<ApiKeyUsageResponseDto>;
-  usePermittedModels: () => { data?: PermittedModelOption[] };
+  modelBreakdowns?: ModelBreakdownHooks;
 }

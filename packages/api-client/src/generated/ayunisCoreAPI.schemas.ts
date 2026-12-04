@@ -5125,7 +5125,7 @@ export interface UserUsageResponseDto {
 }
 
 export interface UsageStatsResponseDto {
-  /** Total credits consumed across all users and models in the specified period */
+  /** Total credits consumed in the specified period */
   totalCredits: number;
   /** Total number of API requests made in the specified period */
   totalRequests: number;
@@ -5133,8 +5133,6 @@ export interface UsageStatsResponseDto {
   activeUsers: number;
   /** Total number of unique users who made requests in the specified period */
   totalUsers: number;
-  /** List of the most frequently used model names, ordered by usage */
-  topModels: string[];
 }
 
 /**
@@ -8150,6 +8148,47 @@ export interface ConsumptionPricesDto {
   ocrEurPerPage: number | null;
 }
 
+export type UsageCategory = typeof UsageCategory[keyof typeof UsageCategory];
+
+
+export const UsageCategory = {
+  chat: 'chat',
+  recordings: 'recordings',
+  document_processing: 'document_processing',
+  api: 'api',
+} as const;
+
+export interface CategoryCreditsDto {
+  category: UsageCategory;
+  /** Credits consumed in this category */
+  credits: number;
+}
+
+export interface CategoryValuesDto {
+  /** Credits for chat */
+  chat: number;
+  /** Credits for recordings */
+  recordings: number;
+  /** Credits for document processing */
+  document_processing: number;
+  /** Credits for the OpenAI-compatible API */
+  api: number;
+}
+
+export interface CategoryTimeSeriesRowDto {
+  /** Date of the data point */
+  date: string;
+  /** Credits per category for this date */
+  values: CategoryValuesDto;
+}
+
+export interface CategoryUsageResponseDto {
+  /** Credits per category in the period, one entry per category */
+  categories: CategoryCreditsDto[];
+  /** Days with usage in the period, with the credits of every category */
+  timeSeries: CategoryTimeSeriesRowDto[];
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan
@@ -8554,21 +8593,6 @@ startDate?: string;
 endDate?: string;
 };
 
-export type UsageControllerGetModelDistributionParams = {
-startDate?: string;
-endDate?: string;
-maxModels?: number;
-provider?: string;
-modelName?: string;
-};
-
-export type UsageControllerGetProviderUsageChartParams = {
-startDate?: string;
-endDate?: string;
-provider?: string;
-modelName?: string;
-};
-
 export type ApiKeyUsageControllerGetApiKeyUsageParams = {
 /**
  * Inclusive start of the range in ISO format. Requires endDate.
@@ -8775,5 +8799,15 @@ export type RecordingSummaryControllerExportParams = {
  * The document format
  */
 format: RecordingSummaryExportFormat;
+};
+
+export type SuperAdminUsageControllerGetCategoryUsageParams = {
+startDate?: string;
+endDate?: string;
+};
+
+export type UsageControllerGetCategoryUsageParams = {
+startDate?: string;
+endDate?: string;
 };
 

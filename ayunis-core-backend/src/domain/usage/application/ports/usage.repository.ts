@@ -8,7 +8,9 @@ import { TimeSeriesPoint } from 'src/domain/usage/domain/time-series-point.entit
 import { ModelDistribution } from 'src/domain/usage/domain/model-distribution.entity';
 import { UserUsageItem } from 'src/domain/usage/domain/user-usage-item.entity';
 import { ApiKeyUsageItem } from 'src/domain/usage/domain/api-key-usage-item.entity';
+import { CategoryUsage } from 'src/domain/usage/domain/category-usage.entity';
 export {
+  CategoryUsage,
   UsageStats,
   ProviderUsage,
   TimeSeriesPoint,
@@ -48,6 +50,8 @@ export interface UserUsageParams extends UsageDateRangeParams {
 
 export type UsageStatsParams = UsageDateRangeParams;
 
+export type CategoryUsageParams = UsageDateRangeParams;
+
 export type ApiKeyUsageParams = UsageDateRangeParams;
 
 export interface UserUsageResult {
@@ -79,6 +83,9 @@ export abstract class UsageRepository {
   abstract getModelDistribution(
     params: ModelDistributionParams,
   ): Promise<ModelDistribution[]>;
+  abstract getCategoryUsage(
+    params: CategoryUsageParams,
+  ): Promise<CategoryUsage[]>;
   abstract getUserUsage(params: UserUsageParams): Promise<UserUsageResult>;
   abstract getApiKeyUsage(
     params: ApiKeyUsageParams,

@@ -1,11 +1,10 @@
-import { Controller, Get, Query, ParseEnumPipe } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { UserUsageResponseDto } from './dto/user-usage-response.dto';
 import { UsageConfigResponseDto } from './dto/usage-config-response.dto';
 import { CreditUsageResponseDto } from './dto/credit-usage-response.dto';
 import { UsageStatsResponseDto } from './dto/usage-stats-response.dto';
-import { ModelDistributionResponseDto } from './dto/model-distribution-response.dto';
-import { ProviderUsageChartResponseDto } from './dto/provider-usage-chart-response.dto';
+import { CategoryUsageResponseDto } from './dto/category-usage-response.dto';
 import { UsageResponseMapper } from './mappers/usage-response.mapper';
 import { UsageUseCasesFacade } from './usage-use-cases.facade';
 import { GetUsageConfigUseCase } from 'src/domain/usage/application/use-cases/get-usage-config/get-usage-config.use-case';
@@ -21,9 +20,7 @@ import {
   SortOrder,
 } from 'src/domain/usage/application/use-cases/get-user-usage/get-user-usage.query';
 import { GetUsageStatsQuery } from 'src/domain/usage/application/use-cases/get-usage-stats/get-usage-stats.query';
-import { GetModelDistributionQuery } from 'src/domain/usage/application/use-cases/get-model-distribution/get-model-distribution.query';
-import { GetProviderUsageQuery } from 'src/domain/usage/application/use-cases/get-provider-usage/get-provider-usage.query';
-import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import { GetCategoryUsageQuery } from 'src/domain/usage/application/use-cases/get-category-usage/get-category-usage.query';
 import { UsageConstants } from 'src/domain/usage/domain/value-objects/usage.constants';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
@@ -197,64 +194,26 @@ export class UsageController {
     return this.mapper.toUsageStatsDto(stats);
   }
 
-  @Get('models')
+  @Get('categories')
   @ApiOperation({
-    summary: 'Get usage distribution by model for the current organization',
+    summary: 'Get credits by usage category for the current organization',
+    description:
+      'Returns the credits per category for the period and a chart-ready daily time series. Every category is listed, with 0 credits when it has no usage.',
   })
-  @ApiResponse({ status: 200, type: ModelDistributionResponseDto })
+  @ApiResponse({ status: 200, type: CategoryUsageResponseDto })
   @ApiQuery({ name: 'startDate', type: String, required: false })
   @ApiQuery({ name: 'endDate', type: String, required: false })
-  @ApiQuery({ name: 'maxModels', type: Number, required: false })
-  @ApiQuery({ name: 'provider', type: String, required: false })
-  @ApiQuery({ name: 'modelName', type: String, required: false })
-  async getModelDistribution(
+  async getCategoryUsage(
     @CurrentUser(UserProperty.ORG_ID) orgId: UUID,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
-    @Query('maxModels') maxModels: number = UsageConstants.MAX_MODELS,
-    @Query('provider', new ParseEnumPipe(ModelProvider, { optional: true }))
-    provider?: ModelProvider,
-    @Query('modelName') modelName?: string,
-  ) {
-    const query = new GetModelDistributionQuery({
+  ): Promise<CategoryUsageResponseDto> {
+    const query = new GetCategoryUsageQuery({
       organizationId: orgId,
       startDate: startDate ? parseDate(startDate, 'startDate') : undefined,
       endDate: endDate ? parseDate(endDate, 'endDate') : undefined,
-      maxModels,
-      provider,
-      modelName,
     });
-    const modelDistribution = await this.useCases.getModelDistribution(query);
-    return this.mapper.toModelDistributionDto(modelDistribution);
-  }
-
-  @Get('providers/chart')
-  @ApiOperation({
-    summary:
-      'Get provider usage time series for the current organization (chart-ready)',
-  })
-  @ApiResponse({ status: 200, type: ProviderUsageChartResponseDto })
-  @ApiQuery({ name: 'startDate', type: String, required: false })
-  @ApiQuery({ name: 'endDate', type: String, required: false })
-  @ApiQuery({ name: 'provider', type: String, required: false })
-  @ApiQuery({ name: 'modelName', type: String, required: false })
-  async getProviderUsageChart(
-    @CurrentUser(UserProperty.ORG_ID) orgId: UUID,
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-    @Query('provider', new ParseEnumPipe(ModelProvider, { optional: true }))
-    provider?: ModelProvider,
-    @Query('modelName') modelName?: string,
-  ) {
-    const query = new GetProviderUsageQuery({
-      organizationId: orgId,
-      startDate: startDate ? parseDate(startDate, 'startDate') : undefined,
-      endDate: endDate ? parseDate(endDate, 'endDate') : undefined,
-      includeTimeSeriesData: true,
-      provider,
-      modelName,
-    });
-    const providerUsage = await this.useCases.getProviderUsage(query);
-    return this.mapper.toProviderUsageChartDto(providerUsage);
+    const categoryUsage = await this.useCases.getCategoryUsage(query);
+    return this.mapper.toCategoryUsageDto(categoryUsage);
   }
 }
