@@ -5,9 +5,14 @@ import {
 
 describe(resolveSpeakerNames.name, () => {
   const speakers: RecordingSpeaker[] = [
-    { number: 1, label: 'speaker_0', name: 'Daniel Benner' },
-    { number: 2, label: 'speaker_1', name: null },
-    { number: 12, label: 'speaker_11', name: 'Kämmerin  Weber' },
+    { number: 1, label: 'speaker_0', name: 'Daniel Benner', suggested: false },
+    { number: 2, label: 'speaker_1', name: null, suggested: false },
+    {
+      number: 12,
+      label: 'speaker_11',
+      name: 'Kämmerin  Weber',
+      suggested: true,
+    },
   ];
 
   it('names the speaker of every transcript line, leaving unnamed speakers and the spoken text as they are', () => {
@@ -45,8 +50,13 @@ describe(resolveSpeakerNames.name, () => {
   it('does not resolve tokens a name brings along', () => {
     expect(
       resolveSpeakerNames('{{speaker:1}} und {{speaker:2}}', [
-        { number: 1, label: 'speaker_0', name: '{{speaker:2}}' },
-        { number: 2, label: 'speaker_1', name: 'Weber' },
+        {
+          number: 1,
+          label: 'speaker_0',
+          name: '{{speaker:2}}',
+          suggested: false,
+        },
+        { number: 2, label: 'speaker_1', name: 'Weber', suggested: false },
       ]),
     ).toBe('{{speaker:2}} und Weber');
   });
@@ -55,7 +65,7 @@ describe(resolveSpeakerNames.name, () => {
     expect(
       resolveSpeakerNames(
         '<b>{{speaker:1}}</b>',
-        [{ number: 1, label: 'speaker_0', name: 'A & <B>' }],
+        [{ number: 1, label: 'speaker_0', name: 'A & <B>', suggested: false }],
         (name) => name.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`),
       ),
     ).toBe('<b>A &#38; &#60;B&#62;</b>');

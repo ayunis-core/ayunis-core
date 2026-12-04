@@ -1,15 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID, type UUID } from 'crypto';
+import type { UUID } from 'crypto';
 import { CountTokensCommand } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.command';
 import { CountTokensUseCase } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.use-case';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
-import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
-import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
 import { ResolveRecordingSummaryModelUseCase } from 'src/domain/models/application/use-cases/resolve-recording-summary-model/resolve-recording-summary-model.use-case';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
-import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
+import {
+  recordingSpeakers,
+  type SuggestedSpeaker,
+} from 'src/domain/recordings/application/models/recording-speaker';
+import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt';
 import {
   RECORDING_SUMMARY_INSTRUCTIONS,
   recordingSummaryInput,
@@ -20,25 +20,34 @@ import {
   RecordingTranscriptEmptyError,
   RecordingTranscriptTooLongError,
 } from 'src/domain/recordings/application/recordings.errors';
+import {
+  RecordingModelCaller,
+  replyTextOf,
+} from 'src/domain/recordings/application/services/recording-model-caller.service';
+import { RecordingSpeakerSuggester } from 'src/domain/recordings/application/services/recording-speaker-suggester.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { GetSourceTranscriptSegmentsQuery } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.query';
 import { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
 import {
   formatTurn,
   toTranscriptTurns,
+  type TranscriptTurn,
 } from 'src/domain/transcriptions/domain/transcript-turns';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 
 /** Room the summary itself needs in the model's context window. */
 export const SUMMARY_OUTPUT_TOKENS = 4096;
 
+export interface WrittenRecordingSummary {
+  summary: GeneratedRecordingSummary;
+  /** The speakers the summary was written with suggested names for. */
+  suggestedSpeakers: SuggestedSpeaker[];
+}
+
 /**
- * Writes a recording's summary with the org's summary model, as one paid call
- * billed to `billedUserId`: admitted against the org budget and the user's
- * credit limits (fair-use message quotas don't apply), and recorded as their
- * usage. A transcript beyond the model's context window is refused before
- * the call.
+ * Writes a recording's summary with the org's summary model, after a call
+ * that suggests names for its speakers. Both are paid calls billed to
+ * `billedUserId` (see `RecordingModelCaller`). A transcript beyond the
+ * model's context window is refused before either call.
  */
 @Injectable()
 export class RecordingSummaryWriter {
@@ -46,39 +55,39 @@ export class RecordingSummaryWriter {
     private readonly resolveModel: ResolveRecordingSummaryModelUseCase,
     private readonly transcriptSegments: GetSourceTranscriptSegmentsUseCase,
     private readonly countTokens: CountTokensUseCase,
-    private readonly admission: InferenceAdmissionGuard,
-    private readonly getInference: GetInferenceUseCase,
-    private readonly collectUsage: CollectUsageAsyncService,
+    private readonly modelCaller: RecordingModelCaller,
+    private readonly suggester: RecordingSpeakerSuggester,
   ) {}
 
   async write(
     recording: Recording,
     audioSourceId: UUID,
     billedUserId: UUID,
-  ): Promise<GeneratedRecordingSummary> {
+  ): Promise<WrittenRecordingSummary> {
     const { model } = await this.resolveModel.execute();
-    const lines = await this.transcriptLines(recording, audioSourceId);
-    const input = recordingSummaryInput(recording.name, lines);
-    const transcriptTokens = this.ensureFits(model, input);
-    await this.admission.ensureModelCallAllowed(
-      { userId: billedUserId, orgId: recording.orgId },
+    const turns = await this.transcriptTurns(recording, audioSourceId);
+    const lines = turns.map(formatTurn);
+    const billed = { userId: billedUserId, orgId: recording.orgId };
+    const transcriptInput = recordingSummaryInput(recording.name, lines);
+    this.ensureFits(model, transcriptInput);
+    const suggested = await this.suggester.suggest(
       model,
+      billed,
+      transcriptInput,
+      recordingSpeakers(turns, new Map()),
     );
-    const response = await this.getInference.execute(
-      new GetInferenceCommand({
-        model,
-        instructions: RECORDING_SUMMARY_INSTRUCTIONS,
-        messages: [
-          new UserMessage({
-            threadId: randomUUID(),
-            content: [new TextMessageContent(input)],
-          }),
-        ],
-        tools: [],
-        toolChoice: ModelToolChoice.AUTO,
-        acceptTokenLimitCompletion: true,
-        onUsage: (usage) => this.recordUsage(model, usage),
-      }),
+    // Whether the transcript is too long is decided before the paid
+    // suggestion call: a summary input the named speakers would push beyond
+    // the context window is written without them instead of being refused.
+    const named = recordingSummaryInput(recording.name, lines, suggested);
+    const suggestedSpeakers = this.fits(model, named) ? suggested : [];
+    const input = suggestedSpeakers.length > 0 ? named : transcriptInput;
+    const transcriptTokens = this.inputTokens(input);
+    const response = await this.modelCaller.call(
+      model,
+      billed,
+      RECORDING_SUMMARY_INSTRUCTIONS,
+      input,
     );
     // The cut-off call is already billed. Failing it as too long ends the run
     // at once; a retry would be cut off and billed again.
@@ -89,70 +98,64 @@ export class RecordingSummaryWriter {
       });
     }
     return {
-      content: this.summaryOf(response),
-      modelId: model.id,
-      modelName: model.displayName,
-      generatedAt: new Date(),
+      summary: {
+        content: this.summaryOf(response),
+        modelId: model.id,
+        modelName: model.displayName,
+        generatedAt: new Date(),
+      },
+      suggestedSpeakers,
     };
   }
 
-  private async transcriptLines(
+  private async transcriptTurns(
     recording: Recording,
     audioSourceId: UUID,
-  ): Promise<string[]> {
+  ): Promise<TranscriptTurn[]> {
     const segments = await this.transcriptSegments.execute(
       new GetSourceTranscriptSegmentsQuery(audioSourceId),
     );
-    const lines = toTranscriptTurns(segments).map(formatTurn);
-    if (lines.length === 0)
+    const turns = toTranscriptTurns(segments);
+    if (turns.length === 0)
       throw new RecordingTranscriptEmptyError(recording.id);
-    return lines;
+    return turns;
   }
 
-  private ensureFits(model: LanguageModel, input: string): number {
-    const transcriptTokens =
-      this.countTokens.execute(
-        new CountTokensCommand(RECORDING_SUMMARY_INSTRUCTIONS),
-      ) + this.countTokens.execute(new CountTokensCommand(input));
-    if (transcriptTokens + SUMMARY_OUTPUT_TOKENS > model.contextWindowSize) {
+  private ensureFits(model: LanguageModel, input: string): void {
+    if (!this.fits(model, input)) {
       throw new RecordingTranscriptTooLongError({
-        transcriptTokens,
+        transcriptTokens: this.inputTokens(input),
         contextWindow: model.contextWindowSize,
       });
     }
-    return transcriptTokens;
   }
 
-  // Same contract as the skill text improver: a paid call that reports no
-  // usage, or whose usage cannot be persisted, must not hand out its result,
-  // or the budget its admission checked is never charged.
-  private async recordUsage(
-    model: LanguageModel,
-    usage: InferenceResponse['meta'],
-  ): Promise<void> {
-    const reported =
-      usage.inputTokens !== undefined || usage.outputTokens !== undefined;
-    if (!reported) {
-      if (model.consumesCredits) {
-        throw new RecordingSummaryGenerationFailedError(
-          'paid model call reported no usage',
-        );
-      }
-      return;
-    }
-    await this.collectUsage.collectCritical(
-      model,
-      usage.inputTokens ?? 0,
-      usage.outputTokens ?? 0,
+  private fits(model: LanguageModel, input: string): boolean {
+    return (
+      this.inputTokens(input) + SUMMARY_OUTPUT_TOKENS <= model.contextWindowSize
+    );
+  }
+
+  // Counted with the longer instructions of the two calls, so a check before
+  // the suggestion call holds for both; the speaker suggestion needs far less
+  // room for its reply than the summary.
+  private inputTokens(input: string): number {
+    const instructionTokens = Math.max(
+      ...[
+        RECORDING_SUMMARY_INSTRUCTIONS,
+        RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,
+      ].map((instructions) =>
+        this.countTokens.execute(new CountTokensCommand(instructions)),
+      ),
+    );
+    return (
+      instructionTokens +
+      this.countTokens.execute(new CountTokensCommand(input))
     );
   }
 
   private summaryOf(response: InferenceResponse): string {
-    const summary = response.content
-      .filter((content) => content instanceof TextMessageContent)
-      .map((content) => content.text)
-      .join('')
-      .trim();
+    const summary = replyTextOf(response);
     if (!summary) {
       throw new RecordingSummaryGenerationFailedError('empty response');
     }

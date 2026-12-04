@@ -18,10 +18,18 @@ export class RecordingSpeakerDto {
   @ApiProperty({
     type: String,
     nullable: true,
-    description: 'The name a manager gave the speaker; null shows "Speaker N"',
+    description:
+      'The name a manager gave the speaker or the AI suggested for it; null shows "Speaker N"',
     example: 'Daniel Benner',
   })
   name: string | null;
+
+  @ApiProperty({
+    description:
+      "Whether the name is the AI's suggestion from the transcript that no person has saved yet; false for a name a person saved and for an unnamed speaker",
+    example: false,
+  })
+  suggested: boolean;
 }
 
 export class RecordingSpeakersResponseDto {

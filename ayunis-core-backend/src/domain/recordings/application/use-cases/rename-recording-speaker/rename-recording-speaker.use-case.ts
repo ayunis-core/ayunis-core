@@ -44,6 +44,7 @@ export class RenameRecordingSpeakerUseCase {
     if (name === null) await this.names.clearName(recording.id, label);
     else await this.names.setName(recording.id, label, name);
     speaker.name = name;
+    speaker.suggested = false;
     return speakers;
   }
 }

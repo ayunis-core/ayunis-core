@@ -1,11 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Transactional } from '@nestjs-cls/transactional';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
-import { RecordingSummaryWriter } from 'src/domain/recordings/application/services/recording-summary-writer.service';
+import {
+  RecordingSummaryWriter,
+  type WrittenRecordingSummary,
+} from 'src/domain/recordings/application/services/recording-summary-writer.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { IndexTranscriptSummaryCommand } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.command';
@@ -13,12 +18,13 @@ import { IndexTranscriptSummaryUseCase } from 'src/domain/sources/application/us
 import { GenerateRecordingSummaryCommand } from './generate-recording-summary.command';
 
 /**
- * One attempt of a summary run: generate the summary, store it, index it
- * with the transcript and mark it ready. A summary that was stored before an
- * attempt failed is indexed without being generated (and billed) again. When
- * the run was superseded or its recording deleted, the attempt stops at the
- * next step and writes nothing; errors are left to the caller, which decides
- * between retrying and failing the run.
+ * One attempt of a summary run: generate the summary, store it with the
+ * speaker names suggested for it, index it with the transcript and mark it
+ * ready. A summary that was stored before an attempt failed is indexed
+ * without being generated (and billed) again, and no names are suggested
+ * again. When the run was superseded or its recording deleted, the attempt
+ * stops at the next step and writes nothing; errors are left to the caller,
+ * which decides between retrying and failing the run.
  */
 @Injectable()
 export class GenerateRecordingSummaryUseCase {
@@ -27,6 +33,7 @@ export class GenerateRecordingSummaryUseCase {
   constructor(
     private readonly recordings: RecordingRepository,
     private readonly summaries: RecordingSummaryRepository,
+    private readonly speakerNames: RecordingSpeakerNameRepository,
     private readonly writer: RecordingSummaryWriter,
     private readonly indexTranscriptSummary: IndexTranscriptSummaryUseCase,
   ) {}
@@ -83,16 +90,30 @@ export class GenerateRecordingSummaryUseCase {
     audio: RecordingAudio,
     { runId, billedUserId }: GenerateRecordingSummaryCommand,
   ): Promise<string | null> {
-    const generated = await this.writer.write(
+    const written = await this.writer.write(
       recording,
       audio.sourceId,
       billedUserId,
     );
-    const saved = await this.summaries.saveContent(
-      recording.id,
-      runId,
-      generated,
+    const saved = await this.store(recording.id, runId, written);
+    return saved ? written.summary.content : null;
+  }
+
+  // The suggestions are stored only with the text, which a later attempt or
+  // run never generates again, so names are suggested once per recording.
+  // A name a person set meanwhile is kept.
+  @Transactional()
+  private async store(
+    recordingId: UUID,
+    runId: UUID,
+    { summary, suggestedSpeakers }: WrittenRecordingSummary,
+  ): Promise<boolean> {
+    const saved = await this.summaries.saveContent(recordingId, runId, summary);
+    if (!saved) return false;
+    await this.speakerNames.suggestNames(
+      recordingId,
+      new Map(suggestedSpeakers.map(({ label, name }) => [label, name])),
     );
-    return saved ? generated.content : null;
+    return true;
   }
 }

@@ -1,28 +1,49 @@
 import type { TranscriptTurn } from 'src/domain/transcriptions/domain/transcript-turns';
 
+export const RECORDING_SPEAKER_NAME_MAX_LENGTH = 100;
+
+/**
+ * The stored name of a speaker. `suggested` while it is the AI's suggestion
+ * that no person has saved yet; it counts as the speaker's name all the same.
+ */
+export interface SpeakerName {
+  name: string;
+  suggested: boolean;
+}
+
 /**
  * A speaker of a recording's transcript: numbered as in the transcript, keyed
- * by the provider's label, and named once a manager named it.
+ * by the provider's label, and named once a manager named it or the AI
+ * suggested a name.
  */
 export interface RecordingSpeaker {
   number: number;
   label: string;
   name: string | null;
+  suggested: boolean;
 }
+
+/** A speaker with the name the AI suggested for it. */
+export type SuggestedSpeaker = RecordingSpeaker & {
+  name: string;
+  suggested: true;
+};
 
 /** The labelled speakers of the turns, in order of their number. */
 export function recordingSpeakers(
   turns: TranscriptTurn[],
-  names: Map<string, string>,
+  names: Map<string, SpeakerName>,
 ): RecordingSpeaker[] {
   const speakers = new Map<string, RecordingSpeaker>();
   for (const { speakerId, speakerNumber } of turns) {
     if (speakerId === undefined || speakerNumber === undefined) continue;
     if (speakers.has(speakerId)) continue;
+    const stored = names.get(speakerId);
     speakers.set(speakerId, {
       number: speakerNumber,
       label: speakerId,
-      name: names.get(speakerId) ?? null,
+      name: stored?.name ?? null,
+      suggested: stored?.suggested ?? false,
     });
   }
   return [...speakers.values()];

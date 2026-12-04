@@ -19,6 +19,8 @@ import { CollectiveRecordingAccessService } from './application/services/collect
 import { RecordingAccessService } from './application/services/recording-access.service';
 import { RecordingCleanupService } from './application/services/recording-cleanup.service';
 import { RecordingDetailsService } from './application/services/recording-details.service';
+import { RecordingModelCaller } from './application/services/recording-model-caller.service';
+import { RecordingSpeakerSuggester } from './application/services/recording-speaker-suggester.service';
 import { RecordingSpeakersService } from './application/services/recording-speakers.service';
 import { SearchableRecordingsService } from './application/services/searchable-recordings.service';
 import { RecordingSummaryScheduler } from './application/services/recording-summary-scheduler.service';
@@ -93,6 +95,8 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     GetRecordingTranscriptUseCase,
     RecordingSummaryScheduler,
     RecordingSummaryWriter,
+    RecordingModelCaller,
+    RecordingSpeakerSuggester,
     RetryRecordingSummaryUseCase,
     GenerateRecordingSummaryUseCase,
     FailRecordingSummaryUseCase,

@@ -3,6 +3,7 @@ import { mockQuoteRecordingSpeakersResponse } from './mock-recording-context-res
 import { mockRecordingSearchResponse } from './mock-recording-search-response';
 import { mockRecordingListResponse } from './mock-recording-list-response';
 import { mockRecordingTurnsResponse } from './mock-recording-turns-response';
+import { mockRecordingSpeakerSuggestionResponse } from './mock-recording-speaker-suggestion-response';
 import { mockOparlResponse } from './mock-oparl-response';
 import { mockImageEditResponse } from './mock-image-edit-response';
 import { mockCreateFileResponse } from './mock-create-file-response';
@@ -43,7 +44,8 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * about, routine widget proposals, an anonymization exception, a call to
  * the E2E MCP server's tool,
  * the Outlook and Excel panes' quick actions, a slow answer, a recording search,
- * list or turn listing,
+ * list or turn listing, a recording's speaker name suggestion (recognized by
+ * its instructions),
  * memory writes and reports, past-chat tool calls and reports, a
  * marketplace search);
  * a routine task's trigger ends the routine run, optionally after sending
@@ -132,6 +134,7 @@ function mockRetrievalToolResponse(
     mockRecordingSearchResponse(request, userText) ??
     mockRecordingListResponse(request, userText) ??
     mockRecordingTurnsResponse(request, userText) ??
+    mockRecordingSpeakerSuggestionResponse(request, userText) ??
     mockQuoteRecordingSpeakersResponse(request, userText) ??
     mockOparlResponse(request, userText)
   );

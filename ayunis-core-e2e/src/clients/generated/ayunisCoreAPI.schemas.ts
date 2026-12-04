@@ -6117,16 +6117,18 @@ export interface RecordingSpeakerDto {
   /** The speaker label the transcription provider assigned (the turns' speakerId) */
   label: string;
   /**
-     * The name a manager gave the speaker; null shows "Speaker N"
+     * The name a manager gave the speaker or the AI suggested for it; null shows "Speaker N"
      * @nullable
      */
   name: string | null;
+  /** Whether the name is the AI's suggestion from the transcript that no person has saved yet; false for a name a person saved and for an unnamed speaker */
+  suggested: boolean;
 }
 
 export interface RecordingTranscriptResponseDto {
   /** Empty until the recording is transcribed */
   turns: RecordingTranscriptTurnDto[];
-  /** Every labelled speaker of the turns, by number, with the name a manager gave it */
+  /** Every labelled speaker of the turns, by number, with its name, if any */
   speakers: RecordingSpeakerDto[];
 }
 
@@ -6156,7 +6158,7 @@ export interface RecordingTransferOwnerDto {
 export interface RecordingSummaryResponseDto {
   /** The summary in Markdown */
   content: string;
-  /** Every labelled speaker of the transcript, by number, with the name a manager gave it */
+  /** Every labelled speaker of the transcript, by number, with its name, if any */
   speakers: RecordingSpeakerDto[];
 }
 

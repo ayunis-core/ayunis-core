@@ -135,7 +135,14 @@ describe(SearchRecordingsUseCase.name, () => {
     });
     const { useCase } = setup({
       chunks: [transcriptChunk(), summaryChunk],
-      speakers: [{ number: 1, label: 'speaker_0', name: 'Daniel Benner' }],
+      speakers: [
+        {
+          number: 1,
+          label: 'speaker_0',
+          name: 'Daniel Benner',
+          suggested: false,
+        },
+      ],
     });
 
     const [transcript, summary] = await useCase.execute(

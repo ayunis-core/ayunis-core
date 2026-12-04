@@ -5,7 +5,10 @@ import type {
   RecordingList,
   SearchableRecording,
 } from 'src/domain/recordings/application/models/recording-search';
-import { speakerName } from 'src/domain/recordings/application/models/recording-speaker';
+import {
+  speakerName,
+  type SpeakerName,
+} from 'src/domain/recordings/application/models/recording-speaker';
 import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
@@ -85,7 +88,7 @@ export class ListSearchableRecordingsUseCase {
           this.hasSpeaker(
             recording,
             speaker,
-            names.get(recording.id) ?? new Map<string, string>(),
+            names.get(recording.id) ?? new Map<string, SpeakerName>(),
           ),
         ),
       );
@@ -98,9 +101,10 @@ export class ListSearchableRecordingsUseCase {
   private async hasSpeaker(
     recording: SearchableRecording,
     speaker: NameFilter,
-    names: Map<string, string>,
+    names: Map<string, SpeakerName>,
   ): Promise<boolean> {
-    if ([...names.values()].some((name) => speaker.matches(name))) return true;
+    if ([...names.values()].some(({ name }) => speaker.matches(name)))
+      return true;
     if (!speaker.mayMatchUnnamedSpeaker()) return false;
     const speakers = await this.speakers.speakersOfAudio(
       recording.audioSourceId,

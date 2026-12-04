@@ -3,6 +3,7 @@ import type { UUID } from 'crypto';
 import {
   recordingSpeakers,
   type RecordingSpeaker,
+  type SpeakerName,
 } from 'src/domain/recordings/application/models/recording-speaker';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
@@ -57,7 +58,7 @@ export class RecordingSpeakersService {
   /** The speakers of a recording's audio, named by the names given. */
   async speakersOfAudio(
     audioSourceId: UUID,
-    names: Map<string, string>,
+    names: Map<string, SpeakerName>,
   ): Promise<RecordingSpeaker[]> {
     return recordingSpeakers(await this.turnsOfAudio(audioSourceId), names);
   }

@@ -49,7 +49,7 @@ export class RecordingSummaryResponseDto {
   @ApiProperty({
     type: [RecordingSpeakerDto],
     description:
-      'Every labelled speaker of the transcript, by number, with the name a manager gave it',
+      'Every labelled speaker of the transcript, by number, with its name, if any',
   })
   speakers: RecordingSpeakerDto[];
 }
