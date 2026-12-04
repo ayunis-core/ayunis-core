@@ -181,13 +181,16 @@ test('a summary that fails leaves the placeholder name, and the summary of a suc
       type: 'USAGE_BASED',
       monthlyCredits: 1,
     });
-    await updateSuperAdminMonthlyCredits(superAdmin, uploader.orgId, {
-      monthlyCredits: 0,
-    });
     const recording = await createRecording(uploader.api, {
       ownerType: 'personal',
     });
-    await uploadRecordingAudio(uploader.api, recording.id, audio(`c-${key}`));
+    // An upload is refused while the budget is used up, so it runs out
+    // after this one was admitted.
+    await uploadRecordingAudio(uploader.api, recording.id, audio(`c-${key}`), () =>
+      updateSuperAdminMonthlyCredits(superAdmin, uploader.orgId, {
+        monthlyCredits: 0,
+      }),
+    );
 
     expect(
       await untilSummary(uploader.api, recording.id, 'failed'),

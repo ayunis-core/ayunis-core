@@ -82,6 +82,7 @@ import { PauseSourceProcessingUseCase } from './application/use-cases/pause-sour
 import { SwapInReplacementSourceUseCase } from './application/use-cases/swap-in-replacement-source/swap-in-replacement-source.use-case';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { EmbeddingsModule } from 'src/domain/rag/embeddings/embeddings.module';
+import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { EmbeddingReadinessService } from './application/services/embedding-readiness.service';
 
 const SOURCE_UPLOAD_USE_CASES = [
@@ -122,6 +123,7 @@ const SOURCE_UPLOAD_USE_CASES = [
     OrgsModule,
     EmbeddingsModule,
     ModelsModule,
+    QuotasModule,
   ],
   controllers: [SourceUploadsController],
   providers: [

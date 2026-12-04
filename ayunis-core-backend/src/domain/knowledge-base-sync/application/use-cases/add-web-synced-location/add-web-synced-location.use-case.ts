@@ -1,5 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { isURL } from 'class-validator';
+import { getRequiredUserContext } from 'src/common/context/required-context';
+import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { AssertCrawlDomainAccessCommand } from 'src/domain/crawl-domain-grants/application/use-cases/assert-crawl-domain-access/assert-crawl-domain-access.command';
 import { AssertCrawlDomainAccessUseCase } from 'src/domain/crawl-domain-grants/application/use-cases/assert-crawl-domain-access/assert-crawl-domain-access.use-case';
@@ -14,6 +16,7 @@ import {
   WEB_SYNC_MAX_DEPTH,
   WebSyncedLocation,
 } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
+import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { AddWebSyncedLocationCommand } from './add-web-synced-location.command';
 
 /**
@@ -21,7 +24,8 @@ import { AddWebSyncedLocationCommand } from './add-web-synced-location.command';
  * location without a connection, and queues its first sync, which crawls
  * it. The URL is held to the rules of URL sources: an http(s) URL with a
  * public host name, and a host bound to another organization by a
- * crawl-domain grant is refused (404).
+ * crawl-domain grant is refused (404). While the organization's credits or
+ * the user's credit limit are exhausted, no website is added.
  */
 @Injectable()
 export class AddWebSyncedLocationUseCase {
@@ -30,6 +34,8 @@ export class AddWebSyncedLocationUseCase {
   constructor(
     private readonly writeAccess: AssertKnowledgeBaseWriteAccessUseCase,
     private readonly assertCrawlDomainAccess: AssertCrawlDomainAccessUseCase,
+    private readonly admission: InferenceAdmissionGuard,
+    private readonly context: ContextService,
     private readonly registrar: SyncedLocationRegistrar,
   ) {}
 
@@ -56,6 +62,11 @@ export class AddWebSyncedLocationUseCase {
     await this.assertCrawlDomainAccess.execute(
       new AssertCrawlDomainAccessCommand(url, knowledgeBase.orgId),
     );
+    const { userId } = getRequiredUserContext(this.context);
+    await this.admission.ensureCreditsAvailable({
+      orgId: knowledgeBase.orgId,
+      userId,
+    });
     return this.registrar.register(
       new WebSyncedLocation({
         orgId: knowledgeBase.orgId,

@@ -8,6 +8,7 @@ import {
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';
+import { CREDIT_ERROR_KEYS } from '@/widgets/knowledge-base-synced-locations/lib/credit-error-keys';
 import type { WebsiteFormValues } from '@/widgets/knowledge-base-synced-locations/model/websiteFormSchema';
 
 /** Errors about the URL itself, shown at the URL field. */
@@ -43,6 +44,7 @@ export function useAddWebsite(
         try {
           const { code, errors } = extractErrorData(error);
           const urlErrorKey = code && URL_ERROR_KEYS[code];
+          const creditErrorKey = code && CREDIT_ERROR_KEYS[code];
           if (code === 'VALIDATION_ERROR' && errors) {
             setValidationErrors(
               form,
@@ -52,6 +54,8 @@ export function useAddWebsite(
             );
           } else if (urlErrorKey) {
             form.setError('url', { message: t(urlErrorKey) });
+          } else if (creditErrorKey) {
+            showError(t(creditErrorKey));
           } else if (code === 'KNOWLEDGE_BASE_NOT_FOUND') {
             showError(t('delete.notFound'));
           } else {

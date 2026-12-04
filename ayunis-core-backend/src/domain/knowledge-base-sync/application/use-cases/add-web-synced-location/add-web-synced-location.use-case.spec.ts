@@ -1,6 +1,8 @@
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { CrawlDomainAccessDeniedError } from 'src/domain/crawl-domain-grants/application/crawl-domain-grants.errors';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
+import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   InvalidSyncedLocationError,
   SyncedLocationAlreadyExistsError,
@@ -17,6 +19,7 @@ import { AddWebSyncedLocationCommand } from './add-web-synced-location.command';
 import { AddWebSyncedLocationUseCase } from './add-web-synced-location.use-case';
 
 describe('AddWebSyncedLocationUseCase', () => {
+  const USER_ID = '44444444-4444-4444-8444-444444444444';
   const command = (url: string, depth = 1) =>
     new AddWebSyncedLocationCommand({
       knowledgeBaseId: KNOWLEDGE_BASE_ID,
@@ -25,10 +28,15 @@ describe('AddWebSyncedLocationUseCase', () => {
     });
 
   function adding(
-    options: { writeDenial?: Error; crawlDenied?: boolean } = {},
+    options: {
+      writeDenial?: Error;
+      crawlDenied?: boolean;
+      creditDenial?: Error;
+    } = {},
   ) {
     const repository = new InMemorySyncedLocationsRepository();
     const queued: SyncRunRequest[] = [];
+    const admitted: unknown[] = [];
     const useCase = new AddWebSyncedLocationUseCase(
       {
         execute: () =>
@@ -42,6 +50,25 @@ describe('AddWebSyncedLocationUseCase', () => {
             ? Promise.reject(new CrawlDomainAccessDeniedError())
             : Promise.resolve(),
       } as never,
+      {
+        ensureCreditsAvailable: (principal: unknown) => {
+          admitted.push(principal);
+          return options.creditDenial
+            ? Promise.reject(options.creditDenial)
+            : Promise.resolve();
+        },
+      } as never,
+      {
+        get: (key: string) =>
+          (
+            ({
+              userId: USER_ID,
+              orgId: ORG_ID,
+              role: 'user',
+              systemRole: 'customer',
+            }) as Record<string, unknown>
+          )[key],
+      } as never,
       new SyncedLocationRegistrar(repository, {
         enqueue: (runs: SyncRunRequest[]) => {
           queued.push(...runs);
@@ -49,15 +76,16 @@ describe('AddWebSyncedLocationUseCase', () => {
         },
       } as never),
     );
-    return { repository, useCase, queued };
+    return { repository, useCase, queued, admitted };
   }
 
   it('adds the website once, at the URL the crawler requests, and queues its first sync', async () => {
-    const { repository, useCase, queued } = adding();
+    const { repository, useCase, queued, admitted } = adding();
 
     const location = await useCase.execute(
       command(' https://www.Musterstadt.de#start '),
     );
+    expect(admitted).toEqual([{ orgId: ORG_ID, userId: USER_ID }]);
 
     expect(location).toMatchObject({
       provider: SyncedLocationProvider.WEB,
@@ -88,6 +116,28 @@ describe('AddWebSyncedLocationUseCase', () => {
       "a host granted to another organization's crawls",
       { crawlDenied: true },
       CrawlDomainAccessDeniedError,
+    ],
+    [
+      'an organization whose credits for the month are used up',
+      {
+        creditDenial: new CreditBudgetExceededError({
+          orgId: ORG_ID,
+          creditsUsed: 1000,
+          monthlyCredits: 1000,
+        }),
+      },
+      CreditBudgetExceededError,
+    ],
+    [
+      'a user whose credit limit is reached',
+      {
+        creditDenial: new UserCreditLimitExceededError({
+          userId: USER_ID,
+          creditsUsed: 50,
+          limit: 50,
+        }),
+      },
+      UserCreditLimitExceededError,
     ],
   ])('adds nothing for %s', async (_case, options, error) => {
     const { repository, useCase, queued } = adding(options);
