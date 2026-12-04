@@ -9,6 +9,7 @@ export {
   SpeakerName,
   SpeakerProvider,
   SPEECH_TEXT_ATTRIBUTE,
+  SUGGESTED_SPEAKER_MARKER_ATTRIBUTE,
   usePiiMasks,
   useSourceCitationClick,
   type CodeBlockProps,

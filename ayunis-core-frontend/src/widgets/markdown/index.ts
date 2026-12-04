@@ -11,6 +11,7 @@ export {
   SpeakerName,
   SpeakerProvider,
   SPEECH_TEXT_ATTRIBUTE,
+  SUGGESTED_SPEAKER_MARKER_ATTRIBUTE,
 } from '@ayunis/chat/markdown';
 export type {
   PiiMaskEntry,

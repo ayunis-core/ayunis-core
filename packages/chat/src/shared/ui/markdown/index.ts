@@ -16,7 +16,10 @@ export {
 export type { SourceCitation } from '#/shared/lib/markdown/source-citation.ts';
 export type { SourceCitationClickHandler } from './source-citation-context';
 export { resolvePiiTokens } from '#/shared/lib/markdown/pii-token.ts';
-export { resolveSpeakerTokens } from '#/shared/lib/markdown/speaker-token.ts';
+export {
+  resolveSpeakerTokens,
+  SUGGESTED_SPEAKER_MARKER_ATTRIBUTE,
+} from '#/shared/lib/markdown/speaker-token.ts';
 export { SPEECH_TEXT_ATTRIBUTE } from '#/shared/lib/markdown/speech-text.ts';
 export type { MarkdownProps } from './Markdown';
 export type { CodeBlockProps } from './Codeblock';

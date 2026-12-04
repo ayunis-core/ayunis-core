@@ -65,7 +65,8 @@
     },
     "speaker": {
       "unnamed": "Speaker {{number}}",
-      "rename": "Rename speaker"
+      "rename": "Rename speaker",
+      "suggested": "Suggested by AI"
     },
     "piiMask": {
       "tooltip": "{{category}} — anonymized before being sent to the AI model",

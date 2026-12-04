@@ -14,3 +14,11 @@ export function resolveSpeakerTokens(
     )
     .join('');
 }
+
+/**
+ * Marks the sparkle beside a suggested speaker name. Renderers write the
+ * attribute literally; copied HTML leaves the marked node out, so a copy
+ * carries only the name.
+ */
+export const SUGGESTED_SPEAKER_MARKER_ATTRIBUTE =
+  'data-suggested-speaker-marker';
