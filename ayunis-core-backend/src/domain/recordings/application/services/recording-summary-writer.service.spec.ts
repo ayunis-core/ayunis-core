@@ -111,7 +111,10 @@ describe(RecordingSummaryWriter.name, () => {
                 text: '{"1": "Anna Weber", "2": null}',
                 ...options.suggestion,
               }
-            : { text: '## Subject\n\nBudget 2027', ...options.summary };
+            : {
+                text: '# Budget 2027\n\n## Subject\n\nBudget 2027',
+                ...options.summary,
+              };
         if (reply.error) throw reply.error;
         const response = new InferenceResponse(
           [new TextMessageContent(reply.text)],
@@ -189,6 +192,7 @@ describe(RecordingSummaryWriter.name, () => {
     ]);
     expect(summary).toMatchObject({
       content: '## Subject\n\nBudget 2027',
+      title: 'Budget 2027',
       modelId: summaryModel.id,
       modelName: 'Mistral Large (Mistral)',
     });
@@ -203,6 +207,29 @@ describe(RecordingSummaryWriter.name, () => {
       );
       expect(input).toContain('Speaker 2: Agreed.');
     }
+  });
+
+  it('leaves the placeholder name of a recording whose name is pending out of the input', async () => {
+    const { writer, inputOf } = setup();
+    const pending = new TeamRecording({
+      name: 'Besprechung vom 15.07.2026',
+      namePending: true,
+      orgId,
+      teamId: randomUUID(),
+      createdByUserId: randomUUID(),
+    });
+
+    await writer.write(pending, audioSourceId, billedUserId);
+
+    for (const instructions of [
+      RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,
+      RECORDING_SUMMARY_INSTRUCTIONS,
+    ]) {
+      expect(inputOf(instructions)).not.toContain('Besprechung vom');
+    }
+    expect(inputOf(RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS)).toMatch(
+      /^Transcript:\n/,
+    );
   });
 
   it('asks for minutes in the language of the transcript that refer to speakers by token, so their names can be shown', async () => {

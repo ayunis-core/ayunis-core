@@ -4,6 +4,8 @@ import type { RecordingSummary } from 'src/domain/recordings/domain/recording-su
 
 export interface GeneratedRecordingSummary {
   content: string;
+  /** The meeting's title the model gave with the summary, if usable. */
+  title: string | null;
   modelId: UUID;
   modelName: string;
   generatedAt: Date;
@@ -51,7 +53,7 @@ export abstract class RecordingSummaryRepository {
     recordingId: UUID,
     runId: UUID,
   ): Promise<RecordingSummary | null>;
-  /** Stores what the running run generated. */
+  /** Stores what the running run generated, except its title. */
   abstract saveContent(
     recordingId: UUID,
     runId: UUID,

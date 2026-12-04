@@ -133,14 +133,17 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
   async saveContent(
     recordingId: UUID,
     runId: UUID,
-    generated: GeneratedRecordingSummary,
+    { content, modelId, modelName, generatedAt }: GeneratedRecordingSummary,
   ): Promise<boolean> {
     return (
-      (await this.updateReturning(generated, {
-        recordingId,
-        runId,
-        statuses: [RecordingSummaryStatus.RUNNING],
-      })) !== null
+      (await this.updateReturning(
+        { content, modelId, modelName, generatedAt },
+        {
+          recordingId,
+          runId,
+          statuses: [RecordingSummaryStatus.RUNNING],
+        },
+      )) !== null
     );
   }
 

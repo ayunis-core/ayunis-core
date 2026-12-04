@@ -63,12 +63,13 @@ describe('Recording summary persistence', () => {
   let recordingId: UUID;
   let audioId: UUID;
 
-  const generated = {
+  const stored = {
     content: '## Thema\n\nHaushalt',
     modelId,
     modelName: 'Mistral Large (Mistral)',
     generatedAt: new Date('2026-11-12T10:00:00Z'),
   };
+  const generated = { ...stored, title: null };
 
   beforeAll(async () => {
     schema = `ayc1653_${randomUUID().replaceAll('-', '')}`;
@@ -179,7 +180,7 @@ describe('Recording summary persistence', () => {
       repository.findByRecordingId(recordingId),
     ).resolves.toMatchObject({
       status: RecordingSummaryStatus.READY,
-      ...generated,
+      ...stored,
       failure: null,
     });
   });

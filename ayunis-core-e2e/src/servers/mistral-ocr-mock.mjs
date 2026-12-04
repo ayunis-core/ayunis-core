@@ -13,6 +13,11 @@ const HELD_TRANSCRIPTION_MARKER = "transcription-hold";
 // introduces themselves, so the mock model suggests their name.
 const SPEAKER_INTRODUCTION_MARKER = "speaker-introduction";
 const transcriptions = { requests: [], held: new Map() };
+// Recordings whose file name carries this marker say the mock model's slow
+// response trigger, so their summary is written only after a delay and a
+// test can act while it runs.
+const SLOW_SUMMARY_MARKER = "summary-slow";
+const SLOW_RESPONSE_TRIGGER = "E2E slow response";
 
 const server = createServer(async (request, response) => {
   if (request.method === "GET" && request.url === "/health") {
@@ -213,7 +218,14 @@ async function transcribe(request, response) {
   const segments = [
     ["speaker_0", 0.2, 1.4, welcome],
     ["speaker_1", 1.6, 2.8, "Danke, wir beginnen mit dem Haushalt."],
-    ["speaker_0", 3.0, 3.9, "Der Haushalt ist beschlossen."],
+    [
+      "speaker_0",
+      3.0,
+      3.9,
+      fileName.includes(SLOW_SUMMARY_MARKER)
+        ? `Der Haushalt ist beschlossen. ${SLOW_RESPONSE_TRIGGER}`
+        : "Der Haushalt ist beschlossen.",
+    ],
   ].map(([speakerId, start, end, text]) => ({
     type: "transcription_segment",
     text,

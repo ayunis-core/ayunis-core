@@ -181,6 +181,17 @@ export class LocalRecordingRepository extends RecordingRepository {
     return this.mapper.toDomain(saved);
   }
 
+  async replacePendingName(recordingId: UUID, name: string): Promise<boolean> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(RecordingRecord)
+      .set({ name, namePending: false })
+      .where('id = :recordingId', { recordingId })
+      .andWhere('"namePending" = true')
+      .execute();
+    return result.affected === 1;
+  }
+
   async findAudio(recordingIds: UUID[]): Promise<Map<UUID, RecordingAudio>> {
     const audio = new Map<UUID, RecordingAudio>();
     if (recordingIds.length === 0) return audio;

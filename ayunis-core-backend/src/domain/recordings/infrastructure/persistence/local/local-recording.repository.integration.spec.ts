@@ -451,6 +451,52 @@ describe('Recording persistence', () => {
     });
   });
 
+  it('gives only a recording whose name is still pending the summary title, once; a named or renamed recording keeps its name', async () => {
+    const recording = (name: string, namePending: boolean) =>
+      new PersonalRecording({
+        name,
+        namePending,
+        orgId,
+        userId,
+        createdByUserId: userId,
+      });
+    const pending = await repository.save(
+      recording('Besprechung vom 15.07.2026', true),
+    );
+    const named = await repository.save(recording('Bauausschuss', false));
+    const renamed = await repository.save(
+      recording('Besprechung vom 16.07.2026', true),
+    );
+    renamed.rename('Haushaltsausschuss');
+    await repository.save(renamed);
+
+    await expect(
+      repository.replacePendingName(pending.id, 'Haushalt 2027'),
+    ).resolves.toBe(true);
+    await expect(
+      repository.replacePendingName(pending.id, 'Anderer Titel'),
+    ).resolves.toBe(false);
+    await expect(
+      repository.replacePendingName(named.id, 'Haushalt 2027'),
+    ).resolves.toBe(false);
+    await expect(
+      repository.replacePendingName(renamed.id, 'Haushalt 2027'),
+    ).resolves.toBe(false);
+
+    await expect(repository.findById(pending.id)).resolves.toMatchObject({
+      name: 'Haushalt 2027',
+      namePending: false,
+    });
+    await expect(repository.findById(named.id)).resolves.toMatchObject({
+      name: 'Bauausschuss',
+      namePending: false,
+    });
+    await expect(repository.findById(renamed.id)).resolves.toMatchObject({
+      name: 'Haushaltsausschuss',
+      namePending: false,
+    });
+  });
+
   it('rejects a recording without exactly one owner', async () => {
     await expect(insert(runner.manager, 'noOwner', { orgId })).rejects.toThrow(
       /CHK_recordings_single_owner/,

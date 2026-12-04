@@ -33,6 +33,14 @@ export abstract class RecordingRepository {
   /** The user's personal recordings. */
   abstract findAllByUserId(userId: UUID): Promise<Recording[]>;
   abstract save(recording: Recording): Promise<Recording>;
+  /**
+   * Gives the recording the name only while its name is pending, and ends the
+   * pending state; a renamed or named recording keeps its name (false).
+   */
+  abstract replacePendingName(
+    recordingId: UUID,
+    name: string,
+  ): Promise<boolean>;
   /** The uploaded audio of each recording that has one, by recording id. */
   abstract findAudio(recordingIds: UUID[]): Promise<Map<UUID, RecordingAudio>>;
   /**
