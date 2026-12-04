@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { PreviewLetterheadUseCase } from './preview-letterhead.use-case';
+import { ExportDocumentUseCase } from 'src/domain/documents/application/use-cases/export-document/export-document.use-case';
 import type { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
 import { createPageMargins } from 'src/domain/letterheads/domain/value-objects/page-margins';
 
@@ -27,19 +28,21 @@ function setup() {
         }) as Letterhead,
     ),
   };
-  const renderer = { execute: jest.fn(async () => Buffer.from('sample PDF')) };
+  const exporter = {
+    exportToDocx: jest.fn(),
+    exportToPdf: jest.fn(async () => Buffer.from('sample PDF')),
+  };
   const pdfs = { validateSinglePagePdf: jest.fn(async () => undefined) };
   const defaults = {
     execute: jest.fn(async () => ({ fontFamily: 'Georgia', fontSizePt: 10 })),
   };
   const useCase = new PreviewLetterheadUseCase(
     find as never,
-    defaults as never,
     download as never,
     pdfs as never,
-    renderer as never,
+    new ExportDocumentUseCase(exporter, defaults as never),
   );
-  return { useCase, find, download, renderer, pdfs };
+  return { useCase, find, download, renderer: exporter.exportToPdf, pdfs };
 }
 
 const layout = {
@@ -59,14 +62,15 @@ describe('PreviewLetterheadUseCase', () => {
 
     expect(result).toEqual(Buffer.from('sample PDF'));
     expect(find.execute).not.toHaveBeenCalled();
-    expect(renderer.execute).toHaveBeenCalledWith(
+    expect(renderer).toHaveBeenCalledWith(
+      expect.stringContaining('Dear Alex Example'),
       {
         firstPagePdf: replacement,
         firstPageMargins: margins,
         continuationPageMargins: layout.continuationPageMargins,
       },
       { fontFamily: 'Georgia', fontSizePt: 10 },
-      'en',
+      expect.any(String),
     );
   });
 
@@ -85,7 +89,8 @@ describe('PreviewLetterheadUseCase', () => {
       replacement,
       'continuation page',
     );
-    expect(renderer.execute).toHaveBeenCalledWith(
+    expect(renderer).toHaveBeenCalledWith(
+      expect.any(String),
       {
         firstPagePdf: first,
         continuationPagePdf: replacement,
@@ -93,7 +98,7 @@ describe('PreviewLetterheadUseCase', () => {
         continuationPageMargins: layout.continuationPageMargins,
       },
       { fontFamily: 'Georgia', fontSizePt: 11 },
-      'en',
+      expect.any(String),
     );
   });
 
@@ -107,13 +112,14 @@ describe('PreviewLetterheadUseCase', () => {
     });
 
     expect(download.execute).toHaveBeenCalledTimes(1);
-    expect(renderer.execute).toHaveBeenCalledWith(
+    expect(renderer).toHaveBeenCalledWith(
+      expect.any(String),
       expect.objectContaining({
         firstPagePdf: first,
         continuationPagePdf: undefined,
       }),
       { fontFamily: 'Arial', fontSizePt: 11 },
-      'en',
+      expect.any(String),
     );
   });
 
@@ -124,6 +130,6 @@ describe('PreviewLetterheadUseCase', () => {
     await expect(
       useCase.execute({ ...layout, firstPagePdf: replacement }),
     ).rejects.toThrow();
-    expect(renderer.execute).not.toHaveBeenCalled();
+    expect(renderer).not.toHaveBeenCalled();
   });
 });

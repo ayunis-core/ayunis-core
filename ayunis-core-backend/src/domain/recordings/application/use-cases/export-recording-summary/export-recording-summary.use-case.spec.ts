@@ -16,13 +16,12 @@ describe(ExportRecordingSummaryUseCase.name, () => {
     teamId: randomUUID(),
     createdByUserId: randomUUID(),
   });
-  const typography = { fontFamily: 'Arial', fontSizePt: 11 };
 
   function setup({
     readable = true,
     status = RecordingSummaryStatus.READY,
   } = {}) {
-    const exportHtml = {
+    const exportDocument = {
       execute: jest.fn().mockResolvedValue(Buffer.from('%PDF')),
     };
     const useCase = new ExportRecordingSummaryUseCase(
@@ -48,14 +47,13 @@ describe(ExportRecordingSummaryUseCase.name, () => {
         namedSpeakersOf: () =>
           Promise.resolve([{ number: 1, label: 'speaker_0', name: 'Weber' }]),
       } as never,
-      { execute: () => Promise.resolve(typography) } as never,
-      exportHtml as never,
+      exportDocument as never,
     );
-    return { useCase, exportHtml };
+    return { useCase, exportDocument };
   }
 
-  it('renders the summary with its speakers named under the recording name in the org typography for a reader', async () => {
-    const { useCase, exportHtml } = setup();
+  it('renders the summary with its speakers named under the recording name for a reader', async () => {
+    const { useCase, exportDocument } = setup();
 
     await expect(
       useCase.execute(new ExportRecordingSummaryQuery(recording.id, 'pdf')),
@@ -63,24 +61,23 @@ describe(ExportRecordingSummaryUseCase.name, () => {
       name: 'Bauausschuss',
       mimeType: 'application/pdf',
     });
-    expect(exportHtml.execute).toHaveBeenCalledWith(
+    expect(exportDocument.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         html: expect.stringContaining(
           '<h2>Beschlüsse</h2>\n<p>Weber eröffnet.</p>',
         ) as string,
         format: 'pdf',
-        typography,
       }),
     );
   });
 
   it('exports nothing for a user who cannot read the recording', async () => {
-    const { useCase, exportHtml } = setup({ readable: false });
+    const { useCase, exportDocument } = setup({ readable: false });
 
     await expect(
       useCase.execute(new ExportRecordingSummaryQuery(recording.id, 'docx')),
     ).rejects.toThrow(RecordingNotFoundError);
-    expect(exportHtml.execute).not.toHaveBeenCalled();
+    expect(exportDocument.execute).not.toHaveBeenCalled();
   });
 
   it('exports nothing while the summary is not generated', async () => {

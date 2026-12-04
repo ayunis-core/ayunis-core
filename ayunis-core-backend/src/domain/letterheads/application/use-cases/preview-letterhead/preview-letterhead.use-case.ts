@@ -1,17 +1,18 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'node:crypto';
 import { buffer } from 'node:stream/consumers';
-import {
-  RenderLetterheadSampleUseCase,
-  type LetterheadSampleLanguage,
-} from 'src/domain/artifacts/application/use-cases/render-letterhead-sample/render-letterhead-sample.use-case';
+import { ExportDocumentCommand } from 'src/domain/documents/application/use-cases/export-document/export-document.command';
+import { ExportDocumentUseCase } from 'src/domain/documents/application/use-cases/export-document/export-document.use-case';
+import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
 import { LetterheadInvalidPdfError } from 'src/domain/letterheads/application/letterheads.errors';
+import {
+  letterheadSampleHtml,
+  type LetterheadSampleLanguage,
+} from 'src/domain/letterheads/application/models/letterhead-sample';
 import { LetterheadPdfService } from 'src/domain/letterheads/application/services/letterhead-pdf.service';
 import { FindLetterheadQuery } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.query';
 import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.use-case';
-import { GetDocumentDefaultsUseCase } from 'src/domain/letterheads/application/use-cases/get-document-defaults/get-document-defaults.use-case';
 import type { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
-import type { DocumentTypography } from 'src/domain/letterheads/domain/value-objects/document-typography';
 import type { PageMargins } from 'src/domain/letterheads/domain/value-objects/page-margins';
 import { DownloadObjectCommand } from 'src/domain/storage/application/use-cases/download-object/download-object.command';
 import { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';
@@ -32,10 +33,9 @@ export class PreviewLetterheadUseCase {
 
   constructor(
     private readonly findLetterhead: FindLetterheadUseCase,
-    private readonly getDocumentDefaults: GetDocumentDefaultsUseCase,
     private readonly downloadObject: DownloadObjectUseCase,
     private readonly pdfs: LetterheadPdfService,
-    private readonly renderSample: RenderLetterheadSampleUseCase,
+    private readonly exportDocument: ExportDocumentUseCase,
   ) {}
 
   async execute(command: PreviewLetterheadCommand): Promise<Buffer> {
@@ -50,25 +50,27 @@ export class PreviewLetterheadUseCase {
           }),
         )
       : undefined;
-    const [pdfs, defaults] = await Promise.all([
-      this.resolvePdfs(command, saved),
-      this.getDocumentDefaults.execute(),
-    ]);
-    const fontFamily =
-      command.fontFamily === undefined ? saved?.fontFamily : command.fontFamily;
-    const fontSizePt =
-      command.fontSizePt === undefined ? saved?.fontSizePt : command.fontSizePt;
-    return this.renderSample.execute(
-      {
-        ...pdfs,
-        firstPageMargins: command.firstPageMargins,
-        continuationPageMargins: command.continuationPageMargins,
-      },
-      {
-        fontFamily: fontFamily ?? defaults.fontFamily,
-        fontSizePt: fontSizePt ?? defaults.fontSizePt,
-      },
-      command.language,
+    const pdfs = await this.resolvePdfs(command, saved);
+    return this.exportDocument.execute(
+      new ExportDocumentCommand({
+        ...letterheadSampleHtml(command.language),
+        format: 'pdf',
+        letterhead: {
+          ...pdfs,
+          firstPageMargins: command.firstPageMargins,
+          continuationPageMargins: command.continuationPageMargins,
+        },
+        typographyOverride: {
+          fontFamily:
+            command.fontFamily === undefined
+              ? saved?.fontFamily
+              : command.fontFamily,
+          fontSizePt:
+            command.fontSizePt === undefined
+              ? saved?.fontSizePt
+              : command.fontSizePt,
+        },
+      }),
     );
   }
 

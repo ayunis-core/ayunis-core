@@ -1,8 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { ExportHtmlDocumentCommand } from 'src/domain/artifacts/application/use-cases/export-html-document/export-html-document.command';
-import { ExportHtmlDocumentUseCase } from 'src/domain/artifacts/application/use-cases/export-html-document/export-html-document.use-case';
-import { GetDocumentDefaultsUseCase } from 'src/domain/letterheads/application/use-cases/get-document-defaults/get-document-defaults.use-case';
+import { ExportDocumentCommand } from 'src/domain/documents/application/use-cases/export-document/export-document.command';
+import { ExportDocumentUseCase } from 'src/domain/documents/application/use-cases/export-document/export-document.use-case';
 import { recordingSummaryDocumentHtml } from 'src/domain/recordings/application/models/recording-summary-document';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
@@ -41,8 +40,7 @@ export class ExportRecordingSummaryUseCase {
     private readonly summaries: RecordingSummaryRepository,
     private readonly access: RecordingAccessService,
     private readonly speakers: RecordingSpeakersService,
-    private readonly documentDefaults: GetDocumentDefaultsUseCase,
-    private readonly exportHtmlDocument: ExportHtmlDocumentUseCase,
+    private readonly exportDocument: ExportDocumentUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRecordingError)
@@ -58,16 +56,15 @@ export class ExportRecordingSummaryUseCase {
     if (summary?.status !== RecordingSummaryStatus.READY || !summary.content) {
       throw new RecordingSummaryNotFoundError(recordingId);
     }
-    const buffer = await this.exportHtmlDocument.execute(
-      new ExportHtmlDocumentCommand(
-        recordingSummaryDocumentHtml(
+    const buffer = await this.exportDocument.execute(
+      new ExportDocumentCommand({
+        html: recordingSummaryDocumentHtml(
           recording.name,
           summary.content,
           await this.speakers.namedSpeakersOf(recording.id),
         ),
         format,
-        await this.documentDefaults.execute(),
-      ),
+      }),
     );
     return { buffer, name: recording.name, mimeType: MIME_TYPES[format] };
   }

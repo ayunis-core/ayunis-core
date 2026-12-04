@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DocumentExportModule } from 'src/domain/artifacts/document-export.module';
+import { DocumentsModule } from 'src/domain/documents/documents.module';
 import { PreviewLetterheadUseCase } from './application/use-cases/preview-letterhead/preview-letterhead.use-case';
 import { LetterheadsRepository } from './application/ports/letterheads-repository.port';
 import { LocalLetterheadsRepositoryModule } from './infrastructure/persistence/local/local-letterheads-repository.module';
@@ -14,30 +14,14 @@ import { DeleteLetterheadUseCase } from './application/use-cases/delete-letterhe
 import { LetterheadsController } from './presenters/http/letterheads.controller';
 import { LetterheadDtoMapper } from './presenters/http/mappers/letterhead-dto.mapper';
 
-import { DocumentDefaultsRepository } from './application/ports/document-defaults.repository';
-import { LocalDocumentDefaultsRepository } from './infrastructure/persistence/local/local-document-defaults.repository';
-import { GetDocumentDefaultsUseCase } from './application/use-cases/get-document-defaults/get-document-defaults.use-case';
-import { UpdateDocumentDefaultsUseCase } from './application/use-cases/update-document-defaults/update-document-defaults.use-case';
-import { DocumentDefaultsController } from './presenters/http/document-defaults.controller';
-
 @Module({
-  imports: [
-    LocalLetterheadsRepositoryModule,
-    StorageModule,
-    DocumentExportModule,
-  ],
-  controllers: [LetterheadsController, DocumentDefaultsController],
+  imports: [LocalLetterheadsRepositoryModule, StorageModule, DocumentsModule],
+  controllers: [LetterheadsController],
   providers: [
     {
       provide: LetterheadsRepository,
       useExisting: LocalLetterheadsRepository,
     },
-    {
-      provide: DocumentDefaultsRepository,
-      useExisting: LocalDocumentDefaultsRepository,
-    },
-    GetDocumentDefaultsUseCase,
-    UpdateDocumentDefaultsUseCase,
     LetterheadPdfService,
     PreviewLetterheadUseCase,
     CreateLetterheadUseCase,
@@ -48,7 +32,6 @@ import { DocumentDefaultsController } from './presenters/http/document-defaults.
     LetterheadDtoMapper,
   ],
   exports: [
-    GetDocumentDefaultsUseCase,
     LetterheadsRepository,
     CreateLetterheadUseCase,
     FindAllLetterheadsUseCase,

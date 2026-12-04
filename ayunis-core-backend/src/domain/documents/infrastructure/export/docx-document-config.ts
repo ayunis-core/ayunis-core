@@ -12,7 +12,7 @@ import {
   convertMillimetersToTwip,
 } from 'docx';
 import { A4_PAGE_MM, type DocxLetterhead } from './docx-letterhead';
-import type { DocumentTypography } from 'src/domain/letterheads/domain/value-objects/document-typography';
+import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
 
 type BlockChild = Paragraph | Table;
 

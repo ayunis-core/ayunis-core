@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
-import type { DocumentFontFamily } from './value-objects/document-typography';
+import type { DocumentFontFamily } from 'src/domain/documents/domain/value-objects/document-typography';
 import type { PageMargins } from './value-objects/page-margins';
 import { createPageMargins } from './value-objects/page-margins';
 

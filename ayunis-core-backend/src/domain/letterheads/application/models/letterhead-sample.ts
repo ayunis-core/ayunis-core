@@ -1,12 +1,3 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UnexpectedArtifactError } from 'src/domain/artifacts/application/artifacts.errors';
-import {
-  DocumentExportPort,
-  type LetterheadConfig,
-} from 'src/domain/artifacts/application/ports/document-export.port';
-import type { DocumentTypography } from 'src/domain/letterheads/domain/value-objects/document-typography';
-
 export type LetterheadSampleLanguage = 'de' | 'en';
 
 const SAMPLES = {
@@ -34,26 +25,14 @@ const SAMPLES = {
   },
 };
 
-@Injectable()
-export class RenderLetterheadSampleUseCase {
-  private readonly logger = new Logger(RenderLetterheadSampleUseCase.name);
-
-  constructor(private readonly documentExport: DocumentExportPort) {}
-
-  @HandleUnexpectedErrors(UnexpectedArtifactError)
-  async execute(
-    letterhead: LetterheadConfig,
-    typography: DocumentTypography,
-    language: LetterheadSampleLanguage,
-  ): Promise<Buffer> {
-    this.logger.log({ language }, 'Rendering sample letter');
-    const sample = SAMPLES[language];
-    return this.documentExport.exportToPdf(
-      `<table><tbody><tr><td><p>${sample.recipient}</p></td><td><p>${sample.sender}</p></td></tr></tbody></table>
+export function letterheadSampleHtml(language: LetterheadSampleLanguage): {
+  html: string;
+  continuationPageHtml: string;
+} {
+  const sample = SAMPLES[language];
+  return {
+    html: `<table><tbody><tr><td><p>${sample.recipient}</p></td><td><p>${sample.sender}</p></td></tr></tbody></table>
 <p><strong>${sample.subject}</strong></p><p>${sample.greeting}</p><p>${sample.body}</p>`,
-      letterhead,
-      typography,
-      `<p>${sample.continued}</p><p>${sample.closing}</p>`,
-    );
-  }
+    continuationPageHtml: `<p>${sample.continued}</p><p>${sample.closing}</p>`,
+  };
 }

@@ -1,5 +1,5 @@
 import { dirname, join, sep } from 'node:path';
-import type { LetterheadConfig } from 'src/domain/artifacts/application/ports/document-export.port';
+import type { LetterheadConfig } from 'src/domain/documents/domain/value-objects/letterhead-config';
 
 const MAX_RASTER_EDGE = 2400;
 const MAX_IMAGE_PIXELS = 24_000_000;

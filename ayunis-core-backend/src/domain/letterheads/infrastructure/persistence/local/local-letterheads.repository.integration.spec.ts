@@ -6,7 +6,7 @@ import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/Postgres
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
-import type { DocumentTypography } from 'src/domain/letterheads/domain/value-objects/document-typography';
+import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
 import { LocalLetterheadsRepository } from './local-letterheads.repository';
 import { LetterheadMapper } from './mappers/letterhead.mapper';
 import { LetterheadRecord } from './schema/letterhead.record';

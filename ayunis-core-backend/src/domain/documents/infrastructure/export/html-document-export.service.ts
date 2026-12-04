@@ -1,21 +1,19 @@
 import { Injectable, OnModuleDestroy, Logger } from '@nestjs/common';
-import {
-  DocumentExportPort,
-  LetterheadConfig,
-} from 'src/domain/artifacts/application/ports/document-export.port';
+import { DocumentExportPort } from 'src/domain/documents/application/ports/document-export.port';
 import { convertHtmlToDocx } from './html-to-docx-converter';
 import { renderDocxLetterhead } from './docx-letterhead';
 import { PdfLetterheadCompositor } from './pdf-letterhead-compositor';
 import { markLayoutTables } from './letter-layout-tables';
 import { bundledDocumentFontCss } from './bundled-document-fonts';
 import { LazyChromiumBrowser } from 'src/common/puppeteer/lazy-chromium-browser';
-import { sanitizeHtmlContent } from 'src/domain/artifacts/application/helpers/sanitize-html-content';
+import { sanitizeHtmlContent } from 'src/domain/documents/application/helpers/sanitize-html-content';
 import { TimeoutError } from 'puppeteer-core';
-import { ArtifactExportTimeoutError } from 'src/domain/artifacts/application/artifacts.errors';
+import { DocumentExportTimeoutError } from 'src/domain/documents/application/documents.errors';
 import type {
   DocumentFontFamily,
   DocumentTypography,
-} from 'src/domain/letterheads/domain/value-objects/document-typography';
+} from 'src/domain/documents/domain/value-objects/document-typography';
+import type { LetterheadConfig } from 'src/domain/documents/domain/value-objects/letterhead-config';
 
 const PDF_FONT_STACKS: Record<DocumentFontFamily, string> = {
   Arial: 'Arial, Helvetica, "Liberation Sans", sans-serif',
@@ -219,7 +217,7 @@ export class HtmlDocumentExportService
       );
     } catch (error) {
       if (error instanceof TimeoutError) {
-        throw new ArtifactExportTimeoutError(error);
+        throw new DocumentExportTimeoutError(error);
       }
       throw error;
     } finally {
