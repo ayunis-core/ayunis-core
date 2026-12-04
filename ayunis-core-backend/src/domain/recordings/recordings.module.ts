@@ -64,7 +64,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     RecordingSummaryQueueModule,
     SourcesModule,
     IndexersModule,
-    forwardRef(() => ModelsModule), // Recordings → Models → Threads → Recordings (circular)
+    ModelsModule,
     QuotasModule,
     UsageModule,
     TokenCounterModule,
@@ -72,7 +72,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     PermissionsModule,
     TeamsApplicationModule,
     UsersModule,
-    WorkspacesModule,
+    forwardRef(() => WorkspacesModule), // Recordings → Workspaces → Threads → Recordings (circular)
     DocumentsModule,
   ],
   providers: [

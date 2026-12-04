@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
 import { DeleteTeamPermittedModelCommand } from './delete-team-permitted-model.command';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
@@ -8,8 +9,7 @@ import { TeamPermittedModelValidator } from 'src/domain/models/application/servi
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { DeleteUserDefaultModelsByModelIdUseCase } from 'src/domain/models/application/use-cases/delete-user-default-models-by-model-id/delete-user-default-models-by-model-id.use-case';
 import { DeleteUserDefaultModelsByModelIdCommand } from 'src/domain/models/application/use-cases/delete-user-default-models-by-model-id/delete-user-default-models-by-model-id.command';
-import { ReplaceModelWithUserDefaultUseCase } from 'src/domain/threads/application/use-cases/replace-model-with-user-default/replace-model-with-user-default.use-case';
-import { ReplaceModelWithUserDefaultCommand } from 'src/domain/threads/application/use-cases/replace-model-with-user-default/replace-model-with-user-default.command';
+import { PermittedLanguageModelDeletingEvent } from 'src/domain/models/application/events/permitted-language-model-deleting.event';
 import { Transactional } from '@nestjs-cls/transactional';
 import type { Team } from 'src/iam/teams/domain/team.entity';
 
@@ -21,7 +21,7 @@ export class DeleteTeamPermittedModelUseCase {
     private readonly permittedModelsRepository: PermittedModelsRepository,
     private readonly validator: TeamPermittedModelValidator,
     private readonly deleteUserDefaultModelsByModelIdUseCase: DeleteUserDefaultModelsByModelIdUseCase,
-    private readonly replaceModelWithUserDefaultUseCase: ReplaceModelWithUserDefaultUseCase,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   @Transactional()
@@ -87,11 +87,9 @@ export class DeleteTeamPermittedModelUseCase {
     await this.deleteUserDefaultModelsByModelIdUseCase.execute(
       new DeleteUserDefaultModelsByModelIdCommand(model.id),
     );
-    await this.replaceModelWithUserDefaultUseCase.execute(
-      new ReplaceModelWithUserDefaultCommand({
-        orgId: command.orgId,
-        oldPermittedModelId: model.id,
-      }),
+    await this.eventEmitter.emitAsync(
+      PermittedLanguageModelDeletingEvent.EVENT_NAME,
+      new PermittedLanguageModelDeletingEvent(command.orgId, model.id),
     );
   }
 }

@@ -32,8 +32,8 @@ import type { UUID } from 'crypto';
 import { TeamPermittedModelValidator } from 'src/domain/models/application/services/team-permitted-model-validator.service';
 import { DeleteUserDefaultModelsByModelIdUseCase } from 'src/domain/models/application/use-cases/delete-user-default-models-by-model-id/delete-user-default-models-by-model-id.use-case';
 import { DeleteUserDefaultModelsByModelIdCommand } from 'src/domain/models/application/use-cases/delete-user-default-models-by-model-id/delete-user-default-models-by-model-id.command';
-import { ReplaceModelWithUserDefaultUseCase } from 'src/domain/threads/application/use-cases/replace-model-with-user-default/replace-model-with-user-default.use-case';
-import { ReplaceModelWithUserDefaultCommand } from 'src/domain/threads/application/use-cases/replace-model-with-user-default/replace-model-with-user-default.command';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { PermittedLanguageModelDeletingEvent } from 'src/domain/models/application/events/permitted-language-model-deleting.event';
 import { DefaultModelNotFoundError } from 'src/domain/models/application/models.errors';
 
 describe('DeleteTeamPermittedModelUseCase', () => {
@@ -42,7 +42,7 @@ describe('DeleteTeamPermittedModelUseCase', () => {
   let getTeamUseCase: jest.Mocked<GetTeamUseCase>;
   let contextService: jest.Mocked<ContextService>;
   let deleteUserDefaultModelsByModelIdUseCase: jest.Mocked<DeleteUserDefaultModelsByModelIdUseCase>;
-  let replaceModelWithUserDefaultUseCase: jest.Mocked<ReplaceModelWithUserDefaultUseCase>;
+  let eventEmitter: jest.Mocked<EventEmitter2>;
 
   const orgId = randomUUID();
 
@@ -86,9 +86,9 @@ describe('DeleteTeamPermittedModelUseCase', () => {
       execute: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<DeleteUserDefaultModelsByModelIdUseCase>;
 
-    replaceModelWithUserDefaultUseCase = {
-      execute: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<ReplaceModelWithUserDefaultUseCase>;
+    eventEmitter = {
+      emitAsync: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<EventEmitter2>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -104,10 +104,7 @@ describe('DeleteTeamPermittedModelUseCase', () => {
           provide: DeleteUserDefaultModelsByModelIdUseCase,
           useValue: deleteUserDefaultModelsByModelIdUseCase,
         },
-        {
-          provide: ReplaceModelWithUserDefaultUseCase,
-          useValue: replaceModelWithUserDefaultUseCase,
-        },
+        { provide: EventEmitter2, useValue: eventEmitter },
       ],
     }).compile();
 
@@ -155,7 +152,7 @@ describe('DeleteTeamPermittedModelUseCase', () => {
         new DeleteTeamPermittedModelCommand(permittedModelId, orgId, teamId),
       ),
     ).rejects.toThrow(CannotDeleteLastTeamModelError);
-    expect(replaceModelWithUserDefaultUseCase.execute).not.toHaveBeenCalled();
+    expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
     expect(permittedModelsRepository.delete).not.toHaveBeenCalled();
   });
 
@@ -225,7 +222,7 @@ describe('DeleteTeamPermittedModelUseCase', () => {
     });
   });
 
-  it('should move threads off the deleted team model before deleting it', async () => {
+  it('should announce the deletion after removing defaults and before deleting the model', async () => {
     setAdminContext();
     permittedModelsRepository.findOne.mockResolvedValue(
       new PermittedLanguageModel({
@@ -246,26 +243,22 @@ describe('DeleteTeamPermittedModelUseCase', () => {
     ).toHaveBeenCalledWith(
       new DeleteUserDefaultModelsByModelIdCommand(permittedModelId),
     );
-    expect(replaceModelWithUserDefaultUseCase.execute).toHaveBeenCalledWith(
-      new ReplaceModelWithUserDefaultCommand({
-        orgId,
-        oldPermittedModelId: permittedModelId,
-      }),
+    expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+      PermittedLanguageModelDeletingEvent.EVENT_NAME,
+      new PermittedLanguageModelDeletingEvent(orgId, permittedModelId),
     );
     const deleteOrder =
       permittedModelsRepository.delete.mock.invocationCallOrder[0];
     expect(
       deleteUserDefaultModelsByModelIdUseCase.execute.mock
         .invocationCallOrder[0],
-    ).toBeLessThan(
-      replaceModelWithUserDefaultUseCase.execute.mock.invocationCallOrder[0],
+    ).toBeLessThan(eventEmitter.emitAsync.mock.invocationCallOrder[0]);
+    expect(eventEmitter.emitAsync.mock.invocationCallOrder[0]).toBeLessThan(
+      deleteOrder,
     );
-    expect(
-      replaceModelWithUserDefaultUseCase.execute.mock.invocationCallOrder[0],
-    ).toBeLessThan(deleteOrder);
   });
 
-  it('should not delete the team model when threads cannot fall back to another model', async () => {
+  it('should not delete the team model when a listener rejects the deletion', async () => {
     setAdminContext();
     permittedModelsRepository.findOne.mockResolvedValue(
       new PermittedLanguageModel({
@@ -276,7 +269,7 @@ describe('DeleteTeamPermittedModelUseCase', () => {
         scopeId: teamId,
       }),
     );
-    replaceModelWithUserDefaultUseCase.execute.mockRejectedValue(
+    eventEmitter.emitAsync.mockRejectedValue(
       new DefaultModelNotFoundError(orgId),
     );
 

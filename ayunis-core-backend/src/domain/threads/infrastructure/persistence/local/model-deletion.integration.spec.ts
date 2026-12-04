@@ -14,10 +14,10 @@ import {
   DefaultModelSelectionKind,
   DefaultModelSelectionRecord,
 } from 'src/domain/models/infrastructure/persistence/local-default-model-selections/schema/default-model-selection.record';
-import { LocalPermittedModelsRepository } from './local-permitted-models.repository';
-import { PermittedModelRecord } from './schema/permitted-model.record';
-import type { PermittedModelMapper } from './mappers/permitted-model.mapper';
-import type { PermittedModelFinder } from './permitted-model-finder';
+import { LocalPermittedModelsRepository } from 'src/domain/models/infrastructure/persistence/local-permitted-models/local-permitted-models.repository';
+import { PermittedModelRecord } from 'src/domain/models/infrastructure/persistence/local-permitted-models/schema/permitted-model.record';
+import type { PermittedModelMapper } from 'src/domain/models/infrastructure/persistence/local-permitted-models/mappers/permitted-model.mapper';
+import type { PermittedModelFinder } from 'src/domain/models/infrastructure/persistence/local-permitted-models/permitted-model-finder';
 
 const modelSchema = new EntitySchema<PermittedModelRecord>({
   name: 'PermittedModelRecord',

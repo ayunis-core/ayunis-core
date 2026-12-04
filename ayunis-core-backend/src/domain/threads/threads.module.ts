@@ -59,6 +59,7 @@ import { MessageImagesController } from './presenters/http/message-images.contro
 import { ThreadActivityListener } from './application/listeners/thread-activity.listener';
 import { ThreadsUserDeletionRequestedListener } from './application/listeners/user-deletion-requested.listener';
 import { ThreadsWorkspaceDeletionRequestedListener } from './application/listeners/workspace-deletion-requested.listener';
+import { PermittedLanguageModelDeletingListener } from './application/listeners/permitted-language-model-deleting.listener';
 import { RecordThreadActivityUseCase } from './application/use-cases/record-thread-activity/record-thread-activity.use-case';
 import { FindExpiredThreadRefsByOrgUseCase } from './application/use-cases/find-expired-thread-refs-by-org/find-expired-thread-refs-by-org.use-case';
 import { CleanupStaleThreadSourcesUseCase } from './application/use-cases/cleanup-stale-thread-sources/cleanup-stale-thread-sources.use-case';
@@ -78,7 +79,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     LocalThreadsRepositoryModule,
     SourcesModule,
     forwardRef(() => ModelsModule),
-    KnowledgeBasesModule,
+    forwardRef(() => KnowledgeBasesModule), // Threads ↔ KnowledgeBases (circular)
     MessagesModule,
     OrgsModule,
     StorageModule,
@@ -90,7 +91,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     McpModule,
     NotificationsModule,
     ReleaseNotesModule,
-    forwardRef(() => RecordingsModule), // Threads → Recordings → Models → Threads (circular)
+    forwardRef(() => RecordingsModule), // Threads → Recordings → Workspaces → Threads (circular)
   ],
   controllers: [
     ThreadsController,
@@ -153,6 +154,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     ThreadActivityListener,
     ThreadsUserDeletionRequestedListener,
     ThreadsWorkspaceDeletionRequestedListener,
+    PermittedLanguageModelDeletingListener,
     // Services
     ThreadDeletionService,
     // Tasks
@@ -183,7 +185,6 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     ResolveThreadFileUseCase,
     UpdateThreadTitleUseCase,
     GenerateAndSetThreadTitleUseCase,
-    ReplaceModelWithUserDefaultUseCase,
     FindAllThreadsByOrgWithSourcesUseCase,
     AddMcpIntegrationToThreadUseCase,
     RemoveMcpIntegrationFromThreadUseCase,
