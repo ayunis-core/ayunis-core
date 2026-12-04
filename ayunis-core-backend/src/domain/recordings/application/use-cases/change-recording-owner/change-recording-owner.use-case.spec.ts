@@ -59,8 +59,12 @@ describe(ChangeRecordingOwnerUseCase.name, () => {
     return { useCase, repository, access };
   }
 
-  it('moves a personal recording to a team, keeping its id, creator and creation date', async () => {
-    const personal = new PersonalRecording({ ...content, userId });
+  it('moves a personal recording to a team, keeping its id, name, name pending, creator and creation date', async () => {
+    const personal = new PersonalRecording({
+      ...content,
+      namePending: true,
+      userId,
+    });
     const { useCase, repository } = setup(personal);
 
     await useCase.execute(
@@ -72,6 +76,8 @@ describe(ChangeRecordingOwnerUseCase.name, () => {
     expect(saved).toMatchObject({
       id: personal.id,
       teamId,
+      name: content.name,
+      namePending: true,
       createdByUserId: creatorId,
       createdAt,
     });

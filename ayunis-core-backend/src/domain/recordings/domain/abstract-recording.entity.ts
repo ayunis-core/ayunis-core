@@ -3,6 +3,8 @@ import { randomUUID, type UUID } from 'crypto';
 export interface AbstractRecordingParams {
   id?: UUID;
   name: string;
+  /** Whether the name is a placeholder that is still to be replaced. */
+  namePending?: boolean;
   orgId: UUID;
   /** Null once the user who created the recording has been deleted. */
   createdByUserId: UUID | null;
@@ -13,6 +15,7 @@ export interface AbstractRecordingParams {
 export abstract class AbstractRecording {
   readonly id: UUID;
   name: string;
+  namePending: boolean;
   readonly orgId: UUID;
   readonly createdByUserId: UUID | null;
   readonly createdAt: Date;
@@ -21,6 +24,7 @@ export abstract class AbstractRecording {
   protected constructor(params: AbstractRecordingParams) {
     this.id = params.id ?? randomUUID();
     this.name = params.name;
+    this.namePending = params.namePending ?? false;
     this.orgId = params.orgId;
     this.createdByUserId = params.createdByUserId;
     this.createdAt = params.createdAt ?? new Date();
@@ -29,6 +33,7 @@ export abstract class AbstractRecording {
 
   rename(name: string): void {
     this.name = name;
+    this.namePending = false;
     this.updatedAt = new Date();
   }
 }

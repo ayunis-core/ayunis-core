@@ -57,6 +57,7 @@ export class ChangeRecordingOwnerUseCase {
       {
         id: recording.id,
         name: recording.name,
+        namePending: recording.namePending,
         orgId: recording.orgId,
         createdByUserId: recording.createdByUserId,
         createdAt: recording.createdAt,
