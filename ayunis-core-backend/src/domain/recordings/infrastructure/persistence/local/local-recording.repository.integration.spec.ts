@@ -11,7 +11,9 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { CreateRecordingsAndRecordingPermissions1794434967773 } from 'src/db/migrations/1794434967773-CreateRecordingsAndRecordingPermissions';
 import { GrantRecordingPermissions1794434967774 } from 'src/db/migrations/1794434967774-GrantRecordingPermissions';
 import { AddRecordingAudioAndTranscriptSegments1794440444209 } from 'src/db/migrations/1794440444209-AddRecordingAudioAndTranscriptSegments';
+import { AddNamePendingToRecordings1796382039086 } from 'src/db/migrations/1796382039086-AddNamePendingToRecordings';
 import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/local/schema/source.record';
+import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
 import { WorkspaceRecord } from 'src/domain/workspaces/infrastructure/persistence/local/schema/workspace.record';
 import { LocalRecordingRepository } from './local-recording.repository';
 import { RecordingMapper } from './mappers/recording.mapper';
@@ -28,6 +30,7 @@ const recordingSchema = new EntitySchema<RecordingRecord>({
     createdAt: { type: 'timestamp', createDate: true },
     updatedAt: { type: 'timestamp', updateDate: true },
     name: { type: String },
+    namePending: { type: Boolean },
     orgId: { type: String },
     userId: { type: String, nullable: true },
     workspaceId: { type: String, nullable: true },
@@ -154,6 +157,7 @@ describe('Recording persistence', () => {
     await new AddRecordingAudioAndTranscriptSegments1794440444209().up(
       migrating,
     );
+    await new AddNamePendingToRecordings1796382039086().up(migrating);
     await setup.query('SET search_path TO public');
     await setup.release();
   }, 30_000);
@@ -423,6 +427,27 @@ describe('Recording persistence', () => {
           recordingIds: [ids.ownWorkspace, ids.colleagueWorkspace],
         }),
       ).resolves.toEqual(['ownWorkspace']);
+    });
+  });
+
+  it('keeps the new name of a renamed placeholder-named recording and no longer marks it name pending', async () => {
+    const placeholder = new PersonalRecording({
+      name: 'Besprechung vom 15.07.2026',
+      namePending: true,
+      orgId,
+      userId,
+      createdByUserId: userId,
+    });
+    await repository.save(placeholder);
+    const stored = await repository.findById(placeholder.id, { lock: true });
+    expect(stored).toMatchObject({ namePending: true });
+
+    stored!.rename('Bauausschuss');
+    await repository.save(stored!);
+
+    await expect(repository.findById(placeholder.id)).resolves.toMatchObject({
+      name: 'Bauausschuss',
+      namePending: false,
     });
   });
 

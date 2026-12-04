@@ -19,6 +19,7 @@ export class RecordingMapper {
     const params = {
       id: record.id,
       name: record.name,
+      namePending: record.namePending,
       orgId: record.orgId,
       createdByUserId: record.createdByUserId,
       createdAt: record.createdAt,
@@ -41,6 +42,7 @@ export class RecordingMapper {
     const record = new RecordingRecord();
     record.id = recording.id;
     record.name = recording.name;
+    record.namePending = recording.namePending;
     record.orgId = recording.orgId;
     record.userId =
       recording instanceof PersonalRecording ? recording.userId : null;

@@ -13,6 +13,9 @@ export class RecordingRecord extends BaseRecord {
   @Column({ type: 'varchar', length: 255 })
   name: string;
 
+  @Column({ default: false })
+  namePending: boolean;
+
   @Column()
   @Index()
   orgId: UUID;

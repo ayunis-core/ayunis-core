@@ -6006,11 +6006,11 @@ export interface CreateRecordingDto {
   workspaceId?: string;
   teamId?: string;
   /**
-     * The name of the recording
+     * The name of the recording, not blank. Without one, it is named "Besprechung vom DD.MM.YYYY" after its creation date (Europe/Berlin)
      * @minLength 1
      * @maxLength 255
      */
-  name: string;
+  name?: string;
 }
 
 /**

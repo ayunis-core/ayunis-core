@@ -7,6 +7,7 @@ import { RecordingRepository } from 'src/domain/recordings/application/ports/rec
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
+import { placeholderRecordingName } from 'src/domain/recordings/domain/recording-placeholder-name';
 import { CreateRecordingCommand } from './create-recording.command';
 
 @Injectable()
@@ -23,9 +24,16 @@ export class CreateRecordingUseCase {
   async execute(command: CreateRecordingCommand): Promise<Recording> {
     this.logger.log({ ownerType: command.owner.type }, 'Creating recording');
     const { userId, orgId } = getRequiredUserContext(this.context);
+    const createdAt = new Date();
     const recording = recordingOwnedBy(
       command.owner,
-      { name: command.name, orgId, createdByUserId: userId },
+      {
+        name: command.name ?? placeholderRecordingName(createdAt),
+        namePending: command.name === undefined,
+        orgId,
+        createdByUserId: userId,
+        createdAt,
+      },
       userId,
     );
     await this.access.requireCreate(recording);

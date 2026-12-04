@@ -77,7 +77,7 @@ export class RecordingsController {
   async create(@Body() dto: CreateRecordingDto): Promise<RecordingResponseDto> {
     this.logger.log({ ownerType: dto.ownerType }, 'create');
     const recording = await this.createRecording.execute(
-      new CreateRecordingCommand(dto.name, toRecordingOwner(dto)),
+      new CreateRecordingCommand(toRecordingOwner(dto), dto.name),
     );
     return this.findOne(recording.id);
   }
