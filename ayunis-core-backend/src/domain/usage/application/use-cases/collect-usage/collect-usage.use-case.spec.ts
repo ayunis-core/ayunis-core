@@ -1,650 +1,218 @@
-import type { TestingModule } from '@nestjs/testing';
-import { Test } from '@nestjs/testing';
-import { EventEmitter2 } from '@nestjs/event-emitter';
+import type { UUID } from 'crypto';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { CollectUsageUseCase } from './collect-usage.use-case';
 import { CollectUsageCommand } from './collect-usage.command';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
 import {
   InvalidUsageDataError,
   UsageCollectionFailedError,
   UnexpectedUsageError,
 } from 'src/domain/usage/application/usage.errors';
 import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
+import {
+  createMockUsageRepository,
+  TEST_API_KEY_ID,
+  TEST_ORGANIZATION_ID,
+  TEST_USER_ID,
+} from 'src/domain/usage/application/testing/usage.fixtures';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { UUID } from 'crypto';
-import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
-import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { Usage } from 'src/domain/usage/domain/usage.entity';
+import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
+import {
+  TokenConsumption,
+  TokenRate,
+} from 'src/domain/usage/domain/consumptions/token-consumption';
+import {
+  ApiKeyAttribution,
+  Attribution,
+  OrganizationAttribution,
+  UserAttribution,
+} from 'src/domain/usage/domain/value-objects/attribution';
+import { Charge } from 'src/domain/usage/domain/value-objects/charge';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
-import { ContextService } from 'src/common/context/services/context.service';
-import { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import type { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
 import { PlatformConfigNotFoundError } from 'src/iam/platform-config/application/platform-config.errors';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 
-type ContextKey = 'userId' | 'apiKeyId' | 'orgId';
+const requestId = '66666666-6666-6666-6666-666666666666' as UUID;
+const gpt = new ProviderModel(ModelProvider.OPENAI, 'gpt-4o');
+
+function tokens(
+  inputTokens: number,
+  outputTokens: number,
+  rate: TokenRate | null = new TokenRate(2, 8),
+): TokenConsumption {
+  return new TokenConsumption({
+    providerModel: gpt,
+    inputTokens,
+    outputTokens,
+    rate,
+  });
+}
+
+function command(
+  overrides: Partial<ConstructorParameters<typeof CollectUsageCommand>[0]> = {},
+): CollectUsageCommand {
+  return new CollectUsageCommand({
+    organizationId: TEST_ORGANIZATION_ID,
+    attribution: Attribution.user(TEST_USER_ID),
+    category: UsageCategory.CHAT,
+    consumption: tokens(1_000_000, 500_000),
+    requestId,
+    ...overrides,
+  });
+}
 
 describe('CollectUsageUseCase', () => {
+  let usageRepository: ReturnType<typeof createMockUsageRepository>;
+  let getCreditsPerEuro: { execute: jest.Mock };
+  let eventEmitter: { emitAsync: jest.Mock };
   let useCase: CollectUsageUseCase;
-  let mockUsageRepository: Partial<UsageRepository>;
-  let mockContextService: Partial<ContextService>;
-  let mockGetCreditsPerEuroUseCase: { execute: jest.Mock };
-  let mockEventEmitter: { emitAsync: jest.Mock };
 
-  const userId = 'user-id' as UUID;
-  const apiKeyId = 'api-key-id' as UUID;
-  const orgId = 'org-id' as UUID;
-  const modelId = 'model-id' as UUID;
-  const requestId = 'request-id' as UUID;
+  function savedUsage(): Usage {
+    const usage = usageRepository.save.mock.calls[0]?.[0];
+    if (!usage) throw new Error('save was not called');
+    return usage;
+  }
 
-  const createMockModel = (
-    overrides?: Partial<LanguageModel>,
-  ): LanguageModel => {
-    return new LanguageModel({
-      id: modelId,
-      name: 'test-model',
-      aliases: ['test-model'],
-      provider: ModelProvider.OPENAI,
-      displayName: 'Test Model',
-      canStream: true,
-      canUseTools: true,
-      isReasoning: false,
-      canVision: false,
-      contextWindowSize: 128_000,
-      isArchived: false,
-      ...overrides,
-    });
-  };
-
-  beforeAll(async () => {
-    mockUsageRepository = {
-      save: jest.fn().mockResolvedValue(undefined),
-    };
-
-    mockContextService = {
-      get: jest.fn((key?: 'userId' | 'apiKeyId' | 'orgId') => {
-        if (key === 'userId') return userId;
-        if (key === 'orgId') return orgId;
-        return undefined;
-      }) as any,
-    };
-
-    mockGetCreditsPerEuroUseCase = {
-      execute: jest.fn().mockResolvedValue(100),
-    };
-
-    mockEventEmitter = {
-      emitAsync: jest.fn().mockResolvedValue([]),
-    };
-
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        CollectUsageUseCase,
-        { provide: UsageRepository, useValue: mockUsageRepository },
-        { provide: ContextService, useValue: mockContextService },
-        {
-          provide: GetCreditsPerEuroUseCase,
-          useValue: mockGetCreditsPerEuroUseCase,
-        },
-        { provide: EventEmitter2, useValue: mockEventEmitter },
-      ],
-    }).compile();
-
-    useCase = module.get<CollectUsageUseCase>(CollectUsageUseCase);
-  });
   beforeEach(() => {
-    jest.clearAllMocks();
-    (mockContextService.get as jest.Mock).mockImplementation(
-      (key?: ContextKey) => {
-        if (key === 'userId') return userId;
-        if (key === 'orgId') return orgId;
-        return undefined;
-      },
+    usageRepository = createMockUsageRepository();
+    getCreditsPerEuro = { execute: jest.fn().mockResolvedValue(100) };
+    eventEmitter = { emitAsync: jest.fn().mockResolvedValue([]) };
+    useCase = new CollectUsageUseCase(
+      usageRepository,
+      getCreditsPerEuro as unknown as GetCreditsPerEuroUseCase,
+      eventEmitter as unknown as EventEmitter2,
     );
-    (mockUsageRepository.save as jest.Mock).mockResolvedValue(undefined);
-    mockGetCreditsPerEuroUseCase.execute.mockResolvedValue(100);
-    mockEventEmitter.emitAsync.mockResolvedValue([]);
   });
 
-  it('should be defined', () => {
-    expect(useCase).toBeDefined();
-  });
+  describe('charge', () => {
+    it('charges the consumption cost in EUR and cost × credits per euro', async () => {
+      await useCase.execute(command());
 
-  describe('successful usage collection', () => {
-    it('should collect usage successfully when model has no cost info', async () => {
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      expect(mockUsageRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          userId,
-          apiKeyId: null,
-          organizationId: orgId,
-          providerModel: new ProviderModel(ModelProvider.OPENAI, 'test-model'),
-          inputTokens: 100,
-          outputTokens: 50,
-          totalTokens: 150,
-          cost: undefined,
-          requestId,
-        }),
-      );
+      // 1M input × 2 EUR + 0.5M output × 8 EUR = 6 EUR = 600 credits
+      expect(savedUsage().charge?.eur).toBeCloseTo(6, 6);
+      expect(savedUsage().charge?.credits).toBeCloseTo(600, 6);
     });
 
-    it('should attribute usage to apiKeyId when only apiKeyId is in context', async () => {
-      jest.spyOn(mockContextService, 'get').mockImplementation(((
-        key?: ContextKey,
-      ) => {
-        if (key === 'apiKeyId') return apiKeyId;
-        if (key === 'orgId') return orgId;
-        return undefined;
-      }) as any);
+    it('stores no charge for an unpriced consumption', async () => {
+      await useCase.execute(command({ consumption: tokens(100, 50, null) }));
 
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      expect(mockUsageRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          userId: null,
-          apiKeyId,
-          organizationId: orgId,
-        }),
-      );
+      expect(savedUsage().charge).toBeNull();
+      expect(getCreditsPerEuro.execute).not.toHaveBeenCalled();
     });
 
-    it('should collect usage with cost in EUR', async () => {
-      const model = createMockModel({
-        inputTokenCost: 1,
-        outputTokenCost: 2,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 1000,
-        outputTokens: 500,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      expect(mockUsageRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          userId,
-          organizationId: orgId,
-          inputTokens: 1000,
-          outputTokens: 500,
-          totalTokens: 1500,
-          cost: expect.any(Number) as number,
-        }),
-      );
-    });
-
-    it('should calculate cost correctly in EUR', async () => {
-      const model = createMockModel({
-        inputTokenCost: 1,
-        outputTokenCost: 2,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 2000,
-        outputTokens: 1000,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      const saveMock = mockUsageRepository.save as jest.Mock<
-        Promise<void>,
-        [Usage]
-      >;
-      const saveCall = saveMock.mock.calls[0]?.[0];
-      if (!saveCall) {
-        throw new Error('save was not called');
-      }
-      // inputCost = (2000/1_000_000) * 1 = 0.002
-      // outputCost = (1000/1_000_000) * 2 = 0.002
-      // totalCost = 0.004
-      expect(saveCall.cost).toBeCloseTo(0.004, 6);
-    });
-
-    it('should calculate cost for an image-generation model using the same per-million-token formula', async () => {
-      const model = new ImageGenerationModel({
-        id: modelId,
-        name: 'gpt-image-1',
-        provider: ModelProvider.AZURE,
-        displayName: 'GPT Image 1',
-        isArchived: false,
-        inputTokenCost: 5,
-        outputTokenCost: 40,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 200,
-        outputTokens: 4096,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      const saveMock = mockUsageRepository.save as jest.Mock<
-        Promise<void>,
-        [Usage]
-      >;
-      const saveCall = saveMock.mock.calls[0]?.[0];
-      if (!saveCall) {
-        throw new Error('save was not called');
-      }
-      // inputCost = (200 / 1_000_000) * 5 = 0.001
-      // outputCost = (4096 / 1_000_000) * 40 = 0.16384
-      // totalCost = 0.16484
-      expect(saveCall.cost).toBeCloseTo(0.16484, 6);
-      expect(saveCall.providerModel).toEqual(
-        new ProviderModel(ModelProvider.AZURE, 'gpt-image-1'),
-      );
-    });
-
-    it('should calculate and store small costs correctly', async () => {
-      const model = createMockModel({
-        inputTokenCost: 0.0001,
-        outputTokenCost: 0.0001,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      const saveMock = mockUsageRepository.save as jest.Mock<
-        Promise<void>,
-        [Usage]
-      >;
-      const saveCall = saveMock.mock.calls[0]?.[0];
-      if (!saveCall) {
-        throw new Error('save was not called');
-      }
-      // inputCost = (100/1_000_000) * 0.0001 = 0.00000001
-      // outputCost = (50/1_000_000) * 0.0001 = 0.000000005
-      // totalCost = 0.000000015
-      expect(saveCall.cost).toBeCloseTo(0.000000015, 10);
-    });
-
-    it('should return undefined cost if model has no cost info', async () => {
-      const model = createMockModel({
-        inputTokenCost: undefined,
-        outputTokenCost: undefined,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      const saveMock = mockUsageRepository.save as jest.Mock<
-        Promise<void>,
-        [Usage]
-      >;
-      const saveCall = saveMock.mock.calls[0]?.[0];
-      if (!saveCall) {
-        throw new Error('save was not called');
-      }
-      expect(saveCall.cost).toBeUndefined();
-    });
-
-    it('should return undefined cost if only input cost is set', async () => {
-      const model = createMockModel({
-        inputTokenCost: 1,
-        outputTokenCost: undefined,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 1000,
-        outputTokens: 500,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      const saveMock = mockUsageRepository.save as jest.Mock<
-        Promise<void>,
-        [Usage]
-      >;
-      const saveCall = saveMock.mock.calls[0]?.[0];
-      if (!saveCall) {
-        throw new Error('save was not called');
-      }
-      expect(saveCall.cost).toBeUndefined();
-    });
-  });
-
-  describe('validation errors', () => {
-    it('should throw InvalidUsageDataError for negative input tokens', async () => {
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: -1,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await expect(useCase.execute(command)).rejects.toThrow(
-        InvalidUsageDataError,
-      );
-      expect(mockUsageRepository.save).not.toHaveBeenCalled();
-    });
-
-    it('should throw InvalidUsageDataError for negative output tokens', async () => {
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: -1,
-        requestId,
-      });
-
-      await expect(useCase.execute(command)).rejects.toThrow(
-        InvalidUsageDataError,
-      );
-      expect(mockUsageRepository.save).not.toHaveBeenCalled();
-    });
-
-    it('should throw InvalidUsageDataError for negative total tokens', async () => {
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: -50,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await expect(useCase.execute(command)).rejects.toThrow(
-        InvalidUsageDataError,
-      );
-      expect(mockUsageRepository.save).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('error handling', () => {
-    it('should throw UsageCollectionFailedError when neither userId nor apiKeyId is in context', async () => {
-      jest.spyOn(mockContextService, 'get').mockImplementation(((
-        key?: ContextKey,
-      ) => {
-        if (key === 'orgId') return orgId;
-        return undefined;
-      }) as any);
-
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await expect(useCase.execute(command)).rejects.toThrow(
-        UsageCollectionFailedError,
-      );
-      expect(mockUsageRepository.save).not.toHaveBeenCalled();
-    });
-
-    it('should throw UsageCollectionFailedError when orgId is missing from context', async () => {
-      jest.spyOn(mockContextService, 'get').mockImplementation(((
-        key?: ContextKey,
-      ) => {
-        if (key === 'userId') return userId;
-        if (key === 'orgId') return undefined;
-        return undefined;
-      }) as any);
-
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await expect(useCase.execute(command)).rejects.toThrow(
-        UsageCollectionFailedError,
-      );
-      expect(mockUsageRepository.save).not.toHaveBeenCalled();
-    });
-
-    it('should wrap repository errors in UnexpectedUsageError', async () => {
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      const repositoryError = new Error('Database connection failed');
-      jest
-        .spyOn(mockUsageRepository, 'save')
-        .mockRejectedValue(repositoryError);
-
-      await expect(useCase.execute(command)).rejects.toThrow(
-        UnexpectedUsageError,
-      );
-    });
-
-    it('should re-throw ApplicationError instances', async () => {
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      const appError = new InvalidUsageDataError('Test error');
-      jest.spyOn(mockUsageRepository, 'save').mockRejectedValue(appError);
-
-      await expect(useCase.execute(command)).rejects.toThrow(
-        InvalidUsageDataError,
-      );
-    });
-
-    it('should handle cost calculation gracefully when model has no cost info', async () => {
-      const model = createMockModel({
-        inputTokenCost: undefined,
-        outputTokenCost: undefined,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      // Should still save usage but without cost
-      expect(mockUsageRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          cost: undefined,
-        }),
-      );
-    });
-  });
-
-  describe('credits calculation', () => {
-    it('should compute creditsConsumed correctly when creditsPerEuro is set', async () => {
-      mockGetCreditsPerEuroUseCase.execute.mockResolvedValue(100);
-
-      const model = createMockModel({
-        inputTokenCost: 1,
-        outputTokenCost: 2,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 2000,
-        outputTokens: 1000,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      const saveMock = mockUsageRepository.save as jest.Mock<
-        Promise<void>,
-        [Usage]
-      >;
-      const saveCall = saveMock.mock.calls[0]?.[0];
-      if (!saveCall) {
-        throw new Error('save was not called');
-      }
-      // cost = (2000/1_000_000)*1 + (1000/1_000_000)*2 = 0.004
-      // creditsConsumed = 0.004 * 100 = 0.4
-      expect(saveCall.creditsConsumed).toBeCloseTo(0.4, 6);
-    });
-
-    it('should set creditsConsumed to undefined when model has no cost info', async () => {
-      const model = createMockModel({
-        inputTokenCost: undefined,
-        outputTokenCost: undefined,
-      });
-
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
-
-      await useCase.execute(command);
-
-      const saveMock = mockUsageRepository.save as jest.Mock<
-        Promise<void>,
-        [Usage]
-      >;
-      const saveCall = saveMock.mock.calls[0]?.[0];
-      if (!saveCall) {
-        throw new Error('save was not called');
-      }
-      expect(saveCall.creditsConsumed).toBeUndefined();
-      // Should not even call getCreditsPerEuro when cost is undefined
-      expect(mockGetCreditsPerEuroUseCase.execute).not.toHaveBeenCalled();
-    });
-
-    it('should set creditsConsumed to undefined when creditsPerEuro is not configured', async () => {
-      mockGetCreditsPerEuroUseCase.execute.mockRejectedValue(
+    it('keeps the EUR cost without credits when credits per euro is not configured', async () => {
+      getCreditsPerEuro.execute.mockRejectedValue(
         new PlatformConfigNotFoundError(PlatformConfigKey.CREDITS_PER_EURO),
       );
 
-      const model = createMockModel({
-        inputTokenCost: 1,
-        outputTokenCost: 2,
-      });
+      await useCase.execute(command());
 
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 1000,
-        outputTokens: 500,
-        requestId,
-      });
+      expect(savedUsage().charge).toEqual(new Charge(6, null));
+    });
 
-      await useCase.execute(command);
+    it('charges a non-token consumption at its own rate', async () => {
+      await useCase.execute(
+        command({
+          category: UsageCategory.RECORDINGS,
+          consumption: new AudioConsumption({
+            providerModel: new ProviderModel(
+              ModelProvider.MISTRAL,
+              'voxtral-mini-latest',
+            ),
+            seconds: 90,
+            eurPerMinute: 0.004,
+          }),
+        }),
+      );
 
-      const saveMock = mockUsageRepository.save as jest.Mock<
-        Promise<void>,
-        [Usage]
-      >;
-      const saveCall = saveMock.mock.calls[0]?.[0];
-      if (!saveCall) {
-        throw new Error('save was not called');
-      }
-      // Cost should still be calculated
-      expect(saveCall.cost).toBeDefined();
-      // But credits should be undefined (graceful fallback)
-      expect(saveCall.creditsConsumed).toBeUndefined();
+      expect(savedUsage().charge?.credits).toBeCloseTo(0.6, 6);
+      expect(savedUsage().category).toBe(UsageCategory.RECORDINGS);
     });
   });
 
-  describe('UsageCollectedEvent emission', () => {
-    it('should emit UsageCollectedEvent after a successful save', async () => {
-      const model = createMockModel({ name: 'gpt-4o-mini' });
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-        mode: ModelMode.MAX,
-      });
+  describe('attribution', () => {
+    it('stores the attribution the caller passed', async () => {
+      await useCase.execute(
+        command({
+          attribution: Attribution.apiKey(TEST_API_KEY_ID),
+          category: UsageCategory.API,
+        }),
+      );
 
-      await useCase.execute(command);
-
-      expect(mockEventEmitter.emitAsync).toHaveBeenCalledTimes(1);
-      const [eventName, payload] = mockEventEmitter.emitAsync.mock.calls[0];
-      expect(eventName).toBe(UsageCollectedEvent.EVENT_NAME);
-      expect(payload).toBeInstanceOf(UsageCollectedEvent);
-      expect(
-        (payload as UsageCollectedEvent).usage.providerModel.modelName,
-      ).toBe('gpt-4o-mini');
-      expect((payload as UsageCollectedEvent).mode).toBe(ModelMode.MAX);
-      expect((payload as UsageCollectedEvent).usage.userId).toBe(userId);
-      expect((payload as UsageCollectedEvent).usage.organizationId).toBe(orgId);
-      expect((payload as UsageCollectedEvent).usage.totalTokens).toBe(150);
+      expect(savedUsage().attribution).toEqual(
+        new ApiKeyAttribution(TEST_API_KEY_ID),
+      );
+      expect(savedUsage().organizationId).toBe(TEST_ORGANIZATION_ID);
     });
 
-    it('should not emit UsageCollectedEvent when save fails', async () => {
-      jest
-        .spyOn(mockUsageRepository, 'save')
-        .mockRejectedValue(new Error('boom'));
+    it('accepts organization attribution only when it is passed explicitly', async () => {
+      await useCase.execute(
+        command({ attribution: Attribution.organization() }),
+      );
 
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
+      expect(savedUsage().attribution).toBeInstanceOf(OrganizationAttribution);
+    });
 
-      await expect(useCase.execute(command)).rejects.toThrow(
+    it('fails a user entry without a user instead of attributing it to the organization', async () => {
+      await expect(
+        useCase.execute(command({ attribution: new UserAttribution(null) })),
+      ).rejects.toThrow(UsageCollectionFailedError);
+      expect(usageRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('fails an API key entry without an API key', async () => {
+      await expect(
+        useCase.execute(command({ attribution: new ApiKeyAttribution(null) })),
+      ).rejects.toThrow(UsageCollectionFailedError);
+      expect(usageRepository.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('validation', () => {
+    it.each([
+      ['input', tokens(-1, 50)],
+      ['output', tokens(100, -1)],
+    ])('rejects negative %s tokens', async (_name, consumption) => {
+      await expect(useCase.execute(command({ consumption }))).rejects.toThrow(
+        InvalidUsageDataError,
+      );
+      expect(usageRepository.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('persistence and events', () => {
+    it('wraps repository errors in UnexpectedUsageError', async () => {
+      usageRepository.save.mockRejectedValue(new Error('Database error'));
+
+      await expect(useCase.execute(command())).rejects.toThrow(
         UnexpectedUsageError,
       );
-      expect(mockEventEmitter.emitAsync).not.toHaveBeenCalled();
     });
 
-    it('should not throw when emitAsync rejects', async () => {
-      mockEventEmitter.emitAsync.mockRejectedValue(
-        new Error('listener failed'),
+    it('emits UsageCollectedEvent with the run mode after a successful save', async () => {
+      const usage = await useCase.execute(command({ mode: ModelMode.MAX }));
+
+      expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+        UsageCollectedEvent.EVENT_NAME,
+        new UsageCollectedEvent(usage, ModelMode.MAX),
       );
+      expect(savedUsage()).toBe(usage);
+    });
 
-      const model = createMockModel();
-      const command = new CollectUsageCommand({
-        model,
-        inputTokens: 100,
-        outputTokens: 50,
-        requestId,
-      });
+    it('does not emit UsageCollectedEvent when save fails', async () => {
+      usageRepository.save.mockRejectedValue(new Error('Database error'));
 
-      await expect(useCase.execute(command)).resolves.toBeUndefined();
+      await expect(useCase.execute(command())).rejects.toThrow();
+      expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
+    });
+
+    it('does not fail collection when a listener rejects', async () => {
+      eventEmitter.emitAsync.mockRejectedValue(new Error('Listener failed'));
+
+      await expect(useCase.execute(command())).resolves.toBeDefined();
     });
   });
 });

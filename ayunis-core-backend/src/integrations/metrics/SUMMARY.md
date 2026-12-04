@@ -10,7 +10,7 @@ This module provides application-level Prometheus metrics for monitoring LLM usa
 - `metrics.constants.ts` — Single source of truth for metric names, label names, and the metrics endpoint path.
 - `metrics.utils.ts` — Shared helper: `safeMetric()` wraps metric operations in try/catch to prevent metric failures from crashing business flows.
 - `classify-inference-error.helper.ts` — Pure classification function that maps inference errors to Prometheus-friendly `error_type` label values (timeout, rate_limit, server_error, etc.).
-- `listeners/prometheus-metrics.listener.ts` — Central listener that subscribes to all domain events (user created, messages, runs, inference, tokens, tools, threads) and records the corresponding Prometheus counters/histograms.
+- `listeners/prometheus-metrics.listener.ts` — Central listener that subscribes to all domain events (user created, messages, runs, inference, recorded usage, tools, threads) and records the corresponding Prometheus counters/histograms. Every recorded usage entry increments `ayunis_consumption_total` by its quantity, labelled with category, consumption kind and unit; `ayunis_tokens_total` (by direction) counts token entries only.
 - `metrics-auth.middleware.ts` — NestMiddleware implementing HTTP Basic Auth for the metrics endpoint. Credentials come from `ConfigService` (`metrics.user` / `metrics.password`). Uses timing-safe comparison to prevent side-channel attacks.
 
 **Architecture:**

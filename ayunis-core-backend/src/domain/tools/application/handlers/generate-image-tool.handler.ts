@@ -19,6 +19,10 @@ import {
   UploadedImageRef,
 } from 'src/domain/threads/application/use-cases/download-reference-images/download-reference-images.query';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
@@ -246,9 +250,16 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     const usage = result.usage;
     if (usage?.inputTokens !== undefined && usage.outputTokens !== undefined) {
       this.collectUsageAsyncService.collect(
-        permittedModel.model,
-        usage.inputTokens,
-        usage.outputTokens,
+        new CollectUsageCommand({
+          organizationId: context.orgId,
+          attribution: Attribution.user(userId),
+          category: UsageCategory.CHAT,
+          consumption: tokenConsumptionOf(
+            permittedModel.model,
+            usage.inputTokens,
+            usage.outputTokens,
+          ),
+        }),
       );
     }
     return this.formatToolResult(id, result.transparencyApplied);

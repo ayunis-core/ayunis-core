@@ -3,6 +3,7 @@
 export const METRICS_PATH = '/metrics';
 
 export const AYUNIS_TOKENS_TOTAL = 'ayunis_tokens_total';
+export const AYUNIS_CONSUMPTION_TOTAL = 'ayunis_consumption_total';
 export const AYUNIS_RUNS_TOTAL = 'ayunis_runs_total';
 export const AYUNIS_RUN_DURATION_SECONDS = 'ayunis_run_duration_seconds';
 export const AYUNIS_RUN_TOOL_CALLS_TOTAL = 'ayunis_run_tool_calls_total';
@@ -33,6 +34,9 @@ export const LABEL_ORG_ID = 'org_id';
 export const LABEL_MODEL = 'model';
 export const LABEL_PROVIDER = 'provider';
 export const LABEL_DIRECTION = 'direction';
+export const LABEL_CATEGORY = 'category';
+export const LABEL_KIND = 'kind';
+export const LABEL_UNIT = 'unit';
 export const LABEL_ROLE = 'role';
 export const LABEL_ERROR_TYPE = 'error_type';
 export const LABEL_STREAMING = 'streaming';

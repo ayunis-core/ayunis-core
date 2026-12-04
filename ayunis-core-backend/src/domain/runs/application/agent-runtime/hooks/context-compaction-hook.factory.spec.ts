@@ -40,6 +40,8 @@ import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mas
 import { ThreadCompaction } from 'src/domain/threads/domain/thread-compaction.entity';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { ContextCompactionHookFactory } from './context-compaction-hook.factory';
 
@@ -256,12 +258,17 @@ describe('ContextCompactionHookFactory', () => {
       ],
     ]);
     expect(collectCritical).toHaveBeenCalledWith(
-      model,
-      7_000,
-      60,
-      expect.any(String),
+      expect.objectContaining({
+        organizationId: orgId,
+        attribution: Attribution.user(userId),
+        category: UsageCategory.CHAT,
+        consumption: expect.objectContaining({
+          inputTokens: 7_000,
+          outputTokens: 60,
+        }),
+        mode: null,
+      }),
       'agent_runtime',
-      null,
     );
   });
 
@@ -647,12 +654,17 @@ describe('ContextCompactionHookFactory', () => {
       status: 'completed',
     });
     expect(collectCritical).toHaveBeenCalledWith(
-      model,
-      7_000,
-      0,
-      expect.any(String),
+      expect.objectContaining({
+        organizationId: orgId,
+        attribution: Attribution.user(userId),
+        category: UsageCategory.CHAT,
+        consumption: expect.objectContaining({
+          inputTokens: 7_000,
+          outputTokens: 0,
+        }),
+        mode: null,
+      }),
       'agent_runtime',
-      null,
     );
   });
 

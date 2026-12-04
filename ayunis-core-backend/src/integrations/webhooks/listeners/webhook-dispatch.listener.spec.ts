@@ -23,6 +23,15 @@ import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { UserMessageCreatedEvent } from 'src/domain/messages/application/events/user-message-created.event';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
+import type { Consumption } from 'src/domain/usage/domain/consumptions/consumption';
+import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
+import {
+  TokenConsumption,
+  TokenRate,
+} from 'src/domain/usage/domain/consumptions/token-consumption';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { Charge } from 'src/domain/usage/domain/value-objects/charge';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { WebhookEventType } from 'src/integrations/webhooks/domain/value-objects/webhook-event-type.enum';
@@ -621,21 +630,22 @@ describe('WebhookDispatchListener', () => {
 
   describe('handleUsageCollected', () => {
     function makeUsage(
-      userId: UUID | null = USER_ID,
-      apiKeyId: UUID | null = null,
+      attribution: Attribution = Attribution.user(USER_ID),
       modelName = 'gpt-4o-mini',
-    ): Usage {
-      return new Usage({
-        id: '00000000-0000-0000-0000-000000000099',
-        userId,
-        apiKeyId,
-        organizationId: ORG_ID,
+      consumption: Consumption = new TokenConsumption({
         providerModel: new ProviderModel(ModelProvider.OPENAI, modelName),
         inputTokens: 100,
         outputTokens: 50,
-        totalTokens: 150,
-        cost: 0.0012,
-        creditsConsumed: 0.12,
+        rate: new TokenRate(8, 8),
+      }),
+    ): Usage {
+      return new Usage({
+        id: '00000000-0000-0000-0000-000000000099',
+        organizationId: ORG_ID,
+        attribution,
+        category: UsageCategory.CHAT,
+        consumption,
+        charge: new Charge(0.0012, 0.12),
         requestId: '00000000-0000-0000-0000-0000000000bb',
         createdAt: new Date('2026-04-07T12:00:00.000Z'),
       });
@@ -654,6 +664,10 @@ describe('WebhookDispatchListener', () => {
           id: usage.id,
           userId: USER_ID,
           organizationId: ORG_ID,
+          category: 'chat',
+          consumptionKind: 'tokens',
+          quantity: 150,
+          unit: 'tokens',
           modelName: 'gpt-4o-mini',
           provider: ModelProvider.OPENAI,
           inputTokens: 100,
@@ -690,7 +704,9 @@ describe('WebhookDispatchListener', () => {
 
     it('should omit mode when no chat model was selected', async () => {
       await listener.handleUsageCollected(
-        new UsageCollectedEvent(makeUsage(USER_ID, null, 'gpt-image-1')),
+        new UsageCollectedEvent(
+          makeUsage(Attribution.user(USER_ID), 'gpt-image-1'),
+        ),
       );
 
       const command = sendWebhookUseCase.execute.mock.calls[0][0];
@@ -711,7 +727,7 @@ describe('WebhookDispatchListener', () => {
 
     it('should dispatch API key identity without a user lookup', async () => {
       await listener.handleUsageCollected(
-        new UsageCollectedEvent(makeUsage(null, API_KEY_ID)),
+        new UsageCollectedEvent(makeUsage(Attribution.apiKey(API_KEY_ID))),
       );
 
       expect(findUserByIdUseCase.execute).not.toHaveBeenCalled();
@@ -722,6 +738,48 @@ describe('WebhookDispatchListener', () => {
       expect(data.apiKeyId).toBe(API_KEY_ID);
       expect(data.userEmail).toBeUndefined();
       expect(data.userName).toBeUndefined();
+    });
+
+    it('should dispatch organization usage without a user or API key', async () => {
+      await listener.handleUsageCollected(
+        new UsageCollectedEvent(makeUsage(Attribution.organization())),
+      );
+
+      expect(findUserByIdUseCase.execute).not.toHaveBeenCalled();
+      const command = sendWebhookUseCase.execute.mock.calls[0][0];
+      const data = command.event.data as UsageCollectedWebhookPayload;
+      expect(data.userId).toBeNull();
+      expect(data).not.toHaveProperty('apiKeyId');
+    });
+
+    it('should send token counts only for token consumption', async () => {
+      await listener.handleUsageCollected(
+        new UsageCollectedEvent(
+          makeUsage(
+            Attribution.user(USER_ID),
+            'voxtral-mini-latest',
+            new AudioConsumption({
+              providerModel: new ProviderModel(
+                ModelProvider.MISTRAL,
+                'voxtral-mini-latest',
+              ),
+              seconds: 92.5,
+              eurPerMinute: null,
+            }),
+          ),
+        ),
+      );
+
+      const command = sendWebhookUseCase.execute.mock.calls[0][0];
+      const data = command.event.data as UsageCollectedWebhookPayload;
+      expect(data).toMatchObject({
+        consumptionKind: 'audio',
+        quantity: 92.5,
+        unit: 'seconds',
+      });
+      expect(data).not.toHaveProperty('inputTokens');
+      expect(data).not.toHaveProperty('outputTokens');
+      expect(data).not.toHaveProperty('totalTokens');
     });
 
     it('should dispatch unenriched when the user lookup fails', async () => {

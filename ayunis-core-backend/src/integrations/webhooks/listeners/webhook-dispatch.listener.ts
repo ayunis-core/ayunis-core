@@ -16,6 +16,7 @@ import { SubscriptionUncancelledEvent } from 'src/iam/subscriptions/application/
 import { SubscriptionSeatsUpdatedEvent } from 'src/iam/subscriptions/application/events/subscription-seats-updated.event';
 import { SubscriptionBillingInfoUpdatedEvent } from 'src/iam/subscriptions/application/events/subscription-billing-info-updated.event';
 import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
+import { UserAttribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { MonthlyCreditsSnapshotEvent } from 'src/domain/usage/application/events/monthly-credits-snapshot.event';
 import { AddonActivatedEvent } from 'src/iam/addons/application/events/addon-activated.event';
 import { AddonDeactivatedEvent } from 'src/iam/addons/application/events/addon-deactivated.event';
@@ -210,11 +211,14 @@ export class WebhookDispatchListener {
 
   @OnEvent(UsageCollectedEvent.EVENT_NAME)
   async handleUsageCollected(event: UsageCollectedEvent): Promise<void> {
-    // API-key usage has no user; the event is still dispatched unenriched —
-    // receivers decide whether unattributed usage is relevant to them.
+    // API-key and organization usage has no user; the event is still
+    // dispatched unenriched — receivers decide whether it is relevant to them.
+    const { attribution } = event.usage;
     const user =
-      event.usage.userId && this.webhookConfigured()
-        ? await this.resolveUser(event.usage.userId)
+      attribution instanceof UserAttribution &&
+      attribution.userId &&
+      this.webhookConfigured()
+        ? await this.resolveUser(attribution.userId)
         : null;
     await this.dispatch(
       new UsageCollectedWebhookEvent(event.usage, user, event.mode),

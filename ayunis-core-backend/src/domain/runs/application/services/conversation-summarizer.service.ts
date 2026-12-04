@@ -6,14 +6,15 @@ import {
   type Usage,
 } from '@ayunis/agent-runtime';
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { randomUUID, type UUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import {
-  InferenceAdmissionGuard,
-  type InferencePrincipal,
-} from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 
 /** Ends a summary call that never finishes, so the run can trim instead. */
 const SUMMARY_TIMEOUT_MS = 600_000;
@@ -22,7 +23,7 @@ export interface ConversationSummaryCall {
   /** The run's own provider and model. */
   provider: ModelProvider;
   model: LanguageModel;
-  principal: InferencePrincipal;
+  principal: { userId: UUID; orgId: UUID };
   mode: ModelMode | null;
   request: Omit<ProviderRequest, 'signal'>;
   signal?: AbortSignal;
@@ -73,14 +74,21 @@ export class ConversationSummarizer {
   ): Promise<void> {
     if (!hasReportedUsage(usage)) return;
     await this.collectUsage.collectCritical(
-      call.model,
-      (usage.inputTokens ?? 0) +
-        (usage.cacheReadInputTokens ?? 0) +
-        (usage.cacheWriteInputTokens ?? 0),
-      usage.outputTokens ?? 0,
-      randomUUID(),
+      new CollectUsageCommand({
+        organizationId: call.principal.orgId,
+        attribution: Attribution.user(call.principal.userId),
+        category: UsageCategory.CHAT,
+        consumption: tokenConsumptionOf(
+          call.model,
+          (usage.inputTokens ?? 0) +
+            (usage.cacheReadInputTokens ?? 0) +
+            (usage.cacheWriteInputTokens ?? 0),
+          usage.outputTokens ?? 0,
+        ),
+        requestId: randomUUID(),
+        mode: call.mode,
+      }),
       'agent_runtime',
-      call.mode,
     );
   }
 }

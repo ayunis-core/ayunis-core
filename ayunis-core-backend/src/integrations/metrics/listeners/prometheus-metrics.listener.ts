@@ -8,7 +8,12 @@ import { AssistantMessageCreatedEvent } from 'src/domain/messages/application/ev
 import { RunExecutedEvent } from 'src/domain/runs/application/events/run-executed.event';
 import { RunTerminalEvent } from 'src/domain/runs/application/events/run-terminal.event';
 import { InferenceCompletedEvent } from 'src/domain/runs/application/events/inference-completed.event';
-import { TokensConsumedEvent } from 'src/domain/usage/application/events/tokens-consumed.event';
+import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
+import {
+  ApiKeyAttribution,
+  UserAttribution,
+} from 'src/domain/usage/domain/value-objects/attribution';
 import { ToolUsedEvent } from 'src/domain/runs/application/events/tool-used.event';
 import { RunToolCompletedEvent } from 'src/domain/runs/application/events/run-tool-completed.event';
 import { RunUsageCollectionEvent } from 'src/domain/usage/application/events/run-usage-collection.event';
@@ -27,6 +32,7 @@ import {
   AYUNIS_INFERENCE_DURATION_SECONDS,
   AYUNIS_INFERENCE_ERRORS_TOTAL,
   AYUNIS_TOKENS_TOTAL,
+  AYUNIS_CONSUMPTION_TOTAL,
   AYUNIS_TOOL_USES_TOTAL,
   AYUNIS_THREAD_MESSAGE_COUNT,
   AYUNIS_MARKETPLACE_INSTALLS_TOTAL,
@@ -64,6 +70,8 @@ export class PrometheusMetricsListener {
     private readonly inferenceErrorsCounter: Counter<string>,
     @InjectMetric(AYUNIS_TOKENS_TOTAL)
     private readonly tokensCounter: Counter<string>,
+    @InjectMetric(AYUNIS_CONSUMPTION_TOTAL)
+    private readonly consumptionCounter: Counter<string>,
     @InjectMetric(AYUNIS_TOOL_USES_TOTAL)
     private readonly toolUsesCounter: Counter<string>,
     @InjectMetric(AYUNIS_THREAD_MESSAGE_COUNT)
@@ -178,33 +186,58 @@ export class PrometheusMetricsListener {
     }
   }
 
-  @OnEvent(TokensConsumedEvent.EVENT_NAME)
-  handleTokensConsumed(event: TokensConsumedEvent): void {
-    // Usage rows use XOR on userId/apiKeyId; mirror that on the metric by
-    // labeling the absent principal as 'none' rather than collapsing api-key
-    // traffic into a synthetic 'unknown' user bucket.
+  @OnEvent(ConsumptionRecordedEvent.EVENT_NAME)
+  handleConsumptionRecorded({ usage }: ConsumptionRecordedEvent): void {
+    const { attribution, consumption } = usage;
+    // Label the principals an entry is not attributed to as 'none' rather
+    // than collapsing API-key and organization usage into an 'unknown' user.
     const baseLabels = {
-      user_id: event.userId ?? 'none',
-      api_key_id: event.apiKeyId ?? 'none',
-      org_id: event.orgId ?? 'unknown',
-      model: event.model,
-      provider: event.provider,
+      user_id:
+        (attribution instanceof UserAttribution && attribution.userId) ||
+        'none',
+      api_key_id:
+        (attribution instanceof ApiKeyAttribution && attribution.apiKeyId) ||
+        'none',
+      org_id: usage.organizationId,
+      model: consumption.providerModel.modelName,
+      provider: consumption.providerModel.provider,
     };
 
-    if (event.inputTokens > 0) {
+    safeMetric(this.logger, () => {
+      this.consumptionCounter.inc(
+        {
+          ...baseLabels,
+          category: usage.category,
+          kind: consumption.kind,
+          unit: consumption.unit,
+        },
+        consumption.quantity,
+      );
+    });
+
+    if (consumption instanceof TokenConsumption) {
+      this.recordTokens(baseLabels, consumption);
+    }
+  }
+
+  private recordTokens(
+    baseLabels: Record<string, string>,
+    consumption: TokenConsumption,
+  ): void {
+    if (consumption.inputTokens > 0) {
       safeMetric(this.logger, () => {
         this.tokensCounter.inc(
           { ...baseLabels, direction: 'input' },
-          event.inputTokens,
+          consumption.inputTokens,
         );
       });
     }
 
-    if (event.outputTokens > 0) {
+    if (consumption.outputTokens > 0) {
       safeMetric(this.logger, () => {
         this.tokensCounter.inc(
           { ...baseLabels, direction: 'output' },
-          event.outputTokens,
+          consumption.outputTokens,
         );
       });
     }

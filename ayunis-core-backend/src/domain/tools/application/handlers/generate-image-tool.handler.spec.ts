@@ -9,6 +9,10 @@ import { GenerateImageUseCase } from 'src/domain/models/application/use-cases/ge
 import { SaveGeneratedImageUseCase } from 'src/domain/threads/application/use-cases/save-generated-image/save-generated-image.use-case';
 import { DownloadReferenceImagesUseCase } from 'src/domain/threads/application/use-cases/download-reference-images/download-reference-images.use-case';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ContextService } from 'src/common/context/services/context.service';
 import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
@@ -428,7 +432,14 @@ describe('GenerateImageToolHandler', () => {
       context: { orgId: mockOrgId, threadId: mockThreadId },
     });
 
-    expect(mockCollectUsage.collect).toHaveBeenCalledWith(model, 120, 4096);
+    expect(mockCollectUsage.collect).toHaveBeenCalledWith(
+      new CollectUsageCommand({
+        organizationId: mockOrgId,
+        attribution: Attribution.user(mockUserId),
+        category: UsageCategory.CHAT,
+        consumption: tokenConsumptionOf(model, 120, 4096),
+      }),
+    );
   });
 
   it('should not collect usage when the handler returns no token counts', async () => {

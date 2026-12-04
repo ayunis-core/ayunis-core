@@ -163,10 +163,16 @@ function collectRuntime(
   );
 }
 
+const usagePrincipal = {
+  userId: '77777777-7777-4777-8777-777777777777' as UUID,
+  orgId: '88888888-8888-4888-8888-888888888888' as UUID,
+};
+
 function usageHook(models: RuntimeModelRegistry): Hook {
   return new UsageHookFactory({
     collectCritical: jest.fn().mockResolvedValue(undefined),
   } as unknown as CollectUsageAsyncService).create({
+    principal: usagePrincipal,
     mode: null,
     resolveModel: models.resolve,
   });
@@ -928,6 +934,7 @@ describe('adaptRunEventsToStream', () => {
             new UsageHookFactory({
               collectCritical,
             } as unknown as CollectUsageAsyncService).create({
+              principal: usagePrincipal,
               mode: null,
               resolveModel: models.resolve,
             }),
@@ -943,12 +950,13 @@ describe('adaptRunEventsToStream', () => {
       ).rejects.toMatchObject({ code });
       expect(observed).toEqual([reason]);
       expect(collectCritical).toHaveBeenCalledWith(
-        model,
-        39917,
-        32000,
-        expect.any(String),
+        expect.objectContaining({
+          consumption: expect.objectContaining({
+            inputTokens: 39917,
+            outputTokens: 32000,
+          }) as unknown,
+        }),
         'agent_runtime',
-        null,
       );
     },
   );

@@ -3,7 +3,7 @@ import type { OnModuleDestroy } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import type { UUID } from 'crypto';
 
-import { TokensConsumedEvent } from 'src/domain/usage/application/events/tokens-consumed.event';
+import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
 
 import { BudgetAlertEvaluator } from 'src/iam/budget-alerts/application/services/budget-alert-evaluator.service';
 
@@ -15,10 +15,10 @@ interface CooldownState {
 }
 
 /**
- * Triggers budget-alert evaluation after token usage. Usage can only cross a
- * threshold when tokens are consumed, and the event is emitted after the
- * usage row is persisted, so the evaluation sees the crossing this very
- * message caused. A budget lowered mid-month below the already-consumed
+ * Triggers budget-alert evaluation after usage is recorded. Usage can only
+ * cross a threshold when something is consumed, and the event is emitted
+ * after the usage row is persisted, so the evaluation sees the crossing this
+ * very entry caused. A budget lowered mid-month below the already-consumed
  * amount is alerted on the org's next activity, or at the latest by the
  * daily sweep (BudgetAlertEvaluationTask).
  *
@@ -48,13 +48,11 @@ export class BudgetAlertsListener implements OnModuleDestroy {
     this.cooldowns.clear();
   }
 
-  @OnEvent(TokensConsumedEvent.EVENT_NAME)
-  async handleTokensConsumed(event: TokensConsumedEvent): Promise<void> {
-    const orgId = event.orgId;
-
-    if (!orgId) {
-      return;
-    }
+  @OnEvent(ConsumptionRecordedEvent.EVENT_NAME)
+  async handleConsumptionRecorded(
+    event: ConsumptionRecordedEvent,
+  ): Promise<void> {
+    const orgId = event.usage.organizationId;
 
     const state = this.cooldowns.get(orgId);
     if (state) {
@@ -67,7 +65,7 @@ export class BudgetAlertsListener implements OnModuleDestroy {
       {
         orgId,
       },
-      'Evaluating budget alerts after token consumption',
+      'Evaluating budget alerts after recorded usage',
     );
     await this.budgetAlertEvaluator.evaluate(orgId);
   }

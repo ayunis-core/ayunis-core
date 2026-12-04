@@ -65,6 +65,10 @@ import {
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { MessageCleanupService } from 'src/domain/runs/application/services/message-cleanup.service';
 import { ThreadRunLock } from 'src/domain/runs/application/services/thread-run-lock.service';
 import type { RunTelemetryService } from 'src/domain/runs/application/services/run-telemetry.service';
@@ -130,6 +134,37 @@ import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/messages/application/uti
 const threadId = '123e4567-e89b-12d3-a456-426614174000' as UUID;
 const userId = '223e4567-e89b-12d3-a456-426614174000' as UUID;
 const orgId = '323e4567-e89b-12d3-a456-426614174000' as UUID;
+
+function chatUsage(expected: {
+  model?: LanguageModel;
+  inputTokens?: number;
+  outputTokens?: number;
+  mode: ModelMode | null;
+}): CollectUsageCommand {
+  return expect.objectContaining({
+    organizationId: orgId,
+    attribution: Attribution.user(userId),
+    category: UsageCategory.CHAT,
+    consumption: expect.objectContaining({
+      ...(expected.model
+        ? {
+            providerModel: new ProviderModel(
+              expected.model.provider,
+              expected.model.name,
+            ),
+          }
+        : {}),
+      ...(expected.inputTokens === undefined
+        ? {}
+        : {
+            inputTokens: expected.inputTokens,
+            outputTokens: expected.outputTokens,
+          }),
+    }) as unknown,
+    requestId: expect.any(String) as unknown,
+    mode: expected.mode,
+  }) as CollectUsageCommand;
+}
 const integrationId = '423e4567-e89b-12d3-a456-426614174000' as UUID;
 const CONFIGURED_CONTEXT_WINDOW_SIZE = 750_000;
 interface Harness {
@@ -783,12 +818,8 @@ describe('ExecuteRunUseCase', () => {
     // streamed and persisted assistant copies share the deterministic id
     expect(savedMessage.id).toBe(assistant!.id);
     expect(collectUsage).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.any(Number),
-      expect.any(Number),
-      expect.any(String),
+      chatUsage({ mode: null }),
       'agent_runtime',
-      null,
     );
     expect(collectUsage).toHaveBeenCalledTimes(1);
   });
@@ -801,12 +832,8 @@ describe('ExecuteRunUseCase', () => {
       await drain(await useCase.execute(userCommand()));
 
       expect(collectUsage).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.any(Number),
-        expect.any(Number),
-        expect.any(String),
+        chatUsage({ mode: mode }),
         'agent_runtime',
-        mode,
       );
     },
   );
@@ -1279,12 +1306,13 @@ describe('ExecuteRunUseCase', () => {
     expect(save).toHaveBeenCalledTimes(2);
     expect(createToolResult).toHaveBeenCalledTimes(1);
     expect(collectUsage).toHaveBeenCalledWith(
-      childModel,
-      7,
-      2,
-      expect.any(String),
+      chatUsage({
+        model: childModel,
+        inputTokens: 7,
+        outputTokens: 2,
+        mode: null,
+      }),
       'agent_runtime',
-      null,
     );
     expect(ensureModelCallAllowed).toHaveBeenCalledWith(
       { userId, orgId },
@@ -1307,9 +1335,13 @@ describe('ExecuteRunUseCase', () => {
       completions.filter((event) => event.model === childModel.name),
     ).toHaveLength(2);
     expect(
-      collectUsage.mock.calls.find(
-        ([usedModel]) => usedModel === childModel,
-      )?.[3],
+      (
+        collectUsage.mock.calls.find(
+          ([command]) =>
+            (command as CollectUsageCommand).consumption.providerModel
+              .modelName === childModel.name,
+        )?.[0] as CollectUsageCommand | undefined
+      )?.requestId,
     ).toBe(childCompletion?.modelCallId);
     expect(new Set(completions.map((event) => event.modelCallId)).size).toBe(
       completions.length,
@@ -1397,12 +1429,12 @@ describe('ExecuteRunUseCase', () => {
     expect(save).not.toHaveBeenCalled();
     expect(collectUsage).toHaveBeenCalledTimes(1);
     expect(collectUsage).toHaveBeenCalledWith(
-      expect.anything(),
-      17,
-      0,
-      expect.any(String),
+      chatUsage({
+        inputTokens: 17,
+        outputTokens: 0,
+        mode: null,
+      }),
       'agent_runtime',
-      null,
     );
     expect(cleanup).toHaveBeenCalledWith(threadId, expect.any(Set));
   });
@@ -1421,12 +1453,12 @@ describe('ExecuteRunUseCase', () => {
 
     expect(collectUsage).toHaveBeenCalledTimes(1);
     expect(collectUsage).toHaveBeenCalledWith(
-      expect.anything(),
-      23,
-      5,
-      expect.any(String),
+      chatUsage({
+        inputTokens: 23,
+        outputTokens: 5,
+        mode: null,
+      }),
       'agent_runtime',
-      null,
     );
   });
 

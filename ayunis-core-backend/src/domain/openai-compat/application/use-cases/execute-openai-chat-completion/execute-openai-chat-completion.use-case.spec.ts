@@ -1,6 +1,6 @@
 import type { TextContent } from '@ayunis/inference';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
-import { randomUUID } from 'crypto';
+import { randomUUID, type UUID } from 'crypto';
 import { Observable, Subject } from 'rxjs';
 import { ExecuteOpenAIChatCompletionUseCase } from './execute-openai-chat-completion.use-case';
 import { ExecuteOpenAIChatCompletionCommand } from './execute-openai-chat-completion.command';
@@ -18,6 +18,10 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 import { OpenAIModelNotFoundError } from 'src/domain/openai-compat/application/openai-compat.errors';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
@@ -62,6 +66,19 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
   });
 
   const principal = { apiKeyId, orgId };
+
+  const apiUsage = (
+    inputTokens: number,
+    outputTokens: number,
+    requestId: unknown,
+  ): CollectUsageCommand =>
+    new CollectUsageCommand({
+      organizationId: orgId,
+      attribution: Attribution.apiKey(apiKeyId),
+      category: UsageCategory.API,
+      consumption: tokenConsumptionOf(model, inputTokens, outputTokens),
+      requestId: requestId as UUID,
+    });
 
   const baseCommand = (
     overrides?: Partial<
@@ -149,10 +166,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       ).toHaveBeenCalledWith(principal, model);
       expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledTimes(1);
       expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledWith(
-        model,
-        10,
-        5,
-        expect.any(String),
+        apiUsage(10, 5, expect.any(String)),
       );
       expect(collectUsageAsyncService.collect).not.toHaveBeenCalled();
     });
@@ -537,10 +551,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         });
 
         expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledWith(
-          model,
-          15,
-          8,
-          expect.stringMatching(/^[0-9a-f-]{36}$/),
+          apiUsage(15, 8, expect.stringMatching(/^[0-9a-f-]{36}$/)),
         );
         subject.complete();
       },

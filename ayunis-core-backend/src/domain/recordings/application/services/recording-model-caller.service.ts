@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { UUID } from 'crypto';
 import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
 import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
@@ -6,10 +7,17 @@ import type { LanguageModel } from 'src/domain/models/domain/models/language.mod
 import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
 import { RecordingSummaryGenerationFailedError } from 'src/domain/recordings/application/recordings.errors';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import {
-  InferenceAdmissionGuard,
-  type InferencePrincipal,
-} from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+
+/** The user a summary run is billed to. */
+export interface BilledUser {
+  userId: UUID;
+  orgId: UUID;
+}
 
 /**
  * One paid model call of a summary run, billed to the run's user: admitted
@@ -27,7 +35,7 @@ export class RecordingModelCaller {
 
   async call(
     model: LanguageModel,
-    billed: InferencePrincipal,
+    billed: BilledUser,
     instructions: string,
     input: string,
   ): Promise<InferenceResponse> {
@@ -40,7 +48,7 @@ export class RecordingModelCaller {
         tools: [],
         toolChoice: ModelToolChoice.AUTO,
         acceptTokenLimitCompletion: true,
-        onUsage: (usage) => this.recordUsage(model, usage),
+        onUsage: (usage) => this.recordUsage(model, usage, billed),
       }),
     );
   }
@@ -51,6 +59,7 @@ export class RecordingModelCaller {
   private async recordUsage(
     model: LanguageModel,
     usage: InferenceResponse['meta'],
+    billed: BilledUser,
   ): Promise<void> {
     const reported =
       usage.inputTokens !== undefined || usage.outputTokens !== undefined;
@@ -63,9 +72,16 @@ export class RecordingModelCaller {
       return;
     }
     await this.collectUsage.collectCritical(
-      model,
-      usage.inputTokens ?? 0,
-      usage.outputTokens ?? 0,
+      new CollectUsageCommand({
+        organizationId: billed.orgId,
+        attribution: Attribution.user(billed.userId),
+        category: UsageCategory.RECORDINGS,
+        consumption: tokenConsumptionOf(
+          model,
+          usage.inputTokens ?? 0,
+          usage.outputTokens ?? 0,
+        ),
+      }),
     );
   }
 }
