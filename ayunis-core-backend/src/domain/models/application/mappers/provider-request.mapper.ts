@@ -1,21 +1,23 @@
 import type {
   JsonSchema,
+  Message,
+  MessageContent,
   ProviderRequest,
   ToolChoice,
   ToolSchema as InferenceToolSchema,
 } from '@ayunis/inference';
-import type { Message } from 'src/domain/messages/domain/message.entity';
-import type { ImageContentService } from 'src/domain/messages/application/services/image-content.service';
+import {
+  sanitizeObject,
+  sanitizeUnicodeEscapes,
+} from 'src/common/util/unicode-sanitizer';
 import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
-import { toInferenceMessages } from './message.mapper';
 
 export interface ProviderRequestInput {
   messages: Message[];
   systemPrompt?: string;
   tools: ToolSchema[];
   toolChoice?: ModelToolChoice;
-  orgId: string;
 }
 
 /**
@@ -24,22 +26,38 @@ export interface ProviderRequestInput {
  * (tool schema normalization, strict mode, …) is handled inside the provider
  * packages, so this mapper stays provider-agnostic.
  */
-export async function toProviderRequest(
+export function toProviderRequest(
   input: ProviderRequestInput,
-  imageContentService: ImageContentService,
-): Promise<ProviderRequest> {
+): ProviderRequest {
   return {
     instructions: input.systemPrompt ?? '',
-    messages: await toInferenceMessages(
-      input.messages,
-      input.orgId,
-      imageContentService,
-    ),
+    messages: input.messages.map(toWellFormedMessage),
     tools: input.tools.map(toInferenceToolSchema),
     ...(input.toolChoice !== undefined && input.tools.length > 0
       ? { toolChoice: toInferenceToolChoice(input.toolChoice) }
       : {}),
   };
+}
+
+// Strict JSON decoders at the providers reject lone surrogates and broken
+// \u escapes, which pasted or model-generated text can contain.
+function toWellFormedMessage(message: Message): Message {
+  return { ...message, content: message.content.map(toWellFormedContent) };
+}
+
+function toWellFormedContent(content: MessageContent): MessageContent {
+  switch (content.type) {
+    case 'text':
+      return { ...content, text: sanitizeUnicodeEscapes(content.text) };
+    case 'thinking':
+      return { ...content, thinking: sanitizeUnicodeEscapes(content.thinking) };
+    case 'tool_use':
+      return { ...content, input: sanitizeObject(content.input) };
+    case 'tool_result':
+      return { ...content, result: sanitizeUnicodeEscapes(content.result) };
+    case 'image':
+      return content;
+  }
 }
 
 function toInferenceToolSchema(tool: ToolSchema): InferenceToolSchema {

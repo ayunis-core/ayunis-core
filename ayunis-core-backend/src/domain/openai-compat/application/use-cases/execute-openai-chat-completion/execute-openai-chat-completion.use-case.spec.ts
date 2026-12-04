@@ -1,3 +1,4 @@
+import type { TextContent } from '@ayunis/inference';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import { randomUUID } from 'crypto';
 import { Observable, Subject } from 'rxjs';
@@ -15,7 +16,6 @@ import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import { OpenAIModelNotFoundError } from 'src/domain/openai-compat/application/openai-compat.errors';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
@@ -122,7 +122,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
           outcome: 'completed',
           usage: { inputTokens: 10, outputTokens: 5 },
         });
-        return new InferenceResponse([new TextMessageContent('Hi there!')], {
+        return new InferenceResponse([{ type: 'text', text: 'Hi there!' }], {
           inputTokens: 10,
           outputTokens: 5,
           totalTokens: 15,
@@ -159,7 +159,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
     it('fails a paid non-streaming call that reports no usage', async () => {
       getInferenceUseCase.execute.mockImplementation(async (command) => {
         await command.onCallTerminal?.({ outcome: 'completed' });
-        return new InferenceResponse([new TextMessageContent('answer')], {});
+        return new InferenceResponse([{ type: 'text', text: 'answer' }], {});
       });
 
       await expect(
@@ -179,7 +179,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
           outcome: 'completed',
           usage: { inputTokens: 3, outputTokens: 1 },
         });
-        return new InferenceResponse([new TextMessageContent('answer')], {});
+        return new InferenceResponse([{ type: 'text', text: 'answer' }], {});
       });
 
       await expect(
@@ -201,7 +201,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       );
       getInferenceUseCase.execute.mockImplementation(async () => {
         order.push('inference');
-        return new InferenceResponse([new TextMessageContent('answer')], {});
+        return new InferenceResponse([{ type: 'text', text: 'answer' }], {});
       });
 
       await useCase.executeNonStreaming(baseCommand());
@@ -244,7 +244,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         ],
       });
       getInferenceUseCase.execute.mockResolvedValue(
-        new InferenceResponse([new TextMessageContent('Summary')], {}),
+        new InferenceResponse([{ type: 'text', text: 'Summary' }], {}),
       );
       const command = baseCommand({
         messages: [
@@ -268,13 +268,13 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
 
       const inferenceCommand = getInferenceUseCase.execute.mock.calls[0][0];
       expect(
-        (inferenceCommand.messages[0].content[0] as TextMessageContent).text,
+        (inferenceCommand.messages[0].content[0] as TextContent).text,
       ).toContain('Council budget');
     });
 
     it('returns token-limited partial text as a length completion', async () => {
       const response = new InferenceResponse(
-        [new TextMessageContent('Partial answer')],
+        [{ type: 'text', text: 'Partial answer' }],
         {},
         'length',
       );
@@ -381,7 +381,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
 
       const inferenceInput = streamInferenceUseCase.execute.mock.calls[0][0];
       expect(
-        (inferenceInput.messages[0].content[0] as TextMessageContent).text,
+        (inferenceInput.messages[0].content[0] as TextContent).text,
       ).toContain('Mobility plan');
       subject.complete();
     });
@@ -595,16 +595,6 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       subject.complete();
     });
 
-    it('forwards the orgId from principal into StreamInferenceInput', async () => {
-      const subject = new Subject<StreamInferenceResponseChunk>();
-      streamInferenceUseCase.execute.mockReturnValue(subject.asObservable());
-
-      await useCase.executeStreaming(baseCommand({ stream: true }));
-      const arg = streamInferenceUseCase.execute.mock.calls[0][0];
-      expect(arg.orgId).toBe(orgId);
-      subject.complete();
-    });
-
     it('returns an Observable that can be subscribed to repeatedly', async () => {
       streamInferenceUseCase.execute.mockReturnValue(
         new Observable((sub) => sub.complete()),
@@ -625,7 +615,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       let capturedMessagesAtFirstInference: unknown;
       getInferenceUseCase.execute.mockImplementation(async (cmd) => {
         capturedMessagesAtFirstInference = cmd.messages;
-        return new InferenceResponse([new TextMessageContent('done')], {});
+        return new InferenceResponse([{ type: 'text', text: 'done' }], {});
       });
 
       const cmd = new ExecuteOpenAIChatCompletionCommand(
@@ -684,7 +674,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       let capturedToolChoice: unknown;
       getInferenceUseCase.execute.mockImplementation(async (cmd) => {
         capturedToolChoice = cmd.toolChoice;
-        return new InferenceResponse([new TextMessageContent('ok')], {});
+        return new InferenceResponse([{ type: 'text', text: 'ok' }], {});
       });
 
       await useCase.executeNonStreaming(

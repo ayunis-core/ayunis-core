@@ -1,6 +1,4 @@
 import type { ModelProvider, ProviderChunk } from '@ayunis/inference';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { ThinkingMessageContent } from 'src/domain/messages/domain/message-contents/thinking-message-content.entity';
 import { accumulateResponse } from 'src/domain/models/application/helpers/accumulate-response.helper';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import { ThinkingTagInferenceProviderFactory } from './thinking-tag-inference-provider.factory';
@@ -37,13 +35,9 @@ describe('ThinkingTagInferenceProviderFactory', () => {
       provider.stream({ instructions: '', messages: [], tools: [] }),
     );
 
-    const thinking = response.content.find(
-      (c): c is ThinkingMessageContent => c instanceof ThinkingMessageContent,
-    );
-    const text = response.content.find(
-      (c): c is TextMessageContent => c instanceof TextMessageContent,
-    );
-    expect(thinking?.thinking).toBe('reasoning');
-    expect(text?.text).toBe('the answer');
+    expect(response.content).toEqual([
+      { type: 'thinking', thinking: 'reasoning', id: null, signature: null },
+      { type: 'text', text: 'the answer', providerMetadata: null },
+    ]);
   });
 });

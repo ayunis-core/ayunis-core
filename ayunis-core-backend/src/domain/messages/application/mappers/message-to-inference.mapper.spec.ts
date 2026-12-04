@@ -14,7 +14,7 @@ import { ImageMessageContent } from 'src/domain/messages/domain/message-contents
 import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
 import { ThinkingMessageContent } from 'src/domain/messages/domain/message-contents/thinking-message-content.entity';
 import { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';
-import { toInferenceMessages } from './message.mapper';
+import { toInferenceMessages } from './message-to-inference.mapper';
 
 const loadImage = jest.fn();
 const imageContentService = {

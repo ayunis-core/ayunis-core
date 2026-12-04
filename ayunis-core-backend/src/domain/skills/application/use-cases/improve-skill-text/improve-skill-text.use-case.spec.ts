@@ -6,7 +6,6 @@ import {
 import { randomUUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import { InferenceCallService } from 'src/domain/models/application/services/inference-call.service';
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
@@ -43,7 +42,7 @@ describe('ImproveSkillTextUseCase', () => {
 
   function answer(text: string) {
     return {
-      content: [new TextMessageContent(text)],
+      content: [{ type: 'text', text }],
       meta: { inputTokens: 120, outputTokens: 30 },
     };
   }
@@ -266,7 +265,7 @@ describe('ImproveSkillTextUseCase', () => {
 
   it('fails the rewrite when a paid model reports no usage', async () => {
     getInference.execute.mockResolvedValue({
-      content: [new TextMessageContent('Wenn Fristen genannt werden.')],
+      content: [{ type: 'text', text: 'Wenn Fristen genannt werden.' }],
       meta: {},
     });
 
@@ -281,7 +280,7 @@ describe('ImproveSkillTextUseCase', () => {
       model: { id: 'free-model', consumesCredits: false },
     });
     getInference.execute.mockResolvedValue({
-      content: [new TextMessageContent('Wenn Fristen genannt werden.')],
+      content: [{ type: 'text', text: 'Wenn Fristen genannt werden.' }],
       meta: {},
     });
 
@@ -324,7 +323,7 @@ describe('ImproveSkillTextUseCase trial accounting', () => {
   beforeEach(async () => {
     getInference = {
       execute: jest.fn().mockResolvedValue({
-        content: [new TextMessageContent('Wenn Fristen genannt werden.')],
+        content: [{ type: 'text', text: 'Wenn Fristen genannt werden.' }],
         meta: { inputTokens: 1, outputTokens: 1 },
       }),
     };
@@ -475,7 +474,7 @@ describe('ImproveSkillTextUseCase with real inference accounting', () => {
           provide: InferenceCallService,
           useValue: {
             complete: async () => ({
-              content: [new TextMessageContent('Prüfe zuerst die')],
+              content: [{ type: 'text', text: 'Prüfe zuerst die' }],
               meta: { inputTokens: 500, outputTokens: 1024 },
               finishReason: 'length',
             }),

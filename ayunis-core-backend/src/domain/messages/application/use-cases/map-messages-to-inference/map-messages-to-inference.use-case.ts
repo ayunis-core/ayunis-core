@@ -1,18 +1,16 @@
 import type { Message as InferenceMessage } from '@ayunis/inference';
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
+import { stripReplayedToolNulls } from 'src/common/util/strip-replayed-tool-nulls';
+import { UnexpectedMessageError } from 'src/domain/messages/application/messages.errors';
+import { toInferenceMessages } from 'src/domain/messages/application/mappers/message-to-inference.mapper';
 import { ImageContentService } from 'src/domain/messages/application/services/image-content.service';
-import { pairToolResults } from 'src/domain/models/application/helpers/pair-tool-results.helper';
-import { stripReplayedToolNulls } from 'src/domain/models/application/helpers/strip-replayed-tool-nulls.helper';
-import { toInferenceMessages } from 'src/domain/models/application/mappers/message.mapper';
-import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
+import { pairToolResults } from 'src/domain/messages/application/utils/pair-tool-results.util';
 import { MapMessagesToInferenceCommand } from './map-messages-to-inference.command';
 
 /**
  * Converts the backend's thread messages into the provider-agnostic
  * `@ayunis/inference` messages the agent runtime consumes for `run({ messages })`.
- * Wraps the shared `toInferenceMessages` mapper so host code (the runs runtime
- * path) can assemble run inputs without reaching into the models internals.
  */
 @Injectable()
 export class MapMessagesToInferenceUseCase {
@@ -20,7 +18,7 @@ export class MapMessagesToInferenceUseCase {
 
   constructor(private readonly imageContentService: ImageContentService) {}
 
-  @HandleUnexpectedErrors(UnexpectedModelError)
+  @HandleUnexpectedErrors(UnexpectedMessageError)
   async execute(
     command: MapMessagesToInferenceCommand,
   ): Promise<InferenceMessage[]> {
@@ -30,13 +28,13 @@ export class MapMessagesToInferenceUseCase {
       },
       'Mapping thread messages to inference',
     );
-    const messages = stripReplayedToolNulls(command.messages, command.tools);
+    const messages = await toInferenceMessages(
+      command.messages,
+      command.orgId,
+      this.imageContentService,
+    );
     const paired = pairToolResults(
-      await toInferenceMessages(
-        messages,
-        command.orgId,
-        this.imageContentService,
-      ),
+      stripReplayedToolNulls(messages, command.tools),
     );
     if (paired.placeholderCount > 0 || paired.droppedResultCount > 0) {
       this.logger.warn(

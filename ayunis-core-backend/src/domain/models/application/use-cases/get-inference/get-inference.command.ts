@@ -1,7 +1,7 @@
+import type { Message } from '@ayunis/inference';
 import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
-import type { Message } from 'src/domain/messages/domain/message.entity';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
 import type { InferenceCallTerminalHandler } from 'src/domain/models/application/models/inference-call-terminal';
 

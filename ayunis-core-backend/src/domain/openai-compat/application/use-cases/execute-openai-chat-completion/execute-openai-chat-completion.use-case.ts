@@ -64,12 +64,10 @@ export class ExecuteOpenAIChatCompletionUseCase {
   async executeNonStreaming(
     command: ExecuteOpenAIChatCompletionCommand,
   ): Promise<ChatCompletionResponse> {
-    const { model, threadId } = await this.prepare(command);
+    const model = await this.prepare(command);
     const request = await this.fileContentService.expand(command.request);
-    const { systemPrompt, messages } = this.requestMapper.toDomainMessages(
-      request,
-      threadId,
-    );
+    const { systemPrompt, messages } =
+      this.requestMapper.toInferenceMessages(request);
 
     const tools = this.requestMapper.toToolSchemas(request);
 
@@ -113,12 +111,10 @@ export class ExecuteOpenAIChatCompletionUseCase {
   async executeStreaming(
     command: ExecuteOpenAIChatCompletionCommand,
   ): Promise<Observable<ChatCompletionChunk>> {
-    const { model, threadId } = await this.prepare(command);
+    const model = await this.prepare(command);
     const request = await this.fileContentService.expand(command.request);
-    const { systemPrompt, messages } = this.requestMapper.toDomainMessages(
-      request,
-      threadId,
-    );
+    const { systemPrompt, messages } =
+      this.requestMapper.toInferenceMessages(request);
 
     const completionId = this.completionId();
     await this.inferenceAdmissionGuard.ensureModelCallAllowed(
@@ -133,7 +129,6 @@ export class ExecuteOpenAIChatCompletionUseCase {
         systemPrompt,
         tools: this.requestMapper.toToolSchemas(request),
         toolChoice: this.requestMapper.toModelToolChoice(request),
-        orgId: command.principal.orgId,
         onCallTerminal: this.accountCall(model),
       }),
     );
@@ -205,19 +200,15 @@ export class ExecuteOpenAIChatCompletionUseCase {
     };
   }
 
-  private async prepare(command: ExecuteOpenAIChatCompletionCommand): Promise<{
-    model: LanguageModel;
-    threadId: ReturnType<typeof randomUUID>;
-  }> {
+  private async prepare(
+    command: ExecuteOpenAIChatCompletionCommand,
+  ): Promise<LanguageModel> {
     const model = await this.resolveModel(
       command.principal.orgId,
       command.request.model,
     );
     await this.inferenceAdmissionGuard.preflight(command.principal, model);
-    // Synthetic threadId for the domain Message entities — OpenAI-compat is
-    // stateless, no thread persistence. Mappers only require a non-null UUID.
-    const threadId = randomUUID();
-    return { model, threadId };
+    return model;
   }
 
   private async resolveModel(

@@ -1,14 +1,7 @@
-import { randomUUID } from 'crypto';
-import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
-import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
-import type { ToolSchema } from '../../domain/value-objects/tool-schema';
-import { stripReplayedToolNulls } from './strip-replayed-tool-nulls.helper';
+import type { Message, ToolUseContent } from '@ayunis/inference';
+import { stripReplayedToolNulls } from './strip-replayed-tool-nulls';
 
-const threadId = randomUUID();
-
-const searchTool: ToolSchema = {
+const searchTool = {
   name: 'search_customers',
   description: 'Search customers',
   parameters: {
@@ -23,16 +16,20 @@ const searchTool: ToolSchema = {
 
 function assistantMessageWithToolCall(
   toolName: string,
-  params: Record<string, unknown>,
-): AssistantMessage {
-  return new AssistantMessage({
-    threadId,
-    content: [new ToolUseMessageContent('call-1', toolName, params)],
-  });
+  input: Record<string, unknown>,
+): Message {
+  return {
+    role: 'assistant',
+    content: [{ type: 'tool_use', id: 'call-1', name: toolName, input }],
+  };
+}
+
+function toolUseOf(message: Message): ToolUseContent {
+  return message.content[0] as ToolUseContent;
 }
 
 describe('stripReplayedToolNulls', () => {
-  it('strips schema-disallowed nulls from replayed tool-use params', () => {
+  it('strips schema-disallowed nulls from replayed tool-use input', () => {
     const message = assistantMessageWithToolCall('search_customers', {
       name: 'Stadt Ladenburg',
       churnDate: null,
@@ -40,9 +37,7 @@ describe('stripReplayedToolNulls', () => {
 
     const [result] = stripReplayedToolNulls([message], [searchTool]);
 
-    expect(
-      ((result as AssistantMessage).content[0] as ToolUseMessageContent).params,
-    ).toEqual({ name: 'Stadt Ladenburg' });
+    expect(toolUseOf(result).input).toEqual({ name: 'Stadt Ladenburg' });
   });
 
   it('keeps nulls the schema allows', () => {
@@ -53,40 +48,41 @@ describe('stripReplayedToolNulls', () => {
 
     const [result] = stripReplayedToolNulls([message], [searchTool]);
 
-    expect((result as AssistantMessage).content[0]).toMatchObject({
-      params: { name: 'x', note: null },
-    });
+    expect(toolUseOf(result).input).toEqual({ name: 'x', note: null });
   });
 
-  it('does not mutate the persisted message', () => {
+  it('does not mutate the given message', () => {
     const message = assistantMessageWithToolCall('search_customers', {
       churnDate: null,
     });
 
     stripReplayedToolNulls([message], [searchTool]);
 
-    expect(message.content[0]).toMatchObject({ params: { churnDate: null } });
+    expect(toolUseOf(message).input).toEqual({ churnDate: null });
   });
 
-  it('preserves message identity, id, and tool-call metadata on stripped copies', () => {
-    const content = new ToolUseMessageContent(
-      'call-7',
-      'search_customers',
-      { churnDate: null },
-      { gemini: { thoughtSignature: 'sig-1' } },
-      { id: 'int-1', name: 'CRM', logoUrl: null },
-    );
-    const message = new AssistantMessage({ threadId, content: [content] });
+  it('preserves the tool-call id and provider metadata on stripped copies', () => {
+    const message: Message = {
+      role: 'assistant',
+      content: [
+        {
+          type: 'tool_use',
+          id: 'call-7',
+          name: 'search_customers',
+          input: { churnDate: null },
+          providerMetadata: { gemini: { thoughtSignature: 'sig-1' } },
+        },
+      ],
+    };
 
     const [result] = stripReplayedToolNulls([message], [searchTool]);
 
-    expect(result.id).toBe(message.id);
-    expect(result.createdAt).toBe(message.createdAt);
-    expect((result as AssistantMessage).content[0]).toMatchObject({
+    expect(result.content[0]).toEqual({
+      type: 'tool_use',
       id: 'call-7',
       name: 'search_customers',
+      input: {},
       providerMetadata: { gemini: { thoughtSignature: 'sig-1' } },
-      integration: { id: 'int-1', name: 'CRM', logoUrl: null },
     });
   });
 
@@ -111,10 +107,10 @@ describe('stripReplayedToolNulls', () => {
   });
 
   it('leaves non-assistant messages untouched', () => {
-    const message = new UserMessage({
-      threadId,
-      content: [new TextMessageContent('hello')],
-    });
+    const message: Message = {
+      role: 'user',
+      content: [{ type: 'text', text: 'hello' }],
+    };
 
     const [result] = stripReplayedToolNulls([message], [searchTool]);
 

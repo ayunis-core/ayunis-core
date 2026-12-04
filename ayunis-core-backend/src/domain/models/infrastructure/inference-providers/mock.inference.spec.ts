@@ -6,17 +6,13 @@ import {
   type InferenceCall,
 } from 'src/domain/models/application/services/inference-call.service';
 import type { InferenceProviderRegistry } from 'src/domain/models/application/registry/inference-provider.registry';
-import type { ImageContentService } from 'src/domain/messages/application/services/image-content.service';
 import { MockInferenceProviderFactory } from './mock.inference-provider';
 
 function callService(): InferenceCallService {
   const factory = new MockInferenceProviderFactory();
-  return new InferenceCallService(
-    {
-      resolve: (model: Model) => factory.resolveProvider(model),
-    } as InferenceProviderRegistry,
-    {} as ImageContentService,
-  );
+  return new InferenceCallService({
+    resolve: (model: Model) => factory.resolveProvider(model),
+  } as InferenceProviderRegistry);
 }
 
 const input = (
@@ -26,7 +22,6 @@ const input = (
   messages: [],
   tools: [],
   toolChoice: ModelToolChoice.AUTO,
-  orgId: '123e4567-e89b-12d3-a456-426614174000',
   onCallTerminal,
 });
 

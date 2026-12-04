@@ -1,7 +1,11 @@
 import { DEFAULT_RETRY_CONFIG } from '@ayunis/agent-runtime';
-import { ModelProviderError, normalizeProviderError } from '@ayunis/inference';
+import {
+  ModelProviderError,
+  normalizeProviderError,
+  type Message,
+  type ToolUseContent,
+} from '@ayunis/inference';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
-import { randomUUID } from 'crypto';
 import { GetInferenceUseCase } from './get-inference.use-case';
 import { GetInferenceCommand } from './get-inference.command';
 import {
@@ -21,9 +25,6 @@ import type { InferenceCall } from 'src/domain/models/application/services/infer
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
-import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 
 const model = {
   name: 'mistral-large-latest',
@@ -43,13 +44,7 @@ function makeCommand(acceptTokenLimitCompletion = false): GetInferenceCommand {
 
 function useCaseWithFailingHandler(error: Error): GetInferenceUseCase {
   const inferenceCallService = { complete: () => Promise.reject(error) };
-  const contextService = {
-    get: () => '123e4567-e89b-12d3-a456-426614174000',
-  };
-  return new GetInferenceUseCase(
-    inferenceCallService as never,
-    contextService as never,
-  );
+  return new GetInferenceUseCase(inferenceCallService as never);
 }
 
 function useCaseWithAttempts(...attempts: (InferenceResponse | Error)[]): {
@@ -65,14 +60,8 @@ function useCaseWithAttempts(...attempts: (InferenceResponse | Error)[]): {
     );
   }
   const inferenceCallService = { complete: answer };
-  const contextService = {
-    get: () => '123e4567-e89b-12d3-a456-426614174000',
-  };
   return {
-    useCase: new GetInferenceUseCase(
-      inferenceCallService as never,
-      contextService as never,
-    ),
+    useCase: new GetInferenceUseCase(inferenceCallService as never),
     answer,
   };
 }
@@ -92,13 +81,7 @@ function rateLimitError(retryAfterMs?: number): ModelProviderError {
 
 function useCaseWithResponse(response: InferenceResponse): GetInferenceUseCase {
   const inferenceCallService = { complete: () => Promise.resolve(response) };
-  const contextService = {
-    get: () => '123e4567-e89b-12d3-a456-426614174000',
-  };
-  return new GetInferenceUseCase(
-    inferenceCallService as never,
-    contextService as never,
-  );
+  return new GetInferenceUseCase(inferenceCallService as never);
 }
 
 describe('GetInferenceUseCase error mapping', () => {
@@ -311,7 +294,7 @@ describe('GetInferenceUseCase error mapping', () => {
 
   it('rejects token-limited partial text by default', async () => {
     const response = new InferenceResponse(
-      [new TextMessageContent('partial title')],
+      [{ type: 'text', text: 'partial title' }],
       {},
       'length',
     );
@@ -323,7 +306,7 @@ describe('GetInferenceUseCase error mapping', () => {
 
   it('returns token-limited partial text when the caller accepts it', async () => {
     const response = new InferenceResponse(
-      [new TextMessageContent('partial answer')],
+      [{ type: 'text', text: 'partial answer' }],
       {},
       'length',
     );
@@ -344,9 +327,12 @@ describe('GetInferenceUseCase error mapping', () => {
   it('rejects token-limited tool calls even when token-limit completion is accepted', async () => {
     const response = new InferenceResponse(
       [
-        new ToolUseMessageContent('call-1', 'get_weather', {
-          city: 'Ber',
-        }),
+        {
+          type: 'tool_use',
+          id: 'call-1',
+          name: 'get_weather',
+          input: { city: 'Ber' },
+        },
       ],
       {},
       'length',
@@ -368,15 +354,17 @@ describe('GetInferenceUseCase replayed message sanitation', () => {
         properties: { name: { type: 'string' }, date: { type: 'string' } },
       },
     };
-    const history = new AssistantMessage({
-      threadId: randomUUID(),
+    const history: Message = {
+      role: 'assistant',
       content: [
-        new ToolUseMessageContent('call-1', 'search', {
-          name: 'x',
-          date: null,
-        }),
+        {
+          type: 'tool_use',
+          id: 'call-1',
+          name: 'search',
+          input: { name: 'x', date: null },
+        },
       ],
-    });
+    };
     let received: InferenceCall | undefined;
     const inferenceCallService = {
       complete: (call: InferenceCall) => {
@@ -384,11 +372,7 @@ describe('GetInferenceUseCase replayed message sanitation', () => {
         return Promise.resolve({ content: [] });
       },
     };
-    const contextService = { get: () => randomUUID() };
-    const useCase = new GetInferenceUseCase(
-      inferenceCallService as never,
-      contextService as never,
-    );
+    const useCase = new GetInferenceUseCase(inferenceCallService as never);
 
     await useCase.execute(
       new GetInferenceCommand({
@@ -399,11 +383,10 @@ describe('GetInferenceUseCase replayed message sanitation', () => {
       }),
     );
 
-    const receivedToolUse = (received?.messages[0] as AssistantMessage)
-      .content[0] as ToolUseMessageContent;
-    expect(receivedToolUse.params).toEqual({ name: 'x' });
+    const receivedToolUse = received?.messages[0].content[0] as ToolUseContent;
+    expect(receivedToolUse.input).toEqual({ name: 'x' });
     expect(history.content[0]).toMatchObject({
-      params: { name: 'x', date: null },
+      input: { name: 'x', date: null },
     });
   });
 
@@ -415,11 +398,7 @@ describe('GetInferenceUseCase replayed message sanitation', () => {
         return Promise.resolve(new InferenceResponse([], {}));
       },
     };
-    const contextService = { get: () => randomUUID() };
-    const useCase = new GetInferenceUseCase(
-      inferenceCallService as never,
-      contextService as never,
-    );
+    const useCase = new GetInferenceUseCase(inferenceCallService as never);
     const onCallTerminal = jest.fn();
 
     await useCase.execute(
@@ -443,10 +422,7 @@ describe('GetInferenceUseCase replayed message sanitation', () => {
         return Promise.resolve(new InferenceResponse([], {}));
       },
     };
-    const useCase = new GetInferenceUseCase(
-      inferenceCallService as never,
-      { get: () => randomUUID() } as never,
-    );
+    const useCase = new GetInferenceUseCase(inferenceCallService as never);
     const { signal } = new AbortController();
 
     await useCase.execute(
@@ -466,7 +442,7 @@ describe('GetInferenceUseCase replayed message sanitation', () => {
 describe('GetInferenceUseCase completed-response accounting', () => {
   it('awaits accounting before returning a successful completion', async () => {
     const response = new InferenceResponse(
-      [new TextMessageContent('Rewritten instructions')],
+      [{ type: 'text', text: 'Rewritten instructions' }],
       {
         inputTokens: 120,
         outputTokens: 30,
@@ -494,7 +470,7 @@ describe('GetInferenceUseCase completed-response accounting', () => {
 
   it('preserves accounting failures without classifying them as provider failures', async () => {
     const response = new InferenceResponse(
-      [new TextMessageContent('Rewritten instructions')],
+      [{ type: 'text', text: 'Rewritten instructions' }],
       {
         inputTokens: 120,
         outputTokens: 30,
@@ -521,7 +497,7 @@ describe('GetInferenceUseCase completed-response accounting', () => {
 
 describe('GetInferenceUseCase caller-owned retries', () => {
   const response = new InferenceResponse(
-    [new TextMessageContent('Generated prompt')],
+    [{ type: 'text', text: 'Generated prompt' }],
     { inputTokens: 10, outputTokens: 5 },
     'stop',
   );

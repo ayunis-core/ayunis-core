@@ -1,7 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'crypto';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
 import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
@@ -39,12 +36,7 @@ export class RecordingModelCaller {
       new GetInferenceCommand({
         model,
         instructions,
-        messages: [
-          new UserMessage({
-            threadId: randomUUID(),
-            content: [new TextMessageContent(input)],
-          }),
-        ],
+        messages: [{ role: 'user', content: [{ type: 'text', text: input }] }],
         tools: [],
         toolChoice: ModelToolChoice.AUTO,
         acceptTokenLimitCompletion: true,
@@ -81,7 +73,7 @@ export class RecordingModelCaller {
 /** The text of a reply, trimmed. */
 export function replyTextOf(response: InferenceResponse): string {
   return response.content
-    .filter((content) => content instanceof TextMessageContent)
+    .filter((content) => content.type === 'text')
     .map((content) => content.text)
     .join('')
     .trim();

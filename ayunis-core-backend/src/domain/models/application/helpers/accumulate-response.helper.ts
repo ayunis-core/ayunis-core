@@ -2,14 +2,18 @@ import type {
   FinishReason,
   ProviderChunk,
   ProviderMetadata,
+  TextContent,
+  ThinkingContent,
   ToolCallDelta,
+  ToolUseContent,
   Usage,
 } from '@ayunis/inference';
+import {
+  sanitizeObject,
+  sanitizeUnicodeEscapes,
+} from 'src/common/util/unicode-sanitizer';
 import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
 import { InferenceTokenLimitError } from 'src/domain/models/application/models.errors';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
-import { ThinkingMessageContent } from 'src/domain/messages/domain/message-contents/thinking-message-content.entity';
 
 interface ToolCallAccumulator {
   id: string;
@@ -18,8 +22,7 @@ interface ToolCallAccumulator {
   providerMetadata: ProviderMetadata;
 }
 
-type ResponseContent =
-  TextMessageContent | ToolUseMessageContent | ThinkingMessageContent;
+type ResponseContent = TextContent | ToolUseContent | ThinkingContent;
 
 interface ResponseMeta {
   inputTokens?: number;
@@ -115,32 +118,34 @@ class StreamResponseAccumulator {
         toolNames: [...this.toolCalls.values()].map((call) => call.name),
       });
     }
+    // Callers persist or return this content, so it must survive strict
+    // JSON consumers (no lone surrogates or broken \u escapes).
     const content: ResponseContent[] = [];
     if (this.thinking) {
-      content.push(
-        new ThinkingMessageContent(
-          this.thinking,
-          this.thinkingId,
-          this.thinkingSignature,
-        ),
-      );
+      content.push({
+        type: 'thinking',
+        thinking: sanitizeUnicodeEscapes(this.thinking),
+        id: this.thinkingId,
+        signature: this.thinkingSignature,
+      });
     }
     if (this.text) {
-      content.push(
-        new TextMessageContent(this.text, this.textProviderMetadata),
-      );
+      content.push({
+        type: 'text',
+        text: sanitizeUnicodeEscapes(this.text),
+        providerMetadata: this.textProviderMetadata,
+      });
     }
     // Map preserves insertion order, which matches the tool-call index order
     // in which deltas stream in.
     for (const call of this.toolCalls.values()) {
-      content.push(
-        new ToolUseMessageContent(
-          call.id,
-          call.name,
-          parseArgs(call.args),
-          call.providerMetadata,
-        ),
-      );
+      content.push({
+        type: 'tool_use',
+        id: call.id,
+        name: call.name,
+        input: sanitizeObject(parseArgs(call.args)),
+        providerMetadata: call.providerMetadata,
+      });
     }
     return new InferenceResponse(content, this.buildMeta(), this.finishReason);
   }

@@ -13,6 +13,7 @@ import { CreateToolResultMessageUseCase } from './application/use-cases/create-t
 import { DeleteMessageUseCase } from './application/use-cases/delete-message/delete-message.use-case';
 import { CleanupOrphanedImagesUseCase } from './application/use-cases/cleanup-orphaned-images/cleanup-orphaned-images.use-case';
 import { CountMessagesTokensUseCase } from './application/use-cases/count-messages-tokens/count-messages-tokens.use-case';
+import { MapMessagesToInferenceUseCase } from './application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
 
 // Services
 import { ImageContentService } from './application/services/image-content.service';
@@ -43,6 +44,7 @@ import { OrphanedImagesCleanupTask } from './infrastructure/tasks/orphaned-image
     DeleteMessageUseCase,
     CleanupOrphanedImagesUseCase,
     CountMessagesTokensUseCase,
+    MapMessagesToInferenceUseCase,
     // Services
     ImageContentService,
     // Tasks
@@ -58,6 +60,7 @@ import { OrphanedImagesCleanupTask } from './infrastructure/tasks/orphaned-image
     DeleteMessageUseCase,
     CleanupOrphanedImagesUseCase,
     CountMessagesTokensUseCase,
+    MapMessagesToInferenceUseCase,
     // Services
     ImageContentService,
   ],

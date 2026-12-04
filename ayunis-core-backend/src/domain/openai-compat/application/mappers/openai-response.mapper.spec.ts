@@ -1,6 +1,4 @@
 import { OpenAIResponseMapper } from './openai-response.mapper';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
 import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
 
@@ -20,7 +18,14 @@ function responseWithToolCall(
   params: Record<string, unknown>,
 ): InferenceResponse {
   return {
-    content: [new ToolUseMessageContent('call-1', 'search_customers', params)],
+    content: [
+      {
+        type: 'tool_use',
+        id: 'call-1',
+        name: 'search_customers',
+        input: params,
+      },
+    ],
     meta: {},
   };
 }
@@ -68,7 +73,7 @@ describe('OpenAIResponseMapper', () => {
       id: 'cmpl-1',
       modelName: 'gpt-4o',
       response: {
-        content: [new TextMessageContent('hello')],
+        content: [{ type: 'text', text: 'hello' }],
         meta: {},
       },
       tools: [],
@@ -80,7 +85,7 @@ describe('OpenAIResponseMapper', () => {
 
   it('maps token-limited partial text to finish_reason length', () => {
     const response = new InferenceResponse(
-      [new TextMessageContent('partial answer')],
+      [{ type: 'text', text: 'partial answer' }],
       {},
       'length',
     );

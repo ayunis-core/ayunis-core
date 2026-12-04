@@ -10,8 +10,8 @@ import {
 import { toBudgetParts } from 'src/domain/messages/application/utils/message-parts.util';
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
-import { MapMessagesToInferenceCommand } from 'src/domain/models/application/use-cases/map-messages-to-inference/map-messages-to-inference.command';
-import { MapMessagesToInferenceUseCase } from 'src/domain/models/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
+import { MapMessagesToInferenceCommand } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.command';
+import { MapMessagesToInferenceUseCase } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
 import { RunContextBudgetExceededError } from 'src/domain/runs/application/runs.errors';
 import { selectCompleteTurns } from './complete-turn-selector';
 

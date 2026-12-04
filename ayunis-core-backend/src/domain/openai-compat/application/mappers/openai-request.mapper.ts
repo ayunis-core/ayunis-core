@@ -1,12 +1,6 @@
+import type { Message, TextContent, ToolUseContent } from '@ayunis/inference';
 import { Injectable } from '@nestjs/common';
 import { randomUUID, type UUID } from 'crypto';
-import { Message } from 'src/domain/messages/domain/message.entity';
-import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
-import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
-import { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
-import { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';
 import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
 import { OpenAIInvalidRequestError } from 'src/domain/openai-compat/application/openai-compat.errors';
@@ -16,8 +10,8 @@ import type {
 } from 'src/domain/openai-compat/application/types/openai-request.types';
 
 /**
- * Maps OpenAI chat-completion request DTOs into the domain shapes that
- * `GetInferenceUseCase` / `StreamInferenceUseCase` expect.
+ * Maps OpenAI chat-completion request DTOs into the `@ayunis/inference`
+ * messages that `GetInferenceUseCase` / `StreamInferenceUseCase` expect.
  *
  * Tool-call scoping note: the previous attempt built a *global*
  * tool_call_id → name map across the entire conversation, so a tool result
@@ -28,10 +22,7 @@ import type {
  */
 @Injectable()
 export class OpenAIRequestMapper {
-  toDomainMessages(
-    request: OpenAIChatCompletionRequest,
-    threadId: UUID,
-  ): {
+  toInferenceMessages(request: OpenAIChatCompletionRequest): {
     systemPrompt: string;
     messages: Message[];
   } {
@@ -46,69 +37,59 @@ export class OpenAIRequestMapper {
         const text = this.extractTextContent(msg);
         systemPrompt = systemPrompt ? `${systemPrompt}\n\n${text}` : text;
       } else if (msg.role === 'user') {
-        messages.push(this.buildUserMessage(msg, threadId));
+        messages.push(this.buildUserMessage(msg));
       } else if (msg.role === 'assistant') {
         currentTurnToolMap = new Map();
-        messages.push(
-          this.buildAssistantMessage(msg, threadId, currentTurnToolMap),
-        );
+        messages.push(this.buildAssistantMessage(msg, currentTurnToolMap));
       } else {
-        messages.push(
-          this.buildToolResultMessage(msg, threadId, currentTurnToolMap),
-        );
+        messages.push(this.buildToolResultMessage(msg, currentTurnToolMap));
       }
     }
 
     return { systemPrompt, messages };
   }
 
-  private buildUserMessage(
-    msg: OpenAIChatCompletionMessage,
-    threadId: UUID,
-  ): UserMessage {
+  private buildUserMessage(msg: OpenAIChatCompletionMessage): Message {
     // OpenAI permits empty user content (turn markers, conversation
-    // replays). Forward an empty TextMessageContent rather than throwing.
+    // replays). Forward an empty text block rather than throwing.
     const text = this.extractTextContent(msg);
-    return new UserMessage({
-      threadId,
-      content: [new TextMessageContent(text)],
-    });
+    return { role: 'user', content: [{ type: 'text', text }] };
   }
 
   private buildAssistantMessage(
     msg: OpenAIChatCompletionMessage,
-    threadId: UUID,
     turnToolMap: Map<string, string>,
-  ): AssistantMessage {
-    const blocks: Array<TextMessageContent | ToolUseMessageContent> = [];
+  ): Message {
+    const blocks: Array<TextContent | ToolUseContent> = [];
 
     const text = this.extractTextContent(msg);
     if (text) {
-      blocks.push(new TextMessageContent(text));
+      blocks.push({ type: 'text', text });
     }
     if (msg.tool_calls && msg.tool_calls.length > 0) {
       for (const tc of msg.tool_calls) {
-        const parsedArgs = this.safeParseToolArgs(tc.function.arguments);
-        blocks.push(
-          new ToolUseMessageContent(tc.id, tc.function.name, parsedArgs),
-        );
+        blocks.push({
+          type: 'tool_use',
+          id: tc.id,
+          name: tc.function.name,
+          input: this.safeParseToolArgs(tc.function.arguments),
+        });
         turnToolMap.set(tc.id, tc.function.name);
       }
     }
     if (blocks.length === 0) {
       // OpenAI clients sometimes replay assistant turns with content=null
       // and no tool_calls (placeholders / continuation markers). Emit an
-      // empty text block so the domain model accepts it instead of throwing.
-      blocks.push(new TextMessageContent(''));
+      // empty text block so providers receive a non-empty assistant turn.
+      blocks.push({ type: 'text', text: '' });
     }
-    return new AssistantMessage({ threadId, content: blocks });
+    return { role: 'assistant', content: blocks };
   }
 
   private buildToolResultMessage(
     msg: OpenAIChatCompletionMessage,
-    threadId: UUID,
     turnToolMap: Map<string, string>,
-  ): ToolResultMessage {
+  ): Message {
     if (!msg.tool_call_id) {
       throw new OpenAIInvalidRequestError(
         'tool message must include tool_call_id',
@@ -116,12 +97,17 @@ export class OpenAIRequestMapper {
     }
     const toolName = turnToolMap.get(msg.tool_call_id) ?? msg.name ?? 'unknown';
     const result = this.extractTextContent(msg);
-    return new ToolResultMessage({
-      threadId,
+    return {
+      role: 'tool_result',
       content: [
-        new ToolResultMessageContent(msg.tool_call_id, toolName, result),
+        {
+          type: 'tool_result',
+          toolCallId: msg.tool_call_id,
+          toolName,
+          result,
+        },
       ],
-    });
+    };
   }
 
   toModelToolChoice(request: OpenAIChatCompletionRequest): ModelToolChoice {

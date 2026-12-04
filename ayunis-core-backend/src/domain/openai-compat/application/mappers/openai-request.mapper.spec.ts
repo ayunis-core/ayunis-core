@@ -1,16 +1,9 @@
-import { randomUUID } from 'crypto';
 import { OpenAIRequestMapper } from './openai-request.mapper';
-import { OpenAIInvalidRequestError } from '../openai-compat.errors';
-import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
-import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
-import { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import type { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';
-import type { OpenAIChatCompletionRequest } from '../types/openai-request.types';
+import { OpenAIInvalidRequestError } from 'src/domain/openai-compat/application/openai-compat.errors';
+import type { OpenAIChatCompletionRequest } from 'src/domain/openai-compat/application/types/openai-request.types';
 
 describe('OpenAIRequestMapper', () => {
   const mapper = new OpenAIRequestMapper();
-  const threadId = randomUUID();
 
   describe('array-of-parts content', () => {
     it('folds text parts into a single string for user messages', () => {
@@ -27,13 +20,11 @@ describe('OpenAIRequestMapper', () => {
         ],
       };
 
-      const { messages } = mapper.toDomainMessages(request, threadId);
+      const { messages } = mapper.toInferenceMessages(request);
 
-      expect(messages).toHaveLength(1);
-      expect(messages[0]).toBeInstanceOf(UserMessage);
-      const content = messages[0].content[0];
-      expect(content).toBeInstanceOf(TextMessageContent);
-      expect((content as TextMessageContent).text).toBe('Hello, world!');
+      expect(messages).toEqual([
+        { role: 'user', content: [{ type: 'text', text: 'Hello, world!' }] },
+      ]);
     });
 
     it('accepts array-of-parts on system messages', () => {
@@ -48,7 +39,7 @@ describe('OpenAIRequestMapper', () => {
         ],
       };
 
-      const { systemPrompt } = mapper.toDomainMessages(request, threadId);
+      const { systemPrompt } = mapper.toInferenceMessages(request);
 
       expect(systemPrompt).toBe('You are helpful.');
     });
@@ -76,12 +67,27 @@ describe('OpenAIRequestMapper', () => {
         ],
       };
 
-      const { messages } = mapper.toDomainMessages(request, threadId);
+      const { messages } = mapper.toInferenceMessages(request);
 
-      const toolResult = messages[1];
-      expect(toolResult).toBeInstanceOf(ToolResultMessage);
-      const part = toolResult.content[0] as ToolResultMessageContent;
-      expect(part.result).toBe('result-body');
+      expect(messages).toEqual([
+        {
+          role: 'assistant',
+          content: [
+            { type: 'tool_use', id: 'call_1', name: 'lookup', input: {} },
+          ],
+        },
+        {
+          role: 'tool_result',
+          content: [
+            {
+              type: 'tool_result',
+              toolCallId: 'call_1',
+              toolName: 'lookup',
+              result: 'result-body',
+            },
+          ],
+        },
+      ]);
     });
 
     it('rejects non-text parts with a descriptive error', () => {
@@ -101,12 +107,10 @@ describe('OpenAIRequestMapper', () => {
         ],
       };
 
-      expect(() => mapper.toDomainMessages(request, threadId)).toThrow(
+      expect(() => mapper.toInferenceMessages(request)).toThrow(
         OpenAIInvalidRequestError,
       );
-      expect(() => mapper.toDomainMessages(request, threadId)).toThrow(
-        /image_url/,
-      );
+      expect(() => mapper.toInferenceMessages(request)).toThrow(/image_url/);
     });
   });
 
@@ -120,14 +124,12 @@ describe('OpenAIRequestMapper', () => {
         ],
       };
 
-      const { systemPrompt, messages } = mapper.toDomainMessages(
-        request,
-        threadId,
-      );
+      const { systemPrompt, messages } = mapper.toInferenceMessages(request);
 
       expect(systemPrompt).toBe('Reason step by step.');
-      expect(messages).toHaveLength(1);
-      expect(messages[0]).toBeInstanceOf(UserMessage);
+      expect(messages).toEqual([
+        { role: 'user', content: [{ type: 'text', text: 'What is 2+2?' }] },
+      ]);
     });
 
     it("concatenates 'system' and 'developer' prompts in order", () => {
@@ -140,7 +142,7 @@ describe('OpenAIRequestMapper', () => {
         ],
       };
 
-      const { systemPrompt } = mapper.toDomainMessages(request, threadId);
+      const { systemPrompt } = mapper.toInferenceMessages(request);
 
       expect(systemPrompt).toBe('You are helpful.\n\nUse chain-of-thought.');
     });
@@ -153,11 +155,11 @@ describe('OpenAIRequestMapper', () => {
         messages: [{ role: 'user', content: '' }],
       };
 
-      const { messages } = mapper.toDomainMessages(request, threadId);
+      const { messages } = mapper.toInferenceMessages(request);
 
-      expect(messages).toHaveLength(1);
-      expect(messages[0]).toBeInstanceOf(UserMessage);
-      expect((messages[0].content[0] as TextMessageContent).text).toBe('');
+      expect(messages).toEqual([
+        { role: 'user', content: [{ type: 'text', text: '' }] },
+      ]);
     });
 
     it('accepts an assistant placeholder with no text and no tool_calls', () => {
@@ -170,13 +172,13 @@ describe('OpenAIRequestMapper', () => {
         ],
       };
 
-      const { messages } = mapper.toDomainMessages(request, threadId);
+      const { messages } = mapper.toInferenceMessages(request);
 
       expect(messages).toHaveLength(3);
-      expect(messages[1]).toBeInstanceOf(AssistantMessage);
-      const block = messages[1].content[0] as TextMessageContent;
-      expect(block).toBeInstanceOf(TextMessageContent);
-      expect(block.text).toBe('');
+      expect(messages[1]).toEqual({
+        role: 'assistant',
+        content: [{ type: 'text', text: '' }],
+      });
     });
   });
 });
