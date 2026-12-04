@@ -3,8 +3,11 @@ import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
-import type { SeedFixture } from './minimal-fixture.types';
+import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
+import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
+import type { LanguageModelKey, SeedFixture } from './minimal-fixture.types';
 import { OPARL_SYSTEMS } from './oparl.fixture';
+import { ANONYMOUS_ORG, TEAM_OVERRIDE_ORG } from './model-access.fixture';
 
 export const minimalFixture = {
   languageModel: {
@@ -89,6 +92,8 @@ export const minimalFixture = {
     contextWindowSize: 1_048_576,
     inputTokenCost: 1.25,
     outputTokenCost: 10,
+    // Max mode only accepts high-tier models.
+    tier: ModelTier.HIGH,
   },
 
   embeddingModel: {
@@ -311,6 +316,8 @@ export const minimalFixture = {
         },
       ],
     },
+    ANONYMOUS_ORG,
+    TEAM_OVERRIDE_ORG,
   ],
 
   permittedModels: [
@@ -358,6 +365,14 @@ export const minimalFixture = {
       anonymousOnly: false,
     },
   ],
+
+  // ANONYMOUS_ORG grants every model listed here. The E2E stack configures
+  // no Gemini credentials, so its per-test orgs, which only permit configured
+  // models, never get Max and keep a flat model selector.
+  modelModes: {
+    [ModelMode.AUTO]: ['languageModel'],
+    [ModelMode.MAX]: ['geminiLanguageModel'],
+  },
 
   oparlSystems: OPARL_SYSTEMS,
 
@@ -407,4 +422,4 @@ export const LANGUAGE_MODEL_KEYS = [
   'openaiLanguageModel',
   'mistralLanguageModel',
   'geminiLanguageModel',
-] as const;
+] as const satisfies readonly LanguageModelKey[];

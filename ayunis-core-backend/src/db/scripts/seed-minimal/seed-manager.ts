@@ -11,6 +11,7 @@ import { OrgUserSeeder } from './seeders/org-user-seeder';
 import { BillingSeeder } from './seeders/billing-seeder';
 import { UsageSeeder } from './seeders/usage-seeder';
 import { CreditLimitSeeder } from './seeders/credit-limit-seeder';
+import { TeamModelSeeder } from './seeders/team-model-seeder';
 import { AcademyContentSeeder } from './seeders/academy-content-seeder';
 import { AcademyAccessSeeder } from './seeders/academy-access-seeder';
 import { WorkspaceSeeder } from './seeders/workspace-seeder';
@@ -31,6 +32,7 @@ export class SeedManager {
     new BillingSeeder(),
     new UsageSeeder(),
     new CreditLimitSeeder(),
+    new TeamModelSeeder(),
     new AcademyAccessSeeder(),
     new WorkspaceSeeder(),
   ];

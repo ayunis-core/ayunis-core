@@ -11,8 +11,7 @@ import { GlobalSeeder } from './base-seeder';
 import { log } from 'src/db/scripts/utils/seed-log';
 import type { SeedState } from 'src/db/scripts/seed-minimal/seed-state';
 import type { LanguageModelKey } from 'src/db/scripts/seed-minimal/seed-types';
-
-type LanguageModelFixture = SeedState['fixture'][LanguageModelKey];
+import type { LanguageModelFixture } from 'src/db/fixtures/minimal-fixture.types';
 
 export class ModelSeeder extends GlobalSeeder {
   async seed(ctx: SeedState): Promise<void> {
@@ -22,19 +21,34 @@ export class ModelSeeder extends GlobalSeeder {
         this.seedEmbeddingModel(ctx),
         this.seedImageGenerationModel(ctx),
       ]);
-    await this.findOrCreate(
-      this.repo(ModelModeEntryRecord),
-      { mode: ModelMode.AUTO },
-      () => ({
-        id: randomUUID(),
-        mode: ModelMode.AUTO,
-        modelId: languageModels.languageModel.id,
-        position: 0,
-        enabled: true,
-      }),
-      { entity: 'Model mode', name: ModelMode.AUTO },
-    );
+    await this.seedModelModes(ctx, languageModels);
     ctx.setModels({ ...languageModels, embeddingModel, imageGenerationModel });
+  }
+
+  private async seedModelModes(
+    ctx: SeedState,
+    languageModels: Record<LanguageModelKey, LanguageModelRecord>,
+  ): Promise<void> {
+    const repo = this.repo(ModelModeEntryRecord);
+    for (const mode of Object.values(ModelMode)) {
+      if (await repo.exists({ where: { mode } })) {
+        log('Model mode', mode, false);
+        continue;
+      }
+
+      await repo.save(
+        ctx.fixture.modelModes[mode].map((key, position) =>
+          repo.create({
+            id: randomUUID(),
+            mode,
+            modelId: languageModels[key].id,
+            position,
+            enabled: true,
+          }),
+        ),
+      );
+      log('Model mode', mode, true);
+    }
   }
 
   private async seedLanguageModels(
@@ -56,7 +70,7 @@ export class ModelSeeder extends GlobalSeeder {
     entry: LanguageModelFixture,
   ): Promise<LanguageModelRecord> {
     const { name, displayName, provider, ...capabilities } = entry;
-    return this.findOrCreate(
+    const record = await this.findOrCreate(
       this.repo(LanguageModelRecord),
       { name, provider },
       () => ({
@@ -68,6 +82,20 @@ export class ModelSeeder extends GlobalSeeder {
       }),
       { entity: 'Language model', name },
     );
+    await this.backfillTier(record, entry.tier);
+    return record;
+  }
+
+  // Databases seeded before the fixture had tiers would leave Max empty.
+  private async backfillTier(
+    record: LanguageModelRecord,
+    tier: LanguageModelFixture['tier'],
+  ): Promise<void> {
+    if (!tier || record.tier) return;
+
+    record.tier = tier;
+    await this.repo(LanguageModelRecord).save(record);
+    log('Language model tier', `${record.name}=${tier}`, true);
   }
 
   private async seedEmbeddingModel(
