@@ -1,10 +1,8 @@
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Logger, type OnModuleDestroy } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import type { OnModuleDestroy } from '@nestjs/common';
 import { DelayedError, type Job } from 'bullmq';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ingestionConcurrency } from 'src/config/ingestion.config';
-import { FeatureFlag } from 'src/config/features.config';
 import { OparlSyncInterruptedError } from 'src/domain/oparl/application/oparl.errors';
 import { ProcessOparlDocumentsCommand } from 'src/domain/oparl/application/use-cases/process-oparl-documents/process-oparl-documents.command';
 import { ProcessOparlDocumentsUseCase } from 'src/domain/oparl/application/use-cases/process-oparl-documents/process-oparl-documents.use-case';
@@ -28,19 +26,16 @@ type OparlJobData = OparlSyncSystemJobData | OparlDocumentsJobData;
  * The worker of the OParl queue: the sweep, one run per system, and the
  * document jobs that make a system searchable, below the runs in priority. Several
  * systems sync at once (`INGESTION_OPARL_CONCURRENCY`), so a slow or
- * unreachable one does not hold up the others. With the flag off, jobs
- * still queued end without doing anything. On shutdown a run stops between
+ * unreachable one does not hold up the others. On shutdown a run stops between
  * pages and goes back to the queue, without spending an attempt, so a
  * run of hours does not hold up a deploy; it resumes from its progress.
  */
 @Processor(OPARL_SYNC_QUEUE, { concurrency: ingestionConcurrency('oparl') })
 export class OparlSyncConsumer extends WorkerHost implements OnModuleDestroy {
-  private readonly logger = new Logger(OparlSyncConsumer.name);
   private readonly shutdown = new AbortController();
 
   constructor(
     private readonly contextService: ContextService,
-    private readonly configService: ConfigService,
     private readonly runSync: RunOparlSyncUseCase,
     private readonly syncDueSystems: SyncDueOparlSystemsUseCase,
     private readonly processDocuments: ProcessOparlDocumentsUseCase,
@@ -60,10 +55,6 @@ export class OparlSyncConsumer extends WorkerHost implements OnModuleDestroy {
   }
 
   async process(job: Job<OparlJobData>, token?: string): Promise<void> {
-    if (!this.configService.get<boolean>(`features.${FeatureFlag.Oparl}`)) {
-      this.logger.log({ jobId: job.id }, 'OParl is disabled, skipping job');
-      return;
-    }
     if (job.name === OPARL_SYNC_DUE_SYSTEMS_JOB) {
       await observeJob(job, () =>
         this.contextService.run(() => this.syncDueSystems.execute()),

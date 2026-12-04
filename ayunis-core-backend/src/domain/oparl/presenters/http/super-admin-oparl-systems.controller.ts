@@ -23,8 +23,6 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
-import { RequireFeature } from 'src/common/guards/feature.guard';
-import { FeatureFlag } from 'src/config/features.config';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { AddOparlSystemCommand } from 'src/domain/oparl/application/use-cases/add-oparl-system/add-oparl-system.command';
@@ -39,9 +37,7 @@ import { toOparlSystemResponseDto } from './mappers/oparl-system-dto.mapper';
 @ApiTags('Super Admin OParl')
 @Controller('super-admin/oparl/systems')
 @SystemRoles(SystemRole.SUPER_ADMIN)
-@RequireFeature(FeatureFlag.Oparl)
 @ApiForbiddenResponse({ description: 'Not a super admin' })
-@ApiNotFoundResponse({ description: 'OParl is disabled' })
 export class SuperAdminOparlSystemsController {
   constructor(
     private readonly listSystems: ListOparlSystemsUseCase,
@@ -97,6 +93,9 @@ export class SuperAdminOparlSystemsController {
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiAcceptedResponse({ description: 'Sync queued' })
+  @ApiNotFoundResponse({
+    description: 'No such system (OPARL_SYSTEM_NOT_FOUND)',
+  })
   async sync(@Param('id', ParseUUIDPipe) id: UUID): Promise<void> {
     await this.syncNow.execute(new SyncOparlSystemNowCommand(id));
   }

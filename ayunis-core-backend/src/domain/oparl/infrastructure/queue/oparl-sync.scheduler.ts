@@ -4,9 +4,7 @@ import {
   Logger,
   type OnApplicationBootstrap,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
-import { FeatureFlag } from 'src/config/features.config';
 import {
   OPARL_SYNC_DUE_SYSTEMS_INTERVAL_MS,
   OPARL_SYNC_DUE_SYSTEMS_JOB,
@@ -16,17 +14,13 @@ import {
 
 /**
  * Upserts the sweep's BullMQ job scheduler on every instance's boot (the
- * upserts are idempotent, so instances share one schedule), or removes it
- * with the flag off.
+ * upserts are idempotent, so instances share one schedule).
  */
 @Injectable()
 export class OparlSyncScheduler implements OnApplicationBootstrap {
   private readonly logger = new Logger(OparlSyncScheduler.name);
 
-  constructor(
-    @InjectQueue(OPARL_SYNC_QUEUE) private readonly queue: Queue,
-    private readonly configService: ConfigService,
-  ) {}
+  constructor(@InjectQueue(OPARL_SYNC_QUEUE) private readonly queue: Queue) {}
 
   onApplicationBootstrap(): void {
     // Not awaited: an unreachable Redis must not block the boot.
@@ -39,10 +33,6 @@ export class OparlSyncScheduler implements OnApplicationBootstrap {
   }
 
   async schedule(): Promise<void> {
-    if (!this.configService.get<boolean>(`features.${FeatureFlag.Oparl}`)) {
-      await this.queue.removeJobScheduler(OPARL_SYNC_DUE_SYSTEMS_SCHEDULER_ID);
-      return;
-    }
     await this.queue.upsertJobScheduler(
       OPARL_SYNC_DUE_SYSTEMS_SCHEDULER_ID,
       { every: OPARL_SYNC_DUE_SYSTEMS_INTERVAL_MS },

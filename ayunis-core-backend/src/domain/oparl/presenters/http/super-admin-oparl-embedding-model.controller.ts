@@ -8,8 +8,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
-import { RequireFeature } from 'src/common/guards/feature.guard';
-import { FeatureFlag } from 'src/config/features.config';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { GetOparlEmbeddingModelUseCase } from 'src/domain/oparl/application/use-cases/get-oparl-embedding-model/get-oparl-embedding-model.use-case';
@@ -24,9 +22,7 @@ import { toOparlEmbeddingModelResponseDto } from './mappers/oparl-embedding-mode
 @ApiTags('Super Admin OParl')
 @Controller('super-admin/oparl/embedding-model')
 @SystemRoles(SystemRole.SUPER_ADMIN)
-@RequireFeature(FeatureFlag.Oparl)
 @ApiForbiddenResponse({ description: 'Not a super admin' })
-@ApiNotFoundResponse({ description: 'OParl is disabled' })
 export class SuperAdminOparlEmbeddingModelController {
   constructor(
     private readonly getModel: GetOparlEmbeddingModelUseCase,

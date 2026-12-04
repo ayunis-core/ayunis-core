@@ -11940,9 +11940,6 @@
           },
           "403": {
             "description": "Not a super admin"
-          },
-          "404": {
-            "description": "OParl is disabled"
           }
         },
         "summary": "List the OParl systems in the catalog",
@@ -11979,9 +11976,6 @@
           "403": {
             "description": "Not a super admin"
           },
-          "404": {
-            "description": "OParl is disabled"
-          },
           "409": {
             "description": "The system is already in the catalog (OPARL_SYSTEM_ALREADY_EXISTS)"
           },
@@ -12016,7 +12010,7 @@
             "description": "Not a super admin"
           },
           "404": {
-            "description": "OParl is disabled"
+            "description": "No such system (OPARL_SYSTEM_NOT_FOUND)"
           }
         },
         "summary": "Sync an OParl system now",
@@ -12041,9 +12035,6 @@
           },
           "403": {
             "description": "Not a super admin"
-          },
-          "404": {
-            "description": "OParl is disabled"
           }
         },
         "summary": "Get the OParl embedding model",
