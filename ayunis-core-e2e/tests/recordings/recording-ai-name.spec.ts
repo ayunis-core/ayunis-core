@@ -22,11 +22,16 @@ import {
   updateSuperAdminMonthlyCredits,
 } from '../../src/clients/api/super-admin-subscriptions.client';
 import { findRecordingSummaryRunStatus } from '../../src/clients/database.client';
-import { SLOW_SUMMARY_MARKER } from '../../src/clients/mistral-transcription-mock.client';
+import {
+  HELD_TRANSCRIPTION_MARKER,
+  SLOW_SUMMARY_MARKER,
+  transcriptionMock,
+} from '../../src/clients/mistral-transcription-mock.client';
 import { createApiContext } from '../../src/factories/api-context.factory';
 import { createSilentWav } from '../../src/factories/audio.factory';
 import { createOrg } from '../../src/factories/org.factory';
 import { test, expect } from '../../src/fixtures/test';
+import { createRecordingInDialog } from '../../src/flows/recording-create.flow';
 
 // The mock model starts every summary with this title line, followed by
 // "<provider>::<model>". Recordings are uploaded by users of their own
@@ -79,7 +84,7 @@ async function untilSummary(
   return getRecording(api, recordingId);
 }
 
-test('a recording created without a name is called after its date until its summary names it, one created with a name keeps it', async ({
+test('a recording created in the dialog without a name is called after its date until its summary names it, one created with a name keeps it', async ({
   browser,
 }) => {
   test.setTimeout(180_000);
@@ -88,38 +93,44 @@ test('a recording created without a name is called after its date until its summ
   const context = await browser.newContext({
     storageState: await uploader.api.storageState(),
   });
+  const heldFile = audio(`${HELD_TRANSCRIPTION_MARKER}-${key}`);
   try {
-    const unnamed = await createRecording(uploader.api, {
-      ownerType: 'personal',
-    });
-    expect(unnamed.name).toBe(placeholderFor(unnamed.createdAt));
-    const named = await createRecording(uploader.api, {
-      ownerType: 'personal',
-      name: `Bauausschuss ${key}`,
-    });
-    await uploadRecordingAudio(uploader.api, unnamed.id, audio(`a-${key}`));
-    await uploadRecordingAudio(uploader.api, named.id, audio(`b-${key}`));
+    const page = await context.newPage();
+    const unnamedId = await createRecordingInDialog(page, heldFile);
+    const namedId = await createRecordingInDialog(
+      page,
+      audio(`b-${key}`),
+      `Bauausschuss ${key}`,
+    );
 
-    expect((await untilSummary(uploader.api, unnamed.id, 'ready')).name).toBe(
+    // Held in transcription, so its summary can't have named it yet.
+    await expect
+      .poll(() => transcriptionMock.held(uploader.api), SUMMARY_TIMEOUT)
+      .toContain(heldFile.name);
+    const unnamed = await getRecording(uploader.api, unnamedId);
+    expect(unnamed.name).toBe(placeholderFor(unnamed.createdAt));
+    await transcriptionMock.release(uploader.api, heldFile.name);
+
+    expect((await untilSummary(uploader.api, unnamedId, 'ready')).name).toBe(
       MOCK_TITLE,
     );
-    expect((await untilSummary(uploader.api, named.id, 'ready')).name).toBe(
+    expect((await untilSummary(uploader.api, namedId, 'ready')).name).toBe(
       `Bauausschuss ${key}`,
     );
     // The title line is not part of the stored summary.
-    const summary = await getRecordingSummary(uploader.api, unnamed.id);
+    const summary = await getRecordingSummary(uploader.api, unnamedId);
     const { provider, name } = uploader.defaultModel;
     expect(summary).toBe(`${provider}::${name}`);
 
-    const page = await context.newPage();
     await page.goto('/recordings');
-    await expect(page.getByTestId(`recording-card-${unnamed.id}`)).toContainText(
+    await expect(page.getByTestId(`recording-card-${unnamedId}`)).toContainText(
       MOCK_TITLE,
     );
-    await expect(page.getByTestId(`recording-card-${named.id}`)).toContainText(
+    await expect(page.getByTestId(`recording-card-${namedId}`)).toContainText(
       `Bauausschuss ${key}`,
     );
   } finally {
+    await transcriptionMock.release(uploader.api, heldFile.name);
     await context.close();
     await uploader.api.dispose();
   }

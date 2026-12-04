@@ -47,7 +47,7 @@ export function useWorkspaceRecordingActions(workspaceId: string) {
     });
 
   const create = useMutation({
-    mutationFn: async ({ name, file }: { name: string; file: File }) => {
+    mutationFn: async ({ name, file }: { name?: string; file: File }) => {
       const recording = await recordingsControllerCreate({
         ownerType: 'workspace',
         workspaceId,

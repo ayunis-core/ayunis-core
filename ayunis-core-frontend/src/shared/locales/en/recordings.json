@@ -32,15 +32,14 @@
     "title": "Create New Meeting",
     "description": "Create a meeting, choose who it belongs to and add its audio.",
     "form": {
-      "nameLabel": "Name",
+      "nameLabel": "Name (optional)",
       "namePlaceholder": "e.g. Council meeting 12 November",
+      "nameDescription": "Leave empty – AI assigns a name",
       "fileLabel": "Audio file",
-      "fileDescription": "MP3, M4A, WAV or WebM. It is transcribed with speaker labels."
+      "fileDescription": "It is transcribed with speaker labels."
     },
     "validation": {
-      "nameRequired": "Name is required",
-      "fileRequired": "Choose the audio file of the meeting",
-      "fileNotAudio": "Choose an MP3, M4A, WAV or WebM file"
+      "fileRequired": "Choose the audio file of the meeting"
     },
     "buttons": {
       "cancel": "Cancel",
@@ -193,15 +192,17 @@
     "audio": {
       "emptyTitle": "No audio yet",
       "uploadHint": "Upload the audio to get a transcript and a summary.",
-      "waitingHint": "Once the audio is uploaded, the transcript and summary appear here.",
-      "dropzoneLabel": "Drag an audio file here or click",
-      "dropzoneFormats": "MP3, M4A, WAV or WebM"
+      "waitingHint": "Once the audio is uploaded, the transcript and summary appear here."
     }
   },
   "audio": {
     "alreadyUploaded": "This meeting already has its audio. Create a new meeting for another file.",
     "uploadLimitReached": "Meeting upload limit reached. Try again later.",
     "uploadLimitReachedWithTime": "Meeting upload limit reached. Try again in {{minutes}} minutes.",
-    "fileNotAudio": "Choose an MP3, M4A, WAV or WebM file"
+    "fileNotAudio": "Choose an MP3, M4A, WAV or WebM file",
+    "dropzoneLabel": "Drag an audio file here or click",
+    "dropzoneFormats": "MP3, M4A, WAV or WebM",
+    "replaceFile": "Replace",
+    "removeFile": "Remove file"
   }
 }
