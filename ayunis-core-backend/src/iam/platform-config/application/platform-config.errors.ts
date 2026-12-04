@@ -1,9 +1,10 @@
 import { ApplicationError } from 'src/common/errors/base.error';
-import type { PlatformConfigKey } from '../domain/platform-config-keys.enum';
+import type { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 
 export enum PlatformConfigErrorCode {
   CONFIG_NOT_FOUND = 'PLATFORM_CONFIG_NOT_FOUND',
   INVALID_VALUE = 'PLATFORM_CONFIG_INVALID_VALUE',
+  UNEXPECTED_ERROR = 'PLATFORM_CONFIG_UNEXPECTED_ERROR',
 }
 
 export class PlatformConfigNotFoundError extends ApplicationError {
@@ -41,6 +42,17 @@ export class PlatformConfigInvalidValueError extends ApplicationError {
       PlatformConfigErrorCode.INVALID_VALUE,
       400,
       { key, reason },
+    );
+  }
+}
+
+export class UnexpectedPlatformConfigError extends ApplicationError {
+  constructor(error?: unknown) {
+    super(
+      'Unexpected platform config error occurred',
+      PlatformConfigErrorCode.UNEXPECTED_ERROR,
+      500,
+      error instanceof Error ? { error: error.message } : undefined,
     );
   }
 }

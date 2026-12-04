@@ -27,4 +27,7 @@ export enum PlatformConfigKey {
   OPARL_EMBEDDING_MODEL_ID = 'OPARL_EMBEDDING_MODEL_ID',
   // Stored as the string 'true' | 'false'; unset means off.
   ADVENT_CALENDAR_ENABLED = 'ADVENT_CALENDAR_ENABLED',
+  // Prices of consumption outside the model catalog; unset means no price.
+  TRANSCRIPTION_EUR_PER_MINUTE = 'TRANSCRIPTION_EUR_PER_MINUTE',
+  OCR_EUR_PER_PAGE = 'OCR_EUR_PER_PAGE',
 }

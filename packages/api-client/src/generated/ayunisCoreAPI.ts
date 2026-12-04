@@ -69,6 +69,7 @@ import type {
   ConfigureOrgSsoConnectionRequestDto,
   ConfirmEmailDto,
   ConnectorResponseDto,
+  ConsumptionPricesDto,
   CourseModuleResponseDto,
   CrawlDomainGrantResponseDto,
   CreateApiKeyDto,
@@ -37279,5 +37280,168 @@ export const useThreadMessagesControllerEdit = <TError = void,
         TContext
       > => {
       return useMutation(getThreadMessagesControllerEditMutationOptions(options), queryClient);
+    }
+
+/**
+ * EUR prices of consumption outside the model catalog. A null price means the consumption is not charged. Super admin only.
+ * @summary Get the prices of transcription and OCR
+ */
+export const superAdminPlatformConfigControllerGetConsumptionPrices = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<ConsumptionPricesDto>(
+      {url: `/super-admin/platform-config/consumption-prices`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminPlatformConfigControllerGetConsumptionPricesQueryKey = () => {
+    return [
+    `/super-admin/platform-config/consumption-prices`
+    ] as const;
+    }
+
+
+export const getSuperAdminPlatformConfigControllerGetConsumptionPricesQueryOptions = <TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminPlatformConfigControllerGetConsumptionPricesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>> = ({ signal }) => superAdminPlatformConfigControllerGetConsumptionPrices(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminPlatformConfigControllerGetConsumptionPricesQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>>
+export type SuperAdminPlatformConfigControllerGetConsumptionPricesQueryError = void
+
+
+export function useSuperAdminPlatformConfigControllerGetConsumptionPrices<TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminPlatformConfigControllerGetConsumptionPrices<TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminPlatformConfigControllerGetConsumptionPrices<TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the prices of transcription and OCR
+ */
+
+export function useSuperAdminPlatformConfigControllerGetConsumptionPrices<TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetConsumptionPrices>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminPlatformConfigControllerGetConsumptionPricesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Replaces both prices. null clears a price, so that consumption is no longer charged; 0 makes it free. Takes effect immediately. Super admin only.
+ * @summary Set the prices of transcription and OCR
+ */
+export const superAdminPlatformConfigControllerSetConsumptionPrices = (
+    consumptionPricesDto: ConsumptionPricesDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/super-admin/platform-config/consumption-prices`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: consumptionPricesDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminPlatformConfigControllerSetConsumptionPricesMutationKey = () => ['superAdminPlatformConfigControllerSetConsumptionPrices'] as const;
+
+export const getSuperAdminPlatformConfigControllerSetConsumptionPricesMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetConsumptionPrices>>, TError,SuperAdminPlatformConfigControllerSetConsumptionPricesMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetConsumptionPrices>>, TError,SuperAdminPlatformConfigControllerSetConsumptionPricesMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminPlatformConfigControllerSetConsumptionPricesMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetConsumptionPrices>>, SuperAdminPlatformConfigControllerSetConsumptionPricesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  superAdminPlatformConfigControllerSetConsumptionPrices(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminPlatformConfigControllerSetConsumptionPricesMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetConsumptionPrices>>>
+    export type SuperAdminPlatformConfigControllerSetConsumptionPricesMutationBody = ConsumptionPricesDto
+    export type SuperAdminPlatformConfigControllerSetConsumptionPricesMutationError = void
+    export type SuperAdminPlatformConfigControllerSetConsumptionPricesMutationVariables = {data: ConsumptionPricesDto}
+
+    /**
+ * @summary Set the prices of transcription and OCR
+ */
+export const useSuperAdminPlatformConfigControllerSetConsumptionPrices = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetConsumptionPrices>>, TError,SuperAdminPlatformConfigControllerSetConsumptionPricesMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetConsumptionPrices>>,
+        TError,
+        SuperAdminPlatformConfigControllerSetConsumptionPricesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminPlatformConfigControllerSetConsumptionPricesMutationOptions(options), queryClient);
     }
 
