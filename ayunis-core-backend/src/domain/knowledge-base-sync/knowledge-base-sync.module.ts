@@ -7,6 +7,7 @@ import { UrlRetrieverModule } from 'src/domain/retrievers/url-retrievers/url-ret
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { StorageModule } from 'src/domain/storage/storage.module';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
+import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { SyncReconciler } from './application/services/sync-reconciler.service';
 import { SyncPlanApplier } from './application/services/sync-plan-applier.service';
 import { SyncedLocationLocks } from './application/services/synced-location-locks.service';
@@ -45,6 +46,7 @@ import { KnowledgeBaseSyncQueueModule } from './infrastructure/queue/knowledge-b
     SourcesModule,
     StorageModule,
     OrgsModule,
+    QuotasModule,
     ContextModule,
   ],
   controllers: [KnowledgeBaseSyncedLocationsController],

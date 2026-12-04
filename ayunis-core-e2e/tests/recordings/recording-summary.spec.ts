@@ -182,9 +182,6 @@ test('with the org budget used up the summary fails and the transcript stays; re
       type: 'USAGE_BASED',
       monthlyCredits: 1,
     });
-    await updateSuperAdminMonthlyCredits(superAdmin, fixture.org.orgId, {
-      monthlyCredits: 0,
-    });
 
     // The member uploads it while allowed to manage team recordings, then
     // only reads team recordings.
@@ -197,10 +194,16 @@ test('with the org budget used up the summary fails and the transcript stays; re
       teamId: team.id,
       name: `Haushaltsausschuss ${key}`,
     });
+    // An upload is refused while the budget is used up, so it runs out
+    // after this one was admitted.
     await uploadRecordingAudio(
       member.api,
       recording.id,
       audio(`haushaltsausschuss-${key}`),
+      () =>
+        updateSuperAdminMonthlyCredits(superAdmin, fixture.org.orgId, {
+          monthlyCredits: 0,
+        }),
     );
     await fixture.setUserRecordingPermissions(['manage_recordings']);
     await expect

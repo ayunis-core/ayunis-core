@@ -109,6 +109,8 @@ export async function uploadRecordingAudio(
   api: APIRequestContext,
   recordingId: string,
   file: AudioFile,
+  /** Runs once the upload is admitted and stored, before it is completed. */
+  beforeComplete?: () => Promise<unknown>,
 ): Promise<RecordingResponseDto> {
   const session = await generatedApi.recordingUploadsControllerCreateUpload(
     recordingId,
@@ -128,6 +130,7 @@ export async function uploadRecordingAudio(
   if (!stored.ok()) {
     throw new Error(`Storing the recording answered ${stored.status()}`);
   }
+  await beforeComplete?.();
   return generatedApi.recordingUploadsControllerCompleteUpload(
     recordingId,
     session.id,

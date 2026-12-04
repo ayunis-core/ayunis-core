@@ -287,6 +287,9 @@
     "noEmbeddingModelError": "Es ist kein Embedding-Modell aktiviert. Bitte bitten Sie Ihren Administrator, eines zu aktivieren, bevor Sie Dokumente hochladen.",
     "embeddingModelUnavailableError": "Das aktivierte Embedding-Modell kann nicht verwendet werden. Bitte bitten Sie Ihren Administrator, seine Konfiguration zu prüfen.",
     "uploading": "Wird hochgeladen… {{percent}} %",
-    "uploadInterruptedError": "Der Upload wurde unterbrochen. Bitte versuchen Sie es erneut."
+    "uploadInterruptedError": "Der Upload wurde unterbrochen. Bitte versuchen Sie es erneut.",
+    "creditBudgetExceededError": "Die Credits Ihrer Organisation für diesen Monat sind aufgebraucht. Bitte wenden Sie sich an Ihren Administrator.",
+    "userCreditLimitExceededError": "Sie haben Ihr monatliches Credit-Limit erreicht. Bitte wenden Sie sich an Ihren Administrator.",
+    "teamCreditLimitExceededError": "Ihr Team hat sein monatliches Credit-Limit erreicht. Bitte wenden Sie sich an Ihren Administrator."
   }
 }
