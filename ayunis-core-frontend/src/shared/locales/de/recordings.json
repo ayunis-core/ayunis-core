@@ -194,12 +194,14 @@
       "emptyTitle": "Noch kein Audio",
       "uploadHint": "Laden Sie das Audio hoch, um ein Transkript und eine Zusammenfassung zu erhalten.",
       "waitingHint": "Sobald das Audio hochgeladen ist, erscheinen hier Transkript und Zusammenfassung.",
-      "upload": "Audio hochladen"
+      "dropzoneLabel": "Audiodatei hierher ziehen oder klicken",
+      "dropzoneFormats": "MP3, M4A, WAV oder WebM"
     }
   },
   "audio": {
     "alreadyUploaded": "Diese Besprechung hat bereits ihr Audio. Erstellen Sie für eine weitere Datei eine neue Besprechung.",
     "uploadLimitReached": "Upload-Limit für Besprechungen erreicht. Versuchen Sie es später erneut.",
-    "uploadLimitReachedWithTime": "Upload-Limit für Besprechungen erreicht. Versuchen Sie es in {{minutes}} Minuten erneut."
+    "uploadLimitReachedWithTime": "Upload-Limit für Besprechungen erreicht. Versuchen Sie es in {{minutes}} Minuten erneut.",
+    "fileNotAudio": "Wählen Sie eine MP3-, M4A-, WAV- oder WebM-Datei"
   }
 }
