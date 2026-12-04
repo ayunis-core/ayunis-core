@@ -9,20 +9,28 @@ from app.batched_gliner_recognizer import BatchedGLiNERRecognizer
 
 GLINER_BATCH_SIZE = int(os.getenv("GLINER_BATCH_SIZE", "16"))
 
+# Deliberately not raised: on German text, 0.5 removed mostly pronoun false
+# positives ("Ich") but also a third of the detected ID numbers and some names.
+# The false positives that remain score above 0.9.
+GLINER_THRESHOLD = 0.3
+
+# Organizations, places and generic dates are deliberately not labels: they
+# are not personal data on their own, and in municipal text (authorities,
+# towns, meeting dates) they were the bulk of false positives. "address"
+# covers the places that are personal data.
 GLINER_ENTITY_MAPPING = {
     "person": "PERSON",
-    "organization": "ORGANIZATION",
-    "location": "LOCATION",
+    "address": "LOCATION",
     "phone number": "PHONE_NUMBER",
     "email": "EMAIL_ADDRESS",
     "credit card number": "CREDIT_CARD",
     "date of birth": "DATE_TIME",
-    "date": "DATE_TIME",
     "ip address": "IP_ADDRESS",
     "passport number": "PASSPORT",
     "iban": "IBAN_CODE",
     "social security number": "US_SSN",
-    "driver license": "US_DRIVER_LICENSE",
+    # "driver license" alone matched the topic, e.g. "Kfz-Zulassung".
+    "driver's license number": "US_DRIVER_LICENSE",
     "url": "URL",
     "bank account number": "US_BANK_NUMBER",
     "medical record number": "MEDICAL_LICENSE",
@@ -57,6 +65,7 @@ class PresidioService:
             model_name="urchade/gliner_multi_pii-v1",
             supported_language="de",
             entity_mapping=GLINER_ENTITY_MAPPING,
+            threshold=GLINER_THRESHOLD,
             flat_ner=False,
             multi_label=True,
             map_location="cpu",
@@ -68,6 +77,9 @@ class PresidioService:
             self.analyzer.registry.remove_recognizer("SpacyRecognizer")
         except ValueError:
             pass
+
+        # Only dates of birth are personal data; GLiNER detects those.
+        self.analyzer.registry.remove_recognizer("DateRecognizer")
 
     def analyze(
         self,
