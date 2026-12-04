@@ -37,7 +37,7 @@
     },
     "location": {
       "label": "Locations & addresses",
-      "description": "Cities, countries, streets, and addresses"
+      "description": "Postal addresses, e.g. street and house number, postcode, and town"
     },
     "email_address": {
       "label": "Email addresses",
@@ -53,7 +53,7 @@
     },
     "date_time": {
       "label": "Dates & times",
-      "description": "Specific dates and times, e.g. dates of birth"
+      "description": "Dates of birth"
     },
     "financial_account": {
       "label": "Financial accounts",

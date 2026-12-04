@@ -20,7 +20,7 @@ import {
 import type { PiiCategory } from '@ayunis/api-client';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showSuccess, showError } from '@/shared/lib/toast';
-import { PII_CATEGORIES } from '@/pages/admin-settings/anonymization-settings/model/types';
+import { DISPLAYED_PII_CATEGORIES } from '@/pages/admin-settings/anonymization-settings/model/types';
 import type {
   CategoryRowState,
   RowsState,
@@ -135,7 +135,7 @@ function PiiWhitelistCard() {
         <CardDescription>{t('piiWhitelist.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {PII_CATEGORIES.map((category) => (
+        {DISPLAYED_PII_CATEGORIES.map((category) => (
           <PiiCategoryRow
             key={category}
             category={category}

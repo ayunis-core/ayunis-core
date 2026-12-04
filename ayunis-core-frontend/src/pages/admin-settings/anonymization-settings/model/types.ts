@@ -1,6 +1,9 @@
 import type { PiiCategory } from '@ayunis/api-client';
 
-export { PII_CATEGORIES } from '@/shared/lib/pii-categories';
+export {
+  DISPLAYED_PII_CATEGORIES,
+  PII_CATEGORIES,
+} from '@/shared/lib/pii-categories';
 
 export interface CategoryRowState {
   enabled: boolean;
