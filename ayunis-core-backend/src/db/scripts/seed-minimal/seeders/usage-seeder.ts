@@ -11,8 +11,12 @@ import type { LanguageModelRecord } from 'src/domain/models/infrastructure/persi
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { OrgSeeder } from './base-seeder';
 import { log } from 'src/db/scripts/utils/seed-log';
-import type { SeedState } from '../seed-state';
-import type { OrgFixture, MemberFixture, UsageSeedModel } from '../seed-types';
+import type { SeedState } from 'src/db/scripts/seed-minimal/seed-state';
+import type {
+  OrgFixture,
+  MemberFixture,
+  UsageSeedModel,
+} from 'src/db/scripts/seed-minimal/seed-types';
 
 const USAGE_RECORDS_PER_USER = 5;
 
@@ -21,7 +25,7 @@ type MembershipMap = Record<string, readonly string[]>;
 interface UsageRowParams {
   orgId: string;
   userId: string;
-  model: { id: string; provider: ModelProvider };
+  model: { name: string; provider: ModelProvider };
   inputTokens: number;
   outputTokens: number;
   cost: number;
@@ -35,8 +39,8 @@ function makeUsageRow(params: UsageRowParams): Record<string, unknown> {
     userId: params.userId,
     apiKeyId: null,
     organizationId: params.orgId,
-    modelId: params.model.id,
     provider: params.model.provider,
+    modelName: params.model.name,
     inputTokens: params.inputTokens,
     outputTokens: params.outputTokens,
     totalTokens: params.inputTokens + params.outputTokens,

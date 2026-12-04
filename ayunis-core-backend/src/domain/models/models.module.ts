@@ -98,7 +98,6 @@ import { ModelPolicyService } from './application/services/model-policy.service'
 import { ModelConfigurationService } from './application/services/model-configuration.service';
 import { EffectiveModelScopeResolverService } from './application/services/effective-model-scope-resolver.service';
 import { StorageModule } from 'src/domain/storage/storage.module';
-import { UsageReferencesModule } from 'src/domain/usage/usage-references.module';
 import { LocalRecordingSummaryModelsRepositoryModule } from './infrastructure/persistence/local-recording-summary-models/local-recording-summary-models-repository.module';
 import { RecordingSummaryModelController } from './presenters/http/recording-summary-model.controller';
 import { GetRecordingSummaryModelUseCase } from './application/use-cases/get-recording-summary-model/get-recording-summary-model.use-case';
@@ -112,7 +111,6 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     LocalDefaultModelSelectionsRepositoryModule,
     LocalRecordingSummaryModelsRepositoryModule,
     LocalModelsRepositoryModule,
-    UsageReferencesModule,
     OrgsModule,
     UsersModule,
     TeamsModule,

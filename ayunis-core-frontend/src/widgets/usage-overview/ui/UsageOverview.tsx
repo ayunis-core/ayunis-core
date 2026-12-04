@@ -49,6 +49,9 @@ export function UsageOverview({
     () => buildModelFilterOptions(permittedModels),
     [permittedModels],
   );
+  const modelFilter = modelOptions.find(
+    (option) => option.value === selectedModel,
+  );
 
   const { data: stats, isLoading: statsLoading } = hooks.useUsageStats({
     startDate: startIso,
@@ -70,7 +73,8 @@ export function UsageOverview({
   } = hooks.useModelDistribution({
     startDate: startIso,
     endDate: endIso,
-    modelId: selectedModel,
+    provider: modelFilter?.provider,
+    modelName: modelFilter?.modelName,
   });
 
   return (

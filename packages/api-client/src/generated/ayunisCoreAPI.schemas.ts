@@ -5159,11 +5159,9 @@ export const ModelDistributionDtoProvider = {
 } as const;
 
 export interface ModelDistributionDto {
-  /** Model ID */
-  modelId: string;
-  /** Model name */
+  /** Model name, as recorded when the usage was collected */
   modelName: string;
-  /** Model display name */
+  /** Model display label: the recorded model name and its provider */
   displayName: string;
   /** Model provider */
   provider: ModelDistributionDtoProvider;
@@ -8545,14 +8543,15 @@ export type UsageControllerGetModelDistributionParams = {
 startDate?: string;
 endDate?: string;
 maxModels?: number;
-modelId?: string;
+provider?: string;
+modelName?: string;
 };
 
 export type UsageControllerGetProviderUsageChartParams = {
 startDate?: string;
 endDate?: string;
 provider?: string;
-modelId?: string;
+modelName?: string;
 };
 
 export type ApiKeyUsageControllerGetApiKeyUsageParams = {
@@ -8575,7 +8574,8 @@ export type SuperAdminUsageControllerGetModelDistributionParams = {
 startDate?: string;
 endDate?: string;
 maxModels?: number;
-modelId?: string;
+provider?: string;
+modelName?: string;
 };
 
 export type SuperAdminUsageDataControllerGetProviderUsageParams = {
@@ -8583,14 +8583,14 @@ startDate?: string;
 endDate?: string;
 includeTimeSeries?: boolean;
 provider?: string;
-modelId?: string;
+modelName?: string;
 };
 
 export type SuperAdminUsageDataControllerGetProviderUsageChartParams = {
 startDate?: string;
 endDate?: string;
 provider?: string;
-modelId?: string;
+modelName?: string;
 };
 
 export type SuperAdminUsageDataControllerGetUserUsageParams = {

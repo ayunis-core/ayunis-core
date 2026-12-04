@@ -1,20 +1,13 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
-import type { ModelProvider } from '../../models/domain/value-objects/model-provider.enum';
+import type { ProviderModel } from './value-objects/provider-model';
 
 export class Usage {
   public readonly id: UUID;
   public readonly userId: UUID | null;
   public readonly apiKeyId: UUID | null;
   public readonly organizationId: UUID;
-  /**
-   * The base model ID (not the permitted model ID).
-   * This refers to the actual model entity (e.g., LanguageModel.id),
-   * not the organization-specific PermittedModel.id.
-   * To find the permitted model, join PermittedModelRecord using modelId + organizationId.
-   */
-  public readonly modelId: UUID;
-  public readonly provider: ModelProvider;
+  public readonly providerModel: ProviderModel;
   public readonly inputTokens: number;
   public readonly outputTokens: number;
   public readonly totalTokens: number;
@@ -29,8 +22,7 @@ export class Usage {
     userId: UUID | null;
     apiKeyId?: UUID | null;
     organizationId: UUID;
-    modelId: UUID;
-    provider: ModelProvider;
+    providerModel: ProviderModel;
     inputTokens: number;
     outputTokens: number;
     totalTokens: number;
@@ -43,8 +35,7 @@ export class Usage {
     this.userId = params.userId;
     this.apiKeyId = params.apiKeyId ?? null;
     this.organizationId = params.organizationId;
-    this.modelId = params.modelId;
-    this.provider = params.provider;
+    this.providerModel = params.providerModel;
     this.inputTokens = params.inputTokens;
     this.outputTokens = params.outputTokens;
     this.totalTokens = params.totalTokens;

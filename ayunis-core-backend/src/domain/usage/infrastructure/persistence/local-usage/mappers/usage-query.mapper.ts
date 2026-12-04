@@ -56,9 +56,8 @@ export class UsageQueryMapper {
       const requests = parseInt(r.requests, 10);
       const percentage = totalCredits > 0 ? (credits / totalCredits) * 100 : 0;
       return new ModelDistribution({
-        modelId: r.modelId,
-        modelName: r.modelName || `model-${r.modelId.slice(0, 8)}`,
-        displayName: r.displayName || `Model ${r.modelId.slice(0, 8)}`,
+        modelName: r.modelName,
+        displayName: toModelLabel(r.provider, r.modelName),
         provider: r.provider,
         credits,
         requests,
@@ -69,7 +68,7 @@ export class UsageQueryMapper {
   }
 
   mapTopModelRows(rows: TopModelRow[]): string[] {
-    return rows.map((m) => m.displayName || `model-${m.modelId.slice(0, 8)}`);
+    return rows.map((m) => toModelLabel(m.provider, m.modelName));
   }
 
   mapApiKeyUsageRow(row: ApiKeyUsageRow): ApiKeyUsageItem {
@@ -89,6 +88,11 @@ export class UsageQueryMapper {
       lastUsedAt: toDateOrNull(row.lastUsedAt),
     });
   }
+}
+
+/** The same model name can exist under several providers. */
+function toModelLabel(provider: ModelProvider, modelName: string): string {
+  return `${modelName} (${provider})`;
 }
 
 function toDateOrNull(value: ApiKeyUsageRow['revokedAt']): Date | null {

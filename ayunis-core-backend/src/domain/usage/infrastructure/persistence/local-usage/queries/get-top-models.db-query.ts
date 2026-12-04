@@ -1,7 +1,6 @@
 import type { Repository } from 'typeorm';
 import type { UUID } from 'crypto';
 import type { UsageRecord } from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
-import { ModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import type { TopModelRow } from './usage-query.types';
 
 export async function getTopModels(
@@ -13,9 +12,8 @@ export async function getTopModels(
 ): Promise<TopModelRow[]> {
   const qb = usageRepository
     .createQueryBuilder('usage')
-    .leftJoin(ModelRecord, 'model', 'model.id = usage.modelId')
-    .select('usage.modelId', 'modelId')
-    .addSelect('model.displayName', 'displayName')
+    .select('usage.provider', 'provider')
+    .addSelect('usage.modelName', 'modelName')
     .addSelect('COALESCE(SUM(usage.creditsConsumed), 0)', 'credits')
     .where('usage.organizationId = :orgId', { orgId: organizationId });
 
@@ -27,7 +25,7 @@ export async function getTopModels(
   }
 
   return await qb
-    .groupBy('usage.modelId, model.displayName')
+    .groupBy('usage.provider, usage.modelName')
     .orderBy('SUM(usage.creditsConsumed)', 'DESC')
     .limit(limit)
     .getRawMany<TopModelRow>();

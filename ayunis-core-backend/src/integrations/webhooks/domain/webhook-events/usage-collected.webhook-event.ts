@@ -14,21 +14,15 @@ export class UsageCollectedWebhookEvent extends WebhookEvent<
   readonly data: UsageCollectedWebhookPayload;
   readonly timestamp: Date;
 
-  constructor(
-    usage: Usage,
-    modelName: string,
-    user?: User | null,
-    mode?: ModelMode | null,
-  ) {
+  constructor(usage: Usage, user?: User | null, mode?: ModelMode | null) {
     super();
     this.data = {
       id: usage.id,
       userId: usage.userId,
       ...(usage.apiKeyId ? { apiKeyId: usage.apiKeyId } : {}),
       organizationId: usage.organizationId,
-      modelId: usage.modelId,
-      modelName,
-      provider: usage.provider,
+      modelName: usage.providerModel.modelName,
+      provider: usage.providerModel.provider,
       inputTokens: usage.inputTokens,
       outputTokens: usage.outputTokens,
       totalTokens: usage.totalTokens,

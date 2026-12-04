@@ -100,6 +100,10 @@ keeps its subscription rules, transaction, ownership and stale-update checks.
 Version 0.4 adds the optional, nullable `mode` (`auto` / `max`) to `usage.collected`.
 Strict 0.3 readers reject it, so Connect must run 0.4 before Core sends `mode`.
 
+Version 0.5 makes `modelId` on `usage.collected` optional: Core stops sending it because
+usage records the provider and model name instead of the catalog model. 0.4 readers
+require it, so Connect must run 0.5 before Core drops it.
+
 Package checks install the candidate tarball and the exact baseline release from
 sdkCompatibility.baselineVersion. Both directions of producer fixtures and public
 client/envelope type assignability are checked with TypeScript 5.8.2. Incompatible

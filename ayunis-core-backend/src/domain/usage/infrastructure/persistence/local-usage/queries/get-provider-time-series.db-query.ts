@@ -1,6 +1,6 @@
 import type { Repository } from 'typeorm';
 import type { UUID } from 'crypto';
-import type { UsageRecord } from '../schema/usage.record';
+import type { UsageRecord } from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
 import type { TimeSeriesRow } from './usage-query.types';
 
 export interface GetProviderTimeSeriesParams {
@@ -9,7 +9,7 @@ export interface GetProviderTimeSeriesParams {
   provider: string;
   startDate?: Date;
   endDate?: Date;
-  modelId?: UUID;
+  modelName?: string;
 }
 
 export async function getProviderTimeSeries(
@@ -21,7 +21,7 @@ export async function getProviderTimeSeries(
     provider,
     startDate,
     endDate,
-    modelId,
+    modelName,
   } = params;
   const qb = usageRepository
     .createQueryBuilder('usage')
@@ -37,8 +37,8 @@ export async function getProviderTimeSeries(
   if (endDate) {
     qb.andWhere('usage.createdAt < :endDate', { endDate });
   }
-  if (modelId) {
-    qb.andWhere('usage.modelId = :modelId', { modelId });
+  if (modelName) {
+    qb.andWhere('usage.modelName = :modelName', { modelName });
   }
 
   return await qb

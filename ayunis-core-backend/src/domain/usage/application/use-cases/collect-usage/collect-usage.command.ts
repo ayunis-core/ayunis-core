@@ -2,6 +2,7 @@ import type { UUID } from 'crypto';
 import type { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
+import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 
 export type CollectableUsageModel = LanguageModel | ImageGenerationModel;
 
@@ -31,11 +32,7 @@ export class CollectUsageCommand {
     return this.inputTokens + this.outputTokens;
   }
 
-  get modelId(): UUID {
-    return this.model.id;
-  }
-
-  get provider() {
-    return this.model.provider;
+  get providerModel(): ProviderModel {
+    return new ProviderModel(this.model.provider, this.model.name);
   }
 }

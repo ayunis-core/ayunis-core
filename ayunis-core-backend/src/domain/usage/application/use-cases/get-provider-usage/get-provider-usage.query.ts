@@ -7,7 +7,7 @@ export class GetProviderUsageQuery {
   public readonly endDate?: Date;
   public readonly includeTimeSeriesData: boolean;
   public readonly provider?: ModelProvider;
-  public readonly modelId?: UUID;
+  public readonly modelName?: string;
 
   constructor(params: {
     organizationId: UUID;
@@ -15,13 +15,13 @@ export class GetProviderUsageQuery {
     endDate?: Date;
     includeTimeSeriesData?: boolean;
     provider?: ModelProvider;
-    modelId?: UUID;
+    modelName?: string;
   }) {
     this.organizationId = params.organizationId;
     this.startDate = params.startDate;
     this.endDate = params.endDate;
     this.includeTimeSeriesData = params.includeTimeSeriesData ?? true;
     this.provider = params.provider;
-    this.modelId = params.modelId;
+    this.modelName = params.modelName;
   }
 }
