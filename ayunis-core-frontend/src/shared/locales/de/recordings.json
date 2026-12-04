@@ -32,15 +32,14 @@
     "title": "Neue Besprechung erstellen",
     "description": "Erstellen Sie eine Besprechung, wählen Sie, wem sie gehört, und fügen Sie das Audio hinzu.",
     "form": {
-      "nameLabel": "Name",
+      "nameLabel": "Name (optional)",
       "namePlaceholder": "z. B. Stadtratssitzung 12. November",
+      "nameDescription": "Leer lassen – KI vergibt einen Namen",
       "fileLabel": "Audiodatei",
-      "fileDescription": "MP3, M4A, WAV oder WebM. Sie wird mit Sprecherkennzeichnung transkribiert."
+      "fileDescription": "Sie wird mit Sprecherkennzeichnung transkribiert."
     },
     "validation": {
-      "nameRequired": "Name ist erforderlich",
-      "fileRequired": "Wählen Sie die Audiodatei der Besprechung",
-      "fileNotAudio": "Wählen Sie eine MP3-, M4A-, WAV- oder WebM-Datei"
+      "fileRequired": "Wählen Sie die Audiodatei der Besprechung"
     },
     "buttons": {
       "cancel": "Abbrechen",
@@ -193,15 +192,17 @@
     "audio": {
       "emptyTitle": "Noch kein Audio",
       "uploadHint": "Laden Sie das Audio hoch, um ein Transkript und eine Zusammenfassung zu erhalten.",
-      "waitingHint": "Sobald das Audio hochgeladen ist, erscheinen hier Transkript und Zusammenfassung.",
-      "dropzoneLabel": "Audiodatei hierher ziehen oder klicken",
-      "dropzoneFormats": "MP3, M4A, WAV oder WebM"
+      "waitingHint": "Sobald das Audio hochgeladen ist, erscheinen hier Transkript und Zusammenfassung."
     }
   },
   "audio": {
     "alreadyUploaded": "Diese Besprechung hat bereits ihr Audio. Erstellen Sie für eine weitere Datei eine neue Besprechung.",
     "uploadLimitReached": "Upload-Limit für Besprechungen erreicht. Versuchen Sie es später erneut.",
     "uploadLimitReachedWithTime": "Upload-Limit für Besprechungen erreicht. Versuchen Sie es in {{minutes}} Minuten erneut.",
-    "fileNotAudio": "Wählen Sie eine MP3-, M4A-, WAV- oder WebM-Datei"
+    "fileNotAudio": "Wählen Sie eine MP3-, M4A-, WAV- oder WebM-Datei",
+    "dropzoneLabel": "Audiodatei hierher ziehen oder klicken",
+    "dropzoneFormats": "MP3, M4A, WAV oder WebM",
+    "replaceFile": "Ersetzen",
+    "removeFile": "Datei entfernen"
   }
 }

@@ -65,8 +65,8 @@ function RecordingAudioDropzone({
         onFileSelect={handleFile}
         accept={ACCEPTED_AUDIO_PICKER_TYPES}
         icon={<FileAudio />}
-        label={t('detail.audio.dropzoneLabel')}
-        description={t('detail.audio.dropzoneFormats')}
+        label={t('audio.dropzoneLabel')}
+        description={t('audio.dropzoneFormats')}
         disabled={isUploading}
         aria-invalid={rejected}
         aria-describedby={rejected ? errorId : undefined}
