@@ -62,15 +62,17 @@ export class GetRecordingChatContextUseCase {
           : null,
       transcriptLines: transcriptOmitted ? [] : lines,
       transcriptOmitted,
-      namedSpeakers: transcript.speakers.flatMap(({ number, name }) =>
-        name === null
-          ? []
-          : [
-              {
-                label: `Speaker ${number}`,
-                name: speakerName(number, transcript.speakers),
-              },
-            ],
+      namedSpeakers: transcript.speakers.flatMap(
+        ({ number, name, suggested }) =>
+          name === null
+            ? []
+            : [
+                {
+                  label: `Speaker ${number}`,
+                  name: speakerName(number, transcript.speakers),
+                  suggested,
+                },
+              ],
       ),
     };
   }

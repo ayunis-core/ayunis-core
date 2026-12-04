@@ -18,6 +18,12 @@ describe(GetRecordingChatContextUseCase.name, () => {
       end: 2,
     },
     { speakerId: 'speaker_1', text: 'Danke.', start: 2.5, end: 3 },
+    {
+      speakerId: 'speaker_2',
+      text: 'Mein Name ist Anna Weber.',
+      start: 3.5,
+      end: 5,
+    },
   ];
 
   function summary(status: RecordingSummaryStatus) {
@@ -58,8 +64,19 @@ describe(GetRecordingChatContextUseCase.name, () => {
       transcriptOf: jest.fn().mockResolvedValue({
         turns: toTranscriptTurns(segments),
         speakers: [
-          { number: 1, label: 'speaker_0', name: 'Daniel Benner' },
-          { number: 2, label: 'speaker_1', name: null },
+          {
+            number: 1,
+            label: 'speaker_0',
+            name: 'Daniel Benner',
+            suggested: false,
+          },
+          { number: 2, label: 'speaker_1', name: null, suggested: false },
+          {
+            number: 3,
+            label: 'speaker_2',
+            name: 'Anna Weber',
+            suggested: true,
+          },
         ],
       }),
     };
@@ -83,7 +100,7 @@ describe(GetRecordingChatContextUseCase.name, () => {
     1000,
   );
 
-  it('returns the generated summary and the transcript as speaker lines, with the speakers named as they are named now', async () => {
+  it('returns the generated summary and the transcript as speaker lines, with the speakers named as they are named now and which names are suggestions', async () => {
     const { useCase } = setup();
 
     await expect(useCase.execute(query)).resolves.toEqual({
@@ -93,9 +110,13 @@ describe(GetRecordingChatContextUseCase.name, () => {
       transcriptLines: [
         '[00:00:00.000 - 00:00:02.000] Daniel Benner: Ich eröffne die Sitzung.',
         '[00:00:02.500 - 00:00:03.000] Speaker 2: Danke.',
+        '[00:00:03.500 - 00:00:05.000] Anna Weber: Mein Name ist Anna Weber.',
       ],
       transcriptOmitted: false,
-      namedSpeakers: [{ label: 'Speaker 1', name: 'Daniel Benner' }],
+      namedSpeakers: [
+        { label: 'Speaker 1', name: 'Daniel Benner', suggested: false },
+        { label: 'Speaker 3', name: 'Anna Weber', suggested: true },
+      ],
     });
   });
 

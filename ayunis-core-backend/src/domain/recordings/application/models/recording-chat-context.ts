@@ -10,7 +10,8 @@ export interface RecordingChatContext {
   transcriptOmitted: boolean;
   /**
    * The named speakers by their transcript label ("Speaker 1"), which a
-   * summary written before they were named may still use.
+   * summary written before they were named may still use. `suggested` while
+   * the name is the AI's suggestion that no person has saved.
    */
-  namedSpeakers: { label: string; name: string }[];
+  namedSpeakers: { label: string; name: string; suggested: boolean }[];
 }
