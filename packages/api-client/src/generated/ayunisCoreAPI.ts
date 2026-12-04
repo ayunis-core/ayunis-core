@@ -60,6 +60,7 @@ import type {
   AssignThreadWorkspaceDto,
   BulkAddTeamMembersDto,
   CSVDataSourceResponseDto,
+  CategoryUsageResponseDto,
   ChangeSubscriptionRequestDto,
   ChapterConfirmationResponseDto,
   ChatCompletionRequestDto,
@@ -309,6 +310,7 @@ import type {
   SuperAdminTeamsControllerGetMembersParams,
   SuperAdminTrialResponseDto,
   SuperAdminTrialResponseDtoNullable,
+  SuperAdminUsageControllerGetCategoryUsageParams,
   SuperAdminUsageControllerGetModelDistributionParams,
   SuperAdminUsageControllerGetUsageStatsParams,
   SuperAdminUsageDataControllerGetApiKeyUsageParams,
@@ -37444,4 +37446,106 @@ export const useSuperAdminPlatformConfigControllerSetConsumptionPrices = <TError
       > => {
       return useMutation(getSuperAdminPlatformConfigControllerSetConsumptionPricesMutationOptions(options), queryClient);
     }
+
+/**
+ * Returns the credits per category for the period and a chart-ready daily time series. Every category is listed, with 0 credits when it has no usage.
+ * @summary Get credits by usage category for an organization
+ */
+export const superAdminUsageControllerGetCategoryUsage = (
+    orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<CategoryUsageResponseDto>(
+      {url: `/super-admin/usage/${orgId}/categories`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminUsageControllerGetCategoryUsageQueryKey = (orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams,) => {
+    return [
+    `/super-admin/usage/${orgId}/categories`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSuperAdminUsageControllerGetCategoryUsageQueryOptions = <TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminUsageControllerGetCategoryUsageQueryKey(orgId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>> = ({ signal }) => superAdminUsageControllerGetCategoryUsage(orgId,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orgId !== null && orgId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminUsageControllerGetCategoryUsageQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>>
+export type SuperAdminUsageControllerGetCategoryUsageQueryError = unknown
+
+
+export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(
+ orgId: string,
+    params: undefined |  SuperAdminUsageControllerGetCategoryUsageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(
+ orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(
+ orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get credits by usage category for an organization
+ */
+
+export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError = unknown>(
+ orgId: string,
+    params?: SuperAdminUsageControllerGetCategoryUsageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminUsageControllerGetCategoryUsage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminUsageControllerGetCategoryUsageQueryOptions(orgId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

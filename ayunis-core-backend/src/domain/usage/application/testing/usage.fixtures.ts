@@ -26,6 +26,7 @@ export function createMockUsageRepository(): jest.Mocked<UsageRepository> {
     findByUser: jest.fn().mockResolvedValue([]),
     getProviderUsage: jest.fn().mockResolvedValue([]),
     getModelDistribution: jest.fn().mockResolvedValue([]),
+    getCategoryUsage: jest.fn().mockResolvedValue([]),
     getUserUsage: jest.fn(),
     getApiKeyUsage: jest.fn().mockResolvedValue([]),
     getUsageStats: jest.fn(),

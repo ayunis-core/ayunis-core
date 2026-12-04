@@ -4,6 +4,7 @@ import type {
   CreditUsageView,
 } from '@/widgets/usage-overview';
 import { useSuperAdminUsageStats } from '@/pages/super-admin-settings/org/api/useSuperAdminUsageStats';
+import { useSuperAdminCategoryUsage } from '@/pages/super-admin-settings/org/api/useSuperAdminCategoryUsage';
 import { useSuperAdminModelDistribution } from '@/pages/super-admin-settings/org/api/useSuperAdminModelDistribution';
 import { useSuperAdminProviderUsageChart } from '@/pages/super-admin-settings/org/api/useSuperAdminProviderUsageChart';
 import { useSuperAdminUserUsage } from '@/pages/super-admin-settings/org/api/useSuperAdminUserUsage';
@@ -52,5 +53,6 @@ export function createSuperAdminUsageHooks(orgId: string): UsageOverviewHooks {
     useApiKeyUsage: (params) => useSuperAdminApiKeyUsage(orgId, params),
     usePermittedModels: () =>
       useSuperAdminPermittedModelsControllerGetPermittedModels(orgId),
+    useCategoryUsage: (params) => useSuperAdminCategoryUsage(orgId, params),
   };
 }

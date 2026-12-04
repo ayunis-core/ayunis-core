@@ -8,11 +8,21 @@
     "activeUsers": "Active Users",
     "estimatedCost": "Estimated Cost"
   },
+  "categories": {
+    "chat": "Chat",
+    "recordings": "Meetings",
+    "document_processing": "Document processing",
+    "api": "API"
+  },
   "charts": {
     "noData": "No data available",
     "noDataDescription": "There is no consumption data available for the selected time period.",
     "errorTitle": "Error loading data",
     "errorUnknown": "Unknown error",
+    "categoryConsumption": {
+      "title": "Consumption by category",
+      "description": "Credits consumed per day"
+    },
     "modelDistribution": {
       "title": "Model Distribution",
       "description": "Model distribution breakdown",

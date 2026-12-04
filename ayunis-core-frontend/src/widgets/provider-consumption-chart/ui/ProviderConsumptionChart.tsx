@@ -33,7 +33,7 @@ export function ProviderConsumptionChart({
   const seriesKeys = useMemo(() => Object.keys(chartConfig), [chartConfig]);
 
   return (
-    <Card>
+    <Card data-testid="usage-provider-chart">
       <CardHeader>
         <CardTitle>{t('charts.providerConsumption.title')}</CardTitle>
         <CardDescription>

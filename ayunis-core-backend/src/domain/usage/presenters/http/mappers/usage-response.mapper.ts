@@ -8,11 +8,11 @@ import { UsageStats } from 'src/domain/usage/domain/usage-stats.entity';
 import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import { ModelDistribution } from 'src/domain/usage/domain/model-distribution.entity';
 import type { UserUsageResult } from 'src/domain/usage/application/ports/usage.repository';
-import { UsageStatsResponseDto } from '../dto/usage-stats-response.dto';
-import { ProviderUsageResponseDto } from '../dto/provider-usage-response.dto';
-import { ProviderUsageChartResponseDto } from '../dto/provider-usage-chart-response.dto';
-import { ModelDistributionResponseDto } from '../dto/model-distribution-response.dto';
-import { UserUsageResponseDto } from '../dto/user-usage-response.dto';
+import { UsageStatsResponseDto } from 'src/domain/usage/presenters/http/dto/usage-stats-response.dto';
+import { ProviderUsageResponseDto } from 'src/domain/usage/presenters/http/dto/provider-usage-response.dto';
+import { ProviderUsageChartResponseDto } from 'src/domain/usage/presenters/http/dto/provider-usage-chart-response.dto';
+import { ModelDistributionResponseDto } from 'src/domain/usage/presenters/http/dto/model-distribution-response.dto';
+import { UserUsageResponseDto } from 'src/domain/usage/presenters/http/dto/user-usage-response.dto';
 
 @Injectable()
 export class UsageResponseMapper {
