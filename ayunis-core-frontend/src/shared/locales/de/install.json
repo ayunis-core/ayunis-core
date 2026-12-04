@@ -1,6 +1,7 @@
 {
   "detail": {
-    "installNote": "Diese Fähigkeit wird Ihrem Konto hinzugefügt. Sie können die Einstellungen der Fähigkeit nach der Installation anpassen."
+    "installNote": "Diese Fähigkeit wird Ihrem Konto hinzugefügt. Sie können die Einstellungen der Fähigkeit nach der Installation anpassen.",
+    "installNoteShared": "Die Fähigkeit wird für alle in „{{owner}}“ eingeschaltet. Sie können ihre Einstellungen nach der Installation anpassen."
   },
   "action": {
     "install": "Fähigkeit installieren",

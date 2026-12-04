@@ -14,7 +14,8 @@
   },
   "group": {
     "personal": "Personal",
-    "orgAndTeams": "Organisation & teams"
+    "orgAndTeams": "Organisation & teams",
+    "workspaces": "Workspaces"
   },
   "card": {
     "title": "Owner",

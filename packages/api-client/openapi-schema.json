@@ -22666,6 +22666,19 @@
             "type": "string",
             "description": "The unique identifier (slug) of the marketplace skill",
             "example": "meeting-summarizer"
+          },
+          "ownerType": {
+            "type": "string",
+            "enum": ["personal", "workspace", "team", "org"],
+            "description": "Who receives the skill (defaults to personal); other owners take the right to create skills for them"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": ["identifier"]

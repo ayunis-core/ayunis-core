@@ -1,6 +1,6 @@
 import { UnexpectedSkillError } from 'src/domain/skills/application/skills.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
+import type { Skill } from 'src/domain/skills/domain/skill';
 import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -22,10 +22,11 @@ export class InstallSkillFromMarketplaceUseCase {
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedSkillError)
-  async execute(
-    command: InstallSkillFromMarketplaceCommand,
-  ): Promise<PersonalSkill> {
-    this.logger.log({ identifier: command.identifier }, 'execute');
+  async execute(command: InstallSkillFromMarketplaceCommand): Promise<Skill> {
+    this.logger.log(
+      { identifier: command.identifier, ownerType: command.owner.type },
+      'execute',
+    );
 
     const userId = this.contextService.get('userId');
     const orgId = this.contextService.get('orgId');
@@ -37,6 +38,7 @@ export class InstallSkillFromMarketplaceUseCase {
       const skill = await this.skillInstallationService.installFromMarketplace(
         command.identifier,
         userId,
+        command.owner,
       );
 
       const identifier = skill.marketplaceIdentifier ?? command.identifier;

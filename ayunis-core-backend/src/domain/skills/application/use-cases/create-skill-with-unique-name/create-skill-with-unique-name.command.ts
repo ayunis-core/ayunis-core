@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import type { SkillOwner } from 'src/domain/skills/application/models/skill-owner';
 
 export class CreateSkillWithUniqueNameCommand {
   public readonly name: string;
@@ -6,7 +7,9 @@ export class CreateSkillWithUniqueNameCommand {
   public readonly instructions: string;
   public readonly marketplaceIdentifier: string | null;
   public readonly userId: UUID;
+  public readonly owner: SkillOwner;
   public readonly isActive: boolean;
+  /** Only personal skills are pinned on creation. */
   public readonly isPinned: boolean;
 
   constructor(params: {
@@ -15,6 +18,7 @@ export class CreateSkillWithUniqueNameCommand {
     instructions: string;
     marketplaceIdentifier?: string | null;
     userId: UUID;
+    owner?: SkillOwner;
     isActive?: boolean;
     isPinned?: boolean;
   }) {
@@ -23,6 +27,7 @@ export class CreateSkillWithUniqueNameCommand {
     this.instructions = params.instructions;
     this.marketplaceIdentifier = params.marketplaceIdentifier ?? null;
     this.userId = params.userId;
+    this.owner = params.owner ?? { type: 'personal' };
     this.isActive = params.isActive ?? true;
     this.isPinned = params.isPinned ?? false;
   }

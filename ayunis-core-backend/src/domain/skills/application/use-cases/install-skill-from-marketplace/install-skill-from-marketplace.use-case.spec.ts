@@ -77,10 +77,10 @@ describe('InstallSkillFromMarketplaceUseCase', () => {
       'You are a meeting summarization assistant. Analyze meeting notes and produce a summary.',
     );
     expect(result.marketplaceIdentifier).toBe('meeting-summarizer');
-    expect(result.userId).toBe(userId);
+    expect(result).toMatchObject({ userId });
     expect(
       skillInstallationService.installFromMarketplace,
-    ).toHaveBeenCalledWith('meeting-summarizer', userId);
+    ).toHaveBeenCalledWith('meeting-summarizer', userId, { type: 'personal' });
   });
 
   it('should propagate MarketplaceSkillNotFoundError when skill is not found', async () => {

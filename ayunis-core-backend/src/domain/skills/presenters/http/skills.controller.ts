@@ -54,6 +54,7 @@ import { InstallSkillFromMarketplaceDto } from './dto/install-skill-from-marketp
 import { InstalledMarketplaceSkillResponseDto } from './dto/installed-marketplace-skill-response.dto';
 import { ListSkillsQueryDto } from './dto/list-skills-query.dto';
 import {
+  SkillOwnerType,
   SkillTransferOwnerDto,
   toSkillListScope,
   toSkillOwner,
@@ -105,7 +106,13 @@ export class SkillsController {
     @Body() dto: InstallSkillFromMarketplaceDto,
   ): Promise<SkillResponseDto> {
     const skill = await this.installUseCase.execute(
-      new InstallSkillFromMarketplaceCommand(dto.identifier),
+      new InstallSkillFromMarketplaceCommand(
+        dto.identifier,
+        toSkillOwner({
+          ...dto,
+          ownerType: dto.ownerType ?? SkillOwnerType.PERSONAL,
+        }),
+      ),
     );
     return this.mapper.toDto(skill, {
       isActive: true,

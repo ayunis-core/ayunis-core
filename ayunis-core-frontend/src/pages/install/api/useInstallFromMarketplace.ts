@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import {
   useSkillsControllerInstallFromMarketplace,
   getSkillsControllerFindAllQueryKey,
+  getWorkspaceContextControllerFindContextQueryKey,
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError, showSuccess } from '@/shared/lib/toast';
-import { personalSkillListParams } from '@/shared/api/skill-scopes';
 
 export function useInstallFromMarketplace() {
   const { t } = useTranslation('install');
@@ -23,8 +23,20 @@ export function useInstallFromMarketplace() {
         });
         showSuccess(t('success'));
         void queryClient.invalidateQueries({
-          queryKey: getSkillsControllerFindAllQueryKey(personalSkillListParams),
+          queryKey: getSkillsControllerFindAllQueryKey(),
         });
+        if (skill.ownerType === 'workspace' && skill.workspaceId) {
+          void queryClient.invalidateQueries({
+            queryKey: getWorkspaceContextControllerFindContextQueryKey(
+              skill.workspaceId,
+            ),
+          });
+          void router.navigate({
+            to: '/workspaces/$workspaceId/skills/$skillId',
+            params: { workspaceId: skill.workspaceId, skillId: skill.id },
+          });
+          return;
+        }
         void router.navigate({
           to: '/skills/$id',
           params: { id: skill.id },

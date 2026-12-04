@@ -1,27 +1,42 @@
-import type { OwnerOption } from '@/features/resource-ownership/model/types';
+import type {
+  CreationOwnerSelection,
+  OwnerOption,
+} from '@/features/resource-ownership/model/types';
 
-export interface OwnerOptionGroup {
-  key: 'personal' | 'orgAndTeams';
-  options: OwnerOption[];
+export interface OwnerOptionGroup<
+  TSelection extends CreationOwnerSelection = CreationOwnerSelection,
+> {
+  key: 'personal' | 'orgAndTeams' | 'workspaces';
+  options: OwnerOption<TSelection>[];
 }
 
-/** Splits owner options into personal and organisation-and-team ones. */
-export function groupOwnerOptions(
-  options: readonly OwnerOption[],
-): OwnerOptionGroup[] {
-  const groups: OwnerOptionGroup[] = [
-    {
-      key: 'personal',
-      options: options.filter(
-        (option) => option.selection.ownerType === 'personal',
-      ),
-    },
-    {
-      key: 'orgAndTeams',
-      options: options.filter(
-        (option) => option.selection.ownerType !== 'personal',
-      ),
-    },
+const groupKeyOf = (
+  selection: CreationOwnerSelection,
+): OwnerOptionGroup['key'] => {
+  switch (selection.ownerType) {
+    case 'personal':
+      return 'personal';
+    case 'workspace':
+      return 'workspaces';
+    case 'team':
+    case 'org':
+      return 'orgAndTeams';
+  }
+};
+
+/** Splits owner options into personal, organisation-and-team and workspace ones. */
+export function groupOwnerOptions<TSelection extends CreationOwnerSelection>(
+  options: readonly OwnerOption<TSelection>[],
+): OwnerOptionGroup<TSelection>[] {
+  const keys: OwnerOptionGroup['key'][] = [
+    'personal',
+    'orgAndTeams',
+    'workspaces',
   ];
-  return groups.filter((group) => group.options.length > 0);
+  return keys
+    .map((key) => ({
+      key,
+      options: options.filter((option) => groupKeyOf(option.selection) === key),
+    }))
+    .filter((group) => group.options.length > 0);
 }

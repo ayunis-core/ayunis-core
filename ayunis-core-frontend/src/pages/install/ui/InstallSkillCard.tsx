@@ -7,24 +7,40 @@ import {
   CardHeader,
   CardTitle,
 } from '@ayunis/ui/components/card';
+import { Label } from '@ayunis/ui/components/label';
 import { Bot } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@tanstack/react-router';
 import { MarketplaceEntryIcon } from '@/features/marketplace';
+import {
+  OwnerSelect,
+  type CreationOwnerSelection,
+  type OwnerOption,
+} from '@/features/resource-ownership';
 import type { MarketplaceSkillResponseDto } from '@/pages/install/api/useFetchMarketplaceSkill';
 
 interface InstallSkillCardProps {
   skill: MarketplaceSkillResponseDto;
+  ownerOptions: OwnerOption<CreationOwnerSelection>[];
+  ownerKey: string;
+  onOwnerChange: (key: string) => void;
   onInstall: () => void;
   isInstalling: boolean;
+  isOwnerChoiceLoading: boolean;
 }
 
 export function InstallSkillCard({
   skill,
+  ownerOptions,
+  ownerKey,
+  onOwnerChange,
   onInstall,
   isInstalling,
+  isOwnerChoiceLoading,
 }: Readonly<InstallSkillCardProps>) {
-  const { t } = useTranslation('install');
+  const { t } = useTranslation(['install', 'ownership']);
+  const owner = ownerOptions.find((option) => option.key === ownerKey);
+  const isShared = !!owner && owner.selection.ownerType !== 'personal';
 
   return (
     <Card className="w-full max-w-lg">
@@ -41,9 +57,26 @@ export function InstallSkillCard({
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {ownerOptions.length > 1 && (
+          <div className="grid gap-2">
+            <Label htmlFor="install-skill-owner">
+              {t('owner.label', { ns: 'ownership' })}
+            </Label>
+            <OwnerSelect
+              id="install-skill-owner"
+              options={ownerOptions}
+              value={ownerKey}
+              onValueChange={onOwnerChange}
+              grouped
+              testId="install-skill-owner"
+            />
+          </div>
+        )}
         <div className="rounded-md bg-muted/50 p-4">
           <p className="text-sm text-muted-foreground">
-            {t('detail.installNote')}
+            {isShared
+              ? t('detail.installNoteShared', { owner: owner.label })
+              : t('detail.installNote')}
           </p>
         </div>
       </CardContent>
@@ -55,7 +88,7 @@ export function InstallSkillCard({
         <Button
           type="button"
           className="flex-1"
-          disabled={isInstalling}
+          disabled={isInstalling || isOwnerChoiceLoading}
           data-testid="install-skill-confirm"
           onClick={onInstall}
         >

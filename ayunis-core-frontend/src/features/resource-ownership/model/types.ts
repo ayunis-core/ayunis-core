@@ -12,9 +12,15 @@ export interface OwnedResource {
   teamId?: string;
 }
 
-export interface OwnerOption {
-  /** Stable select value: `personal`, `org` or `team:<id>`. */
+/** Skills and knowledge bases can be created for a workspace, never moved there. */
+export type CreationOwnerSelection =
+  OwnerSelection | { ownerType: 'workspace'; workspaceId: string };
+
+export interface OwnerOption<
+  TSelection extends CreationOwnerSelection = OwnerSelection,
+> {
+  /** Stable select value: `personal`, `org`, `team:<id>` or `workspace:<id>`. */
   key: string;
-  selection: OwnerSelection;
+  selection: TSelection;
   label: string;
 }

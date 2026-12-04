@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { UUID } from 'crypto';
 import { Transactional } from '@nestjs-cls/transactional';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
@@ -10,16 +9,14 @@ import {
   SkillInvalidInputError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import {
-  InvalidSkillNameError,
-  type SkillParams,
-} from 'src/domain/skills/domain/abstract-skill.entity';
-import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
-import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
+import { InvalidSkillNameError } from 'src/domain/skills/domain/abstract-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
-import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner';
+import {
+  activateCreatedSkill,
+  buildSkillForOwner,
+  type SkillCreator,
+} from 'src/domain/skills/application/util/skill-for-owner';
 import { CreateSkillCommand } from './create-skill.command';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 
@@ -46,13 +43,13 @@ export class CreateSkillUseCase {
     await this.authorization.requireCreate(skill);
     await this.assertUniqueName(skill);
     const created = await this.repository.create(skill);
-    await this.activate(created, isActive, userId);
+    if (isActive) await activateCreatedSkill(this.repository, created, userId);
     return created;
   }
 
   private createEntity(
     command: CreateSkillCommand,
-    principal: { userId: UUID; orgId: UUID; isActive: boolean },
+    creator: SkillCreator,
   ): Skill {
     const params = {
       name: command.name,
@@ -61,33 +58,12 @@ export class CreateSkillUseCase {
       mcpIntegrationIds: command.mcpIntegrationIds,
     };
     try {
-      return this.forOwner(command.owner, params, principal);
+      return buildSkillForOwner(command.owner, params, creator);
     } catch (error) {
       if (error instanceof InvalidSkillNameError) {
         throw new SkillInvalidInputError(error.message);
       }
       throw error;
-    }
-  }
-
-  private forOwner(
-    owner: CreateSkillCommand['owner'],
-    params: SkillParams,
-    principal: { userId: UUID; orgId: UUID; isActive: boolean },
-  ): Skill {
-    const { isActive } = principal;
-    switch (owner.type) {
-      case 'workspace':
-        return new WorkspaceSkill({
-          ...params,
-          workspaceId: owner.workspaceId,
-        });
-      case 'team':
-        return new TeamSkill({ ...params, teamId: owner.teamId, isActive });
-      case 'org':
-        return new OrgSkill({ ...params, orgId: principal.orgId, isActive });
-      case 'personal':
-        return new PersonalSkill({ ...params, userId: principal.userId });
     }
   }
 
@@ -98,19 +74,5 @@ export class CreateSkillUseCase {
       skill.name,
     );
     if (existing) throw new DuplicateSkillNameError(skill.name);
-  }
-
-  private async activate(
-    skill: Skill,
-    requestedActive: boolean,
-    userId: UUID,
-  ): Promise<void> {
-    if (!requestedActive) return;
-    if (skill instanceof TeamSkill || skill instanceof OrgSkill) return;
-    if (skill instanceof WorkspaceSkill) {
-      await this.repository.activateWorkspaceSkill(skill.id, skill.workspaceId);
-    } else {
-      await this.repository.activateSkill(skill.id, userId);
-    }
   }
 }

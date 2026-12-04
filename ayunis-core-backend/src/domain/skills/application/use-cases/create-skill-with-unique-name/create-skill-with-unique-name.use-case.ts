@@ -1,12 +1,21 @@
 import { UnexpectedSkillError } from 'src/domain/skills/application/skills.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
+import type { Skill } from 'src/domain/skills/domain/skill';
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Transactional } from '@nestjs-cls/transactional';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
+import { ContextService } from 'src/common/context/services/context.service';
+import { getRequiredUserContext } from 'src/common/context/required-context';
+import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner';
+import {
+  activateCreatedSkill,
+  buildSkillForOwner,
+} from 'src/domain/skills/application/util/skill-for-owner';
 import { CreateSkillWithUniqueNameCommand } from './create-skill-with-unique-name.command';
 
 import { SkillNameResolutionError } from 'src/domain/skills/application/skills.errors';
-import type { UUID } from 'crypto';
 
 const MAX_NAME_RESOLUTION_ATTEMPTS = 100;
 
@@ -17,47 +26,34 @@ export class CreateSkillWithUniqueNameUseCase {
   constructor(
     @Inject(SkillRepository)
     private readonly skillRepository: SkillRepository,
+    private readonly authorization: SkillAuthorizationService,
+    private readonly context: ContextService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedSkillError)
-  async execute(
-    command: CreateSkillWithUniqueNameCommand,
-  ): Promise<PersonalSkill> {
+  @Transactional()
+  async execute(command: CreateSkillWithUniqueNameCommand): Promise<Skill> {
     this.logger.log(
       {
         name: command.name,
         userId: command.userId,
+        ownerType: command.owner.type,
       },
       'Creating skill with unique name resolution',
     );
 
-    const name = await this.resolveUniqueName(command.name, command.userId);
-
-    const skill = new PersonalSkill({
-      name,
-      shortDescription: command.shortDescription,
-      instructions: command.instructions,
-      marketplaceIdentifier: command.marketplaceIdentifier,
-      userId: command.userId,
-    });
-
-    const created = await this.skillRepository.create(skill);
-
-    const shouldActivate = command.isActive || command.isPinned;
-
-    if (shouldActivate) {
-      await this.skillRepository.activateSkill(created.id, command.userId);
-    }
-
-    if (command.isPinned) {
-      await this.skillRepository.pinSkill(created.id, command.userId);
-    }
+    const skill = await this.authorizedSkill(command);
+    const created = await this.skillRepository.create(
+      await this.withUniqueName(skill),
+    );
+    await this.applyState(created, command);
 
     this.logger.debug(
       {
         skillId: created.id,
         name: created.name,
         userId: command.userId,
+        ownerType: command.owner.type,
         isActive: command.isActive,
         isPinned: command.isPinned,
       },
@@ -67,22 +63,65 @@ export class CreateSkillWithUniqueNameUseCase {
     return created;
   }
 
-  private async resolveUniqueName(
-    baseName: string,
-    userId: UUID,
-  ): Promise<string> {
-    let name = baseName;
+  /**
+   * Personal skills come from trusted paths: pre-installs, templates and
+   * Marketplace installs, which take only the install right. Any other owner
+   * takes the right to create skills for it.
+   */
+  private async authorizedSkill(
+    command: CreateSkillWithUniqueNameCommand,
+  ): Promise<Skill> {
+    const params = {
+      name: command.name,
+      shortDescription: command.shortDescription,
+      instructions: command.instructions,
+      marketplaceIdentifier: command.marketplaceIdentifier,
+    };
+    if (command.owner.type === 'personal') {
+      return new PersonalSkill({ ...params, userId: command.userId });
+    }
+    const { orgId } = getRequiredUserContext(this.context);
+    const skill = buildSkillForOwner(command.owner, params, {
+      userId: command.userId,
+      orgId,
+      isActive: command.isActive,
+    });
+    await this.authorization.requireCreate(skill);
+    return skill;
+  }
+
+  private async applyState(
+    skill: Skill,
+    command: CreateSkillWithUniqueNameCommand,
+  ): Promise<void> {
+    if (!(skill instanceof PersonalSkill)) {
+      if (command.isActive) {
+        await activateCreatedSkill(this.skillRepository, skill, command.userId);
+      }
+      return;
+    }
+
+    if (command.isActive || command.isPinned) {
+      await this.skillRepository.activateSkill(skill.id, command.userId);
+    }
+    if (command.isPinned) {
+      await this.skillRepository.pinSkill(skill.id, command.userId);
+    }
+  }
+
+  private async withUniqueName(skill: Skill): Promise<Skill> {
+    let name = skill.name;
     let suffix = 2;
-    while (await this.skillRepository.findByNameAndOwner(name, userId)) {
+    while (await findSkillByNameForOwner(this.skillRepository, skill, name)) {
       if (suffix > MAX_NAME_RESOLUTION_ATTEMPTS) {
         throw new SkillNameResolutionError(
-          baseName,
+          skill.name,
           MAX_NAME_RESOLUTION_ATTEMPTS,
         );
       }
-      name = `${baseName} ${suffix}`;
+      name = `${skill.name} ${suffix}`;
       suffix++;
     }
-    return name;
+    return name === skill.name ? skill : skill.withUpdates({ name });
   }
 }
