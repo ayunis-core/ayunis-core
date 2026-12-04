@@ -1,21 +1,25 @@
 import { randomUUID, type UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
+import {
+  RecordingNotFoundError,
+  RecordingOwnerChangeNotAllowedError,
+} from 'src/domain/recordings/application/recordings.errors';
 import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity';
 import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
 import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
+import type { AssertWorkspaceExecutionAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-execution-access/assert-workspace-execution-access.use-case';
 import type { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import type { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
+import type { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
+import type { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import type { GetCollectiveOwnerAccessQuery } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.query';
 import type { GetCollectiveOwnerAccessUseCase } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.use-case';
-import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { CollectiveRecordingAccessService } from './collective-recording-access.service';
 import { RecordingAccessService } from './recording-access.service';
 
 describe(RecordingAccessService.name, () => {
@@ -68,14 +72,17 @@ describe(RecordingAccessService.name, () => {
           principalType: 'user',
         })[key],
     };
+    const hasPermission = {
+      execute: ({ permission }: HasPermissionQuery) =>
+        Promise.resolve(held.includes(permission)),
+    };
     return new RecordingAccessService(
       context as unknown as ContextService,
-      new CollectiveRecordingAccessService(
-        getOwnerAccess as unknown as GetCollectiveOwnerAccessUseCase,
-        {} as ListReadableCollectiveOwnersUseCase,
-      ),
+      getOwnerAccess as unknown as GetCollectiveOwnerAccessUseCase,
+      hasPermission as unknown as HasPermissionUseCase,
       workspaceAccess as unknown as AssertWorkspaceReadAccessUseCase,
       workspaceAccess as unknown as AssertWorkspaceWriteAccessUseCase,
+      workspaceAccess as unknown as AssertWorkspaceExecutionAccessUseCase,
     );
   }
 
@@ -182,5 +189,17 @@ describe(RecordingAccessService.name, () => {
         new WorkspaceRecording({ ...recording, workspaceId: ownWorkspaceId }),
       ),
     ).resolves.toBeUndefined();
+  });
+
+  it('rejects moving a workspace recording', async () => {
+    const access = setup(allRecordingPermissions);
+    const workspace = new WorkspaceRecording({
+      ...recording,
+      workspaceId: ownWorkspaceId,
+    });
+
+    await expect(access.requireMovable(workspace)).rejects.toBeInstanceOf(
+      RecordingOwnerChangeNotAllowedError,
+    );
   });
 });

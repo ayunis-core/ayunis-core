@@ -8,7 +8,7 @@ import {
   KnowledgeBaseNotFoundError,
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
-import type { KnowledgeBaseReadAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-read-access.service';
+import type { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import { FindKnowledgeBaseForThreadUseCase } from './find-knowledge-base-for-thread.use-case';
@@ -33,7 +33,7 @@ function fixture() {
   const context = { get: jest.fn((key: string) => principal[key]) };
   const useCase = new FindKnowledgeBaseForThreadUseCase(
     repository as unknown as KnowledgeBaseRepository,
-    access as unknown as KnowledgeBaseReadAccessService,
+    access as unknown as KnowledgeBaseAccessService,
     context as unknown as ContextService,
   );
   return {

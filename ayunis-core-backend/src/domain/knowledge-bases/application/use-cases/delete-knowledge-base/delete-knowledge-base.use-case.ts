@@ -7,7 +7,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import { runDeferredCleanup } from 'src/common/events/run-deferred-cleanup';
 import { CleanupSourceProcessingCommand } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.command';
 import { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
@@ -27,7 +27,7 @@ export class DeleteKnowledgeBaseUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly writeAccess: KnowledgeBaseWriteAccessService,
+    private readonly writeAccess: KnowledgeBaseAccessService,
     private readonly getSources: GetSourcesByKnowledgeBaseIdUseCase,
     private readonly cleanupProcessing: CleanupSourceProcessingUseCase,
   ) {}

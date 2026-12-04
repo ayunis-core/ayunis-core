@@ -10,7 +10,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
 import { CreateKnowledgeBaseCommand } from './create-knowledge-base.command';
 import { CreateKnowledgeBaseUseCase } from './create-knowledge-base.use-case';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
@@ -51,7 +51,7 @@ async function setup() {
   const module = await Test.createTestingModule({
     providers: [
       CreateKnowledgeBaseUseCase,
-      { provide: KnowledgeBaseWriteAccessService, useValue: writeAccess },
+      { provide: KnowledgeBaseAccessService, useValue: writeAccess },
       { provide: KnowledgeBaseRepository, useValue: repository },
       { provide: ContextService, useValue: context },
       {

@@ -7,7 +7,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseReadAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-read-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import { getRequiredUserContext } from 'src/common/context/required-context';
@@ -18,7 +18,7 @@ export class FindKnowledgeBaseForThreadUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly access: KnowledgeBaseReadAccessService,
+    private readonly access: KnowledgeBaseAccessService,
     private readonly context: ContextService,
   ) {}
 

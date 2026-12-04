@@ -1,6 +1,6 @@
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { CollectiveSkillAccessService } from 'src/domain/skills/application/services/collective-skill-access.service';
+import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { Injectable, Logger } from '@nestjs/common';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
 import { FindActiveSkillsQuery } from './find-active-skills.query';
@@ -16,7 +16,7 @@ export class FindActiveSkillsUseCase {
   constructor(
     private readonly skillRepository: SkillRepository,
     private readonly contextService: ContextService,
-    private readonly collectiveAccess: CollectiveSkillAccessService,
+    private readonly listReadableOwners: ListReadableCollectiveOwnersUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedSkillError)
@@ -26,8 +26,8 @@ export class FindActiveSkillsUseCase {
     const { userId } = getRequiredUserContext(this.contextService);
     const [personal, collective] = await Promise.all([
       this.skillRepository.findActiveByOwner(userId),
-      this.collectiveAccess
-        .readableOwners()
+      this.listReadableOwners
+        .execute()
         .then((owners) => this.skillRepository.findActiveCollective(owners)),
     ]);
     return [...personal, ...collective];

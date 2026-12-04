@@ -8,13 +8,11 @@ import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import { RecordingOwnerChangeNotAllowedError } from 'src/domain/recordings/application/recordings.errors';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity';
 import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
-import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { ChangeRecordingOwnerCommand } from './change-recording-owner.command';
@@ -39,7 +37,9 @@ describe(ChangeRecordingOwnerUseCase.name, () => {
       save: jest.fn((recording: Recording) => Promise.resolve(recording)),
     };
     const access = {
-      requireWrite: jest.fn().mockResolvedValue(undefined),
+      requireMovable: jest.fn((recording: Recording) =>
+        Promise.resolve(recording),
+      ),
       requireCreate: jest.fn().mockResolvedValue(undefined),
     };
     const context = {
@@ -112,28 +112,13 @@ describe(ChangeRecordingOwnerUseCase.name, () => {
   it('does not move a recording whose current owner the user may not manage', async () => {
     const team = new TeamRecording({ ...content, teamId });
     const { useCase, repository, access } = setup(team);
-    access.requireWrite.mockRejectedValue(new UnauthorizedAccessError());
+    access.requireMovable.mockRejectedValue(new UnauthorizedAccessError());
 
     await expect(
       useCase.execute(
         new ChangeRecordingOwnerCommand(team.id, { type: 'org' }),
       ),
     ).rejects.toBeInstanceOf(UnauthorizedAccessError);
-    expect(repository.save).not.toHaveBeenCalled();
-  });
-
-  it('rejects moving a workspace recording', async () => {
-    const workspace = new WorkspaceRecording({
-      ...content,
-      workspaceId: randomUUID(),
-    });
-    const { useCase, repository } = setup(workspace);
-
-    await expect(
-      useCase.execute(
-        new ChangeRecordingOwnerCommand(workspace.id, { type: 'personal' }),
-      ),
-    ).rejects.toBeInstanceOf(RecordingOwnerChangeNotAllowedError);
     expect(repository.save).not.toHaveBeenCalled();
   });
 });

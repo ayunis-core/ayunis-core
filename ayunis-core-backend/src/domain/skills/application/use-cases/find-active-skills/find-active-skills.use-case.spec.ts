@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
 import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
-import type { CollectiveSkillAccessService } from 'src/domain/skills/application/services/collective-skill-access.service';
+import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
@@ -32,15 +32,15 @@ describe(FindActiveSkillsUseCase.name, () => {
       findActiveByOwner: jest.fn().mockResolvedValue([owned]),
       findActiveCollective: jest.fn().mockResolvedValue([team, org]),
     };
-    const collectiveAccess = {
-      readableOwners: jest.fn().mockResolvedValue(owners),
+    const listReadableOwners = {
+      execute: jest.fn().mockResolvedValue(owners),
     };
     const useCase = new FindActiveSkillsUseCase(
       repository as unknown as SkillRepository,
       {
         get: jest.fn(getFromUserContext({ userId })),
       } as unknown as ContextService,
-      collectiveAccess as unknown as CollectiveSkillAccessService,
+      listReadableOwners as unknown as ListReadableCollectiveOwnersUseCase,
     );
 
     const active = await useCase.execute(new FindActiveSkillsQuery());

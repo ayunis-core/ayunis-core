@@ -4,7 +4,7 @@ import { UnexpectedKnowledgeBaseError } from 'src/domain/knowledge-bases/applica
 import type { AccessibleKnowledgeBasesByIdsRepository } from 'src/domain/knowledge-bases/application/ports/accessible-knowledge-bases-by-ids.repository';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { FindAccessibleKnowledgeBasesByIdsUseCase } from './find-accessible-knowledge-bases-by-ids.use-case';
-import type { CollectiveKnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/collective-knowledge-base-access.service';
+import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111' as UUID;
 const ORG_ID = '22222222-2222-4222-8222-222222222222' as UUID;
@@ -30,10 +30,10 @@ function setup() {
       repository,
       contextService,
       {
-        readableOwners: jest
+        execute: jest
           .fn()
           .mockResolvedValue({ orgId: ORG_ID, teamIds: [TEAM_ID] }),
-      } as unknown as CollectiveKnowledgeBaseAccessService,
+      } as unknown as ListReadableCollectiveOwnersUseCase,
     ),
     repository,
     knowledgeBase,

@@ -12,3 +12,10 @@ export type TransferableResourceOwner = Exclude<
   ResourceOwner,
   { type: 'workspace' }
 >;
+
+/** The owner of an existing resource, identified without the acting user. */
+export type ResourceOwnerRef =
+  | { type: 'personal'; userId: UUID }
+  | { type: 'workspace'; workspaceId: UUID }
+  | { type: 'team'; teamId: UUID }
+  | { type: 'org'; orgId: UUID };

@@ -9,15 +9,10 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import type { SkillOwnerChangeService } from 'src/domain/skills/application/services/skill-owner-change.service';
-import {
-  DuplicateSkillNameError,
-  SkillNotFoundError,
-  SkillOwnerChangeNotAllowedError,
-} from 'src/domain/skills/application/skills.errors';
+import { DuplicateSkillNameError } from 'src/domain/skills/application/skills.errors';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
-import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import type { RemoveKnowledgeBaseAssignmentsByOriginSkillUseCase } from 'src/domain/threads/application/use-cases/remove-knowledge-base-assignments-by-origin-skill/remove-knowledge-base-assignments-by-origin-skill.use-case';
 import type { RemoveSkillSourcesFromThreadsUseCase } from 'src/domain/threads/application/use-cases/remove-skill-sources-from-threads/remove-skill-sources-from-threads.use-case';
 import type { FindUserIdsOutsideAudienceUseCase } from 'src/iam/teams/application/use-cases/find-user-ids-outside-audience/find-user-ids-outside-audience.use-case';
@@ -59,7 +54,10 @@ describe(ChangeSkillOwnerUseCase.name, () => {
       deactivateAllExceptOwner: jest.fn(),
       setSkillPinned: jest.fn(),
     };
-    const authorization = { requireWrite: jest.fn(), requireCreate: jest.fn() };
+    const authorization = {
+      requireMovable: jest.fn((skill: Skill) => Promise.resolve(skill)),
+      requireCreate: jest.fn(),
+    };
     const planner = {
       plan: jest.fn().mockResolvedValue({
         changed,
@@ -107,7 +105,7 @@ describe(ChangeSkillOwnerUseCase.name, () => {
     expect(repository.findById).toHaveBeenCalledWith(personal.id, {
       lock: true,
     });
-    expect(authorization.requireWrite).toHaveBeenCalledWith(personal);
+    expect(authorization.requireMovable).toHaveBeenCalledWith(personal);
     expect(authorization.requireCreate).toHaveBeenCalledWith(team);
     expect(repository.findByNameAndCollectiveOwner).toHaveBeenCalledWith(
       params.name,
@@ -255,38 +253,5 @@ describe(ChangeSkillOwnerUseCase.name, () => {
       ),
     ).rejects.toBeInstanceOf(DuplicateSkillNameError);
     expect(repository.update).not.toHaveBeenCalled();
-  });
-
-  it('keeps workspace skills in their workspace', async () => {
-    const workspace = new WorkspaceSkill({
-      ...params,
-      workspaceId: randomUUID(),
-    });
-    const { useCase, planner, authorization } = setup(workspace, workspace);
-
-    await expect(
-      useCase.execute(
-        new ChangeSkillOwnerCommand(workspace.id, { type: 'org' }),
-      ),
-    ).rejects.toBeInstanceOf(SkillOwnerChangeNotAllowedError);
-    expect(authorization.requireWrite).toHaveBeenCalledWith(workspace);
-    expect(planner.plan).not.toHaveBeenCalled();
-  });
-
-  it('hides workspace skills the caller cannot manage before saying they cannot move', async () => {
-    const workspace = new WorkspaceSkill({
-      ...params,
-      workspaceId: randomUUID(),
-    });
-    const { useCase, authorization } = setup(workspace, workspace);
-    authorization.requireWrite.mockRejectedValue(
-      new SkillNotFoundError(workspace.id),
-    );
-
-    await expect(
-      useCase.execute(
-        new ChangeSkillOwnerCommand(workspace.id, { type: 'org' }),
-      ),
-    ).rejects.toBeInstanceOf(SkillNotFoundError);
   });
 });

@@ -6,17 +6,13 @@ import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import {
-  KnowledgeBaseNotFoundError,
-  KnowledgeBaseOwnerChangeNotAllowedError,
-} from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
+
 import type { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
 import type { KnowledgeBaseOwnerChangeService } from 'src/domain/knowledge-bases/application/services/knowledge-base-owner-change.service';
-import type { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import type { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
-import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import type { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/application/use-cases/unlink-knowledge-base-from-other-owners/unlink-knowledge-base-from-other-owners.use-case';
 import type { RemoveDirectKnowledgeBaseFromThreadsUseCase } from 'src/domain/threads/application/use-cases/remove-direct-knowledge-base-from-threads/remove-direct-knowledge-base-from-threads.use-case';
 import type { FindUserIdsOutsideAudienceUseCase } from 'src/iam/teams/application/use-cases/find-user-ids-outside-audience/find-user-ids-outside-audience.use-case';
@@ -50,7 +46,10 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
       activate: jest.fn(),
       deactivateAllUsers: jest.fn(),
     };
-    const writeAccess = { requireWrite: jest.fn(), requireCreate: jest.fn() };
+    const writeAccess = {
+      requireMovable: jest.fn((kb: KnowledgeBase) => Promise.resolve(kb)),
+      requireCreate: jest.fn(),
+    };
     const planner = { plan: jest.fn().mockResolvedValue({ changed, target }) };
     const unlinkSkills = {
       execute: jest.fn().mockResolvedValue({ unlinkedSkillCount: 1 }),
@@ -61,7 +60,7 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
     };
     const useCase = new ChangeKnowledgeBaseOwnerUseCase(
       repository as unknown as KnowledgeBaseRepository,
-      writeAccess as unknown as KnowledgeBaseWriteAccessService,
+      writeAccess as unknown as KnowledgeBaseAccessService,
       planner as unknown as KnowledgeBaseOwnerChangeService,
       unlinkSkills as unknown as UnlinkKnowledgeBaseFromOtherOwnersUseCase,
       removeFromThreads as unknown as RemoveDirectKnowledgeBaseFromThreadsUseCase,
@@ -97,7 +96,7 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
     expect(repository.findById).toHaveBeenCalledWith(personal.id, {
       lock: true,
     });
-    expect(writeAccess.requireWrite).toHaveBeenCalledWith(personal);
+    expect(writeAccess.requireMovable).toHaveBeenCalledWith(personal);
     expect(writeAccess.requireCreate).toHaveBeenCalledWith(org);
     expect(repository.save).toHaveBeenCalledWith(org);
     expect(repository.deactivateAllUsers).toHaveBeenCalledWith(personal.id);
@@ -190,40 +189,5 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
     ).rejects.toBeInstanceOf(UnauthorizedAccessError);
     expect(repository.save).not.toHaveBeenCalled();
     expect(removeFromThreads.execute).not.toHaveBeenCalled();
-  });
-
-  it('keeps workspace knowledge bases in their workspace', async () => {
-    const workspace = new WorkspaceKnowledgeBase({
-      name: 'Projekt',
-      orgId,
-      workspaceId: randomUUID(),
-    });
-    const { useCase, writeAccess, planner } = setup(workspace, workspace);
-
-    await expect(
-      useCase.execute(
-        new ChangeKnowledgeBaseOwnerCommand(workspace.id, { type: 'org' }),
-      ),
-    ).rejects.toBeInstanceOf(KnowledgeBaseOwnerChangeNotAllowedError);
-    expect(writeAccess.requireWrite).toHaveBeenCalledWith(workspace);
-    expect(planner.plan).not.toHaveBeenCalled();
-  });
-
-  it('hides workspace knowledge bases the caller cannot manage before saying they cannot move', async () => {
-    const workspace = new WorkspaceKnowledgeBase({
-      name: 'Projekt',
-      orgId,
-      workspaceId: randomUUID(),
-    });
-    const { useCase, writeAccess } = setup(workspace, workspace);
-    writeAccess.requireWrite.mockRejectedValue(
-      new KnowledgeBaseNotFoundError(workspace.id),
-    );
-
-    await expect(
-      useCase.execute(
-        new ChangeKnowledgeBaseOwnerCommand(workspace.id, { type: 'org' }),
-      ),
-    ).rejects.toBeInstanceOf(KnowledgeBaseNotFoundError);
   });
 });

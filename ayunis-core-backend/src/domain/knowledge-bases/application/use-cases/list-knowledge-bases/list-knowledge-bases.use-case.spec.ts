@@ -11,7 +11,7 @@ import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/applicat
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 import { ListKnowledgeBasesQuery } from './list-knowledge-bases.query';
 import { ListKnowledgeBasesUseCase } from './list-knowledge-bases.use-case';
-import { CollectiveKnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/collective-knowledge-base-access.service';
+import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
 
@@ -43,8 +43,8 @@ async function setup() {
       { provide: ContextService, useValue: context },
       { provide: AssertWorkspaceReadAccessUseCase, useValue: workspaceRead },
       {
-        provide: CollectiveKnowledgeBaseAccessService,
-        useValue: { readableOwners: jest.fn().mockResolvedValue(OWNERS) },
+        provide: ListReadableCollectiveOwnersUseCase,
+        useValue: { execute: jest.fn().mockResolvedValue(OWNERS) },
       },
     ],
   }).compile();

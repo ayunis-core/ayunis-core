@@ -1,4 +1,3 @@
-import type { CollectiveKnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/collective-knowledge-base-access.service';
 import { randomUUID } from 'crypto';
 import { aUserContext } from 'src/common/context/testing/context.fixtures';
 import type { TransactionHost } from '@nestjs-cls/transactional';
@@ -8,7 +7,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import type { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import {
   KnowledgeBaseNotFoundError,
   KnowledgeBaseSourceLimitExceededError,
@@ -82,10 +81,12 @@ function setup(scope: 'personal' | 'workspace' = 'personal') {
   };
   const useCase = new AddDocumentToKnowledgeBaseUseCase(
     repository,
-    new KnowledgeBaseWriteAccessService(
-      context,
+    new KnowledgeBaseAccessService(
+      {} as never,
       workspaceAccess,
-      {} as CollectiveKnowledgeBaseAccessService,
+      {} as never,
+      context,
+      {} as never,
       { execute: jest.fn().mockResolvedValue(true) } as never,
     ),
     processing,

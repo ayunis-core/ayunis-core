@@ -10,12 +10,10 @@ import {
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import {
   RecordingNotFoundError,
-  RecordingOwnerChangeNotAllowedError,
   UnexpectedRecordingError,
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
-import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
 import { ChangeRecordingOwnerCommand } from './change-recording-owner.command';
 
 /**
@@ -46,11 +44,8 @@ export class ChangeRecordingOwnerUseCase {
       lock: true,
     });
     if (!recording) throw new RecordingNotFoundError(command.recordingId);
-    await this.access.requireWrite(recording);
-    if (recording instanceof WorkspaceRecording) {
-      throw new RecordingOwnerChangeNotAllowedError(recording.id);
-    }
-    if (isOwnedBy(recording, command.owner, userId)) return recording;
+    const movable = await this.access.requireMovable(recording);
+    if (isOwnedBy(movable, command.owner, userId)) return recording;
 
     const moved = recordingOwnedBy(
       command.owner,

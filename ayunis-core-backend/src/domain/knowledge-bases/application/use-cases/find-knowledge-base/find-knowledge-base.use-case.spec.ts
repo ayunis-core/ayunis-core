@@ -8,7 +8,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseReadAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-read-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
@@ -36,7 +36,7 @@ async function setup(knowledgeBase: KnowledgeBase) {
   };
   const readAccess = {
     requireRead: jest.fn(),
-  } as unknown as jest.Mocked<KnowledgeBaseReadAccessService>;
+  } as unknown as jest.Mocked<KnowledgeBaseAccessService>;
   const context = {
     get: jest.fn(getFromUserContext({ userId: USER_ID, orgId: ORG_ID })),
   };
@@ -44,7 +44,7 @@ async function setup(knowledgeBase: KnowledgeBase) {
     providers: [
       FindKnowledgeBaseUseCase,
       { provide: KnowledgeBaseRepository, useValue: repository },
-      { provide: KnowledgeBaseReadAccessService, useValue: readAccess },
+      { provide: KnowledgeBaseAccessService, useValue: readAccess },
       { provide: ContextService, useValue: context },
     ],
   }).compile();

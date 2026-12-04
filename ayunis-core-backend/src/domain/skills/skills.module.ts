@@ -74,7 +74,6 @@ import { McpIntegrationDtoMapper } from 'src/domain/mcp/presenters/http/mappers/
 import { KnowledgeBaseDtoMapper } from 'src/domain/knowledge-bases/presenters/http/mappers/knowledge-base-dto.mapper';
 
 import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
-import { CollectiveSkillAccessService } from 'src/domain/skills/application/services/collective-skill-access.service';
 import { FindActiveCollectiveSkillByNameUseCase } from 'src/domain/skills/application/use-cases/find-active-collective-skill-by-name/find-active-collective-skill-by-name.use-case';
 
 import { SkillSourceCleanupService } from 'src/domain/skills/application/services/skill-source-cleanup.service';
@@ -115,7 +114,6 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     },
     // Services
     SkillAuthorizationService,
-    CollectiveSkillAccessService,
     SkillSourceCleanupService,
     SkillOwnerChangeService,
     ChangeSkillOwnerUseCase,

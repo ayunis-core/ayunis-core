@@ -7,7 +7,7 @@ import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { FindActiveKnowledgeBasesQuery } from './find-active-knowledge-bases.query';
 import { FindActiveKnowledgeBasesUseCase } from './find-active-knowledge-bases.use-case';
-import { CollectiveKnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/collective-knowledge-base-access.service';
+import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111' as UUID;
@@ -27,9 +27,9 @@ async function setup() {
       { provide: KnowledgeBaseRepository, useValue: repository },
       { provide: ContextService, useValue: context },
       {
-        provide: CollectiveKnowledgeBaseAccessService,
+        provide: ListReadableCollectiveOwnersUseCase,
         useValue: {
-          readableOwners: jest
+          execute: jest
             .fn()
             .mockResolvedValue({ orgId: ORG_ID, teamIds: [TEAM_ID] }),
         },

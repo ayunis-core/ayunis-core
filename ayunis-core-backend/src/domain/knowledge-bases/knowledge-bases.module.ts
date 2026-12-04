@@ -9,15 +9,13 @@ import { StorageModule } from 'src/domain/storage/storage.module';
 import { FindAccessibleKnowledgeBaseUseCase } from './application/use-cases/find-accessible-knowledge-base/find-accessible-knowledge-base.use-case';
 import { FindAccessibleKnowledgeBasesByIdsUseCase } from './application/use-cases/find-accessible-knowledge-bases-by-ids/find-accessible-knowledge-bases-by-ids.use-case';
 import { GetAccessibleKnowledgeBaseContextsUseCase } from './application/use-cases/get-accessible-knowledge-base-contexts/get-accessible-knowledge-base-contexts.use-case';
-import { KnowledgeBaseWriteAccessService } from './application/services/knowledge-base-write-access.service';
-import { KnowledgeBaseReadAccessService } from './application/services/knowledge-base-read-access.service';
+import { KnowledgeBaseAccessService } from './application/services/knowledge-base-access.service';
 import { WorkspacesModule } from 'src/domain/workspaces/workspaces.module';
 import { CountKnowledgeBaseDocumentsUseCase } from './application/use-cases/count-knowledge-base-documents/count-knowledge-base-documents.use-case';
 import { KnowledgeBasesUserDeletionRequestedListener } from './application/listeners/user-deletion-requested.listener';
 import { KnowledgeBasesWorkspaceDeletionRequestedListener } from './application/listeners/workspace-deletion-requested.listener';
 import { KnowledgeBasesTeamDeletionRequestedListener } from 'src/domain/knowledge-bases/application/listeners/team-deletion-requested.listener';
 import { KnowledgeBaseProcessingCleanupService } from 'src/domain/knowledge-bases/application/services/knowledge-base-processing-cleanup.service';
-import { CollectiveKnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/collective-knowledge-base-access.service';
 import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
 import { FindKnowledgeBasesByIdsUseCase } from 'src/domain/knowledge-bases/application/use-cases/find-knowledge-bases-by-ids/find-knowledge-bases-by-ids.use-case';
 import { KnowledgeBaseOwnerChangeService } from 'src/domain/knowledge-bases/application/services/knowledge-base-owner-change.service';
@@ -72,13 +70,11 @@ import { KnowledgeBaseDtoMapper } from './presenters/http/mappers/knowledge-base
     FindAccessibleKnowledgeBasesByIdsUseCase,
     GetAccessibleKnowledgeBaseContextsUseCase,
     CountKnowledgeBaseDocumentsUseCase,
-    KnowledgeBaseWriteAccessService,
-    CollectiveKnowledgeBaseAccessService,
+    KnowledgeBaseAccessService,
     FindKnowledgeBasesByIdsUseCase,
     KnowledgeBaseOwnerChangeService,
     ChangeKnowledgeBaseOwnerUseCase,
     PreviewKnowledgeBaseOwnerChangeUseCase,
-    KnowledgeBaseReadAccessService,
     // Use Cases
     CreateKnowledgeBaseUseCase,
     UpdateKnowledgeBaseUseCase,

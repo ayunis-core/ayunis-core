@@ -15,9 +15,8 @@ import {
 } from 'src/domain/skills/domain/collective-skill.entity';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
-import type { Skill } from 'src/domain/skills/domain/skill';
+import type { Skill, TransferableSkill } from 'src/domain/skills/domain/skill';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
-import type { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 
 export interface SkillOwnerChangePlan {
   changed: boolean;
@@ -40,7 +39,7 @@ export class SkillOwnerChangeService {
   ) {}
 
   async plan(
-    skill: Exclude<Skill, WorkspaceSkill>,
+    skill: TransferableSkill,
     owner: SkillTransferOwner,
   ): Promise<SkillOwnerChangePlan> {
     const user = getRequiredUserContext(this.context);

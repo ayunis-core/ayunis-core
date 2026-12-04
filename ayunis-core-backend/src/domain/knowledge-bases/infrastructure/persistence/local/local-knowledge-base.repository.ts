@@ -45,9 +45,11 @@ import {
   buildAccessibleKnowledgeBaseQuery,
   buildActiveKnowledgeBaseQuery,
   buildListKnowledgeBasesQuery,
-  whereCollectiveKnowledgeBaseOwner,
-  type CollectiveOwnerFilter,
 } from './queries/knowledge-base-accessible.db-query';
+import {
+  type CollectiveOwnerFilter,
+  whereCollectiveOwner,
+} from 'src/domain/ownership/infrastructure/persistence/collective-owner.db-query';
 import { AccessibleKnowledgeBasesByIdsRepository } from 'src/domain/knowledge-bases/application/ports/accessible-knowledge-bases-by-ids.repository';
 
 @Injectable()
@@ -279,7 +281,7 @@ export class LocalKnowledgeBaseRepository
       .createQueryBuilder('knowledgeBase')
       .where(
         new Brackets((owner) =>
-          whereCollectiveKnowledgeBaseOwner(owner, owners),
+          whereCollectiveOwner(owner, 'knowledgeBase', owners),
         ),
       )
       .orderBy('knowledgeBase.createdAt', 'DESC')

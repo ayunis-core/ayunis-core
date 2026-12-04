@@ -5,7 +5,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
@@ -39,12 +39,12 @@ async function setup(knowledgeBase: KnowledgeBase) {
   };
   const writeAccess = {
     requireWrite: jest.fn(),
-  } as unknown as jest.Mocked<KnowledgeBaseWriteAccessService>;
+  } as unknown as jest.Mocked<KnowledgeBaseAccessService>;
   const module = await Test.createTestingModule({
     providers: [
       UpdateKnowledgeBaseUseCase,
       { provide: KnowledgeBaseRepository, useValue: repository },
-      { provide: KnowledgeBaseWriteAccessService, useValue: writeAccess },
+      { provide: KnowledgeBaseAccessService, useValue: writeAccess },
     ],
   }).compile();
   return {

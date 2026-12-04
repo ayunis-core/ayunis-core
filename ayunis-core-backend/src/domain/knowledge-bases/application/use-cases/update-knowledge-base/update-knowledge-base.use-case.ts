@@ -6,7 +6,7 @@ import {
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
-import { KnowledgeBaseWriteAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-write-access.service';
+import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { UpdateKnowledgeBaseCommand } from './update-knowledge-base.command';
 
@@ -16,7 +16,7 @@ export class UpdateKnowledgeBaseUseCase {
 
   constructor(
     private readonly repository: KnowledgeBaseRepository,
-    private readonly writeAccess: KnowledgeBaseWriteAccessService,
+    private readonly writeAccess: KnowledgeBaseAccessService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseError)
