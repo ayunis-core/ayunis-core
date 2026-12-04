@@ -25,6 +25,34 @@ const roleReadsThroughUserContext = {
     'Read roles via getUserContext / getRequiredUserContext / getSuperAdminContext / isSuperAdmin from src/common/context/required-context.',
 };
 
+// Pino is an implementation detail of the logging boundary. Application
+// code logs through `Logger` from @nestjs/common, which bootstrap points
+// at the Pino adapter via installNestLogger.
+const pinoImportRestrictions = {
+  paths: [
+    {
+      name: 'nestjs-pino',
+      message:
+        'Use Logger from @nestjs/common. nestjs-pino belongs to src/common/logger.',
+    },
+  ],
+  patterns: [
+    {
+      group: ['pino', 'pino/*', 'pino-http', 'pino-pretty'],
+      message: 'Pino configuration belongs in src/common/logger.',
+    },
+  ],
+};
+
+// Models backs a public inference API and must work without the chat
+// domain (AYC-2304). Chat modules depend on models, never the reverse.
+const chatModuleImportRestriction = {
+  regex:
+    '^(?:src/domain/|(?:\\.\\./)+)(?:messages|threads|sources|recordings)(?:/|$)',
+  message:
+    'The models module must not depend on chat modules. Pass @ayunis/inference types or emit an event the chat module listens to.',
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -152,33 +180,28 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.ts'],
-    // Pino is an implementation detail of the logging boundary. Application
-    // code logs through `Logger` from @nestjs/common, which bootstrap points
-    // at the Pino adapter via installNestLogger.
     ignores: ['src/common/logger/**'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'nestjs-pino',
-              message:
-                'Use Logger from @nestjs/common. nestjs-pino belongs to src/common/logger.',
-            },
-          ],
-          patterns: [
-            {
-              group: ['pino', 'pino/*', 'pino-http', 'pino-pretty'],
-              message: 'Pino configuration belongs in src/common/logger.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', pinoImportRestrictions],
       'no-restricted-syntax': [
         'error',
         loggerMetadataFirst,
         roleReadsThroughUserContext,
+      ],
+    },
+  },
+  {
+    files: ['src/domain/models/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          ...pinoImportRestrictions,
+          patterns: [
+            ...pinoImportRestrictions.patterns,
+            chatModuleImportRestriction,
+          ],
+        },
       ],
     },
   },

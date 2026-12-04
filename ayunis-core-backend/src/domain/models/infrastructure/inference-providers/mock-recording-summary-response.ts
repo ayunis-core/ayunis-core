@@ -1,7 +1,11 @@
 import type { ProviderRequest } from '@ayunis/inference';
-import { RECORDING_SUMMARY_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-summary-prompt';
 
 export const MOCK_RECORDING_TITLE = 'Sitzung des Gemeinderats';
+
+// The first sentence of the recordings module's summary instructions
+// (RECORDING_SUMMARY_INSTRUCTIONS).
+const RECORDING_SUMMARY_INSTRUCTIONS =
+  'You write the minutes of a meeting from its transcript.';
 
 /**
  * A recording summary starts with the title line its instructions ask for,
@@ -12,6 +16,8 @@ export function mockRecordingSummaryText(
   request: ProviderRequest,
   defaultResponseText: string,
 ): string | null {
-  if (request.instructions !== RECORDING_SUMMARY_INSTRUCTIONS) return null;
+  if (!request.instructions.startsWith(RECORDING_SUMMARY_INSTRUCTIONS)) {
+    return null;
+  }
   return `# ${MOCK_RECORDING_TITLE}\n\n${defaultResponseText}`;
 }
