@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository';
 import type { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 import { PlatformConfig } from 'src/iam/platform-config/domain/platform-config.entity';
@@ -30,16 +30,29 @@ export class PlatformConfigRepository extends PlatformConfigRepositoryPort {
     await this.repository.upsert({ key, value }, ['key']);
   }
 
-  async setMany(entries: Map<PlatformConfigKey, string>): Promise<void> {
+  async setMany(entries: Map<PlatformConfigKey, string | null>): Promise<void> {
     if (entries.size === 0) {
       return;
     }
 
-    const rows = Array.from(entries, ([key, value]) => ({ key, value }));
+    const rows: { key: PlatformConfigKey; value: string }[] = [];
+    const removedKeys: PlatformConfigKey[] = [];
+    for (const [key, value] of entries) {
+      if (value === null) {
+        removedKeys.push(key);
+      } else {
+        rows.push({ key, value });
+      }
+    }
 
     await this.dataSource.transaction(async (manager) => {
       const repo = manager.getRepository(PlatformConfigRecord);
-      await repo.upsert(rows, ['key']);
+      if (rows.length > 0) {
+        await repo.upsert(rows, ['key']);
+      }
+      if (removedKeys.length > 0) {
+        await repo.delete({ key: In(removedKeys) });
+      }
     });
   }
 }

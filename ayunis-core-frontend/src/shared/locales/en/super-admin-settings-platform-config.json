@@ -14,6 +14,25 @@
     "hint": "Changing this value only affects future usage records. Historical records retain their original credit values.",
     "notConfigured": "No value has been configured yet. Please set an initial value."
   },
+  "consumptionPrices": {
+    "title": "Prices for transcription and OCR",
+    "description": "EUR prices for processing that is not priced in the model catalog.",
+    "loading": "Loading…",
+    "loadError": "Failed to load the prices.",
+    "fields": {
+      "transcriptionEurPerMinute": "Transcription (EUR per audio minute)",
+      "ocrEurPerPage": "OCR (EUR per page)"
+    },
+    "noPrice": "No price",
+    "hint": "Leave a field empty to not charge for it. 0 records usage at no cost.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "updateSuccess": "Prices updated successfully.",
+    "updateError": "Failed to update the prices.",
+    "validation": {
+      "invalid": "Enter a number of 0 or more, or leave the field empty."
+    }
+  },
   "fairUseLimits": {
     "title": "Fair Use Limits",
     "description": "Per-tier sliding-window quotas applied to chat messages. Each tier has its own bucket so users can send more cheap-tier messages without exhausting expensive-tier capacity.",

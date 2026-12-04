@@ -8135,6 +8135,21 @@ export interface RenameRecordingSpeakerDto {
   name: string | null;
 }
 
+export interface ConsumptionPricesDto {
+  /**
+     * EUR per audio minute of transcription. null means no price: transcription is not charged. 0 is free.
+     * @minimum 0
+     * @nullable
+     */
+  transcriptionEurPerMinute: number | null;
+  /**
+     * EUR per OCR page. null means no price: OCR is not charged. 0 is free.
+     * @minimum 0
+     * @nullable
+     */
+  ocrEurPerPage: number | null;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

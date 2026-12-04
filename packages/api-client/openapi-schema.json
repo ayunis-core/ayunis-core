@@ -17185,6 +17185,64 @@
         "summary": "Name a speaker of a recording's transcript, or clear its name",
         "tags": ["recordings"]
       }
+    },
+    "/super-admin/platform-config/consumption-prices": {
+      "get": {
+        "description": "EUR prices of consumption outside the model catalog. A null price means the consumption is not charged. Super admin only.",
+        "operationId": "SuperAdminPlatformConfigController_getConsumptionPrices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the consumption prices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsumptionPricesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not authenticated or not authorized as super admin"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get the prices of transcription and OCR",
+        "tags": ["Super Admin Platform Config"]
+      },
+      "put": {
+        "description": "Replaces both prices. null clears a price, so that consumption is no longer charged; 0 makes it free. Takes effect immediately. Super admin only.",
+        "operationId": "SuperAdminPlatformConfigController_setConsumptionPrices",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsumptionPricesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successfully updated the consumption prices"
+          },
+          "400": {
+            "description": "Invalid value provided (each price must be null or a non-negative number)"
+          },
+          "401": {
+            "description": "User not authenticated or not authorized as super admin"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Set the prices of transcription and OCR",
+        "tags": ["Super Admin Platform Config"]
+      }
     }
   },
   "info": {
@@ -30598,6 +30656,26 @@
           }
         },
         "required": ["number", "name"]
+      },
+      "ConsumptionPricesDto": {
+        "type": "object",
+        "properties": {
+          "transcriptionEurPerMinute": {
+            "type": "number",
+            "description": "EUR per audio minute of transcription. null means no price: transcription is not charged. 0 is free.",
+            "example": 0.006,
+            "nullable": true,
+            "minimum": 0
+          },
+          "ocrEurPerPage": {
+            "type": "number",
+            "description": "EUR per OCR page. null means no price: OCR is not charged. 0 is free.",
+            "example": 0.001,
+            "nullable": true,
+            "minimum": 0
+          }
+        },
+        "required": ["transcriptionEurPerMinute", "ocrEurPerPage"]
       }
     }
   }
