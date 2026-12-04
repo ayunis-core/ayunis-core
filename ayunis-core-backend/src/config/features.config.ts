@@ -22,8 +22,9 @@ export enum FeatureFlag {
    */
   Connectors = 'connectorsEnabled',
   /**
-   * Off until released: the mirror of council information systems (OParl),
-   * its sync schedule and the super-admin catalog.
+   * Off until released: orgs linking council information systems (OParl)
+   * and searching them in chat. The super-admin catalog and the mirror's
+   * sync are not gated, so mirrors fill before release.
    */
   Oparl = 'oparlEnabled',
   /** Off until the Excel add-in has passed the internal rollout. */

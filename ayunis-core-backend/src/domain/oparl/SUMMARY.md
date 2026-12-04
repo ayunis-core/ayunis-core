@@ -2,7 +2,7 @@
 
 Keeps a complete, current mirror of council information systems (Ratsinformationssysteme, RIS) that expose the [OParl](https://oparl.org) API 1.0/1.1. A super-admin adds a system by its URL; the mirror then holds all of its bodies' data, full history included, as rows of their own, and makes it searchable: the text of its documents and of its papers, meetings and agenda items, in chunks with a German full-text index and vectors (AYC-2059). Orgs that linked a body search and read it in chat (AYC-2061).
 
-Everything here is behind the `oparlEnabled` feature flag (`FEATURE_OPARL_ENABLED`, off by default). With the flag off the HTTP routes answer 404, the sweep's schedule is removed, queued runs end without doing anything, and the mirrored data stays.
+What orgs see is behind the `oparlEnabled` feature flag (`FEATURE_OPARL_ENABLED`, off by default): with the flag off the org admin routes (`/oparl/bodies…`) answer 404 and chats get no council tools (the runs module's `OparlCapability`); links stay. The super-admin catalog, the embedding model setting, the sweep and the sync and document jobs are not gated, so super admins can fill the mirror before the release.
 
 ## Global data — an exception to org scoping
 
@@ -77,11 +77,11 @@ http(s) on public hosts only (`src/common/util/network-address-policy.ts`): ever
 
 ## Queue
 
-`oparl-sync` (BullMQ), worked by `OparlSyncConsumer` in `IngestionConsumersModule` (API or ingestion worker), concurrency `INGESTION_OPARL_CONCURRENCY` (default 3), so a slow or unreachable system does not hold up the others. Document jobs (`oparl-documents`, ID `oparl-documents-<systemId>`, priority 10) share the queue below the runs (which have no priority and so come first) and give their slot back after each slice. One run job per system, ID `oparl-system-<systemId>`: BullMQ adds nothing under an ID it holds, so a system has at most one run queued or running however often the sweep or "Sync now" asks; jobs are removed when they end. The job data holds the run's progress, so a job retried or recovered after a stall resumes where it stood. On shutdown the consumer aborts its runs between pages and moves their jobs back to the queue without spending an attempt (a run of hours must not hold up a deploy). `OparlSyncScheduler` upserts the sweep's job scheduler (`oparl-sync-due-systems`, every 15 minutes) on every boot, or removes it with the flag off. Listed in queue inspection and telemetry.
+`oparl-sync` (BullMQ), worked by `OparlSyncConsumer` in `IngestionConsumersModule` (API or ingestion worker), concurrency `INGESTION_OPARL_CONCURRENCY` (default 3), so a slow or unreachable system does not hold up the others. Document jobs (`oparl-documents`, ID `oparl-documents-<systemId>`, priority 10) share the queue below the runs (which have no priority and so come first) and give their slot back after each slice. One run job per system, ID `oparl-system-<systemId>`: BullMQ adds nothing under an ID it holds, so a system has at most one run queued or running however often the sweep or "Sync now" asks; jobs are removed when they end. The job data holds the run's progress, so a job retried or recovered after a stall resumes where it stood. On shutdown the consumer aborts its runs between pages and moves their jobs back to the queue without spending an attempt (a run of hours must not hold up a deploy). `OparlSyncScheduler` upserts the sweep's job scheduler (`oparl-sync-due-systems`, every 15 minutes) on every boot. Listed in queue inspection and telemetry.
 
 ## HTTP API
 
-Controllers: `SuperAdminOparlSystemsController` and `SuperAdminOparlEmbeddingModelController`, `@SystemRoles(SUPER_ADMIN)` (403 for everyone else); `OparlBodiesController`, `@Roles(ADMIN)` (403 for members), scoped to the admin's own org. All `@RequireFeature(oparlEnabled)` (404 with the flag off).
+Controllers: `SuperAdminOparlSystemsController` and `SuperAdminOparlEmbeddingModelController`, `@SystemRoles(SUPER_ADMIN)` (403 for everyone else); `OparlBodiesController`, `@Roles(ADMIN)` (403 for members), scoped to the admin's own org and `@RequireFeature(oparlEnabled)` (404 with the flag off).
 
 | Method | Path                                  | Description                                                                                                                     |
 | ------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |

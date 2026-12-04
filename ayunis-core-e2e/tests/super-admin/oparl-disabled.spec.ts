@@ -13,7 +13,7 @@ const disabledApiUrl =
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test('with OParl disabled a super admin finds neither its routes nor its page', async ({
+test('with OParl disabled a super admin still manages the OParl catalog', async ({
   page,
 }) => {
   // The session cookie is per host, so it also signs in to the second backend.
@@ -21,13 +21,24 @@ test('with OParl disabled a super admin finds neither its routes nor its page', 
 
   const toggles = await requestFeatureToggles(page.request, disabledApiUrl);
   expect(await toggles.json()).toMatchObject({ oparlEnabled: false });
-  for (const response of await requestOparlSuperAdminRoutes(
-    page.request,
-    disabledApiUrl,
-  ))
-    expect(response.status()).toBe(404);
+  // Answered by the use cases, not by a feature guard.
+  const [systems, add, sync, getModel, setModel] =
+    await requestOparlSuperAdminRoutes(page.request, disabledApiUrl);
+  expect(systems.status()).toBe(200);
+  expect(await systems.json()).toContainEqual(
+    expect.objectContaining({ name: 'Seed RIS' }),
+  );
+  expect(await add.json()).toMatchObject({ code: 'OPARL_HOST_BLOCKED' });
+  expect(await sync.json()).toMatchObject({ code: 'OPARL_SYSTEM_NOT_FOUND' });
+  expect(getModel.status()).toBe(200);
+  expect(await setModel.json()).toMatchObject({
+    code: 'OPARL_EMBEDDING_MODEL_NOT_FOUND',
+  });
 
   await page.goto(`${disabledBaseUrl}/super-admin-settings/oparl`);
-  await expect(page).toHaveURL(/\/super-admin-settings\/orgs/);
-  await expect(page.getByTestId('super-admin-nav-oparl')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/super-admin-settings\/oparl/);
+  await expect(page.getByTestId('super-admin-nav-oparl')).toBeVisible();
+  await expect(
+    page.getByTestId('oparl-system').filter({ hasText: 'Seed RIS' }),
+  ).toBeVisible();
 });
