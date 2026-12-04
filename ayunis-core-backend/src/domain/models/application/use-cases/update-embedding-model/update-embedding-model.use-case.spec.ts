@@ -1,13 +1,10 @@
 import type { UUID } from 'crypto';
-import type { ModuleRef } from '@nestjs/core';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import type { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
 import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
 import type { ClearDefaultsByCatalogModelIdUseCase } from 'src/domain/models/application/use-cases/clear-defaults-by-catalog-model-id/clear-defaults-by-catalog-model-id.use-case';
-import type { HasIndexedSourceInOrgsUseCase } from 'src/domain/sources/application/use-cases/has-indexed-source-in-orgs/has-indexed-source-in-orgs.use-case';
-import type { HasIndexedSourceInOrgsQuery } from 'src/domain/sources/application/use-cases/has-indexed-source-in-orgs/has-indexed-source-in-orgs.query';
-import { HasOparlVectorsOfModelUseCase } from 'src/domain/oparl/application/use-cases/has-oparl-vectors-of-model/has-oparl-vectors-of-model.use-case';
-import type { HasOparlVectorsOfModelQuery } from 'src/domain/oparl/application/use-cases/has-oparl-vectors-of-model/has-oparl-vectors-of-model.query';
+import { EmbeddingModelVectorFieldsChangingEvent } from 'src/domain/models/application/events/embedding-model-vector-fields-changing.event';
 import { EmbeddingModelInUseError } from 'src/domain/models/application/embedding-model-catalog.errors';
 import { ModelAlreadyExistsError } from 'src/domain/models/application/models.errors';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
@@ -20,7 +17,6 @@ import { UpdateEmbeddingModelUseCase } from './update-embedding-model.use-case';
 
 const modelId = '123e4567-e89b-12d3-a456-426614174001' as UUID;
 const permittingOrgId = '123e4567-e89b-12d3-a456-426614174010' as UUID;
-const otherOrgId = '123e4567-e89b-12d3-a456-426614174011' as UUID;
 
 const existingModel = new EmbeddingModel({
   id: modelId,
@@ -54,15 +50,13 @@ describe('UpdateEmbeddingModelUseCase', () => {
   createLoggerMock();
   let modelsRepository: jest.Mocked<ModelsRepository>;
   let useCase: UpdateEmbeddingModelUseCase;
-  let indexedOrgIds: UUID[];
-  let indexedModelIds: UUID[];
-  let oparlModelIds: UUID[];
+  let vectorsInUse: boolean;
+  let announced: EmbeddingModelVectorFieldsChangingEvent[];
   let permittedModelsRepository: jest.Mocked<PermittedModelsRepository>;
 
   beforeEach(() => {
-    indexedOrgIds = [];
-    indexedModelIds = [];
-    oparlModelIds = [];
+    vectorsInUse = false;
+    announced = [];
     modelsRepository = {
       findOneEmbedding: jest.fn().mockResolvedValue(existingModel),
       findOne: jest.fn().mockResolvedValue(undefined),
@@ -77,30 +71,21 @@ describe('UpdateEmbeddingModelUseCase', () => {
         }),
       ]),
     } as unknown as jest.Mocked<PermittedModelsRepository>;
-    const hasIndexedSourceInOrgs = {
-      execute: jest.fn((query: HasIndexedSourceInOrgsQuery) =>
-        Promise.resolve(
-          indexedModelIds.includes(query.embeddingModelId) ||
-            query.orgIds.some((orgId) => indexedOrgIds.includes(orgId)),
-        ),
+    // Stands in for the listeners of the modules that store vectors.
+    const eventEmitter = {
+      emitAsync: jest.fn(
+        (_name: string, event: EmbeddingModelVectorFieldsChangingEvent) => {
+          announced.push(event);
+          if (vectorsInUse) event.reportVectorsInUse();
+          return Promise.resolve([]);
+        },
       ),
-    } as unknown as jest.Mocked<HasIndexedSourceInOrgsUseCase>;
-    const hasOparlVectors = {
-      execute: jest.fn((query: HasOparlVectorsOfModelQuery) =>
-        Promise.resolve(oparlModelIds.includes(query.embeddingModelId)),
-      ),
-    };
-    const moduleRef = {
-      get: jest.fn((token: unknown) =>
-        token === HasOparlVectorsOfModelUseCase ? hasOparlVectors : undefined,
-      ),
-    } as unknown as ModuleRef;
+    } as unknown as EventEmitter2;
     useCase = new UpdateEmbeddingModelUseCase(
       modelsRepository,
       permittedModelsRepository,
       { execute: jest.fn() } as unknown as ClearDefaultsByCatalogModelIdUseCase,
-      hasIndexedSourceInOrgs,
-      moduleRef,
+      eventEmitter,
     );
   });
 
@@ -121,9 +106,9 @@ describe('UpdateEmbeddingModelUseCase', () => {
       ['name', 'dimensions'],
     ],
   ])(
-    'rejects a %s change that would make the vectors of a permitting org stale',
+    'rejects a %s change while stored vectors of the model are in use',
     async (_change, changes, fields) => {
-      indexedOrgIds = [permittingOrgId];
+      vectorsInUse = true;
 
       const error = await useCase
         .execute(commandWith(changes))
@@ -138,8 +123,17 @@ describe('UpdateEmbeddingModelUseCase', () => {
     },
   );
 
-  it('allows a provider change while documents are indexed with the model', async () => {
-    indexedOrgIds = [permittingOrgId];
+  it('asks with the model and the orgs permitting it whether its vectors are in use', async () => {
+    await useCase.execute(commandWith({ name: 'mistral-embed-2' }));
+
+    expect(announced).toEqual([
+      new EmbeddingModelVectorFieldsChangingEvent(modelId, [permittingOrgId]),
+    ]);
+    expect(savedModel().name).toBe('mistral-embed-2');
+  });
+
+  it('allows a provider change while stored vectors of the model are in use', async () => {
+    vectorsInUse = true;
 
     await useCase.execute(commandWith({ provider: ModelProvider.AYUNIS }));
 
@@ -152,8 +146,8 @@ describe('UpdateEmbeddingModelUseCase', () => {
     expect(savedModel().createdAt).toEqual(new Date('2026-01-05T09:00:00Z'));
   });
 
-  it('allows display name, cost and archive edits while documents are indexed with the model', async () => {
-    indexedOrgIds = [permittingOrgId];
+  it('allows display name, cost and archive edits while stored vectors of the model are in use', async () => {
+    vectorsInUse = true;
 
     await useCase.execute(
       commandWith({
@@ -168,49 +162,6 @@ describe('UpdateEmbeddingModelUseCase', () => {
       inputTokenCost: 0.2,
       isArchived: true,
     });
-  });
-
-  it('allows a name change when only orgs not permitting the model have indexed documents', async () => {
-    indexedOrgIds = [otherOrgId];
-
-    await useCase.execute(commandWith({ name: 'mistral-embed-2' }));
-
-    expect(savedModel().name).toBe('mistral-embed-2');
-  });
-
-  it('rejects a dimensions change while documents keep vectors of the model after its last permit was removed', async () => {
-    permittedModelsRepository.findAllByCatalogModelId.mockResolvedValue([]);
-    indexedModelIds = [modelId];
-
-    await expect(
-      useCase.execute(
-        commandWith({ dimensions: EmbeddingDimensions.DIMENSION_1536 }),
-      ),
-    ).rejects.toThrow(EmbeddingModelInUseError);
-    expect(modelsRepository.save).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['name', { name: 'mistral-embed-2' }],
-    ['dimensions', { dimensions: EmbeddingDimensions.DIMENSION_1536 }],
-  ])(
-    'rejects a %s change while OParl chunks hold vectors of the model',
-    async (_change, changes) => {
-      oparlModelIds = [modelId];
-
-      await expect(useCase.execute(commandWith(changes))).rejects.toThrow(
-        EmbeddingModelInUseError,
-      );
-      expect(modelsRepository.save).not.toHaveBeenCalled();
-    },
-  );
-
-  it('allows a name change while OParl chunks hold vectors of other models only', async () => {
-    oparlModelIds = ['123e4567-e89b-12d3-a456-426614174002'];
-
-    await useCase.execute(commandWith({ name: 'mistral-embed-2' }));
-
-    expect(savedModel().name).toBe('mistral-embed-2');
   });
 
   it('rejects taking the name and provider of another catalog model', async () => {

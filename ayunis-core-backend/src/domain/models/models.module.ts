@@ -11,7 +11,7 @@ import { SuperAdminModelModesController } from './presenters/http/super-admin-mo
 import { LocalModelModeEntriesRepositoryModule } from './infrastructure/persistence/local-model-mode-entries/local-model-mode-entries-repository.module';
 import { GetModelModeEntriesUseCase } from './application/use-cases/get-model-mode-entries/get-model-mode-entries.use-case';
 import { ReplaceModelModeEntriesUseCase } from './application/use-cases/replace-model-mode-entries/replace-model-mode-entries.use-case';
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ModelsController } from './presenters/http/models.controller';
 import { ModelsDefaultsController } from './presenters/http/models-defaults.controller';
 import { SuperAdminPermittedModelsController } from './presenters/http/super-admin-permitted-models.controller';
@@ -78,7 +78,6 @@ import { GetPermittedLanguageModelUseCase } from './application/use-cases/get-pe
 import { GetPermittedEmbeddingModelUseCase } from './application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.use-case';
 import { GetPermittedImageGenerationModelUseCase } from './application/use-cases/get-permitted-image-generation-model/get-permitted-image-generation-model.use-case';
 import { UsersModule } from 'src/iam/users/users.module';
-import { SourcesModule } from 'src/domain/sources/sources.module';
 import { IsEmbeddingModelEnabledUseCase } from './application/use-cases/is-embedding-model-enabled/is-embedding-model-enabled.use-case';
 import { ConfigService } from '@nestjs/config';
 import { ImageGenerationHandlerRegistry } from './application/registry/image-generation-handler.registry';
@@ -118,7 +117,6 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     UsersModule,
     TeamsModule,
     StorageModule,
-    forwardRef(() => SourcesModule), // Sources → Retrievers → FileRetrievers → Models (circular)
   ],
   controllers: [
     ModelsController,

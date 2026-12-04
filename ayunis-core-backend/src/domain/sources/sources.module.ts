@@ -12,8 +12,9 @@ import { SourceReindexModule } from './infrastructure/queue/source-reindex.modul
 import { FlagStaleSourcesUseCase } from './application/use-cases/flag-stale-sources/flag-stale-sources.use-case';
 import { SweepStaleReindexingUseCase } from './application/use-cases/sweep-stale-reindexing/sweep-stale-reindexing.use-case';
 import { EmbeddingModelPermittedListener } from './application/listeners/embedding-model-permitted.listener';
+import { EmbeddingModelVectorFieldsChangingListener } from './application/listeners/embedding-model-vector-fields-changing.listener';
 import { StaleReindexingSweepTask } from './infrastructure/tasks/stale-reindexing-sweep.task';
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import sourceUploadConfig from 'src/config/source-upload.config';
 import transcriptionConfig from 'src/config/transcription.config';
@@ -120,7 +121,7 @@ const SOURCE_UPLOAD_USE_CASES = [
     SpreadsheetParsingModule,
     OrgsModule,
     EmbeddingsModule,
-    forwardRef(() => ModelsModule), // Models → Sources → Models (circular)
+    ModelsModule,
   ],
   controllers: [SourceUploadsController],
   providers: [
@@ -143,6 +144,7 @@ const SOURCE_UPLOAD_USE_CASES = [
     FlagStaleSourcesUseCase,
     SweepStaleReindexingUseCase,
     EmbeddingModelPermittedListener,
+    EmbeddingModelVectorFieldsChangingListener,
     StaleReindexingSweepTask,
     ...SOURCE_UPLOAD_USE_CASES,
     GetTextSourceByIdUseCase,
@@ -214,7 +216,6 @@ const SOURCE_UPLOAD_USE_CASES = [
     StartDataSourceProcessingUseCase,
     EnqueueDataSourceProcessingUseCase,
     FindUnreferencedSourceIdsUseCase,
-    HasIndexedSourceInOrgsUseCase,
     DeleteUnreferencedSourcesUseCase,
     CreateProcessingUrlSourceUseCase,
     EnqueueUrlCrawlUseCase,

@@ -1,6 +1,4 @@
 import 'reflect-metadata';
-// ModelsModule first: the Models ↔ Sources import cycle resolves only in this order.
-import 'src/domain/models/models.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { IngestionWorkerModule } from 'src/app/ingestion-worker.module';
 import { StaleProcessingCleanupTask } from 'src/domain/sources/infrastructure/tasks/stale-processing-cleanup.task';

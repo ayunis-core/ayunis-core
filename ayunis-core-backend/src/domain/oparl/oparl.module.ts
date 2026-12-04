@@ -28,6 +28,7 @@ import { FindLinkedOparlBodiesUseCase } from './application/use-cases/find-linke
 import { GetOparlObjectUseCase } from './application/use-cases/get-oparl-object/get-oparl-object.use-case';
 import { GetOparlEmbeddingModelUseCase } from './application/use-cases/get-oparl-embedding-model/get-oparl-embedding-model.use-case';
 import { HasOparlVectorsOfModelUseCase } from './application/use-cases/has-oparl-vectors-of-model/has-oparl-vectors-of-model.use-case';
+import { OparlEmbeddingModelVectorFieldsChangingListener } from './application/listeners/embedding-model-vector-fields-changing.listener';
 import { LinkOparlBodiesUseCase } from './application/use-cases/link-oparl-bodies/link-oparl-bodies.use-case';
 import { ListOparlCatalogBodiesUseCase } from './application/use-cases/list-oparl-catalog-bodies/list-oparl-catalog-bodies.use-case';
 import { ListOparlObjectsUseCase } from './application/use-cases/list-oparl-objects/list-oparl-objects.use-case';
@@ -119,6 +120,7 @@ import { SuperAdminOparlSystemsController } from './presenters/http/super-admin-
     GetOparlEmbeddingModelUseCase,
     SetOparlEmbeddingModelUseCase,
     HasOparlVectorsOfModelUseCase,
+    OparlEmbeddingModelVectorFieldsChangingListener,
     ListOparlCatalogBodiesUseCase,
     LinkOparlBodiesUseCase,
     UnlinkOparlBodyUseCase,
@@ -132,7 +134,6 @@ import { SuperAdminOparlSystemsController } from './presenters/http/super-admin-
     RunOparlSyncUseCase,
     SyncDueOparlSystemsUseCase,
     ProcessOparlDocumentsUseCase,
-    HasOparlVectorsOfModelUseCase,
     FindLinkedOparlBodiesUseCase,
     SearchOparlUseCase,
     GetOparlObjectUseCase,
