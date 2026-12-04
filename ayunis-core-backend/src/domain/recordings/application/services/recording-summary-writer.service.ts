@@ -13,6 +13,7 @@ import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings
 import {
   RECORDING_SUMMARY_INSTRUCTIONS,
   recordingSummaryInput,
+  splitRecordingSummaryTitle,
 } from 'src/domain/recordings/application/models/recording-summary-prompt';
 import type { GeneratedRecordingSummary } from 'src/domain/recordings/application/ports/recording-summary.repository';
 import {
@@ -68,7 +69,8 @@ export class RecordingSummaryWriter {
     const turns = await this.transcriptTurns(recording, audioSourceId);
     const lines = turns.map(formatTurn);
     const billed = { userId: billedUserId, orgId: recording.orgId };
-    const transcriptInput = recordingSummaryInput(recording.name, lines);
+    const recordingName = recording.namePending ? null : recording.name;
+    const transcriptInput = recordingSummaryInput(recordingName, lines);
     this.ensureFits(model, transcriptInput);
     const suggested = await this.suggester.suggest(
       model,
@@ -79,7 +81,7 @@ export class RecordingSummaryWriter {
     // Whether the transcript is too long is decided before the paid
     // suggestion call: a summary input the named speakers would push beyond
     // the context window is written without them instead of being refused.
-    const named = recordingSummaryInput(recording.name, lines, suggested);
+    const named = recordingSummaryInput(recordingName, lines, suggested);
     const suggestedSpeakers = this.fits(model, named) ? suggested : [];
     const input = suggestedSpeakers.length > 0 ? named : transcriptInput;
     const transcriptTokens = this.inputTokens(input);
@@ -99,7 +101,7 @@ export class RecordingSummaryWriter {
     }
     return {
       summary: {
-        content: this.summaryOf(response),
+        ...this.summaryOf(response),
         modelId: model.id,
         modelName: model.displayName,
         generatedAt: new Date(),
@@ -154,11 +156,16 @@ export class RecordingSummaryWriter {
     );
   }
 
-  private summaryOf(response: InferenceResponse): string {
-    const summary = replyTextOf(response);
+  private summaryOf(response: InferenceResponse): {
+    content: string;
+    title: string | null;
+  } {
+    const { title, summary } = splitRecordingSummaryTitle(
+      replyTextOf(response),
+    );
     if (!summary) {
       throw new RecordingSummaryGenerationFailedError('empty response');
     }
-    return summary;
+    return { content: summary, title };
   }
 }

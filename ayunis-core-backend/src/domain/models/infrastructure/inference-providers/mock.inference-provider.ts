@@ -16,6 +16,7 @@ import { mockMcpToolResponse } from './mock-mcp-tool-response';
 import { mockOutlookToolResponse } from './mock-outlook-tool-response';
 import { mockExcelToolResponse } from './mock-excel-tool-response';
 import { mockSlowResponse } from './mock-slow-response';
+import { mockRecordingSummaryText } from './mock-recording-summary-response';
 import { mockMemoryResponse } from './mock-memory-response';
 import { mockPastChatsResponse } from './mock-past-chats-response';
 import { mockMarketplaceSearchResponse } from './mock-marketplace-search-response';
@@ -47,7 +48,7 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * list or turn listing, a recording's speaker name suggestion (recognized by
  * its instructions),
  * memory writes and reports, past-chat tool calls and reports, a
- * marketplace search);
+ * marketplace search); a recording summary starts with a title line;
  * a routine task's trigger ends the routine run, optionally after sending
  * a notification.
  *
@@ -100,7 +101,10 @@ export class MockInferenceProviderFactory extends InferenceProviderFactory {
         }
         return mockSlowResponse(
           lastUserText,
-          providerTextResponse(buildResponseText(lastUserText, model)),
+          providerTextResponse(
+            mockRecordingSummaryText(request, defaultResponseText) ??
+              buildResponseText(lastUserText, model),
+          ),
         );
       },
     };

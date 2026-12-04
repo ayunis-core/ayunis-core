@@ -99,21 +99,31 @@ export class GenerateRecordingSummaryUseCase {
     return saved ? written.summary.content : null;
   }
 
-  // The suggestions are stored only with the text, which a later attempt or
-  // run never generates again, so names are suggested once per recording.
-  // A name a person set meanwhile is kept.
+  // The suggestions and the title are stored only with the text, which a
+  // later attempt or run never generates again, so names are suggested once
+  // per recording. A name a person set meanwhile is kept. The title names the
+  // recording only while its name is pending: a rename, which ends the
+  // pending state, wins whenever it happens. The recording is locked before
+  // its summary, in the order a deletion takes them, so the two cannot
+  // deadlock.
   @Transactional()
   private async store(
     recordingId: UUID,
     runId: UUID,
     { summary, suggestedSpeakers }: WrittenRecordingSummary,
   ): Promise<boolean> {
+    if (summary.title) {
+      await this.recordings.findById(recordingId, { lock: true });
+    }
     const saved = await this.summaries.saveContent(recordingId, runId, summary);
     if (!saved) return false;
     await this.speakerNames.suggestNames(
       recordingId,
       new Map(suggestedSpeakers.map(({ label, name }) => [label, name])),
     );
+    if (summary.title) {
+      await this.recordings.replacePendingName(recordingId, summary.title);
+    }
     return true;
   }
 }
