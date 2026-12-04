@@ -37,6 +37,7 @@ import {
   SOURCE_UPLOAD_SESSION_TTL_MS,
 } from 'src/domain/sources/domain/upload/source-upload.constants';
 import { AssertOrgActiveUseCase } from 'src/iam/orgs/application/use-cases/assert-org-active/assert-org-active.use-case';
+import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { CreateSourceUploadSessionCommand } from './create-source-upload-session.command';
 
 export interface CreatedSourceUpload {
@@ -46,9 +47,9 @@ export interface CreatedSourceUpload {
 
 /**
  * Reserves a server-chosen storage key for one file after the cheap checks
- * (type, size, organisation state, embedding model) so a doomed upload is
- * rejected before any bytes move. The caller has already authorised the
- * target and checked its source capacity; a usage limit goes in `admit`.
+ * (type, size, organisation state, embedding model, credits) so a doomed
+ * upload is rejected before any bytes move. The caller has already authorised
+ * the target and checked its source capacity; a usage limit goes in `admit`.
  */
 @Injectable()
 export class CreateSourceUploadSessionUseCase {
@@ -58,6 +59,7 @@ export class CreateSourceUploadSessionUseCase {
     private readonly sessions: SourceUploadSessionRepository,
     private readonly assertOrgActive: AssertOrgActiveUseCase,
     private readonly embeddingReadiness: EmbeddingReadinessService,
+    private readonly admission: InferenceAdmissionGuard,
     private readonly contextService: ContextService,
     @Inject(transcriptionConfig.KEY)
     private readonly transcription: ConfigType<typeof transcriptionConfig>,
@@ -93,6 +95,8 @@ export class CreateSourceUploadSessionUseCase {
       await this.embeddingReadiness.assertOrgCanEmbed(orgId);
     }
 
+    // Before `admit`, so a refused recording is not charged to fair use.
+    await this.admission.ensureCreditsAvailable({ orgId, userId });
     await command.admit?.();
     await this.sessions.save(session);
     recordSourceUploadOutcome('created', session);

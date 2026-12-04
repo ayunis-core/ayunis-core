@@ -156,7 +156,10 @@
     "noEmbeddingModelError": "No embedding model is enabled. Please ask your administrator to enable one before uploading files.",
     "embeddingModelUnavailableError": "The enabled embedding model can't be used. Please ask your administrator to check its configuration.",
     "uploading": "Uploading… {{percent}}%",
-    "uploadInterruptedError": "The upload was interrupted. Please try again."
+    "uploadInterruptedError": "The upload was interrupted. Please try again.",
+    "creditBudgetExceededError": "Your organization's credits for this month are used up. Please contact your administrator.",
+    "userCreditLimitExceededError": "You have reached your monthly credit limit. Please contact your administrator.",
+    "teamCreditLimitExceededError": "Your team has reached its monthly credit limit. Please contact your administrator."
   },
   "common": {
     "pagination": {

@@ -9,6 +9,8 @@ import {
   UnsupportedFileTypeError,
 } from 'src/domain/sources/application/sources.errors';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { PermittedEmbeddingModelNotFoundForOrgError } from 'src/domain/models/application/models.errors';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
 import { SOURCE_UPLOAD_MULTIPART_THRESHOLD_BYTES } from 'src/domain/sources/domain/upload/source-upload.constants';
@@ -17,6 +19,7 @@ import {
   createOwnerContext,
   UPLOAD_ORG_ID,
   UPLOAD_TARGET_ID,
+  UPLOAD_USER_ID,
 } from 'src/domain/sources/application/testing/source-upload.fixtures';
 
 jest.mock('@appsignal/nodejs', () => ({
@@ -29,12 +32,16 @@ describe('CreateSourceUploadSessionUseCase', () => {
   const embeddingReadiness = {
     assertOrgCanEmbed: jest.fn().mockResolvedValue(undefined),
   };
+  const admission = {
+    ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
+  };
   const AUDIO_MAX = 200 * 1024 * 1024;
   const PDF_MAX = 100 * 1024 * 1024;
   const useCase = new CreateSourceUploadSessionUseCase(
     sessions,
     assertOrgActive as never,
     embeddingReadiness as never,
+    admission as never,
     createOwnerContext() as unknown as ContextService,
     { maxUploadBytes: AUDIO_MAX } as ConfigType<typeof transcriptionConfig>,
     { pdfMaxBytes: PDF_MAX },
@@ -295,5 +302,53 @@ describe('CreateSourceUploadSessionUseCase', () => {
     ).rejects.toBeInstanceOf(EmptyFileDataError);
 
     expect(countedTags()).toEqual([]);
+  });
+
+  it.each(Object.values(SourceUploadTargetType))(
+    'refuses a %s upload while the credits are exhausted, without charging the fair-use quota',
+    async (targetType) => {
+      const refusal = new CreditBudgetExceededError({
+        orgId: UPLOAD_ORG_ID,
+        creditsUsed: 1000,
+        monthlyCredits: 1000,
+      });
+      admission.ensureCreditsAvailable.mockRejectedValueOnce(refusal);
+      const admit = jest.fn().mockResolvedValue(undefined);
+      const audio = targetType === SourceUploadTargetType.RECORDING;
+
+      await expect(
+        useCase.execute(
+          command({
+            targetType,
+            ...(audio
+              ? { fileName: 'sitzung.mp3', mimeType: 'audio/mpeg' }
+              : {}),
+            admit,
+          }),
+        ),
+      ).rejects.toBe(refusal);
+      expect(admit).not.toHaveBeenCalled();
+      expect(sessions.save).not.toHaveBeenCalled();
+    },
+  );
+
+  it('checks the credits of the uploading user, so their exhausted limit refuses the upload', async () => {
+    admission.ensureCreditsAvailable.mockImplementationOnce(
+      ({ userId }: { userId: string }) =>
+        userId === UPLOAD_USER_ID
+          ? Promise.reject(
+              new UserCreditLimitExceededError({
+                userId: UPLOAD_USER_ID,
+                creditsUsed: 50,
+                limit: 50,
+              }),
+            )
+          : Promise.resolve(),
+    );
+
+    await expect(useCase.execute(command())).rejects.toBeInstanceOf(
+      UserCreditLimitExceededError,
+    );
+    expect(sessions.save).not.toHaveBeenCalled();
   });
 });

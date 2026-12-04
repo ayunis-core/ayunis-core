@@ -52,7 +52,15 @@ export class InferenceAdmissionGuard {
     model: LanguageModel,
   ): Promise<void> {
     if (!model.consumesCredits) return;
+    await this.ensureCreditsAvailable(principal);
+  }
 
+  /**
+   * Refuses work that will incur paid calls later, such as an upload whose
+   * processing is billed, once the organization's budget or the principal's
+   * credit limit is exhausted.
+   */
+  async ensureCreditsAvailable(principal: InferencePrincipal): Promise<void> {
     const { monetaryLimitsApply } =
       await this.creditBudgetGuardService.ensureBudgetAvailable(
         principal.orgId,
