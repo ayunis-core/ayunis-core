@@ -16,9 +16,10 @@ hold whatever an org admin grants them.
   Installing a Marketplace skill needs only `install_marketplace_skills`, not
   `manage_skills`; installing a Marketplace routine needs both
   `manage_routines` (route guard) and `install_marketplace_routines` (checked
-  by the routines module's install use case). Sharing
-  is split by audience: `*_with_teams` covers teams the member belongs to,
-  `*_with_org` the whole organisation (the `SplitSharePermissionsByScope`
+  by the routines module's install use case). The `share_*` permissions (named
+  after the removed sharing feature) decide who may create and manage
+  team-owned (`*_with_teams`, for teams the member belongs to) and org-owned
+  (`*_with_org`) skills and knowledge bases (the `SplitSharePermissionsByScope`
   migration granted both wherever the former `share_*` permission was held).
   `manage_workspace` and `manage_workspace_members` are workspace-scoped:
   they are read for the role a member holds inside a workspace, never for
@@ -57,8 +58,8 @@ permissions, used for reads a holder of either permission needs (e.g. the team
 reads, reachable with `MANAGE_TEAMS` or `ASSIGN_USERS_TO_TEAMS`).
 When the required permission depends on request data, the route declares the
 any-of set and the use case checks the exact one with `HasPermissionUseCase`
-(e.g. the shares module's `SharePermissionService`, which picks the
-team or org share permission from the share's scope).
+(e.g. the teams module's `GetCollectiveOwnerAccessUseCase`, which picks the
+team or org permission from the resource's owner).
 
 ## Seeding
 

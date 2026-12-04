@@ -83,7 +83,6 @@ import type {
   CreateInviteDto,
   CreateInviteResponseDto,
   CreateKnowledgeBaseDto,
-  CreateKnowledgeBaseShareDto,
   CreateLanguageModelRequestDto,
   CreateLetterheadDto,
   CreateOrgRequestDto,
@@ -92,7 +91,6 @@ import type {
   CreateRecordingDto,
   CreateRoutineDto,
   CreateSkillDto,
-  CreateSkillShareDto,
   CreateSkillTemplateDto,
   CreateSourceUploadDto,
   CreateSubscriptionRequestDto,
@@ -275,8 +273,6 @@ import type {
   SetUserConfigDto,
   SetUserDefaultModelDto,
   SharePointLocationResolutionResponseDto,
-  ShareResponseDto,
-  SharesControllerGetSharesParams,
   SignSourceUploadRequestDto,
   SignedUploadUrlResponseDto,
   SkillListResponseDto,
@@ -13711,302 +13707,6 @@ export function useKnowledgeBaseOwnerControllerPreviewOwnerChange<TData = Awaite
 
 
 
-
-/**
- * @summary Create a share for a skill
- */
-export const sharesControllerCreateSkillShare = (
-    createSkillShareDto: CreateSkillShareDto,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<ShareResponseDto>(
-      {url: `/shares/skills`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createSkillShareDto, signal
-    },
-      );
-    }
-
-
-
-
-export const getSharesControllerCreateSkillShareMutationKey = () => ['sharesControllerCreateSkillShare'] as const;
-
-export const getSharesControllerCreateSkillShareMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sharesControllerCreateSkillShare>>, TError,SharesControllerCreateSkillShareMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof sharesControllerCreateSkillShare>>, TError,SharesControllerCreateSkillShareMutationVariables, TContext> => {
-
-const mutationKey = getSharesControllerCreateSkillShareMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sharesControllerCreateSkillShare>>, SharesControllerCreateSkillShareMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  sharesControllerCreateSkillShare(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SharesControllerCreateSkillShareMutationResult = NonNullable<Awaited<ReturnType<typeof sharesControllerCreateSkillShare>>>
-    export type SharesControllerCreateSkillShareMutationBody = CreateSkillShareDto
-    export type SharesControllerCreateSkillShareMutationError = void
-    export type SharesControllerCreateSkillShareMutationVariables = {data: CreateSkillShareDto}
-
-    /**
- * @summary Create a share for a skill
- */
-export const useSharesControllerCreateSkillShare = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sharesControllerCreateSkillShare>>, TError,SharesControllerCreateSkillShareMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sharesControllerCreateSkillShare>>,
-        TError,
-        SharesControllerCreateSkillShareMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSharesControllerCreateSkillShareMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Create a share for a knowledge base
- */
-export const sharesControllerCreateKnowledgeBaseShare = (
-    createKnowledgeBaseShareDto: CreateKnowledgeBaseShareDto,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<ShareResponseDto>(
-      {url: `/shares/knowledge-bases`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createKnowledgeBaseShareDto, signal
-    },
-      );
-    }
-
-
-
-
-export const getSharesControllerCreateKnowledgeBaseShareMutationKey = () => ['sharesControllerCreateKnowledgeBaseShare'] as const;
-
-export const getSharesControllerCreateKnowledgeBaseShareMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sharesControllerCreateKnowledgeBaseShare>>, TError,SharesControllerCreateKnowledgeBaseShareMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof sharesControllerCreateKnowledgeBaseShare>>, TError,SharesControllerCreateKnowledgeBaseShareMutationVariables, TContext> => {
-
-const mutationKey = getSharesControllerCreateKnowledgeBaseShareMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sharesControllerCreateKnowledgeBaseShare>>, SharesControllerCreateKnowledgeBaseShareMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  sharesControllerCreateKnowledgeBaseShare(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SharesControllerCreateKnowledgeBaseShareMutationResult = NonNullable<Awaited<ReturnType<typeof sharesControllerCreateKnowledgeBaseShare>>>
-    export type SharesControllerCreateKnowledgeBaseShareMutationBody = CreateKnowledgeBaseShareDto
-    export type SharesControllerCreateKnowledgeBaseShareMutationError = void
-    export type SharesControllerCreateKnowledgeBaseShareMutationVariables = {data: CreateKnowledgeBaseShareDto}
-
-    /**
- * @summary Create a share for a knowledge base
- */
-export const useSharesControllerCreateKnowledgeBaseShare = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sharesControllerCreateKnowledgeBaseShare>>, TError,SharesControllerCreateKnowledgeBaseShareMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sharesControllerCreateKnowledgeBaseShare>>,
-        TError,
-        SharesControllerCreateKnowledgeBaseShareMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSharesControllerCreateKnowledgeBaseShareMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Get shares for an entity
- */
-export const sharesControllerGetShares = (
-    params: SharesControllerGetSharesParams,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<ShareResponseDto[]>(
-      {url: `/shares`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getSharesControllerGetSharesQueryKey = (params?: SharesControllerGetSharesParams,) => {
-    return [
-    `/shares`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getSharesControllerGetSharesQueryOptions = <TData = Awaited<ReturnType<typeof sharesControllerGetShares>>, TError = void>(params: SharesControllerGetSharesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharesControllerGetShares>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSharesControllerGetSharesQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof sharesControllerGetShares>>> = ({ signal }) => sharesControllerGetShares(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sharesControllerGetShares>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SharesControllerGetSharesQueryResult = NonNullable<Awaited<ReturnType<typeof sharesControllerGetShares>>>
-export type SharesControllerGetSharesQueryError = void
-
-
-export function useSharesControllerGetShares<TData = Awaited<ReturnType<typeof sharesControllerGetShares>>, TError = void>(
- params: SharesControllerGetSharesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharesControllerGetShares>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sharesControllerGetShares>>,
-          TError,
-          Awaited<ReturnType<typeof sharesControllerGetShares>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSharesControllerGetShares<TData = Awaited<ReturnType<typeof sharesControllerGetShares>>, TError = void>(
- params: SharesControllerGetSharesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharesControllerGetShares>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sharesControllerGetShares>>,
-          TError,
-          Awaited<ReturnType<typeof sharesControllerGetShares>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSharesControllerGetShares<TData = Awaited<ReturnType<typeof sharesControllerGetShares>>, TError = void>(
- params: SharesControllerGetSharesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharesControllerGetShares>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get shares for an entity
- */
-
-export function useSharesControllerGetShares<TData = Awaited<ReturnType<typeof sharesControllerGetShares>>, TError = void>(
- params: SharesControllerGetSharesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sharesControllerGetShares>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSharesControllerGetSharesQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Delete a share
- */
-export const sharesControllerDeleteShare = (
-    id: string,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<void>(
-      {url: `/shares/${id}`, method: 'DELETE', signal
-    },
-      );
-    }
-
-
-
-
-export const getSharesControllerDeleteShareMutationKey = () => ['sharesControllerDeleteShare'] as const;
-
-export const getSharesControllerDeleteShareMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sharesControllerDeleteShare>>, TError,SharesControllerDeleteShareMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof sharesControllerDeleteShare>>, TError,SharesControllerDeleteShareMutationVariables, TContext> => {
-
-const mutationKey = getSharesControllerDeleteShareMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sharesControllerDeleteShare>>, SharesControllerDeleteShareMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  sharesControllerDeleteShare(id,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SharesControllerDeleteShareMutationResult = NonNullable<Awaited<ReturnType<typeof sharesControllerDeleteShare>>>
-
-    export type SharesControllerDeleteShareMutationError = void
-    export type SharesControllerDeleteShareMutationVariables = {id: string}
-
-    /**
- * @summary Delete a share
- */
-export const useSharesControllerDeleteShare = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sharesControllerDeleteShare>>, TError,SharesControllerDeleteShareMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sharesControllerDeleteShare>>,
-        TError,
-        SharesControllerDeleteShareMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSharesControllerDeleteShareMutationOptions(options), queryClient);
-    }
 
 /**
  * @summary Install a skill from the marketplace
@@ -35524,7 +35224,7 @@ export const useLogoutControllerLogout = <TError = unknown,
     }
 
 /**
- * Only the ones the user can still access; a knowledge base whose share was revoked is left out, and is back once it is shared again.
+ * Only the ones the user can still access; a knowledge base that is no longer personal is left out, and is back once it is personal again.
  * @summary List a routine's knowledge bases
  */
 export const routineKnowledgeBasesControllerList = (
@@ -35618,7 +35318,7 @@ export function useRoutineKnowledgeBasesControllerList<TData = Awaited<ReturnTyp
 
 
 /**
- * A personal knowledge base the user owns or that is shared with them. Adding one the routine already has changes nothing.
+ * A personal knowledge base the user owns. Adding one the routine already has changes nothing.
  * @summary Add a knowledge base to a routine
  */
 export const routineKnowledgeBasesControllerAdd = (

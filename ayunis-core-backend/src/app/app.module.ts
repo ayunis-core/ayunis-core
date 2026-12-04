@@ -33,7 +33,6 @@ import { SourcesModule } from 'src/domain/sources/sources.module';
 // when ModelsModule is the first of the two to be evaluated.
 import { IngestionConsumersModule } from './ingestion-consumers.module';
 import { StorageModule } from 'src/domain/storage/storage.module';
-import { SharesModule } from 'src/domain/shares/shares.module';
 import { McpModule } from 'src/domain/mcp/mcp.module';
 import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 import { UsageModule } from 'src/domain/usage/usage.module';
@@ -100,7 +99,6 @@ import { featuresConfig } from 'src/config/features.config';
     RetrieverModule,
     SourcesModule,
     StorageModule,
-    SharesModule,
     McpModule,
     MarketplaceModule,
     UsageModule,

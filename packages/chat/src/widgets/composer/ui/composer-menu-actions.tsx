@@ -1,4 +1,3 @@
-import { Badge } from '@ayunis/ui/components/badge';
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -24,7 +23,7 @@ export function KnowledgeBasesMenuAction({
   onSelect,
   onCreate,
 }: Readonly<{
-  items: readonly { id: string; name: string; isShared?: boolean }[];
+  items: readonly { id: string; name: string }[];
   status: ComposerMenuStatus;
   attachedIds: readonly string[];
   onSelect: (item: { id: string; name: string }) => void;
@@ -54,11 +53,6 @@ export function KnowledgeBasesMenuAction({
         available.map((item) => (
           <DropdownMenuItem key={item.id} onClick={() => onSelect(item)}>
             {item.name}
-            {item.isShared && (
-              <Badge variant="secondary" className="ml-2 text-xs">
-                {t('chatInput.shared')}
-              </Badge>
-            )}
           </DropdownMenuItem>
         ))}
       <DropdownMenuItem onClick={onCreate}>

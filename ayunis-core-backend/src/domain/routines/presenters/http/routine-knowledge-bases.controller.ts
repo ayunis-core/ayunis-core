@@ -62,7 +62,7 @@ export class RoutineKnowledgeBasesController {
   @ApiOperation({
     summary: "List a routine's knowledge bases",
     description:
-      'Only the ones the user can still access; a knowledge base whose share was revoked is left out, and is back once it is shared again.',
+      'Only the ones the user can still access; a knowledge base that is no longer personal is left out, and is back once it is personal again.',
   })
   @ApiParam(ROUTINE_ID_PARAM)
   @ApiResponse({ status: 200, type: [KnowledgeBaseResponseDto] })
@@ -74,13 +74,11 @@ export class RoutineKnowledgeBasesController {
     const contexts = await this.listRoutineKnowledgeBasesUseCase.execute(
       new ListRoutineKnowledgeBasesQuery(routineId),
     );
-    return contexts.map(
-      ({ knowledgeBase, isActive, isShared, documentCount }) =>
-        this.knowledgeBaseDtoMapper.toDto(knowledgeBase, {
-          isActive,
-          isShared,
-          documentCount,
-        }),
+    return contexts.map(({ knowledgeBase, isActive, documentCount }) =>
+      this.knowledgeBaseDtoMapper.toDto(knowledgeBase, {
+        isActive,
+        documentCount,
+      }),
     );
   }
 
@@ -89,7 +87,7 @@ export class RoutineKnowledgeBasesController {
   @ApiOperation({
     summary: 'Add a knowledge base to a routine',
     description:
-      'A personal knowledge base the user owns or that is shared with them. Adding one the routine already has changes nothing.',
+      'A personal knowledge base the user owns. Adding one the routine already has changes nothing.',
   })
   @ApiParam(ROUTINE_ID_PARAM)
   @ApiParam(KNOWLEDGE_BASE_ID_PARAM)

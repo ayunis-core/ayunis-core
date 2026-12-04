@@ -63,7 +63,7 @@ export interface ChatSelectedSkill {
 }
 
 export interface ChatPinnedSkill extends ChatSelectedSkill {
-  /** Absent for a personal or shared skill. */
+  /** Absent for a personal skill. */
   readonly workspaceId?: string;
 }
 
@@ -88,9 +88,7 @@ export interface ChatResourceSummary {
   readonly name: string;
 }
 
-export interface ChatKnowledgeBaseItem extends ChatResourceSummary {
-  readonly isShared?: boolean;
-}
+export type ChatKnowledgeBaseItem = ChatResourceSummary;
 
 export interface ChatIntegrationSummary extends ChatResourceSummary {
   readonly logoUrl?: string | null;

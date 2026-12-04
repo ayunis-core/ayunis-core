@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { APIRequestContext, BrowserContext } from "@playwright/test";
 import { login } from "../../src/clients/api/auth.client";
+import { dismissWelcomeVideo } from "../../src/clients/api/onboarding.client";
 import { generatedApi } from "../../src/clients/api/generated-api";
 import { permitEmbeddingModel } from "../../src/clients/api/models.client";
 import {
@@ -14,10 +15,6 @@ import {
   requestRoutineLinks,
   runRoutineNow,
 } from "../../src/clients/api/routines.client";
-import {
-  requestKnowledgeBaseShare,
-  requestShareDeletion,
-} from "../../src/clients/api/shares.client";
 import { getThread } from "../../src/clients/api/threads.client";
 import { createApiContext } from "../../src/factories/api-context.factory";
 import { createOrg } from "../../src/factories/org.factory";
@@ -48,7 +45,7 @@ const knowledgeBaseIds = async (api: APIRequestContext, routineId: string) =>
   (await listRoutineKnowledgeBases(api, routineId)).map(({ id }) => id);
 
 // Permits an embedding model, so it runs in its own organization.
-test("a routine can use another user's knowledge base only while it is shared with its owner", async ({
+test("a routine uses only its owner's personal knowledge bases, and only while they are personal", async ({
   browser,
   mail,
 }) => {
@@ -58,9 +55,10 @@ test("a routine can use another user's knowledge base only while it is shared wi
     `routine-kb-${key}`,
     test.info().outputPath("routine-kb-org.json"),
   );
-  // The knowledge base's owner; the routine's owner is the member.
+  // The routine's owner; the admin can move knowledge bases to the organization.
   const ownerApi = await createApiContext(emptySession);
   await login(ownerApi, org.admin.email, org.admin.password);
+  await dismissWelcomeVideo(ownerApi);
   const { api: memberApi } = await createMemberSession(
     ownerApi,
     mail,
@@ -69,88 +67,97 @@ test("a routine can use another user's knowledge base only while it is shared wi
   const contexts: BrowserContext[] = [];
   try {
     const routine = await createRoutine(
-      memberApi,
+      ownerApi,
       finishingRoutine(`Satzungsänderungen ${key}`),
     );
-    const memberContext = await browser.newContext({
-      storageState: await memberApi.storageState(),
+    const ownerContext = await browser.newContext({
+      storageState: await ownerApi.storageState(),
     });
-    contexts.push(memberContext);
-    const memberPage = await memberContext.newPage();
+    contexts.push(ownerContext);
+    const ownerPage = await ownerContext.newPage();
+    const openKnowledgeBasesTab = async () => {
+      await ownerPage.goto(`/routines/${routine.id}`);
+      await ownerPage.getByTestId("routine-context-tab-knowledge-bases").click();
+    };
 
     // Without an embedding model there are no knowledge bases to pick.
-    await memberPage.goto(`/routines/${routine.id}`);
+    await ownerPage.goto(`/routines/${routine.id}`);
     await expect(
-      memberPage.getByTestId("routine-context-tab-integrations"),
+      ownerPage.getByTestId("routine-context-tab-integrations"),
     ).toBeVisible();
     await expect(
-      memberPage.getByTestId("routine-context-tab-knowledge-bases"),
+      ownerPage.getByTestId("routine-context-tab-knowledge-bases"),
     ).toHaveCount(0);
 
     await permitEmbeddingModel(ownerApi);
+    const othersKnowledgeBase = await generatedApi.knowledgeBasesControllerCreate(
+      { ownerType: "personal", name: `Fremde Satzungen ${key}`, description: "" },
+      { api: memberApi },
+    );
     const knowledgeBase = await generatedApi.knowledgeBasesControllerCreate(
       { ownerType: "personal", name: `Satzungen ${key}`, description: "" },
       { api: ownerApi },
     );
-    const knowledgeBaseSwitch = memberPage.getByTestId(
-      `routine-knowledge-base-${knowledgeBase.id}`,
-    );
-    const openKnowledgeBasesTab = async () => {
-      await memberPage.goto(`/routines/${routine.id}`);
-      await memberPage.getByTestId("routine-context-tab-knowledge-bases").click();
-    };
 
-    // Before the share
+    // Another user's personal knowledge base
     expect(
       (
         await requestRoutineLinkAdd(
-          memberApi,
+          ownerApi,
           routine.id,
           "knowledge-bases",
-          knowledgeBase.id,
+          othersKnowledgeBase.id,
         )
       ).status(),
     ).toBe(404);
-    expect(await knowledgeBaseIds(memberApi, routine.id)).toEqual([]);
     await openKnowledgeBasesTab();
-    await expect(knowledgeBaseSwitch).toHaveCount(0);
+    await expect(
+      ownerPage.getByTestId(`routine-knowledge-base-${othersKnowledgeBase.id}`),
+    ).toHaveCount(0);
 
-    // Shared
-    const shareResponse = await requestKnowledgeBaseShare(
-      ownerApi,
-      knowledgeBase.id,
-    );
-    expect(shareResponse.ok()).toBe(true);
-    const share = (await shareResponse.json()) as { id: string };
-    await openKnowledgeBasesTab();
-    await knowledgeBaseSwitch.click();
-    await expect.poll(() => knowledgeBaseIds(memberApi, routine.id)).toEqual([
+    // The owner's own
+    await ownerPage
+      .getByTestId(`routine-knowledge-base-${knowledgeBase.id}`)
+      .click();
+    await expect.poll(() => knowledgeBaseIds(ownerApi, routine.id)).toEqual([
       knowledgeBase.id,
     ]);
-    const sharedRun = await runToEnd(memberApi, routine.id);
-    expect(sharedRun.knowledgeBases.map(({ id }) => id)).toEqual([
+    const personalRun = await runToEnd(ownerApi, routine.id);
+    expect(personalRun.knowledgeBases.map(({ id }) => id)).toEqual([
       knowledgeBase.id,
     ]);
 
     // Nobody but the routine's owner reaches its links.
     for (const kind of ["mcp-integrations", "knowledge-bases"] as const) {
       const responses = await Promise.all([
-        requestRoutineLinks(ownerApi, routine.id, kind),
-        requestRoutineLinkAdd(ownerApi, routine.id, kind, knowledgeBase.id),
-        requestRoutineLinkRemoval(ownerApi, routine.id, kind, knowledgeBase.id),
+        requestRoutineLinks(memberApi, routine.id, kind),
+        requestRoutineLinkAdd(memberApi, routine.id, kind, othersKnowledgeBase.id),
+        requestRoutineLinkRemoval(memberApi, routine.id, kind, knowledgeBase.id),
       ]);
       expect(responses.map((response) => response.status())).toEqual([
         404, 404, 404,
       ]);
     }
 
-    // Revoked
-    expect((await requestShareDeletion(ownerApi, share.id)).ok()).toBe(true);
-    expect(await knowledgeBaseIds(memberApi, routine.id)).toEqual([]);
-    const revokedRun = await runToEnd(memberApi, routine.id);
-    expect(revokedRun.knowledgeBases).toEqual([]);
-    await openKnowledgeBasesTab();
-    await expect(knowledgeBaseSwitch).toHaveCount(0);
+    // Moved to the organization, it counts as removed.
+    await generatedApi.knowledgeBaseOwnerControllerChangeOwner(
+      knowledgeBase.id,
+      { ownerType: "org" },
+      { api: ownerApi },
+    );
+    expect(await knowledgeBaseIds(ownerApi, routine.id)).toEqual([]);
+    const orgRun = await runToEnd(ownerApi, routine.id);
+    expect(orgRun.knowledgeBases).toEqual([]);
+
+    // Personal again, it is back.
+    await generatedApi.knowledgeBaseOwnerControllerChangeOwner(
+      knowledgeBase.id,
+      { ownerType: "personal" },
+      { api: ownerApi },
+    );
+    expect(await knowledgeBaseIds(ownerApi, routine.id)).toEqual([
+      knowledgeBase.id,
+    ]);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     await memberApi.dispose();
