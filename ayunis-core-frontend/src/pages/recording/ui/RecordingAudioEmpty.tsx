@@ -1,7 +1,7 @@
-import { useRef, type ChangeEvent } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileAudio, Loader2, Upload } from 'lucide-react';
-import { Button } from '@ayunis/ui/components/button';
+import { FileAudio } from 'lucide-react';
+import { FileDropzone } from '@ayunis/ui/components/file-dropzone';
 import {
   Empty,
   EmptyContent,
@@ -12,7 +12,10 @@ import {
 } from '@ayunis/ui/components/empty';
 import { PendingUploadItems } from '@/shared/ui/pending-upload-items';
 import type { useUploadRecordingAudio } from '@/features/recording-audio';
-import { ACCEPTED_AUDIO_PICKER_TYPES } from '@ayunis/chat/upload-policy';
+import {
+  ACCEPTED_AUDIO_PICKER_TYPES,
+  isAudioFileName,
+} from '@ayunis/chat/upload-policy';
 
 export type RecordingAudioUpload = ReturnType<typeof useUploadRecordingAudio>;
 
@@ -21,20 +24,14 @@ export function RecordingAudioEmpty({
   audioUpload,
 }: Readonly<{ canManage: boolean; audioUpload: RecordingAudioUpload }>) {
   const { t } = useTranslation('recordings');
-  const inputRef = useRef<HTMLInputElement>(null);
-  const { uploadAudio, uploads, isUploading } = audioUpload;
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (file) uploadAudio(file);
-  };
 
   return (
     <Empty data-testid="recording-audio-empty">
-      <EmptyMedia variant="icon">
-        <FileAudio />
-      </EmptyMedia>
+      {canManage ? null : (
+        <EmptyMedia variant="icon">
+          <FileAudio />
+        </EmptyMedia>
+      )}
       <EmptyHeader>
         <EmptyTitle>{t('detail.audio.emptyTitle')}</EmptyTitle>
         <EmptyDescription>
@@ -43,29 +40,49 @@ export function RecordingAudioEmpty({
             : t('detail.audio.waitingHint')}
         </EmptyDescription>
       </EmptyHeader>
-      {canManage ? (
-        <EmptyContent>
-          <input
-            ref={inputRef}
-            type="file"
-            accept={ACCEPTED_AUDIO_PICKER_TYPES}
-            onChange={handleChange}
-            className="hidden"
-            data-testid="recording-audio-input"
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => inputRef.current?.click()}
-            disabled={isUploading}
-            data-testid="recording-audio-upload"
-          >
-            {isUploading ? <Loader2 className="animate-spin" /> : <Upload />}
-            {t('detail.audio.upload')}
-          </Button>
-          <PendingUploadItems uploads={uploads} />
-        </EmptyContent>
-      ) : null}
+      {canManage ? <RecordingAudioDropzone audioUpload={audioUpload} /> : null}
     </Empty>
+  );
+}
+
+function RecordingAudioDropzone({
+  audioUpload,
+}: Readonly<{ audioUpload: RecordingAudioUpload }>) {
+  const { t } = useTranslation('recordings');
+  const errorId = useId();
+  const [rejected, setRejected] = useState(false);
+  const { uploadAudio, uploads, isUploading } = audioUpload;
+
+  const handleFile = (file: File) => {
+    const isAudio = isAudioFileName(file.name);
+    setRejected(!isAudio);
+    if (isAudio) uploadAudio(file);
+  };
+
+  return (
+    <EmptyContent>
+      <FileDropzone
+        onFileSelect={handleFile}
+        accept={ACCEPTED_AUDIO_PICKER_TYPES}
+        icon={<FileAudio />}
+        label={t('detail.audio.dropzoneLabel')}
+        description={t('detail.audio.dropzoneFormats')}
+        disabled={isUploading}
+        aria-invalid={rejected}
+        aria-describedby={rejected ? errorId : undefined}
+        data-testid="recording-audio-upload"
+        inputProps={{ 'data-testid': 'recording-audio-input' }}
+      />
+      {rejected ? (
+        <p
+          id={errorId}
+          className="text-sm text-destructive"
+          data-testid="recording-audio-not-audio"
+        >
+          {t('audio.fileNotAudio')}
+        </p>
+      ) : null}
+      <PendingUploadItems uploads={uploads} />
+    </EmptyContent>
   );
 }
