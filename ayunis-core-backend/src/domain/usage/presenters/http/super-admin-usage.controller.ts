@@ -1,4 +1,11 @@
-import { Controller, Get, Param, Query, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  ParseUUIDPipe,
+  ParseEnumPipe,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -16,6 +23,7 @@ import { GetUsageConfigUseCase } from 'src/domain/usage/application/use-cases/ge
 import { GetUsageConfigQuery } from 'src/domain/usage/application/use-cases/get-usage-config/get-usage-config.query';
 import { parseDate } from './utils/parse-date.util';
 import { UUID } from 'crypto';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { UsageUseCasesFacade } from './usage-use-cases.facade';
 import { GetModelDistributionQuery } from 'src/domain/usage/application/use-cases/get-model-distribution/get-model-distribution.query';
 import { GetUsageStatsQuery } from 'src/domain/usage/application/use-cases/get-usage-stats/get-usage-stats.query';
@@ -94,20 +102,24 @@ export class SuperAdminUsageController {
   @ApiQuery({ name: 'startDate', type: String, required: false })
   @ApiQuery({ name: 'endDate', type: String, required: false })
   @ApiQuery({ name: 'maxModels', type: Number, required: false })
-  @ApiQuery({ name: 'modelId', type: String, required: false })
+  @ApiQuery({ name: 'provider', type: String, required: false })
+  @ApiQuery({ name: 'modelName', type: String, required: false })
   async getModelDistribution(
     @Param('orgId') orgId: UUID,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
     @Query('maxModels') maxModels: number = UsageConstants.MAX_MODELS,
-    @Query('modelId') modelId?: string,
+    @Query('provider', new ParseEnumPipe(ModelProvider, { optional: true }))
+    provider?: ModelProvider,
+    @Query('modelName') modelName?: string,
   ) {
     const query = new GetModelDistributionQuery({
       organizationId: orgId,
       startDate: startDate ? parseDate(startDate, 'startDate') : undefined,
       endDate: endDate ? parseDate(endDate, 'endDate') : undefined,
       maxModels,
-      modelId: modelId as UUID | undefined,
+      provider,
+      modelName,
     });
     const modelDistribution =
       await this.usageFacade.getModelDistribution(query);

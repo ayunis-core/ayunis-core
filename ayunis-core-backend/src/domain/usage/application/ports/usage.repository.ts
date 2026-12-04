@@ -23,15 +23,19 @@ interface UsageDateRangeParams {
   endDate?: Date;
 }
 
-export interface ProviderUsageParams extends UsageDateRangeParams {
-  includeTimeSeriesData: boolean;
+interface ProviderModelFilterParams {
   provider?: ModelProvider;
-  modelId?: UUID;
+  modelName?: string;
 }
 
-export interface ModelDistributionParams extends UsageDateRangeParams {
+export interface ProviderUsageParams
+  extends UsageDateRangeParams, ProviderModelFilterParams {
+  includeTimeSeriesData: boolean;
+}
+
+export interface ModelDistributionParams
+  extends UsageDateRangeParams, ProviderModelFilterParams {
   maxModels: number;
-  modelId?: UUID;
 }
 
 export interface UserUsageParams extends UsageDateRangeParams {
@@ -69,12 +73,6 @@ export abstract class UsageRepository {
     startDate?: Date,
     endDate?: Date,
   ): Promise<Usage[]>;
-  abstract findByModel(
-    modelId: UUID,
-    startDate?: Date,
-    endDate?: Date,
-  ): Promise<Usage[]>;
-  abstract existsByModelId(modelId: UUID): Promise<boolean>;
   abstract getProviderUsage(
     params: ProviderUsageParams,
   ): Promise<ProviderUsage[]>;

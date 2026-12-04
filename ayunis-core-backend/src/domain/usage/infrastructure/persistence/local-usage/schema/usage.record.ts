@@ -3,7 +3,6 @@ import { BaseRecord } from 'src/common/db/base-record';
 import { UUID } from 'crypto';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { ModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
@@ -20,7 +19,6 @@ const decimalTransformer = {
 @Index(['organizationId', 'createdAt'])
 @Index(['userId', 'createdAt'])
 @Index(['apiKeyId', 'createdAt'])
-@Index(['modelId', 'createdAt'])
 @Index(['provider', 'createdAt'])
 @Index(['organizationId', 'provider', 'createdAt'])
 @Check('CHK_usage_principal_not_both', `"userId" IS NULL OR "apiKeyId" IS NULL`)
@@ -43,17 +41,14 @@ export class UsageRecord extends BaseRecord {
   @ManyToOne(() => OrgRecord, { nullable: false, onDelete: 'CASCADE' })
   organization: OrgRecord;
 
-  @Column('uuid')
-  modelId: UUID;
-
-  @ManyToOne(() => ModelRecord, { nullable: false, onDelete: 'NO ACTION' })
-  model: ModelRecord;
-
   @Column({
     type: 'enum',
     enum: ModelProvider,
   })
   provider: ModelProvider;
+
+  @Column({ name: 'model_name', type: 'varchar' })
+  modelName: string;
 
   @Column('integer')
   inputTokens: number;

@@ -10212,7 +10212,15 @@
             }
           },
           {
-            "name": "modelId",
+            "name": "provider",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modelName",
             "required": false,
             "in": "query",
             "schema": {
@@ -10265,7 +10273,7 @@
             }
           },
           {
-            "name": "modelId",
+            "name": "modelName",
             "required": false,
             "in": "query",
             "schema": {
@@ -10480,7 +10488,15 @@
             }
           },
           {
-            "name": "modelId",
+            "name": "provider",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modelName",
             "required": false,
             "in": "query",
             "schema": {
@@ -10551,7 +10567,7 @@
             }
           },
           {
-            "name": "modelId",
+            "name": "modelName",
             "required": false,
             "in": "query",
             "schema": {
@@ -10614,7 +10630,7 @@
             }
           },
           {
-            "name": "modelId",
+            "name": "modelName",
             "required": false,
             "in": "query",
             "schema": {
@@ -25253,17 +25269,13 @@
       "ModelDistributionDto": {
         "type": "object",
         "properties": {
-          "modelId": {
-            "type": "string",
-            "description": "Model ID"
-          },
           "modelName": {
             "type": "string",
-            "description": "Model name"
+            "description": "Model name, as recorded when the usage was collected"
           },
           "displayName": {
             "type": "string",
-            "description": "Model display name"
+            "description": "Model display label: the recorded model name and its provider"
           },
           "provider": {
             "type": "string",
@@ -25297,7 +25309,6 @@
           }
         },
         "required": [
-          "modelId",
           "modelName",
           "displayName",
           "provider",

@@ -23,7 +23,7 @@ const USAGE_RECORDS_PER_USER = 5;
 interface UsageRowParams {
   orgId: string;
   userId: string;
-  model: { id: string; provider: ModelProvider };
+  model: { name: string; provider: ModelProvider };
   inputTokens: number;
   outputTokens: number;
   cost: number;
@@ -37,8 +37,8 @@ function makeUsageRow(params: UsageRowParams): Record<string, unknown> {
     userId: params.userId,
     apiKeyId: null,
     organizationId: params.orgId,
-    modelId: params.model.id,
     provider: params.model.provider,
+    modelName: params.model.name,
     inputTokens: params.inputTokens,
     outputTokens: params.outputTokens,
     totalTokens: params.inputTokens + params.outputTokens,

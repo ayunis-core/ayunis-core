@@ -11,17 +11,15 @@ export interface ProviderStatsRow {
 }
 
 export interface ModelStatsRow {
-  modelId: UUID;
   provider: ModelProvider;
-  modelName: string | null;
-  displayName: string | null;
+  modelName: string;
   credits: string;
   requests: string;
 }
 
 export interface TopModelRow {
-  modelId: UUID;
-  displayName: string | null;
+  provider: ModelProvider;
+  modelName: string;
   credits: string;
 }
 

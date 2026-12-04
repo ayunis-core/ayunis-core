@@ -125,7 +125,10 @@ const usageCollectedDataSchema = z
     userId: z.uuid().nullable(),
     apiKeyId: z.uuid().nullable().optional(),
     organizationId: z.uuid(),
-    modelId: z.uuid(),
+    // Core no longer sends `modelId`: usage stores the provider and model name
+    // instead of referencing the model catalog. Still accepted from Core
+    // versions that predate the change.
+    modelId: z.uuid().optional(),
     modelName: z.string(),
     provider: z.enum([
       "openai",

@@ -1,7 +1,7 @@
 import { InvalidDateRangeError } from './usage.errors';
-import { UsageConstants } from '../domain/value-objects/usage.constants';
-import { ModelDistribution } from '../domain/model-distribution.entity';
-import { ProviderUsage } from '../domain/provider-usage.entity';
+import { UsageConstants } from 'src/domain/usage/domain/value-objects/usage.constants';
+import { ModelDistribution } from 'src/domain/usage/domain/model-distribution.entity';
+import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 
 /**
  * Validates that both startDate and endDate are provided together (or neither),
@@ -70,7 +70,6 @@ export function processModelDistribution(
     .map(
       (model) =>
         new ModelDistribution({
-          modelId: model.modelId,
           modelName: model.modelName,
           displayName: model.displayName,
           provider: model.provider,

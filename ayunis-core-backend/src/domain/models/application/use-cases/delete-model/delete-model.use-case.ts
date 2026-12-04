@@ -1,10 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { HasUsageForModelQuery } from 'src/domain/usage/application/use-cases/has-usage-for-model/has-usage-for-model.query';
-import { HasUsageForModelUseCase } from 'src/domain/usage/application/use-cases/has-usage-for-model/has-usage-for-model.use-case';
 import {
   ModelNotFoundByIdError,
-  ModelReferencedByUsageError,
   ModelStillPermittedError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
@@ -19,7 +16,6 @@ export class DeleteModelUseCase {
   constructor(
     private readonly modelsRepository: ModelsRepository,
     private readonly permittedModelsRepository: PermittedModelsRepository,
-    private readonly hasUsageForModelUseCase: HasUsageForModelUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedModelError)
@@ -39,13 +35,6 @@ export class DeleteModelUseCase {
           );
         if (permittedModels.length > 0) {
           throw new ModelStillPermittedError(command.id);
-        }
-
-        const hasUsage = await this.hasUsageForModelUseCase.execute(
-          new HasUsageForModelQuery(command.id),
-        );
-        if (hasUsage) {
-          throw new ModelReferencedByUsageError(command.id);
         }
 
         await this.modelsRepository.delete(command.id);

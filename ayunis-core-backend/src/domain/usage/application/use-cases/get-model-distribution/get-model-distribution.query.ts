@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { UsageConstants } from 'src/domain/usage/domain/value-objects/usage.constants';
 
 export class GetModelDistributionQuery {
@@ -6,19 +7,22 @@ export class GetModelDistributionQuery {
   public readonly startDate?: Date;
   public readonly endDate?: Date;
   public readonly maxModels: number;
-  public readonly modelId?: UUID;
+  public readonly provider?: ModelProvider;
+  public readonly modelName?: string;
 
   constructor(params: {
     organizationId: UUID;
     startDate?: Date;
     endDate?: Date;
     maxModels?: number;
-    modelId?: UUID;
+    provider?: ModelProvider;
+    modelName?: string;
   }) {
     this.organizationId = params.organizationId;
     this.startDate = params.startDate;
     this.endDate = params.endDate;
     this.maxModels = params.maxModels ?? UsageConstants.MAX_MODELS;
-    this.modelId = params.modelId;
+    this.provider = params.provider;
+    this.modelName = params.modelName;
   }
 }

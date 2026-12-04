@@ -18,10 +18,7 @@ import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embe
 import {
   ModelAlreadyExistsError,
   ModelErrorCode,
-  ModelReferencedByUsageError,
 } from 'src/domain/models/application/models.errors';
-
-const USAGE_MODEL_FOREIGN_KEY = 'FK_523206731b52aa6170a99d10bbf';
 
 describe('LocalModelsRepository', () => {
   let repository: LocalModelsRepository;
@@ -200,38 +197,6 @@ describe('LocalModelsRepository', () => {
         id: modelId,
       });
       expect(localModelRepository.delete).not.toHaveBeenCalled();
-    });
-
-    it('maps a usage foreign-key violation to a model conflict', async () => {
-      transactionManager.delete.mockRejectedValue(
-        Object.assign(new Error('model is referenced by usage'), {
-          driverError: {
-            code: '23503',
-            constraint: USAGE_MODEL_FOREIGN_KEY,
-          },
-        }),
-      );
-
-      const result = repository.delete(modelId);
-
-      await expect(result).rejects.toBeInstanceOf(ModelReferencedByUsageError);
-      await expect(result).rejects.toMatchObject({
-        code: ModelErrorCode.MODEL_REFERENCED_BY_USAGE,
-        statusCode: 409,
-      });
-    });
-
-    it('keeps unrelated foreign-key violations visible', async () => {
-      const unrelatedError = Object.assign(
-        new Error('model is referenced elsewhere'),
-        {
-          code: '23503',
-          constraint: 'FK_unexpected_model_relation',
-        },
-      );
-      transactionManager.delete.mockRejectedValue(unrelatedError);
-
-      await expect(repository.delete(modelId)).rejects.toBe(unrelatedError);
     });
   });
 

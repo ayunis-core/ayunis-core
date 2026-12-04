@@ -31,7 +31,8 @@ export class GetModelDistributionUseCase {
       {
         organizationId: query.organizationId,
         maxModels: query.maxModels,
-        modelId: query.modelId,
+        provider: query.provider,
+        modelName: query.modelName,
         startDate: query.startDate?.toISOString(),
         endDate: query.endDate?.toISOString(),
       },
@@ -45,7 +46,8 @@ export class GetModelDistributionUseCase {
           startDate: query.startDate,
           endDate: query.endDate,
           maxModels: query.maxModels,
-          modelId: query.modelId,
+          provider: query.provider,
+          modelName: query.modelName,
         },
       );
 

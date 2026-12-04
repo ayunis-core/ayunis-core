@@ -42,7 +42,6 @@ describe('GetModelDistributionUseCase', () => {
     it('should return model distribution', async () => {
       const mockModelDistribution = [
         new ModelDistribution({
-          modelId: 'model-1' as UUID,
           modelName: 'model-1',
           displayName: 'Model 1',
           provider: ModelProvider.OPENAI,
@@ -51,7 +50,6 @@ describe('GetModelDistributionUseCase', () => {
           percentage: 50,
         }),
         new ModelDistribution({
-          modelId: 'model-2' as UUID,
           modelName: 'model-2',
           displayName: 'Model 2',
           provider: ModelProvider.ANTHROPIC,
@@ -76,7 +74,6 @@ describe('GetModelDistributionUseCase', () => {
     it('should sort models by token usage descending', async () => {
       const mockModelDistribution = [
         new ModelDistribution({
-          modelId: 'model-1' as UUID,
           modelName: 'model-1',
           displayName: 'Model 1',
           provider: ModelProvider.OPENAI,
@@ -85,7 +82,6 @@ describe('GetModelDistributionUseCase', () => {
           percentage: 0,
         }),
         new ModelDistribution({
-          modelId: 'model-2' as UUID,
           modelName: 'model-2',
           displayName: 'Model 2',
           provider: ModelProvider.ANTHROPIC,
@@ -109,7 +105,6 @@ describe('GetModelDistributionUseCase', () => {
     it('should limit models to maxModels when specified', async () => {
       const mockModelDistribution = [
         new ModelDistribution({
-          modelId: 'model-1' as UUID,
           modelName: 'model-1',
           displayName: 'Model 1',
           provider: ModelProvider.OPENAI,
@@ -118,7 +113,6 @@ describe('GetModelDistributionUseCase', () => {
           percentage: 0,
         }),
         new ModelDistribution({
-          modelId: 'model-2' as UUID,
           modelName: 'model-2',
           displayName: 'Model 2',
           provider: ModelProvider.ANTHROPIC,
@@ -127,7 +121,6 @@ describe('GetModelDistributionUseCase', () => {
           percentage: 0,
         }),
         new ModelDistribution({
-          modelId: 'model-3' as UUID,
           modelName: 'model-3',
           displayName: 'Model 3',
           provider: ModelProvider.OPENAI,
@@ -136,7 +129,6 @@ describe('GetModelDistributionUseCase', () => {
           percentage: 0,
         }),
         new ModelDistribution({
-          modelId: 'model-4' as UUID,
           modelName: 'model-4',
           displayName: 'Model 4',
           provider: ModelProvider.ANTHROPIC,
@@ -145,7 +137,6 @@ describe('GetModelDistributionUseCase', () => {
           percentage: 0,
         }),
         new ModelDistribution({
-          modelId: 'model-5' as UUID,
           modelName: 'model-5',
           displayName: 'Model 5',
           provider: ModelProvider.OPENAI,
@@ -166,9 +157,11 @@ describe('GetModelDistributionUseCase', () => {
       const result = await useCase.execute(query);
 
       expect(result).toHaveLength(3);
-      expect(result[0].modelId).toBe('model-1');
-      expect(result[1].modelId).toBe('model-2');
-      expect(result[2].modelId).toBe('model-3');
+      expect(result.map((model) => model.modelName)).toEqual([
+        'model-1',
+        'model-2',
+        'model-3',
+      ]);
     });
 
     it('should return empty array when no models', async () => {
@@ -185,7 +178,6 @@ describe('GetModelDistributionUseCase', () => {
     it('should return all models when count is less than maxModels', async () => {
       const mockModelDistribution = [
         new ModelDistribution({
-          modelId: 'model-1' as UUID,
           modelName: 'model-1',
           displayName: 'Model 1',
           provider: ModelProvider.OPENAI,
@@ -194,7 +186,6 @@ describe('GetModelDistributionUseCase', () => {
           percentage: 0,
         }),
         new ModelDistribution({
-          modelId: 'model-2' as UUID,
           modelName: 'model-2',
           displayName: 'Model 2',
           provider: ModelProvider.ANTHROPIC,

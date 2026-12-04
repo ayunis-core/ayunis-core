@@ -33,7 +33,6 @@ import { countUsersForUserUsage } from './queries/count-users-for-user-usage.db-
 import { sumCreditsForOrg } from './queries/sum-credits-for-org.db-query';
 import { findUsageRecordsByOrganization } from './queries/find-usage-records-by-organization.db-query';
 import { findUsageRecordsByUser } from './queries/find-usage-records-by-user.db-query';
-import { findUsageRecordsByModel } from './queries/find-usage-records-by-model.db-query';
 import { getUsageAggregateStats } from './queries/get-usage-aggregate-stats.db-query';
 import { countActiveUsersSince } from './queries/count-active-users-since.db-query';
 import { countUsagesInRange } from './queries/count-usages-in-range.db-query';
@@ -94,24 +93,6 @@ export class LocalUsageRepository extends UsageRepository {
     return this.usageMapper.toDomainArray(records);
   }
 
-  async findByModel(
-    modelId: UUID,
-    startDate?: Date,
-    endDate?: Date,
-  ): Promise<Usage[]> {
-    const records = await findUsageRecordsByModel(
-      this.usageRepository,
-      modelId,
-      startDate,
-      endDate,
-    );
-    return this.usageMapper.toDomainArray(records);
-  }
-
-  async existsByModelId(modelId: UUID): Promise<boolean> {
-    return await this.usageRepository.existsBy({ modelId });
-  }
-
   async getProviderUsage(query: ProviderUsageParams): Promise<ProviderUsage[]> {
     // Get aggregated provider usage
     const providerStats = await getProviderStats({
@@ -120,7 +101,7 @@ export class LocalUsageRepository extends UsageRepository {
       startDate: query.startDate,
       endDate: query.endDate,
       provider: query.provider,
-      modelId: query.modelId,
+      modelName: query.modelName,
     });
 
     const totalCredits = providerStats.reduce(
@@ -137,7 +118,7 @@ export class LocalUsageRepository extends UsageRepository {
             provider: String(stat.provider),
             startDate: query.startDate,
             endDate: query.endDate,
-            modelId: query.modelId,
+            modelName: query.modelName,
           })
         : [];
       const timeSeries =
@@ -152,13 +133,14 @@ export class LocalUsageRepository extends UsageRepository {
   async getModelDistribution(
     query: ModelDistributionParams,
   ): Promise<ModelDistribution[]> {
-    const modelStats = await getModelStats(
-      this.usageRepository,
-      query.organizationId,
-      query.startDate,
-      query.endDate,
-      query.modelId,
-    );
+    const modelStats = await getModelStats({
+      usageRepository: this.usageRepository,
+      organizationId: query.organizationId,
+      startDate: query.startDate,
+      endDate: query.endDate,
+      provider: query.provider,
+      modelName: query.modelName,
+    });
 
     return this.usageQueryMapper.mapModelStatsToDistribution(modelStats).items;
   }
