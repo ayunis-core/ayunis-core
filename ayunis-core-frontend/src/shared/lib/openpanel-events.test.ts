@@ -19,6 +19,7 @@ const thread = {
   workspaceId: null,
   isAnonymous: false,
   mode: 'auto',
+  origin: { kind: 'chat' },
   knowledgeBases: [],
   sources: [],
   mcpIntegrations: [],
@@ -83,6 +84,22 @@ describe(trackOpenPanelEvent.name, () => {
     assertType(trackOpenPanelEvent('onboarding_chat_started', { stage: 'x' }));
     assertType(
       trackOpenPanelEvent('productive_outcome', {
+        outcome_type: 'summary_copied',
+        output_type: 'recording_summary',
+        origin: 'recording',
+        // @ts-expect-error -- a recording summary is not used inside a chat
+        workspace_context: true,
+      }),
+    );
+    assertType(
+      // @ts-expect-error -- without its origin the outcome is not attributed to recordings
+      trackOpenPanelEvent('productive_outcome', {
+        outcome_type: 'summary_edited',
+        output_type: 'recording_summary',
+      }),
+    );
+    assertType(
+      trackOpenPanelEvent('productive_outcome', {
         outcome_type: 'artifact_exported',
         output_type: 'document',
         // @ts-expect-error -- a spreadsheet format, not a document format
@@ -111,7 +128,18 @@ describe(threadInteractionContext.name, () => {
       has_source: false,
       has_integration: false,
       mode: 'auto',
+      origin: 'chat',
     });
+  });
+
+  it('reports a recording chat by its origin kind, never with the recording ID', () => {
+    const context = threadInteractionContext({
+      ...thread,
+      origin: { kind: 'recording', recordingId: 'recording-1' },
+    });
+
+    expect(context).toMatchObject({ origin: 'recording' });
+    expect(JSON.stringify(context)).not.toContain('recording-1');
   });
 
   it('reports an individually picked model as mode "model"', () => {

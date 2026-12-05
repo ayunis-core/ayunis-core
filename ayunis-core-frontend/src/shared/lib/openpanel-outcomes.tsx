@@ -6,21 +6,10 @@ import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import {
   threadInteractionContext,
   trackOpenPanelEvent,
-  type InteractionContext,
+  type ChatProductiveOutcome,
 } from '@/shared/lib/openpanel-events';
 
-type ProductiveOutcomeProperties = Parameters<
-  typeof trackOpenPanelEvent<'productive_outcome'>
->[1];
-
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
-  ? Omit<T, K>
-  : never;
-
-export type ProductiveOutcome = DistributiveOmit<
-  ProductiveOutcomeProperties,
-  keyof InteractionContext
->;
+export type ProductiveOutcome = ChatProductiveOutcome;
 
 type TrackProductiveOutcome = (outcome: ProductiveOutcome) => void;
 
