@@ -51,7 +51,6 @@ import { GetWorkspaceSkillsUseCase } from './application/use-cases/get-workspace
 import { SkillActivationService } from './application/services/skill-activation.service';
 import { SkillTextModelResolver } from './application/services/skill-text-model-resolver.service';
 import { ImproveSkillTextUseCase } from './application/use-cases/improve-skill-text/improve-skill-text.use-case';
-import { UsageModule } from 'src/domain/usage/usage.module';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { TrialsModule } from 'src/iam/trials/trials.module';
 import { ModelsModule } from 'src/domain/models/models.module';
@@ -102,7 +101,6 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     TeamsApplicationModule,
     forwardRef(() => ModelsModule),
     QuotasModule,
-    UsageModule,
     TrialsModule,
   ],
   providers: [

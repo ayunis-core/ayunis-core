@@ -6,7 +6,7 @@ import { TranscribeRecordingUseCase } from './transcribe-recording.use-case';
 import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.command';
 import { BilledTranscriptionCaller } from 'src/domain/transcriptions/application/services/billed-transcription-caller.service';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
@@ -18,6 +18,7 @@ import type { ApiKeyCreditLimitGuardService } from 'src/iam/quotas/application/s
 import type { CreditBudgetGuardService } from 'src/iam/quotas/application/services/credit-budget-guard.service';
 import type { CreditLimitGuardService } from 'src/iam/quotas/application/services/credit-limit-guard.service';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import type { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 
@@ -37,7 +38,7 @@ describe('uploaded recording transcription', () => {
   let collected: CollectUsageCommand[];
   const orgId = '604a15e4-563b-44f9-bef6-a67ba9b5c05f';
   const uploaderId = randomUUID();
-  const billing: UsageBilling = {
+  const billing: Billing = {
     organizationId: orgId,
     attribution: Attribution.user(uploaderId),
     category: UsageCategory.RECORDINGS,
@@ -113,12 +114,11 @@ describe('uploaded recording transcription', () => {
           ocrEurPerPage: null,
         }),
       } as unknown as GetConsumptionPricesUseCase,
-      admission,
-      {
+      new PaidCallBilling(admission, {
         collectCritical: async (usage: CollectUsageCommand) => {
           collected.push(usage);
         },
-      } as unknown as CollectUsageAsyncService,
+      } as unknown as CollectUsageAsyncService),
     );
   }
 
@@ -137,7 +137,7 @@ describe('uploaded recording transcription', () => {
       }),
     });
 
-  const command = (billed?: UsageBilling) =>
+  const command = (billed?: Billing) =>
     new TranscribeCommand({
       file: Buffer.from('meeting recording'),
       fileName: 'meeting.mp3',
