@@ -20,7 +20,7 @@ import { BilledOcrCaller } from './billed-ocr-caller.service';
 const PROVIDER = { provider: 'mistral' };
 
 // Without a `billing` option the calls are made unbilled.
-const UNBILLED = new BilledOcrCaller({} as never, {} as never, {} as never);
+const UNBILLED = new BilledOcrCaller({} as never, {} as never);
 
 function ocrResponse(result: FileRetrieverResult) {
   return {

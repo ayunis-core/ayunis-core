@@ -11,6 +11,7 @@ import { ApiKeyCreditLimitGuardService } from './application/services/api-key-cr
 import { CreditBudgetGuardService } from './application/services/credit-budget-guard.service';
 import { CreditLimitGuardService } from './application/services/credit-limit-guard.service';
 import { InferenceAdmissionGuard } from './application/services/inference-admission-guard.service';
+import { PaidCallBilling } from './application/services/paid-call-billing.service';
 import { QuotaLimitResolverService } from './application/services/quota-limit-resolver.service';
 import { CheckQuotaUseCase } from './application/use-cases/check-quota/check-quota.use-case';
 
@@ -33,7 +34,8 @@ import { CheckQuotaUseCase } from './application/use-cases/check-quota/check-quo
     CreditLimitGuardService,
     ApiKeyCreditLimitGuardService,
     InferenceAdmissionGuard,
+    PaidCallBilling,
   ],
-  exports: [CheckQuotaUseCase, InferenceAdmissionGuard],
+  exports: [CheckQuotaUseCase, InferenceAdmissionGuard, PaidCallBilling],
 })
 export class QuotasModule {}

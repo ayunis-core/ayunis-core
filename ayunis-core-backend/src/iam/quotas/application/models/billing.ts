@@ -3,11 +3,11 @@ import type { Attribution } from 'src/domain/usage/domain/value-objects/attribut
 import type { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 
 /**
- * Whom the paid calls of a piece of work are billed to: the organization
- * that pays, whom the usage is attributed to and its product category.
- * Passed explicitly by the code that starts the work.
+ * Who pays for a paid call: the organization, whom its usage is attributed
+ * to and its product category. Passed explicitly by the code that starts
+ * the work; a missing user is never turned into the organization.
  */
-export interface UsageBilling {
+export interface Billing {
   organizationId: UUID;
   attribution: Attribution;
   category: UsageCategory;

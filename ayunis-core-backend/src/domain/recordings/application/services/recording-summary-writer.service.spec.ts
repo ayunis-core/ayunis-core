@@ -32,6 +32,7 @@ import {
   formatTurn,
   toTranscriptTurns,
 } from 'src/domain/transcriptions/domain/transcript-turns';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { RecordingModelCaller } from './recording-model-caller.service';
 import { RecordingSpeakerSuggester } from './recording-speaker-suggester.service';
 import type {
@@ -99,7 +100,7 @@ describe(RecordingSummaryWriter.name, () => {
     const summaryModel = model(options.contextWindowSize);
     const admitted: InferencePrincipal[] = [];
     const admission = {
-      ensureModelCallAllowed: (principal: InferencePrincipal) => {
+      ensureCreditsAvailable: (principal: InferencePrincipal) => {
         admitted.push(principal);
         return options.admission
           ? Promise.reject(options.admission)
@@ -142,9 +143,11 @@ describe(RecordingSummaryWriter.name, () => {
       collectCritical: jest.fn().mockResolvedValue(undefined),
     };
     const modelCaller = new RecordingModelCaller(
-      admission as unknown as InferenceAdmissionGuard,
+      new PaidCallBilling(
+        admission as unknown as InferenceAdmissionGuard,
+        collectUsage as unknown as CollectUsageAsyncService,
+      ),
       getInference as unknown as GetInferenceUseCase,
-      collectUsage as unknown as CollectUsageAsyncService,
     );
     const writer = new RecordingSummaryWriter(
       {
