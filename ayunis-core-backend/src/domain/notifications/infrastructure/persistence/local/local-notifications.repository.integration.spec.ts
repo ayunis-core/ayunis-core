@@ -6,25 +6,39 @@ import type { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { aNotification } from 'src/domain/notifications/application/testing/notification.fixtures';
+import {
+  aNotification,
+  aWorkspaceNotification,
+} from 'src/domain/notifications/application/testing/notification.fixtures';
+import {
+  RoutineNotification,
+  WorkspaceNotification,
+} from 'src/domain/notifications/domain/notification.entity';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { LocalNotificationsRepository } from './local-notifications.repository';
 import { NotificationMapper } from './mappers/notification.mapper';
-import { NotificationRecord } from './schema/notification.record';
+import {
+  NotificationRecord,
+  RoutineNotificationRecord,
+  WorkspaceNotificationRecord,
+} from './schema/notification.record';
 
-// The table without its foreign keys, so the test needs no users, orgs,
+// The tables without their foreign keys, so the test needs no users, orgs,
 // routines, threads or workspaces.
 const notificationSchema = new EntitySchema<NotificationRecord>({
   name: 'NotificationRecord',
   target: NotificationRecord,
   tableName: 'notifications',
+  inheritance: { column: { name: 'subject', type: 'varchar' } },
   columns: {
     id: { type: 'uuid', primary: true },
     createdAt: { type: 'timestamp', createDate: true },
     updatedAt: { type: 'timestamp', updateDate: true },
     userId: { type: 'uuid' },
     orgId: { type: 'uuid' },
+    subject: { type: String },
     type: { type: String },
     headline: { type: String },
     subheadline: { type: String, nullable: true },
@@ -33,12 +47,31 @@ const notificationSchema = new EntitySchema<NotificationRecord>({
     mediaUrl: { type: String, nullable: true },
     mediaStorageKey: { type: String, nullable: true },
     mediaContentType: { type: String, nullable: true },
-    routineId: { type: 'uuid', nullable: true },
-    routineThreadId: { type: 'uuid', nullable: true },
-    workspaceId: { type: 'uuid', nullable: true },
     readAt: { type: 'timestamptz', nullable: true },
   },
 });
+
+const routineNotificationSchema = new EntitySchema<RoutineNotificationRecord>({
+  name: 'RoutineNotificationRecord',
+  target: RoutineNotificationRecord,
+  type: 'entity-child',
+  discriminatorValue: NotificationSubject.ROUTINE,
+  columns: {
+    routineId: { type: 'uuid', nullable: true },
+    routineThreadId: { type: 'uuid', nullable: true },
+  },
+});
+
+const workspaceNotificationSchema =
+  new EntitySchema<WorkspaceNotificationRecord>({
+    name: 'WorkspaceNotificationRecord',
+    target: WorkspaceNotificationRecord,
+    type: 'entity-child',
+    discriminatorValue: NotificationSubject.WORKSPACE,
+    columns: {
+      workspaceId: { type: 'uuid', nullable: true },
+    },
+  });
 
 describe('LocalNotificationsRepository (PostgreSQL)', () => {
   let db: DataSource;
@@ -53,7 +86,11 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     db = new DataSource({
       ...(typeormConfigRaw as PostgresConnectionOptions),
       schema,
-      entities: [notificationSchema],
+      entities: [
+        notificationSchema,
+        routineNotificationSchema,
+        workspaceNotificationSchema,
+      ],
       migrations: [],
       migrationsRun: false,
       logging: false,
@@ -92,22 +129,17 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
   }
 
   describe('createMany', () => {
-    it('stores every recipient with the same content and workspace link', async () => {
+    it('stores every recipient as a workspace notification with the same content and link', async () => {
       const workspaceId = randomUUID();
-      const content = {
-        orgId: org,
-        type: NotificationType.ORGANIZATION,
-        headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
-        subheadline: 'Bürgeranfragen',
-        body: 'Clara hat Sie zum Arbeitsbereich „Bürgeranfragen“ hinzugefügt.',
-        routineId: null,
-        routineThreadId: null,
-        workspaceId,
-      };
 
       await repository.createMany(
         [owner, otherUser].map((userId) =>
-          aNotification({ id: randomUUID(), userId, ...content }),
+          aWorkspaceNotification({
+            id: randomUUID(),
+            userId,
+            orgId: org,
+            workspaceId,
+          }),
         ),
       );
 
@@ -116,9 +148,70 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
           limit: 10,
           offset: 0,
         });
-        expect(page.data).toEqual([
-          expect.objectContaining({ userId, readAt: null, ...content }),
-        ]);
+        expect(page.data).toHaveLength(1);
+        expect(page.data[0]).toBeInstanceOf(WorkspaceNotification);
+        expect(page.data[0]).toMatchObject({
+          userId,
+          subject: NotificationSubject.WORKSPACE,
+          type: NotificationType.ORGANIZATION,
+          headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
+          workspaceId,
+          readAt: null,
+        });
+      }
+    });
+  });
+
+  describe('subjects', () => {
+    it('lists routine and workspace notifications together, each with its own links', async () => {
+      const workspaceId = randomUUID();
+      await stored({ createdAt: new Date('2026-11-07T06:00:00.000Z') });
+      await repository.create(
+        aWorkspaceNotification({
+          id: randomUUID(),
+          userId: owner,
+          orgId: org,
+          workspaceId,
+          createdAt: new Date('2026-11-07T07:00:00.000Z'),
+        }),
+      );
+
+      const { data } = await repository.findPageByUserId(owner, {
+        limit: 10,
+        offset: 0,
+      });
+
+      expect(data).toHaveLength(2);
+      expect(data[0]).toBeInstanceOf(WorkspaceNotification);
+      expect(data[0]).toMatchObject({ workspaceId });
+      expect(data[1]).toBeInstanceOf(RoutineNotification);
+      expect(data[1]).toMatchObject({
+        routineId: aNotification().routineId,
+        routineThreadId: aNotification().routineThreadId,
+      });
+    });
+
+    it('keeps the workspace link when a workspace notification is read or unread again', async () => {
+      const workspaceId = randomUUID();
+      const notification = await repository.create(
+        aWorkspaceNotification({
+          id: randomUUID(),
+          userId: owner,
+          orgId: org,
+          workspaceId,
+        }),
+      );
+
+      const read = await repository.markRead(
+        owner,
+        notification.id,
+        new Date(),
+      );
+      const unread = await repository.markUnread(owner, notification.id);
+
+      for (const changed of [read, unread]) {
+        expect(changed).toBeInstanceOf(WorkspaceNotification);
+        expect(changed).toMatchObject({ workspaceId });
       }
     });
   });
@@ -144,7 +237,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
       expect(results.filter((result) => result !== null)).toHaveLength(3);
       expect(
         await db
-          .getRepository(NotificationRecord)
+          .getRepository(RoutineNotificationRecord)
           .count({ where: { routineThreadId } }),
       ).toBe(3);
     });

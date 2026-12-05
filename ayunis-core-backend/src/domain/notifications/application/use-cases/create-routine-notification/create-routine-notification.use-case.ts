@@ -7,22 +7,27 @@ import {
   NotificationLimitReachedError,
   UnexpectedNotificationError,
 } from 'src/domain/notifications/application/notifications.errors';
-import { Notification } from 'src/domain/notifications/domain/notification.entity';
+import {
+  type Notification,
+  RoutineNotification,
+} from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationMedia } from 'src/domain/notifications/domain/notification-media';
 import { notificationMediaViolation } from 'src/domain/notifications/domain/notification-media';
 import { validNotificationText } from 'src/domain/notifications/application/util/valid-notification-text';
-import { CreateNotificationCommand } from './create-notification.command';
+import { CreateRoutineNotificationCommand } from './create-routine-notification.command';
 
 @Injectable()
-export class CreateNotificationUseCase {
-  private readonly logger = new Logger(CreateNotificationUseCase.name);
+export class CreateRoutineNotificationUseCase {
+  private readonly logger = new Logger(CreateRoutineNotificationUseCase.name);
 
   constructor(
     private readonly notificationsRepository: NotificationsRepository,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedNotificationError)
-  async execute(command: CreateNotificationCommand): Promise<Notification> {
+  async execute(
+    command: CreateRoutineNotificationCommand,
+  ): Promise<Notification> {
     this.logger.log(
       {
         userId: command.userId,
@@ -30,9 +35,9 @@ export class CreateNotificationUseCase {
         routineId: command.routineId,
         routineThreadId: command.routineThreadId,
       },
-      'Creating notification',
+      'Creating routine notification',
     );
-    const notification = new Notification({
+    const notification = new RoutineNotification({
       userId: command.userId,
       orgId: command.orgId,
       type: command.type,
@@ -52,7 +57,7 @@ export class CreateNotificationUseCase {
   }
 
   private async createWithinLimit(
-    notification: Notification,
+    notification: RoutineNotification,
     routineThreadId: UUID | null,
     limit: number,
   ): Promise<Notification> {

@@ -3,7 +3,7 @@ import { Logger } from '@nestjs/common';
 import { TEST_ORG_ID } from 'src/domain/notifications/application/testing/notification.fixtures';
 import type { NotifyUsersCommand } from 'src/domain/notifications/application/use-cases/notify-users/notify-users.command';
 import type { NotifyUsersUseCase } from 'src/domain/notifications/application/use-cases/notify-users/notify-users.use-case';
-import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { WorkspaceMembersAddedEvent } from 'src/domain/workspaces/application/events/workspace-members-added.event';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { WorkspaceMembersAddedListener } from './workspace-members-added.listener';
@@ -47,11 +47,10 @@ describe(WorkspaceMembersAddedListener.name, () => {
     expect(notifyUsers.execute.mock.calls[0][0]).toMatchObject({
       userIds: [ben, clara],
       orgId: TEST_ORG_ID,
-      type: NotificationType.ORGANIZATION,
+      subject: { kind: NotificationSubject.WORKSPACE, workspaceId },
       headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
       subheadline: 'Bürgeranfragen',
       body: 'Anna Schmidt hat Sie zum Arbeitsbereich „Bürgeranfragen“ hinzugefügt.',
-      workspaceId,
     });
   });
 

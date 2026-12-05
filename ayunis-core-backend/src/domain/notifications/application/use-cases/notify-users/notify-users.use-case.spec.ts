@@ -4,6 +4,7 @@ import {
   TEST_ORG_ID,
 } from 'src/domain/notifications/application/testing/notification.fixtures';
 import { NotificationInvalidError } from 'src/domain/notifications/application/notifications.errors';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { NotifyUsersCommand } from './notify-users.command';
 import { NotifyUsersUseCase } from './notify-users.use-case';
@@ -26,16 +27,15 @@ describe(NotifyUsersUseCase.name, () => {
     return new NotifyUsersCommand({
       userIds: [anna, ben],
       orgId: TEST_ORG_ID,
-      type: NotificationType.ORGANIZATION,
+      subject: { kind: NotificationSubject.WORKSPACE, workspaceId },
       headline: '  Sie wurden zu einem Arbeitsbereich hinzugefügt ',
       subheadline: 'Bürgeranfragen',
       body: 'Clara hat Sie zum Arbeitsbereich „Bürgeranfragen“ hinzugefügt.',
-      workspaceId,
       ...overrides,
     });
   }
 
-  it('writes one unread notification per recipient in a single insert', async () => {
+  it('writes one unread workspace notification per recipient in a single insert', async () => {
     const { repository, useCase } = setup();
 
     await useCase.execute(aCommand({ userIds: [anna, ben, anna] }));
@@ -46,6 +46,7 @@ describe(NotifyUsersUseCase.name, () => {
     for (const notification of written) {
       expect(notification).toMatchObject({
         orgId: TEST_ORG_ID,
+        subject: NotificationSubject.WORKSPACE,
         type: NotificationType.ORGANIZATION,
         headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
         subheadline: 'Bürgeranfragen',

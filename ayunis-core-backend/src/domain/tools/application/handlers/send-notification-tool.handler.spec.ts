@@ -10,7 +10,7 @@ import {
   TEST_ORG_ID,
   TEST_USER_ID,
 } from 'src/domain/notifications/application/testing/notification.fixtures';
-import type { CreateNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.use-case';
+import type { CreateRoutineNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-routine-notification/create-routine-notification.use-case';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import {
@@ -33,7 +33,7 @@ describe('SendNotificationToolHandler', () => {
   function setup() {
     const createNotification = {
       execute: jest.fn().mockResolvedValue(aNotification()),
-    } as unknown as jest.Mocked<CreateNotificationUseCase>;
+    } as unknown as jest.Mocked<CreateRoutineNotificationUseCase>;
     const handler = new SendNotificationToolHandler(
       createNotification,
       createMockContextService(),
