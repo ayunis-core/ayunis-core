@@ -10,7 +10,7 @@ import {
 } from 'src/domain/runs/application/events/run-terminal.event';
 import { RUN_EXECUTION_PATHS } from 'src/domain/runs/application/run-execution-path';
 import { InferenceCompletedEvent } from 'src/domain/runs/application/events/inference-completed.event';
-import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
+import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
 import { buildTokenUsage } from 'src/domain/usage/application/testing/usage.fixtures';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
@@ -218,7 +218,7 @@ describe('PrometheusMetricsListener', () => {
       new RunToolCompletedEvent('agent_runtime', 'error'),
     );
     listener.handleRunUsageCollection(
-      new RunUsageCollectionEvent('legacy', 'success'),
+      new RunUsageCollectionEvent('agent_runtime', 'success'),
     );
 
     expect(runToolCallsCounter.inc).toHaveBeenCalledWith({
@@ -226,7 +226,7 @@ describe('PrometheusMetricsListener', () => {
       outcome: 'error',
     });
     expect(runUsageCollectionsCounter.inc).toHaveBeenCalledWith({
-      execution_path: 'legacy',
+      execution_path: 'agent_runtime',
       outcome: 'success',
     });
   });
@@ -265,7 +265,7 @@ describe('PrometheusMetricsListener', () => {
           'anthropic',
           true,
           2000,
-          'legacy',
+          'agent_runtime',
         ),
       );
 
@@ -274,7 +274,7 @@ describe('PrometheusMetricsListener', () => {
           model: 'claude-3',
           provider: 'anthropic',
           streaming: 'true',
-          execution_path: 'legacy',
+          execution_path: 'agent_runtime',
         },
         2,
       );
@@ -289,7 +289,7 @@ describe('PrometheusMetricsListener', () => {
           'openai',
           false,
           500,
-          'legacy',
+          'agent_runtime',
           {
             message: 'Too Many Requests',
             statusCode: 429,
@@ -302,7 +302,7 @@ describe('PrometheusMetricsListener', () => {
         provider: 'openai',
         error_type: 'rate_limit',
         streaming: 'false',
-        execution_path: 'legacy',
+        execution_path: 'agent_runtime',
       });
     });
 
@@ -315,7 +315,7 @@ describe('PrometheusMetricsListener', () => {
           'openai',
           false,
           500,
-          'legacy',
+          'agent_runtime',
           {
             message: 'Request timed out',
           },
@@ -327,7 +327,7 @@ describe('PrometheusMetricsListener', () => {
         provider: 'openai',
         error_type: 'timeout',
         streaming: 'false',
-        execution_path: 'legacy',
+        execution_path: 'agent_runtime',
       });
     });
 
@@ -340,7 +340,7 @@ describe('PrometheusMetricsListener', () => {
           'openai',
           false,
           500,
-          'legacy',
+          'agent_runtime',
           {
             message: 'Something completely unexpected happened',
           },
@@ -352,7 +352,7 @@ describe('PrometheusMetricsListener', () => {
         provider: 'openai',
         error_type: 'unknown',
         streaming: 'false',
-        execution_path: 'legacy',
+        execution_path: 'agent_runtime',
       });
     });
 
@@ -365,7 +365,7 @@ describe('PrometheusMetricsListener', () => {
           'openai',
           false,
           500,
-          'legacy',
+          'agent_runtime',
         ),
       );
 
@@ -373,15 +373,15 @@ describe('PrometheusMetricsListener', () => {
     });
   });
 
-  describe('handleConsumptionRecorded', () => {
+  describe('handleUsageCollected', () => {
     const gpt = new ProviderModel(ModelProvider.OPENAI, 'gpt-4');
 
     function tokenUsage(
       inputTokens: number,
       outputTokens: number,
       attribution: Attribution = Attribution.user(USER_ID),
-    ): ConsumptionRecordedEvent {
-      return new ConsumptionRecordedEvent(
+    ): UsageCollectedEvent {
+      return new UsageCollectedEvent(
         buildTokenUsage({
           organizationId: ORG_ID,
           attribution,
@@ -396,7 +396,7 @@ describe('PrometheusMetricsListener', () => {
     }
 
     it('should increment tokens counter for input and output', () => {
-      listener.handleConsumptionRecorded(tokenUsage(100, 50));
+      listener.handleUsageCollected(tokenUsage(100, 50));
 
       expect(tokensCounter.inc).toHaveBeenCalledWith(
         {
@@ -423,7 +423,7 @@ describe('PrometheusMetricsListener', () => {
     });
 
     it('should attribute api-key traffic via api_key_id label', () => {
-      listener.handleConsumptionRecorded(
+      listener.handleUsageCollected(
         tokenUsage(100, 50, Attribution.apiKey(API_KEY_ID)),
       );
 
@@ -441,7 +441,7 @@ describe('PrometheusMetricsListener', () => {
     });
 
     it('should skip zero-value token counts', () => {
-      listener.handleConsumptionRecorded(tokenUsage(100, 0));
+      listener.handleUsageCollected(tokenUsage(100, 0));
 
       expect(tokensCounter.inc).toHaveBeenCalledTimes(1);
       expect(tokensCounter.inc).toHaveBeenCalledWith(
@@ -451,8 +451,8 @@ describe('PrometheusMetricsListener', () => {
     });
 
     it('should count every kind in its unit, and tokens only for token entries', () => {
-      listener.handleConsumptionRecorded(
-        new ConsumptionRecordedEvent(
+      listener.handleUsageCollected(
+        new UsageCollectedEvent(
           buildTokenUsage({
             organizationId: ORG_ID,
             attribution: Attribution.organization(),

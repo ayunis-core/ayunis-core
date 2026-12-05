@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { OrgContextRunner } from 'src/common/context/services/org-context-runner.service';
-import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
+import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
 import { buildTokenUsage } from 'src/domain/usage/application/testing/usage.fixtures';
 import { EvaluateBudgetAlertsForOrgUseCase } from 'src/iam/budget-alerts/application/use-cases/evaluate-budget-alerts-for-org/evaluate-budget-alerts-for-org.use-case';
 import { BudgetAlertEvaluator } from 'src/iam/budget-alerts/application/services/budget-alert-evaluator.service';
@@ -18,10 +18,8 @@ describe('BudgetAlertsListener', () => {
   const orgA = '11111111-1111-1111-1111-111111111111' as UUID;
   const orgB = '22222222-2222-2222-2222-222222222222' as UUID;
 
-  function consumptionRecorded(orgId: UUID): ConsumptionRecordedEvent {
-    return new ConsumptionRecordedEvent(
-      buildTokenUsage({ organizationId: orgId }),
-    );
+  function usageCollected(orgId: UUID): UsageCollectedEvent {
+    return new UsageCollectedEvent(buildTokenUsage({ organizationId: orgId }));
   }
 
   beforeEach(async () => {
@@ -50,7 +48,7 @@ describe('BudgetAlertsListener', () => {
   });
 
   it('evaluates the org immediately on the first event', async () => {
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
 
     expect(orgContextRunner.runForOrg).toHaveBeenCalledWith(
       orgA,
@@ -62,9 +60,9 @@ describe('BudgetAlertsListener', () => {
   });
 
   it('defers events during the cooldown to one trailing evaluation', async () => {
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
     expect(evaluateOrg.execute).toHaveBeenCalledTimes(1);
 
     // The crossing missed inside the window is delivered without any further
@@ -75,7 +73,7 @@ describe('BudgetAlertsListener', () => {
   });
 
   it('runs no trailing evaluation when the window stayed quiet', async () => {
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
 
     await jest.advanceTimersByTimeAsync(COOLDOWN_MS * 2);
 
@@ -83,11 +81,11 @@ describe('BudgetAlertsListener', () => {
   });
 
   it('throttles a continuously busy org to one evaluation per window', async () => {
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
     await jest.advanceTimersByTimeAsync(COOLDOWN_MS);
     // Event during the trailing window is deferred again.
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
     expect(evaluateOrg.execute).toHaveBeenCalledTimes(2);
 
     await jest.advanceTimersByTimeAsync(COOLDOWN_MS);
@@ -96,17 +94,17 @@ describe('BudgetAlertsListener', () => {
   });
 
   it('evaluates again immediately once the cooldown has fully elapsed', async () => {
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
     await jest.advanceTimersByTimeAsync(COOLDOWN_MS);
 
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
 
     expect(evaluateOrg.execute).toHaveBeenCalledTimes(2);
   });
 
   it('tracks cooldowns per org', async () => {
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgB));
+    await listener.handleUsageCollected(usageCollected(orgA));
+    await listener.handleUsageCollected(usageCollected(orgB));
 
     expect(evaluateOrg.execute).toHaveBeenCalledTimes(2);
     expect(evaluateOrg.execute).toHaveBeenNthCalledWith(
@@ -123,13 +121,13 @@ describe('BudgetAlertsListener', () => {
     evaluateOrg.execute.mockRejectedValue(new Error('boom'));
 
     await expect(
-      listener.handleConsumptionRecorded(consumptionRecorded(orgA)),
+      listener.handleUsageCollected(usageCollected(orgA)),
     ).resolves.toBeUndefined();
   });
 
   it('clears pending timers on module destroy', async () => {
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
 
     listener.onModuleDestroy();
     await jest.advanceTimersByTimeAsync(COOLDOWN_MS * 2);
@@ -146,8 +144,8 @@ describe('BudgetAlertsListener', () => {
         }),
     );
 
-    const first = listener.handleConsumptionRecorded(consumptionRecorded(orgA));
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    const first = listener.handleUsageCollected(usageCollected(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
 
     // Cooldown expires while the first evaluation is still in flight — the
     // trailing evaluation must wait, or both would read the sent markers
@@ -163,9 +161,9 @@ describe('BudgetAlertsListener', () => {
   });
 
   it('never rejects when the trailing evaluation fails', async () => {
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
     evaluateOrg.execute.mockRejectedValue(new Error('boom'));
-    await listener.handleConsumptionRecorded(consumptionRecorded(orgA));
+    await listener.handleUsageCollected(usageCollected(orgA));
 
     await expect(
       jest.advanceTimersByTimeAsync(COOLDOWN_MS),

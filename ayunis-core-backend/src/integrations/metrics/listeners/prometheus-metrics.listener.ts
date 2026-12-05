@@ -8,7 +8,7 @@ import { AssistantMessageCreatedEvent } from 'src/domain/messages/application/ev
 import { RunExecutedEvent } from 'src/domain/runs/application/events/run-executed.event';
 import { RunTerminalEvent } from 'src/domain/runs/application/events/run-terminal.event';
 import { InferenceCompletedEvent } from 'src/domain/runs/application/events/inference-completed.event';
-import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
+import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
 import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import {
   ApiKeyAttribution,
@@ -186,8 +186,8 @@ export class PrometheusMetricsListener {
     }
   }
 
-  @OnEvent(ConsumptionRecordedEvent.EVENT_NAME)
-  handleConsumptionRecorded({ usage }: ConsumptionRecordedEvent): void {
+  @OnEvent(UsageCollectedEvent.EVENT_NAME)
+  handleUsageCollected({ usage }: UsageCollectedEvent): void {
     const { attribution, consumption } = usage;
     // Label the principals an entry is not attributed to as 'none' rather
     // than collapsing API-key and organization usage into an 'unknown' user.

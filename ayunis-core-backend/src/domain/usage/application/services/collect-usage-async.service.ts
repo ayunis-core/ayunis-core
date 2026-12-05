@@ -5,10 +5,8 @@ import type {
   RunUsageCollectionOutcome,
   RunUsageExecutionPath,
 } from 'src/domain/usage/application/events/run-usage-collection.event';
-import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { CollectUsageUseCase } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.use-case';
-import type { Usage } from 'src/domain/usage/domain/usage.entity';
 
 /**
  * Collects usage fire-and-forget by default. Critical callers may await
@@ -41,15 +39,13 @@ export class CollectUsageAsyncService {
     command: CollectUsageCommand,
     executionPath?: RunUsageExecutionPath,
   ): Promise<void> {
-    let usage: Usage;
     try {
-      usage = await this.collectUsageUseCase.execute(command);
+      await this.collectUsageUseCase.execute(command);
     } catch (error) {
       this.handlePersistenceFailure(error, executionPath);
       throw error;
     }
 
-    await this.emitConsumptionRecorded(usage);
     this.emitRunUsageCollection(executionPath, 'success');
   }
 
@@ -86,19 +82,5 @@ export class CollectUsageAsyncService {
       { error: error instanceof Error ? error.message : 'Unknown error' },
       'Failed to emit RunUsageCollectionEvent',
     );
-  }
-
-  private async emitConsumptionRecorded(usage: Usage): Promise<void> {
-    try {
-      await this.eventEmitter.emitAsync(
-        ConsumptionRecordedEvent.EVENT_NAME,
-        new ConsumptionRecordedEvent(usage),
-      );
-    } catch (error) {
-      this.logger.error(
-        { error: error instanceof Error ? error.message : 'Unknown error' },
-        'Failed to emit ConsumptionRecordedEvent',
-      );
-    }
   }
 }
