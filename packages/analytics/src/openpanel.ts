@@ -1,4 +1,5 @@
 export {
+  chatStartedProperties,
   threadInteractionContext,
   type ChatProductiveOutcome,
   type InteractionContext,
@@ -9,6 +10,8 @@ export {
   type OpenPanelGlobalProperties,
   type OpenPanelIdentityProperties,
   type OpenPanelSurface,
+  type OutlookDraftOutcome,
+  type StartedChat,
 } from './catalogue';
 export {
   createOpenPanel,

@@ -25,6 +25,7 @@ import {
   Conversation,
   createClientToolRegistry,
   History,
+  type CompactChatFrameProps,
   NewChat,
   NewChatComposer,
   type ChatConfig,
@@ -261,6 +262,61 @@ it('runs a compact pane with only a session, content and frame, and cleans up on
   expect(cleanup).toHaveBeenCalledOnce();
   pane.unmount();
   expect(cleanup).toHaveBeenCalledOnce();
+});
+
+it('lets a compact pane host observe the chat it started and its first run without taking them over', async () => {
+  const pending = stream();
+  const fetch = vi.fn(() => Promise.resolve(pending.response));
+  const onThreadStarted = vi.fn();
+  const onEvent = vi.fn();
+  const observeRun = vi.fn(() => ({ onEvent }));
+  let pane: CompactChatFrameProps | undefined;
+  render(
+    <CompactChat
+      session={{
+        key: 'org:user:1',
+        fetch,
+        onEnd: () => () => {},
+        signOut: () => Promise.resolve(),
+      }}
+      content={{ greeting: { title: 'Hello' }, starterPrompts: [] }}
+      frame={(frame) => {
+        pane = frame;
+        return (
+          <main>
+            {frame.renderScreen({ events: { onThreadStarted, observeRun } })}
+          </main>
+        );
+      }}
+    />,
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId('chat-model-selector').textContent).toContain(
+      'Municipal model',
+    ),
+  );
+
+  await send('First question');
+
+  await waitFor(() =>
+    expect(onThreadStarted).toHaveBeenCalledWith(
+      expect.objectContaining({
+        thread: expect.objectContaining({ id: 'started-1' }),
+      }),
+    ),
+  );
+  await emit(() => pending.push(text('started-1', 'a1', 'Observed answer')));
+  expect(await screen.findByText('Observed answer')).toBeTruthy();
+  expect(observeRun).toHaveBeenCalledWith(
+    expect.objectContaining({ threadId: 'started-1' }),
+    false,
+    expect.any(Function),
+  );
+  expect(onEvent).toHaveBeenCalledWith(
+    expect.objectContaining({ type: 'message' }),
+  );
+  expect(pane?.loadedThread('started-1')?.id).toBe('started-1');
+  pending.close();
 });
 
 describe('a host configuring the chat only through ChatConfig', () => {
