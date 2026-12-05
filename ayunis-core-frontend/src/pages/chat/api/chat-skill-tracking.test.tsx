@@ -43,12 +43,12 @@ async function installFromChat(identifier: string) {
   );
 }
 
-async function createFromChat() {
+async function createFromChat(workspaceId: string | null = null) {
   const { result } = renderHook(
     () =>
       useCreateSkillFromChat({
         threadId: 'thread-1',
-        workspaceId: null,
+        workspaceId,
         onCreated: vi.fn(),
       }),
     { wrapper },
@@ -87,7 +87,19 @@ describe('chat widget skill tracking', () => {
 
     await createFromChat();
 
-    expect(client.track.mock.calls).toEqual([['skill_created', undefined]]);
+    expect(client.track.mock.calls).toEqual([
+      ['skill_created', { workspace_context: false }],
+    ]);
+  });
+
+  it('sends skill_created in workspace context for a skill created in a workspace chat', async () => {
+    request.mockResolvedValue({ id: 'skill-1' });
+
+    await createFromChat('workspace-1');
+
+    expect(client.track.mock.calls).toEqual([
+      ['skill_created', { workspace_context: true }],
+    ]);
   });
 
   it('sends nothing when installing or creating failed', async () => {

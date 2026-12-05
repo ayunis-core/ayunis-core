@@ -2,7 +2,10 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
+import {
+  getThreadsControllerFindOneQueryKey,
+  getWorkspaceMembersControllerListQueryKey,
+} from '@ayunis/api-client/endpoints';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import {
   ProductiveOutcomeProvider,
@@ -98,6 +101,26 @@ describe('productive outcome tracking', () => {
         },
       ],
     ]);
+  });
+
+  it("reports a shared workspace once the members of the chat's workspace are loaded", () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(
+      getThreadsControllerFindOneQueryKey('thread-1'),
+      anonymousWorkspaceThread,
+    );
+    queryClient.setQueryData(
+      getWorkspaceMembersControllerListQueryKey('workspace-1'),
+      [{ userId: 'user-1' }, { userId: 'user-2' }],
+    );
+    const { result } = renderInChat(queryClient);
+
+    result.current({ outcome_type: 'code_copied', output_type: 'code' });
+
+    expect(client.track.mock.calls[0][1]).toMatchObject({
+      workspace_context: true,
+      shared_workspace: true,
+    });
   });
 
   it('omits the interaction context and tool use counts while the thread is not loaded', () => {

@@ -33,7 +33,9 @@ export function useCreateSkillFromChat({
           : { ownerType: 'personal' as const }),
       }),
     onSuccess: () => {
-      trackOpenPanelEvent('skill_created');
+      trackOpenPanelEvent('skill_created', {
+        workspace_context: workspaceId !== null,
+      });
       onCreated();
       showSuccess(t('chat.tools.create_skill.success'));
       invalidateChatSkillQueries(queryClient, {

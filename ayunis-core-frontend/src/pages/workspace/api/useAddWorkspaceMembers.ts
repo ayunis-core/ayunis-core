@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceMembersControllerAdd } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showInfo, showSuccess } from '@/shared/lib/toast';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { useInvalidateWorkspaceMembership } from '@/pages/workspace/api/useInvalidateWorkspaceMembership';
 import type { WorkspaceRole } from '@/pages/workspace/model/workspace-members';
 
@@ -20,6 +21,9 @@ export function useAddWorkspaceMembers(
           showInfo(t('members.add.noneAdded'));
           return;
         }
+        trackOpenPanelEvent('workspace_members_added', {
+          count: added.length,
+        });
         showSuccess(t('members.add.success', { count: added.length }));
         onSuccess?.();
       },
