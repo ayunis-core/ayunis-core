@@ -11,9 +11,12 @@ import {
   SelectValue,
 } from '@ayunis/ui/components/select';
 import { groupOwnerOptions } from '@/features/resource-ownership/lib/owner-option-groups';
-import type { OwnerOption } from '@/features/resource-ownership/model/types';
+import type {
+  CreationOwnerSelection,
+  OwnerOption,
+} from '@/features/resource-ownership/model/types';
 
-export function OwnerSelect({
+export function OwnerSelect<TSelection extends CreationOwnerSelection>({
   id,
   options,
   value,
@@ -23,17 +26,17 @@ export function OwnerSelect({
   testId,
 }: Readonly<{
   id?: string;
-  options: OwnerOption[];
+  options: OwnerOption<TSelection>[];
   value: string;
   onValueChange: (key: string) => void;
   disabled?: boolean;
-  /** Heads personal and organisation-and-team options separately. */
+  /** Heads personal, organisation-and-team and workspace options separately. */
   grouped?: boolean;
   testId?: string;
 }>) {
   const { t } = useTranslation('ownership');
 
-  const renderOption = (option: OwnerOption) => (
+  const renderOption = (option: OwnerOption<TSelection>) => (
     <SelectItem
       key={option.key}
       value={option.key}

@@ -1,6 +1,7 @@
 {
   "detail": {
-    "installNote": "This skill will be added to your account. You can customize the skill's settings after installation."
+    "installNote": "This skill will be added to your account. You can customize the skill's settings after installation.",
+    "installNoteShared": "The skill is switched on for everyone in “{{owner}}”. You can adjust its settings after installing."
   },
   "action": {
     "install": "Install Skill",

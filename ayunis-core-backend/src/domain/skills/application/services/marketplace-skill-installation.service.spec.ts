@@ -77,7 +77,7 @@ describe('MarketplaceSkillInstallationService', () => {
       'You are a meeting summarization assistant. Analyze meeting notes.',
     );
     expect(result.marketplaceIdentifier).toBe('meeting-summarizer');
-    expect(result.userId).toBe(USER_ID);
+    expect(result).toMatchObject({ userId: USER_ID });
     expect(createSkillWithUniqueNameUseCase.execute).toHaveBeenCalledWith(
       new CreateSkillWithUniqueNameCommand({
         name: 'Meeting Summarizer',

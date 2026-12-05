@@ -4,6 +4,7 @@ import type {
   TeamAccess,
 } from '@/features/permissions';
 import type {
+  CreationOwnerSelection,
   OwnedResource,
   OwnedResourceKind,
   OwnerSelection,
@@ -33,10 +34,16 @@ const PERMISSIONS: Record<OwnedResourceKind, KindPermissions> = {
   },
 };
 
-export function ownerKey(selection: OwnerSelection): string {
-  return selection.ownerType === 'team'
-    ? `team:${selection.teamId}`
-    : selection.ownerType;
+export function ownerKey(selection: CreationOwnerSelection): string {
+  switch (selection.ownerType) {
+    case 'team':
+      return `team:${selection.teamId}`;
+    case 'workspace':
+      return `workspace:${selection.workspaceId}`;
+    case 'personal':
+    case 'org':
+      return selection.ownerType;
+  }
 }
 
 /** The current owner of a resource; workspace resources cannot move. */

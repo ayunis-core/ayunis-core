@@ -3702,9 +3702,26 @@ export interface KnowledgeBaseOwnerChangePreviewResponseDto {
   unlinkedSkillCount: number;
 }
 
+/**
+ * Who receives the skill (defaults to personal); other owners take the right to create skills for them
+ */
+export type InstallSkillFromMarketplaceDtoOwnerType = typeof InstallSkillFromMarketplaceDtoOwnerType[keyof typeof InstallSkillFromMarketplaceDtoOwnerType];
+
+
+export const InstallSkillFromMarketplaceDtoOwnerType = {
+  personal: 'personal',
+  workspace: 'workspace',
+  team: 'team',
+  org: 'org',
+} as const;
+
 export interface InstallSkillFromMarketplaceDto {
   /** The unique identifier (slug) of the marketplace skill */
   identifier: string;
+  /** Who receives the skill (defaults to personal); other owners take the right to create skills for them */
+  ownerType?: InstallSkillFromMarketplaceDtoOwnerType;
+  workspaceId?: string;
+  teamId?: string;
 }
 
 export type SkillResponseDtoOwnerType = typeof SkillResponseDtoOwnerType[keyof typeof SkillResponseDtoOwnerType];

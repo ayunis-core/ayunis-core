@@ -1,4 +1,5 @@
-import type { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
+import type { Skill } from 'src/domain/skills/domain/skill';
+import type { SkillOwner } from 'src/domain/skills/application/models/skill-owner';
 import { Injectable, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
 import { GetMarketplaceSkillUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-skill/get-marketplace-skill.use-case';
@@ -71,8 +72,12 @@ export class MarketplaceSkillInstallationService {
   async installFromMarketplace(
     identifier: string,
     userId: UUID,
-  ): Promise<PersonalSkill> {
-    this.logger.log({ identifier, userId }, 'installFromMarketplace');
+    owner: SkillOwner = { type: 'personal' },
+  ): Promise<Skill> {
+    this.logger.log(
+      { identifier, userId, ownerType: owner.type },
+      'installFromMarketplace',
+    );
 
     const marketplaceSkill = await this.getMarketplaceSkillUseCase.execute(
       new GetMarketplaceSkillQuery(identifier),
@@ -87,6 +92,7 @@ export class MarketplaceSkillInstallationService {
         instructions: marketplaceSkill.instructions,
         marketplaceIdentifier: marketplaceSkill.identifier,
         userId,
+        owner,
       }),
     );
   }

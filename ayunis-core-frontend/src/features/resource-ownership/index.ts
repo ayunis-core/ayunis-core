@@ -11,6 +11,7 @@ export {
   ownerOf,
 } from './lib/ownership';
 export type {
+  CreationOwnerSelection,
   OwnedResource,
   OwnedResourceKind,
   OwnerOption,

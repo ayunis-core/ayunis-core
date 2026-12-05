@@ -18,6 +18,14 @@ vi.mock('@/features/permissions', () => ({
   }),
 }));
 
+vi.mock('@/features/resource-ownership', () => ({
+  useResourceOwnership: () => ({ options: [], isLoading: false }),
+}));
+
+vi.mock('@/features/workspaces', () => ({
+  useWorkspaces: () => ({ workspaces: [], isLoading: false }),
+}));
+
 vi.mock('@/layouts/app-layout', () => ({
   default: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
