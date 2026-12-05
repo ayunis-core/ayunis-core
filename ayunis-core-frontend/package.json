@@ -29,6 +29,7 @@
   "dependencies": {
     "@appsignal/javascript": "^1.6.1",
     "@appsignal/plugin-window-events": "^1.0.26",
+    "@ayunis/analytics": "workspace:*",
     "@ayunis/api-client": "workspace:*",
     "@ayunis/chat": "workspace:*",
     "@ayunis/spreadsheet-format": "workspace:*",

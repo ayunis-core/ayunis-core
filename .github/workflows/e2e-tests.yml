@@ -28,6 +28,7 @@ on:
       - 'packages/inference/**'
       - 'packages/provider-*/**'
       - 'packages/ui/**'
+      - 'packages/analytics/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/office-addin/**'

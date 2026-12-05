@@ -1,6 +1,4 @@
-import { chatToolCards } from './tool-card-registrations';
-
-/** The backend's `ToolType` values; every other name is an MCP tool. */
+/** The backend's `ToolType` values without a card; every other unknown name is an MCP tool. */
 const BUILT_IN_TOOL_NAMES: ReadonlySet<string> = new Set<string>([
   'http',
   'source_query',
@@ -39,15 +37,33 @@ export type ToolUsageKind =
   | 'integration'
   | 'artifact';
 
-export function getToolUsageKind(toolName: string): ToolUsageKind | null {
-  const card = chatToolCards.get(toolName);
-  if (!card && !BUILT_IN_TOOL_NAMES.has(toolName)) return 'integration';
+/**
+ * The tools a surface registers by name, such as its tool cards; a
+ * registration with `createsArtifact: true` creates an artifact.
+ */
+export type SurfaceTools = ReadonlyMap<string, unknown>;
+
+export function getToolUsageKind(
+  toolName: string,
+  surfaceTools: SurfaceTools,
+): ToolUsageKind | null {
+  const tool = surfaceTools.get(toolName);
+  if (!tool && !BUILT_IN_TOOL_NAMES.has(toolName)) return 'integration';
   if (toolName.startsWith('knowledge_')) return 'knowledge_base';
   if (toolName.startsWith('source_')) return 'source';
   if (toolName === 'internet_search' || toolName === 'website_content') {
     return 'internet_search';
   }
   if (toolName === 'activate_skill') return 'skill';
-  if (card?.createsArtifact) return 'artifact';
+  if (createsArtifact(tool)) return 'artifact';
   return null;
+}
+
+function createsArtifact(tool: unknown): boolean {
+  return (
+    typeof tool === 'object' &&
+    tool !== null &&
+    'createsArtifact' in tool &&
+    tool.createsArtifact === true
+  );
 }
