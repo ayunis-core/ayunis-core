@@ -57,6 +57,9 @@
           return;
         }
 
+        // Read by the AppSignal client, which drops this browser's errors.
+        document.documentElement.setAttribute('data-unsupported-browser', '');
+
         var isGerman =
           (navigator.language || '').toLowerCase().indexOf('de') === 0;
         var copy = isGerman

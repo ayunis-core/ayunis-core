@@ -6,6 +6,7 @@ import {
   ignoredErrorPatterns,
   backtracePathMatchers,
   dropBrowserExtensionErrors,
+  dropUnsupportedBrowserErrors,
   isBrowserExtensionError,
   setAppsignalTags,
   clearAppsignalTags,
@@ -120,6 +121,27 @@ describe('dropBrowserExtensionErrors', () => {
       'Error: boom\n    at safari-web-extension://xyz/content.js:1:1',
     );
     expect(isBrowserExtensionError(span)).toBe(true);
+  });
+});
+
+describe('dropUnsupportedBrowserErrors', () => {
+  afterEach(() =>
+    document.documentElement.removeAttribute('data-unsupported-browser'),
+  );
+
+  it('drops errors from browsers the outdated-browser check marked unsupported', () => {
+    document.documentElement.setAttribute('data-unsupported-browser', '');
+    const span = new Span().setError(
+      new TypeError('n.findLast is not a function'),
+    );
+    expect(dropUnsupportedBrowserErrors(span)).toBe(false);
+  });
+
+  it('keeps errors from supported browsers', () => {
+    const span = new Span().setError(
+      new TypeError('n.findLast is not a function'),
+    );
+    expect(dropUnsupportedBrowserErrors(span)).toBe(span);
   });
 });
 

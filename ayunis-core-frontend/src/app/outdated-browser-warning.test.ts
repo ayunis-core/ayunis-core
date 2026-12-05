@@ -18,6 +18,7 @@ function renderIndex(options?: {
   }
 
   document.body.innerHTML = '<div id="app"></div>';
+  document.documentElement.removeAttribute('data-unsupported-browser');
   Object.defineProperty(window.navigator, 'language', {
     configurable: true,
     value: options?.language ?? 'en-US',
@@ -93,7 +94,23 @@ describe('outdated browser warning', () => {
     expect(
       renderedDocument.querySelector('#outdated-browser-warning'),
     ).toBeNull();
+    expect(
+      renderedDocument.documentElement.hasAttribute('data-unsupported-browser'),
+    ).toBe(false);
   });
+
+  it.each<RequiredApi>(['findLast', 'at', 'structuredClone'])(
+    'marks the browser unsupported for error reporting when %s is unavailable',
+    (missingApi) => {
+      const renderedDocument = renderIndex({ missingApi });
+
+      expect(
+        renderedDocument.documentElement.hasAttribute(
+          'data-unsupported-browser',
+        ),
+      ).toBe(true);
+    },
+  );
 
   it.each<RequiredApi>(['findLast', 'at', 'structuredClone'])(
     'shows an English warning when %s is unavailable',
