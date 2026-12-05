@@ -20,6 +20,8 @@ import { GetOparlEmbeddingModelIdUseCase } from './application/use-cases/get-opa
 import { SetOparlEmbeddingModelIdUseCase } from './application/use-cases/set-oparl-embedding-model-id/set-oparl-embedding-model-id.use-case';
 import { GetAdventCalendarEnabledUseCase } from './application/use-cases/get-advent-calendar-enabled/get-advent-calendar-enabled.use-case';
 import { SetAdventCalendarEnabledUseCase } from './application/use-cases/set-advent-calendar-enabled/set-advent-calendar-enabled.use-case';
+import { GetConsumptionPricesUseCase } from './application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
+import { SetConsumptionPricesUseCase } from './application/use-cases/set-consumption-prices/set-consumption-prices.use-case';
 
 @Module({
   imports: [TypeOrmModule.forFeature([PlatformConfigRecord])],
@@ -43,6 +45,8 @@ import { SetAdventCalendarEnabledUseCase } from './application/use-cases/set-adv
     SetOparlEmbeddingModelIdUseCase,
     GetAdventCalendarEnabledUseCase,
     SetAdventCalendarEnabledUseCase,
+    GetConsumptionPricesUseCase,
+    SetConsumptionPricesUseCase,
   ],
   exports: [
     GetCreditsPerEuroUseCase,
@@ -53,6 +57,7 @@ import { SetAdventCalendarEnabledUseCase } from './application/use-cases/set-adv
     SetOparlEmbeddingModelIdUseCase,
     GetAdventCalendarEnabledUseCase,
     SetAdventCalendarEnabledUseCase,
+    GetConsumptionPricesUseCase,
   ],
 })
 export class PlatformConfigModule {}

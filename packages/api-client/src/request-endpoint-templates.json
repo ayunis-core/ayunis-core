@@ -265,6 +265,7 @@
   "/super-admin/orgs/{orgId}/teams/{teamId}/members/{userId}",
   "/super-admin/platform-config/academy-minimum-module-seconds",
   "/super-admin/platform-config/app-alert",
+  "/super-admin/platform-config/consumption-prices",
   "/super-admin/platform-config/credits-per-euro",
   "/super-admin/platform-config/fair-use-limits",
   "/super-admin/platform-config/image-fair-use-limit",
