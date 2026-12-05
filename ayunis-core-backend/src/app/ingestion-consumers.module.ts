@@ -14,6 +14,8 @@ import { ProcessingCheckpointService } from 'src/domain/sources/application/serv
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
 import { SourceProcessingHelper } from 'src/domain/sources/application/services/source-processing-helper.service';
 import { EarlyEmbeddingService } from 'src/domain/sources/application/services/early-embedding.service';
+import { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
+import { TranscribedAudioReleaseService } from 'src/domain/sources/application/services/transcribed-audio-release.service';
 import { CrawledPdfSourcesService } from 'src/domain/sources/application/services/crawled-pdf-sources.service';
 import { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
 import { SourceTranscriptContentService } from 'src/domain/sources/application/services/source-transcript-content.service';
@@ -96,6 +98,8 @@ export const INGESTION_QUEUES = [
     MarkSourceFailedUseCase,
     SourceTranscriptContentService,
     RecordingTranscriptExtractor,
+    SourceUploadStorageCleanupService,
+    TranscribedAudioReleaseService,
     DocumentProcessingPipeline,
     DocumentProcessingConsumer,
     DataSourceProcessingConsumer,

@@ -1,6 +1,6 @@
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import { randomUUID } from 'crypto';
+import { randomUUID, type UUID } from 'crypto';
 import { DataSource, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
@@ -11,12 +11,17 @@ import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recordi
 import { LocalSourceTranscriptRepository } from './local-source-transcript.repository';
 import { SourceTranscriptSegmentRecord } from './schema/source-transcript-segment.record';
 
-const sourceSchema = new EntitySchema<{ id: string; status: string | null }>({
+const sourceSchema = new EntitySchema<{
+  id: string;
+  status: string | null;
+  storageKey: string | null;
+}>({
   name: 'SourceRecord',
   tableName: 'sources',
   columns: {
     id: { type: String, primary: true },
     status: { type: String, nullable: true },
+    storageKey: { type: String, nullable: true },
   },
 });
 
@@ -108,6 +113,29 @@ describe('Recording transcript segments', () => {
     await dataSource.destroy();
   }, 30_000);
 
+  async function inTransaction<T>(
+    run: (transactional: LocalSourceTranscriptRepository) => Promise<T>,
+  ): Promise<T> {
+    const runner = dataSource.createQueryRunner();
+    await runner.startTransaction();
+    try {
+      await runner.query(`SET LOCAL search_path TO "${schemaName}"`);
+      const result = await run(
+        new LocalSourceTranscriptRepository(
+          dataSource.getRepository(SourceTranscriptSegmentRecord),
+          { tx: runner.manager } as never,
+        ),
+      );
+      await runner.commitTransaction();
+      return result;
+    } catch (error) {
+      await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
+    }
+  }
+
   it('replaces the transcript of a re-processed recording, in order, with the speaker labels apart from the text', async () => {
     const sourceId = randomUUID();
     await dataSource.getRepository('SourceRecord').insert({ id: sourceId });
@@ -137,29 +165,6 @@ describe('Recording transcript segments', () => {
         content,
         meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND },
       });
-
-    async function inTransaction<T>(
-      run: (transactional: LocalSourceTranscriptRepository) => Promise<T>,
-    ): Promise<T> {
-      const runner = dataSource.createQueryRunner();
-      await runner.startTransaction();
-      try {
-        await runner.query(`SET LOCAL search_path TO "${schemaName}"`);
-        const result = await run(
-          new LocalSourceTranscriptRepository(
-            dataSource.getRepository(SourceTranscriptSegmentRecord),
-            { tx: runner.manager } as never,
-          ),
-        );
-        await runner.commitTransaction();
-        return result;
-      } catch (error) {
-        await runner.rollbackTransaction();
-        throw error;
-      } finally {
-        await runner.release();
-      }
-    }
 
     async function summaryContents(sourceId: string): Promise<string[]> {
       const rows: { content: string }[] = await dataSource.query(
@@ -301,6 +306,72 @@ describe('Recording transcript segments', () => {
         ).resolves.toBeNull();
         await expect(summaryContents(sourceId)).resolves.toEqual([]);
       }
+    });
+  });
+  describe('uploaded audio', () => {
+    const AUDIO_KEY = 'org/uploads/7f3c/Ratssitzung.mp3';
+
+    async function storedKey(sourceId: string): Promise<string | null> {
+      const [row]: { storageKey: string | null }[] = await dataSource.query(
+        `SELECT "storageKey" FROM "${schemaName}".sources WHERE id = $1`,
+        [sourceId],
+      );
+      return row.storageKey;
+    }
+
+    async function recording(
+      status: string,
+      storageKey: string | null = AUDIO_KEY,
+    ): Promise<UUID> {
+      const id = randomUUID();
+      await dataSource
+        .getRepository('SourceRecord')
+        .insert({ id, status, storageKey });
+      return id;
+    }
+
+    it.each(['ready', 'reindexing'])(
+      'lets a %s recording forget its audio, once',
+      async (status) => {
+        const sourceId = await recording(status);
+
+        await expect(
+          inTransaction((repo) => repo.releaseAudio(sourceId, AUDIO_KEY)),
+        ).resolves.toBe(true);
+        await expect(storedKey(sourceId)).resolves.toBeNull();
+        await expect(
+          inTransaction((repo) => repo.releaseAudio(sourceId, AUDIO_KEY)),
+        ).resolves.toBe(false);
+      },
+    );
+
+    it.each(['processing', 'failed'])(
+      'keeps the audio of a %s recording, which a retry or a new attempt still reads',
+      async (status) => {
+        const sourceId = await recording(status);
+
+        await expect(
+          inTransaction((repo) => repo.releaseAudio(sourceId, AUDIO_KEY)),
+        ).resolves.toBe(false);
+        await expect(storedKey(sourceId)).resolves.toBe(AUDIO_KEY);
+      },
+    );
+
+    it('leaves a source alone that points at another file, and every other source', async () => {
+      const replaced = await recording('ready', 'org/uploads/9a1b/Neu.mp3');
+      const bystander = await recording('ready');
+      const sourceId = await recording('ready');
+
+      await expect(
+        inTransaction((repo) => repo.releaseAudio(replaced, AUDIO_KEY)),
+      ).resolves.toBe(false);
+      await inTransaction((repo) => repo.releaseAudio(sourceId, AUDIO_KEY));
+
+      await expect(storedKey(replaced)).resolves.toBe(
+        'org/uploads/9a1b/Neu.mp3',
+      );
+      await expect(storedKey(bystander)).resolves.toBe(AUDIO_KEY);
+      await expect(storedKey(sourceId)).resolves.toBeNull();
     });
   });
 });

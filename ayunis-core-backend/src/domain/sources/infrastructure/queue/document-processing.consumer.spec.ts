@@ -23,6 +23,7 @@ import { DocumentProcessingPipeline } from './document-processing.pipeline';
 import { StaleProcessingCleanupTask } from 'src/domain/sources/infrastructure/tasks/stale-processing-cleanup.task';
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
 import { RecordingTranscriptExtractor } from './recording-transcript.extractor';
+import { TranscribedAudioReleaseService } from 'src/domain/sources/application/services/transcribed-audio-release.service';
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -130,6 +131,7 @@ const early = {
 const earlyEmbedding = { start: jest.fn(() => early) };
 
 const sourceRepository = {
+  findReferencedStorageKeys: jest.fn().mockResolvedValue([]),
   findById: jest.fn(),
   save: jest.fn().mockImplementation((s: unknown) => Promise.resolve(s)),
   refreshProcessingHeartbeat: jest.fn().mockResolvedValue(true),
@@ -159,6 +161,8 @@ const transcribeRecordingUseCase = { execute: jest.fn() };
 
 const transcriptContent = { save: jest.fn().mockResolvedValue(true) };
 const eventEmitter = { emitAsync: jest.fn().mockResolvedValue([]) };
+const transcripts = { releaseAudio: jest.fn().mockResolvedValue(true) };
+const uploadStorage = { remove: jest.fn().mockResolvedValue(true) };
 
 /* ------------------------------------------------------------------ */
 /*  Tests                                                              */
@@ -207,6 +211,11 @@ describe('DocumentProcessingConsumer', () => {
       contextService as never,
       admitOrgProcessing as never,
       pipeline,
+      new TranscribedAudioReleaseService(
+        transcripts as never,
+        sourceRepository as never,
+        uploadStorage as never,
+      ),
     );
   });
 
@@ -551,6 +560,55 @@ describe('DocumentProcessingConsumer', () => {
 
     expect(sourceRepository.updateStatusConditionally).toHaveBeenCalled();
     expect(deleteObjectUseCase.execute).not.toHaveBeenCalled();
+    expect(transcripts.releaseAudio).not.toHaveBeenCalled();
+    expect(uploadStorage.remove).not.toHaveBeenCalled();
+  });
+
+  it("removes a recording's uploaded audio once it is transcribed", async () => {
+    const audioKey = `${ORG_ID}/uploads/7f3c/Ratssitzung.mp3`;
+    sourceRepository.findById.mockResolvedValue(makeSource());
+    sourceRepository.updateStatusConditionally.mockResolvedValue(true);
+
+    await consumer.process(
+      makeJob({
+        data: makeJobData({
+          minioPath: audioKey,
+          fileName: 'Ratssitzung.mp3',
+          fileType: 'audio/mpeg',
+          retainFile: true,
+          expectedSize: 1234,
+          expectedETag: 'verified',
+        }),
+      } as never),
+    );
+
+    expect(transcripts.releaseAudio).toHaveBeenCalledWith(SOURCE_ID, audioKey);
+    expect(uploadStorage.remove).toHaveBeenCalledWith(audioKey);
+  });
+
+  it("keeps a recording's audio for the retry when transcription fails", async () => {
+    sourceRepository.findById.mockResolvedValue(makeSource());
+    retrieveFileContentUseCase.execute.mockRejectedValueOnce(
+      new ProviderServerError({ provider: 'mistral', upstreamStatus: 503 }),
+    );
+
+    await expect(
+      consumer.process(
+        makeJob({
+          data: makeJobData({
+            minioPath: `${ORG_ID}/uploads/7f3c/Ratssitzung.mp3`,
+            fileName: 'Ratssitzung.mp3',
+            fileType: 'audio/mpeg',
+            retainFile: true,
+            expectedSize: 1234,
+            expectedETag: 'verified',
+          }),
+        } as never),
+      ),
+    ).rejects.toMatchObject({ name: 'JobRetryScheduledError' });
+
+    expect(transcripts.releaseAudio).not.toHaveBeenCalled();
+    expect(uploadStorage.remove).not.toHaveBeenCalled();
   });
 
   it('keeps a directly uploaded original when processing fails for good', async () => {
