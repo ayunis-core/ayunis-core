@@ -14,6 +14,10 @@ import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-cons
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ContextService } from 'src/common/context/services/context.service';
+import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
@@ -36,6 +40,7 @@ describe('GenerateImageToolHandler', () => {
   let mockSaveGeneratedImage: jest.Mocked<SaveGeneratedImageUseCase>;
   let mockDownloadReferenceImages: jest.Mocked<DownloadReferenceImagesUseCase>;
   let mockCollectUsage: jest.Mocked<CollectUsageAsyncService>;
+  let mockAdmission: jest.Mocked<InferenceAdmissionGuard>;
   let mockContextService: jest.Mocked<ContextService>;
   let mockCheckQuota: jest.Mocked<CheckQuotaUseCase>;
 
@@ -51,13 +56,20 @@ describe('GenerateImageToolHandler', () => {
     mockDownloadReferenceImages = {
       execute: jest.fn().mockResolvedValue([]),
     } as any;
-    mockCollectUsage = { collect: jest.fn() } as any;
+    mockCollectUsage = {
+      collectCritical: jest.fn().mockResolvedValue(undefined),
+    } as any;
+    mockAdmission = {
+      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
+    } as any;
     mockContextService = { get: jest.fn() } as any;
     mockCheckQuota = { execute: jest.fn().mockResolvedValue(undefined) } as any;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GenerateImageToolHandler,
+        PaidCallBilling,
+        { provide: InferenceAdmissionGuard, useValue: mockAdmission },
         {
           provide: GetPermittedImageGenerationModelUseCase,
           useValue: mockGetPermittedModel,
@@ -401,7 +413,10 @@ describe('GenerateImageToolHandler', () => {
     ).rejects.toThrow(/missing required parameter 'prompt'/);
   });
 
-  it('should collect token usage when the handler returns it', async () => {
+  function setupPricedModel(usage?: {
+    inputTokens: number;
+    outputTokens: number;
+  }): ImageGenerationModel {
     const model = new ImageGenerationModel({
       id: randomUUID(),
       name: 'gpt-image-1',
@@ -411,7 +426,6 @@ describe('GenerateImageToolHandler', () => {
       inputTokenCost: 5,
       outputTokenCost: 40,
     });
-
     mockGetPermittedModel.execute.mockResolvedValue(
       new PermittedImageGenerationModel({ model, orgId: mockOrgId }),
     );
@@ -420,11 +434,16 @@ describe('GenerateImageToolHandler', () => {
         Buffer.from('fake-image-data'),
         'image/png',
         undefined,
-        { inputTokens: 120, outputTokens: 4096, totalTokens: 4216 },
+        usage,
       ),
     );
     mockSaveGeneratedImage.execute.mockResolvedValue({ id: mockImageId });
     mockContextService.get.mockReturnValue(mockUserId);
+    return model;
+  }
+
+  it('records a priced image generation as chat usage of the user at the model catalog rate', async () => {
+    const model = setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
 
     await handler.execute({
       tool: new GenerateImageTool(),
@@ -432,54 +451,22 @@ describe('GenerateImageToolHandler', () => {
       context: { orgId: mockOrgId, threadId: mockThreadId },
     });
 
-    expect(mockCollectUsage.collect).toHaveBeenCalledWith(
+    expect(mockCollectUsage.collectCritical).toHaveBeenCalledWith(
       new CollectUsageCommand({
         organizationId: mockOrgId,
         attribution: Attribution.user(mockUserId),
         category: UsageCategory.CHAT,
         consumption: tokenConsumptionOf(model, 120, 4096),
       }),
+      undefined,
     );
   });
 
-  it('should not collect usage when the handler returns no token counts', async () => {
-    setupHappyPath();
-
-    await handler.execute({
-      tool: new GenerateImageTool(),
-      input: { prompt: 'A sunset' },
-      context: { orgId: mockOrgId, threadId: mockThreadId },
-    });
-
-    expect(mockCollectUsage.collect).not.toHaveBeenCalled();
-  });
-
-  it('should not collect usage when saving the generated image fails', async () => {
-    const model = new ImageGenerationModel({
-      id: randomUUID(),
-      name: 'gpt-image-1',
-      provider: ModelProvider.AZURE,
-      displayName: 'GPT Image 1',
-      isArchived: false,
-      inputTokenCost: 5,
-      outputTokenCost: 40,
-    });
-
-    mockGetPermittedModel.execute.mockResolvedValue(
-      new PermittedImageGenerationModel({ model, orgId: mockOrgId }),
+  it('does not deliver a priced image whose usage cannot be recorded', async () => {
+    setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
+    mockCollectUsage.collectCritical.mockRejectedValue(
+      new Error('usage table unavailable'),
     );
-    mockGenerateImage.execute.mockResolvedValue(
-      new ImageGenerationResult(
-        Buffer.from('fake-image-data'),
-        'image/png',
-        undefined,
-        { inputTokens: 120, outputTokens: 4096, totalTokens: 4216 },
-      ),
-    );
-    mockSaveGeneratedImage.execute.mockRejectedValue(
-      new Error('Storage unavailable'),
-    );
-    mockContextService.get.mockReturnValue(mockUserId);
 
     await expect(
       handler.execute({
@@ -489,8 +476,49 @@ describe('GenerateImageToolHandler', () => {
       }),
     ).rejects.toThrow(ToolExecutionFailedError);
 
-    expect(mockCollectUsage.collect).not.toHaveBeenCalled();
+    expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();
   });
+
+  it('fails a priced image generation that reports no usage instead of delivering it unbilled', async () => {
+    setupPricedModel();
+
+    await expect(
+      handler.execute({
+        tool: new GenerateImageTool(),
+        input: { prompt: 'A cyberpunk skyline' },
+        context: { orgId: mockOrgId, threadId: mockThreadId },
+      }),
+    ).rejects.toThrow(ToolExecutionFailedError);
+
+    expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();
+    expect(mockCollectUsage.collectCritical).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['org budget', new CreditBudgetExceededError({ orgId: 'org' })],
+    ['user credit limit', new UserCreditLimitExceededError({ limit: 10 })],
+  ])(
+    'refuses a priced image generation with the credit error before the provider call when the %s is exhausted',
+    async (_, creditError) => {
+      setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
+      mockAdmission.ensureCreditsAvailable.mockRejectedValue(creditError);
+
+      await expect(
+        handler.execute({
+          tool: new GenerateImageTool(),
+          input: { prompt: 'A cyberpunk skyline' },
+          context: { orgId: mockOrgId, threadId: mockThreadId },
+        }),
+      ).rejects.toBe(creditError);
+
+      expect(mockAdmission.ensureCreditsAvailable).toHaveBeenCalledWith({
+        orgId: mockOrgId,
+        userId: mockUserId,
+      });
+      expect(mockCheckQuota.execute).not.toHaveBeenCalled();
+      expect(mockGenerateImage.execute).not.toHaveBeenCalled();
+    },
+  );
 
   it('should not download reference images when none are requested', async () => {
     setupHappyPath();
@@ -890,7 +918,7 @@ describe('GenerateImageToolHandler', () => {
 
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
     expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();
-    expect(mockCollectUsage.collect).not.toHaveBeenCalled();
+    expect(mockCollectUsage.collectCritical).not.toHaveBeenCalled();
   });
 
   it('should resolve the permitted model before checking the quota', async () => {

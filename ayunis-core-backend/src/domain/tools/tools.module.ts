@@ -22,7 +22,6 @@ import { OparlModule } from 'src/domain/oparl/oparl.module';
 import { SkillTemplatesModule } from 'src/domain/skill-templates/skill-templates.module';
 import { ArtifactsModule } from 'src/domain/artifacts/artifacts.module';
 import { ModelsModule } from 'src/domain/models/models.module';
-import { UsageModule } from 'src/domain/usage/usage.module';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
@@ -47,7 +46,6 @@ import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/a
     OparlModule,
     SkillTemplatesModule,
     ArtifactsModule,
-    UsageModule,
     QuotasModule,
     MarketplaceModule,
     PermissionsModule,

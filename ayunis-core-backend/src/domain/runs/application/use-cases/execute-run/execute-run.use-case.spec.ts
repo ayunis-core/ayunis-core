@@ -1114,6 +1114,39 @@ describe('ExecuteRunUseCase', () => {
     expect(cleanup).not.toHaveBeenCalled();
   });
 
+  it('ends the run with the credit error and keeps the turn when a tool call is refused for credits', async () => {
+    const refusal = new CreditBudgetExceededError({
+      orgId,
+      creditsUsed: 100,
+      monthlyCredits: 100,
+    });
+    const executeTool = jest.fn().mockRejectedValue(refusal);
+    const { useCase, provider, createToolResult, cleanup } = buildHarness({
+      backendTools: [new InternetSearchTool()],
+      backendToolAdapter: realBackendToolAdapter(executeTool),
+      turns: [
+        toolCallTurn({
+          id: 'search-1',
+          name: ToolType.INTERNET_SEARCH,
+          input: { query: 'Berlin budget' },
+        }),
+        textTurn('Dieser Text wird nie angefordert.'),
+      ],
+    });
+
+    const failure = drain(await useCase.execute(userCommand()));
+
+    await expect(failure).rejects.toBeInstanceOf(CreditBudgetExceededError);
+    await expect(failure).rejects.toMatchObject({
+      code: refusal.code,
+      message: refusal.message,
+    });
+    expect(executeTool).toHaveBeenCalledTimes(1);
+    expect(provider.requests).toHaveLength(1);
+    expect(createToolResult).toHaveBeenCalledTimes(1);
+    expect(cleanup).not.toHaveBeenCalled();
+  });
+
   it('preserves completed tool phases when a later paid call omits usage', async () => {
     const execute = jest.fn().mockResolvedValue('permit found');
     const lookupTool = {
