@@ -14,6 +14,7 @@ export {
   type OpenPanelSurface,
   type OutlookDraftOutcome,
   type StartedChat,
+  type WorkspaceMemberCount,
 } from './catalogue';
 export {
   createOpenPanel,

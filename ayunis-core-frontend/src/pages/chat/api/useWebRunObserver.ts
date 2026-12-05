@@ -24,6 +24,7 @@ import type {
   RunRequestObserver,
 } from '@ayunis/chat/runs';
 import { createRunFunnelTracker } from '@/pages/chat/lib/run-funnel-tracking';
+import { withWorkspaceMemberCount } from '@/shared/lib/openpanel-workspace-members';
 
 function runResultScope(threadId: string) {
   const keys = [
@@ -112,8 +113,11 @@ export function useWebRunObserver() {
         isAttach: isAttach ?? false,
         voiceInput,
         getThread: () =>
-          queryClient.getQueryData<GetThreadResponseDto>(
-            getThreadsControllerFindOneQueryKey(threadId),
+          withWorkspaceMemberCount(
+            queryClient,
+            queryClient.getQueryData<GetThreadResponseDto>(
+              getThreadsControllerFindOneQueryKey(threadId),
+            ),
           ),
       });
       const refreshToolAllowances = () => {

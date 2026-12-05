@@ -8,6 +8,7 @@ import type {
   RoutineFrequency,
   RoutineInternetAccess,
   ToggleFavoriteDtoReferenceType,
+  UpdateWorkspaceMemberRoleDtoRole,
 } from '@ayunis/api-client/schemas';
 import {
   contextUseCounts,
@@ -49,6 +50,11 @@ export type InteractionContext = {
   mode?: ModelMode | 'model';
   /** Why the thread exists, without the ID of the routine, recording, etc. */
   origin?: ThreadOriginKind;
+  /**
+   * The thread's workspace has more than one member. Omitted without a
+   * workspace or while the host doesn't know the member count.
+   */
+  shared_workspace?: boolean;
 };
 
 /** Like the interaction context, the counts are omitted while the thread isn't loaded. */
@@ -146,9 +152,17 @@ export type OpenPanelEvents = {
   /** The Outlook add-in's task pane opened signed in. */
   addin_opened: undefined;
   workspace_created: undefined;
+  /** `count`: the members one add action added, without those already in. */
+  workspace_members_added: { count: number };
+  workspace_member_removed: undefined;
+  workspace_left: undefined;
+  /** Not `role`, which would override the global org role on this event. */
+  workspace_member_role_changed: {
+    workspace_role: UpdateWorkspaceMemberRoleDtoRole;
+  };
   knowledge_base_created: { workspace_context: boolean };
   skill_installed: { marketplace_slug: string };
-  skill_created: undefined;
+  skill_created: { workspace_context: boolean };
   integration_installed: { marketplace_slug: string };
   /** `null` for custom integrations, whose name must never be sent. */
   integration_connected: { marketplace_slug: string | null };
@@ -190,18 +204,23 @@ export type OpenPanelEventArgs<Name extends OpenPanelEventName> =
     ? []
     : [properties: OpenPanelEvents[Name]];
 
+/** Passed by a host that loaded the members of the thread's workspace. */
+export type WorkspaceMemberCount = { readonly workspaceMemberCount?: number };
+
 export type InteractionContextThread = Pick<
   GetThreadResponseDto,
   'workspaceId' | 'isAnonymous' | 'mode' | 'origin'
 > &
-  Record<'knowledgeBases' | 'sources' | 'mcpIntegrations', readonly unknown[]>;
+  Record<'knowledgeBases' | 'sources' | 'mcpIntegrations', readonly unknown[]> &
+  WorkspaceMemberCount;
 
 /** A chat the new chat started, with the resources attached at start. */
 export interface StartedChat {
   readonly thread: Pick<
     GetThreadResponseDto,
     'workspaceId' | 'isAnonymous' | 'mode' | 'origin'
-  >;
+  > &
+    WorkspaceMemberCount;
   readonly skillId?: string;
   readonly sources: readonly unknown[];
   readonly knowledgeBases: readonly unknown[];
@@ -238,7 +257,16 @@ export function threadInteractionContext(
     has_integration: thread.mcpIntegrations.length > 0,
     mode: thread.mode ?? 'model',
     origin: thread.origin.kind,
+    ...sharedWorkspace(thread),
   };
+}
+
+function sharedWorkspace({
+  workspaceId,
+  workspaceMemberCount,
+}: InteractionContextThread): Pick<InteractionContext, 'shared_workspace'> {
+  if (workspaceId === null || workspaceMemberCount === undefined) return {};
+  return { shared_workspace: workspaceMemberCount > 1 };
 }
 
 export function chatOutcomeContext(

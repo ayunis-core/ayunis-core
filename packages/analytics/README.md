@@ -28,7 +28,12 @@ thread: workspace, anonymous mode, attached knowledge bases, sources and
 integrations, the mode (`model` for a picked model) and the `origin` kind
 (`chat`, `routine`, `notification`, `release_note`, `onboarding`,
 `feature_guide`, `recording`; never the origin's ID). It omits every field
-when the thread isn't loaded.
+when the thread isn't loaded. `shared_workspace` is true when the thread's
+workspace has more than one member; the host passes the count as
+`workspaceMemberCount` when it loaded the members, and the property is
+omitted without a workspace or a count instead of guessed. The Outlook
+add-in passes none, since its token may not read workspaces, so its events
+omit it.
 
 The recording events (`recording_created` with `has_audio`, `named` and
 `workspace_context`, `recording_audio_added`, `recording_summary_retried`,
@@ -52,6 +57,13 @@ other fields while the thread isn't loaded. `answer_copied` carries `method`:
 copied by keyboard or context menu. The Outlook add-in additionally sends
 `addin_opened` and its draft card outcomes (`email_reply_opened` with
 `recipients`, `email_inserted`).
+
+The workspace events carry no IDs, names or emails: `workspace_members_added`
+with the `count` one add action added, `workspace_member_removed`,
+`workspace_left` and `workspace_member_role_changed` with the member's new
+`workspace_role`. It is not named `role`: event properties override the
+global ones, so that would replace the org `role` on the event.
+`skill_created` and `knowledge_base_created` carry `workspace_context`.
 
 ## Identity
 

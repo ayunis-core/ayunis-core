@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceMembersControllerUpdateRole } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { useInvalidateWorkspaceMembership } from '@/pages/workspace/api/useInvalidateWorkspaceMembership';
 import type { WorkspaceRole } from '@/pages/workspace/model/workspace-members';
 
@@ -11,7 +12,10 @@ export function useUpdateWorkspaceMemberRole(workspaceId: string) {
 
   const mutation = useWorkspaceMembersControllerUpdateRole({
     mutation: {
-      onSuccess: async () => {
+      onSuccess: async (_data, { data: { role } }) => {
+        trackOpenPanelEvent('workspace_member_role_changed', {
+          workspace_role: role,
+        });
         showSuccess(t('members.role.success'));
         await invalidateMembership();
       },

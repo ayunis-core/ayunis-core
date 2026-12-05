@@ -88,6 +88,8 @@ describe('useCreateSkill', () => {
 
     await create();
 
-    expect(client.track.mock.calls).toEqual([['skill_created', undefined]]);
+    expect(client.track.mock.calls).toEqual([
+      ['skill_created', { workspace_context: false }],
+    ]);
   });
 });

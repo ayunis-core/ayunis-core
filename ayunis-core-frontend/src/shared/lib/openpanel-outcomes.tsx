@@ -9,6 +9,7 @@ import {
   type ChatProductiveOutcome,
   type SurfaceTools,
 } from '@/shared/lib/openpanel-events';
+import { withWorkspaceMemberCount } from '@/shared/lib/openpanel-workspace-members';
 
 export type ProductiveOutcome = ChatProductiveOutcome;
 
@@ -35,7 +36,10 @@ export function trackProductiveOutcome(
     getThreadsControllerFindOneQueryKey(threadId),
   );
   trackOpenPanelEvent('productive_outcome', {
-    ...chatOutcomeContext(thread, surfaceTools),
+    ...chatOutcomeContext(
+      withWorkspaceMemberCount(queryClient, thread),
+      surfaceTools,
+    ),
     ...outcome,
   });
 }

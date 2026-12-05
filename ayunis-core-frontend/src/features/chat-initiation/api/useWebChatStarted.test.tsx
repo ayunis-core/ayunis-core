@@ -1,14 +1,21 @@
 import type { ReactNode } from 'react';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { ChatStarted } from '@ayunis/chat/surface';
 import { useWebChatStarted } from './useWebChatStarted';
 
-const mocks = vi.hoisted(() => ({ navigate: vi.fn(), track: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  track: vi.fn(),
+  request: vi.fn(),
+}));
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => mocks.navigate,
+}));
+vi.mock('@ayunis/api-client/request', () => ({
+  customAxiosInstance: mocks.request,
 }));
 vi.mock('@/shared/lib/openpanel', () => ({
   openPanel: { track: mocks.track },
@@ -55,6 +62,7 @@ afterEach(() => vi.clearAllMocks());
 describe('useWebChatStarted', () => {
   it('sends one chat_started with the context of a workspace chat started with a knowledge base in Auto', async () => {
     mocks.track.mockResolvedValue(undefined);
+    mocks.request.mockResolvedValue([{ userId: 'user-1' }]);
 
     await open(
       started({
@@ -64,11 +72,13 @@ describe('useWebChatStarted', () => {
       }),
     );
 
+    await waitFor(() => expect(mocks.track).toHaveBeenCalled());
     expect(mocks.track.mock.calls).toEqual([
       [
         'chat_started',
         {
           workspace_context: true,
+          shared_workspace: false,
           anonymous_mode: false,
           has_knowledge_base: true,
           has_source: false,
@@ -88,6 +98,7 @@ describe('useWebChatStarted', () => {
       started({ origin: { kind: 'onboarding', stage: 'first_skill' } }),
     );
 
+    await waitFor(() => expect(mocks.track).toHaveBeenCalledTimes(2));
     expect(mocks.track.mock.calls.map(([name]) => name)).toEqual([
       'chat_started',
       'onboarding_chat_started',
@@ -95,6 +106,37 @@ describe('useWebChatStarted', () => {
     expect(mocks.track).toHaveBeenLastCalledWith('onboarding_chat_started', {
       stage: 'first_skill',
     });
+  });
+
+  it('loads the members of a workspace chat to report whether its workspace is shared', async () => {
+    mocks.track.mockResolvedValue(undefined);
+    mocks.request.mockResolvedValue([
+      { userId: 'user-1' },
+      { userId: 'user-2' },
+    ]);
+
+    await open(started({ thread: { ...thread, workspaceId: 'workspace-1' } }));
+
+    await waitFor(() => expect(mocks.track).toHaveBeenCalled());
+    expect(mocks.request).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/workspaces/workspace-1/members' }),
+    );
+    expect(mocks.track.mock.calls[0][1]).toMatchObject({
+      shared_workspace: true,
+    });
+  });
+
+  it('sends chat_started without shared_workspace when the workspace members cannot be loaded', async () => {
+    mocks.track.mockResolvedValue(undefined);
+    mocks.request.mockRejectedValue(new Error('404'));
+
+    await open(started({ thread: { ...thread, workspaceId: 'workspace-1' } }));
+
+    await waitFor(() => expect(mocks.track).toHaveBeenCalled());
+    expect(mocks.track.mock.calls[0][1]).toMatchObject({
+      workspace_context: true,
+    });
+    expect(mocks.track.mock.calls[0][1]).not.toHaveProperty('shared_workspace');
   });
 
   it('neither opens nor reports a chat whose start was stopped while settling', async () => {
