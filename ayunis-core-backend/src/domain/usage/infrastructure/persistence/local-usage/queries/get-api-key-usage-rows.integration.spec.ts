@@ -6,7 +6,10 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
 import { UsageQueryMapper } from 'src/domain/usage/infrastructure/persistence/local-usage/mappers/usage-query.mapper';
-import { UsageRecord } from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
+import {
+  type TokenUsageRecord,
+  UsageRecord,
+} from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
 import { getApiKeyUsageRows } from './get-api-key-usage-rows.db-query';
 
 const apiKeySchema = new EntitySchema<ApiKeyRecord>({
@@ -22,7 +25,8 @@ const apiKeySchema = new EntitySchema<ApiKeyRecord>({
   },
 });
 
-const usageSchema = new EntitySchema<UsageRecord>({
+// Only the token columns the query reads, on the table the query selects from.
+const usageSchema = new EntitySchema<TokenUsageRecord>({
   name: 'UsageRecord',
   target: UsageRecord,
   tableName: 'usage',
@@ -182,7 +186,7 @@ async function seed(dataSource: DataSource): Promise<void> {
     { id: otherOrgKeyId, name: 'Other org key', orgId: otherOrgId },
   ]);
 
-  await dataSource.getRepository(UsageRecord).insert([
+  await dataSource.getRepository<TokenUsageRecord>(UsageRecord).insert([
     usage({ apiKeyId: activeKeyId, at: startDate, tokens: [100, 10] }, 1.5),
     usage(
       {
@@ -246,7 +250,7 @@ function usage(
     tokens: [number, number];
   },
   creditsConsumed: number | null,
-): Partial<UsageRecord> {
+): Partial<TokenUsageRecord> {
   const [inputTokens, outputTokens] = params.tokens;
   return {
     id: randomUUID(),

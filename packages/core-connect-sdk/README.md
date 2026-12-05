@@ -102,7 +102,10 @@ Strict 0.3 readers reject it, so Connect must run 0.4 before Core sends `mode`.
 
 Version 0.5 makes `modelId` on `usage.collected` optional: Core stops sending it because
 usage records the provider and model name instead of the catalog model. 0.4 readers
-require it, so Connect must run 0.5 before Core drops it.
+require it, so Connect must run 0.5 before Core drops it. 0.5 also adds the optional
+`category`, `consumptionKind`, `quantity` and `unit` to `usage.collected` and makes the
+token counts optional: Core sends them only for token consumption. Usage attributed to
+the organization has neither `userId` nor `apiKeyId`.
 
 Package checks install the candidate tarball and the exact baseline release from
 sdkCompatibility.baselineVersion. Both directions of producer fixtures and public

@@ -11,8 +11,8 @@ import {
 import {
   RecordingModelCaller,
   replyTextOf,
+  type BilledUser,
 } from 'src/domain/recordings/application/services/recording-model-caller.service';
-import type { InferencePrincipal } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 
 /**
  * Suggests names for the speakers of a transcript in a call of its own,
@@ -29,7 +29,7 @@ export class RecordingSpeakerSuggester {
   /** The given speakers the transcript names, each with its suggested name. */
   async suggest(
     model: LanguageModel,
-    billed: InferencePrincipal,
+    billed: BilledUser,
     input: string,
     speakers: RecordingSpeaker[],
   ): Promise<SuggestedSpeaker[]> {

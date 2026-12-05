@@ -5,7 +5,12 @@ import dataSource from 'src/db/datasource';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
 import { TeamMemberRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team-member.record';
-import { UsageRecord } from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
+import {
+  TokenUsageRecord,
+  UsageRecord,
+} from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
+import { AttributionType } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { getEffectiveMonthStart } from 'src/domain/usage/application/util/get-effective-month-start';
 import type { LanguageModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
@@ -38,6 +43,8 @@ function makeUsageRow(params: UsageRowParams): Record<string, unknown> {
     id: randomUUID(),
     userId: params.userId,
     apiKeyId: null,
+    attributionType: AttributionType.USER,
+    category: UsageCategory.CHAT,
     organizationId: params.orgId,
     provider: params.model.provider,
     modelName: params.model.name,
@@ -296,7 +303,7 @@ export class UsageSeeder extends OrgSeeder {
     await dataSource
       .createQueryBuilder()
       .insert()
-      .into(UsageRecord)
+      .into(TokenUsageRecord)
       .values(rows)
       .execute();
   }

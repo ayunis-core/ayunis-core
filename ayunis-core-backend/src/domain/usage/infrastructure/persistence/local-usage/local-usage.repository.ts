@@ -1,8 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { UUID } from 'crypto';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
+import { AttributionType } from 'src/domain/usage/domain/value-objects/attribution';
 import {
   UsageRepository,
   ProviderUsage,
@@ -38,6 +39,22 @@ import { countActiveUsersSince } from './queries/count-active-users-since.db-que
 import { countUsagesInRange } from './queries/count-usages-in-range.db-query';
 import { UsageQueryMapper } from './mappers/usage-query.mapper';
 
+const PG_FOREIGN_KEY_VIOLATION = '23503';
+const PRINCIPAL_FOREIGN_KEYS: Record<string, 'userId' | 'apiKeyId'> = {
+  FK_91e198d9fab36eceba00b08f2b6: 'userId',
+  FK_82cc3e3b0ea240eec1df45598c8: 'apiKeyId',
+};
+
+function deletedPrincipalColumn(error: unknown): 'userId' | 'apiKeyId' | null {
+  if (!(error instanceof QueryFailedError)) return null;
+  const { code, constraint } = error.driverError as {
+    code?: string;
+    constraint?: string;
+  };
+  if (code !== PG_FOREIGN_KEY_VIOLATION || !constraint) return null;
+  return PRINCIPAL_FOREIGN_KEYS[constraint] ?? null;
+}
+
 @Injectable()
 export class LocalUsageRepository extends UsageRepository {
   private readonly logger = new Logger(LocalUsageRepository.name);
@@ -55,9 +72,27 @@ export class LocalUsageRepository extends UsageRepository {
     super();
   }
 
+  /**
+   * The attributed user or API key can be deleted while its work is still
+   * running. Its entry is then stored like the entries the deletion already
+   * set to null: attributed to the deleted principal, without an id. Retrying
+   * on the foreign-key violation instead of checking first leaves no window
+   * for a deletion between the check and the insert.
+   */
   async save(usage: Usage): Promise<void> {
     const record = this.usageMapper.toRecord(usage);
-    await this.usageRepository.save(record);
+    try {
+      await this.usageRepository.save(record);
+    } catch (error) {
+      const column = deletedPrincipalColumn(error);
+      if (!column) throw error;
+      this.logger.warn(
+        { usageId: usage.id, [column]: record[column] },
+        'Attributed principal no longer exists, recording usage without its id',
+      );
+      record[column] = null;
+      await this.usageRepository.save(record);
+    }
   }
 
   async saveBatch(usages: Usage[]): Promise<void> {
@@ -321,6 +356,7 @@ export class LocalUsageRepository extends UsageRepository {
       .createQueryBuilder('usage')
       .select('COALESCE(SUM(usage.creditsConsumed), 0)', 'total')
       .where('usage.organizationId = :organizationId', { organizationId })
+      .andWhere('usage.attributionType = :user', { user: AttributionType.USER })
       .andWhere('usage.userId = :userId', { userId })
       .andWhere('usage.createdAt >= :monthStart', { monthStart })
       .getRawOne<{ total: string }>();
@@ -342,6 +378,7 @@ export class LocalUsageRepository extends UsageRepository {
       .select('usage.userId', 'userId')
       .addSelect('COALESCE(SUM(usage.creditsConsumed), 0)', 'total')
       .where('usage.organizationId = :organizationId', { organizationId })
+      .andWhere('usage.attributionType = :user', { user: AttributionType.USER })
       .andWhere('usage.userId IN (:...userIds)', { userIds })
       .andWhere('usage.createdAt >= :monthStart', { monthStart })
       .groupBy('usage.userId')

@@ -118,9 +118,9 @@ const billingInfoDataSchema = z
 const usageCollectedDataSchema = z
   .object({
     id: z.uuid(),
-    // `null` for API-key-triggered usage (`Usage.userId: UUID | null` in
-    // ayunis-core-backend; XOR with `apiKeyId`). `apiKeyId` is optional only
-    // for the coordinated rollout: Connect must accept payloads from Core
+    // `null` for usage attributed to an API key (then `apiKeyId` is set) or
+    // to the organization (neither is set). `apiKeyId` is optional only for
+    // the coordinated rollout: Connect must accept payloads from Core
     // versions that predate the enrichment.
     userId: z.uuid().nullable(),
     apiKeyId: z.uuid().nullable().optional(),
@@ -144,9 +144,18 @@ const usageCollectedDataSchema = z
       "stackit",
       "scaleway",
     ]),
-    inputTokens: z.number(),
-    outputTokens: z.number(),
-    totalTokens: z.number(),
+    // Product category, consumption kind and its quantity in `unit`. Optional
+    // only for Core versions that predate the ledger.
+    category: z
+      .enum(["chat", "recordings", "document_processing", "api"])
+      .optional(),
+    consumptionKind: z.enum(["tokens", "audio", "pages"]).optional(),
+    quantity: z.number().optional(),
+    unit: z.enum(["tokens", "seconds", "pages"]).optional(),
+    // Token counts are sent for token consumption only.
+    inputTokens: z.number().optional(),
+    outputTokens: z.number().optional(),
+    totalTokens: z.number().optional(),
     cost: z.number().optional(),
     creditsConsumed: z.number().optional(),
     // Mode that chose the run's model: `null` when the user picked the model,
