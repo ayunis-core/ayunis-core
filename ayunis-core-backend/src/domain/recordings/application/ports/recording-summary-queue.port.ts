@@ -4,8 +4,8 @@ export interface RecordingSummaryJobData {
   recordingId: UUID;
   runId: UUID;
   orgId: UUID;
-  /** Who the run is billed to. */
-  userId: UUID;
+  /** Who the run is billed to; `null` for the organization, when that user was deleted. */
+  userId: UUID | null;
 }
 
 export abstract class RecordingSummaryQueue {

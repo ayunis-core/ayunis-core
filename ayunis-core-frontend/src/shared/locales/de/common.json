@@ -179,6 +179,7 @@
       "tooManyPages": "Das Dokument hat zu viele Seiten. Teilen Sie es in kleinere Dateien auf und laden Sie diese in diesem Chat hoch.",
       "recordingTooLong": "Die Aufnahme ist zu lang für eine Transkription. Teilen Sie sie in kürzere Abschnitte und laden Sie diese einzeln in diesem Chat hoch.",
       "spreadsheetTooLarge": "Die Tabelle ist zu groß. Entfernen Sie ungenutzte Zeilen und Spalten oder teilen Sie sie in kleinere Dateien auf und laden Sie sie in diesem Chat erneut hoch.",
+      "creditBudgetExceeded": "Die Datei konnte nicht verarbeitet werden: Die monatlichen Credits sind aufgebraucht. Entfernen Sie sie und laden Sie sie erneut in diesem Chat hoch, sobald wieder Credits verfügbar sind.",
       "unavailable": "Der Dokumentenverarbeitungsdienst ist vorübergehend nicht verfügbar. Entfernen Sie die Datei und laden Sie sie später in diesem Chat erneut hoch."
     },
     "failedToAdd": "Fehler beim Hochladen der Datei",

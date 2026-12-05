@@ -56,6 +56,9 @@ import {
   RecordingTranscriptExtractor,
   type ExtractedContent,
 } from './recording-transcript.extractor';
+import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { processingBillingOf } from 'src/domain/sources/application/util/processing-billing';
 
 function isProcessedFromDisk(fileType: DetectedFileType): boolean {
   return fileType === 'pdf' || isOfficeDocumentFile(fileType);
@@ -90,7 +93,15 @@ export class DocumentProcessingPipeline {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  async process(job: Job, document: DocumentToProcess): Promise<void> {
+  /**
+   * `attribution` is whom the job's paid provider calls are attributed to;
+   * with `null` they are not billed.
+   */
+  async process(
+    job: Job,
+    document: DocumentToProcess,
+    attribution: Attribution | null,
+  ): Promise<void> {
     const { sourceId, orgId, minioPath } = document;
     // Directly uploaded originals stay in storage while their source exists;
     // only legacy staged files are the consumer's to remove.
@@ -102,7 +113,7 @@ export class DocumentProcessingPipeline {
         return;
       }
 
-      await this.processSource(job, document, cleanupPath);
+      await this.processSource(job, document, attribution, cleanupPath);
     } catch (error) {
       if (error instanceof ProcessingStoppedError) {
         await this.cleanupMinioFile(cleanupPath);
@@ -133,11 +144,12 @@ export class DocumentProcessingPipeline {
   private async processSource(
     job: Job,
     document: DocumentToProcess,
+    attribution: Attribution | null,
     cleanupPath: string | null,
   ): Promise<void> {
     const { sourceId, orgId } = document;
     const content = await this.heartbeat.run(sourceId, () =>
-      this.downloadAndExtractText(job, document),
+      this.downloadAndExtractText(job, document, attribution),
     );
 
     // Guard: re-check the source still exists and is PROCESSING
@@ -208,17 +220,20 @@ export class DocumentProcessingPipeline {
   private async downloadAndExtractText(
     job: Job,
     document: DocumentToProcess,
+    attribution: Attribution | null,
   ): Promise<ExtractedContent> {
     const { fileName, fileType, orgId, sourceId } = document;
     await job.updateProgress({ stage: 'preparing' });
     const progress = (completed: number, unit?: 'pages' | 'parts') =>
       job.updateProgress({ stage: 'extracting', completed, unit });
+    const billing = processingBillingOf(document, attribution);
     // A kept transcript is chunked by speaker turn, not by the text splitter
     // the early embeddings are computed for.
     if (document.keepTranscriptSegments)
       return this.recordingTranscripts.extract(
         document,
         this.checkpoints.create(orgId, sourceId, progress),
+        billing,
       );
     const early = this.earlyEmbedding.start(orgId);
     const context = this.checkpoints.create(
@@ -231,7 +246,7 @@ export class DocumentProcessingPipeline {
     let precomputedEmbeddings: PreparedContentEmbeddings | undefined;
     try {
       text = await (isAudioFile(detectFileType(fileType, fileName))
-        ? this.transcribeRecording(job, document, context)
+        ? this.transcribeRecording(job, document, context, billing)
         : this.extractDocument(job, document, context));
     } finally {
       precomputedEmbeddings = await early.finish();
@@ -303,11 +318,12 @@ export class DocumentProcessingPipeline {
   private transcribeRecording(
     job: Job,
     document: DocumentToProcess,
-    context?: ProcessingContext,
+    context: ProcessingContext,
+    billing: UsageBilling | undefined,
   ): Promise<string> {
     const root = audioStagingRoot(this.transcription);
     return this.withStagedFile(job, document, root, (localFile) =>
-      this.retrieveText(document, localFile, context),
+      this.retrieveText(document, localFile, context, billing),
     );
   }
 
@@ -326,6 +342,7 @@ export class DocumentProcessingPipeline {
     document: DocumentToProcess,
     localFile: LocalFile,
     processingContext?: ProcessingContext,
+    billing?: UsageBilling,
   ): Promise<string> {
     const result = await this.retrieveFileContentUseCase.execute(
       new RetrieveFileContentCommand({
@@ -334,6 +351,7 @@ export class DocumentProcessingPipeline {
         fileName: document.fileName,
         fileType: document.fileType,
         processingContext,
+        billing,
       }),
     );
     return result.pages.map((page) => page.text).join('\n');

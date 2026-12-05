@@ -60,6 +60,7 @@ describe('MistralTranscriptionService', () => {
     mockClient = (service as unknown as { client: typeof mockClient }).client;
     mockClient.audio.transcriptions.complete.mockResolvedValue({
       text: 'Guten Tag, hiermit beantrage ich eine Meldebescheinigung.',
+      usage: { promptAudioSeconds: 3 },
     });
     return service;
   }
@@ -97,6 +98,7 @@ describe('MistralTranscriptionService', () => {
     });
     mockClient.audio.transcriptions.complete.mockResolvedValue({
       text: 'The council approves the proposal.',
+      usage: { promptAudioSeconds: 4.8 },
       segments: [
         {
           text: 'The council approves the proposal.',
@@ -111,7 +113,12 @@ describe('MistralTranscriptionService', () => {
       'segment.wav',
       'audio/wav',
     );
-    expect(result.segments).toEqual([
+    expect(result.usage).toEqual({
+      provider: 'mistral',
+      modelName: 'voxtral-mini-2602',
+      seconds: 4.8,
+    });
+    expect(result.transcript.segments).toEqual([
       {
         text: 'The council approves the proposal.',
         start: 1.2,

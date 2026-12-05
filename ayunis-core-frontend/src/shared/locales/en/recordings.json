@@ -164,6 +164,7 @@
         "empty": "No speech was found in the audio.",
         "tooManyPages": "The audio could not be transcribed. Delete the meeting and upload the file again.",
         "spreadsheetTooLarge": "The audio could not be transcribed. Delete the meeting and upload the file again.",
+        "creditBudgetExceeded": "The audio could not be transcribed: the monthly credits are used up. Delete the meeting and upload the file again once credits are available.",
         "timeout": "The transcription took too long. Delete the meeting and upload the file again.",
         "unavailable": "The transcription service is not available. Delete the meeting and upload the file again later.",
         "failed": "The audio could not be transcribed. Delete the meeting and upload the file again. If the problem persists, contact support."

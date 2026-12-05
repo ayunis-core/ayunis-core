@@ -12,9 +12,11 @@ import {
   type WrittenRecordingSummary,
 } from 'src/domain/recordings/application/services/recording-summary-writer.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
+import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { IndexTranscriptSummaryCommand } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.command';
 import { IndexTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.use-case';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { GenerateRecordingSummaryCommand } from './generate-recording-summary.command';
 
 /**
@@ -56,7 +58,7 @@ export class GenerateRecordingSummaryUseCase {
       return;
     }
     const content =
-      summary.content ?? (await this.generate(recording, audio, command));
+      summary.content ?? (await this.generate(recording, audio, summary));
     if (content === null) return;
     const indexed = await this.indexTranscriptSummary.execute(
       new IndexTranscriptSummaryCommand(
@@ -84,16 +86,21 @@ export class GenerateRecordingSummaryUseCase {
     );
   }
 
-  /** The generated summary, or null when it could no longer be stored. */
+  /**
+   * The generated summary, or null when it could no longer be stored. Billed
+   * to the run's user; once that user is deleted, to the organization.
+   */
   private async generate(
     recording: Recording,
     audio: RecordingAudio,
-    { runId, billedUserId }: GenerateRecordingSummaryCommand,
+    { runId, triggeredByUserId }: RecordingSummary,
   ): Promise<string | null> {
     const written = await this.writer.write(
       recording,
       audio.sourceId,
-      billedUserId,
+      triggeredByUserId
+        ? Attribution.user(triggeredByUserId)
+        : Attribution.organization(),
     );
     const saved = await this.store(recording.id, runId, written);
     return saved ? written.summary.content : null;

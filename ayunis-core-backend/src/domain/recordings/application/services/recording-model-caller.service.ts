@@ -9,21 +9,30 @@ import { RecordingSummaryGenerationFailedError } from 'src/domain/recordings/app
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
-import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import {
+  UserAttribution,
+  type OrganizationAttribution,
+} from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import {
+  InferenceAdmissionGuard,
+  type InferencePrincipal,
+} from 'src/iam/quotas/application/services/inference-admission-guard.service';
 
-/** The user a summary run is billed to. */
-export interface BilledUser {
-  userId: UUID;
+/**
+ * Whom a summary run is billed to: its user, or the organization when that
+ * user was deleted.
+ */
+export interface SummaryBilling {
   orgId: UUID;
+  attribution: UserAttribution | OrganizationAttribution;
 }
 
 /**
- * One paid model call of a summary run, billed to the run's user: admitted
- * against the org budget and the user's credit limits (fair-use message
- * quotas don't apply) and recorded as their usage. A reply cut off at the
- * token limit is returned, not refused, because it is already billed.
+ * One paid model call of a summary run, billed as the run says: admitted
+ * against the org budget and, for a user, the user's credit limits (fair-use
+ * message quotas don't apply) and recorded as their usage. A reply cut off at
+ * the token limit is returned, not refused, because it is already billed.
  */
 @Injectable()
 export class RecordingModelCaller {
@@ -35,11 +44,11 @@ export class RecordingModelCaller {
 
   async call(
     model: LanguageModel,
-    billed: BilledUser,
+    billed: SummaryBilling,
     instructions: string,
     input: string,
   ): Promise<InferenceResponse> {
-    await this.admission.ensureModelCallAllowed(billed, model);
+    await this.admission.ensureModelCallAllowed(principalOf(billed), model);
     return this.getInference.execute(
       new GetInferenceCommand({
         model,
@@ -59,7 +68,7 @@ export class RecordingModelCaller {
   private async recordUsage(
     model: LanguageModel,
     usage: InferenceResponse['meta'],
-    billed: BilledUser,
+    billed: SummaryBilling,
   ): Promise<void> {
     const reported =
       usage.inputTokens !== undefined || usage.outputTokens !== undefined;
@@ -74,7 +83,7 @@ export class RecordingModelCaller {
     await this.collectUsage.collectCritical(
       new CollectUsageCommand({
         organizationId: billed.orgId,
-        attribution: Attribution.user(billed.userId),
+        attribution: billed.attribution,
         category: UsageCategory.RECORDINGS,
         consumption: tokenConsumptionOf(
           model,
@@ -84,6 +93,15 @@ export class RecordingModelCaller {
       }),
     );
   }
+}
+
+function principalOf({
+  orgId,
+  attribution,
+}: SummaryBilling): InferencePrincipal {
+  if (attribution instanceof UserAttribution && attribution.userId)
+    return { orgId, userId: attribution.userId };
+  return { orgId };
 }
 
 /** The text of a reply, trimmed. */

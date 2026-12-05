@@ -179,13 +179,7 @@ export class RetrieveFileContentUseCase {
     }
 
     if (isAudioFile(fileType)) {
-      return await this.processAudio(
-        command.fileData,
-        command.localFile,
-        command.fileName,
-        command.fileType,
-        command.processingContext,
-      );
+      return await this.processAudio(command);
     }
 
     throw new InvalidFileTypeError(fileType);
@@ -469,19 +463,16 @@ export class RetrieveFileContentUseCase {
    * single-page result is shape-equivalent to a TXT extraction.
    */
   private async processAudio(
-    fileData: Buffer,
-    recording: LocalFile | undefined,
-    fileName: string,
-    mimeType: string,
-    processingContext?: ProcessingContext,
+    command: RetrieveFileContentCommand,
   ): Promise<FileRetrieverResult> {
     const { text } = await this.transcribeUseCase.execute(
       new TranscribeCommand({
-        file: fileData,
-        recording,
-        fileName,
-        mimeType,
-        processingContext,
+        file: command.fileData,
+        recording: command.localFile,
+        fileName: command.fileName,
+        mimeType: command.fileType,
+        processingContext: command.processingContext,
+        billing: command.billing,
       }),
     );
     return new FileRetrieverResult([new FileRetrieverPage(text, 1)]);

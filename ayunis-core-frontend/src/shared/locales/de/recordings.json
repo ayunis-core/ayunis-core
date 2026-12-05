@@ -164,6 +164,7 @@
         "empty": "Im Audio wurde keine Sprache gefunden.",
         "tooManyPages": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "spreadsheetTooLarge": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
+        "creditBudgetExceeded": "Das Audio konnte nicht transkribiert werden: Die monatlichen Credits sind aufgebraucht. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch, sobald wieder Credits verfügbar sind.",
         "timeout": "Die Transkription hat zu lange gedauert. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "unavailable": "Der Transkriptionsdienst ist nicht erreichbar. Löschen Sie die Besprechung und laden Sie die Datei später erneut hoch.",
         "failed": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch. Wenn das Problem bleibt, wenden Sie sich an den Support."
