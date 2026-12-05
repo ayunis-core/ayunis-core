@@ -14,12 +14,15 @@ import {
 } from '@ayunis/ui/components/tooltip';
 import { cn } from '@ayunis/ui/lib/cn';
 
-/** Opens the surrounding layout's sidebar where it is collapsed. */
+/**
+ * Opens the surrounding layout's sidebar where it is collapsed. Hidden on
+ * desktop when the sidebar brings its own toggle (`data-own-toggle`).
+ */
 export function SidebarToggle() {
   const sidebar = useOptionalSidebar();
   if (!sidebar) return null;
   return (
-    <div className="flex items-center gap-2 lg:hidden">
+    <div className="flex items-center gap-2 lg:hidden md:group-has-[[data-own-toggle]]/sidebar-wrapper:hidden">
       <SidebarTrigger />
       <Separator
         orientation="vertical"

@@ -12,7 +12,18 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('@/layouts/app-layout', () => ({
-  default: ({ children }: { children: ReactNode }) => children,
+  default: ({
+    children,
+    secondaryNav,
+  }: {
+    children: ReactNode;
+    secondaryNav: ReactNode;
+  }) => (
+    <>
+      {secondaryNav}
+      {children}
+    </>
+  ),
 }));
 vi.mock('@/pages/inbox/ui/InboxEmpty', () => ({
   InboxEmpty: () => <div data-testid="inbox-empty-state" />,
@@ -26,12 +37,7 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }));
 vi.mock('@/widgets/content-area-header/ui/ContentAreaHeader', () => ({
-  default: ({ action, badge }: { action: ReactNode; badge: ReactNode }) => (
-    <header>
-      {badge}
-      {action}
-    </header>
-  ),
+  default: () => <header />,
 }));
 vi.mock('@ayunis/chat/notifications', () => ({
   NotificationTypeIcon: () => null,

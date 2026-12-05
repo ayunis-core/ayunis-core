@@ -6,6 +6,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@ayunis/ui/components/tabs';
+import { RoutineListNav } from '@/widgets/routine-list-nav';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
@@ -42,7 +43,7 @@ export default function RoutinePage(props: Readonly<RoutinePageProps>) {
     });
 
   return (
-    <AppLayout>
+    <AppLayout secondaryNav={<RoutineListNav />}>
       <ContentAreaLayout
         contentHeader={
           <ContentAreaHeader

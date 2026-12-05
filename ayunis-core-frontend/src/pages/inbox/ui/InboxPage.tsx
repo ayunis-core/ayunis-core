@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
-import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, CheckCheck } from 'lucide-react';
+import { CheckCheck } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
-import { cn } from '@ayunis/ui/lib/cn';
 import type {
   NotificationResponseDto,
   NotificationType,
@@ -36,6 +34,7 @@ export default function InboxPage({
   selectedId,
   children,
 }: Readonly<InboxPageProps>) {
+  const { t } = useTranslation('inbox');
   const { notifications, total, isLoading } = useNotifications(
     page,
     type,
@@ -51,37 +50,49 @@ export default function InboxPage({
   );
   const isEmpty =
     !selectedId && !isLoading && notifications.length === 0 && page === 1;
-  const showsDetailPane = Boolean(selectedId) || isEmpty;
 
-  // Below md only one pane shows: the list, or the open notification (or the
-  // empty state, which says more than an empty list).
+  // The list is the inbox's sub-menu next to the rail; the content area
+  // shows the open notification, the selection hint or the empty inbox.
   return (
-    <AppLayout>
-      <div className="absolute inset-0 flex flex-col">
-        <div className="content-area-page-header">{header}</div>
-        <div className="flex min-h-0 flex-1">
+    <AppLayout
+      secondaryNav={
+        <InboxSubMenu header={header}>
           <InboxList
-            className={cn(showsDetailPane && 'max-md:hidden')}
             notifications={listed}
             showRead={showRead}
             page={page}
             total={total}
             selectedId={selectedId}
           />
-          <section
-            key={selectedId}
-            className={cn(
-              'min-w-0 flex-1 overflow-y-auto px-3 pb-4 sm:px-6',
-              !showsDetailPane && 'max-md:hidden',
-            )}
-            data-testid="inbox-detail-pane"
-          >
-            {selectedId && <BackToList />}
-            {isEmpty ? <InboxEmpty showRead={showRead} /> : children}
-          </section>
+        </InboxSubMenu>
+      }
+    >
+      <div className="absolute inset-0 flex flex-col">
+        <div className="content-area-page-header">
+          <ContentAreaHeader breadcrumbs={[{ label: t('page.title') }]} />
         </div>
+        <section
+          key={selectedId}
+          className="min-h-0 min-w-0 flex-1 overflow-y-auto px-3 pb-4 sm:px-6"
+          data-testid="inbox-detail-pane"
+        >
+          {isEmpty ? <InboxEmpty showRead={showRead} /> : children}
+        </section>
       </div>
     </AppLayout>
+  );
+}
+
+function InboxSubMenu({
+  header,
+  children,
+}: Readonly<{ header: ReactNode; children: ReactNode }>) {
+  const { t } = useTranslation('inbox');
+  return (
+    <nav aria-label={t('page.title')} className="flex min-h-0 flex-1 flex-col">
+      {header}
+      {children}
+    </nav>
   );
 }
 
@@ -104,38 +115,24 @@ function InboxHeader({
     notifications.some((notification) => notification.readAt === null);
 
   return (
-    <ContentAreaHeader
-      breadcrumbs={[{ label: t('page.title') }]}
-      badge={
-        <>
-          <InboxReadFilter showRead={showRead} />
-          {type && <InboxTypeFilter type={type} />}
-        </>
-      }
-      action={
-        <Button
-          variant="outline"
-          size="sm"
-          data-testid="inbox-mark-all-read"
-          disabled={!hasUnread || markAllRead.isPending}
-          onClick={() => markAllRead.mutate()}
-        >
-          <CheckCheck />
-          {t('page.markAllRead')}
-        </Button>
-      }
-    />
-  );
-}
-
-function BackToList() {
-  const { t } = useTranslation('inbox');
-  return (
-    <Button variant="ghost" size="sm" className="-ml-2 md:hidden" asChild>
-      <Link to="/inbox" search={true} data-testid="inbox-back-to-list">
-        <ArrowLeft />
-        {t('detail.back')}
-      </Link>
-    </Button>
+    <div className="flex flex-col gap-2 px-4 pt-4 pb-2">
+      <div className="flex items-center gap-1">
+        <h2 className="text-xs font-medium text-sidebar-foreground/70">
+          {t('page.title')}
+        </h2>
+        <InboxReadFilter showRead={showRead} />
+      </div>
+      {type && <InboxTypeFilter type={type} />}
+      <Button
+        variant="outline"
+        size="sm"
+        data-testid="inbox-mark-all-read"
+        disabled={!hasUnread || markAllRead.isPending}
+        onClick={() => markAllRead.mutate()}
+      >
+        <CheckCheck />
+        {t('page.markAllRead')}
+      </Button>
+    </div>
   );
 }

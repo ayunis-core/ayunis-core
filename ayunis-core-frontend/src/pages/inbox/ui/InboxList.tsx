@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@ayunis/ui/lib/cn';
+import { SidebarMenu } from '@ayunis/ui/components/sidebar';
 import type { NotificationResponseDto } from '@ayunis/api-client/schemas';
 import { NOTIFICATIONS_PER_PAGE } from '@/pages/inbox/model/constants';
 import { InboxListItem } from './InboxListItem';
@@ -25,13 +26,7 @@ export function InboxList({
   const { t } = useTranslation('inbox');
 
   return (
-    <aside
-      aria-label={t('page.title')}
-      className={cn(
-        'flex w-full shrink-0 flex-col md:w-80 md:border-r lg:w-96',
-        className,
-      )}
-    >
+    <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
       <div
         className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-2"
         data-testid="inbox-list"
@@ -41,18 +36,20 @@ export function InboxList({
             {t(showRead ? 'emptyState.title' : 'emptyState.unreadTitle')}
           </p>
         )}
-        {notifications.map((notification) => (
-          <InboxListItem
-            key={notification.id}
-            notification={notification}
-            isSelected={notification.id === selectedId}
-          />
-        ))}
+        <SidebarMenu>
+          {notifications.map((notification) => (
+            <InboxListItem
+              key={notification.id}
+              notification={notification}
+              isSelected={notification.id === selectedId}
+            />
+          ))}
+        </SidebarMenu>
       </div>
       <InboxListPager
         page={page}
         totalPages={Math.ceil(total / NOTIFICATIONS_PER_PAGE)}
       />
-    </aside>
+    </div>
   );
 }

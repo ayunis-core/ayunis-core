@@ -1,6 +1,7 @@
 {
   "page": {
-    "title": "Besprechungen"
+    "title": "Besprechungen",
+    "noSelection": "Wählen Sie eine Besprechung aus."
   },
   "emptyState": {
     "title": "Aus Besprechungen werden Protokolle",
