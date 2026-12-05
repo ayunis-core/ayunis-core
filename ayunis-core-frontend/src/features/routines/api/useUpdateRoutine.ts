@@ -10,14 +10,17 @@ import {
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';
-import type { UpdateRoutineDto } from '@/features/routines/model/openapi';
+import type {
+  Routine,
+  UpdateRoutineDto,
+} from '@/features/routines/model/openapi';
 import type { RoutineFormFields } from '@/features/routines/model/types';
 import { allowedDomainsErrorMessage } from '@/features/routines/lib/allowed-domains-error';
 
 /** Without a form (the enable switch), validation errors become a toast. */
 export function useUpdateRoutine(
   form?: UseFormReturn<RoutineFormFields>,
-  onSuccess?: () => void,
+  onSuccess?: (routine: Routine) => void,
 ) {
   const { t } = useTranslation('routines');
   const queryClient = useQueryClient();
@@ -37,7 +40,7 @@ export function useUpdateRoutine(
           queryKey: getFavoritesControllerFindAllQueryKey(),
         });
         if (form) showSuccess(t('toast.updateSuccess'));
-        onSuccess?.();
+        onSuccess?.(routine);
       },
       onError: (error: unknown) => {
         try {
