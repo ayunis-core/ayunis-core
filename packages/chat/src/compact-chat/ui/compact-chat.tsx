@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
+import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type {
   ChatConfig,
   ChatEvents,
@@ -28,7 +29,14 @@ export interface CompactChatIntegrations<Context, Outcome> extends Pick<
   ChatConfig<Context, Outcome>,
   'clientTools' | 'toolCards'
 > {
-  readonly events?: Pick<ChatEvents, 'onThreadCreating' | 'onThreadState'>;
+  /**
+   * `onThreadStarted` and `observeRun` only observe: the package still opens
+   * the started chat and handles the run.
+   */
+  readonly events?: Pick<
+    ChatEvents,
+    'onThreadCreating' | 'onThreadState' | 'onThreadStarted' | 'observeRun'
+  >;
   readonly canOpenStartedChat?: (draftKey: string) => boolean;
 }
 
@@ -39,6 +47,8 @@ export interface CompactChatFrameProps<Context = unknown, Outcome = unknown> {
   readonly navigation: CompactChatNavigation;
   /** False only for a confirmed 404. Transient failures retain host associations. */
   readonly threadExists: (threadId: string) => Promise<boolean>;
+  /** The chat as this pane last loaded it; `undefined` before it was loaded. */
+  readonly loadedThread: (threadId: string) => GetThreadResponseDto | undefined;
   /** Explicit New Chat action. Cancels a pending start and clears the target draft. */
   readonly newChat: () => void;
   readonly backToStart: () => void;
@@ -156,6 +166,27 @@ function useCompactChat<Context, Outcome>(
 
 type Controls = ReturnType<typeof useCompactChat>;
 
+function openStartedChat<Context, Outcome>(
+  runtime: Runtime,
+  { view, controller, navigation }: Controls,
+  { thread }: ChatStarted,
+  integration?: CompactChatIntegrations<Context, Outcome>,
+) {
+  runtime.queryClient.setQueryData(
+    getThreadsControllerFindOneQueryKey(thread.id),
+    thread,
+  );
+  const current = controller.current();
+  if (
+    view.kind !== 'new' ||
+    current.kind !== 'new' ||
+    current.draftKey !== view.draftKey
+  )
+    return;
+  if (integration?.canOpenStartedChat?.(view.draftKey) === false) return;
+  navigation.openThread(thread.id);
+}
+
 function compactConfig<Context, Outcome>(
   {
     session,
@@ -165,7 +196,7 @@ function compactConfig<Context, Outcome>(
   controls: Controls,
   integration?: CompactChatIntegrations<Context, Outcome>,
 ): ChatConfig<Context, Outcome> {
-  const { view, controller, navigation } = controls;
+  const { controller } = controls;
   return {
     sessionKey: session.key,
     transport: runtime.transport,
@@ -178,20 +209,9 @@ function compactConfig<Context, Outcome>(
     events: {
       ...integration?.events,
       onNewChat: controls.onNewChat,
-      onThreadStarted: ({ thread }: ChatStarted) => {
-        runtime.queryClient.setQueryData(
-          getThreadsControllerFindOneQueryKey(thread.id),
-          thread,
-        );
-        const current = controller.current();
-        if (
-          view.kind !== 'new' ||
-          current.kind !== 'new' ||
-          current.draftKey !== view.draftKey
-        )
-          return;
-        if (integration?.canOpenStartedChat?.(view.draftKey) === false) return;
-        navigation.openThread(thread.id);
+      onThreadStarted: (started: ChatStarted) => {
+        openStartedChat(runtime, controls, started, integration);
+        integration?.events?.onThreadStarted?.(started);
       },
       onThreadDeleted: (threadId) => {
         const current = controller.current();
@@ -221,6 +241,7 @@ function CompactChatBody<Context, Outcome>(
     signOut: controls.signOut,
     dismissError: controls.dismissError,
     threadExists: runtime.threadExists,
+    loadedThread: runtime.loadedThread,
     renderScreen(integration) {
       return (
         <CompactScreen

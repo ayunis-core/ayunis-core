@@ -188,6 +188,9 @@ importers:
 
   apps/outlook:
     dependencies:
+      '@ayunis/analytics':
+        specifier: workspace:*
+        version: link:../../packages/analytics
       '@ayunis/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client

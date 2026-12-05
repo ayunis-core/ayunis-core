@@ -43,6 +43,11 @@ never the name, prompt, time, allowed domains or model ID) and
 `routine_enabled_changed`'s `enabled`; `routine_run_manually`,
 `routine_deleted` and `routine_result_opened` have no properties.
 
+`chatStartedProperties` derives `chat_started` from a started chat and the
+resources attached at start. The Outlook add-in additionally sends
+`addin_opened` and its draft card outcomes (`email_reply_opened` with
+`recipients`, `email_inserted`).
+
 ## Identity
 
 `identifyOpenPanelUser` sets the pseudonymous identity (user UUID as profile,
