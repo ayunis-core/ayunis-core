@@ -6,7 +6,7 @@ import type {
 import {
   pairToolResults,
   UNANSWERED_TOOL_CALL_RESULT,
-} from './pair-tool-results.helper';
+} from './pair-tool-results.util';
 
 const user = (text: string): Message => ({
   role: 'user',

@@ -1,8 +1,9 @@
-import type { ProviderChunk } from '@ayunis/inference';
+import type {
+  ProviderChunk,
+  TextContent,
+  ToolUseContent,
+} from '@ayunis/inference';
 import { accumulateResponse } from './accumulate-response.helper';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
-import { ThinkingMessageContent } from 'src/domain/messages/domain/message-contents/thinking-message-content.entity';
 import { InferenceTokenLimitError } from 'src/domain/models/application/models.errors';
 
 async function* stream(chunks: ProviderChunk[]): AsyncIterable<ProviderChunk> {
@@ -15,8 +16,11 @@ describe('accumulateResponse', () => {
       stream([{ textDelta: 'Hel' }, { textDelta: 'lo' }]),
     );
     expect(response.content).toHaveLength(1);
-    expect(response.content[0]).toBeInstanceOf(TextMessageContent);
-    expect((response.content[0] as TextMessageContent).text).toBe('Hello');
+    expect(response.content[0]).toEqual({
+      type: 'text',
+      text: 'Hello',
+      providerMetadata: null,
+    });
   });
 
   it('accumulates a tool call across deltas and parses its arguments', async () => {
@@ -27,11 +31,13 @@ describe('accumulateResponse', () => {
         { toolCallDeltas: [{ index: 0, argumentsDelta: '"berlin"}' }] },
       ]),
     );
-    const toolUse = response.content[0] as ToolUseMessageContent;
-    expect(toolUse).toBeInstanceOf(ToolUseMessageContent);
-    expect(toolUse.id).toBe('c1');
-    expect(toolUse.name).toBe('get_weather');
-    expect(toolUse.params).toEqual({ city: 'berlin' });
+    expect(response.content[0]).toEqual({
+      type: 'tool_use',
+      id: 'c1',
+      name: 'get_weather',
+      input: { city: 'berlin' },
+      providerMetadata: null,
+    });
   });
 
   it('orders content as thinking, text, then tool calls', async () => {
@@ -46,9 +52,11 @@ describe('accumulateResponse', () => {
         },
       ]),
     );
-    expect(response.content[0]).toBeInstanceOf(ThinkingMessageContent);
-    expect(response.content[1]).toBeInstanceOf(TextMessageContent);
-    expect(response.content[2]).toBeInstanceOf(ToolUseMessageContent);
+    expect(response.content.map((content) => content.type)).toEqual([
+      'thinking',
+      'text',
+      'tool_use',
+    ]);
   });
 
   it('falls back to empty params on invalid JSON arguments', async () => {
@@ -61,7 +69,7 @@ describe('accumulateResponse', () => {
         },
       ]),
     );
-    expect((response.content[0] as ToolUseMessageContent).params).toEqual({});
+    expect((response.content[0] as ToolUseContent).input).toEqual({});
   });
 
   it('returns partial text with the length finish reason when the token limit is reached', async () => {
@@ -70,9 +78,7 @@ describe('accumulateResponse', () => {
     );
 
     expect(response).toMatchObject({ finishReason: 'length' });
-    expect((response.content[0] as TextMessageContent).text).toBe(
-      'partial answer',
-    );
+    expect((response.content[0] as TextContent).text).toBe('partial answer');
   });
 
   it('rejects a tool call interrupted by the token limit', async () => {
@@ -163,6 +169,31 @@ describe('accumulateResponse', () => {
     });
   });
 
+  it('makes text, thinking and tool input safe for strict JSON consumers', async () => {
+    const response = await accumulateResponse(
+      stream([
+        { thinkingDelta: 'step \uD83D' },
+        { textDelta: 'Titel \uD83D' },
+        {
+          toolCallDeltas: [
+            {
+              index: 0,
+              id: 'c1',
+              name: 't',
+              argumentsDelta: '{"query":"Haushalt \\uD83D"}',
+            },
+          ],
+        },
+      ]),
+    );
+
+    expect(response.content).toMatchObject([
+      { type: 'thinking', thinking: 'step \uFFFD' },
+      { type: 'text', text: 'Titel \uFFFD' },
+      { type: 'tool_use', input: { query: 'Haushalt \uFFFD' } },
+    ]);
+  });
+
   it('preserves text providerMetadata (e.g. Gemini thoughtSignature)', async () => {
     const response = await accumulateResponse(
       stream([
@@ -172,9 +203,9 @@ describe('accumulateResponse', () => {
         },
       ]),
     );
-    expect(
-      (response.content[0] as TextMessageContent).providerMetadata,
-    ).toEqual({ gemini: { thoughtSignature: 'sig-1' } });
+    expect((response.content[0] as TextContent).providerMetadata).toEqual({
+      gemini: { thoughtSignature: 'sig-1' },
+    });
   });
 
   it('preserves tool-call providerMetadata', async () => {
@@ -193,8 +224,8 @@ describe('accumulateResponse', () => {
         },
       ]),
     );
-    expect(
-      (response.content[0] as ToolUseMessageContent).providerMetadata,
-    ).toEqual({ gemini: { thoughtSignature: 'sig-2' } });
+    expect((response.content[0] as ToolUseContent).providerMetadata).toEqual({
+      gemini: { thoughtSignature: 'sig-2' },
+    });
   });
 });

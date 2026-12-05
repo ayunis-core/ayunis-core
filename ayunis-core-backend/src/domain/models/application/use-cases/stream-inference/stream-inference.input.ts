@@ -1,4 +1,4 @@
-import type { Message } from 'src/domain/messages/domain/message.entity';
+import type { Message } from '@ayunis/inference';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import type { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
@@ -10,7 +10,6 @@ export class StreamInferenceInput {
   public readonly systemPrompt: string;
   public readonly tools: ToolSchema[];
   public readonly toolChoice?: ModelToolChoice;
-  public readonly orgId: string;
   public readonly onCallTerminal?: InferenceCallTerminalHandler;
 
   constructor(params: {
@@ -19,7 +18,6 @@ export class StreamInferenceInput {
     systemPrompt: string;
     tools?: ToolSchema[];
     toolChoice?: ModelToolChoice;
-    orgId: string;
     onCallTerminal?: InferenceCallTerminalHandler;
   }) {
     this.model = params.model;
@@ -29,7 +27,6 @@ export class StreamInferenceInput {
     // only set toolChoice if tools are provided
     this.toolChoice =
       params.tools && params.tools.length > 0 ? params.toolChoice : undefined;
-    this.orgId = params.orgId;
     this.onCallTerminal = params.onCallTerminal;
   }
 }

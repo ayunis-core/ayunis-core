@@ -13,7 +13,6 @@ import { ImageMessageContent } from 'src/domain/messages/domain/message-contents
 import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
 import { ThinkingMessageContent } from 'src/domain/messages/domain/message-contents/thinking-message-content.entity';
 import type { ImageContentService } from 'src/domain/messages/application/services/image-content.service';
-import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 
 /**
  * Maps the backend's domain messages to the provider-agnostic `Message` shape
@@ -77,7 +76,7 @@ async function toInferenceMessage(
       content: message.content.map((c) => ({ type: 'text', text: c.text })),
     };
   }
-  throw new InferenceFailedError('Unknown message type for inference mapping');
+  throw new Error('Unknown message type for inference mapping');
 }
 
 async function toUserContent(
@@ -108,9 +107,7 @@ async function toUserContent(
       },
     ];
   }
-  throw new InferenceFailedError(
-    'Unsupported user content type for inference mapping',
-  );
+  throw new Error('Unsupported user content type for inference mapping');
 }
 
 function toAssistantContent(
@@ -140,7 +137,5 @@ function toAssistantContent(
       providerMetadata: content.providerMetadata,
     };
   }
-  throw new InferenceFailedError(
-    'Unknown assistant content type for inference mapping',
-  );
+  throw new Error('Unknown assistant content type for inference mapping');
 }

@@ -4,7 +4,6 @@ import { GenerateAndSetThreadTitleUseCase } from './generate-and-set-thread-titl
 import { UpdateThreadTitleUseCase } from 'src/domain/threads/application/use-cases/update-thread-title/update-thread-title.use-case';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
 import { GenerateAndSetThreadTitleCommand } from './generate-and-set-thread-title.command';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { InferenceAbortedError } from 'src/domain/models/application/models.errors';
@@ -102,7 +101,7 @@ describe('GenerateAndSetThreadTitleUseCase - Markdown Stripping', () => {
     const updateThreadTitle = { execute: jest.fn() };
     const getInference = {
       execute: jest.fn().mockResolvedValue({
-        content: [new TextMessageContent('Haushaltsplan 2026')],
+        content: [{ type: 'text', text: 'Haushaltsplan 2026' }],
       }),
     };
     const titleUseCase = new GenerateAndSetThreadTitleUseCase(

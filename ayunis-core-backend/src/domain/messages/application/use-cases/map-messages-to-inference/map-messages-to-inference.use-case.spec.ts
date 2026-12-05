@@ -5,7 +5,7 @@ import { ToolUseMessageContent } from 'src/domain/messages/domain/message-conten
 import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
-import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/models/application/helpers/pair-tool-results.helper';
+import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/messages/application/utils/pair-tool-results.util';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
 import { MapMessagesToInferenceCommand } from './map-messages-to-inference.command';
 import { MapMessagesToInferenceUseCase } from './map-messages-to-inference.use-case';

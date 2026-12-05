@@ -8,7 +8,7 @@ import { ImageMessageContent } from 'src/domain/messages/domain/message-contents
 import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
-import { MapMessagesToInferenceUseCase } from 'src/domain/models/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
+import { MapMessagesToInferenceUseCase } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
 import { RunContextBudgetExceededError } from 'src/domain/runs/application/runs.errors';
 import { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
 import { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';

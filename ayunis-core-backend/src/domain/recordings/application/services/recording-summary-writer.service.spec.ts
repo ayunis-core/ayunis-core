@@ -1,7 +1,7 @@
+import type { TextContent } from '@ayunis/inference';
 import { randomUUID } from 'crypto';
 import type { CountTokensCommand } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.command';
 import type { CountTokensUseCase } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.use-case';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import type { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
@@ -117,7 +117,7 @@ describe(RecordingSummaryWriter.name, () => {
               };
         if (reply.error) throw reply.error;
         const response = new InferenceResponse(
-          [new TextMessageContent(reply.text)],
+          [{ type: 'text', text: reply.text }],
           options.usage ?? { inputTokens: 1200, outputTokens: 300 },
           reply.finishReason,
         );
@@ -161,8 +161,7 @@ describe(RecordingSummaryWriter.name, () => {
     const callWith = (instructions: string) =>
       inferences.find((inference) => inference.instructions === instructions);
     const inputOf = (instructions: string) =>
-      (callWith(instructions)?.messages[0].content[0] as TextMessageContent)
-        .text;
+      (callWith(instructions)?.messages[0].content[0] as TextContent).text;
     return {
       writer,
       summaryModel,

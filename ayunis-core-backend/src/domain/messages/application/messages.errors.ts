@@ -73,6 +73,15 @@ export class MessageCreationError extends ApplicationError {
   }
 }
 
+export class UnexpectedMessageError extends ApplicationError {
+  constructor(error: Error, metadata?: ErrorMetadata) {
+    super(error.message, 'UNEXPECTED_MESSAGE_ERROR', 500, {
+      ...metadata,
+      error,
+    });
+  }
+}
+
 export class UnexpectedToolResultMessageError extends MessageCreationError {
   constructor(error: Error) {
     super('tool', error);

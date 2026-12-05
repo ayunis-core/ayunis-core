@@ -1,10 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { randomUUID, type UUID } from 'crypto';
+import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
-import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
@@ -61,7 +59,7 @@ export class ImproveSkillTextUseCase {
     );
     const improved = normalizeSkillText(
       response.content
-        .filter((content) => content instanceof TextMessageContent)
+        .filter((content) => content.type === 'text')
         .map((content) => content.text)
         .join(''),
     );
@@ -75,13 +73,10 @@ export class ImproveSkillTextUseCase {
     command: ImproveSkillTextCommand,
     model: LanguageModel,
   ): GetInferenceCommand {
-    const message = new UserMessage({
-      threadId: randomUUID(),
-      content: [new TextMessageContent(buildImproveSkillTextPrompt(command))],
-    });
+    const text = buildImproveSkillTextPrompt(command);
     return new GetInferenceCommand({
       model,
-      messages: [message],
+      messages: [{ role: 'user', content: [{ type: 'text', text }] }],
       tools: [],
       toolChoice: ModelToolChoice.AUTO,
       onUsage: (usage) => this.recordUsage(model, usage, command.field),

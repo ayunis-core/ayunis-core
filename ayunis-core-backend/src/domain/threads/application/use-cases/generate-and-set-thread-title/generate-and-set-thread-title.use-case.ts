@@ -4,8 +4,6 @@ import { UpdateThreadTitleUseCase } from 'src/domain/threads/application/use-cas
 import { UpdateThreadTitleCommand } from 'src/domain/threads/application/use-cases/update-thread-title/update-thread-title.command';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
 import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
-import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
-import { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
 import {
   EmptyTitleResponseError,
   InvalidTitleResponseTypeError,
@@ -51,14 +49,10 @@ export class GenerateAndSetThreadTitleUseCase {
       "${command.message}"
       
       Title:`;
-    const userMessage = new UserMessage({
-      threadId: command.thread.id,
-      content: [new TextMessageContent(prompt)],
-    });
     const response = await this.triggerInferenceUseCase.execute(
       new GetInferenceCommand({
         model: command.model,
-        messages: [userMessage],
+        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }],
         tools: [],
         toolChoice: ModelToolChoice.AUTO,
         signal: command.signal,
@@ -68,12 +62,12 @@ export class GenerateAndSetThreadTitleUseCase {
       throw new EmptyTitleResponseError(command.thread.id);
     }
     const firstContent = response.content.find(
-      (content) => content instanceof TextMessageContent,
+      (content) => content.type === 'text',
     );
     if (!firstContent) {
       throw new InvalidTitleResponseTypeError(
         command.thread.id,
-        response.content.map((content) => content.constructor.name).join(', '),
+        response.content.map((content) => content.type).join(', '),
       );
     }
     const title = this.stripMarkdownFormatting(

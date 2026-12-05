@@ -1,7 +1,10 @@
-import { ModelProviderError } from '@ayunis/inference';
+import {
+  ModelProviderError,
+  type Message,
+  type ToolUseContent,
+} from '@ayunis/inference';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import { EMPTY, firstValueFrom, throwError } from 'rxjs';
-import { randomUUID } from 'crypto';
 import { StreamInferenceUseCase } from './stream-inference.use-case';
 import { StreamInferenceInput } from './stream-inference.input';
 import type { InferenceCall } from 'src/domain/models/application/services/inference-call.service';
@@ -16,8 +19,6 @@ import {
   ProviderServerError,
 } from 'src/common/errors/provider.errors';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
-import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
-import { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
 
 const model = {
   name: 'claude-sonnet-4',
@@ -29,7 +30,6 @@ function makeInput(): StreamInferenceInput {
     model,
     messages: [],
     systemPrompt: 'You are a helpful municipal assistant.',
-    orgId: '123e4567-e89b-12d3-a456-426614174000',
   });
 }
 
@@ -234,15 +234,17 @@ describe('StreamInferenceUseCase replayed message sanitation', () => {
         properties: { name: { type: 'string' }, date: { type: 'string' } },
       },
     };
-    const history = new AssistantMessage({
-      threadId: randomUUID(),
+    const history: Message = {
+      role: 'assistant',
       content: [
-        new ToolUseMessageContent('call-1', 'search', {
-          name: 'x',
-          date: null,
-        }),
+        {
+          type: 'tool_use',
+          id: 'call-1',
+          name: 'search',
+          input: { name: 'x', date: null },
+        },
       ],
-    });
+    };
     let received: InferenceCall | undefined;
     const inferenceCallService = {
       stream: (call: InferenceCall) => {
@@ -259,16 +261,14 @@ describe('StreamInferenceUseCase replayed message sanitation', () => {
         messages: [history],
         systemPrompt: '',
         tools: [tool],
-        orgId: '123e4567-e89b-12d3-a456-426614174000',
         onCallTerminal,
       }),
     );
 
-    const receivedToolUse = (received?.messages[0] as AssistantMessage)
-      .content[0] as ToolUseMessageContent;
-    expect(receivedToolUse.params).toEqual({ name: 'x' });
+    const receivedToolUse = received?.messages[0].content[0] as ToolUseContent;
+    expect(receivedToolUse.input).toEqual({ name: 'x' });
     expect(history.content[0]).toMatchObject({
-      params: { name: 'x', date: null },
+      input: { name: 'x', date: null },
     });
     expect(received?.onCallTerminal).toBe(onCallTerminal);
   });

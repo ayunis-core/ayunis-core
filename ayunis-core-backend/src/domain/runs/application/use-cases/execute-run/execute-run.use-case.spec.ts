@@ -42,7 +42,7 @@ import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outl
 import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-draft-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
 import { findOpenToolCalls } from 'src/domain/runs/application/helpers/open-tool-calls.helper';
-import { MapMessagesToInferenceUseCase } from 'src/domain/models/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
+import { MapMessagesToInferenceUseCase } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
 import { RuntimeHistoryMaterializer as RealRuntimeHistoryMaterializer } from 'src/domain/runs/application/agent-runtime/runtime-history-materializer';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { MAX_ANONYMOUS_TOOL_RESULT_LENGTH } from 'src/common/util/tool-result-limits';
@@ -122,7 +122,7 @@ import { RunContextBudgetExceededError } from 'src/domain/runs/application/runs.
 import { ExecuteRunUseCase } from './execute-run.use-case';
 import { RunAssemblyService } from 'src/domain/runs/application/services/run-assembly.service';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
-import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/models/application/helpers/pair-tool-results.helper';
+import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/messages/application/utils/pair-tool-results.util';
 
 const threadId = '123e4567-e89b-12d3-a456-426614174000' as UUID;
 const userId = '223e4567-e89b-12d3-a456-426614174000' as UUID;

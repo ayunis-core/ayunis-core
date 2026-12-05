@@ -1,4 +1,4 @@
-import type { ProviderMetadata } from 'src/domain/messages/domain/message-contents/provider-metadata.type';
+import type { ProviderMetadata } from '@ayunis/inference';
 
 export class StreamInferenceResponseChunkToolCall {
   public readonly index: number;

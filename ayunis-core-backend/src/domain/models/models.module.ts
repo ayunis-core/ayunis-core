@@ -36,13 +36,11 @@ import { DeletePermittedModelUseCase } from './application/use-cases/delete-perm
 import { UpdatePermittedModelUseCase } from './application/use-cases/update-permitted-model/update-permitted-model.use-case';
 import { StreamInferenceUseCase } from './application/use-cases/stream-inference/stream-inference.use-case';
 import { ResolveModelProviderUseCase } from './application/use-cases/resolve-model-provider/resolve-model-provider.use-case';
-import { MapMessagesToInferenceUseCase } from './application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
 import { SetUserDefaultLanguageModelUseCase } from './application/use-cases/set-user-default-language-model/set-user-default-language-model.use-case';
 import { DeleteUserDefaultModelUseCase } from './application/use-cases/delete-user-default-model/delete-user-default-model.use-case';
 import { GetUserDefaultModelUseCase } from './application/use-cases/get-user-default-model/get-user-default-model.use-case';
 import { GetOrgDefaultModelUseCase } from './application/use-cases/get-org-default-model/get-org-default-model.use-case';
 import { SetOrgDefaultLanguageModelUseCase } from './application/use-cases/set-org-default-language-model/set-org-default-language-model.use-case';
-import { MessageRequestDtoMapper } from './presenters/http/mappers/message-request-dto.mapper';
 import { CreateLanguageModelUseCase } from './application/use-cases/create-language-model/create-language-model.use-case';
 import { CreateEmbeddingModelUseCase } from './application/use-cases/create-embedding-model/create-embedding-model.use-case';
 import { UpdateLanguageModelUseCase } from './application/use-cases/update-language-model/update-language-model.use-case';
@@ -102,7 +100,6 @@ import { ModelPolicyService } from './application/services/model-policy.service'
 import { ModelConfigurationService } from './application/services/model-configuration.service';
 import { EffectiveModelScopeResolverService } from './application/services/effective-model-scope-resolver.service';
 import { StorageModule } from 'src/domain/storage/storage.module';
-import { MessagesModule } from 'src/domain/messages/messages.module';
 import { UsageReferencesModule } from 'src/domain/usage/usage-references.module';
 import { LocalRecordingSummaryModelsRepositoryModule } from './infrastructure/persistence/local-recording-summary-models/local-recording-summary-models-repository.module';
 import { RecordingSummaryModelController } from './presenters/http/recording-summary-model.controller';
@@ -122,7 +119,6 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     UsersModule,
     TeamsModule,
     StorageModule,
-    forwardRef(() => MessagesModule), // ImageContentService for inference calls
     forwardRef(() => SourcesModule), // Sources → Retrievers → FileRetrievers → Models (circular)
     forwardRef(() => ThreadsModule), // Threads query models, deleting permitted model updates threads
   ],
@@ -146,7 +142,6 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     ModelWithConfigResponseDtoMapper,
     CatalogModelResponseDtoMapper,
     ModelProviderInfoResponseDtoMapper,
-    MessageRequestDtoMapper,
     AnthropicInferenceProviderFactory,
     AyunisOllamaInferenceProviderFactory,
     AzureInferenceProviderFactory,
@@ -259,7 +254,6 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     GenerateImageUseCase,
     StreamInferenceUseCase,
     ResolveModelProviderUseCase,
-    MapMessagesToInferenceUseCase,
     GetConfiguredModelsByTypeUseCase,
     GetModelProviderInfoUseCase,
     GetPermittedLanguageModelsUseCase,
@@ -318,7 +312,6 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     GenerateImageUseCase,
     StreamInferenceUseCase,
     ResolveModelProviderUseCase,
-    MapMessagesToInferenceUseCase,
     GetConfiguredModelsByTypeUseCase,
     IsEmbeddingModelEnabledUseCase,
     // User Default Model Use Cases

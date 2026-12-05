@@ -1,6 +1,5 @@
 import { ModelProviderError, type ModelProvider } from '@ayunis/inference';
 import { STREAM_IDLE_TIMEOUT_MS } from 'src/common/streaming/stream-idle-watchdog';
-import type { ImageContentService } from 'src/domain/messages/application/services/image-content.service';
 import {
   InferenceStreamStalledError,
   InferenceTokenLimitError,
@@ -52,7 +51,7 @@ function serviceFor(provider: ModelProvider): InferenceCallService {
   const registry = {
     resolve: () => provider,
   } as unknown as InferenceProviderRegistry;
-  return new InferenceCallService(registry, {} as ImageContentService);
+  return new InferenceCallService(registry);
 }
 
 function makeCall(
@@ -68,7 +67,6 @@ function makeCall(
     messages: [],
     systemPrompt: '',
     tools: [],
-    orgId: 'org-1',
     onCallTerminal,
   } as unknown as InferenceCall;
 }

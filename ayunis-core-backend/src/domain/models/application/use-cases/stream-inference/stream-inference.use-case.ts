@@ -17,7 +17,7 @@ import {
   ProviderErrorReason,
 } from 'src/common/errors/extract-provider-error-diagnostics.helper';
 import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.helper';
-import { stripReplayedToolNulls } from 'src/domain/models/application/helpers/strip-replayed-tool-nulls.helper';
+import { stripReplayedToolNulls } from 'src/common/util/strip-replayed-tool-nulls';
 
 @Injectable()
 export class StreamInferenceUseCase {
@@ -116,7 +116,6 @@ export class StreamInferenceUseCase {
       systemPrompt: input.systemPrompt,
       tools: input.tools,
       toolChoice: input.toolChoice,
-      orgId: input.orgId,
       onCallTerminal: input.onCallTerminal,
     });
   }

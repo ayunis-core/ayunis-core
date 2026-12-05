@@ -8,7 +8,6 @@ import {
   StreamIdleWatchdog,
   STREAM_IDLE_TIMEOUT_MS,
 } from 'src/common/streaming/stream-idle-watchdog';
-import { ImageContentService } from 'src/domain/messages/application/services/image-content.service';
 import { accumulateResponse } from 'src/domain/models/application/helpers/accumulate-response.helper';
 import {
   failedCallOutcome,
@@ -42,12 +41,11 @@ export interface InferenceCall extends ProviderRequestInput {
 export class InferenceCallService {
   constructor(
     private readonly inferenceProviderRegistry: InferenceProviderRegistry,
-    private readonly imageContentService: ImageContentService,
   ) {}
 
   async complete(call: InferenceCall): Promise<InferenceResponse> {
     const provider = this.inferenceProviderRegistry.resolve(call.model);
-    const request = await toProviderRequest(call, this.imageContentService);
+    const request = toProviderRequest(call);
     const tracker = new InferenceCallTracker();
     let response: InferenceResponse;
     try {
@@ -87,7 +85,7 @@ export class InferenceCallService {
       controller.abort(new InferenceStreamStalledError(STREAM_IDLE_TIMEOUT_MS)),
     );
     try {
-      const request = await toProviderRequest(call, this.imageContentService);
+      const request = toProviderRequest(call);
       await this.streamCall(
         provider,
         { ...request, signal: controller.signal },
