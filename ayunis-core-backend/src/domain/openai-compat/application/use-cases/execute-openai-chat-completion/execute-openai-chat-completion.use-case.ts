@@ -19,6 +19,7 @@ import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/coll
 import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
 import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/mappers/openai-request.mapper';
 import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/mappers/openai-response.mapper';
 import {
@@ -72,7 +73,10 @@ export class ExecuteOpenAIChatCompletionUseCase {
     command: ExecuteOpenAIChatCompletionCommand,
   ): Promise<ChatCompletionResponse> {
     const model = await this.prepare(command);
-    const request = await this.fileContentService.expand(command.request);
+    const request = await this.fileContentService.expand(
+      command.request,
+      apiBilling(command.principal),
+    );
     const { systemPrompt, messages } =
       this.requestMapper.toInferenceMessages(request);
 
@@ -119,7 +123,10 @@ export class ExecuteOpenAIChatCompletionUseCase {
     command: ExecuteOpenAIChatCompletionCommand,
   ): Promise<Observable<ChatCompletionChunk>> {
     const model = await this.prepare(command);
-    const request = await this.fileContentService.expand(command.request);
+    const request = await this.fileContentService.expand(
+      command.request,
+      apiBilling(command.principal),
+    );
     const { systemPrompt, messages } =
       this.requestMapper.toInferenceMessages(request);
 
@@ -292,6 +299,16 @@ function filterNonNull<T>() {
         complete: () => subscriber.complete(),
       });
     });
+}
+
+// Everything the OpenAI-compatible endpoint consumes, including the OCR of
+// inline files, is billed as `api` to the calling key.
+function apiBilling(principal: ChatCompletionPrincipal): UsageBilling {
+  return {
+    organizationId: principal.orgId,
+    attribution: Attribution.apiKey(principal.apiKeyId),
+    category: UsageCategory.API,
+  };
 }
 
 function apiUsage(

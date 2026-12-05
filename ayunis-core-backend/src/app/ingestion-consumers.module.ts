@@ -40,6 +40,10 @@ import { OparlModule } from 'src/domain/oparl/oparl.module';
 import { OparlSyncConsumer } from 'src/domain/oparl/infrastructure/queue/oparl-sync.consumer';
 import { OparlSyncScheduler } from 'src/domain/oparl/infrastructure/queue/oparl-sync.scheduler';
 import { OPARL_SYNC_QUEUE } from 'src/domain/oparl/infrastructure/queue/oparl-sync.constants';
+import { DocumentTextExtractor } from 'src/domain/sources/infrastructure/queue/document-text.extractor';
+import { ProcessingEmbeddingBilling } from 'src/domain/sources/application/services/processing-embedding-billing.service';
+import { QuotasModule } from 'src/iam/quotas/quotas.module';
+import { UsageModule } from 'src/domain/usage/usage.module';
 
 /** The queues this module's consumers serve; a worker's health check requires them all. */
 export const INGESTION_QUEUES = [
@@ -79,6 +83,9 @@ export const INGESTION_QUEUES = [
     KnowledgeBaseSyncModule,
     // OParl systems are mirrored by their own runs and schedule.
     OparlModule,
+    // Embeddings of uploads are billed at their catalog model's token cost.
+    QuotasModule,
+    UsageModule,
   ],
   providers: [
     StoredSourceFileService,
@@ -89,6 +96,8 @@ export const INGESTION_QUEUES = [
     MarkSourceFailedUseCase,
     SourceTranscriptContentService,
     RecordingTranscriptExtractor,
+    DocumentTextExtractor,
+    ProcessingEmbeddingBilling,
     DocumentProcessingPipeline,
     DocumentProcessingConsumer,
     DataSourceProcessingConsumer,

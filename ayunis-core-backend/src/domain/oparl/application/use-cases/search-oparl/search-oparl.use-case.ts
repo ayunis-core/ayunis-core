@@ -115,7 +115,7 @@ export class SearchOparlUseCase {
     const model = await this.embedder.currentModel();
     if (!model) return null;
     try {
-      const embeddings = await this.embedText.execute(
+      const { embeddings } = await this.embedText.execute(
         new EmbedTextCommand({
           model,
           texts: queries,

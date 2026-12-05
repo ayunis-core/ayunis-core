@@ -123,7 +123,7 @@ describe('MistralEmbeddingsHandler', () => {
       ],
     });
 
-    const embeddings = await handler.embed(
+    const { embeddings } = await handler.embed(
       ['Kündigungsfrist', 'Vertragslaufzeit'],
       model,
     );
@@ -132,5 +132,32 @@ describe('MistralEmbeddingsHandler', () => {
       { text: 'Kündigungsfrist', vector: [0.1] },
       { text: 'Vertragslaufzeit', vector: [0.2] },
     ]);
+  });
+
+  it('reports the input tokens Mistral bills, which embedding is charged by', async () => {
+    const client = (Mistral as unknown as jest.Mock).mock.results[0].value as {
+      embeddings: { create: jest.Mock };
+    };
+    client.embeddings.create.mockResolvedValue({
+      data: [{ embedding: [0.1], index: 0 }],
+      usage: { promptTokens: 17, totalTokens: 17 },
+    });
+
+    const { inputTokens } = await handler.embed(['Satzung'], model);
+
+    expect(inputTokens).toBe(17);
+  });
+
+  it('reports no input tokens when Mistral leaves out the usage', async () => {
+    const client = (Mistral as unknown as jest.Mock).mock.results[0].value as {
+      embeddings: { create: jest.Mock };
+    };
+    client.embeddings.create.mockResolvedValue({
+      data: [{ embedding: [0.1], index: 0 }],
+    });
+
+    const { inputTokens } = await handler.embed(['Satzung'], model);
+
+    expect(inputTokens).toBeNull();
   });
 });

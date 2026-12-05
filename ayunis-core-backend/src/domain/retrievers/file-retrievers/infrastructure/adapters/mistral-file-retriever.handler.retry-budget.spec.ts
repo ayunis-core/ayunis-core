@@ -129,6 +129,6 @@ describe('Mistral OCR retry budget', () => {
 
     const { result } = await runBatch();
 
-    expect(result?.pages.map((page) => page.text)).toEqual(['Minutes']);
+    expect(result?.result.pages.map((page) => page.text)).toEqual(['Minutes']);
   });
 });

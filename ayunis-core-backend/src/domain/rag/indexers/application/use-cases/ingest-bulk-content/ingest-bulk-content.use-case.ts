@@ -27,6 +27,7 @@ export class IngestBulkContentUseCase {
         })),
         precomputedEmbeddings: command.precomputedEmbeddings,
         priority: command.priority,
+        meter: command.meter,
       });
     } catch (error) {
       if (error instanceof ApplicationError) {
