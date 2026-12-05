@@ -12,7 +12,7 @@ async function drain<T>(generator: AsyncGenerator<T, unknown, void>) {
 }
 
 describe('RunTelemetryService', () => {
-  const paths = ['legacy', 'agent_runtime'] as const;
+  const paths = ['agent_runtime'] as const;
   const eventEmitter = {
     emitAsync: jest.fn().mockResolvedValue([]),
   } as unknown as jest.Mocked<EventEmitter2>;
@@ -120,7 +120,7 @@ describe('RunTelemetryService', () => {
   });
 
   it('records exactly one terminal outcome when a consumer abandons the stream', async () => {
-    const stream = await service.track('legacy', async () =>
+    const stream = await service.track('agent_runtime', async () =>
       (async function* () {
         yield 'partial response';
         return 'completed' as const;

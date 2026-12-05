@@ -1,6 +1,6 @@
 # Agent runtime monitoring
 
-All chat runs use `@ayunis/agent-runtime`. The run, tool, and usage metrics retain the bounded `execution_path` and `outcome` labels so dashboards remain continuous with rollout-era data. Existing inference metrics also retain provider, configurable model name, error class, and streaming labels. None of these metrics includes user, organization, thread, run, or model IDs.
+All chat runs use `@ayunis/agent-runtime`. The run, tool, and usage metrics retain the bounded `execution_path` and `outcome` labels so dashboards remain continuous with rollout-era data; `agent_runtime` is the only `execution_path` value new series carry. Existing inference metrics also retain provider, configurable model name, error class, and streaming labels. None of these metrics includes user, organization, thread, run, or model IDs.
 
 ## Prometheus queries
 
