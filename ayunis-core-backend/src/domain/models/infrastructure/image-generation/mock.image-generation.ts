@@ -29,6 +29,8 @@ export class MockImageGenerationHandler extends ImageGenerationHandler {
         MockImageGenerationHandler.TRANSPARENT_PNG,
         'image/png',
         `mock-revised: ${input.prompt}`,
+        // A priced model's call fails without reported usage, so report zero tokens.
+        { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
       ),
     );
   }
