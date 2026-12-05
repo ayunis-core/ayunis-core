@@ -14,6 +14,8 @@ import { Tool as BackendTool } from 'src/domain/tools/domain/tool.entity';
 import { ExecuteToolUseCase } from 'src/domain/tools/application/use-cases/execute-tool/execute-tool.use-case';
 import { ExecuteToolCommand } from 'src/domain/tools/application/use-cases/execute-tool/execute-tool.command';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
+import { ApplicationError } from 'src/common/errors/base.error';
+import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
 import { AnonymizeTextForThreadCommand } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.command';
 import { ThreadPiiMaskThreadMissingError } from 'src/domain/thread-pii-masks/application/thread-pii-masks.errors';
@@ -196,6 +198,9 @@ export class BackendToolAdapter {
       // The runtime reports a call as aborted only when it rejects with the
       // cancellation itself; handlers wrap it like any other failure.
       context.signal?.throwIfAborted();
+      if (error instanceof ApplicationError && isCreditExhaustion(error)) {
+        throw creditRefusal(error, runtime.toolCallId);
+      }
       const warning = mcpIntegrationWarning(error, tool);
       if (warning) {
         runtime.emit({ name: MCP_INTEGRATION_WARNING_EVENT, data: warning });
@@ -216,4 +221,19 @@ export class BackendToolAdapter {
       };
     }
   }
+}
+
+/**
+ * A tool's paid call refused for credits ends the run with the credit error,
+ * like a refused model call. The tool call ID marks the refusal as coming
+ * from a tool phase, which always follows a completed model turn.
+ */
+function creditRefusal(
+  error: ApplicationError,
+  toolCallId: string,
+): AgentRuntimeError {
+  return new AgentRuntimeError(error.code, error.message, {
+    details: { ...error.metadata, toolCallId },
+    cause: error,
+  });
 }

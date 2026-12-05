@@ -29,6 +29,8 @@ function shouldPreserveRejectedTranscript(
   const rejection = findTranscriptPreservingRejection(error);
   if (!rejection) return false;
   if (input instanceof RunToolContinuationInput) return true;
+  // A refusal inside a tool phase follows a completed model turn.
+  if (typeof rejection.metadata?.toolCallId === 'string') return true;
   const modelTurn = rejection.metadata?.modelTurn;
   return typeof modelTurn === 'number' && modelTurn > 1;
 }
