@@ -1,5 +1,37 @@
 # Changelog
 
+## [2.92.0](https://github.com/ayunis-core/ayunis-core/compare/v2.91.0...v2.92.0) (2026-12-05)
+
+
+### Features
+
+* **oparl:** let super admins ingest council information systems before release (AYC-2292) ([#2703](https://github.com/ayunis-core/ayunis-core/issues/2703)) ([3ac816e](https://github.com/ayunis-core/ayunis-core/commit/3ac816e271801c93821e40c08780e5e0feeb625c))
+* **recordings:** create recordings from a dropped audio file with an optional, ai-generated name (AYC-2283) ([#2699](https://github.com/ayunis-core/ayunis-core/issues/2699)) ([1821a04](https://github.com/ayunis-core/ayunis-core/commit/1821a048b8584077d4f750c8fc26053d15bd1f61))
+* **recordings:** suggest speaker names from the recording (AYC-2286) ([#2698](https://github.com/ayunis-core/ayunis-core/issues/2698)) ([1cc590e](https://github.com/ayunis-core/ayunis-core/commit/1cc590e8d08c413aa28949060d31bf901ad2b7e6))
+* **shares:** remove skill and knowledge-base sharing and existing shares (AYC-1643) ([#2287](https://github.com/ayunis-core/ayunis-core/issues/2287)) ([fc038ed](https://github.com/ayunis-core/ayunis-core/commit/fc038ed7917092264860558bbf7d9501710db28b))
+* **skills:** choose who receives a skill installed from the marketplace (AYC-1139) ([#2702](https://github.com/ayunis-core/ayunis-core/issues/2702)) ([a502a30](https://github.com/ayunis-core/ayunis-core/commit/a502a300cb4a56d10c890a83eab60381ce605ecc))
+* **sso:** delete zitadel broker identities with their core users and orgs (AYC-1511) ([#2312](https://github.com/ayunis-core/ayunis-core/issues/2312)) ([54807b5](https://github.com/ayunis-core/ayunis-core/commit/54807b55f6bba1761dbc72ad62d08d2ee39cb1a6))
+
+
+### Bug Fixes
+
+* **anonymization:** hide categories nothing detects in the admin settings (AYC-1970) ([#2707](https://github.com/ayunis-core/ayunis-core/issues/2707)) ([57e900f](https://github.com/ayunis-core/ayunis-core/commit/57e900fb96326ffc70c935822784e620f2fc1696))
+* **anonymization:** stop masking organizations, places and generic dates (AYC-1970) ([#2706](https://github.com/ayunis-core/ayunis-core/issues/2706)) ([0099b0c](https://github.com/ayunis-core/ayunis-core/commit/0099b0cc6476912bb71fafd81ec10cc7c1e9af79))
+* **recordings:** keep speaker names out of the summary (AYC-2285) ([#2701](https://github.com/ayunis-core/ayunis-core/issues/2701)) ([807c8c1](https://github.com/ayunis-core/ayunis-core/commit/807c8c1fa9db07015cb63397ce643db77d8b3b14))
+
+
+### Code Refactoring
+
+* **documents:** extract document defaults and word/pdf export into a documents module (AYC-2240) ([#2700](https://github.com/ayunis-core/ayunis-core/issues/2700)) ([0fc644f](https://github.com/ayunis-core/ayunis-core/commit/0fc644f7536b56d7f01e725c66fe645bd87ebdec))
+* **models:** decouple the models module from chat modules (AYC-2304) ([#2715](https://github.com/ayunis-core/ayunis-core/issues/2715)) ([37525f3](https://github.com/ayunis-core/ayunis-core/commit/37525f36b2371927da75e5340fd00fa3cdb7c519))
+* **ownership:** move skill, knowledge-base and recording access onto the shared owner model (AYC-1780) ([#2690](https://github.com/ayunis-core/ayunis-core/issues/2690)) ([7e3ac89](https://github.com/ayunis-core/ayunis-core/commit/7e3ac89613c0b7ac8e299dd8f8d7abccd2801a04))
+* **sources:** remove the unused url crawl pipeline (AYC-000) ([#2723](https://github.com/ayunis-core/ayunis-core/issues/2723)) ([09cf255](https://github.com/ayunis-core/ayunis-core/commit/09cf255021c73bfbf54982955b2350c5f6abd439))
+
+
+### Miscellaneous
+
+* **office-addin:** declare prettier for the pre-commit check (AYC-000) ([#2686](https://github.com/ayunis-core/ayunis-core/issues/2686)) ([f7afccd](https://github.com/ayunis-core/ayunis-core/commit/f7afccd7602fb6c265f9a6ba197e7d343a57d68f))
+
 ## [2.91.0](https://github.com/ayunis-core/ayunis-core/compare/v2.90.0...v2.91.0) (2026-12-02)
 
 
