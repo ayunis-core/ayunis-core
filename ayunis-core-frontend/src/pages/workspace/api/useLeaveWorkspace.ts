@@ -11,6 +11,7 @@ import {
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 
 export function useLeaveWorkspace(workspaceId: string) {
   const { t } = useTranslation('workspace');
@@ -21,6 +22,7 @@ export function useLeaveWorkspace(workspaceId: string) {
   const mutation = useWorkspaceMembersControllerLeave({
     mutation: {
       onSuccess: async () => {
+        trackOpenPanelEvent('workspace_left');
         // Refetching the workspace would only return 404 now.
         queryClient.removeQueries({
           queryKey: getWorkspacesControllerFindOneQueryKey(workspaceId),

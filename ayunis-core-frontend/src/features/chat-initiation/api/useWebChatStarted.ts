@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   getThreadsControllerFindAllQueryKey,
   getThreadsControllerFindOneQueryKey,
@@ -9,9 +9,20 @@ import {
 import type { ChatStarted } from '@ayunis/chat/surface';
 import { chatStartedProperties } from '@ayunis/analytics/openpanel';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
+import { withLoadedWorkspaceMemberCount } from '@/shared/lib/openpanel-workspace-members';
 
-function trackChatStarted(started: ChatStarted): void {
-  trackOpenPanelEvent('chat_started', chatStartedProperties(started));
+async function trackChatStarted(
+  queryClient: QueryClient,
+  started: ChatStarted,
+): Promise<void> {
+  const thread = await withLoadedWorkspaceMemberCount(
+    queryClient,
+    started.thread,
+  );
+  trackOpenPanelEvent(
+    'chat_started',
+    chatStartedProperties({ ...started, thread }),
+  );
   if (started.origin?.kind === 'onboarding') {
     trackOpenPanelEvent('onboarding_chat_started', {
       stage: started.origin.stage,
@@ -42,7 +53,7 @@ export function useWebChatStarted(): (started: ChatStarted) => void {
           queryKey: getWorkspacesControllerFindOneQueryKey(workspaceId),
         });
       }
-      trackChatStarted(started);
+      void trackChatStarted(queryClient, started);
       void navigate({ to: '/chats/$threadId', params: { threadId: id } });
     });
   };

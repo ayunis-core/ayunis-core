@@ -33,7 +33,7 @@ export function useWorkspaceContextActions(workspaceId: string) {
       }),
     retry: 0,
     onSuccess: () => {
-      trackOpenPanelEvent('skill_created');
+      trackOpenPanelEvent('skill_created', { workspace_context: true });
       return invalidateContext();
     },
     onError: (error) => {
