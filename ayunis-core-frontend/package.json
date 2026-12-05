@@ -4,7 +4,8 @@
   "type": "module",
   "sideEffects": [
     "*.css",
-    "./src/i18n.ts"
+    "./src/i18n.ts",
+    "./src/app/polyfills.ts"
   ],
   "engines": {
     "node": ">=24"

@@ -1,3 +1,4 @@
+import '@/app/polyfills';
 import { bootPage } from '@/app/boot-page';
 import { recoverableErrorReport, reportError } from '@/shared/lib/appsignal';
 import { StrictMode } from 'react';
