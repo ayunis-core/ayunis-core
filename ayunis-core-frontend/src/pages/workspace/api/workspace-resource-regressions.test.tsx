@@ -16,22 +16,33 @@ import { useInvalidateWorkspaceResources } from './useInvalidateWorkspaceResourc
 import { useWorkspaceKnowledgeBaseActions } from './useWorkspaceKnowledgeBaseActions';
 import { useWorkspaceKnowledgeBaseDocuments } from './useWorkspaceKnowledgeBaseDocuments';
 import { useWorkspaceKnowledgeBases } from './useWorkspaceKnowledgeBases';
+import { useWorkspaceRecordingActions } from './useWorkspaceRecordings';
 import { useWorkspaceSkills } from './useWorkspaceSkills';
 import {
   personalSkillListParams,
   workspaceSkillListParams,
 } from '@/shared/api/skill-scopes';
 
-const { request, showError, showSuccess, invalidate, openPanel } = vi.hoisted(
-  () => ({
-    request: vi.fn(),
-    showError: vi.fn(),
-    showSuccess: vi.fn(),
-    invalidate: vi.fn(),
-    openPanel: { track: vi.fn() },
-  }),
-);
+const {
+  request,
+  uploadSourceFile,
+  showError,
+  showSuccess,
+  invalidate,
+  openPanel,
+} = vi.hoisted(() => ({
+  request: vi.fn(),
+  uploadSourceFile: vi.fn(),
+  showError: vi.fn(),
+  showSuccess: vi.fn(),
+  invalidate: vi.fn(),
+  openPanel: { track: vi.fn() },
+}));
 vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock(import('@ayunis/api-client/source-upload'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  uploadSourceFile,
+}));
 vi.mock('@/shared/lib/openpanel', () => ({ openPanel }));
 vi.mock('@/shared/lib/toast', () => ({
   showError,
@@ -414,6 +425,29 @@ describe('workspace adoption tracking', () => {
     );
 
     expect(openPanel.track.mock.calls).toEqual([['skill_created', undefined]]);
+  });
+
+  it('sends recording_created in workspace context once the recording was created', async () => {
+    request.mockResolvedValue({ id: 'recording' });
+    uploadSourceFile.mockResolvedValue({ id: 'recording' });
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => useWorkspaceRecordingActions('project'),
+      { wrapper },
+    );
+
+    await act(() =>
+      result.current.createRecording({
+        file: new File(['audio'], 'meeting.mp3', { type: 'audio/mpeg' }),
+      }),
+    );
+
+    expect(openPanel.track.mock.calls).toEqual([
+      [
+        'recording_created',
+        { has_audio: true, named: false, workspace_context: true },
+      ],
+    ]);
   });
 
   it('sends nothing when creating a workspace knowledge base or skill failed', async () => {

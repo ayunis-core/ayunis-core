@@ -8,6 +8,7 @@ import {
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { workspaceRecordingListParams } from '@/shared/api/recording-scopes';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { useUploadNewRecordingAudio } from '@/features/recording-audio';
 
@@ -53,10 +54,15 @@ export function useWorkspaceRecordingActions(workspaceId: string) {
         workspaceId,
         name,
       });
-      await uploadAudio(recording.id, file);
-      return recording;
+      const hasAudio = await uploadAudio(recording.id, file);
+      return { recording, hasAudio };
     },
-    onSuccess: async () => {
+    onSuccess: async ({ hasAudio }, { name }) => {
+      trackOpenPanelEvent('recording_created', {
+        has_audio: hasAudio,
+        named: name !== undefined,
+        workspace_context: true,
+      });
       await invalidate();
       showSuccess(t('create.success'));
     },
@@ -90,7 +96,8 @@ export function useWorkspaceRecordingActions(workspaceId: string) {
   });
 
   return {
-    createRecording: create.mutateAsync,
+    createRecording: async (data: { name?: string; file: File }) =>
+      (await create.mutateAsync(data)).recording,
     deleteRecording: remove.mutate,
     isDeleting: remove.isPending,
   };

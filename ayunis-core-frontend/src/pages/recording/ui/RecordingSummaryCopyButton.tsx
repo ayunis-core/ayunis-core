@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { useRecordingSummary } from '@/pages/recording/api';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import {
   resolveSpeakerTokens,
@@ -37,6 +38,10 @@ export function RecordingSummaryCopyButton({
     );
     try {
       await writeToClipboard(text, copyableHtml(renderedRef.current));
+      trackOpenPanelEvent('productive_outcome', {
+        outcome_type: 'summary_copied',
+        output_type: 'recording_summary',
+      });
       showSuccess(tCommon('common.copy.success'));
     } catch {
       showError(tCommon('common.copy.error'));
