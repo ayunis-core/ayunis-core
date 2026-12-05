@@ -13,6 +13,7 @@ import {
 import { BaseRecord } from 'src/common/db/base-record';
 import { ConnectorRecord } from 'src/domain/connectors/infrastructure/persistence/local/schema/connector.record';
 import { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
 import { WEB_SYNC_MAX_DEPTH } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
@@ -72,6 +73,9 @@ export abstract class SyncedLocationRecord extends BaseRecord {
 
   @Column({ type: 'timestamptz', nullable: true })
   pausedUntil: Date | null;
+
+  @Column({ type: 'enum', enum: SyncedLocationPauseReason, nullable: true })
+  pauseReason: SyncedLocationPauseReason | null;
 }
 
 // Nullable for the rows of other providers, which share the table; the check

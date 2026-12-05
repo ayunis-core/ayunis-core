@@ -19,6 +19,7 @@ import { SyncDueLocationsUseCase } from 'src/domain/knowledge-base-sync/applicat
 import { SyncLocationCommand } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.command';
 import { SyncLocationOutcome } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.result';
 import { SyncLocationUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.use-case';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import {
   isFinalAttempt,
   observeJob,
@@ -185,16 +186,17 @@ export class SyncRunner implements OnApplicationBootstrap {
     // Removed meanwhile, with its knowledge base or organisation.
     if (error instanceof SyncedLocationNotFoundError) return 'done';
     const pausesMade = job.data.pauses ?? 0;
-    const until = await this.pauseLocation.execute(
+    const pause = await this.pauseLocation.execute(
       new PauseSyncedLocationCommand({
         locationId: job.data.locationId,
         error,
         pausesMade,
       }),
     );
-    if (until) {
-      await job.updateData({ ...job.data, pauses: pausesMade + 1 });
-      return { delayUntil: until };
+    if (pause) {
+      if (pause.reason === SyncedLocationPauseReason.PROVIDER)
+        await job.updateData({ ...job.data, pauses: pausesMade + 1 });
+      return { delayUntil: pause.until };
     }
     if (isFinalAttempt(job)) await this.finish(job);
     throw error;

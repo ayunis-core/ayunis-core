@@ -29,15 +29,22 @@ export interface DocumentToProcess {
    * instead of retrying or failing the source.
    */
   deferProviderOutages?: boolean;
+  /**
+   * True when the caller waits for credits itself: a paid call refused for
+   * used-up credits is then handed back as a {@link ProcessingDeferredError}
+   * instead of failing the source.
+   */
+  deferCreditExhaustion?: boolean;
 }
 
 /**
- * A provider outage stopped the pipeline; the source is still PROCESSING
- * with its saved results, for the caller to process again later.
+ * A provider outage or used-up credits stopped the pipeline; the source is
+ * still PROCESSING with its saved results, for the caller to process again
+ * later.
  */
 export class ProcessingDeferredError extends Error {
-  constructor(readonly outage: unknown) {
-    super('Processing deferred for a provider outage', { cause: outage });
+  constructor(readonly failure: unknown) {
+    super('Processing deferred', { cause: failure });
     this.name = 'ProcessingDeferredError';
   }
 }

@@ -22,6 +22,8 @@ import {
 import { PauseSyncedLocationCommand } from 'src/domain/knowledge-base-sync/application/use-cases/pause-synced-location/pause-synced-location.command';
 import { PauseSyncedLocationUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/pause-synced-location/pause-synced-location.use-case';
 import { mayPauseForOutage } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { SourceReindexScheduler } from 'src/domain/sources/application/services/source-reindex-scheduler.service';
 import {
   classifyJobFailure,
@@ -41,9 +43,10 @@ import { SyncRunner } from './sync-runner';
  * reads its version of the file into a hidden replacement of the file's
  * document, runs the pipeline on it and then settles the version. While its
  * location is paused, the job waits until the pause ends; a throttling
- * source system or a provider outage (OCR, embeddings, the source system)
- * pauses the location and delays the job, without spending an attempt or
- * failing the file.
+ * source system, a provider outage (OCR, embeddings, the source system) or
+ * the organization's used-up credits pause the location and delay the job,
+ * without spending an attempt or failing the file. Paid calls are billed to
+ * the organization as document processing.
  */
 @Processor(KNOWLEDGE_BASE_SYNC_QUEUE, {
   concurrency: ingestionConcurrency('sync'),
@@ -146,27 +149,27 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
     document: DocumentToProcess,
   ): Promise<Date | null> {
     try {
-      // Unbilled: a synced file has no user, and billing it to the
-      // organization needs a budget pause of the location instead of failing
-      // the file when the budget runs out.
+      // A sync runs without a user: its paid calls are the organization's,
+      // and used-up credits pause the location instead of failing the file.
       await this.pipeline.process(
         job,
         {
           ...document,
           deferProviderOutages: mayPauseForOutage(job.data.pauses ?? 0),
+          deferCreditExhaustion: true,
         },
-        null,
+        Attribution.organization(),
       );
       return null;
     } catch (error) {
       if (!(error instanceof ProcessingDeferredError)) throw error;
       const pausedUntil = await this.pauseFor(
         job,
-        error.outage,
+        error.failure,
         document.sourceId,
       );
       // A retry follows as for any failure.
-      if (!pausedUntil) throw error.outage;
+      if (!pausedUntil) throw error.failure;
       return pausedUntil;
     } finally {
       const indexed = await this.completeProcessing.execute(
@@ -180,14 +183,17 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
     }
   }
 
-  /** `null` when the failure is no provider outage to pause for. */
+  /**
+   * `null` when the failure is neither a provider outage nor used-up credits
+   * to pause for. Only outage pauses count toward the job's limit.
+   */
   private async pauseFor(
     job: Job<SyncedFileJobData>,
     error: unknown,
     processingSourceId?: UUID,
   ): Promise<Date | null> {
     const pausesMade = job.data.pauses ?? 0;
-    const until = await this.pauseLocation.execute(
+    const pause = await this.pauseLocation.execute(
       new PauseSyncedLocationCommand({
         locationId: job.data.locationId,
         error,
@@ -195,7 +201,8 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
         processingSourceId,
       }),
     );
-    if (until) await job.updateData({ ...job.data, pauses: pausesMade + 1 });
-    return until;
+    if (pause?.reason === SyncedLocationPauseReason.PROVIDER)
+      await job.updateData({ ...job.data, pauses: pausesMade + 1 });
+    return pause?.until ?? null;
   }
 }

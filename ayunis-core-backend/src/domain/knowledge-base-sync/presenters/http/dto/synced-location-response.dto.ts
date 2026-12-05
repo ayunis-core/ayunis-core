@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
 
@@ -77,12 +78,21 @@ export class SyncedLocationResponseDto {
 
   @ApiProperty({
     description:
-      'While syncing is paused after the provider was unavailable: the next attempt',
+      "While syncing is paused after the provider was unavailable or while the organization's credits are used up: the next attempt",
     type: 'string',
     format: 'date-time',
     nullable: true,
   })
   pausedUntil: Date | null;
+
+  @ApiProperty({
+    description:
+      "While syncing is paused: whether a provider was unavailable or the organization's credits are used up",
+    enum: SyncedLocationPauseReason,
+    enumName: 'SyncedLocationPauseReason',
+    nullable: true,
+  })
+  pauseReason: SyncedLocationPauseReason | null;
 
   @ApiProperty({
     description: 'When the next scheduled sync is due',

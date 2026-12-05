@@ -156,6 +156,7 @@
         "waiting": "Wartet auf die erste Synchronisierung",
         "synced": "Zuletzt synchronisiert {{time}}",
         "paused": "Pausiert, weil ein Dienst nicht erreichbar war. Nächster Versuch {{time}}",
+        "pausedForCredits": "Pausiert, weil die Credits Ihrer Organisation aufgebraucht sind. Wird automatisch fortgesetzt, sobald wieder Credits verfügbar sind. Nächste Prüfung {{time}}",
         "noLongerAccessible": "Für Ayunis nicht mehr zugänglich. Die Dokumente bleiben, bis Sie die Quelle entfernen.",
         "lastSyncFailed": "Letzte Synchronisierung fehlgeschlagen, die Website war nicht erreichbar. Zuletzt erfolgreich {{time}}",
         "firstSyncFailed": "Synchronisierung fehlgeschlagen, die Website war nicht erreichbar"
@@ -239,7 +240,10 @@
         "add": "Die Quelle konnte nicht hinzugefügt werden",
         "syncNow": "Die Synchronisierung konnte nicht gestartet werden",
         "remove": "Die Quelle konnte nicht entfernt werden",
-        "notFound": "Diese Quelle gibt es nicht mehr"
+        "notFound": "Diese Quelle gibt es nicht mehr",
+        "creditBudgetExceeded": "Die Credits Ihrer Organisation für diesen Monat sind aufgebraucht. Bitte wenden Sie sich an Ihren Administrator.",
+        "userCreditLimitExceeded": "Sie haben Ihr monatliches Credit-Limit erreicht. Bitte wenden Sie sich an Ihren Administrator.",
+        "teamCreditLimitExceeded": "Ihr Team hat sein monatliches Credit-Limit erreicht. Bitte wenden Sie sich an Ihren Administrator."
       },
       "website": {
         "add": "URL hinzufügen",
