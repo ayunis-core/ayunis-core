@@ -11,7 +11,7 @@ import type {
   OpenAIChatCompletionMessage,
   OpenAIChatCompletionRequest,
 } from 'src/domain/openai-compat/application/types/openai-request.types';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
 
 export const OPENAI_COMPAT_MAX_FILE_BYTES = 3 * 1024 * 1024;
 export const OPENAI_COMPAT_MAX_FILES = 5;
@@ -41,7 +41,7 @@ export class OpenAIFileContentService {
   /** The OCR of the inline files is billed with `billing`. */
   async expand(
     request: OpenAIChatCompletionRequest,
-    billing: UsageBilling,
+    billing: Billing,
   ): Promise<OpenAIChatCompletionRequest> {
     const encodedFiles = this.collectFiles(request.messages);
     if (encodedFiles.length === 0) return request;
@@ -181,7 +181,7 @@ export class OpenAIFileContentService {
 
   private async extractFiles(
     files: DecodedFile[],
-    billing: UsageBilling,
+    billing: Billing,
   ): Promise<Map<OpenAIChatCompletionFilePart, string>> {
     const replacements = new Map<OpenAIChatCompletionFilePart, string>();
     let totalChars = 0;
@@ -196,7 +196,7 @@ export class OpenAIFileContentService {
   private async extractFile(
     file: DecodedFile,
     previouslyExtractedChars: number,
-    billing: UsageBilling,
+    billing: Billing,
   ): Promise<string> {
     const result = await this.retrieveFileContentUseCase.execute(
       new RetrieveFileContentCommand({

@@ -7,6 +7,7 @@ import type { GenerateAndSetThreadTitleUseCase } from 'src/domain/threads/applic
 import type { AnonymizeTextForOrgUseCase } from 'src/domain/anonymization-settings/application/use-cases/anonymize-text-for-org/anonymize-text-for-org.use-case';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
@@ -90,7 +91,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
     } as unknown as jest.Mocked<ContextService>;
 
     inferenceAdmissionGuard = {
-      ensureModelCallAllowed: jest.fn().mockResolvedValue(undefined),
+      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<InferenceAdmissionGuard>;
 
     useCase = new ExecuteRunAndSetTitleUseCase(
@@ -99,7 +100,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       generateAndSetThreadTitleUseCase,
       anonymizeTextForOrgUseCase,
       contextService,
-      inferenceAdmissionGuard,
+      new PaidCallBilling(inferenceAdmissionGuard, {} as never),
     );
   });
 
@@ -215,7 +216,13 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
     function makeTitledThread(): Thread {
       return {
         ...makeThread(),
-        model: { model: { name: 'claude-3-7-sonnet' } },
+        model: {
+          model: {
+            name: 'claude-3-7-sonnet',
+            inputTokenCost: 3,
+            outputTokenCost: 15,
+          },
+        },
       } as unknown as Thread;
     }
 
@@ -346,7 +353,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
     // The run's own credit gate runs lazily before its first model call, so
     // it has not admitted anything yet when the title starts.
     it('does not generate a title the credit gate rejects', async () => {
-      inferenceAdmissionGuard.ensureModelCallAllowed.mockRejectedValue(
+      inferenceAdmissionGuard.ensureCreditsAvailable.mockRejectedValue(
         new CreditBudgetExceededError(),
       );
       executeRunUseCase.execute.mockResolvedValue(
@@ -360,10 +367,9 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       await new Promise((resolve) => setImmediate(resolve));
 
       expect(
-        inferenceAdmissionGuard.ensureModelCallAllowed,
+        inferenceAdmissionGuard.ensureCreditsAvailable,
       ).toHaveBeenCalledWith(
         expect.objectContaining({ userId: expect.any(String) }),
-        { name: 'claude-3-7-sonnet' },
       );
       expect(generateAndSetThreadTitleUseCase.execute).not.toHaveBeenCalled();
       expect(events.map((e) => e.type)).toEqual([

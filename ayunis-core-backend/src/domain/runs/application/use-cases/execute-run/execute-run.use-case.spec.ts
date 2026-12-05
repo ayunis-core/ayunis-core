@@ -64,6 +64,7 @@ import {
 } from 'src/common/anonymization/application/anonymization.errors';
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
 import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
@@ -169,7 +170,7 @@ interface Harness {
   findThread: jest.Mock;
   save: jest.Mock;
   collectUsage: jest.Mock;
-  ensureModelCallAllowed: jest.Mock;
+  ensureCreditsAvailable: jest.Mock;
   cleanup: jest.Mock;
   createToolResult: jest.Mock;
   createSeedToolResult: jest.Mock;
@@ -225,6 +226,9 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     canVision: overrides.canVision ?? false,
     canUseTools: (overrides.runtimeTools?.length ?? 0) > 0,
     consumesCredits: overrides.modelConsumesCredits ?? false,
+    ...(overrides.modelConsumesCredits
+      ? { inputTokenCost: 3, outputTokenCost: 15 }
+      : {}),
   } as unknown as LanguageModel;
   const permitted = {
     model,
@@ -283,7 +287,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
   } as unknown as EffectiveRunModelResolverService;
   const inferenceAdmissionGuard = {
     preflight: jest.fn().mockResolvedValue(undefined),
-    ensureModelCallAllowed: jest.fn().mockResolvedValue(undefined),
+    ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
   } as unknown as jest.Mocked<InferenceAdmissionGuard>;
   const collectUsageAsyncService = {
     collect: jest.fn(),
@@ -452,10 +456,12 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     addMessageToThreadUseCase,
   );
   const collectUsage = collectUsageAsyncService.collectCritical as jest.Mock;
-  const usageHookFactory = new UsageHookFactory(collectUsageAsyncService);
-  const creditGateHookFactory = new CreditGateHookFactory(
+  const paidCalls = new PaidCallBilling(
     inferenceAdmissionGuard,
+    collectUsageAsyncService,
   );
+  const usageHookFactory = new UsageHookFactory(paidCalls);
+  const creditGateHookFactory = new CreditGateHookFactory(paidCalls);
   const toolUsageHookFactory = new ToolUsageHookFactory(eventEmitter);
   const toolResultCollector = overrides.toolResultCollector ?? {
     collectToolResults: jest
@@ -514,8 +520,8 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     findThread,
     save,
     collectUsage,
-    ensureModelCallAllowed:
-      inferenceAdmissionGuard.ensureModelCallAllowed as jest.Mock,
+    ensureCreditsAvailable:
+      inferenceAdmissionGuard.ensureCreditsAvailable as jest.Mock,
     cleanup,
     createToolResult: flushToolResult,
     createSeedToolResult: createToolResult,
@@ -850,9 +856,9 @@ describe('ExecuteRunUseCase', () => {
   });
 
   it('removes the seeded message when the first paid call is rejected', async () => {
-    const { useCase, ensureModelCallAllowed, provider, createUser, cleanup } =
+    const { useCase, ensureCreditsAvailable, provider, createUser, cleanup } =
       buildHarness({ modelConsumesCredits: true });
-    ensureModelCallAllowed.mockRejectedValue(
+    ensureCreditsAvailable.mockRejectedValue(
       new CreditBudgetExceededError({
         orgId,
         creditsUsed: 100,
@@ -887,13 +893,13 @@ describe('ExecuteRunUseCase', () => {
         piiMasks: null,
       }),
     } as unknown as ToolResultCollectorService;
-    const { useCase, ensureModelCallAllowed, createSeedToolResult, cleanup } =
+    const { useCase, ensureCreditsAvailable, createSeedToolResult, cleanup } =
       buildHarness({
         modelConsumesCredits: true,
         lastMessage,
         toolResultCollector,
       });
-    ensureModelCallAllowed.mockRejectedValue(
+    ensureCreditsAvailable.mockRejectedValue(
       new CreditBudgetExceededError({
         orgId,
         creditsUsed: 100,
@@ -1072,7 +1078,7 @@ describe('ExecuteRunUseCase', () => {
     };
     const {
       useCase,
-      ensureModelCallAllowed,
+      ensureCreditsAvailable,
       collectUsage,
       save,
       createToolResult,
@@ -1085,7 +1091,7 @@ describe('ExecuteRunUseCase', () => {
         textTurn('The permit exists.'),
       ],
     });
-    ensureModelCallAllowed
+    ensureCreditsAvailable
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(
         new CreditBudgetExceededError({
@@ -1103,7 +1109,7 @@ describe('ExecuteRunUseCase', () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(createToolResult).toHaveBeenCalledTimes(1);
     expect(collectUsage.mock.invocationCallOrder[0]).toBeLessThan(
-      ensureModelCallAllowed.mock.invocationCallOrder[1],
+      ensureCreditsAvailable.mock.invocationCallOrder[1],
     );
     expect(cleanup).not.toHaveBeenCalled();
   });
@@ -1219,6 +1225,8 @@ describe('ExecuteRunUseCase', () => {
     const childModel = {
       name: 'gpt-5-mini',
       provider: 'azure',
+      inputTokenCost: 0.25,
+      outputTokenCost: 2,
     } as LanguageModel;
     const childTurns = [
       toolCallTurn(
@@ -1276,7 +1284,7 @@ describe('ExecuteRunUseCase', () => {
     const {
       useCase,
       collectUsage,
-      ensureModelCallAllowed,
+      ensureCreditsAvailable,
       emitAsync,
       save,
       createToolResult,
@@ -1301,10 +1309,7 @@ describe('ExecuteRunUseCase', () => {
       }),
       'agent_runtime',
     );
-    expect(ensureModelCallAllowed).toHaveBeenCalledWith(
-      { userId, orgId },
-      childModel,
-    );
+    expect(ensureCreditsAvailable).toHaveBeenCalledWith({ userId, orgId });
     const completions = emitAsync.mock.calls
       .filter(([name]) => name === InferenceCompletedEvent.EVENT_NAME)
       .map(([, event]) => event as InferenceCompletedEvent);

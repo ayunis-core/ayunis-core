@@ -96,7 +96,6 @@ import { McpModule } from 'src/domain/mcp/mcp.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/anonymization-settings.module';
 import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-masks.module';
-import { UsageModule } from 'src/domain/usage/usage.module';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { SkillsModule } from 'src/domain/skills/skills.module';
 import { SkillTemplatesModule } from 'src/domain/skill-templates/skill-templates.module';
@@ -122,7 +121,6 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     SourcesModule,
     AnonymizationSettingsModule,
     ThreadPiiMasksModule,
-    UsageModule,
     QuotasModule,
     SkillsModule,
     SkillTemplatesModule,

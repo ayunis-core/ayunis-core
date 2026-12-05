@@ -11,8 +11,8 @@ import {
 import {
   RecordingModelCaller,
   replyTextOf,
-  type SummaryBilling,
 } from 'src/domain/recordings/application/services/recording-model-caller.service';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
 
 /**
  * Suggests names for the speakers of a transcript in a call of its own,
@@ -29,7 +29,7 @@ export class RecordingSpeakerSuggester {
   /** The given speakers the transcript names, each with its suggested name. */
   async suggest(
     model: LanguageModel,
-    billed: SummaryBilling,
+    billing: Billing,
     input: string,
     speakers: RecordingSpeaker[],
   ): Promise<SuggestedSpeaker[]> {
@@ -37,7 +37,7 @@ export class RecordingSpeakerSuggester {
     try {
       const response = await this.modelCaller.call(
         model,
-        billed,
+        billing,
         RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,
         input,
       );
@@ -52,7 +52,7 @@ export class RecordingSpeakerSuggester {
       });
     } catch (error) {
       this.logger.warn(
-        { orgId: billed.orgId, err: error as Error },
+        { orgId: billing.organizationId, err: error as Error },
         'Speaker names could not be suggested',
       );
       return [];

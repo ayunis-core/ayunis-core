@@ -47,7 +47,6 @@ import { OPARL_SYNC_QUEUE } from 'src/domain/oparl/infrastructure/queue/oparl-sy
 import { DocumentTextExtractor } from 'src/domain/sources/infrastructure/queue/document-text.extractor';
 import { ProcessingEmbeddingBilling } from 'src/domain/sources/application/services/processing-embedding-billing.service';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
-import { UsageModule } from 'src/domain/usage/usage.module';
 
 /** The queues this module's consumers serve; a worker's health check requires them all. */
 export const INGESTION_QUEUES = [
@@ -91,7 +90,6 @@ export const INGESTION_QUEUES = [
     OparlModule,
     // Embeddings of uploads are billed at their catalog model's token cost.
     QuotasModule,
-    UsageModule,
   ],
   providers: [
     StoredSourceFileService,

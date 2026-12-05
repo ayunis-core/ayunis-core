@@ -18,6 +18,7 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 import { OpenAIModelNotFoundError } from 'src/domain/openai-compat/application/openai-compat.errors';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
@@ -108,7 +109,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
 
     inferenceAdmissionGuard = {
       preflight: jest.fn().mockResolvedValue(undefined),
-      ensureModelCallAllowed: jest.fn().mockResolvedValue(undefined),
+      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<InferenceAdmissionGuard>;
     collectUsageAsyncService = {
       collect: jest.fn(),
@@ -124,7 +125,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       getInferenceUseCase,
       streamInferenceUseCase,
       inferenceAdmissionGuard,
-      collectUsageAsyncService,
+      new PaidCallBilling(inferenceAdmissionGuard, collectUsageAsyncService),
       fileContentService,
       new OpenAIRequestMapper(),
       new OpenAIResponseMapper(),
@@ -158,14 +159,15 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       });
       expect(inferenceAdmissionGuard.preflight).toHaveBeenCalledTimes(1);
       expect(
-        inferenceAdmissionGuard.ensureModelCallAllowed,
+        inferenceAdmissionGuard.ensureCreditsAvailable,
       ).toHaveBeenCalledTimes(1);
       expect(
-        inferenceAdmissionGuard.ensureModelCallAllowed,
-      ).toHaveBeenCalledWith(principal, model);
+        inferenceAdmissionGuard.ensureCreditsAvailable,
+      ).toHaveBeenCalledWith(principal);
       expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledTimes(1);
       expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledWith(
         apiUsage(10, 5, expect.any(String)),
+        undefined,
       );
       expect(collectUsageAsyncService.collect).not.toHaveBeenCalled();
     });
@@ -208,7 +210,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       inferenceAdmissionGuard.preflight.mockImplementation(async () => {
         order.push('preflight');
       });
-      inferenceAdmissionGuard.ensureModelCallAllowed.mockImplementation(
+      inferenceAdmissionGuard.ensureCreditsAvailable.mockImplementation(
         async () => {
           order.push('gate');
         },
@@ -230,7 +232,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         3600_000,
         60,
       );
-      inferenceAdmissionGuard.ensureModelCallAllowed.mockRejectedValue(
+      inferenceAdmissionGuard.ensureCreditsAvailable.mockRejectedValue(
         rejected,
       );
 
@@ -459,7 +461,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
 
     it('gates once before dispatching the single provider call', async () => {
       const order: string[] = [];
-      inferenceAdmissionGuard.ensureModelCallAllowed.mockImplementation(
+      inferenceAdmissionGuard.ensureCreditsAvailable.mockImplementation(
         async () => {
           order.push('gate');
         },
@@ -473,8 +475,8 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
 
       expect(order).toEqual(['gate', 'dispatch']);
       expect(
-        inferenceAdmissionGuard.ensureModelCallAllowed,
-      ).toHaveBeenCalledWith(principal, model);
+        inferenceAdmissionGuard.ensureCreditsAvailable,
+      ).toHaveBeenCalledWith(principal);
     });
 
     it('rejects the initial streaming gate before dispatching the SSE source', async () => {
@@ -484,7 +486,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         3600_000,
         60,
       );
-      inferenceAdmissionGuard.ensureModelCallAllowed.mockRejectedValue(
+      inferenceAdmissionGuard.ensureCreditsAvailable.mockRejectedValue(
         rejected,
       );
 
@@ -510,6 +512,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
 
         expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledWith(
           apiUsage(15, 8, expect.stringMatching(/^[0-9a-f-]{36}$/)),
+          undefined,
         );
         subject.complete();
       },
