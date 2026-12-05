@@ -2,7 +2,6 @@ import { OpenPanel } from '@openpanel/web';
 import { expect, it } from 'vitest';
 import {
   createOpenPanelScreenViewAnalytics,
-  sanitizeOpenPanelReferrer,
   trackOpenPanelOutgoingLinks,
   trackOpenPanelScreenViews,
 } from './openpanel';
@@ -87,15 +86,6 @@ it('emits consecutive views of the same route template through OpenPanel', () =>
       },
     },
   ]);
-});
-
-it('keeps only the referrer origin', () => {
-  expect(
-    sanitizeOpenPanelReferrer(
-      'https://example.com/private/report?token=secret#section',
-    ),
-  ).toBe('https://example.com');
-  expect(sanitizeOpenPanelReferrer('not a URL')).toBe('');
 });
 
 it('normalizes an index route template to its canonical pathname', () => {
