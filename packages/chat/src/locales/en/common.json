@@ -142,6 +142,7 @@
       "tooManyPages": "The document has too many pages. Split it into smaller files and upload them in this chat.",
       "recordingTooLong": "The recording is too long to transcribe. Split it into shorter parts and upload them separately in this chat.",
       "spreadsheetTooLarge": "The spreadsheet is too large. Remove unused rows and columns or split it into smaller files, then upload it again in this chat.",
+      "creditBudgetExceeded": "The file could not be processed: the monthly credits are used up. Remove it and upload it again in this chat once credits are available.",
       "unavailable": "The document processing service is temporarily unavailable. Remove the file and upload it again in this chat later."
     },
     "failedToAdd": "Error uploading file",

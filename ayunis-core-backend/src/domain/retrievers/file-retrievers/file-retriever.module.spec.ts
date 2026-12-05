@@ -1,3 +1,4 @@
+import { Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import retrievalConfig from 'src/config/retrieval.config';
@@ -14,6 +15,18 @@ import {
   FileRetrieverResult,
 } from './domain/file-retriever-result.entity';
 import type { File } from './domain/file.entity';
+import { ContextModule } from 'src/common/context/context.module';
+import { TranscriptionsModule } from 'src/domain/transcriptions/transcriptions.module';
+import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/application/use-cases/transcribe-recording/transcribe-recording.use-case';
+
+// Transcription bills through the usage and quota modules, which need a
+// database; these documents are never transcribed.
+@Module({
+  imports: [ContextModule],
+  providers: [{ provide: TranscribeRecordingUseCase, useValue: {} }],
+  exports: [TranscribeRecordingUseCase],
+})
+class UnusedTranscriptionsModule {}
 
 describe('registered PDF processing pipeline', () => {
   let module: TestingModule;
@@ -43,6 +56,8 @@ describe('registered PDF processing pipeline', () => {
         FileRetrieverModule,
       ],
     })
+      .overrideModule(TranscriptionsModule)
+      .useModule(UnusedTranscriptionsModule)
       .overrideProvider(retrievalConfig.KEY)
       .useValue({
         mistral: { apiKey: 'test-only' },

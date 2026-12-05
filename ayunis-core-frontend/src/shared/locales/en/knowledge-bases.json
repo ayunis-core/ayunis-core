@@ -135,6 +135,7 @@
         "tooManyPages": "The document has too many pages. Split it into smaller files and upload those.",
         "recordingTooLong": "The recording is too long to transcribe. Split it into shorter parts and upload them separately.",
         "spreadsheetTooLarge": "The spreadsheet is too large. Remove unused rows and columns or split it into smaller files, then upload it again.",
+        "creditBudgetExceeded": "The file could not be processed: the monthly credits are used up. Upload it again once credits are available.",
         "unavailable": "The document processing service is temporarily unavailable. Upload the file again later."
       }
     },

@@ -14,6 +14,11 @@ import {
 } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import {
+  TeamCreditLimitExceededError,
+  UserCreditLimitExceededError,
+} from 'src/iam/credit-limits/application/credit-limits.errors';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
   ProviderRequestRejectedError,
   ProviderTimeoutError,
 } from 'src/common/errors/provider.errors';
@@ -211,6 +216,20 @@ describe('classifyJobFailure', () => {
 
         expect(final).toBe(false);
         expect(rethrow).toBeInstanceOf(JobRetryScheduledError);
+      },
+    );
+
+    it.each([
+      new CreditBudgetExceededError(),
+      new UserCreditLimitExceededError(),
+      new TeamCreditLimitExceededError(),
+    ])(
+      'settles an exhausted budget or credit limit (%p) at once instead of retrying it like other 429s',
+      (error) => {
+        expect(classifyJobFailure(jobWith(0, 3), error)).toEqual({
+          final: true,
+          rethrow: null,
+        });
       },
     );
 

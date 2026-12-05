@@ -9,13 +9,24 @@ import { TranscribeUseCase } from './application/use-cases/transcribe/transcribe
 import { TranscriptionPort } from './application/ports/transcription.port';
 import { MistralTranscriptionService } from './infrastructure/mistral-transcription.service';
 import { ContextModule } from 'src/common/context/context.module';
+import { UsageModule } from 'src/domain/usage/usage.module';
+import { PlatformConfigModule } from 'src/iam/platform-config/platform-config.module';
+import { QuotasModule } from 'src/iam/quotas/quotas.module';
+import { BilledTranscriptionCaller } from './application/services/billed-transcription-caller.service';
 
 @Module({
-  imports: [ContextModule, ConfigModule.forFeature(transcriptionConfig)],
+  imports: [
+    ContextModule,
+    ConfigModule.forFeature(transcriptionConfig),
+    PlatformConfigModule,
+    QuotasModule,
+    UsageModule,
+  ],
   controllers: [TranscriptionsController],
   providers: [
     TranscribeUseCase,
     TranscribeRecordingUseCase,
+    BilledTranscriptionCaller,
     { provide: AudioSegmenterPort, useClass: FfmpegAudioSegmenterAdapter },
     {
       provide: TranscriptionPort,

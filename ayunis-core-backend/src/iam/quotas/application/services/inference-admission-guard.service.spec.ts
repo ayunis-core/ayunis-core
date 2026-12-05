@@ -14,6 +14,7 @@ import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enu
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 
 describe('InferenceAdmissionGuard', () => {
   let guard: InferenceAdmissionGuard;
@@ -231,6 +232,61 @@ describe('InferenceAdmissionGuard', () => {
       expect(
         apiKeyCreditLimitGuardService.ensureWithinLimit,
       ).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ensurePricedCallAllowed', () => {
+    beforeEach(() => {
+      creditBudgetGuardService.ensureBudgetAvailable.mockRejectedValue(
+        new CreditBudgetExceededError(),
+      );
+    });
+
+    it.each([null, 0])(
+      'never refuses a call priced %p, which costs no credits',
+      async (price) => {
+        await expect(
+          guard.ensurePricedCallAllowed(orgId, Attribution.user(userId), price),
+        ).resolves.toBeUndefined();
+      },
+    );
+
+    it('refuses a priced call once the organization budget is exhausted', async () => {
+      await expect(
+        guard.ensurePricedCallAllowed(orgId, Attribution.user(userId), 0.006),
+      ).rejects.toBeInstanceOf(CreditBudgetExceededError);
+    });
+
+    it('refuses a priced call attributed to a user who reached their credit limit', async () => {
+      creditBudgetGuardService.ensureBudgetAvailable.mockResolvedValue({
+        monetaryLimitsApply: true,
+      });
+      creditLimitGuardService.ensureWithinLimits.mockImplementation(
+        (_orgId, limitedUserId) =>
+          limitedUserId === userId
+            ? Promise.reject(new UserCreditLimitExceededError())
+            : Promise.resolve(),
+      );
+
+      await expect(
+        guard.ensurePricedCallAllowed(orgId, Attribution.user(userId), 0.006),
+      ).rejects.toBeInstanceOf(UserCreditLimitExceededError);
+    });
+
+    it("holds a priced call attributed to the organization only to the organization's budget", async () => {
+      creditBudgetGuardService.ensureBudgetAvailable.mockResolvedValue({
+        monetaryLimitsApply: true,
+      });
+      creditLimitGuardService.ensureWithinLimits.mockRejectedValue(
+        new UserCreditLimitExceededError(),
+      );
+      apiKeyCreditLimitGuardService.ensureWithinLimit.mockRejectedValue(
+        new ApiKeyCreditLimitExceededError(),
+      );
+
+      await expect(
+        guard.ensurePricedCallAllowed(orgId, Attribution.organization(), 0.006),
+      ).resolves.toBeUndefined();
     });
   });
 });

@@ -178,7 +178,7 @@ describe(RecordingSummaryWriter.name, () => {
   }
 
   const write = (writer: RecordingSummaryWriter) =>
-    writer.write(recording, audioSourceId, billedUserId);
+    writer.write(recording, audioSourceId, Attribution.user(billedUserId));
 
   it('bills the speaker suggestion and the summary of the speaker-labelled transcript to the given user, with the summary model', async () => {
     const { writer, summaryModel, admitted, collectUsage, inputOf } = setup();
@@ -218,6 +218,24 @@ describe(RecordingSummaryWriter.name, () => {
     }
   });
 
+  it("bills a run whose user was deleted to the organization: admitted against the org budget only, recorded as the organization's usage", async () => {
+    const { writer, summaryModel, admitted, collectUsage } = setup();
+
+    await writer.write(recording, audioSourceId, Attribution.organization());
+
+    expect(admitted).toEqual([{ orgId }, { orgId }]);
+    const organizationUsage = new CollectUsageCommand({
+      organizationId: orgId,
+      attribution: Attribution.organization(),
+      category: UsageCategory.RECORDINGS,
+      consumption: tokenConsumptionOf(summaryModel, 1200, 300),
+    });
+    expect(collectUsage.collectCritical.mock.calls).toEqual([
+      [organizationUsage],
+      [organizationUsage],
+    ]);
+  });
+
   it('leaves the placeholder name of a recording whose name is pending out of the input', async () => {
     const { writer, inputOf } = setup();
     const pending = new TeamRecording({
@@ -228,7 +246,7 @@ describe(RecordingSummaryWriter.name, () => {
       createdByUserId: randomUUID(),
     });
 
-    await writer.write(pending, audioSourceId, billedUserId);
+    await writer.write(pending, audioSourceId, Attribution.user(billedUserId));
 
     for (const instructions of [
       RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,
