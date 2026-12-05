@@ -9,11 +9,9 @@ const queue = () => ({ getJob: jest.fn() });
 describe(SourceProcessingProgressAdapter.name, () => {
   const documents = queue();
   const data = queue();
-  const crawls = queue();
   const adapter = new SourceProcessingProgressAdapter(
     documents as unknown as Queue,
     data as unknown as Queue,
-    crawls as unknown as Queue,
   );
   const source = () =>
     new FileSource({

@@ -1,7 +1,3 @@
-import {
-  insertCrawledFileSources,
-  selectCrawledFilesWithinCapacity,
-} from './crawled-file-sources.helpers';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -11,7 +7,6 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
 import type { UUID } from 'crypto';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
-import type { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { TextSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { DataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
@@ -147,62 +142,6 @@ export class LocalSourceRepository extends SourceRepository {
       .where('source.knowledgeBaseId = :knowledgeBaseId', { knowledgeBaseId })
       .getMany();
     return records.map((record) => this.mapper.toDomain(record));
-  }
-
-  async saveTextSource(
-    source: TextSource,
-    content: { text: string; chunks: TextSourceContentChunk[] },
-  ): Promise<TextSource> {
-    this.logger.log({ sourceId: source.id }, 'saveTextSource');
-    const {
-      source: sourceRecord,
-      details,
-      contentChunks,
-    } = this.mapper.toTextSourceRecord(source, content);
-    this.logger.debug(
-      {
-        sourceId: sourceRecord.id,
-        chunksCount: contentChunks.length,
-      },
-      'Saving text source record',
-    );
-    // Uploads assign the knowledge base after enqueueing, so a job's copy of
-    // the source can predate the link — saving it must not null the column.
-    delete (sourceRecord as Partial<TextSourceRecord>).knowledgeBaseId;
-    const savedSource = await this.sourceRepository.save(sourceRecord);
-    this.logger.debug({ id: savedSource.id }, 'Saved source record with id');
-    const savedDetails = await this.textSourceDetailsRepository.save(details);
-    const savedContentChunks =
-      await this.sourceContentChunkRepository.save(contentChunks);
-    savedSource.textSourceDetails = savedDetails;
-    savedDetails.contentChunks = savedContentChunks;
-    return this.mapper.toDomain(savedSource);
-  }
-
-  async completeCrawlWithFileSources(
-    sourceId: UUID,
-    files: FileSource[],
-    maximumSources = Number.MAX_SAFE_INTEGER,
-  ): Promise<FileSource[] | null> {
-    return this.txHost.withTransaction(async () => {
-      const registered = await selectCrawledFilesWithinCapacity(
-        this.getManager(),
-        sourceId,
-        files,
-        maximumSources,
-      );
-      if (
-        !(await this.updateStatusConditionally(
-          sourceId,
-          SourceStatus.PROCESSING,
-          SourceStatus.READY,
-        ))
-      )
-        return null;
-      if (registered.length === 0) return [];
-      await insertCrawledFileSources(this.getManager(), registered);
-      return registered;
-    });
   }
 
   async saveProcessingTextSourceContent(

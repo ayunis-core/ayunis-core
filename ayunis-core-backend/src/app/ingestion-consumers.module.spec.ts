@@ -5,10 +5,8 @@ import { StaleProcessingCleanupTask } from 'src/domain/sources/infrastructure/ta
 import { IngestionConsumersModule } from './ingestion-consumers.module';
 import { DocumentProcessingModule } from 'src/domain/sources/infrastructure/queue/document-processing.module';
 import { DataSourceProcessingModule } from 'src/domain/sources/infrastructure/queue/data-source-processing.module';
-import { UrlCrawlModule } from 'src/domain/sources/infrastructure/queue/url-crawl.module';
 import { DocumentProcessingConsumer } from 'src/domain/sources/infrastructure/queue/document-processing.consumer';
 import { DataSourceProcessingConsumer } from 'src/domain/sources/infrastructure/queue/data-source-processing.consumer';
-import { UrlCrawlConsumer } from 'src/domain/sources/infrastructure/queue/url-crawl.consumer';
 import { SourceReindexModule } from 'src/domain/sources/infrastructure/queue/source-reindex.module';
 import { SourceReindexConsumer } from 'src/domain/sources/infrastructure/queue/source-reindex.consumer';
 import { KnowledgeBaseSyncModule } from 'src/domain/knowledge-base-sync/knowledge-base-sync.module';
@@ -18,7 +16,6 @@ import { SyncedFileProcessingConsumer } from 'src/domain/knowledge-base-sync/inf
 const CONSUMERS = [
   DocumentProcessingConsumer,
   DataSourceProcessingConsumer,
-  UrlCrawlConsumer,
   SourceReindexConsumer,
   SyncedFileProcessingConsumer,
 ];
@@ -32,7 +29,6 @@ describe('ingestion consumer ownership', () => {
     for (const module of [
       DocumentProcessingModule,
       DataSourceProcessingModule,
-      UrlCrawlModule,
       SourceReindexModule,
       SourcesModule,
       KnowledgeBaseSyncQueueModule,

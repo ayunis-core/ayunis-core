@@ -4,7 +4,6 @@ import type { UUID } from 'crypto';
 import { CleanupSourceProcessingUseCase } from './cleanup-source-processing.use-case';
 import { CleanupSourceProcessingCommand } from './cleanup-source-processing.command';
 import { DocumentProcessingPort } from 'src/domain/sources/application/ports/document-processing.port';
-import { UrlCrawlProcessingPort } from 'src/domain/sources/application/ports/url-crawl-processing.port';
 import { PurgeStoragePrefixesUseCase } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.use-case';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
 import { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
@@ -12,7 +11,6 @@ import { SourceUploadStorageCleanupService } from 'src/domain/sources/applicatio
 describe('CleanupSourceProcessingUseCase', () => {
   let useCase: CleanupSourceProcessingUseCase;
   let documentProcessingPort: { cancelJob: jest.Mock };
-  let urlCrawlProcessingPort: { cancelJob: jest.Mock };
   let purgeStoragePrefixesUseCase: { execute: jest.Mock };
   let sourceRepository: { findReferencedStorageKeys: jest.Mock };
   let uploadStorageCleanup: { remove: jest.Mock };
@@ -23,9 +21,6 @@ describe('CleanupSourceProcessingUseCase', () => {
 
   beforeEach(async () => {
     documentProcessingPort = {
-      cancelJob: jest.fn().mockResolvedValue(undefined),
-    };
-    urlCrawlProcessingPort = {
       cancelJob: jest.fn().mockResolvedValue(undefined),
     };
     purgeStoragePrefixesUseCase = {
@@ -40,7 +35,6 @@ describe('CleanupSourceProcessingUseCase', () => {
       providers: [
         CleanupSourceProcessingUseCase,
         { provide: DocumentProcessingPort, useValue: documentProcessingPort },
-        { provide: UrlCrawlProcessingPort, useValue: urlCrawlProcessingPort },
         {
           provide: PurgeStoragePrefixesUseCase,
           useValue: purgeStoragePrefixesUseCase,
@@ -58,15 +52,13 @@ describe('CleanupSourceProcessingUseCase', () => {
 
   afterEach(() => jest.clearAllMocks());
 
-  it('cancels both pipelines and purges the processing prefix per source', async () => {
+  it('cancels the processing job and purges the processing prefix per source', async () => {
     await useCase.execute(
       new CleanupSourceProcessingCommand([sourceA, sourceB], orgId),
     );
 
     expect(documentProcessingPort.cancelJob).toHaveBeenCalledWith(sourceA);
     expect(documentProcessingPort.cancelJob).toHaveBeenCalledWith(sourceB);
-    expect(urlCrawlProcessingPort.cancelJob).toHaveBeenCalledWith(sourceA);
-    expect(urlCrawlProcessingPort.cancelJob).toHaveBeenCalledWith(sourceB);
     expect(purgeStoragePrefixesUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         prefixes: [
@@ -81,7 +73,6 @@ describe('CleanupSourceProcessingUseCase', () => {
     await useCase.execute(new CleanupSourceProcessingCommand([], orgId));
 
     expect(documentProcessingPort.cancelJob).not.toHaveBeenCalled();
-    expect(urlCrawlProcessingPort.cancelJob).not.toHaveBeenCalled();
     expect(purgeStoragePrefixesUseCase.execute).not.toHaveBeenCalled();
   });
 
@@ -97,7 +88,6 @@ describe('CleanupSourceProcessingUseCase', () => {
 
   it('continues when cancelling a job fails', async () => {
     documentProcessingPort.cancelJob.mockRejectedValue(new Error('queue down'));
-    urlCrawlProcessingPort.cancelJob.mockRejectedValue(new Error('queue down'));
 
     await expect(
       useCase.execute(new CleanupSourceProcessingCommand([sourceA], orgId)),

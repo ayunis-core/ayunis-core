@@ -14,7 +14,6 @@ import { ProcessingCheckpointService } from 'src/domain/sources/application/serv
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
 import { SourceProcessingHelper } from 'src/domain/sources/application/services/source-processing-helper.service';
 import { EarlyEmbeddingService } from 'src/domain/sources/application/services/early-embedding.service';
-import { CrawledPdfSourcesService } from 'src/domain/sources/application/services/crawled-pdf-sources.service';
 import { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
 import { SourceTranscriptContentService } from 'src/domain/sources/application/services/source-transcript-content.service';
 import { RecordingTranscriptExtractor } from 'src/domain/sources/infrastructure/queue/recording-transcript.extractor';
@@ -22,14 +21,11 @@ import { TranscriptionsModule } from 'src/domain/transcriptions/transcriptions.m
 import { RecordingSummaryTriggerModule } from 'src/domain/recordings/recording-summary-trigger.module';
 import { DocumentProcessingModule } from 'src/domain/sources/infrastructure/queue/document-processing.module';
 import { DataSourceProcessingModule } from 'src/domain/sources/infrastructure/queue/data-source-processing.module';
-import { UrlCrawlModule } from 'src/domain/sources/infrastructure/queue/url-crawl.module';
 import { DocumentProcessingConsumer } from 'src/domain/sources/infrastructure/queue/document-processing.consumer';
 import { DocumentProcessingPipeline } from 'src/domain/sources/infrastructure/queue/document-processing.pipeline';
 import { DataSourceProcessingConsumer } from 'src/domain/sources/infrastructure/queue/data-source-processing.consumer';
-import { UrlCrawlConsumer } from 'src/domain/sources/infrastructure/queue/url-crawl.consumer';
 import { DOCUMENT_PROCESSING_QUEUE } from 'src/domain/sources/infrastructure/queue/document-processing.constants';
 import { DATA_SOURCE_PROCESSING_QUEUE } from 'src/domain/sources/infrastructure/queue/data-source-processing.constants';
-import { URL_CRAWL_QUEUE } from 'src/domain/sources/infrastructure/queue/url-crawl.constants';
 import { SourceReindexModule } from 'src/domain/sources/infrastructure/queue/source-reindex.module';
 import { SourceReindexConsumer } from 'src/domain/sources/infrastructure/queue/source-reindex.consumer';
 import { SOURCE_REINDEX_QUEUE } from 'src/domain/sources/infrastructure/queue/source-reindex.constants';
@@ -49,7 +45,6 @@ import { OPARL_SYNC_QUEUE } from 'src/domain/oparl/infrastructure/queue/oparl-sy
 export const INGESTION_QUEUES = [
   DOCUMENT_PROCESSING_QUEUE,
   DATA_SOURCE_PROCESSING_QUEUE,
-  URL_CRAWL_QUEUE,
   SOURCE_REINDEX_QUEUE,
   KNOWLEDGE_BASE_SYNC_QUEUE,
   OPARL_SYNC_QUEUE,
@@ -67,7 +62,6 @@ export const INGESTION_QUEUES = [
     OrgsModule,
     DocumentProcessingModule,
     DataSourceProcessingModule,
-    UrlCrawlModule,
     SourceReindexModule,
     RetrieverModule,
     TranscriptionsModule,
@@ -92,14 +86,12 @@ export const INGESTION_QUEUES = [
     SourceProcessingHeartbeatService,
     SourceProcessingHelper,
     EarlyEmbeddingService,
-    CrawledPdfSourcesService,
     MarkSourceFailedUseCase,
     SourceTranscriptContentService,
     RecordingTranscriptExtractor,
     DocumentProcessingPipeline,
     DocumentProcessingConsumer,
     DataSourceProcessingConsumer,
-    UrlCrawlConsumer,
     SourceReindexScheduler,
     SourceReindexer,
     SourceReindexConsumer,

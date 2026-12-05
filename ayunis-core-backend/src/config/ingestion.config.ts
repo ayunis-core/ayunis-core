@@ -1,12 +1,10 @@
 import { registerAs } from '@nestjs/config';
 
-type ProcessingQueue =
-  'document' | 'dataSource' | 'urlCrawl' | 'reindex' | 'sync' | 'oparl';
+type ProcessingQueue = 'document' | 'dataSource' | 'reindex' | 'sync' | 'oparl';
 
 const CONCURRENCY = {
   document: { variable: 'INGESTION_DOCUMENT_CONCURRENCY', fallback: 4 },
   dataSource: { variable: 'INGESTION_DATA_SOURCE_CONCURRENCY', fallback: 2 },
-  urlCrawl: { variable: 'INGESTION_URL_CRAWL_CONCURRENCY', fallback: 2 },
   reindex: { variable: 'INGESTION_REINDEX_CONCURRENCY', fallback: 1 },
   sync: { variable: 'INGESTION_SYNC_CONCURRENCY', fallback: 1 },
   oparl: { variable: 'INGESTION_OPARL_CONCURRENCY', fallback: 3 },
@@ -65,7 +63,6 @@ export default registerAs('ingestion', () => ({
   inApi: ingestionInApi(),
   documentConcurrency: ingestionConcurrency('document'),
   dataSourceConcurrency: ingestionConcurrency('dataSource'),
-  urlCrawlConcurrency: ingestionConcurrency('urlCrawl'),
   reindexConcurrency: ingestionConcurrency('reindex'),
   syncConcurrency: ingestionConcurrency('sync'),
   oparlConcurrency: ingestionConcurrency('oparl'),

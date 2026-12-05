@@ -4,7 +4,8 @@ The queue-inspection integration mounts a Bull Board dashboard at
 `/api/internal/queues`. It registers the `document-processing`,
 `data-source-processing`, `url-crawl`, `routine-execution`, `routine-sweep`,
 `release-note-sync`, `recording-summary` and `knowledge-base-sync` BullMQ queues and exposes their live
-waiting, active, delayed, completed, and failed jobs.
+waiting, active, delayed, completed, and failed jobs. `url-crawl` has no producer or
+consumer any more and stays listed only for jobs retained from v2.89.0 and earlier.
 
 Every request is authenticated with a verified-email Ayunis Core access-token
 cookie, checked against the operator organization's cached active state and

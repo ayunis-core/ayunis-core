@@ -3,18 +3,12 @@ import type { EntityManager, Repository } from 'typeorm';
 import type { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
-import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
-import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { LocalSourceRepository } from './local-source.repository';
 import { SourceRecord } from './schema/source.record';
-import type {
-  DataSourceRecord,
-  TextSourceRecord,
-} from './schema/source.record';
-import { TextSourceDetailsRecord } from './schema/text-source-details.record';
+import type { DataSourceRecord } from './schema/source.record';
 import type { CSVDataSourceDetailsRecord } from './schema/data-source-details.record';
 import { SourceContentChunkRecord } from './schema/source-content-chunk.record';
 import type { SourceMapper } from './mappers/source.mapper';
@@ -165,62 +159,6 @@ describe('LocalSourceRepository', () => {
       'second sheet save failed',
     );
     expect(saveInTransaction).toHaveBeenCalledTimes(2);
-  });
-
-  it('saves text source rows through the ambient transaction', async () => {
-    const source = new FileSource({
-      name: 'Waste policy.pdf',
-      fileType: FileType.PDF,
-      type: TextType.FILE,
-      status: SourceStatus.READY,
-    });
-    const sourceRecord = {
-      id: source.id,
-      knowledgeBaseId: null,
-      recordingId: null,
-    } as TextSourceRecord;
-    const detailsRecord = { source: sourceRecord } as TextSourceDetailsRecord;
-    const chunks = [{ id: randomUUID() }] as SourceContentChunkRecord[];
-    const txSourceRepository = {
-      save: jest.fn().mockResolvedValue(sourceRecord),
-    };
-    const txDetailsRepository = {
-      save: jest.fn().mockResolvedValue(detailsRecord),
-    };
-    const txChunkRepository = {
-      save: jest.fn().mockResolvedValue(chunks),
-    };
-    const manager = {
-      getRepository: jest.fn((target: unknown) => {
-        if (target === SourceRecord) return txSourceRepository;
-        if (target === TextSourceDetailsRecord) return txDetailsRepository;
-        return txChunkRepository;
-      }),
-    } as unknown as EntityManager;
-    const mapper = {
-      toTextSourceRecord: jest.fn().mockReturnValue({
-        source: sourceRecord,
-        details: detailsRecord,
-        contentChunks: chunks,
-      }),
-      toDomain: jest.fn().mockReturnValue(source),
-    } as unknown as SourceMapper;
-    const repository = new LocalSourceRepository(
-      {} as Repository<SourceRecord>,
-      mapper,
-      {} as SourceContentChunkMapper,
-      { tx: manager } as TransactionHost<TransactionalAdapterTypeOrm>,
-    );
-
-    await expect(
-      repository.saveTextSource(source, { text: 'Policy', chunks: [] }),
-    ).resolves.toBe(source);
-    expect(txSourceRepository.save).toHaveBeenCalledWith(sourceRecord);
-    expect(txSourceRepository.save.mock.calls[0][0]).not.toHaveProperty(
-      'knowledgeBaseId',
-    );
-    expect(txDetailsRepository.save).toHaveBeenCalledWith(detailsRecord);
-    expect(txChunkRepository.save).toHaveBeenCalledWith(chunks);
   });
 
   it('loads a citation chunk and source metadata without extracted full text', async () => {
