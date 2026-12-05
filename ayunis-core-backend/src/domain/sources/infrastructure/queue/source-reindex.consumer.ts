@@ -8,6 +8,7 @@ import { AdmitOrgProcessingUseCase } from 'src/iam/orgs/application/use-cases/ad
 import type { SourceReindexJobData } from 'src/domain/sources/application/ports/source-reindex-processing.port';
 import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
 import { classifySourceProcessingError } from 'src/domain/sources/application/services/classify-source-processing-error';
+import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { SourceProcessingHelper } from 'src/domain/sources/application/services/source-processing-helper.service';
 import { SourceReindexer } from 'src/domain/sources/application/services/source-reindexer.service';
 import { SourceReindexScheduler } from 'src/domain/sources/application/services/source-reindex-scheduler.service';
@@ -60,6 +61,16 @@ export class SourceReindexConsumer extends WorkerHost {
       attemptModelId = await this.scheduler.currentModelId(orgId);
       await this.reindexUntilCurrent(job);
     } catch (error) {
+      if (isCreditExhaustion(error)) {
+        // Not failed: a failed source is only re-embedded for the next
+        // permitted model. It stays REINDEXING, and the stale-reindexing
+        // sweep queues it again until credits are available.
+        this.logger.warn(
+          { sourceId, orgId },
+          'Re-index waits for credits to be available',
+        );
+        return;
+      }
       this.logger.error({ sourceId, err: error as Error }, 'Re-index failed');
       const { final, rethrow } = classifyJobFailure(job, error);
       if (final) await this.settleFailure(job, error, attemptModelId);

@@ -156,6 +156,7 @@
         "waiting": "Waiting for the first sync",
         "synced": "Last synced {{time}}",
         "paused": "Paused after a service was unavailable, next attempt {{time}}",
+        "pausedForCredits": "Paused because your organization's credits are used up. Continues automatically once credits are available, next check {{time}}",
         "noLongerAccessible": "No longer accessible to Ayunis. Its documents stay until you remove the source.",
         "lastSyncFailed": "Last sync failed, the website could not be reached. Last succeeded {{time}}",
         "firstSyncFailed": "Sync failed, the website could not be reached"
@@ -239,7 +240,10 @@
         "add": "The source could not be added",
         "syncNow": "The sync could not be started",
         "remove": "The source could not be removed",
-        "notFound": "This source no longer exists"
+        "notFound": "This source no longer exists",
+        "creditBudgetExceeded": "Your organization's credits for this month are used up. Please contact your administrator.",
+        "userCreditLimitExceeded": "You have reached your monthly credit limit. Please contact your administrator.",
+        "teamCreditLimitExceeded": "Your team has reached its monthly credit limit. Please contact your administrator."
       },
       "website": {
         "add": "Add URL",

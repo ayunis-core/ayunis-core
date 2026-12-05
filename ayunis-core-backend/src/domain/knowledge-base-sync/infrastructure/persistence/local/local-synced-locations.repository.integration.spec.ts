@@ -14,6 +14,7 @@ import { AddSyncedFileProcessing1795033122250 } from 'src/db/migrations/17950331
 import { AddSyncedLocationSchedule1795040884040 } from 'src/db/migrations/1795040884040-AddSyncedLocationSchedule';
 import { MakeSyncedLocationsProviderBased1795382453624 } from 'src/db/migrations/1795382453624-MakeSyncedLocationsProviderBased';
 import { AddWebSyncedLocations1795391513548 } from 'src/db/migrations/1795391513548-AddWebSyncedLocations';
+import { AddSyncedLocationPauseReason1796462437759 } from 'src/db/migrations/1796462437759-AddSyncedLocationPauseReason';
 import { SyncedLocationLocks } from 'src/domain/knowledge-base-sync/application/services/synced-location-locks.service';
 import { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
@@ -23,6 +24,7 @@ import { WebSyncedLocation } from 'src/domain/knowledge-base-sync/domain/web-syn
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { LockSourcesUseCase } from 'src/domain/sources/application/use-cases/lock-sources/lock-sources.use-case';
 import { LocalSourceBatchWriteRepository } from 'src/domain/sources/infrastructure/persistence/local/local-source-batch-write.repository';
@@ -59,6 +61,11 @@ const locationSchema = new EntitySchema<SyncedLocationRecord>({
     nextSyncAt: { type: 'timestamptz' },
     syncingSince: { type: 'timestamptz', nullable: true },
     pausedUntil: { type: 'timestamptz', nullable: true },
+    pauseReason: {
+      type: 'enum',
+      enum: SyncedLocationPauseReason,
+      nullable: true,
+    },
   },
 });
 const connectorLocationSchema = new EntitySchema<ConnectorSyncedLocationRecord>(
@@ -153,6 +160,7 @@ describe('LocalSyncedLocationsRepository', () => {
     await new AddSyncedLocationSchedule1795040884040().up(inSchema);
     await new MakeSyncedLocationsProviderBased1795382453624().up(inSchema);
     await new AddWebSyncedLocations1795391513548().up(inSchema);
+    await new AddSyncedLocationPauseReason1796462437759().up(inSchema);
     await setup.query('SET search_path TO public');
     await setup.release();
     repository = new LocalSyncedLocationsRepository(
@@ -585,15 +593,41 @@ describe('LocalSyncedLocationsRepository', () => {
       );
     });
 
-    it('keeps the later end when a location is paused twice', async () => {
+    it('keeps the later end with its reason when a location is paused twice', async () => {
       const location = await aLocation();
+      const other = await aWebLocation();
 
-      await repository.pause(location.id, at('01:30'));
-      await repository.pause(location.id, at('01:10'));
-
-      expect((await repository.findById(location.id))?.pausedUntil).toEqual(
+      await repository.pause(
+        location.id,
         at('01:30'),
+        SyncedLocationPauseReason.CREDITS,
       );
+      await expect(
+        repository.pause(
+          location.id,
+          at('01:10'),
+          SyncedLocationPauseReason.PROVIDER,
+        ),
+      ).resolves.toEqual(at('01:30'));
+      await repository.pause(
+        other.id,
+        at('01:10'),
+        SyncedLocationPauseReason.CREDITS,
+      );
+      await repository.pause(
+        other.id,
+        at('01:30'),
+        SyncedLocationPauseReason.PROVIDER,
+      );
+
+      expect(await repository.findById(location.id)).toMatchObject({
+        pausedUntil: at('01:30'),
+        pauseReason: SyncedLocationPauseReason.CREDITS,
+      });
+      expect(await repository.findById(other.id)).toMatchObject({
+        pausedUntil: at('01:30'),
+        pauseReason: SyncedLocationPauseReason.PROVIDER,
+      });
     });
 
     it('keeps the start of a running sync until it ends, then schedules the next', async () => {

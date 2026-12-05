@@ -21,6 +21,7 @@ function aLocation(
     lastSyncedAt: '2026-11-19T09:00:00.000Z',
     syncingSince,
     pausedUntil: null,
+    pauseReason: null,
     nextSyncAt: '2026-11-19T10:30:00.000Z',
     documentCount: 3,
     failedCount: 0,

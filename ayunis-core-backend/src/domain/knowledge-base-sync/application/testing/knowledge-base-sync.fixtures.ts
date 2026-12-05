@@ -24,6 +24,7 @@ import { WebSyncSource } from 'src/domain/knowledge-base-sync/application/servic
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import { InMemorySyncedLocationsRepository } from './in-memory-synced-locations.fixtures';
 import { SyncedLocationLocks } from 'src/domain/knowledge-base-sync/application/services/synced-location-locks.service';
+import type { SyncedLocationCreditPause } from 'src/domain/knowledge-base-sync/application/services/synced-location-credit-pause.service';
 import { NextSyncedFileBatchQuery } from 'src/domain/knowledge-base-sync/application/use-cases/next-synced-file-batch/next-synced-file-batch.query';
 import { NextSyncedFileBatchUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/next-synced-file-batch/next-synced-file-batch.use-case';
 import { SyncLocationOutcome } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.result';
@@ -32,6 +33,7 @@ import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/c
 import { CheckSourceFileAcceptanceUseCase } from 'src/domain/sources/application/use-cases/check-source-file-acceptance/check-source-file-acceptance.use-case';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { creditPauseFor, type FakeCredits } from './credit-pause.fixtures';
 
 export { InMemorySyncedLocationsRepository };
 
@@ -366,6 +368,7 @@ function syncLocationUseCase(
   knowledgeBase: FakeKnowledgeBase,
   sources: SyncSources,
   connectorsEnabled: boolean,
+  creditPause: SyncedLocationCreditPause,
 ): SyncLocationUseCase {
   return new SyncLocationUseCase(
     repository,
@@ -384,6 +387,7 @@ function syncLocationUseCase(
       inlineTransactions,
     ),
     enabledProviders(connectorsEnabled),
+    creditPause,
   );
 }
 
@@ -443,11 +447,14 @@ export function harnessFor<L extends SyncedLocation>(
   const queue: FakeQueue = { jobs: [], failing: false };
   void repository.create(location);
   const connectorsEnabled = options.connectorsEnabled ?? true;
+  const credits: FakeCredits = { exhausted: false };
+  const creditPause = creditPauseFor(repository, credits);
   const syncLocation = syncLocationUseCase(
     repository,
     knowledgeBase,
     sources,
     connectorsEnabled,
+    creditPause,
   );
   const nextBatch = new NextSyncedFileBatchUseCase(
     repository,
@@ -459,6 +466,8 @@ export function harnessFor<L extends SyncedLocation>(
     sources,
     queue,
     jobs: queue.jobs,
+    credits,
+    creditPause,
     location,
     syncLocation,
     nextBatch,

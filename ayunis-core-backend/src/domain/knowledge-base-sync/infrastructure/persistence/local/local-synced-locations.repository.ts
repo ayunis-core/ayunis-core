@@ -15,6 +15,7 @@ import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synce
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
+import type { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { SyncedFileMapper } from './mappers/synced-file.mapper';
 import { SyncedLocationMapper } from './mappers/synced-location.mapper';
 import { SyncedFileRecord } from './schema/synced-file.record';
@@ -249,15 +250,28 @@ export class LocalSyncedLocationsRepository extends SyncedLocationsRepository {
       .execute();
   }
 
-  async pause(id: UUID, until: Date): Promise<void> {
-    await this.locations
+  async pause(
+    id: UUID,
+    until: Date,
+    reason: SyncedLocationPauseReason,
+  ): Promise<Date> {
+    const result = await this.locations
       .createQueryBuilder()
       .update()
-      // GREATEST ignores a NULL.
-      .set({ pausedUntil: () => 'GREATEST("pausedUntil", :until)' })
+      // Both read the row as it was before the update; GREATEST ignores a
+      // NULL.
+      .set({
+        pauseReason: () =>
+          'CASE WHEN "pausedUntil" IS NULL OR "pausedUntil" < :until THEN :reason ELSE "pauseReason" END',
+        pausedUntil: () => 'GREATEST("pausedUntil", :until)',
+      })
       .where({ id })
-      .setParameters({ until })
+      .setParameters({ until, reason })
+      .returning(['pausedUntil'])
       .execute();
+    const rows = result.raw as { pausedUntil: Date }[];
+    // A location removed meanwhile has nothing left to wait for.
+    return rows.at(0)?.pausedUntil ?? until;
   }
 
   async claimDue(

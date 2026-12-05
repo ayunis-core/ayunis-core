@@ -26002,9 +26002,18 @@
           },
           "pausedUntil": {
             "type": "string",
-            "description": "While syncing is paused after the provider was unavailable: the next attempt",
+            "description": "While syncing is paused after the provider was unavailable or while the organization's credits are used up: the next attempt",
             "format": "date-time",
             "nullable": true
+          },
+          "pauseReason": {
+            "description": "While syncing is paused: whether a provider was unavailable or the organization's credits are used up",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncedLocationPauseReason"
+              }
+            ]
           },
           "nextSyncAt": {
             "type": "string",
@@ -26044,6 +26053,7 @@
           "lastSyncedAt",
           "syncingSince",
           "pausedUntil",
+          "pauseReason",
           "nextSyncAt",
           "documentCount",
           "failedCount",
@@ -30722,6 +30732,11 @@
       "UsageCategory": {
         "type": "string",
         "enum": ["chat", "recordings", "document_processing", "api"]
+      },
+      "SyncedLocationPauseReason": {
+        "type": "string",
+        "enum": ["provider", "credits"],
+        "description": "While syncing is paused: whether a provider was unavailable or the organization's credits are used up"
       }
     }
   }
