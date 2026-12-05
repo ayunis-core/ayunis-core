@@ -28,7 +28,8 @@ import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { DeleteUserDefaultModelsByModelIdUseCase } from 'src/domain/models/application/use-cases/delete-user-default-models-by-model-id/delete-user-default-models-by-model-id.use-case';
 import { GetPermittedModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-models/get-permitted-models.use-case';
-import { ReplaceModelWithUserDefaultUseCase } from 'src/domain/threads/application/use-cases/replace-model-with-user-default/replace-model-with-user-default.use-case';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { PermittedLanguageModelDeletingEvent } from 'src/domain/models/application/events/permitted-language-model-deleting.event';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 
@@ -38,6 +39,7 @@ describe('DeletePermittedModelUseCase', () => {
   let permittedModelsRepository: jest.Mocked<PermittedModelsRepository>;
   let getPermittedModelsUseCase: jest.Mocked<GetPermittedModelsUseCase>;
   let contextService: jest.Mocked<ContextService>;
+  let eventEmitter: jest.Mocked<EventEmitter2>;
 
   const mockOrgId = '123e4567-e89b-12d3-a456-426614174000' as UUID;
   const mockModelId = '123e4567-e89b-12d3-a456-426614174001' as UUID;
@@ -92,8 +94,8 @@ describe('DeletePermittedModelUseCase', () => {
           useValue: { execute: jest.fn() },
         },
         {
-          provide: ReplaceModelWithUserDefaultUseCase,
-          useValue: { execute: jest.fn() },
+          provide: EventEmitter2,
+          useValue: { emitAsync: jest.fn() },
         },
         {
           provide: ContextService,
@@ -114,6 +116,7 @@ describe('DeletePermittedModelUseCase', () => {
     permittedModelsRepository = module.get(PermittedModelsRepository);
     getPermittedModelsUseCase = module.get(GetPermittedModelsUseCase);
     contextService = module.get(ContextService);
+    eventEmitter = module.get(EventEmitter2);
 
     logger.log.mockImplementation();
     logger.debug.mockImplementation();
@@ -193,6 +196,13 @@ describe('DeletePermittedModelUseCase', () => {
 
       await useCase.execute(command);
 
+      expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
+        PermittedLanguageModelDeletingEvent.EVENT_NAME,
+        new PermittedLanguageModelDeletingEvent(
+          mockOrgId,
+          mockPermittedModelId,
+        ),
+      );
       expect(permittedModelsRepository.delete).toHaveBeenCalledWith({
         id: mockPermittedModelId,
         orgId: mockOrgId,
@@ -251,6 +261,7 @@ describe('DeletePermittedModelUseCase', () => {
 
       await useCase.execute(command);
 
+      expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
       expect(permittedModelsRepository.delete).toHaveBeenCalledWith({
         id: mockPermittedModelId,
         orgId: mockOrgId,

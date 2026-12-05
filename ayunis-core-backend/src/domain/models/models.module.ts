@@ -70,7 +70,6 @@ import { InferenceProviderRegistry } from './application/registry/inference-prov
 import { InferenceCallService } from './application/services/inference-call.service';
 import { GetModelProviderInfoUseCase } from './application/use-cases/get-model-provider-info/get-model-provider-info.use-case';
 import { ModelProviderInfoResponseDtoMapper } from './presenters/http/mappers/model-provider-info-response-dto.mapper';
-import { ThreadsModule } from 'src/domain/threads/threads.module';
 import { DeleteUserDefaultModelsByModelIdUseCase } from './application/use-cases/delete-user-default-models-by-model-id/delete-user-default-models-by-model-id.use-case';
 import { ClearDefaultsByCatalogModelIdUseCase } from './application/use-cases/clear-defaults-by-catalog-model-id/clear-defaults-by-catalog-model-id.use-case';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
@@ -120,7 +119,6 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     TeamsModule,
     StorageModule,
     forwardRef(() => SourcesModule), // Sources → Retrievers → FileRetrievers → Models (circular)
-    forwardRef(() => ThreadsModule), // Threads query models, deleting permitted model updates threads
   ],
   controllers: [
     ModelsController,

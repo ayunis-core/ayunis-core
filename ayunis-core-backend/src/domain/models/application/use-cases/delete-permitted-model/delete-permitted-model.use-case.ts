@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DeletePermittedModelCommand } from './delete-permitted-model.command';
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
 import {
@@ -7,8 +8,7 @@ import {
   CannotDeleteLastModelError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
-import { ReplaceModelWithUserDefaultUseCase } from 'src/domain/threads/application/use-cases/replace-model-with-user-default/replace-model-with-user-default.use-case';
-import { ReplaceModelWithUserDefaultCommand } from 'src/domain/threads/application/use-cases/replace-model-with-user-default/replace-model-with-user-default.command';
+import { PermittedLanguageModelDeletingEvent } from 'src/domain/models/application/events/permitted-language-model-deleting.event';
 import { DeleteUserDefaultModelsByModelIdUseCase } from 'src/domain/models/application/use-cases/delete-user-default-models-by-model-id/delete-user-default-models-by-model-id.use-case';
 import { DeleteUserDefaultModelsByModelIdCommand } from 'src/domain/models/application/use-cases/delete-user-default-models-by-model-id/delete-user-default-models-by-model-id.command';
 import { GetPermittedModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-models/get-permitted-models.use-case';
@@ -38,7 +38,7 @@ export class DeletePermittedModelUseCase {
     private readonly permittedModelsRepository: PermittedModelsRepository,
     private readonly deleteUserDefaultModelByModelIdUseCase: DeleteUserDefaultModelsByModelIdUseCase,
     private readonly getPermittedModelsUseCase: GetPermittedModelsUseCase,
-    private readonly replaceModelWithUserDefaultUseCase: ReplaceModelWithUserDefaultUseCase,
+    private readonly eventEmitter: EventEmitter2,
     private readonly contextService: ContextService,
   ) {}
 
@@ -148,19 +148,11 @@ export class DeletePermittedModelUseCase {
       new DeleteUserDefaultModelsByModelIdCommand(model.id),
     );
 
-    this.logger.debug(
-      { modelId: model.id },
-      'Replacing model in all threads that use it',
-    );
-
-    // Replace the model in all threads that use it
-    // Because the user default model is deleted, this will fall back
-    // to the org default model or the first available model
-    await this.replaceModelWithUserDefaultUseCase.execute(
-      new ReplaceModelWithUserDefaultCommand({
-        orgId,
-        oldPermittedModelId: model.id,
-      }),
+    // The user defaults are gone, so what still uses the model falls back
+    // to the org default model or the first available model.
+    await this.eventEmitter.emitAsync(
+      PermittedLanguageModelDeletingEvent.EVENT_NAME,
+      new PermittedLanguageModelDeletingEvent(orgId, model.id),
     );
 
     await this.permittedModelsRepository.delete({

@@ -21609,7 +21609,8 @@
           "PROCESSING_TIMEOUT",
           "PROCESSING_UNAVAILABLE",
           "PROCESSING_FAILED"
-        ]
+        ],
+        "description": "Why processing failed; the client localizes it"
       },
       "SourceResponseDto": {
         "type": "object",
