@@ -29,8 +29,6 @@ import { SplitterModule } from 'src/domain/rag/splitters/splitter.module';
 import { EmbeddingsModule } from 'src/domain/rag/embeddings/embeddings.module';
 import { RetrieverModule } from 'src/domain/retrievers/retriever.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
-// Loaded after SourcesModule: the Models ↔ Sources import cycle resolves only
-// when ModelsModule is the first of the two to be evaluated.
 import { IngestionConsumersModule } from './ingestion-consumers.module';
 import { StorageModule } from 'src/domain/storage/storage.module';
 import { McpModule } from 'src/domain/mcp/mcp.module';
