@@ -1,26 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { UsageStatsResponseDtoMapper } from './usage-stats-response-dto.mapper';
-import { ProviderUsageResponseDtoMapper } from './provider-usage-response-dto.mapper';
-import { ProviderUsageChartResponseDtoMapper } from './provider-usage-chart-response-dto.mapper';
-import { ModelDistributionResponseDtoMapper } from './model-distribution-response-dto.mapper';
+import { CategoryUsageResponseDtoMapper } from './category-usage-response-dto.mapper';
 import { UserUsageResponseDtoMapper } from './user-usage-response-dto.mapper';
 import { UsageStats } from 'src/domain/usage/domain/usage-stats.entity';
-import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
-import { ModelDistribution } from 'src/domain/usage/domain/model-distribution.entity';
+import type { CategoryUsage } from 'src/domain/usage/domain/category-usage.entity';
 import type { UserUsageResult } from 'src/domain/usage/application/ports/usage.repository';
-import { UsageStatsResponseDto } from '../dto/usage-stats-response.dto';
-import { ProviderUsageResponseDto } from '../dto/provider-usage-response.dto';
-import { ProviderUsageChartResponseDto } from '../dto/provider-usage-chart-response.dto';
-import { ModelDistributionResponseDto } from '../dto/model-distribution-response.dto';
-import { UserUsageResponseDto } from '../dto/user-usage-response.dto';
+import { UsageStatsResponseDto } from 'src/domain/usage/presenters/http/dto/usage-stats-response.dto';
+import { CategoryUsageResponseDto } from 'src/domain/usage/presenters/http/dto/category-usage-response.dto';
+import { UserUsageResponseDto } from 'src/domain/usage/presenters/http/dto/user-usage-response.dto';
 
 @Injectable()
 export class UsageResponseMapper {
   constructor(
     private readonly usageStatsMapper: UsageStatsResponseDtoMapper,
-    private readonly providerUsageMapper: ProviderUsageResponseDtoMapper,
-    private readonly providerUsageChartMapper: ProviderUsageChartResponseDtoMapper,
-    private readonly modelDistributionMapper: ModelDistributionResponseDtoMapper,
+    private readonly categoryUsageMapper: CategoryUsageResponseDtoMapper,
     private readonly userUsageMapper: UserUsageResponseDtoMapper,
   ) {}
 
@@ -28,20 +21,8 @@ export class UsageResponseMapper {
     return this.usageStatsMapper.toDto(stats);
   }
 
-  toProviderUsageDto(providerUsage: ProviderUsage[]): ProviderUsageResponseDto {
-    return this.providerUsageMapper.toDto(providerUsage);
-  }
-
-  toProviderUsageChartDto(
-    providerUsage: ProviderUsage[],
-  ): ProviderUsageChartResponseDto {
-    return this.providerUsageChartMapper.toDto(providerUsage);
-  }
-
-  toModelDistributionDto(
-    modelDistribution: ModelDistribution[],
-  ): ModelDistributionResponseDto {
-    return this.modelDistributionMapper.toDto(modelDistribution);
+  toCategoryUsageDto(categoryUsage: CategoryUsage[]): CategoryUsageResponseDto {
+    return this.categoryUsageMapper.toDto(categoryUsage);
   }
 
   toUserUsageDto(result: UserUsageResult): UserUsageResponseDto {

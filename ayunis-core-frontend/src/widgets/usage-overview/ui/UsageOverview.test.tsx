@@ -6,14 +6,11 @@ import type { UsageOverviewHooks } from '@/widgets/usage-overview/model/types';
 vi.mock('@/widgets/usage-stats-cards', () => ({
   UsageStatsCardsWidget: () => <div data-testid="aggregate-stats" />,
 }));
-vi.mock('@/widgets/provider-consumption-chart', () => ({
-  ProviderConsumptionWidget: () => null,
+vi.mock('@/widgets/category-usage-chart', () => ({
+  CategoryUsageWidget: () => null,
 }));
-vi.mock('@/widgets/model-distribution-chart', () => ({
-  ModelDistributionWidget: () => null,
-}));
+vi.mock('@/widgets/month-picker', () => ({ MonthPicker: () => null }));
 vi.mock('./CreditBudgetCard', () => ({ CreditBudgetCard: () => null }));
-vi.mock('./UsageOverviewFilters', () => ({ UsageOverviewFilters: () => null }));
 vi.mock('./UserUsageSection', () => ({
   UserUsageSection: ({ useUserUsage }: { useUserUsage: () => unknown }) => {
     useUserUsage();
@@ -28,10 +25,8 @@ const query = () => ({ data: undefined, isLoading: false });
 const useUserUsage = vi.fn(query);
 const hooks = {
   useCreditUsage: query,
-  usePermittedModels: query,
   useUsageStats: query,
-  useProviderUsageChart: query,
-  useModelDistribution: query,
+  useCategoryUsage: query,
   useUserUsage,
   useApiKeyUsage: query,
 } as unknown as UsageOverviewHooks;

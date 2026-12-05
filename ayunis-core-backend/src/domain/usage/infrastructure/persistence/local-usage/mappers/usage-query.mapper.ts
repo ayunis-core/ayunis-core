@@ -4,12 +4,14 @@ import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import { TimeSeriesPoint } from 'src/domain/usage/domain/time-series-point.entity';
 import { ModelDistribution } from 'src/domain/usage/domain/model-distribution.entity';
 import { ApiKeyUsageItem } from 'src/domain/usage/domain/api-key-usage-item.entity';
+import { CategoryUsage } from 'src/domain/usage/domain/category-usage.entity';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type {
   ApiKeyUsageRow,
+  CategoryTimeSeriesRow,
   ModelStatsRow,
   ProviderStatsRow,
   TimeSeriesRow,
-  TopModelRow,
 } from 'src/domain/usage/infrastructure/persistence/local-usage/queries/usage-query.types';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
@@ -67,8 +69,18 @@ export class UsageQueryMapper {
     return { totalCredits, items };
   }
 
-  mapTopModelRows(rows: TopModelRow[]): string[] {
-    return rows.map((m) => toModelLabel(m.provider, m.modelName));
+  /** Every category is present, with zero credits when it has no entries. */
+  mapCategoryTimeSeriesRows(rows: CategoryTimeSeriesRow[]): CategoryUsage[] {
+    return Object.values(UsageCategory).map((category) => {
+      const timeSeriesData = this.mapTimeSeriesRows(
+        rows.filter((row) => row.category === category),
+      );
+      return new CategoryUsage({
+        category,
+        credits: timeSeriesData.reduce((sum, point) => sum + point.credits, 0),
+        timeSeriesData,
+      });
+    });
   }
 
   mapApiKeyUsageRow(row: ApiKeyUsageRow): ApiKeyUsageItem {

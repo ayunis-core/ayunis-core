@@ -10166,120 +10166,6 @@
         "tags": ["Admin Usage"]
       }
     },
-    "/usage/models": {
-      "get": {
-        "operationId": "UsageController_getModelDistribution",
-        "parameters": [
-          {
-            "name": "startDate",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "endDate",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "maxModels",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "provider",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "modelName",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModelDistributionResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get usage distribution by model for the current organization",
-        "tags": ["Admin Usage"]
-      }
-    },
-    "/usage/providers/chart": {
-      "get": {
-        "operationId": "UsageController_getProviderUsageChart",
-        "parameters": [
-          {
-            "name": "startDate",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "endDate",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "provider",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "modelName",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProviderUsageChartResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get provider usage time series for the current organization (chart-ready)",
-        "tags": ["Admin Usage"]
-      }
-    },
     "/usage/api-keys": {
       "get": {
         "description": "Returns token, request and credit usage for every API key of the current organization, including revoked and expired keys. startDate and endDate must be provided together or not at all; startDate is inclusive, endDate is exclusive. Without dates, all usage is returned.",
@@ -17242,6 +17128,92 @@
         },
         "summary": "Set the prices of transcription and OCR",
         "tags": ["Super Admin Platform Config"]
+      }
+    },
+    "/super-admin/usage/{orgId}/categories": {
+      "get": {
+        "description": "Returns the credits per category for the period and a chart-ready daily time series. Every category is listed, with 0 credits when it has no usage.",
+        "operationId": "SuperAdminUsageController_getCategoryUsage",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryUsageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get credits by usage category for an organization",
+        "tags": ["Super Admin Usage"]
+      }
+    },
+    "/usage/categories": {
+      "get": {
+        "description": "Returns the credits per category for the period and a chart-ready daily time series. Every category is listed, with 0 credits when it has no usage.",
+        "operationId": "UsageController_getCategoryUsage",
+        "parameters": [
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryUsageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get credits by usage category for the current organization",
+        "tags": ["Admin Usage"]
       }
     }
   },
@@ -25144,7 +25116,7 @@
         "properties": {
           "totalCredits": {
             "type": "number",
-            "description": "Total credits consumed across all users and models in the specified period",
+            "description": "Total credits consumed in the specified period",
             "example": 1250.5
           },
           "totalRequests": {
@@ -25161,22 +25133,13 @@
             "type": "number",
             "description": "Total number of unique users who made requests in the specified period",
             "example": 67
-          },
-          "topModels": {
-            "description": "List of the most frequently used model names, ordered by usage",
-            "example": ["gpt-4", "claude-3-sonnet", "gpt-3.5-turbo"],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           }
         },
         "required": [
           "totalCredits",
           "totalRequests",
           "activeUsers",
-          "totalUsers",
-          "topModels"
+          "totalUsers"
         ]
       },
       "ModelDistributionDto": {
@@ -30676,6 +30639,88 @@
           }
         },
         "required": ["transcriptionEurPerMinute", "ocrEurPerPage"]
+      },
+      "CategoryCreditsDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageCategory"
+              }
+            ]
+          },
+          "credits": {
+            "type": "number",
+            "description": "Credits consumed in this category"
+          }
+        },
+        "required": ["category", "credits"]
+      },
+      "CategoryTimeSeriesRowDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date of the data point",
+            "format": "date-time"
+          },
+          "values": {
+            "description": "Credits per category for this date",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryValuesDto"
+              }
+            ]
+          }
+        },
+        "required": ["date", "values"]
+      },
+      "CategoryUsageResponseDto": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "description": "Credits per category in the period, one entry per category",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCreditsDto"
+            }
+          },
+          "timeSeries": {
+            "description": "Days with usage in the period, with the credits of every category",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTimeSeriesRowDto"
+            }
+          }
+        },
+        "required": ["categories", "timeSeries"]
+      },
+      "CategoryValuesDto": {
+        "type": "object",
+        "properties": {
+          "chat": {
+            "type": "number",
+            "description": "Credits for chat"
+          },
+          "recordings": {
+            "type": "number",
+            "description": "Credits for recordings"
+          },
+          "document_processing": {
+            "type": "number",
+            "description": "Credits for document processing"
+          },
+          "api": {
+            "type": "number",
+            "description": "Credits for the OpenAI-compatible API"
+          }
+        },
+        "required": ["chat", "recordings", "document_processing", "api"]
+      },
+      "UsageCategory": {
+        "type": "string",
+        "enum": ["chat", "recordings", "document_processing", "api"]
       }
     }
   }

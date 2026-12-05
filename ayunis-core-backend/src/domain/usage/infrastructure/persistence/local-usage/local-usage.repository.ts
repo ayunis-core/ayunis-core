@@ -14,7 +14,9 @@ import {
   type UsageStatsParams,
   type UserUsageResult,
   type ApiKeyUsageParams,
+  type CategoryUsageParams,
   ApiKeyUsageItem,
+  CategoryUsage,
   type OrganizationCreditTotal,
 } from 'src/domain/usage/application/ports/usage.repository';
 import { Paginated } from 'src/common/pagination';
@@ -26,7 +28,7 @@ import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local
 import { UsageMapper } from './mappers/usage.mapper';
 import { getProviderStats } from './queries/get-provider-stats.db-query';
 import { getModelStats } from './queries/get-model-stats.db-query';
-import { getTopModels } from './queries/get-top-models.db-query';
+import { getCategoryTimeSeries } from './queries/get-category-time-series.db-query';
 import { getProviderTimeSeries as queryProviderTimeSeries } from './queries/get-provider-time-series.db-query';
 import { getUserUsageRows } from './queries/get-user-usage-rows.db-query';
 import { getApiKeyUsageRows } from './queries/get-api-key-usage-rows.db-query';
@@ -180,6 +182,18 @@ export class LocalUsageRepository extends UsageRepository {
     return this.usageQueryMapper.mapModelStatsToDistribution(modelStats).items;
   }
 
+  async getCategoryUsage(
+    params: CategoryUsageParams,
+  ): Promise<CategoryUsage[]> {
+    const rows = await getCategoryTimeSeries({
+      usageRepository: this.usageRepository,
+      organizationId: params.organizationId,
+      startDate: params.startDate,
+      endDate: params.endDate,
+    });
+    return this.usageQueryMapper.mapCategoryTimeSeriesRows(rows);
+  }
+
   async getUserUsage(query: UserUsageParams): Promise<UserUsageResult> {
     // Determine sort field and order
     const sortField = this.mapSortFieldForUsers(query.sortBy);
@@ -281,23 +295,11 @@ export class LocalUsageRepository extends UsageRepository {
       activeThresholdDate,
     );
 
-    // Get top models
-    const topModelsResult = await getTopModels(
-      this.usageRepository,
-      query.organizationId,
-      query.startDate,
-      query.endDate,
-      5,
-    );
-
-    const topModels = this.usageQueryMapper.mapTopModelRows(topModelsResult);
-
     return new UsageStats({
       totalCredits: (stats.totalCredits ? Number(stats.totalCredits) : 0) || 0,
       totalRequests: parseInt(stats.totalRequests, 10) || 0,
       activeUsers,
       totalUsers: parseInt(stats.totalUsers, 10) || 0,
-      topModels,
     });
   }
 

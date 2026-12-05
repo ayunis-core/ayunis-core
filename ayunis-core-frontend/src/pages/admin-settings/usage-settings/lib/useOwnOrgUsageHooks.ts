@@ -1,10 +1,8 @@
 import {
   useUsageControllerGetUsageStats,
-  useUsageControllerGetModelDistribution,
-  useUsageControllerGetProviderUsageChart,
+  useUsageControllerGetCategoryUsage,
   useUsageControllerGetUserUsage,
   useApiKeyUsageControllerGetApiKeyUsage,
-  useModelsControllerGetPermittedLanguageModels,
 } from '@ayunis/api-client';
 import type { UsageOverviewHooks } from '@/widgets/usage-overview';
 import { useCreditUsage } from '@/pages/admin-settings/usage-settings/api/useCreditUsage';
@@ -12,15 +10,12 @@ import { useCreditUsage } from '@/pages/admin-settings/usage-settings/api/useCre
 /**
  * UsageOverview data adapter for the org admin's own organization. Each hook
  * maps to the org-scoped /usage/* endpoints (orgId derived from the session).
+ * Org admins see consumption by category only, without model breakdowns.
  */
 export const ownOrgUsageHooks: UsageOverviewHooks = {
   useCreditUsage,
   useUsageStats: (params) => useUsageControllerGetUsageStats(params),
-  useModelDistribution: (params) =>
-    useUsageControllerGetModelDistribution(params),
-  useProviderUsageChart: (params) =>
-    useUsageControllerGetProviderUsageChart(params),
+  useCategoryUsage: (params) => useUsageControllerGetCategoryUsage(params),
   useUserUsage: (params) => useUsageControllerGetUserUsage(params),
   useApiKeyUsage: (params) => useApiKeyUsageControllerGetApiKeyUsage(params),
-  usePermittedModels: () => useModelsControllerGetPermittedLanguageModels(),
 };

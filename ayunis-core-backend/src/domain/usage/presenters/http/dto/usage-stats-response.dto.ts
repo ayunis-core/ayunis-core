@@ -2,8 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class UsageStatsResponseDto {
   @ApiProperty({
-    description:
-      'Total credits consumed across all users and models in the specified period',
+    description: 'Total credits consumed in the specified period',
     example: 1250.5,
   })
   totalCredits: number;
@@ -27,12 +26,4 @@ export class UsageStatsResponseDto {
     example: 67,
   })
   totalUsers: number;
-
-  @ApiProperty({
-    description:
-      'List of the most frequently used model names, ordered by usage',
-    type: [String],
-    example: ['gpt-4', 'claude-3-sonnet', 'gpt-3.5-turbo'],
-  })
-  topModels: string[];
 }
