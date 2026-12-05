@@ -6,6 +6,7 @@ import {
   useRoutinesControllerCreate,
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import type {
@@ -14,6 +15,7 @@ import type {
 } from '@/features/routines/model/openapi';
 import type { RoutineFormFields } from '@/features/routines/model/types';
 import { allowedDomainsErrorMessage } from '@/features/routines/lib/allowed-domains-error';
+import { sentModelChoice } from '@/features/routines/lib/routine-form-values';
 
 export function useCreateRoutine(
   form: UseFormReturn<RoutineFormFields>,
@@ -23,9 +25,14 @@ export function useCreateRoutine(
   const queryClient = useQueryClient();
   const mutation = useRoutinesControllerCreate({
     mutation: {
-      onSuccess: (routine) => {
+      onSuccess: (routine, { data }) => {
         void queryClient.invalidateQueries({
           queryKey: getRoutinesControllerFindAllQueryKey(),
+        });
+        trackOpenPanelEvent('routine_created', {
+          frequency: routine.schedule.frequency,
+          internet_access: routine.internetAccess,
+          mode: sentModelChoice(data),
         });
         showSuccess(t('toast.createSuccess'));
         onSuccess?.(routine);
