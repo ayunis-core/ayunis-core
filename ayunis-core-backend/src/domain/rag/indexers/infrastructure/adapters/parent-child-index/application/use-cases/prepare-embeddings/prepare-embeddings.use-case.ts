@@ -36,6 +36,7 @@ export class PrepareEmbeddingsUseCase {
       permittedModel.model,
       command.orgId,
       command.priority,
+      command.meter,
     );
     return new PreparedContentEmbeddings(
       permittedModel.model,

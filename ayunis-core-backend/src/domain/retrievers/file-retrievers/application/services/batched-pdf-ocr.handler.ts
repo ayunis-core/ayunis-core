@@ -19,6 +19,7 @@ import {
   FileRetrieverPage,
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
+import { BilledOcrCaller } from './billed-ocr-caller.service';
 
 @Injectable()
 export class BatchedPdfOcrHandler extends FileRetrieverHandler {
@@ -31,6 +32,7 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
   constructor(
     private readonly batcher: PdfBatcherPort,
     private readonly ocr: PdfOcrRequestPort,
+    private readonly billedOcr: BilledOcrCaller,
     config: ConfigService,
   ) {
     super();
@@ -125,9 +127,11 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
     if (restored) return restored;
     const result = await this.limit(async () => {
       await assertProcessingActive(options.context);
-      return this.ocr.processFile(
-        new File(batch.data, file.filename, file.fileType),
-        { pageLimit: batch.pageCount },
+      return this.billedOcr.call(options.billing, () =>
+        this.ocr.processFile(
+          new File(batch.data, file.filename, file.fileType),
+          { pageLimit: batch.pageCount },
+        ),
       );
     });
     const normalized = validateResult(result, batch.pageCount);

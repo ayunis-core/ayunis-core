@@ -20,6 +20,7 @@ import { PermittedEmbeddingModel } from 'src/domain/models/domain/permitted-mode
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import type { UUID } from 'crypto';
+import type { EmbeddingsResponse } from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
 
 const ORG_ID = '11111111-1111-1111-1111-111111111111' as UUID;
 const DOC_ID = '22222222-2222-2222-2222-222222222222' as UUID;
@@ -33,6 +34,10 @@ const EMBEDDING_MODEL = new EmbeddingModel({
   isArchived: false,
   dimensions: EmbeddingDimensions.DIMENSION_1024,
 });
+
+function response(embeddings: Embedding[]): EmbeddingsResponse {
+  return { embeddings, inputTokens: null };
+}
 
 const PERMITTED_MODEL = new PermittedEmbeddingModel({
   model: EMBEDDING_MODEL,
@@ -100,10 +105,12 @@ describe('IngestBulkContentUseCase', () => {
     mockSplitter.execute.mockReturnValue(
       new SplitResult([new TextChunk('child text', { index: 0 })], {}),
     );
-    mockEmbedder.execute.mockResolvedValue([
-      new Embedding([0.1, 0.2], 'child text', EMBEDDING_MODEL),
-      new Embedding([0.3, 0.4], 'child text', EMBEDDING_MODEL),
-    ]);
+    mockEmbedder.execute.mockResolvedValue(
+      response([
+        new Embedding([0.1, 0.2], 'child text', EMBEDDING_MODEL),
+        new Embedding([0.3, 0.4], 'child text', EMBEDDING_MODEL),
+      ]),
+    );
 
     const command = new IngestBulkContentCommand({
       orgId: ORG_ID,
@@ -154,12 +161,14 @@ describe('IngestBulkContentUseCase', () => {
         ),
       );
 
-    mockEmbedder.execute.mockResolvedValue([
-      new Embedding([0.1], 'Kind-Abschnitt 1a', EMBEDDING_MODEL),
-      new Embedding([0.2], 'Kind-Abschnitt 1b', EMBEDDING_MODEL),
-      new Embedding([0.3], 'Kind-Abschnitt 2a', EMBEDDING_MODEL),
-      new Embedding([0.4], 'Kind-Abschnitt 2b', EMBEDDING_MODEL),
-    ]);
+    mockEmbedder.execute.mockResolvedValue(
+      response([
+        new Embedding([0.1], 'Kind-Abschnitt 1a', EMBEDDING_MODEL),
+        new Embedding([0.2], 'Kind-Abschnitt 1b', EMBEDDING_MODEL),
+        new Embedding([0.3], 'Kind-Abschnitt 2a', EMBEDDING_MODEL),
+        new Embedding([0.4], 'Kind-Abschnitt 2b', EMBEDDING_MODEL),
+      ]),
+    );
 
     const command = new IngestBulkContentCommand({
       orgId: ORG_ID,
@@ -203,10 +212,12 @@ describe('IngestBulkContentUseCase', () => {
     mockSplitter.execute.mockReturnValue(
       new SplitResult([new TextChunk('Kind-Text', { index: 0 })], {}),
     );
-    mockEmbedder.execute.mockResolvedValue([
-      new Embedding([0.1], 'Kind-Text', EMBEDDING_MODEL),
-      new Embedding([0.2], 'Kind-Text', EMBEDDING_MODEL),
-    ]);
+    mockEmbedder.execute.mockResolvedValue(
+      response([
+        new Embedding([0.1], 'Kind-Text', EMBEDDING_MODEL),
+        new Embedding([0.2], 'Kind-Text', EMBEDDING_MODEL),
+      ]),
+    );
 
     const command = new IngestBulkContentCommand({
       orgId: ORG_ID,
@@ -255,11 +266,13 @@ describe('IngestBulkContentUseCase', () => {
         new SplitResult([new TextChunk('B1', { index: 0 })], {}),
       );
 
-    mockEmbedder.execute.mockResolvedValue([
-      new Embedding([1.0], 'A1', EMBEDDING_MODEL),
-      new Embedding([2.0], 'A2', EMBEDDING_MODEL),
-      new Embedding([3.0], 'B1', EMBEDDING_MODEL),
-    ]);
+    mockEmbedder.execute.mockResolvedValue(
+      response([
+        new Embedding([1.0], 'A1', EMBEDDING_MODEL),
+        new Embedding([2.0], 'A2', EMBEDDING_MODEL),
+        new Embedding([3.0], 'B1', EMBEDDING_MODEL),
+      ]),
+    );
 
     const command = new IngestBulkContentCommand({
       orgId: ORG_ID,
@@ -289,6 +302,114 @@ describe('IngestBulkContentUseCase', () => {
     expect(savedChunks[0].children[1].embedding).toEqual([2.0]);
     expect(savedChunks[1].children).toHaveLength(1);
     expect(savedChunks[1].children[0].embedding).toEqual([3.0]);
+  });
+
+  describe('with a meter billing the embedding', () => {
+    function twoBatchDocument(): IngestBulkContentCommand {
+      const texts = Array.from({ length: 65 }, (_, index) => `Absatz ${index}`);
+      mockGetModel.execute.mockResolvedValue(PERMITTED_MODEL);
+      mockSplitter.execute.mockReturnValue(
+        new SplitResult(
+          texts.map((text, index) => new TextChunk(text, { index })),
+          {},
+        ),
+      );
+      mockEmbedder.execute.mockImplementation(async (command) => ({
+        embeddings: command.texts.map(
+          (text) => new Embedding([0.1], text, EMBEDDING_MODEL),
+        ),
+        inputTokens: command.texts.length * 3,
+      }));
+      return new IngestBulkContentCommand({
+        orgId: ORG_ID,
+        entries: [
+          {
+            indexEntry: new IndexEntry({
+              relatedDocumentId: DOC_ID,
+              relatedChunkId: CHUNK_ID_1,
+            }),
+            content: 'Ein langes Dokument',
+          },
+        ],
+      });
+    }
+
+    it('admits the embedding before any provider call and bills the tokens of all its calls at once', async () => {
+      const counted: Array<number | null> = [];
+      const meter = {
+        admit: jest.fn(async () => {
+          expect(mockEmbedder.execute).not.toHaveBeenCalled();
+        }),
+        count: jest.fn((_model: unknown, tokens: number | null) => {
+          counted.push(tokens);
+        }),
+      };
+
+      await useCase.execute(
+        new IngestBulkContentCommand({ ...twoBatchDocument(), meter }),
+      );
+
+      expect(meter.admit).toHaveBeenCalledTimes(1);
+      expect(counted).toEqual([195]);
+    });
+
+    it('bills no call of a request that fails partway, whose vectors are embedded and billed again later', async () => {
+      const command = twoBatchDocument();
+      const succeed = mockEmbedder.execute.getMockImplementation()!;
+      mockEmbedder.execute
+        .mockImplementationOnce(succeed)
+        .mockRejectedValueOnce(new Error('provider timeout'));
+      const meter = { admit: jest.fn(), count: jest.fn() };
+
+      await expect(
+        useCase.execute(new IngestBulkContentCommand({ ...command, meter })),
+      ).rejects.toThrow('provider timeout');
+
+      expect(mockEmbedder.execute).toHaveBeenCalledTimes(2);
+      expect(meter.count).not.toHaveBeenCalled();
+    });
+
+    it('hands out nothing and bills nothing when a call of the request reported no tokens under a price', async () => {
+      const command = twoBatchDocument();
+      const succeed = mockEmbedder.execute.getMockImplementation()!;
+      mockEmbedder.execute
+        .mockImplementationOnce(succeed)
+        .mockImplementationOnce(async (call) => ({
+          ...(await succeed(call)),
+          inputTokens: null,
+        }));
+      const billed: number[] = [];
+      const meter = {
+        admit: jest.fn(),
+        count: jest.fn((_model: unknown, tokens: number | null) => {
+          if (tokens === null) throw new Error('paid call without tokens');
+          billed.push(tokens);
+        }),
+      };
+
+      await expect(
+        useCase.execute(new IngestBulkContentCommand({ ...command, meter })),
+      ).rejects.toThrow('paid call without tokens');
+
+      expect(billed).toEqual([]);
+      expect(mockRepo.saveMany).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing to the provider when the meter refuses', async () => {
+      const meter = {
+        admit: jest.fn().mockRejectedValue(new Error('budget exhausted')),
+        count: jest.fn(),
+      };
+
+      await expect(
+        useCase.execute(
+          new IngestBulkContentCommand({ ...twoBatchDocument(), meter }),
+        ),
+      ).rejects.toThrow('budget exhausted');
+
+      expect(mockEmbedder.execute).not.toHaveBeenCalled();
+      expect(mockRepo.saveMany).not.toHaveBeenCalled();
+    });
   });
 
   describe('a document with many embedding batches', () => {
@@ -325,13 +446,15 @@ describe('IngestBulkContentUseCase', () => {
               texts: command.texts,
               resolve: () =>
                 resolve(
-                  command.texts.map(
-                    (text) =>
-                      new Embedding(
-                        [Number(text.split(' ')[1])],
-                        text,
-                        EMBEDDING_MODEL,
-                      ),
+                  response(
+                    command.texts.map(
+                      (text) =>
+                        new Embedding(
+                          [Number(text.split(' ')[1])],
+                          text,
+                          EMBEDDING_MODEL,
+                        ),
+                    ),
                   ),
                 ),
               reject,
@@ -504,13 +627,15 @@ describe('IngestBulkContentUseCase', () => {
       mockSplitter.execute.mockReturnValue(
         new SplitResult([new TextChunk('Haushaltsplan', { index: 0 })], {}),
       );
-      mockEmbedder.execute.mockResolvedValue([
-        new Embedding(
-          Array(updatedModel.dimensions).fill(0.2),
-          'Haushaltsplan',
-          updatedModel,
-        ),
-      ]);
+      mockEmbedder.execute.mockResolvedValue(
+        response([
+          new Embedding(
+            Array(updatedModel.dimensions).fill(0.2),
+            'Haushaltsplan',
+            updatedModel,
+          ),
+        ]),
+      );
       await useCase.execute(
         new IngestBulkContentCommand({
           orgId: ORG_ID,
@@ -542,9 +667,9 @@ describe('IngestBulkContentUseCase', () => {
     mockSplitter.execute.mockReturnValue(
       new SplitResult([new TextChunk('Satzung', { index: 0 })], {}),
     );
-    mockEmbedder.execute.mockResolvedValue([
-      new Embedding([0.1], 'Satzung', EMBEDDING_MODEL),
-    ]);
+    mockEmbedder.execute.mockResolvedValue(
+      response([new Embedding([0.1], 'Satzung', EMBEDDING_MODEL)]),
+    );
 
     const modelId = await useCase.execute(
       new IngestBulkContentCommand({

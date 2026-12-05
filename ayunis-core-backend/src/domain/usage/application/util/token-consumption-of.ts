@@ -13,20 +13,24 @@ export interface TokenPricedModel {
   outputTokenCost?: number;
 }
 
+/** The model's token prices; `null` while it has none, so it is not charged. */
+export function tokenRateOf(model: TokenPricedModel): TokenRate | null {
+  const { inputTokenCost, outputTokenCost } = model;
+  return inputTokenCost === undefined || outputTokenCost === undefined
+    ? null
+    : new TokenRate(inputTokenCost, outputTokenCost);
+}
+
 /** The tokens a call of `model` consumed, at the model's token prices. */
 export function tokenConsumptionOf(
   model: TokenPricedModel,
   inputTokens: number,
   outputTokens: number,
 ): TokenConsumption {
-  const { inputTokenCost, outputTokenCost } = model;
   return new TokenConsumption({
     providerModel: new ProviderModel(model.provider, model.name),
     inputTokens,
     outputTokens,
-    rate:
-      inputTokenCost === undefined || outputTokenCost === undefined
-        ? null
-        : new TokenRate(inputTokenCost, outputTokenCost),
+    rate: tokenRateOf(model),
   });
 }

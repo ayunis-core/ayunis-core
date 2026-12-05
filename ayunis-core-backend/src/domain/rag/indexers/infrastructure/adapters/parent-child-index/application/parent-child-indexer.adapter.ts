@@ -40,6 +40,7 @@ export class ParentChildIndexerAdapter extends IndexerPort {
         })),
         precomputedEmbeddings: params.precomputedEmbeddings,
         priority: params.priority,
+        meter: params.meter,
       }),
     );
   }

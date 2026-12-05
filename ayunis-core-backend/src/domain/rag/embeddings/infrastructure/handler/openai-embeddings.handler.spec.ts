@@ -71,7 +71,7 @@ describe('OpenAIEmbeddingsHandler', () => {
       },
     }));
 
-    const embeddings = await handler.embed(
+    const { embeddings } = await handler.embed(
       ['Kündigungsfrist', 'Vertragslaufzeit'],
       model,
     );
@@ -80,5 +80,27 @@ describe('OpenAIEmbeddingsHandler', () => {
       { text: 'Kündigungsfrist', vector: [0.1] },
       { text: 'Vertragslaufzeit', vector: [0.2] },
     ]);
+  });
+
+  it('reports the input tokens OpenAI bills, which embedding is charged by', async () => {
+    const model = new EmbeddingModel({
+      name: 'text-embedding-3-small',
+      provider: ModelProvider.OPENAI,
+      displayName: 'Text Embedding 3 Small',
+      dimensions: EmbeddingDimensions.DIMENSION_1536,
+      isArchived: false,
+    });
+    (OpenAI as unknown as jest.Mock).mockImplementationOnce(() => ({
+      embeddings: {
+        create: jest.fn().mockResolvedValue({
+          data: [{ embedding: [0.1], index: 0 }],
+          usage: { prompt_tokens: 9, total_tokens: 9 },
+        }),
+      },
+    }));
+
+    const { inputTokens } = await handler.embed(['Satzung'], model);
+
+    expect(inputTokens).toBe(9);
   });
 });

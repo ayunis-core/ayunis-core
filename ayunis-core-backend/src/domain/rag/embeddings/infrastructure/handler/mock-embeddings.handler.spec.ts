@@ -15,7 +15,10 @@ describe('MockEmbeddingsHandler', () => {
   it('returns one correctly sized deterministic embedding per input', async () => {
     const handler = new MockEmbeddingsHandler();
 
-    const embeddings = await handler.embed(['first', 'second'], model);
+    const { embeddings, inputTokens } = await handler.embed(
+      ['first', 'second'],
+      model,
+    );
 
     expect(embeddings).toHaveLength(2);
     expect(embeddings.map((embedding) => embedding.text)).toEqual([
@@ -27,6 +30,7 @@ describe('MockEmbeddingsHandler', () => {
     expect(embeddings.every((embedding) => embedding.model === model)).toBe(
       true,
     );
+    expect(inputTokens).toBeGreaterThan(0);
   });
 
   it('is always available', () => {

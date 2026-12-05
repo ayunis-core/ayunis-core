@@ -11,6 +11,7 @@ import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { TextType, FileType } from 'src/domain/sources/domain/source-type.enum';
 import { DocumentProcessingConsumer } from './document-processing.consumer';
 import { DocumentProcessingPipeline } from './document-processing.pipeline';
+import { DocumentTextExtractor } from './document-text.extractor';
 
 const sourceId = '00000000-0000-0000-0000-000000000001';
 const orgId = '00000000-0000-0000-0000-000000000010';
@@ -66,21 +67,25 @@ async function interruptedDelivery(
     } as never,
     { execute: async () => true } as never,
     new DocumentProcessingPipeline(
-      {
-        execute: async (command: RetrieveFileContentCommand) => {
-          current = status === null ? null : source(status);
-          await command.processingContext!.read('a'.repeat(64));
-          return { pages: [] };
-        },
-      } as never,
-      { execute: async () => undefined } as never,
+      new DocumentTextExtractor(
+        {
+          execute: async (command: RetrieveFileContentCommand) => {
+            current = status === null ? null : source(status);
+            await command.processingContext!.read('a'.repeat(64));
+            return { pages: [] };
+          },
+        } as never,
+        { execute: async () => undefined } as never,
+        {
+          read: async () => Buffer.from('PDF fixture'),
+          readRetained: async () => Buffer.from('PDF fixture'),
+          readToFile: async () => ({ size: 11, sha256: 'fixture' }),
+          readRetainedToFile: async () => ({ size: 11, sha256: 'fixture' }),
+        } as never,
+        {} as never,
+        { tempDirectory: undefined } as never,
+      ),
       {} as never,
-      {
-        read: async () => Buffer.from('PDF fixture'),
-        readRetained: async () => Buffer.from('PDF fixture'),
-        readToFile: async () => ({ size: 11, sha256: 'fixture' }),
-        readRetainedToFile: async () => ({ size: 11, sha256: 'fixture' }),
-      } as never,
       {
         execute: async () => {
           filePresent = false;
@@ -88,7 +93,6 @@ async function interruptedDelivery(
       } as never,
       repository,
       helper,
-      {} as never,
       new SourceProcessingHeartbeatService(repository),
       checkpoints,
       {
@@ -99,7 +103,7 @@ async function interruptedDelivery(
       } as never,
       {} as never,
       {} as never,
-      { tempDirectory: undefined } as never,
+      { start: () => undefined } as never,
       {} as never,
     ),
   );

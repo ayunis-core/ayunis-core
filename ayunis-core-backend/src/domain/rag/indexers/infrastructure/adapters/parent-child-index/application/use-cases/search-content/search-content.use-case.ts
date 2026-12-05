@@ -61,7 +61,8 @@ export class SearchContentUseCase {
     const model = await this.getPermittedEmbeddingModelUseCase.execute(
       new GetPermittedEmbeddingModelQuery({ orgId }),
     );
-    const embeddings = await this.embedTextUseCase.execute(
+    // Query embeddings are not billed.
+    const { embeddings } = await this.embedTextUseCase.execute(
       new EmbedTextCommand({
         model: model.model,
         texts: queries,

@@ -44,20 +44,19 @@ describe('Parent-child SearchContentUseCase', () => {
       findByDocumentIds: jest.fn().mockResolvedValue([]),
     } as unknown as jest.Mocked<ParentChildIndexerRepositoryPort>;
     const embedTextUseCase = {
-      execute: jest
-        .fn()
-        .mockImplementation(({ texts }: { texts: string[] }) =>
-          Promise.resolve(
-            texts.map(
-              (text, index) =>
-                new Embedding(
-                  index === 0 ? NOTICE_VECTOR : TERM_VECTOR,
-                  text,
-                  EMBEDDING_MODEL,
-                ),
-            ),
+      execute: jest.fn().mockImplementation(({ texts }: { texts: string[] }) =>
+        Promise.resolve({
+          embeddings: texts.map(
+            (text, index) =>
+              new Embedding(
+                index === 0 ? NOTICE_VECTOR : TERM_VECTOR,
+                text,
+                EMBEDDING_MODEL,
+              ),
           ),
-        ),
+          inputTokens: null,
+        }),
+      ),
     } as unknown as jest.Mocked<EmbedTextUseCase>;
     const getPermittedEmbeddingModelUseCase = {
       execute: jest.fn().mockResolvedValue(

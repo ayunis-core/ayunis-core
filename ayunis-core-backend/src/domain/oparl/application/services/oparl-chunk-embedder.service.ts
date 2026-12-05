@@ -110,13 +110,13 @@ export class OparlChunkEmbedder {
   ): Promise<boolean> {
     let embeddings: Embedding[];
     try {
-      embeddings = await this.embedText.execute(
+      ({ embeddings } = await this.embedText.execute(
         new EmbedTextCommand({
           model,
           texts: chunks.map((chunk) => chunk.text),
           priority: EmbeddingPriority.REINDEXING,
         }),
-      );
+      ));
     } catch (error) {
       if (!(error instanceof ApplicationError)) throw error;
       this.logger.warn(

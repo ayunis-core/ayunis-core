@@ -59,9 +59,16 @@ describe('OparlChunkEmbedder', () => {
           current = working;
           return Promise.reject(new ProviderDownError());
         }
-        return Promise.resolve([
-          new Embedding(new Array<number>(1024).fill(0.1), CHUNK.text, working),
-        ]);
+        return Promise.resolve({
+          embeddings: [
+            new Embedding(
+              new Array<number>(1024).fill(0.1),
+              CHUNK.text,
+              working,
+            ),
+          ],
+          inputTokens: null,
+        });
       }),
     };
     const embedder = new OparlChunkEmbedder(
@@ -107,13 +114,16 @@ describe('OparlChunkEmbedder', () => {
     };
     const embedText = {
       execute: jest.fn((command: EmbedTextCommand) =>
-        Promise.resolve([
-          new Embedding(
-            new Array<number>(1024).fill(0.1),
-            CHUNK.text,
-            command.model,
-          ),
-        ]),
+        Promise.resolve({
+          embeddings: [
+            new Embedding(
+              new Array<number>(1024).fill(0.1),
+              CHUNK.text,
+              command.model,
+            ),
+          ],
+          inputTokens: null,
+        }),
       ),
     };
     const embedder = new OparlChunkEmbedder(
