@@ -33,7 +33,7 @@ import {
   RecordingTranscriptExtractor,
   type ExtractedContent,
 } from './recording-transcript.extractor';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
 import type { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { processingBillingOf } from 'src/domain/sources/application/util/processing-billing';
 import {
@@ -44,7 +44,7 @@ import { DocumentTextExtractor } from './document-text.extractor';
 
 /** Whom an attempt's paid calls are billed to, and its embedding meter. */
 interface AttemptBilling {
-  billing?: UsageBilling;
+  billing?: Billing;
   meter?: ProcessingEmbeddingMeter;
 }
 

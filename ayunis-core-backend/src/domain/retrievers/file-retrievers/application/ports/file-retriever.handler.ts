@@ -2,7 +2,7 @@ import type { FileRetrieverResult } from 'src/domain/retrievers/file-retrievers/
 import type { File } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
 import type { ProcessingContext } from 'src/common/types/processing-context';
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
 
 export interface FileRetrieverProcessOptions {
   pageLimit?: number;
@@ -11,7 +11,7 @@ export interface FileRetrieverProcessOptions {
   /** Local PDF parsing: one result page per PDF page instead of one for the whole text. */
   splitPages?: boolean;
   /** Whom the OCR calls are billed to; unbilled without it. */
-  billing?: UsageBilling;
+  billing?: Billing;
 }
 
 export abstract class FileRetrieverHandler {

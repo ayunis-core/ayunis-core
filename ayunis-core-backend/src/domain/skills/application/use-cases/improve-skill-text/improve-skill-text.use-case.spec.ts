@@ -15,6 +15,7 @@ import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
 import { SkillTextModelResolver } from 'src/domain/skills/application/services/skill-text-model-resolver.service';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
@@ -37,12 +38,19 @@ describe('ImproveSkillTextUseCase', () => {
   let modelResolver: { resolve: jest.Mock };
   let admissionGuard: {
     preflight: jest.Mock;
-    ensureModelCallAllowed: jest.Mock;
+    ensureCreditsAvailable: jest.Mock;
   };
   let collectUsage: { collectCritical: jest.Mock };
   let incrementTrialMessages: { execute: jest.Mock };
   let authorization: { requireTextImprovement: jest.Mock };
-  const permittedModel = { model: { id: 'org-model', consumesCredits: true } };
+  const permittedModel = {
+    model: {
+      id: 'org-model',
+      consumesCredits: true,
+      inputTokenCost: 2,
+      outputTokenCost: 6,
+    },
+  };
 
   function answer(text: string) {
     return {
@@ -62,7 +70,7 @@ describe('ImproveSkillTextUseCase', () => {
     modelResolver = { resolve: jest.fn().mockResolvedValue(permittedModel) };
     admissionGuard = {
       preflight: jest.fn().mockResolvedValue(undefined),
-      ensureModelCallAllowed: jest.fn().mockResolvedValue(undefined),
+      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
     };
     collectUsage = { collectCritical: jest.fn().mockResolvedValue(undefined) };
     incrementTrialMessages = {
@@ -75,6 +83,7 @@ describe('ImproveSkillTextUseCase', () => {
       providers: [
         ImproveSkillTextUseCase,
         GetInferenceUseCase,
+        PaidCallBilling,
         {
           provide: InferenceCallService,
           useValue: {
@@ -176,9 +185,8 @@ describe('ImproveSkillTextUseCase', () => {
       principal,
       permittedModel.model,
     );
-    expect(admissionGuard.ensureModelCallAllowed).toHaveBeenCalledWith(
+    expect(admissionGuard.ensureCreditsAvailable).toHaveBeenCalledWith(
       principal,
-      permittedModel.model,
     );
   });
 
@@ -206,6 +214,7 @@ describe('ImproveSkillTextUseCase', () => {
           outputTokens: 30,
         }) as unknown,
       }),
+      undefined,
     );
   });
 
@@ -326,7 +335,7 @@ describe('ImproveSkillTextUseCase trial accounting', () => {
   let getInference: { execute: jest.Mock };
   let admissionGuard: {
     preflight: jest.Mock;
-    ensureModelCallAllowed: jest.Mock;
+    ensureCreditsAvailable: jest.Mock;
   };
   let incrementTrialMessages: { execute: jest.Mock };
 
@@ -339,7 +348,7 @@ describe('ImproveSkillTextUseCase trial accounting', () => {
     };
     admissionGuard = {
       preflight: jest.fn().mockResolvedValue(undefined),
-      ensureModelCallAllowed: jest.fn().mockResolvedValue(undefined),
+      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
     };
     incrementTrialMessages = {
       execute: jest.fn().mockResolvedValue(undefined),
@@ -348,6 +357,7 @@ describe('ImproveSkillTextUseCase trial accounting', () => {
       providers: [
         ImproveSkillTextUseCase,
         GetInferenceUseCase,
+        PaidCallBilling,
         {
           provide: InferenceCallService,
           useValue: {
@@ -439,12 +449,15 @@ describe('ImproveSkillTextUseCase with real inference accounting', () => {
       id: randomUUID(),
       name: 'municipal-assistant',
       consumesCredits: true,
+      inputTokenCost: 2,
+      outputTokenCost: 6,
     };
     const charges: Array<{ inputTokens: number; outputTokens: number }> = [];
     const module = await Test.createTestingModule({
       providers: [
         ImproveSkillTextUseCase,
         GetInferenceUseCase,
+        PaidCallBilling,
         {
           provide: SkillTextModelResolver,
           useValue: { resolve: async () => ({ model }) },
@@ -453,7 +466,7 @@ describe('ImproveSkillTextUseCase with real inference accounting', () => {
           provide: InferenceAdmissionGuard,
           useValue: {
             preflight: async () => undefined,
-            ensureModelCallAllowed: async () => undefined,
+            ensureCreditsAvailable: async () => undefined,
           },
         },
         {

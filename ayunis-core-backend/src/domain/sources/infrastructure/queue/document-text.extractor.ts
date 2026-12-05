@@ -23,7 +23,7 @@ import { SpreadsheetParserPort } from 'src/domain/sources/application/ports/spre
 import { StoredSourceFileService } from 'src/domain/sources/application/services/stored-source-file.service';
 import { EmptyFileDataError } from 'src/domain/sources/application/sources.errors';
 import { tableToText } from 'src/domain/sources/application/util/table-to-text';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
 import { processingStage } from './job-telemetry';
 import { audioStagingRoot, withStagedJobFile } from './staged-job-file';
 
@@ -50,7 +50,7 @@ export class DocumentTextExtractor {
     job: Job,
     document: DocumentToProcess,
     context: ProcessingContext,
-    billing: UsageBilling | undefined,
+    billing: Billing | undefined,
   ): Promise<string> {
     const { fileName, fileType } = document;
     return isAudioFile(detectFileType(fileType, fileName))
@@ -62,7 +62,7 @@ export class DocumentTextExtractor {
     job: Job,
     document: DocumentToProcess,
     context: ProcessingContext,
-    billing: UsageBilling | undefined,
+    billing: Billing | undefined,
   ): Promise<string> {
     const { fileName, fileType } = document;
     if (!isProcessedFromDisk(detectFileType(fileType, fileName))) {
@@ -92,7 +92,7 @@ export class DocumentTextExtractor {
     job: Job,
     document: DocumentToProcess,
     context: ProcessingContext,
-    billing: UsageBilling | undefined,
+    billing: Billing | undefined,
   ): Promise<string> {
     const { minioPath, fileName, fileType, expectedSize, expectedETag } =
       document;
@@ -111,7 +111,7 @@ export class DocumentTextExtractor {
     job: Job,
     document: DocumentToProcess,
     context: ProcessingContext,
-    billing: UsageBilling | undefined,
+    billing: Billing | undefined,
   ): Promise<string> {
     const root = audioStagingRoot(this.transcription);
     return this.withStagedFile(job, document, root, (localFile) =>
@@ -134,7 +134,7 @@ export class DocumentTextExtractor {
     document: DocumentToProcess,
     localFile: LocalFile,
     processingContext: ProcessingContext,
-    billing: UsageBilling | undefined,
+    billing: Billing | undefined,
   ): Promise<string> {
     const result = await this.retrieveFileContentUseCase.execute(
       new RetrieveFileContentCommand({
@@ -152,7 +152,7 @@ export class DocumentTextExtractor {
   private async extractText(
     file: { fileBuffer: Buffer; fileName: string; fileType: string },
     processingContext: ProcessingContext,
-    billing: UsageBilling | undefined,
+    billing: Billing | undefined,
   ): Promise<string> {
     const { fileBuffer, fileName, fileType } = file;
     const detected = detectFileType(fileType, fileName);

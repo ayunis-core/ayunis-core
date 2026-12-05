@@ -14,7 +14,6 @@ import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enu
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
-import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 
 describe('InferenceAdmissionGuard', () => {
   let guard: InferenceAdmissionGuard;
@@ -48,10 +47,6 @@ describe('InferenceAdmissionGuard', () => {
       inputTokenCost: costs.inputTokenCost,
       outputTokenCost: costs.outputTokenCost,
     });
-
-  // Free open-source model (e.g. a German-hosted "DE" model): no token costs.
-  const makeFreeModel = (tier?: ModelTier): LanguageModel =>
-    makeModel(tier, {});
 
   beforeEach(() => {
     checkQuotaUseCase = {
@@ -121,12 +116,9 @@ describe('InferenceAdmissionGuard', () => {
     });
   });
 
-  describe('ensureModelCallAllowed', () => {
+  describe('ensureCreditsAvailable', () => {
     it('checks the organization and all user limits at the paid-call boundary', async () => {
-      await guard.ensureModelCallAllowed(
-        { userId, orgId },
-        makeModel(ModelTier.MEDIUM),
-      );
+      await guard.ensureCreditsAvailable({ userId, orgId });
 
       expect(
         creditBudgetGuardService.ensureBudgetAvailable,
@@ -147,10 +139,7 @@ describe('InferenceAdmissionGuard', () => {
       );
 
       await expect(
-        guard.ensureModelCallAllowed(
-          { userId, orgId },
-          makeModel(ModelTier.MEDIUM),
-        ),
+        guard.ensureCreditsAvailable({ userId, orgId }),
       ).rejects.toBeInstanceOf(CreditBudgetExceededError);
       expect(creditLimitGuardService.ensureWithinLimits).not.toHaveBeenCalled();
     });
@@ -165,18 +154,12 @@ describe('InferenceAdmissionGuard', () => {
       );
 
       await expect(
-        guard.ensureModelCallAllowed(
-          { userId, orgId },
-          makeModel(ModelTier.MEDIUM),
-        ),
+        guard.ensureCreditsAvailable({ userId, orgId }),
       ).rejects.toBeInstanceOf(UserCreditLimitExceededError);
     });
 
     it('checks the organization and acting API-key limit', async () => {
-      await guard.ensureModelCallAllowed(
-        { apiKeyId, orgId },
-        makeModel(ModelTier.MEDIUM),
-      );
+      await guard.ensureCreditsAvailable({ apiKeyId, orgId });
 
       expect(
         creditBudgetGuardService.ensureBudgetAvailable,
@@ -196,10 +179,7 @@ describe('InferenceAdmissionGuard', () => {
       );
 
       await expect(
-        guard.ensureModelCallAllowed(
-          { apiKeyId, orgId },
-          makeModel(ModelTier.MEDIUM),
-        ),
+        guard.ensureCreditsAvailable({ apiKeyId, orgId }),
       ).rejects.toBeInstanceOf(ApiKeyCreditLimitExceededError);
     });
 
@@ -208,85 +188,12 @@ describe('InferenceAdmissionGuard', () => {
         monetaryLimitsApply: false,
       });
 
-      await guard.ensureModelCallAllowed(
-        { userId, orgId },
-        makeModel(ModelTier.MEDIUM),
-      );
+      await guard.ensureCreditsAvailable({ userId, orgId });
 
       expect(creditLimitGuardService.ensureWithinLimits).not.toHaveBeenCalled();
       expect(
         apiKeyCreditLimitGuardService.ensureWithinLimit,
       ).not.toHaveBeenCalled();
-    });
-
-    it('bypasses every monetary limit for free models', async () => {
-      await guard.ensureModelCallAllowed(
-        { userId, orgId },
-        makeFreeModel(ModelTier.MEDIUM),
-      );
-
-      expect(
-        creditBudgetGuardService.ensureBudgetAvailable,
-      ).not.toHaveBeenCalled();
-      expect(creditLimitGuardService.ensureWithinLimits).not.toHaveBeenCalled();
-      expect(
-        apiKeyCreditLimitGuardService.ensureWithinLimit,
-      ).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('ensurePricedCallAllowed', () => {
-    beforeEach(() => {
-      creditBudgetGuardService.ensureBudgetAvailable.mockRejectedValue(
-        new CreditBudgetExceededError(),
-      );
-    });
-
-    it.each([null, 0])(
-      'never refuses a call priced %p, which costs no credits',
-      async (price) => {
-        await expect(
-          guard.ensurePricedCallAllowed(orgId, Attribution.user(userId), price),
-        ).resolves.toBeUndefined();
-      },
-    );
-
-    it('refuses a priced call once the organization budget is exhausted', async () => {
-      await expect(
-        guard.ensurePricedCallAllowed(orgId, Attribution.user(userId), 0.006),
-      ).rejects.toBeInstanceOf(CreditBudgetExceededError);
-    });
-
-    it('refuses a priced call attributed to a user who reached their credit limit', async () => {
-      creditBudgetGuardService.ensureBudgetAvailable.mockResolvedValue({
-        monetaryLimitsApply: true,
-      });
-      creditLimitGuardService.ensureWithinLimits.mockImplementation(
-        (_orgId, limitedUserId) =>
-          limitedUserId === userId
-            ? Promise.reject(new UserCreditLimitExceededError())
-            : Promise.resolve(),
-      );
-
-      await expect(
-        guard.ensurePricedCallAllowed(orgId, Attribution.user(userId), 0.006),
-      ).rejects.toBeInstanceOf(UserCreditLimitExceededError);
-    });
-
-    it("holds a priced call attributed to the organization only to the organization's budget", async () => {
-      creditBudgetGuardService.ensureBudgetAvailable.mockResolvedValue({
-        monetaryLimitsApply: true,
-      });
-      creditLimitGuardService.ensureWithinLimits.mockRejectedValue(
-        new UserCreditLimitExceededError(),
-      );
-      apiKeyCreditLimitGuardService.ensureWithinLimit.mockRejectedValue(
-        new ApiKeyCreditLimitExceededError(),
-      );
-
-      await expect(
-        guard.ensurePricedCallAllowed(orgId, Attribution.organization(), 0.006),
-      ).resolves.toBeUndefined();
     });
   });
 });

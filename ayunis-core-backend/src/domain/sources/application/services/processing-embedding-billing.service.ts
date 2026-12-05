@@ -4,14 +4,9 @@ import type {
   EmbeddingMeter,
   MeteredEmbeddingModel,
 } from 'src/domain/rag/indexers/application/models/embedding-meter';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
-import {
-  tokenConsumptionOf,
-  tokenRateOf,
-} from 'src/domain/usage/application/util/token-consumption-of';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 
 export interface ProcessingEmbeddingMeter extends EmbeddingMeter {
   /**
@@ -25,36 +20,21 @@ export interface ProcessingEmbeddingMeter extends EmbeddingMeter {
 
 /**
  * Bills the embeddings of one source processing attempt at the catalog
- * token cost of the embedding model, like a language model call: admitted
- * before each embedding request, summed over the attempt and recorded once.
- * A retry embeds anew and bills only its own calls.
+ * input token cost of the embedding model (see `PaidCallBilling`): admitted
+ * before each embedding request, summed over the attempt and recorded once
+ * per model. A retry embeds anew and bills only its own calls.
  */
 @Injectable()
 export class ProcessingEmbeddingBilling {
   private readonly logger = new Logger(ProcessingEmbeddingBilling.name);
 
-  constructor(
-    private readonly admission: InferenceAdmissionGuard,
-    private readonly collectUsage: CollectUsageAsyncService,
-  ) {}
+  constructor(private readonly paidCalls: PaidCallBilling) {}
 
   /** Without `billing` the attempt's embedding is unbilled and gets no meter. */
-  start(
-    billing: UsageBilling | undefined,
-  ): ProcessingEmbeddingMeter | undefined {
+  start(billing: Billing | undefined): ProcessingEmbeddingMeter | undefined {
     if (!billing) return undefined;
-    return new AttemptEmbeddingMeter(billing, {
-      admission: this.admission,
-      collectUsage: this.collectUsage,
-      logger: this.logger,
-    });
+    return new AttemptEmbeddingMeter(billing, this.paidCalls, this.logger);
   }
-}
-
-interface MeterDependencies {
-  admission: InferenceAdmissionGuard;
-  collectUsage: CollectUsageAsyncService;
-  logger: Logger;
 }
 
 class AttemptEmbeddingMeter implements ProcessingEmbeddingMeter {
@@ -64,27 +44,21 @@ class AttemptEmbeddingMeter implements ProcessingEmbeddingMeter {
   >();
 
   constructor(
-    private readonly billing: UsageBilling,
-    private readonly deps: MeterDependencies,
+    private readonly billing: Billing,
+    private readonly paidCalls: PaidCallBilling,
+    private readonly logger: Logger,
   ) {}
 
   async admit(model: MeteredEmbeddingModel): Promise<void> {
-    await this.deps.admission.ensurePricedCallAllowed(
-      this.billing.organizationId,
-      this.billing.attribution,
-      inputTokenPriceOf(model),
-    );
+    await this.paidCalls.admit(this.billing, TokenPricing.inputOnly(model));
   }
 
-  // A paid call that reports no tokens must not hand out its vectors, or the
-  // budget its admission checked is never charged.
+  // Checked per request, unlike recording, which happens once per attempt:
+  // a paid call that reports no tokens must not hand out its vectors.
   count(model: MeteredEmbeddingModel, inputTokens: number | null): void {
     if (inputTokens === null) {
-      if (isFree(model)) return;
-      throw new EmbeddingsProcessingError(
-        'Paid embedding call reported no input tokens',
-        { provider: model.provider, model: model.name },
-      );
+      if (!TokenPricing.inputOnly(model).isPaid) return;
+      throw noInputTokensError(model);
     }
     // The model of the attempt's first call prices its entry, so a catalog
     // price change mid-attempt does not split it.
@@ -101,13 +75,11 @@ class AttemptEmbeddingMeter implements ProcessingEmbeddingMeter {
     this.tokensByModel.clear();
     for (const { model, inputTokens } of counted) {
       if (inputTokens === 0) continue;
-      await this.deps.collectUsage.collectCritical(
-        new CollectUsageCommand({
-          organizationId: this.billing.organizationId,
-          attribution: this.billing.attribution,
-          category: this.billing.category,
-          consumption: tokenConsumptionOf(model, inputTokens, 0),
-        }),
+      await this.paidCalls.record(
+        this.billing,
+        TokenPricing.inputOnly(model),
+        { inputTokens, outputTokens: 0 },
+        { missingUsage: () => noInputTokensError(model) },
       );
     }
   }
@@ -116,7 +88,7 @@ class AttemptEmbeddingMeter implements ProcessingEmbeddingMeter {
     try {
       await this.record();
     } catch (error) {
-      this.deps.logger.error(
+      this.logger.error(
         { err: error as Error, organizationId: this.billing.organizationId },
         'Could not record the embedding usage of a processing attempt',
       );
@@ -124,13 +96,11 @@ class AttemptEmbeddingMeter implements ProcessingEmbeddingMeter {
   }
 }
 
-// Embedding calls consume input tokens only, so only their price can make a
-// call cost credits.
-function inputTokenPriceOf(model: MeteredEmbeddingModel): number | null {
-  return tokenRateOf(model)?.eurPerMillionInputTokens ?? null;
-}
-
-function isFree(model: MeteredEmbeddingModel): boolean {
-  const price = inputTokenPriceOf(model);
-  return price === null || price <= 0;
+function noInputTokensError(
+  model: MeteredEmbeddingModel,
+): EmbeddingsProcessingError {
+  return new EmbeddingsProcessingError(
+    'Paid embedding call reported no input tokens',
+    { provider: model.provider, model: model.name },
+  );
 }

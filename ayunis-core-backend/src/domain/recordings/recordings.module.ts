@@ -6,7 +6,6 @@ import transcriptionConfig from 'src/config/transcription.config';
 import { ModelsModule } from 'src/domain/models/models.module';
 import { IndexersModule } from 'src/domain/rag/indexers/indexers.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
-import { UsageModule } from 'src/domain/usage/usage.module';
 import { WorkspacesModule } from 'src/domain/workspaces/workspaces.module';
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
 import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
@@ -66,7 +65,6 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     IndexersModule,
     ModelsModule,
     QuotasModule,
-    UsageModule,
     TokenCounterModule,
     ContextModule,
     PermissionsModule,

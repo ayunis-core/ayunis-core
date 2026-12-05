@@ -50,6 +50,9 @@ import { RuntimeModelRegistry } from './runtime-model.registry';
 import { ModelCallObservabilityHookFactory } from './hooks/model-call-observability-hook.factory';
 import { UsageHookFactory } from './hooks/usage-hook.factory';
 import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   ApiKeyCreditLimitExceededError,
@@ -162,11 +165,22 @@ const usagePrincipal = {
   orgId: '88888888-8888-4888-8888-888888888888' as UUID,
 };
 
+const usageBilling = {
+  organizationId: usagePrincipal.orgId,
+  attribution: Attribution.user(usagePrincipal.userId),
+  category: UsageCategory.CHAT,
+};
+
 function usageHook(models: RuntimeModelRegistry): Hook {
-  return new UsageHookFactory({
-    collectCritical: jest.fn().mockResolvedValue(undefined),
-  } as unknown as CollectUsageAsyncService).create({
-    principal: usagePrincipal,
+  return new UsageHookFactory(
+    new PaidCallBilling(
+      {} as never,
+      {
+        collectCritical: jest.fn().mockResolvedValue(undefined),
+      } as unknown as CollectUsageAsyncService,
+    ),
+  ).create({
+    billing: usageBilling,
     mode: null,
     resolveModel: models.resolve,
   });
@@ -658,6 +672,8 @@ describe('adaptRunEventsToStream', () => {
       {
         name: 'mistral-large-4',
         provider: 'mistral',
+        inputTokenCost: 2,
+        outputTokenCost: 6,
         consumesCredits: true,
       } as LanguageModel,
       10,
@@ -853,10 +869,15 @@ describe('adaptRunEventsToStream', () => {
       await expect(
         collectRuntime(provider, model, undefined, [
           (models) =>
-            new UsageHookFactory({
-              collectCritical,
-            } as unknown as CollectUsageAsyncService).create({
-              principal: usagePrincipal,
+            new UsageHookFactory(
+              new PaidCallBilling(
+                {} as never,
+                {
+                  collectCritical,
+                } as unknown as CollectUsageAsyncService,
+              ),
+            ).create({
+              billing: usageBilling,
               mode: null,
               resolveModel: models.resolve,
             }),
