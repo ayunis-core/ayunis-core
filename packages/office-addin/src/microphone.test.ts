@@ -2,10 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from '@ayunis/ui/lib/toast';
 import { createOfficeMicrophoneAcquirer } from './microphone';
 
-vi.mock('@ayunis/ui/lib/toast', () => ({ toast: { info: vi.fn() } }));
+vi.mock('@ayunis/ui/lib/toast', () => ({
+  toast: { info: vi.fn(), error: vi.fn() },
+}));
 const reloadCopy = {
   message: 'Reload before dictating',
   label: 'Reload add-in',
+  unavailable: 'Dictation is unavailable here',
 };
 
 const stream = new EventTarget();
@@ -65,9 +68,9 @@ describe('Office microphone acquisition', () => {
     vi.unstubAllGlobals();
   });
 
-  it('sends the Excel web microphone value and defers capture until reload on first grant', async () => {
+  it('sends the microphone value Excel web exports and defers capture until reload on first grant', async () => {
     requestPermissions.mockImplementation((permissions) => {
-      if (permissions.length !== 1 || permissions[0] !== 1) {
+      if (permissions.map(String).join(',') !== 'microphone') {
         return Promise.reject(
           new Error(`Invalid permission requested: ${permissions.join(',')}`),
         );
@@ -77,7 +80,7 @@ describe('Office microphone acquisition', () => {
     const signal = new AbortController().signal;
 
     await expect(acquireMicrophone(signal, reloadCopy)).resolves.toBeNull();
-    expect(requestPermissions).toHaveBeenCalledWith([1]);
+    expect(requestPermissions).toHaveBeenCalledWith(['microphone']);
     const [message, options] = vi.mocked(toast.info).mock.calls[0];
     expect(message).toBe(reloadCopy.message);
     expect(options?.duration).toBe(Infinity);
@@ -202,6 +205,25 @@ describe('Office microphone acquisition', () => {
     });
     expect(getUserMedia).not.toHaveBeenCalled();
     expect(toast.info).not.toHaveBeenCalled();
+  });
+
+  it('explains that dictation is unavailable instead of reporting a denial when Office web fails the consent request', async () => {
+    requestPermissions.mockRejectedValue(
+      Object.assign(new Error('An internal error has occurred.'), {
+        name: 'RichApi.Error',
+        code: 'GeneralException',
+      }),
+    );
+
+    await expect(
+      acquireMicrophone(new AbortController().signal, reloadCopy),
+    ).resolves.toBeNull();
+    expect(toast.error).toHaveBeenCalledWith(
+      reloadCopy.unavailable,
+      expect.anything(),
+    );
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(getUserMedia).not.toHaveBeenCalled();
   });
 
   it('uses browser capture if the host reports support but exposes no consent API', async () => {

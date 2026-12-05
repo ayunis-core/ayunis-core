@@ -56,6 +56,7 @@
     "microphonePermissionDenied": "Mikrofonzugriff verweigert",
     "microphoneReloadHint": "Schließen Sie Ihre Nachricht ab und laden Sie das Add-in neu, um zu diktieren.",
     "microphoneReload": "Add-in neu laden",
+    "microphoneUnavailable": "Diktieren ist in dieser Office-Web-App derzeit nicht verfügbar. Nutzen Sie zum Diktieren die Desktop-App.",
     "recordingNotSupported": "Sprachaufnahme wird in diesem Browser nicht unterstützt",
     "transcriptionFailed": "Transkription fehlgeschlagen",
     "modelSelectorAriaLabel": "KI-Modell auswählen",
