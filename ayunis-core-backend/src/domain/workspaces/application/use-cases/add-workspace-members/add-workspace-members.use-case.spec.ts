@@ -1,12 +1,17 @@
 import { randomUUID, type UUID } from 'crypto';
+import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { WorkspaceAccessService } from 'src/domain/workspaces/application/services/workspace-access.service';
 import { WorkspaceMemberProfilesService } from 'src/domain/workspaces/application/services/workspace-member-profiles.service';
+import { WorkspaceMembersAddedEvent } from 'src/domain/workspaces/application/events/workspace-members-added.event';
 import {
+  aWorkspace,
   createMockContextService,
   createMockWorkspaceMembersRepository,
+  createMockWorkspacesRepository,
   createRoleMatrix,
   TEST_ORG_ID,
+  TEST_USER_ID,
   TEST_WORKSPACE_ID,
 } from 'src/domain/workspaces/application/testing/workspace.fixtures';
 import {
@@ -44,19 +49,26 @@ function setup(callerRole: UserRole | null) {
       Promise.resolve(orgUsers.filter((user) => ids.includes(user.id))),
     ),
   };
+  const context = createMockContextService();
   const access = new WorkspaceAccessService(
     members,
     createRoleMatrix().getMyPermissions,
-    createMockContextService(),
+    context,
   );
+  const workspaces = createMockWorkspacesRepository();
+  workspaces.findById.mockResolvedValue(aWorkspace());
+  const events = { emitAsync: jest.fn().mockResolvedValue([]) };
   const useCase = new AddWorkspaceMembersUseCase(
     members,
     access,
+    workspaces,
     new WorkspaceMemberProfilesService(
       findUsersByIds as unknown as FindUsersByIdsUseCase,
     ),
+    events as unknown as EventEmitter2,
+    context,
   );
-  return { useCase, members };
+  return { useCase, members, events };
 }
 
 const add = (userIds: UUID[], role: UserRole) =>
@@ -138,5 +150,34 @@ describe(AddWorkspaceMembersUseCase.name, () => {
 
     expect(members.addMany.mock.calls[0][0]).toHaveLength(2);
     expect(added.map(({ member }) => member.userId)).toEqual([clara]);
+  });
+
+  it('announces only the users who were not members yet, with the workspace and who added them', async () => {
+    const { useCase, members, events } = setup(UserRole.ADMIN);
+    members.addMany.mockImplementation((candidates) =>
+      Promise.resolve(candidates.filter(({ userId }) => userId === clara)),
+    );
+
+    await useCase.execute(add([ben, clara], UserRole.USER));
+
+    expect(events.emitAsync).toHaveBeenCalledWith(
+      WorkspaceMembersAddedEvent.EVENT_NAME,
+      new WorkspaceMembersAddedEvent(
+        TEST_WORKSPACE_ID,
+        'Bürgeranfragen',
+        TEST_ORG_ID,
+        TEST_USER_ID,
+        [clara],
+      ),
+    );
+  });
+
+  it('announces nothing when everyone already was a member', async () => {
+    const { useCase, members, events } = setup(UserRole.ADMIN);
+    members.addMany.mockResolvedValue([]);
+
+    await useCase.execute(add([ben], UserRole.USER));
+
+    expect(events.emitAsync).not.toHaveBeenCalled();
   });
 });
