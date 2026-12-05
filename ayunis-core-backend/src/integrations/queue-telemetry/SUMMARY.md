@@ -1,7 +1,8 @@
 # Queue telemetry
 
 Samples document-processing, data-source-processing, url-crawl, routine-execution, recording-summary and knowledge-base-sync every 30 seconds
-when AppSignal is active. Global Redis inventory is emitted as gauges tagged only
+when AppSignal is active. `url-crawl` has no producer or consumer any more; it stays sampled
+for the jobs retained from v2.89.0 and earlier. Global Redis inventory is emitted as gauges tagged only
 by queue. Replicas may repeat these read-only, idempotent samples; event counters
 are emitted only by the executing consumer. Local overlap is skipped.
 

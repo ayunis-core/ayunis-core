@@ -23,9 +23,9 @@ import { GetPdfVersionCommand } from './get-pdf-version.command';
 /**
  * A PDF's version from a HEAD request, or a hash of the download when the
  * server sends no validator (`PDF_VERSION_TOO_LARGE` when the download
- * exceeds the cap). Both requests take the discovered-PDF path of
- * `CrawledPdfSourcesService`: the crawl gate on the URL and every redirect,
- * and an explicit grant for private or reserved destinations.
+ * exceeds the cap). Both requests take the discovered-PDF path: the crawl
+ * gate on the URL and every redirect, and an explicit grant for private or
+ * reserved destinations.
  */
 @Injectable()
 export class GetPdfVersionUseCase {

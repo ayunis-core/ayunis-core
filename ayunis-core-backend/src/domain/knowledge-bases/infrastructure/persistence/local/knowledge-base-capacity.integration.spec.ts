@@ -2,13 +2,12 @@ import { AddSyncedDocumentsToKnowledgeBaseUseCase } from 'src/domain/knowledge-b
 import { AddSyncedDocumentsToKnowledgeBaseCommand } from 'src/domain/knowledge-bases/application/use-cases/add-synced-documents-to-knowledge-base/add-synced-documents-to-knowledge-base.command';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, type UUID } from 'node:crypto';
 import { DataSource, type EntityManager, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/local/schema/source.record';
-import { selectCrawledFilesWithinCapacity } from 'src/domain/sources/infrastructure/persistence/local/crawled-file-sources.helpers';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { KnowledgeBaseSourceLimitExceededError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
@@ -103,7 +102,18 @@ describe('Knowledge-base capacity across source writers', () => {
     return false;
   }
 
-  it('rejects an upload admission racing the last slot taken by a PDF registration', async () => {
+  // The collection lock every source writer holds while it counts the free slots.
+  async function lockCollection(
+    manager: EntityManager,
+    knowledgeBaseId: UUID,
+  ): Promise<void> {
+    await manager.getRepository(KnowledgeBaseRecord).findOne({
+      where: { id: knowledgeBaseId },
+      lock: { mode: 'pessimistic_write' },
+    });
+  }
+
+  it('rejects an upload admission racing the last slot taken by another writer', async () => {
     const knowledgeBaseId = randomUUID();
     const uploadId = randomUUID();
     const rootId = randomUUID();
@@ -131,13 +141,7 @@ describe('Knowledge-base capacity across source writers', () => {
       locked = resolve;
     });
     const registration = db.transaction(async (manager) => {
-      const selected = await selectCrawledFilesWithinCapacity(
-        manager,
-        rootId,
-        [pdf],
-        500,
-      );
-      expect(selected).toHaveLength(1);
+      await lockCollection(manager, knowledgeBaseId);
       locked();
       await release;
       await manager
@@ -194,7 +198,7 @@ describe('Knowledge-base capacity across source writers', () => {
       locked = resolve;
     });
     const registration = db.transaction(async (manager) => {
-      await selectCrawledFilesWithinCapacity(manager, rootId, [pdf], 500);
+      await lockCollection(manager, knowledgeBaseId);
       locked();
       await release;
       await manager

@@ -31,7 +31,6 @@ import { SweepUnreferencedOriginalsUseCase } from './application/use-cases/sweep
 import { UnreferencedOriginalsSweepTask } from './infrastructure/tasks/unreferenced-originals-sweep.task';
 import { DocumentProcessingModule } from './infrastructure/queue/document-processing.module';
 import { DataSourceProcessingModule } from './infrastructure/queue/data-source-processing.module';
-import { UrlCrawlModule } from './infrastructure/queue/url-crawl.module';
 import { SpreadsheetParsingModule } from './infrastructure/parsing/spreadsheet-parsing.module';
 
 // Import all use cases
@@ -41,7 +40,6 @@ import { DeleteSourceUseCase } from './application/use-cases/delete-source/delet
 import { DeleteSourcesUseCase } from './application/use-cases/delete-sources/delete-sources.use-case';
 import { DeleteFailedKnowledgeBaseSourcesUseCase } from './application/use-cases/delete-failed-knowledge-base-sources/delete-failed-knowledge-base-sources.use-case';
 import { CleanupSourceProcessingUseCase } from './application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
-import { CreateTextSourceUseCase } from './application/use-cases/create-text-source/create-text-source.use-case';
 import { QueryTextSourceUseCase } from './application/use-cases/query-text-source/query-text-source.use-case';
 import { CreateDataSourceUseCase } from './application/use-cases/create-data-source/create-data-source.use-case';
 import { GetSourcesByIdsUseCase } from './application/use-cases/get-sources-by-ids/get-sources-by-ids.use-case';
@@ -57,8 +55,6 @@ import { EnqueueDataSourceProcessingUseCase } from './application/use-cases/enqu
 import { FindUnreferencedSourceIdsUseCase } from './application/use-cases/find-unreferenced-source-ids/find-unreferenced-source-ids.use-case';
 import { HasIndexedSourceInOrgsUseCase } from './application/use-cases/has-indexed-source-in-orgs/has-indexed-source-in-orgs.use-case';
 import { DeleteUnreferencedSourcesUseCase } from './application/use-cases/delete-unreferenced-sources/delete-unreferenced-sources.use-case';
-import { CreateProcessingUrlSourceUseCase } from './application/use-cases/create-processing-url-source/create-processing-url-source.use-case';
-import { EnqueueUrlCrawlUseCase } from './application/use-cases/enqueue-url-crawl/enqueue-url-crawl.use-case';
 import { FindSourceCitationTargetUseCase } from './application/use-cases/find-source-citation-target/find-source-citation-target.use-case';
 import { CreateSourceUploadSessionUseCase } from './application/use-cases/create-source-upload-session/create-source-upload-session.use-case';
 import { SignSourceUploadRequestUseCase } from './application/use-cases/sign-source-upload-request/sign-source-upload-request.use-case';
@@ -103,6 +99,9 @@ const SOURCE_UPLOAD_USE_CASES = [
       ...[
         DOCUMENT_PROCESSING_QUEUE,
         DATA_SOURCE_PROCESSING_QUEUE,
+        // Nothing enqueues crawls any more, but completed jobs from <= v2.89.0
+        // stay retained; organisation deletion must still purge them until
+        // the queue is drained in every environment.
         URL_CRAWL_QUEUE,
         SOURCE_REINDEX_QUEUE,
         // Organisation deletion removes the synced files' jobs too.
@@ -116,7 +115,6 @@ const SOURCE_UPLOAD_USE_CASES = [
     StorageModule,
     DocumentProcessingModule,
     DataSourceProcessingModule,
-    UrlCrawlModule,
     SourceReindexModule,
     SpreadsheetParsingModule,
     OrgsModule,
@@ -153,7 +151,6 @@ const SOURCE_UPLOAD_USE_CASES = [
     DeleteSourcesUseCase,
     DeleteFailedKnowledgeBaseSourcesUseCase,
     CleanupSourceProcessingUseCase,
-    CreateTextSourceUseCase,
     CreateDataSourceUseCase,
     GetSourcesByIdsUseCase,
     QueryTextSourceUseCase,
@@ -175,8 +172,6 @@ const SOURCE_UPLOAD_USE_CASES = [
     FindUnreferencedSourceIdsUseCase,
     HasIndexedSourceInOrgsUseCase,
     DeleteUnreferencedSourcesUseCase,
-    CreateProcessingUrlSourceUseCase,
-    EnqueueUrlCrawlUseCase,
     CheckSourceFileAcceptanceUseCase,
     CreateProcessingFileSourcesUseCase,
     RenameSourcesUseCase,
@@ -190,14 +185,12 @@ const SOURCE_UPLOAD_USE_CASES = [
     LocalSourceRepositoryModule,
     DocumentProcessingModule,
     DataSourceProcessingModule,
-    UrlCrawlModule,
     GetTextSourceByIdUseCase,
     GetSourceByIdUseCase,
     DeleteSourceUseCase,
     DeleteSourcesUseCase,
     DeleteFailedKnowledgeBaseSourcesUseCase,
     CleanupSourceProcessingUseCase,
-    CreateTextSourceUseCase,
     CreateDataSourceUseCase,
     GetSourcesByIdsUseCase,
     QueryTextSourceUseCase,
@@ -217,8 +210,6 @@ const SOURCE_UPLOAD_USE_CASES = [
     EnqueueDataSourceProcessingUseCase,
     FindUnreferencedSourceIdsUseCase,
     DeleteUnreferencedSourcesUseCase,
-    CreateProcessingUrlSourceUseCase,
-    EnqueueUrlCrawlUseCase,
     CreateSourceUploadSessionUseCase,
     CompleteSourceUploadUseCase,
     CheckSourceFileAcceptanceUseCase,

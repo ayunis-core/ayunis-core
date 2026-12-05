@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { DocumentProcessingPort } from 'src/domain/sources/application/ports/document-processing.port';
-import { UrlCrawlProcessingPort } from 'src/domain/sources/application/ports/url-crawl-processing.port';
 import { PurgeStoragePrefixesUseCase } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.use-case';
 import { PurgeStoragePrefixesCommand } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.command';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
@@ -24,7 +23,6 @@ export class CleanupSourceProcessingUseCase {
 
   constructor(
     private readonly documentProcessingPort: DocumentProcessingPort,
-    private readonly urlCrawlProcessingPort: UrlCrawlProcessingPort,
     private readonly purgeStoragePrefixesUseCase: PurgeStoragePrefixesUseCase,
     private readonly sourceRepository: SourceRepository,
     private readonly uploadStorageCleanup: SourceUploadStorageCleanupService,
@@ -87,8 +85,6 @@ export class CleanupSourceProcessingUseCase {
   }
 
   private async cancelJobs(sourceId: UUID): Promise<void> {
-    // The caller only knows source ids, not their type, so both pipelines are
-    // cancelled best-effort — cancelling the wrong pipeline is a no-op.
     try {
       await this.documentProcessingPort.cancelJob(sourceId);
     } catch (err) {
@@ -98,17 +94,6 @@ export class CleanupSourceProcessingUseCase {
           err: err as Error,
         },
         'Failed to cancel document processing job',
-      );
-    }
-    try {
-      await this.urlCrawlProcessingPort.cancelJob(sourceId);
-    } catch (err) {
-      this.logger.warn(
-        {
-          sourceId,
-          err: err as Error,
-        },
-        'Failed to cancel URL crawl job',
       );
     }
   }

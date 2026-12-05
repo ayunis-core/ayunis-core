@@ -10,7 +10,6 @@ import type { Source } from 'src/domain/sources/domain/source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { DOCUMENT_PROCESSING_QUEUE } from './document-processing.constants';
 import { DATA_SOURCE_PROCESSING_QUEUE } from './data-source-processing.constants';
-import { URL_CRAWL_QUEUE } from './url-crawl.constants';
 
 type ProgressDetails = Omit<SourceProcessingProgress, 'sourceId'>;
 type ProgressUnit = NonNullable<SourceProcessingProgress['unit']>;
@@ -26,8 +25,6 @@ export class SourceProcessingProgressAdapter extends SourceProcessingProgressPor
     private readonly documentQueue: Queue,
     @InjectQueue(DATA_SOURCE_PROCESSING_QUEUE)
     private readonly dataSourceQueue: Queue,
-    @InjectQueue(URL_CRAWL_QUEUE)
-    private readonly crawlQueue: Queue,
   ) {
     super();
   }
@@ -54,11 +51,7 @@ export class SourceProcessingProgressAdapter extends SourceProcessingProgressPor
     }
 
     const uploadId = extractUploadId(source.storageKey);
-    if (uploadId) {
-      return this.dataSourceQueue.getJob(uploadId);
-    }
-
-    return this.crawlQueue.getJob(source.id);
+    return uploadId ? this.dataSourceQueue.getJob(uploadId) : undefined;
   }
 }
 
