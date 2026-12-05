@@ -1,11 +1,12 @@
 import {
+  chatOutcomeContext,
   chatStartedProperties,
   clearOpenPanelIdentity,
   createOpenPanel,
   createRunFunnelTracker,
   identifyOpenPanelUser,
-  threadInteractionContext,
   trackOpenPanelEvent,
+  type ChatProductiveOutcome,
   type OpenPanelUser,
   type OutlookDraftOutcome,
 } from '@ayunis/analytics/openpanel';
@@ -14,7 +15,7 @@ import type {
   RunExecutionRequest,
   RunRequestObserver,
 } from '@ayunis/chat/runs';
-import type { ChatStarted } from '@ayunis/chat/surface';
+import type { ChatStarted, MessageCopyMethod } from '@ayunis/chat/surface';
 import { runtimeConfig } from '@/outlook/api/config';
 import { outlookClientTools } from '@/outlook/model/outlook-client-tools';
 
@@ -77,12 +78,29 @@ export function observeRunFunnel(loadedThread: LoadedThread) {
   };
 }
 
-export function trackDraftOutcome(
+type PaneOutcome =
+  | OutlookDraftOutcome
+  | Extract<ChatProductiveOutcome, { outcome_type: 'answer_copied' }>;
+
+export function trackPaneOutcome(
   thread: GetThreadResponseDto | undefined,
-  outcome: OutlookDraftOutcome,
+  outcome: PaneOutcome,
 ): void {
   trackOpenPanelEvent(openPanel, 'productive_outcome', {
-    ...threadInteractionContext(thread),
+    ...chatOutcomeContext(thread, outlookClientTools),
     ...outcome,
+  });
+}
+
+export function trackMessageCopied(
+  thread: GetThreadResponseDto | undefined,
+  role: 'user' | 'assistant',
+  method: MessageCopyMethod,
+): void {
+  if (role !== 'assistant') return;
+  trackPaneOutcome(thread, {
+    outcome_type: 'answer_copied',
+    output_type: 'answer',
+    method,
   });
 }

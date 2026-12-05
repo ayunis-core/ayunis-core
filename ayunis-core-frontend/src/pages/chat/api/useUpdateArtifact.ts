@@ -10,6 +10,7 @@ import {
   type UpdateArtifactDto,
 } from '@ayunis/api-client/schemas';
 import { trackProductiveOutcome } from '@/shared/lib/openpanel-outcomes';
+import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface UseUpdateArtifactOptions {
@@ -40,10 +41,14 @@ export function useUpdateArtifact({
         variables.authorType === UpdateArtifactDtoAuthorType.USER &&
         (artifactType === 'document' || artifactType === 'spreadsheet')
       ) {
-        trackProductiveOutcome(queryClient, threadId, {
-          outcome_type: 'artifact_edited',
-          output_type: artifactType,
-        });
+        trackProductiveOutcome(
+          queryClient,
+          { threadId, surfaceTools: chatToolCards },
+          {
+            outcome_type: 'artifact_edited',
+            output_type: artifactType,
+          },
+        );
       }
       onSuccess?.();
     },

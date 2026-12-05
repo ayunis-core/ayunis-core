@@ -35,6 +35,7 @@ export type {
   ChatUnreadNotifications,
   ChatViewConfig,
   ChatWorkspaces,
+  MessageCopyMethod,
 } from '#/shared/config/chat-config.ts';
 export {
   createClientToolRegistry,

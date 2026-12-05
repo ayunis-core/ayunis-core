@@ -116,7 +116,9 @@ Each surface describes itself with one `ChatConfig`:
   `hrefFor` also gives a history row's chat its address),
   `onOpenArtifact`, `onThreadState` (the chat's live messages and masks),
   `onThreadDeleted`, `onRunError`, `onRunSettled`, `observeRun`,
-  `onMessageCopied`, `onCodeCopied`, `onUnauthorized` and `onError`.
+  `onMessageCopied` (with the role and `button`, or `selection` for answer
+  text selected and copied by keyboard or context menu), `onCodeCopied`,
+  `onUnauthorized` and `onError`.
 - `tourTargets`: `data-tour` names the package puts on its composer, upload,
   voice, send, model and anonymous controls, the workspace picker and the
   pinned skills.

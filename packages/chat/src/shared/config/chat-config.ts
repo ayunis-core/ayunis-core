@@ -242,6 +242,9 @@ export interface ChatStarted {
   readonly settled: Promise<boolean>;
 }
 
+/** `selection`: answer text selected and copied by keyboard or context menu. */
+export type MessageCopyMethod = 'button' | 'selection';
+
 export interface ChatEvents {
   readonly onNewChat: () => void;
   /** Capture host context at send. The callback settles once, with a thread id only on success. */
@@ -262,7 +265,10 @@ export interface ChatEvents {
     voiceInput: boolean,
     onError?: (error: Error) => void,
   ) => RunRequestObserver | undefined;
-  readonly onMessageCopied?: (role: 'user' | 'assistant') => void;
+  readonly onMessageCopied?: (
+    role: 'user' | 'assistant',
+    method: MessageCopyMethod,
+  ) => void;
   readonly onCodeCopied?: () => void;
   readonly onUnauthorized?: () => void;
   readonly onError?: (error: unknown) => void;
