@@ -12,6 +12,7 @@ import type {
   RecordingTranscriptResponseDto,
 } from '@ayunis/api-client/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError } from '@/shared/lib/toast';
 import type { RenameRecordingSpeakerFormFields } from '@/pages/recording/model/types';
@@ -44,8 +45,10 @@ export function useRenameRecordingSpeaker(
 
   const mutation = useRecordingsControllerRenameSpeaker({
     mutation: {
-      onSuccess: ({ speakers }) => {
+      onSuccess: ({ speakers }, { data }) => {
         showSpeakers(speakers);
+        if (data.name !== null)
+          trackOpenPanelEvent('recording_speaker_renamed');
         onSuccess();
       },
       onError: (error: unknown) => {

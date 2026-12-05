@@ -5,6 +5,7 @@ import {
   recordingSummaryControllerRetry,
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError } from '@/shared/lib/toast';
 
 const ERROR_KEYS: Record<string, string> = {
@@ -25,6 +26,7 @@ export function useRetryRecordingSummary(recordingId: string) {
         getRecordingsControllerFindOneQueryKey(recordingId),
         recording,
       );
+      trackOpenPanelEvent('recording_summary_retried');
     },
     onError: (error) => {
       try {

@@ -4,15 +4,16 @@ import type {
   MeResponseDtoSystemRole,
   ModelMode,
   OnboardingStage,
+  RecordingSummaryExportFormat,
   ToggleFavoriteDtoReferenceType,
 } from '@ayunis/api-client/schemas';
 import type { OpenPanel } from '@openpanel/web';
 import { openPanel } from './openpanel';
 
 /**
- * Tracking plan v1 (AYC-1723). Properties are enums, booleans or known
- * catalogue IDs only: never content, titles, filenames, URLs, free text,
- * names, emails or entity IDs.
+ * Tracking plan v1 (AYC-1723), extended by v2 (AYC-2322). Properties are
+ * enums, booleans or known catalogue IDs only: never content, titles,
+ * filenames, URLs, free text, names, emails or entity IDs.
  */
 export type OpenPanelGlobalProperties = {
   role: MeResponseDtoRole;
@@ -20,6 +21,8 @@ export type OpenPanelGlobalProperties = {
   /** `completed`: every step visible to the user's role is checked. */
   onboarding_stage: 'not_started' | 'started' | 'completed' | 'dismissed';
 };
+
+type ThreadOriginKind = GetThreadResponseDto['origin']['kind'];
 
 /** Fields of a thread that isn't loaded are omitted, never reported as false. */
 export type InteractionContext = {
@@ -29,6 +32,8 @@ export type InteractionContext = {
   has_source?: boolean;
   has_integration?: boolean;
   mode?: ModelMode | 'model';
+  /** Why the thread exists, without the ID of the routine, recording, etc. */
+  origin?: ThreadOriginKind;
 };
 
 type ThreadTurn = 'first' | 'follow_up';
@@ -43,7 +48,7 @@ type RunToolUsage = {
   created_artifact: boolean;
 };
 
-type ProductiveOutcome =
+export type ChatProductiveOutcome =
   | { outcome_type: 'answer_copied'; output_type: 'answer' }
   | { outcome_type: 'code_copied'; output_type: 'code' }
   | {
@@ -76,6 +81,16 @@ type ProductiveOutcome =
       format: 'ics';
     };
 
+/** Sent from the recording page, outside a chat, so without interaction context. */
+type RecordingSummaryOutcome =
+  | { outcome_type: 'summary_copied'; output_type: 'recording_summary' }
+  | {
+      outcome_type: 'summary_exported';
+      output_type: 'recording_summary';
+      format: RecordingSummaryExportFormat;
+    }
+  | { outcome_type: 'summary_edited'; output_type: 'recording_summary' };
+
 /** `undefined` marks an event without properties. */
 type OpenPanelEvents = {
   chat_started: InteractionContext & { has_skill: boolean };
@@ -86,7 +101,8 @@ type OpenPanelEvents = {
   ai_output_delivered: InteractionContext & {
     thread_turn: ThreadTurn;
   } & RunToolUsage;
-  productive_outcome: InteractionContext & ProductiveOutcome;
+  productive_outcome:
+    (InteractionContext & ChatProductiveOutcome) | RecordingSummaryOutcome;
   workspace_created: undefined;
   knowledge_base_created: { workspace_context: boolean };
   skill_installed: { marketplace_slug: string };
@@ -95,6 +111,16 @@ type OpenPanelEvents = {
   /** `null` for custom integrations, whose name must never be sent. */
   integration_connected: { marketplace_slug: string | null };
   routine_installed: { marketplace_slug: string };
+  /** `named`: the user typed a name instead of leaving it to the AI. */
+  recording_created: {
+    has_audio: boolean;
+    named: boolean;
+    workspace_context: boolean;
+  };
+  /** Audio uploaded to an existing recording that had none. */
+  recording_audio_added: undefined;
+  recording_summary_retried: undefined;
+  recording_speaker_renamed: undefined;
   favorite_added: { resource_type: ToggleFavoriteDtoReferenceType };
   favorite_opened: { resource_type: ToggleFavoriteDtoReferenceType };
   welcome_video_seen: undefined;
@@ -133,7 +159,7 @@ async function sendOpenPanelEvent(
 
 type InteractionContextThread = Pick<
   GetThreadResponseDto,
-  'workspaceId' | 'isAnonymous' | 'mode'
+  'workspaceId' | 'isAnonymous' | 'mode' | 'origin'
 > &
   Record<'knowledgeBases' | 'sources' | 'mcpIntegrations', readonly unknown[]>;
 
@@ -148,5 +174,6 @@ export function threadInteractionContext(
     has_source: thread.sources.length > 0,
     has_integration: thread.mcpIntegrations.length > 0,
     mode: thread.mode ?? 'model',
+    origin: thread.origin.kind,
   };
 }

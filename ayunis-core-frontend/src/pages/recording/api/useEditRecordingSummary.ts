@@ -6,6 +6,7 @@ import {
   useRecordingSummaryControllerEdit,
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import type { EditRecordingSummaryFormValues } from '@/pages/recording/model/editRecordingSummaryFormSchema';
@@ -31,6 +32,10 @@ export function useEditRecordingSummary(
           getRecordingSummaryControllerSummaryQueryKey(recordingId),
           summary,
         );
+        trackOpenPanelEvent('productive_outcome', {
+          outcome_type: 'summary_edited',
+          output_type: 'recording_summary',
+        });
         showSuccess(t('detail.summary.edit.success'));
         onSuccess();
       },
