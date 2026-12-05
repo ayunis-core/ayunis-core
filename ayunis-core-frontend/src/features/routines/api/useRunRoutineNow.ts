@@ -7,6 +7,7 @@ import {
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { expectActiveThreadRun } from '@/features/thread-run';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError, showSuccess } from '@/shared/lib/toast';
 
 export function useRunRoutineNow() {
@@ -25,6 +26,7 @@ export function useRunRoutineNow() {
         queryKey: getRoutinesControllerFindOneQueryKey(id),
       });
       expectActiveThreadRun(queryClient);
+      trackOpenPanelEvent('routine_run_manually');
       showSuccess(t('toast.runStarted'));
     },
     onError: (error) => {

@@ -72,6 +72,14 @@ function modelChoiceToCreate(
   return value === DEFAULT_MODEL_OPTION ? {} : { modelId: value };
 }
 
+/** `default`: neither was sent, so the routine uses the user's default model. */
+export function sentModelChoice(
+  dto: Pick<CreateRoutineDto, 'modelId' | 'mode'>,
+): ModelMode | 'model' | 'default' {
+  if (dto.mode) return dto.mode;
+  return dto.modelId ? 'model' : 'default';
+}
+
 export function formFieldsToCreateDto(
   fields: RoutineFormFields,
 ): CreateRoutineDto {

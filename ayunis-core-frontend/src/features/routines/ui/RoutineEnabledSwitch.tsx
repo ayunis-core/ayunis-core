@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Switch } from '@ayunis/ui/components/switch';
 import { useUpdateRoutine } from '@/features/routines/api/useUpdateRoutine';
 import type { Routine } from '@/features/routines/model/openapi';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 
 interface RoutineEnabledSwitchProps {
   routine: Routine;
@@ -13,7 +14,9 @@ export function RoutineEnabledSwitch({
   testId,
 }: Readonly<RoutineEnabledSwitchProps>) {
   const { t } = useTranslation('routines');
-  const { updateRoutine, isUpdating } = useUpdateRoutine();
+  const { updateRoutine, isUpdating } = useUpdateRoutine(undefined, (saved) =>
+    trackOpenPanelEvent('routine_enabled_changed', { enabled: saved.enabled }),
+  );
 
   return (
     <div className="flex items-center gap-2">
