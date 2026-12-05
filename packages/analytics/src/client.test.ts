@@ -93,6 +93,14 @@ describe(trackOpenPanelEvent.name, () => {
         format: 'csv',
       }),
     );
+    assertType(
+      trackOpenPanelEvent(client, 'productive_outcome', {
+        outcome_type: 'email_reply_opened',
+        output_type: 'email',
+        // @ts-expect-error -- who a reply goes to, never their addresses
+        recipients: 'anna@gemeinde-a.de',
+      }),
+    );
   });
 });
 

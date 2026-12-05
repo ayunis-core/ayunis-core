@@ -34,6 +34,7 @@
     "typescript-eslint": "^8.68.0"
   },
   "dependencies": {
+    "@ayunis/analytics": "workspace:*",
     "@ayunis/api-client": "workspace:*",
     "@ayunis/chat": "workspace:*",
     "@ayunis/office-addin": "workspace:*",

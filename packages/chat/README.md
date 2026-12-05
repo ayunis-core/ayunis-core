@@ -27,7 +27,10 @@ first-message handoff. The frame places the canonical screen using
 `onThreadCreating` captures the host's context synchronously at send. Its
 completion callback receives the prepared thread ID or `undefined` when the
 start fails or is stopped. A host can observe the thread opening and apply its
-own platform navigation policy through the pane's typed controls.
+own platform navigation policy through the pane's typed controls. A pane's
+`onThreadStarted` and `observeRun` only observe a started chat and its runs,
+for example for analytics: the package still opens the chat and handles the
+run. `loadedThread` returns the pane's loaded copy of a chat.
 
 Tool cards are registered by tool name (`@ayunis/chat/tool-cards`). A
 registration can also supply an action label, mark a tool as creating an
