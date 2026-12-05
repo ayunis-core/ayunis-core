@@ -18,15 +18,24 @@ import type { File } from './domain/file.entity';
 import { ContextModule } from 'src/common/context/context.module';
 import { TranscriptionsModule } from 'src/domain/transcriptions/transcriptions.module';
 import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/application/use-cases/transcribe-recording/transcribe-recording.use-case';
+import { UsageModule } from 'src/domain/usage/usage.module';
+import { PlatformConfigModule } from 'src/iam/platform-config/platform-config.module';
+import { QuotasModule } from 'src/iam/quotas/quotas.module';
+import { BilledOcrCaller } from './application/services/billed-ocr-caller.service';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
-// Transcription bills through the usage and quota modules, which need a
-// database; these documents are never transcribed.
+// Transcription and OCR bill through the usage, quota and platform-config
+// modules, which need a database; these documents are never transcribed and
+// their OCR is not billed.
 @Module({
   imports: [ContextModule],
   providers: [{ provide: TranscribeRecordingUseCase, useValue: {} }],
   exports: [TranscribeRecordingUseCase],
 })
 class UnusedTranscriptionsModule {}
+
+@Module({})
+class UnusedBillingModule {}
 
 describe('registered PDF processing pipeline', () => {
   let module: TestingModule;
@@ -58,6 +67,14 @@ describe('registered PDF processing pipeline', () => {
     })
       .overrideModule(TranscriptionsModule)
       .useModule(UnusedTranscriptionsModule)
+      .overrideModule(UsageModule)
+      .useModule(UnusedBillingModule)
+      .overrideModule(QuotasModule)
+      .useModule(UnusedBillingModule)
+      .overrideModule(PlatformConfigModule)
+      .useModule(UnusedBillingModule)
+      .overrideProvider(BilledOcrCaller)
+      .useValue(new BilledOcrCaller({} as never, {} as never, {} as never))
       .overrideProvider(retrievalConfig.KEY)
       .useValue({
         mistral: { apiKey: 'test-only' },
@@ -79,14 +96,24 @@ describe('registered PDF processing pipeline', () => {
         processFile: async (file: File) => {
           const part = await PDFDocument.load(file.fileData);
           requestSizes.push(part.getPageCount());
-          return new FileRetrieverResult(
-            part
-              .getPages()
-              .map(
-                (page, index) =>
-                  new FileRetrieverPage(`Width ${page.getWidth()}`, index + 1),
-              ),
-          );
+          return {
+            result: new FileRetrieverResult(
+              part
+                .getPages()
+                .map(
+                  (page, index) =>
+                    new FileRetrieverPage(
+                      `Width ${page.getWidth()}`,
+                      index + 1,
+                    ),
+                ),
+            ),
+            usage: {
+              provider: ModelProvider.MISTRAL,
+              modelName: 'mistral-ocr',
+              pages: part.getPageCount(),
+            },
+          };
         },
       })
       .compile();

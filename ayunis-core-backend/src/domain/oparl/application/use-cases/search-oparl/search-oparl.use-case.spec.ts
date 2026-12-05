@@ -31,7 +31,7 @@ function hit(chunkId: UUID): OparlSearchHit {
 describe('SearchOparlUseCase', () => {
   function setup(options: {
     model?: typeof MODEL | null;
-    embed?: () => Promise<Array<{ vector: number[] }>>;
+    embed?: () => Promise<{ embeddings: Array<{ vector: number[] }> }>;
     fullText?: Record<string, UUID[]>;
     vector?: UUID[];
     /** The passage of a chunk; its own ID when not given. */
@@ -53,7 +53,9 @@ describe('SearchOparlUseCase', () => {
       execute: jest.fn(
         options.embed ??
           ((command: { texts: string[] }) =>
-            Promise.resolve(command.texts.map(() => ({ vector: [1, 0] })))),
+            Promise.resolve({
+              embeddings: command.texts.map(() => ({ vector: [1, 0] })),
+            })),
       ),
     };
     const useCase = new SearchOparlUseCase(

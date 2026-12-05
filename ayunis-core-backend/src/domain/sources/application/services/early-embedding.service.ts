@@ -9,6 +9,7 @@ import { SplitTextCommand } from 'src/domain/rag/splitters/application/use-cases
 import { SplitterType } from 'src/domain/rag/splitters/domain/splitter-type.enum';
 import { SOURCE_CHUNKING } from 'src/domain/sources/application/util/source-chunking.helper';
 import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
 
 export interface EarlyEmbeddingSession {
   appendPages(texts: readonly string[]): void;
@@ -38,7 +39,8 @@ export class EarlyEmbeddingService {
     private readonly prepareContentEmbeddingsUseCase: PrepareContentEmbeddingsUseCase,
   ) {}
 
-  start(orgId: UUID): EarlyEmbeddingSession {
+  /** With `meter`, the requests are billed to the attempt it meters. */
+  start(orgId: UUID, meter?: EmbeddingMeter): EarlyEmbeddingSession {
     const pages: string[] = [];
     let precomputedEmbeddings: PreparedContentEmbeddings | undefined;
     const pendingRequests: Promise<void>[] = [];
@@ -52,6 +54,7 @@ export class EarlyEmbeddingService {
             orgId,
             contents,
             type: IndexType.PARENT_CHILD,
+            meter,
           }),
         );
         if (prepared) {

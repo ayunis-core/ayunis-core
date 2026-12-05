@@ -121,12 +121,28 @@ describe('MistralFileRetrieverHandler', () => {
   });
 
   describe('OCR flow', () => {
+    it('reports the pages Mistral billed, which OCR is charged by', async () => {
+      mockClient.ocr.process.mockResolvedValue({
+        pages: [{ markdown: '# Content', index: 0 }],
+        model: 'mistral-ocr-2505',
+        usageInfo: { pagesProcessed: 3 },
+      });
+
+      const { usage } = await handler.processFile(testFile);
+
+      expect(usage).toEqual({
+        provider: 'mistral',
+        modelName: 'mistral-ocr-2505',
+        pages: 3,
+      });
+    });
+
     it('sends the document inline as a base64 data URL', async () => {
       mockClient.ocr.process.mockResolvedValue({
         pages: [{ markdown: '# Content', index: 0 }],
       });
 
-      const result = await handler.processFile(testFile);
+      const { result } = await handler.processFile(testFile);
 
       expect(mockClient.ocr.process).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -219,7 +235,7 @@ describe('MistralFileRetrieverHandler', () => {
         ],
       });
 
-      const result = await withoutImageText.processFile(testFile);
+      const { result } = await withoutImageText.processFile(testFile);
 
       expect(client.ocr.process.mock.calls[0][0]).not.toHaveProperty(
         'bboxAnnotationFormat',
@@ -248,7 +264,7 @@ describe('MistralFileRetrieverHandler', () => {
         ],
       });
 
-      const result = await handler.processFile(testFile);
+      const { result } = await handler.processFile(testFile);
 
       expect(result.pages[0].text).toContain(
         'Case 417: inspection completed on 14 March',

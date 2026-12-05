@@ -12,6 +12,22 @@ import { tierToFairUseQuotaType } from 'src/iam/quotas/domain/tier-to-quota-type
 import { ApiKeyCreditLimitGuardService } from './api-key-credit-limit-guard.service';
 import { CreditBudgetGuardService } from './credit-budget-guard.service';
 import { CreditLimitGuardService } from './credit-limit-guard.service';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
+  ApiKeyCreditLimitExceededError,
+  TeamCreditLimitExceededError,
+  UserCreditLimitExceededError,
+} from 'src/iam/credit-limits/application/credit-limits.errors';
+
+/** Whether `error` is a refusal for an exhausted credit budget or limit. */
+export function isCreditExhaustion(error: unknown): boolean {
+  return (
+    error instanceof CreditBudgetExceededError ||
+    error instanceof UserCreditLimitExceededError ||
+    error instanceof TeamCreditLimitExceededError ||
+    error instanceof ApiKeyCreditLimitExceededError
+  );
+}
 
 /**
  * Flat principal shape passed to the guard. Either `userId` or `apiKeyId`
@@ -87,9 +103,9 @@ export class InferenceAdmissionGuard {
   }
 
   /**
-   * Admits a paid call priced outside the model catalog, such as a
-   * transcription at its platform price, for whom its usage is attributed
-   * to. A call without a price or with a price of 0 costs no credits and is
+   * Admits a paid call at a per-unit price, such as a transcription at its
+   * platform price or an embedding at its model's input token cost, for
+   * whom its usage is attributed to. A call without a price or with a price of 0 costs no credits and is
    * never refused, like a free model.
    */
   async ensurePricedCallAllowed(

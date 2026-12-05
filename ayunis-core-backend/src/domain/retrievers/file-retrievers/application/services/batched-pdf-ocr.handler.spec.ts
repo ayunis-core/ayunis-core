@@ -13,6 +13,33 @@ import {
   FileRetrieverPage,
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
+import { BilledOcrCaller } from './billed-ocr-caller.service';
+import type { UUID } from 'crypto';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { PageConsumption } from 'src/domain/usage/domain/consumptions/page-consumption';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { FileRetrievalFailedError } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
+
+const ORG_ID = '00000000-0000-0000-0000-0000000000a1' as UUID;
+const UPLOADER_ID = '00000000-0000-0000-0000-0000000000b2' as UUID;
+const BILLING = {
+  organizationId: ORG_ID,
+  attribution: Attribution.user(UPLOADER_ID),
+  category: UsageCategory.DOCUMENT_PROCESSING,
+};
+
+// Unbilled calls (no `billing` option) never touch prices, budget or usage.
+const UNBILLED = new BilledOcrCaller({} as never, {} as never, {} as never);
+
+function ocrResponse(result: FileRetrieverResult, pages: number | null) {
+  return {
+    result,
+    usage: { provider: ModelProvider.MISTRAL, modelName: 'mistral-ocr', pages },
+  };
+}
 
 async function recordingPdf(): Promise<File> {
   const pdf = await PDFDocument.create();
@@ -30,6 +57,8 @@ describe('batched PDF OCR', () => {
   let requests: number;
   let failSecond: boolean;
   let dropLastPage: boolean;
+  let reportedPages: (sent: number) => number | null;
+  let billedOcr: BilledOcrCaller;
   const context = {
     read: async (key: string) => cache.get(key),
     write: async (key: string, value: string) => {
@@ -39,7 +68,7 @@ describe('batched PDF OCR', () => {
     progress: () => Promise.resolve(),
   };
 
-  function handler(processingMaxPdfPages = 1000) {
+  function handler(processingMaxPdfPages = 1000, ocrConcurrency = 4) {
     const ocr = {
       processFile: async (file: File) => {
         requests++;
@@ -51,17 +80,19 @@ describe('batched PDF OCR', () => {
               width: page.getWidth(),
             }),
         );
-        return new FileRetrieverResult(
-          dropLastPage ? pages.slice(0, -1) : pages,
+        return ocrResponse(
+          new FileRetrieverResult(dropLastPage ? pages.slice(0, -1) : pages),
+          reportedPages(pages.length),
         );
       },
     };
     const config = new ConfigService({
-      retrieval: { ocrBatchPages: 2, processingMaxPdfPages },
+      retrieval: { ocrBatchPages: 2, processingMaxPdfPages, ocrConcurrency },
     });
     return new BatchedPdfOcrHandler(
       new QpdfPdfBatcherAdapter(config),
       ocr,
+      billedOcr,
       config,
     );
   }
@@ -72,6 +103,8 @@ describe('batched PDF OCR', () => {
     requests = 0;
     failSecond = false;
     dropLastPage = false;
+    reportedPages = (sent) => sent;
+    billedOcr = UNBILLED;
   });
 
   it('redoes a batch whose saved checkpoint no longer reads', async () => {
@@ -179,6 +212,128 @@ describe('batched PDF OCR', () => {
       rmSync(directory, { recursive: true, force: true });
     }
   });
+
+  describe('billed at the platform OCR price', () => {
+    let price: number | null;
+    let admitted: number;
+    let refuseFromAdmission: number;
+    let recorded: CollectUsageCommand[];
+
+    beforeEach(() => {
+      price = 0.01;
+      admitted = 0;
+      refuseFromAdmission = Infinity;
+      recorded = [];
+      billedOcr = new BilledOcrCaller(
+        {
+          execute: async () => ({
+            transcriptionEurPerMinute: null,
+            ocrEurPerPage: price,
+          }),
+        } as never,
+        {
+          ensurePricedCallAllowed: async () => {
+            if (++admitted >= refuseFromAdmission)
+              throw new CreditBudgetExceededError();
+          },
+        } as never,
+        {
+          collectCritical: async (command: CollectUsageCommand) => {
+            recorded.push(command);
+          },
+        } as never,
+      );
+    });
+
+    const billedPages = () =>
+      recorded.map(({ consumption }) => (consumption as PageConsumption).pages);
+
+    it('records one page entry per OCR call with the pages the provider billed, for the uploader', async () => {
+      reportedPages = (sent) => sent + 1;
+
+      await handler().processFile(await recordingPdf(), {
+        context,
+        billing: BILLING,
+      });
+
+      expect(billedPages().sort((a, b) => a - b)).toEqual([2, 3, 3]);
+      for (const command of recorded) {
+        expect(command).toMatchObject({
+          organizationId: ORG_ID,
+          attribution: { userId: UPLOADER_ID },
+          category: UsageCategory.DOCUMENT_PROCESSING,
+        });
+        expect(command.consumption).toBeInstanceOf(PageConsumption);
+        expect(command.consumption).toMatchObject({
+          eurPerPage: 0.01,
+          providerModel: {
+            provider: ModelProvider.MISTRAL,
+            modelName: 'mistral-ocr',
+          },
+        });
+      }
+    });
+
+    it('records entries without a charge while no OCR price is set', async () => {
+      price = null;
+
+      await handler().processFile(await recordingPdf(), {
+        context,
+        billing: BILLING,
+      });
+
+      expect(billedPages()).toHaveLength(3);
+      expect(recorded.map(({ consumption }) => consumption.cost())).toEqual([
+        null,
+        null,
+        null,
+      ]);
+    });
+
+    it('bills a retry only for the batches it sends, not for those restored from a checkpoint', async () => {
+      const file = await recordingPdf();
+      failSecond = true;
+      await expect(
+        handler().processFile(file, { context, billing: BILLING }),
+      ).rejects.toThrow('provider timeout');
+      expect(billedPages()).toHaveLength(2);
+
+      failSecond = false;
+      recorded = [];
+      await handler().processFile(file, { context, billing: BILLING });
+
+      expect(requests).toBe(4);
+      expect(billedPages()).toEqual([2]);
+    });
+
+    it('makes no further OCR call once the budget is exhausted', async () => {
+      refuseFromAdmission = 2;
+
+      await expect(
+        handler(1000, 1).processFile(await recordingPdf(), {
+          context,
+          billing: BILLING,
+        }),
+      ).rejects.toBeInstanceOf(CreditBudgetExceededError);
+
+      expect(requests).toBe(1);
+      expect(billedPages()).toEqual([2]);
+    });
+
+    it('fails a paid call that reports no pages instead of handing out or saving its result', async () => {
+      reportedPages = () => null;
+
+      await expect(
+        handler().processFile(await recordingPdf(), {
+          context,
+          billing: BILLING,
+        }),
+      ).rejects.toBeInstanceOf(FileRetrievalFailedError);
+
+      expect(recorded).toHaveLength(0);
+      expect(cache.size).toBe(0);
+    });
+  });
 });
 
 describe('batched PDF OCR across several batches', () => {
@@ -242,15 +397,18 @@ describe('batched PDF OCR across several batches', () => {
           setTimeout(resolve, secondsFor(batch) * 1000),
         );
         if (failing.has(batch)) throw new Error('provider timeout');
-        return new FileRetrieverResult(
-          Array.from(
-            { length: PAGES_PER_BATCH },
-            (_, page) =>
-              new FileRetrieverPage(
-                `batch ${batch} page ${page + 1}`,
-                page + 1,
-              ),
+        return ocrResponse(
+          new FileRetrieverResult(
+            Array.from(
+              { length: PAGES_PER_BATCH },
+              (_, page) =>
+                new FileRetrieverPage(
+                  `batch ${batch} page ${page + 1}`,
+                  page + 1,
+                ),
+            ),
           ),
+          PAGES_PER_BATCH,
         );
       } finally {
         running--;
@@ -263,6 +421,7 @@ describe('batched PDF OCR across several batches', () => {
     return new BatchedPdfOcrHandler(
       batcher,
       ocr,
+      UNBILLED,
       new ConfigService({ retrieval: { ocrConcurrency } }),
     );
   }

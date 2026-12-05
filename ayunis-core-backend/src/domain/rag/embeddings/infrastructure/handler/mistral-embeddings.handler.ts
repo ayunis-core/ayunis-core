@@ -1,7 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { EmbeddingsHandler } from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+import {
+  EmbeddingsHandler,
+  type EmbeddingsResponse,
+} from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
 import { Mistral } from '@mistralai/mistralai';
+import type { EmbeddingResponse } from '@mistralai/mistralai/models/components';
 import { ConfigService } from '@nestjs/config';
 import { EmbeddingModel } from 'src/domain/rag/embeddings/domain/embedding-model.entity';
 import { EmbeddingsProvider } from 'src/domain/rag/embeddings/domain/embeddings-provider.enum';
@@ -35,7 +39,10 @@ export class MistralEmbeddingsHandler extends EmbeddingsHandler {
     return !!this.configService.get('embeddings.mistral.apiKey');
   }
 
-  async embed(input: string[], model: EmbeddingModel): Promise<Embedding[]> {
+  async embed(
+    input: string[],
+    model: EmbeddingModel,
+  ): Promise<EmbeddingsResponse> {
     this.logger.log({ model: model.name, inputCount: input.length }, 'embed');
     const embeddingsBatchResponse = await retryWithBackoff({
       fn: () =>
@@ -57,9 +64,20 @@ export class MistralEmbeddingsHandler extends EmbeddingsHandler {
       },
     });
 
-    // Callers pair embeddings with their inputs by position; the API only
-    // guarantees the pairing through `index`, not through response order.
-    const embeddings = embeddingsBatchResponse.data.map((data) => {
+    return {
+      embeddings: this.inInputOrder(embeddingsBatchResponse, input, model),
+      inputTokens: promptTokensOf(embeddingsBatchResponse.usage),
+    };
+  }
+
+  // Callers pair embeddings with their inputs by position; the API only
+  // guarantees the pairing through `index`, not through response order.
+  private inInputOrder(
+    response: EmbeddingResponse,
+    input: string[],
+    model: EmbeddingModel,
+  ): Embedding[] {
+    const embeddings = response.data.map((data) => {
       if (!data.embedding) {
         this.logger.error(
           { model: model.name },
@@ -86,4 +104,12 @@ export class MistralEmbeddingsHandler extends EmbeddingsHandler {
     embeddings.sort((a, b) => a.index - b.index);
     return embeddings.map(({ embedding }) => embedding);
   }
+}
+
+// Read defensively: a response without usage must count as unreported
+// usage, which billing handles, not fail on a missing property.
+function promptTokensOf(
+  usage: { promptTokens?: number } | undefined,
+): number | null {
+  return usage?.promptTokens ?? null;
 }
