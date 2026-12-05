@@ -24,7 +24,8 @@ import {
 import {
   RecordingModelCaller,
   replyTextOf,
-  type SummaryBilling,
+  summaryBillingOf,
+  type SummaryAttribution,
 } from 'src/domain/recordings/application/services/recording-model-caller.service';
 import { RecordingSpeakerSuggester } from 'src/domain/recordings/application/services/recording-speaker-suggester.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
@@ -64,18 +65,18 @@ export class RecordingSummaryWriter {
   async write(
     recording: Recording,
     audioSourceId: UUID,
-    attribution: SummaryBilling['attribution'],
+    attribution: SummaryAttribution,
   ): Promise<WrittenRecordingSummary> {
     const { model } = await this.resolveModel.execute();
     const turns = await this.transcriptTurns(recording, audioSourceId);
     const lines = turns.map(formatTurn);
-    const billed: SummaryBilling = { orgId: recording.orgId, attribution };
+    const billing = summaryBillingOf(recording.orgId, attribution);
     const recordingName = recording.namePending ? null : recording.name;
     const transcriptInput = recordingSummaryInput(recordingName, lines);
     this.ensureFits(model, transcriptInput);
     const suggested = await this.suggester.suggest(
       model,
-      billed,
+      billing,
       transcriptInput,
       recordingSpeakers(turns, new Map()),
     );
@@ -88,7 +89,7 @@ export class RecordingSummaryWriter {
     const transcriptTokens = this.inputTokens(input);
     const response = await this.modelCaller.call(
       model,
-      billed,
+      billing,
       RECORDING_SUMMARY_INSTRUCTIONS,
       input,
     );

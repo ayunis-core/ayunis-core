@@ -74,7 +74,7 @@ describe('registered PDF processing pipeline', () => {
       .overrideModule(PlatformConfigModule)
       .useModule(UnusedBillingModule)
       .overrideProvider(BilledOcrCaller)
-      .useValue(new BilledOcrCaller({} as never, {} as never, {} as never))
+      .useValue(new BilledOcrCaller({} as never, {} as never))
       .overrideProvider(retrievalConfig.KEY)
       .useValue({
         mistral: { apiKey: 'test-only' },

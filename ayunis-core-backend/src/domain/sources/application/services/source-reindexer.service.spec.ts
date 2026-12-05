@@ -20,6 +20,7 @@ import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-con
 import { OrganizationAttribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { ProcessingEmbeddingBilling } from './processing-embedding-billing.service';
 import type { SourceReindexScheduler } from './source-reindex-scheduler.service';
 import { SourceReindexer } from './source-reindexer.service';
@@ -68,13 +69,15 @@ describe('SourceReindexer', () => {
       ),
     };
     const embeddingBilling = new ProcessingEmbeddingBilling(
-      {
-        ensurePricedCallAllowed: () =>
-          credits.exhausted
-            ? Promise.reject(new CreditBudgetExceededError())
-            : Promise.resolve(),
-      } as never,
-      collectUsage as never,
+      new PaidCallBilling(
+        {
+          ensureCreditsAvailable: () =>
+            credits.exhausted
+              ? Promise.reject(new CreditBudgetExceededError())
+              : Promise.resolve(),
+        } as never,
+        collectUsage as never,
+      ),
     );
     const reindexer = new SourceReindexer(
       repository,

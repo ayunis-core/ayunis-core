@@ -17,7 +17,6 @@ import { PiscinaMsgParserAdapter } from './infrastructure/adapters/piscina-msg-p
 import retrievalConfig from 'src/config/retrieval.config';
 import { gotenbergConfig } from 'src/config/gotenberg.config';
 import { TranscriptionsModule } from 'src/domain/transcriptions/transcriptions.module';
-import { UsageModule } from 'src/domain/usage/usage.module';
 import { PlatformConfigModule } from 'src/iam/platform-config/platform-config.module';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { BilledOcrCaller } from './application/services/billed-ocr-caller.service';
@@ -29,7 +28,6 @@ import { BilledOcrCaller } from './application/services/billed-ocr-caller.servic
     TranscriptionsModule,
     PlatformConfigModule,
     QuotasModule,
-    UsageModule,
   ],
   providers: [
     FileRetrieverRegistry,

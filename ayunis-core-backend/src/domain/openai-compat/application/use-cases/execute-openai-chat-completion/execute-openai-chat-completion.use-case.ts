@@ -9,17 +9,19 @@ import {
 } from 'src/domain/models/application/models.errors';
 import { StreamInferenceUseCase } from 'src/domain/models/application/use-cases/stream-inference/stream-inference.use-case';
 import { StreamInferenceInput } from 'src/domain/models/application/use-cases/stream-inference/stream-inference.input';
-import type { InferenceCallTerminalHandler } from 'src/domain/models/application/models/inference-call-terminal';
+import type {
+  InferenceCallTerminal,
+  InferenceCallTerminalHandler,
+} from 'src/domain/models/application/models/inference-call-terminal';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { GetPermittedLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.use-case';
 import { GetPermittedLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.query';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
-import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
 import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/mappers/openai-request.mapper';
 import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/mappers/openai-response.mapper';
 import {
@@ -45,7 +47,7 @@ import { ProviderErrorReason } from 'src/common/errors/extract-provider-error-di
 
 /**
  * Sole orchestrator on the OpenAI-compat path. Wraps `Get/StreamInference`
- * and is the only caller of `InferenceAdmissionGuard` on this surface.
+ * and is the only caller of `InferenceAdmissionGuard` and `PaidCallBilling` on this surface.
  * The controller stays purely DTO↔command + SSE framing + HTTP filter.
  *
  * Each request makes exactly one provider call: the monetary gate runs once
@@ -61,7 +63,7 @@ export class ExecuteOpenAIChatCompletionUseCase {
     private readonly getInferenceUseCase: GetInferenceUseCase,
     private readonly streamInferenceUseCase: StreamInferenceUseCase,
     private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
-    private readonly collectUsageAsyncService: CollectUsageAsyncService,
+    private readonly paidCalls: PaidCallBilling,
     private readonly fileContentService: OpenAIFileContentService,
     private readonly requestMapper: OpenAIRequestMapper,
     private readonly responseMapper: OpenAIResponseMapper,
@@ -91,9 +93,9 @@ export class ExecuteOpenAIChatCompletionUseCase {
       acceptTokenLimitCompletion: true,
       onCallTerminal: this.accountCall(model, command.principal),
     });
-    await this.inferenceAdmissionGuard.ensureModelCallAllowed(
-      command.principal,
-      model,
+    await this.paidCalls.admit(
+      apiBilling(command.principal),
+      TokenPricing.of(model),
     );
     const response = await this.executeNonStreamingInference(inferenceCommand);
 
@@ -131,9 +133,9 @@ export class ExecuteOpenAIChatCompletionUseCase {
       this.requestMapper.toInferenceMessages(request);
 
     const completionId = this.completionId();
-    await this.inferenceAdmissionGuard.ensureModelCallAllowed(
-      command.principal,
-      model,
+    await this.paidCalls.admit(
+      apiBilling(command.principal),
+      TokenPricing.of(model),
     );
 
     const source$ = this.streamInferenceUseCase.execute(
@@ -175,32 +177,18 @@ export class ExecuteOpenAIChatCompletionUseCase {
   ): InferenceCallTerminalHandler {
     return async ({ outcome, usage }) => {
       const requestId = this.requestMapper.newRequestId();
-      if (!usage) {
-        if (model.consumesCredits) {
-          this.logger.error(
-            {
-              requestId,
-              outcome,
-              modelId: model.id,
-              modelName: model.name,
-              provider: model.provider,
-              reason: 'usage_missing',
-            },
-            'Paid provider call terminated without usage data',
-          );
-          throw new OpenAIUsageAccountingFailedError({
-            requestId,
-            outcome,
-            reason: 'usage_missing',
-          });
-        }
-        return;
-      }
       try {
-        await this.collectUsageAsyncService.collectCritical(
-          apiUsage(principal, model, usage, requestId),
+        await this.paidCalls.record(
+          apiBilling(principal),
+          TokenPricing.of(model),
+          usage ?? null,
+          {
+            requestId,
+            missingUsage: () => this.usageMissing(model, requestId, outcome),
+          },
         );
       } catch (error) {
+        if (error instanceof OpenAIUsageAccountingFailedError) throw error;
         this.logger.error(
           { requestId, outcome, errorName: (error as Error).name },
           'Critical usage write failed after a completed provider call',
@@ -212,6 +200,29 @@ export class ExecuteOpenAIChatCompletionUseCase {
         });
       }
     };
+  }
+
+  private usageMissing(
+    model: LanguageModel,
+    requestId: UUID,
+    outcome: InferenceCallTerminal['outcome'],
+  ): OpenAIUsageAccountingFailedError {
+    this.logger.error(
+      {
+        requestId,
+        outcome,
+        modelId: model.id,
+        modelName: model.name,
+        provider: model.provider,
+        reason: 'usage_missing',
+      },
+      'Paid provider call terminated without usage data',
+    );
+    return new OpenAIUsageAccountingFailedError({
+      requestId,
+      outcome,
+      reason: 'usage_missing',
+    });
   }
 
   private async prepare(
@@ -303,29 +314,10 @@ function filterNonNull<T>() {
 
 // Everything the OpenAI-compatible endpoint consumes, including the OCR of
 // inline files, is billed as `api` to the calling key.
-function apiBilling(principal: ChatCompletionPrincipal): UsageBilling {
+function apiBilling(principal: ChatCompletionPrincipal): Billing {
   return {
     organizationId: principal.orgId,
     attribution: Attribution.apiKey(principal.apiKeyId),
     category: UsageCategory.API,
   };
-}
-
-function apiUsage(
-  principal: ChatCompletionPrincipal,
-  model: LanguageModel,
-  usage: { inputTokens: number; outputTokens: number },
-  requestId: UUID,
-): CollectUsageCommand {
-  return new CollectUsageCommand({
-    organizationId: principal.orgId,
-    attribution: Attribution.apiKey(principal.apiKeyId),
-    category: UsageCategory.API,
-    consumption: tokenConsumptionOf(
-      model,
-      usage.inputTokens,
-      usage.outputTokens,
-    ),
-    requestId,
-  });
 }
