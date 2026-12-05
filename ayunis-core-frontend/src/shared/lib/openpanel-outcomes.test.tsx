@@ -21,12 +21,29 @@ const anonymousWorkspaceThread = {
   knowledgeBases: [{ id: 'kb-1', name: 'Satzungen' }],
   sources: [],
   mcpIntegrations: [],
+  messages: [
+    {
+      id: 'assistant-1',
+      role: 'assistant',
+      content: [{ type: 'tool_use', id: 'doc', name: 'create_document' }],
+    },
+    {
+      id: 'tool-1',
+      role: 'tool',
+      content: [{ type: 'tool_result', toolId: 'doc', result: 'Created' }],
+    },
+  ],
 } as unknown as GetThreadResponseDto;
+
+const surfaceTools = new Map([['create_document', { createsArtifact: true }]]);
 
 function renderInChat(queryClient: QueryClient) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <ProductiveOutcomeProvider threadId="thread-1">
+      <ProductiveOutcomeProvider
+        threadId="thread-1"
+        surfaceTools={surfaceTools}
+      >
         {children}
       </ProductiveOutcomeProvider>
     </QueryClientProvider>
@@ -39,7 +56,7 @@ describe('productive outcome tracking', () => {
     client.track.mockReset().mockResolvedValue(undefined);
   });
 
-  it('sends an outcome in an anonymous workspace chat with a knowledge base with that context', () => {
+  it("sends an outcome in an anonymous workspace chat with a knowledge base with that context and the thread's tool use, classified by the page's tools", () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(
       getThreadsControllerFindOneQueryKey('thread-1'),
@@ -47,7 +64,11 @@ describe('productive outcome tracking', () => {
     );
     const { result } = renderInChat(queryClient);
 
-    result.current({ outcome_type: 'answer_copied', output_type: 'answer' });
+    result.current({
+      outcome_type: 'answer_copied',
+      output_type: 'answer',
+      method: 'button',
+    });
 
     expect(client.track.mock.calls).toEqual([
       [
@@ -60,14 +81,26 @@ describe('productive outcome tracking', () => {
           has_integration: false,
           mode: 'max',
           origin: 'chat',
+          knowledge_base_uses: 0,
+          source_uses: 0,
+          recording_uses: 0,
+          oparl_uses: 0,
+          internet_search_uses: 0,
+          integration_uses: 0,
+          skill_uses: 0,
+          artifact_uses: 1,
+          code_execution_uses: 0,
+          memory_uses: 0,
+          chat_history_uses: 0,
           outcome_type: 'answer_copied',
           output_type: 'answer',
+          method: 'button',
         },
       ],
     ]);
   });
 
-  it('omits the interaction context while the thread is not loaded', () => {
+  it('omits the interaction context and tool use counts while the thread is not loaded', () => {
     const { result } = renderInChat(new QueryClient());
 
     result.current({ outcome_type: 'code_copied', output_type: 'code' });
@@ -83,7 +116,11 @@ describe('productive outcome tracking', () => {
   it('sends nothing for an outcome outside a chat', () => {
     const { result } = renderHook(() => useTrackProductiveOutcome());
 
-    result.current({ outcome_type: 'answer_copied', output_type: 'answer' });
+    result.current({
+      outcome_type: 'answer_copied',
+      output_type: 'answer',
+      method: 'selection',
+    });
 
     expect(client.track).not.toHaveBeenCalled();
   });

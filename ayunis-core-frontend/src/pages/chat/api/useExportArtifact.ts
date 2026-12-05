@@ -4,6 +4,7 @@ import {
   trackProductiveOutcome,
   type ProductiveOutcome,
 } from '@/shared/lib/openpanel-outcomes';
+import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations';
 import { saveBlobAs } from '@/shared/lib/save-blob-as';
 import { showError } from '@/shared/lib/toast';
 import { useQueryClient } from '@tanstack/react-query';
@@ -34,7 +35,11 @@ export function useExportArtifact({
           versionNumber,
         });
         saveBlobAs(data, `${title}.${format}`);
-        trackProductiveOutcome(queryClient, threadId, exportOutcome(format));
+        trackProductiveOutcome(
+          queryClient,
+          { threadId, surfaceTools: chatToolCards },
+          exportOutcome(format),
+        );
       } catch {
         showError(t('export.errorFormat', { format: format.toUpperCase() }));
       } finally {

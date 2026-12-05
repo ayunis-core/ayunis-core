@@ -45,7 +45,9 @@ The manifest and `/outlook/taskpane.html` URLs stay stable for installed copies.
   observer, which counts the Outlook tools as neither integrations nor
   artifacts. A draft card sends `productive_outcome` once Outlook opened the
   reply (`email_reply_opened` with `recipients`) or filled the open reply
-  (`email_inserted`), with the chat's interaction context.
+  (`email_inserted`), and a copied answer sends `answer_copied` with its
+  `method` (`button` or `selection`), each with the chat's interaction
+  context and the tool use counts of the whole thread.
 
 The backend surface registry governs framing and API scopes.
 `pnpm run build:surfaces` bundles web and Outlook separately for one backend

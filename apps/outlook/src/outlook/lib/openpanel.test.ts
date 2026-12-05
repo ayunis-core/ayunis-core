@@ -5,7 +5,11 @@ import type { RunRequestObserver } from '@ayunis/chat/runs';
 
 type RunEvent = Parameters<NonNullable<RunRequestObserver['onEvent']>>[0];
 type RunOutcome = Parameters<NonNullable<RunRequestObserver['onComplete']>>[0];
-import { observeRunFunnel, trackPaneOpened } from './openpanel';
+import {
+  observeRunFunnel,
+  trackMessageCopied,
+  trackPaneOpened,
+} from './openpanel';
 
 vi.hoisted(() => {
   Object.assign(window, {
@@ -130,6 +134,43 @@ describe(observeRunFunnel.name, () => {
       surface: 'outlook',
       used_integration: false,
       created_artifact: false,
+    });
+  });
+});
+
+describe(trackMessageCopied.name, () => {
+  it('reports a copied answer with the tool use of the whole thread, the Outlook draft tools not as integrations', async () => {
+    const answered = {
+      ...thread,
+      messages: [
+        message('user-1', 'user', [{ type: 'text', text: 'Antworte' }]),
+        message('assistant-1', 'assistant', [
+          { type: 'tool_use', id: 'read', name: 'outlook__read_email' },
+          { type: 'tool_use', id: 'draft', name: 'outlook__draft_email' },
+          { type: 'tool_use', id: 'kb', name: 'knowledge_query' },
+        ]),
+        message('tool-1', 'tool', [
+          { type: 'tool_result', toolId: 'read', result: 'Mail' },
+          { type: 'tool_result', toolId: 'draft', result: 'Shown' },
+          { type: 'tool_result', toolId: 'kb', result: 'Satzung' },
+        ]),
+      ].map(({ message }) => message),
+    } as unknown as GetThreadResponseDto;
+
+    trackMessageCopied(answered, 'user', 'button');
+    trackMessageCopied(answered, 'assistant', 'selection');
+
+    const outcomes = (await sent()).filter(
+      ({ name }) => name === 'productive_outcome',
+    );
+    expect(outcomes).toHaveLength(1);
+    expect(outcomes[0]?.properties).toMatchObject({
+      surface: 'outlook',
+      outcome_type: 'answer_copied',
+      method: 'selection',
+      knowledge_base_uses: 1,
+      integration_uses: 0,
+      artifact_uses: 0,
     });
   });
 });

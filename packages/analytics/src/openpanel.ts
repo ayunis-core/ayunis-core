@@ -1,6 +1,8 @@
 export {
+  chatOutcomeContext,
   chatStartedProperties,
   threadInteractionContext,
+  type ChatOutcomeContext,
   type ChatProductiveOutcome,
   type InteractionContext,
   type InteractionContextThread,
@@ -25,5 +27,6 @@ export {
   setOpenPanelOnboardingStage,
   type OpenPanelUser,
 } from './identity';
+export { type ContextUseCounts } from './context-use';
 export { createRunFunnelTracker, type RunFunnelOptions } from './run-funnel';
 export { type SurfaceTools } from './tool-usage';
