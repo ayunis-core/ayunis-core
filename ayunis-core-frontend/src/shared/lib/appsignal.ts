@@ -70,6 +70,16 @@ export function isBrowserExtensionError(span: Span): boolean {
 export const dropBrowserExtensionErrors: Override = (span) =>
   isBrowserExtensionError(span) ? false : span;
 
+/**
+ * Browsers failing the runtime check in index.html are unsupported: they get
+ * the outdated-browser banner (AYC-1597), and their errors stem from the
+ * missing APIs, e.g. Tiptap calling `Array.prototype.findLast` (AYC-2314).
+ */
+export const dropUnsupportedBrowserErrors: Override = (span) =>
+  document.documentElement.hasAttribute('data-unsupported-browser')
+    ? false
+    : span;
+
 let contextTags: Record<string, string> = {};
 
 /** Ids only — no names, emails or chat content (same policy as the backend). */
@@ -109,6 +119,7 @@ export function initAppsignal() {
     });
     appsignal.addDecorator(applyContextTags);
     appsignal.addOverride(dropBrowserExtensionErrors);
+    appsignal.addOverride(dropUnsupportedBrowserErrors);
     // Captures uncaught errors and unhandled promise rejections
     installWindowErrorReporting(appsignal);
   }
