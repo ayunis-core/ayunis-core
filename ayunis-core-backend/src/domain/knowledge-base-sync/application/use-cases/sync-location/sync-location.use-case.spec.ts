@@ -4,6 +4,8 @@ import { createSyncHarness } from 'src/domain/knowledge-base-sync/application/te
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
+import { withChanges } from 'src/domain/knowledge-base-sync/application/testing/in-memory-synced-locations.fixtures';
 import { SyncLocationOutcome } from './sync-location.result';
 
 type Harness = ReturnType<typeof createSyncHarness>;
@@ -430,6 +432,38 @@ describe('SyncLocationUseCase', () => {
     });
     expect(harness.system.listings).toBe(listings);
     expect(harness.knowledgeBase.documents.size).toBe(0);
+  });
+
+  it("starts no sync while the organization's credits are used up, pausing the location for credits without marking it syncing, and syncs once they are available", async () => {
+    const harness = createSyncHarness();
+    harness.system.add('Hundesteuer.pdf');
+    harness.credits.exhausted = true;
+    const before = Date.now();
+
+    const result = await harness.sync();
+
+    expect(result.outcome).toBe(SyncLocationOutcome.PAUSED);
+    const retryAt = (result as { retryAt: Date }).retryAt;
+    expect(retryAt.getTime()).toBeGreaterThanOrEqual(before + 15 * 60_000);
+    expect(harness.system.listings).toBe(0);
+    expect(harness.jobs).toEqual([]);
+    expect(harness.repository.locations.get(harness.location.id)).toMatchObject(
+      {
+        pausedUntil: retryAt,
+        pauseReason: SyncedLocationPauseReason.CREDITS,
+        syncingSince: null,
+        state: SyncedLocationState.ACTIVE,
+      },
+    );
+
+    harness.credits.exhausted = false;
+    const location = harness.repository.locations.get(harness.location.id)!;
+    harness.repository.locations.set(
+      location.id,
+      withChanges(location, { pausedUntil: new Date(0) }),
+    );
+
+    expect(await synced(harness)).toMatchObject({ added: 1 });
   });
 
   it('never lists again at once when the connector asks to retry immediately', async () => {

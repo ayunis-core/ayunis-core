@@ -1,4 +1,5 @@
 import {
+  SyncedLocationPauseReason,
   SyncedLocationProvider,
   SyncedLocationState,
   type SyncedLocationResponseDto,
@@ -7,7 +8,7 @@ import {
 export type SyncedLocationStatus =
   | { kind: 'no_longer_accessible' }
   | { kind: 'last_sync_failed'; lastSucceededAt: string | null }
-  | { kind: 'paused'; until: string }
+  | { kind: 'paused'; until: string; reason: SyncedLocationPauseReason }
   | { kind: 'syncing' }
   | { kind: 'waiting' }
   | { kind: 'synced'; at: string };
@@ -22,7 +23,11 @@ export function syncedLocationStatus(
   if (unreachable && location.provider !== SyncedLocationProvider.web)
     return { kind: 'no_longer_accessible' };
   if (location.pausedUntil)
-    return { kind: 'paused', until: location.pausedUntil };
+    return {
+      kind: 'paused',
+      until: location.pausedUntil,
+      reason: location.pauseReason ?? SyncedLocationPauseReason.provider,
+    };
   if (location.syncingSince) return { kind: 'syncing' };
   if (unreachable)
     return { kind: 'last_sync_failed', lastSucceededAt: location.lastSyncedAt };

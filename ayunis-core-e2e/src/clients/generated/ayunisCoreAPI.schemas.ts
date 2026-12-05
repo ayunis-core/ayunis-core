@@ -5590,6 +5590,17 @@ export interface SkippedSyncedFileResponseDto {
   reason: SyncedFileSkipReason;
 }
 
+/**
+ * While syncing is paused: whether a provider was unavailable or the organization's credits are used up
+ */
+export type SyncedLocationPauseReason = typeof SyncedLocationPauseReason[keyof typeof SyncedLocationPauseReason];
+
+
+export const SyncedLocationPauseReason = {
+  provider: 'provider',
+  credits: 'credits',
+} as const;
+
 export interface SyncedLocationResponseDto {
   id: string;
   /** Where the files come from */
@@ -5610,10 +5621,12 @@ export interface SyncedLocationResponseDto {
      */
   syncingSince: string | null;
   /**
-     * While syncing is paused after the provider was unavailable: the next attempt
+     * While syncing is paused after the provider was unavailable or while the organization's credits are used up: the next attempt
      * @nullable
      */
   pausedUntil: string | null;
+  /** While syncing is paused: whether a provider was unavailable or the organization's credits are used up */
+  pauseReason: SyncedLocationPauseReason | null;
   /** When the next scheduled sync is due */
   nextSyncAt: string;
   /** Files synced as documents */

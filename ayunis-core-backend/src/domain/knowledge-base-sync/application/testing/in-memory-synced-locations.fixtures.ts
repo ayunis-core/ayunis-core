@@ -8,6 +8,7 @@ import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/c
 import type { NextSyncs } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
+import type { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { WebSyncedLocation } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
 
 /** The locations and files of the sync engine, without a database. */
@@ -107,11 +108,16 @@ export class InMemorySyncedLocationsRepository extends SyncedLocationsRepository
     return Promise.resolve();
   }
 
-  pause(id: UUID, until: Date): Promise<void> {
+  pause(
+    id: UUID,
+    until: Date,
+    reason: SyncedLocationPauseReason,
+  ): Promise<Date> {
     const pausedUntil = this.locations.get(id)?.pausedUntil;
-    if (!pausedUntil || pausedUntil < until)
-      this.update(id, { pausedUntil: until });
-    return Promise.resolve();
+    if (pausedUntil && pausedUntil >= until)
+      return Promise.resolve(pausedUntil);
+    this.update(id, { pausedUntil: until, pauseReason: reason });
+    return Promise.resolve(until);
   }
 
   claimDue(

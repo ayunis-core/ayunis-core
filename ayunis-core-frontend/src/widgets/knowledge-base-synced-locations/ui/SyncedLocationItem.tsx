@@ -31,6 +31,7 @@ import {
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
 import {
+  SyncedLocationPauseReason,
   SyncedLocationProvider,
   type SyncedLocationResponseDto,
 } from '@ayunis/api-client/schemas';
@@ -91,6 +92,7 @@ export function SyncedLocationItem({
         data-testid={`synced-location-${location.id}`}
         data-provider={location.provider}
         data-sync-state={syncedLocationStatus(location).kind}
+        data-pause-reason={location.pausedUntil ? location.pauseReason : null}
       >
         <ItemMedia variant="icon">
           <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -215,9 +217,12 @@ function SyncStatus({
     case 'paused':
       return (
         <p className="text-warning">
-          {t('detail.syncedLocations.status.paused', {
-            time: formatRelativeDate(status.until, i18n.language),
-          })}
+          {t(
+            status.reason === SyncedLocationPauseReason.credits
+              ? 'detail.syncedLocations.status.pausedForCredits'
+              : 'detail.syncedLocations.status.paused',
+            { time: formatRelativeDate(status.until, i18n.language) },
+          )}
         </p>
       );
     case 'syncing':

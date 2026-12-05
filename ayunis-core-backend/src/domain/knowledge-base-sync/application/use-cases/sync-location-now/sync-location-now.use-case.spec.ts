@@ -2,6 +2,7 @@ import { randomUUID, type UUID } from 'crypto';
 import {
   aUserContext,
   createMockContextService,
+  TEST_USER_ID,
 } from 'src/common/context/testing/context.fixtures';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import {
@@ -15,13 +16,17 @@ import {
   KNOWLEDGE_BASE_ID,
   ORG_ID,
 } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { SyncLocationNowUseCase } from './sync-location-now.use-case';
 
 describe('SyncLocationNowUseCase', () => {
   const harness = createSyncHarness();
   let queued: SyncRunRequest[] = [];
+  let admitted: unknown[] = [];
   beforeEach(() => {
     queued = [];
+    admitted = [];
   });
 
   function syncNow(
@@ -30,6 +35,7 @@ describe('SyncLocationNowUseCase', () => {
       knowledgeBaseId?: UUID;
       writable?: boolean;
       connectorsEnabled?: boolean;
+      creditDenial?: Error;
     } = {},
   ) {
     return new SyncLocationNowUseCase(
@@ -50,6 +56,14 @@ describe('SyncLocationNowUseCase', () => {
         aUserContext({ orgId: options.orgId ?? ORG_ID }),
       ),
       enabledProviders(options.connectorsEnabled ?? true),
+      {
+        ensureCreditsAvailable: (principal: unknown) => {
+          admitted.push(principal);
+          return options.creditDenial
+            ? Promise.reject(options.creditDenial)
+            : Promise.resolve();
+        },
+      } as never,
     ).execute({
       knowledgeBaseId: options.knowledgeBaseId ?? KNOWLEDGE_BASE_ID,
       locationId: harness.location.id,
@@ -62,6 +76,29 @@ describe('SyncLocationNowUseCase', () => {
     expect(queued).toEqual([
       { orgId: ORG_ID, locationId: harness.location.id },
     ]);
+    expect(admitted).toEqual([{ orgId: ORG_ID, userId: TEST_USER_ID }]);
+  });
+
+  it.each([
+    [
+      "the organization's credits are used up",
+      new CreditBudgetExceededError({
+        orgId: ORG_ID,
+        creditsUsed: 1000,
+        monthlyCredits: 1000,
+      }),
+    ],
+    [
+      "the user's credit limit is reached",
+      new UserCreditLimitExceededError({
+        userId: TEST_USER_ID,
+        creditsUsed: 50,
+        limit: 50,
+      }),
+    ],
+  ])('is refused while %s, queueing nothing', async (_case, refusal) => {
+    await expect(syncNow({ creditDenial: refusal })).rejects.toBe(refusal);
+    expect(queued).toEqual([]);
   });
 
   it('queues nothing for a user who may only read the knowledge base', async () => {
