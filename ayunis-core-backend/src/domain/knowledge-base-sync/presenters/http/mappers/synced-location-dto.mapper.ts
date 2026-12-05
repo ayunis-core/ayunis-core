@@ -32,6 +32,7 @@ export function toSyncedLocationDto(
     lastSyncedAt: location.lastSyncedAt,
     syncingSince: location.syncingSince,
     pausedUntil: location.pausedAt(now),
+    pauseReason: location.pausedAt(now) ? location.pauseReason : null,
     nextSyncAt: location.nextSyncAt,
     documentCount: files.documents,
     failedCount: files.failed,

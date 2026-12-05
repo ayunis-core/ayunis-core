@@ -17,10 +17,12 @@ import {
 } from 'src/domain/knowledge-base-sync/application/services/sync-plan-applier.service';
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import { SyncSources } from 'src/domain/knowledge-base-sync/application/services/sync-sources.service';
+import { SyncedLocationCreditPause } from 'src/domain/knowledge-base-sync/application/services/synced-location-credit-pause.service';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
 import { throttlePauseEnd } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { CheckSourceFileAcceptanceQuery } from 'src/domain/sources/application/use-cases/check-source-file-acceptance/check-source-file-acceptance.query';
 import { CheckSourceFileAcceptanceUseCase } from 'src/domain/sources/application/use-cases/check-source-file-acceptance/check-source-file-acceptance.use-case';
 import { SourceFileRejection } from 'src/domain/sources/application/models/source-file-rejection';
@@ -35,7 +37,9 @@ import {
  * The listing of a location's sync: its source's changes since the cursor
  * are reconciled with the location's files and documents, and the location
  * is marked as syncing. Runs without a user, in a run of the sync queue that
- * then feeds the files to processing (`NextSyncedFileBatchUseCase`).
+ * then feeds the files to processing (`NextSyncedFileBatchUseCase`). Lists
+ * nothing while the location is paused, also for the organization's used-up
+ * credits.
  */
 @Injectable()
 export class SyncLocationUseCase {
@@ -47,6 +51,7 @@ export class SyncLocationUseCase {
     private readonly checkAcceptance: CheckSourceFileAcceptanceUseCase,
     private readonly applier: SyncPlanApplier,
     private readonly providers: EnabledSyncProviders,
+    private readonly creditPause: SyncedLocationCreditPause,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseSyncError)
@@ -57,7 +62,10 @@ export class SyncLocationUseCase {
     if (!this.providers.includes(location.provider))
       return { outcome: SyncLocationOutcome.DISABLED };
     const now = new Date();
-    const pausedUntil = location.pausedAt(now);
+    // While the organization's credits are used up, a sync does not start.
+    const pausedUntil =
+      location.pausedAt(now) ??
+      (await this.creditPause.pauseIfExhausted(location));
     if (pausedUntil)
       return { outcome: SyncLocationOutcome.PAUSED, retryAt: pausedUntil };
     await this.repository.recordSyncStarted(location.id, now);
@@ -71,8 +79,11 @@ export class SyncLocationUseCase {
         );
         return { outcome: SyncLocationOutcome.ACCESS_LOST };
       case SyncSourceOutcome.THROTTLED: {
-        const retryAt = throttlePauseEnd(changes.retryAt, new Date());
-        await this.repository.pause(location.id, retryAt);
+        const retryAt = await this.repository.pause(
+          location.id,
+          throttlePauseEnd(changes.retryAt, new Date()),
+          SyncedLocationPauseReason.PROVIDER,
+        );
         return { outcome: SyncLocationOutcome.THROTTLED, retryAt };
       }
       case SyncSourceOutcome.CHANGES:

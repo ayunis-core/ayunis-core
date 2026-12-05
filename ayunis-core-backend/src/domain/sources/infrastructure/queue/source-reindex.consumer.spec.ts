@@ -7,6 +7,7 @@ import type { SourceReindexScheduler } from 'src/domain/sources/application/serv
 import type { SourceReindexer } from 'src/domain/sources/application/services/source-reindexer.service';
 import { createMockSourceReindexRepository } from 'src/domain/sources/application/testing/source.fixtures';
 import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { SourceReindexConsumer } from './source-reindex.consumer';
 
 const SOURCE_ID = '11111111-1111-1111-1111-111111111111' as UUID;
@@ -55,6 +56,17 @@ describe('SourceReindexConsumer', () => {
       name: 'JobRetryScheduledError',
     });
     expect(repository.failReindex).not.toHaveBeenCalled();
+  });
+
+  it('leaves a source REINDEXING for the sweep instead of failing it while the organization credits are used up, on any attempt', async () => {
+    const { repository, reindexer, helper, consumer, job } = setup(2);
+    reindexer.reindex.mockRejectedValue(new CreditBudgetExceededError());
+
+    await expect(consumer.process(job)).resolves.toBeUndefined();
+
+    expect(reindexer.reindex).toHaveBeenCalledTimes(1);
+    expect(repository.failReindex).not.toHaveBeenCalled();
+    expect(helper.cleanupIndex).not.toHaveBeenCalled();
   });
 
   it('fails the source with its error code after the last attempt, keeping its text', async () => {

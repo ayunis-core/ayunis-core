@@ -12,13 +12,15 @@ import {
 import { SyncRunsPort } from 'src/domain/knowledge-base-sync/application/ports/sync-runs.port';
 import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository';
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
+import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { SyncLocationNowCommand } from './sync-location-now.command';
 
 /**
  * "Sync now": queues a sync of a location of a knowledge base the user may
  * change, ahead of the files waiting on the sync queue. Nothing more while
  * the location's sync is queued or running; a paused one waits for its
- * pause to end.
+ * pause to end. Refused while the organization's credits or the user's
+ * credit limit are used up.
  */
 @Injectable()
 export class SyncLocationNowUseCase {
@@ -30,11 +32,12 @@ export class SyncLocationNowUseCase {
     private readonly runs: SyncRunsPort,
     private readonly contextService: ContextService,
     private readonly providers: EnabledSyncProviders,
+    private readonly admission: InferenceAdmissionGuard,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseSyncError)
   async execute(command: SyncLocationNowCommand): Promise<void> {
-    const { orgId } = getRequiredUserContext(this.contextService);
+    const { orgId, userId } = getRequiredUserContext(this.contextService);
     this.logger.log({ locationId: command.locationId }, 'execute');
     const location = await this.repository.findById(command.locationId);
     if (
@@ -47,6 +50,7 @@ export class SyncLocationNowUseCase {
     await this.writeAccess.execute(
       new AssertKnowledgeBaseWriteAccessQuery(location.knowledgeBaseId),
     );
+    await this.admission.ensureCreditsAvailable({ orgId, userId });
     await this.runs.enqueue([{ orgId, locationId: location.id }]);
   }
 }

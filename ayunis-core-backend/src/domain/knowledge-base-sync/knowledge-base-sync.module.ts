@@ -7,6 +7,7 @@ import { UrlRetrieverModule } from 'src/domain/retrievers/url-retrievers/url-ret
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { StorageModule } from 'src/domain/storage/storage.module';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
+import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { SyncReconciler } from './application/services/sync-reconciler.service';
 import { SyncPlanApplier } from './application/services/sync-plan-applier.service';
 import { SyncedLocationLocks } from './application/services/synced-location-locks.service';
@@ -16,6 +17,7 @@ import { WebSyncSource } from './application/services/web-sync-source.service';
 import { SyncSources } from './application/services/sync-sources.service';
 import { SyncedLocationRegistrar } from './application/services/synced-location-registrar.service';
 import { EnabledSyncProviders } from './application/services/enabled-sync-providers.service';
+import { SyncedLocationCreditPause } from './application/services/synced-location-credit-pause.service';
 import { FailedSourcesDeletedListener } from './application/listeners/failed-sources-deleted.listener';
 import { StartSyncedFileProcessingUseCase } from './application/use-cases/start-synced-file-processing/start-synced-file-processing.use-case';
 import { CompleteSyncedFileProcessingUseCase } from './application/use-cases/complete-synced-file-processing/complete-synced-file-processing.use-case';
@@ -45,6 +47,7 @@ import { KnowledgeBaseSyncQueueModule } from './infrastructure/queue/knowledge-b
     SourcesModule,
     StorageModule,
     OrgsModule,
+    QuotasModule,
     ContextModule,
   ],
   controllers: [KnowledgeBaseSyncedLocationsController],
@@ -58,6 +61,7 @@ import { KnowledgeBaseSyncQueueModule } from './infrastructure/queue/knowledge-b
     SyncSources,
     SyncedLocationRegistrar,
     EnabledSyncProviders,
+    SyncedLocationCreditPause,
     FailedSourcesDeletedListener,
     AddSyncedLocationUseCase,
     AddWebSyncedLocationUseCase,

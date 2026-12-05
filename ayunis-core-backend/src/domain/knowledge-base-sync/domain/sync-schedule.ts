@@ -20,6 +20,13 @@ const MAX_OUTAGE_PAUSE_MS = 60 * 60 * 1000;
  * its location no longer than that.
  */
 const MAX_OUTAGE_PAUSES = 6;
+/**
+ * How often a location whose organization's credits are used up looks again
+ * whether credits are available, by a new budget period or a raised budget.
+ * Such pauses are not counted: a location waits for credits as long as it
+ * takes.
+ */
+const CREDIT_PAUSE_MS = 15 * 60 * 1000;
 
 /** When the next sync of a location is due, by its provider. */
 export type NextSyncs = Record<SyncedLocationProvider, Date>;
@@ -53,6 +60,10 @@ export function outagePauseEnd(
   const delay =
     outage.context.retryAfterMs ?? FIRST_OUTAGE_PAUSE_MS * 2 ** pausesMade;
   return pauseEnd(now, Math.min(delay, MAX_OUTAGE_PAUSE_MS));
+}
+
+export function creditPauseEnd(now: Date): Date {
+  return pauseEnd(now, CREDIT_PAUSE_MS);
 }
 
 /** A throttled request waits as long as the provider asks. */
