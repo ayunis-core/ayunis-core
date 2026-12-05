@@ -34,6 +34,7 @@ import { useChatSidePanelTransitions } from '@/pages/chat/hooks/useChatSidePanel
 import { useChatSidePanelState } from '@/pages/chat/hooks/useChatSidePanelState';
 import { useContextHintSummary } from '@/pages/chat/hooks/useContextHintSummary';
 import { useWebConversationData } from '@/pages/chat/hooks/useWebConversationData';
+import { useTrackRoutineResultOpened } from '@/pages/chat/hooks/useTrackRoutineResultOpened';
 import {
   ProductiveOutcomeProvider,
   useTrackProductiveOutcome,
@@ -55,6 +56,7 @@ export default function ChatPage({
   const { data: thread = initialThread } = useThreadsControllerFindOne(
     initialThread.id,
   );
+  useTrackRoutineResultOpened(thread);
   const artifactPanelRef = useRef<ArtifactPanelHandle>(null);
   const [threadMasks, setThreadMasks] =
     useState<Pick<ChatThreadState, 'id' | 'piiMasks'>>();
