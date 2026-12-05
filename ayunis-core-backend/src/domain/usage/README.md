@@ -22,6 +22,7 @@ This domain implements usage collection, aggregation, and reporting functionalit
 ### Domain Layer
 
 #### Entities
+
 - **Usage**: Core domain entity representing a single usage record with token counts, cost, and metadata
 - **ProviderUsage**: Aggregated usage statistics grouped by model provider with time series data
 - **UsageStats**: Overall usage statistics including totals, active users, and top models
@@ -30,12 +31,14 @@ This domain implements usage collection, aggregation, and reporting functionalit
 - **TimeSeriesPoint**: Time-based data point for trend analysis
 
 #### Value Objects
+
 - **UsageAggregationType**: Enum for different aggregation strategies (by_provider, by_model, by_user, by_date, by_organization)
 - **UsageConstants**: Configuration constants including thresholds, limits, and defaults
 
 ### Application Layer
 
 #### Use Cases
+
 - **CollectUsageUseCase**: Collects and persists usage data with cost calculation
 - **GetProviderUsageUseCase**: Retrieves provider-level usage statistics with optional time series
 - **GetModelDistributionUseCase**: Retrieves model distribution with optional limit
@@ -43,6 +46,7 @@ This domain implements usage collection, aggregation, and reporting functionalit
 - **GetUsageStatsUseCase**: Retrieves overall usage statistics
 
 #### Ports
+
 - **UsageRepository**: Abstract repository interface defining persistence operations
   - Basic CRUD operations (save, saveBatch)
   - Query methods (findByOrganization, findByUser, findByModel)
@@ -50,6 +54,7 @@ This domain implements usage collection, aggregation, and reporting functionalit
   - Utility methods (getUsageCount)
 
 #### Commands/Queries
+
 - **CollectUsageCommand**: Command for collecting new usage data
 - **GetProviderUsageQuery**: Query for provider usage with filters
 - **GetModelDistributionQuery**: Query for model distribution
@@ -97,29 +102,33 @@ Usage data is automatically collected during AI inference through integration wi
 All endpoints are prefixed with `/usage` and require admin authentication.
 
 ### Configuration
+
 - `GET /usage/config` - Get deployment mode and cost display settings
 
 ### Analytics
+
 - `GET /usage/stats` - Get overall usage statistics
   - Query params: `startDate`, `endDate` (optional)
 - `GET /usage/providers` - Get provider usage breakdown with time series
-  - Query params: `startDate`, `endDate`, `includeTimeSeries`, `provider`, `modelId` (optional)
+  - Query params: `startDate`, `endDate`, `includeTimeSeries`, `provider`, `modelName` (optional)
 - `GET /usage/providers/chart` - Get chart-ready provider time series aligned by date
-  - Query params: `startDate`, `endDate`, `provider`, `modelId` (optional)
+  - Query params: `startDate`, `endDate`, `provider`, `modelName` (optional)
 - `GET /usage/models` - Get model distribution
-  - Query params: `startDate`, `endDate`, `maxModels`, `modelId` (optional)
+  - Query params: `startDate`, `endDate`, `maxModels`, `provider`, `modelName` (optional)
 - `GET /usage/users` - Get user usage with pagination and search
   - Query params: `startDate`, `endDate`, `limit`, `offset`, `search`, `sortBy`, `sortOrder` (optional)
 
 ## Deployment Modes
 
 ### Cloud Mode
+
 - Pure usage tracking without cost information
 - Cost fields automatically filtered from responses
 - Focus on token consumption and request patterns
 - No cost calculation or storage
 
 ### Self-hosted Mode
+
 - Full cost tracking and reporting
 - Configurable pricing per provider/model
 - Cost calculations in EUR (default currency) with 6 decimal precision
@@ -128,18 +137,19 @@ All endpoints are prefixed with `/usage` and require admin authentication.
 ## Database Schema
 
 The usage table (`UsageRecord`) includes optimized indexes for common query patterns:
+
 - Organization + Date (primary queries)
 - User + Date (user-specific analysis)
-- Model + Date (model performance)
 - Provider + Date (provider comparison)
 - Combined Organization + Provider + Date (dashboard queries)
 
 ### Schema Fields
+
 - `id`: UUID primary key
 - `userId`: UUID reference to user
 - `organizationId`: UUID reference to organization
-- `modelId`: UUID reference to model
 - `provider`: Model provider enum
+- `model_name`: Name of the consumed model, stored by value (no reference to the model catalog)
 - `inputTokens`: Number of input tokens
 - `outputTokens`: Number of output tokens
 - `totalTokens`: Total tokens (input + output)

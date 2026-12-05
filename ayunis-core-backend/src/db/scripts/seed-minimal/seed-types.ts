@@ -27,7 +27,7 @@ export type SeededModels = Record<LanguageModelKey, LanguageModelRecord> & {
 };
 
 export interface UsageSeedModel {
-  id: string;
+  name: string;
   provider: ModelProvider;
   inputTokenCost?: number | null;
   outputTokenCost?: number | null;

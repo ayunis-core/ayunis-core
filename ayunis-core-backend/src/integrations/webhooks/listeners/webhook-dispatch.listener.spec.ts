@@ -22,6 +22,7 @@ import { AddonDeactivatedEvent } from 'src/iam/addons/application/events/addon-d
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { UserMessageCreatedEvent } from 'src/domain/messages/application/events/user-message-created.event';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
+import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { WebhookEventType } from 'src/integrations/webhooks/domain/value-objects/webhook-event-type.enum';
@@ -622,14 +623,14 @@ describe('WebhookDispatchListener', () => {
     function makeUsage(
       userId: UUID | null = USER_ID,
       apiKeyId: UUID | null = null,
+      modelName = 'gpt-4o-mini',
     ): Usage {
       return new Usage({
         id: '00000000-0000-0000-0000-000000000099',
         userId,
         apiKeyId,
         organizationId: ORG_ID,
-        modelId: '00000000-0000-0000-0000-0000000000aa',
-        provider: ModelProvider.OPENAI,
+        providerModel: new ProviderModel(ModelProvider.OPENAI, modelName),
         inputTokens: 100,
         outputTokens: 50,
         totalTokens: 150,
@@ -640,12 +641,10 @@ describe('WebhookDispatchListener', () => {
       });
     }
 
-    it('should dispatch UsageCollectedWebhookEvent with the model name and ISO createdAt', async () => {
+    it('should dispatch UsageCollectedWebhookEvent with the model name and ISO createdAt, without a catalog modelId', async () => {
       const usage = makeUsage();
 
-      await listener.handleUsageCollected(
-        new UsageCollectedEvent(usage, 'gpt-4o-mini'),
-      );
+      await listener.handleUsageCollected(new UsageCollectedEvent(usage));
 
       expect(sendWebhookUseCase.execute).toHaveBeenCalledTimes(1);
       const command = sendWebhookUseCase.execute.mock.calls[0][0];
@@ -655,7 +654,6 @@ describe('WebhookDispatchListener', () => {
           id: usage.id,
           userId: USER_ID,
           organizationId: ORG_ID,
-          modelId: usage.modelId,
           modelName: 'gpt-4o-mini',
           provider: ModelProvider.OPENAI,
           inputTokens: 100,
@@ -670,6 +668,7 @@ describe('WebhookDispatchListener', () => {
       expect(
         (command.event.data as UsageCollectedWebhookPayload).apiKeyId,
       ).toBeUndefined();
+      expect(command.event.data).not.toHaveProperty('modelId');
     });
 
     it.each([
@@ -680,7 +679,7 @@ describe('WebhookDispatchListener', () => {
       'should send the run mode %p so Connect can tell auto, max and user-picked models apart',
       async (mode, expected) => {
         await listener.handleUsageCollected(
-          new UsageCollectedEvent(makeUsage(), 'gpt-4o-mini', mode),
+          new UsageCollectedEvent(makeUsage(), mode),
         );
 
         const command = sendWebhookUseCase.execute.mock.calls[0][0];
@@ -691,7 +690,7 @@ describe('WebhookDispatchListener', () => {
 
     it('should omit mode when no chat model was selected', async () => {
       await listener.handleUsageCollected(
-        new UsageCollectedEvent(makeUsage(), 'gpt-image-1'),
+        new UsageCollectedEvent(makeUsage(USER_ID, null, 'gpt-image-1')),
       );
 
       const command = sendWebhookUseCase.execute.mock.calls[0][0];
@@ -699,9 +698,7 @@ describe('WebhookDispatchListener', () => {
     });
 
     it('should enrich the payload with user email and name', async () => {
-      await listener.handleUsageCollected(
-        new UsageCollectedEvent(makeUsage(), 'gpt-4o-mini'),
-      );
+      await listener.handleUsageCollected(new UsageCollectedEvent(makeUsage()));
 
       const command = sendWebhookUseCase.execute.mock.calls[0][0];
       expect(command.event.data).toEqual(
@@ -714,7 +711,7 @@ describe('WebhookDispatchListener', () => {
 
     it('should dispatch API key identity without a user lookup', async () => {
       await listener.handleUsageCollected(
-        new UsageCollectedEvent(makeUsage(null, API_KEY_ID), 'gpt-4o-mini'),
+        new UsageCollectedEvent(makeUsage(null, API_KEY_ID)),
       );
 
       expect(findUserByIdUseCase.execute).not.toHaveBeenCalled();
@@ -732,9 +729,7 @@ describe('WebhookDispatchListener', () => {
         new Error('User not found'),
       );
 
-      await listener.handleUsageCollected(
-        new UsageCollectedEvent(makeUsage(), 'gpt-4o-mini'),
-      );
+      await listener.handleUsageCollected(new UsageCollectedEvent(makeUsage()));
 
       expect(sendWebhookUseCase.execute).toHaveBeenCalledTimes(1);
       const command = sendWebhookUseCase.execute.mock.calls[0][0];
@@ -746,9 +741,7 @@ describe('WebhookDispatchListener', () => {
     it('should skip the user lookup when no webhook url is configured', async () => {
       configService.get.mockReturnValue(undefined);
 
-      await listener.handleUsageCollected(
-        new UsageCollectedEvent(makeUsage(), 'gpt-4o-mini'),
-      );
+      await listener.handleUsageCollected(new UsageCollectedEvent(makeUsage()));
 
       expect(findUserByIdUseCase.execute).not.toHaveBeenCalled();
       expect(sendWebhookUseCase.execute).toHaveBeenCalledTimes(1);

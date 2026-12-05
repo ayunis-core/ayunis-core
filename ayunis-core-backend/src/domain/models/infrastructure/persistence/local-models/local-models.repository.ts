@@ -19,15 +19,10 @@ import { ModelMapper } from './mappers/model.mapper';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
-import {
-  ModelAlreadyExistsError,
-  ModelReferencedByUsageError,
-} from 'src/domain/models/application/models.errors';
+import { ModelAlreadyExistsError } from 'src/domain/models/application/models.errors';
 
 const PG_UNIQUE_VIOLATION = '23505';
-const PG_FOREIGN_KEY_VIOLATION = '23503';
 const MODEL_KEY_UNIQUE_CONSTRAINT = 'IDX_7c11834d93fa8eaf208a48d66a';
-const USAGE_MODEL_FOREIGN_KEY = 'FK_523206731b52aa6170a99d10bbf';
 
 function isConstraintViolation(
   error: unknown,
@@ -50,14 +45,6 @@ function isModelKeyUniqueConstraintViolation(error: unknown): boolean {
     error,
     PG_UNIQUE_VIOLATION,
     MODEL_KEY_UNIQUE_CONSTRAINT,
-  );
-}
-
-function isUsageModelForeignKeyViolation(error: unknown): boolean {
-  return isConstraintViolation(
-    error,
-    PG_FOREIGN_KEY_VIOLATION,
-    USAGE_MODEL_FOREIGN_KEY,
   );
 }
 
@@ -189,16 +176,9 @@ export class LocalModelsRepository extends ModelsRepository {
   async delete(id: UUID): Promise<void> {
     this.logger.log({ id }, 'delete');
 
-    try {
-      const result = await this.txHost.tx.delete(ModelRecord, { id });
-      if (result.affected === 0) {
-        throw new Error(`Model with id ${id} not found`);
-      }
-    } catch (error) {
-      if (isUsageModelForeignKeyViolation(error)) {
-        throw new ModelReferencedByUsageError(id);
-      }
-      throw error;
+    const result = await this.txHost.tx.delete(ModelRecord, { id });
+    if (result.affected === 0) {
+      throw new Error(`Model with id ${id} not found`);
     }
   }
 }

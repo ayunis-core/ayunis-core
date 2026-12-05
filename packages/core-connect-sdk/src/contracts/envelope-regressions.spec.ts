@@ -95,7 +95,6 @@ const baseUsageCollected = {
   id: USAGE_ID,
   userId: USER_ID,
   organizationId: ORG_ID,
-  modelId: MODEL_ID,
   modelName: "gpt-4o",
   provider: "openai",
   inputTokens: 100,
@@ -497,6 +496,25 @@ describe("parseWebhookEvent — happy paths (one per event type)", () => {
     ) {
       // Narrowed correctly: UsageCollectedPayload has totalTokens
       expect(result.event.data.totalTokens).toBe(150);
+    } else {
+      throw new Error("expected usage.collected variant");
+    }
+  });
+
+  it("parses usage.collected with the modelId sent by Core versions before 0.5", () => {
+    const result = parseWebhookEvent(
+      envelope(WEBHOOK_EVENT_TYPE.USAGE_COLLECTED, {
+        ...baseUsageCollected,
+        modelId: MODEL_ID,
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (
+      result.ok &&
+      result.event.eventType === WEBHOOK_EVENT_TYPE.USAGE_COLLECTED
+    ) {
+      expect(result.event.data.modelId).toBe(MODEL_ID);
     } else {
       throw new Error("expected usage.collected variant");
     }

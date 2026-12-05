@@ -54,19 +54,6 @@ function createRepository(
 }
 
 describe('LocalUsageRepository', () => {
-  it('reports when usage exists for a catalog model', async () => {
-    const modelId = randomUUID();
-    const usageRepository = {
-      existsBy: jest.fn().mockResolvedValue(true),
-    } as unknown as Repository<UsageRecord>;
-    const repository = createRepository(usageRepository);
-
-    const result = await repository.existsByModelId(modelId);
-
-    expect(result).toBe(true);
-    expect(usageRepository.existsBy).toHaveBeenCalledWith({ modelId });
-  });
-
   it('returns monthly credits grouped by user in one batched query', async () => {
     const { queryBuilder, typeOrmRepository } = createQueryBuilderFixture();
     const firstUserId = randomUUID();

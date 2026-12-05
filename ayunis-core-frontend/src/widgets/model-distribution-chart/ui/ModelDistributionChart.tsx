@@ -26,7 +26,7 @@ interface ChartDataItem {
 }
 
 interface ModelBreakdownItem {
-  modelId: string;
+  key: string;
   displayName: string;
   credits: number;
   percentage: number;
@@ -131,7 +131,7 @@ export function ModelDistributionChart({
           <div className="flex-1 w-full lg:w-auto space-y-4 lg:max-w-[200px]">
             {modelBreakdown.map((model) => (
               <div
-                key={model.modelId}
+                key={model.key}
                 className="flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">

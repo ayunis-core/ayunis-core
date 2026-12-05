@@ -3,7 +3,7 @@ import { ModelDistribution } from 'src/domain/usage/domain/model-distribution.en
 import {
   ModelDistributionDto,
   ModelDistributionResponseDto,
-} from '../dto/model-distribution-response.dto';
+} from 'src/domain/usage/presenters/http/dto/model-distribution-response.dto';
 
 @Injectable()
 export class ModelDistributionResponseDtoMapper {
@@ -15,7 +15,6 @@ export class ModelDistributionResponseDtoMapper {
 
   private toModelDto(model: ModelDistribution): ModelDistributionDto {
     return {
-      modelId: model.modelId,
       modelName: model.modelName,
       displayName: model.displayName,
       provider: model.provider,

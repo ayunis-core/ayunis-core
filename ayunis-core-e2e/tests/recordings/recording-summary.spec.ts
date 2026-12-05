@@ -30,7 +30,7 @@ import {
   findRecordingAudioRows,
   findRecordingAudioSourceId,
   findRecordingSummaryRunStatus,
-  findUsageModelIds,
+  findUsageModels,
 } from '../../src/clients/database.client';
 import { createApiContext } from '../../src/factories/api-context.factory';
 import { createSilentWav } from '../../src/factories/audio.factory';
@@ -108,14 +108,18 @@ test('a summary is written by the org default model, or by the configured summar
       'ready',
       SUMMARY_TIMEOUT,
     );
-    const { provider, name, modelId } = uploader.defaultModel;
+    const { provider, name } = uploader.defaultModel;
+    const defaultModel = `${provider}::${name}`;
     await expect(page.getByTestId('recording-summary-content')).toContainText(
       `${provider}::${name}`,
     );
     await page.getByTestId('recording-tab-transcript').click();
     await expect(page.getByTestId('recording-transcript-turn')).toHaveCount(3);
     // One call suggests speaker names, the other writes the summary.
-    expect(await findUsageModelIds(uploader.id)).toEqual([modelId, modelId]);
+    expect(await findUsageModels(uploader.id)).toEqual([
+      defaultModel,
+      defaultModel,
+    ]);
     // The summary is searchable next to the transcript, told apart from it.
     const rows = await findRecordingAudioRows(recordingId);
     expect(rows?.summaryIndexEntries).toBeGreaterThan(0);
@@ -146,11 +150,12 @@ test('a summary is written by the org default model, or by the configured summar
     expect(await getRecordingSummary(uploader.api, second.id)).toContain(
       `${candidate.provider}::${candidate.name}`,
     );
-    expect(await findUsageModelIds(uploader.id)).toEqual([
-      modelId,
-      modelId,
-      candidate.modelId,
-      candidate.modelId,
+    const candidateModel = `${candidate.provider}::${candidate.name}`;
+    expect(await findUsageModels(uploader.id)).toEqual([
+      defaultModel,
+      defaultModel,
+      candidateModel,
+      candidateModel,
     ]);
   } finally {
     await context.close();
@@ -212,7 +217,7 @@ test('with the org budget used up the summary fails and the transcript stays; re
       status: 'ready',
       summary: { failureCode: 'CREDIT_BUDGET_EXCEEDED' },
     });
-    expect(await findUsageModelIds(member.id)).toEqual([]);
+    expect(await findUsageModels(member.id)).toEqual([]);
 
     // The reader sees the failure and the transcript, but cannot try again.
     const reader = await openAs(browser, member.api);
@@ -252,11 +257,9 @@ test('with the org budget used up the summary fails and the transcript stays; re
       manager.page.getByTestId('recording-summary-content'),
     ).toContainText(`${defaultModel.provider}::${defaultModel.name}`);
 
-    expect(await findUsageModelIds(admin.id)).toEqual([
-      defaultModel.modelId,
-      defaultModel.modelId,
-    ]);
-    expect(await findUsageModelIds(member.id)).toEqual([]);
+    const billedModel = `${defaultModel.provider}::${defaultModel.name}`;
+    expect(await findUsageModels(admin.id)).toEqual([billedModel, billedModel]);
+    expect(await findUsageModels(member.id)).toEqual([]);
   } finally {
     await Promise.all(contexts.map(({ context }) => context.close()));
     await superAdmin.dispose();
@@ -293,8 +296,11 @@ test('deleting a recording while its summary is written leaves no summary and no
     // The model calls (speaker names, then the held summary) still return
     // and are billed; nothing is written after them.
     await expect
-      .poll(() => findUsageModelIds(uploader.id), { timeout: 30_000 })
-      .toEqual([uploader.defaultModel.modelId, uploader.defaultModel.modelId]);
+      .poll(() => findUsageModels(uploader.id), { timeout: 30_000 })
+      .toEqual([
+        `${uploader.defaultModel.provider}::${uploader.defaultModel.name}`,
+        `${uploader.defaultModel.provider}::${uploader.defaultModel.name}`,
+      ]);
     expect(await countRecordingSummaryRows(recording.id, audioSourceId!)).toBe(
       0,
     );

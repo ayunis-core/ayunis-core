@@ -1,14 +1,13 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { buildModelDistributionChartData } from '../lib/buildModelDistributionChartData';
+import { buildModelDistributionChartData } from '@/widgets/model-distribution-chart/lib/buildModelDistributionChartData';
 import { ModelDistributionChart } from './ModelDistributionChart';
 import { ModelDistributionLoading } from './ModelDistributionLoading';
 import { ModelDistributionError } from './ModelDistributionError';
 import { ModelDistributionEmpty } from './ModelDistributionEmpty';
 
 interface ModelEntry {
-  modelId: string;
   modelName: string;
   displayName: string;
   provider: string;

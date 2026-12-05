@@ -1,6 +1,6 @@
 import type { Repository } from 'typeorm';
 import type { UUID } from 'crypto';
-import type { UsageRecord } from '../schema/usage.record';
+import type { UsageRecord } from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
 import type { ProviderStatsRow } from './usage-query.types';
 
 export interface GetProviderStatsParams {
@@ -9,7 +9,7 @@ export interface GetProviderStatsParams {
   startDate?: Date;
   endDate?: Date;
   provider?: string;
-  modelId?: UUID;
+  modelName?: string;
 }
 
 export async function getProviderStats(
@@ -21,7 +21,7 @@ export async function getProviderStats(
     startDate,
     endDate,
     provider,
-    modelId,
+    modelName,
   } = params;
   const qb = usageRepository
     .createQueryBuilder('usage')
@@ -39,8 +39,8 @@ export async function getProviderStats(
   if (provider) {
     qb.andWhere('usage.provider = :provider', { provider });
   }
-  if (modelId) {
-    qb.andWhere('usage.modelId = :modelId', { modelId });
+  if (modelName) {
+    qb.andWhere('usage.modelName = :modelName', { modelName });
   }
 
   return await qb.groupBy('usage.provider').getRawMany<ProviderStatsRow>();
