@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { SurfaceScope, type MeResponseDto } from '@ayunis/api-client/schemas';
 import { CompactChat } from '@ayunis/chat/surface';
 import { createOfficeMicrophoneAcquirer } from '@ayunis/office-addin/microphone';
@@ -13,6 +13,11 @@ import {
   newChatDraftKey,
 } from '@/outlook/lib/new-chat-item';
 import { useEmailGreeting } from '@/outlook/lib/use-email-greeting';
+import {
+  clearPaneIdentity,
+  trackChatStarted,
+  trackPaneOpened,
+} from '@/outlook/lib/openpanel';
 import { PaneChatHistory } from '@/outlook/ui/PaneChatHistory';
 import {
   PaneConversation,
@@ -43,7 +48,15 @@ function storedPaneTheme(): 'light' | 'dark' {
   }
 }
 
+/** Once per signed-in session: the pane remounts for a new one. */
+function usePaneTracking({ user, session, sessionKey }: PaneProps) {
+  const opened = useEffectEvent(() => trackPaneOpened(user));
+  useEffect(() => opened(), [sessionKey]);
+  useEffect(() => session.onEnd(clearPaneIdentity), [session]);
+}
+
 export function OutlookChatApp(props: PaneProps) {
+  usePaneTracking(props);
   useLayoutEffect(() => {
     const theme = storedPaneTheme();
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -194,6 +207,7 @@ function OutlookPane(props: OutlookPaneProps) {
 function OutlookScreen({
   view,
   renderScreen,
+  loadedThread,
   backToStart,
   signOut,
   showHistory,
@@ -218,6 +232,7 @@ function OutlookScreen({
         <PaneConversation
           threadId={view.threadId}
           renderScreen={renderScreen}
+          loadedThread={loadedThread}
         />
       </div>
     );
@@ -230,7 +245,10 @@ function OutlookScreen({
       <div className="sticky top-0 z-10 mb-1.5 w-full shrink-0 bg-background px-3 pt-2">
         <NewChatHeading onHistory={showHistory} />
       </div>
-      {renderScreen({ events: { onThreadCreating }, canOpenStartedChat })}
+      {renderScreen({
+        events: { onThreadCreating, onThreadStarted: trackChatStarted },
+        canOpenStartedChat,
+      })}
     </main>
   );
 }

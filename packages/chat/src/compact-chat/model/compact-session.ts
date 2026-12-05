@@ -6,6 +6,7 @@ import {
   getThreadsControllerFindOneQueryKey,
   getThreadsControllerFindOneQueryOptions,
 } from '@ayunis/api-client/endpoints';
+import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { ApiTransport } from '@ayunis/api-client/transport';
 import { createChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 import { createAuthenticatedRunEndpoints } from '#/shared/lib/run-endpoints.ts';
@@ -50,6 +51,11 @@ export function createCompactSession(fetch: CompactChatSession['fetch']) {
       lifecycle.reset();
       drafts.clear();
       queryClient.clear();
+    },
+    loadedThread(this: void, threadId: string) {
+      return queryClient.getQueryData<GetThreadResponseDto>(
+        getThreadsControllerFindOneQueryKey(threadId),
+      );
     },
     async threadExists(this: void, threadId: string) {
       try {
