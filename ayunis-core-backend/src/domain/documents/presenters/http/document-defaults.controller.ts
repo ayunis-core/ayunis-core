@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Patch } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { GetDocumentDefaultsUseCase } from 'src/domain/letterheads/application/use-cases/get-document-defaults/get-document-defaults.use-case';
-import { UpdateDocumentDefaultsUseCase } from 'src/domain/letterheads/application/use-cases/update-document-defaults/update-document-defaults.use-case';
+import { GetDocumentDefaultsUseCase } from 'src/domain/documents/application/use-cases/get-document-defaults/get-document-defaults.use-case';
+import { UpdateDocumentDefaultsUseCase } from 'src/domain/documents/application/use-cases/update-document-defaults/update-document-defaults.use-case';
 import {
   DocumentTypographyDto,
   UpdateDocumentDefaultsDto,

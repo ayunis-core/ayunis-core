@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PageMarginsDto } from './page-margins.dto';
 
-import { DocumentTypographyDto } from './document-typography.dto';
+import { DocumentTypographyDto } from 'src/domain/documents/presenters/http/dtos/document-typography.dto';
 
 export class LetterheadResponseDto extends DocumentTypographyDto {
   @ApiProperty({

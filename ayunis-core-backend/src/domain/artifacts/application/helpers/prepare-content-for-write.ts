@@ -1,5 +1,5 @@
-import { ArtifactType } from '../../domain/value-objects/artifact-type.enum';
-import { sanitizeHtmlContent } from './sanitize-html-content';
+import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
+import { sanitizeHtmlContent } from 'src/domain/documents/application/helpers/sanitize-html-content';
 import {
   parseSpreadsheetContent,
   serializeSpreadsheetContent,

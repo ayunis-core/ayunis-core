@@ -1,4 +1,4 @@
-import type { DocumentFontFamily } from 'src/domain/letterheads/domain/value-objects/document-typography';
+import type { DocumentFontFamily } from 'src/domain/documents/domain/value-objects/document-typography';
 import type { PageMargins } from 'src/domain/letterheads/domain/value-objects/page-margins';
 
 export class CreateLetterheadCommand {

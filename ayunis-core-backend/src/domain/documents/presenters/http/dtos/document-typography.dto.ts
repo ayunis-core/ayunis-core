@@ -9,7 +9,7 @@ import {
   MAX_DOCUMENT_FONT_SIZE_PT,
   MIN_DOCUMENT_FONT_SIZE_PT,
   type DocumentFontFamily,
-} from 'src/domain/letterheads/domain/value-objects/document-typography';
+} from 'src/domain/documents/domain/value-objects/document-typography';
 
 const fontFamilySchema = {
   enum: [...DOCUMENT_FONT_FAMILIES],

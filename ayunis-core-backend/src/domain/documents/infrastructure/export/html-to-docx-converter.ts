@@ -24,7 +24,7 @@ import type { DocxLetterhead } from './docx-letterhead';
 import { cellFrame, cellSpans, tableColumnWidths } from './docx-table-styles';
 import { parseAlignment, parseSpacing } from './paragraph-style-parser';
 import { parseRunColors } from './run-color-parser';
-import type { DocumentTypography } from 'src/domain/letterheads/domain/value-objects/document-typography';
+import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
 
 /** Inline formatting context accumulated while walking the tree. */
 interface InlineContext {

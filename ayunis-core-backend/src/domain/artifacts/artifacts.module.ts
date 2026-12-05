@@ -1,13 +1,13 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { ArtifactsController } from './presenters/http/artifacts.controller';
 import { ArtifactsRepository } from './application/ports/artifacts-repository.port';
-import { DocumentExportModule } from './document-export.module';
 import { SpreadsheetExportPort } from './application/ports/spreadsheet-export.port';
 import { LocalArtifactsRepositoryModule } from './infrastructure/persistence/local/local-artifacts-repository.module';
 import { LocalArtifactsRepository } from './infrastructure/persistence/local/local-artifacts.repository';
 import { XlsxSpreadsheetExportService } from './infrastructure/export/xlsx-spreadsheet-export.service';
 import { ArtifactDtoMapper } from './presenters/http/mappers/artifact-dto.mapper';
 import { ThreadsModule } from 'src/domain/threads/threads.module';
+import { DocumentsModule } from 'src/domain/documents/documents.module';
 import { LetterheadsModule } from 'src/domain/letterheads/letterheads.module';
 import { StorageModule } from 'src/domain/storage/storage.module';
 import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-masks.module';
@@ -26,7 +26,7 @@ import { ApplyEditsToArtifactUseCase } from './application/use-cases/apply-edits
 @Module({
   imports: [
     LocalArtifactsRepositoryModule,
-    DocumentExportModule,
+    DocumentsModule,
     forwardRef(() => ThreadsModule),
     LetterheadsModule,
     StorageModule,

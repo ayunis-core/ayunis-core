@@ -1,7 +1,7 @@
 import { HtmlDocumentExportService } from './html-document-export.service';
 import type { PdfLetterheadCompositor } from './pdf-letterhead-compositor';
-import type { LetterheadConfig } from 'src/domain/artifacts/application/ports/document-export.port';
-import { ArtifactExportTimeoutError } from 'src/domain/artifacts/application/artifacts.errors';
+import type { LetterheadConfig } from 'src/domain/documents/domain/value-objects/letterhead-config';
+import { DocumentExportTimeoutError } from 'src/domain/documents/application/documents.errors';
 import { TimeoutError } from 'puppeteer-core';
 import * as JSZip from 'jszip';
 import { PDFDocument, PageSizes, rgb } from 'pdf-lib';
@@ -392,13 +392,13 @@ describe('HtmlDocumentExportService', () => {
       expect(request.abort).not.toHaveBeenCalled();
     });
 
-    it('should classify Puppeteer timeouts as artifact export timeouts', async () => {
+    it('should classify Puppeteer timeouts as document export timeouts', async () => {
       mockPage.setContent.mockRejectedValueOnce(
         new TimeoutError('Navigation timeout of 30000 ms exceeded'),
       );
 
       await expect(service.exportToPdf('<p>Agenda</p>')).rejects.toBeInstanceOf(
-        ArtifactExportTimeoutError,
+        DocumentExportTimeoutError,
       );
       expect(mockPage.close).toHaveBeenCalled();
     });

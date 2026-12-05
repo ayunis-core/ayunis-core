@@ -2,10 +2,6 @@ import type { UUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import {
-  DocumentExportPort,
-  LetterheadConfig,
-} from 'src/domain/artifacts/application/ports/document-export.port';
-import {
   SpreadsheetExportPort,
   type SpreadsheetExportInput,
 } from 'src/domain/artifacts/application/ports/spreadsheet-export.port';
@@ -14,7 +10,6 @@ import {
   type ExportFormat,
 } from './export-artifact.command';
 import {
-  ArtifactExportTimeoutError,
   ArtifactNotFoundError,
   ArtifactNotExportableError,
   ArtifactVersionNotFoundError,
@@ -37,7 +32,11 @@ import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-ca
 import { FindLetterheadQuery } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.query';
 import { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';
 import { DownloadObjectCommand } from 'src/domain/storage/application/use-cases/download-object/download-object.command';
-import { GetDocumentDefaultsUseCase } from 'src/domain/letterheads/application/use-cases/get-document-defaults/get-document-defaults.use-case';
+import { DocumentExportTimeoutError } from 'src/domain/documents/application/documents.errors';
+import { ExportDocumentCommand } from 'src/domain/documents/application/use-cases/export-document/export-document.command';
+import { ExportDocumentUseCase } from 'src/domain/documents/application/use-cases/export-document/export-document.use-case';
+import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
+import type { LetterheadConfig } from 'src/domain/documents/domain/value-objects/letterhead-config';
 import type { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
 import { GetThreadPiiMasksUseCase } from 'src/domain/thread-pii-masks/application/use-cases/get-thread-pii-masks/get-thread-pii-masks.use-case';
 import { GetThreadPiiMasksQuery } from 'src/domain/thread-pii-masks/application/use-cases/get-thread-pii-masks/get-thread-pii-masks.query';
@@ -56,11 +55,10 @@ export class ExportArtifactUseCase {
 
   constructor(
     private readonly artifactsRepository: ArtifactsRepository,
-    private readonly documentExportPort: DocumentExportPort,
+    private readonly exportDocumentUseCase: ExportDocumentUseCase,
     private readonly spreadsheetExportPort: SpreadsheetExportPort,
     private readonly contextService: ContextService,
     private readonly findLetterheadUseCase: FindLetterheadUseCase,
-    private readonly getDocumentDefaultsUseCase: GetDocumentDefaultsUseCase,
     private readonly downloadObjectUseCase: DownloadObjectUseCase,
     private readonly getThreadPiiMasksUseCase: GetThreadPiiMasksUseCase,
   ) {}
@@ -206,12 +204,12 @@ export class ExportArtifactUseCase {
     content: string,
     safeTitle: string,
   ): Promise<ExportResult> {
-    const { typography, letterheadConfig } =
-      await this.resolvePageLayout(artifact);
-    const buffer = await this.documentExportPort.exportToDocx(
-      content,
-      letterheadConfig,
-      typography,
+    const buffer = await this.exportDocumentUseCase.execute(
+      new ExportDocumentCommand({
+        html: content,
+        format: 'docx',
+        ...(await this.resolvePageLayout(artifact)),
+      }),
     );
     return {
       buffer,
@@ -251,29 +249,30 @@ export class ExportArtifactUseCase {
     content: string,
     safeTitle: string,
   ): Promise<ExportResult> {
-    const { typography, letterheadConfig } =
+    const { letterhead, typographyOverride } =
       await this.resolvePageLayout(artifact);
+    const exportPdf = (withLetterhead?: LetterheadConfig) =>
+      this.exportDocumentUseCase.execute(
+        new ExportDocumentCommand({
+          html: content,
+          format: 'pdf',
+          letterhead: withLetterhead,
+          typographyOverride,
+        }),
+      );
 
     let buffer: Buffer;
     try {
-      buffer = await this.documentExportPort.exportToPdf(
-        content,
-        letterheadConfig,
-        typography,
-      );
+      buffer = await exportPdf(letterhead);
     } catch (error) {
-      if (error instanceof ArtifactExportTimeoutError || !letterheadConfig) {
+      if (error instanceof DocumentExportTimeoutError || !letterhead) {
         throw error;
       }
       this.logger.warn(
         { err: error as Error },
         'Letterhead compositing failed, exporting without letterhead',
       );
-      buffer = await this.documentExportPort.exportToPdf(
-        content,
-        undefined,
-        typography,
-      );
+      buffer = await exportPdf();
     }
     return {
       buffer,
@@ -282,19 +281,19 @@ export class ExportArtifactUseCase {
     };
   }
 
-  private async resolvePageLayout(artifact: DocumentArtifact) {
-    const [defaults, letterhead] = await Promise.all([
-      this.getDocumentDefaultsUseCase.execute(),
-      this.resolveLetterhead(artifact.letterheadId),
-    ]);
+  private async resolvePageLayout(artifact: DocumentArtifact): Promise<{
+    letterhead?: LetterheadConfig;
+    typographyOverride?: DocumentTypography;
+  }> {
+    const letterhead = await this.resolveLetterhead(artifact.letterheadId);
+    if (!letterhead) return {};
+
     return {
-      typography: {
-        fontFamily: letterhead?.fontFamily ?? defaults.fontFamily,
-        fontSizePt: letterhead?.fontSizePt ?? defaults.fontSizePt,
+      letterhead: await this.downloadLetterheadPdfs(letterhead),
+      typographyOverride: {
+        fontFamily: letterhead.fontFamily,
+        fontSizePt: letterhead.fontSizePt,
       },
-      letterheadConfig: letterhead
-        ? await this.downloadLetterheadPdfs(letterhead)
-        : undefined,
     };
   }
 

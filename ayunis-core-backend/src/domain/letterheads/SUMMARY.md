@@ -8,6 +8,7 @@ Manages organization-scoped letterhead templates (PDF backgrounds) used for offi
 
 - **Letterhead** — A named letterhead template belonging to an organization. Stores storage paths for first-page and optional continuation-page PDFs, plus validated page margins for each.
 - **PageMargins** — Value object representing top/bottom/left/right margins in millimeters. Validated on construction to be non-negative finite numbers.
+- **Typography override** — A letterhead's optional font family and size (`DocumentFontFamily` from the documents module). A field left empty inherits the organization's document default.
 
 ## Architecture
 
@@ -20,6 +21,8 @@ letterheads/
 │       └── page-margins.ts
 ├── application/
 │   ├── letterheads.errors.ts
+│   ├── models/
+│   │   └── letterhead-sample.ts        # German/English sample letter for the preview
 │   ├── ports/
 │   │   └── letterheads-repository.port.ts
 │   ├── services/
@@ -29,6 +32,7 @@ letterheads/
 │       ├── delete-letterhead/
 │       ├── find-all-letterheads/
 │       ├── find-letterhead/
+│       ├── preview-letterhead/
 │       └── update-letterhead/
 ├── infrastructure/
 │   └── persistence/local/
@@ -44,7 +48,9 @@ letterheads/
 │   │   ├── create-letterhead.dto.ts
 │   │   ├── update-letterhead.dto.ts
 │   │   ├── letterhead-response.dto.ts
-│   │   └── page-margins.dto.ts
+│   │   ├── multipart-document-typography.dto.ts
+│   │   ├── page-margins.dto.ts
+│   │   └── preview-letterhead.dto.ts
 │   └── mappers/
 │       └── letterhead-dto.mapper.ts
 └── letterheads.module.ts
@@ -53,6 +59,7 @@ letterheads/
 ## Dependencies
 
 - **StorageModule** — File storage for uploaded letterhead PDFs and streaming downloads of stored PDFs
+- **DocumentsModule** — `ExportDocumentUseCase` renders the preview's sample letter; typography types and `DocumentTypographyDto` come from there too
 
 ## Ports
 
@@ -68,4 +75,5 @@ letterheads/
 - Delete throws `LetterheadNotFoundError` if no matching record exists
 - Each letterhead is scoped to an organization via `orgId`
 - Download endpoints stream the first-page or continuation-page PDF as a `StreamableFile` response
+- Preview renders a sample letter (German or English, with a continuation page) as PDF through the documents module's `ExportDocumentUseCase`, using uploaded or stored backgrounds, the submitted margins and the submitted or saved font overrides on top of the organization's document defaults, without saving anything
 - Other modules (notably **artifacts** and **runs**) consume this module to validate letterhead assignments and expose available letterheads to document tools

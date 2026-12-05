@@ -8,10 +8,9 @@ import type { UUID } from 'crypto';
 import { ExportArtifactUseCase } from './export-artifact.use-case';
 import { ExportArtifactCommand } from './export-artifact.command';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
-import { DocumentExportPort } from 'src/domain/artifacts/application/ports/document-export.port';
+import { DocumentExportPort } from 'src/domain/documents/application/ports/document-export.port';
 import { SpreadsheetExportPort } from 'src/domain/artifacts/application/ports/spreadsheet-export.port';
 import {
-  ArtifactExportTimeoutError,
   ArtifactNotFoundError,
   ArtifactNotExportableError,
 } from 'src/domain/artifacts/application/artifacts.errors';
@@ -23,8 +22,10 @@ import { SPREADSHEET_CONTENT_FORMAT } from 'src/domain/artifacts/application/hel
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ContextService } from 'src/common/context/services/context.service';
-import { GetDocumentDefaultsUseCase } from 'src/domain/letterheads/application/use-cases/get-document-defaults/get-document-defaults.use-case';
-import type { DocumentTypography } from 'src/domain/letterheads/domain/value-objects/document-typography';
+import { DocumentExportTimeoutError } from 'src/domain/documents/application/documents.errors';
+import { ExportDocumentUseCase } from 'src/domain/documents/application/use-cases/export-document/export-document.use-case';
+import { GetDocumentDefaultsUseCase } from 'src/domain/documents/application/use-cases/get-document-defaults/get-document-defaults.use-case';
+import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
 import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.use-case';
 import { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';
 import { DownloadObjectCommand } from 'src/domain/storage/application/use-cases/download-object/download-object.command';
@@ -33,8 +34,8 @@ import { LetterheadNotFoundError } from 'src/domain/letterheads/application/lett
 import { GetThreadPiiMasksUseCase } from 'src/domain/thread-pii-masks/application/use-cases/get-thread-pii-masks/get-thread-pii-masks.use-case';
 import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
-import { HtmlDocumentExportService } from 'src/domain/artifacts/infrastructure/export/html-document-export.service';
-import { PdfLetterheadCompositor } from 'src/domain/artifacts/infrastructure/export/pdf-letterhead-compositor';
+import { HtmlDocumentExportService } from 'src/domain/documents/infrastructure/export/html-document-export.service';
+import { PdfLetterheadCompositor } from 'src/domain/documents/infrastructure/export/pdf-letterhead-compositor';
 
 function createBufferStream(buf: Buffer): NodeJS.ReadableStream {
   const readable = new Readable();
@@ -102,6 +103,7 @@ describe('ExportArtifactUseCase', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ExportArtifactUseCase,
+        ExportDocumentUseCase,
         { provide: ArtifactsRepository, useValue: mockRepository },
         { provide: DocumentExportPort, useValue: mockExportPort },
         { provide: SpreadsheetExportPort, useValue: mockSpreadsheetExportPort },
@@ -283,6 +285,7 @@ describe('ExportArtifactUseCase', () => {
       '<p>Meeting notes content</p>',
       undefined,
       defaults,
+      undefined,
     );
   });
 
@@ -331,13 +334,14 @@ describe('ExportArtifactUseCase', () => {
         continuationPageMargins: { top: 20, right: 15, bottom: 20, left: 15 },
       }),
       { fontFamily: 'Courier New', fontSizePt: 10 },
+      undefined,
     );
   });
 
   it('should not retry a timed-out letterhead render', async () => {
     const artifact = createArtifact({ letterheadId: mockLetterheadId });
     const letterhead = createLetterhead();
-    const timeout = new ArtifactExportTimeoutError(
+    const timeout = new DocumentExportTimeoutError(
       new Error('Navigation timeout of 30000 ms exceeded'),
     );
 
@@ -383,6 +387,7 @@ describe('ExportArtifactUseCase', () => {
       '<p>Meeting notes content</p>',
       undefined,
       unspecifiedTypography,
+      undefined,
     );
     expect(downloadObjectUseCase.execute).not.toHaveBeenCalled();
   });
@@ -415,6 +420,7 @@ describe('ExportArtifactUseCase', () => {
       '<p>Meeting notes content</p>',
       undefined,
       { fontFamily: 'Courier New', fontSizePt: 10 },
+      undefined,
     );
   });
 
@@ -503,6 +509,7 @@ describe('ExportArtifactUseCase', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ExportArtifactUseCase,
+        ExportDocumentUseCase,
         { provide: ArtifactsRepository, useValue: artifactsRepository },
         { provide: DocumentExportPort, useValue: documentExportPort },
         { provide: SpreadsheetExportPort, useValue: spreadsheetExportPort },
@@ -633,6 +640,7 @@ describe('ExportArtifactUseCase', () => {
         continuationPagePdf: undefined,
       }),
       unspecifiedTypography,
+      undefined,
     );
   });
 

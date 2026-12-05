@@ -31,11 +31,9 @@ artifacts/
 │   │   ├── add-version-with-retry.ts
 │   │   ├── evaluate-spreadsheet.ts
 │   │   ├── prepare-content-for-write.ts
-│   │   ├── spreadsheet-content-format.ts
-│   │   └── sanitize-html-content.ts
+│   │   └── spreadsheet-content-format.ts
 │   ├── ports/
 │   │   ├── artifacts-repository.port.ts
-│   │   ├── document-export.port.ts
 │   │   └── spreadsheet-export.port.ts
 │   └── use-cases/
 │       ├── apply-edits-to-artifact/
@@ -53,15 +51,6 @@ artifacts/
 │   │   ├── local-artifacts.repository.ts
 │   │   └── local-artifacts-repository.module.ts
 │   └── export/
-│       ├── html-document-export.service.ts
-│       ├── html-to-docx-converter.ts
-│       ├── paragraph-style-parser.ts
-│       ├── run-color-parser.ts
-│       ├── docx-document-config.ts
-│       ├── docx-letterhead.ts
-│       ├── docx-table-styles.ts
-│       ├── letter-layout-tables.ts
-│       ├── pdf-letterhead-compositor.ts
 │       └── xlsx-spreadsheet-export.service.ts
 ├── presenters/http/
 │   ├── artifacts.controller.ts
@@ -74,16 +63,14 @@ artifacts/
 
 - **ThreadsModule** — Imported for thread ownership validation when creating artifacts
 - **WorkspacesModule** — Imported for workspace membership validation when listing artifacts
-- **LetterheadsModule** — Imported for letterhead validation when creating or updating artifacts
+- **LetterheadsModule** — Imported for letterhead validation when creating or updating artifacts and for resolving an artifact's letterhead during export
 - **StorageModule** — Imported for downloading letterhead PDFs during export
+- **DocumentsModule** — Imported for `ExportDocumentUseCase`, which turns document HTML into DOCX or PDF and applies the organization's typography defaults, and for the shared HTML sanitizer used before storage
 
 ## Ports
 
 - **ArtifactsRepository** — CRUD for artifacts and versions
-- **DocumentExportPort** — Converts HTML content to DOCX/PDF buffers. PDF export composites stored letterhead backgrounds with configured margins. Word export rasterizes those backgrounds for first-page and continuation headers behind editable text. PDF letterhead exports render a header-less table as the DIN 5008 head block (recipient address left, sender information block right), tagged at render time by `letter-layout-tables.ts` because the editor schema would drop a stored marker
 - **SpreadsheetExportPort** — Converts validated spreadsheet content to XLSX or CSV buffers
-
-`DocumentExportModule` exports `ExportHtmlDocumentUseCase` for other modules: HTML (sanitized like artifact content) to a DOCX or PDF buffer in a given typography, without letterhead. The recordings module downloads summaries through it.
 
 ## Key Behaviors
 
@@ -94,12 +81,10 @@ artifacts/
 - Applying edits performs search-and-replace patches on the current content, creating a new version (errors on ambiguous or missing matches)
 - Reverting copies content from a target version into a new version (non-destructive)
 - Deleting a thread cascade-deletes all its artifacts and versions
-- PDF export resolves the artifact's letterhead, downloads its PDFs from storage, and composites the rendered content onto the first-page / continuation-page backgrounds; if letterhead resolution fails, export falls back to a plain PDF
-- DOCX export uses the same letterhead lookup and puts its artwork behind editable body text. The Word section uses the larger configured margin for each edge across the first and continuation pages, so text can reflow after editing.
-- DOCX and PDF exports use organization typography defaults with or without a letterhead. A selected letterhead can override the font family and size independently.
-- Export delegates to `DocumentExportPort` for format conversion; PDF rendering blocks non-embedded resource requests, waits only for the document load event rather than generic network idleness, and reports renderer deadlines as `ARTIFACT_EXPORT_TIMEOUT` (504) without retrying the same timed-out content
+- DOCX and PDF export resolve the artifact's letterhead, download its PDFs from storage and pass them with the letterhead's font overrides to the documents module's `ExportDocumentUseCase` (rendering, compositing and typography defaults are described in the documents summary). If the letterhead cannot be resolved or downloaded, the document is exported without background; the letterhead's font overrides still apply when only the download fails
+- If PDF letterhead compositing fails, export retries once without the letterhead; a renderer timeout (`DOCUMENT_EXPORT_TIMEOUT`, 504) is not retried
 - Spreadsheet export delegates to `SpreadsheetExportPort`; XLSX preserves original formula-cell provenance through PII de-anonymization and emits live formulas only after successful local evaluation and dependency validation, while unsupported formulas remain text and CSV formula-like values are neutralized
-- Document HTML sanitization (XSS prevention) before storage and export
+- Document HTML sanitization (XSS prevention, the documents module's `sanitizeHtmlContent`) before storage and export
 - Spreadsheet content uses the versioned `spreadsheet-v1` JSON contract owned by `@ayunis/spreadsheet-format`; the backend maps its shared shape, size, formula-length, and row-canonicalization failures to artifact domain errors, and formulas remain inert until export
 - Diagram content is stored without document HTML or spreadsheet normalization
 - Content size validation (max ~512K characters) on create and update

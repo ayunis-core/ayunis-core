@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn } from 'class-validator';
-import type { HtmlDocumentFormat } from 'src/domain/artifacts/application/use-cases/export-html-document/export-html-document.command';
+import type { DocumentFormat } from 'src/domain/documents/application/use-cases/export-document/export-document.command';
 
-const FORMATS: HtmlDocumentFormat[] = ['docx', 'pdf'];
+const FORMATS: DocumentFormat[] = ['docx', 'pdf'];
 
 export class ExportRecordingSummaryQueryDto {
   @ApiProperty({
@@ -12,5 +12,5 @@ export class ExportRecordingSummaryQueryDto {
     example: 'docx',
   })
   @IsIn(FORMATS)
-  format: HtmlDocumentFormat;
+  format: DocumentFormat;
 }

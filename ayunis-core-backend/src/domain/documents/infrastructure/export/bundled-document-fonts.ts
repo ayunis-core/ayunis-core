@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { DocumentFontFamily } from 'src/domain/letterheads/domain/value-objects/document-typography';
+import type { DocumentFontFamily } from 'src/domain/documents/domain/value-objects/document-typography';
 
 const FONT_PACKAGES: Partial<Record<DocumentFontFamily, string>> = {
   Calibri: '@fontsource/carlito',
