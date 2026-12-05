@@ -20,6 +20,12 @@ import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/sync
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
 import { PauseSyncedLocationUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/pause-synced-location/pause-synced-location.use-case';
 import { ProviderServerError } from 'src/common/errors/provider.errors';
+import {
+  type Attribution,
+  OrganizationAttribution,
+} from 'src/domain/usage/domain/value-objects/attribution';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import type { harnessFor } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
 import {
   createSyncHarness,
@@ -53,9 +59,13 @@ class FakePipeline {
   interruption: Error | null = null;
   /** While set, every run fails at the provider with it, like embeddings. */
   outage: Error | null = null;
+  /** While set, every paid call is refused for used-up credits. */
+  creditsExhausted = false;
   runs = 0;
   /** What each run was handed. */
   readonly documents: DocumentToProcess[] = [];
+  /** Whom each run's paid calls were attributed to. */
+  readonly attributions: (Attribution | null)[] = [];
   private held: { reached: () => void; released: Promise<void> } | null = null;
 
   constructor(
@@ -74,9 +84,14 @@ class FakePipeline {
     });
   }
 
-  async process(_job: Job, document: DocumentToProcess): Promise<void> {
+  async process(
+    _job: Job,
+    document: DocumentToProcess,
+    attribution: Attribution | null,
+  ): Promise<void> {
     if (!this.processing(document.sourceId)) return;
     this.documents.push(document);
+    this.attributions.push(attribution);
     const held = this.held;
     this.held = null;
     if (held) {
@@ -92,6 +107,14 @@ class FakePipeline {
       source.status = SourceStatus.FAILED;
       source.processingErrorCode =
         SourceProcessingErrorCode.PROCESSING_UNAVAILABLE;
+      return;
+    }
+    if (this.creditsExhausted) {
+      if (document.deferCreditExhaustion)
+        throw new ProcessingDeferredError(new CreditBudgetExceededError());
+      source.status = SourceStatus.FAILED;
+      source.processingErrorCode =
+        SourceProcessingErrorCode.CREDIT_BUDGET_EXCEEDED;
       return;
     }
     const interruption = this.interruption;
@@ -282,6 +305,7 @@ function processingHarnessFor<H extends ReturnType<typeof harnessFor>>(
       documents,
       pauseSourceProcessing,
       enabledProviders(options.processingEnabled ?? true),
+      harness.creditPause,
     ),
     new CompleteSyncedFileProcessingUseCase(
       replacements.get as never,
@@ -295,7 +319,11 @@ function processingHarnessFor<H extends ReturnType<typeof harnessFor>>(
         return Promise.resolve();
       },
     } as never,
-    new PauseSyncedLocationUseCase(repository, pauseSourceProcessing),
+    new PauseSyncedLocationUseCase(
+      repository,
+      harness.creditPause,
+      pauseSourceProcessing,
+    ),
     { handles: () => false } as never,
   );
   const listener = new FailedSourcesDeletedListener(repository);
@@ -409,6 +437,17 @@ describe('SyncedFileProcessingConsumer', () => {
     expect(harness.reindexed).toEqual([file.sourceId]);
     await harness.sync();
     expect(harness.jobs).toHaveLength(0);
+  });
+
+  it("bills a synced file's processing to the organization, since a sync has no user", async () => {
+    const harness = createProcessingHarness();
+    harness.system.add('Satzungen/Hundesteuer.pdf');
+
+    await syncAndProcess(harness);
+
+    expect(harness.pipeline.attributions).toEqual([
+      expect.any(OrganizationAttribution),
+    ]);
   });
 
   it('keeps the old version searchable while a changed file is processed, then only the new one, with the same document count', async () => {
@@ -774,6 +813,87 @@ describe('SyncedFileProcessingConsumer', () => {
     expect(
       harness.filesOf().every((file) => file.documentVersion === file.version),
     ).toBe(true);
+  });
+
+  it("pauses the location for credits instead of failing its files once the organization's credits run out, waits as long as that takes, and finishes the files once credits are available", async () => {
+    const harness = createProcessingHarness();
+    harness.system.add('Hundesteuer.pdf');
+    harness.system.add('Gebühren.pdf');
+    await harness.sync();
+    const jobs = harness.jobs.splice(0);
+    harness.pipeline.creditsExhausted = true;
+
+    await expect(harness.process(jobs[0], 2)).rejects.toBeInstanceOf(
+      DelayedError,
+    );
+    harness.credits.exhausted = true;
+    await expect(harness.process(jobs[1], 2)).rejects.toBeInstanceOf(
+      DelayedError,
+    );
+
+    const paused = harness.repository.locations.get(harness.location.id)!;
+    expect(paused.pauseReason).toBe(SyncedLocationPauseReason.CREDITS);
+    expect(paused.pausedUntil!.getTime()).toBeGreaterThan(
+      Date.now() + 14 * 60_000,
+    );
+    // The second file waits without reading anything.
+    expect(harness.pipeline.runs).toBe(1);
+    expect(harness.storage.size).toBe(1);
+    expect(harness.processingPaused).toHaveLength(2);
+    expect(
+      ['Hundesteuer.pdf', 'Gebühren.pdf'].map(
+        (path) => documentOf(harness, path)?.status,
+      ),
+    ).toEqual([SourceStatus.PROCESSING, SourceStatus.PROCESSING]);
+
+    // Longer than the outage pauses a job may take.
+    for (let pause = 0; pause < 8; pause++) {
+      harness.endPause();
+      await expect(harness.process(jobs[0], 2)).rejects.toBeInstanceOf(
+        DelayedError,
+      );
+    }
+    expect(harness.pipeline.runs).toBe(1);
+    expect(jobs.map((job) => job.pauses ?? 0)).toEqual([0, 0]);
+    expect(
+      harness.filesOf().map(({ documentVersion }) => documentVersion),
+    ).toEqual([null, null]);
+
+    harness.credits.exhausted = false;
+    harness.pipeline.creditsExhausted = false;
+    harness.endPause();
+    for (const job of jobs) await harness.process(job, 2);
+
+    expect(harness.searchable()).toHaveLength(2);
+    expect(
+      harness.filesOf().every((file) => file.documentVersion === file.version),
+    ).toBe(true);
+  });
+
+  it('delays a job that hits an outage until the longer credits pause its location got meanwhile ends, not before', async () => {
+    const harness = createProcessingHarness();
+    harness.system.add('Hundesteuer.pdf');
+    await harness.sync();
+    const [job] = harness.jobs.splice(0);
+    harness.pipeline.outage = new ProviderServerError({
+      provider: 'mistral',
+      upstreamStatus: 503,
+    });
+    const held = harness.pipeline.hold();
+    const processing = harness.process(job);
+    const release = await held;
+    // Another job of the location runs out of credits meanwhile.
+    const creditsPausedUntil = await harness.creditPause.pause(
+      harness.location.id,
+    );
+    release();
+
+    await expect(processing).rejects.toBeInstanceOf(DelayedError);
+
+    expect(harness.delays).toEqual([creditsPausedUntil.getTime()]);
+    expect(
+      harness.repository.locations.get(harness.location.id)?.pauseReason,
+    ).toBe(SyncedLocationPauseReason.CREDITS);
   });
 
   it('keeps a replacement an earlier attempt left processing from being failed as stuck while it waits for a pause', async () => {

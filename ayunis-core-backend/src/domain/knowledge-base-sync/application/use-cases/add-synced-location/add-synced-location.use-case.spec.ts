@@ -1,3 +1,8 @@
+import {
+  aUserContext,
+  createMockContextService,
+  TEST_USER_ID,
+} from 'src/common/context/testing/context.fixtures';
 import { ConnectorNotSetUpError } from 'src/domain/connectors/application/connectors.errors';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
@@ -14,6 +19,8 @@ import {
 } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
 import type { SyncRunRequest } from 'src/domain/knowledge-base-sync/application/ports/sync-runs.port';
 import { SyncedLocationRegistrar } from 'src/domain/knowledge-base-sync/application/services/synced-location-registrar.service';
+import { TeamCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { AddSyncedLocationCommand } from './add-synced-location.command';
 import { AddSyncedLocationUseCase } from './add-synced-location.use-case';
 
@@ -29,10 +36,12 @@ describe('AddSyncedLocationUseCase', () => {
       writable?: boolean;
       setUp?: boolean;
       connectorsEnabled?: boolean;
+      creditDenial?: Error;
     } = {},
   ) {
     const repository = new InMemorySyncedLocationsRepository();
     const queued: SyncRunRequest[] = [];
+    const admitted: unknown[] = [];
     const useCase = new AddSyncedLocationUseCase(
       {
         execute: () =>
@@ -55,14 +64,24 @@ describe('AddSyncedLocationUseCase', () => {
         },
       } as never),
       enabledProviders(options.connectorsEnabled ?? true),
+      {
+        ensureCreditsAvailable: (principal: unknown) => {
+          admitted.push(principal);
+          return options.creditDenial
+            ? Promise.reject(options.creditDenial)
+            : Promise.resolve();
+        },
+      } as never,
+      createMockContextService(aUserContext({ orgId: ORG_ID })),
     );
-    return { repository, useCase, queued };
+    return { repository, useCase, queued, admitted };
   }
 
   it("adds the location through the organization's connector, once, and queues its first sync", async () => {
-    const { repository, useCase, queued } = adding();
+    const { repository, useCase, queued, admitted } = adding();
 
     const location = await useCase.execute(command);
+    expect(admitted).toEqual([{ orgId: ORG_ID, userId: TEST_USER_ID }]);
 
     expect(location).toMatchObject({
       orgId: ORG_ID,
@@ -94,10 +113,33 @@ describe('AddSyncedLocationUseCase', () => {
       { connectorsEnabled: false },
       KnowledgeBaseSyncDisabledError,
     ],
+    [
+      'an organization whose credits for the month are used up',
+      {
+        creditDenial: new CreditBudgetExceededError({
+          orgId: ORG_ID,
+          creditsUsed: 1000,
+          monthlyCredits: 1000,
+        }),
+      },
+      CreditBudgetExceededError,
+    ],
+    [
+      "a user whose team's credit limit is reached",
+      {
+        creditDenial: new TeamCreditLimitExceededError({
+          teamId: ORG_ID,
+          creditsUsed: 50,
+          limit: 50,
+        }),
+      },
+      TeamCreditLimitExceededError,
+    ],
   ])('adds nothing for %s', async (_case, options, error) => {
-    const { repository, useCase } = adding(options);
+    const { repository, useCase, queued } = adding(options);
 
     await expect(useCase.execute(command)).rejects.toThrow(error);
     expect(repository.locations.size).toBe(0);
+    expect(queued).toEqual([]);
   });
 });

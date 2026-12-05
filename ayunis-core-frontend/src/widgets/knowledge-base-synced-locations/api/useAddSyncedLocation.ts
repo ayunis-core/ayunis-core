@@ -7,11 +7,13 @@ import {
 import { ConnectorProduct } from '@ayunis/api-client/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
+import { CREDIT_ERROR_KEYS } from '@/widgets/knowledge-base-synced-locations/lib/credit-error-keys';
 
 const ADD_ERROR_KEYS: Partial<Record<string, string>> = {
   SYNCED_LOCATION_ALREADY_EXISTS: 'detail.syncedLocations.errors.alreadyExists',
   CONNECTOR_NOT_SET_UP: 'detail.syncedLocations.errors.notSetUp',
   KNOWLEDGE_BASE_NOT_FOUND: 'delete.notFound',
+  ...CREDIT_ERROR_KEYS,
 };
 
 export function useAddSyncedLocation(

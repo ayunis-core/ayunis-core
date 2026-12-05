@@ -15,10 +15,12 @@ import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/applic
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import { SyncedFileDocuments } from 'src/domain/knowledge-base-sync/application/services/synced-file-documents.service';
 import { SyncSources } from 'src/domain/knowledge-base-sync/application/services/sync-sources.service';
+import { SyncedLocationCreditPause } from 'src/domain/knowledge-base-sync/application/services/synced-location-credit-pause.service';
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import { throttlePauseEnd } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
+import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { PauseSourceProcessingCommand } from 'src/domain/sources/application/use-cases/pause-source-processing/pause-source-processing.command';
 import { PauseSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/pause-source-processing/pause-source-processing.use-case';
 import { CreateReplacementSourceCommand } from 'src/domain/sources/application/use-cases/create-replacement-source/create-replacement-source.command';
@@ -44,7 +46,8 @@ import {
  * content is read through the location's source and stored as the original
  * of a new hidden replacement of the file's document, which the pipeline then
  * processes. Waits while the location is paused, and pauses it while the
- * source system throttles. The document stays as it is until the replacement is settled
+ * source system throttles or the organization's credits are used up. The
+ * document stays as it is until the replacement is settled
  * (`CompleteSyncedFileProcessingUseCase`). Runs without a user.
  */
 @Injectable()
@@ -61,6 +64,7 @@ export class StartSyncedFileProcessingUseCase {
     private readonly documents: SyncedFileDocuments,
     private readonly pauseSourceProcessing: PauseSourceProcessingUseCase,
     private readonly providers: EnabledSyncProviders,
+    private readonly creditPause: SyncedLocationCreditPause,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseSyncError)
@@ -76,7 +80,10 @@ export class StartSyncedFileProcessingUseCase {
     if (!current) return { outcome: StartSyncedFileProcessingOutcome.SKIPPED };
     if (!this.providers.includes(current.location.provider))
       return { outcome: StartSyncedFileProcessingOutcome.DISABLED };
-    const pausedUntil = current.location.pausedAt(new Date());
+    // Nothing is read while the organization's credits are used up.
+    const pausedUntil =
+      current.location.pausedAt(new Date()) ??
+      (await this.creditPause.pauseIfExhausted(current.location));
     if (pausedUntil) {
       // A replacement an earlier attempt left processing waits too; the
       // stale-processing cleanup would otherwise fail it during a long pause.
@@ -147,8 +154,11 @@ export class StartSyncedFileProcessingUseCase {
         );
         return { outcome: StartSyncedFileProcessingOutcome.ACCESS_LOST };
       case SyncSourceOutcome.THROTTLED: {
-        const retryAt = throttlePauseEnd(content.retryAt, new Date());
-        await this.repository.pause(location.id, retryAt);
+        const retryAt = await this.repository.pause(
+          location.id,
+          throttlePauseEnd(content.retryAt, new Date()),
+          SyncedLocationPauseReason.PROVIDER,
+        );
         return { outcome: StartSyncedFileProcessingOutcome.THROTTLED, retryAt };
       }
       case SyncSourceOutcome.GONE:

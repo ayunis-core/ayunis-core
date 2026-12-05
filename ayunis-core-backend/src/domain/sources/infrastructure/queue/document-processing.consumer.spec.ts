@@ -25,6 +25,7 @@ import { SourceProcessingHeartbeatService } from 'src/domain/sources/application
 import { RecordingTranscriptExtractor } from './recording-transcript.extractor';
 import { DocumentTextExtractor } from './document-text.extractor';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -236,6 +237,33 @@ describe('DocumentProcessingConsumer', () => {
     ).rejects.toBeInstanceOf(ProcessingDeferredError);
     expect(helper.markFailed).not.toHaveBeenCalled();
     expect(checkpoints.cleanup).not.toHaveBeenCalled();
+  });
+
+  it('hands a refusal for used-up credits back to a caller that waits for credits, instead of failing the source', async () => {
+    sourceRepository.findById.mockResolvedValue(makeSource());
+    helper.index.mockRejectedValueOnce(new CreditBudgetExceededError());
+
+    await expect(
+      pipeline.process(
+        makeJob(),
+        { ...makeJobData(), deferCreditExhaustion: true },
+        null,
+      ),
+    ).rejects.toBeInstanceOf(ProcessingDeferredError);
+    expect(helper.markFailed).not.toHaveBeenCalled();
+    expect(checkpoints.cleanup).not.toHaveBeenCalled();
+  });
+
+  it('fails a source on used-up credits for a caller that only backs off from outages', async () => {
+    sourceRepository.findById.mockResolvedValue(makeSource());
+    helper.index.mockRejectedValueOnce(new CreditBudgetExceededError());
+
+    await pipeline.process(
+      makeJob(),
+      { ...makeJobData(), deferProviderOutages: true },
+      null,
+    );
+    expect(helper.markFailed).toHaveBeenCalled();
   });
 
   it('fails a source the provider rejects even for a caller that backs off from outages', async () => {

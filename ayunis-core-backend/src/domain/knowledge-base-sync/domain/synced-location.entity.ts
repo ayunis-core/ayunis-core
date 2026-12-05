@@ -1,5 +1,6 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
+import type { SyncedLocationPauseReason } from './synced-location-pause-reason.enum';
 import type { SyncedLocationProvider } from './synced-location-provider.enum';
 import { SyncedLocationState } from './synced-location-state.enum';
 
@@ -14,6 +15,7 @@ export interface SyncedLocationParams {
   nextSyncAt?: Date;
   syncingSince?: Date | null;
   pausedUntil?: Date | null;
+  pauseReason?: SyncedLocationPauseReason | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -37,10 +39,12 @@ export abstract class SyncedLocation {
   /** Since when a sync runs, until its files are processed; `null` between. */
   readonly syncingSince: Date | null;
   /**
-   * Until when syncing waits after a provider outage or throttling; once
-   * past, the pause is over.
+   * Until when syncing waits after a provider outage or throttling, or while
+   * the organization's credits are used up; once past, the pause is over.
    */
   readonly pausedUntil: Date | null;
+  /** Why the location was last paused; `null` if it never was. */
+  readonly pauseReason: SyncedLocationPauseReason | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -55,6 +59,7 @@ export abstract class SyncedLocation {
     this.nextSyncAt = params.nextSyncAt ?? new Date();
     this.syncingSince = params.syncingSince ?? null;
     this.pausedUntil = params.pausedUntil ?? null;
+    this.pauseReason = params.pauseReason ?? null;
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
   }

@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { getRequiredUserContext } from 'src/common/context/required-context';
+import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { FindSetUpConnectorQuery } from 'src/domain/connectors/application/use-cases/find-set-up-connector/find-set-up-connector.query';
 import { FindSetUpConnectorUseCase } from 'src/domain/connectors/application/use-cases/find-set-up-connector/find-set-up-connector.use-case';
@@ -12,12 +14,14 @@ import { SyncedLocationRegistrar } from 'src/domain/knowledge-base-sync/applicat
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/connector-synced-location.entity';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
+import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { AddSyncedLocationCommand } from './add-synced-location.command';
 
 /**
  * Adds a location to a knowledge base the current user may change, through
  * the organization's connector for the product, and queues its first sync,
- * which lists it.
+ * which lists it. While the organization's credits or the user's credit
+ * limit are used up, no location is added.
  */
 @Injectable()
 export class AddSyncedLocationUseCase {
@@ -28,6 +32,8 @@ export class AddSyncedLocationUseCase {
     private readonly findConnector: FindSetUpConnectorUseCase,
     private readonly registrar: SyncedLocationRegistrar,
     private readonly providers: EnabledSyncProviders,
+    private readonly admission: InferenceAdmissionGuard,
+    private readonly context: ContextService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseSyncError)
@@ -46,6 +52,11 @@ export class AddSyncedLocationUseCase {
     const connector = await this.findConnector.execute(
       new FindSetUpConnectorQuery(command.product),
     );
+    const { userId } = getRequiredUserContext(this.context);
+    await this.admission.ensureCreditsAvailable({
+      orgId: knowledgeBase.orgId,
+      userId,
+    });
     return this.registrar.register(
       new ConnectorSyncedLocation({
         orgId: knowledgeBase.orgId,
