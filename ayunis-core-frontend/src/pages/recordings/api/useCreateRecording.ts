@@ -8,6 +8,7 @@ import {
 import extractErrorData from '@/shared/api/extract-error-data';
 import { personalRecordingListParams } from '@/shared/api/recording-scopes';
 import { useUploadNewRecordingAudio } from '@/features/recording-audio';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import type { CreateRecordingSubmission } from '@/widgets/resource-create-dialog';
 
@@ -28,10 +29,15 @@ export function useCreateRecording() {
         ...(data.owner ?? { ownerType: 'personal' }),
         name: data.name,
       });
-      await uploadAudio(recording.id, data.file);
-      return recording;
+      const hasAudio = await uploadAudio(recording.id, data.file);
+      return { recording, hasAudio };
     },
-    onSuccess: (recording) => {
+    onSuccess: ({ recording, hasAudio }, data) => {
+      trackOpenPanelEvent('recording_created', {
+        has_audio: hasAudio,
+        named: data.name !== undefined,
+        workspace_context: false,
+      });
       void queryClient.invalidateQueries({
         queryKey: getRecordingsControllerFindAllQueryKey(
           personalRecordingListParams,
