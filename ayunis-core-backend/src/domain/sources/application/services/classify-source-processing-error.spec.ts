@@ -24,6 +24,13 @@ import {
   UploadFailedError,
 } from 'src/domain/storage/application/storage.errors';
 
+import {
+  ApiKeyCreditLimitExceededError,
+  TeamCreditLimitExceededError,
+  UserCreditLimitExceededError,
+} from 'src/iam/credit-limits/application/credit-limits.errors';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+
 describe('classifySourceProcessingError', () => {
   it.each([
     [
@@ -44,6 +51,10 @@ describe('classifySourceProcessingError', () => {
       Code.RECORDING_TOO_LONG,
     ],
     [new SpreadsheetTooLargeError(5_000_000), Code.SPREADSHEET_TOO_LARGE],
+    [new CreditBudgetExceededError(), Code.CREDIT_BUDGET_EXCEEDED],
+    [new UserCreditLimitExceededError(), Code.CREDIT_BUDGET_EXCEEDED],
+    [new TeamCreditLimitExceededError(), Code.CREDIT_BUDGET_EXCEEDED],
+    [new ApiKeyCreditLimitExceededError(), Code.CREDIT_BUDGET_EXCEEDED],
     [
       new ProviderTimeoutError({ provider: 'mistral' }),
       Code.PROCESSING_TIMEOUT,

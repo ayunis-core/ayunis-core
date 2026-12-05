@@ -146,10 +146,17 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
     document: DocumentToProcess,
   ): Promise<Date | null> {
     try {
-      await this.pipeline.process(job, {
-        ...document,
-        deferProviderOutages: mayPauseForOutage(job.data.pauses ?? 0),
-      });
+      // Unbilled: a synced file has no user, and billing it to the
+      // organization needs a budget pause of the location instead of failing
+      // the file when the budget runs out.
+      await this.pipeline.process(
+        job,
+        {
+          ...document,
+          deferProviderOutages: mayPauseForOutage(job.data.pauses ?? 0),
+        },
+        null,
+      );
       return null;
     } catch (error) {
       if (!(error instanceof ProcessingDeferredError)) throw error;

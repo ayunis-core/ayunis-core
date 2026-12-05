@@ -65,6 +65,38 @@ export function sendThreadMessageWithImage(
   });
 }
 
+/** The browser's direct upload of a file to a chat; the source's id. */
+export async function uploadThreadFile(
+  api: APIRequestContext,
+  threadId: string,
+  file: { name: string; mimeType: string; buffer: Buffer },
+): Promise<string> {
+  const session = await generatedApi.threadSourcesControllerCreateUpload(
+    threadId,
+    {
+      fileName: file.name,
+      mimeType: file.mimeType,
+      fileSize: file.buffer.length,
+    },
+    { api },
+  );
+  const signed = await generatedApi.sourceUploadsControllerSign(
+    session.id,
+    { method: 'PUT' },
+    { api },
+  );
+  const stored = await api.put(signed.url, { data: file.buffer });
+  if (!stored.ok()) {
+    throw new Error(`Storing the file answered ${stored.status()}`);
+  }
+  const [source] = await generatedApi.threadSourcesControllerCompleteUpload(
+    threadId,
+    session.id,
+    { api },
+  );
+  return source.id;
+}
+
 // The multipart upload predating direct uploads: the source gets no stored
 // original.
 export async function uploadLegacyThreadPdf(

@@ -217,10 +217,14 @@ describe('DocumentProcessingConsumer', () => {
     );
 
     await expect(
-      pipeline.process(makeJob({ attemptsMade: 2 } as never), {
-        ...makeJobData(),
-        deferProviderOutages: true,
-      }),
+      pipeline.process(
+        makeJob({ attemptsMade: 2 } as never),
+        {
+          ...makeJobData(),
+          deferProviderOutages: true,
+        },
+        null,
+      ),
     ).rejects.toBeInstanceOf(ProcessingDeferredError);
     expect(helper.markFailed).not.toHaveBeenCalled();
     expect(checkpoints.cleanup).not.toHaveBeenCalled();
@@ -236,10 +240,14 @@ describe('DocumentProcessingConsumer', () => {
     );
 
     await expect(
-      pipeline.process(makeJob(), {
-        ...makeJobData(),
-        deferProviderOutages: true,
-      }),
+      pipeline.process(
+        makeJob(),
+        {
+          ...makeJobData(),
+          deferProviderOutages: true,
+        },
+        null,
+      ),
     ).rejects.not.toBeInstanceOf(ProcessingDeferredError);
     expect(helper.markFailed).toHaveBeenCalled();
   });

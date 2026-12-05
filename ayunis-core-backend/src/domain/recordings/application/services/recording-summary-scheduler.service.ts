@@ -19,7 +19,7 @@ export class RecordingSummaryScheduler {
   async schedule(
     summary: RecordingSummary,
     orgId: UUID,
-    billedUserId: UUID,
+    billedUserId: UUID | null,
   ): Promise<void> {
     try {
       await this.queue.enqueue({

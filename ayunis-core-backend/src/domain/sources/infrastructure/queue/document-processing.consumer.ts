@@ -11,6 +11,7 @@ import { DOCUMENT_PROCESSING_QUEUE } from './document-processing.constants';
 import { documentRetryDelayMs } from './bullmq-job.helpers';
 import { observeJob } from './job-telemetry';
 import { DocumentProcessingPipeline } from './document-processing.pipeline';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 
 @Processor(DOCUMENT_PROCESSING_QUEUE, {
   concurrency: ingestionConcurrency('document'),
@@ -51,7 +52,7 @@ export class DocumentProcessingConsumer extends WorkerHost {
     await this.contextService.run(async () => {
       setJobContext(this.contextService, orgId, userId);
       if (!(await this.isAdmitted(job))) return;
-      await this.pipeline.process(job, job.data);
+      await this.pipeline.process(job, job.data, Attribution.user(userId));
     });
   }
 

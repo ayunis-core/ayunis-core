@@ -8,6 +8,10 @@ import { MistralTranscriptionService } from 'src/domain/transcriptions/infrastru
 import { TranscribeRecordingUseCase } from './transcribe-recording.use-case';
 import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.command';
 import type { ContextService } from 'src/common/context/services/context.service';
+import { BilledTranscriptionCaller } from 'src/domain/transcriptions/application/services/billed-transcription-caller.service';
+import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { GetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
+import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 
 function recording(seconds: number): Buffer {
   const size = seconds * 32000;
@@ -107,6 +111,12 @@ describe('recording preparation and Mistral SDK contract', () => {
     return new TranscribeRecordingUseCase(
       new FfmpegAudioSegmenterAdapter(config),
       new MistralTranscriptionService(config),
+      // Unbilled: the commands carry no billing.
+      new BilledTranscriptionCaller(
+        {} as GetConsumptionPricesUseCase,
+        {} as InferenceAdmissionGuard,
+        {} as CollectUsageAsyncService,
+      ),
       { get: () => randomUUID() } as unknown as ContextService,
       config,
     );
@@ -135,6 +145,26 @@ describe('recording preparation and Mistral SDK contract', () => {
         speakerId: 'speaker_1',
       },
     ]);
+  });
+
+  it('reads the audio seconds a call is billed for from the provider response', async () => {
+    const { usage } = await new MistralTranscriptionService(
+      new ConfigService({
+        models: {
+          mistral: {
+            apiKey: 'test-key',
+            transcriptionModel: 'voxtral-mini-2602',
+            transcriptionServerUrl: url,
+          },
+        },
+      }),
+    ).transcribeSegment(recording(1), 'meeting.wav', 'audio/wav');
+
+    expect(usage).toEqual({
+      provider: 'mistral',
+      modelName: 'voxtral-mini-2602',
+      seconds: 1,
+    });
   });
 
   it('keeps identities local to each fallback part and offsets timestamps', async () => {

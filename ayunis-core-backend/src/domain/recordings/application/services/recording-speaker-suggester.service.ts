@@ -11,7 +11,7 @@ import {
 import {
   RecordingModelCaller,
   replyTextOf,
-  type BilledUser,
+  type SummaryBilling,
 } from 'src/domain/recordings/application/services/recording-model-caller.service';
 
 /**
@@ -29,7 +29,7 @@ export class RecordingSpeakerSuggester {
   /** The given speakers the transcript names, each with its suggested name. */
   async suggest(
     model: LanguageModel,
-    billed: BilledUser,
+    billed: SummaryBilling,
     input: string,
     speakers: RecordingSpeaker[],
   ): Promise<SuggestedSpeaker[]> {

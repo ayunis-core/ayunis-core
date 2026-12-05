@@ -1,5 +1,6 @@
 import type { ProcessingContext } from 'src/common/types/processing-context';
 import type { LocalFile } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
+import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
 
 export class RetrieveFileContentCommand {
   public readonly fileData: Buffer;
@@ -15,6 +16,8 @@ export class RetrieveFileContentCommand {
   public readonly pdfTextLayerFirst: boolean;
   /** Requested and paid for by the platform rather than an org, so no org context is required. */
   public readonly onBehalfOfPlatform: boolean;
+  /** Whom the paid provider calls of a processed upload are billed to; unbilled without it. */
+  public readonly billing?: UsageBilling;
 
   constructor(params: {
     fileData: Buffer;
@@ -27,6 +30,7 @@ export class RetrieveFileContentCommand {
     cacheIdentity?: string;
     pdfTextLayerFirst?: boolean;
     onBehalfOfPlatform?: boolean;
+    billing?: UsageBilling;
   }) {
     this.fileData = params.fileData;
     this.localFile = params.localFile;
@@ -38,5 +42,6 @@ export class RetrieveFileContentCommand {
     this.cacheIdentity = params.cacheIdentity;
     this.pdfTextLayerFirst = params.pdfTextLayerFirst ?? false;
     this.onBehalfOfPlatform = params.onBehalfOfPlatform ?? false;
+    this.billing = params.billing;
   }
 }

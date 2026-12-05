@@ -7,6 +7,7 @@ export type SourceProcessingErrorReason =
   | 'imageTooLarge'
   | 'recordingTooLong'
   | 'spreadsheetTooLarge'
+  | 'creditBudgetExceeded'
   | 'timeout'
   | 'unavailable'
   | 'failed';
@@ -18,6 +19,7 @@ const REASONS: Record<Code, SourceProcessingErrorReason> = {
   [Code.DOCUMENT_IMAGE_TOO_LARGE]: 'imageTooLarge',
   [Code.RECORDING_TOO_LONG]: 'recordingTooLong',
   [Code.SPREADSHEET_TOO_LARGE]: 'spreadsheetTooLarge',
+  [Code.CREDIT_BUDGET_EXCEEDED]: 'creditBudgetExceeded',
   [Code.PROCESSING_TIMEOUT]: 'timeout',
   [Code.PROCESSING_UNAVAILABLE]: 'unavailable',
   [Code.PROCESSING_FAILED]: 'failed',
