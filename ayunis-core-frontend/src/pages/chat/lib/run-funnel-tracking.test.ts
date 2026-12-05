@@ -43,6 +43,7 @@ function threadWith(messages: Message[]): Thread {
     workspaceId: null,
     isAnonymous: false,
     mode: 'auto',
+    origin: { kind: 'chat' },
     knowledgeBases: [],
     sources: [],
     mcpIntegrations: [],
