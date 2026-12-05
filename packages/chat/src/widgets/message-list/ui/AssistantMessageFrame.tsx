@@ -1,4 +1,9 @@
-import { useRef, type ReactNode, type RefObject } from 'react';
+import {
+  useRef,
+  type ClipboardEventHandler,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { cn } from '@ayunis/ui/lib/cn';
 
 interface AssistantMessageFrameProps {
@@ -7,12 +12,14 @@ interface AssistantMessageFrameProps {
   readonly actions?: (
     contentRef: RefObject<HTMLDivElement | null>,
   ) => ReactNode;
+  readonly onCopy?: ClipboardEventHandler<HTMLDivElement>;
 }
 
 export function AssistantMessageFrame({
   grouped,
   children,
   actions,
+  onCopy,
 }: AssistantMessageFrameProps) {
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -23,6 +30,7 @@ export function AssistantMessageFrame({
           ref={contentRef}
           className="space-y-2 overflow-hidden w-full"
           data-testid="assistant-message"
+          onCopy={onCopy}
         >
           {children}
         </div>

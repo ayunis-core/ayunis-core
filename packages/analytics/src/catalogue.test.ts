@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
-import { threadInteractionContext } from './catalogue';
+import { chatOutcomeContext, threadInteractionContext } from './catalogue';
 
 const thread = {
   workspaceId: null,
@@ -49,5 +49,60 @@ describe(threadInteractionContext.name, () => {
     expect(threadInteractionContext({ ...thread, mode: null })).toMatchObject({
       mode: 'model',
     });
+  });
+});
+
+describe(chatOutcomeContext.name, () => {
+  const surfaceTools = new Map<string, unknown>([
+    ['create_document', { createsArtifact: true }],
+  ]);
+
+  function exchange(id: string, name: string, result: string) {
+    return [
+      {
+        id: `assistant-${id}`,
+        role: 'assistant',
+        content: [{ type: 'tool_use', id, name, params: {} }],
+      },
+      {
+        id: `tool-${id}`,
+        role: 'tool',
+        content: [{ type: 'tool_result', toolId: id, toolName: name, result }],
+      },
+    ];
+  }
+
+  it('counts the tool calls of every run of the thread, not only the last one', () => {
+    const messages = [
+      { id: 'user-1', role: 'user', content: [] },
+      ...exchange('kb', 'knowledge_query', 'Satzung § 3'),
+      { id: 'user-2', role: 'user', content: [] },
+      ...exchange('rec', 'recording_list_turns', 'Sitzung'),
+      ...exchange('doc', 'create_document', 'Created'),
+      ...exchange(
+        'failed',
+        'knowledge_query',
+        'The run was aborted before this tool call was executed.',
+      ),
+    ] as unknown as GetThreadResponseDto['messages'];
+
+    expect(chatOutcomeContext({ ...thread, messages }, surfaceTools)).toEqual({
+      ...threadInteractionContext(thread),
+      knowledge_base_uses: 1,
+      source_uses: 0,
+      recording_uses: 1,
+      oparl_uses: 0,
+      internet_search_uses: 0,
+      integration_uses: 0,
+      skill_uses: 0,
+      artifact_uses: 1,
+      code_execution_uses: 0,
+      memory_uses: 0,
+      chat_history_uses: 0,
+    });
+  });
+
+  it('omits the counts of a thread that is not loaded instead of reporting 0', () => {
+    expect(chatOutcomeContext(undefined, surfaceTools)).toEqual({});
   });
 });

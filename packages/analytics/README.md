@@ -44,7 +44,12 @@ never the name, prompt, time, allowed domains or model ID) and
 `routine_deleted` and `routine_result_opened` have no properties.
 
 `chatStartedProperties` derives `chat_started` from a started chat and the
-resources attached at start. The Outlook add-in additionally sends
+resources attached at start. `chatOutcomeContext` adds to a chat
+`productive_outcome`'s interaction context the context use counts (see
+below) over every tool call of the thread the host holds, omitted like the
+other fields while the thread isn't loaded. `answer_copied` carries `method`:
+`button` for the copy button, `selection` for answer text selected and
+copied by keyboard or context menu. The Outlook add-in additionally sends
 `addin_opened` and its draft card outcomes (`email_reply_opened` with
 `recipients`, `email_inserted`).
 
@@ -63,7 +68,14 @@ derived for the identified user.
 message's stream returns that message, with `thread_turn` and `voice_input`,
 and `ai_output_delivered` at most once per run in a tab when the stream reaches
 the run's closing session event without an error or abort, with the "used"
-flags of the run's tool calls that did not fail. The host passes the tools it
-registers by name (such as its tool cards): unknown names that are no built-in
-tool count as integrations, and a registration with `createsArtifact` as an
-artifact.
+flags and the context use counts of the run's tool calls that did not fail.
+
+## Context use
+
+The tool calls that returned a result without an error are counted by kind:
+`knowledge_base_uses`, `source_uses`, `recording_uses`, `oparl_uses`,
+`internet_search_uses`, `integration_uses`, `skill_uses`, `artifact_uses`,
+`code_execution_uses`, `memory_uses` and `chat_history_uses`; never tool
+names, arguments or results. The host passes the tools it registers by name
+(such as its tool cards): unknown names that are no built-in tool count as
+integrations, and a registration with `createsArtifact` as an artifact.

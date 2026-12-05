@@ -35,7 +35,11 @@ export interface CompactChatIntegrations<Context, Outcome> extends Pick<
    */
   readonly events?: Pick<
     ChatEvents,
-    'onThreadCreating' | 'onThreadState' | 'onThreadStarted' | 'observeRun'
+    | 'onThreadCreating'
+    | 'onThreadState'
+    | 'onThreadStarted'
+    | 'observeRun'
+    | 'onMessageCopied'
   >;
   readonly canOpenStartedChat?: (draftKey: string) => boolean;
 }

@@ -4,6 +4,7 @@ import {
   type ChatConfig,
   type ChatThreadState,
   type ConversationProps,
+  type MessageCopyMethod,
 } from '@ayunis/chat/surface';
 import { useThreadsControllerFindOne } from '@ayunis/api-client/endpoints';
 import { useNavigate, useRouter } from '@tanstack/react-router';
@@ -85,7 +86,10 @@ export default function ChatPage({
 
   return (
     <AppLayout>
-      <ProductiveOutcomeProvider threadId={thread.id}>
+      <ProductiveOutcomeProvider
+        threadId={thread.id}
+        surfaceTools={chatToolCards}
+      >
         <ChatInterfaceLayout
           sidePanel={
             sidePanel.panel && (
@@ -237,11 +241,12 @@ function useChatSidePanel(
 function TrackedConversation(props: ConversationProps) {
   const trackOutcome = useTrackProductiveOutcome();
   const handleMessageCopied = useCallback(
-    (role: 'user' | 'assistant') => {
+    (role: 'user' | 'assistant', method: MessageCopyMethod) => {
       if (role === 'assistant') {
         trackOutcome({
           outcome_type: 'answer_copied',
           output_type: 'answer',
+          method,
         });
       }
     },
