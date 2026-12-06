@@ -8,6 +8,7 @@ import type { NavigationSection } from '@/widgets/app-sidebar/lib/navigation-sec
 import { ChatSectionNav } from './ChatSectionNav';
 import { NewsSectionNav } from './NewsSectionNav';
 import { NavigationRail } from './NavigationRail';
+import { RoutinesSectionNav } from './RoutinesSectionNav';
 
 interface AppSidebarProps extends ComponentProps<typeof Sidebar> {
   /** The area of the page on screen, which decides the rail's highlight. */
@@ -19,6 +20,7 @@ interface AppSidebarProps extends ComponentProps<typeof Sidebar> {
 const SECTION_SUB_MENUS: Partial<Record<NavigationSection, ReactNode>> = {
   chat: <ChatSectionNav />,
   news: <NewsSectionNav />,
+  routines: <RoutinesSectionNav />,
 };
 
 /**

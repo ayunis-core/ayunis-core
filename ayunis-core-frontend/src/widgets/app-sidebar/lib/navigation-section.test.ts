@@ -46,14 +46,14 @@ describe('getNavigationSection', () => {
 });
 
 describe('hasSubMenu', () => {
-  it.each(['chat', 'news', 'inbox', 'settings'] as const)(
+  it.each(['chat', 'news', 'inbox', 'routines', 'settings'] as const)(
     'gives the %s area a sub-menu',
     (section) => {
       expect(hasSubMenu(section)).toBe(true);
     },
   );
 
-  it.each(['routines', 'recordings', 'academy', 'advent-calendar'] as const)(
+  it.each(['academy', 'advent-calendar', 'recordings'] as const)(
     'collapses to the rail in the %s area',
     (section) => {
       expect(hasSubMenu(section)).toBe(false);

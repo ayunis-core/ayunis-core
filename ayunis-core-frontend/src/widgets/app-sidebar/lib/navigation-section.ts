@@ -43,11 +43,12 @@ export function getNavigationSection(pathname: string): NavigationSection {
 }
 
 // Inbox and settings pass their sub-menu to AppLayout as `secondaryNav`;
-// chat and news bring theirs from the app sidebar.
+// chat, news and routines bring theirs from the app sidebar.
 const SECTIONS_WITH_SUB_MENU: ReadonlySet<NavigationSection> = new Set([
   'chat',
   'news',
   'inbox',
+  'routines',
   'settings',
 ]);
 
@@ -61,6 +62,7 @@ export function hasSubMenu(section: NavigationSection): boolean {
 const SECTIONS_WITH_WIDE_SUB_MENU: ReadonlySet<NavigationSection> = new Set([
   'news',
   'inbox',
+  'routines',
 ]);
 
 /** The width of rail and sub-menu together (`--sidebar-width`). */

@@ -14,20 +14,22 @@ test("a routine run now creates a routine thread that the chat filter can hide",
     prompt: `E2E finish routine: ${name}`,
   });
   await page.goto("/routines");
-  const card = routineCard(page, name);
-  await expect(card).toBeVisible();
-  await expect(card.getByTestId("routine-status")).not.toHaveAttribute(
+  await routineCard(page, name).getByRole("link").click();
+  const detail = page.getByTestId("routine-detail");
+  await expect(detail.getByTestId("routine-status")).not.toHaveAttribute(
     "data-status",
   );
 
-  await card.getByTestId("routine-card-run-now").click();
-  await expect(card.getByTestId("routine-status")).toHaveAttribute(
+  await page.getByTestId("routine-detail-run-now").click();
+  await expect(detail.getByTestId("routine-status")).toHaveAttribute(
     "data-status",
     "succeeded",
     { timeout: 30_000 },
   );
 
   const thread = await findRoutineThread(api, name);
+  // The chats are the chat area's sub-menu.
+  await page.getByTestId("sidebar-navigation-new-chat").click();
 
   const sidebarItem = sidebarThreadItem(page, thread.id);
   await expect(sidebarItem).toBeVisible();
