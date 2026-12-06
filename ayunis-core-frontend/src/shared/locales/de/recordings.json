@@ -26,6 +26,11 @@
     "created": "Erstellt am {{date}}",
     "createdBy": "Erstellt am {{date}} von {{name}}"
   },
+  "list": {
+    "searchPlaceholder": "Besprechungen durchsuchen",
+    "filter": "Nach Besitzer filtern",
+    "noResults": "Keine Besprechungen entsprechen Ihrer Suche oder Ihrem Filter."
+  },
   "createDialog": {
     "buttonText": "Besprechung hinzufügen",
     "buttonTextFirst": "Erste Besprechung erstellen",
