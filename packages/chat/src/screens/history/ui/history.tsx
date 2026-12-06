@@ -41,6 +41,8 @@ export interface HistoryProps {
   readonly lifecycle?: ChatRunLifecycle;
   /** Lists only the chats whose title or content matches. */
   readonly search?: string;
+  /** Lists only the chats filed under any of these workspaces. */
+  readonly workspaceIds?: readonly string[];
   /** Without it, the history keeps its page itself. */
   readonly pagination?: HistoryPagination;
   /**
@@ -65,7 +67,7 @@ function HistorySession(props: HistoryProps) {
   );
   return (
     <HistoryPages
-      key={props.search ?? ''}
+      key={JSON.stringify([props.search ?? '', props.workspaceIds ?? []])}
       {...props}
       lifecycle={props.lifecycle ?? ownedLifecycle}
     />
@@ -82,12 +84,13 @@ function useHistoryPage(pagination: HistoryPagination | undefined) {
 type PagesProps = HistoryProps & { readonly lifecycle: ChatRunLifecycle };
 
 function HistoryPages(props: PagesProps) {
-  const { search, onEmptyChange } = props;
+  const { search, workspaceIds, onEmptyChange } = props;
   const [page, setPage] = useHistoryPage(props.pagination);
-  const query = useQuery(chatHistoryQuery({ search, page }));
+  const query = useQuery(chatHistoryQuery({ search, workspaceIds, page }));
   const total = query.data?.pagination.total;
   const pageInRange = chatHistoryPageInRange(page, total);
-  const empty = query.data?.data.length === 0 && page === 1 && !search;
+  const empty =
+    query.data?.data.length === 0 && page === 1 && !isFiltered(props);
   useEffect(() => {
     if (pageInRange !== page) setPage(pageInRange);
   }, [page, pageInRange, setPage]);
@@ -150,7 +153,7 @@ function HistoryList(props: ListProps) {
       )}
       empty={
         <HistoryEmpty
-          searching={Boolean(props.search)}
+          searching={isFiltered(props)}
           onNewChat={config.events.onNewChat}
         />
       }
@@ -163,6 +166,13 @@ function HistoryList(props: ListProps) {
       }
     />
   );
+}
+
+function isFiltered({
+  search,
+  workspaceIds,
+}: Pick<HistoryProps, 'search' | 'workspaceIds'>): boolean {
+  return Boolean(search) || Boolean(workspaceIds?.length);
 }
 
 function favoritesFirst(

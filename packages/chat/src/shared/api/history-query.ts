@@ -5,6 +5,8 @@ const CHAT_HISTORY_PAGE_SIZE = 20;
 export interface ChatHistoryPageRequest {
   /** Matches a chat's title or content. */
   readonly search?: string;
+  /** Matches chats filed under any of these workspaces; empty for all. */
+  readonly workspaceIds?: readonly string[];
   /** 1-based. */
   readonly page: number;
 }
@@ -14,9 +16,14 @@ export interface ChatHistoryPageRequest {
  * surface's chats come back, so the request names no surface. A host can
  * prefetch a page with it, e.g. in a route loader.
  */
-export function chatHistoryQuery({ search, page }: ChatHistoryPageRequest) {
+export function chatHistoryQuery({
+  search,
+  workspaceIds,
+  page,
+}: ChatHistoryPageRequest) {
   return getThreadsControllerFindAllQueryOptions({
     ...(search ? { search } : {}),
+    ...(workspaceIds?.length ? { workspaceIds: [...workspaceIds] } : {}),
     limit: CHAT_HISTORY_PAGE_SIZE,
     offset: (page - 1) * CHAT_HISTORY_PAGE_SIZE,
   });

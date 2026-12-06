@@ -1,7 +1,9 @@
 import type { UUID } from 'crypto';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsEnum,
   IsIn,
   IsInt,
@@ -30,6 +32,23 @@ export class FindAllThreadsQueryParamsDto {
   @IsOptional()
   @IsUUID()
   workspaceId?: UUID;
+
+  @ApiPropertyOptional({
+    description:
+      'Only threads filed under one of these workspaces, as a repeated key (`workspaceIds=a&workspaceIds=b`). Omit for all threads.',
+    type: [String],
+    format: 'uuid',
+    maxItems: 100,
+  })
+  @IsOptional()
+  // A single repeated key arrives as a plain string.
+  @Transform(({ value }: { value: unknown }): unknown[] =>
+    Array.isArray(value) ? (value as unknown[]) : [value],
+  )
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsUUID('all', { each: true })
+  workspaceIds?: UUID[];
 
   @ApiPropertyOptional({
     description:

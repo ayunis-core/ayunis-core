@@ -385,6 +385,28 @@ describe('Workspace chats require current membership (PostgreSQL)', () => {
     expect(await writeOutcomes(workspaceChat)).toEqual(everyWrite('written'));
   });
 
+  const byId = (a: string, b: string) => a.localeCompare(b);
+
+  it('lists the chats of every selected workspace, without personal chats or a workspace the creator left', async () => {
+    const otherWorkspaceChat = await chat(creator, otherWorkspaceId);
+    const listed = async () =>
+      (
+        await threads.findAll(creator, undefined, {
+          workspaceIds: [workspaceId, otherWorkspaceId],
+        })
+      ).data
+        .map((thread) => thread.id)
+        .sort(byId);
+
+    expect(await listed()).toEqual(
+      [workspaceChat, otherWorkspaceChat].sort(byId),
+    );
+
+    await leave(creator, workspaceId);
+
+    expect(await listed()).toEqual([otherWorkspaceChat]);
+  });
+
   it('never shows another member the creator’s chats in their workspace', async () => {
     expect(await listedIds(colleague, workspaceId)).toEqual([colleagueChat]);
     expect(await threads.findOne(workspaceChat, colleague)).toBeNull();

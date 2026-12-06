@@ -7,7 +7,8 @@
     }
   },
   "filters": {
-    "searchPlaceholder": "Search chats..."
+    "searchPlaceholder": "Search chats...",
+    "workspaceFilter": "Filter by workspace"
   },
   "emptyState": {
     "title": "No chats yet",

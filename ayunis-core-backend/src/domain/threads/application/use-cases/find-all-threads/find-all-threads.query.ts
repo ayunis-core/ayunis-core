@@ -14,6 +14,8 @@ export class FindAllThreadsQuery extends PaginatedQuery {
     public readonly filters?: {
       search?: string;
       workspaceId?: UUID;
+      /** Threads filed under any of these workspaces. */
+      workspaceIds?: UUID[];
       /** Only routine threads when true, every other thread when false. */
       isRoutine?: boolean;
       routineId?: UUID;
