@@ -4,6 +4,7 @@ export type NavigationSection =
   | 'inbox'
   | 'academy'
   | 'advent-calendar'
+  | 'marketplace'
   | 'routines'
   | 'recordings'
   | 'settings';
@@ -19,6 +20,8 @@ const SECTION_PREFIXES: Record<string, NavigationSection> = {
   '/inbox': 'inbox',
   '/academy': 'academy',
   '/advent-calendar': 'advent-calendar',
+  // Its own navigation is part of the embedded marketplace website.
+  '/marketplace': 'marketplace',
   '/routines': 'routines',
   '/recordings': 'recordings',
 };

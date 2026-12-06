@@ -30,15 +30,18 @@ describe('SecurityHeadersMiddleware', () => {
   const originalTileUrl = process.env.VITE_MAP_BASEMAP_TILE_URL;
   const originalOpenPanelApiUrl = process.env.VITE_OPENPANEL_API_URL;
   const originalAppEnvironment = process.env.APP_ENVIRONMENT;
+  const originalMarketplaceUrl = process.env.MARKETPLACE_SERVICE_URL;
 
   beforeEach(() => {
     delete process.env.VITE_OPENPANEL_API_URL;
+    delete process.env.MARKETPLACE_SERVICE_URL;
   });
 
   afterEach(() => {
     restoreValue('VITE_MAP_BASEMAP_TILE_URL', originalTileUrl);
     restoreValue('VITE_OPENPANEL_API_URL', originalOpenPanelApiUrl);
     restoreValue('APP_ENVIRONMENT', originalAppEnvironment);
+    restoreValue('MARKETPLACE_SERVICE_URL', originalMarketplaceUrl);
   });
 
   it('allows browser telemetry to reach the AppSignal collector', async () => {
@@ -68,6 +71,34 @@ describe('SecurityHeadersMiddleware', () => {
 
     expect(policy).toContain(
       "frame-src 'self' https://www.loom.com https://player.vimeo.com https://supercut.ai",
+    );
+  });
+
+  it('allows the configured marketplace to be embedded on its Core page', async () => {
+    process.env.MARKETPLACE_SERVICE_URL = 'https://marketplace.ayunis.com/';
+
+    const policy = await contentSecurityPolicy();
+
+    expect(policy).toContain(
+      "frame-src 'self' https://www.loom.com https://player.vimeo.com https://supercut.ai https://marketplace.ayunis.com;",
+    );
+  });
+
+  it('does not allow embedding a marketplace when none is configured', async () => {
+    const policy = await contentSecurityPolicy();
+
+    expect(policy).toContain(
+      "frame-src 'self' https://www.loom.com https://player.vimeo.com https://supercut.ai;",
+    );
+  });
+
+  it('does not allow embedding a marketplace URL with a non-web scheme', async () => {
+    process.env.MARKETPLACE_SERVICE_URL = 'javascript:alert(1)';
+
+    const policy = await contentSecurityPolicy();
+
+    expect(policy).toContain(
+      "frame-src 'self' https://www.loom.com https://player.vimeo.com https://supercut.ai;",
     );
   });
 

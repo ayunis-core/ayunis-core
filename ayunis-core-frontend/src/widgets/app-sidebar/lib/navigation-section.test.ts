@@ -25,6 +25,7 @@ describe('getNavigationSection', () => {
     ['/inbox/abc', 'inbox'],
     ['/academy', 'academy'],
     ['/advent-calendar', 'advent-calendar'],
+    ['/marketplace', 'marketplace'],
     ['/routines', 'routines'],
     ['/routines/abc', 'routines'],
     ['/recordings/abc', 'recordings'],
@@ -58,7 +59,7 @@ describe('hasSubMenu', () => {
     expect(hasSubMenu(section)).toBe(true);
   });
 
-  it.each(['academy', 'advent-calendar'] as const)(
+  it.each(['marketplace', 'academy', 'advent-calendar'] as const)(
     'collapses to the rail in the %s area',
     (section) => {
       expect(hasSubMenu(section)).toBe(false);

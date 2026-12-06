@@ -27,6 +27,7 @@ export class SecurityHeadersMiddleware implements NestMiddleware {
           'https://www.loom.com',
           'https://player.vimeo.com',
           'https://supercut.ai',
+          ...marketplaceOrigins(),
         ],
         'connect-src': [
           "'self'",
@@ -56,6 +57,22 @@ function basemapOrigin(): string {
     return new URL(tileUrl).origin;
   } catch {
     return new URL(DEFAULT_BASEMAP_TILE_URL).origin;
+  }
+}
+
+// The marketplace page embeds the configured marketplace; only an http(s)
+// origin is allowed, matching what the marketplace config accepts.
+function marketplaceOrigins(): string[] {
+  const serviceUrl = process.env.MARKETPLACE_SERVICE_URL?.trim();
+  if (!serviceUrl) return [];
+
+  try {
+    const url = new URL(serviceUrl);
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? [url.origin]
+      : [];
+  } catch {
+    return [];
   }
 }
 
