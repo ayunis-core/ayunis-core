@@ -2,7 +2,10 @@ import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from '@tanstack/react-router';
 import { Button } from '@ayunis/ui/components/button';
-import { useResourceOwnership } from '@/features/resource-ownership';
+import {
+  OwnerBadge,
+  useResourceOwnership,
+} from '@/features/resource-ownership';
 import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
 import { RecordingListItem } from '@/shared/ui/recording-list-item';
 import { useConfirmation } from '@/widgets/confirmation-modal';
@@ -31,6 +34,13 @@ export default function RecordingCard({
     <RecordingListItem
       recording={recording}
       testId={`recording-card-${recording.id}`}
+      badge={
+        <OwnerBadge
+          resource={recording}
+          showPersonal
+          testId={`recording-card-owner-${recording.id}`}
+        />
+      }
       onClick={() =>
         void router.navigate({
           to: '/recordings/$id',

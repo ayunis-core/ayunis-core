@@ -12,11 +12,13 @@ import { formatDate } from '@/shared/lib/format-date';
 
 export function RecordingListItem({
   recording,
+  badge,
   actions,
   onClick,
   testId,
 }: Readonly<{
   recording: RecordingResponseDto;
+  badge?: ReactNode;
   actions?: ReactNode;
   onClick: MouseEventHandler<HTMLDivElement>;
   testId?: string;
@@ -32,7 +34,10 @@ export function RecordingListItem({
       onClick={onClick}
     >
       <ItemContent>
-        <ItemTitle>{recording.name}</ItemTitle>
+        <ItemTitle>
+          {recording.name}
+          {badge}
+        </ItemTitle>
         <ItemDescription>
           {recording.creatorName
             ? t('listItem.createdBy', {

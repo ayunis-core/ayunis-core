@@ -26,6 +26,11 @@
     "created": "Created {{date}}",
     "createdBy": "Created {{date}} by {{name}}"
   },
+  "list": {
+    "searchPlaceholder": "Search meetings",
+    "filter": "Filter by owner",
+    "noResults": "No meetings match your search or filter."
+  },
   "createDialog": {
     "buttonText": "Add Meeting",
     "buttonTextFirst": "Create your first meeting",
