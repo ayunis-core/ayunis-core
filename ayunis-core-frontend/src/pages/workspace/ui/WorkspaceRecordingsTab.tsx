@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from '@tanstack/react-router';
-import { AudioLines, Trash2 } from 'lucide-react';
+import { NotebookPen, Trash2 } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { ItemGroup } from '@ayunis/ui/components/item';
 import { useMyPermissions } from '@/features/permissions';
@@ -47,7 +47,7 @@ export function WorkspaceRecordingsTab({
       {isLoading ? <p>{t('context.addDialog.loading')}</p> : null}
       {!isLoading && recordings.length === 0 ? (
         <WorkspaceContextEmpty
-          icon={<AudioLines />}
+          icon={<NotebookPen />}
           title={t('context.recordings.emptyTitle')}
           description={t('context.recordings.empty')}
         />

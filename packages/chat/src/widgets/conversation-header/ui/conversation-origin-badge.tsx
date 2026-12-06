@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AudioLines, Inbox, Megaphone, type LucideIcon } from 'lucide-react';
+import { NotebookPen, Inbox, Megaphone, type LucideIcon } from 'lucide-react';
 import { Badge } from '@ayunis/ui/components/badge';
 import type {
   FeatureTogglesResponseDto,
@@ -43,7 +43,7 @@ function originLink(origin?: Origin): OriginLink | null {
             feature: 'recordingsEnabled',
             to: { kind: 'recording', recordingId: origin.recordingId },
             testId: 'chat-source-recording',
-            icon: AudioLines,
+            icon: NotebookPen,
             label: 'chat.fromRecording',
           }
         : null;

@@ -11,7 +11,7 @@ import {
   Store,
   GraduationCap,
   CalendarClock,
-  AudioLines,
+  NotebookPen,
 } from 'lucide-react';
 
 import {
@@ -119,21 +119,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       url: '/knowledge-bases',
       icon: Brain,
     },
-    ...(recordingsEnabled
-      ? [
-          {
-            title: t('sidebar.recordings'),
-            url: '/recordings',
-            icon: AudioLines,
-          },
-        ]
-      : []),
     ...(canManageRoutines
       ? [
           {
             title: t('sidebar.routines'),
             url: '/routines',
             icon: CalendarClock,
+          },
+        ]
+      : []),
+    ...(recordingsEnabled
+      ? [
+          {
+            title: t('sidebar.recordings'),
+            url: '/recordings',
+            icon: NotebookPen,
           },
         ]
       : []),

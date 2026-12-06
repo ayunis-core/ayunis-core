@@ -4,6 +4,7 @@ import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayou
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
 import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
+import { HelpLink } from '@/shared/ui/help-link/HelpLink';
 import type { ChatStarterDefaults } from '@/widgets/chat-starter';
 import CreateRecordingDialog from './CreateRecordingDialog';
 import RecordingsEmptyState from './RecordingsEmptyState';
@@ -22,7 +23,12 @@ export default function RecordingsPage({
   const header = (
     <ContentAreaHeader
       breadcrumbs={[{ label: t('page.title') }]}
-      action={<CreateRecordingDialog />}
+      action={
+        <div className="flex min-w-0 w-full flex-wrap items-center justify-end gap-2">
+          <HelpLink path="meetings/" />
+          <CreateRecordingDialog />
+        </div>
+      }
     />
   );
 

@@ -84,15 +84,10 @@ export default function OrganizationModels() {
           </Alert>
         )}
         {!hasLanguageError && (
-          <>
-            <OrgDefaultModelCard
-              models={languageModels}
-              isLoading={modelsLoading}
-            />
-            {isRecordingsEnabled && (
-              <RecordingSummaryModelCard models={languageModels} />
-            )}
-          </>
+          <OrgDefaultModelCard
+            models={languageModels}
+            isLoading={modelsLoading}
+          />
         )}
         {hasModels ? (
           <>
@@ -119,6 +114,9 @@ export default function OrganizationModels() {
               </div>
             </CardContent>
           </Card>
+        )}
+        {!hasLanguageError && isRecordingsEnabled && (
+          <RecordingSummaryModelCard models={languageModels} />
         )}
       </>
     );
