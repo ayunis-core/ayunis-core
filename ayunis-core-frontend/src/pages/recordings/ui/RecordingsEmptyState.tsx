@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AudioLines, FilePlus, FileText, Upload } from 'lucide-react';
+import { FilePlus, FileText, NotebookPen, Upload } from 'lucide-react';
 import { useMyPermissions } from '@/features/permissions';
 import { EmptyState } from '@/widgets/empty-state';
 import { ChatStarter, type ChatStarterDefaults } from '@/widgets/chat-starter';
@@ -19,7 +19,7 @@ export default function RecordingsEmptyState({
   return (
     <EmptyState
       testId="recordings-empty-state"
-      icon={AudioLines}
+      icon={NotebookPen}
       title={t('emptyState.title')}
       description={
         canCreate
