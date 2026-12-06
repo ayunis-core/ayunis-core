@@ -127,7 +127,7 @@ test("the inbox hides read notifications until shown, and the list marks a notif
   await item.getByTestId("notification-mark-unread").click();
 
   await expect(item).toHaveAttribute("data-unread", "true");
-  await expect(item.getByTestId("notification-unread-dot")).toBeVisible();
+  await expect(item.getByTestId("notification-item-unread")).toBeVisible();
   expect((await getNotification(api, notification.id)).readAt).toBeNull();
 
   // Opening reads it; marking the open notification unread keeps it unread.

@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { Link, useMatchRoute, type LinkProps } from '@tanstack/react-router';
 import {
   SidebarContent,
+  SidebarFooter,
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenuButton,
@@ -16,14 +17,21 @@ import {
 
 /**
  * The frame of every area's sub-menu next to the navigation rail: the area's
- * title and the scrolling content.
+ * title with an optional action beside it, optional controls under it, the
+ * scrolling list and an optional footer that stays in place.
  */
 export function SubMenu({
   title,
+  action,
+  controls,
+  footer,
   testId,
   children,
 }: Readonly<{
   title: string;
+  action?: ReactNode;
+  controls?: ReactNode;
+  footer?: ReactNode;
   testId?: string;
   children: ReactNode;
 }>) {
@@ -36,9 +44,12 @@ export function SubMenu({
       <SidebarHeader>
         <SidebarGroupLabel className="justify-between">
           <h2 className="truncate">{title}</h2>
+          {action}
         </SidebarGroupLabel>
+        {controls}
       </SidebarHeader>
       <SidebarContent>{children}</SidebarContent>
+      {footer && <SidebarFooter>{footer}</SidebarFooter>}
     </nav>
   );
 }
