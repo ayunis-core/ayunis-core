@@ -1,15 +1,15 @@
 import type { UUID } from 'crypto';
 import type { NotificationMedia } from 'src/domain/notifications/domain/notification-media';
-import type { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import type { RoutineNotificationType } from 'src/domain/notifications/domain/notification.entity';
 
 /**
  * The recipient is part of the command: notifications are posted by the
  * system (routine runs, the routine sweep), not by the recipient.
  */
-export class CreateNotificationCommand {
+export class CreateRoutineNotificationCommand {
   readonly userId: UUID;
   readonly orgId: UUID;
-  readonly type: NotificationType;
+  readonly type: RoutineNotificationType;
   readonly headline: string;
   readonly subheadline: string | null;
   readonly body: string;
@@ -22,12 +22,12 @@ export class CreateNotificationCommand {
   constructor(params: {
     userId: UUID;
     orgId: UUID;
-    type: NotificationType;
+    type: RoutineNotificationType;
     headline: string;
     subheadline?: string | null;
     body: string;
     media?: NotificationMedia | null;
-    routineId?: UUID | null;
+    routineId: UUID | null;
     routineThreadId?: UUID | null;
     limitPerRoutineThread?: number;
   }) {
@@ -38,7 +38,7 @@ export class CreateNotificationCommand {
     this.subheadline = params.subheadline ?? null;
     this.body = params.body;
     this.media = params.media ?? null;
-    this.routineId = params.routineId ?? null;
+    this.routineId = params.routineId;
     this.routineThreadId = params.routineThreadId ?? null;
     this.limitPerRoutineThread = params.limitPerRoutineThread;
   }

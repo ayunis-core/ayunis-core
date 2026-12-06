@@ -5,8 +5,8 @@ import {
   NotificationInvalidError,
   NotificationLimitReachedError,
 } from 'src/domain/notifications/application/notifications.errors';
-import { CreateNotificationCommand } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.command';
-import { CreateNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.use-case';
+import { CreateRoutineNotificationCommand } from 'src/domain/notifications/application/use-cases/create-routine-notification/create-routine-notification.command';
+import { CreateRoutineNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-routine-notification/create-routine-notification.use-case';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import {
   ToolExecutionContext,
@@ -32,7 +32,7 @@ export class SendNotificationToolHandler extends ToolExecutionHandler {
   private readonly logger = new Logger(SendNotificationToolHandler.name);
 
   constructor(
-    private readonly createNotificationUseCase: CreateNotificationUseCase,
+    private readonly createRoutineNotificationUseCase: CreateRoutineNotificationUseCase,
     private readonly contextService: ContextService,
   ) {
     super();
@@ -50,9 +50,9 @@ export class SendNotificationToolHandler extends ToolExecutionHandler {
     );
     const { headline, subheadline, body } = this.validateInput(tool, input);
     const { userId } = getRequiredUserContext(this.contextService);
-    const notification = await this.createNotificationUseCase
+    const notification = await this.createRoutineNotificationUseCase
       .execute(
-        new CreateNotificationCommand({
+        new CreateRoutineNotificationCommand({
           userId,
           orgId: context.orgId,
           type: NotificationType.ROUTINE,

@@ -3,8 +3,8 @@ import { ConfigService, type ConfigType } from '@nestjs/config';
 import type { UUID } from 'crypto';
 import { appConfig } from 'src/config/app.config';
 import { FeatureFlag } from 'src/config/features.config';
-import { CreateNotificationCommand } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.command';
-import { CreateNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.use-case';
+import { CreateRoutineNotificationCommand } from 'src/domain/notifications/application/use-cases/create-routine-notification/create-routine-notification.command';
+import { CreateRoutineNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-routine-notification/create-routine-notification.use-case';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import type { Routine } from 'src/domain/routines/domain/routine.entity';
 import { routineFailureNotification } from 'src/domain/routines/domain/routine-failure-notification';
@@ -24,7 +24,7 @@ export class RoutineFailureNotifier {
   private readonly logger = new Logger(RoutineFailureNotifier.name);
 
   constructor(
-    private readonly createNotificationUseCase: CreateNotificationUseCase,
+    private readonly createRoutineNotificationUseCase: CreateRoutineNotificationUseCase,
     private readonly configService: ConfigService,
     @Inject(appConfig.KEY)
     private readonly app: ConfigType<typeof appConfig>,
@@ -47,8 +47,8 @@ export class RoutineFailureNotifier {
       routinesUrl: `${this.app.frontend.baseUrl}/routines`,
     });
     try {
-      await this.createNotificationUseCase.execute(
-        new CreateNotificationCommand({
+      await this.createRoutineNotificationUseCase.execute(
+        new CreateRoutineNotificationCommand({
           userId: routine.userId,
           orgId: routine.orgId,
           type: NotificationType.ROUTINE_ERROR,
