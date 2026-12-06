@@ -42,14 +42,26 @@ export function getNavigationSection(pathname: string): NavigationSection {
   return prefix ? SECTION_PREFIXES[prefix] : 'chat';
 }
 
-// Settings pass their sub-menu to AppLayout as `secondaryNav`; chat brings
-// its own from the app sidebar.
+// Settings pass their sub-menu to AppLayout as `secondaryNav`; chat and
+// news bring theirs from the app sidebar.
 const SECTIONS_WITH_SUB_MENU: ReadonlySet<NavigationSection> = new Set([
   'chat',
+  'news',
   'settings',
 ]);
 
 /** Areas without sub-items show only the rail. */
 export function hasSubMenu(section: NavigationSection): boolean {
   return SECTIONS_WITH_SUB_MENU.has(section);
+}
+
+// Areas whose sub-menu lists entries with a title and a second line get
+// more room than the chat and settings menus.
+const SECTIONS_WITH_WIDE_SUB_MENU: ReadonlySet<NavigationSection> = new Set([
+  'news',
+]);
+
+/** The width of rail and sub-menu together (`--sidebar-width`). */
+export function navigationWidth(section: NavigationSection): string {
+  return SECTIONS_WITH_WIDE_SUB_MENU.has(section) ? '24rem' : '20rem';
 }

@@ -6,6 +6,7 @@ import { useAcademyAccessStatus } from '@/features/academy';
 import { useMobileSidebarNavigationHandler } from '@/widgets/app-sidebar/hooks/useMobileSidebarNavigationHandler';
 import type { NavigationSection } from '@/widgets/app-sidebar/lib/navigation-section';
 import { ChatSectionNav } from './ChatSectionNav';
+import { NewsSectionNav } from './NewsSectionNav';
 import { NavigationRail } from './NavigationRail';
 
 interface AppSidebarProps extends ComponentProps<typeof Sidebar> {
@@ -17,6 +18,7 @@ interface AppSidebarProps extends ComponentProps<typeof Sidebar> {
 
 const SECTION_SUB_MENUS: Partial<Record<NavigationSection, ReactNode>> = {
   chat: <ChatSectionNav />,
+  news: <NewsSectionNav />,
 };
 
 /**

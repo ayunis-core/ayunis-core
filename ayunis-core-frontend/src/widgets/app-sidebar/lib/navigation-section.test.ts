@@ -16,6 +16,11 @@ describe('getNavigationSection', () => {
   it.each([
     ['/news', 'news'],
     ['/news/abc', 'news'],
+  ])('shows the news sub-menu on %s', (pathname, section) => {
+    expect(getNavigationSection(pathname)).toBe(section);
+  });
+
+  it.each([
     ['/inbox', 'inbox'],
     ['/inbox/abc', 'inbox'],
     ['/academy', 'academy'],
@@ -41,7 +46,7 @@ describe('getNavigationSection', () => {
 });
 
 describe('hasSubMenu', () => {
-  it.each(['chat', 'settings'] as const)(
+  it.each(['chat', 'news', 'settings'] as const)(
     'gives the %s area a sub-menu',
     (section) => {
       expect(hasSubMenu(section)).toBe(true);
@@ -49,7 +54,6 @@ describe('hasSubMenu', () => {
   );
 
   it.each([
-    'news',
     'inbox',
     'routines',
     'recordings',
