@@ -1,11 +1,13 @@
 import { UpdateLanguageModelCommand } from './update-language-model.command';
 import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import type { Model } from 'src/domain/models/domain/model.entity';
 import {
   ModelAlreadyExistsError,
   ModelNotFoundByIdError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
+import { resolveTokenCosts } from 'src/domain/models/application/helpers/resolve-token-costs.helper';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Injectable, Logger } from '@nestjs/common';
 import { ClearDefaultsByCatalogModelIdUseCase } from 'src/domain/models/application/use-cases/clear-defaults-by-catalog-model-id/clear-defaults-by-catalog-model-id.use-case';
@@ -40,16 +42,7 @@ export class UpdateLanguageModelUseCase {
     }
 
     const isBeingArchived = !existingModel.isArchived && command.isArchived;
-    const hasProviderFault =
-      command.hasProviderFault ??
-      (existingModel instanceof LanguageModel
-        ? existingModel.hasProviderFault
-        : false);
-    const model = this.createModel(
-      command,
-      hasProviderFault,
-      existingModel.createdAt,
-    );
+    const model = this.createModel(command, existingModel);
     await this.modelsRepository.save(model);
 
     if (isBeingArchived) {
@@ -69,12 +62,13 @@ export class UpdateLanguageModelUseCase {
 
   private createModel(
     command: UpdateLanguageModelCommand,
-    hasProviderFault: boolean,
-    createdAt: Date,
+    existingModel: Model,
   ): LanguageModel {
+    const storedModel =
+      existingModel instanceof LanguageModel ? existingModel : undefined;
     return new LanguageModel({
       id: command.id,
-      createdAt,
+      createdAt: existingModel.createdAt,
       name: command.name,
       provider: command.provider,
       displayName: command.displayName,
@@ -84,9 +78,9 @@ export class UpdateLanguageModelUseCase {
       isReasoning: command.isReasoning,
       canVision: command.canVision,
       contextWindowSize: command.contextWindowSize,
-      hasProviderFault,
-      inputTokenCost: command.inputTokenCost,
-      outputTokenCost: command.outputTokenCost,
+      hasProviderFault:
+        command.hasProviderFault ?? storedModel?.hasProviderFault ?? false,
+      ...resolveTokenCosts(command, storedModel ?? {}),
       tier: command.tier,
       description: command.description,
     });

@@ -18,9 +18,10 @@ const tokenCostColumnOptions = {
   nullable: true,
   transformer: {
     to: (value?: number | null) => value,
-    // Normalize NULL rows to `undefined` so it matches the column's TS type
-    // (`number | undefined`) and downstream arithmetic cannot silently
-    // coerce `null` to 0.
+    // Normalize NULL rows to `undefined`, the domain's "unpriced", so
+    // downstream arithmetic cannot silently coerce `null` to 0. Writes use
+    // `null`: TypeORM skips `undefined` properties, which would keep a
+    // removed price.
     from: (value: string | null) =>
       value === null ? undefined : Number(value),
   },
@@ -91,10 +92,10 @@ export class LanguageModelRecord extends ModelRecord {
   hasProviderFault: boolean;
 
   @Column(tokenCostColumnOptions)
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
 
   @Column(tokenCostColumnOptions)
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 
   // Stored as varchar (not a Postgres enum) on purpose: adding new tiers later
   // should not require an `ALTER TYPE` migration. The allow-list in
@@ -120,17 +121,17 @@ export class EmbeddingModelRecord extends ModelRecord {
   dimensions: EmbeddingDimensions;
 
   @Column(tokenCostColumnOptions)
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
 
   @Column(tokenCostColumnOptions)
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 }
 
 @ChildEntity(ModelType.IMAGE_GENERATION)
 export class ImageGenerationModelRecord extends ModelRecord {
   @Column(tokenCostColumnOptions)
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
 
   @Column(tokenCostColumnOptions)
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 }

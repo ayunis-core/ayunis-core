@@ -1,5 +1,8 @@
 import type { APIRequestContext } from '@playwright/test';
 import type {
+  CreateEmbeddingModelRequestDto,
+  EmbeddingModelResponseDto,
+  ImageGenerationModelResponseDto,
   LanguageModelResponseDto,
   LanguageModelResponseDtoProvider,
   ModelWithConfigResponseDto,
@@ -61,6 +64,33 @@ export async function archiveLanguageCatalogModel(
       hasProviderFault: false,
       isArchived: true,
     },
+    { api },
+  );
+}
+
+export async function createEmbeddingCatalogModel(
+  api: APIRequestContext,
+  input: Pick<
+    CreateEmbeddingModelRequestDto,
+    'name' | 'displayName' | 'inputTokenCost' | 'outputTokenCost'
+  >,
+): Promise<EmbeddingModelResponseDto> {
+  return generatedApi.superAdminEmbeddingCatalogModelsControllerCreateEmbeddingModel(
+    { ...input, provider: 'openai', dimensions: 1536, isArchived: false },
+    { api },
+  );
+}
+
+export async function getCatalogModel(
+  api: APIRequestContext,
+  modelId: string,
+): Promise<
+  | LanguageModelResponseDto
+  | EmbeddingModelResponseDto
+  | ImageGenerationModelResponseDto
+> {
+  return generatedApi.superAdminCatalogModelsControllerGetCatalogModelById(
+    modelId,
     { api },
   );
 }

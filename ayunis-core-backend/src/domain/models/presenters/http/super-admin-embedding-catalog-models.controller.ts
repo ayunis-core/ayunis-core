@@ -162,8 +162,8 @@ export class SuperAdminEmbeddingCatalogModelsController {
       displayName: dto.displayName,
       dimensions: dto.dimensions,
       isArchived: dto.isArchived,
-      inputTokenCost: dto.inputTokenCost,
-      outputTokenCost: dto.outputTokenCost,
+      inputTokenCost: dto.inputTokenCost ?? undefined,
+      outputTokenCost: dto.outputTokenCost ?? undefined,
     });
   }
 

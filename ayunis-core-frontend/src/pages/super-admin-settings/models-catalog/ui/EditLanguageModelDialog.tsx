@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUpdateLanguageModel } from '@/pages/super-admin-settings/models-catalog/api/useUpdateLanguageModel';
 import type { LanguageModelFormData } from '@/pages/super-admin-settings/models-catalog/model/types';
+import { toTokenCostUpdate } from '@/pages/super-admin-settings/models-catalog/lib/toTokenCostUpdate';
 import { normalizeLanguageModelFormData } from '@/pages/super-admin-settings/models-catalog/lib/normalizeLanguageModelFormData';
 import type {
   LanguageModelResponseDto,
@@ -77,7 +78,10 @@ export function EditLanguageModelDialog({
 
   const handleSubmit = (data: LanguageModelFormData) => {
     if (!model) return;
-    updateLanguageModel(model.id, normalizeLanguageModelFormData(data));
+    updateLanguageModel(model.id, {
+      ...normalizeLanguageModelFormData(data),
+      ...toTokenCostUpdate(data),
+    });
   };
 
   return (

@@ -164,6 +164,21 @@ describe('UpdateEmbeddingModelUseCase', () => {
     });
   });
 
+  it('keeps the stored price when the update omits the costs', async () => {
+    await useCase.execute(commandWith({ inputTokenCost: undefined }));
+
+    expect(savedModel()).toMatchObject({ inputTokenCost: 0.1 });
+  });
+
+  it('clears the stored price when the update sends null costs', async () => {
+    await useCase.execute(
+      commandWith({ inputTokenCost: null, outputTokenCost: null }),
+    );
+
+    expect(savedModel().inputTokenCost).toBeUndefined();
+    expect(savedModel().outputTokenCost).toBeUndefined();
+  });
+
   it('rejects taking the name and provider of another catalog model', async () => {
     modelsRepository.findOne.mockResolvedValue(
       new EmbeddingModel({

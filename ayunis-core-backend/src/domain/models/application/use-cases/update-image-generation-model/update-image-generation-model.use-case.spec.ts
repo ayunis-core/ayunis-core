@@ -75,6 +75,60 @@ describe('UpdateImageGenerationModelUseCase', () => {
     expect(result.displayName).toBe('GPT Image 1 Updated');
   });
 
+  describe('token costs', () => {
+    const pricedModel = new ImageGenerationModel({
+      id: modelId,
+      name: 'gpt-image-1',
+      provider: ModelProvider.AZURE,
+      displayName: 'GPT Image 1',
+      isArchived: false,
+      inputTokenCost: 5,
+      outputTokenCost: 40,
+    });
+
+    function commandWithCosts(
+      costs: Pick<
+        UpdateImageGenerationModelCommand,
+        'inputTokenCost' | 'outputTokenCost'
+      >,
+    ): UpdateImageGenerationModelCommand {
+      return new UpdateImageGenerationModelCommand({
+        id: modelId,
+        name: 'gpt-image-1',
+        provider: ModelProvider.AZURE,
+        displayName: 'GPT Image 1',
+        isArchived: false,
+        ...costs,
+      });
+    }
+
+    function savedModel(): ImageGenerationModel {
+      return modelsRepository.save.mock.calls[0][0];
+    }
+
+    beforeEach(() => {
+      modelsRepository.findOneImageGeneration.mockResolvedValue(pricedModel);
+    });
+
+    it('keeps the stored price when the update omits the costs', async () => {
+      await useCase.execute(commandWithCosts({}));
+
+      expect(savedModel()).toMatchObject({
+        inputTokenCost: 5,
+        outputTokenCost: 40,
+      });
+    });
+
+    it('clears the stored price when the update sends null costs', async () => {
+      await useCase.execute(
+        commandWithCosts({ inputTokenCost: null, outputTokenCost: null }),
+      );
+
+      expect(savedModel().inputTokenCost).toBeUndefined();
+      expect(savedModel().outputTokenCost).toBeUndefined();
+    });
+  });
+
   it('rejects non-Azure image-generation models explicitly', async () => {
     const command = new UpdateImageGenerationModelCommand({
       id: modelId,

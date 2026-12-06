@@ -8,7 +8,7 @@ import {
   FormMessage,
 } from '@ayunis/ui/components/form';
 import { Input } from '@ayunis/ui/components/input';
-import type { ModelPricingFormData } from '../model/types';
+import type { ModelPricingFormData } from '@/pages/super-admin-settings/models-catalog/model/types';
 
 interface ModelPricingFieldsProps<
   T extends FieldValues & ModelPricingFormData,
@@ -40,6 +40,7 @@ export function ModelPricingFields<
                   step="any"
                   min="0"
                   placeholder={t('models.catalog.dialog.inputCostPlaceholder')}
+                  data-testid="model-catalog-input-token-cost"
                   disabled={disabled}
                   value={field.value ?? ''}
                   onChange={(e) => {
@@ -65,6 +66,7 @@ export function ModelPricingFields<
                   step="any"
                   min="0"
                   placeholder={t('models.catalog.dialog.outputCostPlaceholder')}
+                  data-testid="model-catalog-output-token-cost"
                   disabled={disabled}
                   value={field.value ?? ''}
                   onChange={(e) => {

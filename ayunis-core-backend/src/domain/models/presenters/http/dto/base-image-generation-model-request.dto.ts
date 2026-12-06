@@ -1,5 +1,4 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsIn,
@@ -9,13 +8,9 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { nullToUndefined } from 'src/common/util/null-to-undefined';
+import { mustValidateTokenCosts } from './token-cost-validation';
 import { SUPPORTED_IMAGE_GENERATION_PROVIDERS } from 'src/domain/models/application/services/model-policy.service';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-
-function hasAnyCostField(o: BaseImageGenerationModelRequestDto): boolean {
-  return o.inputTokenCost !== undefined || o.outputTokenCost !== undefined;
-}
 
 export abstract class BaseImageGenerationModelRequestDto {
   @ApiProperty({
@@ -51,24 +46,28 @@ export abstract class BaseImageGenerationModelRequestDto {
   isArchived: boolean;
 
   @ApiPropertyOptional({
-    description: 'Cost per million input tokens in EUR',
+    description:
+      'Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.',
+    type: Number,
+    nullable: true,
     example: 5,
     minimum: 0,
   })
-  @Transform(nullToUndefined)
-  @ValidateIf((o: BaseImageGenerationModelRequestDto) => hasAnyCostField(o))
+  @ValidateIf(mustValidateTokenCosts)
   @IsNumber()
   @Min(0)
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
 
   @ApiPropertyOptional({
-    description: 'Cost per million output tokens in EUR',
+    description:
+      'Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.',
+    type: Number,
+    nullable: true,
     example: 40,
     minimum: 0,
   })
-  @Transform(nullToUndefined)
-  @ValidateIf((o: BaseImageGenerationModelRequestDto) => hasAnyCostField(o))
+  @ValidateIf(mustValidateTokenCosts)
   @IsNumber()
   @Min(0)
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 }

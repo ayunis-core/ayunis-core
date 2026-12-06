@@ -316,6 +316,61 @@ describe('UpdateLanguageModelUseCase', () => {
       expect(result.hasProviderFault).toBe(true);
     });
 
+    describe('token costs', () => {
+      const pricedModel = new LanguageModel({
+        ...createMockLanguageModel(mockModelId, false),
+        inputTokenCost: 3,
+        outputTokenCost: 15,
+      });
+
+      function savedModel(): LanguageModel {
+        return modelsRepository.save.mock.calls[0][0] as LanguageModel;
+      }
+
+      beforeEach(() => {
+        modelsRepository.findOne
+          .mockResolvedValueOnce(pricedModel)
+          .mockResolvedValueOnce(undefined);
+      });
+
+      it('keeps the stored price when the update omits the costs', async () => {
+        await useCase.execute(createUpdateCommand(mockModelId, false));
+
+        expect(savedModel()).toMatchObject({
+          inputTokenCost: 3,
+          outputTokenCost: 15,
+        });
+      });
+
+      it('clears the stored price when the update sends null costs', async () => {
+        await useCase.execute(
+          new UpdateLanguageModelCommand({
+            ...createUpdateCommand(mockModelId, false),
+            inputTokenCost: null,
+            outputTokenCost: null,
+          }),
+        );
+
+        expect(savedModel().inputTokenCost).toBeUndefined();
+        expect(savedModel().outputTokenCost).toBeUndefined();
+      });
+
+      it('stores a zero price as free rather than unpriced', async () => {
+        await useCase.execute(
+          new UpdateLanguageModelCommand({
+            ...createUpdateCommand(mockModelId, false),
+            inputTokenCost: 0,
+            outputTokenCost: 0,
+          }),
+        );
+
+        expect(savedModel()).toMatchObject({
+          inputTokenCost: 0,
+          outputTokenCost: 0,
+        });
+      });
+    });
+
     it('clears an existing provider fault when explicitly set to false', async () => {
       const existingModel = createMockLanguageModel(
         mockModelId,

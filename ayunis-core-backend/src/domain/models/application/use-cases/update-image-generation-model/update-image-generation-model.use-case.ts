@@ -5,6 +5,7 @@ import {
   ModelNotFoundByIdError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
+import { resolveTokenCosts } from 'src/domain/models/application/helpers/resolve-token-costs.helper';
 import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import { UpdateImageGenerationModelCommand } from './update-image-generation-model.command';
@@ -39,8 +40,7 @@ export class UpdateImageGenerationModelUseCase {
         displayName: command.displayName,
         isArchived: command.isArchived,
         createdAt: existingModel.createdAt,
-        inputTokenCost: command.inputTokenCost,
-        outputTokenCost: command.outputTokenCost,
+        ...resolveTokenCosts(command, existingModel),
       });
       await this.modelsRepository.save(model);
 

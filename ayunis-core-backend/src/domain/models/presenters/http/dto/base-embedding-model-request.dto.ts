@@ -8,14 +8,9 @@ import {
   Min,
   ValidateIf,
 } from 'class-validator';
-import { Transform } from 'class-transformer';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
-import { nullToUndefined } from 'src/common/util/null-to-undefined';
-
-function hasAnyCostField(o: BaseEmbeddingModelRequestDto): boolean {
-  return o.inputTokenCost !== undefined || o.outputTokenCost !== undefined;
-}
+import { mustValidateTokenCosts } from './token-cost-validation';
 
 export abstract class BaseEmbeddingModelRequestDto {
   @ApiProperty({
@@ -58,24 +53,28 @@ export abstract class BaseEmbeddingModelRequestDto {
   isArchived: boolean;
 
   @ApiPropertyOptional({
-    description: 'Cost per million input tokens in EUR',
+    description:
+      'Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.',
+    type: Number,
+    nullable: true,
     example: 0.13,
     minimum: 0,
   })
-  @Transform(nullToUndefined)
-  @ValidateIf((o: BaseEmbeddingModelRequestDto) => hasAnyCostField(o))
+  @ValidateIf(mustValidateTokenCosts)
   @IsNumber()
   @Min(0)
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
 
   @ApiPropertyOptional({
-    description: 'Cost per million output tokens in EUR',
+    description:
+      'Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.',
+    type: Number,
+    nullable: true,
     example: 0,
     minimum: 0,
   })
-  @Transform(nullToUndefined)
-  @ValidateIf((o: BaseEmbeddingModelRequestDto) => hasAnyCostField(o))
+  @ValidateIf(mustValidateTokenCosts)
   @IsNumber()
   @Min(0)
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 }

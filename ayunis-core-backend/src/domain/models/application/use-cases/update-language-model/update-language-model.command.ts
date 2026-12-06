@@ -14,8 +14,9 @@ export class UpdateLanguageModelCommand {
   isReasoning: boolean;
   canVision: boolean;
   contextWindowSize: number;
-  inputTokenCost?: number;
-  outputTokenCost?: number;
+  /** Omitted keeps the stored cost; `null` removes it. */
+  inputTokenCost?: number | null;
+  outputTokenCost?: number | null;
   tier?: ModelTier;
   description?: string;
 
@@ -31,8 +32,8 @@ export class UpdateLanguageModelCommand {
     isReasoning: boolean;
     canVision: boolean;
     contextWindowSize: number;
-    inputTokenCost?: number;
-    outputTokenCost?: number;
+    inputTokenCost?: number | null;
+    outputTokenCost?: number | null;
     tier?: ModelTier;
     description?: string;
   }) {
