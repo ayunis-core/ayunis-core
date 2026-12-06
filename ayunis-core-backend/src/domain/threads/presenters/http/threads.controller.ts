@@ -160,6 +160,7 @@ export class ThreadsController {
         {
           search: queryParams.search,
           workspaceId: queryParams.workspaceId,
+          workspaceIds: queryParams.workspaceIds,
           isRoutine: toIsRoutineFilter(queryParams.type),
           routineId: queryParams.routineId,
         },

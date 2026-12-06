@@ -210,12 +210,14 @@ a confirmation and toasts; the pin and Move to workspace show when
 happens in the conversation's header; the history lists the new title.
 Deleting the last chat of the last page goes back a page.
 
-`search` lists only the chats matching it. `pagination` lets the host keep
-the page, e.g. in its URL; otherwise the history keeps it and starts over when
-the search changes. `onEmptyChange` reports when the user has no chats at all,
+`search` lists only the chats matching it, `workspaceIds` only those filed
+under any of these workspaces. `pagination` lets the host keep the page, e.g.
+in its URL; otherwise the history keeps it and starts over when the search or
+filter changes. `onEmptyChange` reports when the user has no chats at all
+(a search or filter without matches shows the "no matching chats" state),
 so the host can frame the empty state as a full-screen message. Pass the
 session's run `lifecycle`, as to `Conversation`, so deleting a chat stops its
-run. `chatHistoryQuery({ search, page })` is the page's query, e.g. for a
+run. `chatHistoryQuery({ search, workspaceIds, page })` is the page's query, e.g. for a
 route loader to prefetch.
 
 ## NewChatComposer

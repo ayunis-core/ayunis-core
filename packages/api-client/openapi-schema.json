@@ -5536,6 +5536,20 @@
             }
           },
           {
+            "name": "workspaceIds",
+            "required": false,
+            "in": "query",
+            "description": "Only threads filed under one of these workspaces, as a repeated key (`workspaceIds=a&workspaceIds=b`). Omit for all threads.",
+            "schema": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
             "name": "type",
             "required": false,
             "in": "query",

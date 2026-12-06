@@ -13,18 +13,29 @@ export function applyThreadListFilters(
     applyThreadSearch(queryBuilder, filters.search);
   }
 
-  if (filters?.workspaceId) {
-    queryBuilder.andWhere('thread.workspaceId = :workspaceId', {
-      workspaceId: filters.workspaceId,
-    });
-  }
-
+  applyWorkspaceFilters(queryBuilder, filters);
   applyRoutineThreadFilter(queryBuilder, filters?.isRoutine);
   applyThreadClientFilter(queryBuilder, filters?.client);
 
   if (filters?.routineId) {
     queryBuilder.andWhere('thread.routineId = :routineId', {
       routineId: filters.routineId,
+    });
+  }
+}
+
+function applyWorkspaceFilters(
+  queryBuilder: SelectQueryBuilder<ThreadRecord>,
+  filters?: ThreadsFindAllFilters,
+): void {
+  if (filters?.workspaceId) {
+    queryBuilder.andWhere('thread.workspaceId = :workspaceId', {
+      workspaceId: filters.workspaceId,
+    });
+  }
+  if (filters?.workspaceIds?.length) {
+    queryBuilder.andWhere('thread.workspaceId IN (:...workspaceIds)', {
+      workspaceIds: filters.workspaceIds,
     });
   }
 }

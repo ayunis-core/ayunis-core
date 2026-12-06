@@ -8329,6 +8329,11 @@ search?: string;
  */
 workspaceId?: string;
 /**
+ * Only threads filed under one of these workspaces, as a repeated key (`workspaceIds=a&workspaceIds=b`). Omit for all threads.
+ * @maxItems 100
+ */
+workspaceIds?: string[];
+/**
  * Only threads of this type, e.g. `chat` to hide routine threads. Omit for all threads.
  */
 type?: ThreadType;
