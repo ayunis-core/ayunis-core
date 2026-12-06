@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';
+import { NoSelectionHint } from '@/shared/ui/sub-menu';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import type { ChatStarterDefaults } from '@/widgets/chat-starter';
-import { useRoutines } from '@/pages/routines/api/useRoutines';
+import { useRoutines } from '@/features/routines';
+import { CalendarClock } from 'lucide-react';
 import CreateRoutineMenu from './CreateRoutineMenu';
-import RoutineCard from './RoutineCard';
 import RoutinesEmptyState from './RoutinesEmptyState';
 
 interface RoutinesPageProps {
@@ -43,11 +44,11 @@ export default function RoutinesPage({
           />
         }
         contentArea={
-          <div className="space-y-3" data-testid="routines-list">
-            {routines.map((routine) => (
-              <RoutineCard key={routine.id} routine={routine} />
-            ))}
-          </div>
+          <NoSelectionHint
+            icon={CalendarClock}
+            text={t('page.noSelection')}
+            testId="routines-no-selection"
+          />
         }
       />
     </AppLayout>

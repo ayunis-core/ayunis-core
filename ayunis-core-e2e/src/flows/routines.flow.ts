@@ -4,7 +4,7 @@ import { expect } from '../fixtures/test';
 export function routineCard(page: Page, name: string) {
   // Routine names are user data, not translated copy.
   return page.getByTestId('routine-card').filter({
-    has: page.getByTestId('routine-card-name').filter({ hasText: name }),
+    has: page.getByTestId('routine-card-title').filter({ hasText: name }),
   });
 }
 

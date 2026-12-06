@@ -13,16 +13,14 @@ import {
   Gift,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import {
-  SettingsSidebarWidget,
-  type SidebarMenuGroup,
-} from '@/widgets/settings-sidebar/ui/SettingsSidebarWidget';
+import { SettingsNav, type SettingsNavGroup } from '@/widgets/settings-nav';
 import config from '@/shared/config';
 
 export function SuperAdminSettingsSidebar() {
   const { t } = useTranslation('super-admin-settings-layout');
+  const { t: tCommon } = useTranslation('common');
 
-  const groups: SidebarMenuGroup[] = [
+  const groups: SettingsNavGroup[] = [
     {
       labelKey: 'layout.settings',
       items: [
@@ -100,7 +98,8 @@ export function SuperAdminSettingsSidebar() {
   ];
 
   return (
-    <SettingsSidebarWidget
+    <SettingsNav
+      title={tCommon('sidebar.superAdminSettings')}
       translationNamespace="super-admin-settings-layout"
       groups={groups}
     />

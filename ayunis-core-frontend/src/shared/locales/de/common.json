@@ -72,7 +72,10 @@
     "dragWorkspace": "Arbeitsbereich verschieben",
     "settings": "Einstellungen",
     "showRoutineChats": "Routine-Chats anzeigen",
-    "chatFilter": "Chat-Filter"
+    "chatFilter": "Chat-Filter",
+    "collapse": "Navigation einklappen",
+    "expand": "Navigation ausklappen",
+    "accountMenu": "Konto-Menü"
   },
   "chatInput": {
     "placeholder": "Wie kann ich heute helfen?",

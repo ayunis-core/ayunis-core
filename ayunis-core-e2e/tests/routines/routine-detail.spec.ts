@@ -108,7 +108,7 @@ test("a routine's page shows its configuration, notifications and chats, and its
     "routine_error",
   );
   await expect(
-    notificationItems.nth(1).getByTestId("notification-item-headline"),
+    notificationItems.nth(1).getByTestId("notification-item-title"),
   ).toHaveText(finding.headline);
 
   await page.getByTestId("routine-tab-chats").click();

@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SidebarMenuGroup } from '@/widgets/settings-sidebar/ui/SettingsSidebarWidget';
+import type { SettingsNavGroup } from '@/widgets/settings-nav';
 import { SuperAdminSettingsSidebar } from './SuperAdminSettingsSidebar';
 
 vi.mock('react-i18next', () => ({
@@ -9,8 +9,8 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/features/feature-toggles', () => ({
   useIsFeatureEnabled: () => false,
 }));
-vi.mock('@/widgets/settings-sidebar/ui/SettingsSidebarWidget', () => ({
-  SettingsSidebarWidget: ({ groups }: { groups: SidebarMenuGroup[] }) => (
+vi.mock('@/widgets/settings-nav', () => ({
+  SettingsNav: ({ groups }: { groups: SettingsNavGroup[] }) => (
     <nav>
       {groups.map((group) => (
         <section key={group.labelKey}>

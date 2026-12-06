@@ -2,7 +2,8 @@
   "page": {
     "title": "What's new",
     "markAllRead": "Mark all as read",
-    "markAllReadError": "The product updates could not be marked as read."
+    "markAllReadError": "The product updates could not be marked as read.",
+    "noSelection": "Select a product update to read it."
   },
   "bell": {
     "label": "What's new",

@@ -47,8 +47,10 @@ vi.mock('@tanstack/react-router', () => ({
   useLocation: () => ({ pathname: '/chat' }),
 }));
 
-vi.mock('@ayunis/ui/components/sidebar', () => ({
-  SidebarMenuButton: ({ children }: { children: ReactNode }) => children,
+vi.mock('@ayunis/ui/components/tooltip', () => ({
+  Tooltip: ({ children }: { children: ReactNode }) => children,
+  TooltipTrigger: ({ children }: { children: ReactNode }) => children,
+  TooltipContent: () => null,
 }));
 
 function renderBell() {

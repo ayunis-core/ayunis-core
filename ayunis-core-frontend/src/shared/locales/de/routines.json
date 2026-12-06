@@ -1,6 +1,7 @@
 {
   "page": {
-    "title": "Routinen"
+    "title": "Routinen",
+    "noSelection": "Wählen Sie eine Routine aus."
   },
   "createMenu": {
     "button": "Neue Routine",

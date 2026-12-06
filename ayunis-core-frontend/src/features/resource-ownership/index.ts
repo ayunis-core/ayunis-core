@@ -2,6 +2,7 @@ export { useResourceOwnership } from './api/useResourceOwnership';
 export { OwnerSelect } from './ui/OwnerSelect';
 export { OwnerBadge } from './ui/OwnerBadge';
 export { OwnerSections } from './ui/OwnerSections';
+export { useOwnerSections } from './api/useOwnerSections';
 export { ownerChangeErrorKey } from './lib/owner-change-error';
 export {
   canLinkKnowledgeBase,
