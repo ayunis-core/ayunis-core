@@ -76,6 +76,7 @@ export class ModelSeeder extends GlobalSeeder {
       () => ({
         id: randomUUID(),
         name,
+        aliases: [name],
         displayName,
         provider,
         ...capabilities,

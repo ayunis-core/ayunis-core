@@ -70,6 +70,7 @@ export class UpdateLanguageModelUseCase {
       id: command.id,
       createdAt: existingModel.createdAt,
       name: command.name,
+      aliases: command.aliases,
       provider: command.provider,
       displayName: command.displayName,
       isArchived: command.isArchived,

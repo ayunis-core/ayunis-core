@@ -63,6 +63,7 @@ describe(RecordingSummaryWriter.name, () => {
   function model(contextWindowSize = 128_000) {
     return new LanguageModel({
       name: 'mistral-large-latest',
+      aliases: ['mistral-large-latest'],
       displayName: 'Mistral Large (Mistral)',
       provider: ModelProvider.MISTRAL,
       canStream: true,

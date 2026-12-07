@@ -16,7 +16,22 @@ function assertValidContextWindowSize(contextWindowSize: number): void {
   }
 }
 
+function assertValidAliases(aliases: string[]): void {
+  if (aliases.length === 0) {
+    throw new RangeError('A language model needs at least one alias');
+  }
+  if (new Set(aliases).size !== aliases.length) {
+    throw new RangeError('Language model aliases must be distinct');
+  }
+}
+
 export class LanguageModel extends Model {
+  /**
+   * Stable public names for the OpenAI-compatible API, each usable as
+   * `model`. Unlike `name`, they do not change when the provider model is
+   * swapped for a newer version; several allow renaming without a cutover.
+   */
+  public readonly aliases: string[];
   public readonly canStream: boolean;
   public readonly canUseTools: boolean;
   public readonly isReasoning: boolean;
@@ -39,6 +54,7 @@ export class LanguageModel extends Model {
   constructor(params: {
     id?: UUID;
     name: string;
+    aliases: string[];
     provider: ModelProvider;
     createdAt?: Date;
     updatedAt?: Date;
@@ -57,6 +73,8 @@ export class LanguageModel extends Model {
   }) {
     super({ ...params, type: ModelType.LANGUAGE });
     assertValidContextWindowSize(params.contextWindowSize);
+    assertValidAliases(params.aliases);
+    this.aliases = params.aliases;
     this.canStream = params.canStream;
     this.canUseTools = params.canUseTools;
     this.isReasoning = params.isReasoning;

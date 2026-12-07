@@ -7,6 +7,7 @@ import type { CreateLanguageModelRequestDtoProvider } from '@ayunis/api-client';
 import { LANGUAGE_MODEL_PROVIDERS } from '@/features/models';
 import { ModelFormDialog } from './ModelFormDialog';
 import { LanguageModelCapabilityFields } from './LanguageModelCapabilityFields';
+import { LanguageModelAliasesField } from './LanguageModelAliasesField';
 import { LanguageModelTierField } from './LanguageModelTierField';
 import { LanguageModelDescriptionField } from './LanguageModelDescriptionField';
 import { LanguageModelContextWindowSizeField } from './LanguageModelContextWindowSizeField';
@@ -26,6 +27,7 @@ export function CreateLanguageModelDialog({
   const form = useForm<LanguageModelFormData>({
     defaultValues: {
       name: '',
+      aliases: [{ value: '' }],
       provider: 'openai' as CreateLanguageModelRequestDtoProvider,
       displayName: '',
       canStream: false,
@@ -67,6 +69,7 @@ export function CreateLanguageModelDialog({
         'models.catalog.dialog.languageDisplayNamePlaceholder',
       )}
     >
+      <LanguageModelAliasesField form={form} disabled={isCreating} />
       <LanguageModelTierField form={form} disabled={isCreating} />
       <LanguageModelDescriptionField form={form} disabled={isCreating} />
       <LanguageModelContextWindowSizeField form={form} disabled={isCreating} />

@@ -8,6 +8,7 @@ describe('LanguageModel', () => {
   }): LanguageModel =>
     new LanguageModel({
       name: 'model',
+      aliases: ['model'],
       provider: ModelProvider.OPENAI,
       displayName: 'Model',
       canStream: true,
@@ -28,6 +29,7 @@ describe('LanguageModel', () => {
     it('preserves an explicit provider fault', () => {
       const model = new LanguageModel({
         name: 'gpt-4o',
+        aliases: ['gpt-4o'],
         provider: ModelProvider.OPENAI,
         displayName: 'GPT-4o',
         canStream: true,
@@ -47,6 +49,7 @@ describe('LanguageModel', () => {
     it('preserves a provided context window size', () => {
       const model = new LanguageModel({
         name: 'gpt-4o',
+        aliases: ['gpt-4o'],
         provider: ModelProvider.OPENAI,
         displayName: 'GPT-4o',
         canStream: true,
@@ -67,6 +70,7 @@ describe('LanguageModel', () => {
           () =>
             new LanguageModel({
               name: 'gpt-4o',
+              aliases: ['gpt-4o'],
               provider: ModelProvider.OPENAI,
               displayName: 'GPT-4o',
               canStream: true,
@@ -79,6 +83,29 @@ describe('LanguageModel', () => {
         ).toThrow(RangeError);
       },
     );
+  });
+
+  describe('aliases', () => {
+    it.each([
+      ['no alias', []],
+      ['the same alias twice', ['gpt', 'gpt']],
+    ])('rejects %s', (_case, aliases) => {
+      expect(
+        () =>
+          new LanguageModel({
+            name: 'gpt-5.5',
+            aliases,
+            provider: ModelProvider.OPENAI,
+            displayName: 'GPT',
+            canStream: true,
+            canUseTools: true,
+            isReasoning: false,
+            canVision: false,
+            contextWindowSize: 400_000,
+            isArchived: false,
+          }),
+      ).toThrow(RangeError);
+    });
   });
 
   describe('consumesCredits', () => {

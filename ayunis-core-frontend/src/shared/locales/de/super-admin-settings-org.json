@@ -635,6 +635,10 @@
         "createImageGenerationTitle": "Bilderzeugungsmodell anlegen",
         "editImageGenerationTitle": "Bilderzeugungsmodell bearbeiten",
         "name": "Name",
+        "aliases": "Aliasse",
+        "aliasPlaceholder": "z. B. gpt-4",
+        "addAlias": "Alias hinzufügen",
+        "removeAlias": "Alias entfernen",
         "provider": "Anbieter",
         "providerPlaceholder": "Anbieter auswählen",
         "displayName": "Anzeigename",
@@ -666,6 +670,13 @@
         "imageGenerationDisplayNamePlaceholder": "z. B. GPT Image 1"
       },
       "validation": {
+        "aliases": {
+          "isNotEmpty": "Der Alias ist erforderlich",
+          "arrayNotEmpty": "Fügen Sie mindestens einen Alias hinzu",
+          "arrayUnique": "Jeder Alias darf nur einmal vorkommen",
+          "taken": "Dieser Alias wird bereits von einem anderen Modell verwendet",
+          "invalid": "Geben Sie gültige Aliasse ein"
+        },
         "contextWindowSize": {
           "required": "Die Kontextfenstergröße ist erforderlich",
           "isInt": "Die Kontextfenstergröße muss eine ganze Zahl sein",

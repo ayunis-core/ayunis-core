@@ -23,6 +23,15 @@ export class LanguageModelResponseDto {
 
   @ApiProperty({
     type: 'string',
+    isArray: true,
+    description:
+      'Stable public model IDs for the OpenAI-compatible API, each unique across the catalog',
+    example: ['gpt-4'],
+  })
+  aliases: string[];
+
+  @ApiProperty({
+    type: 'string',
     enum: Object.values(ModelProvider),
     description: 'The provider of the model',
     example: ModelProvider.OPENAI,

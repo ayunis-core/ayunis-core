@@ -11,8 +11,13 @@ export interface ModelPricingFormData {
   outputTokenCost?: number;
 }
 
+export interface AliasFormValue {
+  value: string;
+}
+
 export interface LanguageModelFormData extends ModelPricingFormData {
   name: string;
+  aliases: AliasFormValue[];
   provider: CreateLanguageModelRequestDtoProvider;
   displayName: string;
   canStream: boolean;

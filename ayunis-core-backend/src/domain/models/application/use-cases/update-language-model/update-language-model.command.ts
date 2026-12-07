@@ -5,6 +5,7 @@ import type { ModelTier } from 'src/domain/models/domain/value-objects/model-tie
 export class UpdateLanguageModelCommand {
   id: UUID;
   name: string;
+  aliases: string[];
   provider: ModelProvider;
   displayName: string;
   isArchived: boolean;
@@ -23,6 +24,7 @@ export class UpdateLanguageModelCommand {
   constructor(params: {
     id: UUID;
     name: string;
+    aliases: string[];
     provider: ModelProvider;
     displayName: string;
     isArchived: boolean;
@@ -39,6 +41,7 @@ export class UpdateLanguageModelCommand {
   }) {
     this.id = params.id;
     this.name = params.name;
+    this.aliases = params.aliases;
     this.provider = params.provider;
     this.displayName = params.displayName;
     this.isArchived = params.isArchived;

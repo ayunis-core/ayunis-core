@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import { Repository } from 'typeorm';
+import { ArrayOverlap, Not, Repository } from 'typeorm';
 import { UUID } from 'crypto';
 import {
   FindOneModelParams,
@@ -19,6 +19,7 @@ import { ModelMapper } from './mappers/model.mapper';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
+import { ModelAliasAlreadyExistsError } from 'src/domain/models/application/model-alias.errors';
 import {
   ModelAlreadyExistsError,
   ModelReferencedByUsageError,
@@ -157,7 +158,12 @@ export class LocalModelsRepository extends ModelsRepository {
 
     const modelEntity = this.localModelMapper.toRecord(model);
     try {
-      await this.localModelRepository.save(modelEntity);
+      await this.txHost.withTransaction(async () => {
+        if (model instanceof LanguageModel) {
+          await this.assertAliasesAvailable(model);
+        }
+        await this.txHost.tx.save(modelEntity);
+      });
     } catch (error) {
       if (isModelKeyUniqueConstraintViolation(error)) {
         throw new ModelAlreadyExistsError(model.name, model.provider);
@@ -166,24 +172,22 @@ export class LocalModelsRepository extends ModelsRepository {
     }
   }
 
-  async update<T extends Model>(id: UUID, model: T): Promise<T> {
-    this.logger.log(
-      {
-        id,
-        modelName: model.name,
-        modelProvider: model.provider,
-        displayName: model.displayName,
-      },
-      'update',
+  private async assertAliasesAvailable(model: LanguageModel): Promise<void> {
+    // No index keeps array elements unique across rows. Held until commit,
+    // this lock makes a concurrent save of the same alias wait and then see it.
+    await this.txHost.tx.query(
+      'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+      ['model-aliases'],
     );
-
-    const modelEntity = this.localModelMapper.toRecord(model);
-    modelEntity.id = id;
-
-    const savedModel = await this.localModelRepository.save(modelEntity);
-
-    // Type assertion: we know the mapper will return the same concrete type
-    return this.localModelMapper.toDomain(savedModel) as T;
+    const owners = await this.txHost.tx.find(LanguageModelRecord, {
+      select: { id: true, aliases: true },
+      where: { id: Not(model.id), aliases: ArrayOverlap(model.aliases) },
+    });
+    const ownedElsewhere = new Set(owners.flatMap(({ aliases }) => aliases));
+    const taken = model.aliases.filter((alias) => ownedElsewhere.has(alias));
+    if (taken.length > 0) {
+      throw new ModelAliasAlreadyExistsError(taken);
+    }
   }
 
   async delete(id: UUID): Promise<void> {

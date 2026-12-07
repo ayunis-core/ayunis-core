@@ -47,6 +47,7 @@ describe('ModelMapper', () => {
     record.createdAt = new Date('2025-01-01T00:00:00Z');
     record.updatedAt = new Date('2025-01-02T00:00:00Z');
     record.tier = tier ?? null;
+    record.aliases = ['gpt-4'];
     return record;
   };
 
@@ -59,6 +60,7 @@ describe('ModelMapper', () => {
     return new LanguageModel({
       id: mockId,
       name: 'gpt-4',
+      aliases: ['gpt-4'],
       provider: ModelProvider.OPENAI,
       displayName: 'GPT-4',
       canStream: true,

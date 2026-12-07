@@ -1,5 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayNotEmpty,
+  ArrayUnique,
+  IsArray,
   IsString,
   IsNotEmpty,
   IsEnum,
@@ -19,6 +22,14 @@ import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enu
 import { nullToUndefined } from 'src/common/util/null-to-undefined';
 import { mustValidateTokenCosts } from './token-cost-validation';
 
+function trimEach({ value }: { value: unknown }): unknown {
+  return Array.isArray(value)
+    ? (value as unknown[]).map((item) =>
+        typeof item === 'string' ? item.trim() : item,
+      )
+    : value;
+}
+
 function trimToUndefined({ value }: { value: unknown }): unknown {
   if (typeof value === 'string') {
     return value.trim() || undefined;
@@ -34,6 +45,21 @@ export abstract class BaseLanguageModelRequestDto {
   @IsString()
   @IsNotEmpty()
   name: string;
+
+  @ApiProperty({
+    type: 'string',
+    isArray: true,
+    description:
+      'Stable public model IDs for the OpenAI-compatible API, each unique across the catalog. Keep them when swapping the provider model for a newer version. To rename one without breaking API clients, add the new alias first and remove the old one once clients have switched.',
+    example: ['gpt-4'],
+  })
+  @Transform(trimEach)
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayUnique()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  aliases: string[];
 
   @ApiProperty({
     description: 'The provider of the model',
