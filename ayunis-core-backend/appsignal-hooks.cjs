@@ -351,6 +351,19 @@ const SUPPRESSIONS = [
     exceptionType: 'UNDECODABLE_REQUEST_BODY',
   },
   {
+    id: 'unsatisfiable-range',
+    lever: 'ignoreErrors',
+    ticket: 'AYC-2340',
+    reason:
+      'send (behind express.static and the web shell sendFile) answers a ' +
+      'Range header past the end of the file with an HTTP 416 and passes ' +
+      'the error to next(), where the express instrumentation records it ' +
+      '(incident #1104). http-errors gives this name only to status 416, a ' +
+      "client's range request; send's read failures keep their own errno " +
+      'or InternalServerError and stay reported.',
+    exceptionType: 'RangeNotSatisfiableError',
+  },
+  {
     id: 'nestjs-core-instrumentation',
     lever: 'disableInstrumentation',
     ticket: 'AYC-479',
