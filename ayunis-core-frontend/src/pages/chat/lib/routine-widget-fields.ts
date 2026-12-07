@@ -88,12 +88,14 @@ export function editRoutineParamsToFormFields(
 
 /**
  * Streaming replaces the params' objects on every update; this key stays
- * equal while the schedule does, for an effect's dependencies.
+ * equal while the schedule does, for an effect's dependencies. The params are
+ * the model's unvalidated output, so an empty string can stand in for an
+ * unchanged schedule; it has no key, like an omitted one.
  */
 export function scheduleParamsKey(
   schedule: RoutineScheduleParams | undefined,
 ): string | undefined {
-  return schedule && JSON.stringify(schedule);
+  return schedule ? JSON.stringify(schedule) : undefined;
 }
 
 export function parseScheduleParamsKey(

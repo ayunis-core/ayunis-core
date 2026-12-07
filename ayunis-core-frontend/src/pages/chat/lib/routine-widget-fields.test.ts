@@ -3,6 +3,9 @@ import type { Routine } from '@/features/routines';
 import {
   createRoutineParamsToFormFields,
   editRoutineParamsToFormFields,
+  parseScheduleParamsKey,
+  scheduleParamsKey,
+  type RoutineScheduleParams,
 } from './routine-widget-fields';
 
 describe('editRoutineParamsToFormFields', () => {
@@ -78,5 +81,15 @@ describe('createRoutineParamsToFormFields', () => {
         schedule: { frequency: 'weekly', time: '08:00', weekdays: [1] },
       }).schedule,
     ).toMatchObject({ frequency: 'weekly', time: '08:00', weekdays: [1] });
+  });
+});
+
+describe('scheduleParamsKey', () => {
+  it('reads an empty-string schedule from the model as no schedule instead of throwing', () => {
+    const emptySchedule = '' as unknown as RoutineScheduleParams;
+
+    expect(
+      parseScheduleParamsKey(scheduleParamsKey(emptySchedule)),
+    ).toBeUndefined();
   });
 });
