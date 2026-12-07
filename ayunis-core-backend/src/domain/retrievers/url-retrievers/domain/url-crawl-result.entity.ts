@@ -1,14 +1,28 @@
+import { createHash } from 'crypto';
 import type { PdfLink } from './pdf-link';
 
 /**
- * A single page visited during a crawl.
+ * A single page visited during a crawl, with a digest of its extracted text
+ * in place of the text: a crawl without caps reaches a whole website, and
+ * whoever needs a page's text reads the page again.
  */
 export class UrlCrawlPage {
   constructor(
     public readonly url: string,
-    public readonly content: string,
     public readonly websiteTitle: string,
+    /** SHA-256 of the extracted text, in hex. */
+    public readonly contentHash: string,
+    public readonly contentBytes: number,
   ) {}
+
+  static of(url: string, content: string, websiteTitle: string): UrlCrawlPage {
+    return new UrlCrawlPage(
+      url,
+      websiteTitle,
+      createHash('sha256').update(content).digest('hex'),
+      Buffer.byteLength(content),
+    );
+  }
 }
 
 export interface UrlCrawlPdf extends PdfLink {

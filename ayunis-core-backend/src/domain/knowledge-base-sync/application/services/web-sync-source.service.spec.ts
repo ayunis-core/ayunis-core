@@ -68,6 +68,24 @@ describe('WebSyncSource', () => {
     expect(harness.jobs).toHaveLength(3);
   });
 
+  // Stored versions are compared on every sync: another format or digest
+  // would queue every page of every website again.
+  it('versions a page by the SHA-256 of its extracted text and sizes it by its bytes', async () => {
+    const harness = createWebSyncHarness();
+    const rathaus = harness.website.page('rathaus', {
+      title: 'Rathaus',
+      text: 'Öffnungszeiten',
+    });
+
+    await synced(harness);
+
+    expect(fileOf(harness, rathaus)).toMatchObject({
+      version:
+        'sha256:cb9b4e4525b530df9022d3052efb370a76a28ce8a54e8e4c18d93b4f1deb8859',
+      size: 15,
+    });
+  });
+
   it('crawls the website to its depth without the page and PDF caps, reading the PDF versions', async () => {
     const harness = createWebSyncHarness({ depth: 1 });
 
