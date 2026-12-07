@@ -53,8 +53,10 @@ export const backtracePathMatchers: RegExp[] = [
   /https?:\/\/[^/]+\/(assets\/[^\s?#]+)/,
 ];
 
+// WebKit rewrites Safari extension script URLs in Error.stack to
+// webkit-masked-url://hidden/ (WebKit bug 246010), so the scheme never shows.
 const extensionUrlPattern =
-  /(?:chrome|moz|safari|safari-web|ms-browser)-extension:\/\//;
+  /(?:chrome|moz|safari|safari-web|ms-browser)-extension:\/\/|webkit-masked-url:\/\//;
 
 /**
  * True when the topmost frame with a location is extension-injected —

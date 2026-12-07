@@ -121,6 +121,17 @@ describe('dropBrowserExtensionErrors', () => {
     );
     expect(isBrowserExtensionError(span)).toBe(true);
   });
+
+  it('drops errors whose frames Safari masks as extension code', () => {
+    // Stack of production incident #916 (AYC-1788).
+    const span = spanWithStack(
+      [
+        'sendFrom@webkit-masked-url://hidden/:5565:4532',
+        'sendWithHealth@webkit-masked-url://hidden/:5565:16690',
+      ].join('\n'),
+    );
+    expect(dropBrowserExtensionErrors(span)).toBe(false);
+  });
 });
 
 describe('context tags', () => {
