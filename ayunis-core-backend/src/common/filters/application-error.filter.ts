@@ -1,8 +1,10 @@
-import { Catch, ArgumentsHost } from '@nestjs/common';
+import { Catch, ArgumentsHost, HttpException } from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
 import { Request, Response } from 'express';
-import { ApplicationError } from '../errors/base.error';
-import { reportUnexpectedError } from '../errors/report-unexpected-error.helper';
+import { ApplicationError } from 'src/common/errors/base.error';
+import { isPostgresConnectivityError } from 'src/common/errors/database-unavailable-error.classifier';
+import { reportUnexpectedError } from 'src/common/errors/report-unexpected-error.helper';
+import { ServiceUnavailableError } from 'src/common/errors/service-unavailable.error';
 
 /**
  * Global exception filter that:
@@ -12,13 +14,17 @@ import { reportUnexpectedError } from '../errors/report-unexpected-error.helper'
  *    (ApplicationErrors and HttpExceptions alike) count as expected client
  *    errors and are not reported — they are already captured in structured
  *    logs.
+ * 4. Turns a Postgres connectivity failure that no boundary classified into
+ *    ServiceUnavailableError, so one outage is one 503 error type instead of
+ *    a differently named 500 per module.
  *
  * Must be registered via APP_FILTER (DI-based) so that BaseExceptionFilter
  * receives the HTTP adapter reference it needs.
  */
 @Catch()
 export class ApplicationErrorFilter extends BaseExceptionFilter {
-  catch(exception: unknown, host: ArgumentsHost) {
+  catch(thrown: unknown, host: ArgumentsHost) {
+    const exception = asServiceUnavailable(thrown);
     reportUnexpectedError(exception);
 
     if (exception instanceof ApplicationError) {
@@ -46,4 +52,23 @@ export class ApplicationErrorFilter extends BaseExceptionFilter {
       path: request.url,
     });
   }
+}
+
+function asServiceUnavailable(exception: unknown): unknown {
+  if (isClientError(exception) || !isPostgresConnectivityError(exception)) {
+    return exception;
+  }
+  if (exception instanceof ServiceUnavailableError) {
+    return exception;
+  }
+  return new ServiceUnavailableError(
+    exception instanceof Error ? exception : new Error(String(exception)),
+  );
+}
+
+function isClientError(exception: unknown): boolean {
+  if (exception instanceof ApplicationError) {
+    return exception.statusCode < 500;
+  }
+  return exception instanceof HttpException && exception.getStatus() < 500;
 }

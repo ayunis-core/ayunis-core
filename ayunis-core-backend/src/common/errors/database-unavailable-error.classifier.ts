@@ -1,17 +1,18 @@
-const POSTGRES_UNAVAILABLE_CODES = new Set([
+const POSTGRES_CONNECTIVITY_CODES = new Set([
   '08000',
   '08001',
   '08003',
   '08004',
   '08006',
   '08007',
-  // statement_timeout: only opted-in boundaries with small indexed queries
-  // classify this, where a timeout means a starved database, not a slow query.
-  '57014',
   '57P01',
   '57P02',
   '57P03',
 ]);
+
+// Only opted-in boundaries with small indexed queries classify this, where a
+// timeout means a starved database, not a slow query.
+const STATEMENT_TIMEOUT_CODE = '57014';
 
 const CONNECTION_UNAVAILABLE_CODES = new Set([
   'EAI_AGAIN',
@@ -33,6 +34,28 @@ const POOL_TIMEOUT_MESSAGES = new Set([
 ]);
 
 export function isDatabaseUnavailableError(error: unknown): boolean {
+  return hasUnavailableSignal(
+    error,
+    (code) =>
+      POSTGRES_CONNECTIVITY_CODES.has(code) ||
+      code === STATEMENT_TIMEOUT_CODE ||
+      CONNECTION_UNAVAILABLE_CODES.has(code),
+  );
+}
+
+// Signals only Postgres or pg-pool can raise, so this is safe where the
+// origin of the failure is unknown. Socket codes are left out: there they may
+// come from any other network service.
+export function isPostgresConnectivityError(error: unknown): boolean {
+  return hasUnavailableSignal(error, (code) =>
+    POSTGRES_CONNECTIVITY_CODES.has(code),
+  );
+}
+
+function hasUnavailableSignal(
+  error: unknown,
+  isUnavailableCode: (code: string) => boolean,
+): boolean {
   const queue = [error];
   const visited = new Set<object>();
 
@@ -41,7 +64,9 @@ export function isDatabaseUnavailableError(error: unknown): boolean {
     if (!isRecord(current) || visited.has(current)) continue;
     visited.add(current);
 
-    if (isUnavailableCode(current.code)) return true;
+    if (typeof current.code === 'string' && isUnavailableCode(current.code)) {
+      return true;
+    }
     if (
       current instanceof Error &&
       POOL_TIMEOUT_MESSAGES.has(current.message)
@@ -62,14 +87,6 @@ export function isDatabaseUnavailableError(error: unknown): boolean {
   }
 
   return false;
-}
-
-function isUnavailableCode(value: unknown): boolean {
-  return (
-    typeof value === 'string' &&
-    (POSTGRES_UNAVAILABLE_CODES.has(value) ||
-      CONNECTION_UNAVAILABLE_CODES.has(value))
-  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
