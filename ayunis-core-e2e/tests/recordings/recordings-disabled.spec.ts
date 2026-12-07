@@ -171,7 +171,7 @@ test('with recordings disabled the roles settings hide the recording permissions
     const page = await context.newPage();
     await page.goto(`${disabledBaseUrl}/admin-settings/roles`);
     const shareWithOrg = page.getByRole('checkbox', {
-      name: 'share_skills_with_org-manager',
+      name: 'manage_org_skills-manager',
     });
     await expect(shareWithOrg).toBeChecked();
     for (const permission of [
@@ -188,7 +188,7 @@ test('with recordings disabled the roles settings hide the recording permissions
     await page.getByTestId('roles-settings-save').click();
     await expect
       .poll(() => getRolePermissions(adminApi, 'manager'))
-      .not.toContain('share_skills_with_org');
+      .not.toContain('manage_org_skills');
     expect(await getRolePermissions(adminApi, 'manager')).toEqual(
       expect.arrayContaining([
         'manage_recordings',

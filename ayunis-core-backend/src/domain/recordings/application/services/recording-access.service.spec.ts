@@ -132,7 +132,7 @@ describe(RecordingAccessService.name, () => {
     const access = setup([
       Permission.MANAGE_RECORDINGS,
       Permission.MANAGE_ORG_RECORDINGS,
-      Permission.SHARE_KNOWLEDGE_BASES_WITH_TEAMS,
+      Permission.MANAGE_TEAM_KNOWLEDGE_BASES,
     ]);
     const teams = new TeamRecording({ ...recording, teamId: ownTeamId });
 

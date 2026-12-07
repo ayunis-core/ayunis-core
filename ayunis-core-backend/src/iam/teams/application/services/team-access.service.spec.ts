@@ -16,7 +16,7 @@ const MATRIX: Record<UserRole, Permission[]> = {
   [UserRole.ADMIN]: Object.values(Permission),
   [UserRole.MANAGER]: [
     Permission.ASSIGN_USERS_TO_TEAMS,
-    Permission.SHARE_SKILLS_WITH_TEAMS,
+    Permission.MANAGE_TEAM_SKILLS,
   ],
   [UserRole.USER]: [Permission.MANAGE_SKILLS],
 };
@@ -63,8 +63,8 @@ describe(TeamAccessService.name, () => {
     expect(access.teamRole).toBe(UserRole.MANAGER);
     expect(access.can(Permission.ASSIGN_USERS_TO_TEAMS)).toBe(true);
     expect(access.canOrgWide(Permission.ASSIGN_USERS_TO_TEAMS)).toBe(false);
-    expect(access.can(Permission.SHARE_SKILLS_WITH_TEAMS)).toBe(true);
-    expect(access.can(Permission.SHARE_SKILLS_WITH_ORG)).toBe(false);
+    expect(access.can(Permission.MANAGE_TEAM_SKILLS)).toBe(true);
+    expect(access.can(Permission.MANAGE_ORG_SKILLS)).toBe(false);
     expect(access.canManageRoles).toBe(false);
   });
 

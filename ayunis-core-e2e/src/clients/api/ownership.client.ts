@@ -21,6 +21,30 @@ export function requestSkillCreation(
   });
 }
 
+export function requestSkillRename(
+  api: APIRequestContext,
+  skillId: string,
+  name: string,
+) {
+  return api.put(`${config.apiURL}/api/skills/${skillId}`, {
+    data: {
+      name,
+      shortDescription: 'Answers building permit questions',
+      instructions: 'Answer building permit questions.',
+    },
+  });
+}
+
+export function requestKnowledgeBaseRename(
+  api: APIRequestContext,
+  knowledgeBaseId: string,
+  name: string,
+) {
+  return api.patch(`${config.apiURL}/api/knowledge-bases/${knowledgeBaseId}`, {
+    data: { name },
+  });
+}
+
 export function requestKnowledgeBaseCreation(
   api: APIRequestContext,
   owner: CollectiveOwner,

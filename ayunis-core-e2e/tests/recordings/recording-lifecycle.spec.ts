@@ -11,6 +11,7 @@ import {
   createTeam,
   deleteTeam,
 } from '../../src/clients/api/teams.client';
+import { CreateInviteDtoRole } from '../../src/clients/generated/ayunisCoreAPI.schemas';
 import { createMemberSession } from '../../src/factories/user.factory';
 import { test, expect } from '../../src/fixtures/test';
 
@@ -48,7 +49,13 @@ test('deleting the creator keeps their team and organization recordings', async 
 }) => {
   const key = randomUUID().slice(0, 8);
   const team = await createTeam(api, `Kulturausschuss ${key}`);
-  const creator = await createMemberSession(api, mail, `rec-creator-${key}`);
+  // Only managers manage organization recordings by default.
+  const creator = await createMemberSession(
+    api,
+    mail,
+    `rec-creator-${key}`,
+    CreateInviteDtoRole.manager,
+  );
   try {
     await addTeamMember(api, team.id, creator.member.id);
     const teamRecording = await createRecording(creator.api, {

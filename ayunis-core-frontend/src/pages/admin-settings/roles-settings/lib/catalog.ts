@@ -20,16 +20,16 @@ export const PERMISSION_SECTIONS: readonly PermissionGroupSection[] = [
     permissions: [
       'manage_skills',
       'install_marketplace_skills',
-      'share_skills_with_teams',
-      'share_skills_with_org',
+      'manage_team_skills',
+      'manage_org_skills',
     ],
   },
   {
     group: 'knowledge_bases',
     permissions: [
       'manage_knowledge_bases',
-      'share_knowledge_bases_with_teams',
-      'share_knowledge_bases_with_org',
+      'manage_team_knowledge_bases',
+      'manage_org_knowledge_bases',
     ],
   },
   {

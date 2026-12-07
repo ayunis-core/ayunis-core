@@ -8,19 +8,21 @@ hold whatever an org admin grants them.
 
 - `Permission` — hardcoded enum of assignable capabilities, currently:
   `manage_teams`, `assign_users_to_teams`, `manage_skills`,
-  `install_marketplace_skills`, `share_skills_with_teams`, `share_skills_with_org`, `manage_knowledge_bases`,
-  `share_knowledge_bases_with_teams`, `share_knowledge_bases_with_org`,
+  `install_marketplace_skills`, `manage_team_skills`, `manage_org_skills`, `manage_knowledge_bases`,
+  `manage_team_knowledge_bases`, `manage_org_knowledge_bases`,
   `manage_routines`, `install_marketplace_routines`, `manage_workspace`,
   `manage_workspace_members`,
   `manage_recordings`, `manage_team_recordings`, `manage_org_recordings`.
   Installing a Marketplace skill needs only `install_marketplace_skills`, not
   `manage_skills`; installing a Marketplace routine needs both
   `manage_routines` (route guard) and `install_marketplace_routines` (checked
-  by the routines module's install use case). The `share_*` permissions (named
-  after the removed sharing feature) decide who may create and manage
-  team-owned (`*_with_teams`, for teams the member belongs to) and org-owned
-  (`*_with_org`) skills and knowledge bases (the `SplitSharePermissionsByScope`
-  migration granted both wherever the former `share_*` permission was held).
+  by the routines module's install use case). `manage_team_skills` /
+  `manage_team_knowledge_bases` (for teams the member belongs to) and
+  `manage_org_skills` / `manage_org_knowledge_bases` decide who may create and
+  manage team- and org-owned skills and knowledge bases. They were the
+  `share_*_with_teams` / `share_*_with_org` permissions of the removed sharing
+  feature; the `RenameSharePermissionsToManage` migration renamed them in
+  place (AYC-2354).
   `manage_workspace` and `manage_workspace_members` are workspace-scoped:
   they are read for the role a member holds inside a workspace, never for
   their org role (see the workspaces module).
@@ -38,7 +40,11 @@ hold whatever an org admin grants them.
   preserve pre-RBAC behaviour (all skill + knowledge-base permissions,
   `install_marketplace_skills`, `manage_routines`,
   `install_marketplace_routines` and the three recording permissions for both
-  MANAGER and USER; teams stay admin-only). In a
+  MANAGER and USER; teams stay admin-only), except that USER does not get
+  `manage_org_skills`, `manage_org_knowledge_bases` and
+  `manage_org_recordings`: in new orgs only managers and admins manage
+  organisation-owned skills, knowledge bases and recordings (AYC-2354;
+  existing orgs keep their grants). In a
   workspace, MANAGER gets `manage_workspace` and `manage_workspace_members`,
   USER neither. **Kept in sync with the backfill VALUES lists in the
   `CreateRolePermissions`, `GrantManageRoutines`, `GrantWorkspacePermissions`

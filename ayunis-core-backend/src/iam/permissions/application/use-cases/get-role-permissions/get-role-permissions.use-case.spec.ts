@@ -28,7 +28,7 @@ describe('GetRolePermissionsUseCase', () => {
       new RolePermission({
         orgId,
         role: UserRole.USER,
-        permission: Permission.SHARE_SKILLS_WITH_TEAMS,
+        permission: Permission.MANAGE_TEAM_SKILLS,
       }),
     ]);
 
@@ -38,7 +38,7 @@ describe('GetRolePermissionsUseCase', () => {
       { role: UserRole.MANAGER, permissions: [Permission.MANAGE_SKILLS] },
       {
         role: UserRole.USER,
-        permissions: [Permission.SHARE_SKILLS_WITH_TEAMS],
+        permissions: [Permission.MANAGE_TEAM_SKILLS],
       },
     ]);
   });

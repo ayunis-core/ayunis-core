@@ -46,8 +46,9 @@ export async function createMemberSession(
   adminApi: APIRequestContext,
   mail: MailcatcherClient,
   uniqueKey: string,
+  role: CreateInviteDtoRole = CreateInviteDtoRole.user,
 ): Promise<{ member: UserContext; api: APIRequestContext }> {
-  const member = await createUser(adminApi, mail, uniqueKey);
+  const member = await createUser(adminApi, mail, uniqueKey, role);
   const api = await createApiContext({ cookies: [], origins: [] });
   await login(api, member.email, member.password);
   await dismissWelcomeVideo(api);

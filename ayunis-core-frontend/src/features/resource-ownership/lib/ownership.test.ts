@@ -14,7 +14,7 @@ const authorization = (permissions: AppPermission[]) => ({
 const teams = [
   {
     id: 'marketing',
-    permissions: ['share_skills_with_teams'] as AppPermission[],
+    permissions: ['manage_team_skills'] as AppPermission[],
   },
   { id: 'engineering', permissions: [] as AppPermission[] },
 ];
@@ -24,7 +24,7 @@ describe('manageableOwners', () => {
     expect(
       manageableOwners(
         'skill',
-        authorization(['manage_skills', 'share_skills_with_org']),
+        authorization(['manage_skills', 'manage_org_skills']),
         teams,
       ),
     ).toEqual([
@@ -42,7 +42,7 @@ describe('manageableOwners', () => {
 });
 
 describe('canManageResource', () => {
-  const managers = authorization(['manage_skills', 'share_skills_with_org']);
+  const managers = authorization(['manage_skills', 'manage_org_skills']);
 
   it('lets owners manage their personal skills', () => {
     expect(
@@ -88,7 +88,7 @@ describe('canManageResource', () => {
       canManageResource(
         'skill',
         { ownerType: 'team', teamId: 'marketing' },
-        authorization(['share_skills_with_org']),
+        authorization(['manage_org_skills']),
         teams,
       ),
     ).toBe(false);

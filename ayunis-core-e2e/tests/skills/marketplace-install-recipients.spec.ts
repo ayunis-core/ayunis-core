@@ -107,7 +107,7 @@ test("a member installs a Marketplace skill for their team once the role lets th
     await setUserRolePermissions(adminApi, [
       "install_marketplace_skills",
       "manage_skills",
-      "share_skills_with_teams",
+      "manage_team_skills",
     ]);
 
     await openInstallPage(installerPage);

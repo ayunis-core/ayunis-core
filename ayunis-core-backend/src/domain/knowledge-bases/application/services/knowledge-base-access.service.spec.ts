@@ -442,8 +442,8 @@ describe(KnowledgeBaseAccessService.name, () => {
           owner: { type: 'team', teamId: team.teamId },
           permissions: {
             manage: Permission.MANAGE_KNOWLEDGE_BASES,
-            team: Permission.SHARE_KNOWLEDGE_BASES_WITH_TEAMS,
-            org: Permission.SHARE_KNOWLEDGE_BASES_WITH_ORG,
+            team: Permission.MANAGE_TEAM_KNOWLEDGE_BASES,
+            org: Permission.MANAGE_ORG_KNOWLEDGE_BASES,
           },
         }),
       );
