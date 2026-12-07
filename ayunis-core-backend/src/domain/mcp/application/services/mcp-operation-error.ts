@@ -21,6 +21,11 @@ interface McpOperationErrorContext {
   oauthTokens?: McpOAuthUserTokenRepositoryPort;
   capabilityCache?: McpCapabilityCacheService;
   logger: Logger;
+  /**
+   * False for a connection check the caller asked for: its failure is that
+   * caller's answer, not an incident (AYC-2380).
+   */
+  report: boolean;
 }
 
 export async function handleMcpOperationError({
@@ -31,6 +36,7 @@ export async function handleMcpOperationError({
   oauthTokens,
   capabilityCache,
   logger,
+  report,
 }: McpOperationErrorContext): Promise<never> {
   if (isOAuthAuthorizationFailure(error, integration, userId)) {
     await oauthTokens?.delete(integration.id, userId as UUID);
@@ -55,11 +61,15 @@ export async function handleMcpOperationError({
       'MCP connection unavailable',
     );
     const safeError = new McpRuntimeConnectionError(failure);
-    reportUnexpectedError(safeError);
+    if (report) reportUnexpectedError(safeError);
     throw safeError;
   }
   // Tool calls report execution deadlines when building their soft result.
-  if (error instanceof McpToolTimeoutError && operation !== 'callTool') {
+  if (
+    report &&
+    error instanceof McpToolTimeoutError &&
+    operation !== 'callTool'
+  ) {
     reportUnexpectedError(error);
   }
   logger.error(
