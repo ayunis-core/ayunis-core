@@ -8,11 +8,6 @@ import {
   AnonymizationInputTooLongError,
 } from 'src/common/anonymization/application/anonymization.errors';
 import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.helper';
-import {
-  classifyTransportError,
-  isRetryableProviderTimeoutFailure,
-  SETUP_RETRY_BACKOFF_MS,
-} from 'src/common/errors/provider-transport-error.classifier';
 import { PiiDetection } from 'src/common/anonymization/domain/pii-detection';
 import { mapPresidioEntityToCategory } from './presidio-entity-category.mapper';
 import { getMSPresidioPIIDetectionAPI } from 'src/common/clients/anonymize/generated/mSPresidioPIIDetectionAPI';
@@ -30,8 +25,7 @@ import {
 } from './presidio-text-chunks';
 import { resolveDetectionOverlaps } from 'src/common/anonymization/domain/detection-precedence';
 import { utf16OffsetsByCodePoint } from './code-point-offsets';
-
-const MAX_DETECTION_ATTEMPTS = 2;
+import { createDetectionRetryPolicy } from './detection-retry-policy';
 
 function backoff(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -118,11 +112,24 @@ export class PresidioAnonymizationProvider extends AnonymizationPort {
     codePoints: readonly string[],
   ): Promise<RecognizerResult[]> {
     const limit = pLimit(ANONYMIZATION_CHUNK_CONCURRENCY);
+    // One failed chunk fails the whole text, so the remaining chunks must not
+    // go on requesting and retrying after the caller has its error.
+    const failed = new AbortController();
     const resultsPerChunk = await Promise.all(
       chunks.map((chunk) =>
-        limit(() =>
-          this.detectWithRetry(chunk.text, entities, chunk.end - chunk.start),
-        ),
+        limit(async () => {
+          try {
+            return await this.detectWithRetry(
+              chunk.text,
+              entities,
+              chunk.end - chunk.start,
+              failed.signal,
+            );
+          } catch (error) {
+            failed.abort(error);
+            throw error;
+          }
+        }),
       ),
     );
     return mergeChunkSpans(chunks, resultsPerChunk, codePoints);
@@ -132,9 +139,12 @@ export class PresidioAnonymizationProvider extends AnonymizationPort {
     text: string,
     entities: string[] | undefined,
     textLength: number,
+    textFailed: AbortSignal,
   ): Promise<RecognizerResult[]> {
     const client = getMSPresidioPIIDetectionAPI();
+    const retryDelay = createDetectionRetryPolicy();
     for (let attempt = 1; ; attempt++) {
+      textFailed.throwIfAborted();
       try {
         const response = await client.analyzeTextAnalyzePost({
           text,
@@ -142,18 +152,15 @@ export class PresidioAnonymizationProvider extends AnonymizationPort {
         });
         return response.results;
       } catch (error) {
-        if (
-          attempt >= MAX_DETECTION_ATTEMPTS ||
-          (!isRetryableProviderTimeoutFailure(error) &&
-            classifyTransportError(error)?.code !== 'ECONNREFUSED')
-        ) {
+        const retryInMs = retryDelay(error);
+        if (retryInMs === undefined) {
           throw error;
         }
         this.logger.warn(
-          { textLength, attempt, maxAttempts: MAX_DETECTION_ATTEMPTS },
-          'PII detection temporarily unavailable before a response; retrying once',
+          { textLength, attempt, retryInMs },
+          'PII detection temporarily unavailable before a response; retrying',
         );
-        await backoff(SETUP_RETRY_BACKOFF_MS);
+        await backoff(retryInMs);
       }
     }
   }
