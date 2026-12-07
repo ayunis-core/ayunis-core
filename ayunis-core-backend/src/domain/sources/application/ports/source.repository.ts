@@ -62,6 +62,13 @@ export abstract class SourceRepository {
       sourceCreatedBy: SourceCreator;
     }[]
   >;
+  /**
+   * Locks the source until the caller's transaction ends, so a deletion
+   * neither waits behind other work on it indefinitely nor races an
+   * overlapping deletion. Returns false when the source no longer exists;
+   * throws SourceBusyError when another transaction holds it too long.
+   */
+  abstract lockForDeletion(sourceId: UUID): Promise<boolean>;
   abstract delete(sourceId: UUID): Promise<void>;
   abstract deleteMany(sourceIds: UUID[]): Promise<void>;
   /**

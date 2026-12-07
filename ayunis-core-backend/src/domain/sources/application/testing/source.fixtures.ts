@@ -21,6 +21,7 @@ export function createMockSourceRepository(): jest.Mocked<SourceRepository> {
     extractTextLines: jest.fn().mockResolvedValue(null),
     findCitationTarget: jest.fn().mockResolvedValue(null),
     findContentChunksByIds: jest.fn().mockResolvedValue([]),
+    lockForDeletion: jest.fn().mockResolvedValue(true),
     delete: jest.fn().mockResolvedValue(undefined),
     deleteMany: jest.fn().mockResolvedValue(undefined),
     deleteFailedByKnowledgeBaseId: jest.fn().mockResolvedValue([]),
