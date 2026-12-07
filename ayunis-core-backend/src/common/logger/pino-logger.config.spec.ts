@@ -334,6 +334,22 @@ describe('createPinoLoggerConfig', () => {
     expect(JSON.stringify(entry)).not.toContain('private message');
   });
 
+  it('logs an error the runtime froze before handing it to a hook', () => {
+    const cause = Object.freeze(new Error('private cause'));
+    const error = Object.freeze(new RangeError('private', { cause }));
+    const entry = captureLog(getOptions({ NODE_ENV: 'production' }), {
+      err: error,
+      error,
+    });
+
+    const serialized = {
+      type: 'RangeError',
+      message: '[Redacted]',
+      cause: { type: 'Error', message: '[Redacted]' },
+    };
+    expect(entry).toMatchObject({ err: serialized, error: serialized });
+  });
+
   it('serializes the error key the same way and keeps non-errors redacted', () => {
     const options = getOptions({ NODE_ENV: 'production' });
     const entry = captureLog(options, {

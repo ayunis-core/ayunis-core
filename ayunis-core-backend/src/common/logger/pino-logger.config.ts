@@ -115,6 +115,23 @@ function toSerializedError(error: Error, depth: number): SerializedError {
   };
 }
 
+// pino's standard err serializer tags the error it walks and throws on one it
+// cannot extend. The agent runtime hands hooks deep-frozen outcome snapshots,
+// so such an error is passed as `{ raw }`, the shape `unwrapError` reads.
+function wrapNonExtensibleErrors(fields: unknown): unknown {
+  if (typeof fields !== 'object' || fields === null) return fields;
+  const record = fields as Record<string, unknown>;
+  const frozenKeys = ERROR_KEYS.filter((key) => {
+    const value = record[key];
+    return value instanceof Error && !Object.isExtensible(value);
+  });
+  if (frozenKeys.length === 0) return fields;
+  return {
+    ...record,
+    ...Object.fromEntries(frozenKeys.map((key) => [key, { raw: record[key] }])),
+  };
+}
+
 export function createPinoLoggerConfig(
   environment: NodeJS.ProcessEnv = process.env,
 ): Params {
@@ -137,6 +154,7 @@ export function createPinoLoggerConfig(
       },
       hooks: {
         logMethod(args, method) {
+          args[0] = wrapNonExtensibleErrors(args[0]);
           const first = args[0] as { err?: unknown; msg?: unknown } | undefined;
           const value = unwrapError(first) ?? first?.err;
           // Pino copies err.message to msg before running serializers, even
