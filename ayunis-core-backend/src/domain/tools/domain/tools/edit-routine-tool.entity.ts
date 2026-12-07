@@ -1,5 +1,6 @@
 import type { JSONSchema } from 'json-schema-to-ts';
 import { validateToolParams } from 'src/common/validators/tool-params.validator';
+import { CONFIRMED_IN_CARD } from 'src/domain/tools/domain/tools/confirmed-in-card';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { RoutineInternetAccess } from 'src/domain/routines/domain/routine-internet-access';
@@ -80,7 +81,8 @@ export class EditRoutineTool extends Tool {
     super({
       name: ToolType.EDIT_ROUTINE,
       description:
-        "Display a routine edit widget. Use this when the user asks you to change one of their routines, such as its task, its schedule or its internet access, or when a routine's results show that its task should be adjusted. Provide the routine_id and the updated fields. For text fields that are not changing, pass an empty string. Include a brief change_summary describing what was modified. The user reviews and confirms the update.",
+        "Display a routine edit widget. Use this when the user asks you to change one of their routines, such as its task, its schedule or its internet access, or when a routine's results show that its task should be adjusted. Provide the routine_id and the updated fields. For text fields that are not changing, pass an empty string. Include a brief change_summary describing what was modified. The user reviews and confirms the update." +
+        ` ${CONFIRMED_IN_CARD}`,
       parameters: buildParameters(routineSummaries),
       type: ToolType.EDIT_ROUTINE,
     });

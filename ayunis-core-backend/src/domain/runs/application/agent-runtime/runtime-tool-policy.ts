@@ -19,6 +19,12 @@ import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spre
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
+import { AskUserTool } from 'src/domain/tools/domain/tools/ask-user-tool.entity';
+import { CreateSkillTool } from 'src/domain/tools/domain/tools/create-skill-tool.entity';
+import { EditSkillTool } from 'src/domain/tools/domain/tools/edit-skill-tool.entity';
+import { InstallMarketplaceSkillTool } from 'src/domain/tools/domain/tools/install-marketplace-skill-tool.entity';
+import { CreateRoutineTool } from 'src/domain/tools/domain/tools/create-routine-tool.entity';
+import { EditRoutineTool } from 'src/domain/tools/domain/tools/edit-routine-tool.entity';
 
 export function isAcknowledgementOnlyTool(tool: Tool): boolean {
   return (
@@ -43,6 +49,20 @@ export function isExternallyHandledTool(tool: Tool): boolean {
 }
 
 /**
+ * Tools whose card the user confirms: the card posts what was done, so the
+ * model continues instead of the chat falling silent after the click.
+ */
+function isConfirmedInCardTool(tool: Tool): boolean {
+  return (
+    tool instanceof CreateSkillTool ||
+    tool instanceof EditSkillTool ||
+    tool instanceof InstallMarketplaceSkillTool ||
+    tool instanceof CreateRoutineTool ||
+    tool instanceof EditRoutineTool
+  );
+}
+
+/**
  * Externally handled tools whose result the model needs: the run still ends
  * on the call, but no placeholder result is stored, so the call stays open
  * on the thread until the client posts its result and the run resumes.
@@ -51,7 +71,9 @@ export function isAwaitingClientResultTool(tool: Tool): boolean {
   return (
     tool instanceof OutlookReadEmailTool ||
     tool instanceof OutlookReadAttachmentTool ||
-    tool instanceof ExcelReadRangeTool
+    tool instanceof ExcelReadRangeTool ||
+    tool instanceof AskUserTool ||
+    isConfirmedInCardTool(tool)
   );
 }
 

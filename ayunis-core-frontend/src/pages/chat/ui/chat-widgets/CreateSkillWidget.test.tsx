@@ -4,10 +4,21 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import CreateSkillWidget from '@/pages/chat/ui/chat-widgets/CreateSkillWidget';
+import { outcomeResult } from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 
-const { createSkill, threadWorkspace } = vi.hoisted(() => ({
-  createSkill: vi.fn(),
-  threadWorkspace: { id: null as string | null },
+const { createSkill, threadWorkspace, submitToolResult, toolResults } =
+  vi.hoisted(() => ({
+    createSkill: vi.fn(),
+    threadWorkspace: { id: null as string | null },
+    submitToolResult: vi.fn(),
+    toolResults: { canSubmit: true },
+  }));
+
+vi.mock('@ayunis/chat/tool-cards', () => ({
+  useToolCallResult: () => ({
+    canSubmit: toolResults.canSubmit,
+    submit: submitToolResult,
+  }),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -47,15 +58,20 @@ function makeContent(): ToolUseMessageContent {
   } as unknown as ToolUseMessageContent;
 }
 
-function renderWidget() {
+function renderWidget(result?: string) {
   const queryClient = new QueryClient();
   const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries');
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
-  render(<CreateSkillWidget content={makeContent()} threadId="thread-id" />, {
-    wrapper,
-  });
+  render(
+    <CreateSkillWidget
+      content={makeContent()}
+      threadId="thread-id"
+      result={result}
+    />,
+    { wrapper },
+  );
   return { invalidateQueries };
 }
 
@@ -64,6 +80,7 @@ describe('CreateSkillWidget', () => {
     vi.clearAllMocks();
     createSkill.mockResolvedValue({ id: 'skill-id' });
     threadWorkspace.id = null;
+    toolResults.canSubmit = true;
   });
 
   it('creates a personal skill when the thread has no workspace', async () => {
@@ -81,6 +98,41 @@ describe('CreateSkillWidget', () => {
         queryKey: ['/skills', { ownerType: 'personal' }],
       }),
     );
+  });
+
+  it('hands the created skill back to the model, so the chat does not fall silent after the click', async () => {
+    renderWidget();
+
+    fireEvent.click(screen.getByRole('button'));
+
+    await waitFor(() =>
+      expect(submitToolResult).toHaveBeenCalledWith(
+        { id: 'tc-1', name: 'create_skill' },
+        outcomeResult('created', 'Protokoll'),
+      ),
+    );
+  });
+
+  it('cannot be confirmed while a run is active, since its outcome could not be handed back and the chat would stay silent', () => {
+    toolResults.canSubmit = false;
+    renderWidget();
+
+    expect(screen.getByRole<HTMLButtonElement>('button').disabled).toBe(true);
+  });
+
+  it('posts nothing for a call that already has a result, such as one from before cards reported back', async () => {
+    renderWidget('Tool execution is handled externally');
+
+    fireEvent.click(screen.getByRole('button'));
+
+    await waitFor(() => expect(createSkill).toHaveBeenCalled());
+    expect(submitToolResult).not.toHaveBeenCalled();
+  });
+
+  it('shows a skill it reported as created as created, so it cannot be created twice', () => {
+    renderWidget(outcomeResult('created', 'Protokoll'));
+
+    expect(screen.getByRole<HTMLButtonElement>('button').disabled).toBe(true);
   });
 
   it('creates the skill in the thread workspace (AYC-939)', async () => {

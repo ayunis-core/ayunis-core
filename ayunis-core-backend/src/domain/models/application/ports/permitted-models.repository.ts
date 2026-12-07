@@ -70,6 +70,8 @@ export abstract class PermittedModelsRepository {
     orgId: UUID;
     policy: PermittedModelPolicyUpdate;
   }): Promise<PermittedModel>;
+  /** Sets memory and past-chat access on every language-model grant of the org, team grants included. */
+  abstract setMemoryAccessForOrg(orgId: UUID, enabled: boolean): Promise<void>;
   abstract findAllByCatalogModelId(
     catalogModelId: UUID,
   ): Promise<PermittedModel[]>;

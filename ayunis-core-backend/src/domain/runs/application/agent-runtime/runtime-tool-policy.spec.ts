@@ -56,6 +56,28 @@ describe('runtime tool policy', () => {
     });
   });
 
+  describe('tools the user confirms in a card', () => {
+    it.each([
+      ['create_skill', new CreateSkillTool()],
+      ['edit_skill', new EditSkillTool()],
+      ['install_marketplace_skill', new InstallMarketplaceSkillTool()],
+      ['create_routine', new CreateRoutineTool()],
+      ['edit_routine', new EditRoutineTool()],
+    ])(
+      'keeps the %s call open until the card posts what the user confirmed, so the model continues',
+      (_, tool) => {
+        expect(isAwaitingClientResultTool(tool)).toBe(true);
+      },
+    );
+
+    it.each([
+      ['send_email', new SendEmailTool()],
+      ['create_calendar_event', new CreateCalendarEventTool()],
+    ])('settles the %s call at once: its card only exports', (_, tool) => {
+      expect(isAwaitingClientResultTool(tool)).toBe(false);
+    });
+  });
+
   describe('Outlook tools', () => {
     const readTools = [
       new OutlookReadEmailTool(),

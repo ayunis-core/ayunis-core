@@ -37,6 +37,7 @@ import { UpsertOrgChatSettingsUseCase } from './application/use-cases/upsert-org
   ],
   exports: [
     GetUserSystemPromptUseCase,
+    UpsertUserSystemPromptUseCase,
     GetOrgSystemPromptUseCase,
     GetOrgChatSettingsUseCase,
   ],

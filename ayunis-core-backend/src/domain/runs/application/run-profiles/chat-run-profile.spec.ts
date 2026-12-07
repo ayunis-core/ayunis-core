@@ -151,7 +151,11 @@ function buildChatProfile(memory?: MemoryEntry[]): ChatRunProfile {
       { get: () => true } as never,
     ),
     new RecordingContextCapability(resolved(null) as never),
-    new OnboardingCapability({ get: () => true } as never),
+    new OnboardingCapability(
+      { get: () => true } as never,
+      resolved({ name: 'Stadt Musterstadt' }) as never,
+      assembleTool,
+    ),
     new FeatureGuideCapability(
       { get: () => true } as never,
       userContext as never,

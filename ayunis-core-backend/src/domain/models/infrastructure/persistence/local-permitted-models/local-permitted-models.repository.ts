@@ -276,6 +276,20 @@ export class LocalPermittedModelsRepository extends PermittedModelsRepository {
     return this.permittedModelMapper.toDomain(updatedModel);
   }
 
+  async setMemoryAccessForOrg(orgId: UUID, enabled: boolean): Promise<void> {
+    this.logger.log({ orgId, enabled }, 'setMemoryAccessForOrg');
+    await this.permittedModelRepository
+      .createQueryBuilder()
+      .update(PermittedModelRecord)
+      .set({ memoryAccess: enabled, chatHistoryAccess: enabled })
+      .where('"orgId" = :orgId', { orgId })
+      .andWhere(
+        `"modelId" IN (SELECT "id" FROM "models" WHERE "type" = :type)`,
+        { type: ModelType.LANGUAGE },
+      )
+      .execute();
+  }
+
   async findAllByCatalogModelId(
     catalogModelId: UUID,
   ): Promise<PermittedModel[]> {

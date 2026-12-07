@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -77,20 +78,25 @@ function renderNewChat(config: Partial<ChatViewConfig> = {}) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  return render(
+  const screenWith = (overrides: Partial<ChatViewConfig>) => (
     <NewChat
       config={{
         sessionKey: 'user-1',
         transport: { send: vi.fn() },
         layout: 'page',
         events: { onNewChat: vi.fn() },
-        ...config,
+        ...overrides,
       }}
       content={{ greeting: { title: 'Guten Morgen' }, starterPrompts: [] }}
       lifecycle={lifecycle}
-    />,
-    { wrapper },
+    />
   );
+  const rendered = render(screenWith(config), { wrapper });
+  return {
+    ...rendered,
+    reconfigure: (overrides: Partial<ChatViewConfig>) =>
+      rendered.rerender(screenWith(overrides)),
+  };
 }
 
 async function composerReady() {
@@ -177,12 +183,218 @@ describe('NewChat', () => {
     fireEvent.click(screen.getByTestId('chat-anonymous-toggle'));
 
     fireEvent.click(screen.getByTestId('new-chat-onboarding-hint'));
+    expect(requested('POST', '/threads')).toHaveLength(0);
+    fireEvent.click(screen.getByTestId('onboarding-curtain-chapter'));
 
     await waitFor(() => expect(requested('POST', '/threads')).toHaveLength(1));
     expect(createdChat()).toEqual({
       modelId: 'memory-model',
       isAnonymous: false,
       origin: { kind: 'onboarding', stage: 'profile' },
+    });
+  });
+
+  describe('welcome', () => {
+    const welcomeHint = { stage: 'welcome', modelId: 'memory-model' } as const;
+    const setupModel = (
+      id: string,
+      { enabled = false, locked = false } = {},
+    ) => ({ id, name: id, provider: 'mistral' as const, enabled, locked });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('starts the welcome chat on the stage model once the user moves on from the video, and marks the video seen', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const onSeen = vi.fn();
+      renderNewChat({
+        onboarding: {
+          hint: welcomeHint,
+          welcome: {
+            userName: 'Anna Berger',
+            orgName: 'Stadt Musterstadt',
+            video: { src: '/welcome.mp4', onSeen },
+          },
+        },
+      });
+      await composerReady();
+
+      await vi.advanceTimersByTimeAsync(5000);
+      fireEvent.click(screen.getByTestId('onboarding-curtain-start'));
+      expect(onSeen).toHaveBeenCalledOnce();
+      fireEvent.click(screen.getByTestId('onboarding-curtain-chapter'));
+
+      await waitFor(() =>
+        expect(requested('POST', '/threads')).toHaveLength(1),
+      );
+      expect(createdChat()).toEqual({
+        modelId: 'memory-model',
+        isAnonymous: false,
+        origin: { kind: 'onboarding', stage: 'welcome' },
+      });
+    });
+
+    it("saves the admin's models and memory answer before the video, then starts the welcome chat", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const saveModels = vi.fn().mockResolvedValue(undefined);
+      const complete = vi.fn().mockResolvedValue(undefined);
+      renderNewChat({
+        onboarding: {
+          hint: welcomeHint,
+          welcome: {
+            userName: 'Anna Berger',
+            orgName: 'Stadt Musterstadt',
+            video: { src: '/welcome.mp4', onSeen: vi.fn() },
+            orgSetup: {
+              models: [
+                setupModel('sonnet', { enabled: true, locked: true }),
+                setupModel('mistral', { enabled: true }),
+                setupModel('gpt'),
+              ],
+              saveModels,
+              complete,
+            },
+          },
+        },
+      });
+      await composerReady();
+
+      await vi.advanceTimersByTimeAsync(5000);
+      fireEvent.click(screen.getByTestId('onboarding-setup-model-mistral'));
+      fireEvent.click(screen.getByTestId('onboarding-setup-model-gpt'));
+      fireEvent.click(screen.getByTestId('onboarding-setup-models-save'));
+      expect(saveModels).toHaveBeenCalledWith(['sonnet', 'gpt']);
+
+      fireEvent.click(await screen.findByTestId('onboarding-setup-memory-on'));
+      expect(complete).toHaveBeenCalledWith(true);
+      fireEvent.click(await screen.findByTestId('onboarding-curtain-start'));
+      fireEvent.click(screen.getByTestId('onboarding-curtain-chapter'));
+
+      await waitFor(() =>
+        expect(requested('POST', '/threads')).toHaveLength(1),
+      );
+    });
+
+    it('waits on the model step while the models are still loading instead of skipping the setup', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      renderNewChat({
+        onboarding: {
+          hint: welcomeHint,
+          welcome: {
+            userName: 'Anna Berger',
+            orgName: null,
+            video: { src: '/welcome.mp4', onSeen: vi.fn() },
+            orgSetup: { models: null, saveModels: vi.fn(), complete: vi.fn() },
+          },
+        },
+      });
+      await composerReady();
+
+      await vi.advanceTimersByTimeAsync(5000);
+
+      expect(
+        screen.getByTestId('onboarding-curtain').getAttribute('data-phase'),
+      ).toBe('models');
+      expect(
+        screen
+          .getByTestId('onboarding-setup-models-save')
+          .hasAttribute('disabled'),
+      ).toBe(true);
+    });
+
+    it('stays on the model step when saving fails, so the admin can retry', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      renderNewChat({
+        onboarding: {
+          hint: welcomeHint,
+          welcome: {
+            userName: 'Anna Berger',
+            orgName: null,
+            orgSetup: {
+              models: [setupModel('sonnet', { enabled: true })],
+              saveModels: vi.fn().mockRejectedValue(new Error('offline')),
+              complete: vi.fn(),
+            },
+          },
+        },
+      });
+      await composerReady();
+
+      await vi.advanceTimersByTimeAsync(5000);
+      fireEvent.click(screen.getByTestId('onboarding-setup-models-save'));
+
+      await waitFor(() =>
+        expect(
+          screen
+            .getByTestId('onboarding-setup-models-save')
+            .hasAttribute('disabled'),
+        ).toBe(false),
+      );
+      expect(screen.queryByTestId('onboarding-setup-memory-on')).toBeNull();
+    });
+
+    it('ends the welcome without a chat when the setup leaves no model to chat on', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      renderNewChat({
+        onboarding: {
+          hint: { stage: 'welcome', modelId: null },
+          welcome: {
+            userName: 'Anna Berger',
+            orgName: null,
+            orgSetup: {
+              models: [setupModel('sonnet', { enabled: true })],
+              saveModels: vi.fn().mockResolvedValue(undefined),
+              complete: vi.fn().mockResolvedValue(undefined),
+            },
+          },
+        },
+      });
+      await composerReady();
+
+      await vi.advanceTimersByTimeAsync(5000);
+      fireEvent.click(screen.getByTestId('onboarding-setup-models-save'));
+      fireEvent.click(await screen.findByTestId('onboarding-setup-memory-off'));
+
+      await waitFor(() =>
+        expect(screen.queryByTestId('onboarding-curtain')).toBeNull(),
+      );
+      expect(requested('POST', '/threads')).toHaveLength(0);
+    });
+
+    // After a sign-in the route can show its cached data before the stage
+    // has loaded again.
+    it('opens the welcome when the stage only arrives after the first render', async () => {
+      const { reconfigure } = renderNewChat({ onboarding: { hint: null } });
+      await composerReady();
+      expect(screen.queryByTestId('onboarding-curtain')).toBeNull();
+
+      reconfigure({
+        onboarding: {
+          hint: welcomeHint,
+          welcome: { userName: 'Anna Berger', orgName: null },
+        },
+      });
+
+      expect(
+        screen.getByTestId('onboarding-curtain').getAttribute('data-phase'),
+      ).toBe('greeting');
+    });
+
+    it('leaves the user on the new chat with the hint to start later when they skip', async () => {
+      renderNewChat({
+        onboarding: {
+          hint: welcomeHint,
+          welcome: { userName: 'Anna Berger', orgName: null },
+        },
+      });
+      await composerReady();
+
+      fireEvent.click(screen.getByTestId('onboarding-curtain-skip'));
+
+      await waitFor(() =>
+        expect(screen.queryByTestId('onboarding-curtain')).toBeNull(),
+      );
+      expect(screen.getByTestId('new-chat-onboarding-hint')).toBeTruthy();
+      expect(requested('POST', '/threads')).toHaveLength(0);
     });
   });
 

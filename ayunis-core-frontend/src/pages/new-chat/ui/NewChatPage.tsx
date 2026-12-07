@@ -13,6 +13,8 @@ import { AdventCalendarCard } from './AdventCalendarCard';
 
 interface NewChatPageProps {
   readonly sessionKey: string;
+  /** Greets a new user in the welcome. */
+  readonly userName: string;
   /** A model id or `mode:<mode>` from the link that opened the page. */
   readonly initialModel?: string;
   readonly initialPrompt?: string;
@@ -25,6 +27,7 @@ const NO_STARTER_PROMPTS = [] as const;
 
 export default function NewChatPage({
   sessionKey,
+  userName,
   initialModel,
   initialPrompt,
   initialAttachmentUrl,
@@ -37,6 +40,7 @@ export default function NewChatPage({
   useFileFromUrl(initialAttachmentUrl, (file) => setFiles([file]));
   const { config, selectWorkspace } = useNewChatConfig({
     sessionKey,
+    userName,
     initialWorkspaceId,
     onCreateWorkspace: () => setIsCreatingWorkspace(true),
   });

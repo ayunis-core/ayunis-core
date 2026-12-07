@@ -30,6 +30,7 @@ import { AuthorizedCsvSourceResolverService } from 'src/domain/tools/application
 import { McpFileHandoverService } from 'src/domain/tools/application/services/mcp-file-handover.service';
 import { NotificationsModule } from 'src/domain/notifications/notifications.module';
 import { MemoryModule } from 'src/domain/memory/memory.module';
+import { ChatSettingsModule } from 'src/domain/chat-settings/chat-settings.module';
 import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-masks.module';
 import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/anonymization-settings.module';
 
@@ -53,6 +54,7 @@ import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/a
     PermissionsModule,
     NotificationsModule,
     MemoryModule,
+    ChatSettingsModule,
     ThreadPiiMasksModule,
     AnonymizationSettingsModule,
   ],

@@ -345,6 +345,16 @@ export class LocalOrgsRepository extends OrgsRepository {
     return OrgMapper.toDomain(record);
   }
 
+  async markSetupCompleted(id: UUID): Promise<boolean> {
+    const result = await this.orgRepository
+      .createQueryBuilder()
+      .update(OrgRecord)
+      .set({ setupCompletedAt: () => 'now()' })
+      .where('id = :id AND "setupCompletedAt" IS NULL', { id })
+      .execute();
+    return (result.affected ?? 0) > 0;
+  }
+
   async updateArchived(id: UUID, archived: boolean): Promise<Org> {
     const result = await this.orgRepository
       .createQueryBuilder()

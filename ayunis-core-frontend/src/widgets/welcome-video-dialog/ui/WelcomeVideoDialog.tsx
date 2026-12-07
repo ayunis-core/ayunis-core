@@ -11,16 +11,30 @@ import {
   DialogTitle,
 } from '@ayunis/ui/components/dialog';
 import { Button } from '@ayunis/ui/components/button';
-import { useWelcomeVideo } from '../api/useWelcomeVideo';
+import { useQuery } from '@tanstack/react-query';
+import { onboardingStageQueryOptions } from '@/features/onboarding-stage';
+import { useWelcomeVideo } from '@/widgets/welcome-video-dialog/api/useWelcomeVideo';
+import { WELCOME_VIDEO } from '@/widgets/welcome-video-dialog/model/welcome-video';
 
-const WELCOME_VIDEO_URL = '/videos/welcome-v1.mp4';
+/**
+ * A new user watches the video as part of the new chat's welcome, so the
+ * dialog waits until it is known that no welcome is due.
+ */
+function useWelcomeDue(enabled: boolean) {
+  const { data, isPending } = useQuery({
+    ...onboardingStageQueryOptions(),
+    enabled,
+  });
+  return isPending || data?.stage === 'welcome';
+}
 
 export default function WelcomeVideoDialog() {
   const { t } = useTranslation('welcome-video');
   const navigate = useNavigate();
   const { seen, isLoading, isSaving, markSeen } = useWelcomeVideo();
   const [dismissed, setDismissed] = useState(false);
-  const open = !isLoading && !seen && !dismissed;
+  const welcomeDue = useWelcomeDue(!isLoading && !seen);
+  const open = !isLoading && !seen && !dismissed && !welcomeDue;
 
   const dismiss = async (): Promise<boolean> => {
     if (isSaving) return false;
@@ -65,7 +79,7 @@ export default function WelcomeVideoDialog() {
           </DialogHeader>
           <div className="aspect-video w-full overflow-hidden rounded-lg border bg-muted">
             <video
-              src={WELCOME_VIDEO_URL}
+              src={WELCOME_VIDEO.src}
               title={t('title')}
               aria-label={t('title')}
               className="h-full w-full object-contain"
@@ -73,13 +87,7 @@ export default function WelcomeVideoDialog() {
               playsInline
               preload="metadata"
             >
-              <track
-                default
-                kind="captions"
-                src="/videos/welcome-v1.de.vtt"
-                srcLang="de"
-                label="Deutsch"
-              />
+              <track default kind="captions" {...WELCOME_VIDEO.captions} />
             </video>
           </div>
           <DialogFooter>

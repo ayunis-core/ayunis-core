@@ -37,6 +37,11 @@ import type { ToolCards } from '#/shared/model/tool-card-types.ts';
 import { SourceCitationDialog } from '#/features/citations/index.ts';
 import { ContextHint } from './conversation-context-hint';
 import { usePiiUnmask } from '#/features/pii-reveal/index.ts';
+import { ASK_USER_TOOL_NAME, AskUserCard } from '#/features/ask-user/index.ts';
+import {
+  ToolCallResultContext,
+  type ToolCallRef,
+} from '#/shared/model/tool-call-result.ts';
 
 type Message = GetThreadResponseDto['messages'][number];
 
@@ -51,6 +56,11 @@ interface ContentProps {
   readonly isStreaming: boolean;
   readonly canDecide: boolean;
   readonly decide: (decisions: ToolCallDecisionDto[]) => Promise<void>;
+  /** Posts a tool card's result, resuming the run that ended on its call. */
+  readonly submitToolResult: (
+    call: ToolCallRef,
+    result: string,
+  ) => Promise<void>;
   readonly timeline: TimelinePresentation;
   readonly pendingSubmission: string | null;
   /** The files a waiting message is held for, as a running activity. */
@@ -65,12 +75,35 @@ export function useConversationTimeline<Context, Outcome>(
   registry?: ReadonlyMap<string, ClientToolRegistration<Context, Outcome>>,
 ): TimelinePresentation {
   return useMemo(() => {
-    const toolCards = new Map<string, ToolCardRegistration>(registeredCards);
+    const toolCards = new Map<string, ToolCardRegistration>([
+      [
+        ASK_USER_TOOL_NAME,
+        {
+          render: AskUserCard,
+          action: { labelKey: 'chat.timeline.actions.ask_user' },
+        },
+      ],
+      ...(registeredCards ?? []),
+    ]);
     for (const [name, { render }] of registry ?? []) {
       if (render && !toolCards.has(name)) toolCards.set(name, { render });
     }
     return { toolCards, pendingIndicator: RESPONSE_START_ORB, onCodeCopied };
   }, [registeredCards, onCodeCopied, registry]);
+}
+
+function useToolResultSubmission(
+  canSubmit: boolean,
+  submitToolResult: ContentProps['submitToolResult'],
+) {
+  return useMemo(
+    () => ({
+      canSubmit,
+      submit: (call: ToolCallRef, result: string) =>
+        void submitToolResult(call, result),
+    }),
+    [canSubmit, submitToolResult],
+  );
 }
 
 export function ChatConversationContent(props: ContentProps) {
@@ -88,17 +121,23 @@ export function ChatConversationContent(props: ContentProps) {
     isStreaming: !canDecide,
     sendDecisions: decide,
   });
+  const toolResults = useToolResultSubmission(
+    canDecide,
+    props.submitToolResult,
+  );
   const pii = usePiiUnmask(threadId);
   const [citation, setCitation] = useState<SourceCitation | null>(null);
   return (
     <PiiMaskProvider masks={props.masks} onUnmaskRequest={pii.onUnmaskRequest}>
       <SourceCitationProvider onCitationClick={setCitation}>
         <ToolCallConfirmationContext.Provider value={confirmation}>
-          <ConversationMessages
-            content={props}
-            units={units}
-            showLoading={showLoading}
-          />
+          <ToolCallResultContext.Provider value={toolResults}>
+            <ConversationMessages
+              content={props}
+              units={units}
+              showLoading={showLoading}
+            />
+          </ToolCallResultContext.Provider>
         </ToolCallConfirmationContext.Provider>
       </SourceCitationProvider>
       {citation && (

@@ -21,17 +21,22 @@ import {
   scheduleParamsKey,
   type CreateRoutineParams,
 } from '@/pages/chat/lib/routine-widget-fields';
+import { useCardOutcome } from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 
 export default function CreateRoutineWidget({
   content,
   isStreaming = false,
+  result,
 }: Readonly<{
   content: ToolUseMessageContent;
   isStreaming?: boolean;
+  /** The call's result; none while it waits for the user to confirm. */
+  result?: string;
 }>) {
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- content.params may be undefined during streaming even if typed as required
   const params = (content.params || {}) as CreateRoutineParams;
   const { routine, isLoading } = useRoutineFromProposal(content.id);
+  const outcome = useCardOutcome(content, result);
 
   return (
     <div
@@ -46,6 +51,8 @@ export default function CreateRoutineWidget({
         params={params}
         createdRoutine={routine}
         lookupPending={isLoading}
+        canConfirm={outcome.canConfirm}
+        onCreated={(name) => outcome.report('created', name)}
       />
     </div>
   );
@@ -56,11 +63,15 @@ function CreateRoutineForm({
   params,
   createdRoutine,
   lookupPending,
+  canConfirm,
+  onCreated,
 }: Readonly<{
   toolCallId: string;
   params: CreateRoutineParams;
   createdRoutine?: Routine;
   lookupPending: boolean;
+  canConfirm: boolean;
+  onCreated: (name: string) => void;
 }>) {
   const { t } = useTranslation('chat');
   const form = useForm<RoutineFormFields>({
@@ -70,12 +81,14 @@ function CreateRoutineForm({
   });
   // Bridges the gap until the refetched routine list contains the new routine.
   const [justCreated, setJustCreated] = useState(false);
-  const { createRoutine, isCreating } = useCreateRoutine(form, () =>
-    setJustCreated(true),
-  );
+  const { createRoutine, isCreating } = useCreateRoutine(form, () => {
+    setJustCreated(true);
+    onCreated(form.getValues('name'));
+  });
   const created = !!createdRoutine || justCreated;
   // Without the call ID the routine could not be linked to the proposal.
-  const disabled = !toolCallId || lookupPending || isCreating || created;
+  const disabled =
+    !toolCallId || lookupPending || isCreating || created || !canConfirm;
 
   // Streaming replaces the domains array and the schedule on every update;
   // their text stays equal.

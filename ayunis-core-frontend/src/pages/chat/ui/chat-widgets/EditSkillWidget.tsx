@@ -7,16 +7,23 @@ import { Textarea } from '@ayunis/ui/components/textarea';
 import { Button } from '@ayunis/ui/components/button';
 import { cn } from '@ayunis/ui/lib/cn';
 import { useThreadWorkspaceId } from '@/pages/chat/api/useThreadWorkspaceId';
+import {
+  reportedOutcome,
+  useCardOutcome,
+} from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 import { useEditSkillFromChat } from '@/pages/chat/api/useEditSkillFromChat';
 
 export default function EditSkillWidget({
   content,
   isStreaming = false,
   threadId,
+  result,
 }: Readonly<{
   content: ToolUseMessageContent;
   isStreaming?: boolean;
   threadId?: string;
+  /** The call's result; none while it waits for the user to confirm. */
+  result?: string;
 }>) {
   const { t } = useTranslation('chat');
   const workspaceId = useThreadWorkspaceId(threadId);
@@ -39,7 +46,10 @@ export default function EditSkillWidget({
   const [instructions, setInstructions] = useState<string>(
     params.instructions ?? '',
   );
-  const [updated, setUpdated] = useState(false);
+  const [updated, setUpdated] = useState(
+    () => reportedOutcome(result) === 'updated',
+  );
+  const outcome = useCardOutcome(content, result);
   const {
     existingSkill,
     targetIsValid,
@@ -51,7 +61,10 @@ export default function EditSkillWidget({
     skillSlug,
     threadId,
     workspaceId,
-    onUpdated: () => setUpdated(true),
+    onUpdated: () => {
+      setUpdated(true);
+      outcome.report('updated', name);
+    },
   });
 
   // Merge streaming params with existing skill data as fallback.
@@ -156,7 +169,7 @@ export default function EditSkillWidget({
       <div className="w-full flex gap-2">
         <Button
           onClick={() => updateSkill({ name, shortDescription, instructions })}
-          disabled={!isValid || isPending || updated}
+          disabled={!isValid || isPending || updated || !outcome.canConfirm}
           className={cn(isStreaming && 'animate-pulse')}
         >
           {updated

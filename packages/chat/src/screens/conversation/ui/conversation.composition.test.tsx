@@ -1050,6 +1050,162 @@ describe('shared chat composition', () => {
     );
   });
 
+  describe('question card', () => {
+    const question = event(first.id, 'a1', [
+      {
+        type: 'tool_use',
+        id: 'q1',
+        name: 'ask_user',
+        params: {
+          questions: [
+            {
+              question: 'What takes most of your time?',
+              options: ['Emails', 'Templates', 'Long documents'],
+              multiSelect: true,
+            },
+          ],
+        },
+      },
+    ]);
+    const asked: ServedThread = { ...first, messages: [question.message] };
+
+    function answering() {
+      const request = vi.fn<RunEndpoints['send']>(
+        async () => new Response(chunk(answer(first.id, 'a2', 'Thanks'))),
+      );
+      render(
+        <Conversation
+          threadId={first.id}
+          config={chatConfig({ send: request })}
+        />,
+        [asked],
+      );
+      return request;
+    }
+
+    it('posts the picked options and the own words as the result of the call', async () => {
+      const request = answering();
+      const options = await screen.findAllByTestId('ask-user-option');
+      fireEvent.click(options[0]);
+      fireEvent.click(options[2]);
+      fireEvent.change(screen.getByTestId('ask-user-text'), {
+        target: { value: 'Minutes' },
+      });
+      await waitFor(() =>
+        expect(
+          screen.getByTestId<HTMLButtonElement>('ask-user-submit').disabled,
+        ).toBe(false),
+      );
+      fireEvent.click(screen.getByTestId('ask-user-submit'));
+
+      expect(await screen.findByText('Thanks')).toBeTruthy();
+      expect(request).toHaveBeenLastCalledWith(
+        {
+          threadId: first.id,
+          streaming: true,
+          toolResult: {
+            toolId: 'q1',
+            toolName: 'ask_user',
+            result: JSON.stringify({
+              answers: [
+                {
+                  question: 'What takes most of your time?',
+                  selected: ['Emails', 'Long documents'],
+                  text: 'Minutes',
+                },
+              ],
+            }),
+          },
+        },
+        expect.any(AbortSignal),
+      );
+    });
+
+    it('shows one question at a time and posts the answers of every step', async () => {
+      const request = vi.fn<RunEndpoints['send']>(
+        async () => new Response(chunk(answer(first.id, 'a2', 'Thanks'))),
+      );
+      const twoQuestions = event(first.id, 'a1', [
+        {
+          type: 'tool_use',
+          id: 'q2',
+          name: 'ask_user',
+          params: {
+            questions: [
+              {
+                question: 'How should I address you?',
+                options: ['First name', 'Last name'],
+                multiSelect: false,
+              },
+              {
+                question: 'What is your role?',
+                options: ['Clerk', 'Head of office'],
+                multiSelect: false,
+              },
+            ],
+          },
+        },
+      ]);
+      render(
+        <Conversation
+          threadId={first.id}
+          config={chatConfig({ send: request })}
+        />,
+        [{ ...first, messages: [twoQuestions.message] }],
+      );
+
+      expect(await screen.findByText('How should I address you?')).toBeTruthy();
+      expect(screen.queryByText('What is your role?')).toBeNull();
+      fireEvent.click(screen.getByText('Last name'));
+      await waitFor(() =>
+        expect(
+          screen.getByTestId<HTMLButtonElement>('ask-user-next').disabled,
+        ).toBe(false),
+      );
+      fireEvent.click(screen.getByTestId('ask-user-next'));
+
+      expect(screen.queryByText('How should I address you?')).toBeNull();
+      fireEvent.change(screen.getByTestId('ask-user-text'), {
+        target: { value: 'Building inspector' },
+      });
+      fireEvent.click(screen.getByTestId('ask-user-submit'));
+
+      expect(await screen.findByText('Thanks')).toBeTruthy();
+      expect(
+        JSON.parse(request.mock.calls.at(-1)?.[0].toolResult?.result ?? ''),
+      ).toEqual({
+        answers: [
+          {
+            question: 'How should I address you?',
+            selected: ['Last name'],
+            text: '',
+          },
+          {
+            question: 'What is your role?',
+            selected: [],
+            text: 'Building inspector',
+          },
+        ],
+      });
+    });
+
+    it('sends a message written while the card waits as its answer, not as a new message', async () => {
+      const request = answering();
+      await screen.findAllByTestId('ask-user-option');
+
+      send('Mostly council minutes');
+
+      expect(await screen.findByText('Thanks')).toBeTruthy();
+      const payload = request.mock.calls.at(-1)?.[0];
+      expect(payload?.text).toBeUndefined();
+      expect(payload?.toolResult).toEqual({
+        toolId: 'q1',
+        toolName: 'ask_user',
+        result: JSON.stringify({ reply: 'Mostly council minutes' }),
+      });
+    });
+  });
+
   it('continues a snapshot read after following the active run', async () => {
     const { props, saved, execute } = deferredToolRun();
     const follow = vi.fn(

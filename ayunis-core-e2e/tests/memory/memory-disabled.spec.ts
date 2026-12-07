@@ -18,10 +18,7 @@ import {
   reportPastChats,
 } from '../../src/clients/api/past-chats.client';
 import { expect, test } from '../../src/fixtures/test';
-import {
-  openModelSettings,
-  openSettings,
-} from '../../src/flows/memory.flow';
+import { openModelSettings, openSettings } from '../../src/flows/memory.flow';
 
 // Same database and frontend build, served by a second backend started with
 // FEATURE_MEMORY_ENABLED=false (see .github/workflows/e2e-tests.yml).
@@ -112,10 +109,15 @@ test('with memory disabled the new chat page is the plain composer without an on
   await setMemoryAccess(api, model.id, true);
   try {
     await clearMemory(api);
-    expect(await getOnboardingStage(api)).toMatchObject({ stage: 'profile' });
+    // A new user is welcomed until they have a chat, then sees the hint.
+    expect(['welcome', 'profile']).toContain(
+      (await getOnboardingStage(api)).stage,
+    );
     expect(await getOnboardingStage(api, disabledApiUrl)).toEqual({
       stage: null,
       modelId: null,
+      orgName: null,
+      orgSetup: false,
     });
 
     const stageLoaded = page.waitForResponse(
@@ -126,6 +128,7 @@ test('with memory disabled the new chat page is the plain composer without an on
     await stageLoaded;
     await expect(page.getByTestId('input')).toBeVisible();
     await expect(page.getByTestId('new-chat-onboarding-hint')).toHaveCount(0);
+    await expect(page.getByTestId('onboarding-curtain')).toHaveCount(0);
   } finally {
     await setMemoryAccess(api, model.id, false);
   }

@@ -19,6 +19,7 @@ import { FindThreadUseCase } from './application/use-cases/find-thread/find-thre
 import { FindThreadContextRefsUseCase } from './application/use-cases/find-thread-context-refs/find-thread-context-refs.use-case';
 import { FindThreadCitationContextUseCase } from './application/use-cases/find-thread-citation-context/find-thread-citation-context.use-case';
 import { FindAllThreadsUseCase } from './application/use-cases/find-all-threads/find-all-threads.use-case';
+import { HasThreadsUseCase } from './application/use-cases/has-threads/has-threads.use-case';
 import { FindThreadsByIdsUseCase } from './application/use-cases/find-threads-by-ids/find-threads-by-ids.use-case';
 import { FindPastChatsUseCase } from './application/use-cases/find-past-chats/find-past-chats.use-case';
 import { FindPastChatUseCase } from './application/use-cases/find-past-chat/find-past-chat.use-case';
@@ -117,6 +118,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     FindThreadContextRefsUseCase,
     FindThreadCitationContextUseCase,
     FindAllThreadsUseCase,
+    HasThreadsUseCase,
     FindThreadsByIdsUseCase,
     FindPastChatsUseCase,
     FindPastChatUseCase,
@@ -172,6 +174,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     FindThreadContextRefsUseCase,
     FindThreadCitationContextUseCase,
     FindAllThreadsUseCase,
+    HasThreadsUseCase,
     FindThreadsByIdsUseCase,
     FindPastChatsUseCase,
     FindPastChatUseCase,

@@ -20,15 +20,23 @@ import {
   scheduleParamsKey,
   type EditRoutineParams,
 } from '@/pages/chat/lib/routine-widget-fields';
+import {
+  reportedOutcome,
+  useCardOutcome,
+} from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 
 export default function EditRoutineWidget({
   content,
   isStreaming = false,
+  result,
 }: Readonly<{
   content: ToolUseMessageContent;
   isStreaming?: boolean;
+  /** The call's result; none while it waits for the user to confirm. */
+  result?: string;
 }>) {
   const { t } = useTranslation('chat');
+  const outcome = useCardOutcome(content, result);
 
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- content.params may be undefined during streaming even if typed as required
   const params = (content.params || {}) as EditRoutineParams;
@@ -55,6 +63,9 @@ export default function EditRoutineWidget({
         params={params}
         routine={routine}
         routineNotFound={routineNotFound}
+        alreadyUpdated={reportedOutcome(result) === 'updated'}
+        canConfirm={outcome.canConfirm}
+        onUpdated={(name) => outcome.report('updated', name)}
       />
     </div>
   );
@@ -64,10 +75,16 @@ function EditRoutineForm({
   params,
   routine,
   routineNotFound,
+  alreadyUpdated,
+  canConfirm,
+  onUpdated,
 }: Readonly<{
   params: EditRoutineParams;
   routine?: Routine;
   routineNotFound: boolean;
+  alreadyUpdated: boolean;
+  canConfirm: boolean;
+  onUpdated: (name: string) => void;
 }>) {
   const { t } = useTranslation('chat');
   // Saving puts the updated routine into the query cache. Merging the proposal
@@ -77,11 +94,12 @@ function EditRoutineForm({
   const form = useForm<RoutineFormFields>({
     defaultValues: editRoutineParamsToFormFields(params, storedRoutine),
   });
-  const [updated, setUpdated] = useState(false);
-  const { updateRoutine, isUpdating } = useUpdateRoutine(form, () =>
-    setUpdated(true),
-  );
-  const fieldsDisabled = !storedRoutine || isUpdating || updated;
+  const [updated, setUpdated] = useState(alreadyUpdated);
+  const { updateRoutine, isUpdating } = useUpdateRoutine(form, () => {
+    setUpdated(true);
+    onUpdated(form.getValues('name'));
+  });
+  const fieldsDisabled = !storedRoutine || isUpdating || updated || !canConfirm;
 
   // Streaming replaces the domains array and the schedule on every update;
   // their text stays equal.

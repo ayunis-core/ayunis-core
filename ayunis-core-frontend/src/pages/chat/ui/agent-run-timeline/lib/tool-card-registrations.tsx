@@ -57,11 +57,12 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
       labelKey: 'chat.timeline.actions.create_skill',
       targetParams: ['name'],
     },
-    render: ({ toolUse, isStreaming, threadId }) => (
+    render: ({ toolUse, isStreaming, threadId, result }) => (
       <CreateSkillWidget
         content={toolUse}
         isStreaming={isStreaming}
         threadId={threadId}
+        result={result}
       />
     ),
   },
@@ -70,11 +71,12 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
       labelKey: 'chat.timeline.actions.edit_skill',
       targetParams: ['name'],
     },
-    render: ({ toolUse, isStreaming, threadId }) => (
+    render: ({ toolUse, isStreaming, threadId, result }) => (
       <EditSkillWidget
         content={toolUse}
         isStreaming={isStreaming}
         threadId={threadId}
+        result={result}
       />
     ),
   },
@@ -83,8 +85,12 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
       labelKey: 'chat.timeline.actions.create_routine',
       targetParams: ['name'],
     },
-    render: ({ toolUse, isStreaming }) => (
-      <CreateRoutineWidget content={toolUse} isStreaming={isStreaming} />
+    render: ({ toolUse, isStreaming, result }) => (
+      <CreateRoutineWidget
+        content={toolUse}
+        isStreaming={isStreaming}
+        result={result}
+      />
     ),
   },
   edit_routine: {
@@ -92,8 +98,12 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
       labelKey: 'chat.timeline.actions.edit_routine',
       targetParams: ['name'],
     },
-    render: ({ toolUse, isStreaming }) => (
-      <EditRoutineWidget content={toolUse} isStreaming={isStreaming} />
+    render: ({ toolUse, isStreaming, result }) => (
+      <EditRoutineWidget
+        content={toolUse}
+        isStreaming={isStreaming}
+        result={result}
+      />
     ),
   },
   install_marketplace_skill: {
@@ -101,11 +111,12 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
       labelKey: 'chat.timeline.actions.install_marketplace_skill',
       targetParams: ['name', 'identifier'],
     },
-    render: ({ toolUse, isStreaming, threadId }) => (
+    render: ({ toolUse, isStreaming, threadId, result }) => (
       <InstallMarketplaceSkillWidget
         content={toolUse}
         isStreaming={isStreaming}
         threadId={threadId}
+        result={result}
       />
     ),
   },

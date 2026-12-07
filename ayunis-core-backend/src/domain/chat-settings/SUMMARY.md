@@ -4,7 +4,7 @@ Chat configuration at user and organization scope. Contains the **user system pr
 
 ## Domain Entities
 
-- **`UserSystemPrompt`** — A user's custom system prompt (`id`, `userId`, `systemPrompt`, `createdAt`, `updatedAt`). One per user, upsert semantics. Only the user writes it, in settings; personal details learned in the onboarding chat go to memory instead. The removed personalization card saved `-` when skipped, and a migration deleted those placeholders.
+- **`UserSystemPrompt`** — A user's custom system prompt (`id`, `userId`, `systemPrompt`, `createdAt`, `updatedAt`). One per user, upsert semantics. The user writes it in settings. An onboarding chat writes it too (`set_user_instructions`, through the exported `UpsertUserSystemPromptUseCase`) when the run has no memory; with memory, personal details learned there go to memory instead. Its maximum length is `USER_SYSTEM_PROMPT_MAX_LENGTH`. The removed personalization card saved `-` when skipped, and a migration deleted those placeholders.
 - **`OrgSystemPrompt`** — An organization-wide system prompt (`id`, `orgId`, `systemPrompt`, `createdAt`, `updatedAt`). One per org, upsert semantics.
 - **`OrgChatSettings`** — Organization-wide chat configuration (`id`, `orgId`, `internetSearchEnabled`, `anonymousModeByDefault`, `createdAt`, `updatedAt`). One per org, atomic partial upsert semantics. `anonymousModeByDefault` defaults to `false`; admins can enable it and users can opt out per new chat. Existing threads are unchanged. `internetSearchEnabled` defaults to `true` (internet access on); when `false`, the runs module omits the web search and website content tools from all of the org's conversations.
 

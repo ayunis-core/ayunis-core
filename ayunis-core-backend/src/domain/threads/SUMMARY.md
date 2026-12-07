@@ -32,3 +32,5 @@ Chat search matches titles and persisted user/assistant text blocks case-insensi
 Source assignments are unique per `(threadId, sourceId)` at the database level. The application duplicate check provides a fast 409 response; the database constraint also rejects concurrent duplicate inserts, which map to the same `SourceAlreadyAssignedError`.
 
 `GET /threads/:id/sources/progress` authorizes the thread through `GetThreadSourcesUseCase` before reading queue-derived source progress. Like the other thread-source routes it requires the `uploads` surface scope, so the Outlook pane can show a waiting message's file progress.
+
+`HasThreadsUseCase` (exported) answers whether the current user has started any chat on any surface (`ThreadsRepository.existsByUserId`); the onboarding module uses it to tell a first-time user (welcome) from one who already chatted.

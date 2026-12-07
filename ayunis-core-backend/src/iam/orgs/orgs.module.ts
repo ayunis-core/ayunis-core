@@ -7,6 +7,7 @@ import { AssertOrgActiveUseCase } from 'src/iam/orgs/application/use-cases/asser
 import { AdmitOrgProcessingUseCase } from 'src/iam/orgs/application/use-cases/admit-org-processing/admit-org-processing.use-case';
 import { SetOrgArchivedUseCase } from 'src/iam/orgs/application/use-cases/set-org-archived/set-org-archived.use-case';
 import { SetOrgUsageVisibilityUseCase } from 'src/iam/orgs/application/use-cases/set-org-usage-visibility/set-org-usage-visibility.use-case';
+import { MarkOrgSetupCompletedUseCase } from 'src/iam/orgs/application/use-cases/mark-org-setup-completed/mark-org-setup-completed.use-case';
 import { SuperAdminOrgUsageVisibilityController } from 'src/iam/orgs/presenters/http/super-admin-org-usage-visibility.controller';
 import { Module } from '@nestjs/common';
 import { OrgsRepository } from './application/ports/orgs.repository';
@@ -53,6 +54,7 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
     AssertCachedOrgActiveUseCase,
     SetOrgArchivedUseCase,
     SetOrgUsageVisibilityUseCase,
+    MarkOrgSetupCompletedUseCase,
     SuperAdminDeleteOrgUseCase,
     FindOrgByIdUseCase,
     CreateOrgUseCase,
@@ -70,6 +72,7 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
     AssertCachedOrgActiveUseCase,
     SetOrgArchivedUseCase,
     SetOrgUsageVisibilityUseCase,
+    MarkOrgSetupCompletedUseCase,
     SuperAdminDeleteOrgUseCase,
     FindOrgByIdUseCase,
     CreateOrgUseCase,

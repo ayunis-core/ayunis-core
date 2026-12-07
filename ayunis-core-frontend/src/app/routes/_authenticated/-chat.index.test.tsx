@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/pages/new-chat', () => ({
   NewChatPage: () => null,
   NewChatPageNoModelError: () => null,
+}));
+vi.mock('@/features/onboarding-stage', () => ({
   onboardingStageQueryOptions: () => ({
     queryKey: ['onboarding-stage'],
     queryFn: mocks.getOnboardingStage,
@@ -29,6 +31,10 @@ vi.mock('@ayunis/api-client', () => ({
   getModelModeDefaultsControllerGetDefaultSelectionQueryKey: () => [
     'default-selection',
   ],
+  getModelsControllerGetAvailableLanguageModelsQueryKey: () => [
+    'available-language-models',
+  ],
+  modelsControllerGetAvailableLanguageModels: () => Promise.resolve([]),
   getSubscriptionsControllerHasActiveSubscriptionQueryKey: () => [
     'active-subscription',
   ],
@@ -132,6 +138,19 @@ describe('new chat route', () => {
 
     await expect(runLoader(appQueryClient())).rejects.toBe(error);
   });
+
+  it("opens the welcome without a model while the admin's org setup is due, so they can enable models there", async () => {
+    mocks.getDefaultSelection.mockRejectedValue(new Error('no default model'));
+    mocks.extractErrorData.mockReturnValue({ code: 'NO_DEFAULT_MODEL_FOUND' });
+    mocks.getOnboardingStage.mockResolvedValue({
+      stage: 'welcome',
+      modelId: null,
+      orgSetup: true,
+    });
+
+    await expect(runLoader(appQueryClient())).resolves.toBeDefined();
+  });
+
   it('loads the current organization default before opening the composer', async () => {
     const queryClient = appQueryClient();
     queryClient.setQueryData(['chat-start-defaults'], {

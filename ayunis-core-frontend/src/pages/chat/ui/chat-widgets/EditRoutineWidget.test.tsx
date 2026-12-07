@@ -19,6 +19,13 @@ import {
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import EditRoutineWidget from '@/pages/chat/ui/chat-widgets/EditRoutineWidget';
 
+// Rendered inside a conversation that can take the card's result.
+import { outcomeResult } from '@/pages/chat/ui/chat-widgets/useCardOutcome';
+
+vi.mock('@ayunis/chat/tool-cards', () => ({
+  useToolCallResult: () => ({ canSubmit: true, submit: vi.fn() }),
+}));
+
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
 vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
@@ -57,14 +64,16 @@ const content = {
   },
 } as unknown as ToolUseMessageContent;
 
-function renderWidget() {
+function renderWidget(result?: string) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  render(<EditRoutineWidget content={content} />, { wrapper });
+  render(<EditRoutineWidget content={content} result={result} />, {
+    wrapper,
+  });
 }
 
 describe('EditRoutineWidget', () => {
@@ -141,6 +150,22 @@ describe('EditRoutineWidget', () => {
     expect(screen.getByTestId('routine-form-name')).toHaveProperty(
       'value',
       'Reviewed name',
+    );
+  });
+
+  it('keeps an edit it reported as saved closed after a reload, so it is not saved twice', async () => {
+    renderWidget(outcomeResult('updated', STORED_ROUTINE.name));
+
+    // The proposal keeps the stored prompt, so it shows once the routine loaded.
+    await waitFor(() =>
+      expect(screen.getByTestId('routine-form-prompt')).toHaveProperty(
+        'value',
+        STORED_ROUTINE.prompt,
+      ),
+    );
+    expect(screen.getByTestId('edit-routine-widget-submit')).toHaveProperty(
+      'disabled',
+      true,
     );
   });
 

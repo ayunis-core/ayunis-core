@@ -12,15 +12,19 @@ export interface OnboardingChat {
 }
 
 /**
- * The chat the onboarding hint starts, or null when no hint applies. A profile
- * chat writes memory, which an anonymous chat or a model without memory access
- * doesn't have, so it ignores the composer's choices.
+ * A welcome or profile chat writes memory, which an anonymous chat or a model
+ * without memory access doesn't have, so it ignores the composer's choices.
  */
+export function writesProfile(stage: OnboardingStage): boolean {
+  return stage === 'welcome' || stage === 'profile';
+}
+
+/** The chat the onboarding starts, or null when none applies. */
 export function onboardingChat(
   { stage, modelId }: ChatOnboardingHint,
   composer: Pick<NewChatSelection, 'model' | 'isAnonymous'>,
 ): OnboardingChat | null {
-  if (stage === 'profile') {
+  if (writesProfile(stage)) {
     return modelId ? { stage, model: { modelId }, isAnonymous: false } : null;
   }
   if (stage === 'first_skill' && composer.model) {

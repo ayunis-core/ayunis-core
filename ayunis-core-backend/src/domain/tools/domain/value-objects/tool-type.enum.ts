@@ -57,4 +57,6 @@ export enum ToolType {
   EXCEL_EDIT_WORKSHEET = 'excel__edit_worksheet',
   EXCEL_DELETE_WORKSHEET = 'excel__delete_worksheet',
   ADD_ANONYMIZATION_EXCEPTION = 'add_anonymization_exception',
+  ASK_USER = 'ask_user',
+  SET_USER_INSTRUCTIONS = 'set_user_instructions',
 }

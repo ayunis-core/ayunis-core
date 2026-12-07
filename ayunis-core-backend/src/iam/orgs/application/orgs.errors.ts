@@ -16,6 +16,7 @@ export enum OrgErrorCode {
   ORG_DELETION_FAILED = 'ORG_DELETION_FAILED',
   ORG_RETRIEVAL_FAILED = 'ORG_RETRIEVAL_FAILED',
   ORG_UNAUTHORIZED = 'ORG_UNAUTHORIZED',
+  ORG_SETUP_ALREADY_COMPLETED = 'ORG_SETUP_ALREADY_COMPLETED',
   ORG_UNEXPECTED_ERROR = 'ORG_UNEXPECTED_ERROR',
 }
 
@@ -127,6 +128,16 @@ export class OrgUnauthorizedError extends OrgError {
       OrgErrorCode.ORG_UNAUTHORIZED,
       403,
       metadata,
+    );
+  }
+}
+
+export class OrgSetupAlreadyCompletedError extends OrgError {
+  constructor(orgId: string) {
+    super(
+      `The setup of organization '${orgId}' is already completed`,
+      OrgErrorCode.ORG_SETUP_ALREADY_COMPLETED,
+      409,
     );
   }
 }

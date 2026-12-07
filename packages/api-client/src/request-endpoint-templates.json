@@ -146,6 +146,7 @@
   "/notifications/{id}/read",
   "/notifications/{id}/unread",
   "/onboarding",
+  "/onboarding/org-setup",
   "/onboarding/stage",
   "/onboarding/welcome-video-seen",
   "/oparl/bodies",

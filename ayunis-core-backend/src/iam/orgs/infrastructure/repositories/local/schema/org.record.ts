@@ -16,6 +16,9 @@ export class OrgRecord extends BaseRecord {
   @Column({ type: 'integer', default: 0 })
   sessionVersion: number;
 
+  @Column({ type: 'timestamptz', nullable: true })
+  setupCompletedAt: Date | null;
+
   @OneToMany(() => UserRecord, (user) => user.org, {
     cascade: true,
     nullable: false,

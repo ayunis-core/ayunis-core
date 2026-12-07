@@ -37,6 +37,7 @@ import { SendNotificationToolHandler } from './handlers/send-notification-tool.h
 import { AddAnonymizationExceptionToolHandler } from './handlers/add-anonymization-exception-tool.handler';
 import { GetMemoryToolHandler } from './handlers/get-memory-tool.handler';
 import { SetMemoryToolHandler } from './handlers/set-memory-tool.handler';
+import { SetUserInstructionsToolHandler } from './handlers/set-user-instructions-tool.handler';
 import { ChatListToolHandler } from './handlers/chat-list-tool.handler';
 import { ChatReadToolHandler } from './handlers/chat-read-tool.handler';
 import { ChatGrepToolHandler } from './handlers/chat-grep-tool.handler';
@@ -72,6 +73,7 @@ import { SendNotificationTool } from 'src/domain/tools/domain/tools/send-notific
 import { AddAnonymizationExceptionTool } from 'src/domain/tools/domain/tools/add-anonymization-exception-tool.entity';
 import { GetMemoryTool } from 'src/domain/tools/domain/tools/get-memory-tool.entity';
 import { SetMemoryTool } from 'src/domain/tools/domain/tools/set-memory-tool.entity';
+import { SetUserInstructionsTool } from 'src/domain/tools/domain/tools/set-user-instructions-tool.entity';
 import { ChatListTool } from 'src/domain/tools/domain/tools/chat-list-tool.entity';
 import { ChatReadTool } from 'src/domain/tools/domain/tools/chat-read-tool.entity';
 import { ChatGrepTool } from 'src/domain/tools/domain/tools/chat-grep-tool.entity';
@@ -114,6 +116,7 @@ const TOOL_HANDLER_PAIRS: readonly (readonly [
   [AddAnonymizationExceptionTool, AddAnonymizationExceptionToolHandler],
   [GetMemoryTool, GetMemoryToolHandler],
   [SetMemoryTool, SetMemoryToolHandler],
+  [SetUserInstructionsTool, SetUserInstructionsToolHandler],
   [ChatListTool, ChatListToolHandler],
   [ChatReadTool, ChatReadToolHandler],
   [ChatGrepTool, ChatGrepToolHandler],

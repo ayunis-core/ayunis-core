@@ -1,0 +1,1 @@
+export const USER_SYSTEM_PROMPT_MAX_LENGTH = 10000;

@@ -92,12 +92,19 @@ Each surface describes itself with one `ChatConfig`:
   `productUpdates` (the unread tabs under the new chat's composer: a tab per
   notification type with unread ones, plus product updates when
   `releaseNotes` is passed), `onboarding` (the new chat's onboarding hint for
-  the user's stage), `favorites` (the pin), `artifactPanel` (its header
+  the user's stage, and the full-screen welcome's greeting and video for the
+  `welcome` stage), `favorites` (the pin), `artifactPanel` (its header
   button), `contextHint` (the summary before the first message and the action
   that opens it), `trail` (the breadcrumbs before the title, as navigation
   targets) and `newChat` (a New chat button in the header): conversation
   features shown only when their data is passed.
-- `toolCards` and `clientTools`: the rich-card and client-tool registries.
+- `toolCards` and `clientTools`: the rich-card and client-tool registries. The
+  package registers one card itself: `ask_user` (`features/ask-user`), a
+  question card whose answer it posts as the call's result; while one waits, a
+  message sent from the composer is posted as its answer instead. Host cards
+  hand their call back the same way with `useToolCallResult` from
+  `@ayunis/chat/tool-cards`: the result they post resumes the run that ended
+  on the call (Web's skill and routine cards report what the user confirmed).
 - `events`: `onNewChat` (the notices' and the empty history's New chat
   action), `onThreadStarted` (a
   new chat was started; the host opens it), `onNavigate` and `hrefFor` (links
@@ -138,7 +145,15 @@ unsent message, and a start in progress, under a key (Outlook: per email);
 The package renders the greeting, the starters, the composer with its lift and
 backdrop, the academy notice (for a user without the certificate), the privacy
 hint and the disclaimer, plus the workspace picker, pinned skills, unread tabs
-and onboarding hint when their data is passed. It fills the rest of its
+and onboarding hint when their data is passed. In the `page` layout, the
+`welcome` stage opens a full-screen curtain over the app (greeting, then the
+admin's org setup when the host passes `orgSetup`: the models to make
+available and whether they get memory, each step saved through the host's
+callbacks and kept on screen when saving fails; then the host's welcome video,
+then a short "get to know each other" title) that
+starts the welcome chat as it leaves; skipping it only closes it, so it
+returns on the next visit while the stage lasts. Starting a profile chat from
+the hint plays the same title first. It fills the rest of its
 positioned, column-flex parent, so the host places its page header above it
 in the same frame.
 

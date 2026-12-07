@@ -14,24 +14,45 @@ import { GetDefaultModelQuery } from 'src/domain/models/application/use-cases/ge
 import { GetDefaultModelUseCase } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.use-case';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
-import { isMemoryAvailable } from 'src/domain/models/domain/permitted-model.entity';
+import {
+  isMemoryAvailable,
+  type PermittedLanguageModel,
+} from 'src/domain/models/domain/permitted-model.entity';
+import { GetUserSystemPromptUseCase } from 'src/domain/chat-settings/application/use-cases/get-user-system-prompt/get-user-system-prompt.use-case';
 import { HasPersonalSkillUseCase } from 'src/domain/skills/application/use-cases/has-personal-skill/has-personal-skill.use-case';
+import { HasThreadsUseCase } from 'src/domain/threads/application/use-cases/has-threads/has-threads.use-case';
 import { OnboardingUnexpectedError } from 'src/iam/onboarding/application/onboarding.errors';
 import { OnboardingStage } from 'src/iam/onboarding/domain/value-objects/onboarding-stage.enum';
 import { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
 import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
+import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { FindOrgByIdQuery } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.query';
+import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import type { OnboardingStageResult } from './onboarding-stage-result';
 
 const PERSONAL_MEMORY_KEY: ReservedMemoryKey = 'personal';
-const NO_STAGE: OnboardingStageResult = { stage: null, modelId: null };
+const NO_STAGE: OnboardingStageResult = {
+  stage: null,
+  modelId: null,
+  orgName: null,
+  orgSetup: false,
+};
+
+/** Where a profile chat would keep the profile, and the model it runs on. */
+interface ProfileTarget {
+  readonly store: 'memory' | 'instructions';
+  readonly modelId: UUID | null;
+}
 
 /**
- * Which onboarding hint the user should see, worked out afresh on every
- * request: `profile` while their `personal` memory is empty and a model with
- * memory and tools is available to them, then `first_skill` until they own a
- * personal skill, provided they may create one. Without memory there is no
- * hint.
+ * Which onboarding the user should see, worked out afresh on every request;
+ * none while the memory feature is off. The profile goes into memory when a
+ * model with memory and tools is available, otherwise into the user's
+ * personal instructions, which needs a model with tools that is not
+ * anonymous-only. While it is missing:
+ * `welcome` until the user has any chat, then `profile`. Once it is saved:
+ * `first_skill` until they own a personal skill, provided they may create one.
  */
 @Injectable()
 export class GetOnboardingStageUseCase {
@@ -45,21 +66,31 @@ export class GetOnboardingStageUseCase {
     private readonly getDefaultModelUseCase: GetDefaultModelUseCase,
     private readonly hasPersonalSkillUseCase: HasPersonalSkillUseCase,
     private readonly hasPermissionUseCase: HasPermissionUseCase,
+    private readonly hasThreadsUseCase: HasThreadsUseCase,
+    private readonly findOrgByIdUseCase: FindOrgByIdUseCase,
+    private readonly getUserSystemPromptUseCase: GetUserSystemPromptUseCase,
   ) {}
 
   @HandleUnexpectedErrors(OnboardingUnexpectedError)
   async execute(): Promise<OnboardingStageResult> {
     const user = getRequiredUserContext(this.contextService);
     this.logger.log({ userId: user.userId }, 'execute');
-    if (!this.configService.get<boolean>(`features.${FeatureFlag.Memory}`)) {
-      return NO_STAGE;
-    }
-    if (!(await this.hasPersonalMemory())) {
-      return this.profileStage(user);
+    if (!this.isMemoryEnabled()) return NO_STAGE;
+    const target = await this.findProfileTarget(user);
+    if (!(await this.isProfileSaved(target.store))) {
+      return this.profileStage(user, target.modelId);
     }
     return (await this.isFirstSkillPending(user))
-      ? { stage: OnboardingStage.FIRST_SKILL, modelId: null }
+      ? { ...NO_STAGE, stage: OnboardingStage.FIRST_SKILL }
       : NO_STAGE;
+  }
+
+  private async isProfileSaved(
+    store: ProfileTarget['store'],
+  ): Promise<boolean> {
+    if (store === 'memory') return this.hasPersonalMemory();
+    const prompt = await this.getUserSystemPromptUseCase.execute();
+    return !!prompt?.systemPrompt.trim();
   }
 
   private async hasPersonalMemory(): Promise<boolean> {
@@ -70,38 +101,83 @@ export class GetOnboardingStageUseCase {
     );
   }
 
+  /**
+   * Without a model there is no profile chat, but an admin whose organization
+   * is not set up yet is still welcomed: the setup is where models get enabled.
+   */
   private async profileStage(
     user: UserContext,
+    modelId: UUID | null,
   ): Promise<OnboardingStageResult> {
-    const modelId = await this.findProfileModelId(user);
-    return modelId ? { stage: OnboardingStage.PROFILE, modelId } : NO_STAGE;
+    if (await this.hasThreadsUseCase.execute()) {
+      return modelId
+        ? { ...NO_STAGE, stage: OnboardingStage.PROFILE, modelId }
+        : NO_STAGE;
+    }
+    const org = await this.findOrgByIdUseCase.execute(
+      new FindOrgByIdQuery(user.orgId),
+    );
+    const orgSetup =
+      user.role === UserRole.ADMIN && org.setupCompletedAt === null;
+    if (!modelId && !orgSetup) return NO_STAGE;
+    return {
+      stage: OnboardingStage.WELCOME,
+      modelId,
+      orgName: org.name,
+      orgSetup,
+    };
   }
 
   /**
-   * The user's default model if it qualifies, else the first one that does.
-   * A profile chat records the profile with `set_memory`, so the model needs
-   * tools as well as memory; the run gives it no onboarding instructions
-   * otherwise.
+   * A profile chat saves the profile with a tool, so its model needs tools;
+   * the run gives it no onboarding instructions otherwise. Memory is used
+   * when a model qualifies for it.
    */
-  private async findProfileModelId({
+  private async findProfileTarget({
     userId,
     orgId,
-  }: UserContext): Promise<UUID | null> {
+  }: UserContext): Promise<ProfileTarget> {
     const { models } = await this.getEffectiveLanguageModelsUseCase.execute(
       new GetEffectiveLanguageModelsQuery(orgId, userId),
     );
-    const qualifying = models
-      .filter((permit) => isMemoryAvailable(permit) && permit.model.canUseTools)
-      .sort((a, b) => a.model.name.localeCompare(b.model.name));
-    if (qualifying.length === 0) return null;
-    // A model with memory is never anonymous-only, so a default exists.
+    const withTools = models.filter((permit) => permit.model.canUseTools);
+    const withMemory = withTools.filter((permit) => isMemoryAvailable(permit));
+    if (withMemory.length > 0) {
+      return {
+        store: 'memory',
+        modelId: await this.pickModel(withMemory, userId, orgId),
+      };
+    }
+    // An anonymous run must not write the personal instructions.
+    const named = withTools.filter((permit) => !permit.anonymousOnly);
+    return {
+      store: 'instructions',
+      modelId:
+        named.length > 0 ? await this.pickModel(named, userId, orgId) : null,
+    };
+  }
+
+  /** The user's default model if it qualifies, else the alphabetically first. */
+  private async pickModel(
+    qualifying: PermittedLanguageModel[],
+    userId: UUID,
+    orgId: UUID,
+  ): Promise<UUID> {
+    const sorted = [...qualifying].sort((a, b) =>
+      a.model.name.localeCompare(b.model.name),
+    );
+    // Every qualifying model is usable without anonymous mode, so a default exists.
     const defaultModel = await this.getDefaultModelUseCase.execute(
       new GetDefaultModelQuery({ orgId, userId, excludeAnonymousOnly: true }),
     );
-    const chosen =
-      qualifying.find((permit) => permit.id === defaultModel.id) ??
-      qualifying[0];
-    return chosen.id;
+    return (sorted.find((permit) => permit.id === defaultModel.id) ?? sorted[0])
+      .id;
+  }
+
+  private isMemoryEnabled(): boolean {
+    return Boolean(
+      this.configService.get<boolean>(`features.${FeatureFlag.Memory}`),
+    );
   }
 
   private async isFirstSkillPending({
