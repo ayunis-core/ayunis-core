@@ -9,7 +9,9 @@ import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import {
   ApiKeyExpiredError,
   ApiKeyNotFoundError,
+  UnexpectedApiKeyError,
 } from 'src/iam/api-keys/application/api-keys.errors';
+import { ServiceUnavailableError } from 'src/common/errors/service-unavailable.error';
 
 describe('ValidateApiKeyUseCase', () => {
   let useCase: ValidateApiKeyUseCase;
@@ -117,6 +119,28 @@ describe('ValidateApiKeyUseCase', () => {
       useCase.execute(new ValidateApiKeyCommand('not-an-ayunis-key')),
     ).rejects.toThrow(ApiKeyNotFoundError);
     expect(apiKeysRepository.findByPrefix).not.toHaveBeenCalled();
+  });
+
+  it('reports a database pool timeout during lookup as 503, not as an invalid key or 500', async () => {
+    apiKeysRepository.findByPrefix.mockRejectedValue(
+      new Error('timeout exceeded when trying to connect'),
+    );
+
+    await expect(
+      useCase.execute(new ValidateApiKeyCommand(validToken)),
+    ).rejects.toBeInstanceOf(ServiceUnavailableError);
+  });
+
+  it('keeps unrelated lookup failures visible as UnexpectedApiKeyError (500)', async () => {
+    apiKeysRepository.findByPrefix.mockRejectedValue(
+      Object.assign(new Error('relation "api_keys" does not exist'), {
+        code: '42P01',
+      }),
+    );
+
+    await expect(
+      useCase.execute(new ValidateApiKeyCommand(validToken)),
+    ).rejects.toBeInstanceOf(UnexpectedApiKeyError);
   });
 
   it('does not leak apiKeyId in the public payload of ApiKeyNotFoundError', () => {
