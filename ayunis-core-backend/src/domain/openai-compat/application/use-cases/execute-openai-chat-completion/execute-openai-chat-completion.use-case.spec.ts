@@ -361,7 +361,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         new PermittedLanguageModel({ model: renaming, orgId }),
       ]);
       getInferenceUseCase.execute.mockResolvedValue(
-        new InferenceResponse([new TextMessageContent('Hi')], {
+        new InferenceResponse([{ type: 'text', text: 'Hi' }], {
           inputTokens: 1,
           outputTokens: 1,
           totalTokens: 2,
