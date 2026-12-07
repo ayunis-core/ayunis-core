@@ -1,4 +1,6 @@
-import type { UUID } from 'crypto';
+import { createHash, type UUID } from 'crypto';
+import { setFlagsFromString } from 'v8';
+import { runInNewContext } from 'vm';
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 
@@ -742,5 +744,76 @@ describe('CrawlUrlUseCase logging', () => {
       },
       'URL crawl completed',
     );
+  });
+});
+
+describe('CrawlUrlUseCase page digests', () => {
+  it('gives each page the SHA-256 and the byte size of its extracted text instead of the text', async () => {
+    const root = 'https://acme.test/';
+    const text = 'Das Bürgerbüro ist geöffnet.';
+    const retriever = {
+      execute: () =>
+        Promise.resolve(new UrlRetrieverResult(text, root, 'Rathaus')),
+    };
+
+    const result = await (
+      await buildUseCase(retriever)
+    ).execute(new CrawlUrlCommand(root, ORG_ID, 0));
+
+    expect(result.pages).toEqual([
+      {
+        url: root,
+        websiteTitle: 'Rathaus',
+        contentHash: createHash('sha256').update(text).digest('hex'),
+        contentBytes: 31,
+      },
+    ]);
+  });
+});
+
+describe('CrawlUrlUseCase memory', () => {
+  setFlagsFromString('--expose-gc');
+  const collectGarbage = runInNewContext('gc') as () => void;
+  const aMomentLater = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+  it('lets go of what a page was served with while its wave is still running', async () => {
+    const root = 'https://acme.test/';
+    const children = Array.from({ length: 20 }, (_, i) => `${root}c${i}`);
+    const slow = children[children.length - 1];
+    let serveSlow: () => void = () => undefined;
+    const slowServed = new Promise<void>((resolve) => {
+      serveSlow = resolve;
+    });
+    const served: WeakRef<object>[] = [];
+    // Not a jest.fn: a mock keeps every value it returned.
+    const retriever = {
+      execute: async ({ url }: { url: string }) => {
+        if (url === slow) await slowServed;
+        const result = new UrlRetrieverResult(
+          `content of ${url}`,
+          url,
+          url,
+          {},
+          url === root ? children : [root, ...children],
+        );
+        if (url !== root && url !== slow)
+          served.push(new WeakRef(result), new WeakRef(result.links));
+        return result;
+      },
+    };
+    const useCase = await buildUseCase(retriever);
+
+    const crawl = useCase.execute(
+      new CrawlUrlCommand(root, ORG_ID, 1, { liftCaps: true }),
+    );
+    await aMomentLater();
+    collectGarbage();
+    const stillHeld = served.filter((ref) => ref.deref() !== undefined);
+    serveSlow();
+    const result = await crawl;
+
+    expect(served).toHaveLength(38);
+    expect(stillHeld).toHaveLength(0);
+    expect(result.pages).toHaveLength(21);
   });
 });

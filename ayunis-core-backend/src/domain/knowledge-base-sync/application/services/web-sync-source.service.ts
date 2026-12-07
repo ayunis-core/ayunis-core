@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { createHash } from 'crypto';
 import { extname } from 'path';
 import { Readable } from 'stream';
 import type { ApplicationError } from 'src/common/errors/base.error';
@@ -165,8 +164,8 @@ function pageItem(page: UrlCrawlPage): SyncItem {
     // Pages are stored as the text the crawler extracts.
     fileName: `${name}.txt`,
     url,
-    version: `sha256:${createHash('sha256').update(page.content).digest('hex')}`,
-    size: Buffer.byteLength(page.content),
+    version: `sha256:${page.contentHash}`,
+    size: page.contentBytes,
   };
 }
 

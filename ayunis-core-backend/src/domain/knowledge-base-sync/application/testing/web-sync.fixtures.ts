@@ -91,8 +91,8 @@ export class FakeWebsite {
         [...entries].filter(([url]) => !this.crawlFailures.has(url));
       return Promise.resolve(
         new UrlCrawlResult(
-          reached(this.pages).map(
-            ([url, { title, text }]) => new UrlCrawlPage(url, text, title),
+          reached(this.pages).map(([url, { title, text }]) =>
+            UrlCrawlPage.of(url, text, title),
           ),
           reached(this.pdfs).map(([url, { label, version }]) => ({
             url,
