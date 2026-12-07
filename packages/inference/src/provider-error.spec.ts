@@ -43,6 +43,7 @@ describe('normalizeProviderError', () => {
     ['Azure type', { type: 'service_unavailable_error' }],
     ['Azure code', { error: { code: 'server_error', type: 'server_error' } }],
     ['Bedrock type', { error: { type: 'overloaded_error' } }],
+    ['Bedrock stream error type', { error: { type: 'api_error' } }],
   ] as const)(
     'classifies a statusless provider server fault from its %s',
     (_label, sdkError) => {
