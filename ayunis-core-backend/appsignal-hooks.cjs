@@ -295,6 +295,30 @@ const SUPPRESSIONS = [
     exceptionType: 'JobRetryScheduledError',
   },
   {
+    id: 'bullmq-moved-to-delayed',
+    lever: 'ignoreErrors',
+    ticket: 'AYC-2310',
+    reason:
+      'BullMQ requires a processor that moved its own job to delayed to throw ' +
+      'DelayedError, so the worker leaves the job alone instead of completing ' +
+      'or failing it. The sync and OParl consumers do so for pauses, ' +
+      'throttling and shutdown yields; no attempt is spent and nothing ' +
+      'failed, yet the BullMQ span records the throw (incidents #1090, ' +
+      'internal #415 and #388). Failures keep their own names.',
+    exceptionType: 'DelayedError',
+  },
+  {
+    id: 'bullmq-moved-to-waiting-children',
+    lever: 'ignoreErrors',
+    ticket: 'AYC-2243',
+    reason:
+      'The counterpart of DelayedError for moveToWaitingChildren: a sync run ' +
+      'throws it after queueing a batch of files as its children, to be ' +
+      'resumed once they are processed. It ends every batch of a healthy ' +
+      'run (incidents #1086, staging #285, internal #414).',
+    exceptionType: 'WaitingChildrenError',
+  },
+  {
     id: 'oversized-request-body',
     lever: 'ignoreErrors',
     ticket: 'AYC-553',

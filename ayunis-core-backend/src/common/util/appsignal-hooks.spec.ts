@@ -1,6 +1,7 @@
 // appsignal-hooks.cjs is a plain CJS module loaded by appsignal.cjs before
 // the app boots; require() mirrors how it is consumed there.
 import createHttpError from 'http-errors';
+import { DelayedError, WaitingChildrenError } from 'bullmq';
 import { errors as undiciErrors } from 'undici';
 import { JobRetryScheduledError } from 'src/domain/sources/infrastructure/queue/bullmq-job.helpers';
 import { MarketplaceUnavailableError } from 'src/domain/marketplace/application/marketplace.errors';
@@ -180,6 +181,8 @@ const ERROR_SAMPLES: Record<string, () => Error> = {
     new DOMException('This operation was aborted', 'AbortError'),
   'bullmq-retry-scheduled': () =>
     new JobRetryScheduledError(new Error('upstream failed')),
+  'bullmq-moved-to-delayed': () => new DelayedError(),
+  'bullmq-moved-to-waiting-children': () => new WaitingChildrenError(),
   'marketplace-unavailable': () => new MarketplaceUnavailableError(),
   'oversized-request-body': () =>
     createHttpError(413, 'request entity too large', {
