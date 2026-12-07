@@ -233,12 +233,12 @@ load-bearing):
   `SystemRolesGuard`.
 - **Permission** — fine-grained capabilities (`manage_teams`,
   `assign_users_to_teams`, `manage_skills`, `install_marketplace_skills`,
-  `share_skills_with_teams`, `share_skills_with_org`, `manage_knowledge_bases`,
-  `share_knowledge_bases_with_teams`, `share_knowledge_bases_with_org`,
+  `manage_team_skills`, `manage_org_skills`, `manage_knowledge_bases`,
+  `manage_team_knowledge_bases`, `manage_org_knowledge_bases`,
   `manage_routines`, `install_marketplace_routines`, `manage_recordings`, `manage_team_recordings`,
   `manage_org_recordings`, `manage_workspace`, `manage_workspace_members`)
   that org admins grant **per role, per org**. `@RequirePermission(Permission.X)` +
-  `PermissionsGuard` → `HasPermissionUseCase`; the `share_*_with_teams`/`_with_org` permissions
+  `PermissionsGuard` → `HasPermissionUseCase`; the `manage_team_*`/`manage_org_*` skill and knowledge-base permissions
   decide who may create and manage team- and org-owned skills and knowledge
   bases. **ADMIN implicitly holds every permission**;
   MANAGER/USER hold what the org's matrix grants (each must keep ≥1). Grants
@@ -250,7 +250,7 @@ load-bearing):
   team role (team `ADMIN` ⇒ every permission, team `MANAGER`/`USER` ⇒ that row
   of the matrix). Routes on `/teams/:id/…` use `@RequireTeamPermission(...)` +
   `TeamPermissionsGuard`, and team-owned skills and knowledge bases accept the
-  team-scoped `share_*_with_teams` permission. See [teams/SUMMARY.md](ayunis-core-backend/src/iam/teams/SUMMARY.md).
+  team-scoped `manage_team_skills` / `manage_team_knowledge_bases` permissions. See [teams/SUMMARY.md](ayunis-core-backend/src/iam/teams/SUMMARY.md).
 - **Workspace role** — each workspace membership carries a `UserRole`, and
   only that role counts inside the workspace: workspace `ADMIN` ⇒ every
   workspace permission plus changing roles and deleting the workspace, workspace

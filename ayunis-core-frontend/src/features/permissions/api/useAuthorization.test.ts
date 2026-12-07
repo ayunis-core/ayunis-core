@@ -41,7 +41,7 @@ describe('useAuthorization', () => {
         {
           id: 'team-a',
           role: 'admin',
-          permissions: ['share_skills_with_teams'],
+          permissions: ['manage_team_skills'],
         },
       ],
       isLoading: false,
@@ -53,10 +53,8 @@ describe('useAuthorization', () => {
 
     expect(result.current.hasRole(MeResponseDtoRole.manager)).toBe(true);
     expect(result.current.can('manage_teams')).toBe(true);
-    expect(result.current.canInTeam('team-a', 'share_skills_with_teams')).toBe(
-      true,
-    );
-    expect(result.current.can('share_skills_with_teams')).toBe(false);
+    expect(result.current.canInTeam('team-a', 'manage_team_skills')).toBe(true);
+    expect(result.current.can('manage_team_skills')).toBe(false);
   });
 
   it('stays loading until the team access is available', () => {

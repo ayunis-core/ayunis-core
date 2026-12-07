@@ -19,13 +19,13 @@ interface KindPermissions {
 const PERMISSIONS: Record<OwnedResourceKind, KindPermissions> = {
   skill: {
     manage: 'manage_skills',
-    team: 'share_skills_with_teams',
-    org: 'share_skills_with_org',
+    team: 'manage_team_skills',
+    org: 'manage_org_skills',
   },
   'knowledge-base': {
     manage: 'manage_knowledge_bases',
-    team: 'share_knowledge_bases_with_teams',
-    org: 'share_knowledge_bases_with_org',
+    team: 'manage_team_knowledge_bases',
+    org: 'manage_org_knowledge_bases',
   },
   recording: {
     manage: 'manage_recordings',

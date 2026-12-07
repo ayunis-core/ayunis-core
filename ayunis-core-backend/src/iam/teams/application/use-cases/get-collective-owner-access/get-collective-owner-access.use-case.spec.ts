@@ -15,8 +15,8 @@ import { GetCollectiveOwnerAccessUseCase } from './get-collective-owner-access.u
 
 const permissions = {
   manage: Permission.MANAGE_SKILLS,
-  team: Permission.SHARE_SKILLS_WITH_TEAMS,
-  org: Permission.SHARE_SKILLS_WITH_ORG,
+  team: Permission.MANAGE_TEAM_SKILLS,
+  org: Permission.MANAGE_ORG_SKILLS,
 };
 
 function teamAccess(params: {
@@ -105,7 +105,7 @@ describe(GetCollectiveOwnerAccessUseCase.name, () => {
       teamAccessService.forTeam.mockResolvedValue(
         teamAccess({
           teamRole: UserRole.USER,
-          orgPermissions: [Permission.SHARE_KNOWLEDGE_BASES_WITH_TEAMS],
+          orgPermissions: [Permission.MANAGE_TEAM_KNOWLEDGE_BASES],
         }),
       );
 

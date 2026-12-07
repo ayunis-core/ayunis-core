@@ -54,8 +54,8 @@ export class SkillAuthorizationService extends ResourceAccessService<
       {
         permissions: {
           manage: Permission.MANAGE_SKILLS,
-          team: Permission.SHARE_SKILLS_WITH_TEAMS,
-          org: Permission.SHARE_SKILLS_WITH_ORG,
+          team: Permission.MANAGE_TEAM_SKILLS,
+          org: Permission.MANAGE_ORG_SKILLS,
         },
         notFound: (id) => new SkillNotFoundError(id),
         ownerChangeNotAllowed: (id) => new SkillOwnerChangeNotAllowedError(id),

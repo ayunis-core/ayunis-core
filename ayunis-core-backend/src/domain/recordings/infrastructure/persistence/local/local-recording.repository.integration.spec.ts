@@ -80,7 +80,7 @@ const PRE_MIGRATION_TABLES = [
   `CREATE TYPE "source_upload_sessions_targettype_enum" AS ENUM('thread', 'skill', 'knowledge_base')`,
   `CREATE TABLE "source_upload_sessions" ("id" varchar PRIMARY KEY, "targetType" "source_upload_sessions_targettype_enum" NOT NULL)`,
   `CREATE TYPE "role_permissions_role_enum" AS ENUM('admin', 'manager', 'user')`,
-  `CREATE TYPE "role_permissions_permission_enum" AS ENUM('manage_teams', 'assign_users_to_teams', 'manage_skills', 'share_skills_with_teams', 'share_skills_with_org', 'manage_knowledge_bases', 'share_knowledge_bases_with_teams', 'share_knowledge_bases_with_org', 'manage_routines', 'manage_workspace', 'manage_workspace_members')`,
+  `CREATE TYPE "role_permissions_permission_enum" AS ENUM('manage_teams', 'assign_users_to_teams', 'manage_skills', 'manage_team_skills', 'manage_org_skills', 'manage_knowledge_bases', 'manage_team_knowledge_bases', 'manage_org_knowledge_bases', 'manage_routines', 'manage_workspace', 'manage_workspace_members')`,
   `CREATE TABLE "role_permissions" (
     "id" varchar PRIMARY KEY, "orgId" varchar NOT NULL,
     "role" "role_permissions_role_enum" NOT NULL,

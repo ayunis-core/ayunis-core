@@ -88,8 +88,8 @@
         "items": {
           "manage_teams": "Rename the team",
           "assign_users_to_teams": "Add and remove members",
-          "share_skills_with_teams": "Share skills with the team",
-          "share_knowledge_bases_with_teams": "Share knowledge bases with the team",
+          "manage_team_skills": "Manage skills of the team",
+          "manage_team_knowledge_bases": "Manage knowledge bases of the team",
           "manage_team_recordings": "Manage meetings of the team",
           "manage_roles": "Change team roles and remove team admins"
         }

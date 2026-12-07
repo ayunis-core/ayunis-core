@@ -17,7 +17,7 @@ const MATRIX: Record<UserRole, Permission[]> = {
   [UserRole.ADMIN]: Object.values(Permission),
   [UserRole.MANAGER]: [
     Permission.ASSIGN_USERS_TO_TEAMS,
-    Permission.SHARE_SKILLS_WITH_ORG,
+    Permission.MANAGE_ORG_SKILLS,
   ],
   [UserRole.USER]: [Permission.MANAGE_SKILLS],
 };
@@ -64,8 +64,8 @@ describe(GetTeamRolePermissionsUseCase.name, () => {
         permissions: [
           Permission.MANAGE_TEAMS,
           Permission.ASSIGN_USERS_TO_TEAMS,
-          Permission.SHARE_SKILLS_WITH_TEAMS,
-          Permission.SHARE_KNOWLEDGE_BASES_WITH_TEAMS,
+          Permission.MANAGE_TEAM_SKILLS,
+          Permission.MANAGE_TEAM_KNOWLEDGE_BASES,
           Permission.MANAGE_TEAM_RECORDINGS,
         ],
       },

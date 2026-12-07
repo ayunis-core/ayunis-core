@@ -56,8 +56,8 @@ export class KnowledgeBaseAccessService extends ResourceAccessService<
       {
         permissions: {
           manage: Permission.MANAGE_KNOWLEDGE_BASES,
-          team: Permission.SHARE_KNOWLEDGE_BASES_WITH_TEAMS,
-          org: Permission.SHARE_KNOWLEDGE_BASES_WITH_ORG,
+          team: Permission.MANAGE_TEAM_KNOWLEDGE_BASES,
+          org: Permission.MANAGE_ORG_KNOWLEDGE_BASES,
         },
         notFound: (id) => new KnowledgeBaseNotFoundError(id),
         ownerChangeNotAllowed: (id) =>

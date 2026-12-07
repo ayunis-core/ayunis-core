@@ -33,7 +33,7 @@ describe('createAuthorization', () => {
     expect(authorization.canAny('manage_teams', 'assign_users_to_teams')).toBe(
       true,
     );
-    expect(authorization.canAny('manage_skills', 'share_skills_with_org')).toBe(
+    expect(authorization.canAny('manage_skills', 'manage_org_skills')).toBe(
       false,
     );
   });

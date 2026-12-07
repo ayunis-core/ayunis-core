@@ -81,7 +81,7 @@ describe(TeamPermissionsGuard.name, () => {
     const { guard, context } = createGuard({
       user,
       required: [Permission.MANAGE_TEAMS, Permission.ASSIGN_USERS_TO_TEAMS],
-      teamPermissions: [Permission.SHARE_SKILLS_WITH_TEAMS],
+      teamPermissions: [Permission.MANAGE_TEAM_SKILLS],
     });
 
     await expect(guard.canActivate(context)).resolves.toBe(false);

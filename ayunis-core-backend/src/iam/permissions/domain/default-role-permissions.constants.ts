@@ -25,6 +25,10 @@ export const isConfigurableRole = (role: UserRole): boolean =>
  * stays admin-only until an admin grants it. In a workspace, managers may manage the
  * workspace and its members, while users may only use it.
  *
+ * Users of new orgs do not manage the organisation's skills, knowledge bases
+ * and recordings (AYC-2354); existing orgs kept the grants the backfills gave
+ * them.
+ *
  * Keep in sync with the backfill VALUES lists in those migrations — a
  * migration cannot import this module.
  */
@@ -35,11 +39,11 @@ export const DEFAULT_ROLE_PERMISSIONS: Readonly<
   [UserRole.MANAGER]: [
     Permission.MANAGE_SKILLS,
     Permission.INSTALL_MARKETPLACE_SKILLS,
-    Permission.SHARE_SKILLS_WITH_TEAMS,
-    Permission.SHARE_SKILLS_WITH_ORG,
+    Permission.MANAGE_TEAM_SKILLS,
+    Permission.MANAGE_ORG_SKILLS,
     Permission.MANAGE_KNOWLEDGE_BASES,
-    Permission.SHARE_KNOWLEDGE_BASES_WITH_TEAMS,
-    Permission.SHARE_KNOWLEDGE_BASES_WITH_ORG,
+    Permission.MANAGE_TEAM_KNOWLEDGE_BASES,
+    Permission.MANAGE_ORG_KNOWLEDGE_BASES,
     Permission.MANAGE_ROUTINES,
     Permission.INSTALL_MARKETPLACE_ROUTINES,
     Permission.MANAGE_WORKSPACE,
@@ -51,15 +55,12 @@ export const DEFAULT_ROLE_PERMISSIONS: Readonly<
   [UserRole.USER]: [
     Permission.MANAGE_SKILLS,
     Permission.INSTALL_MARKETPLACE_SKILLS,
-    Permission.SHARE_SKILLS_WITH_TEAMS,
-    Permission.SHARE_SKILLS_WITH_ORG,
+    Permission.MANAGE_TEAM_SKILLS,
     Permission.MANAGE_KNOWLEDGE_BASES,
-    Permission.SHARE_KNOWLEDGE_BASES_WITH_TEAMS,
-    Permission.SHARE_KNOWLEDGE_BASES_WITH_ORG,
+    Permission.MANAGE_TEAM_KNOWLEDGE_BASES,
     Permission.MANAGE_ROUTINES,
     Permission.INSTALL_MARKETPLACE_ROUTINES,
     Permission.MANAGE_RECORDINGS,
     Permission.MANAGE_TEAM_RECORDINGS,
-    Permission.MANAGE_ORG_RECORDINGS,
   ],
 };
