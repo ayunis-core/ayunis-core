@@ -8,10 +8,11 @@ import { McpOAuthAuthorizationService } from './mcp-oauth-authorization.service'
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
 import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';
 import { McpOAuthPendingSession } from 'src/domain/mcp/domain/mcp-oauth-pending-session.entity';
+import { McpErrorCode } from 'src/domain/mcp/application/mcp.errors';
 import {
-  McpErrorCode,
   McpOAuthInvalidResponseError,
-} from 'src/domain/mcp/application/mcp.errors';
+  McpOAuthMetadataMissingError,
+} from 'src/domain/mcp/application/mcp-oauth.errors';
 
 const SERVER = 'https://mcp.example.com';
 const ISSUER = 'https://auth.example.com';
@@ -289,12 +290,22 @@ describe('McpOAuthAuthorizationService with non-JSON upstream responses', () => 
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it('preserves a final metadata 404 as a missing-metadata error', async () => {
+  it('rejects a final metadata 404 as a missing-metadata client error', async () => {
     overrides[RESOURCE_METADATA] = () => htmlPage(404);
-    await expect(service.authorize(integration.id)).rejects.not.toBeInstanceOf(
-      McpOAuthInvalidResponseError,
+
+    const rejection = await service
+      .authorize(integration.id)
+      .catch((error: unknown) => error);
+
+    expect(rejection).toBeInstanceOf(McpOAuthMetadataMissingError);
+    expect(rejection).toMatchObject({
+      code: McpErrorCode.MCP_OAUTH_METADATA_MISSING,
+      statusCode: 400,
+    });
+    expect(warn).toHaveBeenCalledWith(
+      { integrationId: integration.id },
+      expect.any(String),
     );
-    expect(warn).not.toHaveBeenCalled();
   });
 
   it('preserves a valid OAuth JSON error during token exchange', async () => {

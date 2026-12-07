@@ -18,9 +18,10 @@ import { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mc
 import { McpOAuthFetchPort } from 'src/domain/mcp/application/ports/mcp-oauth-fetch.port';
 import {
   McpOAuthInvalidResponseError,
+  McpOAuthMetadataMissingError,
   McpOAuthServerUnreachableError,
   McpOAuthStage,
-} from 'src/domain/mcp/application/mcp.errors';
+} from 'src/domain/mcp/application/mcp-oauth.errors';
 import {
   ObservedOAuthResponse,
   observeOAuthResponses,
@@ -210,23 +211,13 @@ export class McpOAuthAuthorizationService {
   private async requireProtectedResourceMetadata(
     integration: SchemaConfiguredMcpIntegration,
   ): Promise<void> {
-    const metadata = await this.callUpstream(
-      integration,
-      'discovery',
-      (fetchFn) =>
-        discoverOAuthProtectedResourceMetadata(
-          integration.serverUrl,
-          undefined,
-          fetchFn,
-        ),
+    await this.callUpstream(integration, 'discovery', (fetchFn) =>
+      discoverOAuthProtectedResourceMetadata(
+        integration.serverUrl,
+        undefined,
+        fetchFn,
+      ),
     );
-    // The SDK declaration is non-nullable, but its documented 404 path returns undefined.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    if (!metadata) {
-      throw new BadRequestException(
-        'MCP protected-resource metadata is required for OAuth',
-      );
-    }
   }
 
   private async callUpstream<T>(
@@ -242,6 +233,11 @@ export class McpOAuthAuthorizationService {
         observer.invalidResponse() ??
         (isJsonParseError(error) ? observer.lastResponse() : undefined);
       if (response) this.rejectInvalidResponse(integration, response);
+      // SDK 2.x throws a plain Error for a 404 on the metadata document
+      // instead of resolving undefined as its declaration comment says.
+      if (isMissingResourceMetadata(observer.lastResponse())) {
+        this.rejectMissingMetadata(integration);
+      }
       this.rejectUnreachable(integration, stage, error);
     }
   }
@@ -265,6 +261,18 @@ export class McpOAuthAuthorizationService {
       error,
       diagnostics,
     );
+  }
+
+  private rejectMissingMetadata(
+    integration: SchemaConfiguredMcpIntegration,
+  ): never {
+    this.logger.warn(
+      { integrationId: integration.id },
+      'MCP server publishes no OAuth protected-resource metadata',
+    );
+    throw new McpOAuthMetadataMissingError(integration.serverUrl, {
+      integrationId: integration.id,
+    });
   }
 
   private rejectInvalidResponse(
@@ -291,4 +299,10 @@ function isJsonParseError(error: unknown): boolean {
     'name' in error &&
     error.name === 'SyntaxError'
   );
+}
+
+function isMissingResourceMetadata(
+  response: ObservedOAuthResponse | undefined,
+): boolean {
+  return response?.status === 404 && response.stage === 'resource discovery';
 }

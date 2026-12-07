@@ -1,9 +1,9 @@
 import {
   McpConnectionFailedError,
   McpConnectionTimeoutError,
-  McpOAuthServerUnreachableError,
   McpToolTimeoutError,
 } from './mcp.errors';
+import { McpOAuthServerUnreachableError } from './mcp-oauth.errors';
 
 // These messages are user-visible (validation responses, tool soft-failure
 // results, warning logs), so the server URL must not leak anything beyond
