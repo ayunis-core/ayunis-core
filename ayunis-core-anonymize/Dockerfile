@@ -22,6 +22,11 @@ RUN uv run python -c "from huggingface_hub import snapshot_download; snapshot_do
 # copy of the backbone weights.
 RUN uv run python -c "from huggingface_hub import snapshot_download; snapshot_download('microsoft/mdeberta-v3-base', allow_patterns=['config.json', 'tokenizer_config.json', 'spm.model'])"
 
+# Set only after the downloads above, which need the network. Everything the
+# service loads is in the image, so a missing file should fail at startup
+# rather than be fetched from huggingface.co at runtime.
+ENV HF_HUB_OFFLINE=1
+
 # Copy application code, then re-sync so the project install reflects the
 # actual source (otherwise `uv run` does this on every container start and
 # restarts uvicorn mid-boot, blowing past the healthcheck window).
