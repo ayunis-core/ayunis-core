@@ -219,11 +219,11 @@ jobs:
     timeout-minutes: 30
 
     strategy:
-      # Let the other shard finish so the merged report is complete.
+      # Let the other shards finish so the merged report is complete.
       fail-fast: false
       matrix:
-        shardIndex: [1, 2]
-        shardTotal: [2]
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
 
     permissions:
       contents: read
@@ -424,13 +424,15 @@ jobs:
           timeout 30 bash -c 'until curl -sf http://127.0.0.1:3195/health; do sleep 1; done' \
             || { cat graph-mock.log; exit 1; }
 
+      # Both run from the downloaded build: the ts-node variants spend about
+      # 30 seconds each type-checking the backend before they start.
       - name: Run migrations
         working-directory: ayunis-core-backend
-        run: pnpm run migration:run:dev
+        run: pnpm exec typeorm migration:run -d dist/src/db/datasource.js
 
       - name: Seed database
         working-directory: ayunis-core-backend
-        run: pnpm run seed:minimal:ts
+        run: pnpm run seed:minimal
 
       - name: Start backend
         working-directory: ayunis-core-backend
@@ -456,8 +458,6 @@ jobs:
           })().catch(error => { console.error(error); process.exit(1); });
           JS
           nohup node dist/src/ingestion-worker.js > worker.log 2>&1 &
-          timeout 60 bash -c 'until curl -sf http://127.0.0.1:3011/health; do sleep 2; done' \
-            || { cat worker.log; exit 1; }
 
       - name: Start backend with externally managed subscriptions
         working-directory: ayunis-core-backend
@@ -473,8 +473,6 @@ jobs:
           CORE_CONNECT_SERVICE_TOKEN: e2e-connect-service-token
         run: |
           nohup node dist/src/main > backend-external-subscriptions.log 2>&1 &
-          timeout 60 bash -c 'until curl -sf http://localhost:3002/api/health; do sleep 2; done' \
-            || { cat backend-external-subscriptions.log; exit 1; }
 
       # Same database, Redis and frontend build with routines, recordings,
       # memory, connectors, OParl and the Excel add-in disabled: proves their
@@ -499,8 +497,6 @@ jobs:
           FEATURE_EXCEL_ADDIN_ENABLED: 'false'
         run: |
           nohup node dist/src/main > backend-routines-disabled.log 2>&1 &
-          timeout 60 bash -c 'until curl -sf http://localhost:3003/api/health; do sleep 2; done' \
-            || { cat backend-routines-disabled.log; exit 1; }
 
       # Routines on but no Announcable org ID: proves the release-notes-off
       # contract (tests/notifications/release-notes-disabled.spec.ts). It runs
@@ -512,8 +508,19 @@ jobs:
           ANNOUNCABLE_ORG_ID: ''
         run: |
           nohup node dist/src/main > backend-release-notes-disabled.log 2>&1 &
-          timeout 60 bash -c 'until curl -sf http://localhost:3004/api/health; do sleep 2; done' \
-            || { cat backend-release-notes-disabled.log; exit 1; }
+
+      # The worker and the three extra backends above boot at the same time.
+      - name: Wait for worker and extra backends
+        working-directory: ayunis-core-backend
+        run: |
+          wait_for() {
+            timeout 90 bash -c "until curl -sf $1 > /dev/null; do sleep 1; done" \
+              || { echo "--- $2 ---"; cat "$2"; exit 1; }
+          }
+          wait_for http://127.0.0.1:3011/health worker.log
+          wait_for http://localhost:3002/api/health backend-external-subscriptions.log
+          wait_for http://localhost:3003/api/health backend-routines-disabled.log
+          wait_for http://localhost:3004/api/health backend-release-notes-disabled.log
 
       - name: Cache Playwright browsers
         uses: actions/cache@v6
@@ -524,10 +531,13 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm --filter ayunis-core-e2e exec playwright install --with-deps chromium
 
+      # Shard-independent, so one shard is enough.
       - name: Lint e2e package
+        if: matrix.shardIndex == 1
         run: pnpm --filter ayunis-core-e2e lint
 
       - name: Typecheck e2e package
+        if: matrix.shardIndex == 1
         run: pnpm --filter ayunis-core-e2e typecheck
 
       - name: Run e2e tests

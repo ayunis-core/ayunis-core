@@ -151,8 +151,8 @@ Postgres/Redis/MinIO/Mailcatcher as service containers and
 `MOCK_INFERENCE=true`. `E2E_BASE_URL`/`E2E_API_URL` both point at the backend
 (port 3000).
 
-The suite runs on two shards (`Browser e2e (1/2)`, `Browser e2e (2/2)`), each
-with the full stack and `playwright test --shard=i/2`. Each shard uploads a
+The suite runs on four shards (`Browser e2e (1/4)` to `Browser e2e (4/4)`), each
+with the full stack and `playwright test --shard=i/4`. Each shard uploads a
 blob report; `Merge Playwright reports` combines them into one
 `playwright-report` artifact (traces and screenshots included). Each failed
 shard uploads `backend-log-shard-<i>`. The `Browser e2e` job passes only when
