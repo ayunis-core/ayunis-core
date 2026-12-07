@@ -37,6 +37,8 @@ import { extractSourceTextLines } from './local-source-text.queries';
 
 // Keeps each candidate lookup far below Postgres' 65,535 bind-parameter cap.
 export const UNREFERENCED_LOOKUP_CHUNK_SIZE = 1000;
+// One chunk row binds six values and one statement carries at most 65,535.
+const CONTENT_CHUNK_SAVE_BATCH_ROWS = 1000;
 
 @Injectable()
 export class LocalSourceRepository extends SourceRepository {
@@ -162,7 +164,9 @@ export class LocalSourceRepository extends SourceRepository {
       );
       await this.textSourceDetailsRepository.save(details);
       // A stalled delivery may still index prior chunk IDs; keep them citable.
-      await this.sourceContentChunkRepository.save(contentChunks);
+      await this.sourceContentChunkRepository.save(contentChunks, {
+        chunk: CONTENT_CHUNK_SAVE_BATCH_ROWS,
+      });
       return true;
     });
   }
