@@ -3,6 +3,8 @@ import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import type { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import type { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
 import type { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
+import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
+import type { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 
 export type ModelKey =
   | 'languageModel'
@@ -13,6 +15,11 @@ export type ModelKey =
   | 'geminiLanguageModel'
   | 'embeddingModel'
   | 'imageGenerationModel';
+
+export type LanguageModelKey = Exclude<
+  ModelKey,
+  'embeddingModel' | 'imageGenerationModel'
+>;
 
 export interface LanguageModelFixture {
   name: string;
@@ -26,6 +33,7 @@ export interface LanguageModelFixture {
   contextWindowSize: number;
   inputTokenCost: number;
   outputTokenCost: number;
+  tier?: ModelTier;
 }
 
 export interface EmbeddingModelFixture {
@@ -146,6 +154,15 @@ export interface OrgFixture {
   skills?: readonly SkillFixture[];
   knowledgeBases?: readonly KnowledgeBaseFixture[];
   workspaces?: readonly WorkspaceFixture[];
+  /** Replaces the fixture-wide `permittedModels` for this org. */
+  permittedModels?: readonly PermittedModelFixture[];
+  /**
+   * Teams listed here are created with model override enabled and granted
+   * exactly these models. Embedding models cannot be granted to a team.
+   */
+  teamModelGrants?: Readonly<
+    Record<string, readonly Exclude<ModelKey, 'embeddingModel'>[]>
+  >;
 }
 
 export interface CourseModuleFixture {
@@ -214,6 +231,8 @@ export interface SeedFixture {
   platformConfig: { creditsPerEuro: number };
   orgs: readonly OrgFixture[];
   permittedModels: readonly PermittedModelFixture[];
+  /** Seeded only while a mode has no entries; the lists are platform-wide. */
+  modelModes: Readonly<Record<ModelMode, readonly LanguageModelKey[]>>;
   academyChapters: readonly AcademyChapterFixture[];
   oparlSystems: readonly OparlSystemFixture[];
 }

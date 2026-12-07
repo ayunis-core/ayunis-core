@@ -11,12 +11,14 @@ import type { LanguageModelRecord } from 'src/domain/models/infrastructure/persi
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { OrgSeeder } from './base-seeder';
 import { log } from 'src/db/scripts/utils/seed-log';
-import type { SeedState } from '../seed-state';
-import type { OrgFixture, MemberFixture, UsageSeedModel } from '../seed-types';
+import type { SeedState } from 'src/db/scripts/seed-minimal/seed-state';
+import type {
+  OrgFixture,
+  MemberFixture,
+  UsageSeedModel,
+} from 'src/db/scripts/seed-minimal/seed-types';
 
 const USAGE_RECORDS_PER_USER = 5;
-
-type MembershipMap = Record<string, readonly string[]>;
 
 interface UsageRowParams {
   orgId: string;
@@ -140,12 +142,7 @@ export class UsageSeeder extends OrgSeeder {
     orgId: UUID,
   ): Promise<void> {
     const usersByEmail = await this.resolveMembers(org);
-    await this.seedTeamsAndMemberships(
-      orgId,
-      org.teams,
-      org.memberships,
-      usersByEmail,
-    );
+    await this.seedTeamsAndMemberships(orgId, org, usersByEmail);
     await this.seedUsageForUsers(
       ctx,
       orgId,
@@ -170,15 +167,18 @@ export class UsageSeeder extends OrgSeeder {
 
   private async seedTeamsAndMemberships(
     orgId: UUID,
-    teams: readonly string[],
-    memberships: MembershipMap,
+    org: OrgFixture,
     usersByEmail: Map<string, UserRecord>,
   ): Promise<void> {
     const teamsByName = new Map<string, TeamRecord>();
-    for (const name of teams) {
-      teamsByName.set(name, await this.seedTeam(orgId, name));
+    for (const name of org.teams) {
+      const modelOverrideEnabled = name in (org.teamModelGrants ?? {});
+      teamsByName.set(
+        name,
+        await this.seedTeam(orgId, name, modelOverrideEnabled),
+      );
     }
-    for (const [teamName, emails] of Object.entries(memberships)) {
+    for (const [teamName, emails] of Object.entries(org.memberships)) {
       const team = teamsByName.get(teamName);
       if (!team) continue;
       for (const email of emails) {
@@ -189,11 +189,15 @@ export class UsageSeeder extends OrgSeeder {
     log('Memberships', 'configured', true);
   }
 
-  private async seedTeam(orgId: UUID, name: string): Promise<TeamRecord> {
+  private async seedTeam(
+    orgId: UUID,
+    name: string,
+    modelOverrideEnabled: boolean,
+  ): Promise<TeamRecord> {
     return this.findOrCreate(
       this.repo(TeamRecord),
       { orgId, name },
-      () => ({ id: randomUUID(), name, orgId, modelOverrideEnabled: false }),
+      () => ({ id: randomUUID(), name, orgId, modelOverrideEnabled }),
       { entity: 'Team', name },
     );
   }

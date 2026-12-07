@@ -3,7 +3,7 @@ import type {
   EmbeddingModelRecord,
   ImageGenerationModelRecord,
 } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
-import type { LANGUAGE_MODEL_KEYS } from 'src/db/fixtures/minimal.fixture';
+import type { LanguageModelKey } from 'src/db/fixtures/minimal-fixture.types';
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
 export type {
@@ -17,9 +17,8 @@ export type {
   SeedDocumentFixture,
   SkillFixture,
   WorkspaceFixture,
+  LanguageModelKey,
 } from 'src/db/fixtures/minimal-fixture.types';
-
-export type LanguageModelKey = (typeof LANGUAGE_MODEL_KEYS)[number];
 
 export type SeededModels = Record<LanguageModelKey, LanguageModelRecord> & {
   embeddingModel: EmbeddingModelRecord;

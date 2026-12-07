@@ -4,6 +4,7 @@ import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { PermittedModelRecord } from 'src/domain/models/infrastructure/persistence/local-permitted-models/schema/permitted-model.record';
 import { LanguageModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
+import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import {
   DefaultModelSelectionKind,
   DefaultModelSelectionRecord,
@@ -19,10 +20,10 @@ import { OrgSeeder } from './base-seeder';
 import { log } from 'src/db/scripts/utils/seed-log';
 import type { SeedState } from 'src/db/scripts/seed-minimal/seed-state';
 import type {
-  SeededModels,
   MemberFixture,
   OrgFixture,
 } from 'src/db/scripts/seed-minimal/seed-types';
+import type { PermittedModelFixture } from 'src/db/fixtures/minimal-fixture.types';
 
 interface UserSpec {
   email: string;
@@ -44,7 +45,11 @@ export class OrgUserSeeder extends OrgSeeder {
     const admin = await this.seedUser(ctx, orgRecord.id, org.admin);
     ctx.setAdmin(org.key, admin);
 
-    await this.seedPermittedModels(ctx, orgRecord.id, ctx.getModels());
+    await this.seedPermittedModels(
+      ctx,
+      orgRecord.id,
+      org.permittedModels ?? ctx.fixture.permittedModels,
+    );
     await this.seedMembers(ctx, orgRecord.id, org.members);
     await this.seedRolePermissions(orgRecord.id);
   }
@@ -127,11 +132,11 @@ export class OrgUserSeeder extends OrgSeeder {
   private async seedPermittedModels(
     ctx: SeedState,
     orgId: UUID,
-    models: SeededModels,
+    permittedModels: readonly PermittedModelFixture[],
   ): Promise<void> {
     const repo = this.repo(PermittedModelRecord);
-    for (const { modelKey, isDefault, anonymousOnly } of ctx.fixture
-      .permittedModels) {
+    const models = ctx.getModels();
+    for (const { modelKey, isDefault, anonymousOnly } of permittedModels) {
       const model = models[modelKey];
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard against fixture/seed drift
       if (!model) {
@@ -141,7 +146,7 @@ export class OrgUserSeeder extends OrgSeeder {
 
       const permit = await this.findOrCreate(
         repo,
-        { modelId, orgId },
+        { modelId, orgId, scope: PermittedModelScope.ORG },
         () => ({ id: randomUUID(), modelId, orgId, anonymousOnly }),
         {
           entity: 'Permitted model',

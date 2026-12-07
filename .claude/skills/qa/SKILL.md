@@ -102,7 +102,12 @@ Port formula: `port + slot×10` (slot 2 → backend 3020, frontend 3021, postgre
 cd ayunis-core-backend && pnpm run seed:minimal:ts   # idempotent
 ```
 
-Login: **`admin@demo.local` / `admin`** (Admin + Super Admin). See `seed-database`. Note the seed's teams may belong to a different org — if you need a team in the admin's org, create one via `POST /teams`.
+Login: **`admin@demo.local` / `admin`** (Admin + Super Admin). The seed also has ready-made orgs for model-access states; `seed-database` lists every login:
+
+- **All language models anonymous-only:** `admin@anonymous.local` / `admin` — anonymous lock, Auto/Max and default-model flows.
+- **Team model overrides:** `admin@teams.local` / `admin` (org admin), `tina@teams.local` (in the overriding team `Datenschutz`), `olaf@teams.local` (in a team without override).
+
+Demo Org has no teams; if you need a team in its org, create one via `POST /teams`.
 
 ## 4. Drive the changed flow
 
