@@ -1,4 +1,6 @@
 import { setNamespace } from '@appsignal/nodejs';
+import { context } from '@opentelemetry/api';
+import { getRPCMetadata } from '@opentelemetry/core';
 
 /**
  * A chat response stays open for the whole model run, so its duration
@@ -8,6 +10,12 @@ import { setNamespace } from '@appsignal/nodejs';
  */
 export const STREAMING_NAMESPACE = 'streaming';
 
+/**
+ * Labels the HTTP server span rather than the active span. The active span is
+ * express's request-handler span, which ends only on the response's `finish`
+ * event; a client that disconnects mid-stream never triggers it, so the label
+ * was never exported and the request stayed in `web` (AYC-2349).
+ */
 export function markStreamingTransaction(): void {
-  setNamespace(STREAMING_NAMESPACE);
+  setNamespace(STREAMING_NAMESPACE, getRPCMetadata(context.active())?.span);
 }
