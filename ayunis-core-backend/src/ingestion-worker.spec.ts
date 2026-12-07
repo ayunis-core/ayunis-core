@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { installHttp1GlobalDispatcher } from 'src/common/http/http1-global-dispatcher';
+import { startMajorGcHeapRecorder } from 'src/common/process/major-gc-heap-recorder';
 
 jest.mock('./config/env', () => ({}));
 jest.mock('./common/process/process-crash-handlers', () => ({}));
@@ -17,6 +18,9 @@ jest.mock('src/common/logger/install-nest-logger', () => ({
 }));
 jest.mock('src/common/http/http1-global-dispatcher', () => ({
   installHttp1GlobalDispatcher: jest.fn(),
+}));
+jest.mock('src/common/process/major-gc-heap-recorder', () => ({
+  startMajorGcHeapRecorder: jest.fn(),
 }));
 jest.mock('@appsignal/nodejs', () => ({
   checkIn: { heartbeat: jest.fn() },
@@ -51,5 +55,28 @@ describe('ingestion worker entry point', () => {
       jest.mocked(NestFactory.createApplicationContext).mock
         .invocationCallOrder[0],
     );
+  });
+
+  it('records the heap after major collections once the worker is ready', async () => {
+    const started = new Promise<void>((resolve) => {
+      jest.mocked(NestFactory.createApplicationContext).mockResolvedValue({
+        enableShutdownHooks: jest.fn(),
+        get: () => ({
+          startHealthServer: () => {
+            resolve();
+            return Promise.resolve(0);
+          },
+        }),
+      } as never);
+    });
+    jest.mocked(startMajorGcHeapRecorder).mockClear();
+
+    jest.isolateModules(() => {
+      jest.requireActual('./ingestion-worker');
+    });
+    await started;
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(startMajorGcHeapRecorder).toHaveBeenCalledTimes(1);
   });
 });

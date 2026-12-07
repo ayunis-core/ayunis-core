@@ -9,6 +9,7 @@ import { IngestionWorkerModule } from 'src/app/ingestion-worker.module';
 import { QueueWorkerRuntimeService } from 'src/app/infrastructure/queue-worker-runtime.service';
 import { ingestionWorkerHealthPort } from 'src/config/ingestion.config';
 import { INGESTION_QUEUES } from 'src/app/ingestion-consumers.module';
+import { startMajorGcHeapRecorder } from 'src/common/process/major-gc-heap-recorder';
 import { checkIn } from '@appsignal/nodejs';
 
 async function start(): Promise<void> {
@@ -29,6 +30,7 @@ async function start(): Promise<void> {
       .get(QueueWorkerRuntimeService)
       .startHealthServer(ingestionWorkerHealthPort(), INGESTION_QUEUES);
     checkIn.heartbeat('ingestion_worker_process', { continuous: true });
+    startMajorGcHeapRecorder();
     new Logger('IngestionWorker').log(
       { role: 'worker', healthPort: port },
       'Ingestion worker ready',
