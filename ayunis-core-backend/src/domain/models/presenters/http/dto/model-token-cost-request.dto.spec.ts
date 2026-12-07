@@ -11,6 +11,7 @@ const updateRequests = [
     Dto: UpdateLanguageModelRequestDto,
     input: {
       name: 'gpt-4o',
+      aliases: ['gpt-4o'],
       provider: ModelProvider.AZURE,
       displayName: 'GPT-4o',
       canStream: true,
