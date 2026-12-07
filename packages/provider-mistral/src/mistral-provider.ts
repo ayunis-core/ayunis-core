@@ -9,6 +9,7 @@ import type {
   ProviderRequest,
 } from '@ayunis/inference';
 import {
+  ModelProviderError,
   normalizeProviderError,
   normalizeProviderStreamErrors,
   ToolNameCodec,
@@ -191,7 +192,10 @@ async function* readUntilAborted<T>(
   signal.addEventListener('abort', onAbort, { once: true });
   try {
     for (;;) {
-      const result = await Promise.race([reader.read(), aborted]);
+      const result = await Promise.race([
+        reader.read().catch(rethrowInvalidEvent),
+        aborted,
+      ]);
       if (result.done) return;
       yield result.value;
     }
@@ -200,6 +204,23 @@ async function* readUntilAborted<T>(
     await reader.cancel().catch(() => undefined);
   }
 }
+
+/**
+ * The SDK validates every stream event as a completion chunk and errors the
+ * stream with a bare ZodError when Mistral sends anything else on a 200
+ * stream. That is the provider breaking its stream contract, which the
+ * generic normalizer cannot tell from the error alone.
+ */
+const rethrowInvalidEvent = (error: unknown): never => {
+  if (error instanceof Error && error.name === 'ZodError') {
+    throw new ModelProviderError({
+      kind: 'server',
+      stage: 'stream_consumption',
+      cause: error,
+    });
+  }
+  throw error;
+};
 
 const buildParams = (
   model: string,
