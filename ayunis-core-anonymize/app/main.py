@@ -51,6 +51,17 @@ _analysis_limiter = anyio.CapacityLimiter(MAX_CONCURRENT_ANALYSES)
 # skew.
 ANALYSIS_QUEUE_DEADLINE_MS = int(os.getenv("ANALYSIS_QUEUE_DEADLINE_MS", "55000"))
 
+# Texts up to this length are analysed on their own slots instead of queueing
+# behind full-size chunks. They are half of all requests in production but 4%
+# of the analysis time (under a second each at the median), and on 3 Dec 2026
+# 845 of them waited more than 10s, 36 past the queue deadline, behind
+# 5,000-character chunks of long documents that take 20s or more (AYC-1786).
+# One slot is enough: replaying that day's short requests through a single
+# slot gives a 99th-percentile wait of 3.6s.
+SHORT_ANALYSIS_MAX_LENGTH = int(os.getenv("SHORT_ANALYSIS_MAX_LENGTH", "1000"))
+MAX_CONCURRENT_SHORT_ANALYSES = int(os.getenv("MAX_CONCURRENT_SHORT_ANALYSES", "1"))
+_short_analysis_limiter = anyio.CapacityLimiter(MAX_CONCURRENT_SHORT_ANALYSES)
+
 # Separate again for /health, so a saturated analysis queue can never delay the
 # container healthcheck past its timeout and get the service declared unhealthy.
 _health_limiter = anyio.CapacityLimiter(1)
@@ -77,6 +88,12 @@ class AnalysisQueueExpiredError(Exception):
             f"analysis request expired after {queue_duration_ms:.0f}ms in queue"
         )
         self.queue_duration_ms = queue_duration_ms
+
+
+def _limiter_for(text: str) -> anyio.CapacityLimiter:
+    if len(text) <= SHORT_ANALYSIS_MAX_LENGTH:
+        return _short_analysis_limiter
+    return _analysis_limiter
 
 
 def _log_analysis(outcome: str, text_length: int, metrics: AnalysisMetrics) -> None:
@@ -189,7 +206,7 @@ async def analyze_text(request: AnalyzeRequest, response: Response):
         enqueued_at = time.perf_counter()
         analysis_run = await anyio.to_thread.run_sync(
             partial(_analyze, request.text, request.entities, enqueued_at),
-            limiter=_analysis_limiter,
+            limiter=_limiter_for(request.text),
         )
         metrics = analysis_run.metrics
         response.headers["Server-Timing"] = (
