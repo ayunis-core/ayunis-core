@@ -1,5 +1,37 @@
 # Changelog
 
+## [2.93.0](https://github.com/ayunis-core/ayunis-core/compare/v2.92.0...v2.93.0) (2026-12-07)
+
+
+### Features
+
+* **models:** keep API model IDs stable with catalog aliases (AYC-1705) ([#2290](https://github.com/ayunis-core/ayunis-core/issues/2290)) ([1f0aa53](https://github.com/ayunis-core/ayunis-core/commit/1f0aa53523a02120895f3a7d76efefcaa67e0041))
+* **permissions:** rename share permissions to manage team and org ones and keep org management from users by default (AYC-2354) ([#2746](https://github.com/ayunis-core/ayunis-core/issues/2746)) ([e2e00b8](https://github.com/ayunis-core/ayunis-core/commit/e2e00b89ad27053839567aebe291bce3a284307e))
+
+
+### Bug Fixes
+
+* **anonymize:** read the bundled public suffix list instead of downloading it (AYC-2373) ([#2755](https://github.com/ayunis-core/ayunis-core/issues/2755)) ([2c2c618](https://github.com/ayunis-core/ayunis-core/commit/2c2c61864bbff3522d82802fc0a8ae1aac4391e0))
+* **anonymize:** trust the current CA bundle and stay offline from Hugging Face (AYC-1457) ([#2752](https://github.com/ayunis-core/ayunis-core/issues/2752)) ([cec304a](https://github.com/ayunis-core/ayunis-core/commit/cec304a40757559cef4ae0ad449c85ec1a756484))
+* **models:** let super admins clear a catalog model's price (AYC-2338) ([#2743](https://github.com/ayunis-core/ayunis-core/issues/2743)) ([ed12974](https://github.com/ayunis-core/ayunis-core/commit/ed12974435c354287740fae8c99f7abfcca406d1))
+
+
+### Performance Improvements
+
+* **retrievers:** hold only page digests and followable links during a sync crawl (AYC-2359) ([#2757](https://github.com/ayunis-core/ayunis-core/issues/2757)) ([f88e3c3](https://github.com/ayunis-core/ayunis-core/commit/f88e3c36df969c8501146c5590ffa0f2fe138971))
+
+
+### Tests
+
+* **models:** fix backend specs broken by concurrently merged changes (AYC-000) ([#2751](https://github.com/ayunis-core/ayunis-core/issues/2751)) ([a02d984](https://github.com/ayunis-core/ayunis-core/commit/a02d98452b413e3ce7ffc4c01d635f08ff0f8623))
+
+
+### Miscellaneous
+
+* **process:** log the heap after each major collection (AYC-2363) ([#2760](https://github.com/ayunis-core/ayunis-core/issues/2760)) ([b9dc88b](https://github.com/ayunis-core/ayunis-core/commit/b9dc88b2c085e9c515ff7554b43c3e9a98464603))
+* **retrievers:** log the http status and totals of sync crawls (AYC-2358) ([#2753](https://github.com/ayunis-core/ayunis-core/issues/2753)) ([7623c84](https://github.com/ayunis-core/ayunis-core/commit/7623c849281c9bf0d0a8de26e53f8fb1875975d8))
+* **seed:** seed an anonymous-only org and a team-override org (AYC-1841) ([#2710](https://github.com/ayunis-core/ayunis-core/issues/2710)) ([d1c87df](https://github.com/ayunis-core/ayunis-core/commit/d1c87dfc6e4a457a01eafc09d8fbc4824752f9b0))
+
 ## [2.92.0](https://github.com/ayunis-core/ayunis-core/compare/v2.91.0...v2.92.0) (2026-12-06)
 
 
