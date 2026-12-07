@@ -1,7 +1,10 @@
 name: Remove CODEOWNERS from Dependabot PRs
 
 on:
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks that event on public repositories
+  # by default. On Dependabot's own pull requests the token is read-only
+  # unless the job asks for more, which the permissions key below does.
+  pull_request:
     types: [opened, ready_for_review, reopened]
 
 jobs:
