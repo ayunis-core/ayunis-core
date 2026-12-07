@@ -106,6 +106,25 @@ describe('OpenAI provider error contract', () => {
     });
   });
 
+  it('reports a StackIT input-length rejection as a context-length rejection', async () => {
+    const message =
+      "Input length (145987) exceeds model's maximum context length (131072).";
+    createMock.mockRejectedValueOnce(
+      Object.assign(new Error(`400 ${message}`), {
+        status: 400,
+        error: { message, type: 'BadRequestError' },
+      }),
+    );
+
+    const provider = openai({ apiKey: 'test', model: 'openai/gpt-oss-120b' });
+
+    await expect(drain(provider.stream(request()))).rejects.toMatchObject({
+      kind: 'rejection',
+      rejectionReason: 'context_length_exceeded',
+      upstreamStatus: 400,
+    });
+  });
+
   it('classifies a statusless Azure rate-limit rejection from its diagnostics', async () => {
     const cause = Object.assign(new Error('sensitive Azure response'), {
       code: 'rate_limit_exceeded',
