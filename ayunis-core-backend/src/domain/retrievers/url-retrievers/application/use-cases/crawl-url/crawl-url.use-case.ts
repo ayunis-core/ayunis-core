@@ -1,5 +1,8 @@
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UnexpectedUrlRetrieverError } from 'src/domain/retrievers/url-retrievers/application/url-retriever.errors';
+import {
+  UnexpectedUrlRetrieverError,
+  UrlRetrieverHttpError,
+} from 'src/domain/retrievers/url-retrievers/application/url-retriever.errors';
 import {
   isPdfLink,
   pdfFileName,
@@ -24,6 +27,8 @@ import { CrawlUrlCommand } from './crawl-url.command';
 import { crawlFailureKindOf } from './crawl-failure-kind';
 import { ApplicationError } from 'src/common/errors/base.error';
 
+type SkippedSubject = 'page' | 'PDF';
+
 interface CrawlState {
   orgId: UUID;
   rootHost: string;
@@ -31,6 +36,7 @@ interface CrawlState {
   pages: UrlCrawlPage[];
   pdfLinks: Map<string, PdfLink>;
   failures: UrlCrawlFailure[];
+  skipped: Record<SkippedSubject, number>;
   maxPages: number;
   maxPdfs: number;
 }
@@ -52,6 +58,7 @@ export class CrawlUrlUseCase {
 
   @HandleUnexpectedErrors(UnexpectedUrlRetrieverError)
   async execute(command: CrawlUrlCommand): Promise<UrlCrawlResult> {
+    const startedAt = Date.now();
     const maxDepth = this.clampDepth(command.maxDepth);
     this.logger.debug({ url: command.url, maxDepth }, 'Crawling URL');
 
@@ -78,11 +85,14 @@ export class CrawlUrlUseCase {
       ? await this.resolvePdfVersions(state)
       : [...state.pdfLinks.values()];
 
-    this.logger.debug(
+    this.logger.log(
       {
-        url: command.url,
+        url: this.redactUrl(command.url),
         pageCount: state.pages.length,
-        failureCount: state.failures.length,
+        skippedPageCount: state.skipped.page,
+        pdfCount: pdfLinks.length,
+        skippedPdfCount: state.skipped.PDF,
+        durationMs: Date.now() - startedAt,
       },
       'URL crawl completed',
     );
@@ -104,6 +114,7 @@ export class CrawlUrlUseCase {
       pages: [this.toPage(rootResult)],
       pdfLinks: new Map(),
       failures: [],
+      skipped: { page: 0, PDF: 0 },
       maxPages: uncapped ? Infinity : UrlCrawlConstants.MAX_PAGES,
       maxPdfs: uncapped ? Infinity : UrlCrawlConstants.MAX_PDFS,
     };
@@ -167,7 +178,7 @@ export class CrawlUrlUseCase {
         new RetrieveUrlCommand(url, state.orgId),
       );
     } catch (error) {
-      this.recordFailure(url, error, state, 'Skipping page during crawl');
+      this.recordFailure(url, error, state, 'page');
       return null;
     }
   }
@@ -192,7 +203,7 @@ export class CrawlUrlUseCase {
       );
       return { ...pdf, version };
     } catch (error) {
-      this.recordFailure(pdf.url, error, state, 'Skipping PDF during crawl');
+      this.recordFailure(pdf.url, error, state, 'PDF');
       return null;
     }
   }
@@ -201,14 +212,21 @@ export class CrawlUrlUseCase {
     url: string,
     error: unknown,
     state: CrawlState,
-    message: string,
+    subject: SkippedSubject,
   ): void {
+    state.skipped[subject]++;
     // Both the URL and a downstream error message can carry signed query
     // tokens; log a redacted URL and a stable error code only, never the raw
     // URL query or error text, so secrets never reach centralized logs/AppSignal.
     this.logger.warn(
-      { url: this.redactUrl(url), errorType: this.describeError(error) },
-      message,
+      {
+        url: this.redactUrl(url),
+        errorType: this.describeError(error),
+        ...(error instanceof UrlRetrieverHttpError && {
+          status: error.upstreamStatus,
+        }),
+      },
+      `Skipping ${subject} during crawl`,
     );
     const kind = crawlFailureKindOf(error);
     if (kind) state.failures.push(new UrlCrawlFailure(url, kind));
