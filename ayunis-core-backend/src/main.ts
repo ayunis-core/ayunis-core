@@ -22,6 +22,7 @@ import { AppModule } from './app/app.module';
 import { METRICS_PATH } from './integrations/metrics/metrics.constants';
 import { parsePositiveIntWithDefault } from './common/util/number.util';
 import { startBackendProcessHeartbeat } from './common/process/backend-process-heartbeat';
+import { startMajorGcHeapRecorder } from './common/process/major-gc-heap-recorder';
 import { installNestLogger } from './common/logger/install-nest-logger';
 import { installHttp1GlobalDispatcher } from './common/http/http1-global-dispatcher';
 import { jsonBodyParser } from 'src/common/middleware/json-body-parser.middleware';
@@ -50,6 +51,7 @@ class Bootstrap {
     await app.listen(this.PORT);
     const listeningMs = performance.now();
     startBackendProcessHeartbeat();
+    startMajorGcHeapRecorder();
 
     Logger.log(`🚀 Application is running on http://localhost:${this.PORT}`);
     new Logger(Bootstrap.name).log(
