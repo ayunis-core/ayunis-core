@@ -47,8 +47,8 @@ export default function OnboardingLayout({
             </div>
 
             {/* Form Card */}
-            <Card className="border-0 shadow-none max-w-md mx-auto">
-              <CardHeader className="space-y-1 px-0">
+            <Card variant="plain" className="mx-auto max-w-md py-6">
+              <CardHeader className="space-y-1">
                 <CardTitle className="text-2xl text-center font-semibold">
                   {title}
                 </CardTitle>
@@ -58,9 +58,7 @@ export default function OnboardingLayout({
                   </CardDescription>
                 )}
               </CardHeader>
-              {children && (
-                <CardContent className="px-0">{children}</CardContent>
-              )}
+              {children && <CardContent>{children}</CardContent>}
               {footer && (
                 <CardFooter className="flex items-center justify-center gap-2 text-sm">
                   {footer}
