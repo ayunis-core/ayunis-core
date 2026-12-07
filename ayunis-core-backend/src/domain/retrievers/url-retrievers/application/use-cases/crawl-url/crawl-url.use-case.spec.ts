@@ -656,3 +656,91 @@ describe('CrawlUrlUseCase PDF versions', () => {
     ]);
   });
 });
+
+describe('CrawlUrlUseCase logging', () => {
+  const root = 'https://acme.test/?session=SECRET456';
+  const throttled = 'https://acme.test/throttled?token=SECRET123';
+  const oversized = 'https://acme.test/oversized';
+  const served = 'https://acme.test/served';
+  const report = 'https://cdn.test/report.pdf';
+  const blockedPdf = 'https://cdn.test/blocked.pdf';
+
+  async function crawlLogging(): Promise<{
+    warn: jest.SpyInstance;
+    log: jest.SpyInstance;
+  }> {
+    const retriever = failingRetriever(
+      {
+        [root]: { links: [throttled, oversized, served] },
+        [served]: { links: [report, blockedPdf] },
+      },
+      {
+        [throttled]: new UrlRetrieverHttpError(throttled, 429),
+        [oversized]: new UrlRetrieverContentTooLargeError(oversized, 1),
+      },
+    );
+    const pdfVersions = {
+      execute: jest.fn(({ url }: { url: string }) =>
+        url === blockedPdf
+          ? Promise.reject(new UrlRetrieverHttpError(url, 403))
+          : Promise.resolve('etag:"v1"'),
+      ),
+    };
+    const useCase = await buildUseCase(retriever, pdfVersions);
+    const warn = jest
+      .spyOn(useCase['logger'], 'warn')
+      .mockImplementation(() => undefined);
+    const log = jest
+      .spyOn(useCase['logger'], 'log')
+      .mockImplementation(() => undefined);
+    await useCase.execute(
+      new CrawlUrlCommand(root, ORG_ID, 1, {
+        liftCaps: true,
+        resolvePdfVersions: true,
+      }),
+    );
+    return { warn, log };
+  }
+
+  it('logs the status a skipped page was answered with', async () => {
+    const { warn } = await crawlLogging();
+
+    expect(warn).toHaveBeenCalledWith(
+      {
+        url: 'https://acme.test/throttled',
+        errorType: 'HTTP_ERROR',
+        status: 429,
+      },
+      'Skipping page during crawl',
+    );
+  });
+
+  it('logs the status a skipped PDF was answered with', async () => {
+    const { warn } = await crawlLogging();
+
+    expect(warn).toHaveBeenCalledWith(
+      {
+        url: 'https://cdn.test/blocked.pdf',
+        errorType: 'HTTP_ERROR',
+        status: 403,
+      },
+      'Skipping PDF during crawl',
+    );
+  });
+
+  it('logs the totals of a finished crawl without the query of its URL', async () => {
+    const { log } = await crawlLogging();
+
+    expect(log).toHaveBeenCalledWith(
+      {
+        url: 'https://acme.test/',
+        pageCount: 2,
+        skippedPageCount: 2,
+        pdfCount: 1,
+        skippedPdfCount: 1,
+        durationMs: expect.any(Number) as number,
+      },
+      'URL crawl completed',
+    );
+  });
+});
