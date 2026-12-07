@@ -53,8 +53,8 @@ export class ModelMapper {
       hasProviderFault: record.hasProviderFault,
       createdAt: record.createdAt,
       updatedAt: record.updatedAt,
-      inputTokenCost: record.inputTokenCost,
-      outputTokenCost: record.outputTokenCost,
+      inputTokenCost: record.inputTokenCost ?? undefined,
+      outputTokenCost: record.outputTokenCost ?? undefined,
       tier: this.parseTier(record.tier, record.id, record.name),
       description: record.description ?? undefined,
     });
@@ -75,8 +75,8 @@ export class ModelMapper {
         isArchived: record.isArchived,
         createdAt: record.createdAt,
         updatedAt: record.updatedAt,
-        inputTokenCost: record.inputTokenCost,
-        outputTokenCost: record.outputTokenCost,
+        inputTokenCost: record.inputTokenCost ?? undefined,
+        outputTokenCost: record.outputTokenCost ?? undefined,
       });
     }
 
@@ -89,8 +89,8 @@ export class ModelMapper {
         isArchived: record.isArchived,
         createdAt: record.createdAt,
         updatedAt: record.updatedAt,
-        inputTokenCost: record.inputTokenCost,
-        outputTokenCost: record.outputTokenCost,
+        inputTokenCost: record.inputTokenCost ?? undefined,
+        outputTokenCost: record.outputTokenCost ?? undefined,
       });
     }
 
@@ -112,8 +112,8 @@ export class ModelMapper {
     record.isArchived = domain.isArchived;
     record.createdAt = domain.createdAt;
     record.updatedAt = domain.updatedAt;
-    record.inputTokenCost = domain.inputTokenCost;
-    record.outputTokenCost = domain.outputTokenCost;
+    record.inputTokenCost = domain.inputTokenCost ?? null;
+    record.outputTokenCost = domain.outputTokenCost ?? null;
     record.tier = domain.tier ?? null;
     record.description = domain.description ?? null;
     return record;
@@ -134,8 +134,8 @@ export class ModelMapper {
       record.isArchived = domain.isArchived;
       record.createdAt = domain.createdAt;
       record.updatedAt = domain.updatedAt;
-      record.inputTokenCost = domain.inputTokenCost;
-      record.outputTokenCost = domain.outputTokenCost;
+      record.inputTokenCost = domain.inputTokenCost ?? null;
+      record.outputTokenCost = domain.outputTokenCost ?? null;
       return record;
     }
 
@@ -148,8 +148,8 @@ export class ModelMapper {
       record.isArchived = domain.isArchived;
       record.createdAt = domain.createdAt;
       record.updatedAt = domain.updatedAt;
-      record.inputTokenCost = domain.inputTokenCost;
-      record.outputTokenCost = domain.outputTokenCost;
+      record.inputTokenCost = domain.inputTokenCost ?? null;
+      record.outputTokenCost = domain.outputTokenCost ?? null;
       return record;
     }
 

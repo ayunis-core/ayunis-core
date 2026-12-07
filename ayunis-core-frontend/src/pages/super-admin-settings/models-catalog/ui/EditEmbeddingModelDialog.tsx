@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUpdateEmbeddingModel } from '@/pages/super-admin-settings/models-catalog/api/useUpdateEmbeddingModel';
+import { toTokenCostUpdate } from '@/pages/super-admin-settings/models-catalog/lib/toTokenCostUpdate';
 import type { EmbeddingModelFormData } from '@/pages/super-admin-settings/models-catalog/model/types';
 import type {
   EmbeddingModelResponseDto,
@@ -57,7 +58,7 @@ export function EditEmbeddingModelDialog({
 
   const handleSubmit = (data: EmbeddingModelFormData) => {
     if (!model) return;
-    updateEmbeddingModel(model.id, data);
+    updateEmbeddingModel(model.id, { ...data, ...toTokenCostUpdate(data) });
   };
 
   return (

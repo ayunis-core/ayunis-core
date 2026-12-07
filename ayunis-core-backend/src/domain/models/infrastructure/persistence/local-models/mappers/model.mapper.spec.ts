@@ -1,11 +1,14 @@
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import { ModelMapper } from './model.mapper';
+import type { EmbeddingModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import {
   ImageGenerationModelRecord,
   LanguageModelRecord,
 } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
+import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 import type { UUID } from 'crypto';
@@ -143,6 +146,40 @@ describe('ModelMapper', () => {
 
       expect((record as LanguageModelRecord).hasProviderFault).toBe(true);
     });
+  });
+
+  describe('token costs', () => {
+    const unpricedModels = [
+      buildLanguageDomain(),
+      new EmbeddingModel({
+        id: mockId,
+        name: 'text-embedding-3-small',
+        provider: ModelProvider.OPENAI,
+        displayName: 'Text Embedding 3 Small',
+        isArchived: false,
+        dimensions: EmbeddingDimensions.DIMENSION_1536,
+      }),
+      new ImageGenerationModel({
+        id: mockId,
+        name: 'gpt-image-1',
+        provider: ModelProvider.AZURE,
+        displayName: 'GPT Image 1',
+        isArchived: false,
+      }),
+    ];
+
+    it.each(unpricedModels.map((model) => [model.type, model]))(
+      'writes null costs for an unpriced %s model so saving clears a stored price',
+      (_type, model) => {
+        const record = mapper.toRecord(model) as
+          | LanguageModelRecord
+          | EmbeddingModelRecord
+          | ImageGenerationModelRecord;
+
+        expect(record.inputTokenCost).toBeNull();
+        expect(record.outputTokenCost).toBeNull();
+      },
+    );
   });
 
   describe('image-generation model mapping', () => {

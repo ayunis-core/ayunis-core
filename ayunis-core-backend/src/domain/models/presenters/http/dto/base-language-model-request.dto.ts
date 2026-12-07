@@ -17,10 +17,7 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import { MAX_CONTEXT_WINDOW_SIZE } from 'src/domain/models/domain/models/language.model';
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 import { nullToUndefined } from 'src/common/util/null-to-undefined';
-
-function hasAnyCostField(o: BaseLanguageModelRequestDto): boolean {
-  return o.inputTokenCost !== undefined || o.outputTokenCost !== undefined;
-}
+import { mustValidateTokenCosts } from './token-cost-validation';
 
 function trimToUndefined({ value }: { value: unknown }): unknown {
   if (typeof value === 'string') {
@@ -102,26 +99,30 @@ export abstract class BaseLanguageModelRequestDto {
   isArchived: boolean;
 
   @ApiPropertyOptional({
-    description: 'Cost per million input tokens in EUR',
+    description:
+      'Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.',
+    type: Number,
+    nullable: true,
     example: 3,
     minimum: 0,
   })
-  @Transform(nullToUndefined)
-  @ValidateIf((o: BaseLanguageModelRequestDto) => hasAnyCostField(o))
+  @ValidateIf(mustValidateTokenCosts)
   @IsNumber()
   @Min(0)
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
 
   @ApiPropertyOptional({
-    description: 'Cost per million output tokens in EUR',
+    description:
+      'Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.',
+    type: Number,
+    nullable: true,
     example: 15,
     minimum: 0,
   })
-  @Transform(nullToUndefined)
-  @ValidateIf((o: BaseLanguageModelRequestDto) => hasAnyCostField(o))
+  @ValidateIf(mustValidateTokenCosts)
   @IsNumber()
   @Min(0)
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 
   @ApiPropertyOptional({
     description:

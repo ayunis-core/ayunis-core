@@ -1024,15 +1024,17 @@ export interface CreateLanguageModelRequestDto {
   /** Whether the model is archived */
   isArchived: boolean;
   /**
-     * Cost per million input tokens in EUR
+     * Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
   /**
-     * Cost per million output tokens in EUR
+     * Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
   /** Fair-use tier label assigned by super admins; drives which fair-use quota bucket the model consumes. Optional today — runtime fallback for untiered models is tracked in AYC-109. */
   tier?: CreateLanguageModelRequestDtoTier;
   /**
@@ -1102,15 +1104,17 @@ export interface UpdateLanguageModelRequestDto {
   /** Whether the model is archived */
   isArchived: boolean;
   /**
-     * Cost per million input tokens in EUR
+     * Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
   /**
-     * Cost per million output tokens in EUR
+     * Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
   /** Fair-use tier label assigned by super admins; drives which fair-use quota bucket the model consumes. Optional today — runtime fallback for untiered models is tracked in AYC-109. */
   tier?: UpdateLanguageModelRequestDtoTier;
   /**
@@ -1167,15 +1171,17 @@ export interface CreateEmbeddingModelRequestDto {
   /** Whether the model is archived */
   isArchived: boolean;
   /**
-     * Cost per million input tokens in EUR
+     * Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
   /**
-     * Cost per million output tokens in EUR
+     * Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 }
 
 /**
@@ -1223,15 +1229,17 @@ export interface UpdateEmbeddingModelRequestDto {
   /** Whether the model is archived */
   isArchived: boolean;
   /**
-     * Cost per million input tokens in EUR
+     * Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
   /**
-     * Cost per million output tokens in EUR
+     * Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 }
 
 /**
@@ -1254,15 +1262,17 @@ export interface CreateImageGenerationModelRequestDto {
   /** Whether the model is archived */
   isArchived: boolean;
   /**
-     * Cost per million input tokens in EUR
+     * Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
   /**
-     * Cost per million output tokens in EUR
+     * Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 }
 
 /**
@@ -1285,15 +1295,17 @@ export interface UpdateImageGenerationModelRequestDto {
   /** Whether the model is archived */
   isArchived: boolean;
   /**
-     * Cost per million input tokens in EUR
+     * Cost per million input tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  inputTokenCost?: number;
+  inputTokenCost?: number | null;
   /**
-     * Cost per million output tokens in EUR
+     * Cost per million output tokens in EUR. Null for both costs removes the price; on update, omitting both keeps the stored price.
      * @minimum 0
+     * @nullable
      */
-  outputTokenCost?: number;
+  outputTokenCost?: number | null;
 }
 
 export type OrgUsersSortField = typeof OrgUsersSortField[keyof typeof OrgUsersSortField];

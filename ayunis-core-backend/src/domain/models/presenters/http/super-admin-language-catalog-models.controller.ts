@@ -89,7 +89,11 @@ export class SuperAdminLanguageCatalogModelsController {
       { modelName: dto.name, userId },
       'Creating language model by super admin',
     );
-    const command = new CreateLanguageModelCommand(dto);
+    const command = new CreateLanguageModelCommand({
+      ...dto,
+      inputTokenCost: dto.inputTokenCost ?? undefined,
+      outputTokenCost: dto.outputTokenCost ?? undefined,
+    });
     const model = await this.createLanguageModelUseCase.execute(command);
     const responseDto =
       this.catalogModelResponseDtoMapper.toLanguageModelDto(model);

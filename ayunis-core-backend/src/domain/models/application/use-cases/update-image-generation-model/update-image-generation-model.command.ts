@@ -7,8 +7,9 @@ export class UpdateImageGenerationModelCommand {
   provider: ModelProvider;
   displayName: string;
   isArchived: boolean;
-  inputTokenCost?: number;
-  outputTokenCost?: number;
+  /** Omitted keeps the stored cost; `null` removes it. */
+  inputTokenCost?: number | null;
+  outputTokenCost?: number | null;
 
   constructor(params: {
     id: UUID;
@@ -16,8 +17,8 @@ export class UpdateImageGenerationModelCommand {
     provider: ModelProvider;
     displayName: string;
     isArchived: boolean;
-    inputTokenCost?: number;
-    outputTokenCost?: number;
+    inputTokenCost?: number | null;
+    outputTokenCost?: number | null;
   }) {
     this.id = params.id;
     this.name = params.name;

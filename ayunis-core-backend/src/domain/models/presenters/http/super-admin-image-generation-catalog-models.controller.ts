@@ -94,8 +94,8 @@ export class SuperAdminImageGenerationCatalogModelsController {
       provider: dto.provider,
       displayName: dto.displayName,
       isArchived: dto.isArchived,
-      inputTokenCost: dto.inputTokenCost,
-      outputTokenCost: dto.outputTokenCost,
+      inputTokenCost: dto.inputTokenCost ?? undefined,
+      outputTokenCost: dto.outputTokenCost ?? undefined,
     });
     const model = await this.createImageGenerationModelUseCase.execute(command);
     return this.catalogModelResponseDtoMapper.toImageGenerationModelDto(model);

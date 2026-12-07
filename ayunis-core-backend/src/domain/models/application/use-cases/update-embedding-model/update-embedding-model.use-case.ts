@@ -11,6 +11,7 @@ import {
   ModelNotFoundByIdError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
+import { resolveTokenCosts } from 'src/domain/models/application/helpers/resolve-token-costs.helper';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -50,8 +51,7 @@ export class UpdateEmbeddingModelUseCase {
       displayName: command.displayName,
       isArchived: command.isArchived,
       dimensions: command.dimensions,
-      inputTokenCost: command.inputTokenCost,
-      outputTokenCost: command.outputTokenCost,
+      ...resolveTokenCosts(command, existingModel),
       createdAt: existingModel.createdAt,
     });
     await this.modelsRepository.save(model);
