@@ -1,11 +1,20 @@
 import os
 import threading
 
+import tldextract
 from presidio_analyzer import AnalyzerEngine
 from presidio_analyzer.nlp_engine import NlpEngineProvider
 
 from app.batched_gliner_recognizer import BatchedGLiNERRecognizer
 
+
+# Presidio's e-mail recognizer calls the module-level tldextract.extract(),
+# whose default extractor downloads the public suffix list on first use. With
+# no URLs and no cache it reads the list bundled with the library instead, so
+# the service makes no outgoing request at runtime (AYC-2373).
+tldextract.tldextract.TLD_EXTRACTOR = tldextract.TLDExtract(
+    suffix_list_urls=(), cache_dir=None
+)
 
 GLINER_BATCH_SIZE = int(os.getenv("GLINER_BATCH_SIZE", "16"))
 
