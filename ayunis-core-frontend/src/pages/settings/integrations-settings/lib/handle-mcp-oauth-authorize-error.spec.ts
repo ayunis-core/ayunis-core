@@ -36,6 +36,16 @@ describe('handleMcpOAuthAuthorizeError', () => {
     },
   );
 
+  it('says the server has no OAuth sign-in instead of asking for a retry', () => {
+    extractErrorData.mockReturnValue({ code: 'MCP_OAUTH_METADATA_MISSING' });
+
+    handleMcpOAuthAuthorizeError(new Error('authorize failed'), t);
+
+    expect(showError).toHaveBeenCalledWith(
+      'integrations.oauth.oauthNotSupported',
+    );
+  });
+
   it('asks for a retry on any other backend error', () => {
     extractErrorData.mockReturnValue({ code: 'INTERNAL_SERVER_ERROR' });
 
