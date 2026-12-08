@@ -190,6 +190,7 @@
     "@types/passport-jwt": "^4.0.1",
     "@types/passport-local": "^1.0.38",
     "@types/pdf-parse": "^1.1.5",
+    "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
     "@types/sanitize-html": "^2.16.0",
     "dependency-cruiser": "^17.3.8",
