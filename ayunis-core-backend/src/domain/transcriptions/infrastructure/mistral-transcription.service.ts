@@ -74,12 +74,7 @@ export class MistralTranscriptionService extends TranscriptionPort {
     );
     const text = response.text.trim();
     const segments = (response.segments ?? []).map((segment) => {
-      if (
-        segment.start === null ||
-        segment.end === null ||
-        segment.start < 0 ||
-        segment.end < segment.start
-      ) {
+      if (segment.start === null || segment.end === null || segment.start < 0) {
         throw new TranscriptionFailedError(
           'The transcription provider returned invalid segment timestamps',
         );
@@ -87,7 +82,9 @@ export class MistralTranscriptionService extends TranscriptionPort {
       return {
         text: segment.text,
         start: segment.start,
-        end: segment.end,
+        // Voxtral occasionally ends a segment before it starts in long
+        // recordings; the text is sound, so only the end is corrected.
+        end: Math.max(segment.end, segment.start),
         ...(segment.speakerId !== null &&
           segment.speakerId !== undefined && { speakerId: segment.speakerId }),
       };
