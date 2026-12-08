@@ -15,6 +15,7 @@ import {
   ToolNameCodec,
 } from '@ayunis/inference';
 
+import { classifyOpenAICompatibleRejection } from './classify-rejection';
 import { convertChunk } from './convert-chunk';
 import {
   convertResponseEvent,
@@ -241,6 +242,7 @@ const createChatStream = async (
       stage: 'stream_establishment',
       signal,
       timeoutSource: 'response_start',
+      classifyRejection: classifyOpenAICompatibleRejection,
     });
   }
 };
@@ -260,6 +262,7 @@ const createResponsesStream = async (
       stage: 'stream_establishment',
       signal,
       timeoutSource: 'response_start',
+      classifyRejection: classifyOpenAICompatibleRejection,
     });
   }
 };
