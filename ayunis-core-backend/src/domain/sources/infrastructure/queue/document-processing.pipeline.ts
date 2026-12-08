@@ -2,6 +2,7 @@ import {
   ProcessingStoppedError,
   type ProcessingContext,
 } from 'src/common/types/processing-context';
+import { toWellFormedText } from 'src/common/util/unicode-sanitizer';
 import { ProcessingCheckpointService } from 'src/domain/sources/application/services/processing-checkpoint.service';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
@@ -230,9 +231,13 @@ export class DocumentProcessingPipeline {
     let text: string;
     let precomputedEmbeddings: PreparedContentEmbeddings | undefined;
     try {
-      text = await (isAudioFile(detectFileType(fileType, fileName))
-        ? this.transcribeRecording(job, document, context)
-        : this.extractDocument(job, document, context));
+      // Table text reaches this point unfiltered, and Postgres rejects a NUL
+      // character in a text column (AYC-1663).
+      text = toWellFormedText(
+        await (isAudioFile(detectFileType(fileType, fileName))
+          ? this.transcribeRecording(job, document, context)
+          : this.extractDocument(job, document, context)),
+      );
     } finally {
       precomputedEmbeddings = await early.finish();
     }

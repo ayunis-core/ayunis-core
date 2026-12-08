@@ -840,4 +840,28 @@ describe('DocumentProcessingConsumer', () => {
       'Permit: Use | Cost: 50',
     );
   });
+
+  it('drops NUL characters from table text, which Postgres cannot store', async () => {
+    sourceRepository.findById.mockResolvedValue(
+      makeSource(SourceStatus.PROCESSING),
+    );
+    sourceRepository.updateStatusConditionally.mockResolvedValue(true);
+    spreadsheetParser.parseCsv.mockResolvedValue({
+      headers: ['Permit', 'Cost'],
+      rows: [['Use\u0000', '50']],
+    });
+
+    await consumer.process(
+      makeJob({
+        data: makeJobData({ fileName: 'fees.csv', fileType: 'text/csv' }),
+      }),
+    );
+
+    expect(splitTextUseCase.execute.mock.calls[0][0].text).toBe(
+      'Permit: Use | Cost: 50',
+    );
+    expect(
+      sourceRepository.saveProcessingTextSourceContent.mock.calls[0][1].text,
+    ).toBe('Permit: Use | Cost: 50');
+  });
 });
