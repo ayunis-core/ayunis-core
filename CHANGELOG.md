@@ -1,5 +1,43 @@
 # Changelog
 
+## [2.94.0](https://github.com/ayunis-core/ayunis-core/compare/v2.93.0...v2.94.0) (2026-12-08)
+
+
+### Features
+
+* **onboarding:** welcome new users and guide them through a first chat that saves their profile (AYC-2366) ([#2759](https://github.com/ayunis-core/ayunis-core/issues/2759)) ([3a258a9](https://github.com/ayunis-core/ayunis-core/commit/3a258a9d38a37b352f3cea55655e9c0a519c132d))
+
+
+### Bug Fixes
+
+* **anonymize:** analyse short texts on their own slot (AYC-1786) ([#2769](https://github.com/ayunis-core/ayunis-core/issues/2769)) ([ab62ae8](https://github.com/ayunis-core/ayunis-core/commit/ab62ae81e7610ebf0ea42c9838d9ab1ddbcd4d88))
+* **api:** stop reporting undecodable client request bodies as incidents (AYC-2245) ([#2669](https://github.com/ayunis-core/ayunis-core/issues/2669)) ([38e1276](https://github.com/ayunis-core/ayunis-core/commit/38e127633301c8a1daeed52047a6a28884a205b0))
+* **artifacts:** upgrade tiptap so enter over a multi-block selection stops throwing (AYC-1619) ([#2774](https://github.com/ayunis-core/ayunis-core/issues/2774)) ([f1c1038](https://github.com/ayunis-core/ayunis-core/commit/f1c1038a21e220656fe6d90053404d20a3bb353e))
+* **errors:** declare pg types for the filter http spec (AYC-2201) ([#2784](https://github.com/ayunis-core/ayunis-core/issues/2784)) ([5d22b00](https://github.com/ayunis-core/ayunis-core/commit/5d22b00ff3b06dc7dfd86bd86799f8ec2efdd58f))
+* **errors:** return 503 for postgres connectivity failures at every http boundary (AYC-2201) ([#2775](https://github.com/ayunis-core/ayunis-core/issues/2775)) ([44e91fa](https://github.com/ayunis-core/ayunis-core/commit/44e91fa3e160af1ebe5f2f1dc6120c45aed3857d))
+* **frontend:** polyfill findLast for the rich text editor (AYC-2314) ([#2721](https://github.com/ayunis-core/ayunis-core/issues/2721)) ([320ee40](https://github.com/ayunis-core/ayunis-core/commit/320ee40c1581b7724f7eeb4d8e8eaa866a3b2166))
+* **inference:** classify a statusless api_error as a provider server fault (AYC-1420) ([#2778](https://github.com/ayunis-core/ayunis-core/issues/2778)) ([9124d04](https://github.com/ayunis-core/ayunis-core/commit/9124d041ed508d0b8c22aef1b5c909247648cf7f))
+* **knowledge-base-sync:** store synced files whose name exceeds a storage key segment (AYC-2264) ([#2766](https://github.com/ayunis-core/ayunis-core/issues/2766)) ([21536b0](https://github.com/ayunis-core/ayunis-core/commit/21536b0f21074c262481e2611630518700255376))
+* **logger:** log errors the agent runtime froze (AYC-2381) ([#2776](https://github.com/ayunis-core/ayunis-core/issues/2776)) ([6d3afba](https://github.com/ayunis-core/ayunis-core/commit/6d3afbad16c6941bf57124d8e6790fe4a4213495))
+* **mcp:** return a typed client error when OAuth metadata is missing (AYC-1965) ([#2772](https://github.com/ayunis-core/ayunis-core/issues/2772)) ([98878a4](https://github.com/ayunis-core/ayunis-core/commit/98878a4ff3d2ec4de23358240d9795b3dcdabc7f))
+* **mcp:** stop reporting failed connection checks during integration setup (AYC-2380) ([#2773](https://github.com/ayunis-core/ayunis-core/issues/2773)) ([cef3161](https://github.com/ayunis-core/ayunis-core/commit/cef31613dd35178f10a2bbd865b109fa09a86653))
+* **mcp:** tell users when an integration's server has no OAuth sign-in (AYC-1965) ([#2783](https://github.com/ayunis-core/ayunis-core/issues/2783)) ([2f7f53e](https://github.com/ayunis-core/ayunis-core/commit/2f7f53ef46c0adf0a6b40fe17afa85071566b510))
+* **mistral:** classify a non-chunk stream event as a provider server fault (AYC-2112) ([#2762](https://github.com/ayunis-core/ayunis-core/issues/2762)) ([bc615fb](https://github.com/ayunis-core/ayunis-core/commit/bc615fb80a92235468f49459cfebd6840a3fd392))
+* **observability:** drop safari extension errors with masked webkit frames (AYC-1788) ([#2777](https://github.com/ayunis-core/ayunis-core/issues/2777)) ([77b3ee9](https://github.com/ayunis-core/ayunis-core/commit/77b3ee9db479336a500c87a39c7c31f1280bbc9f))
+* **observability:** stop reporting bullmq delayed and waiting-children signals as errors (AYC-2310) ([#2767](https://github.com/ayunis-core/ayunis-core/issues/2767)) ([b01a347](https://github.com/ayunis-core/ayunis-core/commit/b01a3471b4fc8f701aa487124ab4e5b9062aa6dd))
+* **observability:** stop reporting expected loader responses from the router error page (AYC-2378) ([#2765](https://github.com/ayunis-core/ayunis-core/issues/2765)) ([0f9242f](https://github.com/ayunis-core/ayunis-core/commit/0f9242fb2993f52734deb3e3dcb7cc98c768f14f))
+* **provider-openai:** classify StackIT input-length rejections as context length exceeded (AYC-2382) ([#2779](https://github.com/ayunis-core/ayunis-core/issues/2779)) ([f85e89f](https://github.com/ayunis-core/ayunis-core/commit/f85e89fed266176e143412c3ade3e2c7cebfcdd5))
+* **retrievers:** read a timed-out ocr batch page by page instead of sending it again (AYC-2063) ([#2781](https://github.com/ayunis-core/ayunis-core/issues/2781)) ([b3809e5](https://github.com/ayunis-core/ayunis-core/commit/b3809e57f10b810c35d021a3cac49e61cd4e51c8))
+* **routines:** show the routine edit widget when the model sends an empty schedule (AYC-2377) ([#2761](https://github.com/ayunis-core/ayunis-core/issues/2761)) ([390dd7b](https://github.com/ayunis-core/ayunis-core/commit/390dd7b61b14a81fbf4d034240914a212d17d6a6))
+* **sources:** drop NUL characters from extracted table text before storing it (AYC-1663) ([#2771](https://github.com/ayunis-core/ayunis-core/issues/2771)) ([efd5e07](https://github.com/ayunis-core/ayunis-core/commit/efd5e07763be06a7c234bfdbd3f5266592111551))
+* **sources:** store the chunks of very large documents in batches (AYC-1964) ([#2770](https://github.com/ayunis-core/ayunis-core/issues/2770)) ([6fab30b](https://github.com/ayunis-core/ayunis-core/commit/6fab30b00413dc51c148d0d6a82cfb3d131f7f5d))
+
+
+### CI/CD
+
+* **dependabot:** run the codeowners cleanup on pull_request (AYC-000) ([#2763](https://github.com/ayunis-core/ayunis-core/issues/2763)) ([c56abc6](https://github.com/ayunis-core/ayunis-core/commit/c56abc66e3773b435f90e39a6cec19e0b2b866a5))
+* **sbom:** publish a repository-wide sbom with every release (AYC-000) ([#2780](https://github.com/ayunis-core/ayunis-core/issues/2780)) ([6339d7a](https://github.com/ayunis-core/ayunis-core/commit/6339d7a9777bf62812e9f1acbcb09f92b4531a74))
+
 ## [2.93.0](https://github.com/ayunis-core/ayunis-core/compare/v2.92.0...v2.93.0) (2026-12-07)
 
 
