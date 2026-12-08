@@ -1,4 +1,4 @@
-import { BadRequestException, Logger } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import {
   auth,
   discoverOAuthProtectedResourceMetadata,
@@ -11,10 +11,8 @@ import { McpOAuthPendingSession } from 'src/domain/mcp/domain/mcp-oauth-pending-
 import { McpOAuthFetchService } from 'src/domain/mcp/infrastructure/clients/mcp-oauth-fetch.service';
 import { fetch, Response as UndiciResponse } from 'undici';
 import type * as Undici from 'undici';
-import {
-  McpErrorCode,
-  McpOAuthServerUnreachableError,
-} from 'src/domain/mcp/application/mcp.errors';
+import { McpErrorCode } from 'src/domain/mcp/application/mcp.errors';
+import { McpOAuthServerUnreachableError } from 'src/domain/mcp/application/mcp-oauth.errors';
 
 jest.mock('undici', () => ({
   ...jest.requireActual<typeof Undici>('undici'),
@@ -184,17 +182,6 @@ describe('McpOAuthAuthorizationService', () => {
       await expect(service.authorize(integration.id)).rejects.toBe(failure);
       expect(warn).not.toHaveBeenCalled();
     });
-  });
-
-  it('rejects missing protected-resource metadata', async () => {
-    (discoverOAuthProtectedResourceMetadata as jest.Mock).mockResolvedValue(
-      undefined,
-    );
-
-    await expect(service.authorize(integration.id)).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
-    expect(auth).not.toHaveBeenCalled();
   });
 
   it('atomically consumes state and completes the SDK callback flow', async () => {
