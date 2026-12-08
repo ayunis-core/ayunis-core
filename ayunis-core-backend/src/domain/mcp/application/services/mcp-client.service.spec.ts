@@ -216,6 +216,50 @@ describe('McpClientService', () => {
     },
   );
 
+  it.each([
+    'listTools',
+    'listResources',
+    'listResourceTemplates',
+    'listPrompts',
+  ] as const)(
+    'does not report a failed %s connection check to AppSignal',
+    async (operation) => {
+      const integration = aCustomMcpIntegration({
+        ...baseIntegrationParams,
+        auth: new NoAuthMcpIntegrationAuth(),
+      });
+      client[operation].mockRejectedValue(
+        Object.assign(new Error('<html>not an MCP server</html>'), {
+          code: 'CLIENT_HTTP_UNEXPECTED_CONTENT',
+        }),
+      );
+
+      await expect(service[operation](integration)).rejects.toMatchObject({
+        code: 'MCP_RUNTIME_CONNECTION_FAILED',
+        reason: 'invalidResponse',
+      });
+      expect(setError).not.toHaveBeenCalled();
+    },
+  );
+
+  it('reports an outage during run-time capability discovery', async () => {
+    const integration = aCustomMcpIntegration({
+      ...baseIntegrationParams,
+      auth: new NoAuthMcpIntegrationAuth(),
+    });
+    client.listTools.mockRejectedValue(
+      Object.assign(new Error('down'), { code: 'MCP_CONNECTION_FAILED' }),
+    );
+    client.listResources.mockResolvedValue([]);
+    client.listResourceTemplates.mockResolvedValue([]);
+    client.listPrompts.mockResolvedValue([]);
+
+    await expect(
+      service.discoverCapabilities(integration, undefined, { timeout: 10_000 }),
+    ).rejects.toBeInstanceOf(McpRuntimeConnectionError);
+    expect(setError).toHaveBeenCalledTimes(1);
+  });
+
   describe('callTool', () => {
     it.each([
       ['MCP_CONNECTION_TIMEOUT', undefined, 504],

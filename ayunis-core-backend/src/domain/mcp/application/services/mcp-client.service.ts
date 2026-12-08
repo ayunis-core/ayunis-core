@@ -330,7 +330,7 @@ export class McpClientService {
     userId?: UUID,
     options?: McpRequestOptions,
   ): Promise<McpTool[]> {
-    return this.request(integration, userId, 'listTools', (config) =>
+    return this.connectionCheck(integration, userId, 'listTools', (config) =>
       this.optionalList(() => this.mcpClient.listTools(config, options)),
     );
   }
@@ -340,8 +340,12 @@ export class McpClientService {
     userId?: UUID,
     options?: McpRequestOptions,
   ): Promise<McpResource[]> {
-    return this.request(integration, userId, 'listResources', (config) =>
-      this.optionalList(() => this.mcpClient.listResources(config, options)),
+    return this.connectionCheck(
+      integration,
+      userId,
+      'listResources',
+      (config) =>
+        this.optionalList(() => this.mcpClient.listResources(config, options)),
     );
   }
 
@@ -350,7 +354,7 @@ export class McpClientService {
     userId?: UUID,
     options?: McpRequestOptions,
   ): Promise<McpResource[]> {
-    return this.request(
+    return this.connectionCheck(
       integration,
       userId,
       'listResourceTemplates',
@@ -366,7 +370,7 @@ export class McpClientService {
     userId?: UUID,
     options?: McpRequestOptions,
   ): Promise<McpPrompt[]> {
-    return this.request(integration, userId, 'listPrompts', (config) =>
+    return this.connectionCheck(integration, userId, 'listPrompts', (config) =>
       this.optionalList(() => this.mcpClient.listPrompts(config, options)),
     );
   }
@@ -399,7 +403,7 @@ export class McpClientService {
       userId,
       'callTool',
       (config) => this.mcpClient.callTool(config, call),
-      call.signal,
+      { signal: call.signal },
     );
   }
 
@@ -415,7 +419,7 @@ export class McpClientService {
       userId,
       'readResource',
       (config) => this.mcpClient.readResource(config, uri, parameters),
-      signal,
+      { signal },
     );
   }
 
@@ -430,12 +434,27 @@ export class McpClientService {
     );
   }
 
+  /**
+   * Only explicit connection checks (integration create and validate) list one
+   * capability kind. Their failure is the admin's answer: logged, not reported.
+   */
+  private connectionCheck<T>(
+    integration: McpIntegration,
+    userId: UUID | undefined,
+    operation: string,
+    send: (config: McpConnectionConfig) => Promise<T>,
+  ): Promise<T> {
+    return this.request(integration, userId, operation, send, {
+      report: false,
+    });
+  }
+
   private async request<T>(
     integration: McpIntegration,
     userId: UUID | undefined,
     operation: string,
     send: (config: McpConnectionConfig) => Promise<T>,
-    signal?: AbortSignal,
+    { signal, report = true }: { signal?: AbortSignal; report?: boolean } = {},
   ): Promise<T> {
     signal?.throwIfAborted();
     const config = await this.buildConnectionConfig(integration, userId);
@@ -444,7 +463,16 @@ export class McpClientService {
         return await send(config);
       } catch (error) {
         signal?.throwIfAborted();
-        return this.handleOperationError(error, integration, operation, userId);
+        return handleMcpOperationError({
+          error,
+          integration,
+          operation,
+          userId,
+          oauthTokens: this.oauthTokens,
+          capabilityCache: this.capabilityCache,
+          logger: this.logger,
+          report,
+        });
       }
     };
     return this.health
@@ -468,22 +496,5 @@ export class McpClientService {
       'code' in error &&
       (error as { code?: number }).code === -32601,
     );
-  }
-
-  private async handleOperationError(
-    error: unknown,
-    integration: McpIntegration,
-    operation: string,
-    userId?: UUID,
-  ): Promise<never> {
-    return handleMcpOperationError({
-      error,
-      integration,
-      operation,
-      userId,
-      oauthTokens: this.oauthTokens,
-      capabilityCache: this.capabilityCache,
-      logger: this.logger,
-    });
   }
 }
