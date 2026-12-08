@@ -1,5 +1,6 @@
 import { validateToolParams } from 'src/common/validators/tool-params.validator';
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
+import { CONFIRMED_IN_CARD } from 'src/domain/tools/domain/tools/confirmed-in-card';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import {
@@ -44,7 +45,8 @@ export class CreateRoutineTool extends Tool {
     super({
       name: ToolType.CREATE_ROUTINE,
       description:
-        "Display a routine creation widget. A routine is a task that runs unattended on a schedule (daily, on chosen weekdays, or monthly, at a fixed time) and reports anything relevant to the user's inbox. Use this when the user asks you to create a routine, or wants a task done for them regularly. Propose a name, the task, the schedule and the internet access the routine needs, based on what the user described. The user reviews and confirms the creation.",
+        "Display a routine creation widget. A routine is a task that runs unattended on a schedule (daily, on chosen weekdays, or monthly, at a fixed time) and reports anything relevant to the user's inbox. Use this when the user asks you to create a routine, or wants a task done for them regularly. Propose a name, the task, the schedule and the internet access the routine needs, based on what the user described. The user reviews and confirms the creation." +
+        ` ${CONFIRMED_IN_CARD}`,
       parameters: createRoutineToolParameters,
       type: ToolType.CREATE_ROUTINE,
     });

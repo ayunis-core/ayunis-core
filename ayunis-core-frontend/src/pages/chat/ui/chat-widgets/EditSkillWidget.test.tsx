@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import EditSkillWidget from '@/pages/chat/ui/chat-widgets/EditSkillWidget';
 
+// Rendered inside a conversation that can take the card's result.
+vi.mock('@ayunis/chat/tool-cards', () => ({
+  useToolCallResult: () => ({ canSubmit: true, submit: vi.fn() }),
+}));
+
 const { findSkill, updateSkill, threadWorkspace, detailQueryState } =
   vi.hoisted(() => ({
     findSkill: vi.fn(),

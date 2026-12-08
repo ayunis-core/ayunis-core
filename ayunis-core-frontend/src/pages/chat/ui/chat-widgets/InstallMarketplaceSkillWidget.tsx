@@ -19,6 +19,7 @@ import { useInstallMarketplaceSkillFromChat } from '@/pages/chat/api/useInstallM
 import { useInstalledMarketplaceSkill } from '@/pages/chat/api/useInstalledMarketplaceSkill';
 import { useMarketplaceSkillEntry } from '@/pages/chat/api/useMarketplaceSkillEntry';
 import type { MarketplaceSkillResponseDto } from '@ayunis/api-client';
+import { useCardOutcome } from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 
 // Model-supplied name and reason are never rendered: only the fetched
 // catalogue entry is, so a mismatched identifier cannot be approved under a
@@ -27,12 +28,16 @@ export default function InstallMarketplaceSkillWidget({
   content,
   isStreaming = false,
   threadId,
+  result,
 }: Readonly<{
   content: ToolUseMessageContent;
   isStreaming?: boolean;
   threadId?: string;
+  /** The call's result; none while it waits for the user to confirm. */
+  result?: string;
 }>) {
   const { t } = useTranslation('chat');
+  const outcome = useCardOutcome(content, result);
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- content.params may be undefined during streaming even if typed as required
   const params = (content.params || {}) as { identifier?: string };
   const identifier = params.identifier ?? '';
@@ -81,6 +86,8 @@ export default function InstallMarketplaceSkillWidget({
               skill={skill}
               installedSkillId={installedSkillId}
               threadId={threadId}
+              canConfirm={outcome.canConfirm}
+              onInstalled={() => outcome.report('installed', skill.name)}
             />
           )}
         </ItemActions>
@@ -93,16 +100,23 @@ function InstallActions({
   skill,
   installedSkillId,
   threadId,
+  canConfirm,
+  onInstalled,
 }: Readonly<{
   skill: MarketplaceSkillResponseDto;
   installedSkillId: string | null;
   threadId?: string;
+  canConfirm: boolean;
+  onInstalled: () => void;
 }>) {
   const { t } = useTranslation('chat');
   const [installed, setInstalled] = useState(false);
   const mutation = useInstallMarketplaceSkillFromChat({
     threadId,
-    onInstalled: () => setInstalled(true),
+    onInstalled: () => {
+      setInstalled(true);
+      onInstalled();
+    },
   });
 
   if (installedSkillId) {
@@ -137,7 +151,7 @@ function InstallActions({
         <Button
           size="sm"
           onClick={() => mutation.mutate({ identifier: skill.identifier })}
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || !canConfirm}
           data-testid="marketplace-install-button"
         >
           {mutation.isPending

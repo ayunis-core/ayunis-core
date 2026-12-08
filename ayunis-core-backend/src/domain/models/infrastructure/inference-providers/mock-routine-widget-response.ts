@@ -8,12 +8,15 @@ const EDIT_ROUTINE_PROMPT = 'E2E edit routine: ';
  * Proposes a routine named after the create trigger, or an edit of the
  * routine whose ID follows the edit trigger, when the run offers the widget.
  * Without the widget the default reply follows, so a test can tell a user
- * who may not manage routines apart.
+ * who may not manage routines apart. Once the user confirmed the widget, its
+ * result continues the run, which the default reply answers like a model
+ * would, instead of proposing the routine again.
  */
 export function mockRoutineWidgetResponse(
   request: ProviderRequest,
   userText: string,
 ): AsyncIterable<ProviderChunk> | null {
+  if (request.messages.at(-1)?.role === 'tool_result') return null;
   const offered = new Set(request.tools.map((tool) => tool.name));
   if (userText.startsWith(CREATE_ROUTINE_PROMPT)) {
     if (!offered.has('create_routine')) return null;

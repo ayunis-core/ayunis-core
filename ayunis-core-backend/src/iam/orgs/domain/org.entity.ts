@@ -8,6 +8,8 @@ export class Org {
   public archived: boolean;
   public hideIndividualUsage: boolean;
   public sessionVersion: number;
+  /** When an admin finished the org setup in the welcome; null while it is due. */
+  public setupCompletedAt: Date | null;
   public users: User[];
   public createdAt: Date;
   public updatedAt: Date;
@@ -18,6 +20,7 @@ export class Org {
     archived?: boolean;
     hideIndividualUsage?: boolean;
     sessionVersion?: number;
+    setupCompletedAt?: Date | null;
     users?: User[];
     createdAt?: Date;
     updatedAt?: Date;
@@ -27,6 +30,7 @@ export class Org {
     this.archived = params.archived ?? false;
     this.hideIndividualUsage = params.hideIndividualUsage ?? false;
     this.sessionVersion = params.sessionVersion ?? 0;
+    this.setupCompletedAt = params.setupCompletedAt ?? null;
     this.users = params.users ?? [];
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();

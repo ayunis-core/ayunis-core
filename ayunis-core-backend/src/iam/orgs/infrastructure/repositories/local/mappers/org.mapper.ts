@@ -10,6 +10,7 @@ export class OrgMapper {
       archived: entity.archived,
       hideIndividualUsage: entity.hideIndividualUsage,
       sessionVersion: entity.sessionVersion,
+      setupCompletedAt: entity.setupCompletedAt,
       users: Array.isArray(entity.users)
         ? entity.users.map((user) => UserMapper.toDomain(user))
         : [],
@@ -25,6 +26,7 @@ export class OrgMapper {
     entity.archived = domain.archived;
     entity.hideIndividualUsage = domain.hideIndividualUsage;
     entity.sessionVersion = domain.sessionVersion;
+    entity.setupCompletedAt = domain.setupCompletedAt;
     entity.users = domain.users.map((user) => UserMapper.toEntity(user));
     entity.createdAt = domain.createdAt;
     entity.updatedAt = domain.updatedAt;

@@ -228,6 +228,7 @@ function ConversationView<Context, Outcome>(
           isStreaming={run.isStreaming}
           canDecide={!run.isStreaming && !run.isCheckingForRun}
           decide={run.sendToolCallDecisions}
+          submitToolResult={run.submitToolResult}
           timeline={view.timeline}
           pendingSubmission={submission.pendingSubmission}
           processing={activity.unit}

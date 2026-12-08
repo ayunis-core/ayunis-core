@@ -31,6 +31,12 @@ import { useChatThreadState } from '#/shared/lib/use-chat-thread-state.ts';
 import { useClientToolLifecycle } from '#/shared/lib/use-client-tool-lifecycle.ts';
 import { useThreadRunReattach } from '#/shared/lib/use-thread-run-reattach.ts';
 import { removePendingToolCalls } from '#/screens/conversation/lib/remove-pending-tool-calls.ts';
+import {
+  ASK_USER_TOOL_NAME,
+  isPlainReply,
+  openAskUserCallId,
+} from '#/features/ask-user/index.ts';
+import type { ToolCallRef } from '#/shared/model/tool-call-result.ts';
 
 const NO_ACTIVE_RUN = { dataUpdatedAt: 0, isFetching: false };
 type RunEnded = ReturnType<typeof useClientToolLifecycle>['runEnded'];
@@ -119,7 +125,7 @@ function observeConversationRun<Context, Outcome>(
       observer?.onEvent?.(event);
       if (event.type === 'message') {
         if (clientTools) messages.set(event.message.id, event.message);
-        if (event.message.role === 'user') receivedUserMessage = true;
+        if (acceptsSend(request, event.message)) receivedUserMessage = true;
       }
     },
     onMessageReceived() {
@@ -144,6 +150,14 @@ function observeConversationRun<Context, Outcome>(
       await observer?.onComplete?.(outcome, session);
     },
   };
+}
+
+/** An answer posted as a tool result is in once its tool message is stored. */
+function acceptsSend(
+  request: RunExecutionRequest,
+  message: ClientToolMessage,
+): boolean {
+  return message.role === (request.toolResult ? 'tool' : 'user');
 }
 
 function acceptOnce(callback?: () => void) {
@@ -269,8 +283,7 @@ interface ConversationControlsOptions {
 }
 
 function useConversationControls(options: ConversationControlsOptions) {
-  const { lifecycle, thread, state, run, tools, status, onAccepted, adapters } =
-    options;
+  const { lifecycle, thread, state, run, tools, adapters } = options;
   useSelectedThread(
     lifecycle,
     thread,
@@ -297,18 +310,50 @@ function useConversationControls(options: ConversationControlsOptions) {
       adapters?.onStartedRun,
     ],
   );
-  function send(input: SendMessageInput, accepted: () => void) {
-    if (status.isCheckingForRun || lifecycle.isThreadRunActive(thread.id))
-      return Promise.resolve();
-    onAccepted.current = accepted;
-    tools.beginRun();
-    return run.sendTextMessage(input);
-  }
   function stop() {
     run.abort();
     state.setMessages(removePendingToolCalls);
   }
-  return { send, stop, resumeStartedRun };
+  return { ...conversationSends(options), stop, resumeStartedRun };
+}
+
+function conversationSends({
+  lifecycle,
+  thread,
+  state,
+  run,
+  tools,
+  status,
+  onAccepted,
+}: ConversationControlsOptions) {
+  const isBusy = () =>
+    status.isCheckingForRun || lifecycle.isThreadRunActive(thread.id);
+  function submitToolResult(
+    call: ToolCallRef,
+    result: string,
+    accepted?: () => void,
+  ) {
+    if (isBusy()) return Promise.resolve();
+    onAccepted.current = accepted;
+    tools.beginRun();
+    return run.sendToolResult({ toolId: call.id, toolName: call.name, result });
+  }
+  function send(input: SendMessageInput, accepted: () => void) {
+    if (isBusy()) return Promise.resolve();
+    // While a question card waits, a message written in the chat answers it.
+    const question = openAskUserCallId(state.messages);
+    if (question && isPlainReply(input)) {
+      return submitToolResult(
+        { id: question, name: ASK_USER_TOOL_NAME },
+        JSON.stringify({ reply: input.text }),
+        accepted,
+      );
+    }
+    onAccepted.current = accepted;
+    tools.beginRun();
+    return run.sendTextMessage(input);
+  }
+  return { send, submitToolResult };
 }
 
 function useConversationRunStatus(

@@ -37,6 +37,8 @@ export abstract class OrgsRepository {
     id: UUID,
     hideIndividualUsage: boolean,
   ): Promise<Org>;
+  /** Marks the setup completed unless it already is; false when it was. */
+  abstract markSetupCompleted(id: UUID): Promise<boolean>;
   abstract updateArchived(id: UUID, archived: boolean): Promise<Org>;
   abstract lockForLifecycleMutation(id: UUID): Promise<void>;
   abstract delete(id: UUID, confirmationName?: string): Promise<void>;

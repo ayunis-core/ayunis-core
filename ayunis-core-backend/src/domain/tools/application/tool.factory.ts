@@ -69,6 +69,8 @@ import {
   SendNotificationTool,
 } from 'src/domain/tools/domain/tools/send-notification-tool.entity';
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
+import { AskUserTool } from 'src/domain/tools/domain/tools/ask-user-tool.entity';
+import { SetUserInstructionsTool } from 'src/domain/tools/domain/tools/set-user-instructions-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
 import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-draft-email-tool.entity';
 import { OutlookMoveEmailToComposerTool } from 'src/domain/tools/domain/tools/outlook/outlook-move-email-to-composer-tool.entity';
@@ -101,6 +103,8 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
   [ToolType.INSTALL_MARKETPLACE_SKILL]: () => new InstallMarketplaceSkillTool(),
   [ToolType.GET_MEMORY]: () => new GetMemoryTool(),
   [ToolType.SET_MEMORY]: () => new SetMemoryTool(),
+  [ToolType.ASK_USER]: () => new AskUserTool(),
+  [ToolType.SET_USER_INSTRUCTIONS]: () => new SetUserInstructionsTool(),
   [ToolType.FINISH_ROUTINE]: () => new FinishRoutineTool(),
   [ToolType.CREATE_ROUTINE]: () => new CreateRoutineTool(),
   [ToolType.OUTLOOK_READ_EMAIL]: () => new OutlookReadEmailTool(),

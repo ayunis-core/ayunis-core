@@ -23,6 +23,8 @@ describe(useOnboardingStage.name, () => {
     client.setQueryData(onboardingStageQueryOptions().queryKey, {
       stage: 'profile',
       modelId: 'memory-model',
+      orgName: null,
+      orgSetup: false,
     });
     request.mockRejectedValue(new Error('offline'));
     await client

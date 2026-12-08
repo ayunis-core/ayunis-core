@@ -158,6 +158,7 @@ export const OrgErrorCode = {
   ORG_DELETION_FAILED: 'ORG_DELETION_FAILED',
   ORG_RETRIEVAL_FAILED: 'ORG_RETRIEVAL_FAILED',
   ORG_UNAUTHORIZED: 'ORG_UNAUTHORIZED',
+  ORG_SETUP_ALREADY_COMPLETED: 'ORG_SETUP_ALREADY_COMPLETED',
   ORG_UNEXPECTED_ERROR: 'ORG_UNEXPECTED_ERROR',
 } as const;
 
@@ -2527,6 +2528,7 @@ export type OnboardingStage = typeof OnboardingStage[keyof typeof OnboardingStag
 
 
 export const OnboardingStage = {
+  welcome: 'welcome',
   profile: 'profile',
   first_skill: 'first_skill',
 } as const;
@@ -7684,13 +7686,20 @@ export interface OnboardingResponseDto {
 }
 
 export interface OnboardingStageResponseDto {
-  /** The onboarding hint to show the user, or null when none applies (including while memory is disabled) */
+  /** The onboarding to show the user, or null when none applies (including while memory is disabled) */
   stage: OnboardingStage | null;
   /**
-     * The permitted model a profile chat should use; null for every other stage
+     * The permitted model a welcome or profile chat should use; null for every other stage
      * @nullable
      */
   modelId: string | null;
+  /**
+     * The name of the user's organization for the welcome; null for every other stage
+     * @nullable
+     */
+  orgName: string | null;
+  /** Whether the welcome starts with the organization's setup (models, memory): the user is an admin and no admin has finished it yet. Always false outside the welcome stage */
+  orgSetup: boolean;
 }
 
 export interface UpdateOnboardingDto {
@@ -8155,6 +8164,11 @@ export interface RenameRecordingSpeakerDto {
      * @nullable
      */
   name: string | null;
+}
+
+export interface CompleteOrgSetupDto {
+  /** The admin's memory answer, applied as memory and past-chat access to every language model of the organization */
+  memoryEnabled: boolean;
 }
 
 export type SuperAdminOrgsControllerGetAllOrgsParams = {

@@ -147,7 +147,8 @@
         "code_execution": "Berechnung ausgeführt",
         "http": "HTTP-Anfrage ausgeführt",
         "use_tool": "{{tool}} verwendet",
-        "create_file": "Datei erstellt"
+        "create_file": "Datei erstellt",
+        "ask_user": "Rückfrage gestellt"
       }
     },
     "routine": {
@@ -428,6 +429,15 @@
       "confirmed": "Bestätigt",
       "rejected": "Abgelehnt"
     },
+    "askUser": {
+      "multiSelectHint": "Mehrfachauswahl möglich",
+      "ownAnswer": "Eigene Antwort …",
+      "submit": "Antworten",
+      "repliedInChat": "Im Chat beantwortet: {{reply}}",
+      "back": "Zurück",
+      "next": "Weiter",
+      "progress": "Frage {{current}} von {{count}}"
+    },
     "integrationUnavailable": "{{name}} ist nicht verfügbar. Prüfen Sie die Verbindungseinstellungen oder wenden Sie sich an Ihre Administration. Ihr Chat kann mit den anderen verfügbaren Integrationen fortgesetzt werden.",
     "conversation": {
       "loading": "Wird geladen …",
@@ -445,6 +455,11 @@
     "privacyHint": "Nur Sie sehen Ihre Chats.",
     "adventCalendarCard": "Türchen {{day}} ist offen",
     "onboardingHint": {
+      "welcome": {
+        "title": "Lernen wir uns kennen",
+        "description": "Erzählen Sie mir kurz von Ihrer Arbeit. Ich merke es mir für passendere Antworten.",
+        "message": "Lerne mich kennen"
+      },
       "profile": {
         "title": "Darf ich Sie kennenlernen?",
         "description": "Erzählen Sie mir kurz von Ihrer Arbeit. Ich merke es mir für passendere Antworten.",
@@ -454,6 +469,54 @@
         "title": "Erstellen Sie Ihre erste Fähigkeit",
         "description": "Machen wir aus einer wiederkehrenden Aufgabe eine Fähigkeit für jeden Chat.",
         "message": "Hilf mir, meine erste Fähigkeit zu erstellen"
+      }
+    },
+    "onboardingWelcome": {
+      "greeting": "Willkommen, {{name}}",
+      "start": "Los geht's",
+      "skip": "Später",
+      "video": {
+        "title": "Ayunis Core in 75 Sekunden",
+        "description": "Sehen Sie, wie Ayunis Core Ihnen beim Schreiben, mit Ihrem internen Wissen und bei der Recherche hilft.",
+        "start": "Zum ersten Chat"
+      },
+      "chapter": {
+        "lead": "Lernen wir uns",
+        "highlight": "kennen."
+      },
+      "setup": {
+        "models": {
+          "title": "Welche Modelle sollen verfügbar sein?",
+          "description": "Ihre Mitarbeitenden wählen im Chat aus diesen Modellen. Sie können das jederzeit in den Einstellungen ändern.",
+          "default": "Standard",
+          "loading": "Modelle werden geladen …",
+          "save_one": "{{count}} Modell freischalten",
+          "save_other": "{{count}} Modelle freischalten"
+        },
+        "memory": {
+          "title": "Soll sich Ayunis Core erinnern?",
+          "description": "Mit der Erinnerung lernt Ayunis Core Ihre Mitarbeitenden kennen und muss nicht bei jedem Chat von vorn anfangen.",
+          "role": {
+            "title": "Kennt Funktion und Aufgaben",
+            "description": "Antworten passen zur Arbeit der Person, ohne dass sie sich jedes Mal neu erklärt."
+          },
+          "history": {
+            "title": "Knüpft an frühere Chats an",
+            "description": "Ayunis Core kann in früheren Chats nachsehen und dort weitermachen."
+          },
+          "control": {
+            "title": "Bleibt in der Hand der Mitarbeitenden",
+            "description": "Jede Person sieht und löscht ihre Erinnerung in den Einstellungen."
+          },
+          "hint": "Gilt für alle Modelle Ihrer Organisation und lässt sich jederzeit in den Einstellungen ändern.",
+          "accept": "Erinnerung aktivieren",
+          "decline": "Ohne Erinnerung"
+        },
+        "errors": {
+          "models": "Die Modelle konnten nicht gespeichert werden.",
+          "defaultModel": "Das Standardmodell kann nicht abgeschaltet werden.",
+          "memory": "Die Einstellung konnte nicht gespeichert werden."
+        }
       }
     },
     "unreadNotifications": {

@@ -16,6 +16,9 @@ import {
   ApiUnauthorizedResponse,
   ApiInternalServerErrorResponse,
   ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
 } from '@nestjs/swagger';
 import { UUID } from 'crypto';
 import {
@@ -33,6 +36,12 @@ import { MarkWelcomeVideoSeenUseCase } from 'src/iam/onboarding/application/use-
 import { MarkWelcomeVideoSeenCommand } from 'src/iam/onboarding/application/use-cases/mark-welcome-video-seen/mark-welcome-video-seen.command';
 import { GetOnboardingStageUseCase } from 'src/iam/onboarding/application/use-cases/get-onboarding-stage/get-onboarding-stage.use-case';
 import { OnboardingStageResponseDto } from './dtos/onboarding-stage-response.dto';
+import { CompleteOrgSetupDto } from './dtos/complete-org-setup.dto';
+import { CompleteOrgSetupUseCase } from 'src/iam/onboarding/application/use-cases/complete-org-setup/complete-org-setup.use-case';
+import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
+import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { RequireFeature } from 'src/common/guards/feature.guard';
+import { FeatureFlag } from 'src/config/features.config';
 
 @ApiTags('Onboarding')
 @Controller('onboarding')
@@ -45,6 +54,7 @@ export class OnboardingController {
     private readonly markWelcomeVideoSeenUseCase: MarkWelcomeVideoSeenUseCase,
     private readonly onboardingResponseDtoMapper: OnboardingResponseDtoMapper,
     private readonly getOnboardingStageUseCase: GetOnboardingStageUseCase,
+    private readonly completeOrgSetupUseCase: CompleteOrgSetupUseCase,
   ) {}
 
   @Get()
@@ -80,7 +90,7 @@ export class OnboardingController {
   @ApiOperation({
     summary: 'Get the onboarding stage',
     description:
-      "Which onboarding hint to show the current user, if any, and the model a profile chat should use. Worked out from the user's memory, personal skills and models on every request; answers with no stage while memory is disabled.",
+      "Which onboarding to show the current user, if any, and the model a welcome or profile chat should use. Worked out from the user's memory, chats, personal skills and models on every request; answers with no stage while memory is disabled.",
   })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -94,8 +104,35 @@ export class OnboardingController {
   })
   async getOnboardingStage(): Promise<OnboardingStageResponseDto> {
     this.logger.log('getOnboardingStage');
-    const { stage, modelId } = await this.getOnboardingStageUseCase.execute();
-    return { stage, modelId };
+    const { stage, modelId, orgName, orgSetup } =
+      await this.getOnboardingStageUseCase.execute();
+    return { stage, modelId, orgName, orgSetup };
+  }
+
+  @Post('org-setup')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.ADMIN)
+  @RequireFeature(FeatureFlag.Memory)
+  @ApiOperation({
+    summary: "Complete the organization's setup",
+    description:
+      "Finishes the org setup of an admin's welcome: marks the organization as set up and applies the memory answer to every language model of the organization. Only the first admin to finish completes it.",
+  })
+  @ApiBody({ type: CompleteOrgSetupDto })
+  @ApiResponse({
+    status: HttpStatus.NO_CONTENT,
+    description: 'Organization setup completed',
+  })
+  @ApiBadRequestResponse({ description: 'Invalid payload' })
+  @ApiUnauthorizedResponse({ description: 'User not authenticated' })
+  @ApiForbiddenResponse({ description: 'User is not an admin' })
+  @ApiNotFoundResponse({ description: 'Memory is disabled' })
+  @ApiConflictResponse({
+    description: "The organization's setup is already completed",
+  })
+  async completeOrgSetup(@Body() dto: CompleteOrgSetupDto): Promise<void> {
+    this.logger.log({ memoryEnabled: dto.memoryEnabled }, 'completeOrgSetup');
+    await this.completeOrgSetupUseCase.execute(dto.memoryEnabled);
   }
 
   @Post('welcome-video-seen')

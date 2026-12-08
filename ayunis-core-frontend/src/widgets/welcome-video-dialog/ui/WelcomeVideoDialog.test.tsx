@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { OnboardingStage } from '@ayunis/api-client/schemas';
+import { onboardingStageQueryOptions } from '@/features/onboarding-stage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import WelcomeVideoDialog from './WelcomeVideoDialog';
 
@@ -18,7 +21,7 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn(),
 }));
 
-vi.mock('../api/useWelcomeVideo', () => ({
+vi.mock('@/widgets/welcome-video-dialog/api/useWelcomeVideo', () => ({
   useWelcomeVideo: useWelcomeVideoMock,
 }));
 
@@ -47,6 +50,23 @@ vi.mock('@ayunis/ui/components/dialog', () => ({
   DialogTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
 }));
 
+function renderDialog(stage: OnboardingStage | null = null) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity } },
+  });
+  client.setQueryData(onboardingStageQueryOptions().queryKey, {
+    stage,
+    modelId: null,
+    orgName: null,
+    orgSetup: false,
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <WelcomeVideoDialog />
+    </QueryClientProvider>,
+  );
+}
+
 describe('WelcomeVideoDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -60,7 +80,7 @@ describe('WelcomeVideoDialog', () => {
   });
 
   it('plays the self-hosted welcome video without loading Loom', () => {
-    const { container } = render(<WelcomeVideoDialog />);
+    const { container } = renderDialog();
 
     const video = screen.getByLabelText('title');
     expect(video.tagName).toBe('VIDEO');
@@ -76,7 +96,7 @@ describe('WelcomeVideoDialog', () => {
 
   it('stays open when marking the video as seen fails', async () => {
     markSeen.mockRejectedValue(new Error('offline'));
-    render(<WelcomeVideoDialog />);
+    renderDialog();
 
     fireEvent.click(screen.getByRole('button', { name: 'dismiss' }));
 
@@ -84,8 +104,14 @@ describe('WelcomeVideoDialog', () => {
     expect(screen.getByLabelText('title')).not.toBeNull();
   });
 
+  it('stays closed while the welcome is due, since a new user watches the video there', () => {
+    renderDialog('welcome');
+
+    expect(screen.queryByLabelText('title')).toBeNull();
+  });
+
   it('keeps actions reachable in short viewports', () => {
-    const { container } = render(<WelcomeVideoDialog />);
+    const { container } = renderDialog();
     const scrollContainer = container.querySelector(
       '[data-slot="welcome-video-dialog-body"]',
     );
@@ -101,7 +127,7 @@ describe('WelcomeVideoDialog', () => {
       isSaving: true,
       markSeen,
     });
-    render(<WelcomeVideoDialog />);
+    renderDialog();
 
     expect(
       screen.getByRole('button', { name: 'dismiss' }).hasAttribute('disabled'),

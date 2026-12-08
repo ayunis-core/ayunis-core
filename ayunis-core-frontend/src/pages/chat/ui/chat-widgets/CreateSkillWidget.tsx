@@ -9,15 +9,22 @@ import { Switch } from '@ayunis/ui/components/switch';
 import { cn } from '@ayunis/ui/lib/cn';
 import { useThreadWorkspaceId } from '@/pages/chat/api/useThreadWorkspaceId';
 import { useCreateSkillFromChat } from '@/pages/chat/api/useCreateSkillFromChat';
+import {
+  reportedOutcome,
+  useCardOutcome,
+} from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 
 export default function CreateSkillWidget({
   content,
   isStreaming = false,
   threadId,
+  result,
 }: Readonly<{
   content: ToolUseMessageContent;
   isStreaming?: boolean;
   threadId?: string;
+  /** The call's result; none while it waits for the user to confirm. */
+  result?: string;
 }>) {
   const { t } = useTranslation('chat');
   const workspaceId = useThreadWorkspaceId(threadId);
@@ -38,11 +45,17 @@ export default function CreateSkillWidget({
     params.instructions ?? '',
   );
   const [isActive, setIsActive] = useState<boolean>(params.is_active !== false);
-  const [created, setCreated] = useState(false);
+  const [created, setCreated] = useState(
+    () => reportedOutcome(result) === 'created',
+  );
+  const outcome = useCardOutcome(content, result);
   const mutation = useCreateSkillFromChat({
     threadId,
     workspaceId,
-    onCreated: () => setCreated(true),
+    onCreated: () => {
+      setCreated(true);
+      outcome.report('created', name);
+    },
   });
 
   // Update state when params change (for streaming updates)
@@ -141,7 +154,9 @@ export default function CreateSkillWidget({
           onClick={() =>
             mutation.mutate({ name, shortDescription, instructions, isActive })
           }
-          disabled={!isValid || mutation.isPending || created}
+          disabled={
+            !isValid || mutation.isPending || created || !outcome.canConfirm
+          }
           className={cn(isStreaming && 'animate-pulse')}
         >
           {created

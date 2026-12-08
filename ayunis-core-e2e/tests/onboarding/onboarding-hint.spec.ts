@@ -6,6 +6,7 @@ import type {
 import { generatedApi } from '../../src/clients/api/generated-api';
 import {
   REMEMBER_PROMPT,
+  createChat,
   defaultModel,
   readPersonalMemory,
 } from '../../src/clients/api/memory.client';
@@ -29,8 +30,7 @@ function firstText({ messages }: GetThreadResponseDto): string | undefined {
 /** Opens the new-chat page from the sidebar once its stage has loaded. */
 async function openNewChat(page: Page): Promise<void> {
   const stageLoaded = page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === '/api/onboarding/stage',
+    (response) => new URL(response.url()).pathname === '/api/onboarding/stage',
   );
   await page.getByTestId('sidebar-navigation-new-chat').click();
   await stageLoaded;
@@ -56,6 +56,8 @@ test('the new-chat hint walks a new user from a profile chat to their first skil
     api,
     mail,
     `onboarding-hint-${Date.now()}`,
+    undefined,
+    { onboarded: false },
   );
   const context = await browser.newContext({
     storageState: await memberApi.storageState(),
@@ -64,14 +66,20 @@ test('the new-chat hint walks a new user from a profile chat to their first skil
   const hint = page.getByTestId('new-chat-onboarding-hint');
   try {
     await setMemoryAccess(api, model.id, true);
+    // A user who has chatted before gets the hint instead of the welcome.
+    await createChat(memberApi, model.id);
     expect(await getOnboardingStage(memberApi)).toEqual({
       stage: 'profile',
       modelId: model.id,
+      orgName: null,
+      orgSetup: false,
     });
 
     await page.goto('/chat');
     await expect(hint).toHaveAttribute('data-stage', 'profile');
     await hint.click();
+    // The profile chat opens with the "get to know each other" transition.
+    await page.getByTestId('onboarding-curtain-chapter').click();
     const profileThreadId = await openedThreadId(page);
     await expect(page.getByTestId('user-message')).toHaveCount(1);
     const profileThread = await getThread(memberApi, profileThreadId);

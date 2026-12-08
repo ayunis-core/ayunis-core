@@ -49,7 +49,8 @@
         "code_execution": "Berechnung ausgeführt",
         "http": "HTTP-Anfrage ausgeführt",
         "use_tool": "{{tool}} verwendet",
-        "create_file": "Datei erstellt"
+        "create_file": "Datei erstellt",
+        "ask_user": "Rückfrage gestellt"
       }
     },
     "routine": {
@@ -62,6 +63,15 @@
       "alwaysAllow": "Immer erlauben",
       "confirmed": "Bestätigt",
       "rejected": "Abgelehnt"
+    },
+    "askUser": {
+      "multiSelectHint": "Mehrfachauswahl möglich",
+      "ownAnswer": "Eigene Antwort …",
+      "submit": "Antworten",
+      "repliedInChat": "Im Chat beantwortet: {{reply}}",
+      "back": "Zurück",
+      "next": "Weiter",
+      "progress": "Frage {{current}} von {{count}}"
     },
     "speaker": {
       "unnamed": "Sprecher {{number}}",

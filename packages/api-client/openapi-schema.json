@@ -15675,7 +15675,7 @@
     },
     "/onboarding/stage": {
       "get": {
-        "description": "Which onboarding hint to show the current user, if any, and the model a profile chat should use. Worked out from the user's memory, personal skills and models on every request; answers with no stage while memory is disabled.",
+        "description": "Which onboarding to show the current user, if any, and the model a welcome or profile chat should use. Worked out from the user's memory, chats, personal skills and models on every request; answers with no stage while memory is disabled.",
         "operationId": "OnboardingController_getOnboardingStage",
         "parameters": [],
         "responses": {
@@ -17186,6 +17186,45 @@
         "summary": "Name a speaker of a recording's transcript, or clear its name",
         "tags": ["recordings"]
       }
+    },
+    "/onboarding/org-setup": {
+      "post": {
+        "description": "Finishes the org setup of an admin's welcome: marks the organization as set up and applies the memory answer to every language model of the organization. Only the first admin to finish completes it.",
+        "operationId": "OnboardingController_completeOrgSetup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteOrgSetupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Organization setup completed"
+          },
+          "400": {
+            "description": "Invalid payload"
+          },
+          "401": {
+            "description": "User not authenticated"
+          },
+          "403": {
+            "description": "User is not an admin"
+          },
+          "404": {
+            "description": "Memory is disabled"
+          },
+          "409": {
+            "description": "The organization's setup is already completed"
+          }
+        },
+        "summary": "Complete the organization's setup",
+        "tags": ["Onboarding"]
+      }
     }
   },
   "info": {
@@ -17506,6 +17545,7 @@
           "ORG_DELETION_FAILED",
           "ORG_RETRIEVAL_FAILED",
           "ORG_UNAUTHORIZED",
+          "ORG_SETUP_ALREADY_COMPLETED",
           "ORG_UNEXPECTED_ERROR"
         ]
       },
@@ -21056,7 +21096,7 @@
       },
       "OnboardingStage": {
         "type": "string",
-        "enum": ["profile", "first_skill"],
+        "enum": ["welcome", "profile", "first_skill"],
         "description": "The onboarding stage the chat walks the user through"
       },
       "OnboardingThreadOriginDto": {
@@ -29558,7 +29598,7 @@
         "type": "object",
         "properties": {
           "stage": {
-            "description": "The onboarding hint to show the user, or null when none applies (including while memory is disabled)",
+            "description": "The onboarding to show the user, or null when none applies (including while memory is disabled)",
             "nullable": true,
             "example": "profile",
             "allOf": [
@@ -29569,13 +29609,24 @@
           },
           "modelId": {
             "type": "string",
-            "description": "The permitted model a profile chat should use; null for every other stage",
+            "description": "The permitted model a welcome or profile chat should use; null for every other stage",
             "format": "uuid",
             "nullable": true,
             "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "orgName": {
+            "type": "string",
+            "description": "The name of the user's organization for the welcome; null for every other stage",
+            "nullable": true,
+            "example": "Stadt Musterstadt"
+          },
+          "orgSetup": {
+            "type": "boolean",
+            "description": "Whether the welcome starts with the organization's setup (models, memory): the user is an admin and no admin has finished it yet. Always false outside the welcome stage",
+            "example": false
           }
         },
-        "required": ["stage", "modelId"]
+        "required": ["stage", "modelId", "orgName", "orgSetup"]
       },
       "UpdateOnboardingDto": {
         "type": "object",
@@ -30650,6 +30701,17 @@
           }
         },
         "required": ["number", "name"]
+      },
+      "CompleteOrgSetupDto": {
+        "type": "object",
+        "properties": {
+          "memoryEnabled": {
+            "type": "boolean",
+            "description": "The admin's memory answer, applied as memory and past-chat access to every language model of the organization",
+            "example": true
+          }
+        },
+        "required": ["memoryEnabled"]
       }
     }
   }

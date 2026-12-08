@@ -119,6 +119,10 @@ export class LocalThreadsRepository extends ThreadsRepository {
     });
   }
 
+  existsByUserId(userId: UUID): Promise<boolean> {
+    return this.threadRepository.exists({ where: { userId } });
+  }
+
   async findContextRefs(
     id: UUID,
     userId: UUID,

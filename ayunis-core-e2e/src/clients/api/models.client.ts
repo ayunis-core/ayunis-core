@@ -243,6 +243,19 @@ export async function findUnpermittedLanguageCandidate(
   return candidate;
 }
 
+/** A configured catalog model that can use tools, as an onboarding chat needs. */
+export async function findLanguageCandidateWithTools(
+  api: APIRequestContext,
+): Promise<ModelWithConfigResponseDto> {
+  const candidate = (await getConfiguredLanguageCandidates(api)).find(
+    (model) => model.canUseTools,
+  );
+  if (!candidate) {
+    throw new Error('No configured language candidate that can use tools');
+  }
+  return candidate;
+}
+
 export function getConfiguredImageCandidates(
   api: APIRequestContext,
 ): Promise<ModelWithConfigResponseDto[]> {

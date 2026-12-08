@@ -34,6 +34,7 @@ import { LocalModelsRepositoryModule } from './infrastructure/persistence/local-
 import { CreatePermittedModelUseCase } from './application/use-cases/create-permitted-model/create-permitted-model.use-case';
 import { DeletePermittedModelUseCase } from './application/use-cases/delete-permitted-model/delete-permitted-model.use-case';
 import { UpdatePermittedModelUseCase } from './application/use-cases/update-permitted-model/update-permitted-model.use-case';
+import { SetOrgModelsMemoryAccessUseCase } from './application/use-cases/set-org-models-memory-access/set-org-models-memory-access.use-case';
 import { StreamInferenceUseCase } from './application/use-cases/stream-inference/stream-inference.use-case';
 import { ResolveModelProviderUseCase } from './application/use-cases/resolve-model-provider/resolve-model-provider.use-case';
 import { SetUserDefaultLanguageModelUseCase } from './application/use-cases/set-user-default-language-model/set-user-default-language-model.use-case';
@@ -239,6 +240,7 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     CreatePermittedModelUseCase,
     DeletePermittedModelUseCase,
     UpdatePermittedModelUseCase,
+    SetOrgModelsMemoryAccessUseCase,
     GetPermittedModelUseCase,
     GetPermittedLanguageModelUseCase,
     GetPermittedEmbeddingModelUseCase,
@@ -293,6 +295,7 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     CreatePermittedModelUseCase,
     DeletePermittedModelUseCase,
     UpdatePermittedModelUseCase,
+    SetOrgModelsMemoryAccessUseCase,
     GetPermittedModelUseCase,
     GetPermittedLanguageModelUseCase,
     GetPermittedLanguageModelsUseCase,

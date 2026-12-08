@@ -28,8 +28,9 @@ async function defaultModelOf(api: APIRequestContext) {
   return model;
 }
 
-test("creates the routine the assistant proposes in the chat, once", async ({
+test("creates the routine the assistant proposes in the chat, once, and the assistant goes on", async ({
   api,
+  org,
   page,
 }) => {
   const name = `Amtsblatt ${randomUUID().slice(0, 8)}`;
@@ -60,13 +61,19 @@ test("creates the routine the assistant proposes in the chat, once", async ({
       modelId: null,
       enabled: true,
     });
+  // Confirming the widget hands the turn back, so the chat does not fall silent.
+  await expect(page.getByTestId("assistant-message").last()).toContainText(
+    `${org.defaultModel.provider}::${org.defaultModel.name}`,
+  );
 
   // Only the saved routine, not the proposal, carries the reviewed name.
   await page.reload();
   await expect(widget.getByTestId("routine-form-name")).toHaveValue(
     reviewedName,
   );
-  await expect(widget.getByTestId("create-routine-widget-submit")).toBeDisabled();
+  await expect(
+    widget.getByTestId("create-routine-widget-submit"),
+  ).toBeDisabled();
   expect(
     (await listRoutines(api)).filter((r) => r.name.startsWith(name)),
   ).toHaveLength(1);
@@ -143,7 +150,9 @@ test("offers the routine widgets only to members who may manage routines", async
     await expect(
       memberPage.getByTestId("assistant-message").last(),
     ).toContainText("::");
-    await expect(memberPage.getByTestId("create-routine-widget")).toHaveCount(0);
+    await expect(memberPage.getByTestId("create-routine-widget")).toHaveCount(
+      0,
+    );
 
     await setUserRolePermissions(
       adminApi,

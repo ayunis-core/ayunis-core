@@ -147,7 +147,8 @@
         "code_execution": "Calculated",
         "http": "Made HTTP request",
         "use_tool": "Used {{tool}}",
-        "create_file": "Created file"
+        "create_file": "Created file",
+        "ask_user": "Asked you"
       }
     },
     "routine": {
@@ -428,6 +429,15 @@
       "confirmed": "Confirmed",
       "rejected": "Rejected"
     },
+    "askUser": {
+      "multiSelectHint": "You can pick several",
+      "ownAnswer": "Your own answer …",
+      "submit": "Answer",
+      "repliedInChat": "Answered in the chat: {{reply}}",
+      "back": "Back",
+      "next": "Next",
+      "progress": "Question {{current}} of {{count}}"
+    },
     "integrationUnavailable": "{{name}} is unavailable. Check its connection settings or ask your administrator for help. Your chat can continue with the other available integrations.",
     "conversation": {
       "loading": "Loading …",
@@ -445,6 +455,11 @@
     "privacyHint": "Only you can see your chats.",
     "adventCalendarCard": "Door {{day}} is open",
     "onboardingHint": {
+      "welcome": {
+        "title": "Let's get to know each other",
+        "description": "Tell me briefly about your work. I'll remember it to give you better answers.",
+        "message": "Get to know me"
+      },
       "profile": {
         "title": "Let me get to know you",
         "description": "Tell me briefly about your work. I'll remember it to give you better answers.",
@@ -454,6 +469,54 @@
         "title": "Create your first skill",
         "description": "Let's turn a recurring task into a skill you can use in any chat.",
         "message": "Help me create my first skill"
+      }
+    },
+    "onboardingWelcome": {
+      "greeting": "Welcome, {{name}}",
+      "start": "Let's go",
+      "skip": "Later",
+      "video": {
+        "title": "Ayunis Core in 75 seconds",
+        "description": "See how Ayunis Core helps you write, use your internal knowledge and research.",
+        "start": "Start your first chat"
+      },
+      "chapter": {
+        "lead": "Let's get to",
+        "highlight": "know each other."
+      },
+      "setup": {
+        "models": {
+          "title": "Which models should be available?",
+          "description": "Your staff choose from these models in the chat. You can change this any time in the settings.",
+          "default": "Default",
+          "loading": "Loading models …",
+          "save_one": "Enable {{count}} model",
+          "save_other": "Enable {{count}} models"
+        },
+        "memory": {
+          "title": "Should Ayunis Core remember?",
+          "description": "With memory, Ayunis Core gets to know your staff and doesn't start from scratch in every chat.",
+          "role": {
+            "title": "Knows their role and tasks",
+            "description": "Answers fit each person's work without them explaining themselves every time."
+          },
+          "history": {
+            "title": "Picks up earlier chats",
+            "description": "Ayunis Core can look back at earlier chats and continue from there."
+          },
+          "control": {
+            "title": "Stays in your staff's hands",
+            "description": "Everyone can see and delete their memory in the settings."
+          },
+          "hint": "Applies to all models of your organization and can be changed any time in the settings.",
+          "accept": "Turn on memory",
+          "decline": "Without memory"
+        },
+        "errors": {
+          "models": "The models could not be saved.",
+          "defaultModel": "The default model cannot be switched off.",
+          "memory": "The setting could not be saved."
+        }
       }
     },
     "unreadNotifications": {

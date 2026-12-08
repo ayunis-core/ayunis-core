@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
 import { ModelsModule } from 'src/domain/models/models.module';
 import { ToolsModule } from 'src/domain/tools/tools.module';
@@ -138,6 +139,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     MemoryModule,
     forwardRef(() => RoutinesModule), // Runs → Routines → Runs (circular)
     PermissionsModule,
+    OrgsModule,
   ],
   controllers: [
     RunsController,

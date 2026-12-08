@@ -65,6 +65,7 @@ import type {
   ChatCompletionRequestDto,
   ChatStartDefaultsResponseDto,
   CompleteMcpOAuthDto,
+  CompleteOrgSetupDto,
   ConfigureOrgSsoConnectionRequestDto,
   ConfirmEmailDto,
   ConnectorResponseDto,
@@ -33328,7 +33329,7 @@ export const useOnboardingControllerUpdateOnboarding = <TError = void,
     }
 
 /**
- * Which onboarding hint to show the current user, if any, and the model a profile chat should use. Worked out from the user's memory, personal skills and models on every request; answers with no stage while memory is disabled.
+ * Which onboarding to show the current user, if any, and the model a welcome or profile chat should use. Worked out from the user's memory, chats, personal skills and models on every request; answers with no stage while memory is disabled.
  * @summary Get the onboarding stage
  */
 export const onboardingControllerGetOnboardingStage = (
@@ -37137,5 +37138,74 @@ export const useRecordingsControllerRenameSpeaker = <TError = void,
         TContext
       > => {
       return useMutation(getRecordingsControllerRenameSpeakerMutationOptions(options), queryClient);
+    }
+
+/**
+ * Finishes the org setup of an admin's welcome: marks the organization as set up and applies the memory answer to every language model of the organization. Only the first admin to finish completes it.
+ * @summary Complete the organization's setup
+ */
+export const onboardingControllerCompleteOrgSetup = (
+    completeOrgSetupDto: CompleteOrgSetupDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/onboarding/org-setup`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: completeOrgSetupDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getOnboardingControllerCompleteOrgSetupMutationKey = () => ['onboardingControllerCompleteOrgSetup'] as const;
+
+export const getOnboardingControllerCompleteOrgSetupMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof onboardingControllerCompleteOrgSetup>>, TError,OnboardingControllerCompleteOrgSetupMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof onboardingControllerCompleteOrgSetup>>, TError,OnboardingControllerCompleteOrgSetupMutationVariables, TContext> => {
+
+const mutationKey = getOnboardingControllerCompleteOrgSetupMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof onboardingControllerCompleteOrgSetup>>, OnboardingControllerCompleteOrgSetupMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  onboardingControllerCompleteOrgSetup(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OnboardingControllerCompleteOrgSetupMutationResult = NonNullable<Awaited<ReturnType<typeof onboardingControllerCompleteOrgSetup>>>
+    export type OnboardingControllerCompleteOrgSetupMutationBody = CompleteOrgSetupDto
+    export type OnboardingControllerCompleteOrgSetupMutationError = void
+    export type OnboardingControllerCompleteOrgSetupMutationVariables = {data: CompleteOrgSetupDto}
+
+    /**
+ * @summary Complete the organization's setup
+ */
+export const useOnboardingControllerCompleteOrgSetup = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof onboardingControllerCompleteOrgSetup>>, TError,OnboardingControllerCompleteOrgSetupMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof onboardingControllerCompleteOrgSetup>>,
+        TError,
+        OnboardingControllerCompleteOrgSetupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOnboardingControllerCompleteOrgSetupMutationOptions(options), queryClient);
     }
 

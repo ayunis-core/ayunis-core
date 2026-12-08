@@ -13,6 +13,11 @@ import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import CreateSkillWidget from '@/pages/chat/ui/chat-widgets/CreateSkillWidget';
 import EditSkillWidget from '@/pages/chat/ui/chat-widgets/EditSkillWidget';
 
+// Rendered inside a conversation that can take the card's result.
+vi.mock('@ayunis/chat/tool-cards', () => ({
+  useToolCallResult: () => ({ canSubmit: true, submit: vi.fn() }),
+}));
+
 const { createSkill, updateSkill, showError } = vi.hoisted(() => ({
   createSkill: vi.fn(),
   updateSkill: vi.fn(),

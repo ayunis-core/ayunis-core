@@ -1,4 +1,8 @@
-import type { ChatViewConfig, ChatWorkspaces } from '@ayunis/chat/surface';
+import type {
+  ChatOnboarding,
+  ChatViewConfig,
+  ChatWorkspaces,
+} from '@ayunis/chat/surface';
 import { threadRunEndpoints } from '@/features/chat-surface';
 import { useWebChatStarted } from '@/features/chat-initiation';
 import { useWorkspaces } from '@/features/workspaces';
@@ -10,21 +14,24 @@ import {
   useWebKnowledgeBases,
 } from '@/widgets/chat-input';
 import { useAssignThreadToWorkspace } from '@/widgets/chat-workspace-menu';
+import { WELCOME_VIDEO, useWelcomeVideo } from '@/widgets/welcome-video-dialog';
 import type {
   IntegrationSummary,
   KnowledgeBaseSummary,
 } from '@/shared/contexts/chat/chatContext';
 import { getHelpCenterUrl } from '@/shared/lib/help-center';
-import { useOnboardingStage } from '@/pages/new-chat/api/useOnboardingStage';
+import { useOnboardingStage } from '@/features/onboarding-stage';
 import { useNewChatPinnedSkills } from '@/pages/new-chat/api/useNewChatPinnedSkills';
 import { useNewChatUpdates } from '@/pages/new-chat/api/useNewChatUpdates';
 import { useNewChatSelection } from '@/pages/new-chat/model/useNewChatSelection';
+import { useWelcomeOrgSetup } from '@/pages/new-chat/hooks/useWelcomeOrgSetup';
 
 const PIN_HELP_PATH =
   'skills/name-and-description/#f%C3%A4higkeiten-anheften--manuelle-aktivierung';
 
 interface NewChatConfigOptions {
   readonly sessionKey: string;
+  readonly userName: string;
   readonly initialWorkspaceId?: string;
   /** Opens the workspace creation; the page selects what it created. */
   readonly onCreateWorkspace: () => void;
@@ -55,15 +62,31 @@ function useNewChatResources() {
   };
 }
 
+function useNewChatOnboarding(userName: string): ChatOnboarding {
+  const stage = useOnboardingStage(true);
+  const { markSeen } = useWelcomeVideo();
+  const orgSetup = useWelcomeOrgSetup(stage?.orgSetup ?? false);
+  if (!stage?.stage) return { hint: null };
+  return {
+    hint: { stage: stage.stage, modelId: stage.modelId },
+    welcome: {
+      userName,
+      orgName: stage.orgName,
+      video: { ...WELCOME_VIDEO, onSeen: () => void markSeen() },
+      orgSetup,
+    },
+  };
+}
+
 /** Everything the Web new chat shows, as data for the package `NewChat`. */
 export function useNewChatConfig({
   sessionKey,
+  userName,
   initialWorkspaceId,
   onCreateWorkspace,
 }: NewChatConfigOptions) {
   const selection = useNewChatSelection(initialWorkspaceId);
   const pinned = useNewChatPinnedSkills(selection.workspaceId);
-  const stage = useOnboardingStage(true);
   const onThreadStarted = useWebChatStarted();
   const config: ChatViewConfig = {
     sessionKey,
@@ -81,11 +104,7 @@ export function useNewChatConfig({
       },
     },
     productUpdates: useNewChatUpdates(),
-    onboarding: {
-      hint: stage?.stage
-        ? { stage: stage.stage, modelId: stage.modelId }
-        : null,
-    },
+    onboarding: useNewChatOnboarding(userName),
     tourTargets: WEB_CHAT_TOUR_TARGETS,
     events: { ...useWebChatEvents(), onThreadStarted },
   };
