@@ -18,6 +18,9 @@ export default function handleMcpOAuthAuthorizeError(
       case 'MCP_OAUTH_INVALID_RESPONSE':
         showError(t('integrations.oauth.serverError'));
         break;
+      case 'MCP_OAUTH_METADATA_MISSING':
+        showError(t('integrations.oauth.oauthNotSupported'));
+        break;
       default:
         showError(t('integrations.oauth.connectError'));
     }
