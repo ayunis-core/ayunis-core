@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 import pLimit from 'p-limit';
 import { assertProcessingActive } from 'src/common/types/processing-context';
 import type { ProcessingContext } from 'src/common/types/processing-context';
+import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
 import { UnprocessableDocumentError } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
 import {
   FileRetrieverHandler,
@@ -116,23 +117,141 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
     identity: string,
     options: FileRetrieverProcessOptions,
   ): Promise<FileRetrieverResult> {
-    const key = createHash('sha256')
-      .update(`ocr-v1:${identity}:${batch.startPage}:${batch.pageCount}`)
-      .digest('hex');
-    const saved = await options.context?.read(key);
-    const restored =
-      saved === undefined ? null : this.restore(saved, batch.pageCount);
+    const key = checkpointKey(identity, batch.startPage, batch.pageCount);
+    const restored = await this.readCheckpoint(key, batch.pageCount, options);
     if (restored) return restored;
-    const result = await this.limit(async () => {
-      await assertProcessingActive(options.context);
-      return this.ocr.processFile(
-        new File(batch.data, file.filename, file.fileType),
-        { pageLimit: batch.pageCount },
-      );
-    });
+    const result = await this.readBatch(file, batch, identity, options);
     const normalized = validateResult(result, batch.pageCount);
     await options.context?.write(key, JSON.stringify(normalized));
     return normalized;
+  }
+
+  // The provider reads the text inside pictures in a separate step that
+  // sometimes stalls for minutes, the more often the more pictures a request
+  // holds, while the same request sent again usually answers in seconds
+  // (measured 2026-12-07, AYC-2063). So a batch that timed out is not sent
+  // again as a whole: each of its pages goes on its own, with a deadline short
+  // enough to send a stalled page again. The marker lets a retry of the job
+  // skip the whole-batch request and reuse the pages already read.
+  private async readBatch(
+    file: File,
+    batch: PdfBatch,
+    identity: string,
+    options: FileRetrieverProcessOptions,
+  ): Promise<FileRetrieverResult> {
+    const marker = checkpointKey(
+      `by-page:${identity}`,
+      batch.startPage,
+      batch.pageCount,
+    );
+    if ((await options.context?.read(marker)) === undefined) {
+      try {
+        return await this.request(file, batch.data, batch.pageCount, options);
+      } catch (error) {
+        if (!(error instanceof ProviderTimeoutError)) throw error;
+        this.logger.warn(
+          { startPage: batch.startPage, pages: batch.pageCount },
+          'OCR batch timed out; reading its pages one by one',
+        );
+        await options.context?.write(marker, '1');
+      }
+    }
+    return this.readPageByPage(file, batch, identity, options);
+  }
+
+  // Like the batches of a document, the pages of a batch are split off only
+  // as slots free up. Every page is awaited, also after one failed or the
+  // split itself failed, so the ones that answered are saved for the retry
+  // and none still writes after the batch has been given up.
+  private async readPageByPage(
+    file: File,
+    batch: PdfBatch,
+    identity: string,
+    options: FileRetrieverProcessOptions,
+  ): Promise<FileRetrieverResult> {
+    const reads: Array<Promise<PromiseSettledResult<FileRetrieverPage>>> = [];
+    const running = new Set<Promise<unknown>>();
+    const pages = this.batcher.split(batch.data, {
+      maxPages: 1,
+      maxBytes: this.maxBytes,
+    });
+    try {
+      for await (const page of pages) {
+        const key = checkpointKey(
+          identity,
+          batch.startPage + page.startPage,
+          1,
+        );
+        const read = settled(this.readPage(file, page, key, options));
+        const done = read.finally(() => running.delete(done));
+        running.add(done);
+        reads.push(read);
+        if (running.size >= this.concurrency) await Promise.race(running);
+      }
+    } finally {
+      await Promise.all(reads);
+    }
+    const results = await Promise.all(reads);
+    const failed = results.find((read) => read.status === 'rejected');
+    if (failed) throw failed.reason;
+    return new FileRetrieverResult(
+      results.map((read, index) => {
+        const page = (read as PromiseFulfilledResult<FileRetrieverPage>).value;
+        return new FileRetrieverPage(page.text, index + 1, page.metadata);
+      }),
+    );
+  }
+
+  private async readPage(
+    file: File,
+    page: PdfBatch,
+    key: string,
+    options: FileRetrieverProcessOptions,
+  ): Promise<FileRetrieverPage> {
+    const restored = await this.readCheckpoint(key, 1, options);
+    if (restored) return restored.pages[0];
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const result = validateResult(
+          await this.request(file, page.data, 1, options, PAGE_TIMEOUT_MS),
+          1,
+        );
+        await options.context?.write(key, JSON.stringify(result));
+        return result.pages[0];
+      } catch (error) {
+        const again =
+          error instanceof ProviderTimeoutError && attempt < PAGE_ATTEMPTS;
+        if (!again) throw error;
+      }
+    }
+  }
+
+  private request(
+    file: File,
+    data: Buffer,
+    pageCount: number,
+    options: FileRetrieverProcessOptions,
+    timeoutMs?: number,
+  ): Promise<FileRetrieverResult> {
+    return this.limit(async () => {
+      await assertProcessingActive(options.context);
+      return this.ocr.processFile(
+        new File(data, file.filename, file.fileType),
+        {
+          pageLimit: pageCount,
+          ...(timeoutMs === undefined ? {} : { timeoutMs }),
+        },
+      );
+    });
+  }
+
+  private async readCheckpoint(
+    key: string,
+    pageCount: number,
+    options: FileRetrieverProcessOptions,
+  ): Promise<FileRetrieverResult | null> {
+    const saved = await options.context?.read(key);
+    return saved === undefined ? null : this.restore(saved, pageCount);
   }
 
   // The checkpoint was written and validated by this handler; one that no
@@ -149,6 +268,28 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
       return null;
     }
   }
+}
+
+// A healthy single-page request answers within a few seconds; one still
+// unanswered after this long has stalled and is cheaper to send again than to
+// wait for. All three attempts of a page together stay below the deadline of
+// one whole-batch request.
+const PAGE_TIMEOUT_MS = 30_000;
+const PAGE_ATTEMPTS = 3;
+
+async function settled<T>(work: Promise<T>): Promise<PromiseSettledResult<T>> {
+  const [result] = await Promise.allSettled([work]);
+  return result;
+}
+
+function checkpointKey(
+  identity: string,
+  startPage: number,
+  pageCount: number,
+): string {
+  return createHash('sha256')
+    .update(`ocr-v1:${identity}:${startPage}:${pageCount}`)
+    .digest('hex');
 }
 
 // Batches answer in any order; their pages are handed on once every batch

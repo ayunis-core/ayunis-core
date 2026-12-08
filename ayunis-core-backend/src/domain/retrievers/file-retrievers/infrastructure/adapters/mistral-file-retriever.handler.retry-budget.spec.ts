@@ -47,7 +47,7 @@ describe('Mistral OCR retry budget', () => {
     );
   }
 
-  async function runBatch() {
+  async function runBatch(options?: { timeoutMs: number }) {
     const handler = new MistralFileRetrieverHandler(
       new ConfigService({ retrieval: { mistral: { apiKey: 'test-only' } } }),
     );
@@ -56,6 +56,7 @@ describe('Mistral OCR retry budget', () => {
     const outcome = handler
       .processFile(
         new File(Buffer.from('%PDF-1.7'), 'minutes.pdf', 'application/pdf'),
+        options,
       )
       .then(
         (result) => ({ result, error: undefined, seconds: seconds() }),
@@ -72,7 +73,10 @@ describe('Mistral OCR retry budget', () => {
     jest
       .requireMock<{ Mistral: jest.Mock }>('@mistralai/mistralai')
       .Mistral.mockImplementation(({ timeoutMs }: { timeoutMs: number }) => ({
-        ocr: { process: () => answer(timeoutMs) },
+        ocr: {
+          process: (_request: unknown, perRequest?: { timeoutMs: number }) =>
+            answer(perRequest?.timeoutMs ?? timeoutMs),
+        },
       }));
   });
 
@@ -81,23 +85,33 @@ describe('Mistral OCR retry budget', () => {
     jest.restoreAllMocks();
   });
 
-  it('fails a batch within about four minutes when the provider never answers', async () => {
+  it('does not send a timed-out request again', async () => {
     answers = ['silence'];
 
     const { error, seconds } = await runBatch();
 
     expect(error).toBeInstanceOf(ProviderTimeoutError);
-    expect(attempts).toBe(2);
-    expect(seconds).toBeLessThanOrEqual(245);
+    expect(attempts).toBe(1);
+    expect(seconds).toBe(120);
   });
 
-  it('fails a batch within about four minutes when the provider answers 503 and then goes silent', async () => {
+  it('gives up at the first timeout after a quick failure', async () => {
     answers = ['unavailable', 'silence'];
 
     const { error, seconds } = await runBatch();
 
     expect(error).toBeInstanceOf(ProviderTimeoutError);
-    expect(seconds).toBeLessThanOrEqual(250);
+    expect(attempts).toBe(2);
+    expect(seconds).toBeLessThanOrEqual(125);
+  });
+
+  it('ends a request at the shorter deadline its caller asked for', async () => {
+    answers = ['silence'];
+
+    const { error, seconds } = await runBatch({ timeoutMs: 30_000 });
+
+    expect(error).toBeInstanceOf(ProviderTimeoutError);
+    expect(seconds).toBe(30);
   });
 
   it('still retries quick failures three times before giving up', async () => {
