@@ -28,9 +28,12 @@
          it only once loaded (src/features/theme), which flashes white. -->
     <script id="theme-first-paint">
       (function () {
-        var theme;
+        // Mirrors getTheme: nothing stored follows the OS, blocked storage
+        // stays light.
+        var theme = 'light';
         try {
           theme = localStorage.getItem('ayunis-theme');
+          if (theme !== 'light' && theme !== 'dark') theme = 'system';
         } catch (e) {}
         var dark =
           theme === 'dark' ||

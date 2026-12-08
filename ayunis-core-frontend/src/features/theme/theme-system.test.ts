@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTheme } from './getTheme';
-import { setTheme } from './setTheme';
+import { applyStoredTheme, setTheme } from './setTheme';
+import { THEME_KEY } from './themeKey';
 
 type ChangeListener = () => void;
 
@@ -62,5 +63,24 @@ describe('system colour scheme', () => {
     system.switchTo(true);
 
     expect(isDark()).toBe(false);
+  });
+
+  it('follows the OS on load when the user has never chosen a colour mode', () => {
+    mockSystemScheme(true);
+
+    applyStoredTheme();
+
+    expect(isDark()).toBe(true);
+    expect(getTheme()).toBe('system');
+  });
+
+  // Saving on load would pin every new browser to the default of that day,
+  // e.g. the login page storing a scheme before the user ever chose one.
+  it('does not save a colour mode on load that the user never chose', () => {
+    mockSystemScheme(false);
+
+    applyStoredTheme();
+
+    expect(localStorage.getItem(THEME_KEY)).toBeNull();
   });
 });
