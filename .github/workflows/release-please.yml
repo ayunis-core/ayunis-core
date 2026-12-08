@@ -41,6 +41,15 @@ jobs:
       packages: write
     secrets: inherit
 
+  publish-sbom:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.releases_created == 'true' }}
+    uses: ./.github/workflows/sbom.yml
+    with:
+      release_tag: ${{ needs.release-please.outputs.tag_name }}
+    permissions:
+      contents: write
+
   trigger-docs-update:
     name: Trigger Docs Update
     runs-on: ubuntu-latest
