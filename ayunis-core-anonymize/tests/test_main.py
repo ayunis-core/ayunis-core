@@ -15,6 +15,7 @@ class AnalyzeSchedulingTests(unittest.TestCase):
         self.assertEqual(main.MAX_CONCURRENT_ANALYSES, 2)
 
     def test_third_request_queues_until_one_of_two_analyses_finishes(self):
+        long_text = "a" * (main.SHORT_ANALYSIS_MAX_LENGTH + 1)
         started_count = 0
         started_lock = threading.Lock()
         first_started = threading.Event()
@@ -51,9 +52,9 @@ class AnalyzeSchedulingTests(unittest.TestCase):
             ) as client:
                 requests = [
                     asyncio.create_task(
-                        client.post("/analyze", json={"text": f"Nachricht {i}"})
+                        client.post("/analyze", json={"text": long_text})
                     )
-                    for i in range(3)
+                    for _ in range(3)
                 ]
                 try:
                     self.assertTrue(await asyncio.to_thread(first_started.wait, 1.0))
@@ -73,6 +74,71 @@ class AnalyzeSchedulingTests(unittest.TestCase):
             ),
         ):
             asyncio.run(exercise_endpoint())
+
+
+class ShortAnalysisLaneTests(unittest.TestCase):
+    def test_short_text_is_analysed_while_long_texts_fill_every_analysis_slot(self):
+        long_text = "a" * (main.SHORT_ANALYSIS_MAX_LENGTH + 1)
+        short_text = "a" * main.SHORT_ANALYSIS_MAX_LENGTH
+        long_started = threading.Semaphore(0)
+        release_long = threading.Event()
+
+        def fake_analyze(text, entities, enqueued_at):
+            if text == long_text:
+                long_started.release()
+                release_long.wait(timeout=5)
+            return main.AnalysisRun(
+                results=[],
+                metrics=main.AnalysisMetrics(
+                    queue_duration_ms=0,
+                    model_load_duration_ms=0,
+                    processing_duration_ms=1,
+                    cold_start=False,
+                ),
+            )
+
+        async def exercise_endpoint():
+            transport = httpx.ASGITransport(app=main.app)
+            async with httpx.AsyncClient(
+                transport=transport,
+                base_url="http://anonymize.test",
+            ) as client:
+                long_requests = [
+                    asyncio.create_task(
+                        client.post("/analyze", json={"text": long_text})
+                    )
+                    for _ in range(main.MAX_CONCURRENT_ANALYSES + 1)
+                ]
+                try:
+                    for _ in range(main.MAX_CONCURRENT_ANALYSES):
+                        self.assertTrue(
+                            await asyncio.to_thread(long_started.acquire, timeout=1.0)
+                        )
+                    short_response = await asyncio.wait_for(
+                        client.post("/analyze", json={"text": short_text}),
+                        timeout=1.0,
+                    )
+                finally:
+                    release_long.set()
+                    await asyncio.gather(*long_requests)
+                return short_response
+
+        with (
+            patch.object(main, "_analyze", side_effect=fake_analyze),
+            patch.object(
+                main,
+                "_analysis_limiter",
+                anyio.CapacityLimiter(main.MAX_CONCURRENT_ANALYSES),
+            ),
+            patch.object(
+                main,
+                "_short_analysis_limiter",
+                anyio.CapacityLimiter(main.MAX_CONCURRENT_SHORT_ANALYSES),
+            ),
+        ):
+            response = asyncio.run(exercise_endpoint())
+
+        self.assertEqual(response.status_code, 200)
 
 
 class AnalyzeMetricsTests(unittest.TestCase):
