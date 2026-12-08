@@ -153,6 +153,9 @@ const RATE_LIMIT_DIAGNOSTICS = new Set([
 ]);
 
 const SERVER_FAULT_DIAGNOSTICS = new Set([
+  // Anthropic's internal-error type; the Bedrock SDK also reports AWS stream
+  // exception frames under it.
+  'api_error',
   'overloaded_error',
   'server_error',
   'service_unavailable_error',
