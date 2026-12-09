@@ -41,19 +41,18 @@ export class SweepOrphanedSourcesUseCase {
   @HandleUnexpectedErrors(UnexpectedSourceError)
   async execute(now: Date = new Date()): Promise<SweepOrphanedSourcesResult> {
     const cutoff = new Date(now.getTime() - ORPHANED_SOURCE_MIN_AGE_MS);
-    const ids = await this.sourceRepository.findOrphanedIds(
+    const orphans = await this.sourceRepository.findOrphaned(
       cutoff,
       MAX_PER_RUN,
     );
     const result: SweepOrphanedSourcesResult = {
-      candidateCount: ids.length,
+      candidateCount: orphans.length,
       deletedCount: 0,
       failedCount: 0,
     };
-    if (ids.length === 0) return result;
+    if (orphans.length === 0) return result;
 
-    const sources = await this.sourceRepository.findByIds(ids);
-    for (const [orgId, group] of groupByOrg(sources)) {
+    for (const [orgId, group] of groupByOrg(orphans)) {
       for (const batch of chunk(group, DELETE_BATCH_SIZE)) {
         await this.deleteBatch(orgId, batch, result);
       }
@@ -82,7 +81,9 @@ export class SweepOrphanedSourcesUseCase {
   }
 }
 
-function groupByOrg(sources: Source[]): Map<UUID | null, UUID[]> {
+function groupByOrg(
+  sources: Pick<Source, 'id' | 'storageKey'>[],
+): Map<UUID | null, UUID[]> {
   const groups = new Map<UUID | null, UUID[]>();
   for (const source of sources) {
     const orgId = (UUID_PREFIX.exec(source.storageKey ?? '')?.[1] ??
