@@ -20,12 +20,18 @@ import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-ty
 import type { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
 import { DeleteSourcesUseCase } from './delete-sources.use-case';
 import { DeleteSourcesCommand } from './delete-sources.command';
+import { CleanupSourceProcessingCommand } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.command';
+import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 
 const sourceSchema = new EntitySchema<SourceRecord>({
   name: 'SourceRecord',
   target: SourceRecord,
   tableName: 'sources',
-  columns: { id: { type: 'uuid', primary: true } },
+  columns: {
+    id: { type: 'uuid', primary: true },
+    status: { type: 'varchar', nullable: true },
+    storageKey: { type: 'varchar', nullable: true },
+  },
 });
 const parentSchema = new EntitySchema<ParentChunkRecord>({
   name: 'ParentChunkRecord',
@@ -42,6 +48,7 @@ describe('DeleteSourcesUseCase database atomicity', () => {
   let schema: string;
   let sources: LocalSourceRepository;
   let useCase: DeleteSourcesUseCase;
+  let cleanup: { execute: jest.Mock };
   let sourceId: ReturnType<typeof randomUUID>;
 
   beforeAll(async () => {
@@ -95,10 +102,11 @@ describe('DeleteSourcesUseCase database atomicity', () => {
     registry.register(IndexType.PARENT_CHILD, {
       deleteMany: (ids) => index.deleteMany(ids),
     } as IndexerPort);
+    cleanup = { execute: jest.fn().mockResolvedValue(undefined) };
     useCase = new DeleteSourcesUseCase(
       registry,
       sources,
-      {} as CleanupSourceProcessingUseCase,
+      cleanup as unknown as CleanupSourceProcessingUseCase,
       txHost,
     );
   }
@@ -109,8 +117,7 @@ describe('DeleteSourcesUseCase database atomicity', () => {
     await db
       .getRepository(ParentChunkRecord)
       .insert({ id: randomUUID(), relatedDocumentId: sourceId });
-    // Processing discovery is independent of the database writes under test.
-    jest.spyOn(sources, 'findByIds').mockResolvedValue([]);
+    cleanup.execute.mockClear();
   }, 30_000);
 
   afterEach(() => jest.restoreAllMocks());
@@ -158,6 +165,42 @@ describe('DeleteSourcesUseCase database atomicity', () => {
     expect(await remainingRows()).toEqual([0, 0]);
     await db.getRepository(SourceRecord).insert({ id: sourceId });
     expect(await remainingRows()).toEqual([1, 0]);
+  });
+
+  it('reads status and original from the stored rows, cancels processing and releases the originals', async () => {
+    const orgId = randomUUID();
+    const processingId = randomUUID();
+    const key = `${orgId}/uploads/${randomUUID()}/table.xlsx`;
+    await db
+      .getRepository(SourceRecord)
+      .insert([
+        { id: processingId, status: SourceStatus.PROCESSING, storageKey: key },
+      ]);
+    await db
+      .getRepository(SourceRecord)
+      .update(
+        { id: sourceId },
+        { status: SourceStatus.READY, storageKey: key },
+      );
+    const findByIds = jest.spyOn(sources, 'findByIds');
+
+    await useCase.execute(
+      new DeleteSourcesCommand([sourceId, processingId], orgId),
+    );
+
+    expect(findByIds).not.toHaveBeenCalled();
+    expect(cleanup.execute.mock.calls.map(([command]) => command)).toEqual([
+      new CleanupSourceProcessingCommand([processingId], orgId),
+      new CleanupSourceProcessingCommand(
+        [],
+        orgId,
+        expect.arrayContaining([key, key]),
+      ),
+    ]);
+    expect(await remainingRows()).toEqual([0, 0]);
+    expect(
+      await db.getRepository(SourceRecord).countBy({ id: processingId }),
+    ).toBe(0);
   });
 
   it('leaves existing rows intact for an empty deletion', async () => {

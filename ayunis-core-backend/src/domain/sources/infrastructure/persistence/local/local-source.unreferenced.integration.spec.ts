@@ -23,6 +23,7 @@ const sourceSchema = new EntitySchema<SourceRecord>({
     knowledgeBaseId: { type: 'uuid', nullable: true },
     recordingId: { type: 'uuid', nullable: true },
     replacesSourceId: { type: 'uuid', nullable: true },
+    storageKey: { type: 'varchar', nullable: true },
     createdAt: { type: 'timestamp' },
   },
 });
@@ -144,13 +145,42 @@ describe('Unreferenced source lookup', () => {
       { id: orphan, createdAt: old },
     ]);
 
-    const orphaned = await repository.findOrphanedIds(
+    const orphaned = await repository.findOrphaned(
       new Date(Date.now() - 30 * DAY_MS),
       10_000,
     );
 
-    expect(orphaned).toContain(orphan);
-    expect(orphaned).not.toContain(replacement);
+    const orphanedIds = orphaned.map(({ id }) => id);
+    expect(orphanedIds).toContain(orphan);
+    expect(orphanedIds).not.toContain(replacement);
+  });
+
+  it('returns each orphan with the key of its original, oldest first, up to the limit', async () => {
+    const repo = dataSource.getRepository(SourceRecord);
+    await repo.createQueryBuilder().delete().execute();
+    const key = `${randomUUID()}/uploads/${randomUUID()}/table.xlsx`;
+    const [oldest, middle, newest] = [randomUUID(), randomUUID(), randomUUID()];
+    await repo.insert([
+      { id: newest, createdAt: new Date(Date.now() - 31 * DAY_MS) },
+      {
+        id: oldest,
+        storageKey: key,
+        createdAt: new Date(Date.now() - 90 * DAY_MS),
+      },
+      { id: middle, createdAt: new Date(Date.now() - 60 * DAY_MS) },
+      { id: randomUUID(), createdAt: new Date(Date.now() - 29 * DAY_MS) },
+    ]);
+    const cutoff = new Date(Date.now() - 30 * DAY_MS);
+
+    await expect(repository.findOrphaned(cutoff, 10)).resolves.toEqual([
+      { id: oldest, storageKey: key },
+      { id: middle, storageKey: null },
+      { id: newest, storageKey: null },
+    ]);
+    await expect(repository.findOrphaned(cutoff, 2)).resolves.toEqual([
+      { id: oldest, storageKey: key },
+      { id: middle, storageKey: null },
+    ]);
   });
 
   it("keeps a source that another user's thread still shows", async () => {
@@ -193,9 +223,8 @@ describe('Unreferenced source lookup', () => {
     await expect(
       repository.findUnreferencedIds([recordingAudio, unused], new Date()),
     ).resolves.toEqual([unused]);
-    await expect(
-      repository.findOrphanedIds(new Date(), 10_000),
-    ).resolves.not.toContain(recordingAudio);
+    const orphaned = await repository.findOrphaned(new Date(), 10_000);
+    expect(orphaned.map(({ id }) => id)).not.toContain(recordingAudio);
   });
 
   it('returns nothing for an empty candidate list', async () => {

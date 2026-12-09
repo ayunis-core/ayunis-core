@@ -13,22 +13,21 @@ import { randomUUID } from 'crypto';
 import { DeleteSourcesUseCase } from './delete-sources.use-case';
 import { DeleteSourcesCommand } from './delete-sources.command';
 import { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { CleanupSourceProcessingCommand } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.command';
+import {
+  SourceRepository,
+  type SourceDeletionTarget,
+} from 'src/domain/sources/application/ports/source.repository';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
-import { TextType, FileType } from 'src/domain/sources/domain/source-type.enum';
-import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 
-function makeSource(id: UUID, status: SourceStatus): FileSource {
-  return new FileSource({
-    id,
-    name: 'doc.pdf',
-    type: TextType.FILE,
-    fileType: FileType.PDF,
-    status,
-    processingStartedAt: status === SourceStatus.PROCESSING ? new Date() : null,
-  });
+function makeTarget(
+  id: UUID,
+  status: SourceStatus,
+  storageKey: string | null = null,
+): SourceDeletionTarget {
+  return { id, status, storageKey };
 }
 
 describe('DeleteSourcesUseCase', () => {
@@ -43,6 +42,7 @@ describe('DeleteSourcesUseCase', () => {
   beforeAll(async () => {
     mockSourceRepository = {
       findByIds: jest.fn().mockResolvedValue([]),
+      findDeletionTargets: jest.fn().mockResolvedValue([]),
       deleteMany: jest.fn().mockResolvedValue(undefined),
     };
     mockCleanupSourceProcessingUseCase = {
@@ -71,7 +71,7 @@ describe('DeleteSourcesUseCase', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockSourceRepository.findByIds.mockResolvedValue([]);
+    mockSourceRepository.findDeletionTargets.mockResolvedValue([]);
     mockSourceRepository.deleteMany.mockResolvedValue(undefined);
     mockCleanupSourceProcessingUseCase.execute.mockResolvedValue(undefined);
     mockTxHost.isTransactionActive.mockReturnValue(false);
@@ -81,9 +81,9 @@ describe('DeleteSourcesUseCase', () => {
     const processingId = randomUUID();
     const readyId = randomUUID();
 
-    mockSourceRepository.findByIds.mockResolvedValue([
-      makeSource(processingId, SourceStatus.PROCESSING),
-      makeSource(readyId, SourceStatus.READY),
+    mockSourceRepository.findDeletionTargets.mockResolvedValue([
+      makeTarget(processingId, SourceStatus.PROCESSING),
+      makeTarget(readyId, SourceStatus.READY),
     ]);
 
     await useCase.execute(
@@ -103,9 +103,13 @@ describe('DeleteSourcesUseCase', () => {
 
   it('leaves the originals to the sweep when a caller holds the transaction', async () => {
     const sourceId = randomUUID();
-    const source = makeSource(sourceId, SourceStatus.READY);
-    source.storageKey = `${orgId}/uploads/session/doc.pdf`;
-    mockSourceRepository.findByIds.mockResolvedValue([source]);
+    mockSourceRepository.findDeletionTargets.mockResolvedValue([
+      makeTarget(
+        sourceId,
+        SourceStatus.READY,
+        `${orgId}/uploads/session/doc.pdf`,
+      ),
+    ]);
     mockTxHost.isTransactionActive.mockReturnValue(true);
 
     await useCase.execute(new DeleteSourcesCommand([sourceId], orgId));
@@ -114,10 +118,66 @@ describe('DeleteSourcesUseCase', () => {
     expect(mockCleanupSourceProcessingUseCase.execute).not.toHaveBeenCalled();
   });
 
+  it('cancels processing, then removes index entries, then rows, then releases the originals', async () => {
+    const processingId = randomUUID();
+    const readyId = randomUUID();
+    const key = `${orgId}/uploads/session/table.xlsx`;
+    mockSourceRepository.findDeletionTargets.mockResolvedValue([
+      makeTarget(processingId, SourceStatus.PROCESSING, key),
+      makeTarget(readyId, SourceStatus.READY, key),
+      makeTarget(randomUUID(), SourceStatus.READY),
+    ]);
+    const steps: string[] = [];
+    mockCleanupSourceProcessingUseCase.execute.mockImplementation(
+      (command: CleanupSourceProcessingCommand) => {
+        steps.push(
+          command.sourceIds.length > 0 ? 'cancel processing' : 'release keys',
+        );
+        return Promise.resolve();
+      },
+    );
+    mockIndex.deleteMany.mockImplementation(() => {
+      steps.push('index');
+      return Promise.resolve();
+    });
+    mockSourceRepository.deleteMany.mockImplementation(() => {
+      steps.push('rows');
+      return Promise.resolve();
+    });
+
+    await useCase.execute(
+      new DeleteSourcesCommand([processingId, readyId], orgId),
+    );
+
+    expect(steps).toEqual([
+      'cancel processing',
+      'index',
+      'rows',
+      'release keys',
+    ]);
+    expect(mockCleanupSourceProcessingUseCase.execute).toHaveBeenLastCalledWith(
+      new CleanupSourceProcessingCommand([], orgId, [key, key]),
+    );
+  });
+
+  it('never loads the full sources it deletes', async () => {
+    const sourceId = randomUUID();
+    mockSourceRepository.findDeletionTargets.mockResolvedValue([
+      makeTarget(sourceId, SourceStatus.READY),
+    ]);
+
+    await useCase.execute(new DeleteSourcesCommand([sourceId], orgId));
+
+    expect(mockSourceRepository.findDeletionTargets).toHaveBeenCalledWith([
+      sourceId,
+    ]);
+    expect(mockSourceRepository.findByIds).not.toHaveBeenCalled();
+  });
+
   it('should skip early when sourceIds is empty', async () => {
     await useCase.execute(new DeleteSourcesCommand([], orgId));
 
-    expect(mockSourceRepository.findByIds).not.toHaveBeenCalled();
+    expect(mockSourceRepository.findDeletionTargets).not.toHaveBeenCalled();
     expect(mockSourceRepository.deleteMany).not.toHaveBeenCalled();
   });
 });
