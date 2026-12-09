@@ -63,6 +63,27 @@ const midStreamRateLimit = (
   };
 };
 
+const truncatedStream = (
+  trigger: ModelCallTrigger,
+  callSequence: number,
+  overrides: OutcomeOverrides = {},
+): ModelCallOutcome => {
+  const facts: ProviderFailureFacts = {
+    kind: 'connection',
+    stage: 'stream_consumption',
+    transportCode: 'HPE_INVALID_EOF_STATE',
+  };
+  return {
+    ...base(trigger, callSequence),
+    providerConsumptionStarted: true,
+    ...overrides,
+    type: 'provider_failure',
+    outputState: 'partial',
+    error: new ProviderError('connection lost', undefined, facts),
+    providerFailure: facts,
+  };
+};
+
 const contextLengthRejection = (
   trigger: ModelCallTrigger,
   callSequence: number,
@@ -335,6 +356,42 @@ describe('callModelWithRecovery for mid-stream rate limits', () => {
 
     expect(harnessed.calls).toEqual(['initial']);
     expect(error.call).toMatchObject({ trigger: 'initial' });
+  });
+});
+
+describe('callModelWithRecovery for mid-stream connection failures', () => {
+  it('never replays a call whose output already reached the consumer', async () => {
+    const harnessed = harness([
+      (trigger, sequence) =>
+        truncatedStream(trigger, sequence, {
+          producedOutput: true,
+          visibleOutput: true,
+        }),
+      accepted,
+    ]);
+
+    const error = await terminalFailure(harnessed);
+
+    expect(harnessed.calls).toEqual(['initial']);
+    expect(harnessed.waits).toEqual([]);
+    expect(error.call).toMatchObject({
+      type: 'provider_failure',
+      visibleOutput: true,
+      providerFailure: { kind: 'connection', stage: 'stream_consumption' },
+    });
+  });
+
+  it('retries with the connection backoff before any visible output', async () => {
+    const harnessed = harness([truncatedStream, truncatedStream, accepted]);
+
+    await expect(harnessed.run()).resolves.toMatchObject({ type: 'accepted' });
+
+    expect(harnessed.calls).toEqual([
+      'initial',
+      'provider_retry',
+      'provider_retry',
+    ]);
+    expect(harnessed.waits).toEqual([500, 1_000]);
   });
 });
 
