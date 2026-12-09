@@ -25533,7 +25533,8 @@
             "type": "number",
             "description": "The monthly credit allowance. 0 freezes the target entirely; remove the limit to make the target unlimited within the org budget.",
             "example": 5000,
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 99999999999999
           }
         },
         "required": ["monthlyCredits"]

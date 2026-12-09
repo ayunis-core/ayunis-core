@@ -51,6 +51,7 @@
     "monthlyCredits": {
       "invalid": "Enter a finite number of credits, zero or greater.",
       "min": "Credits must be zero or greater.",
+      "max": "Enter at most 99,999,999,999,999 credits.",
       "isNumber": "Enter a valid credit amount."
     }
   },

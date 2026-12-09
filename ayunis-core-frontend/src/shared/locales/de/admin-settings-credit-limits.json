@@ -51,6 +51,7 @@
     "monthlyCredits": {
       "invalid": "Geben Sie eine endliche Credit-Anzahl größer oder gleich null ein.",
       "min": "Credits müssen mindestens null sein.",
+      "max": "Geben Sie höchstens 99.999.999.999.999 Credits ein.",
       "isNumber": "Geben Sie einen gültigen Credit-Betrag ein."
     }
   },

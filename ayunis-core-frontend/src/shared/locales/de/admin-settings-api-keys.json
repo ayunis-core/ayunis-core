@@ -105,6 +105,7 @@
         "monthlyCredits": {
           "isNumber": "Geben Sie ein gültiges Credit-Limit ein",
           "min": "Das Credit-Limit darf nicht negativ sein",
+          "max": "Das Credit-Limit darf höchstens 99.999.999.999.999 betragen",
           "invalid": "Geben Sie ein gültiges Credit-Limit ein"
         },
         "invalid": "Ungültiges Credit-Limit"

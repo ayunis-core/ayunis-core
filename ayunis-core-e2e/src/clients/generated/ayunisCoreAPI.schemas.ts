@@ -5340,6 +5340,7 @@ export interface SetCreditLimitDto {
   /**
      * The monthly credit allowance. 0 freezes the target entirely; remove the limit to make the target unlimited within the org budget.
      * @minimum 0
+     * @maximum 99999999999999
      */
   monthlyCredits: number;
 }
