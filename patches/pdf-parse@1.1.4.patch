@@ -1,0 +1,12 @@
+diff --git a/lib/pdf.js/v1.10.100/build/pdf.worker.js b/lib/pdf.js/v1.10.100/build/pdf.worker.js
+index fe151dfbd29af2059c011eff27f334d2a3616854..7b293c5c4a503a082fffb57b80c67981aeebefae 100644
+--- a/lib/pdf.js/v1.10.100/build/pdf.worker.js
++++ b/lib/pdf.js/v1.10.100/build/pdf.worker.js
+@@ -25436,7 +25436,6 @@ var WorkerMessageHandler = {
+             return;
+           }
+           sink.error(reason);
+-          throw reason;
+         });
+       });
+     });
