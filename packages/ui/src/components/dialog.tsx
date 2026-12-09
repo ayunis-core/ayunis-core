@@ -10,9 +10,13 @@ import { cn } from '@ayunis/ui/lib/cn';
 // the page unclickable. We schedule three cleanup passes at 0/100/300ms on the
 // open→close transition because Chrome occasionally delays Radix's own cleanup.
 function cleanupDialogPointerEvents(): void {
+  // The timers can fire while the document is being torn down, when
+  // `document.body` is null.
+  const body = document.body as HTMLElement | null;
+  if (!body) return;
   // Only cleanup if no dialog is currently open
   if (!document.querySelector('[data-radix-dialog-content]')) {
-    document.body.style.pointerEvents = '';
+    body.style.pointerEvents = '';
   }
 }
 
