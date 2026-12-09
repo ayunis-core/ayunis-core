@@ -12,7 +12,11 @@ class BatchedGLiNERRecognizer(GLiNERRecognizer):
         super().__init__(**kwargs)
 
     def analyze(self, text: str, entities: list[str], nlp_artifacts=None):
-        chunks = self.text_chunker.chunk(text)
+        chunks = [
+            chunk
+            for chunk in self.text_chunker.chunk(text)
+            if chunk.text.strip()
+        ]
         if not chunks:
             return []
 

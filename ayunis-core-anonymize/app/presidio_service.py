@@ -6,6 +6,8 @@ from presidio_analyzer import AnalyzerEngine
 from presidio_analyzer.nlp_engine import NlpEngineProvider
 
 from app.batched_gliner_recognizer import BatchedGLiNERRecognizer
+from app.bounded_text_chunker import BoundedTextChunker
+from app.filler_runs import blank_filler_runs
 
 
 # Presidio's e-mail recognizer calls the module-level tldextract.extract(),
@@ -78,6 +80,7 @@ class PresidioService:
             flat_ner=False,
             multi_label=True,
             map_location="cpu",
+            text_chunker=BoundedTextChunker(),
         )
         self.analyzer.registry.add_recognizer(gliner_recognizer)
 
@@ -105,8 +108,10 @@ class PresidioService:
         Returns:
             List of detected PII entities with type, position, and confidence score
         """
+        # Every recognizer gets the blanked text, not only GLiNER: Presidio's
+        # URL pattern alone took 12s on one line of 2,000 dots.
         results = self.analyzer.analyze(
-            text=text,
+            text=blank_filler_runs(text),
             language="de",
             entities=entities,
         )

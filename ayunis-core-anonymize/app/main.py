@@ -10,6 +10,11 @@ import anyio.to_thread
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.filler_runs import (
+    blank_filler_runs,
+    longest_unbroken_run,
+    model_word_count,
+)
 from app.models import (
     AnalyzeRequest,
     AnalyzeResponse,
@@ -96,13 +101,19 @@ def _limiter_for(text: str) -> anyio.CapacityLimiter:
     return _analysis_limiter
 
 
-def _log_analysis(outcome: str, text_length: int, metrics: AnalysisMetrics) -> None:
+def _log_analysis(outcome: str, text: str, metrics: AnalysisMetrics) -> None:
+    model_text = blank_filler_runs(text)
     _analysis_logger.info(
         json.dumps(
             {
                 "event": "anonymize_analysis",
                 "outcome": outcome,
-                "text_length": text_length,
+                "text_length": len(text),
+                # Processing time follows these two, not the length: the model
+                # works per word, and a stretch without a space or newline is
+                # never split into smaller chunks.
+                "word_count": model_word_count(model_text),
+                "longest_unbroken_run": longest_unbroken_run(model_text),
                 "queue_duration_ms": round(metrics.queue_duration_ms, 2),
                 "model_load_duration_ms": round(metrics.model_load_duration_ms, 2),
                 "processing_duration_ms": round(metrics.processing_duration_ms, 2),
@@ -120,7 +131,7 @@ def _analyze(text: str, entities, enqueued_at: float) -> AnalysisRun:
     if queue_duration_ms > ANALYSIS_QUEUE_DEADLINE_MS:
         _log_analysis(
             "expired",
-            len(text),
+            text,
             AnalysisMetrics(
                 queue_duration_ms=queue_duration_ms,
                 model_load_duration_ms=0,
@@ -149,7 +160,7 @@ def _analyze(text: str, entities, enqueued_at: float) -> AnalysisRun:
             * 1000,
             cold_start=cold_start,
         )
-        _log_analysis(outcome, len(text), metrics)
+        _log_analysis(outcome, text, metrics)
 
     return AnalysisRun(results=results, metrics=metrics)
 
