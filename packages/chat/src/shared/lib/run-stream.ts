@@ -1,4 +1,5 @@
 import type {
+  RunCompactionResponseDto,
   RunErrorResponseDto,
   RunIntegrationWarningResponseDto,
   RunMasksResponseDto,
@@ -8,6 +9,7 @@ import type {
 } from '@ayunis/api-client/schemas';
 
 export type RunEvent =
+  | RunCompactionResponseDto
   | RunErrorResponseDto
   | RunIntegrationWarningResponseDto
   | RunMasksResponseDto
@@ -26,6 +28,7 @@ function dispatchLine(line: string, onEvent: (event: RunEvent) => void): void {
       case 'thread':
       case 'masks':
       case 'integration_warning':
+      case 'compaction':
       case 'error':
         onEvent(event);
         return;

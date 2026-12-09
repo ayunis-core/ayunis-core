@@ -71,7 +71,6 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
     findThreadUseCase = {
       execute: jest.fn().mockResolvedValue({
         thread: makeThread(),
-        isLongChat: false,
       }),
     } as unknown as jest.Mocked<FindThreadUseCase>;
 
@@ -238,7 +237,6 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
     beforeEach(() => {
       findThreadUseCase.execute.mockResolvedValue({
         thread: makeTitledThread(),
-        isLongChat: false,
       });
     });
 

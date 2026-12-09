@@ -29,3 +29,29 @@ describe('RunEventReplay integration warnings', () => {
     ]);
   });
 });
+
+describe('RunEventReplay compaction', () => {
+  function compaction(status: 'started' | 'ended') {
+    return {
+      type: 'compaction' as const,
+      threadId: 'thread',
+      status,
+      timestamp: status,
+    };
+  }
+
+  it('shows a listener joining mid-compaction that the chat is compacting', () => {
+    const replay = new RunEventReplay();
+    replay.record(compaction('started'));
+
+    expect(replay.events()).toEqual([compaction('started')]);
+  });
+
+  it('shows a listener joining after the compaction ended no compacting status', () => {
+    const replay = new RunEventReplay();
+    replay.record(compaction('started'));
+    replay.record(compaction('ended'));
+
+    expect(replay.events()).toEqual([]);
+  });
+});

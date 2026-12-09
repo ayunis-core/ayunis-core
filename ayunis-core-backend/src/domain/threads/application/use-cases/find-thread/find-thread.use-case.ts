@@ -8,15 +8,11 @@ import {
   UnexpecteThreadError,
 } from 'src/domain/threads/application/threads.errors';
 import { ContextService } from 'src/common/context/services/context.service';
-import { CountMessagesTokensUseCase } from 'src/domain/messages/application/use-cases/count-messages-tokens/count-messages-tokens.use-case';
-import { CountMessagesTokensCommand } from 'src/domain/messages/application/use-cases/count-messages-tokens/count-messages-tokens.command';
-import { getLongChatWarningThresholdTokens } from 'src/common/token-counter/application/util/context-budget.helper';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 
 export interface FindThreadResult {
   thread: Thread;
-  isLongChat: boolean;
 }
 
 @Injectable()
@@ -27,7 +23,6 @@ export class FindThreadUseCase {
     private readonly threadsRepository: ThreadsRepository,
     private readonly threadCompactionsRepository: ThreadCompactionsRepository,
     private readonly contextService: ContextService,
-    private readonly countMessagesTokensUseCase: CountMessagesTokensUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpecteThreadError)
@@ -40,15 +35,6 @@ export class FindThreadUseCase {
     }
     thread.compaction =
       await this.threadCompactionsRepository.findLatestByThreadId(thread.id);
-
-    const tokenCount = this.countMessagesTokensUseCase.execute(
-      new CountMessagesTokensCommand(thread.messages),
-    );
-    const warningThreshold = getLongChatWarningThresholdTokens(
-      thread.model?.model.contextWindowSize,
-    );
-    const isLongChat = tokenCount > warningThreshold;
-
-    return { thread, isLongChat };
+    return { thread };
   }
 }

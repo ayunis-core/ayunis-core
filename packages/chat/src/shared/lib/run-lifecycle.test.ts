@@ -160,6 +160,78 @@ describe('package run lifecycle', () => {
   });
 });
 
+describe('compacting status', () => {
+  const started = { type: 'compaction', status: 'started' };
+  const ended = { type: 'compaction', status: 'ended' };
+
+  function compactingRun() {
+    const stream = controlledStream();
+    const followed = controlledStream();
+    const seen = vi.fn();
+    const runtime = createChatRunLifecycle({
+      send: async () => stream.response,
+      follow: async () => followed.response,
+      cancel: async () => undefined,
+    });
+    const run = runtime.run(
+      { threadId: 'thread', text: 'Prompt' },
+      { onEvent: seen },
+    );
+    const isCompacting = () => runtime.getCompactingThreadIds().has('thread');
+    return { stream, followed, seen, runtime, run, isCompacting };
+  }
+
+  it('shows a chat as compacting from the started until the ended event', async () => {
+    const { stream, seen, run, isCompacting } = compactingRun();
+
+    stream.emit(started);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledTimes(1));
+    expect(isCompacting()).toBe(true);
+    stream.emit(ended);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledTimes(2));
+    expect(isCompacting()).toBe(false);
+    stream.finish();
+    await run;
+  });
+
+  it('stops showing a compaction the run never ended once the run ends', async () => {
+    const { stream, seen, run, isCompacting } = compactingRun();
+
+    stream.emit(started);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledOnce());
+    stream.finish();
+    await run;
+
+    expect(isCompacting()).toBe(false);
+  });
+
+  it('stops showing the compaction when the user stops the run', async () => {
+    const { stream, seen, runtime, run, isCompacting } = compactingRun();
+
+    stream.emit(started);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledOnce());
+    runtime.stopThreadRun('thread');
+
+    expect(isCompacting()).toBe(false);
+    stream.finish();
+    await run;
+  });
+
+  it('does not carry a compaction into a re-attached run whose replay has none', async () => {
+    const { stream, followed, seen, runtime, run, isCompacting } =
+      compactingRun();
+
+    stream.emit(started);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledOnce());
+    const attached = runtime.run({ threadId: 'thread', isAttach: true });
+
+    expect(isCompacting()).toBe(false);
+    stream.finish();
+    followed.finish();
+    await Promise.all([run, attached]);
+  });
+});
+
 describe('a host using the public chat package hooks', () => {
   const threadId = 'thread';
 

@@ -110,7 +110,7 @@ describe('ActivateSkillToolHandler', () => {
       });
       const thread = new Thread({ userId: randomUUID(), messages: [] });
       findCollective.mockResolvedValue(skill);
-      mockFindThread.execute.mockResolvedValue({ thread, isLongChat: false });
+      mockFindThread.execute.mockResolvedValue({ thread });
       mockSkillActivationService.activateOnThread.mockResolvedValue({
         instructions: 'Team instructions',
         skillName: skill.name,
@@ -186,7 +186,6 @@ describe('ActivateSkillToolHandler', () => {
       mockFindSkillByName.execute.mockResolvedValue(skill);
       mockFindThread.execute.mockResolvedValue({
         thread,
-        isLongChat: false,
       });
       mockSkillActivationService.activateOnThread.mockResolvedValue({
         instructions,
@@ -332,7 +331,6 @@ describe('ActivateSkillToolHandler', () => {
       mockFindSkillByName.execute.mockResolvedValue(skill);
       mockFindThread.execute.mockResolvedValue({
         thread,
-        isLongChat: false,
       });
       mockSkillActivationService.activateOnThread.mockRejectedValue(
         new Error('Database connection lost'),

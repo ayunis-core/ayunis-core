@@ -966,6 +966,51 @@ describe('shared chat composition', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it('shows the compaction status where the answer continues while a run compacts after a tool call', async () => {
+    const pending = stream();
+    render(
+      <Conversation
+        threadId={first.id}
+        config={chatConfig({ send: vi.fn(async () => pending.response) })}
+      />,
+    );
+    send('Read the file');
+    await act(async () => {
+      pending.push({
+        type: 'message',
+        message: userMessage('u1', [{ type: 'text', text: 'Read the file' }]),
+      });
+      pending.push(
+        event(first.id, 'a1', [
+          { type: 'tool_use', id: 'call', name: 'read_file', params: {} },
+        ]),
+      );
+      pending.push({
+        type: 'message',
+        message: {
+          id: 't1',
+          threadId: first.id,
+          role: 'tool',
+          createdAt: '2026-11-24T12:00:00Z',
+          content: [{ type: 'tool_result', toolId: 'call', result: 'Read' }],
+        },
+      });
+      pending.push({
+        type: 'compaction',
+        threadId: first.id,
+        status: 'started',
+      });
+    });
+    const status = await screen.findByTestId('chat-compaction-status');
+    expect(status.closest('[data-testid="assistant-message"]')).toBeTruthy();
+
+    await act(async () =>
+      pending.push({ type: 'compaction', threadId: first.id, status: 'ended' }),
+    );
+    expect(screen.queryByTestId('chat-compaction-status')).toBeNull();
+    pending.close();
+  });
+
   it('removes an unsaved streaming tool call when the shared runtime stops', async () => {
     const pending = stream();
     const request = vi.fn(async () => pending.response);

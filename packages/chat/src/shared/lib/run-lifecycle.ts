@@ -1,5 +1,6 @@
 import type { RunMessageResponseDto } from '@ayunis/api-client/schemas';
 import { createActiveThreadRuns } from './active-thread-run';
+import { createCompactingThreadRuns } from './compacting-thread-runs';
 import { createDeferredClientTools } from './deferred-client-tools';
 import { createStoppedThreadRuns } from './stopped-thread-runs';
 import { createStartedThreadRuns } from './started-thread-run';
@@ -71,22 +72,21 @@ export function createChatRunLifecycle(
   options: ChatRunLifecycleOptions = {},
 ) {
   const activity = createActiveThreadRuns();
+  const compacting = createCompactingThreadRuns();
   const stopped = createStoppedThreadRuns();
   const messages = createPendingMessages(endpoints, activity, options);
   const events = createRunEventRouting();
-  const executor = createRunExecutor(activity, events);
+  const executor = createRunExecutor(activity, events, compacting);
   const deferredClientTools = createDeferredClientTools();
   let sessionResetAt = 0;
   let session = new AbortController();
 
   const stopThreadRun = (threadId: string, transport = endpoints): void =>
-    stopRun(threadId, transport.cancel, {
-      ...stopped,
-      abortActiveThreadRun: activity.abortActiveThreadRun,
-    });
+    stopRun(threadId, transport.cancel, stopped, activity.abortActiveThreadRun);
 
   return {
     ...activity,
+    ...compacting,
     ...stopped,
     ...messages.submissions,
     ...messages.deferred,
@@ -112,6 +112,7 @@ export function createChatRunLifecycle(
       executor.reset();
       previousSession.abort();
       events.clear();
+      compacting.clearCompactingThreads();
       messages.clear();
       stopped.clearStoppedThreadRuns();
       activity.abortAllThreadRuns();
@@ -122,6 +123,7 @@ export function createChatRunLifecycle(
 function createRunExecutor(
   activity: ReturnType<typeof createActiveThreadRuns>,
   events: ReturnType<typeof createRunEventRouting>,
+  compacting: ReturnType<typeof createCompactingThreadRuns>,
 ) {
   const requests = new Map<string, AbortController>();
 
@@ -143,9 +145,13 @@ function createRunExecutor(
       session,
       isCurrent,
       canReceiveEvents,
+      setCompacting: (value) => compacting.setThreadCompacting(threadId, value),
     });
     activity.registerActiveThreadRun(threadId, controller);
     requests.set(threadId, controller);
+    // A replaced request's compaction may have ended unseen; the new
+    // request's replay shows one still running.
+    compacting.setThreadCompacting(threadId, false);
     return executeRun(
       transport,
       request,
@@ -175,6 +181,7 @@ interface RunRouting {
   readonly session: AbortSignal;
   readonly isCurrent: () => boolean;
   readonly canReceiveEvents: () => boolean;
+  readonly setCompacting: (compacting: boolean) => void;
 }
 
 function abortRequest(flush: () => void, notify?: () => void) {
@@ -182,14 +189,19 @@ function abortRequest(flush: () => void, notify?: () => void) {
   notify?.();
 }
 
-function routeRequest({
-  threadId,
-  events,
-  observer,
-  session,
-  isCurrent,
-  canReceiveEvents,
-}: RunRouting) {
+/** Compaction drives the run's status; masks, titles and sessions its view. */
+function routeSideEvent(
+  { threadId, events, setCompacting }: RunRouting,
+  event: Exclude<RunEvent, RunMessageResponseDto>,
+): void {
+  if (event.type === 'compaction') setCompacting(event.status === 'started');
+  else if (event.type !== 'integration_warning' && event.type !== 'error')
+    events.publish(threadId, event);
+}
+
+function routeRequest(routing: RunRouting) {
+  const { threadId, events, observer, session, isCurrent, canReceiveEvents } =
+    routing;
   // Every message event is a full snapshot. Keep the last one per frame and
   // flush before non-message events and run completion.
   const messages = createFrameCoalescer<RunMessageResponseDto>(
@@ -210,13 +222,7 @@ function routeRequest({
       if (event.type === 'message') messages.push(event);
       else {
         messages.flush();
-        if (
-          canReceiveEvents() &&
-          event.type !== 'integration_warning' &&
-          event.type !== 'error'
-        ) {
-          events.publish(threadId, event);
-        }
+        if (canReceiveEvents()) routeSideEvent(routing, event);
       }
       if (canReceiveEvents()) observer.onEvent?.(event);
     },
@@ -226,10 +232,15 @@ function routeRequest({
     onError: (error: Error) => {
       if (canReceiveEvents()) observer.onError?.(error);
     },
-    onAbort: () => abortRequest(messages.flush, observer.onAbort),
+    onAbort: () => {
+      if (isCurrent()) routing.setCompacting(false);
+      abortRequest(messages.flush, observer.onAbort);
+    },
     onCleanup: () => {
       messages.flush();
-      if (isCurrent()) events.discard(threadId);
+      if (!isCurrent()) return;
+      events.discard(threadId);
+      routing.setCompacting(false);
     },
     onComplete: (outcome: RunOutcome) =>
       canReceiveEvents() ? observer.onComplete?.(outcome, session) : undefined,

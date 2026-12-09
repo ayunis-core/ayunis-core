@@ -3,18 +3,18 @@ import type { RunEndpoints } from './run-endpoints';
 export function stopRun(
   threadId: string,
   cancel: RunEndpoints['cancel'],
-  activity: {
+  stopped: {
     markThreadRunStopped: (threadId: string) => symbol;
     unmarkThreadRunStopped: (threadId: string, stop: symbol) => void;
-    abortActiveThreadRun: (threadId: string) => void;
   },
+  abortActiveThreadRun: (threadId: string) => void,
 ): void {
   if (cancel) {
-    const stop = activity.markThreadRunStopped(threadId);
+    const stop = stopped.markThreadRunStopped(threadId);
     cancel(threadId).catch((error: unknown) => {
       console.error('Failed to cancel run', error);
-      activity.unmarkThreadRunStopped(threadId, stop);
+      stopped.unmarkThreadRunStopped(threadId, stop);
     });
   }
-  activity.abortActiveThreadRun(threadId);
+  abortActiveThreadRun(threadId);
 }

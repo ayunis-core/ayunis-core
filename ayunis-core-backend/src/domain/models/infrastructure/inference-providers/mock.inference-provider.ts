@@ -44,9 +44,9 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * inline-document echo, the headline of the notification a chat is
  * about, routine widget proposals, an anonymization exception, a call to
  * the E2E MCP server's tool,
- * the Outlook and Excel panes' quick actions, a slow answer, a recording search,
- * list or turn listing, a recording's speaker name suggestion (recognized by
- * its instructions),
+ * the Outlook and Excel panes' quick actions, a slow answer or compaction
+ * summary, a recording search, list or turn listing, a recording's speaker
+ * name suggestion (recognized by its instructions),
  * memory writes and reports, past-chat tool calls and reports, a
  * marketplace search); a recording summary starts with a title line;
  * a routine task's trigger ends the routine run, optionally after sending
@@ -100,6 +100,7 @@ export class MockInferenceProviderFactory extends InferenceProviderFactory {
           return providerTextResponse(echoedDocument);
         }
         return mockSlowResponse(
+          request,
           lastUserText,
           providerTextResponse(
             mockRecordingSummaryText(request, defaultResponseText) ??

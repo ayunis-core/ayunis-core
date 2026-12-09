@@ -88,7 +88,6 @@ describe('AddFileSourceToThreadUseCase', () => {
     } as Thread;
     findThread.execute.mockResolvedValue({
       thread: fullThread,
-      isLongChat: false,
     });
     const file = {
       originalname: 'bericht.pdf',
@@ -113,7 +112,6 @@ describe('AddFileSourceToThreadUseCase', () => {
     } as Thread;
     findThread.execute.mockResolvedValue({
       thread: nearCapThread,
-      isLongChat: false,
     });
     // One slot left, workbook has two sheets — the callback must throw.
     startDataSourceProcessing.execute.mockImplementation(

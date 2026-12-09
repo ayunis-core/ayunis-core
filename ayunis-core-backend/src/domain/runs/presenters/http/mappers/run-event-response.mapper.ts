@@ -23,6 +23,13 @@ export class RunEventResponseMapper {
     switch (event.type) {
       case 'integration_warning':
         return { ...event };
+      case 'compaction':
+        return {
+          type: 'compaction',
+          threadId: event.threadId,
+          status: event.status,
+          timestamp: event.timestamp,
+        };
       case 'message':
         return {
           type: 'message',
@@ -61,6 +68,8 @@ export class RunEventResponseMapper {
     switch (event.type) {
       case 'integration_warning':
         return `integration-warning-${event.integrationId}`;
+      case 'compaction':
+        return `compaction-${event.timestamp}`;
       case 'message':
         return `message-${event.timestamp}`;
       case 'thread':

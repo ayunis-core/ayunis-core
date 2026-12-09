@@ -153,6 +153,7 @@ export function useWebRunObserver() {
               break;
             case 'error':
             case 'masks':
+            case 'compaction':
               break;
           }
         },

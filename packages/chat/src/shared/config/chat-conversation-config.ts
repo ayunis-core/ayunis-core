@@ -12,12 +12,7 @@ export type ChatThreadSnapshot = Pick<
   Partial<
     Pick<
       GetThreadResponseDto,
-      | 'sources'
-      | 'isAnonymous'
-      | 'mode'
-      | 'permittedModelId'
-      | 'modelId'
-      | 'isLongChat'
+      'sources' | 'isAnonymous' | 'mode' | 'permittedModelId' | 'modelId'
     >
   >;
 
