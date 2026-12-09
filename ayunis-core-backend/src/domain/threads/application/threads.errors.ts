@@ -338,13 +338,14 @@ export class CompactionCutNotInThreadError extends ThreadError {
 }
 
 export class UnexpecteThreadError extends ThreadError {
-  constructor(_error: Error, metadata?: ErrorMetadata) {
+  constructor(error: Error, metadata?: ErrorMetadata) {
     super(
       'Unexpected thread error',
       ThreadErrorCode.UNEXPECTED_THREAD_ERROR,
       500,
       {
         ...metadata,
+        error,
       },
     );
   }
