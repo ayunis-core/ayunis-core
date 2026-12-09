@@ -168,6 +168,7 @@
         "unreadable": "The audio file could not be read. Delete the meeting and upload the file again.",
         "empty": "No speech was found in the audio.",
         "tooManyPages": "The audio could not be transcribed. Delete the meeting and upload the file again.",
+        "imageTooLarge": "The audio could not be transcribed. Delete the meeting and upload the file again.",
         "spreadsheetTooLarge": "The audio could not be transcribed. Delete the meeting and upload the file again.",
         "timeout": "The transcription took too long. Delete the meeting and upload the file again.",
         "unavailable": "The transcription service is not available. Delete the meeting and upload the file again later.",

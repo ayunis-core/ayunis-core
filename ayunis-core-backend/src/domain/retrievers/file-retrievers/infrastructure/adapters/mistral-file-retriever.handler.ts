@@ -8,6 +8,7 @@ import {
   FileRetrieverPage,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import {
+  DocumentImageTooLargeError,
   EmptyOcrResultError,
   FileRetrieverUnexpectedError,
   TooManyPagesError,
@@ -118,6 +119,9 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
     // never succeed on retry — so neither may present as a provider outage.
     if (rejectsDocument(error, 'document_parser_too_many_pages')) {
       return new TooManyPagesError(metadata);
+    }
+    if (rejectsDocument(error, 'document_parser_image_too_large')) {
+      return new DocumentImageTooLargeError(metadata);
     }
     // Mistral's 3310 and 3740 responses and all semantic 422 responses mean
     // OCR rejected the document; their body shapes are not a stable API

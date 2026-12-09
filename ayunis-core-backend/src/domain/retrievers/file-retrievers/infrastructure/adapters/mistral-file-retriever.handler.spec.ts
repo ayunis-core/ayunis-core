@@ -6,6 +6,7 @@ import { MistralFileRetrieverHandler } from './mistral-file-retriever.handler';
 import {
   EmptyOcrResultError,
   FileRetrieverUnexpectedError,
+  DocumentImageTooLargeError,
   TooManyPagesError,
   UnprocessableDocumentError,
 } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
@@ -350,6 +351,19 @@ describe('MistralFileRetrieverHandler', () => {
       await expect(handler.processFile(testFile)).rejects.toThrow(
         TooManyPagesError,
       );
+    });
+
+    it('throws DocumentImageTooLargeError when Mistral rejects an oversized image embedded in the PDF', async () => {
+      const mistralError = createMistralError(
+        400,
+        '{"object":"error","message":"This PDF contains an image on page 1 with dimensions 21105x14297 pixels that is too large to process. Downscale or remove it and try again.","type":"document_parser_image_too_large","param":null,"code":"3741"}',
+      );
+      mockClient.ocr.process.mockRejectedValue(mistralError);
+
+      const result = handler.processFile(testFile);
+      await expect(result).rejects.toBeInstanceOf(DocumentImageTooLargeError);
+      await expect(result).rejects.toMatchObject({ statusCode: 422 });
+      expect(mockClient.ocr.process).toHaveBeenCalledTimes(1);
     });
 
     it('should throw UnprocessableDocumentError for other Mistral 400 responses', async () => {

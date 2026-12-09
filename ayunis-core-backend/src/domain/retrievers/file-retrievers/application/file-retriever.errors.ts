@@ -95,6 +95,20 @@ export class EmptyOcrResultError extends UnprocessableDocumentError {
   }
 }
 
+/**
+ * OCR refused a PDF because an embedded image exceeds its pixel limit. Its own
+ * class so the processing-error classifier can tell the user to reduce the
+ * image resolution instead of reporting an unreadable file (AYC-2005).
+ */
+export class DocumentImageTooLargeError extends UnprocessableDocumentError {
+  constructor(metadata?: ErrorMetadata) {
+    super(
+      'The document contains an image that is too large to be processed',
+      metadata,
+    );
+  }
+}
+
 export class DocumentConversionUnavailableError extends FileRetrieverError {
   constructor(fileName: string, upstreamStatus: 429 | 503 = 503) {
     super(

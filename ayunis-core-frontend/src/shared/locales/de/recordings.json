@@ -168,6 +168,7 @@
         "unreadable": "Die Audiodatei konnte nicht gelesen werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "empty": "Im Audio wurde keine Sprache gefunden.",
         "tooManyPages": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
+        "imageTooLarge": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "spreadsheetTooLarge": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "timeout": "Die Transkription hat zu lange gedauert. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "unavailable": "Der Transkriptionsdienst ist nicht erreichbar. Löschen Sie die Besprechung und laden Sie die Datei später erneut hoch.",
