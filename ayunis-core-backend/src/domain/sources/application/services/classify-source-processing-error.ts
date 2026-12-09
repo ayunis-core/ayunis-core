@@ -5,6 +5,7 @@ import {
 import {
   DocumentConversionTimeoutError,
   DocumentConversionUnavailableError,
+  DocumentImageTooLargeError,
   EmptyOcrResultError,
   TooManyPagesError,
   UnprocessableDocumentError,
@@ -20,8 +21,9 @@ import { RecordingTooLongError } from 'src/domain/transcriptions/application/tra
 
 type ErrorClass = abstract new (...args: never[]) => unknown;
 
-// Ordered: a subclass must come before its parent (the conversion timeout is
-// an UnprocessableDocumentError but is shown as a timeout, not as unreadable).
+// Ordered: a subclass must come before its parent (the conversion timeout
+// and the oversized image are UnprocessableDocumentErrors but are not shown as
+// unreadable).
 const CLASSIFICATION: ReadonlyArray<[ErrorClass, Code]> = [
   [TooManyPagesError, Code.DOCUMENT_PAGE_LIMIT_EXCEEDED],
   [RecordingTooLongError, Code.RECORDING_TOO_LONG],
@@ -29,6 +31,7 @@ const CLASSIFICATION: ReadonlyArray<[ErrorClass, Code]> = [
   [EmptyOcrResultError, Code.DOCUMENT_EMPTY],
   [EmptyFileDataError, Code.DOCUMENT_EMPTY],
   [DocumentConversionTimeoutError, Code.PROCESSING_TIMEOUT],
+  [DocumentImageTooLargeError, Code.DOCUMENT_IMAGE_TOO_LARGE],
   [UnprocessableDocumentError, Code.DOCUMENT_UNREADABLE],
   [ProviderTimeoutError, Code.PROCESSING_TIMEOUT],
   [SpreadsheetParseTimeoutError, Code.PROCESSING_TIMEOUT],

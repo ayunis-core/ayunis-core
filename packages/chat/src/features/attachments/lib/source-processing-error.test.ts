@@ -11,6 +11,7 @@ describe('getSourceProcessingErrorKey', () => {
     [Code.DOCUMENT_EMPTY, 'empty'],
     [Code.PROCESSING_TIMEOUT, 'timeout'],
     [Code.DOCUMENT_PAGE_LIMIT_EXCEEDED, 'tooManyPages'],
+    [Code.DOCUMENT_IMAGE_TOO_LARGE, 'imageTooLarge'],
     [Code.RECORDING_TOO_LONG, 'recordingTooLong'],
     [Code.SPREADSHEET_TOO_LARGE, 'spreadsheetTooLarge'],
     [Code.PROCESSING_UNAVAILABLE, 'unavailable'],

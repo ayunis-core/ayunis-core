@@ -3,6 +3,7 @@ import { classifySourceProcessingError } from './classify-source-processing-erro
 import { SourceProcessingErrorCode as Code } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import {
   EmptyOcrResultError,
+  DocumentImageTooLargeError,
   TooManyPagesError,
   UnprocessableDocumentError,
   DocumentConversionTimeoutError,
@@ -30,6 +31,7 @@ describe('classifySourceProcessingError', () => {
       Code.DOCUMENT_UNREADABLE,
     ],
     [new EmptyOcrResultError(), Code.DOCUMENT_EMPTY],
+    [new DocumentImageTooLargeError(), Code.DOCUMENT_IMAGE_TOO_LARGE],
     [new EmptyFileDataError('invoices.csv'), Code.DOCUMENT_EMPTY],
     [
       new TooManyPagesError({ pageCount: 120, maxPages: 100 }),

@@ -4,6 +4,7 @@ export type SourceProcessingErrorReason =
   | 'unreadable'
   | 'empty'
   | 'tooManyPages'
+  | 'imageTooLarge'
   | 'recordingTooLong'
   | 'spreadsheetTooLarge'
   | 'timeout'
@@ -14,6 +15,7 @@ const REASONS: Record<Code, SourceProcessingErrorReason> = {
   [Code.DOCUMENT_UNREADABLE]: 'unreadable',
   [Code.DOCUMENT_EMPTY]: 'empty',
   [Code.DOCUMENT_PAGE_LIMIT_EXCEEDED]: 'tooManyPages',
+  [Code.DOCUMENT_IMAGE_TOO_LARGE]: 'imageTooLarge',
   [Code.RECORDING_TOO_LONG]: 'recordingTooLong',
   [Code.SPREADSHEET_TOO_LARGE]: 'spreadsheetTooLarge',
   [Code.PROCESSING_TIMEOUT]: 'timeout',
