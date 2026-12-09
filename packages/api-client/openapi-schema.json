@@ -6113,6 +6113,9 @@
           },
           "404": {
             "description": "Thread or source not found"
+          },
+          "409": {
+            "description": "The source is still being processed; retry shortly"
           }
         },
         "summary": "Remove a source from a thread",

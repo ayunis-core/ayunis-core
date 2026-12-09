@@ -213,6 +213,10 @@ export class ThreadSourcesController {
     description: 'The source has been successfully removed from the thread',
   })
   @ApiResponse({ status: 404, description: 'Thread or source not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'The source is still being processed; retry shortly',
+  })
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeSource(
     @Param('id', ParseUUIDPipe) threadId: UUID,

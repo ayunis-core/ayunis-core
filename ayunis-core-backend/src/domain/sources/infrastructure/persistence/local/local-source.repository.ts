@@ -32,7 +32,10 @@ import {
   findUnreferencedSourceIds,
   hasIndexedSourceInOrgs,
 } from './local-source-reachability.queries';
-import { deleteFailedSources } from './local-source-deletion.queries';
+import {
+  deleteFailedSources,
+  lockSourceForDeletion,
+} from './local-source-deletion.queries';
 import { extractSourceTextLines } from './local-source-text.queries';
 
 // Keeps each candidate lookup far below Postgres' 65,535 bind-parameter cap.
@@ -371,6 +374,11 @@ export class LocalSourceRepository extends SourceRepository {
       .where('source.storageKey IN (:...storageKeys)', { storageKeys })
       .getRawMany<{ storageKey: string }>();
     return records.map((record) => record.storageKey);
+  }
+
+  async lockForDeletion(sourceId: UUID): Promise<boolean> {
+    this.logger.log({ sourceId }, 'lockForDeletion');
+    return lockSourceForDeletion(this.getManager(), sourceId);
   }
 
   async delete(sourceId: UUID): Promise<void> {

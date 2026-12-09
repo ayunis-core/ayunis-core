@@ -66,6 +66,9 @@ export class DeleteSourceUseCase {
   private async deleteRecords(
     command: DeleteSourceCommand,
   ): Promise<string | null> {
+    if (!(await this.sourceRepository.lockForDeletion(command.sourceId))) {
+      return null;
+    }
     const source = await this.sourceRepository.findById(command.sourceId);
 
     if (source?.status === SourceStatus.PROCESSING) {

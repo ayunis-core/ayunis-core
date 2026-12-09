@@ -22,7 +22,10 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { TextType, FileType } from 'src/domain/sources/domain/source-type.enum';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
-import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
+import {
+  SourceBusyError,
+  UnexpectedSourceError,
+} from 'src/domain/sources/application/sources.errors';
 
 function makeProcessingSource(id: UUID): FileSource {
   return new FileSource({
@@ -57,6 +60,7 @@ describe('DeleteSourceUseCase', () => {
 
   beforeAll(async () => {
     mockSourceRepository = {
+      lockForDeletion: jest.fn().mockResolvedValue(true),
       findById: jest.fn().mockResolvedValue(null),
       delete: jest.fn().mockResolvedValue(undefined),
     };
@@ -86,6 +90,7 @@ describe('DeleteSourceUseCase', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockSourceRepository.lockForDeletion.mockResolvedValue(true);
     mockSourceRepository.findById.mockResolvedValue(null);
     mockSourceRepository.delete.mockResolvedValue(undefined);
     mockCleanupSourceProcessingUseCase.execute.mockResolvedValue(undefined);
@@ -155,6 +160,20 @@ describe('DeleteSourceUseCase', () => {
     ).rejects.toBeInstanceOf(UnexpectedSourceError);
 
     expect(mockSourceRepository.delete).toHaveBeenCalledWith(sourceId);
+  });
+
+  it('reports a source held by another transaction as busy instead of an unexpected error', async () => {
+    const sourceId = randomUUID();
+    mockSourceRepository.lockForDeletion.mockRejectedValue(
+      new SourceBusyError(sourceId),
+    );
+
+    await expect(
+      useCase.execute(new DeleteSourceCommand(sourceId, orgId)),
+    ).rejects.toBeInstanceOf(SourceBusyError);
+
+    expect(mockDeleteContentUseCase.execute).not.toHaveBeenCalled();
+    expect(mockSourceRepository.delete).not.toHaveBeenCalled();
   });
 
   it('releases the uploaded original after the row is deleted', async () => {

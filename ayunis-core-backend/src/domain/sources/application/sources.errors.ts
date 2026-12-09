@@ -3,6 +3,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 
 export enum SourceErrorCode {
   SOURCE_NOT_FOUND = 'SOURCE_NOT_FOUND',
+  SOURCE_BUSY = 'SOURCE_BUSY',
   UNEXPECTED_SOURCE_ERROR = 'UNEXPECTED_SOURCE_ERROR',
   INVALID_SOURCE_TYPE = 'INVALID_SOURCE_TYPE',
   EMPTY_FILE_DATA = 'EMPTY_FILE_DATA',
@@ -49,6 +50,18 @@ export class SourceNotFoundError extends SourceError {
       SourceErrorCode.SOURCE_NOT_FOUND,
       404,
       metadata,
+    );
+  }
+}
+
+/** Another transaction holds the source, e.g. while its content is indexed. */
+export class SourceBusyError extends SourceError {
+  constructor(sourceId: string, metadata?: ErrorMetadata) {
+    super(
+      `Source with ID '${sourceId}' is being processed; try again shortly`,
+      SourceErrorCode.SOURCE_BUSY,
+      409,
+      { sourceId, ...metadata },
     );
   }
 }
