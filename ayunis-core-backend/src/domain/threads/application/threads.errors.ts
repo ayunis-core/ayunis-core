@@ -25,6 +25,7 @@ export enum ThreadErrorCode {
   THREAD_FILE_NOT_STORED = 'THREAD_FILE_NOT_STORED',
   INVALID_PAST_MESSAGE_PATTERN = 'INVALID_PAST_MESSAGE_PATTERN',
   PAST_MESSAGE_SEARCH_TIMEOUT = 'PAST_MESSAGE_SEARCH_TIMEOUT',
+  COMPACTION_CUT_NOT_IN_THREAD = 'COMPACTION_CUT_NOT_IN_THREAD',
   UNEXPECTED_THREAD_ERROR = 'UNEXPECTED_THREAD_ERROR',
 }
 
@@ -321,6 +322,17 @@ export class PastMessageSearchTimeoutError extends ThreadError {
       'The search of past messages exceeded the statement timeout',
       ThreadErrorCode.PAST_MESSAGE_SEARCH_TIMEOUT,
       504,
+    );
+  }
+}
+
+export class CompactionCutNotInThreadError extends ThreadError {
+  constructor(threadId: UUID, lastCompactedMessageId: UUID) {
+    super(
+      `Message '${lastCompactedMessageId}' is not a message of thread '${threadId}'`,
+      ThreadErrorCode.COMPACTION_CUT_NOT_IN_THREAD,
+      404,
+      { threadId, lastCompactedMessageId },
     );
   }
 }
