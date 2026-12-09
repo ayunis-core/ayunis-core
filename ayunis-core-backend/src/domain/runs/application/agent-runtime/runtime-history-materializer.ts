@@ -13,7 +13,16 @@ import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-sch
 import { MapMessagesToInferenceCommand } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.command';
 import { MapMessagesToInferenceUseCase } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
 import { RunContextBudgetExceededError } from 'src/domain/runs/application/runs.errors';
+import { isCompactionSummaryMessage } from './compacted-history';
 import { selectCompleteTurns } from './complete-turn-selector';
+
+/**
+ * The compaction hook summarizes what trimming would drop, so the history
+ * reaches past the message budget: the summarizer reads up to one budget
+ * before the kept turns, which take at most another. Older turns could never
+ * be summarized, and the trim hook cuts whatever the hook leaves over budget.
+ */
+const LOADED_HISTORY_BUDGETS = 2;
 
 interface MaterializeRuntimeHistoryParams {
   messages: readonly Message[];
@@ -33,14 +42,11 @@ export class RuntimeHistoryMaterializer {
     params: MaterializeRuntimeHistoryParams,
   ): Promise<InferenceMessage[]> {
     const estimator = budgetEstimator(params.request.tokenEstimator);
-    const { messages } = selectCompleteTurns(params.messages, {
-      maxTokens: getMessageBudget(params.request),
-      countTokens: (message) =>
-        countMessageTokens(estimator, toBudgetParts(message)),
-    });
-    if (messages.length === 0) {
-      throw new RunContextBudgetExceededError();
-    }
+    const messages = loadedHistory(
+      params.messages,
+      getMessageBudget(params.request),
+      (message) => countMessageTokens(estimator, toBudgetParts(message)),
+    );
     return this.mapMessagesToInferenceUseCase.execute(
       new MapMessagesToInferenceCommand(
         messages,
@@ -49,4 +55,31 @@ export class RuntimeHistoryMaterializer {
       ),
     );
   }
+}
+
+/**
+ * The newest turns within the loaded budgets, of which the newest turn alone
+ * must fit one. A stored summary stays in front of them, since it stands in
+ * for everything before its cut.
+ */
+function loadedHistory(
+  messages: readonly Message[],
+  budgetTokens: number,
+  countTokens: (message: Message) => number,
+): Message[] {
+  const newest = selectCompleteTurns(messages, {
+    maxTokens: budgetTokens,
+    maxTurns: 1,
+    countTokens,
+  });
+  if (newest.messages.length === 0) {
+    throw new RunContextBudgetExceededError();
+  }
+  const [first, ...rest] = messages;
+  const summary = isCompactionSummaryMessage(first) ? [first] : [];
+  const { messages: turns } = selectCompleteTurns(
+    summary.length > 0 ? rest : messages,
+    { maxTokens: budgetTokens * LOADED_HISTORY_BUDGETS, countTokens },
+  );
+  return [...summary, ...turns];
 }

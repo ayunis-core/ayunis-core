@@ -85,6 +85,7 @@ async function firstModelRequest(
     stubHookFactory,
     stubHookFactory,
     stubHookFactory,
+    stubHookFactory,
   );
   const assembled = await service.assemble(
     {

@@ -5,6 +5,7 @@ import { UnmaskedTermsService } from 'src/domain/runs/application/services/unmas
 import { ResolveModelProviderQuery } from 'src/domain/models/application/use-cases/resolve-model-provider/resolve-model-provider.query';
 import { ResolveModelProviderUseCase } from 'src/domain/models/application/use-cases/resolve-model-provider/resolve-model-provider.use-case';
 import { ContextBudgetHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-budget-hook.factory';
+import { ContextCompactionHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-compaction-hook.factory';
 import { CreditGateHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/credit-gate-hook.factory';
 import { ContextSizeHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-size-hook.factory';
 import { ModelCallObservabilityHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/model-call-observability-hook.factory';
@@ -34,6 +35,7 @@ export class RunAssemblyService {
     private readonly modelCallObservabilityHookFactory: ModelCallObservabilityHookFactory,
     private readonly persistenceHookFactory: PersistenceHookFactory,
     private readonly toolUsageHookFactory: ToolUsageHookFactory,
+    private readonly contextCompactionHookFactory: ContextCompactionHookFactory,
     private readonly contextBudgetHookFactory: ContextBudgetHookFactory,
   ) {}
 
@@ -76,7 +78,7 @@ export class RunAssemblyService {
         messages,
         tools: prepared.tools,
         ...(prepared.tools.length > 0 ? { toolChoice: 'auto' as const } : {}),
-        hooks: this.buildHooks(prepared, models, onMessagePersisted),
+        hooks: this.buildHooks(prepared, models, onMessagePersisted, signal),
         context,
         maxIterations: prepared.maxIterations,
         retry: RUN_RETRY_CONFIG,
@@ -90,10 +92,12 @@ export class RunAssemblyService {
     prepared: PreparedRun,
     models: RuntimeModelRegistry,
     onMessagePersisted: (messageId: UUID) => void,
+    signal?: AbortSignal,
   ): Hook[] {
     // Core hooks cannot be removed by a profile. Usage must persist before retry
-    // evaluation; profile hooks (e.g. the skill refresh) run before budgeting,
-    // then observe the final request after every request-mutating hook.
+    // evaluation; profile hooks (e.g. the skill refresh) run before compaction
+    // and budgeting, then observe the final request after every
+    // request-mutating hook.
     return [
       this.creditGateHookFactory.create({
         principal: { userId: prepared.userId, orgId: prepared.orgId },
@@ -116,6 +120,13 @@ export class RunAssemblyService {
         integrations: prepared.toolIntegrations,
       }),
       ...prepared.profileHooks,
+      this.contextCompactionHookFactory.create({
+        thread: prepared.thread,
+        contextTokens: prepared.thread.contextTokens,
+        model: prepared.model,
+        principal: { userId: prepared.userId, orgId: prepared.orgId },
+        signal,
+      }),
       this.contextBudgetHookFactory.create({ model: prepared.model }),
       this.modelCallObservabilityHookFactory.create({
         userId: prepared.userId,
