@@ -128,6 +128,40 @@ describe('MistralTranscriptionService', () => {
     );
   });
 
+  it('keeps a segment whose end precedes its start, ending it at its start', async () => {
+    const service = await createService({
+      'models.mistral.apiKey': 'test-api-key',
+    });
+    mockClient.audio.transcriptions.complete.mockResolvedValue({
+      text: 'Guten Morgen. Die meisten Einwände betreffen den Verkehr.',
+      segments: [
+        { text: 'Guten Morgen.', start: 3880.1, end: 3888, speakerId: 's1' },
+        {
+          text: 'Die meisten Einwände betreffen den Verkehr.',
+          start: 3897.7,
+          end: 3888,
+          speakerId: 's2',
+        },
+      ],
+    });
+
+    const result = await service.transcribeSegment(
+      Buffer.from('audio segment'),
+      'segment.mp3',
+      'audio/mpeg',
+    );
+
+    expect(result.segments).toEqual([
+      { text: 'Guten Morgen.', start: 3880.1, end: 3888, speakerId: 's1' },
+      {
+        text: 'Die meisten Einwände betreffen den Verkehr.',
+        start: 3897.7,
+        end: 3897.7,
+        speakerId: 's2',
+      },
+    ]);
+  });
+
   it('uploads a recording segment from disk', async () => {
     const service = await createService({
       'models.mistral.apiKey': 'test-api-key',
