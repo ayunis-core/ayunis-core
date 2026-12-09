@@ -5,6 +5,7 @@ import {
   type ProviderRejectionReason,
 } from './provider-rejection';
 import { parseRetryAfterMs } from './retry-after';
+import { classifyTransportCode } from './transport-code';
 
 /** Provider failure fact; retryability remains a host policy decision. */
 export type ProviderFailureKind =
@@ -96,41 +97,6 @@ export interface NormalizeProviderErrorOptions {
   /** Provider-specific recognition of an actionable rejection. */
   readonly classifyRejection?: ProviderRejectionClassifier;
 }
-
-const CONNECTION_CODES = new Set([
-  'ECONNRESET',
-  'ECONNREFUSED',
-  'ECONNABORTED',
-  'ENOTFOUND',
-  'EAI_AGAIN',
-  'EPIPE',
-  'EHOSTUNREACH',
-  'ENETUNREACH',
-  'ENETDOWN',
-  'ENETRESET',
-  'ERR_NETWORK',
-  'UND_ERR_SOCKET',
-  'UND_ERR_CLOSED',
-  'UND_ERR_DESTROYED',
-  'UND_ERR_CONNECT',
-  'CERT_HAS_EXPIRED',
-  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
-  'DEPTH_ZERO_SELF_SIGNED_CERT',
-  'SELF_SIGNED_CERT_IN_CHAIN',
-  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
-  'ERR_TLS_CERT_ALTNAME_INVALID',
-  'ERR_TLS_HANDSHAKE_TIMEOUT',
-]);
-
-const TIMEOUT_CODES = new Set([
-  'ETIMEDOUT',
-  'ESOCKETTIMEDOUT',
-  'ERR_SOCKET_TIMEOUT',
-  'ERR_SOCKET_CONNECTION_TIMEOUT',
-  'UND_ERR_CONNECT_TIMEOUT',
-  'UND_ERR_HEADERS_TIMEOUT',
-  'UND_ERR_BODY_TIMEOUT',
-]);
 
 const CONNECTION_NAMES = new Set([
   'APIConnectionError',
@@ -296,13 +262,9 @@ function classifyTransport(
 ): TransportClassification | undefined {
   const host = findSafeHost(chain);
   for (const node of chain) {
-    const code = typeof node.code === 'string' ? node.code : undefined;
-    const normalizedCode = code?.toUpperCase() ?? '';
-    if (TIMEOUT_CODES.has(normalizedCode)) {
-      return transportClassification('timeout', 'code', code, host);
-    }
-    if (CONNECTION_CODES.has(normalizedCode)) {
-      return transportClassification('connection', 'code', code, host);
+    const match = classifyTransportCode(node);
+    if (match) {
+      return transportClassification(match.kind, 'code', match.code, host);
     }
   }
   for (const node of chain) {

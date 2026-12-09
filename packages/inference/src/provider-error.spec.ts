@@ -590,6 +590,74 @@ describe('normalizeProviderError', () => {
   });
 });
 
+// Shape undici 8.12.4 produces when a `Connection: close` response ends inside
+// a chunk; the backend's truncated-provider-response spec pins it against the
+// real client. Its parser error carries no `code`.
+const EOF_REASON =
+  'Response does not match the HTTP/1.1 protocol (Invalid EOF state)';
+
+function parserError(message: string, code?: string): Error {
+  return Object.assign(new Error(message), {
+    name: 'HTTPParserError',
+    code,
+    data: 'raw response bytes',
+  });
+}
+
+describe('normalizeProviderError for a truncated response body', () => {
+  const CONSUMPTION = { stage: 'stream_consumption' } as const;
+
+  it('classifies a body the upstream cut mid-chunk as a connection failure', () => {
+    const error = new TypeError('terminated', {
+      cause: parserError(EOF_REASON),
+    });
+
+    const normalized = normalizeProviderError(error, CONSUMPTION);
+
+    expect(normalized).toMatchObject({
+      kind: 'connection',
+      stage: 'stream_consumption',
+      transportCode: 'HPE_INVALID_EOF_STATE',
+      message: 'Model provider request failed',
+    });
+    expect(normalized.timeoutSource).toBeUndefined();
+  });
+
+  it('classifies the parser error by its code once undici sets one', () => {
+    const error = new TypeError('terminated', {
+      cause: parserError('parser failed', 'HPE_INVALID_EOF_STATE'),
+    });
+
+    expect(normalizeProviderError(error, CONSUMPTION)).toMatchObject({
+      kind: 'connection',
+      transportCode: 'HPE_INVALID_EOF_STATE',
+    });
+  });
+
+  it.each([
+    ['no cause', new TypeError('terminated')],
+    [
+      'a decompression failure',
+      new TypeError('terminated', {
+        cause: Object.assign(new Error('incorrect header check'), {
+          code: 'Z_DATA_ERROR',
+        }),
+      }),
+    ],
+    [
+      'another parser failure',
+      new TypeError('terminated', {
+        cause: parserError(
+          'Response does not match the HTTP/1.1 protocol (Invalid character in chunk size)',
+        ),
+      }),
+    ],
+    ['the EOF wording outside a parser error', new Error(EOF_REASON)],
+  ])('leaves a terminated body with %s unclassified', (_label, error) => {
+    expect(normalizeProviderError(error, CONSUMPTION).kind).toBe('unknown');
+  });
+});
+
 describe('normalizeProviderStreamErrors', () => {
   it('normalizes iterator.next failures and preserves them over cleanup failures', async () => {
     const primary = Object.assign(new Error('socket closed'), {
