@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.95.0](https://github.com/ayunis-core/ayunis-core/compare/v2.94.0...v2.95.0) (2026-12-09)
+
+
+### Features
+
+* **anonymize:** make the text window size configurable (AYC-2412) ([#2792](https://github.com/ayunis-core/ayunis-core/issues/2792)) ([fc8c2c3](https://github.com/ayunis-core/ayunis-core/commit/fc8c2c35f91eabe970028d0ad3fecac411725ef9))
+* **chat:** compact long chats instead of warning about them (AYC-1875) ([#2651](https://github.com/ayunis-core/ayunis-core/issues/2651)) ([fb737cd](https://github.com/ayunis-core/ayunis-core/commit/fb737cd3e193c73ae629203ec8635e267eb20b41))
+
+
+### Bug Fixes
+
+* **anonymize:** stop filler lines and unbroken strings from stalling analysis (AYC-2411) ([#2791](https://github.com/ayunis-core/ayunis-core/issues/2791)) ([9e2469e](https://github.com/ayunis-core/ayunis-core/commit/9e2469ec25c49f474839b6a8e710cca927fa710d))
+* **api-keys:** return 503 when api-key validation loses database access (AYC-2350) ([#2747](https://github.com/ayunis-core/ayunis-core/issues/2747)) ([1b0eec7](https://github.com/ayunis-core/ayunis-core/commit/1b0eec795fbe451762a132a959426128713449c5))
+* **inference:** classify truncated provider streams as connection failures (AYC-2004) ([#2793](https://github.com/ayunis-core/ayunis-core/issues/2793)) ([25692cf](https://github.com/ayunis-core/ayunis-core/commit/25692cfc39026aed94e630ec5a08d801e242a593))
+* **observability:** keep disconnected chat streams out of web latency (AYC-2349) ([#2748](https://github.com/ayunis-core/ayunis-core/issues/2748)) ([d282f63](https://github.com/ayunis-core/ayunis-core/commit/d282f6345e848afb7b8c43f33940a6e13b273074))
+* **recordings:** keep a transcript segment that ends before it starts (AYC-2399) ([#2785](https://github.com/ayunis-core/ayunis-core/issues/2785)) ([5ded3e5](https://github.com/ayunis-core/ayunis-core/commit/5ded3e57a278134abef012d7847ea874ed7c37d1))
+* **sources:** tell users when a pdf image is too large for ocr (AYC-2005) ([#2788](https://github.com/ayunis-core/ayunis-core/issues/2788)) ([52b42ff](https://github.com/ayunis-core/ayunis-core/commit/52b42ff0159753abfe368174d5a7c6a59588aff3))
+* **threads:** return 503 when a thread read loses database access (AYC-1825) ([#2789](https://github.com/ayunis-core/ayunis-core/issues/2789)) ([7885930](https://github.com/ayunis-core/ayunis-core/commit/7885930f1b635fa96d541f27e84b5be17d5c9bc8))
+* **ui:** guard deferred dialog cleanup when document body is unavailable (AYC-1664) ([#2787](https://github.com/ayunis-core/ayunis-core/issues/2787)) ([1cc97cf](https://github.com/ayunis-core/ayunis-core/commit/1cc97cf43e5c6dae15003d41332095105f332a81))
+
 ## [2.94.0](https://github.com/ayunis-core/ayunis-core/compare/v2.93.0...v2.94.0) (2026-12-08)
 
 
