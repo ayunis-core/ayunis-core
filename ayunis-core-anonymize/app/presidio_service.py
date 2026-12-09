@@ -20,6 +20,14 @@ tldextract.tldextract.TLD_EXTRACTOR = tldextract.TLDExtract(
 
 GLINER_BATCH_SIZE = int(os.getenv("GLINER_BATCH_SIZE", "16"))
 
+# Presidio's defaults. One 5,000-character request is about 25 chunks at this
+# size, and larger chunks mean fewer model passes: locally 500/100 was 19%
+# faster and 1,000/200 31% faster, but 1,500 missed ID numbers. The model
+# also drops everything after 384 words of a chunk without an error, so the
+# default stays until a size is measured on labelled German text (AYC-2412).
+GLINER_CHUNK_SIZE = int(os.getenv("GLINER_CHUNK_SIZE", "250"))
+GLINER_CHUNK_OVERLAP = int(os.getenv("GLINER_CHUNK_OVERLAP", "50"))
+
 # Deliberately not raised: on German text, 0.5 removed mostly pronoun false
 # positives ("Ich") but also a third of the detected ID numbers and some names.
 # The false positives that remain score above 0.9.
@@ -80,7 +88,10 @@ class PresidioService:
             flat_ner=False,
             multi_label=True,
             map_location="cpu",
-            text_chunker=BoundedTextChunker(),
+            text_chunker=BoundedTextChunker(
+                chunk_size=GLINER_CHUNK_SIZE,
+                chunk_overlap=GLINER_CHUNK_OVERLAP,
+            ),
         )
         self.analyzer.registry.add_recognizer(gliner_recognizer)
 
