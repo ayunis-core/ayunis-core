@@ -195,6 +195,8 @@ class AnalyzeMetricsTests(unittest.TestCase):
         self.assertEqual(payload["event"], "anonymize_analysis")
         self.assertEqual(payload["outcome"], "error")
         self.assertEqual(payload["text_length"], 20)
+        self.assertEqual(payload["word_count"], 4)
+        self.assertEqual(payload["longest_unbroken_run"], 6)
         self.assertEqual(payload["queue_duration_ms"], 250.0)
         self.assertEqual(payload["processing_duration_ms"], 400.0)
         self.assertNotIn("Anna", captured.records[0].getMessage())

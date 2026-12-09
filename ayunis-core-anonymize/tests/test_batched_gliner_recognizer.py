@@ -140,6 +140,19 @@ class BatchedGLiNERRecognizerTests(unittest.TestCase):
             [(0, 8, 0.85), (4, 8, 0.9)],
         )
 
+    def test_skips_the_model_for_chunks_without_any_text(self):
+        recognizer = _recognizer_without_a_loaded_model()
+        recognizer.text_chunker = CharacterBasedTextChunker()
+        recognizer.gliner.inference.return_value = [[]]
+
+        recognizer.analyze("Anna Beispiel\n" + " " * 900, ["PERSON"])
+
+        recognizer.gliner.inference.assert_called_once()
+        self.assertEqual(
+            [chunk.strip() for chunk in recognizer.gliner.inference.call_args.args[0]],
+            ["Anna Beispiel"],
+        )
+
     def test_drops_a_duplicate_span_produced_by_overlapping_chunks(self):
         recognizer = _recognizer_without_a_loaded_model()
         chunker = CharacterBasedTextChunker()
