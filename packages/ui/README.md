@@ -44,3 +44,7 @@ pnpm lint
 pnpm deps:check
 pnpm storybook:build
 ```
+
+## Presentation blocks
+
+`src/blocks/` contains reusable visual compositions, exported through `@ayunis/ui/blocks/<name>`. Blocks receive data, translated labels and callbacks. They do not import API clients or application configuration, fetch data, navigate, or execute host tools. Complete screens remain owned by their frontend.
