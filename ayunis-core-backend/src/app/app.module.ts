@@ -48,7 +48,7 @@ import { LetterheadsModule } from 'src/domain/letterheads/letterheads.module';
 import { FavoritesModule } from 'src/domain/favorites/favorites.module';
 import { WorkspacesModule } from 'src/domain/workspaces/workspaces.module';
 import { OpenAICompatModule } from 'src/domain/openai-compat/openai-compat.module';
-import { OfficeAddinsModule } from 'src/domain/office-addins/office-addins.module';
+import { OfficeAddinsModule } from 'src/integrations/office-addins/office-addins.module';
 import { ConnectorsModule } from 'src/domain/connectors/connectors.module';
 import { KnowledgeBaseSyncModule } from 'src/domain/knowledge-base-sync/knowledge-base-sync.module';
 import { OparlModule } from 'src/domain/oparl/oparl.module';

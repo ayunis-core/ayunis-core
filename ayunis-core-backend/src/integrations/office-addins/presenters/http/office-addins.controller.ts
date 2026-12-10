@@ -2,8 +2,8 @@ import { Controller, Get, Param, Res } from '@nestjs/common';
 import { ApiExcludeEndpoint } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Public } from 'src/common/guards/public.guard';
-import { GetOfficeAddinManifestCommand } from 'src/domain/office-addins/application/use-cases/get-office-addin-manifest/get-office-addin-manifest.command';
-import { GetOfficeAddinManifestUseCase } from 'src/domain/office-addins/application/use-cases/get-office-addin-manifest/get-office-addin-manifest.use-case';
+import { GetOfficeAddinManifestCommand } from 'src/integrations/office-addins/application/use-cases/get-office-addin-manifest/get-office-addin-manifest.command';
+import { GetOfficeAddinManifestUseCase } from 'src/integrations/office-addins/application/use-cases/get-office-addin-manifest/get-office-addin-manifest.use-case';
 
 // Downloaded by tenant admins to deploy the add-in, not by the frontend, so
 // it stays out of the OpenAPI spec and the generated client.

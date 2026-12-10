@@ -112,7 +112,6 @@ available to a surface when its entry grants it.
 | [notifications](ayunis-core-backend/src/domain/notifications/SUMMARY.md)             | Inbox          | Per-user inbox of routine notifications with media, read state and "Chat about this"                          |
 | [release-notes](ayunis-core-backend/src/domain/release-notes/SUMMARY.md)             | Release Notes  | Hourly copy of the Announcable release notes, shown as product updates with read state                        |
 | [advent-calendar](ayunis-core-backend/src/domain/advent-calendar/SUMMARY.md)         | Seasonal       | 24 feature tips by super admins, one door a day from 1 December, behind a super-admin switch                  |
-| [office-addins](ayunis-core-backend/src/domain/office-addins/SUMMARY.md)             | Office Add-ins | Outlook and Excel add-in manifests rendered for this deployment                                               |
 | [connectors](ayunis-core-backend/src/domain/connectors/SUMMARY.md)                   | Connections    | Per-org connections to external products, encrypted credentials, one module per provider (flagged)            |
 | [knowledge-base-sync](ayunis-core-backend/src/domain/knowledge-base-sync/SUMMARY.md) | Synced Sources | Knowledge base locations synced from an external system or a website; connector locations flagged             |
 | [oparl](ayunis-core-backend/src/domain/oparl/SUMMARY.md)                             | Council Data   | Council information mirror (OParl), global data outside org scope, searched in chat by linked orgs (flagged)  |
@@ -143,15 +142,16 @@ available to a surface when its entry grants it.
 
 ### Infrastructure & Support
 
-| Module                                                          | Summary               | Detail                                                                 |
-| --------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------------- |
-| [common](ayunis-core-backend/src/common/SUMMARY.md)             | Shared Infrastructure | Base classes, utilities, cross-cutting concerns                        |
-| [integrations](ayunis-core-backend/src/integrations/SUMMARY.md) | External Integrations | External subscription synchronization, metrics, webhooks, Connect auth |
-| [admin](ayunis-core-backend/src/admin/SUMMARY.md)               | Platform Admin        | Super admin routes for platform management                             |
-| [app](ayunis-core-backend/src/app/SUMMARY.md)                   | Bootstrap             | Application initialization                                             |
-| [config](ayunis-core-backend/src/config/SUMMARY.md)             | Configuration         | Environment config modules                                             |
-| [db](ayunis-core-backend/src/db/SUMMARY.md)                     | Database              | Migrations, fixtures, TypeORM setup                                    |
-| [cli](ayunis-core-backend/src/cli/SUMMARY.md)                   | Commands              | CLI utilities for ops                                                  |
+| Module                                                                         | Summary               | Detail                                                                 |
+| ------------------------------------------------------------------------------ | --------------------- | ---------------------------------------------------------------------- |
+| [common](ayunis-core-backend/src/common/SUMMARY.md)                            | Shared Infrastructure | Base classes, utilities, cross-cutting concerns                        |
+| [integrations](ayunis-core-backend/src/integrations/SUMMARY.md)                | External Integrations | External subscription synchronization, metrics, webhooks, Connect auth |
+| [office-addins](ayunis-core-backend/src/integrations/office-addins/SUMMARY.md) | Office Add-ins        | Outlook and Excel add-in manifests rendered for this deployment        |
+| [admin](ayunis-core-backend/src/admin/SUMMARY.md)                              | Platform Admin        | Super admin routes for platform management                             |
+| [app](ayunis-core-backend/src/app/SUMMARY.md)                                  | Bootstrap             | Application initialization                                             |
+| [config](ayunis-core-backend/src/config/SUMMARY.md)                            | Configuration         | Environment config modules                                             |
+| [db](ayunis-core-backend/src/db/SUMMARY.md)                                    | Database              | Migrations, fixtures, TypeORM setup                                    |
+| [cli](ayunis-core-backend/src/cli/SUMMARY.md)                                  | Commands              | CLI utilities for ops                                                  |
 
 ---
 
@@ -177,12 +177,12 @@ owns the OpenAPI schema and generated requests and React Query hooks. The web
 and Outlook entry points each configure their request transport before mounting
 the app. The same transport handles streaming and generated requests.
 
-| Layer                                                    | Summary                           | Detail                                           |
-| -------------------------------------------------------- | --------------------------------- | ------------------------------------------------ |
-| [pages](ayunis-core-frontend/src/pages/SUMMARY.md)       | Routes                            | Auth, chat, skills, knowledge bases, settings    |
-| [features](ayunis-core-frontend/src/features/SUMMARY.md) | Business Logic                    | Theme, language, models, usage tracking          |
-| [widgets](ayunis-core-frontend/src/widgets/SUMMARY.md)   | Composites                        | Sidebar, chat input, markdown renderer           |
-| [shared](ayunis-core-frontend/src/shared/SUMMARY.md)     | Shared application infrastructure | API transport setup, i18n, app-aware components  |
+| Layer                                                    | Summary                           | Detail                                          |
+| -------------------------------------------------------- | --------------------------------- | ----------------------------------------------- |
+| [pages](ayunis-core-frontend/src/pages/SUMMARY.md)       | Routes                            | Auth, chat, skills, knowledge bases, settings   |
+| [features](ayunis-core-frontend/src/features/SUMMARY.md) | Business Logic                    | Theme, language, models, usage tracking         |
+| [widgets](ayunis-core-frontend/src/widgets/SUMMARY.md)   | Composites                        | Sidebar, chat input, markdown renderer          |
+| [shared](ayunis-core-frontend/src/shared/SUMMARY.md)     | Shared application infrastructure | API transport setup, i18n, app-aware components |
 
 ---
 

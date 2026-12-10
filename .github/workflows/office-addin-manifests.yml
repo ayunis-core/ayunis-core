@@ -6,14 +6,14 @@ name: Office add-in manifests
 on:
   pull_request:
     paths:
-      - 'ayunis-core-backend/src/domain/office-addins/**'
+      - 'ayunis-core-backend/src/integrations/office-addins/**'
       - 'ayunis-core-backend/src/config/surface-registry.ts'
       - 'ayunis-core-backend/scripts/render-office-addin-manifests.ts'
       - '.github/workflows/office-addin-manifests.yml'
   push:
     branches: [main]
     paths:
-      - 'ayunis-core-backend/src/domain/office-addins/**'
+      - 'ayunis-core-backend/src/integrations/office-addins/**'
       - 'ayunis-core-backend/src/config/surface-registry.ts'
       - 'ayunis-core-backend/scripts/render-office-addin-manifests.ts'
       - '.github/workflows/office-addin-manifests.yml'
