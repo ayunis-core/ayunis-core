@@ -72,7 +72,10 @@
     "dragWorkspace": "Move workspace",
     "settings": "Settings",
     "showRoutineChats": "Show routine chats",
-    "chatFilter": "Chat filter"
+    "chatFilter": "Chat filter",
+    "collapse": "Collapse navigation",
+    "expand": "Expand navigation",
+    "accountMenu": "Account menu"
   },
   "chatInput": {
     "placeholder": "How can I help today?",

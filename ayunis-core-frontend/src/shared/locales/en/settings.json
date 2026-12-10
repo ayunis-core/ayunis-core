@@ -1,8 +1,5 @@
 {
   "layout": {
-    "goBack": "Go Back",
-    "returnToMainApp": "Return to main app",
-    "settings": "Settings",
     "general": "General",
     "chat": "Chat",
     "memory": "Memory",
