@@ -5,7 +5,7 @@
     "settings": "Einstellungen",
     "general": "Allgemein",
     "chat": "Chat",
-    "memory": "Erinnerung",
+    "memory": "Gedächtnis",
     "integrations": "Integrationen",
     "account": "Konto"
   },
@@ -166,13 +166,13 @@
     "deleteSystemPrompt": "Entfernen"
   },
   "memory": {
-    "title": "Erinnerung",
+    "title": "Gedächtnis",
     "reserved": {
       "personal": {
         "title": "Über Sie"
       },
       "preferences": {
-        "title": "Ihre Vorlieben"
+        "title": "Ihre Präferenzen"
       }
     },
     "emptyEntry": "Noch nichts gespeichert.",
@@ -183,18 +183,18 @@
     "cancel": "Abbrechen",
     "clear": "Leeren",
     "delete": "Löschen",
-    "clearAll": "Gesamte Erinnerung löschen",
-    "saved": "Erinnerung aktualisiert",
+    "clearAll": "Gesamtes Gedächtnis löschen",
+    "saved": "Gedächtnis aktualisiert",
     "deleted": "Eintrag entfernt",
-    "cleared": "Erinnerung gelöscht",
+    "cleared": "Gedächtnis gelöscht",
     "saveError": "Der Eintrag konnte nicht gespeichert werden",
-    "limitReached": "Die Erinnerung ist voll. Löschen Sie zuerst einen anderen Eintrag.",
+    "limitReached": "Das Gedächtnis ist voll. Löschen Sie zuerst einen anderen Eintrag.",
     "deleteError": "Der Eintrag konnte nicht gelöscht werden",
-    "clearError": "Die Erinnerung konnte nicht gelöscht werden",
-    "loadError": "Ihre Erinnerung konnte nicht geladen werden.",
+    "clearError": "Das Gedächtnis konnte nicht gelöscht werden",
+    "loadError": "Ihr Gedächtnis konnte nicht geladen werden.",
     "retry": "Erneut versuchen",
     "confirmClear": {
-      "title": "Gesamte Erinnerung löschen?",
+      "title": "Gesamtes Gedächtnis löschen?",
       "body": "Alle Einträge werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
       "cancel": "Abbrechen",
       "confirm": "Alles löschen"
