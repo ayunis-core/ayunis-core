@@ -26,6 +26,8 @@ import {
 } from 'src/config/surface-registry';
 import { validateConnectorRules } from 'src/config/connector-env.validation';
 import { IsOptionalHttpUrl } from 'src/config/is-optional-http-url.decorator';
+import { ANONYMIZATION_PROVIDERS } from 'src/config/anonymization.config';
+import { validateAnonymizationProviderRules } from 'src/config/anonymization-env.validation';
 
 const NODE_ENVS = ['development', 'production', 'test'] as const;
 const BOOLEAN_STRINGS = ['true', 'false'] as const;
@@ -268,6 +270,8 @@ export class EnvironmentVariables {
   @IsOptional() @IsIn(['brave', 'staan']) INTERNET_SEARCH_PROVIDER?: string;
   @IsOptional() @IsIn(['de-de', 'en-us', 'fr-fr']) STAAN_SEARCH_MARKET?: string;
 
+  @IsOptional() @IsIn(ANONYMIZATION_PROVIDERS) ANONYMIZATION_PROVIDER?: string;
+
   // Retention
   @IsOptional() @IsIn(BOOLEAN_STRINGS) RETENTION_DRY_RUN?: string;
 
@@ -477,6 +481,7 @@ export function validateEnv(
           : [],
     ),
     ...validateConnectorRules(env),
+    ...validateAnonymizationProviderRules(env),
     ...validateSubscriptionSyncRules(env),
   ];
   if (messages.length > 0) {

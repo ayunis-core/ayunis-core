@@ -447,6 +447,56 @@ describe('validateEnv', () => {
     );
   });
 
+  describe('anonymization provider', () => {
+    const ayunis = {
+      ANONYMIZATION_PROVIDER: 'ayunis',
+      AYUNIS_INFERENCE_BASE_URL: 'https://inference.ayunis.de',
+      AYUNIS_INFERENCE_AUTH_TOKEN: 'inference-token',
+    };
+
+    it.each(['foo', 'Ayunis', 'anonymize'])(
+      'rejects the unknown provider %s',
+      (value) => {
+        expect(() =>
+          validateEnv(baseEnv({ ANONYMIZATION_PROVIDER: value })),
+        ).toThrow(/ANONYMIZATION_PROVIDER/);
+      },
+    );
+
+    it.each(['', 'presidio'])(
+      'keeps Presidio without ayunis-inference settings for %j',
+      (value) => {
+        expect(() =>
+          validateEnv(baseEnv({ ANONYMIZATION_PROVIDER: value })),
+        ).not.toThrow();
+      },
+    );
+
+    it('accepts ayunis with the service URL and token', () => {
+      expect(() => validateEnv(baseEnv(ayunis))).not.toThrow();
+    });
+
+    it.each(['AYUNIS_INFERENCE_AUTH_TOKEN', 'AYUNIS_INFERENCE_BASE_URL'])(
+      'fails startup with ayunis but no %s, instead of failing every message',
+      (key) => {
+        expect(() => validateEnv(without(baseEnv(ayunis), key))).toThrow(
+          new RegExp(`${key}.*ANONYMIZATION_PROVIDER is "ayunis"`),
+        );
+        expect(() => validateEnv(baseEnv({ ...ayunis, [key]: ' ' }))).toThrow(
+          new RegExp(key),
+        );
+      },
+    );
+
+    it('rejects a service URL that is not http(s) with ayunis', () => {
+      expect(() =>
+        validateEnv(
+          baseEnv({ ...ayunis, AYUNIS_INFERENCE_BASE_URL: 'inference:8000' }),
+        ),
+      ).toThrow(/AYUNIS_INFERENCE_BASE_URL must be an http\(s\) URL/);
+    });
+  });
+
   describe('production rules', () => {
     it('passes with a fully configured production env', () => {
       expect(() => validateEnv(prodEnv())).not.toThrow();

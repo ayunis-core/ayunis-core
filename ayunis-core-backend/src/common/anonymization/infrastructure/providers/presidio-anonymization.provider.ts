@@ -29,31 +29,12 @@ import {
   type TextChunk,
 } from './presidio-text-chunks';
 import { resolveDetectionOverlaps } from 'src/common/anonymization/domain/detection-precedence';
+import { utf16OffsetsByCodePoint } from './code-point-offsets';
 
 const MAX_DETECTION_ATTEMPTS = 2;
 
 function backoff(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * The UTF-16 offset of every code point in `text`, plus a final entry for the
- * end of the string. The anonymize service returns Python string indices,
- * which count code points, so its spans have to be translated before
- * substring/slice — those count UTF-16 code units, where an astral character
- * is two (AYC-905). The table's length is the code point count the service
- * sees, which is also what the input-size limit is measured in.
- */
-function utf16OffsetsByCodePoint(text: string): number[] {
-  const offsets: number[] = [];
-  for (let offset = 0; offset < text.length; offset += 1) {
-    offsets.push(offset);
-    if ((text.codePointAt(offset) ?? 0) > 0xffff) {
-      offset += 1;
-    }
-  }
-  offsets.push(text.length);
-  return offsets;
 }
 
 @Injectable()
