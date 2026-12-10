@@ -10,6 +10,7 @@ import {
 import {
   getNavigationSection,
   hasSubMenu,
+  navigationWidth,
   type NavigationSection,
 } from '@/widgets/app-sidebar/lib/navigation-section';
 
@@ -50,7 +51,7 @@ export default function AppLayout({
       // Rail and sub-menu side by side.
       style={
         {
-          '--sidebar-width': '20rem',
+          '--sidebar-width': navigationWidth(section),
         } as React.CSSProperties
       }
     >

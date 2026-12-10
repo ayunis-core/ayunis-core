@@ -55,7 +55,7 @@ test("product updates sit behind the bell, not in the inbox: unread until opened
     const imageItem = releaseNoteItem(page, imageHeadline);
     await expect(imageItem).toHaveAttribute("data-unread", "true");
     await expect(
-      imageItem.getByTestId("release-note-unread-dot"),
+      imageItem.getByTestId("release-note-item-unread"),
     ).toBeVisible();
     await expect(releaseNoteItem(page, loomHeadline)).toHaveAttribute(
       "data-unread",
@@ -63,7 +63,7 @@ test("product updates sit behind the bell, not in the inbox: unread until opened
     );
     expect(await listNotifications(userApi)).toEqual([]);
 
-    await imageItem.getByTestId("release-note-item-headline").click();
+    await imageItem.getByTestId("release-note-item-title").click();
     await expect(page.getByTestId("release-note-detail-headline")).toHaveText(
       imageHeadline,
     );
@@ -84,7 +84,7 @@ test("product updates sit behind the bell, not in the inbox: unread until opened
       "false",
     );
     await releaseNoteItem(page, loomHeadline)
-      .getByTestId("release-note-item-headline")
+      .getByTestId("release-note-item-title")
       .click();
     const video = page.getByTestId("release-note-detail-video");
     await expect(video).toHaveAttribute("src", LOOM_EMBED_URL);
@@ -94,7 +94,7 @@ test("product updates sit behind the bell, not in the inbox: unread until opened
 
     await page.goBack();
     await releaseNoteItem(page, imageHeadline)
-      .getByTestId("release-note-item-headline")
+      .getByTestId("release-note-item-title")
       .click();
     await sendMessage(page, `Was ist neu? ${key}`);
     await expect(page).toHaveURL(/\/chats\/[0-9a-f-]+/);
