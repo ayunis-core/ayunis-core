@@ -6,6 +6,7 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import type { EmbedTextCommand } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.command';
 import type { EmbedTextUseCase } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.use-case';
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import type { GetOparlEmbeddingModelIdUseCase } from 'src/iam/platform-config/application/use-cases/get-oparl-embedding-model-id/get-oparl-embedding-model-id.use-case';
 import type { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
 import { OparlChunkEmbedder } from './oparl-chunk-embedder.service';
@@ -147,5 +148,59 @@ describe('OparlChunkEmbedder', () => {
       [previous.id]: 1,
       [next.id]: 2,
     });
+  });
+
+  it('embeds OParl chunks as indexed passages, not as search queries', async () => {
+    const current = model(
+      '5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d',
+      'mistral-embed',
+    );
+    let embedded = false;
+    const documents = {
+      findChunksToEmbed: jest.fn(() =>
+        Promise.resolve(embedded ? [] : [CHUNK]),
+      ),
+      saveEmbeddings: jest.fn(() => {
+        embedded = true;
+        return Promise.resolve();
+      }),
+    };
+    const embedText = {
+      execute: jest.fn((command: EmbedTextCommand) =>
+        Promise.resolve({
+          embeddings: [
+            new Embedding(
+              new Array<number>(1024).fill(0.1),
+              CHUNK.text,
+              command.model,
+            ),
+          ],
+          inputTokens: null,
+        }),
+      ),
+    };
+    const embedder = new OparlChunkEmbedder(
+      documents as unknown as OparlDocumentsRepository,
+      {
+        execute: () => Promise.resolve(current.id),
+      } as unknown as GetOparlEmbeddingModelIdUseCase,
+      {
+        execute: () => Promise.resolve(current),
+      } as unknown as GetModelByIdUseCase,
+      embedText as unknown as EmbedTextUseCase,
+    );
+
+    await embedder.embed(
+      [BODY_ID],
+      Date.now() + 60_000,
+      new AbortController().signal,
+    );
+
+    expect(embedText.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        texts: [CHUNK.text],
+        inputType: EmbeddingInputType.PASSAGE,
+      }),
+    );
   });
 });

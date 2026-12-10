@@ -15,6 +15,7 @@ import {
   TextChunk,
 } from 'src/domain/rag/splitters/domain/split-result.entity';
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { PermittedEmbeddingModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
@@ -137,7 +138,7 @@ describe('IngestBulkContentUseCase', () => {
     expect(mockGetModel.execute).toHaveBeenCalledTimes(1);
   });
 
-  it('should batch all child texts into a single embedding API call', async () => {
+  it('should batch all child texts into a single embedding API call as indexed passages', async () => {
     mockGetModel.execute.mockResolvedValue(PERMITTED_MODEL);
 
     // Each source chunk splits into 2 child chunks
@@ -203,6 +204,7 @@ describe('IngestBulkContentUseCase', () => {
           'Kind-Abschnitt 2b',
         ],
         model: EMBEDDING_MODEL,
+        inputType: EmbeddingInputType.PASSAGE,
       }),
     );
   });

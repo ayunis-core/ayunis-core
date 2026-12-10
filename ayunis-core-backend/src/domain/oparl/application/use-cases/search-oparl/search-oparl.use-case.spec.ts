@@ -3,6 +3,7 @@ import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import type { OparlSearchHit } from 'src/domain/oparl/application/models/oparl-search';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import { SearchOparlQuery } from './search-oparl.query';
 import { SearchOparlUseCase } from './search-oparl.use-case';
 
@@ -135,6 +136,19 @@ describe('SearchOparlUseCase', () => {
       ranked.slice(10),
     );
     expect(second).toMatchObject({ page: 2, hasMore: false });
+  });
+
+  it('embeds the queries as search queries, not as indexed passages', async () => {
+    const { useCase, embedText } = setup({});
+
+    await useCase.execute(search(['Kita', 'Kindertagesstätte']));
+
+    expect(embedText.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        texts: ['Kita', 'Kindertagesstätte'],
+        inputType: EmbeddingInputType.QUERY,
+      }),
+    );
   });
 
   it('searches full text only while no OParl embedding model is set', async () => {

@@ -4,6 +4,7 @@ import type { UUID } from 'crypto';
 import { DEFAULT_EMBEDDINGS_MAX_CONCURRENCY } from 'src/config/embeddings.config';
 import { EmbedTextUseCase } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.use-case';
 import { EmbedTextCommand } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.command';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
 import type { EmbeddingModel } from 'src/domain/rag/embeddings/domain/embedding-model.entity';
 import { SplitTextUseCase } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.use-case';
@@ -109,6 +110,7 @@ export class ChildChunkEmbedder {
       new EmbedTextCommand({
         texts,
         model,
+        inputType: EmbeddingInputType.PASSAGE,
         orgId,
         priority,
       }),

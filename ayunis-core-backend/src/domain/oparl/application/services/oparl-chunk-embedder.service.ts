@@ -6,6 +6,7 @@ import { GetModelByIdQuery } from 'src/domain/models/application/use-cases/get-m
 import { GetModelByIdUseCase } from 'src/domain/models/application/use-cases/get-model-by-id/get-model-by-id.use-case';
 import { ModelNotFoundByIdError } from 'src/domain/models/application/models.errors';
 import { EmbedTextCommand } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.command';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import { EmbedTextUseCase } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.use-case';
 import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
 import type { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
@@ -114,6 +115,7 @@ export class OparlChunkEmbedder {
         new EmbedTextCommand({
           model,
           texts: chunks.map((chunk) => chunk.text),
+          inputType: EmbeddingInputType.PASSAGE,
           priority: EmbeddingPriority.REINDEXING,
         }),
       ));

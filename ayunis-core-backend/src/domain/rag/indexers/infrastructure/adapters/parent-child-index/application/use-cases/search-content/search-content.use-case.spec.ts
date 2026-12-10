@@ -10,6 +10,7 @@ import { PermittedEmbeddingModel } from 'src/domain/models/domain/permitted-mode
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 
 const ORG_ID = '11111111-1111-1111-1111-111111111111' as UUID;
 const CONTRACT_ID = '22222222-2222-2222-2222-222222222222' as UUID;
@@ -74,7 +75,7 @@ describe('Parent-child SearchContentUseCase', () => {
     return { repository, embedTextUseCase, useCase };
   }
 
-  it('embeds every query in a single retrieval embedding call', async () => {
+  it('embeds every query in a single retrieval embedding call as search queries', async () => {
     const { embedTextUseCase, useCase } = setup();
 
     await useCase.executeMulti({
@@ -87,6 +88,7 @@ describe('Parent-child SearchContentUseCase', () => {
     expect(embedTextUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         texts: ['Kündigungsfrist', 'Vertragslaufzeit'],
+        inputType: EmbeddingInputType.QUERY,
         priority: EmbeddingPriority.RETRIEVAL,
       }),
     );
