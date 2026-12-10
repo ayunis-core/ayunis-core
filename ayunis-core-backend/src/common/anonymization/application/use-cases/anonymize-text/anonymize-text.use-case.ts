@@ -5,6 +5,7 @@ import {
 } from 'src/common/anonymization/application/ports/anonymization.port';
 import { AnonymizeTextCommand } from './anonymize-text.command';
 import { filterWhitelistedDetections } from 'src/common/anonymization/domain/whitelist-filter';
+import { excludePiiTokens } from 'src/common/anonymization/domain/detection-precedence';
 import { applyReplacements } from 'src/common/anonymization/domain/apply-replacements';
 import { applyMaskReplacements } from 'src/common/anonymization/domain/apply-mask-replacements';
 import { PiiDetection } from 'src/common/anonymization/domain/pii-detection';
@@ -36,7 +37,10 @@ export class AnonymizeTextUseCase {
       command.entities,
       command.measurementContext,
     );
-    const remaining = this.filterDetections(command, detections);
+    const remaining = this.filterDetections(
+      command,
+      excludePiiTokens(detections, command.text),
+    );
 
     const { anonymizedText, newMasks } = this.buildAnonymizedText(
       command,

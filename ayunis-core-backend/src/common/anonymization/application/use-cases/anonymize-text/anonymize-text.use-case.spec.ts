@@ -127,6 +127,27 @@ describe('AnonymizeTextUseCase', () => {
     expect(result.newMasks).toEqual([]);
   });
 
+  it('leaves placeholders already in the text unmasked', async () => {
+    const tokenText = 'Was ist {{pii:ORGANIZATION_233}}?';
+    detect.mockResolvedValue([
+      {
+        entityType: 'URL',
+        category: PiiCategory.URL_OR_IP,
+        text: 'ORGANIZATION_233',
+        start: 14,
+        end: 30,
+        score: 0.41,
+      },
+    ]);
+
+    const result = await useCase.execute(
+      new AnonymizeTextCommand(tokenText, undefined, undefined, []),
+    );
+
+    expect(result.anonymizedText).toBe(tokenText);
+    expect(result.newMasks).toEqual([]);
+  });
+
   it('classifies mask application failures without exposing detected text', async () => {
     detect.mockResolvedValue([
       {
