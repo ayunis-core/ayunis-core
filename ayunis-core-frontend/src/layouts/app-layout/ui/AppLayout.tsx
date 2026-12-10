@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useRouterState } from '@tanstack/react-router';
 import { SidebarProvider, SidebarInset } from '@ayunis/ui/components/sidebar';
+import { cn } from '@ayunis/ui/lib/cn';
 import AppSidebar from '@/widgets/app-sidebar';
 import AppAlertBanner from '@/widgets/app-alert-banner';
 import {
@@ -21,11 +22,14 @@ interface AppLayoutProps {
    * sub-menu next to the rail.
    */
   secondaryNav?: React.ReactNode;
+  /** Content fills the content card edge to edge, e.g. an embedded website. */
+  fullBleed?: boolean;
 }
 
 export default function AppLayout({
   children,
   secondaryNav,
+  fullBleed = false,
 }: Readonly<AppLayoutProps>) {
   const { location } = useRouterState();
   // The page on screen, not a navigation still loading: switching the
@@ -60,7 +64,12 @@ export default function AppLayout({
         <div className="flex flex-1 flex-col min-h-0">
           <AppAlertBanner />
           <CertificateExpiryBanner />
-          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden p-2 pt-0 sm:p-4 sm:pt-0 md:rounded-xl md:overflow-hidden">
+          <div
+            className={cn(
+              'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden md:rounded-xl md:overflow-hidden',
+              !fullBleed && 'p-2 pt-0 sm:p-4 sm:pt-0',
+            )}
+          >
             {children}
           </div>
           <CertificateExpiryDialog />

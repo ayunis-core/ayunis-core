@@ -84,15 +84,17 @@ function RoutinesRailInbox({ isActive }: Readonly<{ isActive: boolean }>) {
   );
 }
 
-function RailMarketplace() {
+/** Opens the marketplace inside Core (`/marketplace`), next to the rail. */
+function RailMarketplace({ isActive }: Readonly<{ isActive: boolean }>) {
   const { t } = useTranslation('common');
   const marketplaceUrl = useSkillMarketplaceUrl();
   if (!marketplaceUrl) return null;
   return (
     <RailLink
-      href={marketplaceUrl}
+      to="/marketplace"
       label={t('sidebar.marketplace')}
       icon={Store}
+      isActive={isActive}
       testId="sidebar-marketplace"
     />
   );
@@ -225,7 +227,7 @@ export function NavigationRail({
         <RailRoutines isActive={section === 'routines'} />
         <RailRecordings isActive={section === 'recordings'} />
         <RailDivider />
-        <RailMarketplace />
+        <RailMarketplace isActive={section === 'marketplace'} />
         <RailAcademy isActive={section === 'academy'} />
         <RailAdventCalendar isActive={section === 'advent-calendar'} />
       </div>

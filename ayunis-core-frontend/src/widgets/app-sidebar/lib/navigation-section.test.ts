@@ -25,6 +25,7 @@ describe('getNavigationSection', () => {
     ['/inbox/abc', 'inbox'],
     ['/academy', 'academy'],
     ['/advent-calendar', 'advent-calendar'],
+    ['/marketplace', 'marketplace'],
     ['/routines', 'routines'],
     ['/routines/abc', 'routines'],
   ])('keeps the sub-menu empty on %s', (pathname, section) => {
@@ -53,7 +54,7 @@ describe('hasSubMenu', () => {
     },
   );
 
-  it.each(['academy', 'advent-calendar', 'recordings'] as const)(
+  it.each(['marketplace', 'academy', 'advent-calendar', 'recordings'] as const)(
     'collapses to the rail in the %s area',
     (section) => {
       expect(hasSubMenu(section)).toBe(false);
