@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.95.1](https://github.com/ayunis-core/ayunis-core/compare/v2.95.0...v2.95.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **i18n:** rename memory to "Gedächtnis" and preferences to "Präferenzen" (AYC-2456) ([#2799](https://github.com/ayunis-core/ayunis-core/issues/2799)) ([239a00b](https://github.com/ayunis-core/ayunis-core/commit/239a00b61d71189e7defff332c3f0ec46471a59e))
+
 ## [2.95.0](https://github.com/ayunis-core/ayunis-core/compare/v2.94.0...v2.95.0) (2026-12-09)
 
 
