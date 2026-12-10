@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
+import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import { ParentChunkRecord } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/infrastructure/persistence/schema/parent-chunk.record';
 import { ChildChunkRecord } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/infrastructure/persistence/schema/child-chunk.record';
 import { ParentChunk } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/domain/parent-chunk.entity';
@@ -28,28 +29,22 @@ export class ParentChildIndexerMapper {
     const childChunkRecord = new ChildChunkRecord();
     childChunkRecord.id = childChunk.id;
     childChunkRecord.relatedDocumentId = relatedDocumentId;
-    // Route to the correct column by dimension
-    if (Array.isArray(childChunk.embedding)) {
-      const len = childChunk.embedding.length;
-      if (len === 1024) {
-        childChunkRecord.embedding1024 = childChunk.embedding;
-        childChunkRecord.embedding1536 = null;
-        childChunkRecord.embedding2560 = null;
-      } else if (len === 1536) {
-        childChunkRecord.embedding1024 = null;
-        childChunkRecord.embedding1536 = childChunk.embedding;
-        childChunkRecord.embedding2560 = null;
-      } else if (len === 2560) {
-        childChunkRecord.embedding1024 = null;
-        childChunkRecord.embedding1536 = null;
-        childChunkRecord.embedding2560 = childChunk.embedding;
-      } else {
-        // Unknown dimension: do not write into any column
-        childChunkRecord.embedding1024 = null;
-        childChunkRecord.embedding1536 = null;
-        childChunkRecord.embedding2560 = null;
-      }
-    }
+    // A vector of a dimension without a column is not stored.
+    const { embedding } = childChunk;
+    const ofLength = (dimensions: EmbeddingDimensions) =>
+      embedding.length === Number(dimensions) ? embedding : null;
+    childChunkRecord.embedding1024 = ofLength(
+      EmbeddingDimensions.DIMENSION_1024,
+    );
+    childChunkRecord.embedding1536 = ofLength(
+      EmbeddingDimensions.DIMENSION_1536,
+    );
+    childChunkRecord.embedding2048 = ofLength(
+      EmbeddingDimensions.DIMENSION_2048,
+    );
+    childChunkRecord.embedding2560 = ofLength(
+      EmbeddingDimensions.DIMENSION_2560,
+    );
     childChunkRecord.parentId = childChunk.parentId;
     return childChunkRecord;
   }
@@ -69,7 +64,11 @@ export class ParentChildIndexerMapper {
 
   toChildChunkEntity(input: ChildChunkRecord): ChildChunk {
     const embedding =
-      input.embedding1536 ?? input.embedding1024 ?? input.embedding2560 ?? [];
+      input.embedding1536 ??
+      input.embedding1024 ??
+      input.embedding2048 ??
+      input.embedding2560 ??
+      [];
     return new ChildChunk({
       id: input.id,
       embedding,

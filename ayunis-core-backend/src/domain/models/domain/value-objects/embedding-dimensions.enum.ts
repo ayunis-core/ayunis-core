@@ -9,5 +9,6 @@
 export enum EmbeddingDimensions {
   DIMENSION_1024 = 1024,
   DIMENSION_1536 = 1536,
+  DIMENSION_2048 = 2048,
   DIMENSION_2560 = 2560,
 }

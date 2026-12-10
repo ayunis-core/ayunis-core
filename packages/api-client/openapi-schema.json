@@ -18498,7 +18498,7 @@
           },
           "dimensions": {
             "type": "number",
-            "enum": [1024, 1536, 2560],
+            "enum": [1024, 1536, 2048, 2560],
             "description": "The dimensions of the embedding",
             "example": 1536
           },
@@ -19003,7 +19003,7 @@
           "dimensions": {
             "type": "number",
             "description": "The dimensions of the embedding",
-            "enum": [1024, 1536, 2560],
+            "enum": [1024, 1536, 2048, 2560],
             "example": 1536
           },
           "isArchived": {
@@ -19069,7 +19069,7 @@
           "dimensions": {
             "type": "number",
             "description": "The dimensions of the embedding",
-            "enum": [1024, 1536, 2560],
+            "enum": [1024, 1536, 2048, 2560],
             "example": 1536
           },
           "isArchived": {

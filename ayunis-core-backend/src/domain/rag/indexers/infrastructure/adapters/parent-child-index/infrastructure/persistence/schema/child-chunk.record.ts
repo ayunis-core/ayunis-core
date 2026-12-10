@@ -5,10 +5,12 @@ import { UUID } from 'crypto';
 
 // One partial HNSW index per embedding column, on the vectors cast to
 // halfvec. TypeORM cannot express an expression index, so the migration
-// AddHnswIndexesToChildChunks creates them, by the same names (AYC-2056).
+// AddHnswIndexesToChildChunks creates them, by the same names (AYC-2056);
+// Add2048EmbeddingDimension the one for 2048 dimensions.
 @Index('IDX_child_chunks_embedding_1024_hnsw', { synchronize: false })
 @Index('IDX_child_chunks_embedding_1536_hnsw', { synchronize: false })
 @Index('IDX_child_chunks_embedding_2560_hnsw', { synchronize: false })
+@Index('IDX_child_chunks_embedding_2048_hnsw', { synchronize: false })
 @Entity({ name: 'child_chunks' })
 export class ChildChunkRecord extends BaseRecord {
   @Index()
@@ -42,4 +44,7 @@ export class ChildChunkRecord extends BaseRecord {
 
   @Column({ name: 'embedding_2560', type: 'vector', nullable: true })
   embedding2560: number[] | null;
+
+  @Column({ name: 'embedding_2048', type: 'vector', nullable: true })
+  embedding2048: number[] | null;
 }
