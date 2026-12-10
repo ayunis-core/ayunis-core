@@ -6,7 +6,7 @@ import {
   getThreadsControllerFindAllQueryKey,
   useRoutinesControllerFindAll,
 } from '@ayunis/api-client/endpoints';
-import { routinesRefetchInterval } from '@/features/routines';
+import { routinesRefetchInterval } from '@/features/routines/lib/routines-refetch-interval';
 
 /**
  * Polls quickly while a run is queued or running and slowly otherwise, since
