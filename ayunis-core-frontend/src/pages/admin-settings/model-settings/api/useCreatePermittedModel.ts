@@ -3,6 +3,7 @@ import {
   getModelsControllerGetAvailableImageGenerationModelsQueryKey,
   getModelsControllerGetAvailableLanguageModelsQueryKey,
   getModelsControllerGetAvailableEmbeddingModelsQueryKey,
+  getModelsControllerGetAvailableOcrModelsQueryKey,
   getModelsDefaultsControllerGetUserSpecificDefaultModelQueryKey,
   getModelsControllerGetPermittedLanguageModelsQueryKey,
   type ModelWithConfigResponseDto,
@@ -23,6 +24,8 @@ const CREATE_ERROR_MAP: Record<string, string> = {
     'models.createPermittedModel.multipleEmbeddingModelsNotAllowed',
   MULTIPLE_IMAGE_GENERATION_MODELS_NOT_ALLOWED:
     'models.createPermittedModel.multipleImageGenerationModelsNotAllowed',
+  MULTIPLE_OCR_MODELS_NOT_ALLOWED:
+    'models.createPermittedModel.multipleOcrModelsNotAllowed',
   MODEL_NOT_FOUND: 'models.createPermittedModel.modelNotFound',
   DUPLICATE_PERMITTED_MODEL: 'models.createPermittedModel.alreadyEnabled',
 };
@@ -34,6 +37,7 @@ export function useCreatePermittedModel() {
     getModelsControllerGetAvailableLanguageModelsQueryKey(),
     getModelsControllerGetAvailableEmbeddingModelsQueryKey(),
     getModelsControllerGetAvailableImageGenerationModelsQueryKey(),
+    getModelsControllerGetAvailableOcrModelsQueryKey(),
   ];
 
   const createPermittedModelMutation = useModelsControllerCreatePermittedModel({

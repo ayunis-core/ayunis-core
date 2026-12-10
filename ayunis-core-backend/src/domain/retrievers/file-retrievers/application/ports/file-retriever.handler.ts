@@ -10,6 +10,8 @@ export interface FileRetrieverProcessOptions {
   timeoutMs?: number;
   /** Local PDF parsing: one result page per PDF page instead of one for the whole text. */
   splitPages?: boolean;
+  /** OCR: the provider's model ID, when not the handler's default. */
+  model?: string;
 }
 
 export abstract class FileRetrieverHandler {

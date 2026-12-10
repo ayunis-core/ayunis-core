@@ -4,6 +4,7 @@ import type {
   PermittedImageGenerationModel,
   PermittedLanguageModel,
   PermittedModel,
+  PermittedOcrModel,
 } from 'src/domain/models/domain/permitted-model.entity';
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
@@ -43,6 +44,8 @@ export abstract class PermittedModelsRepository {
   abstract findOneImageGeneration(
     orgId: UUID,
   ): Promise<PermittedImageGenerationModel | null>;
+  /** The org-scoped OCR permit of the org, `null` when it has none or its model is archived. */
+  abstract findOneOcr(orgId: UUID): Promise<PermittedOcrModel | null>;
   abstract findManyLanguage(orgId: UUID): Promise<PermittedLanguageModel[]>;
   abstract findManyLanguageByTeam(
     teamId: UUID,
@@ -65,6 +68,8 @@ export abstract class PermittedModelsRepository {
     permittedModel: PermittedModel,
   ): Promise<PermittedModel>;
   abstract delete(params: { id: UUID; orgId: UUID }): Promise<void>;
+  /** Removes the org's permits of OCR models that have been archived since. */
+  abstract deleteArchivedOcr(orgId: UUID): Promise<void>;
   abstract update(params: {
     id: UUID;
     orgId: UUID;

@@ -53,6 +53,7 @@ import { ModelWithConfigResponseDto } from './dto/model-with-config-response.dto
 import { PermittedEmbeddingModelResponseDto } from './dto/permitted-embedding-model-response.dto';
 import { PermittedImageGenerationModelResponseDto } from './dto/permitted-image-generation-model-response.dto';
 import { PermittedLanguageModelResponseDto } from './dto/permitted-language-model-response.dto';
+import { PermittedOcrModelResponseDto } from './dto/permitted-ocr-model-response.dto';
 import { UpdatePermittedModelDto } from './dto/update-permitted-model.dto';
 import { ModelProviderInfoResponseDtoMapper } from './mappers/model-provider-info-response-dto.mapper';
 import { ModelResponseDtoMapper } from './mappers/model-response-dto.mapper';
@@ -173,6 +174,36 @@ export class ModelsController {
     );
   }
 
+  @Get('available/ocr')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Get all available OCR models' })
+  @ApiResponse({
+    status: 200,
+    description: 'Successfully retrieved all available OCR models',
+    schema: {
+      type: 'array',
+      items: {
+        $ref: getSchemaPath(ModelWithConfigResponseDto),
+      },
+    },
+  })
+  @ApiResponse({ status: 500, description: 'Internal server error' })
+  async getAvailableOcrModels(
+    @CurrentUser(UserProperty.ORG_ID) orgId: UUID,
+  ): Promise<ModelWithConfigResponseDto[]> {
+    this.logger.log('getAvailableOcrModels');
+    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
+      new GetConfiguredModelsByTypeQuery(orgId, ModelType.OCR),
+    );
+    const permittedModels = await this.getPermittedModelsUseCase.execute(
+      new GetPermittedModelsQuery(orgId),
+    );
+    return this.modelWithConfigResponseDtoMapper.toDto(
+      availableModels,
+      permittedModels,
+    );
+  }
+
   @Get('providers')
   @ApiOperation({
     summary: 'Get all available model providers with their info',
@@ -252,6 +283,7 @@ export class ModelsController {
         { $ref: getSchemaPath(PermittedLanguageModelResponseDto) },
         { $ref: getSchemaPath(PermittedEmbeddingModelResponseDto) },
         { $ref: getSchemaPath(PermittedImageGenerationModelResponseDto) },
+        { $ref: getSchemaPath(PermittedOcrModelResponseDto) },
       ],
     },
   })
@@ -262,6 +294,7 @@ export class ModelsController {
     PermittedLanguageModelResponseDto,
     PermittedEmbeddingModelResponseDto,
     PermittedImageGenerationModelResponseDto,
+    PermittedOcrModelResponseDto,
   )
   async updatePermittedModel(
     @Param('id') id: UUID,
@@ -271,6 +304,7 @@ export class ModelsController {
     | PermittedLanguageModelResponseDto
     | PermittedEmbeddingModelResponseDto
     | PermittedImageGenerationModelResponseDto
+    | PermittedOcrModelResponseDto
   > {
     const command = new UpdatePermittedModelCommand({
       permittedModelId: id,

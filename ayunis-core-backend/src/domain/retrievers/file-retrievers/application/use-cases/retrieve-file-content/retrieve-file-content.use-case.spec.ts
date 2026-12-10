@@ -17,6 +17,7 @@ import retrievalConfig from 'src/config/retrieval.config';
 import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/application/use-cases/transcribe-recording/transcribe-recording.use-case';
 import {
   EmptyOcrResultError,
+  FileRetrieverProviderNotAvailableError,
   FileRetrieverUnauthorizedError,
   TooManyPagesError,
   UnprocessableDocumentError,
@@ -24,6 +25,11 @@ import {
 import { FileRetrieverType } from 'src/domain/retrievers/file-retrievers/domain/value-objects/file-retriever-type.enum';
 import { MsgParserPort } from 'src/domain/retrievers/file-retrievers/application/ports/msg-parser.port';
 import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.use-case';
+import { OcrModelResolver } from 'src/domain/retrievers/file-retrievers/application/services/ocr-model-resolver.service';
+import { GetPermittedOcrModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-ocr-model/get-permitted-ocr-model.use-case';
+import { PermittedOcrModel } from 'src/domain/models/domain/permitted-model.entity';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
 describe('RetrieveFileContentUseCase', () => {
   let useCase: RetrieveFileContentUseCase;
@@ -35,6 +41,9 @@ describe('RetrieveFileContentUseCase', () => {
   let mockTranscribeRecordingUseCase: Partial<TranscribeRecordingUseCase>;
   const mockMsgParser = { extractText: jest.fn<Promise<string>, [Buffer]>() };
   const mockPreflightCheck = { execute: jest.fn() };
+  const mockGetPermittedOcrModel = {
+    execute: jest.fn<Promise<PermittedOcrModel | null>, []>(),
+  };
 
   const mockRetrievalConfig = {
     mistral: {
@@ -76,6 +85,11 @@ describe('RetrieveFileContentUseCase', () => {
         { provide: MsgParserPort, useValue: mockMsgParser },
         { provide: PreflightCheckUseCase, useValue: mockPreflightCheck },
         { provide: retrievalConfig.KEY, useValue: mockRetrievalConfig },
+        OcrModelResolver,
+        {
+          provide: GetPermittedOcrModelUseCase,
+          useValue: mockGetPermittedOcrModel,
+        },
       ],
     }).compile();
 
@@ -86,6 +100,7 @@ describe('RetrieveFileContentUseCase', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockGetPermittedOcrModel.execute.mockResolvedValue(null);
   });
 
   it('should be defined', () => {
@@ -1096,6 +1111,96 @@ describe('RetrieveFileContentUseCase', () => {
         ),
       ).rejects.toMatchObject({ code: expect.any(String) as unknown });
       expect(mockMistralHandler.processFile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("the org's OCR model", () => {
+    const ocrResult = new FileRetrieverResult([
+      new FileRetrieverPage('Haushaltsplan 2027', 1),
+    ]);
+    const localResult = new FileRetrieverResult([
+      new FileRetrieverPage('Locally parsed', 1),
+    ]);
+
+    const permitOf = (provider: ModelProvider): PermittedOcrModel =>
+      new PermittedOcrModel({
+        orgId: '123e4567-e89b-12d3-a456-426614174000',
+        model: new OcrModel({
+          name: 'mistral-ocr-x',
+          displayName: 'Mistral OCR X',
+          provider,
+          isArchived: false,
+        }),
+      });
+
+    const retrievePdf = (options: { onBehalfOfPlatform?: boolean } = {}) =>
+      useCase.execute(
+        new RetrieveFileContentCommand({
+          fileData: Buffer.from('%PDF-1.4'),
+          fileName: 'haushalt.pdf',
+          fileType: 'application/pdf',
+          ...options,
+        }),
+      );
+
+    beforeEach(() => {
+      jest
+        .spyOn(mockMistralHandler, 'processFile')
+        .mockResolvedValue(ocrResult);
+      jest
+        .spyOn(mockPdfParseHandler, 'processFile')
+        .mockResolvedValue(localResult);
+    });
+
+    afterEach(() => {
+      mockRetrievalConfig.mistral.apiKey = 'test-mistral-key';
+    });
+
+    it('reads the document with the model the org chose, not the default', async () => {
+      mockGetPermittedOcrModel.execute.mockResolvedValue(
+        permitOf(ModelProvider.MISTRAL),
+      );
+
+      expect(await retrievePdf()).toBe(ocrResult);
+      expect(mockMistralHandler.processFile).toHaveBeenCalledWith(
+        expect.objectContaining({ filename: 'haushalt.pdf' }),
+        { model: 'mistral-ocr-x' },
+      );
+    });
+
+    it("keeps platform work on the default model, whatever the org's choice", async () => {
+      mockGetPermittedOcrModel.execute.mockResolvedValue(
+        permitOf(ModelProvider.MISTRAL),
+      );
+
+      await retrievePdf({ onBehalfOfPlatform: true });
+
+      expect(mockGetPermittedOcrModel.execute).not.toHaveBeenCalled();
+      expect(mockMistralHandler.processFile).toHaveBeenCalledWith(
+        expect.objectContaining({ filename: 'haushalt.pdf' }),
+      );
+    });
+
+    it('parses locally, as without an OCR model, when the Mistral key is missing', async () => {
+      mockRetrievalConfig.mistral.apiKey = undefined as unknown as string;
+      mockGetPermittedOcrModel.execute.mockResolvedValue(
+        permitOf(ModelProvider.MISTRAL),
+      );
+
+      expect(await retrievePdf()).toBe(localResult);
+      expect(mockMistralHandler.processFile).not.toHaveBeenCalled();
+    });
+
+    it('does not send the document to Mistral when the org chose a provider OCR cannot reach', async () => {
+      mockGetPermittedOcrModel.execute.mockResolvedValue(
+        permitOf(ModelProvider.AYUNIS),
+      );
+
+      await expect(retrievePdf()).rejects.toThrow(
+        FileRetrieverProviderNotAvailableError,
+      );
+      expect(mockMistralHandler.processFile).not.toHaveBeenCalled();
+      expect(mockPdfParseHandler.processFile).not.toHaveBeenCalled();
     });
   });
 });

@@ -52,7 +52,7 @@ export interface ModelActions {
   readonly isDisabling?: boolean;
 }
 
-type ModelType = 'language' | 'embedding' | 'image-generation';
+export type ModelType = 'language' | 'embedding' | 'image-generation' | 'ocr';
 
 interface ModelTypeCardProps {
   readonly type: ModelType;
@@ -89,6 +89,13 @@ const MODEL_TYPE_CONFIG: Record<ModelType, ModelTypeConfig> = {
     emptyKey: 'models.noImageGenerationModels',
     defaultDescription: 'Models for image generation and visual creation.',
     hintKey: 'models.imageGenerationModelsHint',
+  },
+  ocr: {
+    titleKey: 'models.ocrModels',
+    descriptionKey: 'models.ocrModelsDescription',
+    emptyKey: 'models.noOcrModels',
+    defaultDescription:
+      'Models for reading text from PDFs and scanned documents.',
   },
 };
 

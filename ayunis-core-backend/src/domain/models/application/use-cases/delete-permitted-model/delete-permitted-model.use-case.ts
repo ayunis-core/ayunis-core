@@ -16,6 +16,7 @@ import { GetPermittedModelsQuery } from 'src/domain/models/application/use-cases
 import {
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,
+  PermittedOcrModel,
   PermittedLanguageModel,
   PermittedModel,
 } from 'src/domain/models/domain/permitted-model.entity';
@@ -99,18 +100,21 @@ export class DeletePermittedModelUseCase {
       return this.deletePermittedLanguageModel(command.orgId, model);
     } else if (model instanceof PermittedEmbeddingModel) {
       return this.deletePermittedEmbeddingModel(command.orgId, model);
-    } else if (model instanceof PermittedImageGenerationModel) {
-      return this.deletePermittedImageGenerationModel(command.orgId, model);
+    } else if (
+      model instanceof PermittedImageGenerationModel ||
+      model instanceof PermittedOcrModel
+    ) {
+      return this.deletePermit(command.orgId, model);
     }
     this.logger.error(
       {
         modelId: command.permittedModelId,
         orgId: command.orgId,
       },
-      'Model is not a language, embedding, or image-generation model',
+      'Model is not a language, embedding, image-generation or OCR model',
     );
     throw new PermittedModelDeletionFailedError(
-      'Model is not a language, embedding, or image-generation model',
+      'Model is not a language, embedding, image-generation or OCR model',
       {
         modelId: command.permittedModelId,
       },
@@ -181,9 +185,9 @@ export class DeletePermittedModelUseCase {
     });
   }
 
-  private async deletePermittedImageGenerationModel(
+  private async deletePermit(
     orgId: UUID,
-    model: PermittedImageGenerationModel,
+    model: PermittedImageGenerationModel | PermittedOcrModel,
   ): Promise<void> {
     await this.permittedModelsRepository.delete({
       id: model.id,

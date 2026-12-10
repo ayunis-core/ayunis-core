@@ -152,6 +152,33 @@ describe('MistralFileRetrieverHandler', () => {
       );
     });
 
+    it("reads with the org's model, and names it in the result", async () => {
+      mockClient.ocr.process.mockResolvedValue({
+        pages: [{ markdown: '# Content', index: 0 }],
+      });
+
+      const result = await handler.processFile(testFile, {
+        model: 'mistral-ocr-x',
+      });
+
+      expect(mockClient.ocr.process).toHaveBeenCalledWith(
+        expect.objectContaining({ model: 'mistral-ocr-x' }),
+      );
+      expect(result.metadata).toEqual({ model: 'mistral-ocr-x' });
+    });
+
+    it('reads with mistral-ocr-latest when no model is given', async () => {
+      mockClient.ocr.process.mockResolvedValue({
+        pages: [{ markdown: '# Content', index: 0 }],
+      });
+
+      await handler.processFile(testFile);
+
+      expect(mockClient.ocr.process).toHaveBeenCalledWith(
+        expect.objectContaining({ model: 'mistral-ocr-latest' }),
+      );
+    });
+
     // A zero-page OCR response is a property of the document, not a defect
     // of ours: it must surface as the shared "we cannot read this document"
     // classification (422, terminal in the queue, user-visible message)
@@ -530,7 +557,7 @@ describe('MistralFileRetrieverHandler', () => {
       );
 
       const [context] = errorSpy.mock.calls[0] as [Record<string, unknown>];
-      expect(Object.keys(context)).toEqual(['err']);
+      expect(Object.keys(context)).toEqual(['err', 'model']);
     });
 
     it('throws FileRetrieverUnexpectedError for non-Mistral errors', async () => {

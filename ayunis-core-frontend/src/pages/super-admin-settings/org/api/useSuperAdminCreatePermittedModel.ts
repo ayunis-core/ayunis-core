@@ -5,6 +5,7 @@ import {
   getSuperAdminPermittedModelsControllerGetAvailableLanguageModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetAvailableEmbeddingModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetAvailableImageGenerationModelsQueryKey,
+  getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryKey,
 } from '@ayunis/api-client';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError } from '@/shared/lib/toast';
@@ -22,6 +23,8 @@ const CREATE_ERROR_MAP: Record<string, string> = {
     'models.createPermittedModel.multipleEmbeddingModelsNotAllowed',
   MULTIPLE_IMAGE_GENERATION_MODELS_NOT_ALLOWED:
     'models.createPermittedModel.multipleImageGenerationModelsNotAllowed',
+  MULTIPLE_OCR_MODELS_NOT_ALLOWED:
+    'models.createPermittedModel.multipleOcrModelsNotAllowed',
   MODEL_PROVIDER_NOT_PERMITTED:
     'models.createPermittedModel.modelProviderNotPermitted',
   MODEL_NOT_FOUND: 'models.createPermittedModel.modelNotFound',
@@ -41,6 +44,7 @@ export function useSuperAdminCreatePermittedModel(orgId: string) {
     getSuperAdminPermittedModelsControllerGetAvailableImageGenerationModelsQueryKey(
       orgId,
     ),
+    getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryKey(orgId),
   ];
 
   const createPermittedModelMutation =

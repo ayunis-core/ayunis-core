@@ -1,11 +1,14 @@
 import type { ModelWithConfigResponseDto } from '@ayunis/api-client/schemas';
-import { ModelTypeCard as ModelTypeCardWidget } from '@/widgets/model-type-card';
+import {
+  ModelTypeCard as ModelTypeCardWidget,
+  type ModelType,
+} from '@/widgets/model-type-card';
 import { useSuperAdminDeletePermittedModel } from '@/pages/super-admin-settings/org/api/useSuperAdminDeletePermittedModel';
 import { useSuperAdminUpdatePermittedModel } from '@/pages/super-admin-settings/org/api/useSuperAdminUpdatePermittedModel';
 import { useSuperAdminEnableModel } from '@/pages/super-admin-settings/org/api/useSuperAdminEnableModel';
 
 interface ModelTypeCardProps {
-  readonly type: 'language' | 'embedding' | 'image-generation';
+  readonly type: ModelType;
   readonly models: ModelWithConfigResponseDto[];
   readonly orgId: string;
 }

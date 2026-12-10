@@ -17,14 +17,18 @@ import { PiscinaMsgParserAdapter } from './infrastructure/adapters/piscina-msg-p
 import retrievalConfig from 'src/config/retrieval.config';
 import { gotenbergConfig } from 'src/config/gotenberg.config';
 import { TranscriptionsModule } from 'src/domain/transcriptions/transcriptions.module';
+import { ModelsModule } from 'src/domain/models/models.module';
+import { OcrModelResolver } from './application/services/ocr-model-resolver.service';
 
 @Module({
   imports: [
     ConfigModule.forFeature(retrievalConfig),
     ConfigModule.forFeature(gotenbergConfig),
     TranscriptionsModule,
+    ModelsModule,
   ],
   providers: [
+    OcrModelResolver,
     FileRetrieverRegistry,
     MistralFileRetrieverHandler,
     BatchedPdfOcrHandler,

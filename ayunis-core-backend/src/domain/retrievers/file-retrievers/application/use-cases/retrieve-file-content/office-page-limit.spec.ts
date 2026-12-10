@@ -15,6 +15,8 @@ import {
 import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/application/use-cases/transcribe-recording/transcribe-recording.use-case';
 import { RetrieveFileContentCommand } from './retrieve-file-content.command';
 import { RetrieveFileContentUseCase } from './retrieve-file-content.use-case';
+import { OcrModelResolver } from 'src/domain/retrievers/file-retrievers/application/services/ocr-model-resolver.service';
+import { GetPermittedOcrModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-ocr-model/get-permitted-ocr-model.use-case';
 
 describe('Office document page limit after conversion', () => {
   let useCase: RetrieveFileContentUseCase;
@@ -30,6 +32,11 @@ describe('Office document page limit after conversion', () => {
       providers: [
         RetrieveFileContentUseCase,
         PreflightCheckUseCase,
+        OcrModelResolver,
+        {
+          provide: GetPermittedOcrModelUseCase,
+          useValue: { execute: () => Promise.resolve(null) },
+        },
         { provide: retrievalConfig.KEY, useValue: config },
         { provide: PdfBatcherPort, useValue: { pageCount: jest.fn() } },
         { provide: DocumentConverterPort, useValue: converter },

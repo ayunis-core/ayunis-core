@@ -19,6 +19,8 @@ import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/applicatio
 import { Test } from '@nestjs/testing';
 import { RetrieveFileContentCommand } from './retrieve-file-content.command';
 import { RetrieveFileContentUseCase } from './retrieve-file-content.use-case';
+import { OcrModelResolver } from 'src/domain/retrievers/file-retrievers/application/services/ocr-model-resolver.service';
+import { GetPermittedOcrModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-ocr-model/get-permitted-ocr-model.use-case';
 import { hasUsableTextLayer } from './text-layer';
 
 const RESOLUTION =
@@ -51,6 +53,11 @@ describe('RetrieveFileContentUseCase with the text layer first', () => {
     const module = await Test.createTestingModule({
       providers: [
         RetrieveFileContentUseCase,
+        OcrModelResolver,
+        {
+          provide: GetPermittedOcrModelUseCase,
+          useValue: { execute: () => Promise.resolve(null) },
+        },
         {
           provide: FileRetrieverRegistry,
           useValue: {

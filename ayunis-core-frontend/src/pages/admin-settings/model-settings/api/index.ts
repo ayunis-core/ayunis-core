@@ -6,6 +6,7 @@ export {
   useLanguageModels,
   useEmbeddingModels,
   useImageGenerationModels,
+  useOcrModels,
 } from '@/features/models';
 export { useManageOrgDefaultModel } from './useManageOrgDefaultModel';
 export { useRecordingSummaryModel } from './useRecordingSummaryModel';

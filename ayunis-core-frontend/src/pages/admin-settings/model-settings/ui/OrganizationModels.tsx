@@ -15,6 +15,7 @@ import {
   useLanguageModels,
   useEmbeddingModels,
   useImageGenerationModels,
+  useOcrModels,
 } from '@/features/models';
 import { useIsFeatureEnabled } from '@/features/feature-toggles';
 
@@ -37,17 +38,33 @@ export default function OrganizationModels() {
     isError: hasImageGenerationError,
   } = useImageGenerationModels();
 
+  const {
+    models: ocrModels,
+    isLoading: isLoadingOcr,
+    isError: hasOcrError,
+  } = useOcrModels();
+
   const modelsLoading =
-    isLoadingLanguage || isLoadingEmbedding || isLoadingImageGen;
+    isLoadingLanguage ||
+    isLoadingEmbedding ||
+    isLoadingImageGen ||
+    isLoadingOcr;
   const hasAnyError =
-    hasLanguageError || hasEmbeddingError || hasImageGenerationError;
+    hasLanguageError ||
+    hasEmbeddingError ||
+    hasImageGenerationError ||
+    hasOcrError;
   const hasCriticalError =
-    hasLanguageError && hasEmbeddingError && hasImageGenerationError;
+    hasLanguageError &&
+    hasEmbeddingError &&
+    hasImageGenerationError &&
+    hasOcrError;
   const hasPartialError = hasAnyError && !hasCriticalError;
   const hasModels =
     languageModels.length > 0 ||
     embeddingModels.length > 0 ||
-    imageGenerationModels.length > 0;
+    imageGenerationModels.length > 0 ||
+    ocrModels.length > 0;
 
   const renderModelsContent = () => {
     if (modelsLoading) {
@@ -105,6 +122,7 @@ export default function OrganizationModels() {
                 models={imageGenerationModels}
               />
             )}
+            {!hasOcrError && <ModelTypeCard type="ocr" models={ocrModels} />}
           </>
         ) : (
           <Card>

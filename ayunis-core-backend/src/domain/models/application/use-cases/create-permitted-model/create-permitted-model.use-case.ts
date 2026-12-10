@@ -19,6 +19,7 @@ import {
 } from 'src/domain/models/application/models.errors';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
 import { EmbeddingModelPermittedEvent } from 'src/domain/models/application/events/embedding-model-permitted.event';
 
 @Injectable()
@@ -90,6 +91,13 @@ export class CreatePermittedModelUseCase {
     announcement: EmbeddingModelPermittedEvent | null,
   ): Promise<PermittedModel> {
     await this.modelPolicy.assertSingleModelPerOrg(permittedModel);
+    // The single-OCR check ignores archived models, so an archived model's
+    // permit would become a second one once the model is unarchived.
+    if (permittedModel.model instanceof OcrModel) {
+      await this.permittedModelsRepository.deleteArchivedOcr(
+        permittedModel.orgId,
+      );
+    }
     const created = await this.permittedModelsRepository.create(permittedModel);
     if (announcement) {
       await this.eventEmitter.emitAsync(

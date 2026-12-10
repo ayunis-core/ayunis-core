@@ -5,7 +5,7 @@ import type { ModelsRepository } from 'src/domain/models/application/ports/model
 import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import { ModelNotFoundByIdError } from 'src/domain/models/application/models.errors';
-import { OcrModelProviderNotSupportedError } from 'src/domain/models/application/ocr-model-catalog.errors';
+import { OcrModelProviderNotSupportedError } from 'src/domain/models/application/ocr-model.errors';
 import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 

@@ -1,3 +1,4 @@
+import { Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import retrievalConfig from 'src/config/retrieval.config';
@@ -14,6 +15,19 @@ import {
   FileRetrieverResult,
 } from './domain/file-retriever-result.entity';
 import type { File } from './domain/file.entity';
+import { ModelsModule } from 'src/domain/models/models.module';
+import { GetPermittedOcrModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-ocr-model/get-permitted-ocr-model.use-case';
+
+@Module({
+  providers: [
+    {
+      provide: GetPermittedOcrModelUseCase,
+      useValue: { execute: () => Promise.resolve(null) },
+    },
+  ],
+  exports: [GetPermittedOcrModelUseCase],
+})
+class OrgWithoutOcrModelModule {}
 
 describe('registered PDF processing pipeline', () => {
   let module: TestingModule;
@@ -43,6 +57,8 @@ describe('registered PDF processing pipeline', () => {
         FileRetrieverModule,
       ],
     })
+      .overrideModule(ModelsModule)
+      .useModule(OrgWithoutOcrModelModule)
       .overrideProvider(retrievalConfig.KEY)
       .useValue({
         mistral: { apiKey: 'test-only' },

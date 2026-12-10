@@ -28,6 +28,7 @@ vi.mock('@/features/models', () => ({
     isLoading: false,
     isError: false,
   }),
+  useOcrModels: () => ({ models: [], isLoading: false, isError: false }),
 }));
 vi.mock('./OrgDefaultModelCard', () => ({ OrgDefaultModelCard: () => null }));
 vi.mock('react-i18next', () => ({

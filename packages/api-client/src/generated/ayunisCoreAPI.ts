@@ -204,6 +204,7 @@ import type {
   PermittedImageGenerationModelResponseDto,
   PermittedLanguageModelResponseDto,
   PermittedLanguageModelResponseDtoNullable,
+  PermittedOcrModelResponseDto,
   PiiMaskResponseDto,
   PiiWhitelistResponseDto,
   PredefinedConfigResponseDto,
@@ -2316,7 +2317,7 @@ export const modelsControllerUpdatePermittedModel = (
 ) => {
 
 
-      return customAxiosInstance<PermittedLanguageModelResponseDto | PermittedEmbeddingModelResponseDto | PermittedImageGenerationModelResponseDto>(
+      return customAxiosInstance<PermittedLanguageModelResponseDto | PermittedEmbeddingModelResponseDto | PermittedImageGenerationModelResponseDto | PermittedOcrModelResponseDto>(
       {url: `/models/permitted/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updatePermittedModelDto, signal
@@ -4059,7 +4060,7 @@ export const superAdminPermittedModelsControllerGetPermittedModels = (
 ) => {
 
 
-      return customAxiosInstance<(PermittedLanguageModelResponseDto | PermittedEmbeddingModelResponseDto | PermittedImageGenerationModelResponseDto)[]>(
+      return customAxiosInstance<(PermittedLanguageModelResponseDto | PermittedEmbeddingModelResponseDto | PermittedImageGenerationModelResponseDto | PermittedOcrModelResponseDto)[]>(
       {url: `/super-admin/models/${orgId}/permitted-models`, method: 'GET', signal
     },
       );
@@ -4293,7 +4294,7 @@ export const superAdminPermittedModelsControllerUpdatePermittedModel = (
 ) => {
 
 
-      return customAxiosInstance<PermittedLanguageModelResponseDto | PermittedEmbeddingModelResponseDto | PermittedImageGenerationModelResponseDto>(
+      return customAxiosInstance<PermittedLanguageModelResponseDto | PermittedEmbeddingModelResponseDto | PermittedImageGenerationModelResponseDto | PermittedOcrModelResponseDto>(
       {url: `/super-admin/models/${orgId}/permitted-models/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updatePermittedModelDto, signal
@@ -37351,4 +37352,190 @@ export const useSuperAdminOcrCatalogModelsControllerUpdateOcrModel = <TError = v
       > => {
       return useMutation(getSuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Get all available OCR models
+ */
+export const modelsControllerGetAvailableOcrModels = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<ModelWithConfigResponseDto[]>(
+      {url: `/models/available/ocr`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getModelsControllerGetAvailableOcrModelsQueryKey = () => {
+    return [
+    `/models/available/ocr`
+    ] as const;
+    }
+
+
+export const getModelsControllerGetAvailableOcrModelsQueryOptions = <TData = Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getModelsControllerGetAvailableOcrModelsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>> = ({ signal }) => modelsControllerGetAvailableOcrModels(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ModelsControllerGetAvailableOcrModelsQueryResult = NonNullable<Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>>
+export type ModelsControllerGetAvailableOcrModelsQueryError = void
+
+
+export function useModelsControllerGetAvailableOcrModels<TData = Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>,
+          TError,
+          Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useModelsControllerGetAvailableOcrModels<TData = Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>,
+          TError,
+          Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useModelsControllerGetAvailableOcrModels<TData = Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all available OCR models
+ */
+
+export function useModelsControllerGetAvailableOcrModels<TData = Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetAvailableOcrModels>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getModelsControllerGetAvailableOcrModelsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get all available OCR models
+ */
+export const superAdminPermittedModelsControllerGetAvailableOcrModels = (
+    orgId: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<ModelWithConfigResponseDto[]>(
+      {url: `/super-admin/models/${orgId}/available/ocr`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryKey = (orgId: string,) => {
+    return [
+    `/super-admin/models/${orgId}/available/ocr`
+    ] as const;
+    }
+
+
+export const getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryOptions = <TData = Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError = void>(orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryKey(orgId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>> = ({ signal }) => superAdminPermittedModelsControllerGetAvailableOcrModels(orgId, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orgId !== null && orgId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>>
+export type SuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryError = void
+
+
+export function useSuperAdminPermittedModelsControllerGetAvailableOcrModels<TData = Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError = void>(
+ orgId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminPermittedModelsControllerGetAvailableOcrModels<TData = Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminPermittedModelsControllerGetAvailableOcrModels<TData = Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all available OCR models
+ */
+
+export function useSuperAdminPermittedModelsControllerGetAvailableOcrModels<TData = Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPermittedModelsControllerGetAvailableOcrModels>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryOptions(orgId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

@@ -21,6 +21,7 @@ import { TeamPermittedModelValidator } from 'src/domain/models/application/servi
 import { CreateTeamPermittedModelCommand } from 'src/domain/models/application/use-cases/create-team-permitted-model/create-team-permitted-model.command';
 import { CreateTeamPermittedModelUseCase } from 'src/domain/models/application/use-cases/create-team-permitted-model/create-team-permitted-model.use-case';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import {
@@ -191,6 +192,25 @@ describe('CreateTeamPermittedModelUseCase', () => {
       dimensions: EmbeddingDimensions.DIMENSION_1536,
     });
     modelsRepository.findOne.mockResolvedValue(embeddingModel);
+
+    await expect(
+      useCase.execute(
+        new CreateTeamPermittedModelCommand(modelId, orgId, teamId),
+      ),
+    ).rejects.toThrow(ModelNotRestrictableForTeamError);
+    expect(permittedModelsRepository.createTeamScoped).not.toHaveBeenCalled();
+  });
+
+  it('rejects OCR model grants, which apply to the whole org', async () => {
+    modelsRepository.findOne.mockResolvedValue(
+      new OcrModel({
+        id: modelId,
+        name: 'mistral-ocr-latest',
+        provider: ModelProvider.MISTRAL,
+        displayName: 'Mistral OCR',
+        isArchived: false,
+      }),
+    );
 
     await expect(
       useCase.execute(

@@ -48,6 +48,7 @@ import { ModelWithConfigResponseDto } from './dto/model-with-config-response.dto
 import { PermittedEmbeddingModelResponseDto } from './dto/permitted-embedding-model-response.dto';
 import { PermittedImageGenerationModelResponseDto } from './dto/permitted-image-generation-model-response.dto';
 import { PermittedLanguageModelResponseDto } from './dto/permitted-language-model-response.dto';
+import { PermittedOcrModelResponseDto } from './dto/permitted-ocr-model-response.dto';
 import { SetOrgDefaultModelDto } from './dto/set-org-default-model.dto';
 import { UpdatePermittedModelDto } from './dto/update-permitted-model.dto';
 import { ModelResponseDtoMapper } from './mappers/model-response-dto.mapper';
@@ -56,13 +57,15 @@ import { ModelWithConfigResponseDtoMapper } from './mappers/model-with-config-re
 type PermittedModelResponseDto =
   | PermittedLanguageModelResponseDto
   | PermittedEmbeddingModelResponseDto
-  | PermittedImageGenerationModelResponseDto;
+  | PermittedImageGenerationModelResponseDto
+  | PermittedOcrModelResponseDto;
 
 const permittedModelResponseSchema = {
   oneOf: [
     { $ref: getSchemaPath(PermittedLanguageModelResponseDto) },
     { $ref: getSchemaPath(PermittedEmbeddingModelResponseDto) },
     { $ref: getSchemaPath(PermittedImageGenerationModelResponseDto) },
+    { $ref: getSchemaPath(PermittedOcrModelResponseDto) },
   ],
 };
 
@@ -74,6 +77,7 @@ const permittedModelResponseSchema = {
   PermittedLanguageModelResponseDto,
   PermittedEmbeddingModelResponseDto,
   PermittedImageGenerationModelResponseDto,
+  PermittedOcrModelResponseDto,
   ModelWithConfigResponseDto,
 )
 export class SuperAdminPermittedModelsController {
@@ -109,20 +113,7 @@ export class SuperAdminPermittedModelsController {
     @Param('orgId') orgId: UUID,
     @CurrentUser(UserProperty.ID) userId: UUID,
   ): Promise<ModelWithConfigResponseDto[]> {
-    this.logger.log(
-      { orgId, userId },
-      'Getting available language models for org by super admin',
-    );
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.LANGUAGE),
-    );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.getAvailableModels(orgId, userId, ModelType.LANGUAGE);
   }
 
   @Get(':orgId/available/embedding')
@@ -142,20 +133,7 @@ export class SuperAdminPermittedModelsController {
     @Param('orgId') orgId: UUID,
     @CurrentUser(UserProperty.ID) userId: UUID,
   ): Promise<ModelWithConfigResponseDto[]> {
-    this.logger.log(
-      { orgId, userId },
-      'Getting available embedding models for org by super admin',
-    );
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.EMBEDDING),
-    );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.getAvailableModels(orgId, userId, ModelType.EMBEDDING);
   }
 
   @Get(':orgId/available/image-generation')
@@ -175,20 +153,27 @@ export class SuperAdminPermittedModelsController {
     @Param('orgId') orgId: UUID,
     @CurrentUser(UserProperty.ID) userId: UUID,
   ): Promise<ModelWithConfigResponseDto[]> {
-    this.logger.log(
-      { orgId, userId },
-      'Getting available image-generation models for org by super admin',
-    );
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.IMAGE_GENERATION),
-    );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.getAvailableModels(orgId, userId, ModelType.IMAGE_GENERATION);
+  }
+
+  @Get(':orgId/available/ocr')
+  @ApiOperation({ summary: 'Get all available OCR models' })
+  @ApiParam({ name: 'orgId', format: 'uuid' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully retrieved available OCR models',
+    schema: {
+      type: 'array',
+      items: { $ref: getSchemaPath(ModelWithConfigResponseDto) },
+    },
+  })
+  @ApiUnauthorizedResponse({ description: 'Not authorized as super admin' })
+  @ApiInternalServerErrorResponse({ description: 'Internal server error' })
+  async getAvailableOcrModels(
+    @Param('orgId') orgId: UUID,
+    @CurrentUser(UserProperty.ID) userId: UUID,
+  ): Promise<ModelWithConfigResponseDto[]> {
+    return this.getAvailableModels(orgId, userId, ModelType.OCR);
   }
 
   @Put(':orgId/default-model')
@@ -255,16 +240,7 @@ export class SuperAdminPermittedModelsController {
   })
   @ApiOkResponse({
     description: 'Successfully retrieved permitted models',
-    schema: {
-      type: 'array',
-      items: {
-        oneOf: [
-          { $ref: getSchemaPath(PermittedLanguageModelResponseDto) },
-          { $ref: getSchemaPath(PermittedEmbeddingModelResponseDto) },
-          { $ref: getSchemaPath(PermittedImageGenerationModelResponseDto) },
-        ],
-      },
-    },
+    schema: { type: 'array', items: permittedModelResponseSchema },
   })
   @ApiUnauthorizedResponse({
     description: 'User not authenticated or not authorized as super admin',
@@ -275,13 +251,7 @@ export class SuperAdminPermittedModelsController {
   async getPermittedModels(
     @Param('orgId') orgId: UUID,
     @CurrentUser(UserProperty.ID) userId: UUID,
-  ): Promise<
-    (
-      | PermittedLanguageModelResponseDto
-      | PermittedEmbeddingModelResponseDto
-      | PermittedImageGenerationModelResponseDto
-    )[]
-  > {
+  ): Promise<PermittedModelResponseDto[]> {
     this.logger.log(
       { orgId, userId },
       'Getting permitted models for org by super admin',
@@ -437,15 +407,30 @@ export class SuperAdminPermittedModelsController {
     return this.updateModel(orgId, id, dto);
   }
 
+  private async getAvailableModels(
+    orgId: UUID,
+    userId: UUID,
+    type: ModelType,
+  ): Promise<ModelWithConfigResponseDto[]> {
+    this.logger.log(
+      { orgId, userId, type },
+      'Getting available models for org by super admin',
+    );
+    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
+      new GetConfiguredModelsByTypeQuery(orgId, type),
+    );
+    const permittedModels = await this.getPermittedModelsUseCase.execute(
+      new GetPermittedModelsQuery(orgId),
+    );
+    return this.modelWithConfigResponseDtoMapper.toDto(
+      availableModels,
+      permittedModels,
+    );
+  }
+
   private async getPermittedModelDtos(
     orgId: UUID,
-  ): Promise<
-    (
-      | PermittedLanguageModelResponseDto
-      | PermittedEmbeddingModelResponseDto
-      | PermittedImageGenerationModelResponseDto
-    )[]
-  > {
+  ): Promise<PermittedModelResponseDto[]> {
     const models = await this.getPermittedModelsUseCase.execute(
       new GetPermittedModelsQuery(orgId),
     );

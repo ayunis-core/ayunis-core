@@ -240,6 +240,7 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
         {
           pageLimit: pageCount,
           ...(timeoutMs === undefined ? {} : { timeoutMs }),
+          ...(options.model === undefined ? {} : { model: options.model }),
         },
       );
     });

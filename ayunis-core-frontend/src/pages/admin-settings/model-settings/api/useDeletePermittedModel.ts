@@ -3,6 +3,7 @@ import {
   getModelsControllerGetAvailableImageGenerationModelsQueryKey,
   getModelsControllerGetAvailableLanguageModelsQueryKey,
   getModelsControllerGetAvailableEmbeddingModelsQueryKey,
+  getModelsControllerGetAvailableOcrModelsQueryKey,
   getModelsDefaultsControllerGetUserSpecificDefaultModelQueryKey,
   getModelsControllerGetPermittedLanguageModelsQueryKey,
   getThreadsControllerFindAllQueryKey,
@@ -32,6 +33,7 @@ export function useDeletePermittedModel() {
     getModelsControllerGetAvailableLanguageModelsQueryKey(),
     getModelsControllerGetAvailableEmbeddingModelsQueryKey(),
     getModelsControllerGetAvailableImageGenerationModelsQueryKey(),
+    getModelsControllerGetAvailableOcrModelsQueryKey(),
   ];
 
   const deletePermittedModelMutation = useModelsControllerDeletePermittedModel({

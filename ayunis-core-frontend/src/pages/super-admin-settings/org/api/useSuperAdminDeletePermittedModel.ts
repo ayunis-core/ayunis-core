@@ -4,6 +4,7 @@ import {
   getSuperAdminPermittedModelsControllerGetAvailableLanguageModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetAvailableEmbeddingModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetAvailableImageGenerationModelsQueryKey,
+  getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryKey,
 } from '@ayunis/api-client';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError } from '@/shared/lib/toast';
@@ -37,6 +38,7 @@ export function useSuperAdminDeletePermittedModel(orgId: string) {
     getSuperAdminPermittedModelsControllerGetAvailableImageGenerationModelsQueryKey(
       orgId,
     ),
+    getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryKey(orgId),
   ];
 
   const deletePermittedModelMutation =

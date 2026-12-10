@@ -899,6 +899,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/PermittedImageGenerationModelResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PermittedOcrModelResponseDto"
                     }
                   ]
                 }
@@ -1640,6 +1643,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/PermittedImageGenerationModelResponseDto"
+                      },
+                      {
+                        "$ref": "#/components/schemas/PermittedOcrModelResponseDto"
                       }
                     ]
                   }
@@ -1804,6 +1810,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/PermittedImageGenerationModelResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PermittedOcrModelResponseDto"
                     }
                   ]
                 }
@@ -17340,6 +17349,71 @@
         "summary": "Update an OCR model in the catalog",
         "tags": ["Super Admin Models"]
       }
+    },
+    "/models/available/ocr": {
+      "get": {
+        "operationId": "ModelsController_getAvailableOcrModels",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved all available OCR models",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModelWithConfigResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get all available OCR models",
+        "tags": ["models"]
+      }
+    },
+    "/super-admin/models/{orgId}/available/ocr": {
+      "get": {
+        "operationId": "SuperAdminPermittedModelsController_getAvailableOcrModels",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved available OCR models",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModelWithConfigResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authorized as super admin"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get all available OCR models",
+        "tags": ["Super Admin Models"]
+      }
     }
   },
   "info": {
@@ -30954,6 +31028,68 @@
           }
         },
         "required": ["name", "provider", "displayName", "isArchived"]
+      },
+      "PermittedOcrModelResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the permitted model"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the model"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "anthropic",
+              "bedrock",
+              "mistral",
+              "ollama",
+              "synaforce",
+              "ayunis",
+              "otc",
+              "azure",
+              "gemini",
+              "stackit",
+              "scaleway"
+            ],
+            "description": "The provider of the model"
+          },
+          "providerDisplayName": {
+            "type": "string",
+            "description": "The display name of the provider"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The display name of the model"
+          },
+          "isArchived": {
+            "type": "boolean",
+            "description": "Whether the model is archived"
+          },
+          "modelId": {
+            "type": "string",
+            "description": "The catalog model UUID"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["ocr"],
+            "description": "The type of the model (always ocr)"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "providerDisplayName",
+          "displayName",
+          "isArchived",
+          "modelId",
+          "type"
+        ]
       }
     }
   }

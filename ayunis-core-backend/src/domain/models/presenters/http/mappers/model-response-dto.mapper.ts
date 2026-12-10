@@ -3,11 +3,13 @@ import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enu
 import { PermittedLanguageModelResponseDto } from 'src/domain/models/presenters/http/dto/permitted-language-model-response.dto';
 import { PermittedEmbeddingModelResponseDto } from 'src/domain/models/presenters/http/dto/permitted-embedding-model-response.dto';
 import { PermittedImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dto/permitted-image-generation-model-response.dto';
+import { PermittedOcrModelResponseDto } from 'src/domain/models/presenters/http/dto/permitted-ocr-model-response.dto';
 import {
   PermittedModel,
   PermittedLanguageModel,
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,
+  PermittedOcrModel,
 } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelProviderInfoRegistry } from 'src/domain/models/application/registry/model-provider-info.registry';
 
@@ -92,6 +94,25 @@ export class ModelResponseDtoMapper {
     };
   }
 
+  toOcrModelDto(
+    permittedModel: PermittedOcrModel,
+  ): PermittedOcrModelResponseDto {
+    const providerInfo = this.modelProviderInfoRegistry.getModelProviderInfo(
+      permittedModel.model.provider,
+    );
+
+    return {
+      id: permittedModel.id,
+      modelId: permittedModel.model.id,
+      name: permittedModel.model.name,
+      provider: permittedModel.model.provider,
+      providerDisplayName: providerInfo.displayName,
+      displayName: permittedModel.model.displayName,
+      type: ModelType.OCR,
+      isArchived: permittedModel.model.isArchived,
+    };
+  }
+
   // Team-scoped models are only ever language or image-generation — embedding
   // models are not team-restrictable, so this narrows the return type accordingly.
   toTeamPermittedModelDto(
@@ -115,7 +136,8 @@ export class ModelResponseDtoMapper {
   ):
     | PermittedLanguageModelResponseDto
     | PermittedEmbeddingModelResponseDto
-    | PermittedImageGenerationModelResponseDto {
+    | PermittedImageGenerationModelResponseDto
+    | PermittedOcrModelResponseDto {
     if (permittedModel instanceof PermittedLanguageModel) {
       return this.toLanguageModelDto(permittedModel);
     }
@@ -124,6 +146,9 @@ export class ModelResponseDtoMapper {
     }
     if (permittedModel instanceof PermittedImageGenerationModel) {
       return this.toImageGenerationModelDto(permittedModel);
+    }
+    if (permittedModel instanceof PermittedOcrModel) {
+      return this.toOcrModelDto(permittedModel);
     }
     throw new Error(`Unknown model type: ${permittedModel.constructor.name}`);
   }

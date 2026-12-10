@@ -10,6 +10,7 @@ import {
 import {
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,
+  PermittedOcrModel,
   PermittedLanguageModel,
   PermittedModel,
 } from 'src/domain/models/domain/permitted-model.entity';
@@ -129,6 +130,9 @@ export class LocalPermittedModelsRepository extends PermittedModelsRepository {
   async findOneEmbedding(orgId: UUID): Promise<PermittedEmbeddingModel | null> {
     return this.finder.findOneEmbedding(orgId);
   }
+  async findOneOcr(orgId: UUID): Promise<PermittedOcrModel | null> {
+    return this.finder.findOneOcr(orgId);
+  }
   async findOneImageGeneration(
     orgId: UUID,
   ): Promise<PermittedImageGenerationModel | null> {
@@ -241,6 +245,21 @@ export class LocalPermittedModelsRepository extends PermittedModelsRepository {
         `Permitted model with id ${params.id} and orgId ${params.orgId} not found`,
       );
     }
+  }
+
+  async deleteArchivedOcr(orgId: UUID): Promise<void> {
+    const archived = await this.permittedModelRepository.find({
+      where: {
+        orgId,
+        scope: PermittedModelScope.ORG,
+        model: { type: ModelType.OCR, isArchived: true },
+      } as FindOptionsWhere<PermittedModelRecord>,
+      relations: { model: true },
+    });
+    if (archived.length === 0) return;
+    await this.permittedModelRepository.delete(
+      archived.map((record) => record.id),
+    );
   }
 
   // Writes only the given fields, so concurrent edits of different switches

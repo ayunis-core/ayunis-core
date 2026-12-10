@@ -385,3 +385,84 @@ export async function permitEmbeddingModel(api: APIRequestContext): Promise<void
     );
   }
 }
+
+export function createOcrCatalogModel(
+  superAdminApi: APIRequestContext,
+  name: string,
+): Promise<OcrModelResponseDto> {
+  return generatedApi.superAdminOcrCatalogModelsControllerCreateOcrModel(
+    { name, displayName: `E2E OCR ${name}`, provider: 'mistral', isArchived: false },
+    { api: superAdminApi },
+  );
+}
+
+export async function setOcrCatalogModelArchived(
+  superAdminApi: APIRequestContext,
+  model: OcrModelResponseDto,
+  isArchived: boolean,
+): Promise<void> {
+  await generatedApi.superAdminOcrCatalogModelsControllerUpdateOcrModel(
+    model.id,
+    {
+      name: model.name,
+      displayName: model.displayName,
+      provider: model.provider,
+      isArchived,
+    },
+    { api: superAdminApi },
+  );
+}
+
+export function getConfiguredOcrCandidates(
+  api: APIRequestContext,
+): Promise<ModelWithConfigResponseDto[]> {
+  return generatedApi.modelsControllerGetAvailableOcrModels({ api });
+}
+
+/** The org's permit of an OCR catalog model, if it has one. */
+export async function findOcrPermitId(
+  api: APIRequestContext,
+  modelId: string,
+): Promise<string | undefined> {
+  const candidate = (await getConfiguredOcrCandidates(api)).find(
+    (model) => model.modelId === modelId,
+  );
+  return candidate?.permittedModelId ?? undefined;
+}
+
+/** Removes the org's permit of an OCR catalog model, if it has one. */
+export async function removeOcrPermit(
+  api: APIRequestContext,
+  modelId: string,
+): Promise<void> {
+  const permitId = await findOcrPermitId(api, modelId);
+  if (permitId) await removePermittedModel(api, permitId);
+}
+
+// Raw requests for asserting the status of a change that may be denied.
+export function requestAvailableOcrModels(api: APIRequestContext) {
+  return api.get(`${config.apiURL}/api/models/available/ocr`);
+}
+
+export function requestPermitModel(api: APIRequestContext, modelId: string) {
+  return api.post(`${config.apiURL}/api/models/permitted`, {
+    data: { modelId },
+  });
+}
+
+export function requestRemovePermittedModel(
+  api: APIRequestContext,
+  permittedModelId: string,
+) {
+  return api.delete(`${config.apiURL}/api/models/permitted/${permittedModelId}`);
+}
+
+export function requestTeamModelGrant(
+  api: APIRequestContext,
+  teamId: string,
+  modelId: string,
+) {
+  return api.post(`${config.apiURL}/api/teams/${teamId}/permitted-models`, {
+    data: { modelId },
+  });
+}

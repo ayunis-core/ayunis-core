@@ -3,8 +3,7 @@ import {
   ProcessingStoppedError,
   type ProcessingContext,
 } from 'src/common/types/processing-context';
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ConfigType } from '@nestjs/config';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   FileRetrieverPage,
   FileRetrieverResult,
@@ -44,12 +43,21 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { DocumentConverterPort } from 'src/domain/retrievers/file-retrievers/application/ports/document-converter.port';
 import { MsgParserPort } from 'src/domain/retrievers/file-retrievers/application/ports/msg-parser.port';
-import retrievalConfig from 'src/config/retrieval.config';
 import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/application/use-cases/transcribe-recording/transcribe-recording.use-case';
 import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.command';
 import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.use-case';
 import { PreflightCheckCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.command';
 import { readTextLayerFirst, type PdfProcessOptions } from './text-layer';
+import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+import {
+  OcrModelResolver,
+  type OcrEngine,
+} from 'src/domain/retrievers/file-retrievers/application/services/ocr-model-resolver.service';
+import {
+  attachmentSection,
+  attachmentSkipNote,
+  isExtractableAttachment,
+} from './eml-attachments';
 
 // Only these are processed from disk; everything else is small and read whole.
 function readsFromDisk(fileType: DetectedFileType): boolean {
@@ -67,42 +75,16 @@ function pdfNameOf(fileName: string): string {
 // Attached emails are extracted, but their own attachments stay listed by name.
 const MAX_EML_ATTACHMENT_DEPTH = 1;
 
-// Each extracted attachment can cost an OCR call (and a Gotenberg conversion),
-// so one uploaded email must not fan out into an unbounded number of them.
-const MAX_EXTRACTED_EML_ATTACHMENTS = 10;
-
-// Bound additional work; an in-flight conversion or OCR request can outlast
-// this budget. The document consumer heartbeats during extraction.
-const EML_ATTACHMENT_TIME_BUDGET_MS = 5 * 60 * 1000;
-
-function attachmentSkipNote(
-  sectionCount: number,
-  startedAt: number,
-): string | undefined {
-  if (sectionCount >= MAX_EXTRACTED_EML_ATTACHMENTS) {
-    return `[Content not extracted: only the first ${MAX_EXTRACTED_EML_ATTACHMENTS} attachments of an email are extracted.]`;
-  }
-  if (Date.now() - startedAt >= EML_ATTACHMENT_TIME_BUDGET_MS) {
-    return "[Content not extracted: the time available for extracting this email's attachments ran out.]";
-  }
-  return undefined;
+// One retrieval, its email attachments included.
+interface RetrievalScope {
+  readonly emlDepth: number;
+  /** Looked up once, on the first document that needs OCR. */
+  readonly ocr: () => Promise<OcrEngine | null>;
 }
 
-function attachmentSection(filename: string, content: string): string {
-  return `--- Attachment: ${filename} ---\n${content}`;
-}
-
-// Audio is deliberately absent: transcribing attachments would incur
-// transcription costs the user never asked for.
-function isExtractableAttachment(fileType: DetectedFileType): boolean {
-  return (
-    fileType === 'pdf' ||
-    fileType === 'txt' ||
-    isHtmlFile(fileType) ||
-    fileType === 'eml' ||
-    fileType === 'msg' ||
-    isOfficeDocumentFile(fileType)
-  );
+function once<T>(load: () => Promise<T>): () => Promise<T> {
+  let loaded: Promise<T> | undefined;
+  return () => (loaded ??= load());
 }
 
 @Injectable()
@@ -116,8 +98,7 @@ export class RetrieveFileContentUseCase {
     private readonly msgParser: MsgParserPort,
     private readonly transcribeUseCase: TranscribeRecordingUseCase,
     private readonly preflightCheckUseCase: PreflightCheckUseCase,
-    @Inject(retrievalConfig.KEY)
-    private readonly config: ConfigType<typeof retrievalConfig>,
+    private readonly ocrModelResolver: OcrModelResolver,
   ) {}
 
   @HandleUnexpectedErrors(FileRetrieverUnexpectedError)
@@ -132,12 +113,17 @@ export class RetrieveFileContentUseCase {
     if (!orgId && !command.onBehalfOfPlatform) {
       throw new FileRetrieverUnauthorizedError();
     }
-    return this.retrieve(command, 0);
+    return this.retrieve(command, {
+      emlDepth: 0,
+      ocr: once(() =>
+        this.ocrModelResolver.resolve(!command.onBehalfOfPlatform),
+      ),
+    });
   }
 
   private async retrieve(
     command: RetrieveFileContentCommand,
-    emlDepth: number,
+    scope: RetrievalScope,
   ): Promise<FileRetrieverResult> {
     const fileType = detectFileType(command.fileType, command.fileName);
     if (command.localFile && !readsFromDisk(fileType)) {
@@ -148,7 +134,7 @@ export class RetrieveFileContentUseCase {
     if (isHtmlFile(fileType)) return this.processHtml(command.fileData);
 
     if (fileType === 'eml') {
-      return this.processEml(command, emlDepth);
+      return this.processEml(command, scope);
     }
 
     if (fileType === 'msg') {
@@ -164,6 +150,7 @@ export class RetrieveFileContentUseCase {
           command.fileType,
           command.localFile,
         ),
+        scope.ocr,
         {
           allowLocalParsing: command.allowLocalPdfParsing,
           textLayerFirst: command.pdfTextLayerFirst,
@@ -175,7 +162,7 @@ export class RetrieveFileContentUseCase {
     }
 
     if (isOfficeDocumentFile(fileType)) {
-      return await this.processOfficeDocument(command);
+      return await this.processOfficeDocument(command, scope.ocr);
     }
 
     if (isAudioFile(fileType)) {
@@ -215,13 +202,13 @@ export class RetrieveFileContentUseCase {
 
   private async processEml(
     command: RetrieveFileContentCommand,
-    emlDepth: number,
+    scope: RetrievalScope,
   ): Promise<FileRetrieverResult> {
     const { text, attachments } = await parseEml(command.fileData);
     const sections = [text];
-    if (emlDepth < MAX_EML_ATTACHMENT_DEPTH) {
+    if (scope.emlDepth < MAX_EML_ATTACHMENT_DEPTH) {
       sections.push(
-        ...(await this.extractAttachments(attachments, command, emlDepth)),
+        ...(await this.extractAttachments(attachments, command, scope)),
       );
     }
     return new FileRetrieverResult([
@@ -232,7 +219,7 @@ export class RetrieveFileContentUseCase {
   private async extractAttachments(
     attachments: EmlAttachment[],
     command: RetrieveFileContentCommand,
-    emlDepth: number,
+    scope: RetrievalScope,
   ): Promise<string[]> {
     const sections: string[] = [];
     const startedAt = Date.now();
@@ -247,12 +234,7 @@ export class RetrieveFileContentUseCase {
       sections.push(
         skipNote
           ? attachmentSection(attachment.filename, skipNote)
-          : await this.extractAttachment(
-              attachment,
-              fileType,
-              command,
-              emlDepth,
-            ),
+          : await this.extractAttachment(attachment, fileType, command, scope),
       );
     }
     return sections;
@@ -262,7 +244,7 @@ export class RetrieveFileContentUseCase {
     attachment: EmlAttachment,
     fileType: DetectedFileType,
     command: RetrieveFileContentCommand,
-    emlDepth: number,
+    scope: RetrievalScope,
   ): Promise<string> {
     // Like direct uploads, trust the detected type over the part's label.
     const mimeType = getCanonicalMimeType(fileType) ?? attachment.contentType;
@@ -285,7 +267,7 @@ export class RetrieveFileContentUseCase {
           pdfPageLimit: command.pdfPageLimit,
           processingContext: command.processingContext,
         }),
-        emlDepth + 1,
+        { ...scope, emlDepth: scope.emlDepth + 1 },
       );
       return attachmentSection(
         attachment.filename,
@@ -315,24 +297,22 @@ export class RetrieveFileContentUseCase {
    */
   private async processPdf(
     file: File,
+    ocr: RetrievalScope['ocr'],
     options: PdfProcessOptions = {},
   ): Promise<FileRetrieverResult> {
+    const engine = await ocr();
     const { textLayerFirst, ...ocrFirst } = options;
     if (textLayerFirst)
       return readTextLayerFirst(
         this.fileRetrieverRegistry,
         file,
-        Boolean(this.config.mistral.apiKey),
+        engine !== null,
         // The layer was read already; reading it again would lose its pages.
-        () => this.processPdf(file, { ...ocrFirst, allowLocalParsing: false }),
+        () =>
+          this.processPdf(file, ocr, { ...ocrFirst, allowLocalParsing: false }),
       );
-    const {
-      allowLocalParsing = true,
-      pageLimit,
-      context,
-      cacheIdentity,
-    } = options;
-    if (!this.config.mistral.apiKey) {
+    const { allowLocalParsing = true, ...ocrOptions } = ocrFirst;
+    if (!engine) {
       if (!allowLocalParsing) {
         throw new FileRetrieverProviderNotAvailableError('Mistral OCR');
       }
@@ -342,12 +322,7 @@ export class RetrieveFileContentUseCase {
     }
 
     try {
-      return await this.processWithMistral(
-        file,
-        pageLimit,
-        context,
-        cacheIdentity,
-      );
+      return await this.processWithOcr(file, engine, ocrOptions);
     } catch (error) {
       if (!(error instanceof UnprocessableDocumentError)) throw error;
       if (!allowLocalParsing) throw error;
@@ -355,18 +330,21 @@ export class RetrieveFileContentUseCase {
     }
   }
 
-  private processWithMistral(
+  private processWithOcr(
     file: File,
-    pageLimit?: number,
-    context?: ProcessingContext,
-    cacheIdentity?: string,
+    engine: OcrEngine,
+    { pageLimit, context, cacheIdentity }: FileRetrieverProcessOptions,
   ): Promise<FileRetrieverResult> {
-    const handler = this.fileRetrieverRegistry.getHandler(
-      FileRetrieverType.MISTRAL,
-    );
-    if (pageLimit === undefined && !context && !cacheIdentity)
+    const handler = this.fileRetrieverRegistry.getHandler(engine.handler);
+    const { model } = engine;
+    if (pageLimit === undefined && !context && !cacheIdentity && !model)
       return handler.processFile(file);
-    return handler.processFile(file, { pageLimit, context, cacheIdentity });
+    return handler.processFile(file, {
+      pageLimit,
+      context,
+      cacheIdentity,
+      model,
+    });
   }
 
   private async processLocalPdfFallback(
@@ -398,11 +376,12 @@ export class RetrieveFileContentUseCase {
    */
   private async processOfficeDocument(
     command: RetrieveFileContentCommand,
+    ocr: RetrievalScope['ocr'],
   ): Promise<FileRetrieverResult> {
     const { fileData, fileName, processingContext: context } = command;
     const textLayerFirst = command.pdfTextLayerFirst;
     if (command.localFile) {
-      return this.processOfficeFile(command.localFile, fileName, {
+      return this.processOfficeFile(command.localFile, fileName, ocr, {
         context,
         textLayerFirst,
       });
@@ -420,6 +399,7 @@ export class RetrieveFileContentUseCase {
     );
     return this.processPdf(
       new File(pdfBuffer, pdfNameOf(fileName), MIME_TYPES.PDF),
+      ocr,
       {
         context,
         textLayerFirst,
@@ -436,6 +416,7 @@ export class RetrieveFileContentUseCase {
   private async processOfficeFile(
     original: LocalFile,
     fileName: string,
+    ocr: RetrievalScope['ocr'],
     { context, textLayerFirst }: PdfProcessOptions,
   ): Promise<FileRetrieverResult> {
     const path = `${original.path}.pdf`;
@@ -455,6 +436,7 @@ export class RetrieveFileContentUseCase {
     );
     return this.processPdf(
       new File(Buffer.alloc(0), pdfNameOf(fileName), MIME_TYPES.PDF, pdf),
+      ocr,
       {
         context,
         textLayerFirst,

@@ -5,6 +5,8 @@ import process from "node:process";
 const port = Number(process.env.E2E_MISTRAL_OCR_PORT ?? 3199);
 
 const extractionCounts = new Map();
+// The OCR models requested for documents carrying an AYC-2451 marker.
+const ocrModels = new Map();
 const speech = { requests: [], hold: false, releases: [] };
 // Recordings whose file name carries this marker are answered only once a
 // test releases them, so it can act while the transcription is running.
@@ -29,6 +31,11 @@ const server = createServer(async (request, response) => {
     return sendJson(response, 200, {
       count: extractionCounts.get(marker) ?? 0,
     });
+  }
+
+  if (request.method === "GET" && request.url.startsWith("/ocr-models/")) {
+    const marker = request.url.slice("/ocr-models/".length);
+    return sendJson(response, 200, { models: ocrModels.get(marker) ?? [] });
   }
 
   if (request.url.startsWith("/speech/")) {
@@ -66,6 +73,12 @@ const server = createServer(async (request, response) => {
     const marker = document.match(/AYC-1348-[a-f0-9-]+/)?.[0];
     if (marker)
       extractionCounts.set(marker, (extractionCounts.get(marker) ?? 0) + 1);
+    const modelMarker = document.match(/AYC-2451-[a-f0-9-]+/)?.[0];
+    if (modelMarker)
+      ocrModels.set(modelMarker, [
+        ...(ocrModels.get(modelMarker) ?? []),
+        body.model,
+      ]);
     if (!requestsImageTextAnnotations(body)) {
       return sendJson(response, 400, {
         message: "Expected image text annotations without base64 image data",

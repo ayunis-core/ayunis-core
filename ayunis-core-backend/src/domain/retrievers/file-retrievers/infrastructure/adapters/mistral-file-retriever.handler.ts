@@ -32,12 +32,14 @@ import { isTransientMistralError } from 'src/common/util/mistral-transient-error
 import { File } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
 import { ConfigService } from '@nestjs/config';
 
+// The model of platform work and of orgs without an OCR model of their own.
+const DEFAULT_MODEL = 'mistral-ocr-latest';
+
 @Injectable()
 export class MistralFileRetrieverHandler extends FileRetrieverHandler {
   private readonly logger = new Logger(MistralFileRetrieverHandler.name);
 
   private readonly client: Mistral;
-  private readonly MODEL_NAME = 'mistral-ocr-latest';
   // Per-request OCR timeout. Healthy OCR p95 is ~27s, but successful calls of
   // ~115s were observed in production, and one batch of 20 picture pages
   // answered correctly after 105s (2026-11-12), so 120s stays for a whole
@@ -68,33 +70,34 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
     file: File,
     options?: FileRetrieverProcessOptions,
   ): Promise<FileRetrieverResult> {
+    const model = options?.model ?? DEFAULT_MODEL;
     try {
       this.logger.debug(
-        { fileName: file.filename, fileType: file.fileType },
+        { fileName: file.filename, fileType: file.fileType, model },
         'Processing file with Mistral OCR',
       );
 
-      const ocrResponse = await this.runOcr(file, options);
+      const ocrResponse = await this.runOcr(file, model, options);
 
-      return this.parseResponse(ocrResponse);
+      return this.parseResponse(ocrResponse, model);
     } catch (error) {
       this.logger.error(
-        { err: error as Error, ...ocrFailureDiagnostics(error) },
+        { err: error as Error, model, ...ocrFailureDiagnostics(error) },
         'Mistral OCR processing failed',
       );
 
-      throw this.mapProcessingError(error);
+      throw this.mapProcessingError(error, model);
     }
   }
 
-  private mapProcessingError(error: unknown): ApplicationError {
+  private mapProcessingError(error: unknown, model: string): ApplicationError {
     // Already-classified errors (the zero-page document error, anything a
     // future refactor throws inside processFile) must pass through — without
     // this guard they were re-wrapped as FileRetrieverUnexpectedError and
     // alerted as UNEXPECTED_ERROR (AYC-655).
     if (error instanceof ApplicationError) return error;
 
-    const ctx = { provider: 'mistral', modelId: this.MODEL_NAME };
+    const ctx = { provider: 'mistral', modelId: model };
 
     const providerError = wrapProviderFailure(error, ctx);
     if (providerError) return providerError;
@@ -103,16 +106,14 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
       return this.mapMistralError(error, ctx);
     }
 
-    return new FileRetrieverUnexpectedError(error as Error, {
-      model: this.MODEL_NAME,
-    });
+    return new FileRetrieverUnexpectedError(error as Error, { model });
   }
 
   private mapMistralError(
     error: MistralError,
     ctx: { provider: string; modelId: string },
   ): ApplicationError {
-    const metadata = { model: this.MODEL_NAME };
+    const metadata = { model: ctx.modelId };
 
     // A rejection Mistral attributes to the document itself stays a document
     // error: the page cap is actionable for the user, and a corrupt file will
@@ -154,6 +155,7 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
   // The EU endpoint has no Files API, so the document travels inline.
   private async runOcr(
     file: File,
+    model: string,
     { pageLimit, timeoutMs }: FileRetrieverProcessOptions = {},
   ): Promise<OCRResponse> {
     const documentUrl = `data:${file.fileType};base64,${file.fileData.toString('base64')}`;
@@ -162,7 +164,7 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
       fn: () =>
         this.client.ocr.process(
           {
-            model: this.MODEL_NAME,
+            model,
             document: { type: 'document_url', documentUrl },
             // Text annotations do not require the image bytes; returning those
             // bytes pushed large documents into the 120s body-read deadline
@@ -184,7 +186,10 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
     });
   }
 
-  private parseResponse(response: OCRResponse): FileRetrieverResult {
+  private parseResponse(
+    response: OCRResponse,
+    model: string,
+  ): FileRetrieverResult {
     // Extract the text content from the response
     const pages = response.pages.map((page) => {
       const imageText = extractImageTextAnnotations(page.images);
@@ -197,16 +202,11 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
     if (pages.length === 0) {
       // This subtype lets the use case attempt local PDF parsing while keeping
       // the same terminal 422 classification if the fallback also finds no text.
-      throw new EmptyOcrResultError({
-        model: this.MODEL_NAME,
-        pageCount: 0,
-      });
+      throw new EmptyOcrResultError({ model, pageCount: 0 });
     }
 
     // Return the extracted text
-    return new FileRetrieverResult(pages, {
-      model: this.MODEL_NAME,
-    });
+    return new FileRetrieverResult(pages, { model });
   }
 }
 

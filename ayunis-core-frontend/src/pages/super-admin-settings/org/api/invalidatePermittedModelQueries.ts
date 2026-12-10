@@ -4,6 +4,7 @@ import {
   getSuperAdminPermittedModelsControllerGetAvailableLanguageModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetAvailableEmbeddingModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetAvailableImageGenerationModelsQueryKey,
+  getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetPermittedModelsQueryKey,
 } from '@ayunis/api-client';
 
@@ -22,6 +23,7 @@ export function invalidatePermittedModelQueries(
     getSuperAdminPermittedModelsControllerGetAvailableImageGenerationModelsQueryKey(
       orgId,
     ),
+    getSuperAdminPermittedModelsControllerGetAvailableOcrModelsQueryKey(orgId),
     getSuperAdminPermittedModelsControllerGetPermittedModelsQueryKey(orgId),
   ];
   queryKeys.forEach((key) => {

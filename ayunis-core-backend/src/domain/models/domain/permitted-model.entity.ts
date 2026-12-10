@@ -4,6 +4,7 @@ import type { Model } from './model.entity';
 import type { LanguageModel } from './models/language.model';
 import type { EmbeddingModel } from './models/embedding.model';
 import type { ImageGenerationModel } from './models/image-generation.model';
+import type { OcrModel } from './models/ocr.model';
 import { PermittedModelScope } from './value-objects/permitted-model-scope.enum';
 
 export class PermittedModel {
@@ -108,6 +109,26 @@ export class PermittedImageGenerationModel extends PermittedModel {
   constructor(params: {
     id?: UUID;
     model: ImageGenerationModel;
+    orgId: UUID;
+    isDefault?: boolean;
+    anonymousOnly?: boolean;
+    memoryAccess?: boolean;
+    chatHistoryAccess?: boolean;
+    scope?: PermittedModelScope;
+    scopeId?: UUID | null;
+    createdAt?: Date;
+    updatedAt?: Date;
+  }) {
+    super(params);
+    this.model = params.model;
+  }
+}
+
+export class PermittedOcrModel extends PermittedModel {
+  public readonly model: OcrModel;
+  constructor(params: {
+    id?: UUID;
+    model: OcrModel;
     orgId: UUID;
     isDefault?: boolean;
     anonymousOnly?: boolean;

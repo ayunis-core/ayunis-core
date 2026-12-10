@@ -13,9 +13,9 @@ import {
   MultipleImageGenerationModelsNotAllowedError,
 } from 'src/domain/models/application/models.errors';
 import {
-  OcrModelNotPermittableError,
+  MultipleOcrModelsNotAllowedError,
   OcrModelProviderNotSupportedError,
-} from 'src/domain/models/application/ocr-model-catalog.errors';
+} from 'src/domain/models/application/ocr-model.errors';
 
 export const SUPPORTED_IMAGE_GENERATION_PROVIDERS: ModelProvider[] = [
   ModelProvider.AZURE,
@@ -36,7 +36,7 @@ export class ModelPolicyService {
       this.assertSupportedImageGenerationProvider(model.provider);
     }
     if (model instanceof OcrModel) {
-      throw new OcrModelNotPermittableError(model.id);
+      this.assertSupportedOcrProvider(model.provider);
     }
   }
 
@@ -67,10 +67,30 @@ export class ModelPolicyService {
    * - Image-generation: at most one *org-scoped* permitted image model per org.
    *   Team-scoped grants reference the same org model and are de-duplicated per
    *   team+model elsewhere, so they are intentionally exempt.
+   * - OCR: at most one permitted OCR model per org (OCR is never team-scoped).
    */
   async assertSingleModelPerOrg(candidate: PermittedModel): Promise<void> {
     await this.assertSingleEmbedding(candidate);
     await this.assertSingleImageGeneration(candidate);
+    await this.assertSingleOcr(candidate);
+  }
+
+  private async assertSingleOcr(candidate: PermittedModel): Promise<void> {
+    if (!(candidate.model instanceof OcrModel)) return;
+    const existing = await this.permittedModelsRepository.findOneOcr(
+      candidate.orgId,
+    );
+    if (!existing) return;
+    const metadata = {
+      orgId: candidate.orgId,
+      existingPermittedOcrModelId: existing.id,
+      newModelId: candidate.model.id,
+    };
+    this.logger.warn(
+      metadata,
+      'Attempt to create a second permitted OCR model for org',
+    );
+    throw new MultipleOcrModelsNotAllowedError(metadata);
   }
 
   private async assertSingleEmbedding(

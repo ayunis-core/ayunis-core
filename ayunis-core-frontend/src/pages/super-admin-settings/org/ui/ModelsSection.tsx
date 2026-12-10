@@ -5,7 +5,7 @@ import {
 } from '@ayunis/ui/components/alert';
 import { Card, CardContent } from '@ayunis/ui/components/card';
 import ModelTypeCard from './ModelTypeCard';
-import { useSuperAdminModels } from '../api/useSuperAdminModels';
+import { useSuperAdminModels } from '@/pages/super-admin-settings/org/api/useSuperAdminModels';
 import { useTranslation } from 'react-i18next';
 import { SuperAdminOrgDefaultModelCard } from './SuperAdminOrgDefaultModelCard';
 import { TriangleAlert } from 'lucide-react';
@@ -20,10 +20,12 @@ export default function ModelsSection({ orgId }: Readonly<ModelsSectionProps>) {
     languageModels,
     embeddingModels,
     imageGenerationModels,
+    ocrModels,
     isLoading,
     hasLanguageError,
     hasEmbeddingError,
     hasImageGenerationError,
+    hasOcrError,
     hasPartialError,
     hasCriticalError,
   } = useSuperAdminModels(orgId);
@@ -43,7 +45,8 @@ export default function ModelsSection({ orgId }: Readonly<ModelsSectionProps>) {
   const hasModels =
     languageModels.length > 0 ||
     embeddingModels.length > 0 ||
-    imageGenerationModels.length > 0;
+    imageGenerationModels.length > 0 ||
+    ocrModels.length > 0;
 
   return (
     <div className="space-y-4">
@@ -95,6 +98,9 @@ export default function ModelsSection({ orgId }: Readonly<ModelsSectionProps>) {
                   models={imageGenerationModels}
                   orgId={orgId}
                 />
+              )}
+              {!hasOcrError && (
+                <ModelTypeCard type="ocr" models={ocrModels} orgId={orgId} />
               )}
             </>
           ) : (

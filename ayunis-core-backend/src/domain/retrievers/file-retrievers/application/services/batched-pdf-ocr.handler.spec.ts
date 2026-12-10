@@ -8,6 +8,7 @@ import { QpdfPdfBatcherAdapter } from 'src/domain/retrievers/file-retrievers/inf
 import { File } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
 import { UnprocessableDocumentError } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
 import type { PdfBatcherPort } from 'src/domain/retrievers/file-retrievers/application/ports/pdf-batcher.port';
+import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
 import { ProcessingStoppedError } from 'src/common/types/processing-context';
 import {
   FileRetrieverPage,
@@ -30,6 +31,7 @@ describe('batched PDF OCR', () => {
   let requests: number;
   let failSecond: boolean;
   let dropLastPage: boolean;
+  let requestedModels: Array<string | undefined>;
   const context = {
     read: async (key: string) => cache.get(key),
     write: async (key: string, value: string) => {
@@ -41,8 +43,12 @@ describe('batched PDF OCR', () => {
 
   function handler(processingMaxPdfPages = 1000) {
     const ocr = {
-      processFile: async (file: File) => {
+      processFile: async (
+        file: File,
+        options?: FileRetrieverProcessOptions,
+      ) => {
         requests++;
+        requestedModels.push(options?.model);
         if (failSecond && requests === 2) throw new Error('provider timeout');
         const pdf = await PDFDocument.load(file.fileData);
         const pages = pdf.getPages().map(
@@ -72,6 +78,19 @@ describe('batched PDF OCR', () => {
     requests = 0;
     failSecond = false;
     dropLastPage = false;
+    requestedModels = [];
+  });
+
+  it("sends every batch to the org's OCR model", async () => {
+    await handler().processFile(await recordingPdf(), {
+      model: 'mistral-ocr-x',
+    });
+
+    expect(requestedModels).toEqual([
+      'mistral-ocr-x',
+      'mistral-ocr-x',
+      'mistral-ocr-x',
+    ]);
   });
 
   it('redoes a batch whose saved checkpoint no longer reads', async () => {

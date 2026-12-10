@@ -9,6 +9,7 @@ import type {
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,
   PermittedLanguageModel,
+  PermittedOcrModel,
 } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
@@ -16,6 +17,7 @@ import {
   EmbeddingModelRecord,
   ImageGenerationModelRecord,
   LanguageModelRecord,
+  OcrModelRecord,
 } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import { PermittedModelRecord } from './schema/permitted-model.record';
 import { PermittedModelMapper } from './mappers/permitted-model.mapper';
@@ -78,6 +80,37 @@ export class PermittedModelFinder {
       );
     }
     return permittedImageGenerationModels[0];
+  }
+
+  async findOneOcr(orgId: UUID): Promise<PermittedOcrModel | null> {
+    const permittedOcrModels = await this.findManyOcr(orgId);
+    if (permittedOcrModels.length > 1) {
+      this.logger.warn(
+        {
+          orgId,
+          permittedOcrModelIds: permittedOcrModels.map((m) => m.id),
+        },
+        'Multiple permitted OCR models found for org; returning the first. Write path enforces single-per-org.',
+      );
+    }
+    return permittedOcrModels[0] ?? null;
+  }
+
+  private async findManyOcr(orgId: UUID): Promise<PermittedOcrModel[]> {
+    const permittedModels = await this.permittedModelRepository.find(
+      this.buildActiveScopedQuery({
+        orgId,
+        scope: PermittedModelScope.ORG,
+        modelType: ModelType.OCR,
+      }),
+    );
+    return permittedModels
+      .filter(
+        (permittedModel) => permittedModel.model instanceof OcrModelRecord,
+      )
+      .map((permittedModel) =>
+        this.permittedModelMapper.toDomain(permittedModel),
+      );
   }
 
   async findManyEmbedding(orgId: UUID): Promise<PermittedEmbeddingModel[]> {

@@ -8281,6 +8281,56 @@ export interface UpdateOcrModelRequestDto {
   isArchived: boolean;
 }
 
+/**
+ * The provider of the model
+ */
+export type PermittedOcrModelResponseDtoProvider = typeof PermittedOcrModelResponseDtoProvider[keyof typeof PermittedOcrModelResponseDtoProvider];
+
+
+export const PermittedOcrModelResponseDtoProvider = {
+  openai: 'openai',
+  anthropic: 'anthropic',
+  bedrock: 'bedrock',
+  mistral: 'mistral',
+  ollama: 'ollama',
+  synaforce: 'synaforce',
+  ayunis: 'ayunis',
+  otc: 'otc',
+  azure: 'azure',
+  gemini: 'gemini',
+  stackit: 'stackit',
+  scaleway: 'scaleway',
+} as const;
+
+/**
+ * The type of the model (always ocr)
+ */
+export type PermittedOcrModelResponseDtoType = typeof PermittedOcrModelResponseDtoType[keyof typeof PermittedOcrModelResponseDtoType];
+
+
+export const PermittedOcrModelResponseDtoType = {
+  ocr: 'ocr',
+} as const;
+
+export interface PermittedOcrModelResponseDto {
+  /** The id of the permitted model */
+  id: string;
+  /** The name of the model */
+  name: string;
+  /** The provider of the model */
+  provider: PermittedOcrModelResponseDtoProvider;
+  /** The display name of the provider */
+  providerDisplayName: string;
+  /** The display name of the model */
+  displayName: string;
+  /** Whether the model is archived */
+  isArchived: boolean;
+  /** The catalog model UUID */
+  modelId: string;
+  /** The type of the model (always ocr) */
+  type: PermittedOcrModelResponseDtoType;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

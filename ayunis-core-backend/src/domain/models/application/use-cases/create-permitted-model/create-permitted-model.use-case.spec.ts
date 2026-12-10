@@ -15,13 +15,17 @@ import {
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,
   PermittedModel,
+  PermittedOcrModel,
 } from 'src/domain/models/domain/permitted-model.entity';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
-import { OcrModelNotPermittableError } from 'src/domain/models/application/ocr-model-catalog.errors';
+import {
+  MultipleOcrModelsNotAllowedError,
+  OcrModelProviderNotSupportedError,
+} from 'src/domain/models/application/ocr-model.errors';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import {
   ImageGenerationModelProviderNotSupportedError,
@@ -60,6 +64,8 @@ describe('CreatePermittedModelUseCase', () => {
       findOne: jest.fn(),
       findOneEmbedding: jest.fn(),
       findOneImageGeneration: jest.fn(),
+      findOneOcr: jest.fn(),
+      deleteArchivedOcr: jest.fn(),
     };
 
     const mockModelsRepository = {
@@ -237,23 +243,90 @@ describe('CreatePermittedModelUseCase', () => {
       expect(permittedModelsRepository.create).not.toHaveBeenCalled();
     });
 
-    it('rejects permitting an OCR model, whose permit could not be read back', async () => {
-      modelsRepository.findOne.mockResolvedValue(
+    describe('OCR models', () => {
+      const ocrModel = (
+        provider: ModelProvider = ModelProvider.MISTRAL,
+      ): OcrModel =>
         new OcrModel({
           id: mockModelId,
-          name: 'mistral-ocr-latest',
+          name: 'mistral-ocr-2512',
           displayName: 'Mistral OCR',
-          provider: ModelProvider.MISTRAL,
+          provider,
           isArchived: false,
-        }),
-      );
+        });
 
-      await expect(
-        useCase.execute(
+      it('permits an OCR model to an org that has none', async () => {
+        modelsRepository.findOne.mockResolvedValue(ocrModel());
+        permittedModelsRepository.findOneOcr.mockResolvedValue(null);
+        permittedModelsRepository.create.mockImplementation((permit) =>
+          Promise.resolve(permit),
+        );
+
+        const created = await useCase.execute(
           new CreatePermittedModelCommand(mockModelId, mockOrgId),
-        ),
-      ).rejects.toThrow(OcrModelNotPermittableError);
-      expect(permittedModelsRepository.create).not.toHaveBeenCalled();
+        );
+
+        expect(created.model).toBeInstanceOf(OcrModel);
+        expect(created.orgId).toBe(mockOrgId);
+      });
+
+      it("removes the org's permits of archived OCR models before permitting another, so unarchiving cannot leave two", async () => {
+        modelsRepository.findOne.mockResolvedValue(ocrModel());
+        permittedModelsRepository.findOneOcr.mockResolvedValue(null);
+        permittedModelsRepository.create.mockImplementation((permit) =>
+          Promise.resolve(permit),
+        );
+
+        await useCase.execute(
+          new CreatePermittedModelCommand(mockModelId, mockOrgId),
+        );
+
+        expect(
+          permittedModelsRepository.deleteArchivedOcr,
+        ).toHaveBeenCalledWith(mockOrgId);
+        expect(
+          permittedModelsRepository.deleteArchivedOcr.mock
+            .invocationCallOrder[0],
+        ).toBeLessThan(
+          permittedModelsRepository.create.mock.invocationCallOrder[0],
+        );
+      });
+
+      it('rejects a second OCR model for an org that already has one', async () => {
+        modelsRepository.findOne.mockResolvedValue(ocrModel());
+        permittedModelsRepository.findOneOcr.mockResolvedValue(
+          new PermittedOcrModel({
+            id: existingPermittedModelId,
+            orgId: mockOrgId,
+            model: new OcrModel({
+              name: 'mistral-ocr-latest',
+              displayName: 'Mistral OCR Latest',
+              provider: ModelProvider.MISTRAL,
+              isArchived: false,
+            }),
+          }),
+        );
+
+        await expect(
+          useCase.execute(
+            new CreatePermittedModelCommand(mockModelId, mockOrgId),
+          ),
+        ).rejects.toThrow(MultipleOcrModelsNotAllowedError);
+        expect(permittedModelsRepository.create).not.toHaveBeenCalled();
+      });
+
+      it('rejects an OCR model of a provider OCR does not support', async () => {
+        modelsRepository.findOne.mockResolvedValue(
+          ocrModel(ModelProvider.OPENAI),
+        );
+
+        await expect(
+          useCase.execute(
+            new CreatePermittedModelCommand(mockModelId, mockOrgId),
+          ),
+        ).rejects.toThrow(OcrModelProviderNotSupportedError);
+        expect(permittedModelsRepository.create).not.toHaveBeenCalled();
+      });
     });
 
     it('should create an Azure image-generation permitted model', async () => {

@@ -8,14 +8,17 @@
     "languageModels": "Sprachmodelle",
     "embeddingModels": "Embedding-Modelle",
     "imageGenerationModels": "Bilderzeugungsmodelle",
+    "ocrModels": "OCR-Modelle",
     "languageModelsDescription": "Modelle für Textgenerierung und Konversation.",
     "embeddingModelsDescription": "Modelle für Dokumentenanalyse und Suche.",
     "imageGenerationModelsDescription": "Modelle für Bilderzeugung und visuelle Erstellung.",
+    "ocrModelsDescription": "Modelle zum Auslesen von Text aus PDFs und gescannten Dokumenten.",
     "imageGenerationModelsHint": "Bildmodelle werden automatisch für die Bilderzeugung verwendet und erscheinen nicht in der Modellauswahl im Chat. Ist hier ein Modell aktiviert, können Nutzer Bilder erzeugen und es wird automatisch genutzt, ohne dieses vorher manuell auswählen zu müssen. Es kann immer nur ein Bilderzeugungsmodell gleichzeitig aktiv sein.",
     "hintTriggerLabel": "Weitere Informationen zu {{label}}",
     "noLanguageModels": "Keine Sprachmodelle verfügbar.",
     "noEmbeddingModels": "Keine Embedding-Modelle verfügbar.",
     "noImageGenerationModels": "Keine Bilderzeugungsmodelle verfügbar.",
+    "noOcrModels": "Keine OCR-Modelle verfügbar.",
     "partialData": {
       "title": "Einige Modelldaten sind nicht verfügbar",
       "someUnavailable": "Einige Modelldaten konnten nicht geladen werden. Es werden nur die derzeit verfügbaren Daten angezeigt."
@@ -49,6 +52,7 @@
     "createPermittedModel": {
       "multipleEmbeddingModelsNotAllowed": "Es kann nur ein Embedding-Modell pro Organisation erstellt werden.",
       "multipleImageGenerationModelsNotAllowed": "Es kann nur ein Bilderzeugungsmodell pro Organisation erstellt werden.",
+      "multipleOcrModelsNotAllowed": "Es kann nur ein OCR-Modell pro Organisation erstellt werden.",
       "modelNotFound": "Das Modell wurde nicht gefunden.",
       "alreadyEnabled": "Dieses Modell ist bereits freigeschaltet.",
       "error": "Ein Fehler ist aufgetreten, während das Modell freigeschaltet wurde."

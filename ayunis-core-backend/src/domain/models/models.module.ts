@@ -80,6 +80,7 @@ import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { GetPermittedLanguageModelsUseCase } from './application/use-cases/get-permitted-language-models/get-permitted-language-models.use-case';
 import { GetPermittedLanguageModelUseCase } from './application/use-cases/get-permitted-language-model/get-permitted-language-model.use-case';
 import { GetPermittedEmbeddingModelUseCase } from './application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.use-case';
+import { GetPermittedOcrModelUseCase } from './application/use-cases/get-permitted-ocr-model/get-permitted-ocr-model.use-case';
 import { GetPermittedImageGenerationModelUseCase } from './application/use-cases/get-permitted-image-generation-model/get-permitted-image-generation-model.use-case';
 import { UsersModule } from 'src/iam/users/users.module';
 import { IsEmbeddingModelEnabledUseCase } from './application/use-cases/is-embedding-model-enabled/is-embedding-model-enabled.use-case';
@@ -248,6 +249,7 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     GetPermittedModelUseCase,
     GetPermittedLanguageModelUseCase,
     GetPermittedEmbeddingModelUseCase,
+    GetPermittedOcrModelUseCase,
     GetPermittedImageGenerationModelUseCase,
     GetPermittedModelsUseCase,
     IsModelPermittedUseCase,
@@ -306,6 +308,7 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     GetPermittedLanguageModelUseCase,
     GetPermittedLanguageModelsUseCase,
     GetPermittedEmbeddingModelUseCase,
+    GetPermittedOcrModelUseCase,
     GetPermittedImageGenerationModelUseCase,
     GetPermittedModelsUseCase,
     IsModelPermittedUseCase,
