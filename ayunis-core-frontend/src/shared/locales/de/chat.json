@@ -128,8 +128,8 @@
         "add_anonymization_exception": "Ausnahme von der Anonymisierung vorgeschlagen",
         "send_notification": "Benachrichtigung gesendet",
         "activate_skill": "Fähigkeit aktiviert",
-        "get_memory": "Erinnerung gelesen",
-        "set_memory": "Erinnerung aktualisiert",
+        "get_memory": "Gedächtnis gelesen",
+        "set_memory": "Gedächtnis aktualisiert",
         "chat_list": "Frühere Chats aufgelistet",
         "chat_read": "Früheren Chat gelesen",
         "chat_grep": "Frühere Chats durchsucht",
@@ -493,7 +493,7 @@
         },
         "memory": {
           "title": "Soll sich Ayunis Core erinnern?",
-          "description": "Mit der Erinnerung lernt Ayunis Core Ihre Mitarbeitenden kennen und muss nicht bei jedem Chat von vorn anfangen.",
+          "description": "Mit dem Gedächtnis lernt Ayunis Core Ihre Mitarbeitenden kennen und muss nicht bei jedem Chat von vorn anfangen.",
           "role": {
             "title": "Kennt Funktion und Aufgaben",
             "description": "Antworten passen zur Arbeit der Person, ohne dass sie sich jedes Mal neu erklärt."
@@ -504,11 +504,11 @@
           },
           "control": {
             "title": "Bleibt in der Hand der Mitarbeitenden",
-            "description": "Jede Person sieht und löscht ihre Erinnerung in den Einstellungen."
+            "description": "Jede Person sieht und löscht ihr Gedächtnis in den Einstellungen."
           },
           "hint": "Gilt für alle Modelle Ihrer Organisation und lässt sich jederzeit in den Einstellungen ändern.",
-          "accept": "Erinnerung aktivieren",
-          "decline": "Ohne Erinnerung"
+          "accept": "Gedächtnis aktivieren",
+          "decline": "Ohne Gedächtnis"
         },
         "errors": {
           "models": "Die Modelle konnten nicht gespeichert werden.",
