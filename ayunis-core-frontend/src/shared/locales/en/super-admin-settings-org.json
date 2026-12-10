@@ -571,6 +571,7 @@
     "invalid": "Some model details are invalid. Please review them and try again.",
     "providerNotSupported": "This provider is not supported for this model.",
     "imageGenerationProviderNotSupported": "This provider does not support image-generation models.",
+    "ocrProviderNotSupported": "This provider does not support OCR models.",
     "tabs": {
       "active": "Active",
       "archived": "Archived"
@@ -600,12 +601,15 @@
       "createLanguageModel": "Language Model",
       "createEmbeddingModel": "Embedding Model",
       "createImageGenerationModel": "Image Generation Model",
+      "createOcrModel": "OCR Model",
       "languageModels": "Language Models",
       "embeddingModels": "Embedding Models",
       "imageGenerationModels": "Image Generation Models",
+      "ocrModels": "OCR Models",
       "languageModelsDescription": "Models available for text generation and conversation.",
       "embeddingModelsDescription": "Models available for text embeddings and semantic search.",
       "imageGenerationModelsDescription": "Models available for image generation.",
+      "ocrModelsDescription": "Models available for text recognition in documents (OCR).",
       "noLanguageModels": "No language models",
       "noLanguageModelsEmpty": "No language models have been added to the catalog yet.",
       "noLanguageModelsArchived": "No language models have been archived.",
@@ -615,6 +619,9 @@
       "noImageGenerationModels": "No image generation models",
       "noImageGenerationModelsEmpty": "No image generation models have been added to the catalog yet.",
       "noImageGenerationModelsArchived": "No image generation models have been archived.",
+      "noOcrModels": "No OCR models",
+      "noOcrModelsEmpty": "No OCR models have been added to the catalog yet.",
+      "noOcrModelsArchived": "No OCR models have been archived.",
       "archivedBadge": "Archived",
       "providerFaultBadge": "Provider fault",
       "streamingBadge": "Streaming",
@@ -634,6 +641,8 @@
         "editEmbeddingTitle": "Edit embedding model",
         "createImageGenerationTitle": "Create image generation model",
         "editImageGenerationTitle": "Edit image generation model",
+        "createOcrTitle": "Create OCR model",
+        "editOcrTitle": "Edit OCR model",
         "name": "Name",
         "aliases": "Aliases",
         "aliasPlaceholder": "e.g. gpt-4",
@@ -667,7 +676,9 @@
         "embeddingNamePlaceholder": "e.g. text-embedding-3-small",
         "embeddingDisplayNamePlaceholder": "e.g. Text Embedding 3 Small",
         "imageGenerationNamePlaceholder": "e.g. gpt-image-1",
-        "imageGenerationDisplayNamePlaceholder": "e.g. GPT Image 1"
+        "imageGenerationDisplayNamePlaceholder": "e.g. GPT Image 1",
+        "ocrNamePlaceholder": "e.g. mistral-ocr-latest",
+        "ocrDisplayNamePlaceholder": "e.g. Mistral OCR"
       },
       "validation": {
         "aliases": {

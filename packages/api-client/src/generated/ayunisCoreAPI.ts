@@ -86,6 +86,7 @@ import type {
   CreateKnowledgeBaseDto,
   CreateLanguageModelRequestDto,
   CreateLetterheadDto,
+  CreateOcrModelRequestDto,
   CreateOrgRequestDto,
   CreatePermittedModelDto,
   CreatePredefinedIntegrationDto,
@@ -180,6 +181,7 @@ import type {
   MyTeamResponseDto,
   NotificationResponseDto,
   NotificationsControllerFindAllParams,
+  OcrModelResponseDto,
   OnboardingResponseDto,
   OnboardingStageResponseDto,
   OparlCatalogBodyResponseDto,
@@ -349,6 +351,7 @@ import type {
   UpdateLetterheadDto,
   UpdateMcpIntegrationDto,
   UpdateMonthlyCreditsDto,
+  UpdateOcrModelRequestDto,
   UpdateOnboardingDto,
   UpdateOrgMfaRequirementRequestDto,
   UpdateOrgRequestDto,
@@ -4350,7 +4353,7 @@ export const useSuperAdminPermittedModelsControllerUpdatePermittedModel = <TErro
     }
 
 /**
- * Retrieve all models (language, embedding, and image-generation) from the master catalog. This endpoint is only accessible to super admins.
+ * Retrieve all models (language, embedding, image-generation, and OCR) from the master catalog. This endpoint is only accessible to super admins.
  * @summary Get all models in the catalog
  */
 export const superAdminCatalogModelsControllerGetAllCatalogModels = (
@@ -4359,7 +4362,7 @@ export const superAdminCatalogModelsControllerGetAllCatalogModels = (
 ) => {
 
 
-      return customAxiosInstance<(LanguageModelResponseDto | EmbeddingModelResponseDto | ImageGenerationModelResponseDto)[]>(
+      return customAxiosInstance<(LanguageModelResponseDto | EmbeddingModelResponseDto | ImageGenerationModelResponseDto | OcrModelResponseDto)[]>(
       {url: `/super-admin/models/catalog`, method: 'GET', signal
     },
       );
@@ -4453,7 +4456,7 @@ export const superAdminCatalogModelsControllerGetCatalogModelById = (
 ) => {
 
 
-      return customAxiosInstance<LanguageModelResponseDto | EmbeddingModelResponseDto | ImageGenerationModelResponseDto>(
+      return customAxiosInstance<LanguageModelResponseDto | EmbeddingModelResponseDto | ImageGenerationModelResponseDto | OcrModelResponseDto>(
       {url: `/super-admin/models/catalog/${id}`, method: 'GET', signal
     },
       );
@@ -4538,7 +4541,7 @@ export function useSuperAdminCatalogModelsControllerGetCatalogModelById<TData = 
 
 
 /**
- * Remove a model (language, embedding, or image-generation) from the master catalog. This endpoint is only accessible to super admins.
+ * Remove a model (language, embedding, image-generation, or OCR) from the master catalog. This endpoint is only accessible to super admins.
  * @summary Delete a model from the catalog
  */
 export const superAdminCatalogModelsControllerDeleteCatalogModel = (
@@ -37208,5 +37211,144 @@ export const useOnboardingControllerCompleteOrgSetup = <TError = void,
         TContext
       > => {
       return useMutation(getOnboardingControllerCompleteOrgSetupMutationOptions(options), queryClient);
+    }
+
+/**
+ * Create a new OCR model in the master catalog. This endpoint is only accessible to super admins.
+ * @summary Create a new OCR model in the catalog
+ */
+export const superAdminOcrCatalogModelsControllerCreateOcrModel = (
+    createOcrModelRequestDto: CreateOcrModelRequestDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<OcrModelResponseDto>(
+      {url: `/super-admin/models/catalog/ocr`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createOcrModelRequestDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminOcrCatalogModelsControllerCreateOcrModelMutationKey = () => ['superAdminOcrCatalogModelsControllerCreateOcrModel'] as const;
+
+export const getSuperAdminOcrCatalogModelsControllerCreateOcrModelMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerCreateOcrModel>>, TError,SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerCreateOcrModel>>, TError,SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminOcrCatalogModelsControllerCreateOcrModelMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerCreateOcrModel>>, SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  superAdminOcrCatalogModelsControllerCreateOcrModel(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerCreateOcrModel>>>
+    export type SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationBody = CreateOcrModelRequestDto
+    export type SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationError = void
+    export type SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationVariables = {data: CreateOcrModelRequestDto}
+
+    /**
+ * @summary Create a new OCR model in the catalog
+ */
+export const useSuperAdminOcrCatalogModelsControllerCreateOcrModel = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerCreateOcrModel>>, TError,SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerCreateOcrModel>>,
+        TError,
+        SuperAdminOcrCatalogModelsControllerCreateOcrModelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminOcrCatalogModelsControllerCreateOcrModelMutationOptions(options), queryClient);
+    }
+
+/**
+ * Update an existing OCR model in the master catalog. This endpoint is only accessible to super admins.
+ * @summary Update an OCR model in the catalog
+ */
+export const superAdminOcrCatalogModelsControllerUpdateOcrModel = (
+    id: string,
+    updateOcrModelRequestDto: UpdateOcrModelRequestDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<OcrModelResponseDto>(
+      {url: `/super-admin/models/catalog/ocr/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateOcrModelRequestDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationKey = () => ['superAdminOcrCatalogModelsControllerUpdateOcrModel'] as const;
+
+export const getSuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerUpdateOcrModel>>, TError,SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerUpdateOcrModel>>, TError,SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerUpdateOcrModel>>, SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  superAdminOcrCatalogModelsControllerUpdateOcrModel(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerUpdateOcrModel>>>
+    export type SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationBody = UpdateOcrModelRequestDto
+    export type SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationError = void
+    export type SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationVariables = {id: string;data: UpdateOcrModelRequestDto}
+
+    /**
+ * @summary Update an OCR model in the catalog
+ */
+export const useSuperAdminOcrCatalogModelsControllerUpdateOcrModel = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerUpdateOcrModel>>, TError,SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminOcrCatalogModelsControllerUpdateOcrModel>>,
+        TError,
+        SuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminOcrCatalogModelsControllerUpdateOcrModelMutationOptions(options), queryClient);
     }
 

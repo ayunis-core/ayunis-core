@@ -12,11 +12,13 @@ import type {
   LanguageModelResponseDto,
   EmbeddingModelResponseDto,
   ImageGenerationModelResponseDto,
+  OcrModelResponseDto,
 } from '@ayunis/api-client';
 import {
   isLanguageModel,
   isEmbeddingModel,
   isImageGenerationModel,
+  isOcrModel,
 } from '@/features/models';
 import { ModelItem } from './ModelItem';
 import { Fragment } from 'react/jsx-runtime';
@@ -26,6 +28,7 @@ interface ModelsCatalogListProps {
   onEditLanguageModel: (model: LanguageModelResponseDto) => void;
   onEditEmbeddingModel: (model: EmbeddingModelResponseDto) => void;
   onEditImageGenerationModel: (model: ImageGenerationModelResponseDto) => void;
+  onEditOcrModel: (model: OcrModelResponseDto) => void;
   onDeleteModel: (
     model: SuperAdminCatalogModelsControllerGetAllCatalogModels200Item,
   ) => void;
@@ -38,6 +41,7 @@ export default function ModelsCatalogList({
   onEditLanguageModel,
   onEditEmbeddingModel,
   onEditImageGenerationModel,
+  onEditOcrModel,
   onDeleteModel,
   isDeleting,
   isArchivedView = false,
@@ -54,6 +58,7 @@ export default function ModelsCatalogList({
   const imageGenerationModels = models
     .filter(isImageGenerationModel)
     .sort(byDisplayName);
+  const ocrModels = models.filter(isOcrModel).sort(byDisplayName);
 
   const editModel = (
     model: SuperAdminCatalogModelsControllerGetAllCatalogModels200Item,
@@ -61,6 +66,7 @@ export default function ModelsCatalogList({
     if (isLanguageModel(model)) onEditLanguageModel(model);
     else if (isEmbeddingModel(model)) onEditEmbeddingModel(model);
     else if (isImageGenerationModel(model)) onEditImageGenerationModel(model);
+    else if (isOcrModel(model)) onEditOcrModel(model);
   };
 
   // Show a combined empty state for archived view when there are no archived models at all
@@ -99,6 +105,14 @@ export default function ModelsCatalogList({
       emptyArchivedKey: 'models.catalog.noImageGenerationModelsArchived',
       emptyActiveKey: 'models.catalog.noImageGenerationModelsEmpty',
       models: imageGenerationModels,
+    },
+    {
+      titleKey: 'models.catalog.ocrModels',
+      descriptionKey: 'models.catalog.ocrModelsDescription',
+      emptyTitleKey: 'models.catalog.noOcrModels',
+      emptyArchivedKey: 'models.catalog.noOcrModelsArchived',
+      emptyActiveKey: 'models.catalog.noOcrModelsEmpty',
+      models: ocrModels,
     },
   ];
 

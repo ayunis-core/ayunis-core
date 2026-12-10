@@ -32,6 +32,7 @@ import { GetModelByIdQuery } from 'src/domain/models/application/use-cases/get-m
 import { GetModelByIdUseCase } from 'src/domain/models/application/use-cases/get-model-by-id/get-model-by-id.use-case';
 import { EmbeddingModelResponseDto } from './dto/embedding-model-response.dto';
 import { ImageGenerationModelResponseDto } from './dto/image-generation-model-response.dto';
+import { OcrModelResponseDto } from './dto/ocr-model-response.dto';
 import { LanguageModelResponseDto } from './dto/language-model-response.dto';
 import { ModelResponseDto } from './dto/model-response.dto';
 import { CatalogModelResponseDtoMapper } from './mappers/catalog-model-response-dto.mapper';
@@ -43,6 +44,7 @@ import { CatalogModelResponseDtoMapper } from './mappers/catalog-model-response-
   LanguageModelResponseDto,
   EmbeddingModelResponseDto,
   ImageGenerationModelResponseDto,
+  OcrModelResponseDto,
 )
 export class SuperAdminCatalogModelsController {
   private readonly logger = new Logger(SuperAdminCatalogModelsController.name);
@@ -59,7 +61,7 @@ export class SuperAdminCatalogModelsController {
   @ApiOperation({
     summary: 'Get all models in the catalog',
     description:
-      'Retrieve all models (language, embedding, and image-generation) from the master catalog. This endpoint is only accessible to super admins.',
+      'Retrieve all models (language, embedding, image-generation, and OCR) from the master catalog. This endpoint is only accessible to super admins.',
   })
   @ApiOkResponse({
     description: 'Successfully retrieved all models',
@@ -70,6 +72,7 @@ export class SuperAdminCatalogModelsController {
           { $ref: getSchemaPath(LanguageModelResponseDto) },
           { $ref: getSchemaPath(EmbeddingModelResponseDto) },
           { $ref: getSchemaPath(ImageGenerationModelResponseDto) },
+          { $ref: getSchemaPath(OcrModelResponseDto) },
         ],
       },
     },
@@ -113,6 +116,7 @@ export class SuperAdminCatalogModelsController {
         { $ref: getSchemaPath(LanguageModelResponseDto) },
         { $ref: getSchemaPath(EmbeddingModelResponseDto) },
         { $ref: getSchemaPath(ImageGenerationModelResponseDto) },
+        { $ref: getSchemaPath(OcrModelResponseDto) },
       ],
     },
   })
@@ -146,7 +150,7 @@ export class SuperAdminCatalogModelsController {
   @ApiOperation({
     summary: 'Delete a model from the catalog',
     description:
-      'Remove a model (language, embedding, or image-generation) from the master catalog. This endpoint is only accessible to super admins.',
+      'Remove a model (language, embedding, image-generation, or OCR) from the master catalog. This endpoint is only accessible to super admins.',
   })
   @ApiParam({
     name: 'id',

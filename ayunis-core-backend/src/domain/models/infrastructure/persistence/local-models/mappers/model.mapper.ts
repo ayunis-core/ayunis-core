@@ -3,12 +3,14 @@ import { Model } from 'src/domain/models/domain/model.entity';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 import {
   ModelRecord,
   LanguageModelRecord,
   EmbeddingModelRecord,
   ImageGenerationModelRecord,
+  OcrModelRecord,
 } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 
 @Injectable()
@@ -95,6 +97,18 @@ export class ModelMapper {
       });
     }
 
+    if (record instanceof OcrModelRecord) {
+      return new OcrModel({
+        id: record.id,
+        name: record.name,
+        provider: record.provider,
+        displayName: record.displayName,
+        isArchived: record.isArchived,
+        createdAt: record.createdAt,
+        updatedAt: record.updatedAt,
+      });
+    }
+
     throw new Error(`Unknown model record type: ${record.constructor.name}`);
   }
 
@@ -152,6 +166,18 @@ export class ModelMapper {
       record.updatedAt = domain.updatedAt;
       record.inputTokenCost = domain.inputTokenCost ?? null;
       record.outputTokenCost = domain.outputTokenCost ?? null;
+      return record;
+    }
+
+    if (domain instanceof OcrModel) {
+      const record = new OcrModelRecord();
+      record.id = domain.id;
+      record.name = domain.name;
+      record.provider = domain.provider;
+      record.displayName = domain.displayName;
+      record.isArchived = domain.isArchived;
+      record.createdAt = domain.createdAt;
+      record.updatedAt = domain.updatedAt;
       return record;
     }
 

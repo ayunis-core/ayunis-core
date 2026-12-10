@@ -9,6 +9,8 @@ import { CreateEmbeddingModelDialog } from './CreateEmbeddingModelDialog';
 import { EditEmbeddingModelDialog } from './EditEmbeddingModelDialog';
 import { CreateImageGenerationModelDialog } from './CreateImageGenerationModelDialog';
 import { EditImageGenerationModelDialog } from './EditImageGenerationModelDialog';
+import { CreateOcrModelDialog } from './CreateOcrModelDialog';
+import { EditOcrModelDialog } from './EditOcrModelDialog';
 import { Button } from '@ayunis/ui/components/button';
 import {
   DropdownMenu,
@@ -21,6 +23,7 @@ import type {
   LanguageModelResponseDto,
   EmbeddingModelResponseDto,
   ImageGenerationModelResponseDto,
+  OcrModelResponseDto,
 } from '@ayunis/api-client';
 import { useDeleteModel } from '@/pages/super-admin-settings/models-catalog/api/useDeleteModel';
 import { useConfirmation } from '@/widgets/confirmation-modal';
@@ -41,12 +44,16 @@ export default function ModelsCatalogPage({
     useState(false);
   const [createImageGenerationDialogOpen, setCreateImageGenerationDialogOpen] =
     useState(false);
+  const [createOcrDialogOpen, setCreateOcrDialogOpen] = useState(false);
   const [editLanguageModel, setEditLanguageModel] =
     useState<LanguageModelResponseDto | null>(null);
   const [editEmbeddingModel, setEditEmbeddingModel] =
     useState<EmbeddingModelResponseDto | null>(null);
   const [editImageGenerationModel, setEditImageGenerationModel] =
     useState<ImageGenerationModelResponseDto | null>(null);
+  const [editOcrModel, setEditOcrModel] = useState<OcrModelResponseDto | null>(
+    null,
+  );
   const { deleteModel, isDeleting } = useDeleteModel();
   const { confirm } = useConfirmation();
 
@@ -92,6 +99,9 @@ export default function ModelsCatalogPage({
             >
               {t('models.catalog.createImageGenerationModel')}
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setCreateOcrDialogOpen(true)}>
+              {t('models.catalog.createOcrModel')}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       }
@@ -113,6 +123,7 @@ export default function ModelsCatalogPage({
               onEditLanguageModel={setEditLanguageModel}
               onEditEmbeddingModel={setEditEmbeddingModel}
               onEditImageGenerationModel={setEditImageGenerationModel}
+              onEditOcrModel={setEditOcrModel}
               onDeleteModel={handleDeleteModel}
               isDeleting={isDeleting}
             />
@@ -124,6 +135,7 @@ export default function ModelsCatalogPage({
             onEditLanguageModel={setEditLanguageModel}
             onEditEmbeddingModel={setEditEmbeddingModel}
             onEditImageGenerationModel={setEditImageGenerationModel}
+            onEditOcrModel={setEditOcrModel}
             onDeleteModel={handleDeleteModel}
             isDeleting={isDeleting}
             isArchivedView
@@ -144,6 +156,10 @@ export default function ModelsCatalogPage({
         open={createImageGenerationDialogOpen}
         onOpenChange={setCreateImageGenerationDialogOpen}
       />
+      <CreateOcrModelDialog
+        open={createOcrDialogOpen}
+        onOpenChange={setCreateOcrDialogOpen}
+      />
       <EditLanguageModelDialog
         model={editLanguageModel}
         open={!!editLanguageModel}
@@ -158,6 +174,11 @@ export default function ModelsCatalogPage({
         model={editImageGenerationModel}
         open={!!editImageGenerationModel}
         onOpenChange={(open) => !open && setEditImageGenerationModel(null)}
+      />
+      <EditOcrModelDialog
+        model={editOcrModel}
+        open={!!editOcrModel}
+        onOpenChange={(open) => !open && setEditOcrModel(null)}
       />
     </SuperAdminSettingsLayout>
   );

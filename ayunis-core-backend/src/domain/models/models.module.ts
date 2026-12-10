@@ -19,6 +19,9 @@ import { SuperAdminCatalogModelsController } from './presenters/http/super-admin
 import { SuperAdminLanguageCatalogModelsController } from './presenters/http/super-admin-language-catalog-models.controller';
 import { SuperAdminEmbeddingCatalogModelsController } from './presenters/http/super-admin-embedding-catalog-models.controller';
 import { SuperAdminImageGenerationCatalogModelsController } from './presenters/http/super-admin-image-generation-catalog-models.controller';
+import { SuperAdminOcrCatalogModelsController } from './presenters/http/super-admin-ocr-catalog-models.controller';
+import { CreateOcrModelUseCase } from './application/use-cases/create-ocr-model/create-ocr-model.use-case';
+import { UpdateOcrModelUseCase } from './application/use-cases/update-ocr-model/update-ocr-model.use-case';
 import { ModelProvider } from './domain/value-objects/model-provider.enum';
 import { GetInferenceUseCase } from './application/use-cases/get-inference/get-inference.use-case';
 import { GetConfiguredModelsByTypeUseCase } from './application/use-cases/get-configured-models-by-type/get-configured-models-by-type.use-case';
@@ -132,6 +135,7 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     SuperAdminLanguageCatalogModelsController,
     SuperAdminEmbeddingCatalogModelsController,
     SuperAdminImageGenerationCatalogModelsController,
+    SuperAdminOcrCatalogModelsController,
   ],
   providers: [
     ModelProviderInfoRegistry,
@@ -273,6 +277,8 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     UpdateLanguageModelUseCase,
     UpdateEmbeddingModelUseCase,
     UpdateImageGenerationModelUseCase,
+    CreateOcrModelUseCase,
+    UpdateOcrModelUseCase,
     GetModelUseCase,
     GetModelByIdUseCase,
     GetModelModeEntriesUseCase,

@@ -4,8 +4,10 @@ import type { EmbeddingModelRecord } from 'src/domain/models/infrastructure/pers
 import {
   ImageGenerationModelRecord,
   LanguageModelRecord,
+  OcrModelRecord,
 } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
@@ -205,6 +207,37 @@ describe('ModelMapper', () => {
       expect(roundTripped).toBeInstanceOf(ImageGenerationModelRecord);
       expect(roundTripped.provider).toBe(ModelProvider.AZURE);
       expect(roundTripped.name).toBe('gpt-image-1');
+    });
+  });
+
+  describe('OCR model mapping', () => {
+    it('maps an OCR record to an OCR model and back to an OCR record', () => {
+      const record = new OcrModelRecord();
+      record.id = mockId;
+      record.name = 'mistral-ocr-latest';
+      record.provider = ModelProvider.MISTRAL;
+      record.displayName = 'Mistral OCR';
+      record.isArchived = true;
+      record.createdAt = new Date('2025-01-01T00:00:00Z');
+      record.updatedAt = new Date('2025-01-02T00:00:00Z');
+
+      const domain = mapper.toDomain(record);
+      expect(domain).toBeInstanceOf(OcrModel);
+      expect(domain).toMatchObject({
+        type: 'ocr',
+        name: 'mistral-ocr-latest',
+        provider: ModelProvider.MISTRAL,
+        isArchived: true,
+      });
+
+      const roundTripped = mapper.toRecord(domain);
+      expect(roundTripped).toBeInstanceOf(OcrModelRecord);
+      expect(roundTripped).toMatchObject({
+        id: mockId,
+        name: 'mistral-ocr-latest',
+        displayName: 'Mistral OCR',
+        isArchived: true,
+      });
     });
   });
 

@@ -4,6 +4,7 @@ import type {
   CreateImageGenerationModelRequestDtoProvider,
   CreateLanguageModelRequestDtoProvider,
   CreateLanguageModelRequestDtoTier,
+  CreateOcrModelRequestDtoProvider,
 } from '@ayunis/api-client';
 
 export interface ModelPricingFormData {
@@ -42,6 +43,13 @@ export interface EmbeddingModelFormData extends ModelPricingFormData {
 export interface ImageGenerationModelFormData extends ModelPricingFormData {
   name: string;
   provider: CreateImageGenerationModelRequestDtoProvider;
+  displayName: string;
+  isArchived: boolean;
+}
+
+export interface OcrModelFormData {
+  name: string;
+  provider: CreateOcrModelRequestDtoProvider;
   displayName: string;
   isArchived: boolean;
 }

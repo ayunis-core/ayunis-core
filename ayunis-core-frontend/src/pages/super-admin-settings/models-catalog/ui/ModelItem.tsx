@@ -99,6 +99,7 @@ export function ModelItem({
           size="icon"
           onClick={onDelete}
           disabled={isDeleting}
+          data-testid={`model-catalog-delete-${model.id}`}
         >
           <Trash2 className="h-4 w-4" />
         </Button>

@@ -3,6 +3,7 @@ import type {
   EmbeddingModelResponseDto,
   ImageGenerationModelResponseDto,
   LanguageModelResponseDto,
+  OcrModelResponseDto,
   RoutineFavoriteResponseDto,
   SystemMessageResponseDto,
   ThreadFavoriteResponseDto,
@@ -24,7 +25,8 @@ export type RunMessageResponseDtoMessage =
 export type SuperAdminCatalogModelsControllerGetAllCatalogModels200Item =
   | LanguageModelResponseDto
   | EmbeddingModelResponseDto
-  | ImageGenerationModelResponseDto;
+  | ImageGenerationModelResponseDto
+  | OcrModelResponseDto;
 
 // Re-export all generated API functions and types
 export * from './generated/ayunisCoreAPI';

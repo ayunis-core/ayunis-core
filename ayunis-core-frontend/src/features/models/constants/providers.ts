@@ -2,6 +2,7 @@ import {
   CreateLanguageModelRequestDtoProvider,
   CreateEmbeddingModelRequestDtoProvider,
   CreateImageGenerationModelRequestDtoProvider,
+  CreateOcrModelRequestDtoProvider,
   type ModelProviderInfoResponseDtoProvider as ModelProvider,
 } from '@ayunis/api-client/schemas';
 
@@ -50,6 +51,13 @@ export const EMBEDDING_MODEL_PROVIDERS = Object.values(
  */
 export const IMAGE_GENERATION_MODEL_PROVIDERS = Object.values(
   CreateImageGenerationModelRequestDtoProvider,
+).map((value) => ({
+  value,
+  label: PROVIDER_LABELS[value],
+}));
+
+export const OCR_MODEL_PROVIDERS = Object.values(
+  CreateOcrModelRequestDtoProvider,
 ).map((value) => ({
   value,
   label: PROVIDER_LABELS[value],

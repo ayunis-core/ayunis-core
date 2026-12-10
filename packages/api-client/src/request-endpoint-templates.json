@@ -235,6 +235,8 @@
   "/super-admin/models/catalog/image-generation/{id}",
   "/super-admin/models/catalog/language",
   "/super-admin/models/catalog/language/{id}",
+  "/super-admin/models/catalog/ocr",
+  "/super-admin/models/catalog/ocr/{id}",
   "/super-admin/models/catalog/{id}",
   "/super-admin/models/{orgId}/available/embedding",
   "/super-admin/models/{orgId}/available/image-generation",

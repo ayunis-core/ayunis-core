@@ -1829,7 +1829,7 @@
     },
     "/super-admin/models/catalog": {
       "get": {
-        "description": "Retrieve all models (language, embedding, and image-generation) from the master catalog. This endpoint is only accessible to super admins.",
+        "description": "Retrieve all models (language, embedding, image-generation, and OCR) from the master catalog. This endpoint is only accessible to super admins.",
         "operationId": "SuperAdminCatalogModelsController_getAllCatalogModels",
         "parameters": [],
         "responses": {
@@ -1849,6 +1849,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/ImageGenerationModelResponseDto"
+                      },
+                      {
+                        "$ref": "#/components/schemas/OcrModelResponseDto"
                       }
                     ]
                   }
@@ -1899,6 +1902,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/ImageGenerationModelResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OcrModelResponseDto"
                     }
                   ]
                 }
@@ -1919,7 +1925,7 @@
         "tags": ["Super Admin Models"]
       },
       "delete": {
-        "description": "Remove a model (language, embedding, or image-generation) from the master catalog. This endpoint is only accessible to super admins.",
+        "description": "Remove a model (language, embedding, image-generation, or OCR) from the master catalog. This endpoint is only accessible to super admins.",
         "operationId": "SuperAdminCatalogModelsController_deleteCatalogModel",
         "parameters": [
           {
@@ -17233,6 +17239,107 @@
         "summary": "Complete the organization's setup",
         "tags": ["Onboarding"]
       }
+    },
+    "/super-admin/models/catalog/ocr": {
+      "post": {
+        "description": "Create a new OCR model in the master catalog. This endpoint is only accessible to super admins.",
+        "operationId": "SuperAdminOcrCatalogModelsController_createOcrModel",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOcrModelRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successfully created OCR model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrModelResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid model data provided"
+          },
+          "401": {
+            "description": "User not authenticated or not authorized as super admin"
+          },
+          "409": {
+            "description": "Model already exists"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Create a new OCR model in the catalog",
+        "tags": ["Super Admin Models"]
+      }
+    },
+    "/super-admin/models/catalog/ocr/{id}": {
+      "patch": {
+        "description": "Update an existing OCR model in the master catalog. This endpoint is only accessible to super admins.",
+        "operationId": "SuperAdminOcrCatalogModelsController_updateOcrModel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Model ID to update",
+            "schema": {
+              "format": "uuid",
+              "example": "123e4567-e89b-12d3-a456-426614174000",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOcrModelRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully updated OCR model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrModelResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid model data provided"
+          },
+          "401": {
+            "description": "User not authenticated or not authorized as super admin"
+          },
+          "404": {
+            "description": "Model not found"
+          },
+          "409": {
+            "description": "Name already taken"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Update an OCR model in the catalog",
+        "tags": ["Super Admin Models"]
+      }
     }
   },
   "info": {
@@ -17798,7 +17905,7 @@
           },
           "type": {
             "type": "string",
-            "enum": ["language", "embedding", "image-generation"],
+            "enum": ["language", "embedding", "image-generation", "ocr"],
             "description": "The type of the model"
           },
           "canStream": {
@@ -30736,6 +30843,117 @@
           }
         },
         "required": ["type", "threadId", "status", "timestamp"]
+      },
+      "CreateOcrModelRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The provider model ID",
+            "example": "mistral-ocr-latest"
+          },
+          "provider": {
+            "type": "string",
+            "description": "The provider of the model",
+            "enum": ["mistral"],
+            "example": "mistral"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The display name of the model",
+            "example": "Mistral OCR"
+          },
+          "isArchived": {
+            "type": "boolean",
+            "description": "Whether the model is archived",
+            "example": false
+          }
+        },
+        "required": ["name", "provider", "displayName", "isArchived"]
+      },
+      "OcrModelResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the model",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "name": {
+            "type": "string",
+            "description": "The provider model ID",
+            "example": "mistral-ocr-latest"
+          },
+          "provider": {
+            "type": "string",
+            "enum": ["mistral"],
+            "description": "The provider of the model",
+            "example": "mistral"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The display name of the model",
+            "example": "Mistral OCR"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["ocr"],
+            "description": "The type of the model (always ocr)"
+          },
+          "isArchived": {
+            "type": "boolean",
+            "description": "Whether the model is archived",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date the model was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date the model was last updated"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "displayName",
+          "type",
+          "isArchived",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateOcrModelRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The provider model ID",
+            "example": "mistral-ocr-latest"
+          },
+          "provider": {
+            "type": "string",
+            "description": "The provider of the model",
+            "enum": ["mistral"],
+            "example": "mistral"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The display name of the model",
+            "example": "Mistral OCR"
+          },
+          "isArchived": {
+            "type": "boolean",
+            "description": "Whether the model is archived",
+            "example": false
+          }
+        },
+        "required": ["name", "provider", "displayName", "isArchived"]
       }
     }
   }

@@ -6,11 +6,18 @@ import type {
   LanguageModelResponseDto,
   LanguageModelResponseDtoProvider,
   ModelWithConfigResponseDto,
+  OcrModelResponseDto,
   PermittedImageGenerationModelResponseDto,
   PermittedLanguageModelResponseDto,
 } from '../generated/ayunisCoreAPI.schemas';
 import { config } from '../../config';
 import { generatedApi } from './generated-api';
+
+type CatalogModel =
+  | LanguageModelResponseDto
+  | EmbeddingModelResponseDto
+  | ImageGenerationModelResponseDto
+  | OcrModelResponseDto;
 
 export interface DefaultModel {
   name: string;
@@ -87,15 +94,30 @@ export async function createEmbeddingCatalogModel(
 export async function getCatalogModel(
   api: APIRequestContext,
   modelId: string,
-): Promise<
-  | LanguageModelResponseDto
-  | EmbeddingModelResponseDto
-  | ImageGenerationModelResponseDto
-> {
+): Promise<CatalogModel> {
   return generatedApi.superAdminCatalogModelsControllerGetCatalogModelById(
     modelId,
     { api },
   );
+}
+
+export async function findCatalogModelByName(
+  api: APIRequestContext,
+  name: string,
+): Promise<CatalogModel | undefined> {
+  const models =
+    await generatedApi.superAdminCatalogModelsControllerGetAllCatalogModels({
+      api,
+    });
+  return models.find((model) => model.name === name);
+}
+
+export async function deleteCatalogModelByName(
+  api: APIRequestContext,
+  name: string,
+): Promise<void> {
+  const model = await findCatalogModelByName(api, name);
+  if (model) await deleteCatalogModel(api, model.id);
 }
 
 export async function deleteCatalogModel(

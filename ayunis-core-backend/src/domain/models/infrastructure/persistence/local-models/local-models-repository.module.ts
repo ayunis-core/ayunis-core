@@ -5,6 +5,7 @@ import {
   LanguageModelRecord,
   EmbeddingModelRecord,
   ImageGenerationModelRecord,
+  OcrModelRecord,
 } from './schema/model.record';
 import { LocalModelsRepository } from './local-models.repository';
 import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
@@ -17,6 +18,7 @@ import { ModelMapper } from './mappers/model.mapper';
       LanguageModelRecord,
       EmbeddingModelRecord,
       ImageGenerationModelRecord,
+      OcrModelRecord,
     ]),
   ],
   providers: [

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import type { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';
@@ -11,10 +12,16 @@ import {
   MultipleEmbeddingModelsNotAllowedError,
   MultipleImageGenerationModelsNotAllowedError,
 } from 'src/domain/models/application/models.errors';
+import {
+  OcrModelNotPermittableError,
+  OcrModelProviderNotSupportedError,
+} from 'src/domain/models/application/ocr-model-catalog.errors';
 
 export const SUPPORTED_IMAGE_GENERATION_PROVIDERS: ModelProvider[] = [
   ModelProvider.AZURE,
 ];
+
+export const SUPPORTED_OCR_PROVIDERS: ModelProvider[] = [ModelProvider.MISTRAL];
 
 @Injectable()
 export class ModelPolicyService {
@@ -28,6 +35,9 @@ export class ModelPolicyService {
     if (model instanceof ImageGenerationModel) {
       this.assertSupportedImageGenerationProvider(model.provider);
     }
+    if (model instanceof OcrModel) {
+      throw new OcrModelNotPermittableError(model.id);
+    }
   }
 
   assertSupportedImageGenerationProvider(provider: ModelProvider): void {
@@ -37,6 +47,16 @@ export class ModelPolicyService {
         'Unsupported provider for image generation',
       );
       throw new ImageGenerationModelProviderNotSupportedError(provider);
+    }
+  }
+
+  assertSupportedOcrProvider(provider: ModelProvider): void {
+    if (!SUPPORTED_OCR_PROVIDERS.includes(provider)) {
+      this.logger.warn({ provider }, 'Unsupported provider for OCR');
+      throw new OcrModelProviderNotSupportedError(
+        provider,
+        SUPPORTED_OCR_PROVIDERS,
+      );
     }
   }
 

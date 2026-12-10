@@ -21,6 +21,7 @@ describe('CreateEmbeddingModelUseCase', () => {
       findOneLanguage: jest.fn(),
       findOneEmbedding: jest.fn(),
       findOneImageGeneration: jest.fn(),
+      findOneOcr: jest.fn(),
       save: jest.fn(),
       delete: jest.fn(),
     };

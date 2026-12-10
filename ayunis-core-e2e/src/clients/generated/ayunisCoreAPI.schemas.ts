@@ -326,6 +326,7 @@ export const ModelWithConfigResponseDtoType = {
   language: 'language',
   embedding: 'embedding',
   'image-generation': 'image-generation',
+  ocr: 'ocr',
 } as const;
 
 /**
@@ -8197,6 +8198,87 @@ export interface RunCompactionResponseDto {
   /** Started while the chat summarizes its older history; ended once that finished or fell back to trimming */
   status: RunCompactionResponseDtoStatus;
   timestamp: string;
+}
+
+/**
+ * The provider of the model
+ */
+export type CreateOcrModelRequestDtoProvider = typeof CreateOcrModelRequestDtoProvider[keyof typeof CreateOcrModelRequestDtoProvider];
+
+
+export const CreateOcrModelRequestDtoProvider = {
+  mistral: 'mistral',
+} as const;
+
+export interface CreateOcrModelRequestDto {
+  /** The provider model ID */
+  name: string;
+  /** The provider of the model */
+  provider: CreateOcrModelRequestDtoProvider;
+  /** The display name of the model */
+  displayName: string;
+  /** Whether the model is archived */
+  isArchived: boolean;
+}
+
+/**
+ * The provider of the model
+ */
+export type OcrModelResponseDtoProvider = typeof OcrModelResponseDtoProvider[keyof typeof OcrModelResponseDtoProvider];
+
+
+export const OcrModelResponseDtoProvider = {
+  mistral: 'mistral',
+} as const;
+
+/**
+ * The type of the model (always ocr)
+ */
+export type OcrModelResponseDtoType = typeof OcrModelResponseDtoType[keyof typeof OcrModelResponseDtoType];
+
+
+export const OcrModelResponseDtoType = {
+  ocr: 'ocr',
+} as const;
+
+export interface OcrModelResponseDto {
+  /** The unique identifier of the model */
+  id: string;
+  /** The provider model ID */
+  name: string;
+  /** The provider of the model */
+  provider: OcrModelResponseDtoProvider;
+  /** The display name of the model */
+  displayName: string;
+  /** The type of the model (always ocr) */
+  type: OcrModelResponseDtoType;
+  /** Whether the model is archived */
+  isArchived: boolean;
+  /** The date the model was created */
+  createdAt: string;
+  /** The date the model was last updated */
+  updatedAt: string;
+}
+
+/**
+ * The provider of the model
+ */
+export type UpdateOcrModelRequestDtoProvider = typeof UpdateOcrModelRequestDtoProvider[keyof typeof UpdateOcrModelRequestDtoProvider];
+
+
+export const UpdateOcrModelRequestDtoProvider = {
+  mistral: 'mistral',
+} as const;
+
+export interface UpdateOcrModelRequestDto {
+  /** The provider model ID */
+  name: string;
+  /** The provider of the model */
+  provider: UpdateOcrModelRequestDtoProvider;
+  /** The display name of the model */
+  displayName: string;
+  /** Whether the model is archived */
+  isArchived: boolean;
 }
 
 export type SuperAdminOrgsControllerGetAllOrgsParams = {

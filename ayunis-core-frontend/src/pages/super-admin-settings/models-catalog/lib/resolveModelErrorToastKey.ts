@@ -8,6 +8,7 @@ type ModelErrorToastKey =
   | 'models.invalid'
   | 'models.providerNotSupported'
   | 'models.imageGenerationProviderNotSupported'
+  | 'models.ocrProviderNotSupported'
   | 'models.referencedByUsage'
   | 'models.stillPermitted';
 
@@ -19,6 +20,7 @@ const MODEL_ERROR_TOAST_KEYS: Record<string, ModelErrorToastKey> = {
   MODEL_PROVIDER_NOT_SUPPORTED: 'models.providerNotSupported',
   IMAGE_GENERATION_MODEL_PROVIDER_NOT_SUPPORTED:
     'models.imageGenerationProviderNotSupported',
+  OCR_MODEL_PROVIDER_NOT_SUPPORTED: 'models.ocrProviderNotSupported',
   MODEL_CREATION_FAILED: 'models.createError',
   MODEL_UPDATE_FAILED: 'models.updateError',
   MODEL_DELETION_FAILED: 'models.deleteError',

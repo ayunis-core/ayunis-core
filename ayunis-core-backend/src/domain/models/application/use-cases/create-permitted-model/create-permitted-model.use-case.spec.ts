@@ -20,6 +20,8 @@ import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embe
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
+import { OcrModelNotPermittableError } from 'src/domain/models/application/ocr-model-catalog.errors';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import {
   ImageGenerationModelProviderNotSupportedError,
@@ -232,6 +234,25 @@ describe('CreatePermittedModelUseCase', () => {
       await expect(useCase.execute(command)).rejects.toThrow(
         ImageGenerationModelProviderNotSupportedError,
       );
+      expect(permittedModelsRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects permitting an OCR model, whose permit could not be read back', async () => {
+      modelsRepository.findOne.mockResolvedValue(
+        new OcrModel({
+          id: mockModelId,
+          name: 'mistral-ocr-latest',
+          displayName: 'Mistral OCR',
+          provider: ModelProvider.MISTRAL,
+          isArchived: false,
+        }),
+      );
+
+      await expect(
+        useCase.execute(
+          new CreatePermittedModelCommand(mockModelId, mockOrgId),
+        ),
+      ).rejects.toThrow(OcrModelNotPermittableError);
       expect(permittedModelsRepository.create).not.toHaveBeenCalled();
     });
 

@@ -4,9 +4,11 @@ import { LanguageModelResponseDto } from 'src/domain/models/presenters/http/dto/
 import { EmbeddingModelResponseDto } from 'src/domain/models/presenters/http/dto/embedding-model-response.dto';
 import { ModelResponseDto } from 'src/domain/models/presenters/http/dto/model-response.dto';
 import { ImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dto/image-generation-model-response.dto';
+import { OcrModelResponseDto } from 'src/domain/models/presenters/http/dto/ocr-model-response.dto';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
 import { Model } from 'src/domain/models/domain/model.entity';
 
 @Injectable()
@@ -68,6 +70,19 @@ export class CatalogModelResponseDtoMapper {
     };
   }
 
+  toOcrModelDto(model: OcrModel): OcrModelResponseDto {
+    return {
+      id: model.id,
+      name: model.name,
+      provider: model.provider,
+      displayName: model.displayName,
+      type: ModelType.OCR,
+      isArchived: model.isArchived,
+      createdAt: model.createdAt,
+      updatedAt: model.updatedAt,
+    };
+  }
+
   toDto(model: Model): ModelResponseDto {
     if (model instanceof LanguageModel) {
       return this.toLanguageModelDto(model);
@@ -75,6 +90,8 @@ export class CatalogModelResponseDtoMapper {
       return this.toEmbeddingModelDto(model);
     } else if (model instanceof ImageGenerationModel) {
       return this.toImageGenerationModelDto(model);
+    } else if (model instanceof OcrModel) {
+      return this.toOcrModelDto(model);
     }
     throw new Error(`Unknown model type: ${model.constructor.name}`);
   }

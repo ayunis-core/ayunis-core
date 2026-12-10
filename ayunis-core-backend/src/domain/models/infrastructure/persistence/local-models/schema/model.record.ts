@@ -146,3 +146,6 @@ export class ImageGenerationModelRecord extends ModelRecord {
   @Column(tokenCostColumnOptions)
   outputTokenCost?: number | null;
 }
+
+@ChildEntity(ModelType.OCR)
+export class OcrModelRecord extends ModelRecord {}

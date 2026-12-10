@@ -14,11 +14,13 @@ import {
   ImageGenerationModelRecord,
   LanguageModelRecord,
   ModelRecord,
+  OcrModelRecord,
 } from './schema/model.record';
 import { ModelMapper } from './mappers/model.mapper';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
+import { OcrModel } from 'src/domain/models/domain/models/ocr.model';
 import { ModelAliasAlreadyExistsError } from 'src/domain/models/application/model-alias.errors';
 import {
   ModelAlreadyExistsError,
@@ -141,6 +143,16 @@ export class LocalModelsRepository extends ModelsRepository {
       id,
     });
     if (!model || !(model instanceof ImageGenerationModelRecord)) {
+      return undefined;
+    }
+    return this.localModelMapper.toDomain(model);
+  }
+
+  async findOneOcr(id: UUID): Promise<OcrModel | undefined> {
+    const model = await this.localModelRepository.findOneBy({
+      id,
+    });
+    if (!model || !(model instanceof OcrModelRecord)) {
       return undefined;
     }
     return this.localModelMapper.toDomain(model);

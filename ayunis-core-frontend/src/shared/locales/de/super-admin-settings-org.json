@@ -571,6 +571,7 @@
     "invalid": "Einige Modelldaten sind ungültig. Bitte überprüfen Sie Ihre Eingaben.",
     "providerNotSupported": "Dieser Anbieter wird für dieses Modell nicht unterstützt.",
     "imageGenerationProviderNotSupported": "Dieser Anbieter unterstützt keine Bilderzeugungsmodelle.",
+    "ocrProviderNotSupported": "Dieser Anbieter unterstützt keine OCR-Modelle.",
     "tabs": {
       "active": "Aktiv",
       "archived": "Archiviert"
@@ -600,12 +601,15 @@
       "createLanguageModel": "Sprachmodell",
       "createEmbeddingModel": "Embedding-Modell",
       "createImageGenerationModel": "Bilderzeugungsmodell",
+      "createOcrModel": "OCR-Modell",
       "languageModels": "Sprachmodelle",
       "embeddingModels": "Embedding-Modelle",
       "imageGenerationModels": "Bilderzeugungsmodelle",
+      "ocrModels": "OCR-Modelle",
       "languageModelsDescription": "Modelle für Textgenerierung und Konversation.",
       "embeddingModelsDescription": "Modelle für Text-Embeddings und semantische Suche.",
       "imageGenerationModelsDescription": "Modelle für Bilderzeugung.",
+      "ocrModelsDescription": "Modelle für die Texterkennung in Dokumenten (OCR).",
       "noLanguageModels": "Keine Sprachmodelle",
       "noLanguageModelsEmpty": "Es wurden noch keine Sprachmodelle zum Katalog hinzugefügt.",
       "noLanguageModelsArchived": "Keine Sprachmodelle wurden archiviert.",
@@ -615,6 +619,9 @@
       "noImageGenerationModels": "Keine Bilderzeugungsmodelle",
       "noImageGenerationModelsEmpty": "Es wurden noch keine Bilderzeugungsmodelle zum Katalog hinzugefügt.",
       "noImageGenerationModelsArchived": "Keine Bilderzeugungsmodelle wurden archiviert.",
+      "noOcrModels": "Keine OCR-Modelle",
+      "noOcrModelsEmpty": "Es wurden noch keine OCR-Modelle zum Katalog hinzugefügt.",
+      "noOcrModelsArchived": "Keine OCR-Modelle wurden archiviert.",
       "archivedBadge": "Archiviert",
       "providerFaultBadge": "Provider-Störung",
       "streamingBadge": "Streaming",
@@ -634,6 +641,8 @@
         "editEmbeddingTitle": "Embedding-Modell bearbeiten",
         "createImageGenerationTitle": "Bilderzeugungsmodell anlegen",
         "editImageGenerationTitle": "Bilderzeugungsmodell bearbeiten",
+        "createOcrTitle": "OCR-Modell anlegen",
+        "editOcrTitle": "OCR-Modell bearbeiten",
         "name": "Name",
         "aliases": "Aliasse",
         "aliasPlaceholder": "z. B. gpt-4",
@@ -667,7 +676,9 @@
         "embeddingNamePlaceholder": "z. B. text-embedding-3-small",
         "embeddingDisplayNamePlaceholder": "z. B. Text Embedding 3 Small",
         "imageGenerationNamePlaceholder": "z. B. gpt-image-1",
-        "imageGenerationDisplayNamePlaceholder": "z. B. GPT Image 1"
+        "imageGenerationDisplayNamePlaceholder": "z. B. GPT Image 1",
+        "ocrNamePlaceholder": "z. B. mistral-ocr-latest",
+        "ocrDisplayNamePlaceholder": "z. B. Mistral OCR"
       },
       "validation": {
         "aliases": {
