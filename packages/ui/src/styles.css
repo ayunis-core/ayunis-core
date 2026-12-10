@@ -1,4 +1,5 @@
 @source "./components";
+@source "./blocks";
 
 @plugin "tailwindcss-animate";
 
