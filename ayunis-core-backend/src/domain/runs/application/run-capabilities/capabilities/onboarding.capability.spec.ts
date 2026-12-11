@@ -37,6 +37,12 @@ describe('OnboardingCapability', () => {
   const withSkillCreation = {
     reservedToolNames: new Set<string>([ToolType.CREATE_SKILL]),
   };
+  const withSkillsAndMarketplace = {
+    reservedToolNames: new Set<string>([
+      ToolType.CREATE_SKILL,
+      ToolType.MARKETPLACE_SEARCH,
+    ]),
+  };
   const withoutSkillCreation = { reservedToolNames: new Set<string>() };
 
   function capability(options: { memoryEnabled?: boolean } = {}) {
@@ -207,6 +213,32 @@ describe('OnboardingCapability', () => {
     expect(section).toMatch(/create_skill/);
     expect(section).not.toMatch(/exactly one/);
   });
+
+  it.each([
+    ['welcome', welcomeChat],
+    ['profile', profileChat],
+    ['first-skill', firstSkillChat],
+  ])(
+    'points a %s chat to the marketplace only when the run can search it',
+    async (_, thread) => {
+      const context = aCapabilityContext({
+        thread,
+        personalContext: withMemory,
+      });
+      const [searchable] = sectionsIn(
+        await capability().contribute(context, withSkillsAndMarketplace),
+        PromptSlot.RESOURCES,
+      );
+      const [unsearchable] = sectionsIn(
+        await capability().contribute(context, withSkillCreation),
+        PromptSlot.RESOURCES,
+      );
+
+      expect(searchable).toMatch(/marketplace_search/);
+      expect(unsearchable).toMatch(/create_skill/);
+      expect(unsearchable).not.toMatch(/marketplace/i);
+    },
+  );
 
   it('gives a first-skill chat no instructions when the model cannot use tools', async () => {
     expect(
