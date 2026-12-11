@@ -1,5 +1,47 @@
 # Changelog
 
+## [2.96.0](https://github.com/ayunis-core/ayunis-core/compare/v2.95.1...v2.96.0) (2026-12-11)
+
+
+### Features
+
+* **chat:** edit previously sent prompts (AYC-2191) ([#2620](https://github.com/ayunis-core/ayunis-core/issues/2620)) ([58e8e47](https://github.com/ayunis-core/ayunis-core/commit/58e8e47e6ca13ebe2054f727e32630315b3d7c74))
+* **onboarding:** replace the welcome video (AYC-2454) ([#2822](https://github.com/ayunis-core/ayunis-core/issues/2822)) ([8c8cf3b](https://github.com/ayunis-core/ayunis-core/commit/8c8cf3ba5b37b3ce2e251893bf975f3ae44d1edb))
+* **onboarding:** suggest marketplace skills after the first skill (AYC-2482) ([#2821](https://github.com/ayunis-core/ayunis-core/issues/2821)) ([ede112e](https://github.com/ayunis-core/ayunis-core/commit/ede112e96dd4c770e9d6412c113097da86de0dc0))
+* **routines:** remove routines and notifications feature flag (AYC-2232) ([#2653](https://github.com/ayunis-core/ayunis-core/issues/2653)) ([938d845](https://github.com/ayunis-core/ayunis-core/commit/938d845a1733b46d8e2c9e496f46c7911b7e07ac))
+* **settings:** default the colour mode to the system setting (AYC-2366) ([#2782](https://github.com/ayunis-core/ayunis-core/issues/2782)) ([90fdf2c](https://github.com/ayunis-core/ayunis-core/commit/90fdf2c74098de9f411a4904c4678399ab7f962c))
+* **usage:** bill recordings and document processing as usage categories (AYC-2328) ([#2731](https://github.com/ayunis-core/ayunis-core/issues/2731)) ([ca54847](https://github.com/ayunis-core/ayunis-core/commit/ca54847becab4f95b1e944e956ac2f7c7988f7bc))
+
+
+### Bug Fixes
+
+* **auth:** keep the focus ring of login fields uncut (AYC-2374) ([#2756](https://github.com/ayunis-core/ayunis-core/issues/2756)) ([4a271d0](https://github.com/ayunis-core/ayunis-core/commit/4a271d0967288b9c9c9d16131d2d53e56da3fe9f))
+* **ci:** diff merge groups against main, not the entry ahead (AYC-000) ([#2833](https://github.com/ayunis-core/ayunis-core/issues/2833)) ([2a1311e](https://github.com/ayunis-core/ayunis-core/commit/2a1311e915a6e16b7ba6dd32702497471e30be15))
+* **ci:** harden the apt installer and cover it in path checks (AYC-000) ([#2837](https://github.com/ayunis-core/ayunis-core/issues/2837)) ([96ac960](https://github.com/ayunis-core/ayunis-core/commit/96ac960b383766cebb43d8bf64b2b3ec2e2d0385))
+* **credit-limits:** reject monthly credit limits the column cannot store (AYC-1805) ([#2794](https://github.com/ayunis-core/ayunis-core/issues/2794)) ([736d773](https://github.com/ayunis-core/ayunis-core/commit/736d773d9269a1f3fe3bb61a198a06cbecbe5248))
+
+
+### Performance Improvements
+
+* **sources:** delete uploaded files once they are processed (AYC-2480) ([#2820](https://github.com/ayunis-core/ayunis-core/issues/2820)) ([98df9f0](https://github.com/ayunis-core/ayunis-core/commit/98df9f041179b160ad21981d05d21d5b7f592b2f))
+
+
+### Documentation
+
+* **agents:** sync merge-queue and static-checks docs from agentfiles (AYC-000) ([#2832](https://github.com/ayunis-core/ayunis-core/issues/2832)) ([c686de2](https://github.com/ayunis-core/ayunis-core/commit/c686de256d3044ded80ea51d9fcad62815b0e1ec))
+* **skills:** fix-schema-drift — fetch the schema from this checkout's slot (AYC-000) ([#2722](https://github.com/ayunis-core/ayunis-core/issues/2722)) ([7bed28d](https://github.com/ayunis-core/ayunis-core/commit/7bed28df0de83517fe97b88fb80eb0a7f0fc5869))
+* **skills:** sync one-push-per-round CI rules from agentfiles (AYC-000) ([#2823](https://github.com/ayunis-core/ayunis-core/issues/2823)) ([2a7ff85](https://github.com/ayunis-core/ayunis-core/commit/2a7ff858a7c9dd83b724a360f505d36e89364037))
+* **skills:** sync stack merge and stack-scope notes from agentfiles (AYC-000) ([#2838](https://github.com/ayunis-core/ayunis-core/issues/2838)) ([ddfa6c3](https://github.com/ayunis-core/ayunis-core/commit/ddfa6c3d9bce83cce2ed82c972c30007f024edc0))
+
+
+### CI/CD
+
+* **e2e:** run the browser suite in the merge queue instead of on every push (AYC-000) ([#2827](https://github.com/ayunis-core/ayunis-core/issues/2827)) ([a3806f5](https://github.com/ayunis-core/ayunis-core/commit/a3806f53ef04cef97f3c9c981e91e91d426f0b0b))
+* **e2e:** split the browser suite into four shards (AYC-000) ([#2831](https://github.com/ayunis-core/ayunis-core/issues/2831)) ([71bdd81](https://github.com/ayunis-core/ayunis-core/commit/71bdd815d4b00f4dc9dd017769fc50ba1cad3360))
+* install apt packages from a cached archive (AYC-000) ([#2834](https://github.com/ayunis-core/ayunis-core/issues/2834)) ([ca65387](https://github.com/ayunis-core/ayunis-core/commit/ca65387185c349b788e6a83855dafe8d8f8beedf))
+* merge per-check workflows into one static checks job (AYC-000) ([#2826](https://github.com/ayunis-core/ayunis-core/issues/2826)) ([1ad8710](https://github.com/ayunis-core/ayunis-core/commit/1ad871004fa479f5399f1a35917a0f01112329d5))
+* test the top of each stack on push and everything in the merge queue (AYC-000) ([#2835](https://github.com/ayunis-core/ayunis-core/issues/2835)) ([2892cd2](https://github.com/ayunis-core/ayunis-core/commit/2892cd206e1cdbcbc2053af15cefef2460562dd9))
+
 ## [2.95.1](https://github.com/ayunis-core/ayunis-core/compare/v2.95.0...v2.95.1) (2026-12-10)
 
 
