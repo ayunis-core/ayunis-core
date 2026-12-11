@@ -1,6 +1,13 @@
 import type { UsageCollectedPayload as UsageCollectedWebhookPayload } from '@ayunis-core/connect-sdk/contracts';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import type { Usage } from 'src/domain/usage/domain/usage.entity';
+import type { Consumption } from 'src/domain/usage/domain/consumptions/consumption';
+import {
+  ApiKeyAttribution,
+  type Attribution,
+  UserAttribution,
+} from 'src/domain/usage/domain/value-objects/attribution';
 import type { User } from 'src/iam/users/domain/user.entity';
 import { WebhookEvent } from 'src/integrations/webhooks/domain/webhook-event.entity';
 import { WebhookEventType } from 'src/integrations/webhooks/domain/value-objects/webhook-event-type.enum';
@@ -16,18 +23,20 @@ export class UsageCollectedWebhookEvent extends WebhookEvent<
 
   constructor(usage: Usage, user?: User | null, mode?: ModelMode | null) {
     super();
+    const { consumption } = usage;
     this.data = {
       id: usage.id,
-      userId: usage.userId,
-      ...(usage.apiKeyId ? { apiKeyId: usage.apiKeyId } : {}),
+      ...principalFields(usage.attribution),
       organizationId: usage.organizationId,
-      modelName: usage.providerModel.modelName,
-      provider: usage.providerModel.provider,
-      inputTokens: usage.inputTokens,
-      outputTokens: usage.outputTokens,
-      totalTokens: usage.totalTokens,
-      cost: usage.cost,
-      creditsConsumed: usage.creditsConsumed,
+      category: usage.category,
+      consumptionKind: consumption.kind,
+      quantity: consumption.quantity,
+      unit: consumption.unit,
+      modelName: consumption.providerModel.modelName,
+      provider: consumption.providerModel.provider,
+      ...tokenFields(consumption),
+      cost: usage.charge?.eur,
+      creditsConsumed: usage.charge?.credits ?? undefined,
       ...(mode !== undefined ? { mode } : {}),
       requestId: usage.requestId,
       createdAt: usage.createdAt.toISOString(),
@@ -36,4 +45,30 @@ export class UsageCollectedWebhookEvent extends WebhookEvent<
     };
     this.timestamp = new Date();
   }
+}
+
+function principalFields(
+  attribution: Attribution,
+): Pick<UsageCollectedWebhookPayload, 'userId' | 'apiKeyId'> {
+  if (attribution instanceof UserAttribution) {
+    return { userId: attribution.userId };
+  }
+  if (attribution instanceof ApiKeyAttribution && attribution.apiKeyId) {
+    return { userId: null, apiKeyId: attribution.apiKeyId };
+  }
+  return { userId: null };
+}
+
+function tokenFields(
+  consumption: Consumption,
+): Pick<
+  UsageCollectedWebhookPayload,
+  'inputTokens' | 'outputTokens' | 'totalTokens'
+> {
+  if (!(consumption instanceof TokenConsumption)) return {};
+  return {
+    inputTokens: consumption.inputTokens,
+    outputTokens: consumption.outputTokens,
+    totalTokens: consumption.totalTokens,
+  };
 }

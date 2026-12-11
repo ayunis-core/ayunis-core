@@ -23,7 +23,7 @@ This domain implements usage collection, aggregation, and reporting functionalit
 
 #### Entities
 
-- **Usage**: Core domain entity representing a single usage record with token counts, cost, and metadata
+- **Usage**: One credit ledger entry: organization, attribution (user, API key or organization), category, consumption (tokens, audio seconds or pages, with provider model and rate) and charge
 - **ProviderUsage**: Aggregated usage statistics grouped by model provider with time series data
 - **UsageStats**: Overall usage statistics including totals, active users, and top models
 - **ModelDistribution**: Usage distribution by individual models with percentage breakdown

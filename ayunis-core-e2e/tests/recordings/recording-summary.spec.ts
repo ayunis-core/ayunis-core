@@ -30,7 +30,7 @@ import {
   findRecordingAudioRows,
   findRecordingAudioSourceId,
   findRecordingSummaryRunStatus,
-  findUsageModels,
+  findRecordingUsageModels,
 } from '../../src/clients/database.client';
 import { createApiContext } from '../../src/factories/api-context.factory';
 import { createSilentWav } from '../../src/factories/audio.factory';
@@ -116,7 +116,7 @@ test('a summary is written by the org default model, or by the configured summar
     await page.getByTestId('recording-tab-transcript').click();
     await expect(page.getByTestId('recording-transcript-turn')).toHaveCount(3);
     // One call suggests speaker names, the other writes the summary.
-    expect(await findUsageModels(uploader.id)).toEqual([
+    expect(await findRecordingUsageModels(uploader.id)).toEqual([
       defaultModel,
       defaultModel,
     ]);
@@ -151,7 +151,7 @@ test('a summary is written by the org default model, or by the configured summar
       `${candidate.provider}::${candidate.name}`,
     );
     const candidateModel = `${candidate.provider}::${candidate.name}`;
-    expect(await findUsageModels(uploader.id)).toEqual([
+    expect(await findRecordingUsageModels(uploader.id)).toEqual([
       defaultModel,
       defaultModel,
       candidateModel,
@@ -217,7 +217,7 @@ test('with the org budget used up the summary fails and the transcript stays; re
       status: 'ready',
       summary: { failureCode: 'CREDIT_BUDGET_EXCEEDED' },
     });
-    expect(await findUsageModels(member.id)).toEqual([]);
+    expect(await findRecordingUsageModels(member.id)).toEqual([]);
 
     // The reader sees the failure and the transcript, but cannot try again.
     const reader = await openAs(browser, member.api);
@@ -258,8 +258,8 @@ test('with the org budget used up the summary fails and the transcript stays; re
     ).toContainText(`${defaultModel.provider}::${defaultModel.name}`);
 
     const billedModel = `${defaultModel.provider}::${defaultModel.name}`;
-    expect(await findUsageModels(admin.id)).toEqual([billedModel, billedModel]);
-    expect(await findUsageModels(member.id)).toEqual([]);
+    expect(await findRecordingUsageModels(admin.id)).toEqual([billedModel, billedModel]);
+    expect(await findRecordingUsageModels(member.id)).toEqual([]);
   } finally {
     await Promise.all(contexts.map(({ context }) => context.close()));
     await superAdmin.dispose();
@@ -296,7 +296,7 @@ test('deleting a recording while its summary is written leaves no summary and no
     // The model calls (speaker names, then the held summary) still return
     // and are billed; nothing is written after them.
     await expect
-      .poll(() => findUsageModels(uploader.id), { timeout: 30_000 })
+      .poll(() => findRecordingUsageModels(uploader.id), { timeout: 30_000 })
       .toEqual([
         `${uploader.defaultModel.provider}::${uploader.defaultModel.name}`,
         `${uploader.defaultModel.provider}::${uploader.defaultModel.name}`,

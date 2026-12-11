@@ -396,13 +396,18 @@ export async function countRecordingSpeakerNames(
   }
 }
 
-/** The `provider::model` of the usage recorded for the user, oldest first. */
-export async function findUsageModels(userId: string): Promise<string[]> {
+/**
+ * The `provider::model` of the recordings usage attributed to the user, oldest
+ * first.
+ */
+export async function findRecordingUsageModels(
+  userId: string,
+): Promise<string[]> {
   const client = createDatabaseClient();
   await client.connect();
   try {
     const result = await client.query<{ model: string }>(
-      `SELECT provider || '::' || model_name AS model FROM usage WHERE "userId" = $1 ORDER BY "createdAt"`,
+      `SELECT provider || '::' || model_name AS model FROM usage WHERE "userId" = $1 AND "attribution_type" = 'user' AND "category" = 'recordings' ORDER BY "createdAt"`,
       [userId],
     );
     return result.rows.map(({ model }) => model);

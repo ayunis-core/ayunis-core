@@ -104,6 +104,7 @@ export class RunAssemblyService {
         resolveModel: models.resolve,
       }),
       this.usageHookFactory.create({
+        principal: { userId: prepared.userId, orgId: prepared.orgId },
         resolveModel: models.resolve,
         mode: prepared.thread.mode,
       }),

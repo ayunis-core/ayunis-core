@@ -5,6 +5,10 @@ import type { LanguageModel } from 'src/domain/models/domain/models/language.mod
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { RuntimeLanguageModelResolver } from 'src/domain/runs/application/agent-runtime/runtime-model.registry';
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 
 type ModelCallOutcome = AfterModelCallContext['outcome'];
 
@@ -17,6 +21,7 @@ export class UsageHookFactory {
   ) {}
 
   create(params: {
+    principal: { userId: UUID; orgId: UUID };
     resolveModel: RuntimeLanguageModelResolver;
     mode: ModelMode | null;
   }): Hook {
@@ -33,14 +38,21 @@ export class UsageHookFactory {
         }
 
         await this.collectUsageAsyncService.collectCritical(
-          model,
-          (usage.inputTokens ?? 0) +
-            (usage.cacheReadInputTokens ?? 0) +
-            (usage.cacheWriteInputTokens ?? 0),
-          usage.outputTokens ?? 0,
-          ctx.modelCallId as UUID,
+          new CollectUsageCommand({
+            organizationId: params.principal.orgId,
+            attribution: Attribution.user(params.principal.userId),
+            category: UsageCategory.CHAT,
+            consumption: tokenConsumptionOf(
+              model,
+              (usage.inputTokens ?? 0) +
+                (usage.cacheReadInputTokens ?? 0) +
+                (usage.cacheWriteInputTokens ?? 0),
+              usage.outputTokens ?? 0,
+            ),
+            requestId: ctx.modelCallId as UUID,
+            mode: params.mode,
+          }),
           'agent_runtime',
-          params.mode,
         );
       },
     };

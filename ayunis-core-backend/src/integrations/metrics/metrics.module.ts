@@ -9,6 +9,7 @@ import {
 import {
   METRICS_PATH,
   AYUNIS_TOKENS_TOTAL,
+  AYUNIS_CONSUMPTION_TOTAL,
   AYUNIS_RUNS_TOTAL,
   AYUNIS_RUN_DURATION_SECONDS,
   AYUNIS_RUN_TOOL_CALLS_TOTAL,
@@ -27,6 +28,9 @@ import {
   LABEL_MODEL,
   LABEL_PROVIDER,
   LABEL_DIRECTION,
+  LABEL_CATEGORY,
+  LABEL_KIND,
+  LABEL_UNIT,
   LABEL_ROLE,
   LABEL_ERROR_TYPE,
   LABEL_STREAMING,
@@ -51,6 +55,21 @@ const tokensCounter = makeCounterProvider({
     LABEL_MODEL,
     LABEL_PROVIDER,
     LABEL_DIRECTION,
+  ],
+});
+
+const consumptionCounter = makeCounterProvider({
+  name: AYUNIS_CONSUMPTION_TOTAL,
+  help: 'Total quantity consumed per usage entry, in the unit of its kind',
+  labelNames: [
+    LABEL_USER_ID,
+    LABEL_API_KEY_ID,
+    LABEL_ORG_ID,
+    LABEL_CATEGORY,
+    LABEL_KIND,
+    LABEL_UNIT,
+    LABEL_MODEL,
+    LABEL_PROVIDER,
   ],
 });
 
@@ -148,6 +167,7 @@ const marketplaceInstallsCounter = makeCounterProvider({
 const metricProviders = [
   ...anonymizationStudyMetricProviders,
   tokensCounter,
+  consumptionCounter,
   runsCounter,
   runDurationHistogram,
   runToolCallsCounter,

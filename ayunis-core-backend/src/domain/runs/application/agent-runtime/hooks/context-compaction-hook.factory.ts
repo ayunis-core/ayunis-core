@@ -32,7 +32,6 @@ import { measuredContextTokens } from 'src/domain/runs/application/agent-runtime
 import { toRuntimeBudgetParts } from 'src/domain/runs/application/agent-runtime/runtime-message-parts.helper';
 import { ConversationSummarizer } from 'src/domain/runs/application/services/conversation-summarizer.service';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
-import type { InferencePrincipal } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 
 interface ContextCompactionHookParams {
   /** Its messages grow with everything the run persists. */
@@ -40,7 +39,7 @@ interface ContextCompactionHookParams {
   /** The thread's last measured context size when the run was assembled. */
   contextTokens: number;
   model: LanguageModel;
-  principal: InferencePrincipal;
+  principal: { userId: UUID; orgId: UUID };
   signal?: AbortSignal;
 }
 
