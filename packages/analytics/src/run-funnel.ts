@@ -1,25 +1,12 @@
-import type {
-  GetThreadResponseDto,
-  ToolUseMessageContentResponseDto,
-} from '@ayunis/api-client/schemas';
+import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { OpenPanel } from '@openpanel/web';
 import { threadInteractionContext, type ThreadTurn } from './catalogue';
 import { trackOpenPanelEvent } from './client';
-import {
-  getToolUsageKind,
-  type SurfaceTools,
-  type ToolUsageKind,
-} from './tool-usage';
+import { contextUseCounts, successfulToolKinds } from './context-use';
+import type { SurfaceTools, ToolUsageKind } from './tool-usage';
 
 type Thread = GetThreadResponseDto;
 type Message = Thread['messages'][number];
-
-/**
- * The result texts the backend and the agent runtime save for a tool call
- * that failed; the browser receives no other error flag for it.
- */
-const FAILED_TOOL_RESULT =
-  /^(The tool didn't provide any result due to |A tool with the name .* was not found\.|The run was aborted before this tool call was executed\.)/;
 
 /** Runs this tab reported as delivered, by the first message of their stream. */
 const deliveredRunIds = new Set<string>();
@@ -66,10 +53,12 @@ export function createRunFunnelTracker(
     trackDelivered(): void {
       if (!hasEnded || !run || deliveredRunIds.has(run.id)) return;
       deliveredRunIds.add(run.id);
+      const kinds = successfulToolKinds(messages.values(), surfaceTools);
       trackOpenPanelEvent(client, 'ai_output_delivered', {
         ...threadInteractionContext(getThread()),
         thread_turn: run.threadTurn,
-        ...toolUsage(usedToolKinds(messages.values(), surfaceTools)),
+        ...toolUsage(new Set(kinds)),
+        ...contextUseCounts(kinds),
       });
     },
   };
@@ -83,35 +72,6 @@ function threadTurnOf(
   const index = saved.findIndex((message) => message.id === runMessage.id);
   const earlierMessages = index === -1 ? saved.length : index;
   return earlierMessages === 0 ? 'first' : 'follow_up';
-}
-
-function usedToolKinds(
-  messages: Iterable<Message>,
-  surfaceTools: SurfaceTools,
-): Set<ToolUsageKind> {
-  const results = new Map<string, string>();
-  const calls: ToolUseMessageContentResponseDto[] = [];
-  for (const message of messages) {
-    if (message.role === 'tool') {
-      message.content.forEach((content) =>
-        results.set(content.toolId, content.result),
-      );
-    } else if (message.role === 'assistant') {
-      message.content.forEach((content) => {
-        if (content.type === 'tool_use') {
-          calls.push(content as ToolUseMessageContentResponseDto);
-        }
-      });
-    }
-  }
-  const kinds = new Set<ToolUsageKind>();
-  for (const call of calls) {
-    const result = results.get(call.id);
-    if (result === undefined || FAILED_TOOL_RESULT.test(result)) continue;
-    const kind = getToolUsageKind(call.name, surfaceTools);
-    if (kind) kinds.add(kind);
-  }
-  return kinds;
 }
 
 function toolUsage(kinds: ReadonlySet<ToolUsageKind>) {

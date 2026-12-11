@@ -32,6 +32,7 @@ import {
 } from '#/widgets/message-list/index.ts';
 import { resolvedPromptText } from '#/screens/conversation/lib/sent-prompts.ts';
 import { useEditMessage } from '#/screens/conversation/api/use-edit-message.ts';
+import { handleAnswerTextCopy } from '#/screens/conversation/lib/answer-selection.ts';
 import {
   AgentRunTimeline,
   ToolCallConfirmationContext,
@@ -260,13 +261,16 @@ const ConversationAssistantRun = memo(function ConversationAssistantRun({
   return (
     <AssistantMessageFrame
       grouped={grouped}
+      onCopy={handleAnswerTextCopy(() =>
+        onMessageCopied?.('assistant', 'selection'),
+      )}
       actions={
         hasText
           ? (ref) => (
               <>
                 <CopyAssistantMessage
                   contentRef={ref}
-                  onCopied={() => onMessageCopied?.('assistant')}
+                  onCopied={() => onMessageCopied?.('assistant', 'button')}
                 />
                 <ReadAloudAction unit={unit} contentRef={ref} />
               </>
@@ -316,7 +320,7 @@ const ConversationUserMessage = memo(function ConversationUserMessage({
             getContent={() => ({
               text: resolvedPromptText(message, masks),
             })}
-            onCopied={() => onCopied?.('user')}
+            onCopied={() => onCopied?.('user', 'button')}
           />
           {message.role === 'user' && (
             <EditMessageButton

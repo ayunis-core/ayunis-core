@@ -801,7 +801,7 @@ describe('shared chat composition', () => {
         'Schreibe **Erika Mustermann** eine Antwort',
       ),
     );
-    expect(onMessageCopied).toHaveBeenCalledWith('user');
+    expect(onMessageCopied).toHaveBeenCalledWith('user', 'button');
   });
 
   describe('editing a sent prompt', () => {
@@ -907,6 +907,39 @@ describe('shared chat composition', () => {
     fireEvent.click(copyCode);
 
     await waitFor(() => expect(onCodeCopied).toHaveBeenCalledOnce());
+  });
+
+  it('reports answer text selected and copied by keyboard as a selection copy', () => {
+    const onMessageCopied = vi.fn();
+    const answered = {
+      ...first,
+      messages: [
+        answer(first.id, 'a1', 'Der Zuschuss beträgt 500 Euro.').message,
+      ],
+    };
+    render(
+      <Conversation
+        threadId={answered.id}
+        config={chatConfig(
+          { send: vi.fn() },
+          { events: { onNewChat: vi.fn(), onMessageCopied } },
+        )}
+      />,
+      [answered],
+    );
+    const text = screen.getByText('Der Zuschuss beträgt 500 Euro.');
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    document.getSelection()?.removeAllRanges();
+    document.getSelection()?.addRange(range);
+
+    fireEvent.copy(text);
+
+    expect(onMessageCopied).toHaveBeenCalledExactlyOnceWith(
+      'assistant',
+      'selection',
+    );
+    document.getSelection()?.removeAllRanges();
   });
 
   it('keeps a new draft on the selected thread when a previous thread is accepted', async () => {

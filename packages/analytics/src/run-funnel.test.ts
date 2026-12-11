@@ -168,6 +168,49 @@ describe(createRunFunnelTracker.name, () => {
     });
   });
 
+  it('counts every successful tool call of the run by the context it used, without failed ones', () => {
+    const calls: [string, string, string][] = [
+      ['kb-1', 'knowledge_query', 'Satzung § 3'],
+      ['kb-2', 'knowledge_get_text', 'Satzung'],
+      ['rec', 'recording_search', 'Sitzung'],
+      ['oparl', 'oparl_search', 'Antrag'],
+      ['code', 'code_execution', '42'],
+      ['memory', 'set_memory', 'Saved'],
+      ['history', 'chat_grep', 'Haushalt'],
+      ['mcp', 'mcp__tool__list_files__1a2b3c4d', '[]'],
+      ['chart', 'bar_chart', 'Displayed'],
+      [
+        'failed',
+        'recording_list',
+        "The tool didn't provide any result due to an unknown error",
+      ],
+    ];
+
+    streamRun([
+      userMessage(),
+      ...calls.flatMap(([id, name, result]) => [
+        toolCall(id, name),
+        toolResult(id, name, result),
+      ]),
+      toolCall('pending', 'source_query'),
+    ]);
+
+    expect(trackedEvent('ai_output_delivered')).toMatchObject({
+      knowledge_base_uses: 2,
+      source_uses: 0,
+      recording_uses: 1,
+      oparl_uses: 1,
+      internet_search_uses: 0,
+      integration_uses: 1,
+      skill_uses: 0,
+      artifact_uses: 1,
+      code_execution_uses: 1,
+      memory_uses: 1,
+      chat_history_uses: 1,
+      used_integration: true,
+    });
+  });
+
   it('reports the first message of a thread as its first turn even when the thread already saved it', () => {
     const message = userMessage();
 

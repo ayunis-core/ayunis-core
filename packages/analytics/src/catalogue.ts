@@ -9,6 +9,12 @@ import type {
   RoutineInternetAccess,
   ToggleFavoriteDtoReferenceType,
 } from '@ayunis/api-client/schemas';
+import {
+  contextUseCounts,
+  successfulToolKinds,
+  type ContextUseCounts,
+} from './context-use';
+import type { SurfaceTools } from './tool-usage';
 
 /**
  * Tracking plan v1 (AYC-1723), extended by v2 (AYC-2322). Properties are
@@ -45,6 +51,9 @@ export type InteractionContext = {
   origin?: ThreadOriginKind;
 };
 
+/** Like the interaction context, the counts are omitted while the thread isn't loaded. */
+export type ChatOutcomeContext = InteractionContext & Partial<ContextUseCounts>;
+
 export type ThreadTurn = 'first' | 'follow_up';
 
 /** Flags from the run's tool calls that did not end in an error. */
@@ -58,7 +67,12 @@ export type RunToolUsage = {
 };
 
 export type ChatProductiveOutcome =
-  | { outcome_type: 'answer_copied'; output_type: 'answer' }
+  | {
+      outcome_type: 'answer_copied';
+      output_type: 'answer';
+      /** `selection`: text selected in the answer and copied by keyboard or context menu. */
+      method: 'button' | 'selection';
+    }
   | { outcome_type: 'code_copied'; output_type: 'code' }
   | {
       outcome_type: 'artifact_exported';
@@ -120,11 +134,14 @@ export type OpenPanelEvents = {
     thread_turn: ThreadTurn;
     voice_input: boolean;
   };
+  /** The counts are the run's own tool calls. */
   ai_output_delivered: InteractionContext & {
     thread_turn: ThreadTurn;
-  } & RunToolUsage;
+  } & RunToolUsage &
+    ContextUseCounts;
+  /** A chat outcome counts the tool calls of the whole thread before it. */
   productive_outcome:
-    | (InteractionContext & (ChatProductiveOutcome | OutlookDraftOutcome))
+    | (ChatOutcomeContext & (ChatProductiveOutcome | OutlookDraftOutcome))
     | RecordingSummaryOutcome;
   /** The Outlook add-in's task pane opened signed in. */
   addin_opened: undefined;
@@ -221,5 +238,18 @@ export function threadInteractionContext(
     has_integration: thread.mcpIntegrations.length > 0,
     mode: thread.mode ?? 'model',
     origin: thread.origin.kind,
+  };
+}
+
+export function chatOutcomeContext(
+  thread:
+    | (InteractionContextThread & Pick<GetThreadResponseDto, 'messages'>)
+    | undefined,
+  surfaceTools: SurfaceTools,
+): ChatOutcomeContext {
+  if (!thread) return {};
+  return {
+    ...threadInteractionContext(thread),
+    ...contextUseCounts(successfulToolKinds(thread.messages, surfaceTools)),
   };
 }
