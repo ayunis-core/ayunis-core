@@ -1,0 +1,208 @@
+name: Static Checks
+
+# One job instead of ~17: each of these checks needs well under a minute of
+# work, but as separate jobs each one paid ~30s of checkout and pnpm setup and
+# held a slot of the org-wide runner pool. Every check keeps the path scope its
+# old workflow had and runs with `!cancelled()`, so one failure still reports
+# all the others.
+
+on:
+  pull_request:
+    paths:
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/knip.json'
+      - 'ayunis-core-backend/.dependency-cruiser.cjs'
+      - 'ayunis-core-frontend/.dependency-cruiser.cjs'
+      - 'packages/chat/**'
+      - 'apps/excel/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/static-checks.yml'
+      - '.github/actions/setup-node-pnpm/action.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-checks:
+    name: Static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Detect changed files
+        id: changes
+        uses: tj-actions/changed-files@v47
+        with:
+          files_yaml: |
+            ci:
+              - .github/workflows/static-checks.yml
+              - .github/actions/setup-node-pnpm/action.yml
+            dead_code:
+              - '**/*.ts'
+              - '**/*.tsx'
+              - '**/knip.json'
+            deps:
+              - ayunis-core-backend/src/**/*.ts
+              - ayunis-core-backend/.dependency-cruiser.cjs
+              - ayunis-core-frontend/src/**/*.ts
+              - ayunis-core-frontend/src/**/*.tsx
+              - ayunis-core-frontend/.dependency-cruiser.cjs
+              - packages/chat/**
+              - apps/excel/**
+            duplication_backend:
+              - ayunis-core-backend/src/**/*.ts
+            duplication_frontend:
+              - ayunis-core-frontend/src/**/*.ts
+              - ayunis-core-frontend/src/**/*.tsx
+            complexity:
+              - ayunis-core-backend/**/*.ts
+              - packages/**/*.ts
+              - packages/**/*.tsx
+              - apps/**/*.ts
+              - apps/**/*.tsx
+            lockfile:
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+            audit:
+              - pnpm-lock.yaml
+              - package.json
+
+      - name: Select checks
+        id: run
+        env:
+          CI_CHANGED: ${{ steps.changes.outputs.ci_any_changed }}
+          DEAD_CODE: ${{ steps.changes.outputs.dead_code_any_changed }}
+          DEPS: ${{ steps.changes.outputs.deps_any_changed }}
+          LOCKFILE: ${{ steps.changes.outputs.lockfile_any_changed }}
+          AUDIT: ${{ steps.changes.outputs.audit_any_changed }}
+        run: |
+          selected() { [ "$CI_CHANGED" = true ] || [ "$1" = true ] && echo true || echo false; }
+          {
+            echo "dead-code=$(selected "$DEAD_CODE")"
+            echo "deps=$(selected "$DEPS")"
+            echo "lockfile=$(selected "$LOCKFILE")"
+            echo "audit=$(selected "$AUDIT")"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Build backend workspace dependencies
+        if: steps.run.outputs.dead-code == 'true' || steps.run.outputs.deps == 'true'
+        working-directory: ayunis-core-backend
+        run: pnpm run build:deps
+
+      # Advisory on pull requests, as before the merge into this job: knip
+      # findings are reported but do not fail the check.
+      - name: Dead code
+        if: ${{ !cancelled() && steps.run.outputs.dead-code == 'true' }}
+        continue-on-error: true
+        run: |
+          status=0
+          for dir in ayunis-core-backend packages/agent-runtime packages/agent-extensions \
+            packages/inference packages/provider-anthropic packages/provider-openai \
+            packages/ui ayunis-core-frontend; do
+            echo "::group::knip ${dir}"
+            (cd "$dir" && pnpm exec knip --include files,dependencies,unlisted) || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Dependency check (backend hexagonal)
+        id: deps-backend
+        if: ${{ !cancelled() && steps.run.outputs.deps == 'true' }}
+        working-directory: ayunis-core-backend
+        run: pnpm run deps:check
+
+      - name: Dependency check (frontend FSD)
+        id: deps-frontend
+        if: ${{ !cancelled() && steps.run.outputs.deps == 'true' }}
+        working-directory: ayunis-core-frontend
+        run: pnpm run deps:check
+
+      - name: Dependency check (chat package FSD)
+        id: deps-chat
+        if: ${{ !cancelled() && steps.run.outputs.deps == 'true' }}
+        working-directory: packages/chat
+        run: pnpm run deps:check
+
+      - name: Dependency check (Excel host boundaries)
+        if: ${{ !cancelled() && steps.run.outputs.deps == 'true' }}
+        working-directory: apps/excel
+        run: pnpm run deps:check
+
+      - name: Generate dependency violation reports
+        if: ${{ failure() && (steps.deps-backend.outcome == 'failure' || steps.deps-frontend.outcome == 'failure' || steps.deps-chat.outcome == 'failure') }}
+        run: |
+          mkdir -p dependency-violations
+          (cd ayunis-core-backend && pnpm exec dependency-cruiser src --config .dependency-cruiser.cjs --ignore-known --output-type err-html) > dependency-violations/backend.html || true
+          (cd ayunis-core-frontend && pnpm exec dependency-cruiser src ../packages/chat/src --config .dependency-cruiser.cjs --ignore-known --output-type err-html) > dependency-violations/frontend.html || true
+          (cd packages/chat && pnpm exec dependency-cruiser src --config .dependency-cruiser.cjs --output-type err-html) > dependency-violations/chat.html || true
+          echo "::error::Architecture violations detected. See the dependency-violations artifact."
+
+      - name: Upload dependency violation reports
+        if: ${{ failure() && (steps.deps-backend.outcome == 'failure' || steps.deps-frontend.outcome == 'failure' || steps.deps-chat.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-violations
+          path: dependency-violations
+          retention-days: 7
+
+      - name: Duplication (backend)
+        if: ${{ !cancelled() && steps.changes.outputs.duplication_backend_any_changed == 'true' }}
+        env:
+          FILES: ${{ steps.changes.outputs.duplication_backend_all_changed_files }}
+        run: |
+          read -ra files <<< "$FILES"
+          ./scripts/check-duplication.sh ayunis-core-backend "${files[@]}"
+
+      - name: Duplication (frontend)
+        if: ${{ !cancelled() && steps.changes.outputs.duplication_frontend_any_changed == 'true' }}
+        env:
+          FILES: ${{ steps.changes.outputs.duplication_frontend_all_changed_files }}
+        run: |
+          read -ra files <<< "$FILES"
+          ./scripts/check-duplication.sh ayunis-core-frontend "${files[@]}"
+
+      # Same thresholds and exclusions as eslint.config.mjs, via the dedicated
+      # complexity config. Runs from the repo root so its globs resolve against
+      # repo-relative paths for backend, package and app files alike.
+      - name: Complexity of changed files
+        if: ${{ !cancelled() && steps.changes.outputs.complexity_any_changed == 'true' }}
+        env:
+          FILES: ${{ steps.changes.outputs.complexity_all_changed_files }}
+        run: |
+          read -ra files <<< "$FILES"
+          printf '%s\0' "${files[@]}" \
+            | xargs -0 --no-run-if-empty ayunis-core-backend/node_modules/.bin/eslint \
+                --no-config-lookup \
+                --config ayunis-core-backend/eslint.complexity.config.mjs \
+                --no-warn-ignored
+
+      # A package resolved at two versions gives its consumer a different
+      # module instance than the package itself uses, which breaks shared
+      # state (sonner toasts, react-hook-form Control<>, Mistral's instanceof
+      # retry check all broke this way).
+      - name: Lockfile dedupe
+        if: ${{ !cancelled() && steps.run.outputs.lockfile == 'true' }}
+        run: |
+          pnpm dedupe --check || {
+            echo "::error::Lockfile has dedupable packages. Run 'pnpm dedupe' and commit pnpm-lock.yaml. If a duplicate is intentional, pin the shared version in the pnpm-workspace.yaml catalog instead."
+            exit 1
+          }
+
+      # Root pnpm.overrides patch known-vulnerable transitive deps; keep them
+      # in sync with this gate. The weekly scheduled audit lives in
+      # security-audit.yml.
+      - name: Security audit
+        if: ${{ !cancelled() && steps.run.outputs.audit == 'true' }}
+        run: pnpm audit --audit-level critical
