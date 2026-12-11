@@ -1,6 +1,7 @@
 import type { UUID } from 'crypto';
 import type { Repository } from 'typeorm';
 import type { Source } from 'src/domain/sources/domain/source.entity';
+import type { SourceDeletionTarget } from 'src/domain/sources/application/ports/source.repository';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { SourceRecord } from './schema/source.record';
 
@@ -22,4 +23,18 @@ export async function deleteFailedSources(
     .returning(['id', 'storageKey'])
     .execute();
   return result.raw as Pick<Source, 'id' | 'storageKey'>[];
+}
+
+export async function findSourceDeletionTargets(
+  repository: Repository<SourceRecord>,
+  ids: UUID[],
+): Promise<SourceDeletionTarget[]> {
+  if (ids.length === 0) return [];
+  return repository
+    .createQueryBuilder('s')
+    .select('s.id', 'id')
+    .addSelect('s.status', 'status')
+    .addSelect('s."storageKey"', 'storageKey')
+    .where('s.id IN (:...ids)', { ids })
+    .getRawMany<SourceDeletionTarget>();
 }

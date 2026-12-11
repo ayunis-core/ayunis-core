@@ -51,20 +51,22 @@ export async function findUnreferencedSourceIds(
   return rows.map((row) => row.id);
 }
 
-export async function findOrphanedSourceIds(
+export async function findOrphanedSources(
   repository: Repository<SourceRecord>,
   olderThan: Date,
   limit: number,
-): Promise<UUID[]> {
-  const rows = await unreferencedBefore(
-    repository.createQueryBuilder('s').select('s.id', 'id'),
+): Promise<Pick<SourceRecord, 'id' | 'storageKey'>[]> {
+  return unreferencedBefore(
+    repository
+      .createQueryBuilder('s')
+      .select('s.id', 'id')
+      .addSelect('s."storageKey"', 'storageKey'),
     olderThan,
     true,
   )
     .orderBy('s."createdAt"', 'ASC')
     .limit(limit)
-    .getRawMany<{ id: UUID }>();
-  return rows.map((row) => row.id);
+    .getRawMany<Pick<SourceRecord, 'id' | 'storageKey'>>();
 }
 
 const SKILL_OWNER_ORG = `COALESCE(k."orgId", ku."orgId", kw."orgId", kt.org_id)`;

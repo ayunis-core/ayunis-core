@@ -66,7 +66,9 @@ export class DeleteSourcesUseCase {
   private async deleteRecords(
     command: DeleteSourcesCommand,
   ): Promise<string[]> {
-    const sources = await this.sourceRepository.findByIds(command.sourceIds);
+    const sources = await this.sourceRepository.findDeletionTargets(
+      command.sourceIds,
+    );
     // Cancel jobs and clean MinIO for any processing sources
     const processing = sources.filter(
       (s) => s.status === SourceStatus.PROCESSING,

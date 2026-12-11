@@ -9,7 +9,10 @@ import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { TextSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { DataSource } from 'src/domain/sources/domain/sources/data-source.entity';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import {
+  SourceRepository,
+  type SourceDeletionTarget,
+} from 'src/domain/sources/application/ports/source.repository';
 import { SourceMapper } from './mappers/source.mapper';
 import { TextSourceDetailsRecord } from './schema/text-source-details.record';
 import {
@@ -28,11 +31,14 @@ import { SourceContentChunkMapper } from './mappers/source-content-chunk.mapper'
 import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target';
 import { chunk } from 'src/common/util/chunk';
 import {
-  findOrphanedSourceIds,
+  findOrphanedSources,
   findUnreferencedSourceIds,
   hasIndexedSourceInOrgs,
 } from './local-source-reachability.queries';
-import { deleteFailedSources } from './local-source-deletion.queries';
+import {
+  deleteFailedSources,
+  findSourceDeletionTargets,
+} from './local-source-deletion.queries';
 import { extractSourceTextLines } from './local-source-text.queries';
 
 // Keeps each candidate lookup far below Postgres' 65,535 bind-parameter cap.
@@ -129,6 +135,11 @@ export class LocalSourceRepository extends SourceRepository {
       .where('source.id IN (:...ids)', { ids })
       .getMany();
     return records.map((record) => this.mapper.toDomain(record));
+  }
+
+  async findDeletionTargets(ids: UUID[]): Promise<SourceDeletionTarget[]> {
+    this.logger.log({ count: ids.length }, 'findDeletionTargets');
+    return findSourceDeletionTargets(this.sourceRepository, ids);
   }
 
   async findByKnowledgeBaseId(knowledgeBaseId: UUID): Promise<Source[]> {
@@ -423,9 +434,12 @@ export class LocalSourceRepository extends SourceRepository {
     return unreferencedIds;
   }
 
-  async findOrphanedIds(olderThan: Date, limit: number): Promise<UUID[]> {
-    this.logger.log({ olderThan, limit }, 'findOrphanedIds');
-    return findOrphanedSourceIds(this.sourceRepository, olderThan, limit);
+  async findOrphaned(
+    olderThan: Date,
+    limit: number,
+  ): Promise<Pick<Source, 'id' | 'storageKey'>[]> {
+    this.logger.log({ olderThan, limit }, 'findOrphaned');
+    return findOrphanedSources(this.sourceRepository, olderThan, limit);
   }
 
   async hasIndexedSourceInOrgs(

@@ -9,6 +9,7 @@ export function createMockSourceRepository(): jest.Mocked<SourceRepository> {
   return {
     findById: jest.fn().mockResolvedValue(null),
     findByIds: jest.fn().mockResolvedValue([]),
+    findDeletionTargets: jest.fn().mockResolvedValue([]),
     findByKnowledgeBaseId: jest.fn().mockResolvedValue([]),
     saveProcessingTextSourceContent: jest.fn(),
     findStaleProcessingSourceIds: jest.fn().mockResolvedValue([]),
@@ -25,7 +26,7 @@ export function createMockSourceRepository(): jest.Mocked<SourceRepository> {
     deleteMany: jest.fn().mockResolvedValue(undefined),
     deleteFailedByKnowledgeBaseId: jest.fn().mockResolvedValue([]),
     findUnreferencedIds: jest.fn().mockResolvedValue([]),
-    findOrphanedIds: jest.fn().mockResolvedValue([]),
+    findOrphaned: jest.fn().mockResolvedValue([]),
     hasIndexedSourceInOrgs: jest.fn().mockResolvedValue(false),
     findReferencedStorageKeys: jest.fn().mockResolvedValue([]),
   };

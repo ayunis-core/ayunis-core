@@ -7,9 +7,17 @@ import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-co
 import type { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target';
+
+export type SourceDeletionTarget = Pick<Source, 'id' | 'status' | 'storageKey'>;
+
 export abstract class SourceRepository {
   abstract findById(id: UUID): Promise<TextSource | DataSource | null>;
   abstract findByIds(ids: UUID[]): Promise<Source[]>;
+  /**
+   * What deleting needs to know about each source. Unlike `findByIds` it
+   * never reads the parsed rows of table sources, which can be megabytes each.
+   */
+  abstract findDeletionTargets(ids: UUID[]): Promise<SourceDeletionTarget[]>;
   abstract findByKnowledgeBaseId(knowledgeBaseId: UUID): Promise<Source[]>;
   /** Writes content only while the existing source is processing, without recreating deleted rows. */
   abstract saveProcessingTextSourceContent(
@@ -91,7 +99,10 @@ export abstract class SourceRepository {
    * fails, and the stale-thread sweep starts from assignment rows, so this is
    * the only lookup that still finds them.
    */
-  abstract findOrphanedIds(olderThan: Date, limit: number): Promise<UUID[]>;
+  abstract findOrphaned(
+    olderThan: Date,
+    limit: number,
+  ): Promise<Pick<Source, 'id' | 'storageKey'>[]>;
   /**
    * Whether a text source that is indexed or being indexed was recorded with
    * `embeddingModelId`, or is reached by a knowledge base, recording, skill or
