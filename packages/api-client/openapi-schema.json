@@ -17352,6 +17352,54 @@
         "summary": "Set the prices of transcription and OCR",
         "tags": ["Super Admin Platform Config"]
       }
+    },
+    "/super-admin/usage/{orgId}/categories": {
+      "get": {
+        "description": "Returns the credits per category for the period and a chart-ready daily time series. Every category is listed, with 0 credits when it has no usage.",
+        "operationId": "SuperAdminUsageController_getCategoryUsage",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "description": "Organization ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryUsageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get credits by usage category for an organization",
+        "tags": ["Super Admin Usage"]
+      }
     }
   },
   "info": {
@@ -30876,6 +30924,88 @@
           }
         },
         "required": ["transcriptionEurPerMinute", "ocrEurPerPage"]
+      },
+      "CategoryCreditsDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UsageCategory"
+              }
+            ]
+          },
+          "credits": {
+            "type": "number",
+            "description": "Credits consumed in this category"
+          }
+        },
+        "required": ["category", "credits"]
+      },
+      "CategoryTimeSeriesRowDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date of the data point",
+            "format": "date-time"
+          },
+          "values": {
+            "description": "Credits per category for this date",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryValuesDto"
+              }
+            ]
+          }
+        },
+        "required": ["date", "values"]
+      },
+      "CategoryUsageResponseDto": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "description": "Credits per category in the period, one entry per category",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCreditsDto"
+            }
+          },
+          "timeSeries": {
+            "description": "Days with usage in the period, with the credits of every category",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTimeSeriesRowDto"
+            }
+          }
+        },
+        "required": ["categories", "timeSeries"]
+      },
+      "CategoryValuesDto": {
+        "type": "object",
+        "properties": {
+          "chat": {
+            "type": "number",
+            "description": "Credits for chat"
+          },
+          "recordings": {
+            "type": "number",
+            "description": "Credits for recordings"
+          },
+          "document_processing": {
+            "type": "number",
+            "description": "Credits for document processing"
+          },
+          "api": {
+            "type": "number",
+            "description": "Credits for the OpenAI-compatible API"
+          }
+        },
+        "required": ["chat", "recordings", "document_processing", "api"]
+      },
+      "UsageCategory": {
+        "type": "string",
+        "enum": ["chat", "recordings", "document_processing", "api"]
       }
     }
   }

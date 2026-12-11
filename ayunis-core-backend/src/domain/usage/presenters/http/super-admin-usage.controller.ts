@@ -19,6 +19,9 @@ import { CreditUsageResponseDto } from './dto/credit-usage-response.dto';
 import { ModelDistributionResponseDto } from './dto/model-distribution-response.dto';
 import { UsageStatsResponseDtoMapper } from './mappers/usage-stats-response-dto.mapper';
 import { ModelDistributionResponseDtoMapper } from './mappers/model-distribution-response-dto.mapper';
+import { CategoryUsageResponseDto } from './dto/category-usage-response.dto';
+import { CategoryUsageResponseDtoMapper } from './mappers/category-usage-response-dto.mapper';
+import { GetCategoryUsageQuery } from 'src/domain/usage/application/use-cases/get-category-usage/get-category-usage.query';
 import { GetUsageConfigUseCase } from 'src/domain/usage/application/use-cases/get-usage-config/get-usage-config.use-case';
 import { GetUsageConfigQuery } from 'src/domain/usage/application/use-cases/get-usage-config/get-usage-config.query';
 import { parseDate } from './utils/parse-date.util';
@@ -40,6 +43,7 @@ export class SuperAdminUsageController {
     private readonly getUsageConfigUseCase: GetUsageConfigUseCase,
     private readonly usageStatsMapper: UsageStatsResponseDtoMapper,
     private readonly modelDistributionMapper: ModelDistributionResponseDtoMapper,
+    private readonly categoryUsageMapper: CategoryUsageResponseDtoMapper,
   ) {}
 
   @Get(':orgId/config')
@@ -124,5 +128,29 @@ export class SuperAdminUsageController {
     const modelDistribution =
       await this.usageFacade.getModelDistribution(query);
     return this.modelDistributionMapper.toDto(modelDistribution);
+  }
+
+  @Get(':orgId/categories')
+  @ApiOperation({
+    summary: 'Get credits by usage category for an organization',
+    description:
+      'Returns the credits per category for the period and a chart-ready daily time series. Every category is listed, with 0 credits when it has no usage.',
+  })
+  @ApiParam({ name: 'orgId', description: 'Organization ID', format: 'uuid' })
+  @ApiResponse({ status: 200, type: CategoryUsageResponseDto })
+  @ApiQuery({ name: 'startDate', type: String, required: false })
+  @ApiQuery({ name: 'endDate', type: String, required: false })
+  async getCategoryUsage(
+    @Param('orgId', ParseUUIDPipe) orgId: UUID,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ): Promise<CategoryUsageResponseDto> {
+    const query = new GetCategoryUsageQuery({
+      organizationId: orgId,
+      startDate: startDate ? parseDate(startDate, 'startDate') : undefined,
+      endDate: endDate ? parseDate(endDate, 'endDate') : undefined,
+    });
+    const categoryUsage = await this.usageFacade.getCategoryUsage(query);
+    return this.categoryUsageMapper.toDto(categoryUsage);
   }
 }

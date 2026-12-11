@@ -14,6 +14,7 @@ This domain implements usage collection, aggregation, and reporting functionalit
 - **Deployment Mode Awareness**: Conditional cost information based on hosting type
 - **Time-based Analysis**: Flexible date range queries and time series data
 - **Pagination & Search**: Efficient handling of large user datasets
+- **Category Usage**: Credits per usage category, total and per day (super admins only)
 - **Model Distribution**: Usage statistics grouped by individual models
 - **User Activity Tracking**: Automatic detection of active vs inactive users
 
@@ -117,6 +118,11 @@ All endpoints are prefixed with `/usage` and require admin authentication.
   - Query params: `startDate`, `endDate`, `maxModels`, `provider`, `modelName` (optional)
 - `GET /usage/users` - Get user usage with pagination and search
   - Query params: `startDate`, `endDate`, `limit`, `offset`, `search`, `sortBy`, `sortOrder` (optional)
+
+### Super admin
+
+- `GET /super-admin/usage/:orgId/categories` - Get credits per category and a daily time series by category for an organization
+  - Query params: `startDate`, `endDate` (optional)
 
 ## Deployment Modes
 

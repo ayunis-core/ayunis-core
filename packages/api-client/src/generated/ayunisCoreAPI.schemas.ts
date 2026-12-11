@@ -8213,6 +8213,47 @@ export interface ConsumptionPricesDto {
   ocrEurPerPage: number | null;
 }
 
+export type UsageCategory = typeof UsageCategory[keyof typeof UsageCategory];
+
+
+export const UsageCategory = {
+  chat: 'chat',
+  recordings: 'recordings',
+  document_processing: 'document_processing',
+  api: 'api',
+} as const;
+
+export interface CategoryCreditsDto {
+  category: UsageCategory;
+  /** Credits consumed in this category */
+  credits: number;
+}
+
+export interface CategoryValuesDto {
+  /** Credits for chat */
+  chat: number;
+  /** Credits for recordings */
+  recordings: number;
+  /** Credits for document processing */
+  document_processing: number;
+  /** Credits for the OpenAI-compatible API */
+  api: number;
+}
+
+export interface CategoryTimeSeriesRowDto {
+  /** Date of the data point */
+  date: string;
+  /** Credits per category for this date */
+  values: CategoryValuesDto;
+}
+
+export interface CategoryUsageResponseDto {
+  /** Credits per category in the period, one entry per category */
+  categories: CategoryCreditsDto[];
+  /** Days with usage in the period, with the credits of every category */
+  timeSeries: CategoryTimeSeriesRowDto[];
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan
@@ -8843,5 +8884,10 @@ export type RecordingSummaryControllerExportParams = {
  * The document format
  */
 format: RecordingSummaryExportFormat;
+};
+
+export type SuperAdminUsageControllerGetCategoryUsageParams = {
+startDate?: string;
+endDate?: string;
 };
 

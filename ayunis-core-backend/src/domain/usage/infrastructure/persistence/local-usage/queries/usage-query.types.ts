@@ -1,6 +1,7 @@
 import type { Repository } from 'typeorm';
 import type { UUID } from 'crypto';
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import type { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import type { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
 
@@ -27,6 +28,10 @@ export interface TimeSeriesRow {
   date: string | Date;
   credits: string;
   requests: string;
+}
+
+export interface CategoryTimeSeriesRow extends TimeSeriesRow {
+  category: UsageCategory;
 }
 
 export interface UsageAggregateRow {

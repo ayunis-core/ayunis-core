@@ -1,5 +1,6 @@
 import type {
   ApiKeyUsageResponseDto,
+  CategoryUsageResponseDto,
   UsageStatsResponseDto,
   ModelDistributionResponseDto,
   ProviderUsageChartResponseDto,
@@ -47,6 +48,7 @@ export interface PermittedModelOption {
  * for its own org, super admin for a specific org) supplies an adapter that
  * calls its own generated hooks, so the widget never sees an orgId and each
  * adapter hook is always invoked unconditionally (rules-of-hooks safe).
+ * Only the super-admin surface supplies `useCategoryUsage`.
  */
 export interface UsageOverviewHooks {
   useCreditUsage: () => CreditUsageView;
@@ -67,4 +69,7 @@ export interface UsageOverviewHooks {
     params: DateRangeParams,
   ) => QueryResult<ApiKeyUsageResponseDto>;
   usePermittedModels: () => { data?: PermittedModelOption[] };
+  useCategoryUsage?: (
+    params: DateRangeParams,
+  ) => QueryResult<CategoryUsageResponseDto>;
 }

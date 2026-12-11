@@ -58,7 +58,7 @@ export function ModelDistributionChart({
   const innerRadius = isMobile ? 60 : 110;
 
   return (
-    <Card>
+    <Card data-testid="usage-model-distribution">
       <CardHeader>
         <CardTitle>{t('charts.modelDistribution.title')}</CardTitle>
         <CardDescription>

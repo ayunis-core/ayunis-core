@@ -4,6 +4,7 @@ import { UsageStatsCardsWidget } from '@/widgets/usage-stats-cards';
 import { ProviderConsumptionWidget } from '@/widgets/provider-consumption-chart';
 import { ModelDistributionWidget } from '@/widgets/model-distribution-chart';
 import { buildModelFilterOptions } from '@/widgets/usage-overview/lib/buildModelFilterOptions';
+import { CategoryUsageSection } from './CategoryUsageSection';
 import { CreditBudgetCard } from './CreditBudgetCard';
 import { UsageOverviewFilters } from './UsageOverviewFilters';
 import { UserUsageSection } from './UserUsageSection';
@@ -94,6 +95,14 @@ export function UsageOverview({
       />
 
       <UsageStatsCardsWidget stats={stats} isLoading={statsLoading} />
+
+      {hooks.useCategoryUsage && (
+        <CategoryUsageSection
+          useCategoryUsage={hooks.useCategoryUsage}
+          startDate={startIso}
+          endDate={endIso}
+        />
+      )}
 
       <ProviderConsumptionWidget
         timeSeries={providerChart?.timeSeries}
