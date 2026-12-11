@@ -26,4 +26,6 @@ export enum FeatureFlag {
   Oparl = 'oparlEnabled',
   /** Off until the Excel add-in has passed the internal rollout. */
   ExcelAddin = 'excelAddinEnabled',
+  /** Off until the Word add-in has passed the internal rollout. */
+  WordAddin = 'wordAddinEnabled',
 }

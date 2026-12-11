@@ -59,3 +59,18 @@ describe('embedded API document', () => {
     expect(full).toEqual(original);
   });
 });
+
+it('includes an explicit cookie bootstrap operation without granting unscoped operations', () => {
+  const full = {
+    ...document(),
+    paths: {
+      '/auth/session/handoff': {
+        post: { responses: {}, 'x-embedded-bootstrap': true },
+      },
+      '/admin': { get: { responses: {} } },
+    },
+  } as OpenAPIObject;
+  expect(Object.keys(createEmbeddedApiDocument(full).paths)).toEqual([
+    '/auth/session/handoff',
+  ]);
+});

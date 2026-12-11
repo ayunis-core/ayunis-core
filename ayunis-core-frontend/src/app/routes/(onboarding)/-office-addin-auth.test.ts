@@ -19,6 +19,11 @@ describe('officeAddinAuth', () => {
         client: SessionHandoffRequestDtoClient.excel,
       }).success,
     ).toBe(false);
+    expect(
+      officeAddinAuth.word.handoffSearchSchema.safeParse({
+        client: SessionHandoffRequestDtoClient.excel,
+      }).success,
+    ).toBe(false);
   });
 
   it('accepts each surface client and the explicit account-switch prompt', () => {
@@ -31,6 +36,12 @@ describe('officeAddinAuth', () => {
     expect(
       officeAddinAuth.outlook.handoffSearchSchema.safeParse({
         client: SessionHandoffRequestDtoClient.outlook,
+      }).success,
+    ).toBe(true);
+    expect(
+      officeAddinAuth.word.loginSearchSchema.safeParse({
+        client: SessionHandoffRequestDtoClient.word,
+        prompt: 'login',
       }).success,
     ).toBe(true);
   });

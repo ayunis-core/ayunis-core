@@ -61,4 +61,10 @@ export class FeatureTogglesResponseDto {
     default: false,
   })
   excelAddinEnabled: boolean;
+
+  @ApiProperty({
+    description: 'The independently deployed Word add-in surface is available',
+    default: false,
+  })
+  wordAddinEnabled: boolean;
 }

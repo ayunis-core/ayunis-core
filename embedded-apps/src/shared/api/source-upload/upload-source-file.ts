@@ -5,7 +5,7 @@ import {
 import {
   sourceUploadsControllerAbort,
   sourceUploadsControllerSign,
-} from '../endpoints';
+} from '@/shared/api/endpoints';
 
 export type DirectSourceUploadTarget<TResult> = Omit<
   UploadTarget<TResult>,

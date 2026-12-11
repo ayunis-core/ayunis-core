@@ -31,6 +31,8 @@ export interface FeatureTogglesResponseDto {
   oparlEnabled: boolean;
   /** The independently deployed Excel add-in surface is available */
   excelAddinEnabled: boolean;
+  /** The independently deployed Word add-in surface is available */
+  wordAddinEnabled: boolean;
 }
 
 export interface CreateOrgRequestDto {
@@ -3470,6 +3472,7 @@ export type SessionClient = typeof SessionClient[keyof typeof SessionClient];
 export const SessionClient = {
   outlook: 'outlook',
   excel: 'excel',
+  word: 'word',
 } as const;
 
 export interface GetThreadsResponseDto {
@@ -7769,6 +7772,7 @@ export type SessionHandoffRequestDtoClient = typeof SessionHandoffRequestDtoClie
 export const SessionHandoffRequestDtoClient = {
   outlook: 'outlook',
   excel: 'excel',
+  word: 'word',
 } as const;
 
 export interface SessionHandoffRequestDto {
@@ -8474,6 +8478,7 @@ export const SettableFeatureFlag = {
   connectorsEnabled: 'connectorsEnabled',
   oparlEnabled: 'oparlEnabled',
   excelAddinEnabled: 'excelAddinEnabled',
+  wordAddinEnabled: 'wordAddinEnabled',
   readAloudEnabled: 'readAloudEnabled',
 } as const;
 

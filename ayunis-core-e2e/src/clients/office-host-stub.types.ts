@@ -72,3 +72,13 @@ export interface OfficeStubState {
 }
 
 export type OfficeStubWindow = Window & { __officeStub: OfficeStubState };
+
+export interface OfficeStubOptions {
+    composeItem?: OfficeStubComposeItem;
+    readItem?: OfficeStubReadItem;
+    host?: 'Outlook' | 'Excel' | 'Word';
+    excelApiSupported?: boolean;
+    wordApiSupported?: boolean;
+    excelRange?: OfficeStubExcelRange;
+    excelWorksheetNames?: string[];
+}

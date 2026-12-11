@@ -52,6 +52,10 @@ const SETTABLE_FEATURE_ENV: Record<
     variable: 'FEATURE_EXCEL_ADDIN_ENABLED',
     builtInDefault: false,
   },
+  [FeatureFlag.WordAddin]: {
+    variable: 'FEATURE_WORD_ADDIN_ENABLED',
+    builtInDefault: false,
+  },
   [FeatureFlag.ReadAloud]: {
     variable: 'FEATURE_READ_ALOUD_ENABLED',
     builtInDefault: false,

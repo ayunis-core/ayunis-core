@@ -1,0 +1,184 @@
+{
+  "pane": {
+    "description": "Sign in with your Ayunis Core account to use Ayunis Core in Excel.",
+    "loading": "Loading …",
+    "signIn": "Sign in",
+    "signingIn": "Signing in …",
+    "switchAccount": "Use a different account",
+    "dialogClosed": "If you finished signing in in the sign-in window, select Sign in again to connect.",
+    "error": {
+      "signInFailed": "Sign-in failed. Please try again.",
+      "sessionExpired": "Your session has expired. Please sign in again.",
+      "unreachable": "Ayunis Core can't be reached right now. Please try again later.",
+      "hostRequired": "Open Ayunis Core from the add-in in Excel.",
+      "wrongHost": "Open this add-in in Excel to continue.",
+      "unsupportedApi": "This Excel version doesn't support the required workbook APIs. Update Excel for Microsoft 365 and try again.",
+      "unsupportedDialog": "This Excel client can't open the secure sign-in window. Use a supported Excel for Microsoft 365 client.",
+      "officeUnavailable": "Excel couldn't initialize the add-in. Close and reopen the task pane, then try again."
+    }
+  },
+  "dialog": {
+    "connecting": "Connecting to Excel …",
+    "hostRequired": "Close this window and select Sign in in the Ayunis Core add-in in Excel to finish."
+  },
+  "frame": {
+    "history": "History",
+    "signOut": "Sign out",
+    "requestFailed": "The request failed. Try again.",
+    "dismiss": "Dismiss",
+    "chatUnavailable": "Chat is unavailable for this account.",
+    "newChat": "New chat"
+  },
+  "newChat": {
+    "starters": {
+      "summarize": "Summarize selected data",
+      "categorize": "Categorize table rows",
+      "createTable": "Create a structured table"
+    }
+  },
+  "spreadsheetProposal": {
+    "badge": "Proposal",
+    "target": "Choose where to add this table",
+    "sourceFormulaTarget": "These formulas refer to the original worksheet. Apply the proposal to its source range.",
+    "dimensions": "{{dataRows}} rows × {{columns}} columns",
+    "formulas": "Includes formulas",
+    "previewCaption": "Preview of {{title}}",
+    "previewRemainder": "Preview hides {{hiddenRows}} more rows and {{hiddenColumns}} more columns.",
+    "noChanges": "Nothing is written to the workbook until you confirm.",
+    "generating": "Creating the spreadsheet proposal …",
+    "loading": "Preparing the spreadsheet preview …",
+    "unavailable": "This spreadsheet proposal can't be previewed. Ask Ayunis Core to create it again.",
+    "unsafeFormula": "This proposal can't be applied: a formula uses more than cells of this worksheet and common functions, for example another sheet, a web address or another workbook. Ask Ayunis Core to create it again with formulas that use only cells of this worksheet.",
+    "apply": {
+      "button": "Apply to new worksheet",
+      "applying": "Applying …",
+      "confirmTitle": "Create a new worksheet?",
+      "confirmDescription": "Ayunis Core will add this table to a new worksheet. Existing worksheets won't be changed.",
+      "cancel": "Cancel",
+      "confirm": "Create worksheet",
+      "success": "Created worksheet",
+      "error": {
+        "changed": "This proposal changed. Review the refreshed preview before applying it.",
+        "unavailable": "The proposal couldn't be verified. Try again.",
+        "selectionInvalid": "Select one empty cell to use as the table's top-left corner.",
+        "sourceChanged": "The source data changed after Ayunis Core read it. Ask Core to read and transform it again; no cells were changed.",
+        "sourceResized": "The source range was resized after Ayunis Core read it. Ask Core to read and transform it again; no cells were changed.",
+        "sourceUnavailable": "This proposal is no longer linked to its source range. Ask Ayunis Core to read and transform the range again.",
+        "targetChanged": "The selection changed. Review the target again before inserting.",
+        "targetFiltered": "The target contains hidden or filtered rows or columns. Choose a fully visible empty range.",
+        "targetOccupied": "The target range isn't empty. Choose another cell so existing data isn't overwritten.",
+        "targetProtected": "This worksheet is protected. Choose an editable worksheet.",
+        "targetUnavailable": "Excel couldn't inspect the selected target. Select one empty cell and try again.",
+        "targetUnsafe": "The target contains merged cells or touches an existing table. Choose another empty cell.",
+        "targetUnsupported": "This Excel version can't safely verify the selected target. Update Excel for Microsoft 365 or create a new worksheet instead.",
+        "transformNoChanges": "This proposal matches the source range, so there is nothing to apply.",
+        "transformShapeInvalid": "Ask Ayunis Core to regenerate the proposal with the original number of data rows and all existing columns. Put headings only in the column list and add new columns on the right.",
+        "writeFailed": "Excel couldn't finish applying the table. Review the workbook before trying again.",
+        "cleanupFailed": "Excel couldn't safely restore the workbook after Apply failed. Review the workbook before trying again."
+      }
+    },
+    "insert": {
+      "button": "Insert at current selection",
+      "preparing": "Checking selection …",
+      "inserting": "Inserting …",
+      "confirmTitle": "Insert table at this selection?",
+      "confirmDescription": "The selected cell is the table's top-left corner. Only the empty range shown below will change.",
+      "confirm": "Insert table",
+      "success": "Inserted table at"
+    },
+    "transform": {
+      "button": "Apply to source range",
+      "preparing": "Checking source …",
+      "applying": "Updating source …",
+      "confirmTitle": "Replace this source range?",
+      "confirmDescription": "Only the cells in the previewed rectangle will change. Ayunis Core will refuse the update if the source changed after it was read.",
+      "preview": {
+        "column": "Changed columns ({{total}})",
+        "scope": "This preview shows changed cells. Updating the source applies every change.",
+        "proposedChanges": "Proposed changes",
+        "cell": "Cell",
+        "value": "Proposed value",
+        "blank": "Blank",
+        "page": "Showing {{start}}–{{end}} of {{total}} changes",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "confirm": "Update source",
+      "success": "Updated source range",
+      "error": {
+        "changed": "The source target changed after preview. Preview the source range again before applying.",
+        "expansionOccupied": "Cells to the right of the source aren't empty. Clear the previewed expansion area or ask Core for a same-width transformation.",
+        "spill": "The source range contains a dynamic-array spill. Updating it could change calculated cells outside the preview, so no cells were changed. Convert the spill to values or ask Core to transform a range without one.",
+        "unsafe": "The source contains merged cells or overlaps an unsupported Excel table. Select a simple visible range and ask Core to transform it again.",
+        "unavailable": "Excel couldn't inspect the original source range. Ask Core to read and transform it again.",
+        "unsupported": "This Excel client can't safely verify the source range. Open the workbook in an up-to-date Excel for Microsoft 365 client and try again."
+      }
+    }
+  },
+  "worksheetEdit": {
+    "badge": "Edit",
+    "noChanges": "Nothing changes in the workbook until you apply the edit.",
+    "generating": "Preparing the worksheet edit …",
+    "unavailable": "This worksheet edit can't be shown. Ask Ayunis Core to propose it again.",
+    "cells": "Change cells {{address}}",
+    "columnWidth": "Set columns {{columns}} to {{width}} pt wide",
+    "columnAutofit": "Fit columns {{columns}} to their contents",
+    "rename": "Rename the worksheet to",
+    "review": "Review edit",
+    "preparing": "Checking the worksheet …",
+    "applying": "Applying …",
+    "confirmTitle": "Apply this edit?",
+    "confirmDescription": "Ayunis Core will change the worksheet",
+    "changesCaption": "Changed cells",
+    "cell": "Cell",
+    "before": "Current",
+    "after": "New",
+    "cancel": "Cancel",
+    "apply": "Apply edit",
+    "success": "Edited worksheet",
+    "error": {
+      "worksheet_missing": "This worksheet no longer exists. Ask Ayunis Core to read the workbook again.",
+      "worksheet_hidden": "This worksheet is hidden. Show it before applying the edit.",
+      "worksheet_protected": "This worksheet is protected. Unprotect it before applying the edit.",
+      "name_taken": "Another worksheet already has this name. Ask Ayunis Core for a different name.",
+      "shape_mismatch": "The new values don't fit the target range. Ask Ayunis Core to propose the edit again.",
+      "target_changed": "The cells changed after you reviewed the edit. Review it again; nothing was changed.",
+      "no_changes": "The worksheet already matches this edit.",
+      "write_failed": "Excel couldn't finish the edit. Ayunis Core restored the previous state.",
+      "cleanup_failed": "Excel couldn't finish the edit or restore the previous state. Check the worksheet.",
+      "unavailable": "Excel couldn't check the worksheet. Try again.",
+      "unresolved_pii": "This edit contains anonymized values that can't be restored here. Nothing was changed.",
+      "target_spill": "The cells hold or would create a dynamic-array spill, which changes cells outside this edit. Nothing was changed.",
+      "target_unsafe": "The cells touch merged cells or a table that Excel would extend, or put a formula into a table column. Ask Ayunis Core for another range.",
+      "target_unsupported": "This Excel version can't safely apply this edit. Update Excel for Microsoft 365 to edit worksheets.",
+      "formula_unsupported": "Formulas in an edit may only use cells of this worksheet and Excel's built-in functions. Ask Ayunis Core to propose a spreadsheet instead. Nothing was changed.",
+      "name_invalid": "Excel doesn't allow this worksheet name. Ask Ayunis Core for another name. Nothing was changed."
+    }
+  },
+  "worksheetDelete": {
+    "badge": "Delete",
+    "noChanges": "Nothing is deleted until you confirm.",
+    "generating": "Preparing the worksheet deletion …",
+    "unavailable": "This deletion can't be shown. Ask Ayunis Core to propose it again.",
+    "review": "Review deletion",
+    "preparing": "Checking the worksheet …",
+    "applying": "Deleting …",
+    "confirmTitle": "Delete this worksheet?",
+    "contents": "It has content or formatting in {{address}}.",
+    "empty": "The worksheet has no content or formatting.",
+    "confirmDescription": "Ayunis Core can't restore a deleted worksheet. Formulas in other worksheets that refer to it will show #REF!.",
+    "cancel": "Cancel",
+    "apply": "Delete worksheet",
+    "success": "Deleted worksheet",
+    "error": {
+      "worksheet_missing": "This worksheet no longer exists.",
+      "worksheet_hidden": "This worksheet is hidden. Show it before deleting it.",
+      "last_worksheet": "Excel can't delete the only visible worksheet.",
+      "target_changed": "The worksheet changed after you reviewed it. Review the deletion again; nothing was deleted.",
+      "delete_failed": "Excel couldn't delete the worksheet. The workbook structure may be protected.",
+      "unavailable": "Excel couldn't check the worksheet. Try again.",
+      "unresolved_pii": "This worksheet name contains anonymized values that can't be restored here. Nothing was deleted.",
+      "target_unsupported": "This Excel version can't safely delete worksheets. Update Excel for Microsoft 365."
+    }
+  }
+}

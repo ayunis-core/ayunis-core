@@ -95,7 +95,7 @@ artifacts/
 - Content size validation (max ~512K characters) on create and update
 - Thread ownership verification when creating artifacts
 - Artifact lookups by id or by thread (detail, update, edits, revert, export, thread list) require, for an artifact in a workspace chat, that its creator is still a member of the workspace; the repository applies the same `workspace_members` condition as the threads module's chat queries. Workspace listings check membership through `AssertWorkspaceReadAccessUseCase` before filtering by user
-- Token surfaces default-deny artifact routes. The read-only detail endpoint requires `artifacts:read`, granted to the feature-gated Excel surface so its proposal card can inspect the exact artifact ID returned by `create_spreadsheet`; Outlook is not granted this scope. Existing user and workspace ownership checks still apply after the surface check.
+- Token surfaces default-deny artifact routes. The read-only detail endpoint requires `artifacts:read`, granted to the feature-gated Excel and Word surfaces so their proposal cards can inspect the exact artifact ID returned by the tool; Outlook is not granted this scope. Existing user and workspace ownership checks still apply after the surface check.
 - Workspace artifact listings ignore unsupported legacy discriminator values
 - Retry-on-conflict logic for version number uniqueness (unique constraint + up to 3 retries)
 

@@ -9,7 +9,7 @@ import {
   type RunProfile,
 } from 'src/domain/runs/application/models/run-profiles/run-profile.model';
 
-export type OfficeRunProfileSurface = 'outlook' | 'excel';
+export type OfficeRunProfileSurface = 'outlook' | 'excel' | 'word';
 
 export class OfficeRunProfile implements RunProfile {
   readonly id;

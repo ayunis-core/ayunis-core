@@ -30,7 +30,7 @@ const roleReadsThroughUserContext = {
 // ignores those settings, and `features.<settable flag>` no longer exists, so
 // a string key reading it silently resolves to off.
 const settableFlagPattern =
-  '(recordings|memory|connectors|oparl|excelAddin|readAloud)Enabled';
+  '(recordings|memory|connectors|oparl|excelAddin|wordAddin|readAloud)Enabled';
 const settableFlagConfigMessage =
   'Resolve settable feature flags through ResolveFeatureFlagsUseCase, ServerAllowsFeatureUseCase or @RequireFeature from src/iam/feature-flags.';
 const settableFlagConfigReads = [
@@ -44,7 +44,7 @@ const settableFlagConfigReads = [
   },
   {
     selector:
-      "TemplateLiteral[quasis.0.value.raw=/^(settableF|f)eatures\\.$/][expressions.0.property.name=/^(Recordings|Memory|Connectors|Oparl|ExcelAddin|ReadAloud)$/]",
+      "TemplateLiteral[quasis.0.value.raw=/^(settableF|f)eatures\\.$/][expressions.0.property.name=/^(Recordings|Memory|Connectors|Oparl|ExcelAddin|WordAddin|ReadAloud)$/]",
     message: settableFlagConfigMessage,
   },
   {
