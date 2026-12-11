@@ -6,21 +6,23 @@ import { handleRecordingAudioUploadError } from '@/features/recording-audio/lib/
 /**
  * Uploads the audio picked in a create dialog once its recording exists.
  * A failed upload is reported and the recording kept: its page offers the
- * upload again.
+ * upload again. Resolves whether the audio arrived.
  */
 export function useUploadNewRecordingAudio() {
   const { t } = useTranslation('recordings');
   const { t: tCommon } = useTranslation('common');
 
-  return async (recordingId: string, file: File): Promise<void> => {
+  return async (recordingId: string, file: File): Promise<boolean> => {
     try {
       await uploadSourceFile(
         file,
         recordingAudioUploadTarget(recordingId),
         new AbortController().signal,
       );
+      return true;
     } catch (error) {
       handleRecordingAudioUploadError(error, t, tCommon);
+      return false;
     }
   };
 }

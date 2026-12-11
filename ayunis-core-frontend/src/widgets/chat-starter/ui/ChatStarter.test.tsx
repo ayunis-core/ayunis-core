@@ -30,7 +30,12 @@ const model = {
 function serveStarter() {
   return serveChatApi({
     'GET /models/permitted/language-models': [model],
-    'POST /threads': { id: 'started-thread', sources: [], messages: [] },
+    'POST /threads': {
+      id: 'started-thread',
+      origin: { kind: 'chat' },
+      sources: [],
+      messages: [],
+    },
   });
 }
 
