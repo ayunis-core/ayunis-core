@@ -16,7 +16,7 @@ import {
   type RunCapability,
 } from 'src/domain/runs/application/run-capabilities/run-capability';
 import {
-  FIRST_SKILL_INSTRUCTIONS,
+  firstSkillInstructions,
   profileInstructions,
   type ProfileStore,
 } from './onboarding-instructions';
@@ -33,8 +33,9 @@ interface OnboardingPlan {
  * otherwise in the user's personal instructions with `set_user_instructions`,
  * so onboarding works for users whose models have no memory access. The
  * whole onboarding stays behind the memory feature flag. Skills are created through
- * `SkillsCapability`; the capability reads the tools contributed before it,
- * so it must come after the skills capability.
+ * `SkillsCapability` and suggested from the marketplace through
+ * `MarketplaceCapability`; the capability reads the tools contributed before
+ * it, so it must come after both.
  */
 @Injectable()
 export class OnboardingCapability implements RunCapability {
@@ -53,8 +54,11 @@ export class OnboardingCapability implements RunCapability {
       return {};
     }
     if (!context.model.canUseTools) return {};
-    const canCreateSkills = state.reservedToolNames.has(ToolType.CREATE_SKILL);
-    const plan = await this.planFor(origin.stage, context, canCreateSkills);
+    const plan = await this.planFor(
+      origin.stage,
+      context,
+      state.reservedToolNames,
+    );
     if (!plan) return {};
     return {
       tools: await assembleTools(this.assembleToolUseCase, plan.tools),
@@ -65,11 +69,16 @@ export class OnboardingCapability implements RunCapability {
   private async planFor(
     stage: OnboardingStage,
     context: RunCapabilityContext,
-    canCreateSkills: boolean,
+    tools: ReadonlySet<string>,
   ): Promise<OnboardingPlan | null> {
+    const canCreateSkills = tools.has(ToolType.CREATE_SKILL);
+    const withMarketplace = tools.has(ToolType.MARKETPLACE_SEARCH);
     if (stage === OnboardingStage.FIRST_SKILL) {
       return canCreateSkills
-        ? { instructions: FIRST_SKILL_INSTRUCTIONS, tools: [ToolType.ASK_USER] }
+        ? {
+            instructions: firstSkillInstructions({ withMarketplace }),
+            tools: [ToolType.ASK_USER],
+          }
         : null;
     }
     const store = profileStoreOf(context);
@@ -83,6 +92,7 @@ export class OnboardingCapability implements RunCapability {
         store,
         orgName: org.name,
         withSkills: canCreateSkills,
+        withMarketplace,
       }),
       tools:
         store === 'instructions'
