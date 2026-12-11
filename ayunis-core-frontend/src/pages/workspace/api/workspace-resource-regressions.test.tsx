@@ -409,7 +409,7 @@ describe('workspace adoption tracking', () => {
     ]);
   });
 
-  it('sends skill_created once a workspace skill was created', async () => {
+  it('sends skill_created in workspace context once a workspace skill was created', async () => {
     request.mockResolvedValue({ id: 'skill' });
     const { wrapper } = setup();
     const { result } = renderHook(() => useWorkspaceContextActions('project'), {
@@ -424,7 +424,9 @@ describe('workspace adoption tracking', () => {
       }),
     );
 
-    expect(openPanel.track.mock.calls).toEqual([['skill_created', undefined]]);
+    expect(openPanel.track.mock.calls).toEqual([
+      ['skill_created', { workspace_context: true }],
+    ]);
   });
 
   it('sends recording_created in workspace context once the recording was created', async () => {

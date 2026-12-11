@@ -35,7 +35,7 @@ export function useCreateSkill() {
         ...(owner ?? { ownerType: 'personal' }),
       }),
     onSuccess: (data) => {
-      trackOpenPanelEvent('skill_created');
+      trackOpenPanelEvent('skill_created', { workspace_context: false });
       void queryClient.invalidateQueries({
         queryKey: getSkillsControllerFindAllQueryKey(personalSkillListParams),
       });

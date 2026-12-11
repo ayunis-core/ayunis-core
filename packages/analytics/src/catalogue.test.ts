@@ -45,6 +45,26 @@ describe(threadInteractionContext.name, () => {
     expect(JSON.stringify(context)).not.toContain('recording-1');
   });
 
+  it('reports a workspace as shared only from a known member count, never guessing it is not shared', () => {
+    const inWorkspace = { ...thread, workspaceId: 'workspace-1' };
+
+    expect(threadInteractionContext(inWorkspace)).not.toHaveProperty(
+      'shared_workspace',
+    );
+    expect(
+      threadInteractionContext({ ...inWorkspace, workspaceMemberCount: 1 }),
+    ).toMatchObject({ shared_workspace: false });
+    expect(
+      threadInteractionContext({ ...inWorkspace, workspaceMemberCount: 3 }),
+    ).toMatchObject({ shared_workspace: true });
+  });
+
+  it('omits shared_workspace for a chat outside a workspace', () => {
+    expect(
+      threadInteractionContext({ ...thread, workspaceMemberCount: 3 }),
+    ).not.toHaveProperty('shared_workspace');
+  });
+
   it('reports an individually picked model as mode "model"', () => {
     expect(threadInteractionContext({ ...thread, mode: null })).toMatchObject({
       mode: 'model',

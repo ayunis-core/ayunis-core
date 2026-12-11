@@ -1,6 +1,10 @@
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { OpenPanel } from '@openpanel/web';
-import { threadInteractionContext, type ThreadTurn } from './catalogue';
+import {
+  threadInteractionContext,
+  type ThreadTurn,
+  type WorkspaceMemberCount,
+} from './catalogue';
 import { trackOpenPanelEvent } from './client';
 import { contextUseCounts, successfulToolKinds } from './context-use';
 import type { SurfaceTools, ToolUsageKind } from './tool-usage';
@@ -15,7 +19,7 @@ export interface RunFunnelOptions {
   /** Attaching to a run in progress, which another send already started. */
   readonly isAttach: boolean;
   readonly voiceInput: boolean;
-  readonly getThread: () => Thread | undefined;
+  readonly getThread: () => (Thread & WorkspaceMemberCount) | undefined;
   /** Classifies the run's tool calls; see `getToolUsageKind`. */
   readonly surfaceTools: SurfaceTools;
 }

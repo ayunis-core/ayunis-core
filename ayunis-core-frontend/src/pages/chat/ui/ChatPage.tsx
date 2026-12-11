@@ -40,6 +40,7 @@ import {
   ProductiveOutcomeProvider,
   useTrackProductiveOutcome,
 } from '@/shared/lib/openpanel-outcomes';
+import { useWorkspaceMembersForTracking } from '@/shared/lib/openpanel-workspace-members';
 import { useWebRunObserver } from '@/pages/chat/api/useWebRunObserver';
 import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations';
 
@@ -58,6 +59,7 @@ export default function ChatPage({
     initialThread.id,
   );
   useTrackRoutineResultOpened(thread);
+  useWorkspaceMembersForTracking(thread.workspaceId);
   const artifactPanelRef = useRef<ArtifactPanelHandle>(null);
   const [threadMasks, setThreadMasks] =
     useState<Pick<ChatThreadState, 'id' | 'piiMasks'>>();

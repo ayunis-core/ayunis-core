@@ -4,6 +4,7 @@ import { useConfirmation } from '@/widgets/confirmation-modal';
 import { useWorkspaceMembersControllerRemove } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { useInvalidateWorkspaceMembership } from '@/pages/workspace/api/useInvalidateWorkspaceMembership';
 import type { WorkspaceMember } from '@/pages/workspace/model/workspace-members';
 
@@ -18,6 +19,7 @@ export function useRemoveWorkspaceMember(workspaceId: string) {
   const mutation = useWorkspaceMembersControllerRemove({
     mutation: {
       onSuccess: async () => {
+        trackOpenPanelEvent('workspace_member_removed');
         showSuccess(t('members.remove.success'));
         await invalidateMembership();
       },
