@@ -6300,7 +6300,7 @@
     },
     "/threads/{threadId}/messages/{messageId}/images/{index}": {
       "get": {
-        "operationId": "MessageImagesController_download",
+        "operationId": "ThreadMessagesController_download",
         "parameters": [
           {
             "name": "threadId",
@@ -17232,6 +17232,54 @@
         },
         "summary": "Complete the organization's setup",
         "tags": ["Onboarding"]
+      }
+    },
+    "/threads/{threadId}/messages/{messageId}": {
+      "patch": {
+        "operationId": "ThreadMessagesController_edit",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditUserMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The prompt was edited"
+          },
+          "400": {
+            "description": "Empty text, or the message is not a prompt the user wrote"
+          },
+          "404": {
+            "description": "Thread or message not found"
+          }
+        },
+        "summary": "Edit the text of a prompt the user sent; the rest of the chat stays as it is",
+        "tags": ["threads"]
       }
     }
   },
@@ -30736,6 +30784,17 @@
           }
         },
         "required": ["type", "threadId", "status", "timestamp"]
+      },
+      "EditUserMessageDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The new text of the prompt; skill instructions and images of the message stay",
+            "example": "Wann tagt der Hauptausschuss im Dezember?"
+          }
+        },
+        "required": ["text"]
       }
     }
   }

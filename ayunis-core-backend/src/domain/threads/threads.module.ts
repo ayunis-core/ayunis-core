@@ -43,6 +43,7 @@ import { LocalThreadsRepository } from './infrastructure/persistence/local/local
 import { LocalGeneratedImagesRepository } from './infrastructure/persistence/local/local-generated-images.repository';
 import { LocalThreadCompactionsRepository } from './infrastructure/persistence/local/local-thread-compactions.repository';
 import { AppendThreadCompactionUseCase } from './application/use-cases/append-thread-compaction/append-thread-compaction.use-case';
+import { InvalidateHistoryFromMessageUseCase } from './application/use-cases/invalidate-history-from-message/invalidate-history-from-message.use-case';
 import { UpdateThreadContextTokensUseCase } from './application/use-cases/update-thread-context-tokens/update-thread-context-tokens.use-case';
 import { GetThreadsDtoMapper } from './presenters/http/mappers/get-threads.mapper';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
@@ -60,7 +61,7 @@ import { DownloadGeneratedImageUseCase } from './application/use-cases/download-
 import { GeneratedImagesController } from './presenters/http/generated-images.controller';
 import { DownloadMessageImageUseCase } from './application/use-cases/download-message-image/download-message-image.use-case';
 import { DownloadReferenceImagesUseCase } from './application/use-cases/download-reference-images/download-reference-images.use-case';
-import { MessageImagesController } from './presenters/http/message-images.controller';
+import { ThreadMessagesController } from './presenters/http/thread-messages.controller';
 import { ThreadActivityListener } from './application/listeners/thread-activity.listener';
 import { ThreadsUserDeletionRequestedListener } from './application/listeners/user-deletion-requested.listener';
 import { ThreadsWorkspaceDeletionRequestedListener } from './application/listeners/workspace-deletion-requested.listener';
@@ -104,7 +105,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     ThreadKnowledgeBasesController,
     ThreadMcpIntegrationsController,
     GeneratedImagesController,
-    MessageImagesController,
+    ThreadMessagesController,
   ],
   providers: [
     GetThreadSourceProgressUseCase,
@@ -161,6 +162,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     RecordThreadActivityUseCase,
     FindExpiredThreadRefsByOrgUseCase,
     AppendThreadCompactionUseCase,
+    InvalidateHistoryFromMessageUseCase,
     UpdateThreadContextTokensUseCase,
     // Listeners
     ThreadActivityListener,

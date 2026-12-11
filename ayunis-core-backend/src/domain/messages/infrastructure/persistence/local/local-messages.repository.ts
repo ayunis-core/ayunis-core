@@ -1,4 +1,4 @@
-import { Repository } from 'typeorm';
+import { Repository, type QueryDeepPartialEntity } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MessageRecord } from './schema/message.record';
 import { Message } from 'src/domain/messages/domain/message.entity';
@@ -69,5 +69,15 @@ export class LocalMessagesRepository extends MessagesRepository {
 
   async delete(id: UUID): Promise<void> {
     await this.repository.delete(id);
+  }
+
+  async updateContent(message: Message): Promise<void> {
+    await this.repository.update(
+      { id: message.id, threadId: message.threadId },
+      // TypeORM's deep-partial type cannot express jsonb arrays of unions.
+      {
+        content: this.messageMapper.toRecord(message).content,
+      } as QueryDeepPartialEntity<MessageRecord>,
+    );
   }
 }

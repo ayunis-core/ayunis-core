@@ -192,11 +192,11 @@ export class ThreadsController {
     const result = await this.findThreadUseCase.execute(
       new FindThreadQuery(id),
     );
-    const piiMasks = result.thread.isAnonymous
-      ? await this.getThreadPiiMasksUseCase.execute(
-          new GetThreadPiiMasksQuery(id),
-        )
-      : [];
+    // By the masks, not the chat's flag: a chat whose model became
+    // anonymous-only after it started has masked text, too.
+    const piiMasks = await this.getThreadPiiMasksUseCase.execute(
+      new GetThreadPiiMasksQuery(id),
+    );
     const mcpIntegrations = await this.getMcpIntegrationsByIdsUseCase.execute(
       new GetMcpIntegrationsByIdsQuery(result.thread.mcpIntegrationIds),
     );

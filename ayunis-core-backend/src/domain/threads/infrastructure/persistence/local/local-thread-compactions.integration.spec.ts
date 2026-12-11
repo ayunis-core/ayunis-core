@@ -26,7 +26,11 @@ const messageSchema = new EntitySchema<MessageRecord>({
   name: 'MessageRecord',
   target: MessageRecord,
   tableName: 'messages',
-  columns: { id, threadId: { type: 'varchar' } },
+  columns: {
+    id,
+    threadId: { type: 'varchar' },
+    createdAt: { type: 'timestamp' },
+  },
 });
 const compactionSchema = new EntitySchema<ThreadCompactionRecord>({
   name: 'ThreadCompactionRecord',
@@ -97,9 +101,13 @@ describe('LocalThreadCompactionsRepository (PostgreSQL)', () => {
     const threadId = randomUUID();
     await db.getRepository(ThreadRecord).insert({ id: threadId });
     const messageIds = Array.from({ length: count }, () => randomUUID());
-    await db
-      .getRepository(MessageRecord)
-      .insert(messageIds.map((messageId) => ({ id: messageId, threadId })));
+    await db.getRepository(MessageRecord).insert(
+      messageIds.map((messageId, index) => ({
+        id: messageId,
+        threadId,
+        createdAt: new Date(Date.UTC(2026, 11, 1, 9, index)),
+      })),
+    );
     return { threadId, messageIds };
   }
 
@@ -138,5 +146,33 @@ describe('LocalThreadCompactionsRepository (PostgreSQL)', () => {
 
     expect(appended).toBe(false);
     expect(await repository.findLatestByThreadId(own.threadId)).toBeNull();
+  });
+
+  it('drops the compactions that summarize an edited message and keeps the older ones', async () => {
+    const { threadId, messageIds } = await threadWithMessages(6);
+    const beforeEdit = compaction(threadId, messageIds[1], new Date(1_000));
+    const atEdit = compaction(threadId, messageIds[2], new Date(2_000));
+    const afterEdit = compaction(threadId, messageIds[4], new Date(3_000));
+    for (const stored of [beforeEdit, atEdit, afterEdit]) {
+      await repository.append(stored);
+    }
+
+    await repository.deleteCoveringMessage(threadId, messageIds[2]);
+
+    expect(await repository.findLatestByThreadId(threadId)).toEqual(beforeEdit);
+  });
+
+  it('leaves the compactions of other threads alone', async () => {
+    const edited = await threadWithMessages(2);
+    const other = await threadWithMessages(2);
+    const kept = compaction(other.threadId, other.messageIds[1], new Date());
+    await repository.append(kept);
+
+    await repository.deleteCoveringMessage(
+      other.threadId,
+      edited.messageIds[0],
+    );
+
+    expect(await repository.findLatestByThreadId(other.threadId)).toEqual(kept);
   });
 });

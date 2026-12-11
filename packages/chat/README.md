@@ -182,7 +182,10 @@ citations through `@ayunis/api-client`, and renders the whole screen:
   Delete, the sidebar toggle when the chat sits inside a `@ayunis/ui`
   `SidebarProvider`, and the controls of the passed optional data. `layout:
 'narrow'` keeps the header on one row;
-- the timeline with copy, read aloud (following the instance's
+- the timeline with copy, editing a sent prompt (a dialog that saves the
+  new text through `PATCH /threads/:threadId/messages/:messageId`, stays
+  open until it was saved and is not offered while an answer runs; the
+  answers stay as they are), read aloud (following the instance's
   `readAloudEnabled`), message images loaded with the configured transport,
   routine nudges, the citation dialog, PII reveal through the unmask endpoint,
   the response-start orb, the per-file processing rows, and the compaction

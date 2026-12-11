@@ -10,4 +10,12 @@ export abstract class ThreadCompactionsRepository {
   abstract findLatestByThreadId(
     threadId: UUID,
   ): Promise<ThreadCompaction | null>;
+  /**
+   * Deletes the compactions whose cut is the message or a later one, so no
+   * stored summary holds the message's old content.
+   */
+  abstract deleteCoveringMessage(
+    threadId: UUID,
+    messageId: UUID,
+  ): Promise<void>;
 }

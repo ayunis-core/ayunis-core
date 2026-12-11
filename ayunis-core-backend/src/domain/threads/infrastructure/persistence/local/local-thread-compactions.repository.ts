@@ -21,6 +21,18 @@ const APPEND_COMPACTION_SQL = `
   RETURNING "id"
 `;
 
+// The edited message is matched within the thread, so a message of another
+// thread drops nothing.
+const DELETE_COVERING_SQL = `
+  DELETE FROM "thread_compactions" AS "compaction"
+  USING "messages" AS "cut", "messages" AS "edited"
+  WHERE "compaction"."thread_id" = $1
+    AND "cut"."id" = "compaction"."last_compacted_message_id"
+    AND "edited"."id" = $2
+    AND "edited"."threadId" = $1
+    AND "cut"."createdAt" >= "edited"."createdAt"
+`;
+
 @Injectable()
 export class LocalThreadCompactionsRepository extends ThreadCompactionsRepository {
   constructor(
@@ -54,5 +66,9 @@ export class LocalThreadCompactionsRepository extends ThreadCompactionsRepositor
       order: { createdAt: 'DESC' },
     });
     return record ? this.mapper.toDomain(record) : null;
+  }
+
+  async deleteCoveringMessage(threadId: UUID, messageId: UUID): Promise<void> {
+    await this.repository.query(DELETE_COVERING_SQL, [threadId, messageId]);
   }
 }

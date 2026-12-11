@@ -111,6 +111,7 @@ import type {
   DiscoverSsoDto,
   DocumentTypographyDto,
   EditRecordingSummaryDto,
+  EditUserMessageDto,
   EmbeddingModelEnabledResponseDto,
   EmbeddingModelResponseDto,
   ErrorResponseDto,
@@ -12542,7 +12543,7 @@ export function useGeneratedImagesControllerDownload<TData = Awaited<ReturnType<
 /**
  * @summary Download an image attached to a message
  */
-export const messageImagesControllerDownload = (
+export const threadMessagesControllerDownload = (
     threadId: string,
     messageId: string,
     index: number,
@@ -12559,7 +12560,7 @@ export const messageImagesControllerDownload = (
 
 
 
-export const getMessageImagesControllerDownloadQueryKey = (threadId: string,
+export const getThreadMessagesControllerDownloadQueryKey = (threadId: string,
     messageId: string,
     index: number,) => {
     return [
@@ -12568,72 +12569,72 @@ export const getMessageImagesControllerDownloadQueryKey = (threadId: string,
     }
 
 
-export const getMessageImagesControllerDownloadQueryOptions = <TData = Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError = void>(threadId: string,
+export const getThreadMessagesControllerDownloadQueryOptions = <TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(threadId: string,
     messageId: string,
-    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError, TData>>, }
+    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getMessageImagesControllerDownloadQueryKey(threadId,messageId,index);
+  const queryKey =  queryOptions?.queryKey ?? getThreadMessagesControllerDownloadQueryKey(threadId,messageId,index);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof messageImagesControllerDownload>>> = ({ signal }) => messageImagesControllerDownload(threadId,messageId,index, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadMessagesControllerDownload>>> = ({ signal }) => threadMessagesControllerDownload(threadId,messageId,index, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: threadId !== null && threadId !== undefined && messageId !== null && messageId !== undefined && index !== null && index !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: threadId !== null && threadId !== undefined && messageId !== null && messageId !== undefined && index !== null && index !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type MessageImagesControllerDownloadQueryResult = NonNullable<Awaited<ReturnType<typeof messageImagesControllerDownload>>>
-export type MessageImagesControllerDownloadQueryError = void
+export type ThreadMessagesControllerDownloadQueryResult = NonNullable<Awaited<ReturnType<typeof threadMessagesControllerDownload>>>
+export type ThreadMessagesControllerDownloadQueryError = void
 
 
-export function useMessageImagesControllerDownload<TData = Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError = void>(
+export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(
  threadId: string,
     messageId: string,
-    index: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError, TData>> & Pick<
+    index: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof messageImagesControllerDownload>>,
+          Awaited<ReturnType<typeof threadMessagesControllerDownload>>,
           TError,
-          Awaited<ReturnType<typeof messageImagesControllerDownload>>
+          Awaited<ReturnType<typeof threadMessagesControllerDownload>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMessageImagesControllerDownload<TData = Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError = void>(
+export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(
  threadId: string,
     messageId: string,
-    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError, TData>> & Pick<
+    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof messageImagesControllerDownload>>,
+          Awaited<ReturnType<typeof threadMessagesControllerDownload>>,
           TError,
-          Awaited<ReturnType<typeof messageImagesControllerDownload>>
+          Awaited<ReturnType<typeof threadMessagesControllerDownload>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMessageImagesControllerDownload<TData = Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError = void>(
+export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(
  threadId: string,
     messageId: string,
-    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError, TData>>, }
+    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Download an image attached to a message
  */
 
-export function useMessageImagesControllerDownload<TData = Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError = void>(
+export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(
  threadId: string,
     messageId: string,
-    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof messageImagesControllerDownload>>, TError, TData>>, }
+    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getMessageImagesControllerDownloadQueryOptions(threadId,messageId,index,options)
+  const queryOptions = getThreadMessagesControllerDownloadQueryOptions(threadId,messageId,index,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -37208,5 +37209,75 @@ export const useOnboardingControllerCompleteOrgSetup = <TError = void,
         TContext
       > => {
       return useMutation(getOnboardingControllerCompleteOrgSetupMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Edit the text of a prompt the user sent; the rest of the chat stays as it is
+ */
+export const threadMessagesControllerEdit = (
+    threadId: string,
+    messageId: string,
+    editUserMessageDto: EditUserMessageDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/threads/${threadId}/messages/${messageId}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: editUserMessageDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getThreadMessagesControllerEditMutationKey = () => ['threadMessagesControllerEdit'] as const;
+
+export const getThreadMessagesControllerEditMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, TError,ThreadMessagesControllerEditMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, TError,ThreadMessagesControllerEditMutationVariables, TContext> => {
+
+const mutationKey = getThreadMessagesControllerEditMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, ThreadMessagesControllerEditMutationVariables> = (props) => {
+          const {threadId,messageId,data} = props ?? {};
+
+          return  threadMessagesControllerEdit(threadId,messageId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ThreadMessagesControllerEditMutationResult = NonNullable<Awaited<ReturnType<typeof threadMessagesControllerEdit>>>
+    export type ThreadMessagesControllerEditMutationBody = EditUserMessageDto
+    export type ThreadMessagesControllerEditMutationError = void
+    export type ThreadMessagesControllerEditMutationVariables = {threadId: string;messageId: string;data: EditUserMessageDto}
+
+    /**
+ * @summary Edit the text of a prompt the user sent; the rest of the chat stays as it is
+ */
+export const useThreadMessagesControllerEdit = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, TError,ThreadMessagesControllerEditMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof threadMessagesControllerEdit>>,
+        TError,
+        ThreadMessagesControllerEditMutationVariables,
+        TContext
+      > => {
+      return useMutation(getThreadMessagesControllerEditMutationOptions(options), queryClient);
     }
 
