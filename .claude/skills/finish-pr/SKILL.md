@@ -7,6 +7,8 @@ description: "Complete the post-submit PR loop: wait for CI and Cursor Bugbot on
 
 Treat PR submission as the start of verification, not the end of the task. Keep ownership of the PR until its latest submitted revision is green and Bugbot-clean.
 
+**One push per round.** A round is: wait until CI and Bugbot have both finished on the current head of every submitted PR, triage every CI failure and Bugbot finding across the stack, fix all actionable ones locally, then resubmit once. Do not push after each individual fix or while checks of the current round are still running: every push re-runs full CI on each PR whose head changed (for an amended lower layer, every PR above it), and those jobs queue behind everyone else's in the shared runner pool.
+
 ## 1. Resolve the submitted PRs
 
 Load `git-workflow` and follow its push safety rules throughout this workflow.
@@ -98,10 +100,10 @@ For each failing or cancelled check:
 1. Read the check details, annotations, and failed GitHub Actions logs. Use `gh run view <run-id> --log-failed` for Actions failures.
 2. Classify the failure before changing code:
    - **PR-caused and actionable**: fix it in the existing PR.
-   - **Flaky or cancelled**: rerun it once, then wait for the rerun.
+   - **Flaky or cancelled**: rerun only the failed jobs once (`gh run rerun <run-id> --failed`, never a push), then wait for the rerun.
    - **Infrastructure failure or demonstrably failing on the base revision**: gather evidence and report the PR as blocked; do not broaden the PR silently.
-3. Run the relevant local validation for any code change.
-4. Amend and resubmit with the process in `git-workflow`.
+3. Reproduce the failure locally with the command CI ran (the failing test file, lint, type-check, or build), and confirm it passes locally after the fix. Never push to find out whether a fix works.
+4. Amend, but resubmit only once all findings of the round (§4 included) are fixed.
 
 After any resubmission, refresh every affected PR's remote head SHA and restart the full CI and Bugbot loop. Results from the previous SHA no longer count.
 
@@ -134,7 +136,7 @@ The implementation request that produced the PR authorizes fixes for actionable 
 - **Valid but symptom**: implement the structural fix recommended by the triage, unless that would materially expand the requested scope; if it would, stop and explain the decision needed.
 - **Invalid**: record the evidence, reply when useful, and resolve the thread if permitted.
 
-For valid findings, amend the existing PR rather than creating a separate fix PR. Resolve addressed threads when permitted. Resubmit and restart verification on the new head SHA.
+For valid findings, amend the existing PR rather than creating a separate fix PR. Resolve addressed threads when permitted. Once every CI failure and Bugbot finding of the round is fixed, resubmit once per `git-workflow` and restart verification on the new head SHA.
 
 ## 5. Completion gate
 
