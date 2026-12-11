@@ -1,7 +1,7 @@
 import {
   getRoutinesControllerFindAllQueryKey,
   useRoutinesControllerFindAll,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useRoutineFromProposal(toolCallId: string) {
   const query = useRoutinesControllerFindAll({

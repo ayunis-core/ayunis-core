@@ -16,7 +16,7 @@ import type {
   OrgUsersSortField,
   UserResponseDto,
   PaginationDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import type { TableSort } from '@/shared/lib/table-sort';
 
 interface UsersSettingsPageProps {

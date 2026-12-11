@@ -5,7 +5,7 @@ import extractErrorData from '@/shared/api/extract-error-data';
 import {
   useKnowledgeBasesControllerRemoveFailedDocuments,
   getKnowledgeBasesControllerListDocumentsQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function useRemoveFailedDocuments(knowledgeBaseId: string) {
   const { t } = useTranslation('knowledge-bases');

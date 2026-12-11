@@ -4,7 +4,7 @@ import {
   getRoutinesControllerFindOneQueryKey,
   getThreadsControllerFindAllQueryKey,
   useRoutinesControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { invalidateNotificationQueries } from '@/features/notifications';
 import { routinesRefetchInterval, type Routine } from '@/features/routines';
 

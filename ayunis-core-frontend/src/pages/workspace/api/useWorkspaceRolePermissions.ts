@@ -1,4 +1,4 @@
-import { useWorkspacesControllerGetRolePermissions } from '@ayunis/api-client/endpoints';
+import { useWorkspacesControllerGetRolePermissions } from '@/shared/api/endpoints';
 
 /**
  * What each workspace role grants. The role matrix is edited in another

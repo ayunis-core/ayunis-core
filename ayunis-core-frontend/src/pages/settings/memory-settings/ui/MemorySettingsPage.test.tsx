@@ -14,7 +14,7 @@ import MemorySettingsPage from './MemorySettingsPage';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 vi.mock('@/pages/settings/settings-layout', () => ({
   SettingsLayout: ({ children }: { children: ReactNode }) => children,
 }));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AxiosError, AxiosHeaders, type AxiosRequestConfig } from 'axios';
 import schema from '@openapi/core-api.json';
-import endpointTemplates from '@ayunis/api-client/request-endpoint-templates.json';
+import endpointTemplates from '@/shared/api/request-endpoint-templates.json';
 import { requestErrorDiagnostics } from './request-error-diagnostics';
 
 function failure(

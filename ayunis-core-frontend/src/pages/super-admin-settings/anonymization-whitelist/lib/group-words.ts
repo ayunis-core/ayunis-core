@@ -1,4 +1,4 @@
-import type { GlobalPiiWhitelistWordDto } from '@ayunis/api-client';
+import type { GlobalPiiWhitelistWordDto } from '@/shared/api';
 import type { WordsByCategory } from '@/pages/super-admin-settings/anonymization-whitelist/model/types';
 
 export function groupWordsByCategory(

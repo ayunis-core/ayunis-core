@@ -5,7 +5,7 @@ import { WORKSPACES_PER_PAGE } from '@/features/workspaces';
 import {
   workspacesControllerFindAll,
   getWorkspacesControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { loadChatStarterDefaults } from '@/widgets/chat-starter';
 
 const searchSchema = z.object({

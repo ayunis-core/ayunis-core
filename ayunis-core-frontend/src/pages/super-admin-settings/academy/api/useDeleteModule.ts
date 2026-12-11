@@ -5,7 +5,7 @@ import { showSuccess, showError } from '@/shared/lib/toast';
 import {
   useSuperAdminAcademyCourseModulesControllerDeleteCourseModule,
   getSuperAdminAcademyChaptersControllerGetChaptersQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 
 export function useDeleteModule() {

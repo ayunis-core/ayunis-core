@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   improveText: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   skillsControllerImproveText: mocks.improveText,
 }));
 

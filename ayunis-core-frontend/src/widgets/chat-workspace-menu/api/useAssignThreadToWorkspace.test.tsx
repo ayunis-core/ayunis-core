@@ -17,7 +17,7 @@ vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ invalidate: routerInvalidate }),
 }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   threadsControllerAssignWorkspace: assignWorkspace,
   getThreadsControllerFindAllQueryKey: () => ['threads'],
   getThreadsControllerFindOneQueryKey: (id: string) => ['threads', id],

@@ -4,7 +4,7 @@ import {
   getThreadsControllerFindAllQueryKey,
   getThreadsControllerFindOneQueryKey,
   threadsControllerUpdateTitle,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 interface RenameThreadParams {
   threadId: string;

@@ -5,12 +5,12 @@ import {
   getRecordingSummaryControllerSummaryQueryKey,
   getRecordingsControllerTranscriptQueryKey,
   useRecordingsControllerRenameSpeaker,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type {
   RecordingSpeakerDto,
   RecordingSummaryResponseDto,
   RecordingTranscriptResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError } from '@/shared/lib/toast';

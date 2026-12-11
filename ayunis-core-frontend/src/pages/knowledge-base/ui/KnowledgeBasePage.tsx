@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
+import type { KnowledgeBaseResponseDto } from '@/shared/api/schemas';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import { useMyPermissions } from '@/features/permissions';
@@ -24,7 +24,7 @@ import {
   knowledgeBasesControllerUpdate,
   getKnowledgeBasesControllerFindAllQueryKey,
   getKnowledgeBasesControllerFindOneQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { personalKnowledgeBaseListParams } from '@/shared/api/knowledge-base-scopes';
 import {
   OwnerBadge,

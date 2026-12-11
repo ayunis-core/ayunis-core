@@ -1,7 +1,7 @@
 import {
   getNotificationsControllerFindOneQueryKey,
   useNotificationsControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 /**
  * Follows the cached copy of the open notification, which its route loads and

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@ayunis/ui/components/alert';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import { getSourceProcessingErrorReason } from '@ayunis/chat/source-errors';
 
 /** Shown while the recording is transcribed or after its transcription failed. */

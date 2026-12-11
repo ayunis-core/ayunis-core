@@ -18,7 +18,7 @@ import { formatRelativeDate } from '@/shared/lib/format-relative-date';
 import {
   NotificationType,
   type NotificationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 interface InboxListItemProps {
   notification: NotificationResponseDto;

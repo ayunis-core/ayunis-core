@@ -1,7 +1,7 @@
 import {
   getWorkspacesControllerFindOneQueryKey,
   useWorkspacesControllerFindOne,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useWorkspace(workspaceId: string | null) {
   const id = workspaceId ?? '';

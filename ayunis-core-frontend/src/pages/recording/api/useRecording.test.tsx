@@ -6,13 +6,13 @@ import type {
   RecordingResponseDto,
   RecordingSpeakerDto,
   RecordingStatus,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { useRecording } from './useRecording';
 import { useRecordingTranscript } from './useRecordingTranscript';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 
 const RECORDING_ID = 'recording-id';
 

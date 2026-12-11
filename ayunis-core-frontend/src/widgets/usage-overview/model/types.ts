@@ -4,7 +4,7 @@ import type {
   ModelDistributionResponseDto,
   ProviderUsageChartResponseDto,
   UserUsageResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 /** Current-month credit budget summary (already derived for display). */
 export interface CreditUsageView {

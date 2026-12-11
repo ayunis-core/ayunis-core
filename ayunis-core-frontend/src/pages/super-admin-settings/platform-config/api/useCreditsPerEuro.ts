@@ -1,5 +1,5 @@
 import { AxiosError } from 'axios';
-import { useSuperAdminPlatformConfigControllerGetCreditsPerEuro } from '@ayunis/api-client';
+import { useSuperAdminPlatformConfigControllerGetCreditsPerEuro } from '@/shared/api';
 
 function isNotFoundError(error: unknown): boolean {
   return error instanceof AxiosError && error.response?.status === 404;

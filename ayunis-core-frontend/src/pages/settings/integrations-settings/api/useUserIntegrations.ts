@@ -1,5 +1,5 @@
-import { useMcpIntegrationsControllerListAvailable } from '@ayunis/api-client/endpoints';
-import type { McpIntegrationResponseDto } from '@ayunis/api-client/schemas';
+import { useMcpIntegrationsControllerListAvailable } from '@/shared/api/endpoints';
+import type { McpIntegrationResponseDto } from '@/shared/api/schemas';
 import { isUserIntegrationVisible } from '@/pages/settings/integrations-settings/lib/is-user-integration-visible';
 
 /**

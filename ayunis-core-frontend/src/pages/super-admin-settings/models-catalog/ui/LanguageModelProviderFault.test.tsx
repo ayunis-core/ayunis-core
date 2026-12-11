@@ -4,7 +4,7 @@ import {
   LanguageModelResponseDtoProvider,
   LanguageModelResponseDtoType,
   type LanguageModelResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { CreateLanguageModelDialog } from './CreateLanguageModelDialog';
 import { EditLanguageModelDialog } from './EditLanguageModelDialog';
 

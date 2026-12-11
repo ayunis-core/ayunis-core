@@ -4,7 +4,7 @@ import type {
   InviteListItemResponseDto,
   UpdateUserRoleDtoRole,
   UserResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export type InviteCreateData = CreateInviteDto;
 export type Invite = InviteListItemResponseDto;

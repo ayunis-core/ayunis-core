@@ -1,7 +1,7 @@
 import {
   useMcpIntegrationsControllerListAvailable,
   useSkillMcpIntegrationsControllerListSkillMcpIntegrations,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 /**
  * Hook to fetch both available and assigned MCP integrations for a skill

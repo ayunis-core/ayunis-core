@@ -34,8 +34,8 @@ import {
   useRetentionPoliciesControllerGet,
   useRetentionPoliciesControllerUpdate,
   getRetentionPoliciesControllerGetQueryKey,
-} from '@ayunis/api-client';
-import type { UpdateRetentionPolicyRequestDtoRetentionDays } from '@ayunis/api-client';
+} from '@/shared/api';
+import type { UpdateRetentionPolicyRequestDtoRetentionDays } from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showSuccess, showError } from '@/shared/lib/toast';
 import {

@@ -2,7 +2,7 @@ import type {
   EmbeddingModelResponseDto,
   ImageGenerationModelResponseDto,
   LanguageModelResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 /**
  * Local discriminated union over the per-type catalog model DTOs.

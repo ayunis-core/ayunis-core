@@ -1,4 +1,4 @@
-import { CreditLimitScope } from '@ayunis/api-client/schemas';
+import { CreditLimitScope } from '@/shared/api/schemas';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';

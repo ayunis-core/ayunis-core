@@ -20,7 +20,7 @@ vi.mock('@/features/onboarding-stage', () => ({
     queryFn: mocks.getOnboardingStage,
   }),
 }));
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   orgChatSettingsControllerGetChatStartDefaults: mocks.getChatStartDefaults,
   getOrgChatSettingsControllerGetChatStartDefaultsQueryKey: () => [
     'chat-start-defaults',

@@ -4,11 +4,11 @@ import {
   getSuperAdminUsersControllerGetUsersByOrgIdQueryKey,
   useInvitesControllerCreateBulk,
   useSuperAdminInvitesControllerCreateBulk,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type {
   CreateBulkInviteItemDto,
   CreateBulkInvitesResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { useRouter } from '@tanstack/react-router';

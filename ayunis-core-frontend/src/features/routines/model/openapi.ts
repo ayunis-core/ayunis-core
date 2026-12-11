@@ -3,10 +3,10 @@ export type {
   RoutineScheduleDto as RoutineSchedule,
   CreateRoutineDto,
   UpdateRoutineDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 export {
   ModelMode,
   RoutineFrequency,
   RoutineInternetAccess,
   RoutineRunStatus,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';

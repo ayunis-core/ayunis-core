@@ -9,7 +9,7 @@ import {
 import {
   AdventCalendarMediaType,
   type AdventCalendarDoorContentResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { Markdown } from '@/widgets/markdown';
 import { VimeoEmbed } from '@/shared/ui/vimeo-embed';
 import { adventDoorImageUrl } from '@/features/advent-calendar';

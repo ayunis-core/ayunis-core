@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { releaseNotesControllerMarkAllRead } from '@ayunis/api-client/endpoints';
+import { releaseNotesControllerMarkAllRead } from '@/shared/api/endpoints';
 import { invalidateReleaseNoteQueries } from '@/features/release-notes';
 import { showError } from '@/shared/lib/toast';
 

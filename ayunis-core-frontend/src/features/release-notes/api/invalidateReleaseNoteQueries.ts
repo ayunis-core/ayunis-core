@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   getReleaseNotesControllerCountUnreadQueryKey,
   getReleaseNotesControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 /** Refreshes the product updates list and the unread count. */
 export function invalidateReleaseNoteQueries(queryClient: QueryClient): void {

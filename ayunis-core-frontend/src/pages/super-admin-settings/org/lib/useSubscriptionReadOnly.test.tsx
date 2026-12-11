@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSubscriptionReadOnly } from './useSubscriptionReadOnly';
 
 const api = vi.hoisted(() => ({ useFeatureToggles: vi.fn() }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   useAppControllerFeatureToggles: api.useFeatureToggles,
 }));
 

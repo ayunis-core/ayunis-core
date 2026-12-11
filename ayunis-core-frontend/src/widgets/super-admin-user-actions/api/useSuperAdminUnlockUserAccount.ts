@@ -6,7 +6,7 @@ import {
   getSuperAdminUserListControllerGetAllUsersQueryKey,
   getSuperAdminUsersControllerGetUsersByOrgIdQueryKey,
   useSuperAdminUsersControllerUnlockUser,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { showError, showSuccess } from '@/shared/lib/toast';
 
 export function useSuperAdminUnlockUserAccount(orgId: string) {

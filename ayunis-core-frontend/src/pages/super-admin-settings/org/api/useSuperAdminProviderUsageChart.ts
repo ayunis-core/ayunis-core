@@ -1,7 +1,7 @@
 import {
   useSuperAdminUsageDataControllerGetProviderUsageChart,
   type SuperAdminUsageDataControllerGetProviderUsageChartParams,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useSuperAdminProviderUsageChart(
   orgId: string,

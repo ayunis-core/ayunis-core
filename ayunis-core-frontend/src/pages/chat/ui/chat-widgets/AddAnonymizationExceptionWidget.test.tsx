@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
-import type { PiiWhitelistEntryDto } from '@ayunis/api-client';
+import type { PiiWhitelistEntryDto } from '@/shared/api';
 import { PiiMaskProvider } from '@/widgets/markdown';
 import AddAnonymizationExceptionWidget from './AddAnonymizationExceptionWidget';
 
@@ -17,7 +17,7 @@ const { request, showSuccess } = vi.hoisted(() => ({
   showSuccess: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

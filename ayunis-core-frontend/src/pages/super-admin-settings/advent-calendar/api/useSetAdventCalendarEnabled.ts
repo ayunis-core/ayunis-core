@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useSuperAdminAdventCalendarControllerSetEnabled } from '@ayunis/api-client';
+import { useSuperAdminAdventCalendarControllerSetEnabled } from '@/shared/api';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { storeEnabled } from './adventCalendarQueryCache';
 

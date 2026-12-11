@@ -6,7 +6,7 @@ import {
   OrgsSortField,
   getSuperAdminOrgsControllerGetAllOrgsQueryKey,
   superAdminOrgsControllerGetAllOrgs,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { sortFieldSchema, sortOrderSchema } from '@/shared/lib/table-sort';
 import { searchParamString } from '@/shared/lib/search-params';
 

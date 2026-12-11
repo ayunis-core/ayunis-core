@@ -10,7 +10,7 @@ const { changeSkillOwner, changeKnowledgeBaseOwner } = vi.hoisted(() => ({
   changeKnowledgeBaseOwner: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client/endpoints', async (importOriginal) => ({
+vi.mock('@/shared/api/endpoints', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   skillsControllerChangeOwner: changeSkillOwner,
   knowledgeBaseOwnerControllerChangeOwner: changeKnowledgeBaseOwner,

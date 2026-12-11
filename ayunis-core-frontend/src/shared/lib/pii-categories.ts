@@ -1,4 +1,4 @@
-import { PiiCategory } from '@ayunis/api-client';
+import { PiiCategory } from '@/shared/api';
 
 /**
  * Fixed display order of all PII categories, shared by the org admin and

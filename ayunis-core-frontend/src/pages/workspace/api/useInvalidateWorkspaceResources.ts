@@ -4,7 +4,7 @@ import {
   getKnowledgeBasesControllerFindAllQueryKey,
   getWorkspaceContextControllerFindContextQueryKey,
   getSkillsControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { workspaceKnowledgeBaseListParams } from '@/shared/api/knowledge-base-scopes';
 import { workspaceSkillListParams } from '@/shared/api/skill-scopes';
 

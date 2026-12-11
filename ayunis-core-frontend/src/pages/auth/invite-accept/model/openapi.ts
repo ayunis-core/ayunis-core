@@ -1,3 +1,3 @@
-import type { InviteDetailResponseDto } from '@ayunis/api-client/schemas';
+import type { InviteDetailResponseDto } from '@/shared/api/schemas';
 
 export type Invite = InviteDetailResponseDto;

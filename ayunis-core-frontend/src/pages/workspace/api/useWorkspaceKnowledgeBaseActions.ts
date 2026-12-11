@@ -6,7 +6,7 @@ import {
   knowledgeBasesControllerDelete,
   knowledgeBasesControllerSetActivation,
   knowledgeBasesControllerUpdate,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError } from '@/shared/lib/toast';

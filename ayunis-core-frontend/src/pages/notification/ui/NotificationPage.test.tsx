@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChatStartOrigin } from '@ayunis/chat/surface';
-import type { NotificationResponseDto } from '@ayunis/api-client/schemas';
+import type { NotificationResponseDto } from '@/shared/api/schemas';
 import NotificationPage from './NotificationPage';
 
 const mocks = vi.hoisted(() => ({ canManageRoutines: true }));

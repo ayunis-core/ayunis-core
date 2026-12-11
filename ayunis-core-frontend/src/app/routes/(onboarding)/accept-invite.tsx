@@ -5,7 +5,7 @@ import {
   getInvitesControllerGetInviteByTokenQueryKey,
   invitesControllerGetInviteByToken,
   appControllerIsCloud,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { z } from 'zod';
 import { searchParamString } from '@/shared/lib/search-params';
 

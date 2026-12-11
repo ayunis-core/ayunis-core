@@ -11,7 +11,7 @@ const { updateArtifact, client } = vi.hoisted(() => ({
 
 vi.mock('@/shared/lib/openpanel', () => ({ openPanel: client }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   artifactsControllerUpdate: updateArtifact,
   getArtifactsControllerFindOneQueryKey: (artifactId: string) => [
     'artifact',

@@ -6,7 +6,7 @@ import {
   getTeamsControllerGetTeamQueryKey,
   teamMembersControllerListTeamMembers,
   getTeamMembersControllerListTeamMembersQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 const TEAM_MEMBERS_PER_PAGE = 50;
 

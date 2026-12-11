@@ -2,7 +2,7 @@ import {
   SyncedLocationProvider,
   SyncedLocationState,
   type SyncedLocationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export type SyncedLocationStatus =
   | { kind: 'no_longer_accessible' }

@@ -8,7 +8,7 @@ import {
 } from './useOnboardingStage';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 
 afterEach(() => {
   cleanup();

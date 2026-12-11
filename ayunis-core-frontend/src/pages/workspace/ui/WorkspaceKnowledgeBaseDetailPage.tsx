@@ -22,7 +22,7 @@ import type {
   KnowledgeBaseDocumentListResponseDto,
   KnowledgeBaseResponseDto,
   WorkspaceResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export function WorkspaceKnowledgeBaseDetailPage({
   workspace,

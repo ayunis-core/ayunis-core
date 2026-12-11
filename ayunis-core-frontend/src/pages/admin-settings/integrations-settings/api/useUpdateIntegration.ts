@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   useMcpIntegrationsControllerUpdate,
   getMcpIntegrationsControllerListQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type {
   McpIntegration,
   UpdateIntegrationFormData,

@@ -1,5 +1,5 @@
-import { useSuperAdminCrawlDomainsControllerList } from '@ayunis/api-client';
-import type { CrawlDomainGrantResponseDto } from '@ayunis/api-client';
+import { useSuperAdminCrawlDomainsControllerList } from '@/shared/api';
+import type { CrawlDomainGrantResponseDto } from '@/shared/api';
 
 export function useSuperAdminCrawlDomains(orgId: string) {
   const { data, isLoading, isError } =

@@ -28,7 +28,7 @@ import {
   SelectValue,
 } from '@ayunis/ui/components/select';
 import { Switch } from '@ayunis/ui/components/switch';
-import type { CreateSkillTemplateDtoDistributionMode } from '@ayunis/api-client';
+import type { CreateSkillTemplateDtoDistributionMode } from '@/shared/api';
 
 export interface SkillTemplateFormData {
   name: string;

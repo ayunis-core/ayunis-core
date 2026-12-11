@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { getActiveRunsControllerFindActiveQueryKey } from '@ayunis/api-client/endpoints';
+import { getActiveRunsControllerFindActiveQueryKey } from '@/shared/api/endpoints';
 import { setWaitingMessagePrincipal } from '@/shared/lib/waiting-message-storage';
 import { threadRunLifecycle } from './thread-run-lifecycle';
 

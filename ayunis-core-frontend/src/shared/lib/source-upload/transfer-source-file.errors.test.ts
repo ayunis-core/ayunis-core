@@ -1,11 +1,11 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import type { TFunction } from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { transferSourceFile } from '@ayunis/api-client/source-upload';
+import { transferSourceFile } from '@/shared/api/source-upload';
 import handleSourceUploadError from '@/shared/lib/handle-source-upload-error';
 
 const mocks = vi.hoisted(() => ({ sign: vi.fn(), showError: vi.fn() }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   sourceUploadsControllerSign: mocks.sign,
 }));
 vi.mock('@/shared/lib/toast', () => ({ showError: mocks.showError }));

@@ -1,5 +1,5 @@
-import { useKnowledgeBasesControllerFindAll } from '@ayunis/api-client/endpoints';
-import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
+import { useKnowledgeBasesControllerFindAll } from '@/shared/api/endpoints';
+import type { KnowledgeBaseResponseDto } from '@/shared/api/schemas';
 import { personalKnowledgeBaseListParams } from '@/shared/api/knowledge-base-scopes';
 
 interface UseKnowledgeBasesOptions {

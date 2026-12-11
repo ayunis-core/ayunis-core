@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@ayunis/ui/components/badge';
-import { CertificateValidityStatus } from '@ayunis/api-client/schemas';
+import { CertificateValidityStatus } from '@/shared/api/schemas';
 import { CERTIFICATE_STATUS_LABEL_KEYS } from '@/pages/admin-settings/academy-settings/model/statuses';
 
 type BadgeVariant = 'secondary' | 'destructive' | 'outline';

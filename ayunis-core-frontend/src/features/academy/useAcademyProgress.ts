@@ -1,4 +1,4 @@
-import { useAcademyProgressControllerGetProgress } from '@ayunis/api-client';
+import { useAcademyProgressControllerGetProgress } from '@/shared/api';
 
 /**
  * Per-chapter confirmation state plus the whole-academy completion date for the

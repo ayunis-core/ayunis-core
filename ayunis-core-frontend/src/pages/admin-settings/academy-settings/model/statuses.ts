@@ -1,7 +1,7 @@
 import {
   AcademyAccessMode,
   CertificateValidityStatus,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export interface CertificateStatusOption {
   value: CertificateValidityStatus;

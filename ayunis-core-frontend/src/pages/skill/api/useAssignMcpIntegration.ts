@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import {
   useSkillMcpIntegrationsControllerAssignMcpIntegration,
   getSkillMcpIntegrationsControllerListSkillMcpIntegrationsQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { McpIntegrationResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { McpIntegrationResponseDto } from '@/shared/api/schemas';
 import { showSuccess, showError } from '@/shared/lib/toast';
 import extractErrorData from '@/shared/api/extract-error-data';
 

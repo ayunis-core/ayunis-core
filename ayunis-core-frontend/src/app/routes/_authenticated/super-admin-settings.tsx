@@ -1,5 +1,5 @@
 import { createFileRoute, redirect, Outlet } from '@tanstack/react-router';
-import { MeResponseDtoSystemRole } from '@ayunis/api-client/schemas';
+import { MeResponseDtoSystemRole } from '@/shared/api/schemas';
 
 function SuperAdminSettingsLayout() {
   return <Outlet />;

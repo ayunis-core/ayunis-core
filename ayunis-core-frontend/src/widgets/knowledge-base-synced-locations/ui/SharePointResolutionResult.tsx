@@ -9,7 +9,7 @@ import {
   SharePointResolutionOutcome,
   type SharePointGrantResponseDto,
   type SharePointLocationResolutionResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { CopyButton } from '@/shared/ui/copy-button';
 
 export function SharePointResolutionResult({

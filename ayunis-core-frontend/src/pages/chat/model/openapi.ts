@@ -6,7 +6,7 @@ import type {
   ToolUseMessageContentResponseDto,
   ThinkingMessageContentResponseDto,
   ImageMessageContentResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export type Thread = GetThreadResponseDto;
 export type Message = GetThreadResponseDto['messages'][number];

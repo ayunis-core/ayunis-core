@@ -1,7 +1,7 @@
 import {
   useSuperAdminSubscriptionsControllerUpdateBillingInfo,
   type UpdateBillingInfoDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { invalidateOrgSubscriptionQueries } from './invalidateOrgSubscriptionQueries';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';

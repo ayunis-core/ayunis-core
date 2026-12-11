@@ -5,7 +5,7 @@ import {
   type ChatThreadState,
   type ConversationProps,
 } from '@ayunis/chat/surface';
-import { useThreadsControllerFindOne } from '@ayunis/api-client/endpoints';
+import { useThreadsControllerFindOne } from '@/shared/api/endpoints';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { threadRunEndpoints } from '@/features/chat-surface';

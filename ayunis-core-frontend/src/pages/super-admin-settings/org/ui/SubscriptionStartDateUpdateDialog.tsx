@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { SubscriptionResponseDto } from '@ayunis/api-client';
+import type { SubscriptionResponseDto } from '@/shared/api';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Dialog,

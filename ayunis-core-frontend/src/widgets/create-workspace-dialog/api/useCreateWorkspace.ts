@@ -6,8 +6,8 @@ import {
   useWorkspacesControllerCreate,
   getWorkspacesControllerFindAllQueryKey,
   getFavoritesControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { WorkspaceResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { WorkspaceResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';

@@ -5,7 +5,7 @@ import {
   getRoutinesControllerFindAllQueryKey,
   getThreadsControllerFindAllQueryKey,
   useRoutinesControllerFindAll,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { routinesRefetchInterval } from '@/features/routines';
 
 /**

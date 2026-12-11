@@ -1,4 +1,4 @@
-import { useSkillsControllerFindAll } from '@ayunis/api-client/endpoints';
+import { useSkillsControllerFindAll } from '@/shared/api/endpoints';
 import { workspaceSkillListParams } from '@/shared/api/skill-scopes';
 
 interface WorkspaceSkillListOptions {

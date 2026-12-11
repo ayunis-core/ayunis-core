@@ -1,4 +1,4 @@
-import { useOparlBodiesControllerList } from '@ayunis/api-client';
+import { useOparlBodiesControllerList } from '@/shared/api';
 
 export function useOparlCatalogBodies() {
   const { data, isLoading, isError, refetch } = useOparlBodiesControllerList();

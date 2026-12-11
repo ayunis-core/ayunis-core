@@ -1,4 +1,4 @@
-import { RecordingSummaryFailure as Failure } from '@ayunis/api-client/schemas';
+import { RecordingSummaryFailure as Failure } from '@/shared/api/schemas';
 
 type RecordingSummaryFailureReason =
   | 'noModel'

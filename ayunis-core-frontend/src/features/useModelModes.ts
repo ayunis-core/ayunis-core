@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   getModelModesControllerGetModelModesQueryKey,
   modelModesControllerGetModelModes,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 /** Which model each mode currently resolves to for the signed-in user. */
 export function useModelModes() {

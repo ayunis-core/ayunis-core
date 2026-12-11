@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMcpIntegrationsControllerGetUserConfigQueryKey } from '@ayunis/api-client/endpoints';
-import type { UserConfigResponseDto } from '@ayunis/api-client/schemas';
+import { getMcpIntegrationsControllerGetUserConfigQueryKey } from '@/shared/api/endpoints';
+import type { UserConfigResponseDto } from '@/shared/api/schemas';
 import { SECRET_MASK } from '@/shared/constants/secret-mask';
 import {
   useDeleteUserConfig,
@@ -12,7 +12,7 @@ import {
 } from './useUserConfig';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

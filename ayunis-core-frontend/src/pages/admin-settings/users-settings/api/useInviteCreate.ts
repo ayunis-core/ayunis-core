@@ -4,8 +4,8 @@ import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import {
   getInvitesControllerGetInvitesQueryKey,
   useInvitesControllerCreate,
-} from '@ayunis/api-client/endpoints';
-import type { CreateInviteResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { CreateInviteResponseDto } from '@/shared/api/schemas';
 import type { InviteCreateData } from '@/pages/admin-settings/users-settings/model/openapi';
 import { useQueryClient } from '@tanstack/react-query';
 import { showError, showSuccess } from '@/shared/lib/toast';

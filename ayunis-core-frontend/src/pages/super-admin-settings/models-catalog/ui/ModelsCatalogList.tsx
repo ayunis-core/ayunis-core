@@ -12,7 +12,7 @@ import type {
   LanguageModelResponseDto,
   EmbeddingModelResponseDto,
   ImageGenerationModelResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import {
   isLanguageModel,
   isEmbeddingModel,

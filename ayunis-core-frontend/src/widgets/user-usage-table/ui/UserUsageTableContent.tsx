@@ -1,4 +1,4 @@
-import type { UserUsageDto } from '@ayunis/api-client/schemas';
+import type { UserUsageDto } from '@/shared/api/schemas';
 import { useTranslation } from 'react-i18next';
 import {
   Table,

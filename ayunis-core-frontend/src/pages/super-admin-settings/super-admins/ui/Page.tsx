@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import SuperAdminSettingsLayout from '@/pages/super-admin-settings/super-admin-settings-layout';
 import AddSuperAdminDialog from './AddSuperAdminDialog';
 import SuperAdminsTable from './SuperAdminsTable';
-import type { SuperAdminUserResponseDto } from '@ayunis/api-client';
+import type { SuperAdminUserResponseDto } from '@/shared/api';
 
 interface SuperAdminSuperAdminsPageProps {
   superAdmins: SuperAdminUserResponseDto[];

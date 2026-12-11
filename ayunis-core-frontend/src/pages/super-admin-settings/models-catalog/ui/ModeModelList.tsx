@@ -30,7 +30,7 @@ import {
   DropdownMenuTrigger,
 } from '@ayunis/ui/components/dropdown-menu';
 import { ItemGroup } from '@ayunis/ui/components/item';
-import type { LanguageModelResponseDto } from '@ayunis/api-client';
+import type { LanguageModelResponseDto } from '@/shared/api';
 import { reorderVisibleEntries } from '@/pages/super-admin-settings/models-catalog/lib/reorder-visible-entries';
 import { useModelModeEntries } from '@/pages/super-admin-settings/models-catalog/api/useModelModeEntries';
 import { ModeModelRow } from './ModeModelRow';

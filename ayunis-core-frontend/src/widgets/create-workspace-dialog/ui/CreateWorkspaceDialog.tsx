@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { WorkspaceResponseDto } from '@ayunis/api-client/schemas';
+import type { WorkspaceResponseDto } from '@/shared/api/schemas';
 import {
   DEFAULT_WORKSPACE_ICON,
   defaultWorkspaceColor,

@@ -40,7 +40,7 @@ function skill(id: string, name: string) {
   };
 }
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   skillsControllerUpdate: updateSkill,
   getSkillsControllerFindAllQueryKey: (params: unknown) => ['/skills', params],
   getSkillsControllerFindOneQueryKey: (id: string) => [`/skills/${id}`],

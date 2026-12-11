@@ -1,8 +1,8 @@
 import {
   getFavoritesControllerFindAllQueryKey,
   useFavoritesControllerFindAll,
-} from '@ayunis/api-client/endpoints';
-import type { FavoritesControllerFindAll200Item } from '@ayunis/api-client';
+} from '@/shared/api/endpoints';
+import type { FavoritesControllerFindAll200Item } from '@/shared/api';
 
 export type Favorite = FavoritesControllerFindAll200Item;
 export type FavoriteReferenceType = Favorite['referenceType'];

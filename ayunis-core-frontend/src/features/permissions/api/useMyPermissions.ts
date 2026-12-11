@@ -1,4 +1,4 @@
-import { useMyPermissionsControllerGetMine } from '@ayunis/api-client';
+import { useMyPermissionsControllerGetMine } from '@/shared/api';
 import { createAuthorization } from '@/features/permissions/lib/authorization';
 
 export type { AppPermission } from '@/features/permissions/lib/authorization';

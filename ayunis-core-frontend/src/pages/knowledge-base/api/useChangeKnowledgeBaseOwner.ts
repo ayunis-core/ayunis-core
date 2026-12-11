@@ -10,7 +10,7 @@ import {
   getKnowledgeBasesControllerFindOneQueryKey,
   knowledgeBaseOwnerControllerChangeOwner,
   knowledgeBaseOwnerControllerPreviewOwnerChange,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { personalKnowledgeBaseListParams } from '@/shared/api/knowledge-base-scopes';
 import { showError, showSuccess } from '@/shared/lib/toast';
 

@@ -6,7 +6,7 @@ import { useCreatedArtifactId } from './useCreatedArtifactId';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 
 const THREAD_ID = 'thread-id';
 const ARTIFACT = {

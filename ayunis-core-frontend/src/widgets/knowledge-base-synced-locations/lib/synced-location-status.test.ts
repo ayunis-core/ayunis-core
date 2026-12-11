@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SyncedLocationResponseDto } from '@ayunis/api-client/schemas';
+import type { SyncedLocationResponseDto } from '@/shared/api/schemas';
 import { syncedLocationStatus } from './synced-location-status';
 
 const lastSuccess = '2026-11-22T06:00:00.000Z';

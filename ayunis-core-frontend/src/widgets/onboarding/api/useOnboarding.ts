@@ -1,7 +1,7 @@
 import {
   useOnboardingControllerGetOnboarding,
   getOnboardingControllerGetOnboardingQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function useOnboarding() {
   const { data, dataUpdatedAt, isLoading, error } =

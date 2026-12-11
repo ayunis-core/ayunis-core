@@ -4,8 +4,8 @@ import {
   getNotificationsControllerCountUnreadQueryKey,
   getNotificationsControllerFindAllQueryKey,
   useNotificationsControllerFindAll,
-} from '@ayunis/api-client/endpoints';
-import type { NotificationType } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { NotificationType } from '@/shared/api/schemas';
 import { NOTIFICATIONS_PER_PAGE } from '@/pages/inbox/model/constants';
 
 /**

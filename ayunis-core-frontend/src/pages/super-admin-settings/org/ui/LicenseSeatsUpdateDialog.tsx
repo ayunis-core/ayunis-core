@@ -1,5 +1,5 @@
 import SharedLicenseSeatsUpdateDialog from '@/widgets/billing/ui/LicenseSeatsUpdateDialog';
-import type { SubscriptionResponseDto } from '@ayunis/api-client';
+import type { SubscriptionResponseDto } from '@/shared/api';
 import useSuperAdminSubscriptionSeatsUpdate from '@/pages/super-admin-settings/org/api/useSuperAdminSubscriptionSeatsUpdate';
 
 interface LicenseSeatsUpdateDialogProps {

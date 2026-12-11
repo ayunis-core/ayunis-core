@@ -1,7 +1,7 @@
 import type {
   PermittedLanguageModelResponseDto,
   CreateThreadDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export type PermittedModel = PermittedLanguageModelResponseDto;
 export type CreateThreadData = CreateThreadDto;

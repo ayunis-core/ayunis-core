@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   AcademyChapterResponseDto,
   AcademyProgressResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import ChapterConfirmationPage from './ChapterConfirmationPage';
 
 const { useAcademyProgress } = vi.hoisted(() => ({

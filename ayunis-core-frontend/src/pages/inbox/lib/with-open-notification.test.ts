@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { NotificationResponseDto } from '@ayunis/api-client/schemas';
+import type { NotificationResponseDto } from '@/shared/api/schemas';
 import { withOpenNotification } from './with-open-notification';
 
 function aNotification(

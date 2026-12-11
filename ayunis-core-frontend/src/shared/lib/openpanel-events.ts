@@ -5,7 +5,7 @@ import type {
   ModelMode,
   OnboardingStage,
   ToggleFavoriteDtoReferenceType,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import type { OpenPanel } from '@openpanel/web';
 import { openPanel } from './openpanel';
 

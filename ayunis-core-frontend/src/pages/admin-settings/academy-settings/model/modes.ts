@@ -1,4 +1,4 @@
-import { AcademyAccessMode } from '@ayunis/api-client/schemas';
+import { AcademyAccessMode } from '@/shared/api/schemas';
 
 interface AcademyAccessModeOption {
   value: AcademyAccessMode;

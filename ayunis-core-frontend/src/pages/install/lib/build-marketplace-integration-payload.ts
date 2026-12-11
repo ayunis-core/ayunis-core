@@ -1,4 +1,4 @@
-import type { InstallMarketplaceIntegrationDto } from '@ayunis/api-client/schemas';
+import type { InstallMarketplaceIntegrationDto } from '@/shared/api/schemas';
 import {
   hasOAuthConfiguration,
   type McpOAuthClientInput,

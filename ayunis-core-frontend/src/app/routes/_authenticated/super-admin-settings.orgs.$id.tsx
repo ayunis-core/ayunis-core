@@ -14,7 +14,7 @@ import {
   getSuperAdminTrialsControllerGetTrialByOrgIdQueryKey,
   InvitesSortField,
   OrgUsersSortField,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { sortFieldSchema, sortOrderSchema } from '@/shared/lib/table-sort';
 import SuperAdminSettingsOrgPage from '@/pages/super-admin-settings/org';
 import { toSubscriptionHistoryItem } from '@/pages/super-admin-settings/org/lib/subscription-history';

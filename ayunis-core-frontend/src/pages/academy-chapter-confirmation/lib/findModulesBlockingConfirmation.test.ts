@@ -3,7 +3,7 @@ import type {
   AcademyChapterResponseDto,
   AcademyProgressResponseDto,
   CourseModuleResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { findModulesBlockingConfirmation } from './findModulesBlockingConfirmation';
 
 function courseModule(id: string, position: number): CourseModuleResponseDto {

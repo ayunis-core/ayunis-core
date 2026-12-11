@@ -6,7 +6,7 @@ import type {
   AdventCalendarQuizButtonDto,
   AdventCalendarMediaType,
   SaveAdventCalendarDoorRequestDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { DOOR_QUIZ_MIN_ANSWERS } from '@/pages/super-admin-settings/advent-calendar/model/constants';
 import type {
   DoorButtonFields,

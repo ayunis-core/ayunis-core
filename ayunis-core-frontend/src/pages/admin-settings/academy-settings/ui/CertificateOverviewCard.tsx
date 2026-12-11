@@ -13,8 +13,8 @@ import type {
   CertificateValidityStatus,
   OrgCertificateStatusResponseDto,
   PaginationDto,
-} from '@ayunis/api-client/schemas';
-import { AcademyAccessMode } from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
+import { AcademyAccessMode } from '@/shared/api/schemas';
 import { useDownloadMemberCertificate } from '@/pages/admin-settings/academy-settings/api/useDownloadMemberCertificate';
 import { useExportCertificateOverview } from '@/pages/admin-settings/academy-settings/api/useExportCertificateOverview';
 import { CertificateOverviewFilters } from './CertificateOverviewFilters';

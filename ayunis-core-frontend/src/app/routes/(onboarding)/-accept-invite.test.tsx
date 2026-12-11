@@ -11,7 +11,7 @@ vi.mock('@/pages/auth/invite-accept', () => ({
   InviteErrorPage: () => null,
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   appControllerIsCloud: isCloud,
   getInvitesControllerGetInviteByTokenQueryKey: (token: string) => [
     '/api/invites',

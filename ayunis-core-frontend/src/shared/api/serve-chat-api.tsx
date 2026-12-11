@@ -2,9 +2,9 @@ import type { ReactElement, ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { getApiTransport } from '@ayunis/api-client/transport';
-import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
-import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
+import { getApiTransport } from '@/shared/api/transport';
+import { getThreadsControllerFindOneQueryKey } from '@/shared/api/endpoints';
+import type { GetThreadResponseDto } from '@/shared/api/schemas';
 
 /** What the chat composer loads for itself, answered with neutral defaults. */
 const CHAT_DEFAULTS: Record<string, unknown> = {

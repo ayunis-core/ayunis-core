@@ -1,3 +1,3 @@
-import type { SkillResponseDto } from '@ayunis/api-client/schemas';
+import type { SkillResponseDto } from '@/shared/api/schemas';
 
 export type Skill = SkillResponseDto;

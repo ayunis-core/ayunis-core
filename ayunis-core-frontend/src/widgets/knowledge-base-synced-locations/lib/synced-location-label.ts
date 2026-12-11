@@ -1,7 +1,7 @@
 import {
   SyncedLocationProvider,
   type SyncedLocationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 /**
  * A website by its host and URL; a connector location by the last segment of

@@ -1,4 +1,4 @@
-import { useTeamPermittedModelsControllerListTeamImageGenerationModels } from '@ayunis/api-client/endpoints';
+import { useTeamPermittedModelsControllerListTeamImageGenerationModels } from '@/shared/api/endpoints';
 
 export function useTeamPermittedImageGenerationModels(teamId: string) {
   const {

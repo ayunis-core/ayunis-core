@@ -1,4 +1,4 @@
-import { useSkillsControllerFindInstalledFromMarketplace } from '@ayunis/api-client';
+import { useSkillsControllerFindInstalledFromMarketplace } from '@/shared/api';
 
 export function useInstalledMarketplaceSkill(identifier: string) {
   const query = useSkillsControllerFindInstalledFromMarketplace(identifier, {

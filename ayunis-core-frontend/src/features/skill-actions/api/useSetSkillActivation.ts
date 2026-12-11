@@ -6,7 +6,7 @@ import {
   getSkillsControllerFindAllQueryKey,
   getSkillsControllerFindOneQueryKey,
   skillsControllerActivate,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { personalSkillListParams } from '@/shared/api/skill-scopes';
 import { showError, showSuccess } from '@/shared/lib/toast';
 

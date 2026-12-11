@@ -1,4 +1,4 @@
-import type * as apiEndpoints from '@ayunis/api-client/endpoints';
+import type * as apiEndpoints from '@/shared/api/endpoints';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
@@ -21,7 +21,7 @@ const {
   showError: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client/endpoints', async (importOriginal) => ({
+vi.mock('@/shared/api/endpoints', async (importOriginal) => ({
   ...(await importOriginal<typeof apiEndpoints>()),
   useLogoutControllerLogout: () => ({ mutate, isPending: false }),
 }));
