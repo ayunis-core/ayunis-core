@@ -22,6 +22,7 @@ export function createMockUsageRepository(): jest.Mocked<UsageRepository> {
   return {
     save: jest.fn().mockResolvedValue(undefined),
     saveBatch: jest.fn().mockResolvedValue(undefined),
+    anonymiseOrganization: jest.fn().mockResolvedValue(0),
     findByOrganization: jest.fn().mockResolvedValue([]),
     findByUser: jest.fn().mockResolvedValue([]),
     getProviderUsage: jest.fn().mockResolvedValue([]),

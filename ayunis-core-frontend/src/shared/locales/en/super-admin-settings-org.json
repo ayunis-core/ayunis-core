@@ -704,7 +704,7 @@
     "archiveDescription": "All data stays. Members will be signed out and cannot sign in until the organisation is restored.",
     "restoreDescription": "Members can sign in again. Previous sessions remain invalid.",
     "deleteTitle": "Permanently delete organisation?",
-    "deleteDescription": "This permanently deletes <name/>, its users and all its data and stored files. This action cannot be undone.",
+    "deleteDescription": "This permanently deletes <name/>, its users and all its data and stored files. Anonymised usage statistics are kept. This action cannot be undone.",
     "typeName": "Type <name/> to confirm",
     "cancel": "Cancel",
     "archivedSuccess": "Organisation archived",

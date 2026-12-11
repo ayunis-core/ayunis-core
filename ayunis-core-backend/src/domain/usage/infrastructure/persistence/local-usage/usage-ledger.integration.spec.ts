@@ -1,6 +1,8 @@
 import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
 import { DataSource, EntitySchema, type Repository } from 'typeorm';
+import type { TransactionHost } from '@nestjs-cls/transactional';
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import type { QueryRunner } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
@@ -311,6 +313,7 @@ describe('usage ledger migrations', () => {
         {} as Repository<ApiKeyRecord>,
         new UsageMapper(),
         new UsageQueryMapper(),
+        {} as TransactionHost<TransactionalAdapterTypeOrm>,
       );
 
       expect(await repository.getMonthlyCreditUsage(orgId, monthStart)).toBe(
