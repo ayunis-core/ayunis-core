@@ -7,7 +7,7 @@ import { EmbedTextUseCase } from './application/use-cases/embed-text/embed-text.
 import { GetAvailableProvidersUseCase } from './application/use-cases/get-available-providers/get-available-providers.use-case';
 import { AssertEmbeddingsProviderAvailableUseCase } from './application/use-cases/assert-embeddings-provider-available/assert-embeddings-provider-available.use-case';
 import { MistralEmbeddingsHandler } from './infrastructure/handler/mistral-embeddings.handler';
-import { AyunisOllamaEmbeddingsHandler } from './infrastructure/handler/ayunis-ollama-embeddings.handler';
+import { AyunisEmbeddingsHandler } from './infrastructure/handler/ayunis-embeddings.handler';
 import { OllamaEmbeddingsHandler } from './infrastructure/handler/ollama-embeddings.handler';
 import { EmbeddingsThrottleService } from './application/services/embeddings-throttle.service';
 import { MockEmbeddingsHandler } from './infrastructure/handler/mock-embeddings.handler';
@@ -20,7 +20,7 @@ import { MockEmbeddingsHandler } from './infrastructure/handler/mock-embeddings.
       useFactory: (
         openaiHandler: OpenAIEmbeddingsHandler,
         mistralHandler: MistralEmbeddingsHandler,
-        ayunisHandler: AyunisOllamaEmbeddingsHandler,
+        ayunisHandler: AyunisEmbeddingsHandler,
         ollamaHandler: OllamaEmbeddingsHandler,
         mockHandler: MockEmbeddingsHandler,
         configService: ConfigService,
@@ -36,7 +36,7 @@ import { MockEmbeddingsHandler } from './infrastructure/handler/mock-embeddings.
       inject: [
         OpenAIEmbeddingsHandler,
         MistralEmbeddingsHandler,
-        AyunisOllamaEmbeddingsHandler,
+        AyunisEmbeddingsHandler,
         OllamaEmbeddingsHandler,
         MockEmbeddingsHandler,
         ConfigService,
@@ -44,7 +44,7 @@ import { MockEmbeddingsHandler } from './infrastructure/handler/mock-embeddings.
     },
     MistralEmbeddingsHandler,
     OpenAIEmbeddingsHandler,
-    AyunisOllamaEmbeddingsHandler,
+    AyunisEmbeddingsHandler,
     OllamaEmbeddingsHandler,
     MockEmbeddingsHandler,
     EmbeddingsThrottleService,

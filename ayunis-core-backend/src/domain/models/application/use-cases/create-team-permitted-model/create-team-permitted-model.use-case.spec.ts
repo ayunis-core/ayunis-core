@@ -17,6 +17,7 @@ import { ModelsRepository } from 'src/domain/models/application/ports/models.rep
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
 import { ModelProviderInfoRegistry } from 'src/domain/models/application/registry/model-provider-info.registry';
 import { ModelConfigurationService } from 'src/domain/models/application/services/model-configuration.service';
+import { GetAvailableProvidersUseCase } from 'src/domain/rag/embeddings/application/use-cases/get-available-providers/get-available-providers.use-case';
 import { TeamPermittedModelValidator } from 'src/domain/models/application/services/team-permitted-model-validator.service';
 import { CreateTeamPermittedModelCommand } from 'src/domain/models/application/use-cases/create-team-permitted-model/create-team-permitted-model.command';
 import { CreateTeamPermittedModelUseCase } from 'src/domain/models/application/use-cases/create-team-permitted-model/create-team-permitted-model.use-case';
@@ -118,6 +119,12 @@ describe('CreateTeamPermittedModelUseCase', () => {
               .mockImplementation(
                 (provider: ModelProvider) => `models.${provider}.apiKey`,
               ),
+          },
+        },
+        {
+          provide: GetAvailableProvidersUseCase,
+          useValue: {
+            execute: jest.fn().mockReturnValue([ModelProvider.OPENAI]),
           },
         },
       ],
