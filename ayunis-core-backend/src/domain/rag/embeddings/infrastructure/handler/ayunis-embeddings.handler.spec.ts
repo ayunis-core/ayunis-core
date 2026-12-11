@@ -15,6 +15,16 @@ import { EmbeddingModel } from 'src/domain/rag/embeddings/domain/embedding-model
 import { EmbeddingsProvider } from 'src/domain/rag/embeddings/domain/embeddings-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import { EmbeddingsProcessingError } from 'src/domain/rag/embeddings/application/embeddings.errors';
+import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
+import { ChildChunkEmbedder } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/application/services/child-chunk-embedder.service';
+import { ProcessingEmbeddingBilling } from 'src/domain/sources/application/services/processing-embedding-billing.service';
+import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import type { UUID } from 'crypto';
 import { AyunisEmbeddingsHandler } from './ayunis-embeddings.handler';
 
 const TOKEN = 'inference-token';
@@ -37,6 +47,10 @@ const model = new EmbeddingModel({
   dimensions: EmbeddingDimensions.DIMENSION_1024,
   isArchived: false,
 });
+
+// Tokens the stub reports per request: distinct from any count derived from
+// the texts, so a test can tell the reported value was used.
+const reportedTokens = (texts: string[]) => 1000 + texts.length;
 
 describe('AyunisEmbeddingsHandler', () => {
   let server: Server;
@@ -75,7 +89,10 @@ describe('AyunisEmbeddingsHandler', () => {
     received = [];
     respond = ({ texts }) => ({
       status: 200,
-      body: { embeddings: texts.map((_, i) => [i, i + 0.5]) },
+      body: {
+        embeddings: texts.map((_, i) => [i, i + 0.5]),
+        usage: { input_tokens: reportedTokens(texts) },
+      },
     });
   });
 
@@ -119,7 +136,7 @@ describe('AyunisEmbeddingsHandler', () => {
     },
   );
 
-  it('pairs each vector with its text in input order and reports no usage', async () => {
+  it('pairs each vector with its text in input order and returns the input tokens /embed reports', async () => {
     const { embeddings, inputTokens } = await embed([
       'Kündigungsfrist',
       'Vertragslaufzeit',
@@ -129,6 +146,18 @@ describe('AyunisEmbeddingsHandler', () => {
       { text: 'Kündigungsfrist', vector: [0, 0.5] },
       { text: 'Vertragslaufzeit', vector: [1, 1.5] },
     ]);
+    expect(inputTokens).toBe(1002);
+  });
+
+  it('reports no input tokens instead of failing when /embed answers without usage', async () => {
+    respond = ({ texts }) => ({
+      status: 200,
+      body: { embeddings: texts.map(() => [0.1, 0.2]) },
+    });
+
+    const { embeddings, inputTokens } = await embed(['Satzung']);
+
+    expect(embeddings).toHaveLength(1);
     expect(inputTokens).toBeNull();
   });
 
@@ -199,5 +228,92 @@ describe('AyunisEmbeddingsHandler', () => {
 
     await expect(result).rejects.toMatchObject({ status: 401 });
     await expect(result).rejects.not.toBeInstanceOf(ProviderUnavailableError);
+  });
+
+  describe('billing document processing', () => {
+    const BILLING = {
+      organizationId: '00000000-0000-0000-0000-0000000000a1' as UUID,
+      attribution: Attribution.user('00000000-0000-0000-0000-0000000000b2'),
+      category: UsageCategory.DOCUMENT_PROCESSING,
+    };
+    // EUR per 1M tokens, like a language model in the catalog.
+    const pricedModel = new EmbeddingModel({
+      name: 'ayunis-embed-1',
+      provider: ModelProvider.AYUNIS,
+      displayName: 'Ayunis Embed',
+      dimensions: EmbeddingDimensions.DIMENSION_1024,
+      isArchived: false,
+      inputTokenCost: 0.1,
+      outputTokenCost: 0,
+    });
+    let recorded: CollectUsageCommand[];
+
+    beforeEach(() => {
+      recorded = [];
+    });
+
+    const meter = () =>
+      new ProcessingEmbeddingBilling(
+        new PaidCallBilling(
+          { ensureCreditsAvailable: async () => undefined } as never,
+          {
+            collectCritical: async (command: CollectUsageCommand) => {
+              recorded.push(command);
+            },
+          } as never,
+        ),
+      ).start(BILLING)!;
+    const embedPassages = (
+      texts: string[],
+      processingMeter: ReturnType<typeof meter>,
+    ) =>
+      new ChildChunkEmbedder(
+        {} as never,
+        embedText(),
+        new ConfigService({ embeddings: embeddingsConfig() }),
+      ).embed(
+        texts,
+        pricedModel,
+        BILLING.organizationId,
+        EmbeddingPriority.INGESTION,
+        processingMeter,
+      );
+    // Two /embed requests: the embedder sends at most 64 texts per request.
+    const segments = Array.from({ length: 65 }, (_, i) => `Absatz ${i + 1}`);
+
+    it('records the input tokens /embed reported for a priced Ayunis model', async () => {
+      const processingMeter = meter();
+
+      await embedPassages(segments, processingMeter);
+      await processingMeter.record();
+
+      expect(recorded).toHaveLength(1);
+      expect(recorded[0].consumption).toBeInstanceOf(TokenConsumption);
+      expect(recorded[0].consumption).toMatchObject({
+        providerModel: {
+          provider: ModelProvider.AYUNIS,
+          modelName: 'ayunis-embed-1',
+        },
+        inputTokens:
+          reportedTokens(segments.slice(0, 64)) +
+          reportedTokens(segments.slice(64)),
+        outputTokens: 0,
+      });
+      expect(recorded[0].consumption.cost()).toBeGreaterThan(0);
+    });
+
+    it('fails a priced Ayunis embedding that reports no usage instead of handing out its vectors', async () => {
+      respond = ({ texts }) => ({
+        status: 200,
+        body: { embeddings: texts.map(() => [0.1, 0.2]) },
+      });
+      const processingMeter = meter();
+
+      await expect(
+        embedPassages(segments, processingMeter),
+      ).rejects.toBeInstanceOf(EmbeddingsProcessingError);
+      await processingMeter.record();
+      expect(recorded).toHaveLength(0);
+    });
   });
 });

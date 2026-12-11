@@ -445,11 +445,28 @@
             "type": "array",
             "title": "Embeddings",
             "description": "One vector per text, in the order of `texts`."
+          },
+          "usage": {
+            "$ref": "#/components/schemas/EmbedUsage",
+            "description": "What the request processed, for billing."
           }
         },
         "type": "object",
-        "required": ["embeddings"],
+        "required": ["embeddings", "usage"],
         "title": "EmbedResponse"
+      },
+      "EmbedUsage": {
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Input Tokens",
+            "description": "Tokens the model processed for all `texts` together, as counted by the model's backend: the texts as tokenized by the model, including the prompt the model prepends for `input_type`."
+          }
+        },
+        "type": "object",
+        "required": ["input_tokens"],
+        "title": "EmbedUsage"
       },
       "ErrorResponse": {
         "properties": {
@@ -530,11 +547,28 @@
             "type": "array",
             "title": "Pages",
             "description": "One entry per page of `document`, in page order."
+          },
+          "usage": {
+            "$ref": "#/components/schemas/OcrUsage",
+            "description": "What the request processed, for billing."
+          }
+        },
+        "type": "object",
+        "required": ["pages", "usage"],
+        "title": "OcrResponse"
+      },
+      "OcrUsage": {
+        "properties": {
+          "pages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pages",
+            "description": "Pages processed: the number of entries in `pages`, blank pages included."
           }
         },
         "type": "object",
         "required": ["pages"],
-        "title": "OcrResponse"
+        "title": "OcrUsage"
       },
       "ValidationErrorItem": {
         "properties": {

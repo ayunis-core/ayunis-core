@@ -83,9 +83,19 @@ export interface EmbedRequest {
   texts: string[];
 }
 
+export interface EmbedUsage {
+  /**
+   * Tokens the model processed for all `texts` together, as counted by the model's backend: the texts as tokenized by the model, including the prompt the model prepends for `input_type`.
+   * @minimum 0
+   */
+  input_tokens: number;
+}
+
 export interface EmbedResponse {
   /** One vector per text, in the order of `texts`. */
   embeddings: number[][];
+  /** What the request processed, for billing. */
+  usage: EmbedUsage;
 }
 
 /**
@@ -121,9 +131,19 @@ export interface OcrRequest {
   document: string;
 }
 
+export interface OcrUsage {
+  /**
+   * Pages processed: the number of entries in `pages`, blank pages included.
+   * @minimum 0
+   */
+  pages: number;
+}
+
 export interface OcrResponse {
   /** One entry per page of `document`, in page order. */
   pages: OcrPage[];
+  /** What the request processed, for billing. */
+  usage: OcrUsage;
 }
 
 export interface ValidationErrorItem {

@@ -18,8 +18,20 @@ import { BilledOcrCaller } from 'src/domain/retrievers/file-retrievers/applicati
 import { RetrieveFileContentCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.command';
 import { RetrieveFileContentUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.use-case';
 import { FileRetrieverModule } from 'src/domain/retrievers/file-retrievers/file-retriever.module';
+import { FileRetrievalFailedError } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
+import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { PageConsumption } from 'src/domain/usage/domain/consumptions/page-consumption';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import type { UUID } from 'crypto';
 
 const TOKEN = 'inference-token';
+const BILLING = {
+  organizationId: '00000000-0000-0000-0000-0000000000a1' as UUID,
+  attribution: Attribution.user('00000000-0000-0000-0000-0000000000b2'),
+  category: UsageCategory.DOCUMENT_PROCESSING,
+};
 
 interface OcrCall {
   authorization: string | undefined;
@@ -72,12 +84,13 @@ function pagesAnswer({ firstPage, pageCount }: OcrCall) {
         page: index + 1,
         markdown: `# Seite ${firstPage + index}`,
       })),
+      usage: { pages: pageCount },
     },
   };
 }
 
-// Transcription and OCR billing need a database; these documents are never
-// transcribed and their OCR is not billed.
+// Transcription and usage recording need a database; these documents are
+// never transcribed, and billed OCR records into `recorded`.
 @Module({
   imports: [ContextModule],
   providers: [{ provide: TranscribeRecordingUseCase, useValue: {} }],
@@ -94,6 +107,7 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
   let module: TestingModule;
   let calls: OcrCall[];
   let respond: Respond;
+  let recorded: CollectUsageCommand[];
   const env = { ...process.env };
 
   beforeAll(async () => {
@@ -149,7 +163,24 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
       .overrideModule(PlatformConfigModule)
       .useModule(UnusedBillingModule)
       .overrideProvider(BilledOcrCaller)
-      .useValue(new BilledOcrCaller({} as never, {} as never))
+      .useValue(
+        new BilledOcrCaller(
+          {
+            execute: async () => ({
+              transcriptionEurPerMinute: null,
+              ocrEurPerPage: 0.01,
+            }),
+          } as never,
+          new PaidCallBilling(
+            { ensureCreditsAvailable: async () => undefined } as never,
+            {
+              collectCritical: async (command: CollectUsageCommand) => {
+                recorded.push(command);
+              },
+            } as never,
+          ),
+        ),
+      )
       .overrideProvider(retrievalConfig.KEY)
       .useValue(retrieval)
       .overrideProvider(ConfigService)
@@ -173,6 +204,7 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
     };
     calls = [];
     respond = pagesAnswer;
+    recorded = [];
   });
 
   const retrieve = (
@@ -275,4 +307,55 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
       });
     },
   );
+
+  describe('billed', () => {
+    const billedPages = () =>
+      recorded.map(({ consumption }) => (consumption as PageConsumption).pages);
+    const withoutUsage: Respond = (call) => {
+      const { status, body } = pagesAnswer(call);
+      return { status, body: { pages: body.pages } };
+    };
+
+    it('bills the pages /ocr reports, not the pages it returned', async () => {
+      respond = (call) => {
+        const answer = pagesAnswer(call);
+        return {
+          ...answer,
+          body: { ...answer.body, usage: { pages: call.pageCount + 2 } },
+        };
+      };
+
+      await retrieve(await scannedPdf(45), { billing: BILLING });
+
+      expect(billedPages().sort((a, b) => a - b)).toEqual([7, 22, 22]);
+      for (const { consumption } of recorded) {
+        expect(consumption).toMatchObject({
+          eurPerPage: 0.01,
+          providerModel: { provider: 'ayunis', modelName: 'ayunis-ocr' },
+        });
+      }
+    });
+
+    it('fails a billed call whose /ocr answer reports no usage instead of handing out its pages', async () => {
+      respond = withoutUsage;
+
+      await expect(
+        retrieve(await scannedPdf(3), { billing: BILLING }),
+      ).rejects.toBeInstanceOf(FileRetrievalFailedError);
+      expect(recorded).toHaveLength(0);
+    });
+
+    it('reads an unbilled document even when /ocr reports no usage', async () => {
+      respond = withoutUsage;
+
+      const result = await retrieve(await scannedPdf(3));
+
+      expect(result.pages.map((page) => page.text)).toEqual([
+        '# Seite 1',
+        '# Seite 2',
+        '# Seite 3',
+      ]);
+      expect(recorded).toHaveLength(0);
+    });
+  });
 });
