@@ -1,0 +1,74 @@
+name: Install apt packages
+description: >-
+  Install apt packages from a cached archive directory. The Azure Ubuntu
+  mirror regularly stalls (70 kB/s downloads, minutes of retries), which made
+  plain `apt-get install` of FFmpeg and Playwright's fonts take up to 9 minutes
+  per job.
+
+inputs:
+  packages:
+    description: Space-separated apt packages to install.
+    required: true
+  playwright-deps:
+    description: Also install Playwright's Chromium system dependencies (needs the e2e workspace package installed).
+    required: false
+    default: 'false'
+  cache-key:
+    description: Name of the package set; part of the cache key.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Compute apt cache key
+      id: key
+      shell: bash
+      env:
+        NAME: ${{ inputs.cache-key }}
+      run: |
+        prefix="apt-${NAME}-${ImageOS:-unknown}-"
+        echo "prefix=${prefix}" >> "$GITHUB_OUTPUT"
+        echo "key=${prefix}${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore apt archives
+      id: restore
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ runner.temp }}/apt-archives
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+
+    - name: Install packages
+      shell: bash
+      env:
+        ARCHIVES: ${{ runner.temp }}/apt-archives
+        PACKAGES: ${{ inputs.packages }}
+        PLAYWRIGHT_DEPS: ${{ inputs.playwright-deps }}
+      run: |
+        sudo mkdir -p "$ARCHIVES/partial"
+        printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' "$ARCHIVES" \
+          | sudo tee /etc/apt/apt.conf.d/99-ci-archive-cache > /dev/null
+        sudo apt-get update -q
+        read -ra packages <<< "$PACKAGES"
+        sudo apt-get install -y -q "${packages[@]}"
+        if [ "$PLAYWRIGHT_DEPS" = true ]; then
+          pnpm --filter ayunis-core-e2e exec playwright install-deps chromium
+        fi
+
+    # Saved only from main pushes and manual runs: caches written by pull
+    # request or merge-queue refs are not readable from other refs.
+    - name: Prepare apt archives for caching
+      if: steps.restore.outputs.cache-hit != 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      shell: bash
+      env:
+        ARCHIVES: ${{ runner.temp }}/apt-archives
+      run: |
+        sudo rm -rf "$ARCHIVES/partial" "$ARCHIVES/lock"
+        sudo chown -R "$(id -u):$(id -g)" "$ARCHIVES"
+
+    - name: Save apt archives
+      if: steps.restore.outputs.cache-hit != 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ runner.temp }}/apt-archives
+        key: ${{ steps.key.outputs.key }}

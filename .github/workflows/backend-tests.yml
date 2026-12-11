@@ -107,7 +107,10 @@ jobs:
         uses: ./.github/actions/setup-node-pnpm
 
       - name: Install audio processing tools
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg qpdf
+        uses: ./.github/actions/install-apt-packages
+        with:
+          packages: ffmpeg qpdf
+          cache-key: backend-tests
 
       - name: Start MinIO
         uses: ./.github/actions/start-minio
