@@ -14,6 +14,25 @@
     "hint": "Änderungen an diesem Wert betreffen nur zukünftige Nutzungseinträge. Historische Einträge behalten ihre ursprünglichen Credits-Werte.",
     "notConfigured": "Es wurde noch kein Wert konfiguriert. Bitte legen Sie einen initialen Wert fest."
   },
+  "consumptionPrices": {
+    "title": "Preise für Transkription und OCR",
+    "description": "Preise in EUR für Verarbeitung, die nicht im Modellkatalog bepreist ist.",
+    "loading": "Wird geladen…",
+    "loadError": "Die Preise konnten nicht geladen werden.",
+    "fields": {
+      "transcriptionEurPerMinute": "Transkription (EUR pro Audiominute)",
+      "ocrEurPerPage": "OCR (EUR pro Seite)"
+    },
+    "noPrice": "Kein Preis",
+    "hint": "Lassen Sie ein Feld leer, um nichts zu berechnen. Bei 0 wird die Nutzung kostenlos erfasst.",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "updateSuccess": "Preise erfolgreich aktualisiert.",
+    "updateError": "Die Preise konnten nicht aktualisiert werden.",
+    "validation": {
+      "invalid": "Geben Sie eine Zahl ab 0 ein oder lassen Sie das Feld leer."
+    }
+  },
   "fairUseLimits": {
     "title": "Fair-Use-Limits",
     "description": "Pro Stufe gleitende Zeitfenster-Kontingente für Chat-Nachrichten. Jede Stufe hat ihren eigenen Zähler, sodass Nutzer mehr Nachrichten in der günstigen Stufe senden können, ohne das Kontingent der teuren Stufe zu verbrauchen.",

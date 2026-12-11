@@ -33,7 +33,11 @@ import { SetAppAlertCommand } from 'src/iam/platform-config/application/use-case
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
 import { SetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/set-academy-minimum-module-seconds/set-academy-minimum-module-seconds.use-case';
 import { SetAcademyMinimumModuleSecondsCommand } from 'src/iam/platform-config/application/use-cases/set-academy-minimum-module-seconds/set-academy-minimum-module-seconds.command';
+import { GetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
+import { SetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/set-consumption-prices/set-consumption-prices.use-case';
+import { SetConsumptionPricesCommand } from 'src/iam/platform-config/application/use-cases/set-consumption-prices/set-consumption-prices.command';
 import { AcademyMinimumModuleSecondsDto } from './dto/academy-minimum-module-seconds.dto';
+import { ConsumptionPricesDto } from './dto/consumption-prices.dto';
 import { CreditsPerEuroResponseDto } from './dto/credits-per-euro-response.dto';
 import { SetCreditsPerEuroRequestDto } from './dto/set-credits-per-euro-request.dto';
 import { FairUseLimitsResponseDto } from './dto/fair-use-limits-response.dto';
@@ -58,7 +62,64 @@ export class SuperAdminPlatformConfigController {
     private readonly setAppAlertUseCase: SetAppAlertUseCase,
     private readonly getAcademyMinimumModuleSecondsUseCase: GetAcademyMinimumModuleSecondsUseCase,
     private readonly setAcademyMinimumModuleSecondsUseCase: SetAcademyMinimumModuleSecondsUseCase,
+    private readonly getConsumptionPricesUseCase: GetConsumptionPricesUseCase,
+    private readonly setConsumptionPricesUseCase: SetConsumptionPricesUseCase,
   ) {}
+
+  @Get('consumption-prices')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get the prices of transcription and OCR',
+    description:
+      'EUR prices of consumption outside the model catalog. A null price means the consumption is not charged. Super admin only.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully retrieved the consumption prices',
+    type: ConsumptionPricesDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'User not authenticated or not authorized as super admin',
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  async getConsumptionPrices(): Promise<ConsumptionPricesDto> {
+    return this.getConsumptionPricesUseCase.execute();
+  }
+
+  @Put('consumption-prices')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Set the prices of transcription and OCR',
+    description:
+      'Replaces both prices. null clears a price, so that consumption is no longer charged; 0 makes it free. Takes effect immediately. Super admin only.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NO_CONTENT,
+    description: 'Successfully updated the consumption prices',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description:
+      'Invalid value provided (each price must be null or a non-negative number)',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'User not authenticated or not authorized as super admin',
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  async setConsumptionPrices(@Body() dto: ConsumptionPricesDto): Promise<void> {
+    await this.setConsumptionPricesUseCase.execute(
+      new SetConsumptionPricesCommand({
+        prices: {
+          transcriptionEurPerMinute: dto.transcriptionEurPerMinute,
+          ocrEurPerPage: dto.ocrEurPerPage,
+        },
+      }),
+    );
+  }
 
   @Get('credits-per-euro')
   @HttpCode(HttpStatus.OK)
