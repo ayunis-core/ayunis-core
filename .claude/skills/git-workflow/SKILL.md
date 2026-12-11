@@ -130,8 +130,11 @@ gh stack top                           # back to where you were
 
 - `git commit --amend -m "..."` only when the message must **change**.
 - Never skip `gh stack rebase --upstack` after amending a lower layer; the branches above still contain the old commit.
+- When fixes touch several layers, amend every owning layer and rebase first, then push once. Amending a lower layer changes the head SHA of every branch above it, so each push re-runs full CI on all of those PRs, and CI runner capacity is shared and limited.
 
 ### Pushing to remote
+
+**Push only a finished batch of changes.** A push is not a test loop: reproduce and fix failures locally, then push all fixes for the current round together.
 
 **Never raw `git push`.** **Always push the full stack**: `gh stack push` pushes every active branch atomically with a per-branch `--force-with-lease`. Pushing one branch after a rebase or amend leaves the branches above stale on the remote.
 
