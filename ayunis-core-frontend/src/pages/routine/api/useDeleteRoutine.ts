@@ -8,6 +8,7 @@ import {
   routinesControllerDelete,
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError, showSuccess } from '@/shared/lib/toast';
 
 export function useDeleteRoutine() {
@@ -27,6 +28,7 @@ export function useDeleteRoutine() {
       void queryClient.invalidateQueries({
         queryKey: getFavoritesControllerFindAllQueryKey(),
       });
+      trackOpenPanelEvent('routine_deleted');
       showSuccess(t('toast.deleteSuccess'));
       await navigate({ to: '/routines' });
       // Only once the page stopped polling it, so going back cannot show the

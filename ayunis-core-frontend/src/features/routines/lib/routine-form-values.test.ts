@@ -9,6 +9,7 @@ import {
   formFieldsToCreateDto,
   formFieldsToUpdateDto,
   routineToFormFields,
+  sentModelChoice,
 } from './routine-form-values';
 
 describe('routine form values', () => {
@@ -43,6 +44,17 @@ describe('routine form values', () => {
       const dto = formFieldsToCreateDto({ ...fields, modelId: 'max' });
       expect(dto.mode).toBe('max');
       expect(dto).not.toHaveProperty('modelId');
+    });
+  });
+
+  describe('sentModelChoice', () => {
+    it('tells a kept default model apart from a picked model, without its ID', () => {
+      const choiceFor = (value: string) =>
+        sentModelChoice(formFieldsToCreateDto({ ...fields, modelId: value }));
+
+      expect(choiceFor(DEFAULT_MODEL_OPTION)).toBe('default');
+      expect(choiceFor(modelId)).toBe('model');
+      expect(choiceFor('auto')).toBe('auto');
     });
   });
 

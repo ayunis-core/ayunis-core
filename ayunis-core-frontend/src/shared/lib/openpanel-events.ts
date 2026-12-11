@@ -5,6 +5,8 @@ import type {
   ModelMode,
   OnboardingStage,
   RecordingSummaryExportFormat,
+  RoutineFrequency,
+  RoutineInternetAccess,
   ToggleFavoriteDtoReferenceType,
 } from '@ayunis/api-client/schemas';
 import type { OpenPanel } from '@openpanel/web';
@@ -115,6 +117,17 @@ type OpenPanelEvents = {
   /** `null` for custom integrations, whose name must never be sent. */
   integration_connected: { marketplace_slug: string | null };
   routine_installed: { marketplace_slug: string };
+  /** `default`: the user's default model was kept. */
+  routine_created: {
+    frequency: RoutineFrequency;
+    internet_access: RoutineInternetAccess;
+    mode: ModelMode | 'model' | 'default';
+  };
+  routine_enabled_changed: { enabled: boolean };
+  routine_run_manually: undefined;
+  routine_deleted: undefined;
+  /** A thread a routine run created was opened on the chat page. */
+  routine_result_opened: undefined;
   /** `named`: the user typed a name instead of leaving it to the AI. */
   recording_created: {
     has_audio: boolean;
