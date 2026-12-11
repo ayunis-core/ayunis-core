@@ -3,6 +3,38 @@
   "markdown": {
     "imagePlaceholder": "Bild"
   },
+  "feedback": {
+    "title": "Feedback senden",
+    "description": "Wählen Sie einen oder mehrere Bereiche aus und beschreiben Sie danach Ihr Feedback.",
+    "message": "Ihr Feedback",
+    "areas": "Bereiche",
+    "noAreaFound": "Kein Bereich gefunden",
+    "area": {
+      "general": "Allgemein",
+      "chat": "Chat",
+      "workspaces": "Arbeitsbereiche",
+      "skills": "Fähigkeiten",
+      "knowledge": "Wissen",
+      "meetings": "Besprechungen",
+      "marketplace": "Marketplace",
+      "settings": "Einstellungen"
+    },
+    "cancel": "Abbrechen",
+    "sending": "Wird gesendet…",
+    "success": "Danke für Ihr Feedback!",
+    "deliveryError": "Feedback konnte nicht zugestellt werden. Bitte versuchen Sie es erneut.",
+    "rateLimitError": "Sie haben zu oft Feedback gesendet. Bitte versuchen Sie es später erneut.",
+    "error": "Feedback konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    "validation": {
+      "message": {
+        "matches": "Bitte geben Sie Feedback ein.",
+        "maxLength": "Maximal 5000 Zeichen sind erlaubt.",
+        "invalid": "Bitte prüfen Sie Ihr Feedback."
+      },
+      "areas": { "invalid": "Bitte prüfen Sie die gewählten Bereiche." },
+      "invalid": "Bitte prüfen Sie Ihre Eingaben."
+    }
+  },
   "sidebar": {
     "appName": "Ayunis Core",
     "appTagline": "whoop whoop",
@@ -29,6 +61,7 @@
     },
     "adminSettings": "Admin-Einstellungen",
     "superAdminSettings": "Super Admin-Einstellungen",
+    "sendFeedback": "Feedback senden",
     "signOut": "Abmelden",
     "updates": "Updates",
     "chats": "Chats",

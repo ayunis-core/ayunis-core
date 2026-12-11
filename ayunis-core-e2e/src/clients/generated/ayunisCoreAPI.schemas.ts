@@ -8255,6 +8255,26 @@ export interface CategoryUsageResponseDto {
   timeSeries: CategoryTimeSeriesRowDto[];
 }
 
+export type FeedbackArea = typeof FeedbackArea[keyof typeof FeedbackArea];
+
+
+export const FeedbackArea = {
+  general: 'general',
+  chat: 'chat',
+  workspaces: 'workspaces',
+  skills: 'skills',
+  knowledge: 'knowledge',
+  meetings: 'meetings',
+  marketplace: 'marketplace',
+  settings: 'settings',
+} as const;
+
+export interface SendFeedbackDto {
+  /** @maxLength 5000 */
+  message: string;
+  areas?: FeedbackArea[];
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

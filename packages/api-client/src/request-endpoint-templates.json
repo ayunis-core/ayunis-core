@@ -59,6 +59,7 @@
   "/favorites/reorder",
   "/favorites/toggle",
   "/feature-toggles",
+  "/feedback",
   "/health",
   "/invites",
   "/invites/accept",

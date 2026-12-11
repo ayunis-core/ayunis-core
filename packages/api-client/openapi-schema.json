@@ -17400,6 +17400,29 @@
         "summary": "Get credits by usage category for an organization",
         "tags": ["Super Admin Usage"]
       }
+    },
+    "/feedback": {
+      "post": {
+        "operationId": "FeedbackController_send",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendFeedbackDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Send feedback from the current user",
+        "tags": ["feedback"]
+      }
     }
   },
   "info": {
@@ -31007,6 +31030,35 @@
       "UsageCategory": {
         "type": "string",
         "enum": ["chat", "recordings", "document_processing", "api"]
+      },
+      "FeedbackArea": {
+        "type": "string",
+        "enum": [
+          "general",
+          "chat",
+          "workspaces",
+          "skills",
+          "knowledge",
+          "meetings",
+          "marketplace",
+          "settings"
+        ]
+      },
+      "SendFeedbackDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackArea"
+            }
+          }
+        },
+        "required": ["message"]
       }
     }
   }

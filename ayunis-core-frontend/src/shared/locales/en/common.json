@@ -3,6 +3,38 @@
   "markdown": {
     "imagePlaceholder": "Image"
   },
+  "feedback": {
+    "title": "Send feedback",
+    "description": "Select one or more areas, then describe your feedback.",
+    "message": "Your feedback",
+    "areas": "Areas",
+    "noAreaFound": "No area found",
+    "area": {
+      "general": "General",
+      "chat": "Chat",
+      "workspaces": "Workspaces",
+      "skills": "Skills",
+      "knowledge": "Knowledge",
+      "meetings": "Meetings",
+      "marketplace": "Marketplace",
+      "settings": "Settings"
+    },
+    "cancel": "Cancel",
+    "sending": "Sending…",
+    "success": "Thanks for your feedback!",
+    "deliveryError": "Feedback could not be delivered. Please try again.",
+    "rateLimitError": "You have sent feedback too often. Please try again later.",
+    "error": "Feedback could not be sent. Please try again.",
+    "validation": {
+      "message": {
+        "matches": "Please enter your feedback.",
+        "maxLength": "Maximum 5000 characters allowed.",
+        "invalid": "Please check your feedback."
+      },
+      "areas": { "invalid": "Please check the selected areas." },
+      "invalid": "Please check your input."
+    }
+  },
   "sidebar": {
     "appName": "Ayunis Core",
     "appTagline": "whoop whoop",
@@ -29,6 +61,7 @@
     },
     "adminSettings": "Admin Settings",
     "superAdminSettings": "Super Admin Settings",
+    "sendFeedback": "Send feedback",
     "signOut": "Sign out",
     "updates": "Updates",
     "chats": "Chats",

@@ -253,6 +253,7 @@ import type {
   SaveAdventCalendarDoorRequestDto,
   SaveMicrosoft365ConnectorDto,
   SavedMicrosoft365ConnectorResponseDto,
+  SendFeedbackDto,
   SessionHandoffRequestDto,
   SessionTokensResponseDto,
   SetAppAlertRequestDto,
@@ -37548,4 +37549,72 @@ export function useSuperAdminUsageControllerGetCategoryUsage<TData = Awaited<Ret
 
 
 
+
+/**
+ * @summary Send feedback from the current user
+ */
+export const feedbackControllerSend = (
+    sendFeedbackDto: SendFeedbackDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/feedback`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: sendFeedbackDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getFeedbackControllerSendMutationKey = () => ['feedbackControllerSend'] as const;
+
+export const getFeedbackControllerSendMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof feedbackControllerSend>>, TError,FeedbackControllerSendMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof feedbackControllerSend>>, TError,FeedbackControllerSendMutationVariables, TContext> => {
+
+const mutationKey = getFeedbackControllerSendMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof feedbackControllerSend>>, FeedbackControllerSendMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  feedbackControllerSend(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FeedbackControllerSendMutationResult = NonNullable<Awaited<ReturnType<typeof feedbackControllerSend>>>
+    export type FeedbackControllerSendMutationBody = SendFeedbackDto
+    export type FeedbackControllerSendMutationError = unknown
+    export type FeedbackControllerSendMutationVariables = {data: SendFeedbackDto}
+
+    /**
+ * @summary Send feedback from the current user
+ */
+export const useFeedbackControllerSend = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof feedbackControllerSend>>, TError,FeedbackControllerSendMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof feedbackControllerSend>>,
+        TError,
+        FeedbackControllerSendMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFeedbackControllerSendMutationOptions(options), queryClient);
+    }
 

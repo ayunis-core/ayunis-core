@@ -49,6 +49,11 @@ export class MailcatcherClient {
     return res.text();
   }
 
+  async text(id: number): Promise<string> {
+    const res = await this.api.get(`${this.baseURL}/messages/${id}.plain`);
+    return res.text();
+  }
+
   async extractLinkToken(
     recipient: string,
     linkPath: string,

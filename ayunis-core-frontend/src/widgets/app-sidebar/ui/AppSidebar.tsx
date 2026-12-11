@@ -1,9 +1,11 @@
 import React from 'react';
+import { useState } from 'react';
 import {
   User2,
   ChevronUp,
   Settings2,
   LogOut,
+  MessageSquare,
   Plus,
   Brain,
   Sparkles,
@@ -28,6 +30,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@ayunis/ui/components/dropdown-menu';
 import { ChatsSidebarGroup } from './ChatsSidebarGroup';
@@ -58,6 +61,7 @@ import {
 } from '@/features/academy';
 import { OnboardingCard } from './OnboardingCard';
 import { useMobileSidebarNavigationHandler } from '@/widgets/app-sidebar/hooks/useMobileSidebarNavigationHandler';
+import { FeedbackDialog } from './FeedbackDialog';
 
 const NAVIGATION_TEST_IDS: Partial<Record<string, string>> = {
   '/chat': 'sidebar-navigation-new-chat',
@@ -67,6 +71,7 @@ const NAVIGATION_TEST_IDS: Partial<Record<string, string>> = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { resolvedTheme } = useTheme();
   const { user } = useMe();
   const authorization = useAuthorization();
@@ -286,6 +291,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem
+                  onSelect={() => setFeedbackOpen(true)}
+                  data-testid="feedback-open"
+                >
+                  <MessageSquare />
+                  {t('sidebar.sendFeedback')}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout}>
                   <LogOut />
                   {t('sidebar.signOut')}
@@ -295,6 +308,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </Sidebar>
   );
 }

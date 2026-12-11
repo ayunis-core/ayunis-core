@@ -23,6 +23,7 @@ import { RunsModule } from 'src/domain/runs/runs.module';
 import { RoutinesModule } from 'src/domain/routines/routines.module';
 import { RecordingsModule } from 'src/domain/recordings/recordings.module';
 import { NotificationsModule } from 'src/domain/notifications/notifications.module';
+import { FeedbackModule } from 'src/domain/feedback/feedback.module';
 import { ReleaseNotesModule } from 'src/domain/release-notes/release-notes.module';
 import { AdventCalendarModule } from 'src/domain/advent-calendar/advent-calendar.module';
 import { SplitterModule } from 'src/domain/rag/splitters/splitter.module';
@@ -91,6 +92,7 @@ import { featuresConfig } from 'src/config/features.config';
     RoutinesModule,
     RecordingsModule,
     NotificationsModule,
+    FeedbackModule,
     ReleaseNotesModule,
     SplitterModule,
     EmbeddingsModule,
