@@ -9,7 +9,7 @@ import {
 // The transfer itself is the shared direct-upload library's, tested there;
 // here only the pane's wiring around it is under test.
 const uploadSourceFile = vi.hoisted(() => vi.fn());
-vi.mock('@ayunis/api-client/source-upload', () => ({ uploadSourceFile }));
+vi.mock('@embedded-api/source-upload', () => ({ uploadSourceFile }));
 
 const pdf = {
   name: 'Antrag.pdf',

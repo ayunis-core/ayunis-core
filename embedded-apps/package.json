@@ -1,0 +1,23 @@
+{
+  "name": "@ayunis/embedded-apps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "openapi:generate": "orval --config orval.config.ts",
+    "openapi:fetch": "node --env-file-if-exists=.env ../scripts/fetch-api-schema.ts ../openapi/embedded-api.json embedded-docs-json",
+    "openapi:update": "pnpm run openapi:fetch && pnpm run openapi:format && pnpm run openapi:generate",
+    "openapi:format": "pnpm --filter core-frontend-tanstack exec prettier --write ../openapi/embedded-api.json"
+  },
+  "dependencies": {
+    "@ayunis/api-client": "workspace:*",
+    "axios": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@uppy/core": "^6.3.1",
+    "@uppy/aws-s3": "^6.3.1",
+    "@ayunis/api-transport": "workspace:*"
+  },
+  "devDependencies": {
+    "orval": "^8.28.1",
+    "typescript": "^6.0.3"
+  }
+}

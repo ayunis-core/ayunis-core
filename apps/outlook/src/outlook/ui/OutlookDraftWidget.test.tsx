@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { ToolUseMessageContentResponseDto as ToolUseMessageContent } from '@ayunis/api-client/schemas';
+import type { ToolUseMessageContentResponseDto as ToolUseMessageContent } from '@embedded-api/schemas';
 import {
   OutlookToolBridgeContext,
   type OutlookToolBridge,

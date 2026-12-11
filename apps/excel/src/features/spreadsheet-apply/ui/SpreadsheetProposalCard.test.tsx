@@ -6,9 +6,9 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useArtifactsControllerFindOne } from "@ayunis/api-client/endpoints";
+import { useArtifactsControllerFindOne } from "@embedded-api/endpoints";
 import type { SpreadsheetGrid } from "@ayunis/spreadsheet-format";
-import type { ArtifactResponseDto } from "@ayunis/api-client/schemas";
+import type { ArtifactResponseDto } from "@embedded-api/schemas";
 import type {
   SpreadsheetApplyPipeline,
   SpreadsheetApplyTargetPresentation,
@@ -17,7 +17,7 @@ import type {
 import { SpreadsheetProposalCard } from "@/features/spreadsheet-apply/ui/SpreadsheetProposalCard";
 import { createExcelSpreadsheetProposal } from "@/features/spreadsheet-proposal/model/spreadsheet-proposal";
 
-vi.mock("@ayunis/api-client/endpoints", () => ({
+vi.mock("@embedded-api/endpoints", () => ({
   useArtifactsControllerFindOne: vi.fn(),
 }));
 

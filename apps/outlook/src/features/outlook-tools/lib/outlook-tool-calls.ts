@@ -1,4 +1,4 @@
-import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
+import type { GetThreadResponseDto } from '@embedded-api/schemas';
 import { listClientToolCalls } from '@ayunis/chat/runs';
 import {
   isOutlookTool,

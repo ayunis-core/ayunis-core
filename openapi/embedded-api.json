@@ -1,0 +1,3915 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/auth/logout": {
+      "post": {
+        "description": "Revokes the session of the refresh cookie and clears the cookies. Without a refresh cookie, a token client sends its refresh token in the body and no cookies are written.",
+        "operationId": "LogoutController_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revoke the current session and log out",
+        "tags": ["Authentication"],
+        "x-surface-scope": "session"
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "description": "Refresh expired access tokens using the refresh token stored in cookies and set new authentication cookies. Without a refresh cookie, a token client sends its refresh token in the body and receives the new tokens in the body; no cookies are written on that path.",
+        "operationId": "AuthenticationController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token refresh successful. Cookie requests get new authentication cookies, body requests the new tokens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SessionTokensResponseDto"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired refresh token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Authentication configuration error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "refreshToken": []
+          }
+        ],
+        "summary": "Refresh authentication tokens",
+        "tags": ["Authentication"],
+        "x-surface-scope": "session"
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "description": "Get the current authenticated user's email and role. If access token is expired but refresh token is valid, automatically refreshes tokens and sets new cookies.",
+        "operationId": "AuthenticationController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "User information retrieved successfully. If tokens were refreshed, new cookies are set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated - no valid tokens found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Authentication configuration error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get current user information",
+        "tags": ["Authentication"],
+        "x-surface-scope": "session"
+      }
+    },
+    "/academy-access/status": {
+      "get": {
+        "operationId": "AcademyAccessController_getStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcademyAccessStatusResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "summary": "Whether the current user may use Ayunis Core chat, and why not",
+        "tags": ["Academy Access"],
+        "x-surface-scope": "academy:read"
+      }
+    },
+    "/transcriptions": {
+      "post": {
+        "description": "Upload an audio file and receive the transcribed text. Supports webm, mp4, mp3, wav, and m4a formats.",
+        "operationId": "TranscriptionsController_transcribe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The audio file to transcribe"
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "Optional language hint (e.g., \"en\", \"de\")",
+                    "example": "en"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Audio successfully transcribed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported audio format"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Transcription failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Transcribe audio file to text",
+        "tags": ["transcriptions"],
+        "x-surface-scope": "voice"
+      }
+    },
+    "/threads/{threadId}/messages/{messageId}/images/{index}": {
+      "get": {
+        "operationId": "ThreadMessagesController_download",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "index",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image streamed successfully"
+          },
+          "404": {
+            "description": "Thread, message, or image not found"
+          }
+        },
+        "summary": "Download an image attached to a message",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/threads/{id}/sources/progress": {
+      "get": {
+        "operationId": "ThreadSourcesController_getProcessingProgress",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceProcessingProgressDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get actual processing stages and counts for the thread attachments",
+        "tags": ["threads"],
+        "x-surface-scope": "uploads"
+      }
+    },
+    "/threads/{id}/sources": {
+      "get": {
+        "operationId": "ThreadSourcesController_getThreadSources",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns all sources for the thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/FileSourceResponseDto"
+                      },
+                      {
+                        "$ref": "#/components/schemas/UrlSourceResponseDto"
+                      },
+                      {
+                        "$ref": "#/components/schemas/CSVDataSourceResponseDto"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Thread not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get all sources for a thread",
+        "tags": ["threads"],
+        "x-surface-scope": "uploads"
+      }
+    },
+    "/threads/{id}/uploads": {
+      "post": {
+        "description": "Checks access, limits and file type, then reserves an upload the browser transfers straight to object storage via the /source-uploads endpoints. Complete it with POST /threads/{id}/uploads/{uploadId}/complete.",
+        "operationId": "ThreadSourcesController_createUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSourceUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceUploadSessionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported file type"
+          },
+          "404": {
+            "description": "Thread not found"
+          },
+          "409": {
+            "description": "The target has no source capacity left"
+          },
+          "413": {
+            "description": "File exceeds the upload limit"
+          }
+        },
+        "summary": "Create a direct file upload for a thread",
+        "tags": ["threads"],
+        "x-surface-scope": "uploads"
+      }
+    },
+    "/threads/{id}/uploads/{uploadId}/complete": {
+      "post": {
+        "description": "Verifies the stored file, creates the processing source(s) and queues them. Safe to repeat: a second call returns the same sources.",
+        "operationId": "ThreadSourcesController_completeUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "uploadId",
+            "required": true,
+            "in": "path",
+            "description": "The upload id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sources created from the upload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/FileSourceResponseDto"
+                      },
+                      {
+                        "$ref": "#/components/schemas/UrlSourceResponseDto"
+                      },
+                      {
+                        "$ref": "#/components/schemas/CSVDataSourceResponseDto"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The upload was reserved for another target"
+          },
+          "404": {
+            "description": "Thread or upload not found"
+          },
+          "409": {
+            "description": "The file was not fully transferred, or the target has no source capacity left"
+          },
+          "410": {
+            "description": "The upload expired"
+          }
+        },
+        "summary": "Complete a direct file upload and attach its sources",
+        "tags": ["threads"],
+        "x-surface-scope": "uploads"
+      }
+    },
+    "/threads/{id}/sources/{sourceId}": {
+      "delete": {
+        "operationId": "ThreadSourcesController_removeSource",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the source to remove",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The source has been successfully removed from the thread"
+          },
+          "404": {
+            "description": "Thread or source not found"
+          }
+        },
+        "summary": "Remove a source from a thread",
+        "tags": ["threads"],
+        "x-surface-scope": "uploads"
+      }
+    },
+    "/threads": {
+      "get": {
+        "operationId": "ThreadsController_findAll",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search threads by title",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "description": "Only threads filed under this workspace. Omit for all threads.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceIds",
+            "required": false,
+            "in": "query",
+            "description": "Only threads filed under one of these workspaces, as a repeated key (`workspaceIds=a&workspaceIds=b`). Omit for all threads.",
+            "schema": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "description": "Only threads of this type, e.g. `chat` to hide routine threads. Omit for all threads.",
+            "schema": {
+              "$ref": "#/components/schemas/ThreadType"
+            }
+          },
+          {
+            "name": "routineId",
+            "required": false,
+            "in": "query",
+            "description": "Only the routine threads of this routine's runs. Another user's routine yields none.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "client",
+            "required": false,
+            "in": "query",
+            "description": "Deprecated and ignored. Thread visibility is derived from the authenticated session client.",
+            "deprecated": true,
+            "schema": {
+              "$ref": "#/components/schemas/SessionClient"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of threads to return (default: 50)",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Number of threads to skip (default: 0)",
+            "schema": {
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns paginated threads for the current user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetThreadsResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get all threads for the current user",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      },
+      "post": {
+        "operationId": "ThreadsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateThreadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The thread has been successfully created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetThreadResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid model data"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Create a new thread",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/threads/{id}": {
+      "get": {
+        "operationId": "ThreadsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread to retrieve",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the thread with the specified ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetThreadResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Thread not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get a thread by ID",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      },
+      "delete": {
+        "operationId": "ThreadsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread to delete",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The thread has been successfully deleted"
+          },
+          "404": {
+            "description": "Thread not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Delete a thread",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/threads/{id}/title": {
+      "patch": {
+        "operationId": "ThreadsController_updateTitle",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread to update",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateThreadTitleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The thread title has been successfully updated"
+          },
+          "400": {
+            "description": "Invalid title data"
+          },
+          "404": {
+            "description": "Thread not found"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Update a thread title",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/threads/{id}/pii-masks/{maskId}/unmask": {
+      "post": {
+        "operationId": "ThreadsController_unmaskPiiMask",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the thread",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "maskId",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the mask dictionary entry to unmask",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The full updated PII mask dictionary of the thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PiiMaskResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Thread or mask not found"
+          }
+        },
+        "summary": "Permanently unmask one PII mask dictionary entry of a thread; the value is revealed to the model and no longer masked in this thread",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/speech": {
+      "post": {
+        "description": "Streams the text as MP3 speech while it is generated. The voice matches the detected language of the text, or the UI language when the text is too short or its language has no voice.",
+        "operationId": "SpeechController_synthesize",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SynthesizeSpeechDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MP3 audio, streamed while it is generated",
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty or too long text, or an unsupported UI language"
+          },
+          "404": {
+            "description": "Read aloud is not enabled"
+          },
+          "500": {
+            "description": "Speech generation failed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read text aloud",
+        "tags": ["speech"],
+        "x-surface-scope": "voice"
+      }
+    },
+    "/source-uploads/{id}/sign": {
+      "post": {
+        "description": "Returns a short-lived pre-signed URL for the given S3 request on the upload's server-chosen key. Call again to retry after the URL expired.",
+        "operationId": "SourceUploadsController_sign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The upload id returned when the upload was created",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignSourceUploadRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedUploadUrlResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request does not fit the upload's transfer mode"
+          },
+          "404": {
+            "description": "Upload not found"
+          },
+          "410": {
+            "description": "Upload expired or aborted"
+          }
+        },
+        "summary": "Sign one storage request of a direct upload",
+        "tags": ["source-uploads"],
+        "x-surface-scope": "uploads"
+      }
+    },
+    "/source-uploads/{id}": {
+      "delete": {
+        "description": "A no-op for uploads that were already completed.",
+        "operationId": "SourceUploadsController_abort",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The upload id returned when the upload was created",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Upload aborted"
+          },
+          "404": {
+            "description": "Upload not found"
+          }
+        },
+        "summary": "Abort an upload and discard what was transferred",
+        "tags": ["source-uploads"],
+        "x-surface-scope": "uploads"
+      }
+    },
+    "/runs/active": {
+      "get": {
+        "operationId": "ActiveRunsController_findActive",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActiveThreadRunResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the current user’s runs in progress",
+        "tags": ["runs"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/runs/threads/{threadId}/events": {
+      "get": {
+        "description": "Streams the run from its start (the latest snapshot of each message) and then live until it ends. Leaving does not stop the run. Responds 204 when the thread has no run in progress.",
+        "operationId": "ActiveRunsController_attach",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-sent events stream with discriminated response types",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RunSessionResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunMessageResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunThreadResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunMasksResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunIntegrationWarningResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunCompactionResponseDto"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "session": "#/components/schemas/RunSessionResponseDto",
+                      "message": "#/components/schemas/RunMessageResponseDto",
+                      "error": "#/components/schemas/RunErrorResponseDto",
+                      "thread": "#/components/schemas/RunThreadResponseDto",
+                      "masks": "#/components/schemas/RunMasksResponseDto",
+                      "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto",
+                      "compaction": "#/components/schemas/RunCompactionResponseDto"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Content-Type": {
+                "description": "Content type for server-sent events",
+                "schema": {
+                  "type": "string",
+                  "example": "text/event-stream"
+                }
+              },
+              "Cache-Control": {
+                "description": "Cache control header",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "Connection": {
+                "description": "Connection type",
+                "schema": {
+                  "type": "string",
+                  "example": "keep-alive"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No run in progress"
+          }
+        },
+        "summary": "Attach to the run in progress on a thread",
+        "tags": ["runs"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/runs/threads/{threadId}/cancel": {
+      "post": {
+        "description": "The run rolls back its unfinished turn. Succeeds when there is nothing to stop.",
+        "operationId": "ActiveRunsController_cancel",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Run stopped or none in progress"
+          }
+        },
+        "summary": "Stop the run in progress on a thread",
+        "tags": ["runs"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/runs/send-message": {
+      "post": {
+        "description": "Sends a user message (with optional image attachments) and returns a server-sent events stream with the AI response. Images are processed transactionally with the message.",
+        "operationId": "RunsController_sendMessage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["threadId"],
+                "properties": {
+                  "threadId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "Message text (optional if images provided)"
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "Image files to attach (max 10, max 20 MiB each, 80 MiB total)"
+                  },
+                  "imageAltTexts": {
+                    "type": "string",
+                    "description": "JSON array of alt texts matching image order"
+                  },
+                  "toolResult": {
+                    "type": "string",
+                    "description": "JSON object for tool result input"
+                  },
+                  "decisions": {
+                    "type": "string",
+                    "description": "JSON array of { toolCallId, approved, alwaysAllow } deciding every tool call awaiting confirmation; excludes all other inputs"
+                  },
+                  "skillId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Skill ID to activate for this message"
+                  },
+                  "streaming": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Server-sent events stream with discriminated response types",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RunSessionResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunMessageResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunErrorResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunThreadResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunMasksResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunIntegrationWarningResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunCompactionResponseDto"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "session": "#/components/schemas/RunSessionResponseDto",
+                      "message": "#/components/schemas/RunMessageResponseDto",
+                      "error": "#/components/schemas/RunErrorResponseDto",
+                      "thread": "#/components/schemas/RunThreadResponseDto",
+                      "masks": "#/components/schemas/RunMasksResponseDto",
+                      "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto",
+                      "compaction": "#/components/schemas/RunCompactionResponseDto"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Content-Type": {
+                "description": "Content type for server-sent events",
+                "schema": {
+                  "type": "string",
+                  "example": "text/event-stream"
+                }
+              },
+              "Cache-Control": {
+                "description": "Cache control header",
+                "schema": {
+                  "type": "string",
+                  "example": "no-cache"
+                }
+              },
+              "Connection": {
+                "description": "Connection type",
+                "schema": {
+                  "type": "string",
+                  "example": "keep-alive"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request payload"
+          },
+          "403": {
+            "description": "Subscription required"
+          },
+          "429": {
+            "description": "Image uploads busy"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Send a message with optional images and receive streaming response",
+        "tags": ["runs"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/threads/{threadId}/source-chunks/{chunkId}": {
+      "get": {
+        "operationId": "ThreadSourceCitationsController_getSourceCitation",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "chunkId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the cited chunk and source metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceCitationResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Citation not found"
+          }
+        },
+        "summary": "Get a source citation in a thread",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      }
+    },
+    "/models/default-selection": {
+      "get": {
+        "operationId": "ModelModeDefaultsController_getDefaultSelection",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultModelSelectionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What a new chat preselects: the caller's default mode or model",
+        "tags": ["models"],
+        "x-surface-scope": "models:read"
+      }
+    },
+    "/models/modes": {
+      "get": {
+        "operationId": "ModelModesController_getModelModes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModelModeResolutionResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Which model each mode currently resolves to for the current user",
+        "tags": ["models"],
+        "x-surface-scope": "models:read"
+      }
+    },
+    "/models/permitted/language-models": {
+      "get": {
+        "description": "Returns the effective set of language models for the current user, considering team overrides. If the user is in any team with model override enabled, only those teams' models are returned (union). Otherwise, org-level models are returned.",
+        "operationId": "ModelsController_getPermittedLanguageModels",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved effective language models",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PermittedLanguageModelResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get effective permitted language models for the current user",
+        "tags": ["models"],
+        "x-surface-scope": "models:read"
+      }
+    },
+    "/models/embedding/enabled": {
+      "get": {
+        "operationId": "ModelsController_isEmbeddingModelEnabled",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successfully checked embedding model status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelEnabledResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Check if an embedding model is enabled for this org",
+        "tags": ["models"],
+        "x-surface-scope": "models:read"
+      }
+    },
+    "/chat-settings/chat-start-defaults": {
+      "get": {
+        "operationId": "OrgChatSettingsController_getChatStartDefaults",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatStartDefaultsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get chat-start defaults for the authenticated organization member",
+        "tags": ["Chat Settings"],
+        "x-surface-scope": "chat-settings:read"
+      }
+    },
+    "/artifacts/{id}": {
+      "get": {
+        "operationId": "ArtifactsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the artifact",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The artifact with all versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artifact not found"
+          }
+        },
+        "summary": "Get an artifact by ID with all versions",
+        "tags": ["artifacts"],
+        "x-surface-scope": "artifacts:read"
+      }
+    },
+    "/feature-toggles": {
+      "get": {
+        "operationId": "AppController_featureToggles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Feature toggle states",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureTogglesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get the current feature toggle states",
+        "tags": ["app"],
+        "x-surface-scope": "session"
+      }
+    },
+    "/threads/{threadId}/messages/{messageId}": {
+      "patch": {
+        "operationId": "ThreadMessagesController_edit",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditUserMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The prompt was edited"
+          },
+          "400": {
+            "description": "Empty text, or the message is not a prompt the user wrote"
+          },
+          "404": {
+            "description": "Thread or message not found"
+          }
+        },
+        "summary": "Edit the text of a prompt the user sent; the rest of the chat stays as it is",
+        "tags": ["threads"],
+        "x-surface-scope": "chat"
+      }
+    }
+  },
+  "info": {
+    "title": "Ayunis Embedded API",
+    "description": "The Ayunis Core API description",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "ayunis",
+      "description": ""
+    }
+  ],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "LogoutRequestDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Refresh token of a token client. Read only when no refresh cookie is present; no cookies are written on that path."
+          }
+        }
+      },
+      "LogoutResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "brokerLogoutUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Broker logout URL for the user agent, or null for Core-only logout"
+          }
+        },
+        "required": ["success", "brokerLogoutUrl"]
+      },
+      "ErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Authentication failed"
+          }
+        },
+        "required": ["message"]
+      },
+      "SuccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Operation success status",
+            "example": true
+          }
+        },
+        "required": ["success"]
+      },
+      "SessionTokensResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Access JWT for the Authorization header"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque refresh token, rotated on every use"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Access token lifetime in seconds",
+            "example": 3600
+          }
+        },
+        "required": ["accessToken", "refreshToken", "expiresIn"]
+      },
+      "RefreshTokenRequestDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Refresh token of a token client. Read only when no refresh cookie is present; the new tokens are then returned in the body."
+          }
+        }
+      },
+      "SurfaceScope": {
+        "type": "string",
+        "enum": [
+          "academy:read",
+          "artifacts:read",
+          "chat",
+          "chat-settings:read",
+          "models:read",
+          "session",
+          "uploads",
+          "voice"
+        ],
+        "description": "Scopes granted to the current token surface. Empty for browser sessions."
+      },
+      "MeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "User id",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "orgId": {
+            "type": "string",
+            "description": "Organization id",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "email": {
+            "type": "string",
+            "description": "User email address",
+            "example": "user@example.com"
+          },
+          "role": {
+            "type": "string",
+            "description": "User role",
+            "enum": ["admin", "manager", "user"],
+            "example": "user"
+          },
+          "systemRole": {
+            "type": "string",
+            "description": "User system role",
+            "enum": ["customer", "super_admin"],
+            "example": "super_admin"
+          },
+          "name": {
+            "type": "string",
+            "description": "User name",
+            "example": "John Doe"
+          },
+          "scopes": {
+            "type": "array",
+            "description": "Scopes granted to the current token surface. Empty for browser sessions.",
+            "items": {
+              "$ref": "#/components/schemas/SurfaceScope"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "email",
+          "role",
+          "systemRole",
+          "name",
+          "scopes"
+        ]
+      },
+      "AcademyAccessMode": {
+        "type": "string",
+        "enum": ["unrestricted", "required_once", "required_annually"],
+        "description": "The certificate requirement configured for the user's org"
+      },
+      "AcademyAccessStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "description": "The certificate requirement configured for the user's org",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AcademyAccessMode"
+              }
+            ]
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether the gate applies to this user at all. False for unrestricted orgs and for orgs without the academy add-on."
+          },
+          "allowed": {
+            "type": "boolean",
+            "description": "Whether the user may currently use Ayunis Core chat"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the user last completed the academy. Null when the gate does not apply — read GET /academy/progress for the completion date in that case."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the certificate stops being valid. Only populated when the org requires annual renewal."
+          }
+        },
+        "required": ["mode", "required", "allowed", "completedAt", "expiresAt"]
+      },
+      "PaginationDto": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "Maximum number of items per page",
+            "example": 50
+          },
+          "offset": {
+            "type": "number",
+            "description": "Number of items to skip",
+            "example": 0
+          },
+          "total": {
+            "type": "number",
+            "description": "Total number of items available",
+            "example": 150
+          }
+        },
+        "required": ["limit", "offset"]
+      },
+      "TranscriptionResponseDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The transcribed text from the audio file",
+            "example": "Hello, this is a test transcription."
+          }
+        },
+        "required": ["text"]
+      },
+      "SourceProcessingStage": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "preparing",
+          "extracting",
+          "indexing",
+          "retrying",
+          "ready",
+          "failed"
+        ]
+      },
+      "SourceProcessingProgressDto": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceProcessingStage"
+              }
+            ]
+          },
+          "completed": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Completed extraction units, when reported by the worker"
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["pages", "parts"]
+          }
+        },
+        "required": ["sourceId", "stage"]
+      },
+      "SourceProcessingErrorCode": {
+        "type": "string",
+        "enum": [
+          "DOCUMENT_UNREADABLE",
+          "DOCUMENT_EMPTY",
+          "DOCUMENT_PAGE_LIMIT_EXCEEDED",
+          "DOCUMENT_IMAGE_TOO_LARGE",
+          "RECORDING_TOO_LONG",
+          "SPREADSHEET_TOO_LARGE",
+          "PROCESSING_TIMEOUT",
+          "PROCESSING_UNAVAILABLE",
+          "PROCESSING_FAILED"
+        ],
+        "description": "Why processing failed; the client localizes it"
+      },
+      "FileSourceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the source"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID this source belongs to"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the source"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of source",
+            "enum": ["text", "data"]
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Creator of the source",
+            "enum": ["user", "llm", "system"]
+          },
+          "status": {
+            "type": "string",
+            "description": "Processing status of the source",
+            "enum": ["processing", "ready", "failed", "reindexing"]
+          },
+          "processingError": {
+            "type": "string",
+            "description": "Deprecated generic failure message. Use processingErrorCode for localization.",
+            "deprecated": true
+          },
+          "processingErrorCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceProcessingErrorCode"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp"
+          },
+          "textType": {
+            "type": "string",
+            "description": "Type of text",
+            "enum": ["file", "web"]
+          },
+          "fileType": {
+            "type": "string",
+            "description": "Type of file",
+            "enum": ["pdf", "docx", "pptx", "odt", "odp", "txt", "eml", "audio"]
+          }
+        },
+        "required": [
+          "id",
+          "threadId",
+          "name",
+          "type",
+          "createdBy",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "textType",
+          "fileType"
+        ]
+      },
+      "UrlSourceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the source"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID this source belongs to"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the source"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of source",
+            "enum": ["text", "data"]
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Creator of the source",
+            "enum": ["user", "llm", "system"]
+          },
+          "status": {
+            "type": "string",
+            "description": "Processing status of the source",
+            "enum": ["processing", "ready", "failed", "reindexing"]
+          },
+          "processingError": {
+            "type": "string",
+            "description": "Deprecated generic failure message. Use processingErrorCode for localization.",
+            "deprecated": true
+          },
+          "processingErrorCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceProcessingErrorCode"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp"
+          },
+          "textType": {
+            "type": "string",
+            "description": "Type of text",
+            "enum": ["file", "web"]
+          },
+          "url": {
+            "type": "string",
+            "description": "URL of the source"
+          }
+        },
+        "required": [
+          "id",
+          "threadId",
+          "name",
+          "type",
+          "createdBy",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "textType",
+          "url"
+        ]
+      },
+      "CSVDataSourceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the source"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID this source belongs to"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the source"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of source",
+            "enum": ["text", "data"]
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Creator of the source",
+            "enum": ["user", "llm", "system"]
+          },
+          "status": {
+            "type": "string",
+            "description": "Processing status of the source",
+            "enum": ["processing", "ready", "failed", "reindexing"]
+          },
+          "processingError": {
+            "type": "string",
+            "description": "Deprecated generic failure message. Use processingErrorCode for localization.",
+            "deprecated": true
+          },
+          "processingErrorCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceProcessingErrorCode"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp"
+          },
+          "dataType": {
+            "type": "string",
+            "description": "Type of data",
+            "enum": ["csv"]
+          },
+          "data": {
+            "type": "object",
+            "description": "CSV data with headers and rows",
+            "additionalProperties": false,
+            "properties": {
+              "headers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Column headers"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": "Data rows"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "threadId",
+          "name",
+          "type",
+          "createdBy",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "dataType",
+          "data"
+        ]
+      },
+      "CreateSourceUploadDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "Original file name, including its extension",
+            "example": "Protokoll_Stadtrat_2025-03.pdf",
+            "maxLength": 255
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "MIME type reported by the browser; may be empty when unknown. The server derives the canonical type from it and the file name.",
+            "example": "application/pdf"
+          },
+          "fileSize": {
+            "type": "number",
+            "description": "Exact size of the file in bytes",
+            "example": 1048576,
+            "minimum": 1
+          }
+        },
+        "required": ["fileName", "mimeType", "fileSize"]
+      },
+      "SourceUploadSessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Upload id. Used for the transfer endpoints under /source-uploads and for completing the upload on its target.",
+            "format": "uuid"
+          },
+          "multipart": {
+            "type": "boolean",
+            "description": "True when the file must be transferred as an S3 multipart upload (part URLs signed per part); false for a single signed PUT."
+          },
+          "partSizeBytes": {
+            "type": "number",
+            "description": "Size of every part except the last, in bytes",
+            "example": 8388608
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "The transfer must be completed before this time",
+            "example": "2026-01-15T12:00:00.000Z"
+          }
+        },
+        "required": ["id", "multipart", "partSizeBytes", "expiresAt"]
+      },
+      "NotificationThreadOriginDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["notification"]
+          },
+          "notificationId": {
+            "type": "string",
+            "description": "The user's notification to chat about; its content is given to the model",
+            "format": "uuid"
+          }
+        },
+        "required": ["kind", "notificationId"]
+      },
+      "ReleaseNoteThreadOriginDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["release_note"]
+          },
+          "releaseNoteId": {
+            "type": "string",
+            "description": "The release note to chat about; its content is given to the model",
+            "format": "uuid"
+          }
+        },
+        "required": ["kind", "releaseNoteId"]
+      },
+      "OnboardingStage": {
+        "type": "string",
+        "enum": ["welcome", "profile", "first_skill"],
+        "description": "The onboarding stage the chat walks the user through"
+      },
+      "OnboardingThreadOriginDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["onboarding"]
+          },
+          "stage": {
+            "description": "The onboarding stage the chat walks the user through",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingStage"
+              }
+            ]
+          }
+        },
+        "required": ["kind", "stage"]
+      },
+      "GuideFeature": {
+        "type": "string",
+        "enum": [
+          "knowledge_bases",
+          "skills",
+          "workspaces",
+          "routines",
+          "recordings"
+        ],
+        "description": "The feature the chat explains to the user"
+      },
+      "FeatureGuideThreadOriginDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["feature_guide"]
+          },
+          "feature": {
+            "description": "The feature the chat explains to the user",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuideFeature"
+              }
+            ]
+          }
+        },
+        "required": ["kind", "feature"]
+      },
+      "RecordingThreadOriginDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["recording"]
+          },
+          "recordingId": {
+            "type": "string",
+            "description": "The recording to chat about; its summary and transcript are given to the model. A workspace recording only in a chat of its workspace.",
+            "format": "uuid"
+          }
+        },
+        "required": ["kind", "recordingId"]
+      },
+      "ModelMode": {
+        "type": "string",
+        "enum": ["auto", "max"]
+      },
+      "CreateThreadDto": {
+        "type": "object",
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "description": "The id of the model",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "format": "uuid"
+          },
+          "mode": {
+            "description": "Start the chat in a mode instead of with a specific model; mutually exclusive with modelId",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelMode"
+              }
+            ]
+          },
+          "isAnonymous": {
+            "type": "boolean",
+            "description": "Enable anonymous mode for this thread",
+            "example": false,
+            "default": false
+          },
+          "workspaceId": {
+            "type": "string",
+            "description": "File the new thread under this workspace",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "format": "uuid"
+          },
+          "origin": {
+            "description": "Why the thread exists; a plain chat when omitted. Routine threads are only created by routine runs, and an onboarding stage is not checked against the user's current one.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotificationThreadOriginDto"
+              },
+              {
+                "$ref": "#/components/schemas/ReleaseNoteThreadOriginDto"
+              },
+              {
+                "$ref": "#/components/schemas/OnboardingThreadOriginDto"
+              },
+              {
+                "$ref": "#/components/schemas/FeatureGuideThreadOriginDto"
+              },
+              {
+                "$ref": "#/components/schemas/RecordingThreadOriginDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "kind"
+            }
+          }
+        }
+      },
+      "ChatThreadOriginResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["chat"]
+          }
+        },
+        "required": ["kind"]
+      },
+      "RoutineThreadOriginResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["routine"]
+          },
+          "routineId": {
+            "type": "string",
+            "description": "The routine whose run created this thread; null once the routine is deleted",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": ["kind", "routineId"]
+      },
+      "NotificationThreadOriginResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["notification"]
+          },
+          "notificationId": {
+            "type": "string",
+            "description": "The notification this chat was started about; null once the notification is deleted",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": ["kind", "notificationId"]
+      },
+      "ReleaseNoteThreadOriginResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["release_note"]
+          },
+          "releaseNoteId": {
+            "type": "string",
+            "description": "The release note this chat was started about; null once the release note is deleted",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": ["kind", "releaseNoteId"]
+      },
+      "OnboardingThreadOriginResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["onboarding"]
+          },
+          "stage": {
+            "description": "The onboarding stage this chat walks the user through",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingStage"
+              }
+            ]
+          }
+        },
+        "required": ["kind", "stage"]
+      },
+      "FeatureGuideThreadOriginResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["feature_guide"]
+          },
+          "feature": {
+            "description": "The feature this chat explains to the user",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GuideFeature"
+              }
+            ]
+          }
+        },
+        "required": ["kind", "feature"]
+      },
+      "RecordingThreadOriginResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["recording"]
+          },
+          "recordingId": {
+            "type": "string",
+            "description": "The recording this chat was started about; null once the recording is deleted",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": ["kind", "recordingId"]
+      },
+      "UserMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the message",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID this message belongs to",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          },
+          "role": {
+            "type": "string",
+            "description": "Role of the message sender",
+            "example": "user",
+            "enum": ["user"]
+          },
+          "content": {
+            "type": "array",
+            "description": "Array of content items for user messages (text and/or images)",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TextMessageContentResponseDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ImageMessageContentResponseDto"
+                }
+              ]
+            }
+          }
+        },
+        "required": ["id", "threadId", "createdAt", "role", "content"]
+      },
+      "SystemMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the message",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID this message belongs to",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          },
+          "role": {
+            "type": "string",
+            "description": "Role of the message sender",
+            "example": "system",
+            "enum": ["system"]
+          },
+          "content": {
+            "type": "array",
+            "description": "Array of text content items for system messages",
+            "items": {
+              "$ref": "#/components/schemas/TextMessageContentResponseDto"
+            }
+          }
+        },
+        "required": ["id", "threadId", "createdAt", "role", "content"]
+      },
+      "AssistantMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the message",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID this message belongs to",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          },
+          "role": {
+            "type": "string",
+            "description": "Role of the message sender",
+            "example": "assistant",
+            "enum": ["assistant"]
+          },
+          "content": {
+            "type": "array",
+            "description": "Array of content items for assistant messages (text or tool use)",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TextMessageContentResponseDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ToolUseMessageContentResponseDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ThinkingMessageContentResponseDto"
+                }
+              ]
+            }
+          }
+        },
+        "required": ["id", "threadId", "createdAt", "role", "content"]
+      },
+      "ToolResultMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the message",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID this message belongs to",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          },
+          "role": {
+            "type": "string",
+            "description": "Role of the message sender",
+            "example": "tool",
+            "enum": ["tool"]
+          },
+          "content": {
+            "type": "array",
+            "description": "Array of tool result content items for tool messages",
+            "items": {
+              "$ref": "#/components/schemas/ToolResultMessageContentResponseDto"
+            }
+          }
+        },
+        "required": ["id", "threadId", "createdAt", "role", "content"]
+      },
+      "TextMessageContentResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of the message content",
+            "example": "text",
+            "enum": ["text", "tool_use", "tool_result", "thinking", "image"]
+          },
+          "text": {
+            "type": "string",
+            "description": "The text content of the message",
+            "example": "Hello, how can I help you today?"
+          },
+          "isSkillInstruction": {
+            "type": "boolean",
+            "description": "Whether this text content contains skill instructions",
+            "example": false
+          },
+          "isNudge": {
+            "type": "boolean",
+            "description": "Whether the system sent this text to an unattended routine run that replied with plain text, rather than the user",
+            "example": false
+          }
+        },
+        "required": ["type", "text"]
+      },
+      "ToolUseIntegrationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Integration ID",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "name": {
+            "type": "string",
+            "description": "Integration name",
+            "example": "Weather Service"
+          },
+          "logoUrl": {
+            "type": "string",
+            "description": "Integration logo URL",
+            "example": "https://marketplace.ayunis.com/logos/weather.png",
+            "nullable": true
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "ToolUseStreamDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Transient lifecycle state of a streamed tool call",
+            "enum": ["streaming", "invalid"],
+            "example": "streaming"
+          },
+          "argumentsJson": {
+            "type": "string",
+            "description": "Accumulated raw JSON arguments received from the model",
+            "example": "{\"location\":\"New York\"}"
+          }
+        },
+        "required": ["status", "argumentsJson"]
+      },
+      "ToolUseMessageContentResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of the message content",
+            "example": "text",
+            "enum": ["text", "tool_use", "tool_result", "thinking", "image"]
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the tool call",
+            "example": "call_abc123"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the tool being used",
+            "example": "get_weather"
+          },
+          "params": {
+            "type": "object",
+            "description": "Parameters passed to the tool",
+            "example": {
+              "location": "New York",
+              "unit": "celsius"
+            }
+          },
+          "integration": {
+            "description": "Integration metadata if this tool belongs to a marketplace integration",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ToolUseIntegrationDto"
+              }
+            ]
+          },
+          "stream": {
+            "description": "Presentation-only stream state; absent from finalized valid tool calls",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ToolUseStreamDto"
+              }
+            ]
+          },
+          "requiresConfirmation": {
+            "type": "boolean",
+            "description": "Whether the call was held for the user's confirmation instead of running. It awaits confirmation while no tool result answers it.",
+            "example": true
+          }
+        },
+        "required": ["type", "id", "name", "params"]
+      },
+      "ToolCallDecision": {
+        "type": "string",
+        "enum": ["confirmed", "rejected"],
+        "description": "The user's decision when this result answers a call that required confirmation"
+      },
+      "ToolResultMessageContentResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of the message content",
+            "example": "text",
+            "enum": ["text", "tool_use", "tool_result", "thinking", "image"]
+          },
+          "toolId": {
+            "type": "string",
+            "description": "Identifier of the tool call this result belongs to",
+            "example": "call_abc123"
+          },
+          "toolName": {
+            "type": "string",
+            "description": "Name of the tool that generated this result",
+            "example": "get_weather"
+          },
+          "result": {
+            "type": "string",
+            "description": "The result returned by the tool",
+            "example": "The current temperature in New York is 22°C with partly cloudy skies."
+          },
+          "decision": {
+            "description": "The user's decision when this result answers a call that required confirmation",
+            "example": "confirmed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ToolCallDecision"
+              }
+            ]
+          }
+        },
+        "required": ["type", "toolId", "toolName", "result"]
+      },
+      "ThinkingMessageContentResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of the message content",
+            "example": "text",
+            "enum": ["text", "tool_use", "tool_result", "thinking", "image"]
+          },
+          "thinking": {
+            "type": "string",
+            "description": "The thinking content of the message",
+            "example": "I am thinking about the best way to help you."
+          }
+        },
+        "required": ["type", "thinking"]
+      },
+      "ImageMessageContentResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of the message content",
+            "example": "text",
+            "enum": ["text", "tool_use", "tool_result", "thinking", "image"]
+          },
+          "index": {
+            "type": "number",
+            "description": "Zero-based index of the image within the message; download via GET /threads/:threadId/messages/:messageId/images/:index",
+            "example": 0
+          },
+          "altText": {
+            "type": "string",
+            "description": "Optional alternative text for the image",
+            "example": "Screenshot of the reported issue"
+          }
+        },
+        "required": ["type", "index"]
+      },
+      "SourceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the source"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID this source belongs to"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the source"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of source",
+            "enum": ["text", "data"]
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Creator of the source",
+            "enum": ["user", "llm", "system"]
+          },
+          "status": {
+            "type": "string",
+            "description": "Processing status of the source",
+            "enum": ["processing", "ready", "failed", "reindexing"]
+          },
+          "processingError": {
+            "type": "string",
+            "description": "Deprecated generic failure message. Use processingErrorCode for localization.",
+            "deprecated": true
+          },
+          "processingErrorCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceProcessingErrorCode"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp"
+          }
+        },
+        "required": [
+          "id",
+          "threadId",
+          "name",
+          "type",
+          "createdBy",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "KnowledgeBaseSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the knowledge base",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the knowledge base",
+            "example": "Municipal Zoning Guidelines"
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "PiiCategory": {
+        "type": "string",
+        "enum": [
+          "person_name",
+          "organization",
+          "location",
+          "email_address",
+          "phone_number",
+          "url_or_ip",
+          "date_time",
+          "financial_account",
+          "government_id",
+          "nationality_religion_politics",
+          "other"
+        ],
+        "description": "PII category of the masked value"
+      },
+      "PiiMaskResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique id of the mask dictionary entry",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string",
+            "description": "The placeholder token as it appears in message text, e.g. {{pii:PERSON_NAME_1}}",
+            "example": "{{pii:PERSON_NAME_1}}"
+          },
+          "value": {
+            "type": "string",
+            "description": "The original value the token stands in for",
+            "example": "Max Mustermann"
+          },
+          "category": {
+            "description": "PII category of the masked value",
+            "example": "person_name",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PiiCategory"
+              }
+            ]
+          },
+          "unmasked": {
+            "type": "boolean",
+            "description": "Whether the user manually unmasked this entry for the thread; the token still resolves in stored messages, but the value is no longer masked going forward",
+            "example": false
+          }
+        },
+        "required": ["id", "token", "value", "category", "unmasked"]
+      },
+      "McpIntegrationSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the MCP integration",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the MCP integration",
+            "example": "OParl Council Data"
+          },
+          "logoUrl": {
+            "type": "string",
+            "description": "Logo URL for marketplace integrations",
+            "nullable": true,
+            "example": "https://marketplace.ayunis.de/logos/oparl.png"
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "GetThreadResponseDto": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp",
+            "example": "2024-01-01T12:30:00.000Z"
+          },
+          "isAnonymous": {
+            "type": "boolean",
+            "description": "Whether the thread is in anonymous mode (PII redaction enabled)",
+            "example": false
+          },
+          "mode": {
+            "nullable": true,
+            "description": "Mode the chat was started with; null when an individual model was chosen",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelMode"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string",
+            "description": "The workspace this thread is filed under, if any",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": true
+          },
+          "origin": {
+            "description": "Why the thread exists: a chat a user started, a routine run, a chat about a notification, a release note or a recording, an onboarding chat, or a chat explaining a feature",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChatThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/RoutineThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/NotificationThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/ReleaseNoteThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/OnboardingThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/FeatureGuideThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/RecordingThreadOriginResponseDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "kind"
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the thread",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "userId": {
+            "type": "string",
+            "description": "User ID who owns this thread",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "permittedModelId": {
+            "type": "string",
+            "description": "Permitted model ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "modelId": {
+            "type": "string",
+            "description": "Catalog model ID bound to the thread",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the thread",
+            "example": "Discussion about AI models"
+          },
+          "messages": {
+            "type": "array",
+            "description": "Array of messages in the thread (role-specific types)",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/UserMessageResponseDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SystemMessageResponseDto"
+                },
+                {
+                  "$ref": "#/components/schemas/AssistantMessageResponseDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ToolResultMessageResponseDto"
+                }
+              ]
+            }
+          },
+          "sources": {
+            "type": "array",
+            "description": "Array of sources in the thread",
+            "items": {
+              "$ref": "#/components/schemas/SourceResponseDto"
+            }
+          },
+          "knowledgeBases": {
+            "description": "Knowledge bases attached to this thread",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeBaseSummaryResponseDto"
+            }
+          },
+          "piiMasks": {
+            "description": "PII mask dictionary for anonymous threads — resolves {{pii:...}} tokens in message text to their original values. Empty for non-anonymous threads.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PiiMaskResponseDto"
+            }
+          },
+          "mcpIntegrations": {
+            "description": "MCP integrations attached to this thread",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpIntegrationSummaryResponseDto"
+            }
+          }
+        },
+        "required": [
+          "createdAt",
+          "updatedAt",
+          "isAnonymous",
+          "mode",
+          "workspaceId",
+          "origin",
+          "id",
+          "userId",
+          "permittedModelId",
+          "messages",
+          "sources",
+          "knowledgeBases",
+          "piiMasks",
+          "mcpIntegrations"
+        ]
+      },
+      "GetThreadsResponseDtoItem": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last update timestamp",
+            "example": "2024-01-01T12:30:00.000Z"
+          },
+          "isAnonymous": {
+            "type": "boolean",
+            "description": "Whether the thread is in anonymous mode (PII redaction enabled)",
+            "example": false
+          },
+          "mode": {
+            "nullable": true,
+            "description": "Mode the chat was started with; null when an individual model was chosen",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelMode"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string",
+            "description": "The workspace this thread is filed under, if any",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": true
+          },
+          "origin": {
+            "description": "Why the thread exists: a chat a user started, a routine run, a chat about a notification, a release note or a recording, an onboarding chat, or a chat explaining a feature",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChatThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/RoutineThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/NotificationThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/ReleaseNoteThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/OnboardingThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/FeatureGuideThreadOriginResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/RecordingThreadOriginResponseDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "kind"
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the thread",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the thread",
+            "example": "Discussion about AI models"
+          }
+        },
+        "required": [
+          "createdAt",
+          "updatedAt",
+          "isAnonymous",
+          "mode",
+          "workspaceId",
+          "origin",
+          "id"
+        ]
+      },
+      "ThreadType": {
+        "type": "string",
+        "enum": ["chat", "routine"]
+      },
+      "SessionClient": {
+        "type": "string",
+        "enum": ["outlook", "excel"]
+      },
+      "GetThreadsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Array of threads for the current page",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetThreadsResponseDtoItem"
+            }
+          },
+          "pagination": {
+            "description": "Pagination metadata",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaginationDto"
+              }
+            ]
+          }
+        },
+        "required": ["data", "pagination"]
+      },
+      "UpdateThreadTitleDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The new title for the thread",
+            "example": "My conversation about AI",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["title"]
+      },
+      "SynthesizeSpeechDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Plain text to read aloud, without markup",
+            "maxLength": 30000
+          },
+          "language": {
+            "type": "string",
+            "enum": ["de", "en"],
+            "description": "Current UI language, used when the language of the text is unidentifiable; defaults to English"
+          }
+        },
+        "required": ["text"]
+      },
+      "SignSourceUploadRequestDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "description": "S3 request to sign: PUT (whole object, or a part with uploadId and partNumber), POST (initiate without uploadId, complete with uploadId), GET (list parts), DELETE (abort).",
+            "enum": ["PUT", "POST", "GET", "DELETE"]
+          },
+          "uploadId": {
+            "type": "string",
+            "description": "S3 multipart upload id, for every multipart step after initiation"
+          },
+          "partNumber": {
+            "type": "number",
+            "description": "1-based part number",
+            "minimum": 1
+          }
+        },
+        "required": ["method"]
+      },
+      "SignedUploadUrlResponseDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Pre-signed URL the browser PUTs the bytes to"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "The URL stops working after this time; sign again to retry",
+            "example": "2026-01-15T12:00:00.000Z"
+          }
+        },
+        "required": ["url", "expiresAt"]
+      },
+      "ActiveThreadRunResponseDto": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cancellable": {
+            "type": "boolean",
+            "description": "Whether the run can be stopped from the chat. Routine executions cannot."
+          }
+        },
+        "required": ["threadId", "cancellable"]
+      },
+      "RunSessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Response type identifier",
+            "example": "session",
+            "enum": ["session"]
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Indicates successful session establishment",
+            "example": true
+          },
+          "streaming": {
+            "type": "boolean",
+            "description": "Indicates if the session is streaming",
+            "example": true
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID for the session",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Session establishment timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          }
+        },
+        "required": ["type", "threadId", "timestamp"]
+      },
+      "RunMessageResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Response type identifier",
+            "example": "message",
+            "enum": ["message"]
+          },
+          "message": {
+            "description": "The message data",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UserMessageResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/AssistantMessageResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/ToolResultMessageResponseDto"
+              },
+              {
+                "$ref": "#/components/schemas/SystemMessageResponseDto"
+              }
+            ]
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID for the message",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Message timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          }
+        },
+        "required": ["type", "message", "threadId", "timestamp"]
+      },
+      "RunErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Response type identifier",
+            "example": "error",
+            "enum": ["error"]
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "An error occurred while processing your request"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID where the error occurred",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Error timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          },
+          "code": {
+            "type": "string",
+            "description": "Optional error code for categorization",
+            "example": "EXECUTION_ERROR"
+          },
+          "details": {
+            "type": "object",
+            "description": "Optional additional error details",
+            "example": {
+              "originalError": "Network timeout"
+            }
+          }
+        },
+        "required": ["type", "message", "threadId", "timestamp"]
+      },
+      "RunThreadResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Response type identifier",
+            "example": "thread",
+            "enum": ["thread"]
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID that was updated",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "updateType": {
+            "type": "string",
+            "description": "Type of thread update",
+            "example": "title_updated",
+            "enum": ["title_updated"]
+          },
+          "title": {
+            "type": "string",
+            "description": "Updated thread title",
+            "example": "Discussion about AI and machine learning"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Thread update timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          }
+        },
+        "required": ["type", "threadId", "updateType", "title", "timestamp"]
+      },
+      "RunMasksResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Response type identifier",
+            "example": "masks",
+            "enum": ["masks"]
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread ID the mask dictionary belongs to",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "masks": {
+            "description": "Full PII mask dictionary of the thread (idempotent to re-apply)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PiiMaskResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Event timestamp",
+            "example": "2024-01-01T12:00:00.000Z"
+          }
+        },
+        "required": ["type", "threadId", "masks", "timestamp"]
+      },
+      "RunIntegrationWarningResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["integration_warning"]
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "string"
+          },
+          "integrationName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "threadId",
+          "timestamp",
+          "integrationId",
+          "integrationName"
+        ]
+      },
+      "RunCompactionResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["compaction"]
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Started while the chat summarizes its older history; ended once that finished or fell back to trimming",
+            "enum": ["started", "ended"]
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["type", "threadId", "status", "timestamp"]
+      },
+      "SourceCitationChunkResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "content": {
+            "type": "string",
+            "description": "Exact extracted chunk text shown to the model"
+          },
+          "startLine": {
+            "type": "number",
+            "nullable": true
+          },
+          "endLine": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": ["id", "content", "startLine", "endLine"]
+      },
+      "SourceCitationSourceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["id", "name", "url"]
+      },
+      "SourceCitationRecordingPosition": {
+        "type": "string",
+        "enum": ["transcript", "summary"],
+        "description": "Whether the chunk is part of the transcript or the summary"
+      },
+      "SourceCitationRecordingSpeakerResponseDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number",
+            "description": "Numbered as in the transcript",
+            "example": 2
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name a manager gave the speaker; null shows \"Speaker N\"",
+            "example": "Daniel Benner"
+          }
+        },
+        "required": ["number", "name"]
+      },
+      "SourceCitationRecordingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "position": {
+            "description": "Whether the chunk is part of the transcript or the summary",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceCitationRecordingPosition"
+              }
+            ]
+          },
+          "start": {
+            "type": "number",
+            "nullable": true,
+            "description": "Start of the transcript chunk, in seconds"
+          },
+          "end": {
+            "type": "number",
+            "nullable": true,
+            "description": "End of the transcript chunk, in seconds"
+          },
+          "speakerNumbers": {
+            "description": "Speakers of the transcript chunk, numbered as in the transcript",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "speakers": {
+            "description": "Speakers of the transcript chunk with their names, as the chunk content names them",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceCitationRecordingSpeakerResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "uploadedAt",
+          "position",
+          "start",
+          "end",
+          "speakerNumbers",
+          "speakers"
+        ]
+      },
+      "SourceCitationResponseDto": {
+        "type": "object",
+        "properties": {
+          "chunk": {
+            "$ref": "#/components/schemas/SourceCitationChunkResponseDto"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceCitationSourceResponseDto"
+          },
+          "recording": {
+            "nullable": true,
+            "description": "The recording whose transcript or summary is cited",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceCitationRecordingResponseDto"
+              }
+            ]
+          }
+        },
+        "required": ["chunk", "source", "recording"]
+      },
+      "DefaultModelSelectionResponseDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "nullable": true,
+            "description": "Preselected mode; null when a concrete model is preselected",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelMode"
+              }
+            ]
+          },
+          "permittedModelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Permitted model a new chat binds with this selection"
+          }
+        },
+        "required": ["mode", "permittedModelId"]
+      },
+      "ModelModeResolutionResponseDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelMode"
+              }
+            ]
+          },
+          "permittedModelId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Permitted model a new chat in this mode binds with anonymous mode off; null when the mode is unusable"
+          },
+          "anonymousPermittedModelId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Same, with anonymous mode on"
+          }
+        },
+        "required": ["mode", "permittedModelId", "anonymousPermittedModelId"]
+      },
+      "PermittedLanguageModelResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the permitted model"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the model"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "anthropic",
+              "bedrock",
+              "mistral",
+              "ollama",
+              "synaforce",
+              "ayunis",
+              "otc",
+              "azure",
+              "gemini",
+              "stackit",
+              "scaleway"
+            ],
+            "description": "The provider of the model"
+          },
+          "providerDisplayName": {
+            "type": "string",
+            "description": "The display name of the provider"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The display name of the model"
+          },
+          "isArchived": {
+            "type": "boolean",
+            "description": "Whether the model is archived"
+          },
+          "modelId": {
+            "type": "string",
+            "description": "The catalog model UUID"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["language"],
+            "description": "The type of the model (always language)"
+          },
+          "canStream": {
+            "type": "boolean",
+            "description": "Whether the model can stream"
+          },
+          "isReasoning": {
+            "type": "boolean",
+            "description": "Whether the model can reason"
+          },
+          "canVision": {
+            "type": "boolean",
+            "description": "Whether the model supports vision (image processing)"
+          },
+          "contextWindowSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Maximum context window size in tokens"
+          },
+          "hasProviderFault": {
+            "type": "boolean",
+            "description": "Whether the upstream provider currently has a known fault for this model"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether this is the default model"
+          },
+          "anonymousOnly": {
+            "type": "boolean",
+            "description": "Whether this model enforces anonymous mode"
+          },
+          "memoryAccess": {
+            "type": "boolean",
+            "description": "Whether runs on this model may use the user's memory. For a user's effective models, false when any of their grants of the model denies it."
+          },
+          "chatHistoryAccess": {
+            "type": "boolean",
+            "description": "Whether runs on this model may list, search and read the user's earlier chats. For a user's effective models, false when any of their grants of the model denies it."
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["zero", "low", "medium", "high"],
+            "nullable": true,
+            "description": "Resource-usage tier of the model, used to categorise models for the user (e.g. fast vs. powerful)"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "User-facing description of the model, shown in the model selector info card. Maintained by super admins."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "providerDisplayName",
+          "displayName",
+          "isArchived",
+          "modelId",
+          "type",
+          "canStream",
+          "isReasoning",
+          "canVision",
+          "contextWindowSize",
+          "hasProviderFault",
+          "isDefault",
+          "anonymousOnly",
+          "memoryAccess",
+          "chatHistoryAccess"
+        ]
+      },
+      "EmbeddingModelEnabledResponseDto": {
+        "type": "object",
+        "properties": {
+          "isEmbeddingModelEnabled": {
+            "type": "boolean",
+            "description": "Whether the organization has an embedding model enabled",
+            "example": true
+          }
+        },
+        "required": ["isEmbeddingModelEnabled"]
+      },
+      "ChatStartDefaultsResponseDto": {
+        "type": "object",
+        "properties": {
+          "anonymousModeByDefault": {
+            "type": "boolean",
+            "description": "Whether new chats start in anonymous mode; users may opt out",
+            "example": false
+          }
+        },
+        "required": ["anonymousModeByDefault"]
+      },
+      "ArtifactVersionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the version",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "artifactId": {
+            "type": "string",
+            "description": "The artifact this version belongs to",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "versionNumber": {
+            "type": "number",
+            "description": "Sequential version number",
+            "example": 1
+          },
+          "content": {
+            "type": "string",
+            "description": "HTML content of this version",
+            "example": "<p>Document content...</p>"
+          },
+          "authorType": {
+            "type": "string",
+            "description": "Who authored this version",
+            "enum": ["USER", "ASSISTANT"],
+            "example": "ASSISTANT"
+          },
+          "authorId": {
+            "type": "object",
+            "description": "ID of the author (user ID if authored by user, null if AI)",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When this version was created",
+            "example": "2026-01-15T10:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "artifactId",
+          "versionNumber",
+          "content",
+          "authorType",
+          "createdAt"
+        ]
+      },
+      "ArtifactResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the artifact",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "type": {
+            "type": "string",
+            "description": "The kind of artifact — document (HTML) or diagram (mermaid)",
+            "enum": ["document", "diagram", "spreadsheet"],
+            "example": "document"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "The thread this artifact belongs to",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "userId": {
+            "type": "string",
+            "description": "The user who owns this artifact",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the document",
+            "example": "Meeting Notes Q1 2026"
+          },
+          "letterheadId": {
+            "type": "string",
+            "description": "The letterhead applied to this artifact",
+            "format": "uuid",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": true
+          },
+          "currentVersionNumber": {
+            "type": "number",
+            "description": "Current version number",
+            "example": 3
+          },
+          "versions": {
+            "description": "All versions of this artifact (included when fetching by ID)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtifactVersionResponseDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the artifact was created",
+            "example": "2026-01-15T10:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the artifact was last updated",
+            "example": "2026-01-15T10:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "threadId",
+          "userId",
+          "title",
+          "currentVersionNumber",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "FeatureTogglesResponseDto": {
+        "type": "object",
+        "properties": {
+          "externalSubscriptionsEnabled": {
+            "type": "boolean",
+            "description": "Cloud subscriptions are managed externally",
+            "default": false
+          },
+          "recordingsEnabled": {
+            "type": "boolean",
+            "description": "Users can keep meeting recordings owned by them, a team, a workspace or the organization",
+            "default": false
+          },
+          "releaseNotesEnabled": {
+            "type": "boolean",
+            "description": "Release notes of Ayunis arrive in the inbox (needs a configured release-note source)",
+            "default": false
+          },
+          "voiceEnabled": {
+            "type": "boolean",
+            "description": "Voice input is available (needs a configured Mistral API key)",
+            "default": false
+          },
+          "readAloudEnabled": {
+            "type": "boolean",
+            "description": "Assistant messages can be read aloud (opt-in, needs voice to be available)",
+            "default": false
+          },
+          "memoryEnabled": {
+            "type": "boolean",
+            "description": "The assistant remembers facts about each user across chats, and users can manage what it remembers",
+            "default": false
+          },
+          "connectorsEnabled": {
+            "type": "boolean",
+            "description": "Admins can connect the organization to external products such as Microsoft 365 (Connections)",
+            "default": false
+          },
+          "oparlEnabled": {
+            "type": "boolean",
+            "description": "Council information systems (OParl) are mirrored and managed by super admins",
+            "default": false
+          },
+          "excelAddinEnabled": {
+            "type": "boolean",
+            "description": "The independently deployed Excel add-in surface is available",
+            "default": false
+          }
+        },
+        "required": [
+          "externalSubscriptionsEnabled",
+          "recordingsEnabled",
+          "releaseNotesEnabled",
+          "voiceEnabled",
+          "readAloudEnabled",
+          "memoryEnabled",
+          "connectorsEnabled",
+          "oparlEnabled",
+          "excelAddinEnabled"
+        ]
+      },
+      "EditUserMessageDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The new text of the prompt; skill instructions and images of the message stay",
+            "example": "Wann tagt der Hauptausschuss im Dezember?"
+          }
+        },
+        "required": ["text"]
+      }
+    }
+  }
+}

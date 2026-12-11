@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useArtifactsControllerFindOne } from "@ayunis/api-client/endpoints";
+import { useArtifactsControllerFindOne } from "@embedded-api/endpoints";
 import type { ToolCardProps } from "@ayunis/chat/tool-cards";
 import { Badge } from "@ayunis/ui/components/badge";
 import {
