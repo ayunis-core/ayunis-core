@@ -4,15 +4,10 @@ on:
   pull_request:
     paths:
       - 'ayunis-core-frontend/**'
-      - 'apps/outlook/**'
       - 'embedded-apps/**'
-      - 'apps/excel/**'
       - 'packages/ui/**'
       - 'packages/api-transport/**'
-      - 'packages/api-client/**'
-      - 'packages/chat/**'
       - 'packages/run-client/**'
-      - 'packages/office-addin/**'
       - 'packages/spreadsheet-format/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/frontend-build.yml'
@@ -21,15 +16,10 @@ on:
     branches: [main]
     paths:
       - 'ayunis-core-frontend/**'
-      - 'apps/outlook/**'
       - 'embedded-apps/**'
-      - 'apps/excel/**'
       - 'packages/ui/**'
       - 'packages/api-transport/**'
-      - 'packages/api-client/**'
-      - 'packages/chat/**'
       - 'packages/run-client/**'
-      - 'packages/office-addin/**'
       - 'packages/spreadsheet-format/**'
       - 'pnpm-lock.yaml'
 
@@ -56,20 +46,8 @@ jobs:
         working-directory: packages/api-transport
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check && pnpm test
 
-      - name: Check API client package
-        working-directory: packages/api-client
-        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
-
       - name: Check run client
         working-directory: packages/run-client
-        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
-
-      - name: Check chat package
-        working-directory: packages/chat
-        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
-
-      - name: Check Office add-in package
-        working-directory: packages/office-addin
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Check embedded apps
@@ -106,14 +84,6 @@ jobs:
 
       - name: Run client tests
         working-directory: packages/run-client
-        run: pnpm run test
-
-      - name: Run chat package tests
-        working-directory: packages/chat
-        run: pnpm run test
-
-      - name: Run Office add-in package tests
-        working-directory: packages/office-addin
         run: pnpm run test
 
       - name: Run spreadsheet format package tests

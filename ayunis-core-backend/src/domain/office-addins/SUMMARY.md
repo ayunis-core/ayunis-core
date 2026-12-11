@@ -107,7 +107,7 @@ prefix and launch document paths. How admins install it is in
     user's mail, so adding one needs a deliberate decision.
   - Automatic activation requires admin deployment of the manifest.
 
-The Outlook task pane and event runtime are built by `apps/outlook`; its icons
-are static files in `apps/outlook/public/assets`. Outlook on the web shows the
+The Outlook task pane and event runtime are built by `embedded-apps`; its icons
+are static files in `embedded-apps/src/apps/outlook/public/assets`. Outlook on the web shows the
 pane and runs `events.html` in an iframe, so both pages must stay frameable by
 the Outlook origins.

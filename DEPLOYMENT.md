@@ -563,10 +563,10 @@ Encryption happens transparently; no application code changes needed for key rot
 
 ## Outlook Add-in
 
-`pnpm run build:surfaces` builds the web app and `apps/outlook` independently.
+`pnpm run build:surfaces` builds Web and the Outlook, Excel, and Word targets from `embedded-apps` independently.
 One backend image serves both builds. The Outlook pane configures bearer
-authorization through the [shared API client](packages/api-client/README.md)
-and uses the [shared chat runtime](packages/chat/README.md).
+authorization through the [embedded API client](embedded-apps/SUMMARY.md)
+and uses the [headless run client](packages/run-client/README.md).
 
 The [backend surface registry](ayunis-core-backend/src/config/surface-registry.ts)
 defines the static prefix and the HTML documents allowed to load inside Outlook.
