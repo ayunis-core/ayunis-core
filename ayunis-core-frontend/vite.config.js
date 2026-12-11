@@ -38,6 +38,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "./src"),
+      "@openapi": resolve(import.meta.dirname, "../openapi"),
     },
   },
 });

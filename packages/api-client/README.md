@@ -17,3 +17,5 @@ VITE_API_BASE_URL=http://localhost:3000/api pnpm --filter @ayunis/api-client ope
 `pnpm --filter @ayunis/api-client openapi:generate` regenerates from the
 committed schema. Commit the generated files with API changes. The schema
 also drives the Playwright client.
+
+During migration the canonical schema is `openapi/core-api.json`. The Web generation command regenerates both the Web-owned and legacy clients; the package's update command forwards to it. Configured transport state stays here temporarily while construction uses `@ayunis/api-transport`. Prepared Web upload adapters also use that package; legacy uploads migrate with their consumers.

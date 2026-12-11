@@ -7,6 +7,7 @@ on:
       - 'apps/outlook/**'
       - 'apps/excel/**'
       - 'packages/ui/**'
+      - 'packages/api-transport/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/office-addin/**'
@@ -21,6 +22,7 @@ on:
       - 'apps/outlook/**'
       - 'apps/excel/**'
       - 'packages/ui/**'
+      - 'packages/api-transport/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/office-addin/**'
@@ -45,6 +47,10 @@ jobs:
 
       - name: Setup Node.js and pnpm
         uses: ./.github/actions/setup-node-pnpm
+
+      - name: Check HTTP helpers
+        working-directory: packages/api-transport
+        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check && pnpm test
 
       - name: Check API client package
         working-directory: packages/api-client

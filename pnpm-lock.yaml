@@ -823,6 +823,9 @@ importers:
       '@ayunis/api-client':
         specifier: workspace:*
         version: link:../packages/api-client
+      '@ayunis/api-transport':
+        specifier: workspace:*
+        version: link:../packages/api-transport
       '@ayunis/chat':
         specifier: workspace:*
         version: link:../packages/chat
@@ -1049,6 +1052,12 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.0)
+      '@uppy/aws-s3':
+        specifier: ^6.3.1
+        version: 6.3.1(@uppy/core@6.3.1)
+      '@uppy/core':
+        specifier: ^6.3.1
+        version: 6.3.1
       '@vitejs/plugin-react':
         specifier: ^6.1.2
         version: 6.1.2(vite@8.3.5(@types/node@25.9.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
@@ -1094,6 +1103,9 @@ importers:
       madge:
         specifier: ^8.0.0
         version: 8.0.0(typescript@6.0.3)
+      orval:
+        specifier: ^8.28.1
+        version: 8.28.1(prettier@3.9.6)(typescript@6.0.3)
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
@@ -1225,6 +1237,9 @@ importers:
 
   packages/api-client:
     dependencies:
+      '@ayunis/api-transport':
+        specifier: workspace:*
+        version: link:../api-transport
       '@uppy/aws-s3':
         specifier: ^6.3.1
         version: 6.3.1(@uppy/core@6.3.1)
@@ -1274,6 +1289,61 @@ importers:
       typescript-eslint:
         specifier: ^8.68.0
         version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+
+  packages/api-transport:
+    dependencies:
+      '@uppy/aws-s3':
+        specifier: ^6.3.1
+        version: 6.3.1(@uppy/core@6.3.1)
+      '@uppy/core':
+        specifier: ^6.3.1
+        version: 6.3.1
+      axios:
+        specifier: 'catalog:'
+        version: 1.20.0
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.9.1(jiti@2.7.0))
+      '@types/node':
+        specifier: ^24.12.2
+        version: 24.19.2
+      eslint:
+        specifier: ^10.6.0
+        version: 10.9.1(jiti@2.7.0)
+      eslint-config-prettier:
+        specifier: ^10.0.1
+        version: 10.1.8(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-prettier:
+        specifier: ^5.5.5
+        version: 5.5.6(@types/eslint@9.6.1)(eslint-config-prettier@10.1.8(eslint@10.9.1(jiti@2.7.0)))(eslint@10.9.1(jiti@2.7.0))(prettier@3.9.6)
+      eslint-plugin-sonarjs:
+        specifier: ^4.2.1
+        version: 4.2.1(eslint@10.9.1(jiti@2.7.0))
+      eslint-plugin-unused-imports:
+        specifier: ^4.1.4
+        version: 4.4.1(@typescript-eslint/eslint-plugin@8.69.0(@typescript-eslint/parser@8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3))(eslint@10.9.1(jiti@2.7.0))
+      globals:
+        specifier: ^16.0.0
+        version: 16.5.0
+      jiti:
+        specifier: ^2.7.0
+        version: 2.7.0
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1
+      prettier:
+        specifier: ^3.9.4
+        version: 3.9.6
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.64.0
+        version: 8.69.0(eslint@10.9.1(jiti@2.7.0))(typescript@6.0.3)
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
 
   packages/chat:
     dependencies:

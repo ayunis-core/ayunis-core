@@ -10,3 +10,5 @@ error parsing, and common query parameters.
 
 From the frontend directory, `pnpm run openapi:update` reads the API base URL
 from the local environment and delegates regeneration to the package.
+
+The full API schema lives in the repo-root `openapi/core-api.json`; `orval.config.ts` emits `generated/` and the endpoint catalog. The legacy package temporarily generates from the same schema. Both clients use the same configured transport during the import migration. Generic transport construction and signed-upload mechanics live in `@ayunis/api-transport`. Application imports migrate separately.

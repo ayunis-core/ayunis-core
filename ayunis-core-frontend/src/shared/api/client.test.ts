@@ -5,6 +5,7 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios';
 import { createApiTransport } from '@ayunis/api-client/transport';
+import { threadsControllerFindAll } from './endpoints';
 import {
   configureAppApi,
   isRetryingThroughDeployGap,
@@ -217,6 +218,14 @@ describe('bearer transport', () => {
 });
 
 describe('web session', () => {
+  it('uses the existing Web session for local generated requests', async () => {
+    const calls = respondWith([200]);
+    await expect(threadsControllerFindAll()).resolves.toBe('ok');
+    expect(calls).toHaveLength(1);
+    expect(calls[0].withCredentials).toBe(true);
+    expect(calls[0].headers.get('Authorization')).toBeUndefined();
+  });
+
   it('keeps the cookie session and sends no Authorization header', async () => {
     const calls = respondWith([200]);
 

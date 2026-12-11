@@ -26,7 +26,7 @@ Then stage and commit the changed files per `git-workflow`: amend the branch tha
 ## Notes
 
 - Never hand-edit generated files — always regenerate via `pnpm run openapi:update`
-- The frontend command fetches from `VITE_API_BASE_URL` (an exported value wins over the frontend `.env`) and runs formatting and generation in `packages/api-client`. The format step keeps the schema in Prettier's compact-when-fits style.
+- The frontend command fetches from `VITE_API_BASE_URL` (an exported value wins over the frontend `.env`) and formats the shared schema and generates both the Web-owned and temporary legacy clients. The format step keeps the schema in Prettier's compact-when-fits style.
 - Check the schema diff before committing: endpoints or DTOs this branch didn't touch appearing or disappearing means the schema came from the wrong backend.
 - If you ever need to format the schema by itself: `pnpm run openapi:format`
 - Formatting-only changes are normal — still commit them to keep CI green
