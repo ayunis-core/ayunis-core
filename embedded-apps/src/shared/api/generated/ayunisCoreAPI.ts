@@ -55,6 +55,7 @@ import type {
   RunSessionResponseDto,
   RunThreadResponseDto,
   RunsControllerSendMessageBody,
+  SessionHandoffRequestDto,
   SessionTokensResponseDto,
   SignSourceUploadRequestDto,
   SignedUploadUrlResponseDto,
@@ -68,9 +69,9 @@ import type {
   TranscriptionsControllerTranscribeBody,
   UpdateThreadTitleDto,
   UrlSourceResponseDto
-} from './ayunisCoreAPI.schemas';
+} from './ayunisCoreAPI.schemas.ts';
 
-import { customAxiosInstance } from '../request';
+import { customAxiosInstance } from '../request.ts';
 
 
 
@@ -2817,5 +2818,74 @@ export const useThreadMessagesControllerEdit = <TError = void,
         TContext
       > => {
       return useMutation(getThreadMessagesControllerEditMutationOptions(options), queryClient);
+    }
+
+/**
+ * Authenticates the refresh cookie, starts a separate session bound to the given client and returns its tokens in the body. The cookie session and its cookies stay as they are. Used by the Office add-in dialog after a regular login.
+ * @summary Start a token client session from the cookie session
+ */
+export const sessionHandoffControllerHandoff = (
+    sessionHandoffRequestDto: SessionHandoffRequestDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<SessionTokensResponseDto>(
+      {url: `/auth/session/handoff`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: sessionHandoffRequestDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSessionHandoffControllerHandoffMutationKey = () => ['sessionHandoffControllerHandoff'] as const;
+
+export const getSessionHandoffControllerHandoffMutationOptions = <TError = ErrorResponseDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, TError,SessionHandoffControllerHandoffMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, TError,SessionHandoffControllerHandoffMutationVariables, TContext> => {
+
+const mutationKey = getSessionHandoffControllerHandoffMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, SessionHandoffControllerHandoffMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  sessionHandoffControllerHandoff(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SessionHandoffControllerHandoffMutationResult = NonNullable<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>>
+    export type SessionHandoffControllerHandoffMutationBody = SessionHandoffRequestDto
+    export type SessionHandoffControllerHandoffMutationError = ErrorResponseDto
+    export type SessionHandoffControllerHandoffMutationVariables = {data: SessionHandoffRequestDto}
+
+    /**
+ * @summary Start a token client session from the cookie session
+ */
+export const useSessionHandoffControllerHandoff = <TError = ErrorResponseDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, TError,SessionHandoffControllerHandoffMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>,
+        TError,
+        SessionHandoffControllerHandoffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSessionHandoffControllerHandoffMutationOptions(options), queryClient);
     }
 

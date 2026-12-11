@@ -1,0 +1,37 @@
+{
+  "page": {
+    "title": "Chats",
+    "embedded": {
+      "backToStart": "Zur Startseite",
+      "signOut": "Abmelden"
+    }
+  },
+  "emptyState": {
+    "title": "Noch keine Chats",
+    "description": "Starten Sie einen neuen Chat, um ihn hier zu sehen.",
+    "noResultsTitle": "Keine passenden Chats",
+    "noResultsDescription": "Versuchen Sie, Ihre Suche oder Filter anzupassen.",
+    "startChat": "Neuen Chat starten"
+  },
+  "card": {
+    "untitled": "Ohne Titel",
+    "anonymous": "Anonym",
+    "pin": "Zu Favoriten hinzufügen",
+    "unpin": "Aus Favoriten entfernen",
+    "confirmDelete": {
+      "title": "Chat löschen",
+      "description": "Sind Sie sicher, dass Sie \"{{title}}\" löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "confirmText": "Löschen",
+      "cancelText": "Abbrechen"
+    }
+  },
+  "history": {
+    "loadFailed": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
+    "retry": "Erneut versuchen"
+  },
+  "delete": {
+    "success": "Chat erfolgreich gelöscht!",
+    "error": "Chat konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+    "notFound": "Chat nicht gefunden"
+  }
+}

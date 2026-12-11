@@ -1,0 +1,12 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { selectOfficeGreeting } from '@/shared/office/greeting';
+import { emailGreetings } from '@/apps/outlook/model/email-greetings';
+
+export function useEmailGreeting() {
+  const { i18n } = useTranslation();
+  const [greeting] = useState(() =>
+    selectOfficeGreeting(emailGreetings, new Date().getHours()),
+  );
+  return i18n.language === 'en' ? greeting.en : greeting.de;
+}

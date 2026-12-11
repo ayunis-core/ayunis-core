@@ -1,0 +1,52 @@
+@import 'tailwindcss' source(none);
+@import '@ayunis/ui/styles.css';
+@import '@/conversation/shared/ui/content-scroll.css';
+@import '@/conversation/widgets/composer/ui/chat-input-glow.css';
+@import '@/apps/outlook/scrollbar.css';
+@source '../../conversation';
+@source '../../ui';
+@source '../../shared';
+@source './';
+
+html,
+body,
+#app {
+  @apply m-0 h-full overflow-hidden;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
+    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Assistant answers are Markdown; the pane keeps its spacing compact. */
+.pane-markdown {
+  & > * + * {
+    @apply mt-2;
+  }
+  & ul {
+    @apply list-disc pl-5;
+  }
+  & ol {
+    @apply list-decimal pl-5;
+  }
+  & a {
+    @apply underline;
+  }
+  & pre {
+    @apply overflow-x-auto rounded-md bg-muted p-2 text-xs;
+  }
+  & table {
+    @apply block overflow-x-auto text-xs;
+  }
+  & th,
+  & td {
+    @apply border px-2 py-1;
+  }
+}
+
+@layer components {
+  .outlook-page-header {
+    @apply sticky top-0 z-10 mb-1.5 w-full shrink-0 bg-background px-3 pt-2;
+  }
+}

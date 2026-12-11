@@ -27,6 +27,8 @@ export enum FeatureFlag {
   Oparl = 'oparlEnabled',
   /** Off until the Excel add-in has passed the internal rollout. */
   ExcelAddin = 'excelAddinEnabled',
+  /** Off until the Word add-in has passed the internal rollout. */
+  WordAddin = 'wordAddinEnabled',
 }
 
 export type FeaturesConfig = Record<FeatureFlag, boolean>;
@@ -73,6 +75,10 @@ export const featuresConfig = registerAs('features', (): FeaturesConfig => {
     ),
     excelAddinEnabled: parseBooleanWithDefault(
       process.env.FEATURE_EXCEL_ADDIN_ENABLED,
+      false,
+    ),
+    wordAddinEnabled: parseBooleanWithDefault(
+      process.env.FEATURE_WORD_ADDIN_ENABLED,
       false,
     ),
   };

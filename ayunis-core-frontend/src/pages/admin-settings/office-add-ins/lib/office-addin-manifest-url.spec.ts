@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { officeAddinManifestUrl } from './office-addin-manifest-url';
 
 describe('officeAddinManifestUrl', () => {
-  it.each(['outlook', 'excel'] as const)(
+  it.each(['outlook', 'excel', 'word'] as const)(
     'builds the %s endpoint from an absolute development API URL',
     (host) => {
       expect(
@@ -15,7 +15,7 @@ describe('officeAddinManifestUrl', () => {
     },
   );
 
-  it.each(['outlook', 'excel'] as const)(
+  it.each(['outlook', 'excel', 'word'] as const)(
     'resolves the %s production API path against the current deployment',
     (host) => {
       expect(

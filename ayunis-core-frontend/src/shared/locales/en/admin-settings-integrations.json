@@ -196,6 +196,10 @@
       "title": "Microsoft Excel",
       "description": "Analyze and edit Excel tables with Ayunis Core."
     },
+    "word": {
+      "title": "Microsoft Word",
+      "description": "Draft and refine text with Ayunis Core in Word."
+    },
     "emptyState": {
       "title": "Connect the AI to your systems",
       "description": "Integrations give the AI tools for your organization's systems, such as a document archive or a ticket system. Once installed, your users can work with them in chat.",

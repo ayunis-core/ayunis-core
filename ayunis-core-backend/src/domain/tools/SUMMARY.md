@@ -35,3 +35,5 @@ The council information tools (offered by the runs module's `OparlCapability`) r
 `AskUserTool` (`ask_user`) asks the user a few questions in a card that shows them one at a time, each as a list of options (checkboxes when `multiSelect`, otherwise radio buttons) with a free-text option last. It is a web client tool awaiting a client result: the run ends on the call and the web chat posts the answer as its result, JSON with per question the picked options (`selected`) and the user's own words (`text`), or a `reply` written in the chat instead. The number of questions and options is guidance in the description, not a rule: no provider enforces array bounds while generating, so a hard limit only got calls rejected.
 
 `SetUserInstructionsTool` (`set_user_instructions`) saves the user's personal instructions (the chat-settings user system prompt, replacing it) through `SetUserInstructionsToolHandler` and the chat-settings module's `UpsertUserSystemPromptUseCase`. Only onboarding chats without memory offer it.
+
+Word uses `word__read_document` as a client-result tool; Office.js reads and bounded snapshot state stay in the embedded Word application.

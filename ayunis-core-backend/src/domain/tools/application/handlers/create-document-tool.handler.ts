@@ -9,6 +9,7 @@ import { CreateArtifactUseCase } from 'src/domain/artifacts/application/use-case
 import { CreateArtifactCommand } from 'src/domain/artifacts/application/use-cases/create-artifact/create-artifact.command';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import type { UUID } from 'crypto';
+import { documentToolResult } from './document-tool-result';
 
 @Injectable()
 export class CreateDocumentToolHandler extends ToolExecutionHandler {
@@ -43,7 +44,12 @@ export class CreateDocumentToolHandler extends ToolExecutionHandler {
         }),
       );
 
-      return `Document created successfully. Artifact ID: ${artifact.id}, version: ${artifact.currentVersionNumber}`;
+      return documentToolResult(
+        'created',
+        artifact.id,
+        artifact.currentVersionNumber,
+        tool.asProposal,
+      );
     } catch (error) {
       if (error instanceof ToolExecutionFailedError) {
         throw error;

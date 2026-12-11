@@ -200,3 +200,5 @@ Runtime completion recovery distinguishes output-limit exhaustion without an ans
 Both backend tool execution paths identify tool-result callers for the optional AYC-1434 reuse study. Fingerprints remain in bounded process memory; only global aggregate numeric metrics are exported, without tool names or tenant identity.
 
 The chat response guidelines instruct web-page references in assistant chat to use `{{url:<url>}}` with complete HTTP(S) URLs supplied by users or tools, retaining the path, query and fragment. Generated artifacts and tool arguments use ordinary URLs.
+
+The Word token surface uses its own gated Office profile and document-read capability. Document read calls wait for a client result; generated document artifacts remain backend-owned.

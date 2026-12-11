@@ -222,8 +222,10 @@ class Bootstrap {
     const embedded = createEmbeddedApiDocument(document);
     for (const path of Object.values(document.paths)) {
       for (const operation of Object.values(path)) {
-        if (operation && typeof operation === 'object')
+        if (operation && typeof operation === 'object') {
           delete (operation as Record<string, unknown>)['x-surface-scope'];
+          delete (operation as Record<string, unknown>)['x-embedded-bootstrap'];
+        }
       }
     }
     SwaggerModule.setup('api/docs', app, document);

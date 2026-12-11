@@ -395,6 +395,7 @@ jobs:
           FEATURE_CONNECTORS_ENABLED=true
           FEATURE_OPARL_ENABLED=true
           FEATURE_EXCEL_ADDIN_ENABLED=true
+          FEATURE_WORD_ADDIN_ENABLED=true
 
           # Release notes on, read from the Announcable stand-in, never the live feed.
           ANNOUNCABLE_ORG_ID=bbcb0cc9-f4b8-4e54-a2a7-bfcac8b98154
@@ -518,6 +519,7 @@ jobs:
           FEATURE_CONNECTORS_ENABLED: 'false'
           FEATURE_OPARL_ENABLED: 'false'
           FEATURE_EXCEL_ADDIN_ENABLED: 'false'
+          FEATURE_WORD_ADDIN_ENABLED: 'false'
         run: |
           nohup node dist/src/main > backend-features-disabled.log 2>&1 &
           timeout 60 bash -c 'until curl -sf http://localhost:3003/api/health; do sleep 2; done' \

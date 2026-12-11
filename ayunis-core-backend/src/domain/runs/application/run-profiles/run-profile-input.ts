@@ -26,10 +26,13 @@ export type OutlookRunProfileInput =
 
 export type ExcelRunProfileInput = typeof SURFACE_REGISTRY.excel.run.profile;
 
+export type WordRunProfileInput = typeof SURFACE_REGISTRY.word.run.profile;
+
 export type RunProfileInput =
   | ChatRunProfileInput
   | OutlookRunProfileInput
   | ExcelRunProfileInput
+  | WordRunProfileInput
   | RoutineRunProfileInput;
 
 export type RunProfileId = RunProfileInput['id'];

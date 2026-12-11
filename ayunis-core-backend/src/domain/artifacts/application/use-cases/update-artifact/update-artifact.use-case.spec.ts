@@ -81,6 +81,36 @@ describe('UpdateArtifactUseCase', () => {
     jest.clearAllMocks();
   });
 
+  it.each([DocumentArtifact, SpreadsheetArtifact])(
+    'rejects a Word proposal update outside its current document thread (%p)',
+    async (ArtifactClass) => {
+      const isDocument = ArtifactClass === DocumentArtifact;
+      artifactsRepository.findById.mockResolvedValue(
+        new ArtifactClass({
+          id: mockArtifactId,
+          threadId: mockThreadId,
+          userId: mockUserId,
+          title: 'Original',
+          currentVersionNumber: 1,
+        }),
+      );
+
+      await expect(
+        useCase.execute(
+          new UpdateArtifactCommand({
+            artifactId: mockArtifactId,
+            documentThreadId: isDocument ? mockOrgId : mockThreadId,
+            content: '<p>Revised</p>',
+            expectedVersionNumber: 1,
+          }),
+        ),
+      ).rejects.toThrow(ArtifactNotFoundError);
+      expect(
+        artifactsRepository.addVersionAndUpdateArtifact,
+      ).not.toHaveBeenCalled();
+    },
+  );
+
   it('should add a new version with incremented version number', async () => {
     const existingArtifact = new DocumentArtifact({
       id: mockArtifactId,

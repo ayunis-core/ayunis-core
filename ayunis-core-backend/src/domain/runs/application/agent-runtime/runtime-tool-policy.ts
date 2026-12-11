@@ -19,6 +19,7 @@ import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spre
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
+import { WordReadDocumentTool } from 'src/domain/tools/domain/tools/word/word-read-document-tool.entity';
 import { AskUserTool } from 'src/domain/tools/domain/tools/ask-user-tool.entity';
 import { CreateSkillTool } from 'src/domain/tools/domain/tools/create-skill-tool.entity';
 import { EditSkillTool } from 'src/domain/tools/domain/tools/edit-skill-tool.entity';
@@ -72,6 +73,7 @@ export function isAwaitingClientResultTool(tool: Tool): boolean {
     tool instanceof OutlookReadEmailTool ||
     tool instanceof OutlookReadAttachmentTool ||
     tool instanceof ExcelReadRangeTool ||
+    tool instanceof WordReadDocumentTool ||
     tool instanceof AskUserTool ||
     isConfirmedInCardTool(tool)
   );
@@ -98,13 +100,14 @@ export function awaitsClientResult(
 
 /**
  * Hybrid artifact tools hide their backend result behind a display
- * acknowledgement. create_spreadsheet preserves its result so consumers can
- * use the returned artifact ID for an exact, scoped detail request.
+ * acknowledgement. Proposals preserve their result so callers can fetch
+ * the identified artifact version through the scoped API.
  */
 export function isHybridArtifactTool(tool: Tool): boolean {
   return (
-    tool instanceof CreateDocumentTool ||
-    tool instanceof UpdateDocumentTool ||
+    ((tool instanceof CreateDocumentTool ||
+      tool instanceof UpdateDocumentTool) &&
+      !tool.asProposal) ||
     tool instanceof EditDocumentTool ||
     tool instanceof CreateDiagramTool ||
     tool instanceof UpdateDiagramTool ||

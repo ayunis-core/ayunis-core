@@ -79,6 +79,7 @@ import { OnboardingCapability } from './application/run-capabilities/capabilitie
 import { FeatureGuideCapability } from 'src/domain/runs/application/run-capabilities/capabilities/feature-guide.capability';
 import { OutlookAddInCapability } from 'src/domain/runs/application/run-capabilities/capabilities/outlook-add-in.capability';
 import { ExcelAddInCapability } from 'src/domain/runs/application/run-capabilities/capabilities/excel-add-in.capability';
+import { WordAddInCapability } from 'src/domain/runs/application/run-capabilities/capabilities/word-add-in.capability';
 import { ReleaseNotesModule } from 'src/domain/release-notes/release-notes.module';
 import { NotificationsModule } from 'src/domain/notifications/notifications.module';
 import { RoutineContextCapability } from './application/run-capabilities/capabilities/routine-context.capability';
@@ -205,6 +206,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     ReplyLanguageCapability,
     OutlookAddInCapability,
     ExcelAddInCapability,
+    WordAddInCapability,
     CodeExecutionCapability,
     CustomInstructionsCapability,
     DataHandlingCapability,

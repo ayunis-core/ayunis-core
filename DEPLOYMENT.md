@@ -899,3 +899,5 @@ For issues or questions:
 2. Review environment configuration
 3. Consult the main [README.md](README.md)
 4. Open an issue on GitHub with logs (redacting sensitive data)
+
+The embedded frontend builds Outlook, Excel, and Word separately. `FEATURE_WORD_ADDIN_ENABLED` defaults to false. Configure `WORD_ADDIN_FRAME_ORIGINS` with the verified Word web frame chain before enabling the Word add-in.

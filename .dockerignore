@@ -35,7 +35,8 @@ ayunis-core-anonymize
 .claude
 .agents
 .pi
-scripts
+scripts/*
+!scripts/bundle-surfaces.ts
 *.md
 
 # Logs & OS cruft

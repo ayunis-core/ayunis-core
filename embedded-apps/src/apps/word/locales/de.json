@@ -1,0 +1,70 @@
+{
+  "pane": {
+    "description": "Melden Sie sich mit Ihrem Ayunis Core-Konto an, um den Chat in Word zu nutzen.",
+    "loading": "Wird geladen …",
+    "signIn": "Anmelden",
+    "signingIn": "Anmeldung läuft …",
+    "switchAccount": "Anderes Konto verwenden",
+    "dialogClosed": "Wenn Sie sich im Anmeldefenster angemeldet haben, wählen Sie erneut „Anmelden“, um die Verbindung herzustellen.",
+    "error": {
+      "signInFailed": "Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+      "unreachable": "Ayunis Core ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.",
+      "hostRequired": "Öffnen Sie Ayunis Core über das Add-In in Word.",
+      "wrongHost": "Öffnen Sie dieses Add-In in Microsoft Word.",
+      "unsupportedApi": "Diese Word-Version unterstützt das Add-In nicht. Aktualisieren Sie Word oder öffnen Sie das Dokument in Word für das Web.",
+      "unsupportedDialog": "Diese Word-Version kann das Anmeldefenster nicht öffnen. Aktualisieren Sie Word oder öffnen Sie das Dokument in Word für das Web.",
+      "officeUnavailable": "Word konnte das Add-In nicht starten. Schließen und öffnen Sie den Aufgabenbereich erneut."
+    }
+  },
+  "dialog": {
+    "connecting": "Verbindung mit Word wird hergestellt …",
+    "hostRequired": "Schließen Sie dieses Fenster und wählen Sie „Anmelden“ im Ayunis Core-Add-In in Word."
+  },
+  "frame": {
+    "newChat": "Neuer Chat",
+    "history": "Verlauf",
+    "signOut": "Abmelden",
+    "requestFailed": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
+    "dismiss": "Schließen",
+    "chatUnavailable": "Der Chat ist für dieses Konto nicht verfügbar."
+  },
+  "newChat": {
+    "greeting": "Was möchten Sie schreiben?",
+    "starters": {
+      "draftLetter": {
+        "label": "Brief entwerfen",
+        "prompt": "Hilf mir, einen formellen Brief zu entwerfen. Frage mich nach den nötigen Angaben."
+      },
+      "outlineReport": {
+        "label": "Bericht gliedern",
+        "prompt": "Hilf mir, einen Bericht zu gliedern. Frage mich nach dem Thema und der Zielgruppe."
+      },
+      "simplifyText": {
+        "label": "Text vereinfachen",
+        "prompt": "Hilf mir, einen Text verständlicher zu formulieren. Bitte mich, den Text hier einzufügen."
+      }
+    }
+  },
+  "proposal": {
+    "preparing": "Dokumentvorschlag wird erstellt …",
+    "loading": "Dokumentvorschlag wird geladen …",
+    "unavailable": "Dieser Dokumentvorschlag ist nicht verfügbar.",
+    "preview": "Vorschau des Dokumentvorschlags",
+    "truncated": "Diese Vorschau zeigt einen Teil des Vorschlags."
+  },
+  "apply": {
+    "insert": "In Word einfügen",
+    "confirmation": "Diesen Vorschlag an der Cursorposition oder nach der Auswahl einfügen?",
+    "confirm": "Übernehmen",
+    "cancel": "Abbrechen",
+    "preparing": "Einfügeposition wird geprüft …",
+    "applying": "Wird in Word eingefügt …",
+    "applied": "Eingefügt. Sie können dies in Word rückgängig machen.",
+    "proposalUnavailable": "Dieser Vorschlag ist nicht verfügbar. Öffnen Sie ihn erneut und versuchen Sie es noch einmal.",
+    "proposalChanged": "Dieser Vorschlag wurde geändert. Prüfen Sie den neuesten Entwurf im Chat.",
+    "targetChanged": "Die Einfügeposition wurde geändert. Platzieren Sie den Cursor und prüfen Sie die Vorschau erneut.",
+    "targetProtected": "Word schützt diese Einfügeposition. Wählen Sie eine bearbeitbare Position.",
+    "failed": "Word konnte den Vorschlag nicht einfügen. Prüfen Sie das Dokument, bevor Sie es erneut versuchen."
+  }
+}

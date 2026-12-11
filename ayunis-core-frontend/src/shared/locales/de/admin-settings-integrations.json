@@ -196,6 +196,10 @@
       "title": "Microsoft Excel",
       "description": "Excel-Tabellen mit Ayunis Core analysieren und bearbeiten."
     },
+    "word": {
+      "title": "Microsoft Word",
+      "description": "Entwerfen und überarbeiten Sie Texte mit Ayunis Core in Word."
+    },
     "emptyState": {
       "title": "Verbinden Sie die KI mit Ihren Systemen",
       "description": "Integrationen geben der KI Werkzeuge für die Systeme Ihrer Organisation, etwa ein Dokumentenarchiv oder ein Ticketsystem. Einmal installiert, arbeiten Ihre Mitarbeitenden im Chat damit.",

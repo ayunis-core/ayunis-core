@@ -5,10 +5,10 @@ on:
     paths:
       - 'ayunis-core-frontend/**'
       - 'apps/outlook/**'
+      - 'embedded-apps/**'
       - 'apps/excel/**'
       - 'packages/ui/**'
       - 'packages/api-transport/**'
-      - 'embedded-apps/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/run-client/**'
@@ -22,10 +22,10 @@ on:
     paths:
       - 'ayunis-core-frontend/**'
       - 'apps/outlook/**'
+      - 'embedded-apps/**'
       - 'apps/excel/**'
       - 'packages/ui/**'
       - 'packages/api-transport/**'
-      - 'embedded-apps/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/run-client/**'
@@ -72,17 +72,13 @@ jobs:
         working-directory: packages/office-addin
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
+      - name: Check embedded apps
+        working-directory: embedded-apps
+        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check && pnpm run build
+
       - name: Run production build
         working-directory: ayunis-core-frontend
         run: pnpm run build
-
-      - name: Build Outlook
-        working-directory: apps/outlook
-        run: pnpm run build
-
-      - name: Build and type-check Excel
-        working-directory: apps/excel
-        run: pnpm run build && pnpm run typecheck && pnpm run deps:check
 
   lint:
     name: Frontend lint
@@ -97,14 +93,6 @@ jobs:
       - name: Run linter
         working-directory: ayunis-core-frontend
         run: pnpm run build:deps && pnpm run lint
-
-      - name: Lint Outlook
-        working-directory: apps/outlook
-        run: pnpm run lint
-
-      - name: Lint Excel
-        working-directory: apps/excel
-        run: pnpm run lint
 
   test:
     name: Frontend tests
@@ -136,12 +124,8 @@ jobs:
         working-directory: ayunis-core-frontend
         run: pnpm run build:deps && pnpm run test
 
-      - name: Run Outlook tests
-        working-directory: apps/outlook
-        run: pnpm run test
-
-      - name: Run Excel tests
-        working-directory: apps/excel
+      - name: Run embedded app tests
+        working-directory: embedded-apps
         run: pnpm run test
 
   ui-package:
