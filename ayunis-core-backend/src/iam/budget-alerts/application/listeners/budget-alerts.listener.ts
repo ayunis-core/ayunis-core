@@ -3,7 +3,7 @@ import type { OnModuleDestroy } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import type { UUID } from 'crypto';
 
-import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
+import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
 
 import { BudgetAlertEvaluator } from 'src/iam/budget-alerts/application/services/budget-alert-evaluator.service';
 
@@ -48,10 +48,8 @@ export class BudgetAlertsListener implements OnModuleDestroy {
     this.cooldowns.clear();
   }
 
-  @OnEvent(ConsumptionRecordedEvent.EVENT_NAME)
-  async handleConsumptionRecorded(
-    event: ConsumptionRecordedEvent,
-  ): Promise<void> {
+  @OnEvent(UsageCollectedEvent.EVENT_NAME)
+  async handleUsageCollected(event: UsageCollectedEvent): Promise<void> {
     const orgId = event.usage.organizationId;
 
     const state = this.cooldowns.get(orgId);

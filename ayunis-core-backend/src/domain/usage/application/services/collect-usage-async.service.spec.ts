@@ -1,6 +1,5 @@
 import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { RunUsageCollectionEvent } from 'src/domain/usage/application/events/run-usage-collection.event';
-import { ConsumptionRecordedEvent } from 'src/domain/usage/application/events/consumption-recorded.event';
 import { buildTokenUsage } from 'src/domain/usage/application/testing/usage.fixtures';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import type { CollectUsageUseCase } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.use-case';
@@ -42,7 +41,7 @@ describe('CollectUsageAsyncService', () => {
       }),
     );
 
-    const result = service.collect(command, 'legacy');
+    const result = service.collect(command, 'agent_runtime');
 
     expect(result).toBeUndefined();
     expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
@@ -51,7 +50,7 @@ describe('CollectUsageAsyncService', () => {
     await settleAsyncCollection();
     expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
       RunUsageCollectionEvent.EVENT_NAME,
-      new RunUsageCollectionEvent('legacy', 'success'),
+      new RunUsageCollectionEvent('agent_runtime', 'success'),
     );
   });
 
@@ -78,19 +77,15 @@ describe('CollectUsageAsyncService', () => {
     expect(settled).toBe(true);
   });
 
-  it('emits the recorded usage and run-usage events after successful critical persistence', async () => {
+  it('emits only the run-usage outcome; the persisted entry is announced by the use case', async () => {
     await service.collectCritical(command, 'agent_runtime');
 
-    expect(eventEmitter.emitAsync).toHaveBeenNthCalledWith(
-      1,
-      ConsumptionRecordedEvent.EVENT_NAME,
-      new ConsumptionRecordedEvent(usage),
-    );
-    expect(eventEmitter.emitAsync).toHaveBeenNthCalledWith(
-      2,
-      RunUsageCollectionEvent.EVENT_NAME,
-      new RunUsageCollectionEvent('agent_runtime', 'success'),
-    );
+    expect(eventEmitter.emitAsync.mock.calls).toEqual([
+      [
+        RunUsageCollectionEvent.EVENT_NAME,
+        new RunUsageCollectionEvent('agent_runtime', 'success'),
+      ],
+    ]);
   });
 
   it('propagates critical persistence failures after emitting failure telemetry', async () => {
@@ -101,14 +96,12 @@ describe('CollectUsageAsyncService', () => {
       service.collectCritical(command, 'agent_runtime'),
     ).rejects.toBe(persistenceError);
 
-    expect(eventEmitter.emitAsync).not.toHaveBeenCalledWith(
-      ConsumptionRecordedEvent.EVENT_NAME,
-      expect.any(ConsumptionRecordedEvent),
-    );
-    expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
-      RunUsageCollectionEvent.EVENT_NAME,
-      new RunUsageCollectionEvent('agent_runtime', 'error'),
-    );
+    expect(eventEmitter.emitAsync.mock.calls).toEqual([
+      [
+        RunUsageCollectionEvent.EVENT_NAME,
+        new RunUsageCollectionEvent('agent_runtime', 'error'),
+      ],
+    ]);
   });
 
   it('keeps event-emission failures best-effort for critical collection', async () => {
