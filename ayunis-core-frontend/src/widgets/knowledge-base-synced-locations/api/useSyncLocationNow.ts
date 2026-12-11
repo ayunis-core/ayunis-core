@@ -6,6 +6,12 @@ import {
 } from '@ayunis/api-client/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
+import { CREDIT_ERROR_KEYS } from '@/widgets/knowledge-base-synced-locations/lib/credit-error-keys';
+
+const SYNC_NOW_ERROR_KEYS: Partial<Record<string, string>> = {
+  SYNCED_LOCATION_NOT_FOUND: 'detail.syncedLocations.errors.notFound',
+  ...CREDIT_ERROR_KEYS,
+};
 
 export function useSyncLocationNow(
   knowledgeBaseId: string,
@@ -30,9 +36,8 @@ export function useSyncLocationNow(
           const { code } = extractErrorData(error);
           showError(
             t(
-              code === 'SYNCED_LOCATION_NOT_FOUND'
-                ? 'detail.syncedLocations.errors.notFound'
-                : 'detail.syncedLocations.errors.syncNow',
+              (code && SYNC_NOW_ERROR_KEYS[code]) ??
+                'detail.syncedLocations.errors.syncNow',
             ),
           );
         } catch {

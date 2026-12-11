@@ -94,7 +94,11 @@ describeRedis('location syncs against real Redis', () => {
       harness.syncLocation,
       harness.nextBatch,
       new FinishLocationSyncUseCase(harness.repository),
-      new PauseSyncedLocationUseCase(harness.repository, {} as never),
+      new PauseSyncedLocationUseCase(
+        harness.repository,
+        harness.creditPause,
+        {} as never,
+      ),
       new SyncDueLocationsUseCase(harness.repository, runs, providers),
       new SyncedFileJobsProducer(
         { execute: () => Promise.resolve() } as never,

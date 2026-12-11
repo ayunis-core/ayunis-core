@@ -13,12 +13,34 @@ import type { IngestBulkContentUseCase } from 'src/domain/rag/indexers/applicati
 import type { PrepareContentEmbeddingsUseCase } from 'src/domain/rag/indexers/application/use-cases/prepare-content-embeddings/prepare-content-embeddings.use-case';
 import { createMockSourceReindexRepository } from 'src/domain/sources/application/testing/source.fixtures';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
+import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
+import { OrganizationAttribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { ProcessingEmbeddingBilling } from './processing-embedding-billing.service';
 import type { SourceReindexScheduler } from './source-reindex-scheduler.service';
 import { SourceReindexer } from './source-reindexer.service';
 
 const SOURCE_ID = '11111111-1111-1111-1111-111111111111' as UUID;
 const ORG_ID = '22222222-2222-2222-2222-222222222222' as UUID;
 const NEW_MODEL_ID = '33333333-3333-3333-3333-333333333333' as UUID;
+const MISTRAL_EMBED = {
+  provider: ModelProvider.MISTRAL,
+  name: 'mistral-embed',
+  inputTokenCost: 0.1,
+  outputTokenCost: 0,
+};
+
+/** Embeds like the indexers: admitted first, then counted. */
+function embedding(inputTokens: number) {
+  return async ({ meter }: { meter?: EmbeddingMeter }) => {
+    await meter?.admit(MISTRAL_EMBED);
+    meter?.count(MISTRAL_EMBED, inputTokens);
+  };
+}
 
 describe('SourceReindexer', () => {
   const transcript = new TextSourceContentChunk({
@@ -39,15 +61,98 @@ describe('SourceReindexer', () => {
     const scheduler = {
       reindexIfModelChanged: jest.fn().mockResolvedValue(undefined),
     };
+    const credits = { exhausted: false };
+    const collectUsage = {
+      collectCritical: jest.fn<Promise<void>, [CollectUsageCommand]>(() =>
+        Promise.resolve(),
+      ),
+    };
+    const embeddingBilling = new ProcessingEmbeddingBilling(
+      {
+        ensurePricedCallAllowed: () =>
+          credits.exhausted
+            ? Promise.reject(new CreditBudgetExceededError())
+            : Promise.resolve(),
+      } as never,
+      collectUsage as never,
+    );
     const reindexer = new SourceReindexer(
       repository,
       prepare as unknown as PrepareContentEmbeddingsUseCase,
       deleteContent as unknown as DeleteContentUseCase,
       ingest as unknown as IngestBulkContentUseCase,
       scheduler as unknown as SourceReindexScheduler,
+      embeddingBilling,
     );
-    return { repository, prepare, deleteContent, ingest, scheduler, reindexer };
+    return {
+      repository,
+      prepare,
+      deleteContent,
+      ingest,
+      scheduler,
+      credits,
+      collectUsage,
+      reindexer,
+    };
   }
+
+  it('bills each re-embedding to the organization as one document processing entry, before the source turns READY', async () => {
+    const { repository, prepare, ingest, collectUsage, reindexer } = setup();
+    prepare.execute.mockImplementation(embedding(1200));
+    // A transcript summary added meanwhile is embedded with the rest.
+    ingest.execute.mockImplementation(async (command: never) => {
+      await embedding(300)(command);
+      return NEW_MODEL_ID;
+    });
+
+    await reindexer.reindex(SOURCE_ID, ORG_ID);
+    await reindexer.reindex(SOURCE_ID, ORG_ID);
+
+    const entries = collectUsage.collectCritical.mock.calls.map(
+      ([command]) => command,
+    );
+    expect(entries).toHaveLength(2);
+    expect(entries[0]).toMatchObject({
+      organizationId: ORG_ID,
+      category: UsageCategory.DOCUMENT_PROCESSING,
+    });
+    expect(entries[0].attribution).toBeInstanceOf(OrganizationAttribution);
+    expect(entries[0].consumption).toBeInstanceOf(TokenConsumption);
+    expect(entries[0].consumption).toMatchObject({ inputTokens: 1500 });
+    expect(entries[0].consumption.cost()).toBeCloseTo(0.00015);
+    expect(
+      collectUsage.collectCritical.mock.invocationCallOrder[0],
+    ).toBeLessThan(repository.completeReindex.mock.invocationCallOrder[0]);
+  });
+
+  it('neither embeds nor bills a source while the organization credits are used up', async () => {
+    const { repository, prepare, ingest, credits, collectUsage, reindexer } =
+      setup();
+    prepare.execute.mockImplementation(embedding(1200));
+    credits.exhausted = true;
+
+    await expect(reindexer.reindex(SOURCE_ID, ORG_ID)).rejects.toBeInstanceOf(
+      CreditBudgetExceededError,
+    );
+
+    expect(ingest.execute).not.toHaveBeenCalled();
+    expect(repository.completeReindex).not.toHaveBeenCalled();
+    expect(collectUsage.collectCritical).not.toHaveBeenCalled();
+  });
+
+  it('does not turn a source READY whose usage could not be recorded', async () => {
+    const { repository, prepare, collectUsage, reindexer } = setup();
+    prepare.execute.mockImplementation(embedding(1200));
+    collectUsage.collectCritical.mockRejectedValueOnce(
+      new Error('usage table unavailable'),
+    );
+
+    await expect(reindexer.reindex(SOURCE_ID, ORG_ID)).rejects.toThrow(
+      'usage table unavailable',
+    );
+
+    expect(repository.completeReindex).not.toHaveBeenCalled();
+  });
 
   it('replaces the index with the new model, below uploads, and records that model', async () => {
     const { repository, ingest, prepare, reindexer } = setup();

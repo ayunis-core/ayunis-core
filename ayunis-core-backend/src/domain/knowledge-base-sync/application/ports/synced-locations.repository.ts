@@ -2,6 +2,7 @@ import type { UUID } from 'crypto';
 import type { SyncedFilesSummary } from 'src/domain/knowledge-base-sync/application/models/synced-files-summary';
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
+import type { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import type { NextSyncs } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
 
 export abstract class SyncedLocationsRepository {
@@ -45,8 +46,16 @@ export abstract class SyncedLocationsRepository {
   /** Ends the location's sync; the next one is due as its provider's. */
   abstract recordSyncEnded(id: UUID, next: NextSyncs): Promise<void>;
 
-  /** Pauses syncing until `until`, unless it is paused longer already. */
-  abstract pause(id: UUID, until: Date): Promise<void>;
+  /**
+   * Pauses syncing until `until` for `reason`, unless it is paused longer
+   * already; the reason is the one of the later end. Returns the end the
+   * location is now paused to.
+   */
+  abstract pause(
+    id: UUID,
+    until: Date,
+    reason: SyncedLocationPauseReason,
+  ): Promise<Date>;
 
   /**
    * Takes up to `limit` locations of the providers in `next` whose sync is
