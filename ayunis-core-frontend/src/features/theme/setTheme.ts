@@ -35,13 +35,7 @@ function apply(theme: ThemePreference) {
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
-export function setTheme(theme: ThemePreference) {
-  try {
-    localStorage.setItem(THEME_KEY, theme);
-  } catch {
-    // Blocked storage: the theme applies but is not remembered.
-  }
-
+function applyAndFollow(theme: ThemePreference) {
   stopFollowingSystem?.();
   stopFollowingSystem = null;
   if (theme === 'system') {
@@ -49,4 +43,22 @@ export function setTheme(theme: ThemePreference) {
   }
 
   apply(theme);
+}
+
+/** Applies and remembers the user's explicit choice. */
+export function setTheme(theme: ThemePreference) {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Blocked storage: the theme applies but is not remembered.
+  }
+  applyAndFollow(theme);
+}
+
+/**
+ * Applies the stored choice without saving it, so a browser that never chose
+ * keeps following the default instead of being pinned to it.
+ */
+export function applyStoredTheme() {
+  applyAndFollow(getTheme());
 }

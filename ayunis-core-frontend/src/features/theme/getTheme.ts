@@ -6,7 +6,7 @@ export function getTheme(): ThemePreference {
   // third-party iframe; the theme then stays light.
   try {
     const stored = localStorage.getItem(THEME_KEY);
-    return isThemePreference(stored) ? stored : 'light';
+    return isThemePreference(stored) ? stored : 'system';
   } catch {
     return 'light';
   }

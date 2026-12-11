@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getTheme } from './getTheme';
 import {
+  applyStoredTheme,
   getAppliedTheme,
   setTheme as setThemeUtil,
   THEME_CHANGE_EVENT,
@@ -18,7 +18,7 @@ export function useTheme() {
     const sync = () => setState(getAppliedTheme());
     // Another tab changed the choice: apply it here too.
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === THEME_KEY) setThemeUtil(getTheme());
+      if (event.key === THEME_KEY) applyStoredTheme();
     };
 
     window.addEventListener(THEME_CHANGE_EVENT, sync);
