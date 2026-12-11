@@ -48,6 +48,9 @@ runs:
         sudo mkdir -p "$ARCHIVES/partial"
         printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' "$ARCHIVES" \
           | sudo tee /etc/apt/apt.conf.d/99-ci-archive-cache > /dev/null
+        # Only Ubuntu packages are installed here. A third-party source failing
+        # (packages.microsoft.com answered 403) must not fail apt-get update.
+        sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
         sudo apt-get update -q
         read -ra packages <<< "$PACKAGES"
         sudo apt-get install -y -q "${packages[@]}"
