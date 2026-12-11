@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
-import { UsageRecord } from '../schema/usage.record';
+import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
+import { UsageRecord } from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
 
 @Injectable()
 export class UsageMapper {
@@ -10,8 +11,8 @@ export class UsageMapper {
     record.userId = usage.userId;
     record.apiKeyId = usage.apiKeyId;
     record.organizationId = usage.organizationId;
-    record.modelId = usage.modelId;
-    record.provider = usage.provider;
+    record.provider = usage.providerModel.provider;
+    record.modelName = usage.providerModel.modelName;
     record.inputTokens = usage.inputTokens;
     record.outputTokens = usage.outputTokens;
     record.totalTokens = usage.totalTokens;
@@ -28,8 +29,7 @@ export class UsageMapper {
       userId: record.userId,
       apiKeyId: record.apiKeyId,
       organizationId: record.organizationId,
-      modelId: record.modelId,
-      provider: record.provider,
+      providerModel: new ProviderModel(record.provider, record.modelName),
       inputTokens: record.inputTokens,
       outputTokens: record.outputTokens,
       totalTokens: record.totalTokens,

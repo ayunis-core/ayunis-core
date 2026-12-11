@@ -9,7 +9,6 @@ const CHART_COLORS = [
 const MAX_DISPLAY_MODELS = 10;
 
 interface ModelEntry {
-  modelId: string;
   modelName: string;
   displayName: string;
   provider: string;
@@ -31,6 +30,7 @@ export interface ChartConfigEntry {
 }
 
 export interface ModelBreakdownItem extends ModelEntry {
+  key: string;
   color: string;
 }
 
@@ -78,7 +78,12 @@ export function buildModelDistributionChartData(
       fill: color,
     });
     chartConfig[model.displayName] = { label: model.displayName, color };
-    modelBreakdown.push({ ...model, percentage, color });
+    modelBreakdown.push({
+      ...model,
+      key: `${model.provider}:${model.modelName}`,
+      percentage,
+      color,
+    });
   });
 
   if (otherModels.length > 0) {
@@ -124,7 +129,7 @@ function appendOthersEntry(
     color: othersColor,
   };
   modelBreakdown.push({
-    modelId: 'others',
+    key: 'others',
     modelName: t('charts.modelDistribution.others'),
     displayName: othersDisplayName,
     provider: otherModels[0]?.provider || 'openai',

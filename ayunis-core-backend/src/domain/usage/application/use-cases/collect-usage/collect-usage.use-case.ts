@@ -50,7 +50,8 @@ export class CollectUsageUseCase {
           userId: userId ?? undefined,
           apiKeyId: apiKeyId ?? undefined,
           organizationId: organizationId ?? undefined,
-          modelId: command.modelId,
+          provider: command.model.provider,
+          modelName: command.model.name,
         },
       );
     }
@@ -69,7 +70,8 @@ export class CollectUsageUseCase {
         {
           userId,
           organizationId,
-          modelId: command.modelId,
+          provider: command.model.provider,
+          modelName: command.model.name,
         },
       );
     }
@@ -82,8 +84,8 @@ export class CollectUsageUseCase {
     this.logger.error(
       {
         err: error as Error,
-        modelId: command.modelId,
-        provider: command.provider,
+        provider: command.model.provider,
+        modelName: command.model.name,
         inputTokens: command.inputTokens,
         outputTokens: command.outputTokens,
         totalTokens: command.totalTokens,
@@ -100,8 +102,8 @@ export class CollectUsageUseCase {
     this.logger.log(
       {
         ...principal,
-        modelId: command.modelId,
-        provider: command.provider,
+        provider: command.model.provider,
+        modelName: command.model.name,
         totalTokens: command.totalTokens,
       },
       'CollectUsageUseCase.execute called',
@@ -121,8 +123,8 @@ export class CollectUsageUseCase {
     this.logger.log(
       {
         ...principal,
-        modelId: command.modelId,
-        provider: command.provider,
+        provider: command.model.provider,
+        modelName: command.model.name,
         totalTokens: command.totalTokens,
         cost,
         requestId: command.requestId,
@@ -141,8 +143,7 @@ export class CollectUsageUseCase {
       userId: principal.userId ?? null,
       apiKeyId: principal.apiKeyId ?? null,
       organizationId: principal.organizationId,
-      modelId: command.modelId,
-      provider: command.provider,
+      providerModel: command.providerModel,
       inputTokens: command.inputTokens,
       outputTokens: command.outputTokens,
       totalTokens: command.totalTokens,
@@ -156,7 +157,7 @@ export class CollectUsageUseCase {
     this.eventEmitter
       .emitAsync(
         UsageCollectedEvent.EVENT_NAME,
-        new UsageCollectedEvent(usage, command.model.name, command.mode),
+        new UsageCollectedEvent(usage, command.mode),
       )
       .catch((err: unknown) => {
         this.logger.error(
@@ -224,7 +225,8 @@ export class CollectUsageUseCase {
     if (inputTokenCost === undefined || outputTokenCost === undefined) {
       this.logger.debug(
         {
-          modelId: model.id,
+          provider: model.provider,
+          modelName: model.name,
           hasInputCost: inputTokenCost !== undefined,
           hasOutputCost: outputTokenCost !== undefined,
         },
@@ -240,7 +242,8 @@ export class CollectUsageUseCase {
 
     this.logger.debug(
       {
-        modelId: model.id,
+        provider: model.provider,
+        modelName: model.name,
         inputTokens: command.inputTokens,
         outputTokens: command.outputTokens,
         inputTokenCost: model.inputTokenCost,

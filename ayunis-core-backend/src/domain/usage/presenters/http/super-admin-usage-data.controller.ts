@@ -1,4 +1,11 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Query,
+  ParseEnumPipe,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -55,22 +62,23 @@ export class SuperAdminUsageDataController {
   @ApiQuery({ name: 'endDate', type: String, required: false })
   @ApiQuery({ name: 'includeTimeSeries', type: Boolean, required: false })
   @ApiQuery({ name: 'provider', type: String, required: false })
-  @ApiQuery({ name: 'modelId', type: String, required: false })
+  @ApiQuery({ name: 'modelName', type: String, required: false })
   async getProviderUsage(
     @Param('orgId', ParseUUIDPipe) orgId: UUID,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
     @Query('includeTimeSeries') includeTimeSeries: boolean = true,
-    @Query('provider') provider?: string,
-    @Query('modelId') modelId?: string,
+    @Query('provider', new ParseEnumPipe(ModelProvider, { optional: true }))
+    provider?: ModelProvider,
+    @Query('modelName') modelName?: string,
   ) {
     const query = new GetProviderUsageQuery({
       organizationId: orgId,
       startDate: startDate ? parseDate(startDate, 'startDate') : undefined,
       endDate: endDate ? parseDate(endDate, 'endDate') : undefined,
       includeTimeSeriesData: includeTimeSeries,
-      provider: provider as ModelProvider | undefined,
-      modelId: modelId as UUID | undefined,
+      provider,
+      modelName,
     });
     const providerUsage = await this.getProviderUsageUseCase.execute(query);
     return this.providerUsageMapper.toDto(providerUsage);
@@ -85,21 +93,22 @@ export class SuperAdminUsageDataController {
   @ApiQuery({ name: 'startDate', type: String, required: false })
   @ApiQuery({ name: 'endDate', type: String, required: false })
   @ApiQuery({ name: 'provider', type: String, required: false })
-  @ApiQuery({ name: 'modelId', type: String, required: false })
+  @ApiQuery({ name: 'modelName', type: String, required: false })
   async getProviderUsageChart(
     @Param('orgId', ParseUUIDPipe) orgId: UUID,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
-    @Query('provider') provider?: string,
-    @Query('modelId') modelId?: string,
+    @Query('provider', new ParseEnumPipe(ModelProvider, { optional: true }))
+    provider?: ModelProvider,
+    @Query('modelName') modelName?: string,
   ) {
     const query = new GetProviderUsageQuery({
       organizationId: orgId,
       startDate: startDate ? parseDate(startDate, 'startDate') : undefined,
       endDate: endDate ? parseDate(endDate, 'endDate') : undefined,
       includeTimeSeriesData: true,
-      provider: provider as ModelProvider | undefined,
-      modelId: modelId as UUID | undefined,
+      provider,
+      modelName,
     });
     const providerUsage = await this.getProviderUsageUseCase.execute(query);
     return this.providerUsageChartMapper.toDto(providerUsage);

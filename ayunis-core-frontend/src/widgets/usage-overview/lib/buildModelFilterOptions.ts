@@ -1,5 +1,5 @@
 interface PermittedModel {
-  id: string;
+  name: string;
   provider: string;
   providerDisplayName: string;
   displayName: string;
@@ -10,9 +10,14 @@ interface FilterOption {
   label: string;
 }
 
+export interface ModelFilterOption extends FilterOption {
+  provider: string;
+  modelName: string;
+}
+
 export interface ModelFilterOptions {
   providerOptions: FilterOption[];
-  modelOptions: FilterOption[];
+  modelOptions: ModelFilterOption[];
   /** Map of provider key -> human-readable display name, for chart legends. */
   providerDisplayNames: Record<string, string>;
 }
@@ -30,13 +35,19 @@ export function buildModelFilterOptions(
   }
 
   const providerMap = new Map<string, string>();
-  const modelMap = new Map<string, string>();
+  const modelMap = new Map<string, ModelFilterOption>();
   for (const model of permittedModels) {
     if (!providerMap.has(model.provider)) {
       providerMap.set(model.provider, model.providerDisplayName);
     }
-    if (!modelMap.has(model.id)) {
-      modelMap.set(model.id, model.displayName);
+    const value = `${model.provider}:${model.name}`;
+    if (!modelMap.has(value)) {
+      modelMap.set(value, {
+        value,
+        label: model.displayName,
+        provider: model.provider,
+        modelName: model.name,
+      });
     }
   }
 
@@ -44,10 +55,7 @@ export function buildModelFilterOptions(
     providerOptions: Array.from(providerMap.entries()).map(
       ([value, label]) => ({ value, label }),
     ),
-    modelOptions: Array.from(modelMap.entries()).map(([value, label]) => ({
-      value,
-      label,
-    })),
+    modelOptions: Array.from(modelMap.values()),
     providerDisplayNames: Object.fromEntries(providerMap),
   };
 }

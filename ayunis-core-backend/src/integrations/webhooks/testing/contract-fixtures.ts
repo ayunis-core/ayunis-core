@@ -6,6 +6,7 @@ import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
+import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
@@ -112,15 +113,16 @@ function createUsageEvents(): AnyWebhookEvent[] {
         id,
         userId: id,
         organizationId: id,
-        modelId: id,
-        provider: ModelProvider.OPENAI,
+        providerModel: new ProviderModel(
+          ModelProvider.OPENAI,
+          'Municipal Model',
+        ),
         inputTokens: 10,
         outputTokens: 5,
         totalTokens: 15,
         requestId: id,
         createdAt: date,
       }),
-      'Municipal Model',
       user,
       ModelMode.AUTO,
     ),

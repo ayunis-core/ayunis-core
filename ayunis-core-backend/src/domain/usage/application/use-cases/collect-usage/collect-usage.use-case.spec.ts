@@ -16,6 +16,7 @@ import type { UUID } from 'crypto';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { Usage } from 'src/domain/usage/domain/usage.entity';
+import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { ContextService } from 'src/common/context/services/context.service';
 import { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
 import { PlatformConfigNotFoundError } from 'src/iam/platform-config/application/platform-config.errors';
@@ -126,8 +127,7 @@ describe('CollectUsageUseCase', () => {
           userId,
           apiKeyId: null,
           organizationId: orgId,
-          modelId,
-          provider: ModelProvider.OPENAI,
+          providerModel: new ProviderModel(ModelProvider.OPENAI, 'test-model'),
           inputTokens: 100,
           outputTokens: 50,
           totalTokens: 150,
@@ -161,7 +161,6 @@ describe('CollectUsageUseCase', () => {
           userId: null,
           apiKeyId,
           organizationId: orgId,
-          modelId,
         }),
       );
     });
@@ -185,7 +184,6 @@ describe('CollectUsageUseCase', () => {
         expect.objectContaining({
           userId,
           organizationId: orgId,
-          modelId,
           inputTokens: 1000,
           outputTokens: 500,
           totalTokens: 1500,
@@ -255,7 +253,9 @@ describe('CollectUsageUseCase', () => {
       // outputCost = (4096 / 1_000_000) * 40 = 0.16384
       // totalCost = 0.16484
       expect(saveCall.cost).toBeCloseTo(0.16484, 6);
-      expect(saveCall.provider).toBe(ModelProvider.AZURE);
+      expect(saveCall.providerModel).toEqual(
+        new ProviderModel(ModelProvider.AZURE, 'gpt-image-1'),
+      );
     });
 
     it('should calculate and store small costs correctly', async () => {
@@ -603,7 +603,9 @@ describe('CollectUsageUseCase', () => {
       const [eventName, payload] = mockEventEmitter.emitAsync.mock.calls[0];
       expect(eventName).toBe(UsageCollectedEvent.EVENT_NAME);
       expect(payload).toBeInstanceOf(UsageCollectedEvent);
-      expect((payload as UsageCollectedEvent).modelName).toBe('gpt-4o-mini');
+      expect(
+        (payload as UsageCollectedEvent).usage.providerModel.modelName,
+      ).toBe('gpt-4o-mini');
       expect((payload as UsageCollectedEvent).mode).toBe(ModelMode.MAX);
       expect((payload as UsageCollectedEvent).usage.userId).toBe(userId);
       expect((payload as UsageCollectedEvent).usage.organizationId).toBe(orgId);

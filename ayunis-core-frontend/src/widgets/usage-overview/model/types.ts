@@ -36,7 +36,7 @@ interface QueryResult<T> {
 
 /** Minimal permitted-model shape needed to build the provider/model filters. */
 export interface PermittedModelOption {
-  id: string;
+  name: string;
   provider: string;
   providerDisplayName: string;
   displayName: string;
@@ -55,7 +55,7 @@ export interface UsageOverviewHooks {
     isLoading: boolean;
   };
   useModelDistribution: (
-    params: DateRangeParams & { modelId?: string },
+    params: DateRangeParams & { provider?: string; modelName?: string },
   ) => QueryResult<ModelDistributionResponseDto>;
   useProviderUsageChart: (
     params: DateRangeParams & { provider?: string },
