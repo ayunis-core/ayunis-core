@@ -3,6 +3,8 @@ import { GetUsageConfigUseCase } from 'src/domain/usage/application/use-cases/ge
 import { Module } from '@nestjs/common';
 import { CollectUsageAsyncService } from './application/services/collect-usage-async.service';
 import { CollectUsageUseCase } from './application/use-cases/collect-usage/collect-usage.use-case';
+import { AnonymiseOrgUsageUseCase } from 'src/domain/usage/application/use-cases/anonymise-org-usage/anonymise-org-usage.use-case';
+import { UsageOrgDeletionRequestedListener } from 'src/domain/usage/application/listeners/org-deletion-requested.listener';
 import { GetProviderUsageUseCase } from './application/use-cases/get-provider-usage/get-provider-usage.use-case';
 import { GetModelDistributionUseCase } from './application/use-cases/get-model-distribution/get-model-distribution.use-case';
 import { GetUserUsageUseCase } from './application/use-cases/get-user-usage/get-user-usage.use-case';
@@ -55,12 +57,14 @@ import { PostgresCreditReconciliationLock } from 'src/domain/usage/infrastructur
     // Services
     CollectUsageAsyncService,
     MonthlyCreditsReconciliationTask,
+    UsageOrgDeletionRequestedListener,
     {
       provide: CreditReconciliationLock,
       useClass: PostgresCreditReconciliationLock,
     },
     // Use Cases
     CollectUsageUseCase,
+    AnonymiseOrgUsageUseCase,
     GetProviderUsageUseCase,
     GetModelDistributionUseCase,
     GetUserUsageUseCase,

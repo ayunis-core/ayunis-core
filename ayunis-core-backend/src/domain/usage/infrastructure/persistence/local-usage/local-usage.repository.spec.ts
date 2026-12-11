@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
 import type { Repository, SelectQueryBuilder } from 'typeorm';
+import type { TransactionHost } from '@nestjs-cls/transactional';
+import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import type { UUID } from 'crypto';
 import type { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import type { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
@@ -50,6 +52,7 @@ function createRepository(
     {} as Repository<ApiKeyRecord>,
     {} as UsageMapper,
     {} as UsageQueryMapper,
+    {} as TransactionHost<TransactionalAdapterTypeOrm>,
   );
 }
 

@@ -49,6 +49,11 @@ export class UsageMapper {
   }
 
   toDomain(record: UsageRecord): Usage {
+    if (record.organizationId === null) {
+      throw new Error(
+        `Usage entry ${record.id} belongs to a deleted organization`,
+      );
+    }
     return new Usage({
       id: record.id,
       organizationId: record.organizationId,

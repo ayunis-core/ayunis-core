@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
+import { TransactionHost } from '@nestjs-cls/transactional';
+import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { UUID } from 'crypto';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
 import { AttributionType } from 'src/domain/usage/domain/value-objects/attribution';
@@ -25,6 +27,7 @@ import { UserUsageItem } from 'src/domain/usage/domain/user-usage-item.entity';
 import { UsageRecord } from './schema/usage.record';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
+import { anonymiseOrganizationUsage } from 'src/domain/usage/infrastructure/persistence/local-usage/queries/anonymise-organization-usage.db-query';
 import { UsageMapper } from './mappers/usage.mapper';
 import { getProviderStats } from './queries/get-provider-stats.db-query';
 import { getModelStats } from './queries/get-model-stats.db-query';
@@ -71,6 +74,7 @@ export class LocalUsageRepository extends UsageRepository {
     private readonly apiKeyRepository: Repository<ApiKeyRecord>,
     private readonly usageMapper: UsageMapper,
     private readonly usageQueryMapper: UsageQueryMapper,
+    private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
   ) {
     super();
   }
@@ -101,6 +105,18 @@ export class LocalUsageRepository extends UsageRepository {
   async saveBatch(usages: Usage[]): Promise<void> {
     const records = usages.map((usage) => this.usageMapper.toRecord(usage));
     await this.usageRepository.save(records);
+  }
+
+  async anonymiseOrganization(
+    organizationId: UUID,
+    anonymousOrganizationId: UUID,
+  ): Promise<number> {
+    // Joins the organization deletion's transaction.
+    return anonymiseOrganizationUsage(
+      this.txHost.tx,
+      organizationId,
+      anonymousOrganizationId,
+    );
   }
 
   async findByOrganization(
@@ -353,6 +369,8 @@ export class LocalUsageRepository extends UsageRepository {
       .addSelect('COALESCE(SUM(usage.creditsConsumed), 0)', 'creditsConsumed')
       .where('usage.createdAt >= :startDate', { startDate })
       .andWhere('usage.createdAt < :endDate', { endDate })
+      // Leaves out the anonymised entries of deleted organizations.
+      .andWhere('usage.organizationId IS NOT NULL')
       .groupBy('usage.organizationId')
       .getRawMany<{ organizationId: UUID; creditsConsumed: string }>();
 

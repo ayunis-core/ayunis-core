@@ -67,6 +67,10 @@ export interface OrganizationCreditTotal {
 export abstract class UsageRepository {
   abstract save(usage: Usage): Promise<void>;
   abstract saveBatch(usages: Usage[]): Promise<void>;
+  abstract anonymiseOrganization(
+    organizationId: UUID,
+    anonymousOrganizationId: UUID,
+  ): Promise<number>;
   abstract findByOrganization(
     organizationId: UUID,
     startDate?: Date,

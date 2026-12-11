@@ -47,6 +47,7 @@ const eurRateColumnOptions = {
 @Index(['organizationId', 'provider', 'createdAt'])
 @Check(`"attribution_type" = 'user' OR "userId" IS NULL`)
 @Check(`"attribution_type" = 'api_key' OR "apiKeyId" IS NULL`)
+@Check(`num_nonnulls("organizationId", "anonymous_organization_id") = 1`)
 @Check(`"consumption_kind" IN ('tokens', 'audio', 'pages')`)
 @Check(
   `CASE WHEN "consumption_kind" = 'tokens' THEN num_nulls("inputTokens", "outputTokens", "totalTokens") = 0 AND num_nonnulls("eur_per_million_input_tokens", "eur_per_million_output_tokens") <> 1 ELSE num_nonnulls("inputTokens", "outputTokens", "totalTokens", "eur_per_million_input_tokens", "eur_per_million_output_tokens") = 0 END`,
@@ -70,11 +71,26 @@ export abstract class UsageRecord extends BaseRecord {
   @ManyToOne(() => ApiKeyRecord, { nullable: true, onDelete: 'SET NULL' })
   apiKey: ApiKeyRecord | null;
 
-  @Column('uuid')
-  organizationId: UUID;
+  /** `null` once the organization's usage is anonymised. */
+  @Column({ type: 'uuid', nullable: true })
+  organizationId: UUID | null;
 
-  @ManyToOne(() => OrgRecord, { nullable: false, onDelete: 'CASCADE' })
-  organization: OrgRecord;
+  // RESTRICT, not CASCADE: an organization can only be deleted after its
+  // usage was anonymised (AYC-2494).
+  @ManyToOne(() => OrgRecord, { nullable: true, onDelete: 'RESTRICT' })
+  organization: OrgRecord | null;
+
+  /**
+   * One random id per deleted organization, replacing `organizationId` when
+   * its usage is anonymised. Varchar like `organizationId`, which takes the
+   * type of `orgs.id`, so the two can be coalesced.
+   */
+  @Column({
+    name: 'anonymous_organization_id',
+    type: 'varchar',
+    nullable: true,
+  })
+  anonymousOrganizationId: UUID | null;
 
   @Column({ name: 'attribution_type', type: 'enum', enum: AttributionType })
   attributionType: AttributionType;

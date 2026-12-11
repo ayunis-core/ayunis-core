@@ -704,7 +704,7 @@
     "archiveDescription": "Alle Daten bleiben erhalten. Mitglieder werden abgemeldet und können sich erst nach der Wiederherstellung wieder anmelden.",
     "restoreDescription": "Mitglieder können sich wieder anmelden. Vorherige Sitzungen bleiben ungültig.",
     "deleteTitle": "Organisation endgültig löschen?",
-    "deleteDescription": "<name/>, alle Mitglieder, Daten und gespeicherten Dateien werden endgültig gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+    "deleteDescription": "<name/>, alle Mitglieder, Daten und gespeicherten Dateien werden endgültig gelöscht. Anonymisierte Nutzungsstatistiken bleiben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.",
     "typeName": "Zum Bestätigen <name/> eingeben",
     "cancel": "Abbrechen",
     "archivedSuccess": "Organisation archiviert",

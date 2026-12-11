@@ -1,11 +1,8 @@
 import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
-import { DataSource, EntitySchema } from 'typeorm';
+import type { DataSource } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
-import 'src/config/env';
-import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import { ConsumptionKind } from 'src/domain/usage/domain/consumptions/consumption';
 import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
 import {
@@ -17,134 +14,54 @@ import { Charge } from 'src/domain/usage/domain/value-objects/charge';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
-import { LocalUsageRepository } from './local-usage.repository';
-import { UsageMapper } from './mappers/usage.mapper';
-import { UsageQueryMapper } from './mappers/usage-query.mapper';
-import { AudioUsageRecord, UsageRecord } from './schema/usage.record';
+import type { LocalUsageRepository } from './local-usage.repository';
+import {
+  createLocalUsageRepository,
+  createOrganization,
+  createTransactionHost,
+  createUsageDataSource,
+  dropUsageDataSource,
+} from './testing/usage-db.fixtures';
 
-function idOnlySchema<T>(target: new () => T, tableName: string) {
-  return new EntitySchema<{ id: UUID }>({
-    name: target.name,
-    target,
-    tableName,
-    columns: { id: { type: 'uuid', primary: true } },
-  });
+interface StoredRow {
+  id: string;
+  organizationId: string | null;
+  anonymous_organization_id: string | null;
+  requestId: string;
+  userId: string | null;
+  apiKeyId: string | null;
+  attribution_type: string;
+  audio_seconds: string;
+  creditsConsumed: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
-
-const decimal = {
-  type: 'decimal',
-  nullable: true,
-  transformer: {
-    to: (value: number | null) => value,
-    from: (value: string | null) => (value === null ? null : Number(value)),
-  },
-} as const;
-
-// The usage table with its foreign keys to the principals.
-const usageSchema = new EntitySchema<UsageRecord>({
-  name: 'UsageRecord',
-  target: UsageRecord,
-  tableName: 'usage',
-  inheritance: {
-    pattern: 'STI',
-    column: { name: 'consumption_kind', type: 'varchar' },
-  },
-  columns: {
-    id: { type: 'uuid', primary: true },
-    createdAt: { type: 'timestamp', createDate: true },
-    updatedAt: { type: 'timestamp', updateDate: true },
-    userId: { type: 'uuid', nullable: true },
-    apiKeyId: { type: 'uuid', nullable: true },
-    organizationId: { type: 'uuid' },
-    attributionType: { name: 'attribution_type', type: 'varchar' },
-    category: { type: 'varchar' },
-    provider: { type: 'varchar' },
-    modelName: { name: 'model_name', type: 'varchar' },
-    cost: { ...decimal },
-    creditsConsumed: { ...decimal },
-    requestId: { type: 'uuid' },
-  },
-  relations: {
-    user: {
-      type: 'many-to-one',
-      target: 'UserRecord',
-      joinColumn: { name: 'userId' },
-      onDelete: 'SET NULL',
-    },
-    apiKey: {
-      type: 'many-to-one',
-      target: 'ApiKeyRecord',
-      joinColumn: { name: 'apiKeyId' },
-      onDelete: 'SET NULL',
-    },
-  },
-});
-
-const audioUsageSchema = new EntitySchema<AudioUsageRecord>({
-  name: 'AudioUsageRecord',
-  target: AudioUsageRecord,
-  type: 'entity-child',
-  discriminatorValue: ConsumptionKind.AUDIO,
-  columns: {
-    audioSeconds: {
-      name: 'audio_seconds',
-      ...decimal,
-    },
-    eurPerAudioMinute: {
-      name: 'eur_per_audio_minute',
-      ...decimal,
-    },
-  },
-});
-
-const orgId: UUID = randomUUID();
 
 describe('LocalUsageRepository', () => {
   let dataSource: DataSource;
-  let schemaName: string;
   let repository: LocalUsageRepository;
+  let orgId: UUID;
 
   beforeAll(async () => {
-    schemaName = `usage_repository_${randomUUID().replaceAll('-', '')}`;
-    dataSource = new DataSource({
-      ...(typeormConfigRaw as PostgresConnectionOptions),
-      schema: schemaName,
-      entities: [
-        usageSchema,
-        audioUsageSchema,
-        idOnlySchema(UserRecord, 'users'),
-        idOnlySchema(ApiKeyRecord, 'api_keys'),
-      ],
-      migrations: [],
-      migrationsRun: false,
-      logging: false,
-    });
-    await dataSource.initialize();
-    const queryRunner = dataSource.createQueryRunner();
-    await queryRunner.createSchema(schemaName, true);
-    await queryRunner.release();
-    await dataSource.synchronize();
-    repository = new LocalUsageRepository(
-      dataSource.getRepository(UsageRecord),
-      dataSource.getRepository(UserRecord),
-      dataSource.getRepository(ApiKeyRecord),
-      new UsageMapper(),
-      new UsageQueryMapper(),
+    dataSource = await createUsageDataSource();
+    repository = createLocalUsageRepository(
+      dataSource,
+      createTransactionHost(dataSource),
     );
+    orgId = await createOrganization(dataSource);
   }, 30_000);
 
-  afterAll(async () => {
-    if (!dataSource?.isInitialized) return;
-    const queryRunner = dataSource.createQueryRunner();
-    await queryRunner.dropSchema(schemaName, true, true);
-    await queryRunner.release();
-    await dataSource.destroy();
-  }, 30_000);
+  afterAll(() => dropUsageDataSource(dataSource), 30_000);
 
-  function transcription(attribution: Attribution): Usage {
+  function transcription(
+    attribution: Attribution,
+    organizationId: UUID = orgId,
+    seconds = 90,
+  ): Usage {
     return new Usage({
-      organizationId: orgId,
+      organizationId,
       attribution,
       category: UsageCategory.DOCUMENT_PROCESSING,
       consumption: new AudioConsumption({
@@ -152,17 +69,28 @@ describe('LocalUsageRepository', () => {
           ModelProvider.MISTRAL,
           'voxtral-mini-latest',
         ),
-        seconds: 90,
+        seconds,
         eurPerMinute: 0.006,
       }),
-      charge: Charge.of(0.009, 1000),
+      charge: Charge.of((seconds / 60) * 0.006, 1000),
       requestId: randomUUID(),
     });
   }
 
   async function stored(usage: Usage): Promise<Usage | undefined> {
-    const entries = await repository.findByOrganization(orgId);
+    const entries = await repository.findByOrganization(usage.organizationId);
     return entries.find((entry) => entry.id === usage.id);
+  }
+
+  function rowsOf(
+    organizationId: UUID,
+    column = 'organizationId',
+  ): Promise<StoredRow[]> {
+    const { schema } = dataSource.options as PostgresConnectionOptions;
+    return dataSource.query(
+      `SELECT * FROM "${schema}"."usage" WHERE "${column}" = $1 ORDER BY "audio_seconds"`,
+      [organizationId],
+    );
   }
 
   async function createUser(): Promise<UUID> {
@@ -213,4 +141,75 @@ describe('LocalUsageRepository', () => {
     expect(entry?.attribution).toEqual(new ApiKeyAttribution(null));
     expect(entry?.charge).toEqual(usage.charge);
   });
+
+  it('anonymises every entry of an organization under one new id, without its entry, request, user or API key ids', async () => {
+    const deletedOrgId = await createOrganization(dataSource);
+    const otherOrgId = await createOrganization(dataSource);
+    const userId = await createUser();
+    const apiKeyId = await createApiKey();
+    await repository.save(
+      transcription(Attribution.user(userId), deletedOrgId, 60),
+    );
+    await repository.save(
+      transcription(Attribution.apiKey(apiKeyId), deletedOrgId, 120),
+    );
+    await repository.save(
+      transcription(Attribution.user(userId), otherOrgId, 30),
+    );
+    const before = await rowsOf(deletedOrgId);
+    const otherBefore = await rowsOf(otherOrgId);
+    expect(before).toHaveLength(2);
+    const anonymousOrgId = randomUUID();
+
+    const anonymised = await repository.anonymiseOrganization(
+      deletedOrgId,
+      anonymousOrgId,
+    );
+
+    const after = await rowsOf(anonymousOrgId, 'anonymous_organization_id');
+    expect(anonymised).toBe(2);
+    expect(await rowsOf(deletedOrgId)).toEqual([]);
+    expect(after.map(measures)).toEqual(before.map(measures));
+    for (const [index, row] of after.entries()) {
+      expect(row.organizationId).toBeNull();
+      expect(row.id).not.toBe(before[index].id);
+      expect(row.requestId).not.toBe(before[index].requestId);
+      expect(row.userId).toBeNull();
+      expect(row.apiKeyId).toBeNull();
+    }
+    expect(new Set(after.map((row) => row.id)).size).toBe(2);
+    expect(await rowsOf(otherOrgId)).toEqual(otherBefore);
+  });
+
+  it('leaves anonymised entries of deleted organizations out of the credit totals', async () => {
+    const remainingOrgId = await createOrganization(dataSource);
+    const deletedOrgId = await createOrganization(dataSource);
+    await repository.save(
+      transcription(Attribution.organization(), remainingOrgId),
+    );
+    await repository.save(
+      transcription(Attribution.organization(), deletedOrgId),
+    );
+    await repository.anonymiseOrganization(deletedOrgId, randomUUID());
+    await dataSource.getRepository(OrgRecord).delete({ id: deletedOrgId });
+
+    const totals = await repository.getCreditTotalsByOrganization(
+      new Date(Date.now() - 60_000),
+      new Date(Date.now() + 60_000),
+    );
+
+    const organizations = totals.map((total) => total.organizationId);
+    expect(organizations).toContain(remainingOrgId);
+    expect(organizations).not.toContain(null);
+  });
 });
+
+function measures(row: StoredRow) {
+  return {
+    attributionType: row.attribution_type,
+    audioSeconds: row.audio_seconds,
+    creditsConsumed: row.creditsConsumed,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
