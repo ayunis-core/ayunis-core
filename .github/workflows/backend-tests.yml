@@ -8,6 +8,7 @@ on:
       - '.github/actions/setup-node-pnpm/action.yml'
       - '.github/actions/start-minio/action.yml'
       - 'docker-compose.yml'
+  workflow_call:
   push:
     branches: [main]
     paths:
@@ -18,13 +19,43 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: backend-tests-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A restack pushes every layer at once, and the top layer's tree already
+  # contains all layers below it, so lower layers skip these checks on pull
+  # requests. The merge queue runs them for every PR (see e2e-tests.yml).
+  scope:
+    name: Stack scope
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      run: ${{ steps.top.outputs.run }}
+    steps:
+      - name: Run only on the top of a stack
+        id: top
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          above="$(gh pr list --repo "$GITHUB_REPOSITORY" --base "$HEAD_REF" --state open --json number --jq length)"
+          if [ "$above" -gt 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "${above} open PR(s) are stacked on ${HEAD_REF}; the top of the stack runs these checks."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   lint-and-typecheck:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.run != 'false' }}
     runs-on: ubuntu-latest
 
     defaults:
@@ -64,6 +95,8 @@ jobs:
         run: pnpm run lint --cache --cache-location .eslintcache --cache-strategy content
 
   test:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.run != 'false' }}
     runs-on: ubuntu-latest
 
     strategy:

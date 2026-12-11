@@ -8,9 +8,8 @@ name: App Integration
 
 # Pull requests do not run the suite: the merge queue does, on the exact
 # tree that lands on main, so a failing suite cannot merge. On pull requests
-# this workflow only reports the required `Browser e2e` check (passing when
-# the suite is not due) and captures PR media when scenes exist. To run the
-# suite on a branch before queueing: gh workflow run e2e-tests.yml --ref <branch>
+# this workflow only captures PR media when scenes exist. To run the suite on
+# a branch before queueing: gh workflow run e2e-tests.yml --ref <branch>
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
@@ -678,38 +677,63 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The required `Browser e2e` check. When the plan schedules the suite it is
-  # green only if every shard passed; a skipped shard (e.g. a failed build)
-  # fails it too, since a skipped check would otherwise read as passing.
+  # Merge-queue entries also run backend and frontend tests, lint and builds,
+  # so the required check covers them as well as the browser suite.
+  backend-tests:
+    name: Backend
+    if: github.event_name == 'merge_group'
+    uses: ./.github/workflows/backend-tests.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  frontend-checks:
+    name: Frontend
+    if: github.event_name == 'merge_group'
+    uses: ./.github/workflows/frontend-build.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  # The required `Browser e2e` check (on pull requests it is reported, skipped,
+  # by merge-queue-checks.yml). Green only if the plan succeeded, every
+  # scheduled shard passed (a skipped shard, e.g. after a failed build, fails
+  # it), and in the merge queue the backend and frontend checks passed.
   e2e:
     name: Browser e2e
     needs:
       - plan
       - e2e-shard
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.action != 'closed') }}
+      - backend-tests
+      - frontend-checks
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require every scheduled shard to pass
+      - name: Require every scheduled check to pass
         env:
+          EVENT: ${{ github.event_name }}
           PLAN_RESULT: ${{ needs.plan.result }}
           SUITE_SCHEDULED: ${{ needs.plan.outputs.e2e }}
           SHARDS_RESULT: ${{ needs.e2e-shard.result }}
+          BACKEND_RESULT: ${{ needs.backend-tests.result }}
+          FRONTEND_RESULT: ${{ needs.frontend-checks.result }}
         run: |
-          echo "Plan: ${PLAN_RESULT}, suite scheduled: ${SUITE_SCHEDULED}, shards: ${SHARDS_RESULT}"
+          echo "Plan: ${PLAN_RESULT}, suite scheduled: ${SUITE_SCHEDULED}, shards: ${SHARDS_RESULT}, backend: ${BACKEND_RESULT}, frontend: ${FRONTEND_RESULT}"
           [ "${PLAN_RESULT}" = success ] || exit 1
-          if [ "${SUITE_SCHEDULED}" != true ]; then
-            echo "The suite is not due for this event; the merge queue runs it."
-            exit 0
+          if [ "${EVENT}" = merge_group ]; then
+            [ "${BACKEND_RESULT}" = success ] && [ "${FRONTEND_RESULT}" = success ] || exit 1
           fi
-          [ "${SHARDS_RESULT}" = success ]
+          if [ "${SUITE_SCHEDULED}" = true ]; then
+            [ "${SHARDS_RESULT}" = success ] || exit 1
+          fi
 
   publish-pr-media:
     name: Publish PR media
     needs:
       - plan
-      - e2e
+      - e2e-shard
     if: github.event_name == 'pull_request' && needs.plan.outputs.pr-media == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -836,9 +860,7 @@ jobs:
 
   clear-pr-media-comment:
     name: Clear PR media comment
-    needs:
-      - plan
-      - e2e
+    needs: plan
     if: github.event_name == 'pull_request' && needs.plan.outputs.clear-comment == 'true'
     runs-on: ubuntu-latest
     permissions:
