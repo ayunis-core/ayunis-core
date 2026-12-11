@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { PiiMaskResponseDto } from '@ayunis/api-client';
+import type { PiiMask } from './contracts';
 import { mergePiiMasks } from './merge-pii-masks';
 
-function mask(overrides: Partial<PiiMaskResponseDto>): PiiMaskResponseDto {
+function mask(overrides: Partial<PiiMask>): PiiMask {
   return {
     id: 'id-1',
     token: '{{pii:PERSON_NAME_1}}',
