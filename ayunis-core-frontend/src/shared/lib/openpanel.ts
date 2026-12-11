@@ -1,4 +1,5 @@
-import { OpenPanel } from '@openpanel/web';
+import type { OpenPanel } from '@openpanel/web';
+import { createOpenPanel } from '@ayunis/analytics/openpanel';
 import config, { isProduction } from '@/shared/config';
 
 interface ScreenViewRouter {
@@ -22,32 +23,13 @@ interface OutgoingLinkAnalytics {
   track(name: string, properties: Record<string, string>): void;
 }
 
-const apiUrl = config.analytics.openPanelApiUrl;
-const clientId = config.analytics.openPanelClientId;
-
-export const openPanel =
-  apiUrl && clientId
-    ? new OpenPanel({
-        apiUrl,
-        clientId,
-        disabled: !isProduction(),
-        trackAttributes: true,
-        trackOutgoingLinks: false,
-        trackScreenViews: false,
-      })
-    : null;
-
-openPanel?.setGlobalProperties({
-  __referrer: sanitizeOpenPanelReferrer(document.referrer),
+export const openPanel = createOpenPanel({
+  apiUrl: config.analytics.openPanelApiUrl,
+  clientId: config.analytics.openPanelClientId,
+  production: isProduction(),
+  surface: 'web',
+  trackAttributes: true,
 });
-
-export function sanitizeOpenPanelReferrer(referrer: string): string {
-  try {
-    return new URL(referrer).origin;
-  } catch {
-    return '';
-  }
-}
 
 export function createOpenPanelScreenViewAnalytics(
   client: OpenPanel,

@@ -7,6 +7,7 @@ on:
       - 'apps/outlook/**'
       - 'apps/excel/**'
       - 'packages/ui/**'
+      - 'packages/analytics/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/office-addin/**'
@@ -21,6 +22,7 @@ on:
       - 'apps/outlook/**'
       - 'apps/excel/**'
       - 'packages/ui/**'
+      - 'packages/analytics/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
       - 'packages/office-addin/**'
@@ -48,6 +50,10 @@ jobs:
 
       - name: Check API client package
         working-directory: packages/api-client
+        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
+
+      - name: Check analytics package
+        working-directory: packages/analytics
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Check chat package
@@ -101,6 +107,10 @@ jobs:
 
       - name: Setup Node.js and pnpm
         uses: ./.github/actions/setup-node-pnpm
+
+      - name: Run analytics package tests
+        working-directory: packages/analytics
+        run: pnpm run test
 
       - name: Run chat package tests
         working-directory: packages/chat

@@ -73,37 +73,7 @@ describe(createRunFunnelTracker.name, () => {
     client.track.mockReset();
   });
 
-  it('reports a knowledge base the run queried', () => {
-    streamRun([
-      userMessage(),
-      toolCall('kb', 'knowledge_query'),
-      toolResult('kb', 'knowledge_query', 'Satzung § 3'),
-    ]);
-
-    expect(trackedEvent('ai_output_delivered')).toMatchObject({
-      used_knowledge_base: true,
-      used_source: false,
-      used_internet_search: false,
-      used_skill: false,
-      used_integration: false,
-      created_artifact: false,
-    });
-  });
-
-  it('reports every used flag false for a run without tools', () => {
-    streamRun([userMessage()]);
-
-    expect(trackedEvent('ai_output_delivered')).toMatchObject({
-      used_knowledge_base: false,
-      used_source: false,
-      used_internet_search: false,
-      used_skill: false,
-      used_integration: false,
-      created_artifact: false,
-    });
-  });
-
-  it('reports MCP tools as integrations and created documents, charts and images as artifacts', () => {
+  it("reports MCP tools as integrations and the chat page's chart cards as artifacts", () => {
     streamRun([
       userMessage(),
       toolCall('mcp', 'mcp__tool__list_files__1a2b3c4d'),
@@ -116,64 +86,5 @@ describe(createRunFunnelTracker.name, () => {
       used_integration: true,
       created_artifact: true,
     });
-  });
-
-  it('does not count tool calls that ended in an error', () => {
-    streamRun([
-      userMessage(),
-      toolCall('search', 'internet_search'),
-      toolResult(
-        'search',
-        'internet_search',
-        "The tool didn't provide any result due to an unknown error",
-      ),
-      toolCall('skill', 'activate_skill'),
-      toolResult(
-        'skill',
-        'activate_skill',
-        'A tool with the name activate_skill was not found. It might have been removed or renamed.',
-      ),
-      toolCall('source', 'source_query'),
-    ]);
-
-    expect(trackedEvent('ai_output_delivered')).toMatchObject({
-      used_internet_search: false,
-      used_skill: false,
-      used_source: false,
-    });
-  });
-
-  it('reports the first message of a thread as its first turn even when the thread already saved it', () => {
-    const message = userMessage();
-
-    streamRun([message], threadWith([message]));
-
-    expect(trackedEvent('run_started')).toMatchObject({ thread_turn: 'first' });
-    expect(trackedEvent('ai_output_delivered')).toMatchObject({
-      thread_turn: 'first',
-    });
-  });
-
-  it('reports a message after earlier ones as a follow-up', () => {
-    const earlier = userMessage();
-
-    streamRun([userMessage()], threadWith([earlier]));
-
-    expect(trackedEvent('run_started')).toMatchObject({
-      thread_turn: 'follow_up',
-    });
-  });
-
-  it('does not report a run whose stream closed before the run ended', () => {
-    const tracker = createRunFunnelTracker({
-      isAttach: false,
-      voiceInput: false,
-      getThread: () => threadWith([]),
-    });
-    tracker.observeMessage(userMessage());
-
-    tracker.trackDelivered();
-
-    expect(trackedEvent('ai_output_delivered')).toBeUndefined();
   });
 });

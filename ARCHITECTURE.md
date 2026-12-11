@@ -177,6 +177,10 @@ owns the OpenAPI schema and generated requests and React Query hooks. The web
 and Outlook entry points each configure their request transport before mounting
 the app. The same transport handles streaming and generated requests.
 
+The [`@ayunis/analytics`](packages/analytics/README.md) workspace package owns
+the typed OpenPanel tracking plan, its privacy rules, the pseudonymous identity
+and the run funnel. Each app creates its own client with its `surface`.
+
 | Layer                                                    | Summary                           | Detail                                           |
 | -------------------------------------------------------- | --------------------------------- | ------------------------------------------------ |
 | [pages](ayunis-core-frontend/src/pages/SUMMARY.md)       | Routes                            | Auth, chat, skills, knowledge bases, settings    |
