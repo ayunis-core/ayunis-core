@@ -28,6 +28,7 @@ export function createMockSourceRepository(): jest.Mocked<SourceRepository> {
     findOrphanedIds: jest.fn().mockResolvedValue([]),
     hasIndexedSourceInOrgs: jest.fn().mockResolvedValue(false),
     findReferencedStorageKeys: jest.fn().mockResolvedValue([]),
+    forgetProcessedOriginals: jest.fn().mockResolvedValue([]),
   };
 }
 

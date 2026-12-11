@@ -107,4 +107,15 @@ export abstract class SourceRepository {
    * uploads share one file across their sheet sources).
    */
   abstract findReferencedStorageKeys(storageKeys: string[]): Promise<string[]>;
+  /**
+   * Clears the storage key of sources whose original is no longer needed and
+   * returns up to `limit` cleared keys: every source reading the file is
+   * READY, none is a hidden replacement, and none was uploaded to a chat at
+   * or after `chatUploadsBefore`. Files a skill brought into a chat do not
+   * count as uploaded to it.
+   */
+  abstract forgetProcessedOriginals(
+    chatUploadsBefore: Date,
+    limit: number,
+  ): Promise<string[]>;
 }

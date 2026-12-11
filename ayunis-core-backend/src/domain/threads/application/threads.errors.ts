@@ -296,7 +296,7 @@ export class ThreadFileAddedBySkillError extends ThreadError {
 export class ThreadFileNotStoredError extends ThreadError {
   constructor(sourceId: string) {
     super(
-      `File '${sourceId}' has no stored original`,
+      `File '${sourceId}' has no stored original. Files uploaded to a chat are only stored for 24 hours; the user can attach the file again`,
       ThreadErrorCode.THREAD_FILE_NOT_STORED,
       422,
       { sourceId },

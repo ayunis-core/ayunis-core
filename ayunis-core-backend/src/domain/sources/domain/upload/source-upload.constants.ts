@@ -10,6 +10,8 @@ export const SOURCE_UPLOAD_MULTIPART_THRESHOLD_BYTES = 8 * 1024 * 1024;
 export const SOURCE_UPLOAD_PART_SIZE_BYTES = 8 * 1024 * 1024;
 /** Finished sessions are kept this long for idempotent completion replays. */
 export const SOURCE_UPLOAD_SESSION_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+/** A chat file's original is kept this long to hand it to integrations. */
+export const CHAT_ORIGINAL_RETENTION_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Key of a directly uploaded original. Lives under the org's top-level prefix
