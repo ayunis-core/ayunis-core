@@ -9,6 +9,7 @@ import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-co
 import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/application/use-cases/transcribe-recording/transcribe-recording.use-case';
 import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.command';
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
+import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
 import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
 import { audioStagingRoot, withStagedJobFile } from './staged-job-file';
 
@@ -36,7 +37,8 @@ export class RecordingTranscriptExtractor {
 
   async extract(
     data: DocumentToProcess,
-    processingContext?: ProcessingContext,
+    processingContext: ProcessingContext,
+    billing: UsageBilling | undefined,
   ): Promise<ExtractedContent> {
     const { fileName, fileType } = data;
     const { text, segments } = await withStagedJobFile(
@@ -51,6 +53,7 @@ export class RecordingTranscriptExtractor {
             fileName,
             mimeType: fileType,
             processingContext,
+            billing,
           }),
         ),
     );

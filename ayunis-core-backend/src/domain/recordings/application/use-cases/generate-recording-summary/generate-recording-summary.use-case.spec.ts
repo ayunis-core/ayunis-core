@@ -23,6 +23,7 @@ import type { IndexTranscriptSummaryUseCase } from 'src/domain/sources/applicati
 import { GenerateRecordingSummaryCommand } from './generate-recording-summary.command';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { GenerateRecordingSummaryUseCase } from './generate-recording-summary.use-case';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 
 describe(GenerateRecordingSummaryUseCase.name, () => {
   const orgId = randomUUID();
@@ -63,13 +64,14 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       claimed?: boolean;
       contentSaved?: boolean;
       audioGone?: boolean;
+      userDeleted?: boolean;
     } = {},
   ) {
     const summary = new RecordingSummary({
       recordingId: recording.id,
       runId,
       status: RecordingSummaryStatus.RUNNING,
-      triggeredByUserId: uploaderId,
+      triggeredByUserId: options.userDeleted ? null : uploaderId,
       content: options.storedContent,
     });
     const summaries = {
@@ -120,11 +122,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     return { useCase, summaries, recordings, writer, indexed, suggestions };
   }
 
-  const command = new GenerateRecordingSummaryCommand(
-    recording.id,
-    runId,
-    uploaderId,
-  );
+  const command = new GenerateRecordingSummaryCommand(recording.id, runId);
 
   it("bills the run to its user, stores the summary with its suggested speaker names, offers its title as the recording's name and indexes it with the transcript", async () => {
     const { useCase, summaries, recordings, writer, indexed, suggestions } =
@@ -135,7 +133,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     expect(writer.write).toHaveBeenCalledWith(
       recording,
       audio.sourceId,
-      uploaderId,
+      Attribution.user(uploaderId),
     );
     expect(summaries.saveContent).toHaveBeenCalledWith(
       recording.id,
@@ -150,6 +148,19 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     expect(indexed).toEqual([
       { sourceId: audio.sourceId, orgId, summary: generated.content },
     ]);
+    expect(summaries.markReady).toHaveBeenCalledWith(recording.id, runId);
+  });
+
+  it('generates the summary of a run whose user was deleted, billed to the organization', async () => {
+    const { useCase, writer, summaries } = setup({ userDeleted: true });
+
+    await useCase.execute(command);
+
+    expect(writer.write).toHaveBeenCalledWith(
+      recording,
+      audio.sourceId,
+      Attribution.organization(),
+    );
     expect(summaries.markReady).toHaveBeenCalledWith(recording.id, runId);
   });
 

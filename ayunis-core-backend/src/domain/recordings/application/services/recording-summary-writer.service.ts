@@ -24,6 +24,7 @@ import {
 import {
   RecordingModelCaller,
   replyTextOf,
+  type SummaryBilling,
 } from 'src/domain/recordings/application/services/recording-model-caller.service';
 import { RecordingSpeakerSuggester } from 'src/domain/recordings/application/services/recording-speaker-suggester.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
@@ -46,8 +47,8 @@ export interface WrittenRecordingSummary {
 
 /**
  * Writes a recording's summary with the org's summary model, after a call
- * that suggests names for its speakers. Both are paid calls billed to
- * `billedUserId` (see `RecordingModelCaller`). A transcript beyond the
+ * that suggests names for its speakers. Both are paid calls billed to the
+ * organization and attributed to `attribution` (see `RecordingModelCaller`). A transcript beyond the
  * model's context window is refused before either call.
  */
 @Injectable()
@@ -63,12 +64,12 @@ export class RecordingSummaryWriter {
   async write(
     recording: Recording,
     audioSourceId: UUID,
-    billedUserId: UUID,
+    attribution: SummaryBilling['attribution'],
   ): Promise<WrittenRecordingSummary> {
     const { model } = await this.resolveModel.execute();
     const turns = await this.transcriptTurns(recording, audioSourceId);
     const lines = turns.map(formatTurn);
-    const billed = { userId: billedUserId, orgId: recording.orgId };
+    const billed: SummaryBilling = { orgId: recording.orgId, attribution };
     const recordingName = recording.namePending ? null : recording.name;
     const transcriptInput = recordingSummaryInput(recordingName, lines);
     this.ensureFits(model, transcriptInput);

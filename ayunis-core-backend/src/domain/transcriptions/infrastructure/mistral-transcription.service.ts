@@ -6,6 +6,7 @@ import { MistralError } from '@mistralai/mistralai/models/errors';
 import {
   TranscriptionPort,
   type AudioFileRef,
+  type SegmentTranscription,
 } from 'src/domain/transcriptions/application/ports/transcription.port';
 import {
   InvalidAudioFileError,
@@ -15,9 +16,9 @@ import {
 import retryWithBackoff from 'src/common/util/retryWithBackoff';
 import { isTransientMistralError } from 'src/common/util/mistral-transient-error';
 import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.helper';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
 import type { TranscriptionResponse } from '@mistralai/mistralai/models/components';
-import type { RecordingTranscript } from 'src/domain/transcriptions/domain/recording-transcript';
 import type { ApplicationError } from 'src/common/errors/base.error';
 @Injectable()
 export class MistralTranscriptionService extends TranscriptionPort {
@@ -67,7 +68,7 @@ export class MistralTranscriptionService extends TranscriptionPort {
     fileName: string,
     mimeType: string,
     language?: string,
-  ): Promise<RecordingTranscript> {
+  ): Promise<SegmentTranscription> {
     const response = await this.perform(
       { file, fileName, mimeType, language },
       true,
@@ -89,7 +90,14 @@ export class MistralTranscriptionService extends TranscriptionPort {
           segment.speakerId !== undefined && { speakerId: segment.speakerId }),
       };
     });
-    return { text, segments };
+    return {
+      transcript: { text, segments },
+      usage: {
+        provider: ModelProvider.MISTRAL,
+        modelName: this.model,
+        seconds: billedSecondsOf(response),
+      },
+    };
   }
 
   private async perform(
@@ -203,6 +211,13 @@ function isUndecodableAudioError(error: unknown): boolean {
   } catch {
     return false;
   }
+}
+
+function billedSecondsOf(response: TranscriptionResponse): number | null {
+  const seconds = response.usage.promptAudioSeconds;
+  return typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0
+    ? seconds
+    : null;
 }
 
 function sizeOf(file: Buffer | AudioFileRef): number {

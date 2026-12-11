@@ -15,6 +15,7 @@ import {
   type RecordingInput,
 } from 'src/domain/transcriptions/application/ports/audio-segmenter.port';
 import { TranscriptionPort } from 'src/domain/transcriptions/application/ports/transcription.port';
+import { BilledTranscriptionCaller } from 'src/domain/transcriptions/application/services/billed-transcription-caller.service';
 import {
   InvalidAudioFileError,
   UnexpectedTranscriptionError,
@@ -42,6 +43,7 @@ export class TranscribeRecordingUseCase {
   constructor(
     private readonly segmenter: AudioSegmenterPort,
     private readonly transcription: TranscriptionPort,
+    private readonly billedCaller: BilledTranscriptionCaller,
     private readonly contextService: ContextService,
     config: ConfigService,
   ) {
@@ -119,11 +121,13 @@ export class TranscribeRecordingUseCase {
       );
     const result = await this.limit(async () => {
       await assertProcessingActive(command.processingContext);
-      return this.transcription.transcribeSegment(
-        { path: segment.path, size },
-        segment.fileName,
-        segment.mimeType,
-        command.language,
+      return this.billedCaller.call(command.billing, () =>
+        this.transcription.transcribeSegment(
+          { path: segment.path, size },
+          segment.fileName,
+          segment.mimeType,
+          command.language,
+        ),
       );
     });
     const json = JSON.stringify(result);

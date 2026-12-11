@@ -3,13 +3,11 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSummaryScheduler } from 'src/domain/recordings/application/services/recording-summary-scheduler.service';
-import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { StartRecordingSummaryCommand } from './start-recording-summary.command';
 
 /**
  * Queues the job of the run that waited for the transcript, billed to the
- * uploader. When the uploader was deleted meanwhile, the run fails so that a
- * manager can try again.
+ * uploader, or to the organization when the uploader was deleted meanwhile.
  */
 @Injectable()
 export class StartRecordingSummaryUseCase {
@@ -33,14 +31,6 @@ export class StartRecordingSummaryUseCase {
       this.logger.log(
         { audioSourceId: command.audioSourceId },
         'No recording summary waits for this transcript, skipping',
-      );
-      return;
-    }
-    if (!summary.triggeredByUserId) {
-      await this.summaries.markFailed(
-        summary.recordingId,
-        summary.runId,
-        RecordingSummaryFailure.SUMMARY_FAILED,
       );
       return;
     }

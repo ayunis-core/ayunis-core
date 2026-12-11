@@ -26,7 +26,7 @@ const DEFAULT_CONCURRENCY = 2;
  * Generates recording summaries on their own queue, so they never hold up
  * document processing. Starts only when recordings are enabled: an instance
  * with the flag off takes no jobs, so they wait for one that may run them.
- * Each job acts as the user its run is billed to.
+ * Each job acts as the user its run is billed to, if any.
  */
 @Processor(RECORDING_SUMMARY_QUEUE, { autorun: false })
 export class RecordingSummaryConsumer
@@ -69,10 +69,10 @@ export class RecordingSummaryConsumer
     await observeJob(job, () =>
       this.contextService.run(async () => {
         this.contextService.set('orgId', orgId);
-        this.contextService.set('userId', userId);
+        if (userId) this.contextService.set('userId', userId);
         try {
           await this.generateSummary.execute(
-            new GenerateRecordingSummaryCommand(recordingId, runId, userId),
+            new GenerateRecordingSummaryCommand(recordingId, runId),
           );
         } catch (error) {
           const { final, rethrow } = summaryJobFailure(job, error);

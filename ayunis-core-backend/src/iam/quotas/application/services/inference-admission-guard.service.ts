@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import {
+  ApiKeyAttribution,
+  UserAttribution,
+  type Attribution,
+} from 'src/domain/usage/domain/value-objects/attribution';
 import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CheckQuotaQuery } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.query';
 import { tierToFairUseQuotaType } from 'src/iam/quotas/domain/tier-to-quota-type';
@@ -52,7 +57,15 @@ export class InferenceAdmissionGuard {
     model: LanguageModel,
   ): Promise<void> {
     if (!model.consumesCredits) return;
+    await this.ensureCreditsAvailable(principal);
+  }
 
+  /**
+   * Refuses work that will incur paid calls later, such as an upload whose
+   * processing is billed, once the organization's budget or the principal's
+   * credit limit is exhausted.
+   */
+  async ensureCreditsAvailable(principal: InferencePrincipal): Promise<void> {
     const { monetaryLimitsApply } =
       await this.creditBudgetGuardService.ensureBudgetAvailable(
         principal.orgId,
@@ -72,4 +85,30 @@ export class InferenceAdmissionGuard {
       );
     }
   }
+
+  /**
+   * Admits a paid call priced outside the model catalog, such as a
+   * transcription at its platform price, for whom its usage is attributed
+   * to. A call without a price or with a price of 0 costs no credits and is
+   * never refused, like a free model.
+   */
+  async ensurePricedCallAllowed(
+    orgId: UUID,
+    attribution: Attribution,
+    price: number | null,
+  ): Promise<void> {
+    if (price === null || price <= 0) return;
+    await this.ensureCreditsAvailable(principalOf(orgId, attribution));
+  }
+}
+
+function principalOf(
+  orgId: UUID,
+  attribution: Attribution,
+): InferencePrincipal {
+  if (attribution instanceof UserAttribution && attribution.userId)
+    return { orgId, userId: attribution.userId };
+  if (attribution instanceof ApiKeyAttribution && attribution.apiKeyId)
+    return { orgId, apiKeyId: attribution.apiKeyId };
+  return { orgId };
 }

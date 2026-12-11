@@ -1,4 +1,5 @@
 import type { ProcessingContext } from 'src/common/types/processing-context';
+import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
 
 /** A recording streamed to local disk by the caller; `file` is then empty. */
 export interface RecordingFile {
@@ -14,6 +15,8 @@ export class TranscribeCommand {
   public readonly mimeType: string;
   public readonly language?: string;
   public readonly processingContext?: ProcessingContext;
+  /** Whom an uploaded recording's provider calls are billed to; unbilled without it. */
+  public readonly billing?: UsageBilling;
 
   constructor(params: {
     file: Buffer;
@@ -22,6 +25,7 @@ export class TranscribeCommand {
     mimeType: string;
     language?: string;
     processingContext?: ProcessingContext;
+    billing?: UsageBilling;
   }) {
     this.file = params.file;
     this.recording = params.recording;
@@ -29,5 +33,6 @@ export class TranscribeCommand {
     this.mimeType = params.mimeType;
     this.language = params.language;
     this.processingContext = params.processingContext;
+    this.billing = params.billing;
   }
 }
