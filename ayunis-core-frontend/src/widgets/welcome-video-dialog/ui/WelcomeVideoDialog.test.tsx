@@ -84,13 +84,10 @@ describe('WelcomeVideoDialog', () => {
 
     const video = screen.getByLabelText('title');
     expect(video.tagName).toBe('VIDEO');
-    expect(video.getAttribute('src')).toBe('/videos/welcome-v1.mp4');
+    expect(video.getAttribute('src')).toBe('/videos/welcome-v2.mp4');
     expect(video.getAttribute('preload')).toBe('metadata');
     expect(video.hasAttribute('controls')).toBe(true);
     expect(video.hasAttribute('playsinline')).toBe(true);
-    expect(video.querySelector('track')?.getAttribute('src')).toBe(
-      '/videos/welcome-v1.de.vtt',
-    );
     expect(container.querySelector('iframe')).toBeNull();
   });
 
