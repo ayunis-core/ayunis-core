@@ -1,4 +1,4 @@
-import { RenameThreadDialog as SharedRenameThreadDialog } from '@ayunis/chat/history';
+import { RenameThreadDialog as SharedRenameThreadDialog } from '@/features/chat-thread-actions/ui/ThreadDialogs';
 import { useTranslation } from 'react-i18next';
 import { useRenameThread } from '@/features/useRenameThread';
 import { showError, showSuccess } from '@/shared/lib/toast';

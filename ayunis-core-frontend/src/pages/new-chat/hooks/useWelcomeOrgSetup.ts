@@ -1,4 +1,4 @@
-import type { ChatOnboardingOrgSetup } from '@ayunis/chat/surface';
+import type { ChatOnboardingOrgSetup } from '@/shared/config/chat-config';
 import {
   getModelsControllerGetAvailableLanguageModelsQueryKey,
   useModelsControllerGetAvailableLanguageModels,

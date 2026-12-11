@@ -27,7 +27,7 @@ import {
   getModeFromValue,
   getModeValue,
   resolveModeModel,
-} from '@ayunis/chat/model-presentation';
+} from '@/features/chat-model-presentation';
 
 export function ChatSettingsCard() {
   const { t } = useTranslation('settings');

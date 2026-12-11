@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ChatHistoryEntry } from '@ayunis/chat/history';
+import { ChatHistoryEntry } from '@/shared/ui/chat-history-entry';
 
 type ChatListItemProps = Omit<
   ComponentProps<typeof ChatHistoryEntry>,

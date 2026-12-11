@@ -1,4 +1,4 @@
-import type { ChatMenuStatus } from '@ayunis/chat/surface';
+import type { ChatMenuStatus } from '@/shared/config/chat-config';
 
 export function queryStatus(query: {
   isLoading: boolean;

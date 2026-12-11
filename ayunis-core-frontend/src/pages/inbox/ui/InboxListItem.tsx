@@ -13,7 +13,7 @@ import {
   NotificationMarkReadButton,
   NotificationMarkUnreadButton,
 } from '@/features/notifications';
-import { NotificationTypeIcon } from '@ayunis/chat/notifications';
+import { NotificationTypeIcon } from '@/features/chat-notifications';
 import { formatRelativeDate } from '@/shared/lib/format-relative-date';
 import {
   NotificationType,

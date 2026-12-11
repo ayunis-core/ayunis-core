@@ -1,4 +1,4 @@
-import type { ChatConfig } from '@ayunis/chat/surface';
+import type { ChatConfig } from '@/shared/config/chat-config';
 import { TOUR_TARGET } from '@/widgets/onboarding';
 import { readChatDraft, writeChatDraft } from '@/shared/lib/chat-draft-storage';
 

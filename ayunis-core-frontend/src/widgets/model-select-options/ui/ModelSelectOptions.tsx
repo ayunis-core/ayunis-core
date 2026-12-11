@@ -30,7 +30,7 @@ import {
   ModelInfoCard,
   type ModelInfoModel,
   ModelProviderFaultIndicator,
-} from '@ayunis/chat/model-presentation';
+} from '@/features/chat-model-presentation';
 
 export type ModelOption = ModelInfoModel & { id: string };
 

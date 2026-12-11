@@ -1,5 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
-import type { ChatEvents, ChatNavigationTarget } from '@ayunis/chat/surface';
+import type {
+  ChatEvents,
+  ChatNavigationTarget,
+} from '@/shared/config/chat-config';
 import { showError } from '@/shared/lib/toast';
 
 /** The Web address of a place the chat links to. */

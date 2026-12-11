@@ -1,7 +1,7 @@
 import type {
   ToolCardProps,
   ToolCardRegistration,
-} from '@ayunis/chat/tool-cards';
+} from '@/shared/lib/tool-cards';
 import type { ComponentType } from 'react';
 import CreateDocumentWidget from './CreateDocumentWidget';
 import UpdateDocumentWidget from './UpdateDocumentWidget';
@@ -19,7 +19,7 @@ interface ArtifactWidgetProps {
   readonly result?: string;
   readonly isStreaming: boolean;
   readonly threadId: string;
-  readonly onOpenArtifact?: ToolCardProps['onOpenArtifact'];
+  readonly onOpenArtifact: ToolCardProps['onOpenArtifact'];
 }
 
 type ArtifactCardBehavior =

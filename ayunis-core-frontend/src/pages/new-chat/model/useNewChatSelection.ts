@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ChatPinnedSkill } from '@ayunis/chat/surface';
+import type { ChatPinnedSkill } from '@/shared/config/chat-config';
 
 /** The workspace and skill the new chat starts with. */
 export function useNewChatSelection(initialWorkspaceId: string | undefined) {

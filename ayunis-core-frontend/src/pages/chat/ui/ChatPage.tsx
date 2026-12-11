@@ -1,10 +1,7 @@
 import { useCallback, useRef, useState, type RefObject } from 'react';
-import {
-  Conversation,
-  type ChatConfig,
-  type ChatThreadState,
-  type ConversationProps,
-} from '@ayunis/chat/surface';
+import { Conversation } from '@/pages/chat/ui/conversation';
+import type { ChatConfig, ChatThreadState } from '@/shared/config/chat-config';
+import type { ConversationProps } from '@/shared/config/chat-conversation-config';
 import { useThreadsControllerFindOne } from '@/shared/api/endpoints';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';

@@ -6,7 +6,7 @@ import {
   getWorkspacesControllerFindAllQueryKey,
   getWorkspacesControllerFindOneQueryKey,
 } from '@/shared/api/endpoints';
-import type { ChatStarted } from '@ayunis/chat/surface';
+import type { ChatStarted } from '@/shared/config/chat-config';
 import {
   threadInteractionContext,
   trackOpenPanelEvent,

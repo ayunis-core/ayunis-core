@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import Markdown from './Markdown';
-import { SourceCitationProvider } from '@ayunis/chat/markdown';
+import { SourceCitationProvider } from '@/shared/ui/markdown';
 
 vi.mock('./Codeblock', () => ({
   default: ({ children }: { children: string }) => <pre>{children}</pre>,

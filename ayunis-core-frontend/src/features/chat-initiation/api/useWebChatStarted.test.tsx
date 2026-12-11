@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GetThreadResponseDto } from '@/shared/api/schemas';
-import type { ChatStarted } from '@ayunis/chat/surface';
+import type { ChatStarted } from '@/shared/config/chat-config';
 import { useWebChatStarted } from './useWebChatStarted';
 
 const mocks = vi.hoisted(() => ({ navigate: vi.fn(), track: vi.fn() }));

@@ -1,5 +1,8 @@
 import type { ModeOption } from '@/widgets/model-select-options';
-import { MODEL_MODES, type ModelMode } from '@ayunis/chat/model-presentation';
+import {
+  MODEL_MODES,
+  type ModelMode,
+} from '@/features/chat-model-presentation';
 
 /**
  * Every mode is offered as a level's default; those that do not resolve there

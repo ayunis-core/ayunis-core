@@ -3,14 +3,14 @@ import { showError } from '@/shared/lib/toast';
 import {
   FILE_SIZE_MIB,
   oversizedDocumentLimit,
-} from '@ayunis/chat/upload-policy';
+} from '@/shared/lib/source-upload/document-upload-policy';
 
 export {
   ACCEPTED_DOCUMENT_EXTENSIONS,
   ACCEPTED_FILE_PICKER_TYPES,
   MAX_SOURCE_FILE_SIZE_BYTES,
   MAX_PDF_FILE_SIZE_BYTES,
-} from '@ayunis/chat/upload-policy';
+} from '@/shared/lib/source-upload/document-upload-policy';
 
 // Rejects oversized files before any upload request is sent, with one toast
 // per rejected file. Sizes round up so a file just over the limit never reads

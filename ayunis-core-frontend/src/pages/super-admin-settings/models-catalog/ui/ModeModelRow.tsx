@@ -13,7 +13,7 @@ import {
   ItemTitle,
 } from '@ayunis/ui/components/item';
 import type { LanguageModelResponseDto } from '@/shared/api';
-import { ProviderFlag } from '@ayunis/chat/model-presentation';
+import { ProviderFlag } from '@/features/chat-model-presentation';
 
 interface ModeModelRowProps {
   model: LanguageModelResponseDto;

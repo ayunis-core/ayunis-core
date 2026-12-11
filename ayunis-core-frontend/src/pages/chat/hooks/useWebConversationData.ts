@@ -4,7 +4,7 @@ import type {
   ChatTrailItem,
   ChatTrailThread,
   ChatWorkspaces,
-} from '@ayunis/chat/surface';
+} from '@/shared/config/chat-config';
 import {
   isFavorite,
   useFavorites,

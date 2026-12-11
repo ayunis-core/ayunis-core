@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NewChat } from '@ayunis/chat/surface';
+import { NewChat } from '@/pages/new-chat/ui/new-chat';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import { CreateWorkspaceDialog } from '@/widgets/create-workspace-dialog';
