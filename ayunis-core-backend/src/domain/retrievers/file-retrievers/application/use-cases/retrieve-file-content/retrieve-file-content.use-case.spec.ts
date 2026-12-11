@@ -40,7 +40,11 @@ describe('RetrieveFileContentUseCase', () => {
   const mockMsgParser = { extractText: jest.fn<Promise<string>, [Buffer]>() };
   const mockPreflightCheck = { execute: jest.fn() };
 
-  const mockRetrievalConfig = {
+  const mockRetrievalConfig: {
+    ocrProvider: 'mistral' | 'ayunis';
+    mistral: { apiKey: string | undefined };
+  } = {
+    ocrProvider: 'mistral',
     mistral: {
       apiKey: 'test-mistral-key',
     },
@@ -51,7 +55,7 @@ describe('RetrieveFileContentUseCase', () => {
     mockPdfParseHandler = { processFile: jest.fn() };
     mockRegistry = {
       getHandler: jest.fn((type: FileRetrieverType) =>
-        type === FileRetrieverType.MISTRAL
+        type === FileRetrieverType.OCR
           ? mockMistralHandler
           : mockPdfParseHandler,
       ) as FileRetrieverRegistry['getHandler'],
@@ -728,6 +732,31 @@ describe('RetrieveFileContentUseCase', () => {
         fileType: command.fileType,
       }),
     );
+  });
+
+  it('sends PDFs to OCR without a Mistral key when the OCR provider is ayunis, instead of only parsing them locally', async () => {
+    const ocrResult = new FileRetrieverResult([
+      new FileRetrieverPage('Gescannter Haushaltsplan', 1),
+    ]);
+    jest.spyOn(mockMistralHandler, 'processFile').mockResolvedValue(ocrResult);
+    mockRetrievalConfig.ocrProvider = 'ayunis';
+    mockRetrievalConfig.mistral.apiKey = undefined;
+    try {
+      const result = await useCase.execute(
+        new RetrieveFileContentCommand({
+          fileData: Buffer.from('scanned pdf'),
+          fileName: 'haushaltsplan.pdf',
+          fileType: 'application/pdf',
+          allowLocalPdfParsing: false,
+        }),
+      );
+
+      expect(result).toBe(ocrResult);
+      expect(mockPdfParseHandler.processFile).not.toHaveBeenCalled();
+    } finally {
+      mockRetrievalConfig.ocrProvider = 'mistral';
+      mockRetrievalConfig.mistral.apiKey = 'test-mistral-key';
+    }
   });
 
   it('limits the pages processed by Mistral when requested by the caller', async () => {

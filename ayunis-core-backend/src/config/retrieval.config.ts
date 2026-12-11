@@ -1,6 +1,10 @@
 import { registerAs } from '@nestjs/config';
 
+export const OCR_PROVIDERS = ['mistral', 'ayunis'] as const;
+export type OcrProvider = (typeof OCR_PROVIDERS)[number];
+
 export interface RetrievalConfig {
+  ocrProvider: OcrProvider;
   mistral: {
     apiKey: string | undefined;
     serverUrl: string | undefined;
@@ -13,6 +17,7 @@ export interface RetrievalConfig {
 }
 
 export default registerAs('retrieval', (): RetrievalConfig => ({
+  ocrProvider: process.env.OCR_PROVIDER === 'ayunis' ? 'ayunis' : 'mistral',
   ocrBatchPages: Number(process.env.OCR_BATCH_MAX_PAGES || 20),
   ocrBatchBytes: Number(process.env.OCR_BATCH_MAX_BYTES || 10 * 1024 * 1024),
   ocrConcurrency: Number(process.env.OCR_MAX_CONCURRENCY || 4),

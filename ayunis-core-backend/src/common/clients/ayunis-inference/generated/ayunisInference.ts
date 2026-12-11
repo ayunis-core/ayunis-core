@@ -11,49 +11,92 @@ import type {
   EmbedRequest,
   EmbedResponse,
   HealthResponse,
+  OcrRequest,
+  OcrResponse,
 } from './ayunisInference.schemas';
 
 import { ayunisInferenceAxiosInstance } from '../client';
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 export const getAyunisInference = () => {
   /**
    * Liveness only: backend health is checked by the proxy in front of them.
    * @summary Health
    */
-  const health = () => {
-    return ayunisInferenceAxiosInstance<HealthResponse>({
-      url: `/health`,
-      method: 'GET',
-    });
+  const health = (
+    options?: SecondParameter<
+      typeof ayunisInferenceAxiosInstance<HealthResponse>
+    >,
+  ) => {
+    return ayunisInferenceAxiosInstance<HealthResponse>(
+      { url: `/health`, method: 'GET' },
+      options,
+    );
   };
 
   /**
    * Embed `texts` with `model`; one vector per text, in input order.
    * @summary Embed
    */
-  const embed = (embedRequest: EmbedRequest) => {
-    return ayunisInferenceAxiosInstance<EmbedResponse>({
-      url: `/embed`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: embedRequest,
-    });
+  const embed = (
+    embedRequest: EmbedRequest,
+    options?: SecondParameter<
+      typeof ayunisInferenceAxiosInstance<EmbedResponse>
+    >,
+  ) => {
+    return ayunisInferenceAxiosInstance<EmbedResponse>(
+      {
+        url: `/embed`,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        data: embedRequest,
+      },
+      options,
+    );
   };
 
   /**
    * Detect personal data in `text`; non-overlapping detections in code-point offsets.
    * @summary Anonymize
    */
-  const anonymize = (anonymizeRequest: AnonymizeRequest) => {
-    return ayunisInferenceAxiosInstance<AnonymizeResponse>({
-      url: `/anonymize`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: anonymizeRequest,
-    });
+  const anonymize = (
+    anonymizeRequest: AnonymizeRequest,
+    options?: SecondParameter<
+      typeof ayunisInferenceAxiosInstance<AnonymizeResponse>
+    >,
+  ) => {
+    return ayunisInferenceAxiosInstance<AnonymizeResponse>(
+      {
+        url: `/anonymize`,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        data: anonymizeRequest,
+      },
+      options,
+    );
   };
 
-  return { health, embed, anonymize };
+  /**
+   * Transcribe each page of a PDF to Markdown, in page order.
+   * @summary Ocr
+   */
+  const ocr = (
+    ocrRequest: OcrRequest,
+    options?: SecondParameter<typeof ayunisInferenceAxiosInstance<OcrResponse>>,
+  ) => {
+    return ayunisInferenceAxiosInstance<OcrResponse>(
+      {
+        url: `/ocr`,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        data: ocrRequest,
+      },
+      options,
+    );
+  };
+
+  return { health, embed, anonymize, ocr };
 };
 export type HealthResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getAyunisInference>['health']>>
@@ -63,4 +106,7 @@ export type EmbedResult = NonNullable<
 >;
 export type AnonymizeResult = NonNullable<
   Awaited<ReturnType<ReturnType<typeof getAyunisInference>['anonymize']>>
+>;
+export type OcrResult = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof getAyunisInference>['ocr']>>
 >;

@@ -3,8 +3,9 @@ import { PdfOcrRequestPort } from './application/ports/file-retriever.handler';
 import { PdfBatcherPort } from './application/ports/pdf-batcher.port';
 import { QpdfPdfBatcherAdapter } from './infrastructure/adapters/qpdf-pdf-batcher.adapter';
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { MistralFileRetrieverHandler } from './infrastructure/adapters/mistral-file-retriever.handler';
+import { AyunisOcrHandler } from './infrastructure/adapters/ayunis-ocr.handler';
 import { FileRetrieverRegistry } from './application/file-retriever-handler.registry';
 import { RetrieveFileContentUseCase } from './application/use-cases/retrieve-file-content/retrieve-file-content.use-case';
 import { PreflightCheckUseCase } from './application/use-cases/preflight-check/preflight-check.use-case';
@@ -32,9 +33,24 @@ import { BilledOcrCaller } from './application/services/billed-ocr-caller.servic
   providers: [
     FileRetrieverRegistry,
     MistralFileRetrieverHandler,
+    AyunisOcrHandler,
     BatchedPdfOcrHandler,
     BilledOcrCaller,
-    { provide: PdfOcrRequestPort, useExisting: MistralFileRetrieverHandler },
+    {
+      // Selected by OCR_PROVIDER (default mistral).
+      provide: PdfOcrRequestPort,
+      inject: [
+        retrievalConfig.KEY,
+        MistralFileRetrieverHandler,
+        AyunisOcrHandler,
+      ],
+      useFactory: (
+        config: ConfigType<typeof retrievalConfig>,
+        mistral: MistralFileRetrieverHandler,
+        ayunis: AyunisOcrHandler,
+      ): PdfOcrRequestPort =>
+        config.ocrProvider === 'ayunis' ? ayunis : mistral,
+    },
     { provide: PdfBatcherPort, useClass: QpdfPdfBatcherAdapter },
     NpmPdfParseFileRetrieverHandler,
     GotenbergConverterService,
@@ -49,14 +65,14 @@ import { BilledOcrCaller } from './application/services/billed-ocr-caller.servic
       provide: FileRetrieverRegistry,
       useFactory: (
         npmPdfParseHandler: NpmPdfParseFileRetrieverHandler,
-        mistralHandler: BatchedPdfOcrHandler,
+        ocrHandler: BatchedPdfOcrHandler,
       ) => {
         const registry = new FileRetrieverRegistry();
         registry.registerHandler(
           FileRetrieverType.NPM_PDF_PARSE,
           npmPdfParseHandler,
         );
-        registry.registerHandler(FileRetrieverType.MISTRAL, mistralHandler);
+        registry.registerHandler(FileRetrieverType.OCR, ocrHandler);
         return registry;
       },
       inject: [NpmPdfParseFileRetrieverHandler, BatchedPdfOcrHandler],

@@ -308,8 +308,8 @@ export class RetrieveFileContentUseCase {
   }
 
   /**
-   * PDF: Prefer Mistral OCR, fallback to pdf-parse. With `textLayerFirst`,
-   * a usable text layer is taken without OCR.
+   * PDF: Prefer OCR, fallback to pdf-parse. With `textLayerFirst`, a usable
+   * text layer is taken without OCR.
    */
   private async processPdf(
     file: File,
@@ -320,12 +320,12 @@ export class RetrieveFileContentUseCase {
       return readTextLayerFirst(
         this.fileRetrieverRegistry,
         file,
-        Boolean(this.config.mistral.apiKey),
+        this.canOcr(),
         // The layer was read already; reading it again would lose its pages.
         () => this.processPdf(file, { ...ocrFirst, allowLocalParsing: false }),
       );
     const { allowLocalParsing = true, ...ocrOptions } = options;
-    if (!this.config.mistral.apiKey) {
+    if (!this.canOcr()) {
       if (!allowLocalParsing) {
         throw new FileRetrieverProviderNotAvailableError('Mistral OCR');
       }
@@ -335,7 +335,7 @@ export class RetrieveFileContentUseCase {
     }
 
     try {
-      return await this.processWithMistral(file, ocrOptions);
+      return await this.processWithOcr(file, ocrOptions);
     } catch (error) {
       if (!(error instanceof UnprocessableDocumentError)) throw error;
       if (!allowLocalParsing) throw error;
@@ -343,12 +343,21 @@ export class RetrieveFileContentUseCase {
     }
   }
 
-  private processWithMistral(
+  // Startup validation guarantees ayunis-inference settings for `ayunis`;
+  // Mistral OCR is optional and replaced by local parsing without its key.
+  private canOcr(): boolean {
+    return (
+      this.config.ocrProvider === 'ayunis' ||
+      Boolean(this.config.mistral.apiKey)
+    );
+  }
+
+  private processWithOcr(
     file: File,
     { pageLimit, context, cacheIdentity, billing }: FileRetrieverProcessOptions,
   ): Promise<FileRetrieverResult> {
     const handler = this.fileRetrieverRegistry.getHandler(
-      FileRetrieverType.MISTRAL,
+      FileRetrieverType.OCR,
     );
     if (pageLimit === undefined && !context && !cacheIdentity && !billing)
       return handler.processFile(file);

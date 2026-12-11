@@ -447,9 +447,12 @@ describe('validateEnv', () => {
     );
   });
 
-  describe('anonymization provider', () => {
+  describe.each([
+    { name: 'ANONYMIZATION_PROVIDER', other: 'presidio' },
+    { name: 'OCR_PROVIDER', other: 'mistral' },
+  ])('$name', ({ name, other }) => {
     const ayunis = {
-      ANONYMIZATION_PROVIDER: 'ayunis',
+      [name]: 'ayunis',
       AYUNIS_INFERENCE_BASE_URL: 'https://inference.ayunis.de',
       AYUNIS_INFERENCE_AUTH_TOKEN: 'inference-token',
     };
@@ -457,18 +460,16 @@ describe('validateEnv', () => {
     it.each(['foo', 'Ayunis', 'anonymize'])(
       'rejects the unknown provider %s',
       (value) => {
-        expect(() =>
-          validateEnv(baseEnv({ ANONYMIZATION_PROVIDER: value })),
-        ).toThrow(/ANONYMIZATION_PROVIDER/);
+        expect(() => validateEnv(baseEnv({ [name]: value }))).toThrow(
+          new RegExp(name),
+        );
       },
     );
 
-    it.each(['', 'presidio'])(
-      'keeps Presidio without ayunis-inference settings for %j',
+    it.each(['', other])(
+      'needs no ayunis-inference settings for %j',
       (value) => {
-        expect(() =>
-          validateEnv(baseEnv({ ANONYMIZATION_PROVIDER: value })),
-        ).not.toThrow();
+        expect(() => validateEnv(baseEnv({ [name]: value }))).not.toThrow();
       },
     );
 
@@ -477,10 +478,10 @@ describe('validateEnv', () => {
     });
 
     it.each(['AYUNIS_INFERENCE_AUTH_TOKEN', 'AYUNIS_INFERENCE_BASE_URL'])(
-      'fails startup with ayunis but no %s, instead of failing every message',
+      'fails startup with ayunis but no %s, instead of failing at runtime',
       (key) => {
         expect(() => validateEnv(without(baseEnv(ayunis), key))).toThrow(
-          new RegExp(`${key}.*ANONYMIZATION_PROVIDER is "ayunis"`),
+          new RegExp(`${key}.*${name} is "ayunis"`),
         );
         expect(() => validateEnv(baseEnv({ ...ayunis, [key]: ' ' }))).toThrow(
           new RegExp(key),
