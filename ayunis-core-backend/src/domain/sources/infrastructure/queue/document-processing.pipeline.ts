@@ -93,8 +93,8 @@ export class DocumentProcessingPipeline {
 
   async process(job: Job, document: DocumentToProcess): Promise<void> {
     const { sourceId, orgId, minioPath } = document;
-    // Directly uploaded originals stay in storage while their source exists;
-    // only legacy staged files are the consumer's to remove.
+    // Uploaded and synced originals are released by the hourly sweep; only
+    // legacy staged files are the consumer's to remove.
     const cleanupPath = document.retainFile ? null : minioPath;
 
     try {

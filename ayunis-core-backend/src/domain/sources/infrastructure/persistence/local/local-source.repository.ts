@@ -33,6 +33,7 @@ import {
   hasIndexedSourceInOrgs,
 } from './local-source-reachability.queries';
 import { deleteFailedSources } from './local-source-deletion.queries';
+import { forgetProcessedOriginals } from './local-source-originals.queries';
 import { extractSourceTextLines } from './local-source-text.queries';
 
 // Keeps each candidate lookup far below Postgres' 65,535 bind-parameter cap.
@@ -371,6 +372,18 @@ export class LocalSourceRepository extends SourceRepository {
       .where('source.storageKey IN (:...storageKeys)', { storageKeys })
       .getRawMany<{ storageKey: string }>();
     return records.map((record) => record.storageKey);
+  }
+
+  async forgetProcessedOriginals(
+    chatUploadsBefore: Date,
+    limit: number,
+  ): Promise<string[]> {
+    this.logger.log({ chatUploadsBefore, limit }, 'forgetProcessedOriginals');
+    return forgetProcessedOriginals(
+      this.getManager(),
+      chatUploadsBefore,
+      limit,
+    );
   }
 
   async delete(sourceId: UUID): Promise<void> {

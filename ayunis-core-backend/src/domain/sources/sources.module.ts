@@ -29,6 +29,8 @@ import { SweepOrphanedSourcesUseCase } from './application/use-cases/sweep-orpha
 import { OrphanedSourcesSweepTask } from './infrastructure/tasks/orphaned-sources-sweep.task';
 import { SweepUnreferencedOriginalsUseCase } from './application/use-cases/sweep-unreferenced-originals/sweep-unreferenced-originals.use-case';
 import { UnreferencedOriginalsSweepTask } from './infrastructure/tasks/unreferenced-originals-sweep.task';
+import { ReleaseProcessedOriginalsUseCase } from './application/use-cases/release-processed-originals/release-processed-originals.use-case';
+import { ProcessedOriginalsReleaseTask } from './infrastructure/tasks/processed-originals-release.task';
 import { DocumentProcessingModule } from './infrastructure/queue/document-processing.module';
 import { DataSourceProcessingModule } from './infrastructure/queue/data-source-processing.module';
 import { SpreadsheetParsingModule } from './infrastructure/parsing/spreadsheet-parsing.module';
@@ -134,6 +136,8 @@ const SOURCE_UPLOAD_USE_CASES = [
     OrphanedSourcesSweepTask,
     SweepUnreferencedOriginalsUseCase,
     UnreferencedOriginalsSweepTask,
+    ReleaseProcessedOriginalsUseCase,
+    ProcessedOriginalsReleaseTask,
     OrgProcessingDeletionListener,
     SourceUploadSessionAccessService,
     SourceUploadQueueingService,
