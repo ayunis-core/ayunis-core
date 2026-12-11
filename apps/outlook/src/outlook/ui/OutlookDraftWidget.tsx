@@ -16,7 +16,7 @@ import type {
   OutlookToolCall,
   OutlookToolName,
 } from '@/features/outlook-tools';
-import type { ToolUseMessageContentResponseDto as ToolUseMessageContent } from '@ayunis/api-client/schemas';
+import type { ToolUseMessageContentResponseDto as ToolUseMessageContent } from '@embedded-api/schemas';
 import {
   useOutlookToolBridgeContext,
   type OutlookToolBridge,

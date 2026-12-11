@@ -1,7 +1,7 @@
 import {
   configureApiTransport,
   createApiTransport,
-} from '@ayunis/api-client/transport';
+} from '@embedded-api/transport';
 
 configureApiTransport(
   createApiTransport({

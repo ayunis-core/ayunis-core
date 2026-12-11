@@ -17,6 +17,8 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
+      "@embedded-api": ["../../embedded-apps/src/shared/api/index.ts"],
+      "@embedded-api/*": ["../../embedded-apps/src/shared/api/*"],
       "@/*": ["./src/*"]
     }
   }

@@ -4,7 +4,7 @@ import {
   threadSourcesControllerCompleteUpload,
   threadSourcesControllerCreateUpload,
   threadSourcesControllerGetThreadSources,
-} from '@ayunis/api-client/endpoints';
+} from '@embedded-api/endpoints';
 import type { AttachmentSourceApi } from '@/features/outlook-tools';
 
 /** The thread source endpoints an Outlook attachment is uploaded through. */

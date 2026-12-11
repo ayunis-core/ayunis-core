@@ -10,6 +10,9 @@ on:
       - 'ayunis-core-frontend/src/shared/api/**'
       - 'ayunis-core-frontend/orval.config.ts'
       - 'ayunis-core-frontend/package.json'
+      - 'embedded-apps/src/shared/api/**'
+      - 'embedded-apps/orval.config.ts'
+      - 'embedded-apps/package.json'
       - 'scripts/fetch-api-schema.ts'
       - 'scripts/generate-api-endpoint-templates.ts'
       - 'pnpm-lock.yaml'
@@ -117,6 +120,7 @@ jobs:
           VITE_API_BASE_URL: http://localhost:3000/api
         run: |
           pnpm --filter core-frontend-tanstack run openapi:update
+          pnpm --filter @ayunis/embedded-apps run openapi:update
 
       - name: Check for drift
         run: |
@@ -126,6 +130,7 @@ jobs:
             ayunis-core-frontend/src/shared/api/request-endpoint-templates.json
             packages/api-client/src/generated/
             packages/api-client/src/request-endpoint-templates.json
+            embedded-apps/src/shared/api/generated/
           )
           changes=$(git status --short -- "${paths[@]}")
           if [ -n "$changes" ]; then

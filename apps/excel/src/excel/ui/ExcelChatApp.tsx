@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SurfaceScope, type MeResponseDto } from "@ayunis/api-client/schemas";
+import { SurfaceScope, type MeResponseDto } from "@embedded-api/schemas";
 import { CompactChat, type CompactChatFrameProps } from "@ayunis/chat/surface";
 import { createOfficeMicrophoneAcquirer } from "@ayunis/office-addin/microphone";
 import type { OfficeAddinSession } from "@ayunis/office-addin/session";
