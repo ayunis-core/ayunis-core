@@ -1,6 +1,10 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 
+// The largest whole number the numeric(16,2) column stores; it rejects
+// anything that rounds to 10^14 or more.
+export const MAX_MONTHLY_CREDITS = 99_999_999_999_999;
+
 export interface CreditLimitParams {
   id?: UUID;
   orgId: UUID;

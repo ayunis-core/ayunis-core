@@ -105,6 +105,7 @@
         "monthlyCredits": {
           "isNumber": "Enter a valid credit limit",
           "min": "The credit limit cannot be negative",
+          "max": "The credit limit cannot exceed 99,999,999,999,999",
           "invalid": "Enter a valid credit limit"
         },
         "invalid": "Invalid credit limit"
