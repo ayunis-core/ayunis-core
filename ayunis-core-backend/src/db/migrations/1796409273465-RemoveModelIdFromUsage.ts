@@ -1,9 +1,11 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { liftStatementTimeout } from 'src/db/migration-utils/statement-timeout';
 
 export class RemoveModelIdFromUsage1796409273465 implements MigrationInterface {
   name = 'RemoveModelIdFromUsage1796409273465';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const restoreStatementTimeout = await liftStatementTimeout(queryRunner);
     await queryRunner.query(
       `ALTER TABLE "usage" DROP CONSTRAINT "FK_523206731b52aa6170a99d10bbf"`,
     );
@@ -14,6 +16,7 @@ export class RemoveModelIdFromUsage1796409273465 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "usage" ALTER COLUMN "model_name" SET NOT NULL`,
     );
+    await restoreStatementTimeout();
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

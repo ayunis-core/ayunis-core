@@ -1,9 +1,11 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { liftStatementTimeout } from 'src/db/migration-utils/statement-timeout';
 
 export class AddLedgerColumnsToUsage1796413763154 implements MigrationInterface {
   name = 'AddLedgerColumnsToUsage1796413763154';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const restoreStatementTimeout = await liftStatementTimeout(queryRunner);
     await queryRunner.query(
       `CREATE TYPE "public"."usage_attribution_type_enum" AS ENUM('user', 'api_key', 'organization')`,
     );
@@ -47,6 +49,7 @@ export class AddLedgerColumnsToUsage1796413763154 implements MigrationInterface 
     await queryRunner.query(
       `CREATE INDEX "IDX_e74a066e211fc9fedec8de59f6" ON "usage" ("consumption_kind") `,
     );
+    await restoreStatementTimeout();
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

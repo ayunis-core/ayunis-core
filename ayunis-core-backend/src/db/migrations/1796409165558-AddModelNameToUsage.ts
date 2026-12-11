@@ -1,9 +1,11 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { liftStatementTimeout } from 'src/db/migration-utils/statement-timeout';
 
 export class AddModelNameToUsage1796409165558 implements MigrationInterface {
   name = 'AddModelNameToUsage1796409165558';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const restoreStatementTimeout = await liftStatementTimeout(queryRunner);
     await queryRunner.query(
       `ALTER TABLE "usage" ADD "model_name" character varying`,
     );
@@ -22,6 +24,7 @@ export class AddModelNameToUsage1796409165558 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "usage" ADD CONSTRAINT "FK_523206731b52aa6170a99d10bbf" FOREIGN KEY ("modelId") REFERENCES "models"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`,
     );
+    await restoreStatementTimeout();
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

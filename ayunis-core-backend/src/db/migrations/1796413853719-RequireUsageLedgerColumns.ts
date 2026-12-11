@@ -1,9 +1,11 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { liftStatementTimeout } from 'src/db/migration-utils/statement-timeout';
 
 export class RequireUsageLedgerColumns1796413853719 implements MigrationInterface {
   name = 'RequireUsageLedgerColumns1796413853719';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const restoreStatementTimeout = await liftStatementTimeout(queryRunner);
     await queryRunner.query(
       `ALTER TABLE "usage" DROP CONSTRAINT "CHK_usage_principal_not_both"`,
     );
@@ -34,6 +36,7 @@ export class RequireUsageLedgerColumns1796413853719 implements MigrationInterfac
     await queryRunner.query(
       `ALTER TABLE "usage" ADD CONSTRAINT "CHK_691b865ff6870075930a55c560" CHECK ("attribution_type" = 'user' OR "userId" IS NULL)`,
     );
+    await restoreStatementTimeout();
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
