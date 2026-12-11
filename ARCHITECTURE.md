@@ -157,6 +157,8 @@ available to a surface when its entry grants it.
 
 ## Frontend (React + Feature-Sliced Design)
 
+The application-independent run protocol and lifecycle live in [`@ayunis/run-client`](packages/run-client/README.md). Frontend React bindings supply authenticated transports and own presentation; the run client imports neither a generated API client nor an application framework.
+
 The [Outlook app](apps/outlook/src/outlook/SUMMARY.md) owns its Office shell,
 navigation, bearer session, and mail tools. Both hosts render the chat from
 the workspace [`@ayunis/chat`](packages/chat/README.md) package's screens

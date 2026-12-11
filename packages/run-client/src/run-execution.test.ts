@@ -47,9 +47,9 @@ describe('shared run engine', () => {
   });
 
   it('preserves empty text and omits absent multipart data through the configured transport', async () => {
-    const fetch = vi.fn((_path: string, _init?: RequestInit) =>
-      Promise.resolve(new Response()),
-    );
+    const fetch = vi.fn<
+      (path: string, init?: RequestInit) => Promise<Response>
+    >(() => Promise.resolve(new Response()));
     const endpoints = createAuthenticatedRunEndpoints(fetch, vi.fn());
     const controller = new AbortController();
     await endpoints.send(

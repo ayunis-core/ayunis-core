@@ -279,3 +279,5 @@ package's `test` script in CI.
 
 The package exports no slot, render override or composer replacement; hosts
 frame the screens and resolve navigation in `events`.
+
+Run execution is now delegated to `@ayunis/run-client`. The remaining chat package contains the legacy presentation and React bindings until each frontend takes ownership of them.

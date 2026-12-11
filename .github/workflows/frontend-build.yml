@@ -11,6 +11,7 @@ on:
       - 'embedded-apps/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
+      - 'packages/run-client/**'
       - 'packages/office-addin/**'
       - 'packages/spreadsheet-format/**'
       - 'pnpm-lock.yaml'
@@ -27,6 +28,7 @@ on:
       - 'embedded-apps/**'
       - 'packages/api-client/**'
       - 'packages/chat/**'
+      - 'packages/run-client/**'
       - 'packages/office-addin/**'
       - 'packages/spreadsheet-format/**'
       - 'pnpm-lock.yaml'
@@ -56,6 +58,10 @@ jobs:
 
       - name: Check API client package
         working-directory: packages/api-client
+        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
+
+      - name: Check run client
+        working-directory: packages/run-client
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
       - name: Check chat package
@@ -109,6 +115,10 @@ jobs:
 
       - name: Setup Node.js and pnpm
         uses: ./.github/actions/setup-node-pnpm
+
+      - name: Run client tests
+        working-directory: packages/run-client
+        run: pnpm run test
 
       - name: Run chat package tests
         working-directory: packages/chat
