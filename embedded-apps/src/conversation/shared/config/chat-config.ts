@@ -256,7 +256,7 @@ export interface ChatEvents {
 /**
  * How a surface configures the chat. Shared data (models, modes, chat-start
  * defaults, uploads, transcription) is fetched by the package through the
- * host's configured `@ayunis/api-client` transport. Optional data such as
+ * host's configured `the application API client` transport. Optional data such as
  * `knowledgeBases` switches its feature on by being present.
  */
 export interface ChatConfig<Context = unknown, Outcome = unknown> {

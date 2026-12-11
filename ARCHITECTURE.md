@@ -14,13 +14,15 @@
 ayunis-core/
 ├── ayunis-core-backend/       # NestJS API server
 ├── ayunis-core-frontend/      # React SPA (Feature-Sliced Design)
-├── apps/outlook/              # Standalone Outlook add-in
+├── embedded-apps/             # One frontend, separate Outlook/Excel/Word builds
 ├── ayunis-core-code-execution/# Sandboxed code execution microservice
 ├── ayunis-core-anonymize/     # PII anonymization service
 ├── packages/inference/        # Provider-agnostic inference contracts
 ├── packages/agent-runtime/    # Bare agent loop and hook contracts
 ├── packages/agent-extensions/ # Composable capabilities and resource lifetime
-├── packages/ui/               # Shared React design-system primitives
+├── packages/ui/               # Design-system primitives and presentational blocks
+├── packages/run-client/       # Framework-independent run lifecycle and tool coordination
+├── packages/api-transport/      # HTTP transport and upload mechanics
 ├── ARCHITECTURE.md            # This file
 ├── AGENTS.md                  # AI coding agent guidelines
 └── docker-compose.yml         # Local dev infrastructure
@@ -159,13 +161,12 @@ available to a surface when its entry grants it.
 
 The application-independent run protocol and lifecycle live in [`@ayunis/run-client`](packages/run-client/README.md). Frontend React bindings supply authenticated transports and own presentation; the run client imports neither a generated API client nor an application framework.
 
-The [Outlook app](apps/outlook/src/outlook/SUMMARY.md) owns its Office shell,
-navigation, bearer session, and mail tools. Both hosts render the chat from
-the workspace [`@ayunis/chat`](packages/chat/README.md) package's screens
-(`NewChat`, `Conversation`, `History`, and Web's embedded `NewChatComposer`),
-each configured by one `ChatConfig` that carries data and events but no UI;
-the hosts own only the frame around them. The web app and Outlook build
-separately and are served by the same backend image.
+The [embedded applications](embedded-apps/SUMMARY.md) form one frontend project
+with separate Outlook, Excel, and Word builds. Each app selects its own auth
+factory, translations, context and tools with `defineApp`. Shared mount/dispose
+lifecycle is host-independent; Office readiness, dialogs and sessions remain
+inside `embedded-apps/src/shared/office`. Web owns its conversation UI in its
+existing Feature-Sliced layers; embedded apps own theirs separately.
 
 📁 **[`ayunis-core-frontend/src/`](ayunis-core-frontend/src/SUMMARY.md)**
 
@@ -174,10 +175,16 @@ Application-independent components and theme tokens live in the private
 `shared` layer contains application-aware shared components and consumes the UI
 package as its design-system foundation.
 
-The [`@ayunis/api-client`](packages/api-client/README.md) workspace package
-owns the OpenAPI schema and generated requests and React Query hooks. The web
-and Outlook entry points each configure their request transport before mounting
-the app. The same transport handles streaming and generated requests.
+Each frontend owns its generated API client: Web in
+`ayunis-core-frontend/src/shared/api`, embedded apps in
+`embedded-apps/src/shared/api`. Embedded OpenAPI is selected from backend
+surface-scope metadata, plus the explicit cookie-session handoff operation.
+Each application configures one transport for generated requests and streams.
+`packages/api-transport` supplies transport construction and upload mechanics;
+credentials and generated endpoint bindings remain application-owned.
+`packages/run-client` supplies tool coordination, message reconciliation and
+reattachment policy; application React hooks bind those mechanics to their UI.
+Presentational, API-independent compositions live in `packages/ui/src/blocks`.
 
 | Layer                                                    | Summary                           | Detail                                           |
 | -------------------------------------------------------- | --------------------------------- | ------------------------------------------------ |

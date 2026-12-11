@@ -1,14 +1,7 @@
 # Frontend API integration
 
-The [workspace API client](../../../../packages/api-client/README.md) owns the
-OpenAPI schema, generated requests and React Query hooks. Import them from
-`@ayunis/api-client`.
+The full API schema lives in the repo-root `openapi/core-api.json`; the Web frontend owns the generated requests, React Query hooks and DTOs in `generated/`. Import endpoints and schemas through `@/shared/api/endpoints` and `@/shared/api/schemas`.
 
-The web and Outlook entry points supply the transport before mounting the
-app. This directory owns deploy-gap retries, request error diagnostics,
-error parsing, and common query parameters.
+This directory also owns cookie transport setup, deploy-gap retries, uploads, request diagnostics, error parsing and common query parameters.
 
-From the frontend directory, `pnpm run openapi:update` reads the API base URL
-from the local environment and delegates regeneration to the package.
-
-The full API schema lives in the repo-root `openapi/core-api.json`; `orval.config.ts` emits `generated/` and the endpoint catalog. The legacy package temporarily generates from the same schema. Web now owns its configured transport; legacy Office consumers retain their own configuration. Generic transport construction and signed-upload mechanics live in `@ayunis/api-transport`. Application imports migrate separately.
+Run `pnpm run openapi:update` here against the backend to fetch the Web specification and regenerate the client and endpoint templates. Embedded apps own a separate, restricted specification and generated client.
