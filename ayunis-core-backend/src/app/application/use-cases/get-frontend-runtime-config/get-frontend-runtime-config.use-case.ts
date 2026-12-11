@@ -16,3 +16,5 @@ export class GetFrontendRuntimeConfigUseCase {
     return this.config;
   }
 }
+
+// ci probe
