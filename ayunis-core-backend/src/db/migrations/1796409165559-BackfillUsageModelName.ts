@@ -1,4 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { liftStatementTimeout } from 'src/db/migration-utils/statement-timeout';
 
 /**
  * Copies the provider and name of the catalog model each usage entry
@@ -8,9 +9,11 @@ export class BackfillUsageModelName1796409165559 implements MigrationInterface {
   name = 'BackfillUsageModelName1796409165559';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const restoreStatementTimeout = await liftStatementTimeout(queryRunner);
     await queryRunner.query(
       `UPDATE "usage" SET "model_name" = "models"."name", "provider" = "models"."provider"::text::"public"."usage_provider_enum" FROM "models" WHERE "models"."id" = "usage"."modelId"`,
     );
+    await restoreStatementTimeout();
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
