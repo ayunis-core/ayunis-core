@@ -27,7 +27,7 @@ import {
 } from 'src/domain/skills/application/skills.errors';
 import { ImproveSkillTextCommand } from './improve-skill-text.command';
 import { buildImproveSkillTextPrompt } from './improve-skill-text.prompt';
-import { normalizeSkillText } from 'src/domain/skills/application/util/normalize-skill-text.helper';
+import { stripWrappingQuotes } from 'src/common/util/strip-wrapping-quotes';
 
 @Injectable()
 export class ImproveSkillTextUseCase {
@@ -73,7 +73,7 @@ export class ImproveSkillTextUseCase {
           }),
       },
     );
-    const improved = normalizeSkillText(textOf(response));
+    const improved = stripWrappingQuotes(textOf(response));
     if (!improved) {
       throw new SkillTextImprovementFailedError({ field: command.field });
     }
