@@ -6,38 +6,19 @@ name: App Integration
 # See ayunis-core-e2e/PLAN.md for the architecture and source layout
 # (fixtures -> clients/factories/flows -> domain specs).
 
+# Pull requests do not run the suite: the merge queue does, on the exact
+# tree that lands on main, so a failing suite cannot merge. On pull requests
+# this workflow only reports the required `Browser e2e` check (passing when
+# the suite is not due) and captures PR media when scenes exist. To run the
+# suite on a branch before queueing: gh workflow run e2e-tests.yml --ref <branch>
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
-    paths:
-      - 'ayunis-core-backend/src/**'
-      - 'ayunis-core-backend/package.json'
-      - 'ayunis-core-backend/nest-cli.json'
-      - 'ayunis-core-frontend/src/**'
-      - 'ayunis-core-frontend/public/**'
-      - 'ayunis-core-frontend/index.html'
-      - 'ayunis-core-frontend/package.json'
-      - 'ayunis-core-frontend/tsconfig*.json'
-      - 'ayunis-core-frontend/vite.config.*'
-      - 'apps/outlook/**'
-      - 'apps/**'
-      - 'package.json'
-      - 'pnpm-workspace.yaml'
-      - 'ayunis-core-e2e/**'
-      - 'packages/agent-runtime/**'
-      - 'packages/inference/**'
-      - 'packages/provider-*/**'
-      - 'packages/ui/**'
-      - 'packages/api-client/**'
-      - 'packages/chat/**'
-      - 'packages/office-addin/**'
-      - 'packages/spreadsheet-format/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/e2e-tests.yml'
-      - '.github/actions/setup-node-pnpm/action.yml'
-      - '.github/actions/start-minio/action.yml'
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   # A merged PR's `closed` event has github.ref == refs/heads/main; keying PR
@@ -78,7 +59,8 @@ jobs:
 
   backend-build:
     name: Build backend artifact
-    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    needs: plan
+    if: needs.plan.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -117,7 +99,8 @@ jobs:
 
   frontend-build:
     name: Build frontend artifact
-    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    needs: plan
+    if: needs.plan.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -147,14 +130,15 @@ jobs:
   # sharded matrix job below would be overwritten by whichever shard finishes
   # last. Capture runs on shard 1 with read-only permissions; publishing
   # happens later in a no-checkout write-token job.
-  pr-media-scenes:
-    name: Load PR media scenes
+  plan:
+    name: Plan e2e run
     if: github.event_name != 'pull_request' || github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     outputs:
-      enabled: ${{ steps.pr-media-scenes.outputs.enabled }}
+      e2e: ${{ steps.decide.outputs.e2e }}
+      pr-media: ${{ steps.pr-media-scenes.outputs.enabled }}
       clear-comment: ${{ steps.pr-media-scenes.outputs.clear-comment }}
 
     permissions:
@@ -205,6 +189,42 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - uses: actions/checkout@v7.0.1
+        if: github.event_name == 'merge_group'
+
+      # merge_group events cannot be filtered by paths, so the queue skips the
+      # suite here when nothing that reaches the built app or the suite changed.
+      - name: Detect e2e-relevant changes in the merge group
+        id: changes
+        if: github.event_name == 'merge_group'
+        env:
+          BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          git fetch -q --depth=1 origin "$BASE_SHA"
+          relevant='^(ayunis-core-backend/(src/|package\.json$|nest-cli\.json$)|ayunis-core-frontend/(src/|public/|index\.html$|package\.json$|tsconfig[^/]*\.json$|vite\.config\.)|apps/|ayunis-core-e2e/|packages/(agent-runtime|inference|provider-[^/]+|ui|api-client|chat|office-addin|spreadsheet-format)/|package\.json$|pnpm-workspace\.yaml$|pnpm-lock\.yaml$|\.github/workflows/e2e-tests\.yml$|\.github/actions/(setup-node-pnpm|start-minio)/action\.yml$)'
+          changed="$(git diff --name-only --no-renames "$BASE_SHA" HEAD)"
+          printf '%s\n' "$changed"
+          if grep -Eq "$relevant" <<< "$changed"; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Decide whether the suite runs
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_MEDIA: ${{ steps.pr-media-scenes.outputs.enabled }}
+          RELEVANT: ${{ steps.changes.outputs.relevant }}
+        run: |
+          case "$EVENT" in
+            merge_group) e2e="$RELEVANT" ;;
+            pull_request) e2e="${PR_MEDIA:-false}" ;;
+            *) e2e=true ;;
+          esac
+          echo "e2e=${e2e}" | tee -a "$GITHUB_OUTPUT"
+
   # Every shard gets the full stack (containers, migrations, seed, all
   # backends); Playwright's --shard splits the tests between them. Declare
   # extra backends and env once here and every shard picks them up.
@@ -213,8 +233,8 @@ jobs:
     needs:
       - backend-build
       - frontend-build
-      - pr-media-scenes
-    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+      - plan
+    if: needs.plan.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -552,24 +572,24 @@ jobs:
           retention-days: 1
 
       - name: Download PR media scenes
-        if: matrix.shardIndex == 1 && needs.pr-media-scenes.outputs.enabled == 'true'
+        if: matrix.shardIndex == 1 && needs.plan.outputs.pr-media == 'true'
         uses: actions/download-artifact@v8
         with:
           name: pr-media-scenes-${{ github.event.pull_request.number }}
           path: .pr-media
 
       - name: Install PR media scenes
-        if: matrix.shardIndex == 1 && needs.pr-media-scenes.outputs.enabled == 'true'
+        if: matrix.shardIndex == 1 && needs.plan.outputs.pr-media == 'true'
         run: cp .pr-media/scenes.ts ayunis-core-e2e/pr-media/scenes.generated.ts
 
       - name: Install media tooling
-        if: matrix.shardIndex == 1 && needs.pr-media-scenes.outputs.enabled == 'true'
+        if: matrix.shardIndex == 1 && needs.plan.outputs.pr-media == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
       - name: Capture PR screenshots and demos
-        if: matrix.shardIndex == 1 && needs.pr-media-scenes.outputs.enabled == 'true'
+        if: matrix.shardIndex == 1 && needs.plan.outputs.pr-media == 'true'
         run: pnpm --filter ayunis-core-e2e run pr-media:capture
         env:
           E2E_BASE_URL: http://localhost:3000
@@ -577,7 +597,7 @@ jobs:
           E2E_MAIL_URL: http://localhost:1080
 
       - name: Package PR media artifact
-        if: matrix.shardIndex == 1 && needs.pr-media-scenes.outputs.enabled == 'true'
+        if: matrix.shardIndex == 1 && needs.plan.outputs.pr-media == 'true'
         run: |
           set -euo pipefail
           mkdir -p pr-media-artifact/.pr-media pr-media-artifact/media
@@ -591,7 +611,7 @@ jobs:
           cp "${media[@]}" pr-media-artifact/media/
 
       - name: Upload PR media artifact
-        if: matrix.shardIndex == 1 && needs.pr-media-scenes.outputs.enabled == 'true'
+        if: matrix.shardIndex == 1 && needs.plan.outputs.pr-media == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: pr-media-${{ github.event.pull_request.number }}
@@ -650,30 +670,39 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Keeps the pre-sharding `Browser e2e` check name: green only when every
-  # shard passed. A skipped shard (e.g. a failed build) fails it too, since a
-  # skipped check would otherwise read as passing.
+  # The required `Browser e2e` check. When the plan schedules the suite it is
+  # green only if every shard passed; a skipped shard (e.g. a failed build)
+  # fails it too, since a skipped check would otherwise read as passing.
   e2e:
     name: Browser e2e
-    needs: e2e-shard
+    needs:
+      - plan
+      - e2e-shard
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.action != 'closed') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require every shard to pass
+      - name: Require every scheduled shard to pass
         env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          SUITE_SCHEDULED: ${{ needs.plan.outputs.e2e }}
           SHARDS_RESULT: ${{ needs.e2e-shard.result }}
         run: |
-          echo "Browser e2e shards: ${SHARDS_RESULT}"
+          echo "Plan: ${PLAN_RESULT}, suite scheduled: ${SUITE_SCHEDULED}, shards: ${SHARDS_RESULT}"
+          [ "${PLAN_RESULT}" = success ] || exit 1
+          if [ "${SUITE_SCHEDULED}" != true ]; then
+            echo "The suite is not due for this event; the merge queue runs it."
+            exit 0
+          fi
           [ "${SHARDS_RESULT}" = success ]
 
   publish-pr-media:
     name: Publish PR media
     needs:
-      - pr-media-scenes
+      - plan
       - e2e
-    if: github.event_name == 'pull_request' && needs.pr-media-scenes.outputs.enabled == 'true'
+    if: github.event_name == 'pull_request' && needs.plan.outputs.pr-media == 'true'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -800,9 +829,9 @@ jobs:
   clear-pr-media-comment:
     name: Clear PR media comment
     needs:
-      - pr-media-scenes
+      - plan
       - e2e
-    if: github.event_name == 'pull_request' && needs.pr-media-scenes.outputs.clear-comment == 'true'
+    if: github.event_name == 'pull_request' && needs.plan.outputs.clear-comment == 'true'
     runs-on: ubuntu-latest
     permissions:
       issues: write
