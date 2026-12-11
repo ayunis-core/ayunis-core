@@ -7,30 +7,15 @@ import {
   getWorkspacesControllerFindOneQueryKey,
 } from '@ayunis/api-client/endpoints';
 import type { ChatStarted } from '@ayunis/chat/surface';
-import {
-  threadInteractionContext,
-  trackOpenPanelEvent,
-} from '@/shared/lib/openpanel-events';
+import { chatStartedProperties } from '@ayunis/analytics/openpanel';
+import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 
-function trackChatStarted({
-  thread,
-  sources,
-  knowledgeBases,
-  integrations,
-  skillId,
-  origin,
-}: ChatStarted): void {
-  trackOpenPanelEvent('chat_started', {
-    ...threadInteractionContext({
-      ...thread,
-      sources,
-      knowledgeBases,
-      mcpIntegrations: integrations,
-    }),
-    has_skill: Boolean(skillId),
-  });
-  if (origin?.kind === 'onboarding') {
-    trackOpenPanelEvent('onboarding_chat_started', { stage: origin.stage });
+function trackChatStarted(started: ChatStarted): void {
+  trackOpenPanelEvent('chat_started', chatStartedProperties(started));
+  if (started.origin?.kind === 'onboarding') {
+    trackOpenPanelEvent('onboarding_chat_started', {
+      stage: started.origin.stage,
+    });
   }
 }
 

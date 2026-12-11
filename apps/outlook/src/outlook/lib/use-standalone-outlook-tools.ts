@@ -27,6 +27,7 @@ import {
   type OutlookToolDependencies,
   type OutlookToolOutcome,
 } from '@/features/outlook-tools';
+import type { OutlookDraftOutcome } from '@ayunis/analytics/openpanel';
 import { latestToolMessages } from '@ayunis/chat/runs';
 import type { ClientToolCall, ClientToolExecutor } from '@ayunis/chat/surface';
 import { resolvePiiTokens } from '@ayunis/chat/markdown';
@@ -43,10 +44,14 @@ import type {
   OutlookToolState,
 } from '@/outlook/model/outlook-tool-bridge';
 
+type OnDraftUsed = (outcome: OutlookDraftOutcome) => void;
+
 interface UseOutlookToolBridgeParams {
   threadId: string;
   messages: readonly Message[];
   piiMasks: readonly PiiMask[];
+  /** Outlook opened or filled a reply from a draft card. */
+  onDraftUsed: OnDraftUsed;
 }
 
 interface PiiMask {
@@ -202,6 +207,7 @@ function useOpenReply(masksRef: MaskLookup, setToolStates: SetToolStates) {
         running,
         outcome.status === 'opened' ? undefined : { state: outcome },
       );
+      return outcome;
     },
     [masksRef, setToolStates],
   );
@@ -272,6 +278,7 @@ interface ToolBridgeInputs extends Pick<
   mailboxItem: unknown;
   openItemKey: string | null;
   replySourceKey: string | null;
+  onDraftUsed: OnDraftUsed;
 }
 
 function createToolBridge({
@@ -283,6 +290,7 @@ function createToolBridge({
   mailboxItem,
   openItemKey,
   replySourceKey,
+  onDraftUsed,
 }: ToolBridgeInputs): OutlookToolBridge {
   // Only the latest draft, still waiting for the user, can leave the chat.
   const draftSource = (call: OutlookToolCall) => {
@@ -305,11 +313,22 @@ function createToolBridge({
       void execute(
         { ...call, name: OUTLOOK_TOOL.moveEmailToComposer },
         { expectedReplySourceKey: source },
-      );
+      ).then(({ status }) => {
+        if (status !== 'done') return;
+        onDraftUsed({ outcome_type: 'email_inserted', output_type: 'email' });
+      });
     },
     openReply: (call, recipients) => {
       const source = draftSource(call);
-      if (source) void reply(call, recipients, source);
+      if (!source) return;
+      void reply(call, recipients, source).then(({ status }) => {
+        if (status !== 'opened') return;
+        onDraftUsed({
+          outcome_type: 'email_reply_opened',
+          output_type: 'email',
+          recipients,
+        });
+      });
     },
   };
 }
@@ -326,7 +345,14 @@ function useToolBridge(
   );
   const openItemKey = currentOutlookItemKey();
   const replySourceKey = currentOutlookReplySourceKey();
-  const { toolStates, execute, reply, replyItemKey, latestMessages } = inputs;
+  const {
+    toolStates,
+    execute,
+    reply,
+    replyItemKey,
+    latestMessages,
+    onDraftUsed,
+  } = inputs;
   return useMemo(
     () =>
       createToolBridge({
@@ -338,6 +364,7 @@ function useToolBridge(
         mailboxItem,
         openItemKey,
         replySourceKey,
+        onDraftUsed,
       }),
     [
       openItemKey,
@@ -348,6 +375,7 @@ function useToolBridge(
       execute,
       reply,
       latestMessages,
+      onDraftUsed,
     ],
   );
 }
@@ -361,6 +389,7 @@ export function useStandaloneOutlookTools({
   threadId,
   messages,
   piiMasks,
+  onDraftUsed,
 }: UseOutlookToolBridgeParams) {
   const latestMessages = useLatestGetter(messages);
   const masksRef = useMaskLookup(piiMasks);
@@ -379,6 +408,7 @@ export function useStandaloneOutlookTools({
     reply,
     replyItemKey,
     latestMessages,
+    onDraftUsed,
   });
   return { bridge, dispatch };
 }

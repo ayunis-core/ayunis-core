@@ -90,6 +90,15 @@ export type ChatProductiveOutcome =
       format: 'ics';
     };
 
+/** The Outlook add-in's draft card actions, once Outlook opened or filled the reply. */
+export type OutlookDraftOutcome =
+  | {
+      outcome_type: 'email_reply_opened';
+      output_type: 'email';
+      recipients: 'all' | 'sender';
+    }
+  | { outcome_type: 'email_inserted'; output_type: 'email' };
+
 /**
  * Sent from the recording page, outside a chat, so of the interaction context
  * only the origin, which outcomes are broken down by.
@@ -115,7 +124,10 @@ export type OpenPanelEvents = {
     thread_turn: ThreadTurn;
   } & RunToolUsage;
   productive_outcome:
-    (InteractionContext & ChatProductiveOutcome) | RecordingSummaryOutcome;
+    | (InteractionContext & (ChatProductiveOutcome | OutlookDraftOutcome))
+    | RecordingSummaryOutcome;
+  /** The Outlook add-in's task pane opened signed in. */
+  addin_opened: undefined;
   workspace_created: undefined;
   knowledge_base_created: { workspace_context: boolean };
   skill_installed: { marketplace_slug: string };
@@ -166,6 +178,36 @@ export type InteractionContextThread = Pick<
   'workspaceId' | 'isAnonymous' | 'mode' | 'origin'
 > &
   Record<'knowledgeBases' | 'sources' | 'mcpIntegrations', readonly unknown[]>;
+
+/** A chat the new chat started, with the resources attached at start. */
+export interface StartedChat {
+  readonly thread: Pick<
+    GetThreadResponseDto,
+    'workspaceId' | 'isAnonymous' | 'mode' | 'origin'
+  >;
+  readonly skillId?: string;
+  readonly sources: readonly unknown[];
+  readonly knowledgeBases: readonly unknown[];
+  readonly integrations: readonly unknown[];
+}
+
+export function chatStartedProperties({
+  thread,
+  skillId,
+  sources,
+  knowledgeBases,
+  integrations,
+}: StartedChat): OpenPanelEvents['chat_started'] {
+  return {
+    ...threadInteractionContext({
+      ...thread,
+      sources,
+      knowledgeBases,
+      mcpIntegrations: integrations,
+    }),
+    has_skill: Boolean(skillId),
+  };
+}
 
 export function threadInteractionContext(
   thread: InteractionContextThread | undefined,

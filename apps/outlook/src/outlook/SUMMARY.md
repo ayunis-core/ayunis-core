@@ -33,6 +33,19 @@ The manifest and `/outlook/taskpane.html` URLs stay stable for installed copies.
   only for that email. The shared lifecycle governs tool execution and results;
   `lib/use-outlook-tool-dispatch.ts` ties each run and call to the email it was
   made for.
+- `lib/openpanel.ts` tracks the pane into the web app's OpenPanel project
+  with `@ayunis/analytics/openpanel` and `surface: 'outlook'`. `taskpane.html`
+  loads the backend's `/config.js` first, so the pane reads the same runtime
+  OpenPanel values as the web app, and only production builds send. The
+  signed-in pane identifies the user (user UUID profile, org UUID group,
+  `role`/`system_role`) and sends `addin_opened` once per session, and the
+  identity is cleared when the session ends by sign-out or expiry. The chat
+  funnel reuses the web events: `chat_started` once a new chat settled,
+  `run_started` and `ai_output_delivered` through the conversation's run
+  observer, which counts the Outlook tools as neither integrations nor
+  artifacts. A draft card sends `productive_outcome` once Outlook opened the
+  reply (`email_reply_opened` with `recipients`) or filled the open reply
+  (`email_inserted`), with the chat's interaction context.
 
 The backend surface registry governs framing and API scopes.
 `pnpm run build:surfaces` bundles web and Outlook separately for one backend
