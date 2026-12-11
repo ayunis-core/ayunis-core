@@ -12,7 +12,7 @@ import {
   getAddonsControllerListQueryKey,
   academyChaptersControllerGetChapters,
   getAcademyChaptersControllerGetChaptersQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 const searchSchema = z.object({
   module: z.number().int().min(0).optional().catch(undefined),

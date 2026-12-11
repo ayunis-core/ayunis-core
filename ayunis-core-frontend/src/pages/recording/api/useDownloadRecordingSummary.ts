@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { recordingSummaryControllerExport } from '@ayunis/api-client/endpoints';
-import type { RecordingSummaryExportFormat } from '@ayunis/api-client/schemas';
+import { recordingSummaryControllerExport } from '@/shared/api/endpoints';
+import type { RecordingSummaryExportFormat } from '@/shared/api/schemas';
 import { saveBlobAs } from '@/shared/lib/save-blob-as';
 import { showError } from '@/shared/lib/toast';
 

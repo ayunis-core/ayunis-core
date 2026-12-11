@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { OrgFeatureFlagResponseDto } from '@ayunis/api-client/schemas';
+import type { OrgFeatureFlagResponseDto } from '@/shared/api/schemas';
 import { FeatureFlagSettingItem } from '@/widgets/feature-flag-setting';
 import { useSetSuperAdminOrgFeatureFlag } from '@/pages/super-admin-settings/org/api/useSetSuperAdminOrgFeatureFlag';
 

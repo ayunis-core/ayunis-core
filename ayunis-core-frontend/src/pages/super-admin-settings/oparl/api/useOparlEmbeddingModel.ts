@@ -1,7 +1,7 @@
 import {
   useSuperAdminCatalogModelsControllerGetAllCatalogModels,
   useSuperAdminOparlEmbeddingModelControllerGet,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { isEmbeddingModel } from '@/features/models';
 
 /** The OParl embedding model and the catalog embedding models to choose from. */

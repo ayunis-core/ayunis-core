@@ -1,7 +1,7 @@
 import {
   useConnectorsControllerGetMicrosoft365,
   getConnectorsControllerGetMicrosoft365QueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function useMicrosoft365Connector() {
   const { data, isLoading, error, refetch } =

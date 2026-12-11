@@ -3,8 +3,8 @@ import {
   useOrgSystemPromptControllerUpsertOrgSystemPrompt,
   useOrgSystemPromptControllerDeleteOrgSystemPrompt,
   getOrgSystemPromptControllerGetOrgSystemPromptQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { UpsertOrgSystemPromptDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { UpsertOrgSystemPromptDto } from '@/shared/api/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { showSuccess, showError } from '@/shared/lib/toast';

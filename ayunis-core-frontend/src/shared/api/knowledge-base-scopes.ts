@@ -1,4 +1,4 @@
-import type { KnowledgeBasesControllerFindAllParams } from '@ayunis/api-client/schemas';
+import type { KnowledgeBasesControllerFindAllParams } from '@/shared/api/schemas';
 
 export const personalKnowledgeBaseListParams = {
   ownerType: 'personal',

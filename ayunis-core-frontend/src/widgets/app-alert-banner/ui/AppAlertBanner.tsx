@@ -1,4 +1,4 @@
-import { useAppAlertControllerGetAppAlert } from '@ayunis/api-client';
+import { useAppAlertControllerGetAppAlert } from '@/shared/api';
 import { AppBannerStrip } from '@/shared/ui/app-banner-strip';
 
 /**

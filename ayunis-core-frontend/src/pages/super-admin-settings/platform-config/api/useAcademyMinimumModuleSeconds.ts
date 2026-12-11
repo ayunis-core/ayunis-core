@@ -1,4 +1,4 @@
-import { useSuperAdminPlatformConfigControllerGetAcademyMinimumModuleSeconds } from '@ayunis/api-client';
+import { useSuperAdminPlatformConfigControllerGetAcademyMinimumModuleSeconds } from '@/shared/api';
 
 export default function useAcademyMinimumModuleSeconds() {
   const { data, isLoading, isError } =

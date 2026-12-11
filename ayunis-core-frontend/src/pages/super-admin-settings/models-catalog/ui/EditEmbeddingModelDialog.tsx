@@ -7,7 +7,7 @@ import type { EmbeddingModelFormData } from '@/pages/super-admin-settings/models
 import type {
   EmbeddingModelResponseDto,
   UpdateEmbeddingModelRequestDtoProvider,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { EMBEDDING_MODEL_PROVIDERS } from '@/features/models';
 import { ModelFormDialog } from './ModelFormDialog';
 import { EmbeddingDimensionsField } from './EmbeddingDimensionsField';

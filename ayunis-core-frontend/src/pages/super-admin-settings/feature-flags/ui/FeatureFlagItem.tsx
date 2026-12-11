@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { PlatformFeatureFlagResponseDto } from '@ayunis/api-client/schemas';
+import type { PlatformFeatureFlagResponseDto } from '@/shared/api/schemas';
 import { FeatureFlagSettingItem } from '@/widgets/feature-flag-setting';
 import { useSetPlatformFeatureFlag } from '@/pages/super-admin-settings/feature-flags/api/useSetPlatformFeatureFlag';
 

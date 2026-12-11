@@ -1,9 +1,9 @@
-import * as apiEndpoints from '@ayunis/api-client/endpoints';
+import * as apiEndpoints from '@/shared/api/endpoints';
 import { OpenPanel } from '@openpanel/web';
 import { QueryClient } from '@tanstack/react-query';
 import { isRedirect } from '@tanstack/react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MeResponseDto } from '@ayunis/api-client/schemas';
+import type { MeResponseDto } from '@/shared/api/schemas';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { clearOpenPanelIdentity } from '@/shared/lib/openpanel-identity';
 
@@ -14,7 +14,7 @@ const { me, client } = vi.hoisted(() => ({
 
 vi.mock('@/layouts/authenticated-layout', () => ({ default: () => null }));
 
-vi.mock('@ayunis/api-client/endpoints', async (importOriginal) => ({
+vi.mock('@/shared/api/endpoints', async (importOriginal) => ({
   ...(await importOriginal<typeof apiEndpoints>()),
   authenticationControllerMe: me,
   appControllerIsCloud: () =>

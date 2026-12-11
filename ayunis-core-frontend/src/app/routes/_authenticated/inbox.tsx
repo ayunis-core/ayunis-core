@@ -4,8 +4,8 @@ import { InboxPage, notificationsPageParams } from '@/pages/inbox';
 import {
   getNotificationsControllerFindAllQueryKey,
   notificationsControllerFindAll,
-} from '@ayunis/api-client/endpoints';
-import { NotificationType } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import { NotificationType } from '@/shared/api/schemas';
 
 const searchSchema = z.object({
   page: z.number().min(1).optional().catch(1),

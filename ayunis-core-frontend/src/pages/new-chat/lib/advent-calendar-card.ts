@@ -1,7 +1,7 @@
 import {
   AdventCalendarDoorState,
   type AdventCalendarResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { adventSeasonYear, todaysDoor } from '@/features/advent-calendar';
 
 /**

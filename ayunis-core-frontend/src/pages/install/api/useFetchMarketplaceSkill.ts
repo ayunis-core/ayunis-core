@@ -3,6 +3,6 @@ export {
   getMarketplaceControllerGetSkillQueryKey,
   getMarketplaceControllerGetSkillQueryOptions,
   useMarketplaceControllerGetSkill,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
-export type { MarketplaceSkillResponseDto } from '@ayunis/api-client/schemas';
+export type { MarketplaceSkillResponseDto } from '@/shared/api/schemas';

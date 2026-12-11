@@ -1,7 +1,7 @@
 import {
   getRecordingSummaryModelControllerGetRecordingSummaryModelQueryKey,
   useRecordingSummaryModelControllerGetRecordingSummaryModel,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useRecordingSummaryModel() {
   const { data, isLoading, error } =

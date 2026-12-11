@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { AxiosError, type AxiosInstance } from 'axios';
-import { createApiTransport } from '@ayunis/api-client/transport';
+import { createApiTransport } from '@/shared/api/transport';
 import { configureAppApi } from '@/shared/api/client';
 import { DeployGapBanner } from './DeployGapBanner';
 

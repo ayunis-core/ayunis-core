@@ -1,4 +1,4 @@
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client/schemas';
+import type { ModelWithConfigResponseDto } from '@/shared/api/schemas';
 import { ModelTypeCard as ModelTypeCardWidget } from '@/widgets/model-type-card';
 import { useSuperAdminDeletePermittedModel } from '@/pages/super-admin-settings/org/api/useSuperAdminDeletePermittedModel';
 import { useSuperAdminUpdatePermittedModel } from '@/pages/super-admin-settings/org/api/useSuperAdminUpdatePermittedModel';

@@ -1,5 +1,5 @@
-import { useMarketplaceControllerGetConfig } from '@ayunis/api-client/endpoints';
-import type { MarketplaceConfigResponseDto } from '@ayunis/api-client/schemas';
+import { useMarketplaceControllerGetConfig } from '@/shared/api/endpoints';
+import type { MarketplaceConfigResponseDto } from '@/shared/api/schemas';
 
 export function useMarketplaceConfig(): MarketplaceConfigResponseDto {
   const { data } = useMarketplaceControllerGetConfig();

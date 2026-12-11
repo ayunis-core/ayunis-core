@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => mocks.navigate,
 }));
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   useUserPasswordResetControllerForgotPassword: (options: {
     mutation: ForgotPasswordMutationOptions;
   }) => {

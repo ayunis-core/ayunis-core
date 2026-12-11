@@ -3,7 +3,7 @@ import {
   CreateEmbeddingModelRequestDtoProvider,
   CreateImageGenerationModelRequestDtoProvider,
   type ModelProviderInfoResponseDtoProvider as ModelProvider,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 /**
  * Provider display labels derived from generated schema types.

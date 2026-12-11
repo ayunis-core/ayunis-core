@@ -4,8 +4,8 @@ import {
   getAppControllerFeatureTogglesQueryKey,
   getSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlagsQueryKey,
   useSuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlag,
-} from '@ayunis/api-client';
-import type { SettableFeatureFlag } from '@ayunis/api-client/schemas';
+} from '@/shared/api';
+import type { SettableFeatureFlag } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
 

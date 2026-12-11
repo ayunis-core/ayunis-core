@@ -5,7 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@ayunis/ui/components/dropdown-menu';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import {
   isOwnedRecordingTemplate,
   localizedRecordingTemplate,

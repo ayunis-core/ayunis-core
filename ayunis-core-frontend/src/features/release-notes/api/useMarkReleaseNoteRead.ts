@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getReleaseNotesControllerFindOneQueryKey,
   releaseNotesControllerMarkRead,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { invalidateReleaseNoteQueries } from './invalidateReleaseNoteQueries';
 
 /**

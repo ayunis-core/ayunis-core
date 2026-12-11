@@ -1,4 +1,4 @@
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client/schemas';
+import type { ModelWithConfigResponseDto } from '@/shared/api/schemas';
 import { ModelTypeCard as ModelTypeCardWidget } from '@/widgets/model-type-card';
 import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import { useDeletePermittedModel } from '@/pages/admin-settings/model-settings/api/useDeletePermittedModel';

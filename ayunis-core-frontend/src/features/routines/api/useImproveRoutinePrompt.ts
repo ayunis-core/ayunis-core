@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { routinesControllerImprovePrompt } from '@ayunis/api-client/endpoints';
+import { routinesControllerImprovePrompt } from '@/shared/api/endpoints';
 import { showError } from '@/shared/lib/toast';
 import { improveTextErrorKey } from '@/shared/ui/improve-text-button';
 

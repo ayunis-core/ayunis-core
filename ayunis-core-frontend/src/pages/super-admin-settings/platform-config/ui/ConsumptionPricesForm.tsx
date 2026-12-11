@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ConsumptionPricesDto } from '@ayunis/api-client/schemas';
+import type { ConsumptionPricesDto } from '@/shared/api/schemas';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Form,

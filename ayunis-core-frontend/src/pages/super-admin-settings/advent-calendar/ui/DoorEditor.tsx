@@ -13,7 +13,7 @@ import {
 } from '@ayunis/ui/components/form';
 import { Input } from '@ayunis/ui/components/input';
 import { Textarea } from '@ayunis/ui/components/textarea';
-import type { SuperAdminAdventCalendarDoorResponseDto } from '@ayunis/api-client/schemas';
+import type { SuperAdminAdventCalendarDoorResponseDto } from '@/shared/api/schemas';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { useClearAdventCalendarDoor } from '@/pages/super-admin-settings/advent-calendar/api/useClearAdventCalendarDoor';
 import { useSaveAdventCalendarDoor } from '@/pages/super-admin-settings/advent-calendar/api/useSaveAdventCalendarDoor';

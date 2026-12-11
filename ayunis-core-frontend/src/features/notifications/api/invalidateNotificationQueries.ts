@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   getNotificationsControllerCountUnreadQueryKey,
   getNotificationsControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 /** Refreshes the inbox list and the sidebar's unread badge. */
 export function invalidateNotificationQueries(queryClient: QueryClient): void {

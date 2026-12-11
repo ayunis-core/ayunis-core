@@ -1,4 +1,4 @@
-import type { OparlCatalogBodyResponseDto } from '@ayunis/api-client';
+import type { OparlCatalogBodyResponseDto } from '@/shared/api';
 
 /** Bodies whose name, short name or system contains the search, ignoring case. */
 export function filterBodies(

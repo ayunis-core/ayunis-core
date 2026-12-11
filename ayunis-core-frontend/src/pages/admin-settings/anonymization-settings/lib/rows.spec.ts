@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PiiCategory } from '@ayunis/api-client';
+import { PiiCategory } from '@/shared/api';
 import { buildRows, toEntries, validateRows } from './rows';
 import { PII_CATEGORIES } from '@/pages/admin-settings/anonymization-settings/model/types';
 

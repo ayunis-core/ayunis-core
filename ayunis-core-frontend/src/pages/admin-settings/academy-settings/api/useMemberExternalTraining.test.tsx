@@ -4,7 +4,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExternalTrainingFormFields } from '@/pages/admin-settings/academy-settings/model/external-training';
 import { showError, showSuccess } from '@/shared/lib/toast';
-import { useOrgMemberExternalTrainingControllerGetExternalTraining } from '@ayunis/api-client/endpoints';
+import { useOrgMemberExternalTrainingControllerGetExternalTraining } from '@/shared/api/endpoints';
 import {
   useMemberExternalTraining,
   useSaveMemberExternalTraining,
@@ -33,7 +33,7 @@ vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   getAcademyAccessControllerListOrgCertificatesQueryKey: () => ['list'],
   getOrgMemberExternalTrainingControllerGetExternalTrainingQueryKey: () => [
     'training',

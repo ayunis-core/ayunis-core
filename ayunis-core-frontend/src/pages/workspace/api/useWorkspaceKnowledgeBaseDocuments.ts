@@ -8,8 +8,8 @@ import {
   knowledgeBaseUploadsControllerCreateUpload,
   knowledgeBasesControllerRemoveDocument,
   knowledgeBasesControllerRemoveFailedDocuments,
-} from '@ayunis/api-client/endpoints';
-import type { KnowledgeBaseDocumentListResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { KnowledgeBaseDocumentListResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import type { KnowledgeBaseDocumentsController } from '@/widgets/knowledge-base-documents-card';
 import handleSourceUploadError from '@/shared/lib/handle-source-upload-error';

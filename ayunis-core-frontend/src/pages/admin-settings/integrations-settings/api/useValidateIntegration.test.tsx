@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   showSuccess: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   useMcpIntegrationsControllerValidate: (options: {
     mutation: {
       onSuccess: (data: {

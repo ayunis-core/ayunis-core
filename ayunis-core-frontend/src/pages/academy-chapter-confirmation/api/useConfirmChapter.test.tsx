@@ -21,7 +21,7 @@ vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ invalidate: routerInvalidate }),
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   academyChaptersControllerConfirmChapter: confirmChapter,
   getAcademyProgressControllerGetProgressQueryKey: () => ['/academy/progress'],
   getAcademyAccessControllerGetStatusQueryKey: () => ['/academy-access/status'],

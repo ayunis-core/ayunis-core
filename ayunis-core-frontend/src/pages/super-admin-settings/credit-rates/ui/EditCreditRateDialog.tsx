@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { CreditRateResponseDto } from '@ayunis/api-client';
+import type { CreditRateResponseDto } from '@/shared/api';
 import { useUpdateCreditRate } from '@/pages/super-admin-settings/credit-rates/api/useUpdateCreditRate';
 import { toUpdateCreditRateDto } from '@/pages/super-admin-settings/credit-rates/lib/to-credit-rate-dto';
 import { toCreditRateFormFields } from '@/pages/super-admin-settings/credit-rates/lib/to-credit-rate-form-fields';

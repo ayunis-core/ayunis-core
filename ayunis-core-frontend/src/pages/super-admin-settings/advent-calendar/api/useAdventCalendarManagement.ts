@@ -1,4 +1,4 @@
-import { useSuperAdminAdventCalendarControllerGetCalendar } from '@ayunis/api-client';
+import { useSuperAdminAdventCalendarControllerGetCalendar } from '@/shared/api';
 
 export function useAdventCalendarManagement() {
   const { data, isLoading, isError } =

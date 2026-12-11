@@ -6,12 +6,12 @@ import {
 } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMcpIntegrationsControllerListAvailableQueryKey } from '@ayunis/api-client/endpoints';
-import type { McpIntegrationResponseDto } from '@ayunis/api-client/schemas';
+import { getMcpIntegrationsControllerListAvailableQueryKey } from '@/shared/api/endpoints';
+import type { McpIntegrationResponseDto } from '@/shared/api/schemas';
 import { useUserIntegrations } from './useUserIntegrations';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 
 const integration: McpIntegrationResponseDto = {
   id: 'personal-integration',

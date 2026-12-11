@@ -1,7 +1,7 @@
 import {
   useSuperAdminUsageControllerGetModelDistribution,
   type SuperAdminUsageControllerGetModelDistributionParams,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useSuperAdminModelDistribution(
   orgId: string,

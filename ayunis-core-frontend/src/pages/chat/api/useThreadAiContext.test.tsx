@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   getQueryKey: vi.fn((threadId: string) => ['ai-context', threadId]),
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   getThreadAiContextControllerGetAiContextQueryKey: mocks.getQueryKey,
   useThreadAiContextControllerGetAiContext: mocks.useAiContext,
 }));

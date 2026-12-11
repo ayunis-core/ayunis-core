@@ -1,7 +1,7 @@
 import {
   useLetterheadsControllerFindAll,
   getLetterheadsControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function useLetterheads() {
   const {

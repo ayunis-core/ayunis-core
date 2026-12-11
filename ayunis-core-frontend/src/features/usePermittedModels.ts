@@ -1,4 +1,4 @@
-import { useModelsControllerGetPermittedLanguageModels } from '@ayunis/api-client/endpoints';
+import { useModelsControllerGetPermittedLanguageModels } from '@/shared/api/endpoints';
 
 export function usePermittedModels() {
   const {

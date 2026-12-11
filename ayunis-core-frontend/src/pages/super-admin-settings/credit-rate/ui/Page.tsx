@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type {
   CreditRateOrgResponseDto,
   CreditRateOverviewResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import {
   Card,
   CardContent,

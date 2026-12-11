@@ -1,4 +1,4 @@
-import type { SubscriptionResponseDto } from '@ayunis/api-client';
+import type { SubscriptionResponseDto } from '@/shared/api';
 import { utcDateToLocal } from './subscription-start-date';
 
 type CancellableSubscription = Pick<

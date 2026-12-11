@@ -1,5 +1,5 @@
 import { resetThreadRunSession } from '@/features/thread-run';
-import { useLogoutControllerLogout } from '@ayunis/api-client/endpoints';
+import { useLogoutControllerLogout } from '@/shared/api/endpoints';
 import { useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { clearAppsignalTags } from '@/shared/lib/appsignal';

@@ -10,7 +10,7 @@ vi.mock('@/pages/inbox', () => ({
   InboxNoSelection: () => null,
   notificationsPageParams: (page: number, type?: string) => ({ page, type }),
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   notificationsControllerFindAll: mocks.findNotifications,
   getNotificationsControllerFindAllQueryKey: (params: unknown) => [
     'notifications',

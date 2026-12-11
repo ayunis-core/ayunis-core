@@ -3,7 +3,7 @@ import { RoutinesPage } from '@/pages/routines';
 import {
   getRoutinesControllerFindAllQueryKey,
   routinesControllerFindAll,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { canManageRoutines } from './-manage-routines-access';
 import { loadChatStarterDefaults } from '@/widgets/chat-starter';
 

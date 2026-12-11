@@ -1,3 +1,3 @@
-import type { PermittedLanguageModelResponseDto } from '@ayunis/api-client/schemas';
+import type { PermittedLanguageModelResponseDto } from '@/shared/api/schemas';
 
 export type UserDefaultModel = PermittedLanguageModelResponseDto;

@@ -1,5 +1,5 @@
-import { useRecordingTemplatesControllerFindAll } from '@ayunis/api-client/endpoints';
-import type { RecordingTemplateResponseDto } from '@ayunis/api-client/schemas';
+import { useRecordingTemplatesControllerFindAll } from '@/shared/api/endpoints';
+import type { RecordingTemplateResponseDto } from '@/shared/api/schemas';
 import {
   personalRecordingTemplateListParams,
   workspaceRecordingTemplateListParams,

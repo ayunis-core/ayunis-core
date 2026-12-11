@@ -1,7 +1,7 @@
 import {
   useSuperAdminUsageDataControllerGetUserUsage,
   type SuperAdminUsageDataControllerGetUserUsageParams,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useSuperAdminUserUsage(
   orgId: string,

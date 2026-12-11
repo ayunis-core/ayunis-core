@@ -5,7 +5,7 @@ import {
   getSuperAdminCreditRatesControllerFindOrgsQueryKey,
   superAdminCreditRatesControllerFindOne,
   superAdminCreditRatesControllerFindOrgs,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import CreditRatePage from '@/pages/super-admin-settings/credit-rate';
 
 const ORGS_PER_PAGE = 25;

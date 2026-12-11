@@ -3,7 +3,7 @@ import {
   getSkillsControllerFindAllQueryKey,
   getThreadAiContextControllerGetAiContextQueryKey,
   getWorkspaceContextControllerFindContextQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import {
   personalSkillListParams,
   workspaceSkillListParams,

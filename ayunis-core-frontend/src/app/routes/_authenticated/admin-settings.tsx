@@ -2,7 +2,7 @@ import { createFileRoute, redirect, Outlet } from '@tanstack/react-router';
 import {
   getMyPermissionsControllerGetMineQueryOptions,
   getTeamsControllerListMyTeamsQueryOptions,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import {
   allowedSettingsSections,
   createAuthorization,

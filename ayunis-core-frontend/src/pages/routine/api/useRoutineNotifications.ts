@@ -1,7 +1,7 @@
 import {
   getNotificationsControllerFindAllQueryKey,
   useNotificationsControllerFindAll,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { ROUTINE_ITEMS_PER_PAGE } from '@/pages/routine/model/constants';
 
 export function useRoutineNotifications(routineId: string, page: number) {

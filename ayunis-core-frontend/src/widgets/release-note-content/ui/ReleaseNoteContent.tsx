@@ -1,7 +1,7 @@
 import { Markdown } from '@/widgets/markdown';
 import { NotificationMedia } from '@/features/notifications';
 import { releaseNoteImageUrl } from '@/features/release-notes';
-import type { ReleaseNoteResponseDto } from '@ayunis/api-client/schemas';
+import type { ReleaseNoteResponseDto } from '@/shared/api/schemas';
 
 /** The media and body of a product update, for its container to space. */
 export function ReleaseNoteContent({

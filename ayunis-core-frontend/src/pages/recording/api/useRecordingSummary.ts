@@ -1,5 +1,5 @@
-import { useRecordingSummaryControllerSummary } from '@ayunis/api-client/endpoints';
-import type { RecordingSpeakerDto } from '@ayunis/api-client/schemas';
+import { useRecordingSummaryControllerSummary } from '@/shared/api/endpoints';
+import type { RecordingSpeakerDto } from '@/shared/api/schemas';
 
 const NO_SPEAKERS: RecordingSpeakerDto[] = [];
 

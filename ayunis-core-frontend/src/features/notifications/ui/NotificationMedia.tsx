@@ -1,7 +1,7 @@
 import {
   NotificationMediaType,
   type NotificationMediaResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 interface NotificationMediaProps {
   media: NotificationMediaResponseDto | null;

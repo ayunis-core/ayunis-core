@@ -1,3 +1,3 @@
-export { useMarketplaceControllerGetRoutine } from '@ayunis/api-client/endpoints';
+export { useMarketplaceControllerGetRoutine } from '@/shared/api/endpoints';
 
-export type { MarketplaceRoutineResponseDto } from '@ayunis/api-client/schemas';
+export type { MarketplaceRoutineResponseDto } from '@/shared/api/schemas';

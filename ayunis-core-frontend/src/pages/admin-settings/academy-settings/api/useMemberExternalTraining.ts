@@ -4,7 +4,7 @@ import {
   getOrgMemberExternalTrainingControllerSetExternalTrainingMutationKey,
   useOrgMemberExternalTrainingControllerGetExternalTraining,
   useOrgMemberExternalTrainingControllerSetExternalTraining,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import type { UseFormReturn } from 'react-hook-form';

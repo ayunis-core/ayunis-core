@@ -18,7 +18,7 @@ import {
 import type {
   FeatureFlagSource,
   SettableFeatureFlag,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import {
   toEnabled,
   toFeatureFlagSetting,

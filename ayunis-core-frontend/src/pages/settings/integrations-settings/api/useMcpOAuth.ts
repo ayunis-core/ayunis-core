@@ -4,7 +4,7 @@ import {
   getMcpIntegrationsControllerListAvailableQueryKey,
   mcpIntegrationsControllerAuthorizeOAuth,
   mcpIntegrationsControllerDisconnectOAuth,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import handleMcpOAuthAuthorizeError from '@/pages/settings/integrations-settings/lib/handle-mcp-oauth-authorize-error';

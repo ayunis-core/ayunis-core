@@ -1,4 +1,4 @@
-import { useAppAlertControllerGetAppAlert } from '@ayunis/api-client';
+import { useAppAlertControllerGetAppAlert } from '@/shared/api';
 
 export default function useAppAlert() {
   const { data, isLoading, isError } = useAppAlertControllerGetAppAlert();

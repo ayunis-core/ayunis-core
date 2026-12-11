@@ -1,4 +1,4 @@
-import { useAnonymizationSettingsControllerGet } from '@ayunis/api-client';
+import { useAnonymizationSettingsControllerGet } from '@/shared/api';
 
 export function useOrgPiiWhitelist({ enabled }: { enabled: boolean }) {
   const query = useAnonymizationSettingsControllerGet({ query: { enabled } });

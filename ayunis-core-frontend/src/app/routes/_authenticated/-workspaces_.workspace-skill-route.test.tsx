@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/pages/workspace/ui/WorkspaceSkillDetailPage', () => ({
   WorkspaceSkillDetailPage: () => null,
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   getModelsControllerIsEmbeddingModelEnabledQueryKey: () => [
     '/models/embedding/enabled',
   ],

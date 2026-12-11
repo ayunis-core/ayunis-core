@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { Badge } from '@ayunis/ui/components/badge';
 import { Button } from '@ayunis/ui/components/button';
 import { NotificationTypeIcon } from '@ayunis/chat/notifications';
-import type { NotificationType } from '@ayunis/api-client/schemas';
+import type { NotificationType } from '@/shared/api/schemas';
 
 interface InboxTypeFilterProps {
   type: NotificationType;

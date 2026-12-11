@@ -1,5 +1,5 @@
-import { useRecordingTemplateDefaultsControllerFindEffective } from '@ayunis/api-client/endpoints';
-import type { RecordingTemplateResponseDto } from '@ayunis/api-client/schemas';
+import { useRecordingTemplateDefaultsControllerFindEffective } from '@/shared/api/endpoints';
+import type { RecordingTemplateResponseDto } from '@/shared/api/schemas';
 import type { CreationOwnerSelection } from '@/features/resource-ownership';
 import { useUsableRecordingTemplates } from './useUsableRecordingTemplates';
 

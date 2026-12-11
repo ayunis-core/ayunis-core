@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import {
   onboardingControllerUpdateOnboarding,
   getOnboardingControllerGetOnboardingQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type {
   OnboardingResponseDto,
   UpdateOnboardingDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { showError } from '@/shared/lib/toast';
 import { trackOnboardingChanges } from '@/widgets/onboarding';
 

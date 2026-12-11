@@ -1,8 +1,8 @@
 import {
   getReleaseNotesControllerFindAllQueryKey,
   useReleaseNotesControllerFindAll,
-} from '@ayunis/api-client/endpoints';
-import type { ReleaseNoteResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { ReleaseNoteResponseDto } from '@/shared/api/schemas';
 
 export function useReleaseNotes(initialData: ReleaseNoteResponseDto[]) {
   const { data } = useReleaseNotesControllerFindAll({

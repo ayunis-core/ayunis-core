@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, LoaderCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
-import type { CompleteMcpOAuthDto } from '@ayunis/api-client';
+import type { CompleteMcpOAuthDto } from '@/shared/api';
 import { Button } from '@ayunis/ui/components/button';
 import { useCompleteMcpOAuth } from '@/pages/settings/integration-oauth-callback/api/useCompleteMcpOAuth';
 import {

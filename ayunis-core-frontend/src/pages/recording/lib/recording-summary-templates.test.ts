@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type {
   RecordingSummaryStateDto,
   RecordingTemplateResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { hasMinutesFromTemplate } from './recording-summary-templates';
 
 const builtIn: RecordingTemplateResponseDto = {

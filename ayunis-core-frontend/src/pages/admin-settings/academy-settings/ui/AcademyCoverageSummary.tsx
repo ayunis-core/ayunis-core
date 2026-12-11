@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@ayunis/ui/components/badge';
-import type { OrgMemberAcademyChapterResponseDto } from '@ayunis/api-client/schemas';
+import type { OrgMemberAcademyChapterResponseDto } from '@/shared/api/schemas';
 import { confirmedInAcademyCount } from '@/pages/admin-settings/academy-settings/model/external-training';
 
 interface AcademyCoverageSummaryProps {

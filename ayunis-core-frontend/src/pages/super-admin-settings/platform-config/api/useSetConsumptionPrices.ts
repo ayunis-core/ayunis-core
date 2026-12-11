@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import {
   getSuperAdminPlatformConfigControllerGetConsumptionPricesQueryKey,
   useSuperAdminPlatformConfigControllerSetConsumptionPrices,
-} from '@ayunis/api-client';
-import type { ConsumptionPricesDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api';
+import type { ConsumptionPricesDto } from '@/shared/api/schemas';
 import {
   toConsumptionPricesDto,
   toConsumptionPricesFormValues,

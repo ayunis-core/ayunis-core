@@ -14,7 +14,7 @@ vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: mocks.invalidateQueries }),
 }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   getThreadsControllerFindOneQueryKey: (id: string) => ['thread', id],
   getThreadAiContextControllerGetAiContextQueryKey: (id: string) => [
     'ai-context',

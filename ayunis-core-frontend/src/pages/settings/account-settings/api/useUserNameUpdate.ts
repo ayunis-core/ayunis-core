@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import {
   getAuthenticationControllerMeQueryKey,
   useUserControllerUpdateUserName,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import {
   updateUserNameFormSchema,
   type UpdateUserNameFormValues,

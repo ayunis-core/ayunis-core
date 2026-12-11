@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { RecordingTemplateResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingTemplateResponseDto } from '@/shared/api/schemas';
 import type { RecordingTemplateContent } from '@/features/recording-templates/model/types';
 
 /**

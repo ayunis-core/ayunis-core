@@ -7,8 +7,8 @@ import {
   routineMcpIntegrationsControllerRemove,
   useMcpIntegrationsControllerListAvailable,
   useRoutineMcpIntegrationsControllerList,
-} from '@ayunis/api-client/endpoints';
-import type { McpIntegrationResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { McpIntegrationResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError } from '@/shared/lib/toast';
 

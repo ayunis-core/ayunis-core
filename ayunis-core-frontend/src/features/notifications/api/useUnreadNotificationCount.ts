@@ -1,8 +1,8 @@
 import {
   getNotificationsControllerCountUnreadQueryKey,
   useNotificationsControllerCountUnread,
-} from '@ayunis/api-client/endpoints';
-import type { UnreadNotificationTypeCountResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { UnreadNotificationTypeCountResponseDto } from '@/shared/api/schemas';
 
 /** Routines post notifications in the background, so the count is polled. */
 const UNREAD_COUNT_REFETCH_INTERVAL_MS = 60_000;

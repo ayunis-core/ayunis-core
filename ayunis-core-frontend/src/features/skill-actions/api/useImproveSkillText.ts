@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { skillsControllerImproveText } from '@ayunis/api-client/endpoints';
-import type { ImproveSkillTextDtoField } from '@ayunis/api-client/schemas';
+import { skillsControllerImproveText } from '@/shared/api/endpoints';
+import type { ImproveSkillTextDtoField } from '@/shared/api/schemas';
 import { showError } from '@/shared/lib/toast';
 import { improveTextErrorKey } from '@/shared/ui/improve-text-button';
 

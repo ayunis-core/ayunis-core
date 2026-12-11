@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import {
   useSuperAdminAnonymizationWhitelistControllerAdd,
   getSuperAdminAnonymizationWhitelistControllerListQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import type {
   AddGlobalPiiWhitelistWordsResponseDto,
   PiiCategory,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showSuccess, showError } from '@/shared/lib/toast';
 

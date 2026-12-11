@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import {
   authenticationControllerMe,
   getAuthenticationControllerMeQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export const meQueryOptions = () =>
   queryOptions({

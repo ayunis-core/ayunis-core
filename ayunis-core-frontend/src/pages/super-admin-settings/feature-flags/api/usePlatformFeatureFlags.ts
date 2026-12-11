@@ -1,4 +1,4 @@
-import { useSuperAdminFeatureFlagsControllerGetPlatformFeatureFlags } from '@ayunis/api-client';
+import { useSuperAdminFeatureFlagsControllerGetPlatformFeatureFlags } from '@/shared/api';
 
 export function usePlatformFeatureFlags() {
   const { data, isLoading, isError, isFetching } =

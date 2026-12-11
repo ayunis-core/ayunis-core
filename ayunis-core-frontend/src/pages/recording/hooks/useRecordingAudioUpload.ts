@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import { useUploadRecordingAudio } from '@/features/recording-audio';
 import { useRecordingTemplateChoice } from '@/features/recording-templates';
 import {

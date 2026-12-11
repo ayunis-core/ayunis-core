@@ -2,8 +2,8 @@ import {
   useOrgChatSettingsControllerGetOrgChatSettings,
   useOrgChatSettingsControllerUpsertOrgChatSettings,
   getOrgChatSettingsControllerGetOrgChatSettingsQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { UpsertOrgChatSettingsDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { UpsertOrgChatSettingsDto } from '@/shared/api/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { showSuccess, showError } from '@/shared/lib/toast';

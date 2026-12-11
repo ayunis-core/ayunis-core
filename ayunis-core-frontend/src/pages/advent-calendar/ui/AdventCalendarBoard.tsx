@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AdventCalendarDoorState,
   type AdventCalendarResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { todaysDoor } from '@/features/advent-calendar';
 import type { AdventDoorDisplayState } from '@/pages/advent-calendar/model/door-display-state';
 import { doorOpensAt } from '@/pages/advent-calendar/lib/door-countdown';

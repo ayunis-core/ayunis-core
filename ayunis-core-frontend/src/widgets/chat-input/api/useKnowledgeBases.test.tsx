@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useKnowledgeBases } from './useKnowledgeBases';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({

@@ -1,7 +1,7 @@
 import {
   getModelModeDefaultsControllerGetDefaultSelectionQueryKey,
   getModelModesControllerGetModelModesQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { getModelModeDefaultQueryKey } from '@/features/model-mode-defaults';
 
 /** Which modes are available, and the model each resolves to, follow the org's model access. */

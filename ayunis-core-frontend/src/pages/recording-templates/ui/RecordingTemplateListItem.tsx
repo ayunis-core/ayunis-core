@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import type { RecordingTemplateResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingTemplateResponseDto } from '@/shared/api/schemas';
 import { Badge } from '@ayunis/ui/components/badge';
 import { localizedRecordingTemplate } from '@/features/recording-templates';
 import { SkillListItem } from '@/shared/ui/skill-list-item';

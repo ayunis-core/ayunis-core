@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { adminUserExportsControllerExportOrgMembers } from '@ayunis/api-client';
+import { adminUserExportsControllerExportOrgMembers } from '@/shared/api';
 import { saveBlobAs } from '@/shared/lib/save-blob-as';
 import { showError } from '@/shared/lib/toast';
 import extractErrorData from '@/shared/api/extract-error-data';

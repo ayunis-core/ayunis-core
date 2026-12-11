@@ -1,8 +1,8 @@
 import {
   getThreadAiContextControllerGetAiContextQueryKey,
   useThreadAiContextControllerGetAiContext,
-} from '@ayunis/api-client';
-import type { ThreadAiContextResponseDto } from '@ayunis/api-client';
+} from '@/shared/api';
+import type { ThreadAiContextResponseDto } from '@/shared/api';
 
 export function useThreadAiContext(threadId: string) {
   const query = useThreadAiContextControllerGetAiContext<

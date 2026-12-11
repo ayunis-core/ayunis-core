@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { NotepadTextDashed } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { RecordingTemplateResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingTemplateResponseDto } from '@/shared/api/schemas';
 import {
   Select,
   SelectContent,

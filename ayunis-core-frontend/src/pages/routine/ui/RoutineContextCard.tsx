@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useModelsControllerIsEmbeddingModelEnabled } from '@ayunis/api-client/endpoints';
+import { useModelsControllerIsEmbeddingModelEnabled } from '@/shared/api/endpoints';
 import {
   Card,
   CardContent,

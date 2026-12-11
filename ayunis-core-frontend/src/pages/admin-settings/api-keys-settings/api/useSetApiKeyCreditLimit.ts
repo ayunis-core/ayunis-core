@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import {
   getCreditLimitsControllerGetApiKeyLimitsQueryKey,
   useCreditLimitsControllerSetApiKeyLimit,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';

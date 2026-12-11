@@ -5,7 +5,7 @@ import {
   useUsageControllerGetUserUsage,
   useApiKeyUsageControllerGetApiKeyUsage,
   useModelsControllerGetPermittedLanguageModels,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import type { UsageOverviewHooks } from '@/widgets/usage-overview';
 import { useCreditUsage } from '@/pages/admin-settings/usage-settings/api/useCreditUsage';
 

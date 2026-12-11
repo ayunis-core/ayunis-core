@@ -5,7 +5,7 @@ import { showError } from '@/shared/lib/toast';
 import {
   useSuperAdminAcademyCourseModulesControllerReorderCourseModules,
   getSuperAdminAcademyChaptersControllerGetChaptersQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 
 export function useReorderModules() {

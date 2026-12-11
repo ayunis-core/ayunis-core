@@ -13,7 +13,7 @@ const { query } = vi.hoisted(() => ({
     isFetchedAfterMount: false,
   },
 }));
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   useCreditLimitsControllerGetUserLimits: () => query,
   useCreditLimitsControllerGetTeamLimits: () => query,
 }));

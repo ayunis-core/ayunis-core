@@ -2,7 +2,7 @@ import {
   useThreadsControllerDelete,
   getThreadsControllerFindAllQueryKey,
   getFavoritesControllerFindAllQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { abortActiveThreadRun } from '@/features/thread-run/model/thread-run-lifecycle';

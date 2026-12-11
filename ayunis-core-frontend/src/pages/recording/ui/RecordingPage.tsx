@@ -19,7 +19,7 @@ import {
 import type {
   RecordingResponseDto,
   WorkspaceResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import type { ChatStarterDefaults } from '@/widgets/chat-starter';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';

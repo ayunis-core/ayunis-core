@@ -2,7 +2,7 @@ import {
   KnowledgeBaseDocumentResponseDtoStatus,
   type KnowledgeBaseDocumentResponseDto,
   type SyncedLocationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export interface SyncedLocationFiles {
   location: SyncedLocationResponseDto;

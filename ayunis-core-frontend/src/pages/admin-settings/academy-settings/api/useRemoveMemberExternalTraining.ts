@@ -1,7 +1,7 @@
 import {
   getAcademyAccessControllerListOrgCertificatesQueryKey,
   useOrgMemberExternalTrainingControllerRemoveExternalTraining,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';

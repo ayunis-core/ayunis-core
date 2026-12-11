@@ -22,7 +22,7 @@ import {
 import {
   NotificationType,
   type NotificationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 interface InboxListItemProps {
   notification: NotificationResponseDto;

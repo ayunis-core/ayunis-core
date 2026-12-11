@@ -4,10 +4,10 @@ import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { skillsControllerImproveText } from '@ayunis/api-client/endpoints';
+import { skillsControllerImproveText } from '@/shared/api/endpoints';
 import { useImproveSkillText } from './useImproveSkillText';
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   skillsControllerImproveText: vi
     .fn()
     .mockResolvedValue({ text: 'Rewritten skill' }),

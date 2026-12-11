@@ -1,4 +1,4 @@
-import { useSuperAdminPlatformConfigControllerGetConsumptionPrices } from '@ayunis/api-client';
+import { useSuperAdminPlatformConfigControllerGetConsumptionPrices } from '@/shared/api';
 
 export default function useConsumptionPrices() {
   const { data, isLoading, isError } =

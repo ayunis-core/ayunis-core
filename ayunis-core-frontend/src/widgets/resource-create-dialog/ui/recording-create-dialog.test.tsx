@@ -16,13 +16,13 @@ import {
   it,
   vi,
 } from 'vitest';
-import type { RecordingTemplateResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingTemplateResponseDto } from '@/shared/api/schemas';
 import type { OwnerOption } from '@/features/resource-ownership';
 import { RecordingCreateDialog } from './RecordingCreateDialog';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),

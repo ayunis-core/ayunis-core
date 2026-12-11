@@ -1,4 +1,4 @@
-import type { RolePermissionSetDto } from '@ayunis/api-client';
+import type { RolePermissionSetDto } from '@/shared/api';
 import { EDITABLE_ROLES } from '@/pages/admin-settings/roles-settings/model/types';
 import type {
   EditableRole,

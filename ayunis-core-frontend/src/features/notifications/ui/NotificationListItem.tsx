@@ -12,7 +12,7 @@ import { Badge } from '@ayunis/ui/components/badge';
 import { cn } from '@ayunis/ui/lib/cn';
 import { NotificationTypeIcon } from '@ayunis/chat/notifications';
 import { NotificationMarkReadButton } from './NotificationMarkReadButton';
-import { NotificationType } from '@ayunis/api-client/schemas';
+import { NotificationType } from '@/shared/api/schemas';
 import type { Notification } from '@/features/notifications/model/openapi';
 import { formatNotificationTime } from '@/features/notifications/lib/format-notification-time';
 

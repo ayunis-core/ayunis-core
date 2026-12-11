@@ -6,7 +6,7 @@ import {
   getTeamsControllerListTeamsQueryKey,
   getTeamsControllerListMyTeamsQueryKey,
   useAuthenticationControllerMe,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { useAuthorization } from '@/features/permissions';
 
 /**

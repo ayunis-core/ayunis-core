@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useUpdateImageGenerationModel } from '@/pages/super-admin-settings/models-catalog/api/useUpdateImageGenerationModel';
 import type { ImageGenerationModelFormData } from '@/pages/super-admin-settings/models-catalog/model/types';
 import { toTokenCostUpdate } from '@/pages/super-admin-settings/models-catalog/lib/toTokenCostUpdate';
-import type { ImageGenerationModelResponseDto } from '@ayunis/api-client';
+import type { ImageGenerationModelResponseDto } from '@/shared/api';
 import { IMAGE_GENERATION_MODEL_PROVIDERS } from '@/features/models';
 import { ModelFormDialog } from './ModelFormDialog';
 import { ModelPricingFields } from './ModelPricingFields';

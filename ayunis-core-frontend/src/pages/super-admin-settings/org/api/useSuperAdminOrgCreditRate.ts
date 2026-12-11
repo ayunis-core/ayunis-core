@@ -1,7 +1,7 @@
 import {
   useSuperAdminCreditRatesControllerFindAll,
   useSuperAdminOrgCreditRateControllerGet,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useSuperAdminOrgCreditRate(orgId: string) {
   const orgCreditRate = useSuperAdminOrgCreditRateControllerGet(orgId);

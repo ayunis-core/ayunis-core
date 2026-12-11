@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CreditRateResponseDto } from '@ayunis/api-client';
+import type { CreditRateResponseDto } from '@/shared/api';
 import { toUpdateCreditRateDto } from './to-credit-rate-dto';
 import { toCreditRateFormFields } from './to-credit-rate-form-fields';
 

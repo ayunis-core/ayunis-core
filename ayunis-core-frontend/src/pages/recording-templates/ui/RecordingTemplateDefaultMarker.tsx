@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { RecordingTemplateDefaultResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingTemplateDefaultResponseDto } from '@/shared/api/schemas';
 import {
   appliedRecordingTemplateDefault,
   localizedRecordingTemplate,

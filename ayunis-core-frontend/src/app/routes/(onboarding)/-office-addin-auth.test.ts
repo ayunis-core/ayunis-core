@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SessionHandoffRequestDtoClient } from '@ayunis/api-client/schemas';
+import { SessionHandoffRequestDtoClient } from '@/shared/api/schemas';
 import { officeAddinAuth } from './-office-addin-auth';
 
 describe('officeAddinAuth', () => {

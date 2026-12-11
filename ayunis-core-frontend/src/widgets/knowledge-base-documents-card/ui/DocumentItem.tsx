@@ -20,7 +20,7 @@ import {
   KnowledgeBaseDocumentResponseDtoTextType,
   type KnowledgeBaseDocumentResponseDto,
   type SourceProcessingErrorCode,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { formatDate } from '@/shared/lib/format-date';
 import { getSourceProcessingErrorReason } from '@ayunis/chat/source-errors';
 

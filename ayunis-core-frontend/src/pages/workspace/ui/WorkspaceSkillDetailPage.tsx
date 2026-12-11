@@ -24,12 +24,12 @@ import { getWorkspaceAccess } from '@/features/workspaces';
 import type {
   WorkspaceResponseDto,
   SkillResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import {
   skillKnowledgeBasesControllerAssignKnowledgeBase,
   skillKnowledgeBasesControllerUnassignKnowledgeBase,
   skillsControllerUpdate,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function WorkspaceSkillDetailPage({
   workspace,

@@ -1,4 +1,4 @@
-import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
+import type { KnowledgeBaseResponseDto } from '@/shared/api/schemas';
 
 /**
  * The user's knowledge bases plus the routine's, so a linked one can always

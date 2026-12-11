@@ -2,7 +2,7 @@ import type { ChatOnboardingOrgSetup } from '@ayunis/chat/surface';
 import {
   getModelsControllerGetAvailableLanguageModelsQueryKey,
   useModelsControllerGetAvailableLanguageModels,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { useSaveWelcomeModels } from '@/pages/new-chat/api/useSaveWelcomeModels';
 import { useCompleteOrgSetup } from '@/pages/new-chat/api/useCompleteOrgSetup';
 

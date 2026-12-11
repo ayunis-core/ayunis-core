@@ -14,8 +14,8 @@ import {
 import type {
   OparlObjectCountsDto,
   OparlSystemResponseDto,
-} from '@ayunis/api-client';
-import { OparlSystemHealth } from '@ayunis/api-client';
+} from '@/shared/api';
+import { OparlSystemHealth } from '@/shared/api';
 import { useSyncOparlSystemNow } from '@/pages/super-admin-settings/oparl/api/useSyncOparlSystemNow';
 import { OparlBodyList } from './OparlBodyList';
 import { OparlDocumentStats } from './OparlDocumentStats';

@@ -1,5 +1,5 @@
 import SharedBillingInfoUpdateDialog from '@/widgets/billing/ui/BillingInfoUpdateDialog';
-import type { UpdateBillingInfoDto } from '@ayunis/api-client';
+import type { UpdateBillingInfoDto } from '@/shared/api';
 import useSuperAdminSubscriptionBillingInfoUpdate from '@/pages/super-admin-settings/org/api/useSuperAdminSubscriptionBillingInfoUpdate';
 
 interface BillingInfoUpdateDialogProps {

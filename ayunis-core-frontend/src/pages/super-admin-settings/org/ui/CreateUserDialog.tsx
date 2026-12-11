@@ -30,7 +30,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSuperAdminCreateUser } from '@/pages/super-admin-settings/org/api/useSuperAdminCreateUser';
 import { useTranslation } from 'react-i18next';
-import type { CreateUserDto } from '@ayunis/api-client/schemas';
+import type { CreateUserDto } from '@/shared/api/schemas';
 
 interface CreateUserDialogProps {
   orgId: string;

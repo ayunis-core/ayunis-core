@@ -8,7 +8,7 @@ import {
   getTeamsControllerListMyTeamsQueryKey,
   myPermissionsControllerGetMine,
   getMyPermissionsControllerGetMineQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { createFileRoute } from '@tanstack/react-router';
 import { SkillPage } from '@/pages/skill';
 

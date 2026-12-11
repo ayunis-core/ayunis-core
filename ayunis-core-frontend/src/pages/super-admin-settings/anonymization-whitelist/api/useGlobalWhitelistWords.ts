@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useSuperAdminAnonymizationWhitelistControllerList } from '@ayunis/api-client';
+import { useSuperAdminAnonymizationWhitelistControllerList } from '@/shared/api';
 import { groupWordsByCategory } from '@/pages/super-admin-settings/anonymization-whitelist/lib/group-words';
 
 export function useGlobalWhitelistWords() {

@@ -1,4 +1,4 @@
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client';
+import type { ModelWithConfigResponseDto } from '@/shared/api';
 
 interface TeamModelGrant {
   readonly id: string;

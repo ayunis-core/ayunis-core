@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { OnboardingStage } from '@ayunis/api-client/schemas';
+import type { OnboardingStage } from '@/shared/api/schemas';
 import { onboardingStageQueryOptions } from '@/features/onboarding-stage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import WelcomeVideoDialog from './WelcomeVideoDialog';

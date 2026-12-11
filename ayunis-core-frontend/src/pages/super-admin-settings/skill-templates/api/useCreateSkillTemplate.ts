@@ -5,7 +5,7 @@ import {
   useSuperAdminSkillTemplatesControllerCreate,
   getSuperAdminSkillTemplatesControllerFindAllQueryKey,
   type CreateSkillTemplateDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import extractErrorData from '@/shared/api/extract-error-data';

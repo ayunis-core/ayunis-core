@@ -3,7 +3,7 @@ import {
   getModelsControllerGetAvailableLanguageModelsQueryOptions,
   getModelsControllerGetAvailableEmbeddingModelsQueryOptions,
   getModelsControllerGetAvailableImageGenerationModelsQueryOptions,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import ModelSettingsPage from '@/pages/admin-settings/model-settings';
 import { modelSettingsSearchSchema } from '@/pages/admin-settings/model-settings/model/search';
 

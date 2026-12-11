@@ -5,7 +5,7 @@ import {
   useCreditLimitsControllerGetUserLimits,
   useCreditLimitsControllerGetUserUsage,
   useUsageControllerGetCreditUsage,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useCreditLimitBudget() {
   const query = useUsageControllerGetCreditUsage();

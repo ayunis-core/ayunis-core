@@ -6,7 +6,7 @@ const { me } = vi.hoisted(() => ({ me: vi.fn() }));
 
 vi.mock('@/pages/auth/login', () => ({ default: () => null }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   authenticationControllerMe: me,
   getAuthenticationControllerMeQueryKey: () => ['/auth/me'],
 }));

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   getSuperAdminOparlSystemsControllerListQueryKey,
   useSuperAdminOparlSystemsControllerSync,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { showError, showSuccess } from '@/shared/lib/toast';
 
 export function useSyncOparlSystemNow() {

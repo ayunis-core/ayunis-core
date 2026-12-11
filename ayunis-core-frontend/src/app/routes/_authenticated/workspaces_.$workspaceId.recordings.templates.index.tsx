@@ -9,7 +9,7 @@ import {
   recordingTemplateDefaultsControllerFindAll,
   recordingTemplatesControllerFindAll,
   workspacesControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import {
   isOwnedRecordingTemplate,
   personalRecordingTemplateListParams,

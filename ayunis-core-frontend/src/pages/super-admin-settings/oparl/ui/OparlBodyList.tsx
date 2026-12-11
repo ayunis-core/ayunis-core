@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { OparlBodyResponseDto } from '@ayunis/api-client';
+import type { OparlBodyResponseDto } from '@/shared/api';
 
 /** Each body with the organizations that linked it. */
 export function OparlBodyList({

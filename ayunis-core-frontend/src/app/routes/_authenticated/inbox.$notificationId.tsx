@@ -6,7 +6,7 @@ import {
   getNotificationsControllerFindOneQueryKey,
   modelsControllerIsEmbeddingModelEnabled,
   notificationsControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import {
   defaultModelSelectionQueryOptions,
   toComposerValue,

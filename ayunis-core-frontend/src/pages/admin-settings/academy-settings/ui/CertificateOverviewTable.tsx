@@ -16,7 +16,7 @@ import {
 } from '@ayunis/ui/components/empty';
 import { Badge } from '@ayunis/ui/components/badge';
 import { Users } from 'lucide-react';
-import type { OrgCertificateStatusResponseDto } from '@ayunis/api-client/schemas';
+import type { OrgCertificateStatusResponseDto } from '@/shared/api/schemas';
 import { formatDate } from '@/shared/lib/format-date';
 import { CertificateRowActions } from './CertificateRowActions';
 import type { CertificateRowHandlers } from './CertificateRowActions';

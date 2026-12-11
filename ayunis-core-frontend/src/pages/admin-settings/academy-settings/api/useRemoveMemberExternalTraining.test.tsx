@@ -31,7 +31,7 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('@/widgets/confirmation-modal', () => ({
   useConfirmation: () => ({ confirm }),
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   getAcademyAccessControllerListOrgCertificatesQueryKey: () => ['list'],
   useOrgMemberExternalTrainingControllerRemoveExternalTraining: ({
     mutation,

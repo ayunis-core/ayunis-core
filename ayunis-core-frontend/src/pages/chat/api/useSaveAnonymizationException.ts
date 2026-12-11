@@ -4,7 +4,7 @@ import {
   anonymizationSettingsControllerGet,
   anonymizationSettingsControllerUpdate,
   getAnonymizationSettingsControllerGetQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import {

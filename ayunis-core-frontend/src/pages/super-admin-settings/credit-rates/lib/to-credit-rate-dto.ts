@@ -2,7 +2,7 @@ import type {
   CreateCreditRateDto,
   CreditRateResponseDto,
   UpdateCreditRateDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import type { CreditRateFormFields } from '@/pages/super-admin-settings/credit-rates/model/types';
 
 export function toCreditRateDto(

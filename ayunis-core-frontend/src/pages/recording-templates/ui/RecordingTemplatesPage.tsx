@@ -3,7 +3,7 @@ import type {
   RecordingTemplateDefaultResponseDto,
   RecordingTemplateResponseDto,
   WorkspaceResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import { getWorkspaceAccess } from '@/features/workspaces';

@@ -9,7 +9,7 @@ import {
   getRecordingsControllerFindAllQueryKey,
   getRecordingsControllerFindOneQueryKey,
   recordingsControllerChangeOwner,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { showError, showSuccess } from '@/shared/lib/toast';
 
 export function useChangeRecordingOwner(recordingId: string) {

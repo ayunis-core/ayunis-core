@@ -1,4 +1,4 @@
-import { useKnowledgeBasesControllerListDocuments } from '@ayunis/api-client/endpoints';
+import { useKnowledgeBasesControllerListDocuments } from '@/shared/api/endpoints';
 import {
   isSourcePending,
   useProcessingPollInterval,

@@ -1,5 +1,5 @@
-import { activeRunsControllerCancel } from '@ayunis/api-client/endpoints';
-import { apiFetch } from '@ayunis/api-client/transport';
+import { activeRunsControllerCancel } from '@/shared/api/endpoints';
+import { apiFetch } from '@/shared/api/transport';
 import { createAuthenticatedRunEndpoints } from '@ayunis/chat/runs';
 
 export const threadRunEndpoints = createAuthenticatedRunEndpoints(

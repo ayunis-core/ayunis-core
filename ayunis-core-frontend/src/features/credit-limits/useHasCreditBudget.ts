@@ -1,4 +1,4 @@
-import { useUsageControllerGetCreditUsage } from '@ayunis/api-client/endpoints';
+import { useUsageControllerGetCreditUsage } from '@/shared/api/endpoints';
 
 /**
  * `GET /usage/credits` is admin-only, so callers rendered for non-admins must

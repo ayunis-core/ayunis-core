@@ -1,4 +1,4 @@
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import {
   ownerKey,
   ownerOf,

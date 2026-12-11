@@ -1,4 +1,4 @@
-import { useSuperAdminOparlSystemsControllerList } from '@ayunis/api-client';
+import { useSuperAdminOparlSystemsControllerList } from '@/shared/api';
 
 export function useOparlSystems() {
   const { data, isLoading, isError, refetch } =

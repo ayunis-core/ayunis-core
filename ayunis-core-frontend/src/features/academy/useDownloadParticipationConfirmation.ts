@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { academyCertificateControllerGetCertificate } from '@ayunis/api-client';
+import { academyCertificateControllerGetCertificate } from '@/shared/api';
 import { saveBlobAs } from '@/shared/lib/save-blob-as';
 import { showError } from '@/shared/lib/toast';
 

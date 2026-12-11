@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import type {
   RecordingSummaryStateDto,
   RecordingTemplateResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 /**
  * Whether the recording has minutes from the template, which then cannot be

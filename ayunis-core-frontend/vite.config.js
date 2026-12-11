@@ -36,9 +36,14 @@ export default defineConfig({
     execArgv: ["--no-experimental-webstorage"],
   },
   resolve: {
-    alias: {
-      "@": resolve(import.meta.dirname, "./src"),
-      "@openapi": resolve(import.meta.dirname, "../openapi"),
-    },
+    alias: [
+      { find: '@', replacement: resolve(import.meta.dirname, './src') },
+      { find: '@openapi', replacement: resolve(import.meta.dirname, '../openapi') },
+      // The legacy transport remains the configuration owner during migration.
+      {
+        find: /^@ayunis\/api-client(?!\/transport(?:\/|$))/,
+        replacement: resolve(import.meta.dirname, 'src/shared/api'),
+      },
+    ],
   },
 });

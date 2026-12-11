@@ -1,4 +1,4 @@
-import type { GetThreadResponseDto } from '@ayunis/api-client';
+import type { GetThreadResponseDto } from '@/shared/api';
 import { showError, showInfo } from '@/shared/lib/toast';
 import { useTranslation } from 'react-i18next';
 import { useCallback } from 'react';
@@ -15,7 +15,7 @@ import {
   getThreadAiContextControllerGetAiContextQueryKey,
   getMcpToolAllowancesControllerListQueryKey,
   getMcpIntegrationsControllerListAvailableQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { activeThreadRunsQueryKey } from '@/features/thread-run';
 import { redirectToLogin } from '@/shared/lib/redirect-to-login';
 import type {

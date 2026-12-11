@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import {
   useTeamsControllerUpdateTeam,
   getTeamsControllerGetTeamQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { TeamResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { TeamResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { invalidateTeamModelAccessQueries } from './invalidateTeamModelAccessQueries';

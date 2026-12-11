@@ -2,7 +2,7 @@ import {
   MeResponseDtoRole,
   MeResponseDtoSystemRole,
   type MeResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 type AccountLockViewer = Pick<MeResponseDto, 'role' | 'systemRole'>;
 

@@ -20,7 +20,7 @@ import type {
   PaginationDto,
   SuperAdminUserListItemResponseDto,
   SuperAdminUsersSortField,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import type { TableSort } from '@/shared/lib/table-sort';
 import { SortableTableHead } from '@/shared/ui/sortable-table-head';
 import { UsersPagination } from './UsersPagination';

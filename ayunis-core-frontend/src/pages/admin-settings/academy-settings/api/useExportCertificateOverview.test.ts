@@ -8,7 +8,7 @@ const { exportCsv, saveBlobAs, showError } = vi.hoisted(() => ({
   saveBlobAs: vi.fn(),
   showError: vi.fn(),
 }));
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   academyAccessControllerExportOrgCertificates: exportCsv,
 }));
 vi.mock('@/shared/lib/save-blob-as', () => ({ saveBlobAs }));

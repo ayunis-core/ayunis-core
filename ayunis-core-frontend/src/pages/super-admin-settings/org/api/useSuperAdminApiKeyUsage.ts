@@ -1,7 +1,7 @@
 import {
   useSuperAdminUsageDataControllerGetApiKeyUsage,
   type SuperAdminUsageDataControllerGetApiKeyUsageParams,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useSuperAdminApiKeyUsage(
   orgId: string,

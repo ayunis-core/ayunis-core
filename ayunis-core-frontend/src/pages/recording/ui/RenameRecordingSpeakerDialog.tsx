@@ -19,7 +19,7 @@ import {
   FormMessage,
 } from '@ayunis/ui/components/form';
 import { Input } from '@ayunis/ui/components/input';
-import type { RecordingSpeakerDto } from '@ayunis/api-client/schemas';
+import type { RecordingSpeakerDto } from '@/shared/api/schemas';
 import { useRenameRecordingSpeaker } from '@/pages/recording/api';
 import type { RenameRecordingSpeakerFormFields } from '@/pages/recording/model/types';
 

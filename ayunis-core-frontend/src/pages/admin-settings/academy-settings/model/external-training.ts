@@ -1,7 +1,7 @@
 import type {
   OrgCertificateStatusResponseDto,
   OrgMemberAcademyChapterResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { calendarDateOfDay } from '@/shared/lib/calendar-day';
 
 export interface ExternalTrainingFormFields {

@@ -1,7 +1,7 @@
 import {
   useDocumentDefaultsControllerFind,
   useLetterheadsControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { DOCUMENT_FONT_STACKS } from '@/shared/lib/document-typography';
 
 export function useDocumentTypography(letterheadId: string | null | undefined) {

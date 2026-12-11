@@ -1,7 +1,7 @@
 import {
   useMcpIntegrationsControllerList,
   getMcpIntegrationsControllerListQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function useMcpIntegrationsQueries() {
   const {

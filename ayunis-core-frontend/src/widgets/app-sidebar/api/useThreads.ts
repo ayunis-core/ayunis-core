@@ -1,11 +1,11 @@
 import {
   useThreadsControllerFindAll,
   getThreadsControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import {
   ThreadType,
   type ThreadsControllerFindAllParams,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export interface SidebarThread {
   id: string;

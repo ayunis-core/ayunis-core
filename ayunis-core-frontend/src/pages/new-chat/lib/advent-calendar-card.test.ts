@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AdventCalendarDoorState,
   type AdventCalendarResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { adventCalendarCardDoor } from './advent-calendar-card';
 
 const DEC_10 = '2026-12-10T09:00:00+01:00';

@@ -2,7 +2,7 @@ import type {
   MeResponseDtoRole,
   MyPermissionsResponseDtoPermissionsItem,
   MyTeamResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export type AppPermission = MyPermissionsResponseDtoPermissionsItem;
 
