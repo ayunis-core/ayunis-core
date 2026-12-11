@@ -11,6 +11,7 @@ const SUPER_ADMIN_ROUTES = [
   '/super-admin-settings/super-admins',
   '/super-admin-settings/models-catalog',
   '/super-admin-settings/platform-config',
+  '/super-admin-settings/credit-rates',
   '/super-admin-settings/academy',
   '/super-admin-settings/anonymization',
   '/super-admin-settings/app-alerts',

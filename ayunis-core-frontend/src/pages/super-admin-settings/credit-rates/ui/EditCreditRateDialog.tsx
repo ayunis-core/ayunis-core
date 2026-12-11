@@ -1,0 +1,48 @@
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import type { CreditRateResponseDto } from '@ayunis/api-client';
+import { useUpdateCreditRate } from '@/pages/super-admin-settings/credit-rates/api/useUpdateCreditRate';
+import { toCreditRateDto } from '@/pages/super-admin-settings/credit-rates/lib/to-credit-rate-dto';
+import type { CreditRateFormFields } from '@/pages/super-admin-settings/credit-rates/model/types';
+import { CreditRateFormDialog } from './CreditRateFormDialog';
+
+interface EditCreditRateDialogProps {
+  creditRate: CreditRateResponseDto | null;
+  onClose: () => void;
+}
+
+export function EditCreditRateDialog({
+  creditRate,
+  onClose,
+}: Readonly<EditCreditRateDialogProps>) {
+  const { t } = useTranslation('super-admin-settings-credit-rates');
+  const form = useForm<CreditRateFormFields>({
+    defaultValues: { name: '', creditsPerEuro: '' },
+  });
+  const { updateCreditRate, isUpdating } = useUpdateCreditRate(form, onClose);
+
+  useEffect(() => {
+    if (creditRate) {
+      form.reset({
+        name: creditRate.name,
+        creditsPerEuro: String(creditRate.creditsPerEuro),
+      });
+    }
+  }, [creditRate, form]);
+
+  return (
+    <CreditRateFormDialog
+      title={t('form.editTitle')}
+      open={!!creditRate}
+      onOpenChange={(open) => !open && onClose()}
+      form={form}
+      onSubmit={(fields) =>
+        creditRate && updateCreditRate(creditRate.id, toCreditRateDto(fields))
+      }
+      isSubmitting={isUpdating}
+      submitLabel={t('form.submit')}
+      submittingLabel={t('form.submitting')}
+    />
+  );
+}

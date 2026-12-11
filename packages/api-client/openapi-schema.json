@@ -17439,6 +17439,128 @@
         "summary": "Rewrite a routine's task without saving it",
         "tags": ["routines"]
       }
+    },
+    "/super-admin/credit-rates": {
+      "get": {
+        "operationId": "SuperAdminCreditRatesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreditRateResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List all credit rates, ordered by name",
+        "tags": ["Super Admin Credit Rates"]
+      },
+      "post": {
+        "operationId": "SuperAdminCreditRatesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCreditRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditRateResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is taken (DUPLICATE_CREDIT_RATE_NAME)"
+          }
+        },
+        "summary": "Create a credit rate",
+        "tags": ["Super Admin Credit Rates"]
+      }
+    },
+    "/super-admin/credit-rates/{id}": {
+      "patch": {
+        "operationId": "SuperAdminCreditRatesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCreditRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditRateResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No credit rate has this ID (CREDIT_RATE_NOT_FOUND)"
+          },
+          "409": {
+            "description": "The name is taken (DUPLICATE_CREDIT_RATE_NAME)"
+          }
+        },
+        "summary": "Rename a credit rate or change its value",
+        "tags": ["Super Admin Credit Rates"]
+      },
+      "delete": {
+        "operationId": "SuperAdminCreditRatesController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No credit rate has this ID (CREDIT_RATE_NOT_FOUND)"
+          }
+        },
+        "summary": "Delete a credit rate",
+        "tags": ["Super Admin Credit Rates"]
+      }
     }
   },
   "info": {
@@ -31090,6 +31212,60 @@
           }
         },
         "required": ["text"]
+      },
+      "CreateCreditRateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique name. Surrounding whitespace is removed.",
+            "example": "Municipal discount",
+            "maxLength": 100
+          },
+          "creditsPerEuro": {
+            "type": "number",
+            "description": "Credits per euro of cost. Must be above 0, with at most 2 decimal places.",
+            "example": 1000,
+            "maximum": 99999999999999
+          }
+        },
+        "required": ["name", "creditsPerEuro"]
+      },
+      "CreditRateResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Municipal discount"
+          },
+          "creditsPerEuro": {
+            "type": "number",
+            "description": "Credits per euro of cost.",
+            "example": 1000
+          }
+        },
+        "required": ["id", "name", "creditsPerEuro"]
+      },
+      "UpdateCreditRateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New unique name. Surrounding whitespace is removed. Omit to keep the current name.",
+            "example": "Municipal discount",
+            "maxLength": 100
+          },
+          "creditsPerEuro": {
+            "type": "number",
+            "description": "New credits per euro of cost. Must be above 0, with at most 2 decimal places. Omit to keep the current value.",
+            "example": 1000,
+            "maximum": 99999999999999
+          }
+        }
       }
     }
   }

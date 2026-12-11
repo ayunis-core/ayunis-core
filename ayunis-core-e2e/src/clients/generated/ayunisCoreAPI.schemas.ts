@@ -8293,6 +8293,39 @@ export interface ImprovedRoutinePromptResponseDto {
   text: string;
 }
 
+export interface CreateCreditRateDto {
+  /**
+     * Unique name. Surrounding whitespace is removed.
+     * @maxLength 100
+     */
+  name: string;
+  /**
+     * Credits per euro of cost. Must be above 0, with at most 2 decimal places.
+     * @maximum 99999999999999
+     */
+  creditsPerEuro: number;
+}
+
+export interface CreditRateResponseDto {
+  id: string;
+  name: string;
+  /** Credits per euro of cost. */
+  creditsPerEuro: number;
+}
+
+export interface UpdateCreditRateDto {
+  /**
+     * New unique name. Surrounding whitespace is removed. Omit to keep the current name.
+     * @maxLength 100
+     */
+  name?: string;
+  /**
+     * New credits per euro of cost. Must be above 0, with at most 2 decimal places. Omit to keep the current value.
+     * @maximum 99999999999999
+     */
+  creditsPerEuro?: number;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

@@ -1,0 +1,10 @@
+Credit Rates
+Named credits-per-euro values that super admins manage centrally.
+
+A `CreditRate` has a unique name and a `creditsPerEuro` value above 0. Super admins list, create, rename, revalue and delete credit rates. Credit rates are not yet assigned to organizations and do not affect billing: usage is still converted at the global credits-per-euro value from the **platform-config** module (AYC-2477 adds org assignment and the default credit rate in later steps).
+
+Persistence is the `credit_rates` table (`CreditRateRecord`): `name` is `varchar(100)` with a unique constraint, `creditsPerEuro` is `numeric(16,2)` with a `> 0` check constraint, so the database rejects duplicate names and non-positive values even outside the HTTP path. `CreditRateRepository` (port) is implemented by `LocalCreditRateRepository`, which resolves its TypeORM repository from the ambient `TransactionHost` so callers inside `@Transactional()` enlist. `create` inserts once; `update` writes only the given fields in one `UPDATE … RETURNING` and returns `null` for an unknown id; `delete` reports whether a row was removed. A violation of the name constraint is translated to `DuplicateCreditRateNameError` (409, `DUPLICATE_CREDIT_RATE_NAME`) — there is no read-before-write, so concurrent requests cannot both claim a name.
+
+Use cases: `ListCreditRatesUseCase` (ordered by name), `CreateCreditRateUseCase`, `UpdateCreditRateUseCase` (partial; `CreditRateNotFoundError`, 404, for an unknown id) and `DeleteCreditRateUseCase` (404 for an unknown id). None are exported yet.
+
+HTTP: `SuperAdminCreditRatesController` (`super-admin/credit-rates`, `SUPER_ADMIN` only) — `GET` list, `POST` create, `PATCH :id` update name and/or value, `DELETE :id`. The DTOs trim the name and reject an empty or over-long name, a value that is not above 0, has more than 2 decimal places or exceeds `MAX_CREDITS_PER_EURO` with field-level `VALIDATION_ERROR`s; `PATCH` rejects an explicit `null`. The frontend page is `super-admin-settings/credit-rates`.
