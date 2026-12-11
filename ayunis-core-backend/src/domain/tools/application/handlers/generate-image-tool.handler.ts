@@ -18,22 +18,26 @@ import {
   DownloadReferenceImagesQuery,
   UploadedImageRef,
 } from 'src/domain/threads/application/use-cases/download-reference-images/download-reference-images.query';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
-import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ApplicationError } from 'src/common/errors/base.error';
+import {
+  reportedTokens,
+  TokenPricing,
+} from 'src/iam/quotas/application/models/call-pricing';
+import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CheckQuotaQuery } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.query';
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
+import type { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
+import { ImageGenerationFailedError } from 'src/domain/models/application/models.errors';
 import {
   GeneratedImageNotFoundError,
   MessageImageNotFoundError,
   UnsupportedImageContentTypeError,
 } from 'src/domain/threads/application/threads.errors';
-import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';
 
 // Provider limit for images.edit; both ref arrays are schema-capped at 16
 // individually, so only their combination can exceed it.
@@ -44,6 +48,14 @@ type ValidatedGenerateImageInput = ReturnType<
   GenerateImageTool['validateParams']
 >;
 
+interface GenerationRequest {
+  model: ImageGenerationModel;
+  input: ValidatedGenerateImageInput;
+  referenceImages: ReferenceImageDownload[] | undefined;
+  orgId: UUID;
+  userId: UUID;
+}
+
 @Injectable()
 export class GenerateImageToolHandler extends ToolExecutionHandler {
   private readonly logger = new Logger(GenerateImageToolHandler.name);
@@ -53,7 +65,7 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     private readonly generateImageUseCase: GenerateImageUseCase,
     private readonly saveGeneratedImageUseCase: SaveGeneratedImageUseCase,
     private readonly downloadReferenceImagesUseCase: DownloadReferenceImagesUseCase,
-    private readonly collectUsageAsyncService: CollectUsageAsyncService,
+    private readonly paidCalls: PaidCallBilling,
     private readonly contextService: ContextService,
     private readonly checkQuotaUseCase: CheckQuotaUseCase,
   ) {
@@ -96,29 +108,57 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
       tool.name,
     );
 
-    // After model and reference resolution (their errors trump quota and
-    // consume no slot) but before the provider call (a quota miss must not
-    // spend tokens).
-    await this.checkQuotaUseCase.execute(
-      new CheckQuotaQuery(userId, context.orgId, QuotaType.FAIR_USE_IMAGES),
-    );
+    const result = await this.generateBilled({
+      model: permittedModel.model,
+      input: validatedInput,
+      referenceImages,
+      orgId: context.orgId,
+      userId,
+    });
+    return this.persistImage(result, context, userId);
+  }
 
-    const result = await this.generateImageUseCase.execute(
+  private generateBilled(
+    request: GenerationRequest,
+  ): Promise<GenerateImageResult> {
+    return this.paidCalls.call(
+      {
+        organizationId: request.orgId,
+        attribution: Attribution.user(request.userId),
+        category: UsageCategory.CHAT,
+      },
+      TokenPricing.of(request.model),
+      () => this.checkQuotaAndGenerate(request),
+      (result) => reportedTokens(result.usage ?? {}),
+      {
+        missingUsage: () =>
+          new ImageGenerationFailedError('the image model reported no usage'),
+      },
+    );
+  }
+
+  // After model and reference resolution (their errors trump quota and
+  // consume no slot) and credit admission (a refused call must not burn a
+  // slot), but before the provider call (a quota miss must not spend tokens).
+  private async checkQuotaAndGenerate({
+    model,
+    input,
+    referenceImages,
+    orgId,
+    userId,
+  }: GenerationRequest): Promise<GenerateImageResult> {
+    await this.checkQuotaUseCase.execute(
+      new CheckQuotaQuery(userId, orgId, QuotaType.FAIR_USE_IMAGES),
+    );
+    return this.generateImageUseCase.execute(
       new GenerateImageCommand({
-        model: permittedModel.model,
-        prompt: validatedInput.prompt,
-        size: validatedInput.size,
-        background: validatedInput.background,
+        model,
+        prompt: input.prompt,
+        size: input.size,
+        background: input.background,
         referenceImages,
       }),
     );
-
-    return this.persistImageAndCollectUsage({
-      permittedModel,
-      result,
-      context,
-      userId,
-    });
   }
 
   private async resolveReferenceImages(
@@ -226,13 +266,11 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     return userId;
   }
 
-  private async persistImageAndCollectUsage(args: {
-    permittedModel: PermittedImageGenerationModel;
-    result: GenerateImageResult;
-    context: ToolExecutionContext;
-    userId: UUID;
-  }): Promise<string> {
-    const { permittedModel, result, context, userId } = args;
+  private async persistImage(
+    result: GenerateImageResult,
+    context: ToolExecutionContext,
+    userId: UUID,
+  ): Promise<string> {
     const { id } = await this.saveGeneratedImageUseCase.execute(
       new SaveGeneratedImageCommand({
         orgId: context.orgId,
@@ -243,25 +281,6 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
         isAnonymous: context.isAnonymous ?? false,
       }),
     );
-
-    // Collect usage only after the image is persisted, so a save failure
-    // surfaces as a tool-execution failure without recording (and billing)
-    // a run that the user never sees. Mirrors execute-run.use-case.ts.
-    const usage = result.usage;
-    if (usage?.inputTokens !== undefined && usage.outputTokens !== undefined) {
-      this.collectUsageAsyncService.collect(
-        new CollectUsageCommand({
-          organizationId: context.orgId,
-          attribution: Attribution.user(userId),
-          category: UsageCategory.CHAT,
-          consumption: tokenConsumptionOf(
-            permittedModel.model,
-            usage.inputTokens,
-            usage.outputTokens,
-          ),
-        }),
-      );
-    }
     return this.formatToolResult(id, result.transparencyApplied);
   }
 
@@ -273,7 +292,12 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
   }
 
   private handleError(error: unknown, toolName: string): never {
-    if (error instanceof ToolExecutionFailedError) {
+    // A credit refusal stays itself so the run ends with the credit error
+    // the chat shows for every other refused paid call.
+    if (
+      error instanceof ToolExecutionFailedError ||
+      isCreditExhaustion(error)
+    ) {
       throw error;
     }
     this.logger.error({ err: error }, 'Failed to execute generate_image tool');
