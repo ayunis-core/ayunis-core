@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { SurfaceScope, type MeResponseDto } from '@ayunis/api-client/schemas';
+import { SurfaceScope, type MeResponseDto } from '@embedded-api/schemas';
 import { CompactChat } from '@ayunis/chat/surface';
 import { createOfficeMicrophoneAcquirer } from '@ayunis/office-addin/microphone';
 import type { OfficeAddinSession } from '@ayunis/office-addin/session';

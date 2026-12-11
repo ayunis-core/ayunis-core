@@ -1,4 +1,4 @@
-import type { ArtifactResponseDto } from "@ayunis/api-client/schemas";
+import type { ArtifactResponseDto } from "@embedded-api/schemas";
 import {
   isFormulaCell,
   isSameSheetFormula,

@@ -1,3 +1,5 @@
+import { SurfaceScope } from 'src/config/surface-scope';
+import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 import { Controller, Get, Header, Inject } from '@nestjs/common';
 import { IsCloudUseCase } from 'src/app/application/use-cases/is-cloud/is-cloud.use-case';
 import { IsRegistrationDisabledUseCase } from 'src/app/application/use-cases/is-registration-disabled/is-registration-disabled.use-case';
@@ -74,6 +76,7 @@ export class AppController {
   }
 
   @Public()
+  @RequireSurfaceScope(SurfaceScope.SESSION)
   @Get('feature-toggles')
   @ApiOperation({
     summary: 'Get the current feature toggle states',

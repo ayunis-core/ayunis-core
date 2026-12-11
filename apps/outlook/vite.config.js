@@ -6,7 +6,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   base: "/outlook/",
   plugins: [react(), tailwindcss()],
-  resolve: { alias: { "@": resolve(import.meta.dirname, "src") } },
+  resolve: { alias: { "@": resolve(import.meta.dirname, "src"), "@embedded-api": resolve(import.meta.dirname, "../../embedded-apps/src/shared/api") } },
   build: {
     sourcemap: "hidden",
     rolldownOptions: {
