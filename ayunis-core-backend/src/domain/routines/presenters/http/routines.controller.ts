@@ -13,8 +13,6 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
-import { RequireFeature } from 'src/common/guards/feature.guard';
-import { FeatureFlag } from 'src/config/features.config';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
@@ -46,7 +44,6 @@ const ROUTINE_ID_PARAM = {
 } as const;
 
 @ApiTags('routines')
-@RequireFeature(FeatureFlag.Routines)
 @RequireAcademyCertificate()
 @RequirePermission(Permission.MANAGE_ROUTINES)
 @ApiResponse({

@@ -22,14 +22,12 @@ describe('NotificationsCapability', () => {
     thread: aThread({ origin: { kind: ThreadOriginKind.ROUTINE, routineId } }),
   });
 
-  function capability(routinesEnabled: boolean) {
-    return new NotificationsCapability(createAssembleToolUseCase(), {
-      get: () => routinesEnabled,
-    } as never);
+  function capability() {
+    return new NotificationsCapability(createAssembleToolUseCase());
   }
 
   it('offers send_notification for the routine the run belongs to', async () => {
-    const contribution = await capability(true).contribute(routineContext);
+    const contribution = await capability().contribute(routineContext);
 
     expect(toolNames(contribution)).toEqual([ToolType.SEND_NOTIFICATION]);
     const [tool] = contribution.tools ?? [];
@@ -37,7 +35,7 @@ describe('NotificationsCapability', () => {
   });
 
   it('adds no prompt text beyond the tool description', async () => {
-    const contribution = await capability(true).contribute(routineContext);
+    const contribution = await capability().contribute(routineContext);
 
     expect(
       (contribution.sections ?? []).filter(
@@ -46,16 +44,10 @@ describe('NotificationsCapability', () => {
     ).toEqual([]);
   });
 
-  it('offers nothing with the routines feature turned off', async () => {
-    const contribution = await capability(false).contribute(routineContext);
-
-    expect(toolNames(contribution)).toEqual([]);
-  });
-
   it('only runs in a routine run', async () => {
     await expect(
       Promise.resolve().then(() =>
-        capability(true).contribute(aCapabilityContext()),
+        capability().contribute(aCapabilityContext()),
       ),
     ).rejects.toBeInstanceOf(RunInvalidInputError);
   });

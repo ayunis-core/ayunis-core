@@ -1,4 +1,3 @@
-import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { ContextService } from 'src/common/context/services/context.service';
 import { appConfig } from 'src/config/app.config';
@@ -40,7 +39,6 @@ describe('MarketplaceSearchToolHandler', () => {
   const tool = new MarketplaceSearchTool();
   const context = { orgId: randomUUID(), threadId: randomUUID() };
   let handler: MarketplaceSearchToolHandler;
-  let routinesEnabled: boolean;
   let signedInUser: Record<string, unknown> | null;
   let grantedPermissions: Permission[];
 
@@ -72,7 +70,6 @@ describe('MarketplaceSearchToolHandler', () => {
       .mockResolvedValue([aMarketplaceSkillCategory({ name: 'Finanzen' })]);
     listRoutines.mockReset().mockResolvedValue([]);
     listRoutineCategories.mockReset().mockResolvedValue([]);
-    routinesEnabled = true;
     signedInUser = {
       userId: randomUUID(),
       orgId: context.orgId,
@@ -116,13 +113,6 @@ describe('MarketplaceSearchToolHandler', () => {
         {
           provide: ContextService,
           useValue: { get: (key: string) => signedInUser?.[key] },
-        },
-        {
-          provide: ConfigService,
-          useValue: {
-            get: (key: string) =>
-              key === 'features.routinesEnabled' ? routinesEnabled : undefined,
-          },
         },
         {
           provide: marketplaceConfig.KEY,
@@ -336,12 +326,6 @@ describe('MarketplaceSearchToolHandler', () => {
     });
 
     it.each([
-      [
-        'routines are switched off',
-        () => {
-          routinesEnabled = false;
-        },
-      ],
       [
         'the role lacks manage_routines',
         () => {

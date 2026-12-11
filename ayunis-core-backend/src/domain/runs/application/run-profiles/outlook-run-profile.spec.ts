@@ -109,7 +109,6 @@ function buildOutlookProfile(): OfficeRunProfile {
     ),
     notificationContext: new NotificationContextCapability(
       resolved(null) as never,
-      { get: () => true } as never,
     ),
     releaseNoteContext: new ReleaseNoteContextCapability(
       resolved(null) as never,

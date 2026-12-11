@@ -18,10 +18,6 @@
   },
   "success": "Routine installiert",
   "error": {
-    "disabled": {
-      "title": "Routinen nicht verfügbar",
-      "description": "Routinen sind in Ihrer Organisation nicht verfügbar, daher kann diese Routine nicht installiert werden."
-    },
     "noPermission": {
       "title": "Installation nicht freigeschaltet",
       "description": "Sie dürfen keine Routinen aus dem Marketplace installieren. Wenden Sie sich an Ihre Administration."

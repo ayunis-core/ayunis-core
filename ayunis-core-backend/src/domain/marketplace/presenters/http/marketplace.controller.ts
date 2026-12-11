@@ -18,8 +18,6 @@ import {
   MarketplaceRoutineSuggestionResponseDto,
   MarketplaceSuggestionResponseDto,
 } from './dto/marketplace-suggestion-response.dto';
-import { RequireFeature } from 'src/common/guards/feature.guard';
-import { FeatureFlag } from 'src/config/features.config';
 
 @ApiTags('marketplace')
 @Controller('marketplace')
@@ -72,7 +70,6 @@ export class MarketplaceController {
   }
 
   @Get('suggested-routines')
-  @RequireFeature(FeatureFlag.Routines)
   @ApiOperation({
     summary:
       'List the marketplace routines suggested to users without routines',
@@ -82,7 +79,6 @@ export class MarketplaceController {
     description: 'At most six suggested routines, featured first, then by name',
     type: [MarketplaceRoutineSuggestionResponseDto],
   })
-  @ApiResponse({ status: 404, description: 'Routines are disabled' })
   @ApiResponse({ status: 503, description: 'Marketplace unavailable' })
   async listSuggestedRoutines(): Promise<
     MarketplaceRoutineSuggestionResponseDto[]
@@ -174,7 +170,6 @@ export class MarketplaceController {
   }
 
   @Get('routines/:identifier')
-  @RequireFeature(FeatureFlag.Routines)
   @ApiOperation({
     summary: 'Preview a marketplace routine before installation',
   })
@@ -190,8 +185,7 @@ export class MarketplaceController {
   })
   @ApiResponse({
     status: 404,
-    description:
-      'Marketplace routine not found or not published, or routines are disabled',
+    description: 'Marketplace routine not found or not published',
   })
   @ApiResponse({ status: 503, description: 'Marketplace unavailable' })
   async getRoutine(
