@@ -463,7 +463,10 @@ describe('PresidioAnonymizationProvider', () => {
         .mockResolvedValueOnce({
           results: [{ entity_type: 'PERSON', start: 0, end: 4, score: 0.9 }],
         });
-      await expect(provider.detect('Dani', ['PERSON'])).resolves.toEqual([
+      jest.useFakeTimers();
+      const result = provider.detect('Dani', ['PERSON']);
+      await jest.runAllTimersAsync();
+      await expect(result).resolves.toEqual([
         expect.objectContaining({ text: 'Dani', entityType: 'PERSON' }),
       ]);
       expect(mockAnalyzeTextAnalyzePost).toHaveBeenCalledTimes(2);
@@ -478,17 +481,117 @@ describe('PresidioAnonymizationProvider', () => {
     },
   );
 
-  it('classifies a refused connection under the provider connection taxonomy after one retry', async () => {
+  const connectionError = (code: string) =>
+    Object.assign(new Error(`connect ${code} 127.0.0.1:8002`), { code });
+
+  // A deploy replaces the anonymize container: requests in flight are reset
+  // and nothing listens on the port for 13-18 s (measured on production).
+  // A message sent in that gap has to survive it (AYC-1702).
+  it.each(['ECONNREFUSED', 'ECONNRESET'])(
+    'keeps retrying %s until the restarted service answers',
+    async (code) => {
+      jest.useFakeTimers();
+      const restartedAt = performance.now() + 18_000;
+      mockAnalyzeTextAnalyzePost.mockImplementation(() =>
+        performance.now() < restartedAt
+          ? Promise.reject(connectionError(code))
+          : Promise.resolve({
+              results: [
+                { entity_type: 'PERSON', start: 0, end: 4, score: 0.9 },
+              ],
+            }),
+      );
+
+      const result = provider.detect('Dani', ['PERSON']);
+      await jest.runAllTimersAsync();
+
+      await expect(result).resolves.toEqual([
+        expect.objectContaining({ text: 'Dani', entityType: 'PERSON' }),
+      ]);
+      expect(mockAnalyzeTextAnalyzePost).toHaveBeenLastCalledWith({
+        text: 'Dani',
+        entities: ['PERSON'],
+      });
+    },
+  );
+
+  it('fails closed under the connection taxonomy when the service stays down for 30 seconds', async () => {
+    jest.useFakeTimers();
+    const startedAt = performance.now();
     mockAnalyzeTextAnalyzePost.mockRejectedValue(
-      Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:8002'), {
-        code: 'ECONNREFUSED',
-      }),
+      connectionError('ECONNREFUSED'),
     );
 
-    await expect(provider.detect('Ich bin der Dani')).rejects.toMatchObject({
+    const result = provider.detect('Ich bin der Dani');
+    const failure = expect(result).rejects.toMatchObject({
       code: 'PROVIDER_UNAVAILABLE_CONNECTION_ANONYMIZE',
     });
-    expect(mockAnalyzeTextAnalyzePost).toHaveBeenCalledTimes(2);
+    await jest.runAllTimersAsync();
+
+    await failure;
+    expect(performance.now() - startedAt).toBe(30_000);
+    expect(mockAnalyzeTextAnalyzePost).toHaveBeenCalledTimes(16);
+  });
+
+  it('stops requesting further chunks once the text has failed closed', async () => {
+    jest.useFakeTimers();
+    mockAnalyzeTextAnalyzePost.mockRejectedValue(
+      connectionError('ECONNREFUSED'),
+    );
+
+    const result = provider.detect('x'.repeat(30_000));
+    const failure = expect(result).rejects.toMatchObject({
+      code: 'PROVIDER_UNAVAILABLE_CONNECTION_ANONYMIZE',
+    });
+    await jest.runAllTimersAsync();
+
+    await failure;
+    // Seven chunks, five in flight. The first to exhaust its window makes the
+    // 16th request; its four siblings skip theirs and the two queued chunks
+    // are never sent.
+    expect(mockAnalyzeTextAnalyzePost).toHaveBeenCalledTimes(5 * 15 + 1);
+  });
+
+  it('retries only the chunk whose connection was reset', async () => {
+    jest.useFakeTimers();
+    const text = 'A'.repeat(4_500) + 'B'.repeat(4_500) + 'C'.repeat(3_000);
+    let resets = 1;
+    mockAnalyzeTextAnalyzePost.mockImplementation(
+      ({ text: chunk }: { text: string }) =>
+        chunk.startsWith('B') && resets-- > 0
+          ? Promise.reject(connectionError('ECONNRESET'))
+          : Promise.resolve({ results: [] }),
+    );
+
+    const result = provider.detect(text);
+    await jest.runAllTimersAsync();
+
+    await expect(result).resolves.toEqual([]);
+    const firstLetters = mockAnalyzeTextAnalyzePost.mock.calls.map(
+      ([request]: [{ text: string }]) => request.text[0],
+    );
+    expect(firstLetters.filter((c) => c === 'B')).toHaveLength(2);
+    expect(firstLetters).toHaveLength(4);
+  });
+
+  it('still gives a timed-out request a single retry', async () => {
+    jest.useFakeTimers();
+    mockAnalyzeTextAnalyzePost
+      .mockRejectedValueOnce(connectionError('ECONNREFUSED'))
+      .mockRejectedValue(
+        Object.assign(new Error('timeout of 60000ms exceeded'), {
+          code: 'ETIMEDOUT',
+        }),
+      );
+
+    const result = provider.detect('Ich bin der Dani');
+    const failure = expect(result).rejects.toMatchObject({
+      code: 'PROVIDER_UNAVAILABLE_TIMEOUT_ANONYMIZE',
+    });
+    await jest.runAllTimersAsync();
+
+    await failure;
+    expect(mockAnalyzeTextAnalyzePost).toHaveBeenCalledTimes(3);
   });
 
   it('classifies an upstream 5xx under the provider server taxonomy', async () => {
