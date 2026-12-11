@@ -21,6 +21,7 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
+      "@openapi/*": ["../openapi/*"],
       "@/*": ["./src/*"],
     }
   }

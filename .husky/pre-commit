@@ -25,7 +25,7 @@ STAGED_FILES=$(git diff --name-only --cached --diff-filter=ACMR)
 
 # Frontend: staged files
 FE_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^ayunis-core-frontend/src/.*\.(js|jsx|ts|tsx|json|css|md)$' || true)
-FE_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^ayunis-core-frontend/src/.*\.(ts|tsx)$' || true)
+FE_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^ayunis-core-frontend/src/.*\.(ts|tsx)$' | grep -v '/generated/' || true)
 
 # Backend: staged TS files
 BE_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^ayunis-core-backend/(src|apps|libs|test)/.*\.ts$' || true)
