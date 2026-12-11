@@ -87,8 +87,8 @@ test('transcribing a recording is billed as recordings usage of its uploader, an
       audioSeconds: BILLED_SECONDS,
     };
     expect(await audioUsage()).toEqual([
-      { ...billed, category: 'recordings' },
-      { ...billed, category: 'document_processing' },
+      expect.objectContaining({ ...billed, category: 'recordings' }),
+      expect.objectContaining({ ...billed, category: 'document_processing' }),
     ]);
   } finally {
     await api.dispose();
@@ -146,12 +146,18 @@ test('a recording whose uploader was deleted while it was transcribed is transcr
       attribution: 'organization',
       userId: null,
     };
-    // The transcription stays the deleted uploader's entry; the speaker
-    // suggestion and the summary, made after the deletion, are the
-    // organization's.
+    // The transcription and the embedding of the transcript stay the deleted
+    // uploader's entries; the speaker suggestion and the summary, made after
+    // the deletion, are the organization's.
     expect(usage).toEqual([
       {
         kind: 'audio',
+        category: 'recordings',
+        attribution: 'user',
+        userId: null,
+      },
+      {
+        kind: 'tokens',
         category: 'recordings',
         attribution: 'user',
         userId: null,

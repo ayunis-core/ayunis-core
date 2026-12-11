@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
-  FileRetrieverHandler,
-  type FileRetrieverProcessOptions,
+  PdfOcrRequestPort,
+  type PdfOcrRequestOptions,
+  type PdfOcrResponse,
 } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import {
   FileRetrieverResult,
   FileRetrieverPage,
@@ -33,7 +35,7 @@ import { File } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
-export class MistralFileRetrieverHandler extends FileRetrieverHandler {
+export class MistralFileRetrieverHandler extends PdfOcrRequestPort {
   private readonly logger = new Logger(MistralFileRetrieverHandler.name);
 
   private readonly client: Mistral;
@@ -66,8 +68,8 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
 
   async processFile(
     file: File,
-    options?: FileRetrieverProcessOptions,
-  ): Promise<FileRetrieverResult> {
+    options?: PdfOcrRequestOptions,
+  ): Promise<PdfOcrResponse> {
     try {
       this.logger.debug(
         { fileName: file.filename, fileType: file.fileType },
@@ -76,7 +78,14 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
 
       const ocrResponse = await this.runOcr(file, options);
 
-      return this.parseResponse(ocrResponse);
+      return {
+        result: this.parseResponse(ocrResponse),
+        usage: {
+          provider: ModelProvider.MISTRAL,
+          modelName: ocrResponse.model || this.MODEL_NAME,
+          pages: pagesProcessedOf(ocrResponse.usageInfo),
+        },
+      };
     } catch (error) {
       this.logger.error(
         { err: error as Error, ...ocrFailureDiagnostics(error) },
@@ -154,7 +163,7 @@ export class MistralFileRetrieverHandler extends FileRetrieverHandler {
   // The EU endpoint has no Files API, so the document travels inline.
   private async runOcr(
     file: File,
-    { pageLimit, timeoutMs }: FileRetrieverProcessOptions = {},
+    { pageLimit, timeoutMs }: PdfOcrRequestOptions = {},
   ): Promise<OCRResponse> {
     const documentUrl = `data:${file.fileType};base64,${file.fileData.toString('base64')}`;
     const startedAt = Date.now();
@@ -262,6 +271,14 @@ function isTimeout(error: Error): boolean {
     wrapProviderFailure(error, { provider: 'mistral' }) instanceof
     ProviderTimeoutError
   );
+}
+
+// Read defensively: a response without usage must count as unreported
+// usage, which billing handles, not fail on a missing property.
+function pagesProcessedOf(
+  usageInfo: { pagesProcessed?: number } | undefined,
+): number | null {
+  return usageInfo?.pagesProcessed ?? null;
 }
 
 const SAFE_BODY_SCALAR = /^[\w.-]{1,64}$/;

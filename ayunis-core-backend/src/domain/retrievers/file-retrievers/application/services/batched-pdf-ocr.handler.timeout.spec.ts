@@ -14,8 +14,24 @@ import {
   FileRetrieverPage,
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import { BilledOcrCaller } from './billed-ocr-caller.service';
 
 const PROVIDER = { provider: 'mistral' };
+
+// Without a `billing` option the calls are made unbilled.
+const UNBILLED = new BilledOcrCaller({} as never, {} as never, {} as never);
+
+function ocrResponse(result: FileRetrieverResult) {
+  return {
+    result,
+    usage: {
+      provider: ModelProvider.MISTRAL,
+      modelName: 'mistral-ocr',
+      pages: null,
+    },
+  };
+}
 
 // The checkpoint store accepts nothing but SHA-256 hex keys.
 function storable(key: string): string {
@@ -60,9 +76,11 @@ describe('batched PDF OCR when a request times out', () => {
         requests.push({ widths, timeoutMs: options?.timeoutMs });
         const failure = fails(widths, attempt);
         if (failure) throw failure;
-        return new FileRetrieverResult(
-          widths.map(
-            (width, i) => new FileRetrieverPage(`Page width ${width}`, i + 1),
+        return ocrResponse(
+          new FileRetrieverResult(
+            widths.map(
+              (width, i) => new FileRetrieverPage(`Page width ${width}`, i + 1),
+            ),
           ),
         );
       },
@@ -71,6 +89,7 @@ describe('batched PDF OCR when a request times out', () => {
     return new BatchedPdfOcrHandler(
       new QpdfPdfBatcherAdapter(config),
       ocr,
+      UNBILLED,
       config,
     );
   }
@@ -203,13 +222,15 @@ describe('batched PDF OCR when a request times out', () => {
           throw new ProviderTimeoutError(PROVIDER);
         await new Promise<void>((resolve) => (releasePage = resolve));
         pageRequestFinished = true;
-        return new FileRetrieverResult([new FileRetrieverPage('Permit', 1)]);
+        return ocrResponse(
+          new FileRetrieverResult([new FileRetrieverPage('Permit', 1)]),
+        );
       },
     };
     const config = new ConfigService({ retrieval: { ocrConcurrency: 4 } });
     let settledWhilePageWasPending: boolean | undefined;
 
-    const outcome = new BatchedPdfOcrHandler(batcher, ocr, config)
+    const outcome = new BatchedPdfOcrHandler(batcher, ocr, UNBILLED, config)
       .processFile(new File(page, 'building-permit.pdf', 'application/pdf'), {
         context,
       })

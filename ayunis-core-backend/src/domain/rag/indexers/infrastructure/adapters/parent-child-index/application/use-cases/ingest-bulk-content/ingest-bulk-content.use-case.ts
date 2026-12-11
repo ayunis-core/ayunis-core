@@ -101,6 +101,7 @@ export class IngestBulkContentUseCase {
       model,
       command.orgId,
       command.priority,
+      command.meter,
     );
     let next = 0;
     return texts.map((text) => known?.get(text) ?? embedded[next++]);

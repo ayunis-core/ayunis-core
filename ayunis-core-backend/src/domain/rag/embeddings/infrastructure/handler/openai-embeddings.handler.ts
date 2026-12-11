@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { EmbeddingsHandler } from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+import {
+  EmbeddingsHandler,
+  type EmbeddingsResponse,
+} from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
 import { OpenAI } from 'openai';
 import { ConfigService } from '@nestjs/config';
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
@@ -29,7 +32,10 @@ export class OpenAIEmbeddingsHandler extends EmbeddingsHandler {
     return this.openai;
   }
 
-  async embed(input: string[], model: EmbeddingModel): Promise<Embedding[]> {
+  async embed(
+    input: string[],
+    model: EmbeddingModel,
+  ): Promise<EmbeddingsResponse> {
     const result = await this.getClient().embeddings.create({
       model: model.name,
       input: input,
@@ -38,12 +44,21 @@ export class OpenAIEmbeddingsHandler extends EmbeddingsHandler {
 
     // Callers pair embeddings with their inputs by position; the API only
     // guarantees the pairing through `index`, not through response order.
-    return [...result.data]
+    const embeddings = [...result.data]
       .sort((a, b) => a.index - b.index)
       .map((data) => new Embedding(data.embedding, input[data.index], model));
+    return { embeddings, inputTokens: promptTokensOf(result.usage) };
   }
 
   isAvailable(): boolean {
     return !!this.configService.get('embeddings.openai.apiKey');
   }
+}
+
+// Read defensively: a response without usage must count as unreported
+// usage, which billing handles, not fail on a missing property.
+function promptTokensOf(
+  usage: { prompt_tokens?: number } | undefined,
+): number | null {
+  return usage?.prompt_tokens ?? null;
 }

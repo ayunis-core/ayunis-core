@@ -11,6 +11,7 @@ import type {
   OpenAIChatCompletionMessage,
   OpenAIChatCompletionRequest,
 } from 'src/domain/openai-compat/application/types/openai-request.types';
+import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
 
 export const OPENAI_COMPAT_MAX_FILE_BYTES = 3 * 1024 * 1024;
 export const OPENAI_COMPAT_MAX_FILES = 5;
@@ -37,8 +38,10 @@ export class OpenAIFileContentService {
     private readonly retrieveFileContentUseCase: RetrieveFileContentUseCase,
   ) {}
 
+  /** The OCR of the inline files is billed with `billing`. */
   async expand(
     request: OpenAIChatCompletionRequest,
+    billing: UsageBilling,
   ): Promise<OpenAIChatCompletionRequest> {
     const encodedFiles = this.collectFiles(request.messages);
     if (encodedFiles.length === 0) return request;
@@ -51,7 +54,7 @@ export class OpenAIFileContentService {
 
     this.assertCombinedFileSize(encodedFiles);
     const files = encodedFiles.map((file) => this.decode(file));
-    const replacements = await this.extractFiles(files);
+    const replacements = await this.extractFiles(files, billing);
 
     return {
       ...request,
@@ -178,11 +181,12 @@ export class OpenAIFileContentService {
 
   private async extractFiles(
     files: DecodedFile[],
+    billing: UsageBilling,
   ): Promise<Map<OpenAIChatCompletionFilePart, string>> {
     const replacements = new Map<OpenAIChatCompletionFilePart, string>();
     let totalChars = 0;
     for (const file of files) {
-      const text = await this.extractFile(file, totalChars);
+      const text = await this.extractFile(file, totalChars, billing);
       totalChars += text.length;
       replacements.set(file.part, formatDocument(file.filename, text));
     }
@@ -192,6 +196,7 @@ export class OpenAIFileContentService {
   private async extractFile(
     file: DecodedFile,
     previouslyExtractedChars: number,
+    billing: UsageBilling,
   ): Promise<string> {
     const result = await this.retrieveFileContentUseCase.execute(
       new RetrieveFileContentCommand({
@@ -200,6 +205,7 @@ export class OpenAIFileContentService {
         fileType: file.mimeType,
         allowLocalPdfParsing: false,
         pdfPageLimit: OPENAI_COMPAT_MAX_PDF_PAGES + 1,
+        billing,
       }),
     );
     const isPdf = detectFileType(DEFAULT_MIME_TYPE, file.filename) === 'pdf';

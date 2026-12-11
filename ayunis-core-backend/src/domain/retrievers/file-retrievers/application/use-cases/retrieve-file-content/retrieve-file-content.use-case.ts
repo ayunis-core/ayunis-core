@@ -1,8 +1,5 @@
 import { createHash } from 'crypto';
-import {
-  ProcessingStoppedError,
-  type ProcessingContext,
-} from 'src/common/types/processing-context';
+import { ProcessingStoppedError } from 'src/common/types/processing-context';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import {
@@ -50,6 +47,8 @@ import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cas
 import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.use-case';
 import { PreflightCheckCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.command';
 import { readTextLayerFirst, type PdfProcessOptions } from './text-layer';
+import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 
 // Only these are processed from disk; everything else is small and read whole.
 function readsFromDisk(fileType: DetectedFileType): boolean {
@@ -170,6 +169,7 @@ export class RetrieveFileContentUseCase {
           pageLimit: command.pdfPageLimit,
           context: command.processingContext,
           cacheIdentity: command.cacheIdentity,
+          billing: command.billing,
         },
       );
     }
@@ -278,6 +278,7 @@ export class RetrieveFileContentUseCase {
           allowLocalPdfParsing: command.allowLocalPdfParsing,
           pdfPageLimit: command.pdfPageLimit,
           processingContext: command.processingContext,
+          billing: command.billing,
         }),
         emlDepth + 1,
       );
@@ -289,6 +290,9 @@ export class RetrieveFileContentUseCase {
       // A stopped source is not a bad attachment: the remaining ones must not
       // be converted either, and the consumer handles the stop.
       if (error instanceof ProcessingStoppedError) throw error;
+      // Neither may an exhausted budget, which refuses the remaining
+      // attachments' OCR as well.
+      if (isCreditExhaustion(error)) throw error;
       this.logger.warn(
         { fileName: attachment.filename, err: error as Error },
         'Could not extract email attachment',
@@ -320,12 +324,7 @@ export class RetrieveFileContentUseCase {
         // The layer was read already; reading it again would lose its pages.
         () => this.processPdf(file, { ...ocrFirst, allowLocalParsing: false }),
       );
-    const {
-      allowLocalParsing = true,
-      pageLimit,
-      context,
-      cacheIdentity,
-    } = options;
+    const { allowLocalParsing = true, ...ocrOptions } = options;
     if (!this.config.mistral.apiKey) {
       if (!allowLocalParsing) {
         throw new FileRetrieverProviderNotAvailableError('Mistral OCR');
@@ -336,12 +335,7 @@ export class RetrieveFileContentUseCase {
     }
 
     try {
-      return await this.processWithMistral(
-        file,
-        pageLimit,
-        context,
-        cacheIdentity,
-      );
+      return await this.processWithMistral(file, ocrOptions);
     } catch (error) {
       if (!(error instanceof UnprocessableDocumentError)) throw error;
       if (!allowLocalParsing) throw error;
@@ -351,16 +345,19 @@ export class RetrieveFileContentUseCase {
 
   private processWithMistral(
     file: File,
-    pageLimit?: number,
-    context?: ProcessingContext,
-    cacheIdentity?: string,
+    { pageLimit, context, cacheIdentity, billing }: FileRetrieverProcessOptions,
   ): Promise<FileRetrieverResult> {
     const handler = this.fileRetrieverRegistry.getHandler(
       FileRetrieverType.MISTRAL,
     );
-    if (pageLimit === undefined && !context && !cacheIdentity)
+    if (pageLimit === undefined && !context && !cacheIdentity && !billing)
       return handler.processFile(file);
-    return handler.processFile(file, { pageLimit, context, cacheIdentity });
+    return handler.processFile(file, {
+      pageLimit,
+      context,
+      cacheIdentity,
+      billing,
+    });
   }
 
   private async processLocalPdfFallback(
@@ -395,10 +392,12 @@ export class RetrieveFileContentUseCase {
   ): Promise<FileRetrieverResult> {
     const { fileData, fileName, processingContext: context } = command;
     const textLayerFirst = command.pdfTextLayerFirst;
+    const { billing } = command;
     if (command.localFile) {
       return this.processOfficeFile(command.localFile, fileName, {
         context,
         textLayerFirst,
+        billing,
       });
     }
     const pdfBuffer = await this.documentConverter.convertToPdf(
@@ -417,6 +416,7 @@ export class RetrieveFileContentUseCase {
       {
         context,
         textLayerFirst,
+        billing,
         cacheIdentity: context
           ? createHash('sha256').update(fileData).digest('hex')
           : undefined,
@@ -430,7 +430,7 @@ export class RetrieveFileContentUseCase {
   private async processOfficeFile(
     original: LocalFile,
     fileName: string,
-    { context, textLayerFirst }: PdfProcessOptions,
+    { context, textLayerFirst, billing }: PdfProcessOptions,
   ): Promise<FileRetrieverResult> {
     const path = `${original.path}.pdf`;
     const { size } = await this.documentConverter.convertFileToPdf(
@@ -452,6 +452,7 @@ export class RetrieveFileContentUseCase {
       {
         context,
         textLayerFirst,
+        billing,
         cacheIdentity: context ? original.sha256 : undefined,
       },
     );

@@ -23,6 +23,7 @@ export class PrepareContentEmbeddingsUseCase {
       orgId: command.orgId,
       contents: command.contents,
       priority: command.priority,
+      meter: command.meter,
     });
   }
 }

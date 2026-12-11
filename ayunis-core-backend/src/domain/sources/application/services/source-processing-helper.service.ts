@@ -10,9 +10,17 @@ import { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-case
 import { MarkSourceFailedCommand } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.command';
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
 import { PermittedEmbeddingModelNotFoundForOrgError } from 'src/domain/models/application/models.errors';
 import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
 import { SourceReindexScheduler } from './source-reindex-scheduler.service';
+
+export interface IndexEmbedding {
+  /** Vectors computed ahead of the ingestion. */
+  precomputedEmbeddings?: PreparedContentEmbeddings;
+  /** Bills the embedding calls; unbilled without it. */
+  meter?: EmbeddingMeter;
+}
 
 /**
  * Indexing and failure-cleanup helpers shared by the source processing
@@ -41,7 +49,7 @@ export class SourceProcessingHelper {
     sourceId: UUID,
     orgId: UUID,
     chunks: TextSourceContentChunk[],
-    precomputedEmbeddings?: PreparedContentEmbeddings,
+    embedding: IndexEmbedding = {},
   ): Promise<void> {
     await this.deleteContentUseCase.execute(
       new DeleteContentCommand({ documentId: sourceId }),
@@ -50,7 +58,7 @@ export class SourceProcessingHelper {
       sourceId,
       orgId,
       chunks,
-      precomputedEmbeddings,
+      embedding,
     );
     await this.reindexRepository.recordEmbeddingModel(
       sourceId,
@@ -62,7 +70,7 @@ export class SourceProcessingHelper {
     sourceId: UUID,
     orgId: UUID,
     chunks: TextSourceContentChunk[],
-    precomputedEmbeddings?: PreparedContentEmbeddings,
+    { precomputedEmbeddings, meter }: IndexEmbedding,
   ): Promise<UUID | null> {
     try {
       return await this.ingestBulkContentUseCase.execute(
@@ -75,6 +83,7 @@ export class SourceProcessingHelper {
           })),
           type: IndexType.PARENT_CHILD,
           precomputedEmbeddings,
+          meter,
         }),
       );
     } catch (error) {

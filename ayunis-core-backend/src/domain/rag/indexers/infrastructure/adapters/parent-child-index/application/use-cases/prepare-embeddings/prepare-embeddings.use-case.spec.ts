@@ -44,6 +44,7 @@ describe('PrepareEmbeddingsUseCase', () => {
       MODEL,
       ORG_ID,
       undefined,
+      undefined,
     );
     expect([...vectors!.vectorsByText]).toEqual([
       ['Haushalt', [8]],

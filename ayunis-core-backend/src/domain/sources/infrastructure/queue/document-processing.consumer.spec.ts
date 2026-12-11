@@ -23,6 +23,8 @@ import { DocumentProcessingPipeline } from './document-processing.pipeline';
 import { StaleProcessingCleanupTask } from 'src/domain/sources/infrastructure/tasks/stale-processing-cleanup.task';
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
 import { RecordingTranscriptExtractor } from './recording-transcript.extractor';
+import { DocumentTextExtractor } from './document-text.extractor';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -158,6 +160,9 @@ const admitOrgProcessing = {
 const transcribeRecordingUseCase = { execute: jest.fn() };
 
 const transcriptContent = { save: jest.fn().mockResolvedValue(true) };
+const embeddingBilling = {
+  start: jest.fn<unknown, [unknown]>(() => undefined),
+};
 const eventEmitter = { emitAsync: jest.fn().mockResolvedValue([]) };
 
 /* ------------------------------------------------------------------ */
@@ -183,14 +188,17 @@ describe('DocumentProcessingConsumer', () => {
     admitOrgProcessing.execute.mockResolvedValue(true);
 
     pipeline = new DocumentProcessingPipeline(
-      retrieveFileContentUseCase as never,
-      preflightCheckUseCase as never,
+      new DocumentTextExtractor(
+        retrieveFileContentUseCase as never,
+        preflightCheckUseCase as never,
+        storedFiles as never,
+        spreadsheetParser as never,
+        { tempDirectory: undefined } as never,
+      ),
       splitTextUseCase as never,
-      storedFiles as never,
       deleteObjectUseCase as never,
       sourceRepository as never,
       helper as never,
-      spreadsheetParser as never,
       new SourceProcessingHeartbeatService(sourceRepository as never),
       checkpoints as never,
       earlyEmbedding as never,
@@ -200,7 +208,7 @@ describe('DocumentProcessingConsumer', () => {
         { tempDirectory: undefined } as never,
       ),
       transcriptContent as never,
-      { tempDirectory: undefined } as never,
+      embeddingBilling as never,
       eventEmitter as never,
     );
     consumer = new DocumentProcessingConsumer(
@@ -659,11 +667,13 @@ describe('DocumentProcessingConsumer', () => {
 
     await consumer.process(makeJob());
 
-    expect(earlyEmbedding.start).toHaveBeenCalledWith(ORG_ID);
+    expect(earlyEmbedding.start).toHaveBeenCalledWith(ORG_ID, undefined);
     const onPagesExtracted = checkpoints.create.mock.calls[0][3];
     onPagesExtracted(['Seite 1', 'Seite 2']);
     expect(early.appendPages).toHaveBeenCalledWith(['Seite 1', 'Seite 2']);
-    expect(helper.index.mock.calls[0][3]).toBe(EMBEDDED_EARLY);
+    expect(helper.index.mock.calls[0][3]).toMatchObject({
+      precomputedEmbeddings: EMBEDDED_EARLY,
+    });
   });
 
   it('waits for the embedding it started before a failed extraction fails the job', async () => {
@@ -871,5 +881,80 @@ describe('DocumentProcessingConsumer', () => {
     expect(
       sourceRepository.saveProcessingTextSourceContent.mock.calls[0][1].text,
     ).toBe('Permit: Use | Cost: 50');
+  });
+
+  describe('billing the embedding of an upload', () => {
+    const meter = {
+      admit: jest.fn(),
+      count: jest.fn(),
+      record: jest.fn().mockResolvedValue(undefined),
+      recordRemaining: jest.fn().mockResolvedValue(undefined),
+    };
+
+    beforeEach(() => {
+      embeddingBilling.start.mockReturnValue(meter);
+      sourceRepository.findById.mockResolvedValue(
+        makeSource(SourceStatus.PROCESSING),
+      );
+      sourceRepository.updateStatusConditionally.mockResolvedValue(true);
+    });
+
+    it('bills the attempt to the uploader as document processing and records it before the source turns READY', async () => {
+      await consumer.process(makeJob());
+
+      expect(embeddingBilling.start).toHaveBeenCalledWith({
+        organizationId: ORG_ID,
+        attribution: expect.objectContaining({ userId: USER_ID }),
+        category: UsageCategory.DOCUMENT_PROCESSING,
+      });
+      expect(earlyEmbedding.start).toHaveBeenCalledWith(ORG_ID, meter);
+      expect(helper.index.mock.calls[0][3]).toMatchObject({ meter });
+      expect(meter.record.mock.invocationCallOrder[0]).toBeLessThan(
+        sourceRepository.updateStatusConditionally.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('does not turn the source READY when its embedding usage cannot be recorded', async () => {
+      meter.record.mockRejectedValueOnce(new Error('usage table unavailable'));
+
+      await expect(consumer.process(makeJob())).rejects.toThrow(
+        'usage table unavailable',
+      );
+
+      expect(sourceRepository.updateStatusConditionally).not.toHaveBeenCalled();
+    });
+
+    it('records the embedding calls of an attempt that fails after embedding', async () => {
+      helper.index.mockRejectedValueOnce(new Error('index write failed'));
+
+      await expect(consumer.process(makeJob())).rejects.toThrow(
+        'index write failed',
+      );
+
+      expect(meter.recordRemaining).toHaveBeenCalledTimes(1);
+    });
+
+    it("bills a recording upload's embedding as recordings", async () => {
+      transcribeRecordingUseCase.execute.mockResolvedValue({
+        text: 'Guten Morgen',
+        segments: [
+          { text: 'Guten Morgen', start: 0, end: 1, speakerId: 'speaker_0' },
+        ],
+      });
+
+      await consumer.process(
+        makeJob({
+          data: makeJobData({
+            fileName: 'sitzung.mp3',
+            fileType: 'audio/mpeg',
+            keepTranscriptSegments: true,
+          }),
+        }),
+      );
+
+      expect(embeddingBilling.start).toHaveBeenCalledWith(
+        expect.objectContaining({ category: UsageCategory.RECORDINGS }),
+      );
+    });
   });
 });

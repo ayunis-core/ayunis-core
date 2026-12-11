@@ -1,3 +1,4 @@
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
 import type { UUID } from 'crypto';
 import type { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';
 import type { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
@@ -20,12 +21,14 @@ export interface IngestBulkInput {
   /** Result of prepareEmbeddings for (some of) these contents. */
   precomputedEmbeddings?: PreparedContentEmbeddings;
   priority?: EmbeddingPriority;
+  meter?: EmbeddingMeter;
 }
 
 export interface PrepareEmbeddingsInput {
   orgId: UUID;
   contents: string[];
   priority?: EmbeddingPriority;
+  meter?: EmbeddingMeter;
 }
 
 export abstract class IndexerPort {

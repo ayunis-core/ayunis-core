@@ -11,6 +11,15 @@ import {
   OPENAI_COMPAT_MAX_PDF_PAGES,
   OpenAIFileContentService,
 } from './openai-file-content.service';
+import type { UUID } from 'crypto';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+
+const BILLING = {
+  organizationId: '00000000-0000-0000-0000-000000000001' as UUID,
+  attribution: Attribution.apiKey('00000000-0000-0000-0000-000000000002'),
+  category: UsageCategory.API,
+};
 
 describe('OpenAIFileContentService', () => {
   let retrieveFileContentUseCase: jest.Mocked<RetrieveFileContentUseCase>;
@@ -37,7 +46,7 @@ describe('OpenAIFileContentService', () => {
       file_data: `data:application/pdf;base64,${pdf.toString('base64')}`,
     });
 
-    const expanded = await service.expand(request);
+    const expanded = await service.expand(request, BILLING);
 
     expect(expanded.messages[0].content).toEqual([
       {
@@ -67,7 +76,7 @@ describe('OpenAIFileContentService', () => {
       file_data: pdf.toString('base64'),
     });
 
-    await service.expand(request);
+    await service.expand(request, BILLING);
 
     expect(retrieveFileContentUseCase.execute).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -81,7 +90,7 @@ describe('OpenAIFileContentService', () => {
   it('rejects file IDs because the compat API has no Files endpoint', async () => {
     const request = fileRequest({ file_id: 'file-customer-handbook' });
 
-    await expect(service.expand(request)).rejects.toMatchObject({
+    await expect(service.expand(request, BILLING)).rejects.toMatchObject({
       code: 'OPENAI_COMPAT_INVALID_REQUEST',
       statusCode: 400,
       message: expect.stringContaining('file_id'),
@@ -95,7 +104,7 @@ describe('OpenAIFileContentService', () => {
       file_data: 'not valid base64!',
     });
 
-    await expect(service.expand(request)).rejects.toMatchObject({
+    await expect(service.expand(request, BILLING)).rejects.toMatchObject({
       code: 'OPENAI_COMPAT_INVALID_REQUEST',
       statusCode: 400,
       message: expect.stringContaining('Base64'),
@@ -124,7 +133,7 @@ describe('OpenAIFileContentService', () => {
       ],
     };
 
-    await expect(service.expand(request)).rejects.toMatchObject({
+    await expect(service.expand(request, BILLING)).rejects.toMatchObject({
       code: 'OPENAI_COMPAT_INVALID_REQUEST',
       statusCode: 400,
       message: expect.stringContaining('5 files'),
@@ -139,7 +148,7 @@ describe('OpenAIFileContentService', () => {
       file_data: oversized.toString('base64'),
     });
 
-    await expect(service.expand(request)).rejects.toMatchObject({
+    await expect(service.expand(request, BILLING)).rejects.toMatchObject({
       code: 'OPENAI_COMPAT_CONTENT_TOO_LARGE',
       statusCode: 413,
     });
@@ -160,7 +169,7 @@ describe('OpenAIFileContentService', () => {
       file_data: Buffer.from('%PDF long').toString('base64'),
     });
 
-    await expect(service.expand(request)).rejects.toMatchObject({
+    await expect(service.expand(request, BILLING)).rejects.toMatchObject({
       code: 'OPENAI_COMPAT_INVALID_REQUEST',
       statusCode: 400,
       message: expect.stringContaining('50 pages'),
@@ -181,7 +190,7 @@ describe('OpenAIFileContentService', () => {
       file_data: Buffer.from('%PDF dense').toString('base64'),
     });
 
-    await expect(service.expand(request)).rejects.toMatchObject({
+    await expect(service.expand(request, BILLING)).rejects.toMatchObject({
       code: 'OPENAI_COMPAT_CONTENT_TOO_LARGE',
       statusCode: 413,
       message: expect.stringContaining('extracted text'),
@@ -196,7 +205,7 @@ describe('OpenAIFileContentService', () => {
         file_data: `data:${mimeType};base64,${Buffer.from('not a PDF').toString('base64')}`,
       });
 
-      await expect(service.expand(request)).rejects.toMatchObject({
+      await expect(service.expand(request, BILLING)).rejects.toMatchObject({
         code: 'OPENAI_COMPAT_INVALID_REQUEST',
         statusCode: 400,
         message: expect.stringContaining('filename'),
@@ -216,7 +225,7 @@ describe('OpenAIFileContentService', () => {
         file_data: Buffer.from('unsupported bytes').toString('base64'),
       });
 
-      await expect(service.expand(request)).rejects.toMatchObject({
+      await expect(service.expand(request, BILLING)).rejects.toMatchObject({
         code: 'OPENAI_COMPAT_INVALID_REQUEST',
         statusCode: 400,
         message: expect.stringContaining('PDF or text'),
@@ -233,7 +242,7 @@ describe('OpenAIFileContentService', () => {
     const content = request.messages[0].content as unknown[];
     content.push(null);
 
-    const expanded = await service.expand(request);
+    const expanded = await service.expand(request, BILLING);
 
     expect((expanded.messages[0].content as unknown[]).at(-1)).toBeNull();
   });
@@ -247,7 +256,7 @@ describe('OpenAIFileContentService', () => {
       'assistant',
     );
 
-    await expect(service.expand(request)).rejects.toMatchObject({
+    await expect(service.expand(request, BILLING)).rejects.toMatchObject({
       code: 'OPENAI_COMPAT_INVALID_REQUEST',
       statusCode: 400,
       message: expect.stringContaining('user messages'),
@@ -260,7 +269,7 @@ describe('OpenAIFileContentService', () => {
       messages: [{ role: 'user', content: 'Summarize the council meeting.' }],
     };
 
-    await expect(service.expand(request)).resolves.toBe(request);
+    await expect(service.expand(request, BILLING)).resolves.toBe(request);
     expect(retrieveFileContentUseCase.execute).not.toHaveBeenCalled();
   });
 });

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EmbedTextCommand } from './embed-text.command';
 import { EmbeddingsHandlerRegistry } from 'src/domain/rag/embeddings/application/embeddings-handler.registry';
 import { EmbeddingsThrottleService } from 'src/domain/rag/embeddings/application/services/embeddings-throttle.service';
-import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
+import type { EmbeddingsResponse } from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.helper';
 import { toWellFormedText } from 'src/common/util/unicode-sanitizer';
@@ -16,7 +16,7 @@ export class EmbedTextUseCase {
     private readonly throttle: EmbeddingsThrottleService,
   ) {}
 
-  async execute(command: EmbedTextCommand): Promise<Embedding[]> {
+  async execute(command: EmbedTextCommand): Promise<EmbeddingsResponse> {
     this.logger.log({ model: command.model }, 'execute');
     try {
       const handler = this.providerRegistry.getHandler(command.model.provider);

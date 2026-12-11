@@ -4,6 +4,10 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { RetrieveFileContentUseCase } from './retrieve-file-content.use-case';
 import { ProcessingStoppedError } from 'src/common/types/processing-context';
+import type { UUID } from 'crypto';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { RetrieveFileContentCommand } from './retrieve-file-content.command';
 import type { FileRetrieverHandler } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
 import { FileRetrieverRegistry } from 'src/domain/retrievers/file-retrievers/application/file-retriever-handler.registry';
@@ -471,6 +475,51 @@ describe('RetrieveFileContentUseCase', () => {
       ).rejects.toBe(stopped);
 
       expect(mockMistralHandler.processFile).toHaveBeenCalledTimes(1);
+    });
+
+    it('fails the email when the credit budget runs out at an attachment, instead of noting it and reading on', async () => {
+      const refused = new CreditBudgetExceededError();
+      jest.spyOn(mockMistralHandler, 'processFile').mockRejectedValue(refused);
+
+      await expect(
+        retrieveEml(
+          emlWith([
+            attachment('erster.pdf', 'application/pdf', '%PDF-1.4'),
+            attachment('zweiter.pdf', 'application/pdf', '%PDF-1.4'),
+          ]),
+        ),
+      ).rejects.toBe(refused);
+
+      expect(mockMistralHandler.processFile).toHaveBeenCalledTimes(1);
+    });
+
+    it("bills the OCR of attachments like the email's own processing", async () => {
+      const billing = {
+        organizationId: '00000000-0000-0000-0000-0000000000a1' as UUID,
+        attribution: Attribution.user('00000000-0000-0000-0000-0000000000b2'),
+        category: UsageCategory.DOCUMENT_PROCESSING,
+      };
+      jest
+        .spyOn(mockMistralHandler, 'processFile')
+        .mockResolvedValue(
+          new FileRetrieverResult([new FileRetrieverPage('Seite eins', 1)]),
+        );
+
+      await useCase.execute(
+        new RetrieveFileContentCommand({
+          fileData: emlWith([
+            attachment('protokoll.pdf', 'application/pdf', '%PDF-1.4'),
+          ]),
+          fileName: 'termin.eml',
+          fileType: 'message/rfc822',
+          billing,
+        }),
+      );
+
+      expect(mockMistralHandler.processFile).toHaveBeenCalledWith(
+        expect.objectContaining({ filename: 'protokoll.pdf' }),
+        expect.objectContaining({ billing }),
+      );
     });
 
     it('applies the PDF page limit to attachments and says so in the note', async () => {

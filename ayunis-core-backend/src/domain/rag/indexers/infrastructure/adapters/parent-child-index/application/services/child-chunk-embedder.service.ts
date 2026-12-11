@@ -9,6 +9,7 @@ import type { EmbeddingModel } from 'src/domain/rag/embeddings/domain/embedding-
 import { SplitTextUseCase } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.use-case';
 import { SplitTextCommand } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.command';
 import { SplitterType } from 'src/domain/rag/splitters/domain/splitter-type.enum';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
 
 /**
  * Maximum number of texts to send in a single embedding API call.
@@ -46,13 +47,17 @@ export class ChildChunkEmbedder {
     model: EmbeddingModel,
     orgId: UUID,
     priority = EmbeddingPriority.INGESTION,
+    meter?: EmbeddingMeter,
   ): Promise<number[][]> {
+    if (texts.length === 0) return [];
+    await meter?.admit(model);
     const batches: string[][] = [];
     for (let i = 0; i < texts.length; i += EMBEDDING_BATCH_SIZE) {
       batches.push(texts.slice(i, i + EMBEDDING_BATCH_SIZE));
     }
 
     const vectors: number[][][] = [];
+    const inputTokens: Array<number | null> = [];
     const failures: unknown[] = [];
     let next = 0;
     // After a failure no further batch is sent, and the caller fails only
@@ -63,12 +68,8 @@ export class ChildChunkEmbedder {
       while (failures.length === 0 && next < batches.length) {
         const index = next++;
         try {
-          vectors[index] = await this.embedBatch(
-            batches[index],
-            model,
-            orgId,
-            priority,
-          );
+          ({ vectors: vectors[index], inputTokens: inputTokens[index] } =
+            await this.embedBatch(batches[index], model, orgId, priority));
         } catch (error) {
           failures.push(error);
         }
@@ -78,6 +79,10 @@ export class ChildChunkEmbedder {
       Array.from({ length: this.batchesInFlight() }, sendBatches),
     );
     if (failures.length > 0) throw failures[0];
+    // Billed as a whole once every batch has returned: a request that fails
+    // partway, or whose usage is incomplete, hands out no vectors, and
+    // whoever embeds those texts again pays for them.
+    meter?.count(model, requestTokens(inputTokens));
     return vectors.flat();
   }
 
@@ -99,8 +104,8 @@ export class ChildChunkEmbedder {
     model: EmbeddingModel,
     orgId: UUID,
     priority: EmbeddingPriority,
-  ): Promise<number[][]> {
-    const embeddings = await this.embedTextUseCase.execute(
+  ): Promise<{ vectors: number[][]; inputTokens: number | null }> {
+    const { embeddings, inputTokens } = await this.embedTextUseCase.execute(
       new EmbedTextCommand({
         texts,
         model,
@@ -108,6 +113,14 @@ export class ChildChunkEmbedder {
         priority,
       }),
     );
-    return embeddings.map((embedding) => embedding.vector);
+    return {
+      vectors: embeddings.map((embedding) => embedding.vector),
+      inputTokens,
+    };
   }
+}
+
+function requestTokens(batchTokens: Array<number | null>): number | null {
+  if (batchTokens.some((tokens) => tokens === null)) return null;
+  return (batchTokens as number[]).reduce((sum, tokens) => sum + tokens, 0);
 }
