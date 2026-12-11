@@ -86,9 +86,7 @@ export default function WelcomeVideoDialog() {
               controls
               playsInline
               preload="metadata"
-            >
-              <track default kind="captions" {...WELCOME_VIDEO.captions} />
-            </video>
+            />
           </div>
           <DialogFooter>
             <Button disabled={isSaving} onClick={() => void handleGoToChat()}>
