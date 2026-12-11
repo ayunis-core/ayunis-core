@@ -1,9 +1,11 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { liftStatementTimeout } from 'src/db/migration-utils/statement-timeout';
 
 export class AnonymiseUsageOfDeletedOrganizations1797028730599 implements MigrationInterface {
   name = 'AnonymiseUsageOfDeletedOrganizations1797028730599';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    const restoreStatementTimeout = await liftStatementTimeout(queryRunner);
     await queryRunner.query(
       `ALTER TABLE "usage" DROP CONSTRAINT "FK_63052e9cb202de56fd37e3ab5f4"`,
     );
@@ -31,6 +33,7 @@ export class AnonymiseUsageOfDeletedOrganizations1797028730599 implements Migrat
     await queryRunner.query(
       `ALTER TABLE "usage" ADD CONSTRAINT "FK_63052e9cb202de56fd37e3ab5f4" FOREIGN KEY ("organizationId") REFERENCES "orgs"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`,
     );
+    await restoreStatementTimeout();
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
