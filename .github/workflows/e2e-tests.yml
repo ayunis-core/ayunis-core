@@ -239,11 +239,11 @@ jobs:
     timeout-minutes: 30
 
     strategy:
-      # Let the other shard finish so the merged report is complete.
+      # Let the other shards finish so the merged report is complete.
       fail-fast: false
       matrix:
-        shardIndex: [1, 2]
-        shardTotal: [2]
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
 
     permissions:
       contents: read
