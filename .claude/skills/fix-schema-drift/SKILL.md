@@ -12,9 +12,8 @@ The dev stack must be running (`./dev status`). Start with `./dev up` if needed.
 ## Fix
 
 ```bash
-cd ayunis-core-frontend
-pnpm run openapi:update
-cd ..
+pnpm --filter core-frontend-tanstack run openapi:update
+pnpm --filter @ayunis/embedded-apps run openapi:update
 pnpm --filter ayunis-core-e2e run openapi:generate
 ```
 
@@ -23,6 +22,6 @@ Then stage and commit the changed files per `git-workflow`: amend the branch tha
 ## Notes
 
 - Never hand-edit generated files — always regenerate via `pnpm run openapi:update`
-- The frontend command fetches using its `.env` and formats the shared schema and generates both the Web-owned and temporary legacy clients. The format step keeps the schema in Prettier's compact-when-fits style.
+- Each frontend command fetches using its `.env`, formats its schema in `openapi/` and generates that frontend's client. The format step keeps the schema in Prettier's compact-when-fits style.
 - If you ever need to format the schema by itself: `pnpm run openapi:format`
 - Formatting-only changes are normal — still commit them to keep CI green

@@ -1,6 +1,5 @@
 packages:
   - "packages/*"
-  - "apps/*"
   - "embedded-apps"
   - "ayunis-core-backend"
   - "ayunis-core-frontend"
