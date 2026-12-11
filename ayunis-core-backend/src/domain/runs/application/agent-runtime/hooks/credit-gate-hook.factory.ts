@@ -2,21 +2,18 @@ import { AgentRuntimeError, type Hook } from '@ayunis/agent-runtime';
 import { Injectable } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import type { RuntimeLanguageModelResolver } from 'src/domain/runs/application/agent-runtime/runtime-model.registry';
-import {
-  InferenceAdmissionGuard,
-  type InferencePrincipal,
-} from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 
 interface CreditGateHookParams {
-  principal: InferencePrincipal;
+  billing: Billing;
   resolveModel: RuntimeLanguageModelResolver;
 }
 
 @Injectable()
 export class CreditGateHookFactory {
-  constructor(
-    private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
-  ) {}
+  constructor(private readonly paidCalls: PaidCallBilling) {}
 
   create(params: CreditGateHookParams): Hook {
     return {
@@ -24,9 +21,9 @@ export class CreditGateHookFactory {
       inheritToChildRuns: true,
       beforeModelCall: async (ctx) => {
         try {
-          await this.inferenceAdmissionGuard.ensureModelCallAllowed(
-            params.principal,
-            params.resolveModel(ctx.model),
+          await this.paidCalls.admit(
+            params.billing,
+            TokenPricing.of(params.resolveModel(ctx.model)),
           );
         } catch (error) {
           if (!(error instanceof ApplicationError)) throw error;

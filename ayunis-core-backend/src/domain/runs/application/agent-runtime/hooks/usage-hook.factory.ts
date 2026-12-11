@@ -4,11 +4,12 @@ import type { UUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { RuntimeLanguageModelResolver } from 'src/domain/runs/application/agent-runtime/runtime-model.registry';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
-import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
-import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
-import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
+import {
+  TokenPricing,
+  type TokenQuantities,
+} from 'src/iam/quotas/application/models/call-pricing';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 
 type ModelCallOutcome = AfterModelCallContext['outcome'];
 
@@ -16,12 +17,10 @@ type ModelCallOutcome = AfterModelCallContext['outcome'];
 export class UsageHookFactory {
   private readonly logger = new Logger(UsageHookFactory.name);
 
-  constructor(
-    private readonly collectUsageAsyncService: CollectUsageAsyncService,
-  ) {}
+  constructor(private readonly paidCalls: PaidCallBilling) {}
 
   create(params: {
-    principal: { userId: UUID; orgId: UUID };
+    billing: Billing;
     resolveModel: RuntimeLanguageModelResolver;
     mode: ModelMode | null;
   }): Hook {
@@ -31,43 +30,28 @@ export class UsageHookFactory {
       afterModelCallFailureMode: 'critical',
       afterModelCall: async (ctx) => {
         const model = params.resolveModel(ctx.model);
-        const usage = ctx.outcome.usage;
-        if (!hasReportedUsage(usage)) {
-          this.handleMissingUsage(ctx, model);
-          return;
-        }
-
-        await this.collectUsageAsyncService.collectCritical(
-          new CollectUsageCommand({
-            organizationId: params.principal.orgId,
-            attribution: Attribution.user(params.principal.userId),
-            category: UsageCategory.CHAT,
-            consumption: tokenConsumptionOf(
-              model,
-              (usage.inputTokens ?? 0) +
-                (usage.cacheReadInputTokens ?? 0) +
-                (usage.cacheWriteInputTokens ?? 0),
-              usage.outputTokens ?? 0,
-            ),
-            requestId: ctx.modelCallId as UUID,
-            mode: params.mode,
-          }),
-          'agent_runtime',
-        );
+        const pricing = TokenPricing.of(model);
+        const tokens = reportedTokensOf(ctx.outcome.usage);
+        if (!tokens && this.isMissingUsageExcused(ctx, model, pricing)) return;
+        await this.paidCalls.record(params.billing, pricing, tokens, {
+          missingUsage: () =>
+            new Error('Paid model call completed without reporting usage'),
+          requestId: ctx.modelCallId as UUID,
+          mode: params.mode,
+          executionPath: 'agent_runtime',
+        });
       },
     };
   }
 
-  private handleMissingUsage(
+  private isMissingUsageExcused(
     ctx: AfterModelCallContext,
     model: LanguageModel,
-  ): void {
-    if (!model.consumesCredits || !requiresReportedUsage(ctx.outcome)) {
-      return;
-    }
-    if (!endedByConsumer(ctx.outcome)) {
-      throw new Error('Paid model call completed without reporting usage');
-    }
+    pricing: TokenPricing,
+  ): boolean {
+    if (!requiresReportedUsage(ctx.outcome)) return true;
+    if (!endedByConsumer(ctx.outcome)) return false;
+    if (!pricing.isPaid) return true;
     // The run is already over for the user, so failing the hook would only
     // turn a closed tab into an incident without recovering the usage.
     this.logger.warn(
@@ -84,16 +68,27 @@ export class UsageHookFactory {
       },
       'Usage unknown for a model call the consumer ended',
     );
+    return true;
   }
 }
 
-function hasReportedUsage(usage: ModelCallOutcome['usage']): boolean {
-  return [
+function reportedTokensOf(
+  usage: ModelCallOutcome['usage'],
+): TokenQuantities | null {
+  const reported = [
     usage.inputTokens,
     usage.outputTokens,
     usage.cacheReadInputTokens,
     usage.cacheWriteInputTokens,
   ].some((value) => value !== undefined);
+  if (!reported) return null;
+  return {
+    inputTokens:
+      (usage.inputTokens ?? 0) +
+      (usage.cacheReadInputTokens ?? 0) +
+      (usage.cacheWriteInputTokens ?? 0),
+    outputTokens: usage.outputTokens ?? 0,
+  };
 }
 
 function endedByConsumer(outcome: ModelCallOutcome): boolean {

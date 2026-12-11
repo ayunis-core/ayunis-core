@@ -16,6 +16,8 @@ import { RuntimeHistoryMaterializer } from 'src/domain/runs/application/agent-ru
 import { compactedHistory } from 'src/domain/runs/application/agent-runtime/compacted-history';
 import { RuntimeModelRegistry } from 'src/domain/runs/application/agent-runtime/runtime-model.registry';
 import { RUN_RETRY_CONFIG } from 'src/domain/runs/application/agent-runtime/run-retry.config';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { PreparedRun } from './run-assembly.types';
 
 export interface AssembledRun {
@@ -94,17 +96,22 @@ export class RunAssemblyService {
     onMessagePersisted: (messageId: UUID) => void,
     signal?: AbortSignal,
   ): Hook[] {
+    const billing = {
+      organizationId: prepared.orgId,
+      attribution: Attribution.user(prepared.userId),
+      category: UsageCategory.CHAT,
+    };
     // Core hooks cannot be removed by a profile. Usage must persist before retry
     // evaluation; profile hooks (e.g. the skill refresh) run before compaction
     // and budgeting, then observe the final request after every
     // request-mutating hook.
     return [
       this.creditGateHookFactory.create({
-        principal: { userId: prepared.userId, orgId: prepared.orgId },
+        billing,
         resolveModel: models.resolve,
       }),
       this.usageHookFactory.create({
-        principal: { userId: prepared.userId, orgId: prepared.orgId },
+        billing,
         resolveModel: models.resolve,
         mode: prepared.thread.mode,
       }),

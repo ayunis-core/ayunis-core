@@ -6,6 +6,8 @@ import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-con
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import type { InferencePrincipal } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { ProcessingEmbeddingBilling } from './processing-embedding-billing.service';
 
 const ORG_ID = '00000000-0000-0000-0000-0000000000a1' as UUID;
@@ -29,35 +31,32 @@ const UNPRICED_EMBED = {
 const FREE_EMBED = { ...MISTRAL_EMBED, inputTokenCost: 0 };
 
 describe('ProcessingEmbeddingBilling', () => {
-  let admittedPrices: Array<number | null>;
+  let admitted: InferencePrincipal[];
   let budgetExhausted: boolean;
   let recorded: CollectUsageCommand[];
   let failRecording: boolean;
 
   function billing(): ProcessingEmbeddingBilling {
     return new ProcessingEmbeddingBilling(
-      {
-        ensurePricedCallAllowed: async (
-          _orgId: UUID,
-          _attribution: Attribution,
-          callPrice: number | null,
-        ) => {
-          admittedPrices.push(callPrice);
-          if (budgetExhausted && callPrice !== null && callPrice > 0)
-            throw new CreditBudgetExceededError();
-        },
-      } as never,
-      {
-        collectCritical: async (command: CollectUsageCommand) => {
-          if (failRecording) throw new Error('usage table unavailable');
-          recorded.push(command);
-        },
-      } as never,
+      new PaidCallBilling(
+        {
+          ensureCreditsAvailable: async (principal: InferencePrincipal) => {
+            admitted.push(principal);
+            if (budgetExhausted) throw new CreditBudgetExceededError();
+          },
+        } as never,
+        {
+          collectCritical: async (command: CollectUsageCommand) => {
+            if (failRecording) throw new Error('usage table unavailable');
+            recorded.push(command);
+          },
+        } as never,
+      ),
     );
   }
 
   beforeEach(() => {
-    admittedPrices = [];
+    admitted = [];
     budgetExhausted = false;
     recorded = [];
     failRecording = false;
@@ -87,7 +86,10 @@ describe('ProcessingEmbeddingBilling', () => {
       providerModel: { provider: 'mistral', modelName: 'mistral-embed' },
     });
     expect(consumption.cost()).toBeCloseTo(0.00025);
-    expect(admittedPrices).toEqual([0.1, 0.1]);
+    expect(admitted).toEqual([
+      { orgId: ORG_ID, userId: UPLOADER_ID },
+      { orgId: ORG_ID, userId: UPLOADER_ID },
+    ]);
   });
 
   it('records an entry without a charge while the catalog model has no token cost', async () => {

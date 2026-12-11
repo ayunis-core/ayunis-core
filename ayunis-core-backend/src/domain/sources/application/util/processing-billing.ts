@@ -1,5 +1,5 @@
 import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
 import type { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 
@@ -7,7 +7,7 @@ import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-categ
 export function processingBillingOf(
   { orgId, keepTranscriptSegments }: DocumentToProcess,
   attribution: Attribution | null,
-): UsageBilling | undefined {
+): Billing | undefined {
   if (!attribution) return undefined;
   return {
     organizationId: orgId,

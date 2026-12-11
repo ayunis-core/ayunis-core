@@ -16,6 +16,7 @@ import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { UsageHookFactory } from './usage-hook.factory';
 
 async function collectEvents(
@@ -48,11 +49,19 @@ const messages = [
 const catalogModel = {
   name: 'mistral-large-4',
   provider: CatalogProvider.MISTRAL,
+  inputTokenCost: 2,
+  outputTokenCost: 6,
   consumesCredits: true,
 } as LanguageModel;
 const principal = {
   userId: '77777777-7777-4777-8777-777777777777' as UUID,
   orgId: '88888888-8888-4888-8888-888888888888' as UUID,
+};
+
+const billing = {
+  organizationId: principal.orgId,
+  attribution: Attribution.user(principal.userId),
+  category: UsageCategory.CHAT,
 };
 
 function recordedChatUsage(
@@ -89,12 +98,19 @@ function rateLimitedOnOpenStream(): ModelProviderError {
   });
 }
 
+function usageHookFactory(collectCritical: jest.Mock): UsageHookFactory {
+  return new UsageHookFactory(
+    new PaidCallBilling(
+      {} as never,
+      { collectCritical } as unknown as CollectUsageAsyncService,
+    ),
+  );
+}
+
 describe('UsageHookFactory', () => {
   it('records every call outcome with the actual call model and model-call ID', async () => {
     const collectCritical = jest.fn().mockResolvedValue(undefined);
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const provider = providerWithCalls([
       [
         {
@@ -134,7 +150,7 @@ describe('UsageHookFactory', () => {
               outcomes.push(ctx.outcome.type);
             },
           },
-          factory.create({ principal, mode: null, resolveModel }),
+          factory.create({ billing, mode: null, resolveModel }),
         ],
         retry: { maxRetries: 1 },
       }),
@@ -163,9 +179,7 @@ describe('UsageHookFactory', () => {
 
   it('records a reported zero-token dimension', async () => {
     const collectCritical = jest.fn().mockResolvedValue(undefined);
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const provider = new MockProvider([
       textTurn('No additional context was needed.', { inputTokens: 0 }),
     ]);
@@ -177,7 +191,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -193,9 +207,7 @@ describe('UsageHookFactory', () => {
 
   it('fails closed after a paid call emits output without usage', async () => {
     const collectCritical = jest.fn();
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const provider = new MockProvider([textTurn('The office opens at 8.', {})]);
 
     const completedEvents = await collectEvents(
@@ -205,7 +217,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -233,9 +245,7 @@ describe('UsageHookFactory', () => {
 
   it('blocks retries after a completed paid call reports no usage', async () => {
     const collectCritical = jest.fn();
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const stream = jest.fn(async function* () {
       yield { finishReason: 'stop' as const };
     });
@@ -251,7 +261,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -272,9 +282,7 @@ describe('UsageHookFactory', () => {
     const logger = createLoggerMock();
     const controller = new AbortController();
     const collectCritical = jest.fn();
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const stream = jest.fn(async function* () {
       yield {};
       controller.abort();
@@ -292,7 +300,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -329,9 +337,7 @@ describe('UsageHookFactory', () => {
   it('warns instead of failing when the consumer leaves a paid stream before its usage chunk', async () => {
     const logger = createLoggerMock();
     const collectCritical = jest.fn();
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const outcomes: string[] = [];
     const stream = jest.fn(async function* () {
       yield { textDelta: 'The office opens' };
@@ -355,7 +361,7 @@ describe('UsageHookFactory', () => {
             },
           },
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -387,9 +393,7 @@ describe('UsageHookFactory', () => {
 
   it('still records usage reported before the consumer left the stream', async () => {
     const collectCritical = jest.fn().mockResolvedValue(undefined);
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const provider: ModelProvider = {
       name: 'runtime-resolved-provider',
       async *stream() {
@@ -405,7 +409,7 @@ describe('UsageHookFactory', () => {
       messages,
       hooks: [
         factory.create({
-          principal,
+          billing,
           mode: null,
           resolveModel: () => catalogModel,
         }),
@@ -422,9 +426,7 @@ describe('UsageHookFactory', () => {
 
   it('blocks retries after hidden paid output arrives without usage', async () => {
     const collectCritical = jest.fn();
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const stream = jest.fn(async function* () {
       yield {
         toolCallDeltas: [
@@ -450,7 +452,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -469,9 +471,7 @@ describe('UsageHookFactory', () => {
 
   it('retries a paid call the provider rate-limited on an open stream without billing it', async () => {
     const collectCritical = jest.fn().mockResolvedValue(undefined);
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const stream = jest
       .fn()
       .mockImplementationOnce(async function* () {
@@ -497,7 +497,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -520,9 +520,7 @@ describe('UsageHookFactory', () => {
 
   it('surfaces an exhausted rate limit as a provider failure, not an accounting failure', async () => {
     const collectCritical = jest.fn();
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const provider: ModelProvider = {
       name: 'runtime-resolved-provider',
       async *stream() {
@@ -538,7 +536,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -558,9 +556,7 @@ describe('UsageHookFactory', () => {
 
   it('fails closed when a paid stream breaks for a non-admission reason without usage', async () => {
     const collectCritical = jest.fn();
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const stream = jest.fn(async function* () {
       yield* [];
       throw new ModelProviderError({
@@ -581,7 +577,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),
@@ -603,9 +599,7 @@ describe('UsageHookFactory', () => {
 
   it('allows free-model output without usage', async () => {
     const collectCritical = jest.fn();
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const provider = new MockProvider([textTurn('The office opens at 8.', {})]);
 
     const completedEvents = await collectEvents(
@@ -615,7 +609,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => freeCatalogModel,
           }),
@@ -633,9 +627,7 @@ describe('UsageHookFactory', () => {
   it('blocks retry when critical usage persistence fails', async () => {
     const persistenceError = new Error('Usage database unavailable');
     const collectCritical = jest.fn().mockRejectedValue(persistenceError);
-    const factory = new UsageHookFactory({
-      collectCritical,
-    } as unknown as CollectUsageAsyncService);
+    const factory = usageHookFactory(collectCritical);
     const stream = jest.fn(async function* () {
       yield {
         usage: { inputTokens: 12 },
@@ -654,7 +646,7 @@ describe('UsageHookFactory', () => {
         messages,
         hooks: [
           factory.create({
-            principal,
+            billing,
             mode: null,
             resolveModel: () => catalogModel,
           }),

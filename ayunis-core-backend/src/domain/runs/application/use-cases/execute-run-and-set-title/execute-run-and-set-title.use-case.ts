@@ -31,7 +31,11 @@ import { SURFACE_REGISTRY } from 'src/config/surface-registry';
 import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
 import { RunAnonymizationUnavailableError } from 'src/domain/runs/application/runs.errors';
 import type { RunExecutionOutcome } from 'src/domain/runs/application/run-execution-outcome';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
+import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import {
   startThreadTitle,
@@ -48,7 +52,7 @@ export class ExecuteRunAndSetTitleUseCase {
     private readonly generateAndSetThreadTitleUseCase: GenerateAndSetThreadTitleUseCase,
     private readonly anonymizeTextForOrgUseCase: AnonymizeTextForOrgUseCase,
     private readonly contextService: ContextService,
-    private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
+    private readonly paidCalls: PaidCallBilling,
   ) {}
 
   async *execute(
@@ -180,12 +184,7 @@ export class ExecuteRunAndSetTitleUseCase {
           threadId: command.threadId,
         });
       }
-      // The run's own credit gate only runs before its first model call,
-      // which may come after the title started.
-      await this.inferenceAdmissionGuard.ensureModelCallAllowed(
-        getRequiredUserContext(this.contextService),
-        model.model,
-      );
+      await this.admitTitleCall(model.model);
 
       const title = await this.generateAndSetThreadTitleUseCase.execute(
         new GenerateAndSetThreadTitleCommand({
@@ -207,6 +206,20 @@ export class ExecuteRunAndSetTitleUseCase {
       );
       return null;
     }
+  }
+
+  // The run's own credit gate only runs before its first model call, which
+  // may come after the title started.
+  private async admitTitleCall(model: LanguageModel): Promise<void> {
+    const { userId, orgId } = getRequiredUserContext(this.contextService);
+    await this.paidCalls.admit(
+      {
+        organizationId: orgId,
+        attribution: Attribution.user(userId),
+        category: UsageCategory.CHAT,
+      },
+      TokenPricing.of(model),
+    );
   }
 
   private titleUpdatedEvent(threadId: UUID, title: string): RunThreadEvent {

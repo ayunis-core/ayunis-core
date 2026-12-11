@@ -43,6 +43,7 @@ import type { CollectUsageAsyncService } from 'src/domain/usage/application/serv
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { ContextCompactionHookFactory } from './context-compaction-hook.factory';
 
 const userId = randomUUID();
@@ -64,6 +65,8 @@ const BUDGET_TOKENS = 9_665;
 const model = {
   contextWindowSize: 10_000,
   consumesCredits: true,
+  inputTokenCost: 3,
+  outputTokenCost: 15,
 } as LanguageModel;
 
 const SUMMARY = 'Die Bürgerin fragt nach den Öffnungszeiten des Bürgerbüros.';
@@ -105,7 +108,7 @@ interface Harness {
 async function runThread(harness: Harness) {
   const provider = harness.provider ?? new MockProvider(harness.providerTurns);
   Object.assign(provider, { tokenEstimator: estimator });
-  const ensureModelCallAllowed =
+  const ensureCreditsAvailable =
     harness.admission ?? jest.fn().mockResolvedValue(undefined);
   const collectCritical = jest.fn().mockResolvedValue(undefined);
   const stub = { create: () => ({ name: 'stub' }) } as never;
@@ -127,8 +130,10 @@ async function runThread(harness: Harness) {
     stub,
     new ContextCompactionHookFactory(
       new ConversationSummarizer(
-        { ensureModelCallAllowed } as unknown as InferenceAdmissionGuard,
-        { collectCritical } as unknown as CollectUsageAsyncService,
+        new PaidCallBilling(
+          { ensureCreditsAvailable } as unknown as InferenceAdmissionGuard,
+          { collectCritical } as unknown as CollectUsageAsyncService,
+        ),
       ),
     ),
     new ContextBudgetHookFactory(),
@@ -161,7 +166,7 @@ async function runThread(harness: Harness) {
       event.type === 'custom' ? [event] : [],
     ),
     collectCritical,
-    ensureModelCallAllowed,
+    ensureCreditsAvailable,
   };
 }
 

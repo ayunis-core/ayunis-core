@@ -1,6 +1,6 @@
 import type { ProcessingContext } from 'src/common/types/processing-context';
 import type { LocalFile } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
-import type { UsageBilling } from 'src/domain/usage/application/models/usage-billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
 
 export class RetrieveFileContentCommand {
   public readonly fileData: Buffer;
@@ -17,7 +17,7 @@ export class RetrieveFileContentCommand {
   /** Requested and paid for by the platform rather than an org, so no org context is required. */
   public readonly onBehalfOfPlatform: boolean;
   /** Whom the paid provider calls of a processed upload are billed to; unbilled without it. */
-  public readonly billing?: UsageBilling;
+  public readonly billing?: Billing;
 
   constructor(params: {
     fileData: Buffer;
@@ -30,7 +30,7 @@ export class RetrieveFileContentCommand {
     cacheIdentity?: string;
     pdfTextLayerFirst?: boolean;
     onBehalfOfPlatform?: boolean;
-    billing?: UsageBilling;
+    billing?: Billing;
   }) {
     this.fileData = params.fileData;
     this.localFile = params.localFile;
