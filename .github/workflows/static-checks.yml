@@ -19,6 +19,7 @@ on:
       - 'ayunis-core-backend/.architecture-known-violations.json'
       - 'ayunis-core-frontend/.dependency-cruiser.cjs'
       - 'packages/chat/**'
+      - 'packages/run-client/**'
       - 'apps/excel/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -69,6 +70,7 @@ jobs:
               - ayunis-core-frontend/src/**/*.tsx
               - ayunis-core-frontend/.dependency-cruiser.cjs
               - packages/chat/**
+              - packages/run-client/**
               - apps/excel/**
             duplication_backend:
               - ayunis-core-backend/src/**/*.ts
