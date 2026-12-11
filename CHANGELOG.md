@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.97.0](https://github.com/ayunis-core/ayunis-core/compare/v2.96.0...v2.97.0) (2026-12-11)
+
+
+### Features
+
+* **routines:** let Ayunis Core improve a routine's task (AYC-2091) ([#2550](https://github.com/ayunis-core/ayunis-core/issues/2550)) ([8cf52b6](https://github.com/ayunis-core/ayunis-core/commit/8cf52b686cedf45c614a33a5d44042ef21541171))
+* **usage:** anonymise usage of deleted organizations instead of deleting it (AYC-2494) ([#2843](https://github.com/ayunis-core/ayunis-core/issues/2843)) ([e13580e](https://github.com/ayunis-core/ayunis-core/commit/e13580e5039302ee96280036378fae101fa3f5cf))
+
+
+### Bug Fixes
+
+* **usage:** run the anonymise usage migration without the statement timeout (AYC-2497) ([#2849](https://github.com/ayunis-core/ayunis-core/issues/2849)) ([842417c](https://github.com/ayunis-core/ayunis-core/commit/842417c30a58d8c2ff1baefb9dc1198607e1046e))
+* **usage:** run the usage migrations without the statement timeout (AYC-2497) ([#2847](https://github.com/ayunis-core/ayunis-core/issues/2847)) ([5ec9702](https://github.com/ayunis-core/ayunis-core/commit/5ec97025f95673a844a5e8a4211aec161ec3a0e7))
+
 ## [2.96.0](https://github.com/ayunis-core/ayunis-core/compare/v2.95.1...v2.96.0) (2026-12-11)
 
 
