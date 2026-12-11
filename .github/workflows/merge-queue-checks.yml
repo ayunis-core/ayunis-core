@@ -1,0 +1,20 @@
+name: Merge Queue Checks
+
+# A pull request must report the merge queue's required check before it can
+# be queued. The check runs for real in the queue (e2e-tests.yml); here it is a
+# job skipped by its condition, which GitHub reports immediately, without
+# waiting for a runner, and counts as passing.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  browser-e2e:
+    name: Browser e2e
+    if: github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Runs in the merge queue (e2e-tests.yml)."
