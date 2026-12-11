@@ -1,4 +1,4 @@
-import type { ChatProductUpdates } from '@ayunis/chat/surface';
+import type { ChatProductUpdates } from '@/shared/config/chat-config';
 import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import { useUnreadNotificationCount } from '@/features/notifications';
 import { useUnreadReleaseNoteCount } from '@/features/release-notes';

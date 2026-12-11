@@ -8,7 +8,7 @@ import {
   getWorkspacesControllerFindOneQueryKey,
 } from '@/shared/api/endpoints';
 import type { NotificationResponseDto } from '@/shared/api/schemas';
-import type { ChatStarted, ChatStartOrigin } from '@ayunis/chat/surface';
+import type { ChatStarted, ChatStartOrigin } from '@/shared/config/chat-config';
 import {
   threadInteractionContext,
   trackOpenPanelEvent,

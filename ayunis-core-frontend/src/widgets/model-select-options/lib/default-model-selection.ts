@@ -3,7 +3,7 @@ import {
   modelModeDefaultsControllerGetDefaultSelection,
   type DefaultModelSelectionResponseDto,
 } from '@/shared/api';
-import { getModeValue } from '@ayunis/chat/model-presentation';
+import { getModeValue } from '@/features/chat-model-presentation';
 
 export function defaultModelSelectionQueryOptions() {
   return {

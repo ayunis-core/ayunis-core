@@ -136,14 +136,6 @@ module.exports = {
     // GENERAL RULES
     // ═══════════════════════════════════════════════════════════════════════════
     {
-      name: 'chat-package-no-host-apps',
-      comment:
-        'Host configuration flows into the chat package through its public API.',
-      severity: 'error',
-      from: { path: '^\\.\\./packages/chat/src/' },
-      to: { path: '^(src/|\\.\\./apps/)' },
-    },
-    {
       name: 'no-circular-dependencies',
       comment: 'Circular dependencies indicate poor module design',
       severity: 'error',
@@ -170,7 +162,7 @@ module.exports = {
       ],
     },
     includeOnly: {
-      path: '^(src/|\\.\\./packages/chat/src/|\\.\\./apps/)',
+      path: '^src/',
     },
     tsPreCompilationDeps: true,
     tsConfig: {

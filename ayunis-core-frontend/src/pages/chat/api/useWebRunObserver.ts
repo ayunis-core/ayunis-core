@@ -18,11 +18,11 @@ import {
 } from '@/shared/api/endpoints';
 import { activeThreadRunsQueryKey } from '@/features/thread-run';
 import { redirectToLogin } from '@/shared/lib/redirect-to-login';
+import type { ChatRunParams } from '@/shared/lib/use-chat-run-lifecycle';
 import type {
-  ChatRunParams,
   RunExecutionRequest,
   RunRequestObserver,
-} from '@ayunis/chat/runs';
+} from '@ayunis/run-client';
 import { createRunFunnelTracker } from '@/pages/chat/lib/run-funnel-tracking';
 
 function runResultScope(threadId: string) {

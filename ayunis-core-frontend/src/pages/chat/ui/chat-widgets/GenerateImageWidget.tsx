@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Download, Image as ImageIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { ToolCallFailure } from '@ayunis/chat/tool-cards';
+import type { ToolCallFailure } from '@/shared/lib/tool-cards';
 import {
   Dialog,
   DialogContent,

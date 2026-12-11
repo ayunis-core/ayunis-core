@@ -4,7 +4,7 @@ export type {
   StartedRunRequest,
   StartedThreadRun,
   ThreadRunStart,
-} from '@ayunis/chat/runs';
+} from '@ayunis/run-client';
 
 export const { startThreadRun, takeStartedThreadRun, cancelStartedThreadRun } =
   threadRunLifecycle;

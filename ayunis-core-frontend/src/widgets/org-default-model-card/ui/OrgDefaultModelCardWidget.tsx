@@ -29,7 +29,7 @@ import {
   getModeValue,
   type ModelMode,
   ProviderFlag,
-} from '@ayunis/chat/model-presentation';
+} from '@/features/chat-model-presentation';
 
 interface OrgDefaultModelCardWidgetProps {
   models: ModelWithConfigResponseDto[];

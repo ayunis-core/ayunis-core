@@ -32,7 +32,7 @@ import { PERSONAL_OWNER_KEY } from './OwnerChoice';
 import {
   ACCEPTED_AUDIO_PICKER_TYPES,
   isAudioFileName,
-} from '@ayunis/chat/upload-policy';
+} from '@/shared/lib/source-upload/document-upload-policy';
 
 export interface CreateRecordingFormData {
   name: string;

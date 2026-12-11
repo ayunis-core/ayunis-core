@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import Markdown from './Markdown';
-import { PiiMaskProvider } from '@ayunis/chat/markdown';
-import type { PiiMaskEntry } from '@ayunis/chat/markdown';
+import { PiiMaskProvider } from '@/shared/ui/markdown';
+import type { PiiMaskEntry } from '@/shared/ui/markdown';
 
 const masks: PiiMaskEntry[] = [
   {

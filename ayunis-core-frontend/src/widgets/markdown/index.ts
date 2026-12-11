@@ -12,7 +12,7 @@ export {
   SpeakerProvider,
   SPEECH_TEXT_ATTRIBUTE,
   SUGGESTED_SPEAKER_MARKER_ATTRIBUTE,
-} from '@ayunis/chat/markdown';
+} from '@/shared/ui/markdown';
 export type {
   PiiMaskEntry,
   PiiUnmaskRequestHandler,
@@ -20,4 +20,4 @@ export type {
   SourceCitationClickHandler,
   SpeakerEditRequestHandler,
   SpeakerEntry,
-} from '@ayunis/chat/markdown';
+} from '@/shared/ui/markdown';

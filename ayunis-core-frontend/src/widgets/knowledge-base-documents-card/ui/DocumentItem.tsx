@@ -22,7 +22,7 @@ import {
   type SourceProcessingErrorCode,
 } from '@/shared/api/schemas';
 import { formatDate } from '@/shared/lib/format-date';
-import { getSourceProcessingErrorReason } from '@ayunis/chat/source-errors';
+import { getSourceProcessingErrorReason } from '@/shared/lib/source-upload/source-processing-error';
 
 /** Processing sources older than this are shown with a slow-processing warning. */
 const SLOW_PROCESSING_THRESHOLD_MS = 3 * 60 * 1000; // 3 minutes

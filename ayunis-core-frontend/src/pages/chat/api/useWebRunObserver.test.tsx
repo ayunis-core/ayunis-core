@@ -21,7 +21,7 @@ import { showError, showInfo } from '@/shared/lib/toast';
 import type {
   RunExecutionRequest,
   RunRequestObserver,
-} from '@ayunis/chat/runs';
+} from '@ayunis/run-client';
 import { useWebRunObserver } from './useWebRunObserver';
 
 type RunEvent = Parameters<NonNullable<RunRequestObserver['onEvent']>>[0];

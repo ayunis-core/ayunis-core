@@ -10,7 +10,7 @@ import {
 } from '@ayunis/ui/components/item';
 import { Badge } from '@ayunis/ui/components/badge';
 import { cn } from '@ayunis/ui/lib/cn';
-import { NotificationTypeIcon } from '@ayunis/chat/notifications';
+import { NotificationTypeIcon } from '@/features/chat-notifications';
 import { NotificationMarkReadButton } from './NotificationMarkReadButton';
 import { NotificationType } from '@/shared/api/schemas';
 import type { Notification } from '@/features/notifications/model/openapi';

@@ -2,7 +2,7 @@ import type {
   ChatOnboarding,
   ChatViewConfig,
   ChatWorkspaces,
-} from '@ayunis/chat/surface';
+} from '@/shared/config/chat-config';
 import { threadRunEndpoints } from '@/features/chat-surface';
 import { useWebChatStarted } from '@/features/chat-initiation';
 import { useWorkspaces } from '@/features/workspaces';

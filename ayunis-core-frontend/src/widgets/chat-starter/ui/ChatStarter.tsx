@@ -1,4 +1,5 @@
-import { NewChatComposer, type ChatStartOrigin } from '@ayunis/chat/surface';
+import { NewChatComposer } from '@/widgets/chat-starter/ui/new-chat-composer';
+import type { ChatStartOrigin } from '@/shared/config/chat-config';
 import {
   WEB_CHAT_TOUR_TARGETS,
   useChatResourceSelection,

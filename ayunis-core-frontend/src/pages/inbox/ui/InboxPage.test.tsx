@@ -33,7 +33,7 @@ vi.mock('@/widgets/content-area-header/ui/ContentAreaHeader', () => ({
     </header>
   ),
 }));
-vi.mock('@ayunis/chat/notifications', () => ({
+vi.mock('@/features/chat-notifications', () => ({
   NotificationTypeIcon: () => null,
 }));
 vi.mock('@/features/notifications', () => ({

@@ -1,4 +1,4 @@
-import { useToolCallResult } from '@ayunis/chat/tool-cards';
+import { useToolCallResult } from '@/shared/lib/tool-cards';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 
 export type CardOutcome = 'created' | 'updated' | 'installed';

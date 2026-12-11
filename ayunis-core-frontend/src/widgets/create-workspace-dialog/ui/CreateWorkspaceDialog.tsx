@@ -4,7 +4,7 @@ import type { WorkspaceResponseDto } from '@/shared/api/schemas';
 import {
   DEFAULT_WORKSPACE_ICON,
   defaultWorkspaceColor,
-} from '@ayunis/chat/workspaces';
+} from '@/features/chat-workspaces';
 import { useResetFormOnOpen } from '@/shared/lib/use-reset-form-on-open';
 import {
   WorkspaceFormDialog,
