@@ -426,10 +426,12 @@ jobs:
 
       # The backend and worker run on the runner, not in the image: they split
       # PDFs with qpdf and prepare recordings with FFmpeg.
-      - name: Install qpdf and FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qpdf ffmpeg
+      - name: Install qpdf, FFmpeg and Playwright system dependencies
+        uses: ./.github/actions/install-apt-packages
+        with:
+          packages: qpdf ffmpeg
+          playwright-deps: 'true'
+          cache-key: e2e
 
       - name: Start Marketplace stand-in
         run: |
@@ -543,7 +545,7 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install Playwright Chromium
-        run: pnpm --filter ayunis-core-e2e exec playwright install --with-deps chromium
+        run: pnpm --filter ayunis-core-e2e exec playwright install chromium
 
       - name: Lint e2e package
         run: pnpm --filter ayunis-core-e2e lint
