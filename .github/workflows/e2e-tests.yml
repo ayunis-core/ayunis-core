@@ -191,17 +191,23 @@ jobs:
 
       - uses: actions/checkout@v7.0.1
         if: github.event_name == 'merge_group'
+        with:
+          fetch-depth: 50
 
       # merge_group events cannot be filtered by paths, so the queue skips the
       # suite here when nothing that reaches the built app or the suite changed.
+      # Diff against the base branch, not merge_group.base_sha: that is the
+      # head of the entry ahead in the queue, and a passing group also merges
+      # every entry ahead of it, so the check must cover all of them.
       - name: Detect e2e-relevant changes in the merge group
         id: changes
         if: github.event_name == 'merge_group'
         env:
-          BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          BASE_REF: ${{ github.event.merge_group.base_ref }}
         run: |
           set -euo pipefail
-          git fetch -q --depth=1 origin "$BASE_SHA"
+          git fetch -q --depth=50 origin "$BASE_REF"
+          BASE_SHA="$(git merge-base FETCH_HEAD HEAD)"
           relevant='^(ayunis-core-backend/(src/|package\.json$|nest-cli\.json$)|ayunis-core-frontend/(src/|public/|index\.html$|package\.json$|tsconfig[^/]*\.json$|vite\.config\.)|apps/|ayunis-core-e2e/|packages/(agent-runtime|inference|provider-[^/]+|ui|api-client|chat|office-addin|spreadsheet-format)/|package\.json$|pnpm-workspace\.yaml$|pnpm-lock\.yaml$|\.github/workflows/e2e-tests\.yml$|\.github/actions/(setup-node-pnpm|start-minio)/action\.yml$)'
           changed="$(git diff --name-only --no-renames "$BASE_SHA" HEAD)"
           printf '%s\n' "$changed"
