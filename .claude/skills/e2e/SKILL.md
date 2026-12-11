@@ -127,7 +127,7 @@ for distinct principals and assert denied-before, grant, then allowed-after.
    - Admin mutation with API assertion: `tests/admin/instructions.spec.ts`
 2. Prefer generated endpoint calls behind `src/clients/api/`; do not hardcode backend routes in specs. Compose test data in `src/factories/`, reusable UI journeys in `src/flows/`, and assert behaviour through the UI.
 3. Unique data per test (`Date.now()` suffixes) — tests share the worker org.
-4. Run the focused spec, lint, and typecheck. Run the full suite when the change affects shared fixtures, flows, clients, or broad behavior; otherwise rely on CI for the full-suite gate.
+4. Run the focused spec, lint, and typecheck. Run the full suite when the change affects shared fixtures, flows, clients, or broad behavior; otherwise rely on the merge queue for the full-suite gate. Pull-request pushes do not run the suite; the merge queue runs it on every PR before it lands and ejects the PR if it fails. For full-suite evidence before queueing, dispatch it on the branch: `gh workflow run e2e-tests.yml --ref <branch>`, then `gh run watch`.
 
 ## Debugging a failure
 

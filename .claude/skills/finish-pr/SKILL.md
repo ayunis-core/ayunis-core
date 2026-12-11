@@ -89,7 +89,9 @@ After the watch completes, inspect the final state explicitly:
 gh pr checks <pr-number> --json name,bucket,state,link
 ```
 
-Treat `pending`, `fail`, and `cancel` buckets as unfinished. A skipped check is acceptable only when the workflow intentionally skipped it; mention that in the final report.
+Treat `pending`, `fail`, and `cancel` buckets as unfinished.
+
+Where the browser suite runs in the merge queue (ayunis-core), a pull request's `Browser e2e` check passes without running the suite unless PR media scenes exist. A green `Browser e2e` on the PR is not e2e evidence; dispatch the suite when the change needs it (see the `e2e` skill). A PR ejected from the merge queue for a failing check is a CI failure of that PR: fix it per §3. A skipped check is acceptable only when the workflow intentionally skipped it; mention that in the final report.
 
 Do not trust Cursor Bugbot's check conclusion by itself. A successful Bugbot check can still leave review comments.
 
