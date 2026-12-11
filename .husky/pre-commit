@@ -45,8 +45,8 @@ APP_DIRS=$(printf "%s\n" "$APP_STAGED" | sed -E 's#^(apps/[^/]+)/.*#\1#' | sort 
 
 # Complexity gate scope: ALL staged backend, workspace-package and app TS/TSX files. This
 # is intentionally broader than the lint scopes above (which target src/apps/
-# libs/test and src/examples) so it matches the CI "Complexity Check" workflow
-# (.github/workflows/complexity-check.yml) exactly — including root config files
+# libs/test and src/examples) so it matches the CI complexity step
+# (.github/workflows/static-checks.yml) exactly — including root config files
 # like orval.config.ts / tsup.config.ts that CI complexity-checks but the lint
 # jobs skip. The eslint.complexity.config.mjs `ignores` handle exclusions.
 COMPLEXITY_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^(ayunis-core-backend|packages|apps)/.*\.(ts|tsx)$' || true)
@@ -57,7 +57,7 @@ ALL_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '\.(ts|tsx)$' || true)
 # Markdown: staged .md files
 MD_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '\.md$' || true)
 
-# Lockfile: same `pnpm dedupe --check` gate as the CI "Lockfile Dedupe" workflow
+# Lockfile: same `pnpm dedupe --check` gate as the CI lockfile dedupe step
 LOCKFILE_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^pnpm-lock\.yaml$' || true)
 
 # Args depending on FIX mode (auto-fix enabled by default)
@@ -180,8 +180,8 @@ run_be_eslint() {
 }
 
 # Complexity gate (backend + workspace packages). Runs the SAME ESLint config
-# and invocation as the CI "Complexity Check" workflow
-# (.github/workflows/complexity-check.yml) so a commit that passes locally
+# and invocation as the CI complexity step
+# (.github/workflows/static-checks.yml) so a commit that passes locally
 # cannot fail CI on complexity alone. ESLint is invoked from the repo root via
 # the backend-installed binary with repo-relative paths, so the config's `**/`
 # globbed `ignores`/`files` resolve identically for backend and package files.

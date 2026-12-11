@@ -1,17 +1,8 @@
 name: Security Audit
 
+# Pull requests run the same audit in static-checks.yml; this weekly run
+# catches advisories published after a lockfile last changed.
 on:
-  pull_request:
-    paths:
-      - 'pnpm-lock.yaml'
-      # Root manifest: the `pnpm install --frozen-lockfile` step below also
-      # acts as a lockfile-integrity gate. Triggering on package.json catches
-      # root-manifest changes that don't touch pnpm-lock.yaml — e.g. a
-      # dependency bump that drops pnpm.overrides or fails to relock, which
-      # otherwise slips through because no other workflow watches this file.
-      - 'package.json'
-      - '.github/workflows/security-audit.yml'
-      - '.github/actions/setup-node-pnpm/action.yml'
   schedule:
     - cron: '0 9 * * 1'
 
@@ -20,7 +11,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 jobs:
   audit:

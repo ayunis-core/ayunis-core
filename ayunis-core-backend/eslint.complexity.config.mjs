@@ -1,5 +1,5 @@
 // @ts-check
-// Dedicated complexity gate used by the Complexity Check CI workflow.
+// Dedicated complexity gate used by the complexity step of the Static Checks CI workflow.
 //
 // This is intentionally separate from eslint.config.mjs:
 //   - eslint.config.mjs keeps `complexity` / `max-lines-per-function` at `warn`

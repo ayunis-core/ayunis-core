@@ -1,7 +1,7 @@
 name: Dependabot Lockfile Dedupe
 
 # Dependabot can't run `pnpm dedupe`, so its lockfile updates routinely fail
-# the Lockfile Dedupe check. This dedupes and pushes the result back to the
+# the lockfile dedupe step of Static Checks. This dedupes and pushes the result back to the
 # Dependabot branch.
 on:
   pull_request:
