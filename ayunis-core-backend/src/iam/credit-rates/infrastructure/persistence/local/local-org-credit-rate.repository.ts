@@ -1,0 +1,96 @@
+import { TransactionHost } from '@nestjs-cls/transactional';
+import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
+import { Injectable } from '@nestjs/common';
+import type { UUID } from 'crypto';
+import type { Repository } from 'typeorm';
+import {
+  CreditRateNotFoundError,
+  CreditRateOrgNotFoundError,
+} from 'src/iam/credit-rates/application/credit-rates.errors';
+import type { OrgCreditRate } from 'src/iam/credit-rates/application/models/org-credit-rate';
+import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { CreditRateMapper } from './mappers/credit-rate.mapper';
+import { OrgCreditRateRecord } from './schema/org-credit-rate.record';
+import {
+  isConstraintViolation,
+  PG_FOREIGN_KEY_VIOLATION,
+} from './pg-constraint-violation';
+
+@Injectable()
+export class LocalOrgCreditRateRepository extends OrgCreditRateRepository {
+  constructor(
+    private readonly mapper: CreditRateMapper,
+    private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
+  ) {
+    super();
+  }
+
+  private get repository(): Repository<OrgCreditRateRecord> {
+    return this.txHost.tx.getRepository(OrgCreditRateRecord);
+  }
+
+  async findByOrgId(orgId: UUID): Promise<OrgCreditRate | null> {
+    const link = await this.repository.findOne({
+      where: { orgId },
+      relations: { creditRate: true },
+    });
+    if (link) {
+      return { orgId, creditRate: this.mapper.toDomain(link.creditRate) };
+    }
+    return (await this.orgExists(orgId)) ? { orgId, creditRate: null } : null;
+  }
+
+  async findCreditsPerEuroByOrgId(orgId: UUID): Promise<number | null> {
+    const row = await this.repository
+      .createQueryBuilder('link')
+      .innerJoin('link.creditRate', 'creditRate')
+      .select('creditRate.creditsPerEuro', 'creditsPerEuro')
+      .where('link.orgId = :orgId', { orgId })
+      .getRawOne<{ creditsPerEuro: string }>();
+    return row ? Number(row.creditsPerEuro) : null;
+  }
+
+  async assign(orgId: UUID, creditRateId: UUID): Promise<void> {
+    try {
+      await this.repository.upsert({ orgId, creditRateId }, ['orgId']);
+    } catch (error) {
+      if (this.violatesForeignKeyOf(error, 'orgId')) {
+        throw new CreditRateOrgNotFoundError(orgId);
+      }
+      if (this.violatesForeignKeyOf(error, 'creditRateId')) {
+        throw new CreditRateNotFoundError(creditRateId);
+      }
+      throw error;
+    }
+  }
+
+  async unassign(orgId: UUID): Promise<boolean> {
+    const result = await this.repository.delete({ orgId });
+    return (result.affected ?? 0) > 0 || (await this.orgExists(orgId));
+  }
+
+  async countOrgsByCreditRateId(creditRateId: UUID): Promise<number> {
+    return await this.repository.count({ where: { creditRateId } });
+  }
+
+  private async orgExists(orgId: UUID): Promise<boolean> {
+    return await this.txHost.tx
+      .getRepository(OrgRecord)
+      .exists({ where: { id: orgId } });
+  }
+
+  private violatesForeignKeyOf(
+    error: unknown,
+    column: keyof OrgCreditRateRecord,
+  ): boolean {
+    const foreignKey = this.repository.metadata.foreignKeys.find((key) =>
+      key.columns.some(({ propertyName }) => propertyName === column),
+    );
+    return isConstraintViolation(
+      error,
+      PG_FOREIGN_KEY_VIOLATION,
+      foreignKey?.name,
+    );
+  }
+}

@@ -1,6 +1,6 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { CreditRateResponseDto } from '@ayunis/api-client';
+import type { CreditRateOverviewResponseDto } from '@ayunis/api-client';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Item,
@@ -11,7 +11,7 @@ import {
 } from '@ayunis/ui/components/item';
 
 interface CreditRateItemProps {
-  creditRate: CreditRateResponseDto;
+  creditRate: CreditRateOverviewResponseDto;
   onEdit: () => void;
   onDelete: () => void;
   isDeleting: boolean;
@@ -35,6 +35,10 @@ export function CreditRateItem({
               creditRate.creditsPerEuro,
             ),
           })}
+          {' · '}
+          <span data-testid="credit-rate-org-count">
+            {t('item.orgCount', { count: creditRate.orgCount })}
+          </span>
         </ItemDescription>
       </ItemContent>
       <ItemActions>

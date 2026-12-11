@@ -4,6 +4,8 @@ import { ApplicationError } from 'src/common/errors/base.error';
 export enum CreditRateErrorCode {
   CREDIT_RATE_NOT_FOUND = 'CREDIT_RATE_NOT_FOUND',
   DUPLICATE_CREDIT_RATE_NAME = 'DUPLICATE_CREDIT_RATE_NAME',
+  CREDIT_RATE_IN_USE = 'CREDIT_RATE_IN_USE',
+  ORG_NOT_FOUND = 'ORG_NOT_FOUND',
   UNEXPECTED_ERROR = 'UNEXPECTED_CREDIT_RATE_ERROR',
 }
 
@@ -36,6 +38,28 @@ export class DuplicateCreditRateNameError extends CreditRateError {
       CreditRateErrorCode.DUPLICATE_CREDIT_RATE_NAME,
       409,
       { name },
+    );
+  }
+}
+
+export class CreditRateInUseError extends CreditRateError {
+  constructor(creditRateId: string, orgCount: number) {
+    super(
+      `Credit rate with ID ${creditRateId} is assigned to ${orgCount} organization(s)`,
+      CreditRateErrorCode.CREDIT_RATE_IN_USE,
+      409,
+      { creditRateId, orgCount },
+    );
+  }
+}
+
+export class CreditRateOrgNotFoundError extends CreditRateError {
+  constructor(orgId: string) {
+    super(
+      `Organization with ID ${orgId} not found`,
+      CreditRateErrorCode.ORG_NOT_FOUND,
+      404,
+      { orgId },
     );
   }
 }

@@ -14,6 +14,7 @@ import SubscriptionCancellationSection from './SubscriptionCancellationSection';
 import ChangeSubscriptionDialog from './ChangeSubscriptionDialog';
 import NoSubscriptionSection from './NoSubscriptionSection';
 import SubscriptionHistorySection from './SubscriptionHistorySection';
+import CreditRateSection from './CreditRateSection';
 import type { SubscriptionHistoryItem } from '@/pages/super-admin-settings/org/model/types';
 
 interface SubscriptionsTabProps {
@@ -23,7 +24,20 @@ interface SubscriptionsTabProps {
   activeSubscriptionCount: number;
 }
 
-export default function SubscriptionsTab({
+// The credit rate is not part of the subscription: it stays editable when Fynn
+// manages the subscription.
+export default function SubscriptionsTab(
+  props: Readonly<SubscriptionsTabProps>,
+) {
+  return (
+    <div className="space-y-4">
+      <SubscriptionDetails {...props} />
+      <CreditRateSection orgId={props.orgId} />
+    </div>
+  );
+}
+
+function SubscriptionDetails({
   orgId,
   subscription,
   subscriptionHistory,

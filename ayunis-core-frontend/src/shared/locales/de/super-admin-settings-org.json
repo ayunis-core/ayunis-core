@@ -732,5 +732,16 @@
       "isDateString": "Bitte ein gültiges Enddatum eingeben."
     },
     "invalid": "Bitte den Wert prüfen."
+  },
+  "creditRate": {
+    "title": "Credit-Rate",
+    "description": "Wie viele Credits ein Euro Nutzung für diese Organisation kostet. Bei „Keine“ gilt der globale Wert aus der Plattform-Konfiguration. Eine Änderung gilt nur für neue Nutzung.",
+    "none": "Keine",
+    "option": "{{name}} ({{value}} Credits pro Euro)",
+    "success": "Credit-Rate aktualisiert",
+    "error": "Credit-Rate konnte nicht aktualisiert werden",
+    "orgNotFound": "Organisation nicht gefunden",
+    "creditRateNotFound": "Diese Credit-Rate existiert nicht mehr",
+    "loadError": "Credit-Rate konnte nicht geladen werden."
   }
 }

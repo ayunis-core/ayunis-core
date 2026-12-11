@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview';
 import type { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
 
 export interface CreditRateChanges {
@@ -6,8 +7,11 @@ export interface CreditRateChanges {
   creditsPerEuro?: number;
 }
 
+export type CreditRateDeletion = 'deleted' | 'not-found' | 'assigned';
+
 export abstract class CreditRateRepository {
-  abstract findAll(): Promise<CreditRate[]>;
+  /** Ordered by name, each with the number of orgs that have it. */
+  abstract findAll(): Promise<CreditRateOverview[]>;
 
   /** @throws DuplicateCreditRateNameError when the name is taken. */
   abstract create(creditRate: CreditRate): Promise<CreditRate>;
@@ -23,6 +27,6 @@ export abstract class CreditRateRepository {
     changes: CreditRateChanges,
   ): Promise<CreditRate | null>;
 
-  /** Returns `false` when no credit rate has the id. */
-  abstract delete(id: UUID): Promise<boolean>;
+  /** Deletes nothing and returns `'assigned'` while an org has the credit rate. */
+  abstract delete(id: UUID): Promise<CreditRateDeletion>;
 }

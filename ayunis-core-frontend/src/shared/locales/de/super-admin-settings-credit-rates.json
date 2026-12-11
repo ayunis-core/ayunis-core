@@ -9,7 +9,9 @@
   "item": {
     "creditsPerEuro": "{{value}} Credits pro Euro",
     "edit": "Bearbeiten",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "orgCount_one": "{{count}} Organisation",
+    "orgCount_other": "{{count}} Organisationen"
   },
   "form": {
     "createTitle": "Credit-Rate erstellen",
@@ -30,7 +32,9 @@
     "updateError": "Credit-Rate konnte nicht aktualisiert werden",
     "deleteSuccess": "Credit-Rate gelöscht",
     "deleteError": "Credit-Rate konnte nicht gelöscht werden",
-    "notFound": "Diese Credit-Rate existiert nicht mehr"
+    "notFound": "Diese Credit-Rate existiert nicht mehr",
+    "inUse_one": "{{count}} Organisation hat diese Credit-Rate noch. Ändern Sie zuerst ihre Credit-Rate.",
+    "inUse_other": "{{count}} Organisationen haben diese Credit-Rate noch. Ändern Sie zuerst deren Credit-Rate."
   },
   "validation": {
     "name": {

@@ -7,13 +7,21 @@ import { SystemRolesGuard } from 'src/iam/authorization/application/guards/syste
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
+import { GetOrgCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/get-org-credit-rate/get-org-credit-rate.use-case';
 import { ListCreditRatesUseCase } from 'src/iam/credit-rates/application/use-cases/list-credit-rates/list-credit-rates.use-case';
+import { SetOrgCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/set-org-credit-rate/set-org-credit-rate.use-case';
 import { CreditRateDtoMapper } from './mappers/credit-rate-dto.mapper';
 import { SuperAdminCreditRatesController } from './super-admin-credit-rates.controller';
+import { SuperAdminOrgCreditRateController } from './super-admin-org-credit-rate.controller';
 
 const ORG_ID = '22222222-2222-4222-8222-222222222222';
 const CREDIT_RATE_ID = '33333333-3333-4333-8333-333333333333';
 const creditRate = new CreditRate({ name: 'Standard', creditsPerEuro: 1000 });
+const controllers = [
+  SuperAdminCreditRatesController,
+  SuperAdminOrgCreditRateController,
+];
+const OTHER_ORG_ID = '66666666-6666-4666-8666-666666666666';
 const principals = {
   orgAdmin: {
     id: '11111111-1111-4111-8111-111111111111',
@@ -47,7 +55,21 @@ const endpoints: [string, string, unknown][] = [
     { creditsPerEuro: 900 },
   ],
   ['DELETE', `/super-admin/credit-rates/${CREDIT_RATE_ID}`, undefined],
+  ['GET', `/super-admin/orgs/${OTHER_ORG_ID}/credit-rate`, undefined],
+  [
+    'PUT',
+    `/super-admin/orgs/${OTHER_ORG_ID}/credit-rate`,
+    { creditRateId: CREDIT_RATE_ID },
+  ],
+  ['PUT', `/super-admin/orgs/${ORG_ID}/credit-rate`, { creditRateId: null }],
 ];
+const resultOf = (token: Type<unknown>): unknown => {
+  if (token === ListCreditRatesUseCase) return [];
+  if (token === GetOrgCreditRateUseCase || token === SetOrgCreditRateUseCase) {
+    return { orgId: OTHER_ORG_ID, creditRate };
+  }
+  return creditRate;
+};
 const refusedRequests = (['orgAdmin', 'regularUser'] as const).flatMap(
   (principal) =>
     endpoints.map(
@@ -61,14 +83,17 @@ describe('super-admin credit rates HTTP role boundary', () => {
   const useCaseCalls = jest.fn();
 
   beforeAll(async () => {
-    const useCaseTokens = (
-      Reflect.getMetadata(
-        'design:paramtypes',
-        SuperAdminCreditRatesController,
-      ) as Type<unknown>[]
-    ).filter((token) => token !== CreditRateDtoMapper);
+    const useCaseTokens = controllers
+      .flatMap(
+        (controller) =>
+          Reflect.getMetadata(
+            'design:paramtypes',
+            controller,
+          ) as Type<unknown>[],
+      )
+      .filter((token) => token !== CreditRateDtoMapper);
     const module = await Test.createTestingModule({
-      controllers: [SuperAdminCreditRatesController],
+      controllers,
       providers: [
         CreditRateDtoMapper,
         ...useCaseTokens.map((provide) => ({
@@ -76,9 +101,7 @@ describe('super-admin credit rates HTTP role boundary', () => {
           useValue: {
             execute: (...args: unknown[]) => {
               useCaseCalls(...args);
-              return Promise.resolve(
-                provide === ListCreditRatesUseCase ? [] : creditRate,
-              );
+              return Promise.resolve(resultOf(provide));
             },
           },
         })),

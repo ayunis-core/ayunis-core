@@ -10,7 +10,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 const managedBaseUrl =
   process.env.E2E_EXTERNAL_SUBSCRIPTIONS_BASE_URL ?? "http://localhost:3002";
 
-test("super admin sees subscription data and Academy as read-only with external subscription management", async ({
+test("super admin sees subscription data and Academy as read-only with external subscription management, the credit rate stays editable", async ({
   page,
   publicApi,
 }) => {
@@ -38,6 +38,8 @@ test("super admin sees subscription data and Academy as read-only with external 
   await expect(
     page.getByTestId("subscription-readonly-details").getByRole("button"),
   ).toHaveCount(0);
+  // The credit rate is not part of the subscription and stays editable.
+  await expect(page.getByTestId("org-credit-rate-select")).toBeEnabled();
 
   await page.goto(
     `${managedBaseUrl}/super-admin-settings/orgs/${org.id}?tab=addons`,

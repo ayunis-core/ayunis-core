@@ -105,6 +105,7 @@ import type {
   CreateUserDto,
   CreateWorkspaceDto,
   CreditLimitsControllerGetUserUsageParams,
+  CreditRateOverviewResponseDto,
   CreditRateResponseDto,
   CreditUsageResponseDto,
   CreditsPerEuroResponseDto,
@@ -194,6 +195,7 @@ import type {
   OparlSystemResponseDto,
   OrgAcademyAccessSettingsResponseDto,
   OrgChatSettingsResponseDto,
+  OrgCreditRateResponseDto,
   OrgErrorResponseDto,
   OrgMfaRequirementResponseDto,
   OrgSsoConnectionResourceDto,
@@ -268,6 +270,7 @@ import type {
   SetModelModeDefaultDto,
   SetOparlEmbeddingModelDto,
   SetOrgArchivedRequestDto,
+  SetOrgCreditRateDto,
   SetOrgDefaultModelDto,
   SetOrgLocalPasswordLoginEnabledRequestDto,
   SetOrgSsoEnabledRequestDto,
@@ -37623,7 +37626,7 @@ export const useRoutinesControllerImprovePrompt = <TError = void,
     }
 
 /**
- * @summary List all credit rates, ordered by name
+ * @summary List all credit rates, ordered by name, with the number of organizations that have each
  */
 export const superAdminCreditRatesControllerFindAll = (
 
@@ -37631,7 +37634,7 @@ export const superAdminCreditRatesControllerFindAll = (
 ) => {
 
 
-      return customAxiosInstance<CreditRateResponseDto[]>(
+      return customAxiosInstance<CreditRateOverviewResponseDto[]>(
       {url: `/super-admin/credit-rates`, method: 'GET', signal
     },
       );
@@ -37694,7 +37697,7 @@ export function useSuperAdminCreditRatesControllerFindAll<TData = Awaited<Return
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary List all credit rates, ordered by name
+ * @summary List all credit rates, ordered by name, with the number of organizations that have each
  */
 
 export function useSuperAdminCreditRatesControllerFindAll<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError = unknown>(
@@ -37916,5 +37919,167 @@ export const useSuperAdminCreditRatesControllerDelete = <TError = void,
         TContext
       > => {
       return useMutation(getSuperAdminCreditRatesControllerDeleteMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get the credit rate of an organization
+ */
+export const superAdminOrgCreditRateControllerGet = (
+    orgId: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<OrgCreditRateResponseDto>(
+      {url: `/super-admin/orgs/${orgId}/credit-rate`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminOrgCreditRateControllerGetQueryKey = (orgId: string,) => {
+    return [
+    `/super-admin/orgs/${orgId}/credit-rate`
+    ] as const;
+    }
+
+
+export const getSuperAdminOrgCreditRateControllerGetQueryOptions = <TData = Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError = void>(orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminOrgCreditRateControllerGetQueryKey(orgId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>> = ({ signal }) => superAdminOrgCreditRateControllerGet(orgId, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orgId !== null && orgId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminOrgCreditRateControllerGetQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>>
+export type SuperAdminOrgCreditRateControllerGetQueryError = void
+
+
+export function useSuperAdminOrgCreditRateControllerGet<TData = Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError = void>(
+ orgId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminOrgCreditRateControllerGet<TData = Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminOrgCreditRateControllerGet<TData = Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the credit rate of an organization
+ */
+
+export function useSuperAdminOrgCreditRateControllerGet<TData = Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerGet>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminOrgCreditRateControllerGetQueryOptions(orgId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Assign a credit rate to an organization, or remove it with null
+ */
+export const superAdminOrgCreditRateControllerSet = (
+    orgId: string,
+    setOrgCreditRateDto: SetOrgCreditRateDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<OrgCreditRateResponseDto>(
+      {url: `/super-admin/orgs/${orgId}/credit-rate`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setOrgCreditRateDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminOrgCreditRateControllerSetMutationKey = () => ['superAdminOrgCreditRateControllerSet'] as const;
+
+export const getSuperAdminOrgCreditRateControllerSetMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerSet>>, TError,SuperAdminOrgCreditRateControllerSetMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerSet>>, TError,SuperAdminOrgCreditRateControllerSetMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminOrgCreditRateControllerSetMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerSet>>, SuperAdminOrgCreditRateControllerSetMutationVariables> = (props) => {
+          const {orgId,data} = props ?? {};
+
+          return  superAdminOrgCreditRateControllerSet(orgId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminOrgCreditRateControllerSetMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerSet>>>
+    export type SuperAdminOrgCreditRateControllerSetMutationBody = SetOrgCreditRateDto
+    export type SuperAdminOrgCreditRateControllerSetMutationError = void
+    export type SuperAdminOrgCreditRateControllerSetMutationVariables = {orgId: string;data: SetOrgCreditRateDto}
+
+    /**
+ * @summary Assign a credit rate to an organization, or remove it with null
+ */
+export const useSuperAdminOrgCreditRateControllerSet = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminOrgCreditRateControllerSet>>, TError,SuperAdminOrgCreditRateControllerSetMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminOrgCreditRateControllerSet>>,
+        TError,
+        SuperAdminOrgCreditRateControllerSetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminOrgCreditRateControllerSetMutationOptions(options), queryClient);
     }
 

@@ -16,8 +16,8 @@ import {
   UnexpectedUsageError,
 } from 'src/domain/usage/application/usage.errors';
 import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
-import { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
-import { PlatformConfigNotFoundError } from 'src/iam/platform-config/application/platform-config.errors';
+import { GetOrgCreditsPerEuroUseCase } from 'src/iam/credit-rates/application/use-cases/get-org-credits-per-euro/get-org-credits-per-euro.use-case';
+import { GetOrgCreditsPerEuroQuery } from 'src/iam/credit-rates/application/use-cases/get-org-credits-per-euro/get-org-credits-per-euro.query';
 
 @Injectable()
 export class CollectUsageUseCase {
@@ -25,7 +25,7 @@ export class CollectUsageUseCase {
 
   constructor(
     private readonly usageRepository: UsageRepository,
-    private readonly getCreditsPerEuroUseCase: GetCreditsPerEuroUseCase,
+    private readonly getOrgCreditsPerEuroUseCase: GetOrgCreditsPerEuroUseCase,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -36,7 +36,11 @@ export class CollectUsageUseCase {
 
     const cost = command.consumption.cost();
     const creditsPerEuro =
-      cost === null ? null : await this.findCreditsPerEuro();
+      cost === null
+        ? null
+        : await this.getOrgCreditsPerEuroUseCase.execute(
+            new GetOrgCreditsPerEuroQuery(command.organizationId),
+          );
     const usage = new Usage({
       organizationId: command.organizationId,
       attribution: command.attribution,
@@ -73,21 +77,6 @@ export class CollectUsageUseCase {
           [name]: amount,
         });
       }
-    }
-  }
-
-  private async findCreditsPerEuro(): Promise<number | null> {
-    try {
-      return await this.getCreditsPerEuroUseCase.execute();
-    } catch (error) {
-      if (error instanceof PlatformConfigNotFoundError) {
-        this.logger.warn(
-          { error: error.message },
-          'Could not calculate credits consumed',
-        );
-        return null;
-      }
-      throw error;
     }
   }
 
