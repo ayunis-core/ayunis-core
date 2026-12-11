@@ -24,6 +24,7 @@ import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/out
 import { OutlookMoveEmailToComposerTool } from 'src/domain/tools/domain/tools/outlook/outlook-move-email-to-composer-tool.entity';
 import { OutlookSaveEmailToDraftTool } from 'src/domain/tools/domain/tools/outlook/outlook-save-email-to-draft-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
+import { WordReadDocumentTool } from 'src/domain/tools/domain/tools/word/word-read-document-tool.entity';
 import {
   isAcknowledgementOnlyTool,
   isAwaitingClientResultTool,
@@ -112,12 +113,13 @@ describe('runtime tool policy', () => {
     });
   });
 
-  it('keeps the Excel read call open until the pane posts its result', () => {
-    const tool = new ExcelReadRangeTool();
-
-    expect(isExternallyHandledTool(tool)).toBe(true);
-    expect(isAwaitingClientResultTool(tool)).toBe(true);
-  });
+  it.each([new ExcelReadRangeTool(), new WordReadDocumentTool()])(
+    'keeps $name open until the pane posts its result',
+    (tool) => {
+      expect(isExternallyHandledTool(tool)).toBe(true);
+      expect(isAwaitingClientResultTool(tool)).toBe(true);
+    },
+  );
 
   it('classifies chart tools as acknowledgement-only', () => {
     expect(isAcknowledgementOnlyTool(new BarChartTool())).toBe(true);

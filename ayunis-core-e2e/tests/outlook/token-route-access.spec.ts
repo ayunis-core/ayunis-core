@@ -101,6 +101,7 @@ const SHARED_OFFICE_SCOPES = [
 ];
 const OFFICE_SCOPES: Record<OfficeSessionClient, string[]> = {
   outlook: SHARED_OFFICE_SCOPES,
+  word: [SHARED_OFFICE_SCOPES[0], "artifacts:read", ...SHARED_OFFICE_SCOPES.slice(1)],
   excel: [
     SHARED_OFFICE_SCOPES[0],
     "artifacts:read",

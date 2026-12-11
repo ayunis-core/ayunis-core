@@ -1,0 +1,19 @@
+@import 'tailwindcss' source(none);
+@import '@ayunis/ui/styles.css';
+@import '@/conversation/shared/ui/content-scroll.css';
+@import '@/conversation/widgets/composer/ui/chat-input-glow.css';
+@source '../../conversation';
+@source '../../ui';
+@source '../../shared';
+@source './';
+
+html,
+body,
+#app {
+  @apply m-0 h-full overflow-hidden;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
+    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

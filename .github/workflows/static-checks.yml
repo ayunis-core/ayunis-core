@@ -17,6 +17,7 @@ on:
       - 'packages/chat/**'
       - 'packages/run-client/**'
       - 'apps/excel/**'
+      - 'embedded-apps/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -60,6 +61,7 @@ jobs:
               - packages/chat/**
               - packages/run-client/**
               - apps/excel/**
+              - embedded-apps/**
             duplication_backend:
               - ayunis-core-backend/src/**/*.ts
             duplication_frontend:
@@ -71,6 +73,8 @@ jobs:
               - packages/**/*.tsx
               - apps/**/*.ts
               - apps/**/*.tsx
+              - embedded-apps/**/*.ts
+              - embedded-apps/**/*.tsx
             lockfile:
               - pnpm-lock.yaml
               - pnpm-workspace.yaml
@@ -137,9 +141,9 @@ jobs:
         working-directory: packages/chat
         run: pnpm run deps:check
 
-      - name: Dependency check (Excel host boundaries)
+      - name: Dependency check (embedded app boundaries)
         if: ${{ !cancelled() && steps.run.outputs.deps == 'true' }}
-        working-directory: apps/excel
+        working-directory: embedded-apps
         run: pnpm run deps:check
 
       - name: Generate dependency violation reports

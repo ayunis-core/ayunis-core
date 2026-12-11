@@ -1,0 +1,213 @@
+/* Brand: #6055A6 — send/stop button matching the shared processing glow */
+
+:root {
+  /* Where the composer's text starts, from its outer edge: the processing
+     glow ring, the card's 1px border and the content padding. Content that
+     lines up with the text uses CHAT_INPUT_TEXT_INSET_CLASS. */
+  --chat-input-glow-ring: 2px;
+  --chat-input-card-border: 1px;
+  --chat-input-content-padding: calc(var(--spacing) * 3);
+  --chat-input-text-inset: calc(
+    var(--chat-input-glow-ring) + var(--chat-input-card-border) +
+      var(--chat-input-content-padding)
+  );
+  --chat-input-ease: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --chat-input-duration: 0.52s;
+  --new-chat-greeting-exit-duration: 0.55s;
+  --new-chat-greeting-exit-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --new-chat-settle-duration: 1.45s;
+  --new-chat-settle-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --new-chat-disclaimer-fade-duration: 0.9s;
+  --new-chat-disclaimer-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (width >= 40rem) {
+  :root {
+    --chat-input-content-padding: calc(var(--spacing) * 4);
+  }
+}
+
+/* Height transition is opt-in via the --animate modifier: TextareaAutosize
+   renders at the browser default height and corrects it during mount, so a
+   transition present at mount animates that correction — the input visibly
+   shrinks on every navigation. The modifier is added one frame after mount. */
+.chat-input-shell__textarea--animate {
+  transition: height var(--chat-input-duration) var(--chat-input-ease);
+}
+
+.chat-input-shell__card .chat-input-body {
+  transition: gap var(--chat-input-duration) var(--chat-input-ease);
+}
+
+/* Bottom-anchored compose block, lifted to visual center when idle.
+   The slide transition lives on --settling only: while idle, lift
+   re-measurements (fonts, async content) must reposition instantly —
+   otherwise the initial load animates like a landing page. */
+.new-chat-compose {
+  will-change: transform;
+}
+
+.new-chat-compose--idle {
+  transform: translate3d(0, var(--new-chat-lift, 0), 0);
+}
+
+.new-chat-compose--settling {
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--new-chat-settle-duration)
+    var(--new-chat-settle-ease);
+}
+
+.new-chat-compose--settling .new-chat-compose__content {
+  gap: 0;
+  transition: gap var(--new-chat-settle-duration) var(--new-chat-settle-ease);
+}
+
+.new-chat-greeting {
+  font-weight: 600;
+  max-height: 4rem;
+  overflow: hidden;
+  transition:
+    opacity var(--new-chat-greeting-exit-duration)
+      var(--new-chat-greeting-exit-ease),
+    transform var(--new-chat-greeting-exit-duration)
+      var(--new-chat-greeting-exit-ease),
+    max-height var(--new-chat-greeting-exit-duration)
+      var(--new-chat-greeting-exit-ease);
+}
+
+.new-chat-greeting--exit {
+  max-height: 0;
+  opacity: 0;
+  transform: translate3d(0, -0.75rem, 0);
+  pointer-events: none;
+}
+
+/* Absolutely positioned — opacity/transform only, no layout shift on the input */
+.new-chat-disclaimer {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 0.4rem, 0);
+  transition:
+    opacity var(--new-chat-disclaimer-fade-duration)
+      var(--new-chat-disclaimer-fade-ease),
+    transform var(--new-chat-disclaimer-fade-duration)
+      var(--new-chat-disclaimer-fade-ease);
+}
+
+.new-chat-disclaimer--visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition-delay: var(--new-chat-settle-duration);
+}
+
+.new-chat-dock-extras {
+  transition:
+    max-height var(--new-chat-greeting-exit-duration)
+      var(--new-chat-greeting-exit-ease),
+    opacity var(--new-chat-greeting-exit-duration)
+      var(--new-chat-greeting-exit-ease),
+    margin-top var(--new-chat-greeting-exit-duration)
+      var(--new-chat-greeting-exit-ease);
+  max-height: 24rem;
+}
+
+.new-chat-dock-extras--collapsed {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-input-shell__textarea--animate,
+  .chat-input-shell__card .chat-input-body,
+  .chat-input-expandable,
+  .new-chat-compose--settling,
+  .new-chat-compose--settling .new-chat-compose__content,
+  .new-chat-greeting,
+  .new-chat-disclaimer,
+  .new-chat-dock-extras {
+    transition: none;
+  }
+
+  .new-chat-disclaimer--visible {
+    transition-delay: 0ms;
+  }
+}
+
+.chat-input-shell {
+  --chat-input-brand: #6055a6;
+  --chat-input-brand-rgb: 96, 85, 166;
+}
+
+/* Doubled class so these win over the shared defaults regardless of
+   stylesheet order. The ring follows the card's rounded-xl corners. */
+.processing-glow.chat-input-shell {
+  --processing-glow-ring: var(--chat-input-glow-ring);
+  --processing-glow-content-radius: calc(var(--radius) + 4px);
+  --processing-glow-surface: var(--card);
+}
+
+.processing-glow--active .chat-input-shell__card {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+@keyframes chat-input-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.chat-input-send-button--stop {
+  border: 1px solid rgba(var(--chat-input-brand-rgb), 0.35) !important;
+  background-color: var(--chat-input-brand) !important;
+  color: #fff !important;
+  box-shadow:
+    0 0 0 1px rgba(var(--chat-input-brand-rgb), 0.2),
+    0 0 14px rgba(var(--chat-input-brand-rgb), 0.28);
+  transition:
+    background-color 0.25s cubic-bezier(0.45, 0.05, 0.55, 0.95),
+    box-shadow 0.25s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  animation: chat-input-glow-breathe 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95)
+    infinite;
+}
+
+.chat-input-send-button--stop:hover {
+  background-color: #524997 !important;
+  box-shadow:
+    0 0 0 1px rgba(var(--chat-input-brand-rgb), 0.28),
+    0 0 18px rgba(var(--chat-input-brand-rgb), 0.34);
+}
+
+.chat-input-send-button--disabled:disabled {
+  border: 1px solid rgba(var(--chat-input-brand-rgb), 0.16) !important;
+  background-color: rgba(var(--chat-input-brand-rgb), 0.08) !important;
+  color: rgba(var(--chat-input-brand-rgb), 0.38) !important;
+  opacity: 1 !important;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.chat-input-send-button--ready:not(:disabled) {
+  background-color: var(--chat-input-brand) !important;
+  color: #fff !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 1px 2px rgba(var(--chat-input-brand-rgb), 0.2);
+}
+
+.chat-input-send-button--ready:not(:disabled):hover {
+  background-color: #524997 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-input-send-button--stop {
+    animation: none;
+    opacity: 0.85;
+  }
+}

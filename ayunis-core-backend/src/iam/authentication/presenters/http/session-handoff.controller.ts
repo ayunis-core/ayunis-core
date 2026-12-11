@@ -14,6 +14,7 @@ import type { ConfigType } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiExtension,
   ApiCookieAuth,
   ApiOkResponse,
   ApiOperation,
@@ -54,6 +55,7 @@ export class SessionHandoffController {
   @Public()
   // Same budget as /auth/refresh: every handoff issues a refresh token.
   @RateLimit({ limit: 300, windowMs: 15 * 60 * 1000 })
+  @ApiExtension('x-embedded-bootstrap', true)
   @Post('handoff')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

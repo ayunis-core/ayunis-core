@@ -1488,6 +1488,63 @@
         "tags": ["threads"],
         "x-surface-scope": "chat"
       }
+    },
+    "/auth/session/handoff": {
+      "post": {
+        "description": "Authenticates the refresh cookie, starts a separate session bound to the given client and returns its tokens in the body. The cookie session and its cookies stay as they are. Used by the Office add-in dialog after a regular login.",
+        "operationId": "SessionHandoffController_handoff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionHandoffRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No refresh cookie, or the refresh token is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "refreshToken": []
+          }
+        ],
+        "summary": "Start a token client session from the cookie session",
+        "tags": ["Authentication"],
+        "x-embedded-bootstrap": true
+      }
     }
   },
   "info": {
@@ -3068,7 +3125,7 @@
       },
       "SessionClient": {
         "type": "string",
-        "enum": ["outlook", "excel"]
+        "enum": ["outlook", "excel", "word"]
       },
       "GetThreadsResponseDto": {
         "type": "object",
@@ -3885,6 +3942,11 @@
             "type": "boolean",
             "description": "The independently deployed Excel add-in surface is available",
             "default": false
+          },
+          "wordAddinEnabled": {
+            "type": "boolean",
+            "description": "The independently deployed Word add-in surface is available",
+            "default": false
           }
         },
         "required": [
@@ -3896,7 +3958,8 @@
           "memoryEnabled",
           "connectorsEnabled",
           "oparlEnabled",
-          "excelAddinEnabled"
+          "excelAddinEnabled",
+          "wordAddinEnabled"
         ]
       },
       "EditUserMessageDto": {
@@ -3909,6 +3972,18 @@
           }
         },
         "required": ["text"]
+      },
+      "SessionHandoffRequestDto": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "description": "Token client that takes over the session",
+            "enum": ["outlook", "excel", "word"],
+            "example": "outlook"
+          }
+        },
+        "required": ["client"]
       }
     }
   }

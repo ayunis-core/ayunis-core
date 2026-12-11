@@ -1,3 +1,4 @@
+import { DOCUMENT_PROPOSAL_TOOL_CONTEXT } from 'src/domain/tools/domain/value-objects/document-proposal-tool-context';
 import { CreateFileTool } from 'src/domain/tools/domain/tools/create-file-tool.entity';
 import { Injectable } from '@nestjs/common';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
@@ -76,6 +77,7 @@ import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/out
 import { OutlookMoveEmailToComposerTool } from 'src/domain/tools/domain/tools/outlook/outlook-move-email-to-composer-tool.entity';
 import { OutlookSaveEmailToDraftTool } from 'src/domain/tools/domain/tools/outlook/outlook-save-email-to-draft-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
+import { WordReadDocumentTool } from 'src/domain/tools/domain/tools/word/word-read-document-tool.entity';
 import { ExcelEditWorksheetTool } from 'src/domain/tools/domain/tools/excel/excel-edit-worksheet-tool.entity';
 import { ExcelDeleteWorksheetTool } from 'src/domain/tools/domain/tools/excel/excel-delete-worksheet-tool.entity';
 
@@ -90,8 +92,6 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
   [ToolType.PIE_CHART]: () => new PieChartTool(),
   [ToolType.MAP]: () => new MapTool(),
   [ToolType.CREATE_SKILL]: () => new CreateSkillTool(),
-  [ToolType.CREATE_DOCUMENT]: () => new CreateDocumentTool(),
-  [ToolType.UPDATE_DOCUMENT]: () => new UpdateDocumentTool(),
   [ToolType.EDIT_DOCUMENT]: () => new EditDocumentTool(),
   [ToolType.READ_DOCUMENT]: () => new ReadDocumentTool(),
   [ToolType.GENERATE_IMAGE]: () => new GenerateImageTool(),
@@ -115,6 +115,7 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
   [ToolType.OUTLOOK_SAVE_EMAIL_TO_DRAFT]: () =>
     new OutlookSaveEmailToDraftTool(),
   [ToolType.EXCEL_READ_RANGE]: () => new ExcelReadRangeTool(),
+  [ToolType.WORD_READ_DOCUMENT]: () => new WordReadDocumentTool(),
   [ToolType.EXCEL_EDIT_WORKSHEET]: () => new ExcelEditWorksheetTool(),
   [ToolType.EXCEL_DELETE_WORKSHEET]: () => new ExcelDeleteWorksheetTool(),
   [ToolType.ADD_ANONYMIZATION_EXCEPTION]: () =>
@@ -162,6 +163,13 @@ const RECORDING_TOOLS: Record<string, ToolCreator> = {
     ),
 };
 
+const DOCUMENT_TOOLS: Record<string, ToolCreator> = {
+  [ToolType.CREATE_DOCUMENT]: ({ context }) =>
+    new CreateDocumentTool(context === DOCUMENT_PROPOSAL_TOOL_CONTEXT),
+  [ToolType.UPDATE_DOCUMENT]: ({ context }) =>
+    new UpdateDocumentTool(context === DOCUMENT_PROPOSAL_TOOL_CONTEXT),
+};
+
 @Injectable()
 export class ToolFactory {
   private readonly creators: Record<string, ToolCreator>;
@@ -169,6 +177,7 @@ export class ToolFactory {
   constructor() {
     this.creators = {
       ...SIMPLE_TOOLS,
+      ...DOCUMENT_TOOLS,
       ...WEB_TOOLS,
       ...OPARL_TOOLS,
       ...RECORDING_TOOLS,

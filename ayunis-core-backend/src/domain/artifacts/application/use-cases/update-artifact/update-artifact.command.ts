@@ -3,6 +3,7 @@ import type { AuthorType } from 'src/domain/artifacts/domain/value-objects/autho
 
 export class UpdateArtifactCommand {
   readonly artifactId: UUID;
+  readonly documentThreadId?: UUID;
   readonly content?: string;
   readonly authorType?: AuthorType;
   readonly expectedVersionNumber?: number;
@@ -10,12 +11,14 @@ export class UpdateArtifactCommand {
 
   constructor(params: {
     artifactId: UUID;
+    documentThreadId?: UUID;
     content?: string;
     authorType?: AuthorType;
     expectedVersionNumber?: number;
     letterheadId?: UUID | null;
   }) {
     this.artifactId = params.artifactId;
+    this.documentThreadId = params.documentThreadId;
     this.content = params.content;
     this.authorType = params.authorType;
     this.expectedVersionNumber = params.expectedVersionNumber;

@@ -39,9 +39,9 @@ PKG_DIRS=$(printf "%s\n" "$PKG_TS_STAGED" | sed -E 's#^(packages/[^/]+)/.*#\1#' 
 
 # Standalone apps (apps/*): all staged files select the app checks; ESLint still
 # receives only TS/TSX files.
-APP_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^apps/[^/]+/' || true)
-APP_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^apps/[^/]+/.*\.(ts|tsx)$' || true)
-APP_DIRS=$(printf "%s\n" "$APP_STAGED" | sed -E 's#^(apps/[^/]+)/.*#\1#' | sort -u)
+APP_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^apps/[^/]+/|^embedded-apps/' || true)
+APP_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^(apps/[^/]+|embedded-apps)/.*\.(ts|tsx)$' | grep -v '/generated/' || true)
+APP_DIRS=$(printf "%s\n" "$APP_STAGED" | sed -E 's#^((apps/[^/]+)|embedded-apps)/.*#\1#' | sort -u)
 
 # Complexity gate scope: ALL staged backend, workspace-package and app TS/TSX files. This
 # is intentionally broader than the lint scopes above (which target src/apps/
@@ -49,7 +49,7 @@ APP_DIRS=$(printf "%s\n" "$APP_STAGED" | sed -E 's#^(apps/[^/]+)/.*#\1#' | sort 
 # (.github/workflows/static-checks.yml) exactly — including root config files
 # like orval.config.ts / tsup.config.ts that CI complexity-checks but the lint
 # jobs skip. The eslint.complexity.config.mjs `ignores` handle exclusions.
-COMPLEXITY_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^(ayunis-core-backend|packages|apps)/.*\.(ts|tsx)$' || true)
+COMPLEXITY_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '^(ayunis-core-backend|packages|apps|embedded-apps)/.*\.(ts|tsx)$' || true)
 
 # All staged TS/TSX files (for file size check)
 ALL_TS_STAGED=$(printf "%s" "$STAGED_FILES" | grep -E '\.(ts|tsx)$' || true)

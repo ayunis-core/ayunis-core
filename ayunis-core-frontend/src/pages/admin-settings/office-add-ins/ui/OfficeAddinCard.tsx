@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Download } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { Card, CardContent } from '@ayunis/ui/components/card';
 import {
@@ -19,6 +19,12 @@ import {
 } from '@/pages/admin-settings/office-add-ins/lib/office-addin-manifest-url';
 
 const HOSTS = {
+  word: {
+    title: 'integrations.word.title',
+    description: 'integrations.word.description',
+    filename: 'ayunis-word-manifest.xml',
+    icon: null,
+  },
   excel: {
     title: 'integrations.excel.title',
     description: 'integrations.excel.description',
@@ -54,7 +60,11 @@ export function OfficeAddinCard({ host }: OfficeAddinCardProps) {
     <Card data-testid={`${host}-addin-section`}>
       <Item className="px-6 py-0">
         <ItemMedia>
-          <img src={copy.icon} alt="" className="size-8 object-contain" />
+          {copy.icon ? (
+            <img src={copy.icon} alt="" className="size-8 object-contain" />
+          ) : (
+            <FileText className="size-8" aria-hidden />
+          )}
         </ItemMedia>
         <ItemContent>
           <ItemTitle>{t(copy.title)}</ItemTitle>

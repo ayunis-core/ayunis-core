@@ -1,0 +1,179 @@
+{
+  "chat": {
+    "timeline": {
+      "working": "Working…",
+      "thoughtProcess": "Thought process",
+      "preparingToolCall": "Preparing tool call…",
+      "invalidToolCall": "Tool call failed",
+      "invalidToolCallHint": "The model produced a malformed tool call. Try again or choose a different model.",
+      "summary_one": "{{count}} step",
+      "summary_other": "{{count}} steps",
+      "errorStep": "Stopped",
+      "actions": {
+        "create_document": "Created document",
+        "update_document": "Updated document",
+        "edit_document": "Edited document",
+        "read_document": "Read document",
+        "create_diagram": "Created diagram",
+        "update_diagram": "Updated diagram",
+        "create_spreadsheet": "Created spreadsheet",
+        "update_spreadsheet": "Updated spreadsheet",
+        "chart": "Created chart",
+        "map": "Created map",
+        "generate_image": "Generated image",
+        "send_email": "Drafted email",
+        "create_calendar_event": "Created calendar event",
+        "create_skill": "Created skill",
+        "edit_skill": "Edited skill",
+        "install_marketplace_skill": "Offered skill install",
+        "create_routine": "Created routine",
+        "edit_routine": "Edited routine",
+        "add_anonymization_exception": "Proposed an anonymization exception",
+        "activate_skill": "Activated skill",
+        "get_memory": "Read memory",
+        "set_memory": "Updated memory",
+        "chat_list": "Listed past chats",
+        "chat_read": "Read past chat",
+        "chat_grep": "Searched past chats",
+        "internet_search": "Searched the internet",
+        "website_content": "Fetched website",
+        "source_query": "Searched files",
+        "knowledge_query": "Searched knowledge base",
+        "recording_search": "Searched meetings",
+        "recording_list": "Listed meetings",
+        "recording_list_turns": "Read meeting transcript",
+        "oparl_search": "Searched council information",
+        "oparl_get": "Read council information",
+        "oparl_read_file": "Read council document",
+        "oparl_list": "Listed council information",
+        "code_execution": "Calculated",
+        "http": "Made HTTP request",
+        "use_tool": "Used {{tool}}",
+        "create_file": "Created file",
+        "ask_user": "Asked you"
+      }
+    },
+    "routine": {
+      "finished": "Routine finished",
+      "nudge": "Automatic reminder to the routine"
+    },
+    "toolConfirmation": {
+      "confirm": "Confirm",
+      "reject": "Reject",
+      "alwaysAllow": "Always allow",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
+    },
+    "askUser": {
+      "multiSelectHint": "You can pick several",
+      "ownAnswer": "Your own answer …",
+      "submit": "Answer",
+      "repliedInChat": "Answered in the chat: {{reply}}",
+      "back": "Back",
+      "next": "Next",
+      "progress": "Question {{current}} of {{count}}"
+    },
+    "speaker": {
+      "unnamed": "Speaker {{number}}",
+      "rename": "Rename speaker",
+      "suggested": "Suggested by AI"
+    },
+    "piiMask": {
+      "tooltip": "{{category}} — anonymized before being sent to the AI model",
+      "tooltipClickable": "{{category}} — anonymized before being sent to the AI model. Click to unmask.",
+      "unmaskTitle": "Unmask \"{{value}}\"?",
+      "unmaskDescription": "The term will be sent to the AI model in its original form from now on in this chat, including in the previous conversation. This action cannot be undone and does not change your organization's anonymization settings.",
+      "unmaskConfirm": "Unmask",
+      "unmaskCancel": "Cancel",
+      "unmaskSuccess": "Term unmasked for this chat",
+      "unmaskNotFound": "This term could not be found in this chat",
+      "unmaskError": "Failed to unmask the term",
+      "categories": {
+        "person_name": "Person name",
+        "organization": "Organization",
+        "location": "Location or address",
+        "email_address": "Email address",
+        "phone_number": "Phone number",
+        "url_or_ip": "URL or IP address",
+        "date_time": "Date or time",
+        "financial_account": "Financial account",
+        "government_id": "Government ID",
+        "nationality_religion_politics": "Nationality, religion, or politics",
+        "other": "Personal data"
+      }
+    },
+    "copyToClipboard": "Copy to clipboard",
+    "skillInstructions": "Skill instructions",
+    "inputDisclaimer": "Input not used for training. AI can make mistakes—verify answers.",
+    "chats": "Chats",
+    "untitled": "Untitled",
+    "anonymousMode": "Anonymous",
+    "anonymousModeTooltip": "This chat is in anonymous mode. Personal data is automatically redacted.",
+    "renameThread": "Rename chat",
+    "deleteThread": "Delete chat",
+    "modelUnavailableTitle": "AI model no longer available",
+    "modelUnavailableDescription": "The AI model used in this chat is no longer available, so this conversation cannot be continued. Start a new chat to keep working.",
+    "modelProviderFaultWarning": "The model ‘{{modelName}}’ currently has a known provider issue. You can continue this conversation, but responses may fail.",
+    "compacting": "Compacting our conversation so we can keep chatting …",
+    "deleteThreadTitle": "Delete Chat",
+    "deleteThreadDescription": "Are you sure you want to delete this chat? This action cannot be undone.",
+    "deleteText": "Delete",
+    "cancelText": "Cancel",
+    "errorDeleteThread": "Failed to delete chat",
+    "readAloud": "Read aloud",
+    "stopReadingAloud": "Stop reading aloud",
+    "readAloudError": "The message could not be read aloud.",
+    "sourceCitation": {
+      "title": "Source citation",
+      "loading": "Loading source…",
+      "unavailable": "This source is unavailable or you do not have access.",
+      "line": "Line {{line}}",
+      "lines": "Lines {{start}}–{{end}}",
+      "excerpt": "Cited excerpt",
+      "close": "Close",
+      "recording": {
+        "uploaded": "Uploaded on {{date}}",
+        "summary": "From the summary",
+        "timeRange": "{{start}}–{{end}}",
+        "speaker": "Speaker {{number}}",
+        "open": "Open meeting"
+      }
+    },
+    "errorRestoreFailedSubmission": "Your previous message and attachments couldn't be restored because the input already contains a draft.",
+    "conversation": {
+      "loading": "Loading …",
+      "loadFailed": "The request failed. Try again.",
+      "retry": "Retry"
+    },
+    "errorSendMessage": "Message could not be sent. Please refresh the page and try again.",
+    "errorModeUnavailable": "No model is currently available for this mode. Please choose a model under \"More models\".",
+    "editMessage": {
+      "action": "Edit message",
+      "title": "Edit message",
+      "description": "Only this message changes. The answers in this chat stay as they are.",
+      "label": "Message",
+      "submit": "Save",
+      "error": "The message could not be saved."
+    }
+  },
+  "newChat": {
+    "newChat": "New Chat",
+    "privacyHint": "Only you can see your chats."
+  },
+  "attachments": {
+    "pages_one": "{{count}} page read.",
+    "pages_other": "{{count}} pages read.",
+    "parts_one": "{{count}} part read.",
+    "parts_other": "{{count}} parts read.",
+    "timeline": {
+      "queued": "Waiting to process {{name}}",
+      "preparing": "Preparing {{name}}",
+      "extracting": "Reading {{name}}",
+      "transcribing": "Transcribing {{name}}",
+      "indexing": "Making {{name}} available for search",
+      "retrying": "Retrying {{name}}",
+      "ready": "Processed {{name}}",
+      "failed": "Could not process {{name}}"
+    }
+  }
+}
