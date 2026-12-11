@@ -38,20 +38,33 @@ export function mayPauseForOutage(pausesMade: number): boolean {
 }
 
 /**
- * When to try again after `error`: the provider's own `Retry-After`, else
- * twice as long as the job's previous pause, starting at a minute. `null`
- * when the error is no provider outage or the job has paused often enough.
+ * When to try again after `error` (see `backOffEnd`), by the provider's own
+ * `Retry-After` if any. `null` when the error is no provider outage or the
+ * job has paused often enough.
  */
 export function outagePauseEnd(
   error: unknown,
   pausesMade: number,
   now: Date,
 ): Date | null {
-  if (!mayPauseForOutage(pausesMade)) return null;
   const outage = findProviderOutage(error);
-  if (!outage) return null;
-  const delay =
-    outage.context.retryAfterMs ?? FIRST_OUTAGE_PAUSE_MS * 2 ** pausesMade;
+  return outage
+    ? backOffEnd(pausesMade, now, outage.context.retryAfterMs)
+    : null;
+}
+
+/**
+ * When to try again after an outage: after `retryAfterMs` if the failing
+ * system asked for it, else twice as long as the job's previous pause,
+ * starting at a minute. `null` when the job has paused often enough.
+ */
+export function backOffEnd(
+  pausesMade: number,
+  now: Date,
+  retryAfterMs?: number,
+): Date | null {
+  if (!mayPauseForOutage(pausesMade)) return null;
+  const delay = retryAfterMs ?? FIRST_OUTAGE_PAUSE_MS * 2 ** pausesMade;
   return pauseEnd(now, Math.min(delay, MAX_OUTAGE_PAUSE_MS));
 }
 

@@ -2,6 +2,7 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
 import { StoredFileMismatchError } from 'src/domain/sources/application/sources.errors';
+import { StorageUnavailableError } from 'src/domain/storage/application/storage.errors';
 import { ProcessingDeferredError } from 'src/domain/sources/application/models/document-to-process';
 import {
   ProviderRequestRejectedError,
@@ -224,6 +225,19 @@ describe('DocumentProcessingConsumer', () => {
     ).rejects.toBeInstanceOf(ProcessingDeferredError);
     expect(helper.markFailed).not.toHaveBeenCalled();
     expect(checkpoints.cleanup).not.toHaveBeenCalled();
+  });
+
+  it('hands full object storage back to a caller that backs off, without failing the source on its last attempt', async () => {
+    sourceRepository.findById.mockResolvedValue(makeSource());
+    helper.index.mockRejectedValueOnce(new StorageUnavailableError());
+
+    await expect(
+      pipeline.process(makeJob({ attemptsMade: 2 } as never), {
+        ...makeJobData(),
+        deferProviderOutages: true,
+      }),
+    ).rejects.toBeInstanceOf(ProcessingDeferredError);
+    expect(helper.markFailed).not.toHaveBeenCalled();
   });
 
   it('fails a source the provider rejects even for a caller that backs off from outages', async () => {

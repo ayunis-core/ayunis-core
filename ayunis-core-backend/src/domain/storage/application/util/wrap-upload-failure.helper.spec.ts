@@ -45,6 +45,17 @@ describe('wrapUploadFailure', () => {
     );
   });
 
+  it('classifies a full storage backend as StorageUnavailableError', () => {
+    const wrapped = wrapUploadFailure(
+      s3Error(
+        'XMinioStorageFull',
+        'Storage backend has reached its minimum free drive threshold.',
+      ),
+    );
+
+    expect(wrapped).toBeInstanceOf(StorageUnavailableError);
+  });
+
   it('classifies a refused connection as StorageUnavailableError', () => {
     const wrapped = wrapUploadFailure(
       Object.assign(new Error('connect ECONNREFUSED minio.internal:9000'), {

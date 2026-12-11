@@ -14,7 +14,10 @@ import {
 import { FailedSourcesDeletedEvent } from 'src/domain/sources/application/events/failed-sources-deleted.event';
 import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
-import { StorageUnavailableError } from 'src/domain/storage/application/storage.errors';
+import {
+  StorageUnavailableError,
+  UploadFailedError,
+} from 'src/domain/storage/application/storage.errors';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
@@ -628,15 +631,15 @@ describe('SyncedFileProcessingConsumer', () => {
     harness.system.add('Hundesteuer.pdf');
     await harness.sync();
     const [job] = harness.jobs;
-    harness.upload.failing = new StorageUnavailableError();
+    harness.upload.failing = new UploadFailedError();
 
     await expect(harness.process(job, 2)).rejects.toBeInstanceOf(
-      StorageUnavailableError,
+      UploadFailedError,
     );
 
     expect(documentOf(harness, 'Hundesteuer.pdf')).toMatchObject({
       status: SourceStatus.FAILED,
-      processingErrorCode: SourceProcessingErrorCode.PROCESSING_UNAVAILABLE,
+      processingErrorCode: SourceProcessingErrorCode.PROCESSING_FAILED,
     });
     expect(fileAt(harness, 'Hundesteuer.pdf').documentVersion).toBe(
       job.version,
@@ -774,6 +777,29 @@ describe('SyncedFileProcessingConsumer', () => {
     expect(
       harness.filesOf().every((file) => file.documentVersion === file.version),
     ).toBe(true);
+  });
+
+  it('pauses the location while object storage is full instead of failing its files for good, and finishes them once it has room', async () => {
+    const harness = createProcessingHarness();
+    harness.system.add('Hundesteuer.pdf');
+    await harness.sync();
+    const [job] = harness.jobs.splice(0);
+    harness.upload.failing = new StorageUnavailableError();
+
+    await expect(harness.process(job, 2)).rejects.toBeInstanceOf(DelayedError);
+
+    expect(documentOf(harness, 'Hundesteuer.pdf')?.status).toBe(
+      SourceStatus.PROCESSING,
+    );
+    expect(fileAt(harness, 'Hundesteuer.pdf').documentVersion).toBeNull();
+
+    harness.upload.failing = null;
+    harness.endPause();
+    await harness.process(job, 2);
+
+    expect(documentOf(harness, 'Hundesteuer.pdf')?.status).toBe(
+      SourceStatus.READY,
+    );
   });
 
   it('keeps a replacement an earlier attempt left processing from being failed as stuck while it waits for a pause', async () => {

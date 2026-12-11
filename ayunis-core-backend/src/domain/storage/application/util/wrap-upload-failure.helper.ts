@@ -6,8 +6,8 @@ import {
   type StorageFailureDiagnostics,
 } from 'src/domain/storage/application/storage.errors';
 
-// S3 error codes the server returns while it is overloaded, restarting, or
-// otherwise temporarily unable to accept writes. Everything else (AccessDenied,
+// S3 error codes the server returns while it is overloaded, restarting, full,
+// or otherwise temporarily unable to accept writes. Everything else (AccessDenied,
 // NoSuchBucket, EntityTooLarge, ...) needs a config or code change, not a retry.
 const TRANSIENT_S3_CODES = new Set([
   'SlowDown',
@@ -15,6 +15,7 @@ const TRANSIENT_S3_CODES = new Set([
   'InternalError',
   'RequestTimeout',
   'XMinioServerNotInitialized',
+  'XMinioStorageFull',
 ]);
 
 const SAFE_DIAGNOSTIC_TOKEN = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;

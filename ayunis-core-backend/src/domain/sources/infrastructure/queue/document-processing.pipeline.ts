@@ -33,6 +33,7 @@ import {
   type DocumentToProcess,
 } from 'src/domain/sources/application/models/document-to-process';
 import { findProviderOutage } from 'src/common/errors/find-provider-outage.helper';
+import { StorageUnavailableError } from 'src/domain/storage/application/storage.errors';
 import { TranscriptReadyEvent } from 'src/domain/sources/application/events/transcript-ready.event';
 import { SpreadsheetParserPort } from 'src/domain/sources/application/ports/spreadsheet-parser.port';
 import { tableToText } from 'src/domain/sources/application/util/table-to-text';
@@ -110,7 +111,7 @@ export class DocumentProcessingPipeline {
         await this.cleanupCheckpoints(orgId, sourceId);
         return;
       }
-      if (document.deferProviderOutages && findProviderOutage(error))
+      if (document.deferProviderOutages && isOutage(error))
         throw new ProcessingDeferredError(error);
       this.logger.error(
         {
@@ -473,4 +474,11 @@ export class DocumentProcessingPipeline {
       cleanupPath,
     );
   }
+}
+
+function isOutage(error: unknown): boolean {
+  return (
+    error instanceof StorageUnavailableError ||
+    findProviderOutage(error) !== undefined
+  );
 }
