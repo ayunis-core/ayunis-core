@@ -3,11 +3,28 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDirectSourceUpload } from './useDirectSourceUpload';
 
 const mocks = vi.hoisted(() => ({ transfer: vi.fn(), abort: vi.fn() }));
-vi.mock('@ayunis/api-client/source-upload/transfer', () => ({
-  transferSourceFile: mocks.transfer,
+vi.mock('@uppy/core', () => ({
+  default: class {
+    on() {
+      return this;
+    }
+    use() {
+      return this;
+    }
+    addFile() {
+      return 'file';
+    }
+    cancelAll() {}
+    destroy() {}
+    async upload() {
+      await mocks.transfer();
+      return { successful: [{ id: 'file' }] };
+    }
+  },
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   sourceUploadsControllerAbort: mocks.abort,
+  sourceUploadsControllerSign: vi.fn(),
 }));
 const file = new File(['Budget'], 'Budget.pdf');
 const completed = { id: 'source-1' };

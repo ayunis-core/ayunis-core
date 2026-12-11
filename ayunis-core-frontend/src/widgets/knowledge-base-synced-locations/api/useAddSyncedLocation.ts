@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import {
   getKnowledgeBaseSyncedLocationsControllerListQueryKey,
   useKnowledgeBaseSyncedLocationsControllerAdd,
-} from '@ayunis/api-client/endpoints';
-import { ConnectorProduct } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import { ConnectorProduct } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
 

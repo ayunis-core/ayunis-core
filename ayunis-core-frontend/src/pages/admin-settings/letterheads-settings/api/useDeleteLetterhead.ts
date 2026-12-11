@@ -5,7 +5,7 @@ import extractErrorData from '@/shared/api/extract-error-data';
 import {
   useLetterheadsControllerRemove,
   getLetterheadsControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function useDeleteLetterhead(onSuccess?: () => void) {
   const queryClient = useQueryClient();

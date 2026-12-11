@@ -6,7 +6,7 @@ import {
   OwnerBadge,
   useResourceOwnership,
 } from '@/features/resource-ownership';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import { RecordingListItem } from '@/shared/ui/recording-list-item';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { useDeleteRecording } from '@/pages/recordings/api/useDeleteRecording';

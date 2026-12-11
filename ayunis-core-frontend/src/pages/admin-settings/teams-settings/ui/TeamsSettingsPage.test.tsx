@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { getMyPermissionsControllerGetMineQueryKey } from '@ayunis/api-client';
+import { getMyPermissionsControllerGetMineQueryKey } from '@/shared/api';
 import { TeamsSettingsPage } from './TeamsSettingsPage';
 import type { Team } from '@/pages/admin-settings/teams-settings/model/types';
 

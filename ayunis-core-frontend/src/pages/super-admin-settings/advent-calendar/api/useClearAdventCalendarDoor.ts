@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useSuperAdminAdventCalendarControllerClearDoor } from '@ayunis/api-client';
+import { useSuperAdminAdventCalendarControllerClearDoor } from '@/shared/api';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { storeSavedDoor } from './adventCalendarQueryCache';
 

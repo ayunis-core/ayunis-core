@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AdventCalendarDoorContentResponseDto } from '@ayunis/api-client/schemas';
+import type { AdventCalendarDoorContentResponseDto } from '@/shared/api/schemas';
 import type { DoorFormFields } from '@/pages/super-admin-settings/advent-calendar/model/types';
 import {
   correctAnswerAfterRemoving,

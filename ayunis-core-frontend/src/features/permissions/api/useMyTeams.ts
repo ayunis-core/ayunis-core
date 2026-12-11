@@ -1,4 +1,4 @@
-import { useTeamsControllerListMyTeams } from '@ayunis/api-client';
+import { useTeamsControllerListMyTeams } from '@/shared/api';
 
 /**
  * The current user's teams with their team role and the permissions they hold

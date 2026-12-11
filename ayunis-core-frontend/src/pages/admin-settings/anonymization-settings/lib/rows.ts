@@ -1,4 +1,4 @@
-import type { PiiCategory, PiiWhitelistEntryDto } from '@ayunis/api-client';
+import type { PiiCategory, PiiWhitelistEntryDto } from '@/shared/api';
 import { PII_CATEGORIES } from '@/pages/admin-settings/anonymization-settings/model/types';
 import type { RowsState } from '@/pages/admin-settings/anonymization-settings/model/types';
 import { validateRegexPattern } from './validate-regex';

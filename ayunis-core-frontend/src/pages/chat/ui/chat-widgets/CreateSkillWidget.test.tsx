@@ -34,7 +34,7 @@ vi.mock('@/pages/chat/api/useThreadWorkspaceId', () => ({
   useThreadWorkspaceId: () => threadWorkspace.id,
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   skillsControllerCreate: createSkill,
   getSkillsControllerFindAllQueryKey: (params: unknown) => ['/skills', params],
   getThreadAiContextControllerGetAiContextQueryKey: (id: string) => [

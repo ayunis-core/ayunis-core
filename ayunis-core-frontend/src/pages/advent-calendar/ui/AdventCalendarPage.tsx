@@ -11,7 +11,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@ayunis/ui/components/empty';
-import type { AdventCalendarResponseDto } from '@ayunis/api-client/schemas';
+import type { AdventCalendarResponseDto } from '@/shared/api/schemas';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';

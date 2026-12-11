@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type {
   ModelWithConfigResponseDto,
   PermittedLanguageModelResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { buildTeamModelsForCard } from './buildTeamModelsForCard';
 
 const candidate = (

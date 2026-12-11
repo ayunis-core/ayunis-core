@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   useSuperAdminPlatformConfigControllerSetCreditsPerEuro,
   getSuperAdminPlatformConfigControllerGetCreditsPerEuroQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export default function useSetCreditsPerEuro() {
   const queryClient = useQueryClient();

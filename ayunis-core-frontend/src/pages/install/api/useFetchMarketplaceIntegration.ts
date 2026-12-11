@@ -3,6 +3,6 @@ export {
   getMarketplaceControllerGetIntegrationQueryKey,
   getMarketplaceControllerGetIntegrationQueryOptions,
   useMarketplaceControllerGetIntegration,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
-export type { MarketplaceIntegrationResponseDto } from '@ayunis/api-client/schemas';
+export type { MarketplaceIntegrationResponseDto } from '@/shared/api/schemas';

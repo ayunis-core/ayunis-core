@@ -28,7 +28,7 @@ const { invalidateRouter, mutate, mutationCallbacks } = vi.hoisted(() => ({
   mutationCallbacks: { current: undefined as MutationCallbacks | undefined },
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   getFavoritesControllerFindAllQueryKey: () => ['favorites'],
   getThreadsControllerFindAllQueryKey: () => ['threads'],
   useThreadsControllerDelete: (options: { mutation: MutationCallbacks }) => {

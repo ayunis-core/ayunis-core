@@ -8,7 +8,7 @@ import {
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
 import { useImproveSkillText } from '@/features/skill-actions';
-import type { ImproveSkillTextDtoField } from '@ayunis/api-client/schemas';
+import type { ImproveSkillTextDtoField } from '@/shared/api/schemas';
 
 interface SkillImproveButtonProps {
   field: ImproveSkillTextDtoField;

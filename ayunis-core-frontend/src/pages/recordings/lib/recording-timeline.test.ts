@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import {
   recordingOwnerFilterOptions,
   recordingTimeline,

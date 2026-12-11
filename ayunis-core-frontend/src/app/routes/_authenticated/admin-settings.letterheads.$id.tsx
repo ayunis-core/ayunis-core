@@ -3,7 +3,7 @@ import { LetterheadDetailPage } from '@/pages/admin-settings/letterhead-detail';
 import {
   letterheadsControllerFindOne,
   getLetterheadsControllerFindOneQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export const Route = createFileRoute(
   '/_authenticated/admin-settings/letterheads/$id',

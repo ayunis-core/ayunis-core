@@ -1,4 +1,4 @@
-import { useSuperAdminUsageControllerGetCreditUsage } from '@ayunis/api-client';
+import { useSuperAdminUsageControllerGetCreditUsage } from '@/shared/api';
 
 interface UseSuperAdminCreditUsageProps {
   orgId: string;

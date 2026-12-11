@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import { useSsoLoginControllerDiscover } from '@ayunis/api-client/endpoints';
-import type { SsoDiscoveryResponseDto } from '@ayunis/api-client/schemas';
+import { useSsoLoginControllerDiscover } from '@/shared/api/endpoints';
+import type { SsoDiscoveryResponseDto } from '@/shared/api/schemas';
 
 export function useDiscoverSso() {
   const { mutateAsync, isPending } = useSsoLoginControllerDiscover({

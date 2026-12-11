@@ -6,7 +6,7 @@ import {
   getRoutinesControllerFindAllQueryKey,
   getRoutinesControllerFindOneQueryKey,
   useRoutinesControllerUpdate,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';

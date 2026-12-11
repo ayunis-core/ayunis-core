@@ -5,7 +5,7 @@ import {
   getThreadsControllerFindOneQueryKey,
   getWorkspacesControllerFindAllQueryKey,
   getWorkspacesControllerFindOneQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type { ChatStarted } from '@ayunis/chat/surface';
 import {
   threadInteractionContext,

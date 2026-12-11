@@ -12,7 +12,7 @@ import { UsersSearchWidget } from '@/widgets/users-search/ui/UsersSearchWidget';
 import type {
   AcademyAccessMode,
   CertificateValidityStatus,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import {
   ALL_STATUSES_FILTER_VALUE,
   certificateStatusOptions,

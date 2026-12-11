@@ -16,7 +16,7 @@ import {
   useAcademyProgress,
   useIsAcademyAddonActive,
 } from '@/features/academy';
-import { AcademyAccessMode } from '@ayunis/api-client/schemas';
+import { AcademyAccessMode } from '@/shared/api/schemas';
 import { formatDate } from '@/shared/lib/format-date';
 import { SettingsFieldRow } from '@/pages/settings/settings-layout';
 

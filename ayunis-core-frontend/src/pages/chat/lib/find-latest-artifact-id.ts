@@ -1,4 +1,4 @@
-import type { ArtifactResponseDto } from '@ayunis/api-client';
+import type { ArtifactResponseDto } from '@/shared/api';
 
 type ArtifactSummary = Pick<
   ArtifactResponseDto,

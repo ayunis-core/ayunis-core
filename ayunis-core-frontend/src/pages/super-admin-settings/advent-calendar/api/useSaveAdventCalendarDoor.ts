@@ -6,8 +6,8 @@ import {
   superAdminAdventCalendarControllerRemoveDoorImage,
   superAdminAdventCalendarControllerSaveDoor,
   superAdminAdventCalendarControllerUploadDoorImage,
-} from '@ayunis/api-client';
-import type { SuperAdminAdventCalendarDoorResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api';
+import type { SuperAdminAdventCalendarDoorResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import {

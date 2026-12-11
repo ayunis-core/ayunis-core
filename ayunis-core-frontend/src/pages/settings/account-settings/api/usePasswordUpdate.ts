@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useUserControllerUpdatePassword } from '@ayunis/api-client/endpoints';
+import { useUserControllerUpdatePassword } from '@/shared/api/endpoints';
 import {
   createUpdatePasswordSchema,
   type UpdatePasswordFormValues,

@@ -1,4 +1,4 @@
-import { useSuperAdminSsoConnectionsControllerGet } from '@ayunis/api-client';
+import { useSuperAdminSsoConnectionsControllerGet } from '@/shared/api';
 
 export function useSuperAdminSsoConnection(orgId: string) {
   const query = useSuperAdminSsoConnectionsControllerGet(orgId);

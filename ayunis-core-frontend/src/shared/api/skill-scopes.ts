@@ -1,4 +1,4 @@
-import type { SkillsControllerFindAllParams } from '@ayunis/api-client/schemas';
+import type { SkillsControllerFindAllParams } from '@/shared/api/schemas';
 
 export const personalSkillListParams = {
   ownerType: 'personal',

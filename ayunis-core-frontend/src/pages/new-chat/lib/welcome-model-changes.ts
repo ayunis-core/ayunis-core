@@ -1,4 +1,4 @@
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client/schemas';
+import type { ModelWithConfigResponseDto } from '@/shared/api/schemas';
 
 export interface WelcomeModelChanges {
   /** Catalog model ids to permit. */

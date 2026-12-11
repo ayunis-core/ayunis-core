@@ -6,7 +6,7 @@ import {
   useSuperAdminPlatformConfigControllerSetFairUseLimit,
   getSuperAdminPlatformConfigControllerGetFairUseLimitsQueryKey,
   type SetFairUseLimitRequestDtoTier,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { windowHoursToMs } from './fair-use-limits-conversion';
 
 export interface SetFairUseLimitInput {

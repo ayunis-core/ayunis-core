@@ -22,7 +22,7 @@ vi.mock('@/shared/api/extract-error-data', () => ({
 }));
 vi.mock('@/shared/lib/toast', () => ({ showError }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   useAuthenticationControllerLogin: () => ({
     mutate: login,
     isPending: false,

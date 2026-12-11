@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import type { RecordingSpeakerDto } from '@ayunis/api-client/schemas';
+import type { RecordingSpeakerDto } from '@/shared/api/schemas';
 import { SpeakerProvider, type SpeakerEntry } from '@/widgets/markdown';
 import { RenameRecordingSpeakerDialog } from './RenameRecordingSpeakerDialog';
 

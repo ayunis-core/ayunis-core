@@ -1,5 +1,5 @@
-import { AddonType } from '@ayunis/api-client/schemas';
-import type { AddonStatusResponseDto } from '@ayunis/api-client/schemas';
+import { AddonType } from '@/shared/api/schemas';
+import type { AddonStatusResponseDto } from '@/shared/api/schemas';
 
 /**
  * Whether the academy add-on is active in a list of org add-on statuses.

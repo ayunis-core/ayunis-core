@@ -4,7 +4,7 @@ import { CircleCheck, CircleX, RotateCcw } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { Item } from '@ayunis/ui/components/item';
 import { cn } from '@ayunis/ui/lib/cn';
-import type { AdventCalendarQuizButtonDto } from '@ayunis/api-client/schemas';
+import type { AdventCalendarQuizButtonDto } from '@/shared/api/schemas';
 import { sparkleFrom } from '@/pages/advent-calendar/lib/door-sparkles';
 
 interface AdventCalendarQuizProps {

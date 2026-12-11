@@ -1,4 +1,4 @@
-import { useRoutinesControllerFindOne } from '@ayunis/api-client';
+import { useRoutinesControllerFindOne } from '@/shared/api';
 
 export function useRoutineToEdit(routineId?: string) {
   const routineQuery = useRoutinesControllerFindOne(routineId ?? '', {

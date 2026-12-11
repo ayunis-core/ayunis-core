@@ -18,7 +18,7 @@ import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { useInstallMarketplaceSkillFromChat } from '@/pages/chat/api/useInstallMarketplaceSkillFromChat';
 import { useInstalledMarketplaceSkill } from '@/pages/chat/api/useInstalledMarketplaceSkill';
 import { useMarketplaceSkillEntry } from '@/pages/chat/api/useMarketplaceSkillEntry';
-import type { MarketplaceSkillResponseDto } from '@ayunis/api-client';
+import type { MarketplaceSkillResponseDto } from '@/shared/api';
 import { useCardOutcome } from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 
 // Model-supplied name and reason are never rendered: only the fetched

@@ -4,7 +4,7 @@ import type {
   CertificateValidityStatus,
   OrgCertificateStatusResponseDto,
   PaginationDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import SettingsLayout from '@/pages/admin-settings/admin-settings-layout';
 import { AcademyRequirementCard } from './AcademyRequirementCard';
 import { CertificateOverviewCard } from './CertificateOverviewCard';

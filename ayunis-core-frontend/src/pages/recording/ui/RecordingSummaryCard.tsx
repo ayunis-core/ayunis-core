@@ -13,7 +13,7 @@ import {
 import type {
   RecordingResponseDto,
   RecordingSummaryStateDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { Markdown } from '@/widgets/markdown';
 import {
   useRecordingSummary,

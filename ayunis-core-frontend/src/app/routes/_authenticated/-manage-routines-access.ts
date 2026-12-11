@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createAuthorization } from '@/features/permissions';
-import { getMyPermissionsControllerGetMineQueryOptions } from '@ayunis/api-client/endpoints';
-import type { MeResponseDto } from '@ayunis/api-client/schemas';
+import { getMyPermissionsControllerGetMineQueryOptions } from '@/shared/api/endpoints';
+import type { MeResponseDto } from '@/shared/api/schemas';
 
 export async function canManageRoutines(
   queryClient: QueryClient,

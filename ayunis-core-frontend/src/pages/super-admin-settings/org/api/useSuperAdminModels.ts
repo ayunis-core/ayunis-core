@@ -2,8 +2,8 @@ import {
   useSuperAdminPermittedModelsControllerGetAvailableLanguageModels,
   useSuperAdminPermittedModelsControllerGetAvailableEmbeddingModels,
   useSuperAdminPermittedModelsControllerGetAvailableImageGenerationModels,
-} from '@ayunis/api-client';
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client';
+} from '@/shared/api';
+import type { ModelWithConfigResponseDto } from '@/shared/api';
 
 export function useSuperAdminModels(orgId: string) {
   const {

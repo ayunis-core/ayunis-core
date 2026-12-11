@@ -1,5 +1,5 @@
-import { getInvitesControllerGetInvitesQueryKey } from '@ayunis/api-client/endpoints';
-import { customAxiosInstance } from '@ayunis/api-client/request';
+import { getInvitesControllerGetInvitesQueryKey } from '@/shared/api/endpoints';
+import { customAxiosInstance } from '@/shared/api/request';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { useRouter } from '@tanstack/react-router';

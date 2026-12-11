@@ -45,10 +45,7 @@ import type {
   User,
   UserRole,
 } from '@/pages/admin-settings/users-settings/model/openapi';
-import type {
-  OrgUsersSortField,
-  UserResponseDto,
-} from '@ayunis/api-client/schemas';
+import type { OrgUsersSortField, UserResponseDto } from '@/shared/api/schemas';
 import type { TableSort } from '@/shared/lib/table-sort';
 import { SortableTableHead } from '@/shared/ui/sortable-table-head';
 import { useConfirmation } from '@/widgets/confirmation-modal';

@@ -25,7 +25,7 @@ vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ invalidate: mocks.invalidateRouter }),
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   getSuperAdminCatalogModelsControllerGetAllCatalogModelsQueryKey: () => [
     'catalog-models',
   ],

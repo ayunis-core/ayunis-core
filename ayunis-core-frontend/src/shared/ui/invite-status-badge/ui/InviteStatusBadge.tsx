@@ -1,6 +1,6 @@
 import { Badge } from '@ayunis/ui/components/badge';
 import { useTranslation } from 'react-i18next';
-import type { InviteResponseDtoStatus } from '@ayunis/api-client';
+import type { InviteResponseDtoStatus } from '@/shared/api';
 
 type BadgeVariant = 'destructive' | 'outline' | 'secondary';
 

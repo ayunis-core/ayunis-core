@@ -3,8 +3,8 @@ import {
   skillSourcesControllerCreateUpload,
   useSkillSourcesControllerGetSkillSources,
   useSkillSourcesControllerRemoveSource,
-} from '@ayunis/api-client/endpoints';
-import type { SkillResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { SkillResponseDto } from '@/shared/api/schemas';
 import handleSourceUploadError from '@/shared/lib/handle-source-upload-error';
 import { useDirectSourceUpload } from '@/shared/lib/source-upload';
 import { useQueryClient } from '@tanstack/react-query';

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import { useMyTeams } from '@/features/permissions';
 import { SearchField } from '@/shared/ui/search-field';
 import {

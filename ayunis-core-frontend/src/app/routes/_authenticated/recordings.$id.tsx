@@ -9,7 +9,7 @@ import {
   recordingsControllerFindOne,
   teamsControllerListMyTeams,
   workspacesControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { loadChatStarterDefaults } from '@/widgets/chat-starter';
 import { requireRecordingsEnabled } from './-recordings-enabled';
 

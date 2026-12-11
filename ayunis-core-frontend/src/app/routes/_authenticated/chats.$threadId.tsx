@@ -7,7 +7,7 @@ import {
   getModelsControllerIsEmbeddingModelEnabledQueryKey,
   modelsControllerIsEmbeddingModelEnabled,
   getModelsControllerGetPermittedLanguageModelsQueryOptions,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import ChatPage from '@/pages/chat/';
 import { searchParamString } from '@/shared/lib/search-params';
 

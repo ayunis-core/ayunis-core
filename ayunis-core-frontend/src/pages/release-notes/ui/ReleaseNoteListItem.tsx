@@ -9,7 +9,7 @@ import {
 import {
   NotificationMediaType,
   type ReleaseNoteResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 interface ReleaseNoteListItemProps {
   releaseNote: ReleaseNoteResponseDto;

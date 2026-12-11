@@ -2,7 +2,7 @@ import type {
   AcademyChapterResponseDto,
   AcademyProgressResponseDto,
   CourseModuleResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export type ModuleProgressState = 'notStarted' | 'inProgress' | 'complete';
 

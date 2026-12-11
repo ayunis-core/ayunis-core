@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   error: null as Error | null,
 }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   useWorkspaceContextControllerFindContext: () => ({
     data: mocks.context,
     isLoading: mocks.isLoading,

@@ -1,8 +1,8 @@
 import {
   getInvitesControllerGetInvitesQueryKey,
   useInvitesControllerDeleteInvite,
-} from '@ayunis/api-client/endpoints';
-import type { PaginatedInvitesListResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { PaginatedInvitesListResponseDto } from '@/shared/api/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import { showError } from '@/shared/lib/toast';
 import { useRouter } from '@tanstack/react-router';

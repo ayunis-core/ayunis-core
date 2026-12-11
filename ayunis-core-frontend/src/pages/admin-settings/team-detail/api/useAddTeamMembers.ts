@@ -7,7 +7,7 @@ import {
   getTeamsControllerGetTeamQueryKey,
   getTeamsControllerListTeamsQueryKey,
   getTeamsControllerListMyTeamsQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { showError, showInfo, showSuccess } from '@/shared/lib/toast';
 
 export function useAddTeamMembers(teamId: string, onSuccess?: () => void) {

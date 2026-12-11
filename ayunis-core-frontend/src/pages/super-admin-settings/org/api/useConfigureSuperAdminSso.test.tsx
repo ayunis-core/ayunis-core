@@ -11,7 +11,7 @@ const { configureConnection, setIdp } = vi.hoisted(() => ({
   setIdp: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   getSuperAdminSsoConnectionsControllerGetQueryKey: () => ['sso'],
   superAdminSsoConnectionsControllerConfigure: configureConnection,
   superAdminSsoConnectionsControllerSetIdp: setIdp,

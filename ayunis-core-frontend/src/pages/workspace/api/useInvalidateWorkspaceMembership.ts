@@ -5,7 +5,7 @@ import {
   getWorkspaceMembersControllerListQueryKey,
   getWorkspacesControllerFindAllQueryKey,
   getWorkspacesControllerFindOneQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 /**
  * Refreshes the member list and the workspace itself: changing their own role

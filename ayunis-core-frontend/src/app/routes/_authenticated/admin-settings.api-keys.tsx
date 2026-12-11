@@ -7,8 +7,8 @@ import {
   getCreditLimitsControllerGetApiKeyLimitsQueryKey,
   getSubscriptionsControllerHasActiveSubscriptionQueryKey,
   subscriptionsControllerHasActiveSubscription,
-} from '@ayunis/api-client/endpoints';
-import { ActiveSubscriptionResponseDtoSubscriptionType } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import { ActiveSubscriptionResponseDtoSubscriptionType } from '@/shared/api/schemas';
 
 export const Route = createFileRoute('/_authenticated/admin-settings/api-keys')(
   {

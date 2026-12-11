@@ -4,8 +4,8 @@ import {
   getKnowledgeBasesControllerFindOneQueryKey,
   getKnowledgeBasesControllerListDocumentsQueryKey,
   useKnowledgeBaseSyncedLocationsControllerList,
-} from '@ayunis/api-client/endpoints';
-import type { SyncedLocationResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { SyncedLocationResponseDto } from '@/shared/api/schemas';
 import {
   syncedDocumentsSignature,
   syncedLocationsPollInterval,

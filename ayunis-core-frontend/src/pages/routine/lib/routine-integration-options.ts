@@ -1,4 +1,4 @@
-import type { McpIntegrationResponseDto as McpIntegration } from '@ayunis/api-client/schemas';
+import type { McpIntegrationResponseDto as McpIntegration } from '@/shared/api/schemas';
 
 export interface RoutineIntegrationOption {
   id: string;

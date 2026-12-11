@@ -2,11 +2,11 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   getAdventCalendarControllerGetCalendarQueryKey,
   getSuperAdminAdventCalendarControllerGetCalendarQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import type {
   SuperAdminAdventCalendarDoorResponseDto,
   SuperAdminAdventCalendarResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 /** The super admin's own calendar view changes with every edit too. */
 export function invalidateAdventCalendarQueries(queryClient: QueryClient) {

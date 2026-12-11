@@ -3,12 +3,12 @@ import {
   getArtifactsControllerFindOneQueryKey,
   getArtifactsControllerFindByThreadQueryKey,
   getArtifactsControllerFindByWorkspaceQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import {
   UpdateArtifactDtoAuthorType,
   type ArtifactResponseDtoType,
   type UpdateArtifactDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { trackProductiveOutcome } from '@/shared/lib/openpanel-outcomes';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 

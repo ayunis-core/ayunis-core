@@ -7,7 +7,7 @@ import { cn } from '@ayunis/ui/lib/cn';
 import type {
   NotificationResponseDto,
   NotificationType,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import { useUnreadNotificationCount } from '@/features/notifications';

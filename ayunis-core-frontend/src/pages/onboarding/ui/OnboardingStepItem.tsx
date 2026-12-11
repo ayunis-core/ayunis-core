@@ -27,7 +27,7 @@ import {
 import {
   useKnowledgeBasesControllerFindAll,
   useSkillsControllerFindAll,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { personalKnowledgeBaseListParams } from '@/shared/api/knowledge-base-scopes';
 import { personalSkillListParams } from '@/shared/api/skill-scopes';
 import { useWorkspaces } from '@/features/workspaces';

@@ -12,7 +12,7 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ invalidate: vi.fn() }),
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   getInvitesControllerGetInvitesQueryKey: () => ['invites'],
   useInvitesControllerCreate: () => ({
     mutate: mocks.mutate,

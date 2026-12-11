@@ -4,7 +4,7 @@ import {
   getRoutinesControllerFindAllQueryKey,
   getRoutinesControllerFindOneQueryKey,
   routinesControllerRunNow,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { expectActiveThreadRun } from '@/features/thread-run';
 import { showError, showSuccess } from '@/shared/lib/toast';

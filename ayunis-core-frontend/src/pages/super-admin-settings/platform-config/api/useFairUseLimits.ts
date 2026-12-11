@@ -1,4 +1,4 @@
-import { useSuperAdminPlatformConfigControllerGetFairUseLimits } from '@ayunis/api-client';
+import { useSuperAdminPlatformConfigControllerGetFairUseLimits } from '@/shared/api';
 import { windowMsToHours } from './fair-use-limits-conversion';
 
 export interface FairUseTierLimit {

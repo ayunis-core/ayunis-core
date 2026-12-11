@@ -17,7 +17,7 @@ import {
   useIpAllowlistControllerUpdate,
   useIpAllowlistControllerRemove,
   getIpAllowlistControllerGetQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showSuccess, showError } from '@/shared/lib/toast';
 import { isValidCidrOrIp } from '@/pages/admin-settings/security-settings/lib/validate-cidr';

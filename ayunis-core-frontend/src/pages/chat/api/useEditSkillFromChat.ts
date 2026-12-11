@@ -5,7 +5,7 @@ import {
   skillsControllerUpdate,
   useSkillsControllerFindAll,
   useSkillsControllerFindOne,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { personalSkillListParams } from '@/shared/api/skill-scopes';
 import { showError, showSuccess } from '@/shared/lib/toast';

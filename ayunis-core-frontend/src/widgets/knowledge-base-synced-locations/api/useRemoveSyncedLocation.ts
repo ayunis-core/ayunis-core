@@ -5,7 +5,7 @@ import {
   getKnowledgeBasesControllerListDocumentsQueryKey,
   getKnowledgeBaseSyncedLocationsControllerListQueryKey,
   useKnowledgeBaseSyncedLocationsControllerRemove,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
 

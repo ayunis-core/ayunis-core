@@ -1,10 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
-import { getSuperAdminAdventCalendarControllerGetCalendarQueryKey } from '@ayunis/api-client';
+import { getSuperAdminAdventCalendarControllerGetCalendarQueryKey } from '@/shared/api';
 import type {
   SuperAdminAdventCalendarDoorResponseDto,
   SuperAdminAdventCalendarResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { storeEnabled, storeSavedDoor } from './adventCalendarQueryCache';
 
 const key = getSuperAdminAdventCalendarControllerGetCalendarQueryKey();

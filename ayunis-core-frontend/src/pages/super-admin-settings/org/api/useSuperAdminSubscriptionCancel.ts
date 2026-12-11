@@ -1,4 +1,4 @@
-import { useSuperAdminSubscriptionsControllerCancelSubscription } from '@ayunis/api-client';
+import { useSuperAdminSubscriptionsControllerCancelSubscription } from '@/shared/api';
 import { invalidateOrgSubscriptionQueries } from './invalidateOrgSubscriptionQueries';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';

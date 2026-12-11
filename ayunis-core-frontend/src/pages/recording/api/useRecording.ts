@@ -3,8 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   getRecordingsControllerTranscriptQueryKey,
   useRecordingsControllerFindOne,
-} from '@ayunis/api-client/endpoints';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import { recordingRefetchInterval } from '@/pages/recording/lib/recording-polling';
 
 /** The recording as loaded by the route, kept current while it is transcribed. */

@@ -1,8 +1,8 @@
 import {
   getInvitesControllerGetInvitesQueryKey,
   useExpiredInvitesControllerResendAll,
-} from '@ayunis/api-client/endpoints';
-import type { ResendExpiredInvitesResponseDto } from '@ayunis/api-client';
+} from '@/shared/api/endpoints';
+import type { ResendExpiredInvitesResponseDto } from '@/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { showError, showInfo, showSuccess } from '@/shared/lib/toast';
 import { useRouter } from '@tanstack/react-router';

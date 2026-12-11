@@ -2,7 +2,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import {
   adventCalendarControllerGetCalendar,
   getAdventCalendarControllerGetCalendarQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function adventCalendarQueryOptions() {
   return queryOptions({

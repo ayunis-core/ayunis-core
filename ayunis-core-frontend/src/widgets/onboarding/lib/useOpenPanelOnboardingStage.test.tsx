@@ -6,11 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getAuthenticationControllerMeQueryKey,
   getOnboardingControllerGetOnboardingQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type {
   MeResponseDto,
   OnboardingResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import {
   clearOpenPanelIdentity,

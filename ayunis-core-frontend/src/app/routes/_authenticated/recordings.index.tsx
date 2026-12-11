@@ -7,7 +7,7 @@ import {
   myPermissionsControllerGetMine,
   recordingsControllerFindAll,
   teamsControllerListMyTeams,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { personalRecordingListParams } from '@/shared/api/recording-scopes';
 import { requireRecordingsEnabled } from './-recordings-enabled';
 import { loadChatStarterDefaults } from '@/widgets/chat-starter';

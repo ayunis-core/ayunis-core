@@ -1,4 +1,4 @@
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client';
+import type { ModelWithConfigResponseDto } from '@/shared/api';
 import { OrgDefaultModelCardWidget } from '@/widgets/org-default-model-card/ui/OrgDefaultModelCardWidget';
 import { useSuperAdminManageOrgDefaultModel } from '@/pages/super-admin-settings/org/api/useSuperAdminManageOrgDefaultModel';
 

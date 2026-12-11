@@ -39,7 +39,7 @@ vi.mock('@/features/useRedirectNotification', () => ({
 
 vi.mock('@/shared/lib/toast', () => ({ showError }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   useAuthenticationControllerLogin: () => ({
     mutate: login,
     isPending: loginState.isPending,

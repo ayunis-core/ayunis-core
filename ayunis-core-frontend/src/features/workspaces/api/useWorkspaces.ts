@@ -1,7 +1,7 @@
 import {
   useWorkspacesControllerFindAll,
   getWorkspacesControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type { Workspace } from '@/features/workspaces/model/types';
 
 export function useWorkspaces() {

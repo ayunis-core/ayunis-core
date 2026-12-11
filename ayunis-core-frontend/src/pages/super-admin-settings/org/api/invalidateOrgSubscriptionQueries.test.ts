@@ -5,7 +5,7 @@ import {
   getSuperAdminOrgsControllerGetOrgByIdQueryKey,
   getSuperAdminSubscriptionsControllerGetSubscriptionHistoryQueryKey,
   getSuperAdminSubscriptionsControllerGetSubscriptionQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { invalidateOrgSubscriptionQueries } from './invalidateOrgSubscriptionQueries';
 
 const ORG_ID = '11111111-1111-1111-1111-111111111111';

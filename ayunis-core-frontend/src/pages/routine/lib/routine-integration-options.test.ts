@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { McpIntegrationResponseDto as McpIntegration } from '@ayunis/api-client/schemas';
+import type { McpIntegrationResponseDto as McpIntegration } from '@/shared/api/schemas';
 import {
   canToggleIntegration,
   routineIntegrationOptions,

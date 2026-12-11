@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/pages/settings/memory-settings', () => ({
   MemorySettingsPage: () => null,
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   appControllerFeatureToggles: mocks.featureToggles,
   getAppControllerFeatureTogglesQueryKey: () => ['feature-toggles'],
 }));

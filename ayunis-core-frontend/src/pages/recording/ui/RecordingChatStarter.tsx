@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import { ChatStarter, type ChatStarterDefaults } from '@/widgets/chat-starter';
 
 interface RecordingChatStarterProps extends ChatStarterDefaults {

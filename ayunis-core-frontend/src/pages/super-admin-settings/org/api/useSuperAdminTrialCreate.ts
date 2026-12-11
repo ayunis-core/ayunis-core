@@ -1,7 +1,7 @@
 import {
   getSuperAdminTrialsControllerGetTrialByOrgIdQueryKey,
   useSuperAdminTrialsControllerCreateTrial,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { invalidateOrgLifecycleQueries } from './invalidateOrgLifecycleQueries';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';

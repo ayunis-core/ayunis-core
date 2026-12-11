@@ -4,7 +4,7 @@ import type {
   CreateImageGenerationModelRequestDtoProvider,
   CreateLanguageModelRequestDtoProvider,
   CreateLanguageModelRequestDtoTier,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export interface ModelPricingFormData {
   inputTokenCost?: number;

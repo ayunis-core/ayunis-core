@@ -6,7 +6,7 @@ import {
   SkillCreateDialog,
 } from './ResourceCreateDialogs';
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   skillsControllerImproveText: vi.fn(),
 }));
 

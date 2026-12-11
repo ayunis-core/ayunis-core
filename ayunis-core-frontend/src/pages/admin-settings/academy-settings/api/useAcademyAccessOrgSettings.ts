@@ -4,8 +4,8 @@ import {
   getAcademyAccessControllerGetOrgSettingsQueryKey,
   getAcademyAccessControllerGetStatusQueryKey,
   getAcademyAccessControllerListOrgCertificatesQueryKey,
-} from '@ayunis/api-client/endpoints';
-import { AcademyAccessMode } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import { AcademyAccessMode } from '@/shared/api/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { showSuccess, showError } from '@/shared/lib/toast';

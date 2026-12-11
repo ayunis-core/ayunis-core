@@ -1,7 +1,7 @@
 import {
   getThreadsControllerFindAllQueryKey,
   useThreadsControllerFindAll,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { ROUTINE_ITEMS_PER_PAGE } from '@/pages/routine/model/constants';
 
 export function useRoutineChats(routineId: string, page: number) {

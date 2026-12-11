@@ -1,4 +1,4 @@
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client/schemas';
+import type { ModelWithConfigResponseDto } from '@/shared/api/schemas';
 import { useCreatePermittedModel } from './useCreatePermittedModel';
 
 export function useEnableModel() {

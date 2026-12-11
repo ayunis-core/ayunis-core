@@ -9,7 +9,7 @@ import {
   getCreditLimitsControllerGetUserLimitsQueryKey,
   getCreditLimitsControllerGetTeamLimitsQueryKey,
   useSuperAdminOrgUsageVisibilityControllerSetUsageVisibility,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import extractErrorData from '@/shared/api/extract-error-data';
 

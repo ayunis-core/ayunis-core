@@ -1,4 +1,4 @@
-import { useMarketplaceControllerListSuggestedRoutines } from '@ayunis/api-client/endpoints';
+import { useMarketplaceControllerListSuggestedRoutines } from '@/shared/api/endpoints';
 import { useRoutineMarketplaceUrl } from './useRoutineMarketplaceUrl';
 
 export function useSuggestedMarketplaceRoutines() {

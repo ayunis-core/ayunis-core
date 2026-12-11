@@ -1,7 +1,7 @@
 import {
   useConnectorsControllerList,
   getConnectorsControllerListQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function useConnectors() {
   const {

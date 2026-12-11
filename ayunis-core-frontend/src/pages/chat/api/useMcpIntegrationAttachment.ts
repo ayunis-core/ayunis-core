@@ -2,7 +2,7 @@ import {
   useThreadMcpIntegrationsControllerAddMcpIntegration,
   useThreadMcpIntegrationsControllerRemoveMcpIntegration,
   getThreadsControllerFindOneQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { useQueryClient } from '@tanstack/react-query';
 import { showError } from '@/shared/lib/toast';
 import { useTranslation } from 'react-i18next';

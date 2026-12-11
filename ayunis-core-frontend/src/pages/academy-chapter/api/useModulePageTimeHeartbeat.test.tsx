@@ -6,7 +6,7 @@ import { useModulePageTimeHeartbeat } from './useModulePageTimeHeartbeat';
 
 const { recordHeartbeat } = vi.hoisted(() => ({ recordHeartbeat: vi.fn() }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   academyProgressControllerRecordModuleHeartbeat: recordHeartbeat,
   getAcademyProgressControllerGetProgressQueryKey: () => ['/academy/progress'],
 }));

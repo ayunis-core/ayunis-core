@@ -1,4 +1,4 @@
-import { useThreadsControllerFindOne } from '@ayunis/api-client';
+import { useThreadsControllerFindOne } from '@/shared/api';
 
 /**
  * Chat widgets only receive the thread id. ChatPage keeps the thread itself in

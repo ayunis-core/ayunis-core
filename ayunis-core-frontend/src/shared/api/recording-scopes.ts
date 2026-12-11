@@ -1,4 +1,4 @@
-import type { RecordingsControllerFindAllParams } from '@ayunis/api-client/schemas';
+import type { RecordingsControllerFindAllParams } from '@/shared/api/schemas';
 
 export const personalRecordingListParams = {
   ownerType: 'personal',

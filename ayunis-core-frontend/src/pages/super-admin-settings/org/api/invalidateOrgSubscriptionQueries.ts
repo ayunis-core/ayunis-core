@@ -3,7 +3,7 @@ import type { useRouter } from '@tanstack/react-router';
 import {
   getSuperAdminSubscriptionsControllerGetSubscriptionHistoryQueryKey,
   getSuperAdminSubscriptionsControllerGetSubscriptionQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { invalidateOrgLifecycleQueries } from './invalidateOrgLifecycleQueries';
 
 export function invalidateOrgSubscriptionQueries(

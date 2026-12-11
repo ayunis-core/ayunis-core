@@ -4,7 +4,7 @@ import {
   type AxiosInstance,
   type InternalAxiosRequestConfig,
 } from 'axios';
-import { createApiTransport } from '@ayunis/api-client/transport';
+import { createApiTransport } from '@/shared/api/transport';
 import { threadsControllerFindAll } from './endpoints';
 import {
   configureAppApi,

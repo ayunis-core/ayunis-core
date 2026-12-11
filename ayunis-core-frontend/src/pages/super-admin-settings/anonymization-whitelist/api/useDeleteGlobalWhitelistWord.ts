@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   useSuperAdminAnonymizationWhitelistControllerRemove,
   getSuperAdminAnonymizationWhitelistControllerListQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showSuccess, showError } from '@/shared/lib/toast';
 

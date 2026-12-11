@@ -33,7 +33,7 @@ import {
 import {
   SyncedLocationProvider,
   type SyncedLocationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { formatRelativeDate } from '@/shared/lib/format-relative-date';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { syncedLocationLabel } from '@/widgets/knowledge-base-synced-locations/lib/synced-location-label';

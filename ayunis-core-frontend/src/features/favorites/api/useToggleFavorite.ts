@@ -6,8 +6,8 @@ import {
   getFavoritesControllerToggleMutationKey,
   useFavoritesControllerToggle,
   type FavoritesControllerToggleMutationVariables,
-} from '@ayunis/api-client/endpoints';
-import type { ToggleFavoriteDtoReferenceType } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { ToggleFavoriteDtoReferenceType } from '@/shared/api/schemas';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
 import { showError } from '@/shared/lib/toast';
 import { isFavorite, type Favorite } from './useFavorites';

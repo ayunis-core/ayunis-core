@@ -7,7 +7,7 @@ import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import {
   useSuperAdminPlatformConfigControllerSetAppAlert,
   getAppAlertControllerGetAppAlertQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import type { AppAlertFormFields } from '@/pages/super-admin-settings/app-alerts/model/types';
 
 export default function useSetAppAlert(

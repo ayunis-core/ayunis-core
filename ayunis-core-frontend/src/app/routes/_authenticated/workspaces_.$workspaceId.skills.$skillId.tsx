@@ -9,7 +9,7 @@ import {
   skillKnowledgeBasesControllerListSkillKnowledgeBases,
   skillsControllerFindOne,
   workspacesControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export const Route = createFileRoute(
   '/_authenticated/workspaces_/$workspaceId/skills/$skillId',

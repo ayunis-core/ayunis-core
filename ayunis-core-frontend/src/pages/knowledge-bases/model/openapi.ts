@@ -1,3 +1,3 @@
-import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
+import type { KnowledgeBaseResponseDto } from '@/shared/api/schemas';
 
 export type KnowledgeBase = KnowledgeBaseResponseDto;

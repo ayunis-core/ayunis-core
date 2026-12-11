@@ -14,7 +14,7 @@ const { request, navigate, invalidate } = vi.hoisted(() => ({
   invalidate: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 vi.mock('@/shared/lib/toast', () => ({
   showError: vi.fn(),
   showSuccess: vi.fn(),

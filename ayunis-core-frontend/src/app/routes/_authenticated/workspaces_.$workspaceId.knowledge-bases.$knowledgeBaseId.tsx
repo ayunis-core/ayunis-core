@@ -6,7 +6,7 @@ import {
   knowledgeBasesControllerFindOne,
   knowledgeBasesControllerListDocuments,
   workspacesControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { WorkspaceKnowledgeBaseDetailPage } from '@/pages/workspace/ui/WorkspaceKnowledgeBaseDetailPage';
 
 export const Route = createFileRoute(

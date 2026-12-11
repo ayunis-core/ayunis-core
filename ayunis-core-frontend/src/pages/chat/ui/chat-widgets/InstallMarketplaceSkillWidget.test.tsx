@@ -82,7 +82,7 @@ vi.mock('@/features/permissions', () => ({
   }) => <>{permissions.granted.includes(permission) ? children : fallback}</>,
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   skillsControllerInstallFromMarketplace: installSkill,
   useMarketplaceControllerGetSkill: () => ({
     data: catalogue.state === 'success' ? CATALOGUE_ENTRY : undefined,

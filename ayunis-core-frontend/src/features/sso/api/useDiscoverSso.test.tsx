@@ -10,7 +10,7 @@ const { mutateAsync, useSsoLoginControllerDiscover } = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   useSsoLoginControllerDiscover,
 }));
 

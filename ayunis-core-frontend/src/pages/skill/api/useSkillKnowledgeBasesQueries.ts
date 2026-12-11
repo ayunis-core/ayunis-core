@@ -1,7 +1,7 @@
 import {
   useKnowledgeBasesControllerFindAll,
   useSkillKnowledgeBasesControllerListSkillKnowledgeBases,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { personalKnowledgeBaseListParams } from '@/shared/api/knowledge-base-scopes';
 
 /**

@@ -3,7 +3,7 @@ import { ReleaseNotesPage } from '@/pages/release-notes';
 import {
   getReleaseNotesControllerFindAllQueryKey,
   releaseNotesControllerFindAll,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { getFeatureToggles } from './-routines-enabled-query';
 
 export const Route = createFileRoute('/_authenticated/news/')({

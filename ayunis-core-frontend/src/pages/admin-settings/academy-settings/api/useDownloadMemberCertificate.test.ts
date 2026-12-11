@@ -9,7 +9,7 @@ const { getCertificate, showError, saveBlobAs } = vi.hoisted(() => ({
   saveBlobAs: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   academyAccessControllerGetOrgMemberCertificate: getCertificate,
 }));
 vi.mock('@/shared/lib/save-blob-as', () => ({ saveBlobAs }));

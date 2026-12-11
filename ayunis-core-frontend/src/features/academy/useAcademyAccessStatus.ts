@@ -1,8 +1,8 @@
 import {
   useAcademyAccessControllerGetStatus,
   getAcademyAccessControllerGetStatusQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { AcademyAccessStatusResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { AcademyAccessStatusResponseDto } from '@/shared/api/schemas';
 
 interface AcademyAccessStatus {
   status: AcademyAccessStatusResponseDto | undefined;

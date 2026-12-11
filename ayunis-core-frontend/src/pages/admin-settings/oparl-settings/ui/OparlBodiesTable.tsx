@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@ayunis/ui/components/table';
-import type { OparlCatalogBodyResponseDto } from '@ayunis/api-client';
+import type { OparlCatalogBodyResponseDto } from '@/shared/api';
 import { SearchField } from '@/shared/ui/search-field';
 import { useLinkOparlBodies } from '@/pages/admin-settings/oparl-settings/api/useLinkOparlBodies';
 import { useUnlinkOparlBody } from '@/pages/admin-settings/oparl-settings/api/useUnlinkOparlBody';

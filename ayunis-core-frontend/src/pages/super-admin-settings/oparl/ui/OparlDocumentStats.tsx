@@ -1,8 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type {
-  OparlDocumentStatsDto,
-  OparlSkippedFilesDto,
-} from '@ayunis/api-client';
+import type { OparlDocumentStatsDto, OparlSkippedFilesDto } from '@/shared/api';
 
 const SKIP_REASONS: Array<keyof OparlSkippedFilesDto> = [
   'tooLarge',

@@ -1,4 +1,4 @@
-import { useAppControllerFeatureToggles } from '@ayunis/api-client/endpoints';
+import { useAppControllerFeatureToggles } from '@/shared/api/endpoints';
 
 export function useFeatureToggles() {
   const { data, isLoading, error, refetch } = useAppControllerFeatureToggles();

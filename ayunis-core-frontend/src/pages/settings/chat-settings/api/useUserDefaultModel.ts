@@ -4,11 +4,11 @@ import {
   useModelsDefaultsControllerDeleteUserDefaultModel,
   getModelsDefaultsControllerGetUserSpecificDefaultModelQueryKey,
   getModelModeDefaultsControllerGetDefaultSelectionQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type {
   PermittedLanguageModelResponseDtoNullable,
   SetUserDefaultModelDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   clearModelModeDefaultCache,

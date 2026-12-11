@@ -3,8 +3,8 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   getActiveRunsControllerFindActiveQueryKey,
   useActiveRunsControllerFindActive,
-} from '@ayunis/api-client/endpoints';
-import type { ActiveThreadRunResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { ActiveThreadRunResponseDto } from '@/shared/api/schemas';
 import { forgetStoppedThreadRunsExcept } from '@/features/thread-run/model/thread-run-lifecycle';
 import {
   expectThreadRunSoon,

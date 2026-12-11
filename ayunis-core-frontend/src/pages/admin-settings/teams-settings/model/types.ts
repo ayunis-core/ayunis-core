@@ -1,4 +1,4 @@
-import type { TeamResponseDto } from '@ayunis/api-client/schemas';
+import type { TeamResponseDto } from '@/shared/api/schemas';
 
 export type Team = TeamResponseDto;
 

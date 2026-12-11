@@ -1,10 +1,10 @@
 import {
   useSuperAdminOrgsControllerCreateOrg,
   type CreateOrgRequestDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
-import { getSuperAdminOrgsControllerGetAllOrgsQueryKey } from '@ayunis/api-client';
+import { getSuperAdminOrgsControllerGetAllOrgsQueryKey } from '@/shared/api';
 import { useTranslation } from 'react-i18next';
 import { showError, showSuccess } from '@/shared/lib/toast';
 

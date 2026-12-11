@@ -5,8 +5,8 @@ import {
   getKnowledgeBasesControllerListDocumentsQueryKey,
   knowledgeBaseUploadsControllerCompleteUpload,
   knowledgeBaseUploadsControllerCreateUpload,
-} from '@ayunis/api-client/endpoints';
-import { KnowledgeBaseDocumentResponseDtoStatus } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import { KnowledgeBaseDocumentResponseDtoStatus } from '@/shared/api/schemas';
 import handleSourceUploadError from '@/shared/lib/handle-source-upload-error';
 import { useDirectSourceUpload } from '@/shared/lib/source-upload';
 import { getSourceProcessingErrorReason } from '@ayunis/chat/source-errors';

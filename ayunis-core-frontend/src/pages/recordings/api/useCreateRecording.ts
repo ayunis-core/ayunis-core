@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   getRecordingsControllerFindAllQueryKey,
   recordingsControllerCreate,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { personalRecordingListParams } from '@/shared/api/recording-scopes';
 import { useUploadNewRecordingAudio } from '@/features/recording-audio';

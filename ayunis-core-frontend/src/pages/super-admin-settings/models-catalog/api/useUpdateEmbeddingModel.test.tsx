@@ -19,7 +19,7 @@ vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ invalidate: vi.fn() }),
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   getSuperAdminCatalogModelsControllerGetAllCatalogModelsQueryKey: () => [
     'catalog-models',
   ],

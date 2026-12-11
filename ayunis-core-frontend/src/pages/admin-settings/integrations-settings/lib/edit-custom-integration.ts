@@ -1,7 +1,7 @@
 import type {
   CustomMcpConfigFieldDto,
   CustomMcpConfigSchemaDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import type {
   CreateCustomIntegrationFormData,
   CustomConfigFieldFormData,

@@ -1,7 +1,7 @@
 import {
   getNotificationsControllerFindOneQueryKey,
   useNotificationsControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export function useNotification(notificationId: string) {
   const { data, isLoading, error } = useNotificationsControllerFindOne(

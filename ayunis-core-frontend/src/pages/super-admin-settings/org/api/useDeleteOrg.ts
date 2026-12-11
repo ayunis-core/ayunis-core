@@ -5,7 +5,7 @@ import {
   getSuperAdminOrgsControllerGetAllOrgsQueryKey,
   getSuperAdminOrgsControllerGetOrgByIdQueryKey,
   useSuperAdminOrgLifecycleControllerDeleteOrg,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { orgLifecycleErrorKey } from './orgLifecycleError';
 export function useDeleteOrg() {

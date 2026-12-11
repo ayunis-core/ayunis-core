@@ -9,7 +9,7 @@ import {
   ReleaseNoteKicker,
 } from '@/widgets/release-note-content';
 import { useMarkReleaseNoteRead } from '@/features/release-notes';
-import type { ReleaseNoteResponseDto } from '@ayunis/api-client/schemas';
+import type { ReleaseNoteResponseDto } from '@/shared/api/schemas';
 import { useReleaseNote } from '@/pages/release-note/api/useReleaseNote';
 
 interface ReleaseNotePageProps {

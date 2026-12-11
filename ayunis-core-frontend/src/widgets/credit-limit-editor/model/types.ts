@@ -1,4 +1,4 @@
-import type { CreditLimitScope } from '@ayunis/api-client';
+import type { CreditLimitScope } from '@/shared/api';
 
 export interface CreditLimitFields {
   monthlyCredits: string;

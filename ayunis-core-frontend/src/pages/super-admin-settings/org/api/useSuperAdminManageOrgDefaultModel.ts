@@ -3,7 +3,7 @@ import {
   getSuperAdminPermittedModelsControllerGetPermittedModelsQueryKey,
   type ModelWithConfigResponseDto,
   useSuperAdminPermittedModelsControllerManageOrgDefaultModel,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';

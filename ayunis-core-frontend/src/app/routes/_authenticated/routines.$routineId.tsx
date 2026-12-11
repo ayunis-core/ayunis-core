@@ -4,7 +4,7 @@ import { RoutinePage, ROUTINE_TABS } from '@/pages/routine';
 import {
   getRoutinesControllerFindOneQueryKey,
   routinesControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { canManageRoutines } from './-manage-routines-access';
 
 const searchSchema = z.object({

@@ -1,8 +1,5 @@
 import { useEffect } from 'react';
-import {
-  MeResponseDtoRole,
-  useAuthenticationControllerMe,
-} from '@ayunis/api-client';
+import { MeResponseDtoRole, useAuthenticationControllerMe } from '@/shared/api';
 import type { OpenPanelGlobalProperties } from '@/shared/lib/openpanel-events';
 import { setOpenPanelOnboardingStage } from '@/shared/lib/openpanel-identity';
 import { createAuthorization } from '@/features/permissions';

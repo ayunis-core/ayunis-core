@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useNewChatPinnedSkills } from './useNewChatPinnedSkills';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@ayunis/api-client/request', () => ({
+vi.mock('@/shared/api/request', () => ({
   customAxiosInstance: mocks.request,
 }));
 
