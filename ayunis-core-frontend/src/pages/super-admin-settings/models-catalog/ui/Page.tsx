@@ -26,7 +26,7 @@ import { useDeleteModel } from '@/pages/super-admin-settings/models-catalog/api/
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { isLanguageModel } from '@/features/models';
 import { ModeModelList } from './ModeModelList';
-import { MODEL_MODES } from '@ayunis/chat/model-presentation';
+import { MODEL_MODES } from '@/features/chat-model-presentation';
 
 export default function ModelsCatalogPage({
   models,

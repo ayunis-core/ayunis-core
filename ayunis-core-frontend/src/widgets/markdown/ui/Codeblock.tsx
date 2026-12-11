@@ -1,4 +1,4 @@
-import { CodeBlock, type CodeBlockProps } from '@ayunis/chat/markdown';
+import { CodeBlock, type CodeBlockProps } from '@/shared/ui/markdown';
 import { useTheme } from '@/features/theme';
 
 export default function ThemedCodeBlock(props: Readonly<CodeBlockProps>) {

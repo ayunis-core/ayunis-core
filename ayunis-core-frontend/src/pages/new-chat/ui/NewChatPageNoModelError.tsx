@@ -6,7 +6,7 @@ import {
   CardTitle,
 } from '@ayunis/ui/components/card';
 import { Button } from '@ayunis/ui/components/button';
-import { NewChatBackdrop } from '@ayunis/chat/new-chat';
+import NewChatBackdrop from '@/pages/new-chat/ui/NewChatBackdrop';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';

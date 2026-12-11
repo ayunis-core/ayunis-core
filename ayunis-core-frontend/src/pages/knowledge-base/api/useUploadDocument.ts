@@ -9,7 +9,7 @@ import {
 import { KnowledgeBaseDocumentResponseDtoStatus } from '@/shared/api/schemas';
 import handleSourceUploadError from '@/shared/lib/handle-source-upload-error';
 import { useDirectSourceUpload } from '@/shared/lib/source-upload';
-import { getSourceProcessingErrorReason } from '@ayunis/chat/source-errors';
+import { getSourceProcessingErrorReason } from '@/shared/lib/source-upload/source-processing-error';
 
 export function useUploadDocument(knowledgeBaseId: string) {
   const { t } = useTranslation('knowledge-bases');

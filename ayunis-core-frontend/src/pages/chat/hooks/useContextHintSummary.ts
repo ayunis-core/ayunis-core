@@ -1,4 +1,4 @@
-import type { ChatContextSummary } from '@ayunis/chat/surface';
+import type { ChatContextSummary } from '@/shared/config/chat-config';
 import { useThreadAiContext } from '@/pages/chat/api/useThreadAiContext';
 import { useWorkspace } from '@/features/workspaces';
 

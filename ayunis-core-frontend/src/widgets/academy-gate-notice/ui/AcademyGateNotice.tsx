@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { AcademyGateNotice as SharedAcademyGateNotice } from '@ayunis/chat/model-presentation';
+import { AcademyGateNotice as SharedAcademyGateNotice } from '@/features/chat-model-presentation';
 import { useAcademyAccessStatus } from '@/features/academy';
 
 interface AcademyGateNoticeProps {

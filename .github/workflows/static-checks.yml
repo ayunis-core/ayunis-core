@@ -147,7 +147,7 @@ jobs:
         run: |
           mkdir -p dependency-violations
           (cd ayunis-core-backend && pnpm exec dependency-cruiser src --config .dependency-cruiser.cjs --ignore-known --output-type err-html) > dependency-violations/backend.html || true
-          (cd ayunis-core-frontend && pnpm exec dependency-cruiser src ../packages/chat/src --config .dependency-cruiser.cjs --ignore-known --output-type err-html) > dependency-violations/frontend.html || true
+          (cd ayunis-core-frontend && pnpm exec dependency-cruiser src --config .dependency-cruiser.cjs --ignore-known --output-type err-html) > dependency-violations/frontend.html || true
           (cd packages/chat && pnpm exec dependency-cruiser src --config .dependency-cruiser.cjs --output-type err-html) > dependency-violations/chat.html || true
           echo "::error::Architecture violations detected. See the dependency-violations artifact."
 

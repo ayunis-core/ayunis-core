@@ -1,12 +1,10 @@
 @import 'tailwindcss';
 @import '@ayunis/ui/styles.css';
 @import './scroll-region.css';
-@import '@ayunis/chat/surface.css';
-@import '@ayunis/chat/markdown.css';
-@import '@ayunis/chat/composer.css';
+@import '@/shared/ui/content-scroll.css';
+@import '@/widgets/chat-input/ui/chat-input-glow.css';
 @import './interactions.css';
 @import './scrollbar.css';
-@source '../../../packages/chat/src';
 
 html,
 body {

@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import type {
   ChatIntegrations,
   ChatKnowledgeBases,
-} from '@ayunis/chat/surface';
+} from '@/shared/config/chat-config';
 import { useKnowledgeBases } from '@/widgets/chat-input/api/useKnowledgeBases';
 import { useAvailableIntegrations } from '@/widgets/chat-input/api/useAvailableIntegrations';
 import { queryStatus } from '@/widgets/chat-input/lib/query-status';

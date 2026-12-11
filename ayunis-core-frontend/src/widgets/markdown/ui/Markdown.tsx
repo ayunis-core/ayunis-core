@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Markdown, type MarkdownProps } from '@ayunis/chat/markdown';
+import { Markdown, type MarkdownProps } from '@/shared/ui/markdown';
 import CodeBlock from './Codeblock';
 
 function AppMarkdown(props: Readonly<MarkdownProps>) {
