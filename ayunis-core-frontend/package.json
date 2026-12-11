@@ -19,7 +19,7 @@
     "test": "vitest run",
     "openapi:fetch": "node --env-file-if-exists=.env ../scripts/fetch-api-schema.ts ../openapi/core-api.json docs-json",
     "openapi:format": "prettier --write ../openapi/core-api.json",
-    "openapi:generate": "orval --config orval.config.ts && node ../scripts/generate-api-endpoint-templates.ts ../openapi/core-api.json src/shared/api/request-endpoint-templates.json && pnpm --filter @ayunis/api-client run openapi:generate",
+    "openapi:generate": "orval --config orval.config.ts && node ../scripts/generate-api-endpoint-templates.ts ../openapi/core-api.json src/shared/api/request-endpoint-templates.json",
     "openapi:update": "pnpm run openapi:fetch && pnpm run openapi:format && pnpm run openapi:generate",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
