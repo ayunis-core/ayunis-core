@@ -19,7 +19,7 @@ const INPUT_TYPES: Record<EmbeddingInputType, InputType> = {
 
 /**
  * Embeds through ayunis-inference's `POST /embed`, which embeds queries and
- * passages differently and reports no usage.
+ * passages differently.
  */
 @Injectable()
 export class AyunisEmbeddingsHandler extends EmbeddingsHandler {
@@ -45,7 +45,7 @@ export class AyunisEmbeddingsHandler extends EmbeddingsHandler {
       { model: model.name, inputCount: input.length, inputType },
       'embed',
     );
-    const { embeddings } = await getAyunisInference().embed({
+    const { embeddings, usage } = await getAyunisInference().embed({
       model: model.name,
       input_type: INPUT_TYPES[inputType],
       texts: input,
@@ -61,7 +61,15 @@ export class AyunisEmbeddingsHandler extends EmbeddingsHandler {
       embeddings: embeddings.map(
         (vector, i) => new Embedding(vector, input[i], model),
       ),
-      inputTokens: null,
+      inputTokens: inputTokensOf(usage),
     };
   }
+}
+
+// Read defensively: an answer without usage must count as unreported
+// usage, which billing handles, not fail on a missing property.
+function inputTokensOf(
+  usage: { input_tokens?: number } | undefined,
+): number | null {
+  return usage?.input_tokens ?? null;
 }

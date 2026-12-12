@@ -75,14 +75,19 @@ export class AyunisOcrHandler extends PdfOcrRequestPort {
     }
     return {
       result: new FileRetrieverResult(pages, { model: MODEL_NAME }),
-      // The service reports no usage; it reads every page it answers.
       usage: {
         provider: ModelProvider.AYUNIS,
         modelName: MODEL_NAME,
-        pages: pages.length,
+        pages: reportedPagesOf(response.usage),
       },
     };
   }
+}
+
+// Read defensively: an answer without usage must count as unreported
+// usage, which billing handles, not fail on a missing property.
+function reportedPagesOf(usage: { pages?: number } | undefined): number | null {
+  return usage?.pages ?? null;
 }
 
 /**
