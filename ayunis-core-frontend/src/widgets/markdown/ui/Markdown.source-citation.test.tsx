@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import Markdown from './Markdown';
-import { SourceCitationProvider } from '@ayunis/chat/markdown';
+import { PiiMaskProvider, SourceCitationProvider } from '@ayunis/chat/markdown';
+import type { PiiMaskEntry } from '@ayunis/chat/markdown';
 
 const CHUNK_ID = '123e4567-e89b-12d3-a456-426614174000';
 const MARKER = `{{source:${CHUNK_ID}|Quelle 1}}`;
@@ -289,6 +290,59 @@ describe('Markdown source citation rendering', () => {
     expect(screen.getAllByText(MARKER)).toHaveLength(2);
     expect(screen.queryByTestId('source-citation')).toBeNull();
   });
+
+  it.each([
+    [
+      'text',
+      (markers: string) => `Siehe ${markers}.`,
+      'Siehe Sitzung Stadtwerke Musterstadt und Bericht von Max Mustermann.txt.',
+    ],
+    [
+      'a table cell',
+      tableWithCitation,
+      'Sitzung Stadtwerke Musterstadt und Bericht von Max Mustermann.txt',
+    ],
+  ])(
+    'shows the unmasked values of PII tokens in citation labels in %s',
+    (_, content, renderedText) => {
+      const mask = { id: '', category: 'other', unmasked: false };
+      const masks: PiiMaskEntry[] = [
+        {
+          ...mask,
+          token: '{{pii:ORGANIZATION_2}}',
+          value: 'Stadtwerke Musterstadt',
+        },
+        { ...mask, token: '{{pii:PERSON_NAME_1}}', value: 'Max Mustermann' },
+      ];
+      const secondId = '89217653-8673-4eb7-a962-77eec152d83e';
+      const trailingToken = 'Sitzung {{pii:ORGANIZATION_2}}';
+      const innerToken = 'Bericht von {{pii:PERSON_NAME_1}}.txt';
+      const onCitationClick = vi.fn();
+      render(
+        <PiiMaskProvider masks={masks}>
+          <SourceCitationProvider onCitationClick={onCitationClick}>
+            <Markdown renderSourceCitations>
+              {content(
+                `{{source:${CHUNK_ID}|${trailingToken}}} und {{source:${secondId}|${innerToken}}}`,
+              )}
+            </Markdown>
+          </SourceCitationProvider>
+        </PiiMaskProvider>,
+      );
+
+      const citations = screen.getAllByRole('button');
+      expect(citations.map((button) => button.textContent)).toEqual([
+        'Sitzung Stadtwerke Musterstadt',
+        'Bericht von Max Mustermann.txt',
+      ]);
+      expect(citations[0].parentElement?.textContent).toBe(renderedText);
+      fireEvent.click(citations[1]);
+      expect(onCitationClick).toHaveBeenCalledWith({
+        chunkId: secondId,
+        label: innerToken,
+      });
+    },
+  );
 
   it('turns a completed streamed marker into a button on rerender', () => {
     const onCitationClick = vi.fn();

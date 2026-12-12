@@ -1,6 +1,9 @@
+import { PII_TOKEN_REGEX } from './pii-token';
+
 const UUID_PATTERN =
   '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
-const LABEL_PATTERN = '[^|{}\\r\\n]{1,200}?';
+// Labels copied from masked names carry their PII tokens verbatim.
+const LABEL_PATTERN = `(?:[^|{}\\r\\n]|${PII_TOKEN_REGEX.source}){1,200}?`;
 const SEPARATOR_PATTERN = String.raw`\\?\|`;
 const OPENING_BRACES_PATTERN = String.raw`\{\{`;
 const CLOSING_BRACES_PATTERN = String.raw`\}\}`;
