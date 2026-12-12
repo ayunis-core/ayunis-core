@@ -10,11 +10,11 @@ import {
 import {
   OfficeAddinManifestNotFoundError,
   UnexpectedOfficeAddinError,
-} from 'src/domain/office-addins/application/office-addins.errors';
+} from 'src/integrations/office-addins/application/office-addins.errors';
 import {
   isManifestSurface,
   OFFICE_ADDIN_MANIFESTS,
-} from 'src/domain/office-addins/application/util/office-addin-manifests';
+} from 'src/integrations/office-addins/application/util/office-addin-manifests';
 import type { GetOfficeAddinManifestCommand } from './get-office-addin-manifest.command';
 
 @Injectable()

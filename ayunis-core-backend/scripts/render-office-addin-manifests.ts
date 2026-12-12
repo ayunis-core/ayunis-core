@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { OFFICE_ADDIN_MANIFESTS } from 'src/domain/office-addins/application/util/office-addin-manifests';
+import { OFFICE_ADDIN_MANIFESTS } from 'src/integrations/office-addins/application/util/office-addin-manifests';
 
 // Writes every registered Office add-in manifest as <surface>.xml so CI
 // validates each host without starting the backend or listing them itself.
