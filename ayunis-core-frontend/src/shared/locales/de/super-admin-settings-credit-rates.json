@@ -1,0 +1,56 @@
+{
+  "page": {
+    "title": "Credit-Raten",
+    "description": "Jede Credit-Rate legt fest, wie viele Credits ein Euro Nutzung kostet.",
+    "empty": "Keine Credit-Raten",
+    "emptyDescription": "Erstellen Sie eine Credit-Rate, um zu beginnen.",
+    "createButton": "Credit-Rate erstellen"
+  },
+  "item": {
+    "creditsPerEuro": "{{value}} Credits pro Euro",
+    "edit": "Bearbeiten",
+    "delete": "Löschen"
+  },
+  "form": {
+    "createTitle": "Credit-Rate erstellen",
+    "editTitle": "Credit-Rate bearbeiten",
+    "name": "Name",
+    "namePlaceholder": "z. B. Kommunalrabatt",
+    "creditsPerEuro": "Credits pro Euro",
+    "create": "Erstellen",
+    "creating": "Wird erstellt…",
+    "submit": "Speichern",
+    "submitting": "Wird gespeichert…",
+    "cancel": "Abbrechen"
+  },
+  "toast": {
+    "createSuccess": "Credit-Rate erstellt",
+    "createError": "Credit-Rate konnte nicht erstellt werden",
+    "updateSuccess": "Credit-Rate aktualisiert",
+    "updateError": "Credit-Rate konnte nicht aktualisiert werden",
+    "deleteSuccess": "Credit-Rate gelöscht",
+    "deleteError": "Credit-Rate konnte nicht gelöscht werden",
+    "notFound": "Diese Credit-Rate existiert nicht mehr"
+  },
+  "validation": {
+    "name": {
+      "isNotEmpty": "Name ist erforderlich",
+      "maxLength": "Der Name darf höchstens 100 Zeichen lang sein",
+      "duplicate": "Es gibt bereits eine Credit-Rate mit diesem Namen",
+      "invalid": "Ungültiger Name"
+    },
+    "creditsPerEuro": {
+      "isPositive": "Geben Sie einen Wert über 0 ein",
+      "isNumber": "Geben Sie eine Zahl mit höchstens 2 Nachkommastellen ein",
+      "max": "Der Wert ist zu groß",
+      "invalid": "Ungültiger Wert"
+    },
+    "invalid": "Ungültige Eingabe"
+  },
+  "delete": {
+    "title": "Credit-Rate löschen",
+    "description": "„{{name}}“ löschen? Dies kann nicht rückgängig gemacht werden.",
+    "confirm": "Löschen",
+    "cancel": "Abbrechen"
+  }
+}

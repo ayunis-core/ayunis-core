@@ -1,0 +1,56 @@
+{
+  "page": {
+    "title": "Credit rates",
+    "description": "Each credit rate sets how many credits one euro of usage costs.",
+    "empty": "No credit rates",
+    "emptyDescription": "Create a credit rate to get started.",
+    "createButton": "Create credit rate"
+  },
+  "item": {
+    "creditsPerEuro": "{{value}} credits per euro",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "form": {
+    "createTitle": "Create credit rate",
+    "editTitle": "Edit credit rate",
+    "name": "Name",
+    "namePlaceholder": "e.g. Municipal discount",
+    "creditsPerEuro": "Credits per euro",
+    "create": "Create",
+    "creating": "Creating…",
+    "submit": "Save",
+    "submitting": "Saving…",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "createSuccess": "Credit rate created",
+    "createError": "Failed to create the credit rate",
+    "updateSuccess": "Credit rate updated",
+    "updateError": "Failed to update the credit rate",
+    "deleteSuccess": "Credit rate deleted",
+    "deleteError": "Failed to delete the credit rate",
+    "notFound": "This credit rate no longer exists"
+  },
+  "validation": {
+    "name": {
+      "isNotEmpty": "Name is required",
+      "maxLength": "Name must be 100 characters or fewer",
+      "duplicate": "A credit rate with this name already exists",
+      "invalid": "Invalid name"
+    },
+    "creditsPerEuro": {
+      "isPositive": "Enter a value above 0",
+      "isNumber": "Enter a number with at most 2 decimal places",
+      "max": "The value is too large",
+      "invalid": "Invalid value"
+    },
+    "invalid": "Invalid input"
+  },
+  "delete": {
+    "title": "Delete credit rate",
+    "description": "Delete \"{{name}}\"? This can't be undone.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  }
+}

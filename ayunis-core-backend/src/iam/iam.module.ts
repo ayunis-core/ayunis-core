@@ -18,6 +18,7 @@ import { OnboardingModule } from './onboarding/onboarding.module';
 import { QuotasModule } from './quotas/quotas.module';
 import { TeamsModule } from './teams/teams.module';
 import { CreditLimitsModule } from './credit-limits/credit-limits.module';
+import { CreditRatesModule } from './credit-rates/credit-rates.module';
 import { BudgetAlertsModule } from './budget-alerts/budget-alerts.module';
 import { PlatformConfigModule } from './platform-config/platform-config.module';
 import { AddonsModule } from './addons/addons.module';
@@ -56,6 +57,7 @@ const IAM_FEATURE_MODULES = [
   QuotasModule,
   TeamsModule,
   CreditLimitsModule,
+  CreditRatesModule,
   BudgetAlertsModule,
   PlatformConfigModule,
   IpAllowlistModule,

@@ -64,6 +64,8 @@ import deRecordings from './shared/locales/de/recordings.json';
 import deOwnership from './shared/locales/de/ownership.json';
 import enSuperAdminSettingsSkills from './shared/locales/en/super-admin-settings-skills.json';
 import deSuperAdminSettingsSkills from './shared/locales/de/super-admin-settings-skills.json';
+import enSuperAdminSettingsCreditRates from './shared/locales/en/super-admin-settings-credit-rates.json';
+import deSuperAdminSettingsCreditRates from './shared/locales/de/super-admin-settings-credit-rates.json';
 import enSuperAdminSettingsSuperAdmins from './shared/locales/en/super-admin-settings-super-admins.json';
 import deSuperAdminSettingsSuperAdmins from './shared/locales/de/super-admin-settings-super-admins.json';
 import enSuperAdminSettingsUsers from './shared/locales/en/super-admin-settings-users.json';
@@ -143,6 +145,7 @@ const resources = {
     ownership: enOwnership,
     recordings: enRecordings,
     'super-admin-settings-skills': enSuperAdminSettingsSkills,
+    'super-admin-settings-credit-rates': enSuperAdminSettingsCreditRates,
     'super-admin-settings-super-admins': enSuperAdminSettingsSuperAdmins,
     'super-admin-settings-users': enSuperAdminSettingsUsers,
     'super-admin-settings-anonymization': enSuperAdminSettingsAnonymization,
@@ -198,6 +201,7 @@ const resources = {
     ownership: deOwnership,
     recordings: deRecordings,
     'super-admin-settings-skills': deSuperAdminSettingsSkills,
+    'super-admin-settings-credit-rates': deSuperAdminSettingsCreditRates,
     'super-admin-settings-super-admins': deSuperAdminSettingsSuperAdmins,
     'super-admin-settings-users': deSuperAdminSettingsUsers,
     'super-admin-settings-anonymization': deSuperAdminSettingsAnonymization,

@@ -85,6 +85,7 @@ import { Route as AuthenticatedSuperAdminSettingsAcademyIndexRouteImport } from 
 import { Route as AuthenticatedSuperAdminSettingsAdventCalendarIndexRouteImport } from './routes/_authenticated/super-admin-settings.advent-calendar.index'
 import { Route as AuthenticatedSuperAdminSettingsAnonymizationIndexRouteImport } from './routes/_authenticated/super-admin-settings.anonymization.index'
 import { Route as AuthenticatedSuperAdminSettingsAppAlertsIndexRouteImport } from './routes/_authenticated/super-admin-settings.app-alerts.index'
+import { Route as AuthenticatedSuperAdminSettingsCreditRatesIndexRouteImport } from './routes/_authenticated/super-admin-settings.credit-rates.index'
 import { Route as AuthenticatedSuperAdminSettingsModelsCatalogIndexRouteImport } from './routes/_authenticated/super-admin-settings.models-catalog.index'
 import { Route as AuthenticatedSuperAdminSettingsOparlIndexRouteImport } from './routes/_authenticated/super-admin-settings.oparl.index'
 import { Route as AuthenticatedSuperAdminSettingsOrgsIndexRouteImport } from './routes/_authenticated/super-admin-settings.orgs.index'
@@ -531,6 +532,12 @@ const AuthenticatedSuperAdminSettingsAppAlertsIndexRoute =
     path: '/app-alerts/',
     getParentRoute: () => AuthenticatedSuperAdminSettingsRoute,
   } as any)
+const AuthenticatedSuperAdminSettingsCreditRatesIndexRoute =
+  AuthenticatedSuperAdminSettingsCreditRatesIndexRouteImport.update({
+    id: '/credit-rates/',
+    path: '/credit-rates/',
+    getParentRoute: () => AuthenticatedSuperAdminSettingsRoute,
+  } as any)
 const AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute =
   AuthenticatedSuperAdminSettingsModelsCatalogIndexRouteImport.update({
     id: '/models-catalog/',
@@ -690,6 +697,7 @@ export interface FileRoutesByFullPath {
   '/super-admin-settings/advent-calendar/': typeof AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute
   '/super-admin-settings/anonymization/': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
   '/super-admin-settings/app-alerts/': typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRoute
+  '/super-admin-settings/credit-rates/': typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRoute
   '/super-admin-settings/models-catalog/': typeof AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute
   '/super-admin-settings/oparl/': typeof AuthenticatedSuperAdminSettingsOparlIndexRoute
   '/super-admin-settings/orgs/': typeof AuthenticatedSuperAdminSettingsOrgsIndexRoute
@@ -777,6 +785,7 @@ export interface FileRoutesByTo {
   '/super-admin-settings/advent-calendar': typeof AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute
   '/super-admin-settings/anonymization': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
   '/super-admin-settings/app-alerts': typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRoute
+  '/super-admin-settings/credit-rates': typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRoute
   '/super-admin-settings/models-catalog': typeof AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute
   '/super-admin-settings/oparl': typeof AuthenticatedSuperAdminSettingsOparlIndexRoute
   '/super-admin-settings/orgs': typeof AuthenticatedSuperAdminSettingsOrgsIndexRoute
@@ -869,6 +878,7 @@ export interface FileRoutesById {
   '/_authenticated/super-admin-settings/advent-calendar/': typeof AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute
   '/_authenticated/super-admin-settings/anonymization/': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
   '/_authenticated/super-admin-settings/app-alerts/': typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRoute
+  '/_authenticated/super-admin-settings/credit-rates/': typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRoute
   '/_authenticated/super-admin-settings/models-catalog/': typeof AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute
   '/_authenticated/super-admin-settings/oparl/': typeof AuthenticatedSuperAdminSettingsOparlIndexRoute
   '/_authenticated/super-admin-settings/orgs/': typeof AuthenticatedSuperAdminSettingsOrgsIndexRoute
@@ -961,6 +971,7 @@ export interface FileRouteTypes {
     | '/super-admin-settings/advent-calendar/'
     | '/super-admin-settings/anonymization/'
     | '/super-admin-settings/app-alerts/'
+    | '/super-admin-settings/credit-rates/'
     | '/super-admin-settings/models-catalog/'
     | '/super-admin-settings/oparl/'
     | '/super-admin-settings/orgs/'
@@ -1048,6 +1059,7 @@ export interface FileRouteTypes {
     | '/super-admin-settings/advent-calendar'
     | '/super-admin-settings/anonymization'
     | '/super-admin-settings/app-alerts'
+    | '/super-admin-settings/credit-rates'
     | '/super-admin-settings/models-catalog'
     | '/super-admin-settings/oparl'
     | '/super-admin-settings/orgs'
@@ -1139,6 +1151,7 @@ export interface FileRouteTypes {
     | '/_authenticated/super-admin-settings/advent-calendar/'
     | '/_authenticated/super-admin-settings/anonymization/'
     | '/_authenticated/super-admin-settings/app-alerts/'
+    | '/_authenticated/super-admin-settings/credit-rates/'
     | '/_authenticated/super-admin-settings/models-catalog/'
     | '/_authenticated/super-admin-settings/oparl/'
     | '/_authenticated/super-admin-settings/orgs/'
@@ -1708,6 +1721,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRouteImport
       parentRoute: typeof AuthenticatedSuperAdminSettingsRoute
     }
+    '/_authenticated/super-admin-settings/credit-rates/': {
+      id: '/_authenticated/super-admin-settings/credit-rates/'
+      path: '/credit-rates'
+      fullPath: '/super-admin-settings/credit-rates/'
+      preLoaderRoute: typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRouteImport
+      parentRoute: typeof AuthenticatedSuperAdminSettingsRoute
+    }
     '/_authenticated/super-admin-settings/models-catalog/': {
       id: '/_authenticated/super-admin-settings/models-catalog/'
       path: '/models-catalog'
@@ -1892,6 +1912,7 @@ interface AuthenticatedSuperAdminSettingsRouteChildren {
   AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute: typeof AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute
   AuthenticatedSuperAdminSettingsAnonymizationIndexRoute: typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
   AuthenticatedSuperAdminSettingsAppAlertsIndexRoute: typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRoute
+  AuthenticatedSuperAdminSettingsCreditRatesIndexRoute: typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRoute
   AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute: typeof AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute
   AuthenticatedSuperAdminSettingsOparlIndexRoute: typeof AuthenticatedSuperAdminSettingsOparlIndexRoute
   AuthenticatedSuperAdminSettingsOrgsIndexRoute: typeof AuthenticatedSuperAdminSettingsOrgsIndexRoute
@@ -1915,6 +1936,8 @@ const AuthenticatedSuperAdminSettingsRouteChildren: AuthenticatedSuperAdminSetti
       AuthenticatedSuperAdminSettingsAnonymizationIndexRoute,
     AuthenticatedSuperAdminSettingsAppAlertsIndexRoute:
       AuthenticatedSuperAdminSettingsAppAlertsIndexRoute,
+    AuthenticatedSuperAdminSettingsCreditRatesIndexRoute:
+      AuthenticatedSuperAdminSettingsCreditRatesIndexRoute,
     AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute:
       AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute,
     AuthenticatedSuperAdminSettingsOparlIndexRoute:

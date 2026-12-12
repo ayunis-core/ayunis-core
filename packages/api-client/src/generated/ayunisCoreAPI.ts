@@ -80,6 +80,7 @@ import type {
   CreateBulkInvitesResponseDto,
   CreateChapterRequestDto,
   CreateCourseModuleRequestDto,
+  CreateCreditRateDto,
   CreateCustomIntegrationDto,
   CreateEmbeddingModelRequestDto,
   CreateImageGenerationModelRequestDto,
@@ -104,6 +105,7 @@ import type {
   CreateUserDto,
   CreateWorkspaceDto,
   CreditLimitsControllerGetUserUsageParams,
+  CreditRateResponseDto,
   CreditUsageResponseDto,
   CreditsPerEuroResponseDto,
   DefaultModelSelectionResponseDto,
@@ -346,6 +348,7 @@ import type {
   UpdateBillingInfoDto,
   UpdateChapterRequestDto,
   UpdateCourseModuleRequestDto,
+  UpdateCreditRateDto,
   UpdateDocumentDefaultsDto,
   UpdateEmbeddingModelRequestDto,
   UpdateImageGenerationModelRequestDto,
@@ -37617,5 +37620,301 @@ export const useRoutinesControllerImprovePrompt = <TError = void,
         TContext
       > => {
       return useMutation(getRoutinesControllerImprovePromptMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary List all credit rates, ordered by name
+ */
+export const superAdminCreditRatesControllerFindAll = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<CreditRateResponseDto[]>(
+      {url: `/super-admin/credit-rates`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminCreditRatesControllerFindAllQueryKey = () => {
+    return [
+    `/super-admin/credit-rates`
+    ] as const;
+    }
+
+
+export const getSuperAdminCreditRatesControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminCreditRatesControllerFindAllQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>> = ({ signal }) => superAdminCreditRatesControllerFindAll(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminCreditRatesControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>>
+export type SuperAdminCreditRatesControllerFindAllQueryError = unknown
+
+
+export function useSuperAdminCreditRatesControllerFindAll<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminCreditRatesControllerFindAll<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminCreditRatesControllerFindAll<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List all credit rates, ordered by name
+ */
+
+export function useSuperAdminCreditRatesControllerFindAll<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindAll>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminCreditRatesControllerFindAllQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create a credit rate
+ */
+export const superAdminCreditRatesControllerCreate = (
+    createCreditRateDto: CreateCreditRateDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<CreditRateResponseDto>(
+      {url: `/super-admin/credit-rates`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createCreditRateDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminCreditRatesControllerCreateMutationKey = () => ['superAdminCreditRatesControllerCreate'] as const;
+
+export const getSuperAdminCreditRatesControllerCreateMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerCreate>>, TError,SuperAdminCreditRatesControllerCreateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerCreate>>, TError,SuperAdminCreditRatesControllerCreateMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminCreditRatesControllerCreateMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminCreditRatesControllerCreate>>, SuperAdminCreditRatesControllerCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  superAdminCreditRatesControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminCreditRatesControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminCreditRatesControllerCreate>>>
+    export type SuperAdminCreditRatesControllerCreateMutationBody = CreateCreditRateDto
+    export type SuperAdminCreditRatesControllerCreateMutationError = void
+    export type SuperAdminCreditRatesControllerCreateMutationVariables = {data: CreateCreditRateDto}
+
+    /**
+ * @summary Create a credit rate
+ */
+export const useSuperAdminCreditRatesControllerCreate = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerCreate>>, TError,SuperAdminCreditRatesControllerCreateMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminCreditRatesControllerCreate>>,
+        TError,
+        SuperAdminCreditRatesControllerCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminCreditRatesControllerCreateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Rename a credit rate or change its value
+ */
+export const superAdminCreditRatesControllerUpdate = (
+    id: string,
+    updateCreditRateDto: UpdateCreditRateDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<CreditRateResponseDto>(
+      {url: `/super-admin/credit-rates/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCreditRateDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminCreditRatesControllerUpdateMutationKey = () => ['superAdminCreditRatesControllerUpdate'] as const;
+
+export const getSuperAdminCreditRatesControllerUpdateMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerUpdate>>, TError,SuperAdminCreditRatesControllerUpdateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerUpdate>>, TError,SuperAdminCreditRatesControllerUpdateMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminCreditRatesControllerUpdateMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminCreditRatesControllerUpdate>>, SuperAdminCreditRatesControllerUpdateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  superAdminCreditRatesControllerUpdate(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminCreditRatesControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminCreditRatesControllerUpdate>>>
+    export type SuperAdminCreditRatesControllerUpdateMutationBody = UpdateCreditRateDto
+    export type SuperAdminCreditRatesControllerUpdateMutationError = void
+    export type SuperAdminCreditRatesControllerUpdateMutationVariables = {id: string;data: UpdateCreditRateDto}
+
+    /**
+ * @summary Rename a credit rate or change its value
+ */
+export const useSuperAdminCreditRatesControllerUpdate = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerUpdate>>, TError,SuperAdminCreditRatesControllerUpdateMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminCreditRatesControllerUpdate>>,
+        TError,
+        SuperAdminCreditRatesControllerUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminCreditRatesControllerUpdateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Delete a credit rate
+ */
+export const superAdminCreditRatesControllerDelete = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/super-admin/credit-rates/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminCreditRatesControllerDeleteMutationKey = () => ['superAdminCreditRatesControllerDelete'] as const;
+
+export const getSuperAdminCreditRatesControllerDeleteMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerDelete>>, TError,SuperAdminCreditRatesControllerDeleteMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerDelete>>, TError,SuperAdminCreditRatesControllerDeleteMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminCreditRatesControllerDeleteMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminCreditRatesControllerDelete>>, SuperAdminCreditRatesControllerDeleteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  superAdminCreditRatesControllerDelete(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminCreditRatesControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminCreditRatesControllerDelete>>>
+
+    export type SuperAdminCreditRatesControllerDeleteMutationError = void
+    export type SuperAdminCreditRatesControllerDeleteMutationVariables = {id: string}
+
+    /**
+ * @summary Delete a credit rate
+ */
+export const useSuperAdminCreditRatesControllerDelete = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerDelete>>, TError,SuperAdminCreditRatesControllerDeleteMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminCreditRatesControllerDelete>>,
+        TError,
+        SuperAdminCreditRatesControllerDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminCreditRatesControllerDeleteMutationOptions(options), queryClient);
     }
 

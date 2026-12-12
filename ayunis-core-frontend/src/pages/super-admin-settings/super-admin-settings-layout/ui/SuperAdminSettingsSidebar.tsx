@@ -11,6 +11,7 @@ import {
   ListTree,
   Landmark,
   Gift,
+  Coins,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -60,6 +61,12 @@ export function SuperAdminSettingsSidebar() {
           to: '/super-admin-settings/platform-config',
           icon: <Settings2 />,
           label: t('layout.platformConfig'),
+        },
+        {
+          to: '/super-admin-settings/credit-rates',
+          testId: 'super-admin-nav-credit-rates',
+          icon: <Coins />,
+          label: t('layout.creditRates'),
         },
         {
           to: '/super-admin-settings/app-alerts',

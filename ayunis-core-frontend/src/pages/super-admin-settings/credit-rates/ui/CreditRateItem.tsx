@@ -1,0 +1,63 @@
+import { Pencil, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import type { CreditRateResponseDto } from '@ayunis/api-client';
+import { Button } from '@ayunis/ui/components/button';
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from '@ayunis/ui/components/item';
+
+interface CreditRateItemProps {
+  creditRate: CreditRateResponseDto;
+  onEdit: () => void;
+  onDelete: () => void;
+  isDeleting: boolean;
+}
+
+export function CreditRateItem({
+  creditRate,
+  onEdit,
+  onDelete,
+  isDeleting,
+}: Readonly<CreditRateItemProps>) {
+  const { t, i18n } = useTranslation('super-admin-settings-credit-rates');
+
+  return (
+    <Item data-testid="credit-rate-item">
+      <ItemContent>
+        <ItemTitle>{creditRate.name}</ItemTitle>
+        <ItemDescription>
+          {t('item.creditsPerEuro', {
+            value: new Intl.NumberFormat(i18n.language).format(
+              creditRate.creditsPerEuro,
+            ),
+          })}
+        </ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onEdit}
+          aria-label={t('item.edit')}
+          data-testid="credit-rate-edit"
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="destructive-ghost"
+          size="icon"
+          onClick={onDelete}
+          disabled={isDeleting}
+          aria-label={t('item.delete')}
+          data-testid="credit-rate-delete"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </ItemActions>
+    </Item>
+  );
+}
