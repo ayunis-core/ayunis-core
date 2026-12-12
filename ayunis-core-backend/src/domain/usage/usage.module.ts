@@ -32,7 +32,7 @@ import { ApiKeyUsageResponseDtoMapper } from './presenters/http/mappers/api-key-
 import { CategoryUsageResponseDtoMapper } from './presenters/http/mappers/category-usage-response-dto.mapper';
 import { UsageResponseMapper } from './presenters/http/mappers/usage-response.mapper';
 import { UsageUseCasesFacade } from './presenters/http/usage-use-cases.facade';
-import { PlatformConfigModule } from 'src/iam/platform-config/platform-config.module';
+import { CreditRatesModule } from 'src/iam/credit-rates/credit-rates.module';
 import { SubscriptionsModule } from 'src/iam/subscriptions/subscriptions.module';
 import { TeamsModule } from 'src/iam/teams/teams.module';
 import { MonthlyCreditsReconciliationTask } from 'src/domain/usage/application/tasks/monthly-credits-reconciliation.task';
@@ -42,8 +42,8 @@ import { PostgresCreditReconciliationLock } from 'src/domain/usage/infrastructur
 @Module({
   imports: [
     LocalUsageRepositoryModule,
+    CreditRatesModule,
     OrgsModule,
-    PlatformConfigModule,
     SubscriptionsModule,
     TeamsModule,
   ],

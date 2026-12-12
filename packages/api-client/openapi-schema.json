@@ -17452,14 +17452,14 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CreditRateResponseDto"
+                    "$ref": "#/components/schemas/CreditRateOverviewResponseDto"
                   }
                 }
               }
             }
           }
         },
-        "summary": "List all credit rates, ordered by name",
+        "summary": "List all credit rates, ordered by name, with the number of organizations that have each",
         "tags": ["Super Admin Credit Rates"]
       },
       "post": {
@@ -17556,9 +17556,84 @@
           },
           "404": {
             "description": "No credit rate has this ID (CREDIT_RATE_NOT_FOUND)"
+          },
+          "409": {
+            "description": "Organizations have the credit rate (CREDIT_RATE_IN_USE, `metadata.orgCount`)"
           }
         },
         "summary": "Delete a credit rate",
+        "tags": ["Super Admin Credit Rates"]
+      }
+    },
+    "/super-admin/orgs/{orgId}/credit-rate": {
+      "get": {
+        "operationId": "SuperAdminOrgCreditRateController_get",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgCreditRateResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No organization has this ID (ORG_NOT_FOUND)"
+          }
+        },
+        "summary": "Get the credit rate of an organization",
+        "tags": ["Super Admin Credit Rates"]
+      },
+      "put": {
+        "operationId": "SuperAdminOrgCreditRateController_set",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOrgCreditRateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgCreditRateResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No organization (ORG_NOT_FOUND) or no credit rate (CREDIT_RATE_NOT_FOUND) has this ID"
+          }
+        },
+        "summary": "Assign a credit rate to an organization, or remove it with null",
         "tags": ["Super Admin Credit Rates"]
       }
     }
@@ -31266,6 +31341,58 @@
             "maximum": 99999999999999
           }
         }
+      },
+      "CreditRateOverviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Municipal discount"
+          },
+          "creditsPerEuro": {
+            "type": "number",
+            "description": "Credits per euro of cost.",
+            "example": 1000
+          },
+          "orgCount": {
+            "type": "number",
+            "description": "Number of organizations that have the credit rate.",
+            "example": 3
+          }
+        },
+        "required": ["id", "name", "creditsPerEuro", "orgCount"]
+      },
+      "OrgCreditRateResponseDto": {
+        "type": "object",
+        "properties": {
+          "creditRate": {
+            "nullable": true,
+            "description": "The credit rate of the organization; `null` when it has none and uses the global credits per euro.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditRateResponseDto"
+              }
+            ]
+          }
+        },
+        "required": ["creditRate"]
+      },
+      "SetOrgCreditRateDto": {
+        "type": "object",
+        "properties": {
+          "creditRateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The credit rate to assign, or `null` for none (the organization then uses the global credits per euro)."
+          }
+        },
+        "required": ["creditRateId"]
       }
     }
   }

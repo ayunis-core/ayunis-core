@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview';
+import type { OrgCreditRate } from 'src/iam/credit-rates/application/models/org-credit-rate';
 import type { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
-import { CreditRateResponseDto } from 'src/iam/credit-rates/presenters/http/dtos/credit-rate-response.dto';
+import type { CreditRateOverviewResponseDto } from 'src/iam/credit-rates/presenters/http/dtos/credit-rate-overview-response.dto';
+import type { CreditRateResponseDto } from 'src/iam/credit-rates/presenters/http/dtos/credit-rate-response.dto';
+import type { OrgCreditRateResponseDto } from 'src/iam/credit-rates/presenters/http/dtos/org-credit-rate-response.dto';
 
 @Injectable()
 export class CreditRateDtoMapper {
@@ -10,5 +14,16 @@ export class CreditRateDtoMapper {
       name: creditRate.name,
       creditsPerEuro: creditRate.creditsPerEuro,
     };
+  }
+
+  toOverviewDto({
+    creditRate,
+    orgCount,
+  }: CreditRateOverview): CreditRateOverviewResponseDto {
+    return { ...this.toDto(creditRate), orgCount };
+  }
+
+  toOrgDto({ creditRate }: OrgCreditRate): OrgCreditRateResponseDto {
+    return { creditRate: creditRate && this.toDto(creditRate) };
   }
 }

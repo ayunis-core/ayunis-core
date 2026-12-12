@@ -254,6 +254,7 @@
   "/super-admin/orgs/{id}/usage-visibility",
   "/super-admin/orgs/{orgId}/credit-limits/teams",
   "/super-admin/orgs/{orgId}/credit-limits/teams/{teamId}",
+  "/super-admin/orgs/{orgId}/credit-rate",
   "/super-admin/orgs/{orgId}/invites",
   "/super-admin/orgs/{orgId}/invites/all",
   "/super-admin/orgs/{orgId}/invites/bulk",

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedCreditRateError } from 'src/iam/credit-rates/application/credit-rates.errors';
 import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository';
-import type { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
+import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview';
 
 @Injectable()
 export class ListCreditRatesUseCase {
@@ -11,7 +11,7 @@ export class ListCreditRatesUseCase {
   constructor(private readonly creditRateRepository: CreditRateRepository) {}
 
   @HandleUnexpectedErrors(UnexpectedCreditRateError)
-  async execute(): Promise<CreditRate[]> {
+  async execute(): Promise<CreditRateOverview[]> {
     this.logger.log('Listing credit rates');
     return await this.creditRateRepository.findAll();
   }

@@ -9,7 +9,9 @@
   "item": {
     "creditsPerEuro": "{{value}} credits per euro",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "orgCount_one": "{{count}} organization",
+    "orgCount_other": "{{count}} organizations"
   },
   "form": {
     "createTitle": "Create credit rate",
@@ -30,7 +32,9 @@
     "updateError": "Failed to update the credit rate",
     "deleteSuccess": "Credit rate deleted",
     "deleteError": "Failed to delete the credit rate",
-    "notFound": "This credit rate no longer exists"
+    "notFound": "This credit rate no longer exists",
+    "inUse_one": "{{count}} organization still has this credit rate. Change its credit rate first.",
+    "inUse_other": "{{count}} organizations still have this credit rate. Change their credit rate first."
   },
   "validation": {
     "name": {

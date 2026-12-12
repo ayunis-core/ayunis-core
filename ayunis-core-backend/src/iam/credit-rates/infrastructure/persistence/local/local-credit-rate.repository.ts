@@ -2,17 +2,23 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { QueryFailedError, type Repository } from 'typeorm';
+import type { Repository } from 'typeorm';
 import { DuplicateCreditRateNameError } from 'src/iam/credit-rates/application/credit-rates.errors';
+import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview';
 import {
   CreditRateRepository,
   type CreditRateChanges,
+  type CreditRateDeletion,
 } from 'src/iam/credit-rates/application/ports/credit-rate.repository';
 import type { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
 import { CreditRateMapper } from './mappers/credit-rate.mapper';
 import { CreditRateRecord } from './schema/credit-rate.record';
-
-const PG_UNIQUE_VIOLATION = '23505';
+import { OrgCreditRateRecord } from './schema/org-credit-rate.record';
+import {
+  isConstraintViolation,
+  PG_FOREIGN_KEY_VIOLATION,
+  PG_UNIQUE_VIOLATION,
+} from './pg-constraint-violation';
 
 // RETURNING yields the raw row, which bypasses the column transformer.
 type CreditRateRow = Omit<CreditRateRecord, 'creditsPerEuro'> & {
@@ -32,9 +38,24 @@ export class LocalCreditRateRepository extends CreditRateRepository {
     return this.txHost.tx.getRepository(CreditRateRecord);
   }
 
-  async findAll(): Promise<CreditRate[]> {
-    const records = await this.repository.find({ order: { name: 'ASC' } });
-    return records.map((record) => this.mapper.toDomain(record));
+  async findAll(): Promise<CreditRateOverview[]> {
+    const { entities, raw } = await this.repository
+      .createQueryBuilder('creditRate')
+      .addSelect(
+        (orgs) =>
+          orgs
+            .select('COUNT(*)')
+            .from(OrgCreditRateRecord, 'link')
+            .where('link.creditRateId = creditRate.id'),
+        'orgCount',
+      )
+      .orderBy('creditRate.name', 'ASC')
+      .getRawAndEntities<{ orgCount: string }>();
+    // No join, so raw rows and entities are one row per credit rate, in order.
+    return entities.map((record, index) => ({
+      creditRate: this.mapper.toDomain(record),
+      orgCount: Number(raw[index].orgCount),
+    }));
   }
 
   async create(creditRate: CreditRate): Promise<CreditRate> {
@@ -72,15 +93,32 @@ export class LocalCreditRateRepository extends CreditRateRepository {
     }
   }
 
-  async delete(id: UUID): Promise<boolean> {
-    const result = await this.repository.delete({ id });
-    return (result.affected ?? 0) > 0;
+  async delete(id: UUID): Promise<CreditRateDeletion> {
+    try {
+      const result = await this.repository.delete({ id });
+      return (result.affected ?? 0) > 0 ? 'deleted' : 'not-found';
+    } catch (error) {
+      if (
+        isConstraintViolation(
+          error,
+          PG_FOREIGN_KEY_VIOLATION,
+          this.orgAssignmentForeignKey,
+        )
+      ) {
+        return 'assigned';
+      }
+      throw error;
+    }
   }
 
   private translateNameConflict(error: unknown, name?: string): unknown {
     if (
       name !== undefined &&
-      isUniqueViolationOf(error, this.nameUniqueConstraint)
+      isConstraintViolation(
+        error,
+        PG_UNIQUE_VIOLATION,
+        this.nameUniqueConstraint,
+      )
     ) {
       return new DuplicateCreditRateNameError(name);
     }
@@ -92,27 +130,20 @@ export class LocalCreditRateRepository extends CreditRateRepository {
       unique.columns.some((column) => column.propertyName === 'name'),
     )?.name;
   }
+
+  private get orgAssignmentForeignKey(): string | undefined {
+    return this.txHost.tx
+      .getRepository(OrgCreditRateRecord)
+      .metadata.foreignKeys.find((foreignKey) =>
+        foreignKey.columns.some(
+          (column) => column.propertyName === 'creditRateId',
+        ),
+      )?.name;
+  }
 }
 
 function definedChanges(changes: CreditRateChanges): CreditRateChanges {
   return Object.fromEntries(
     Object.entries(changes).filter(([, value]) => value !== undefined),
-  );
-}
-
-function isUniqueViolationOf(
-  error: unknown,
-  constraint: string | undefined,
-): boolean {
-  if (!(error instanceof QueryFailedError)) {
-    return false;
-  }
-  const driverError = error.driverError as {
-    code?: string;
-    constraint?: string;
-  };
-  return (
-    driverError.code === PG_UNIQUE_VIOLATION &&
-    driverError.constraint === constraint
   );
 }

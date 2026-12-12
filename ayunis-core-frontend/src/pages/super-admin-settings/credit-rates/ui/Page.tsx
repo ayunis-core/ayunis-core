@@ -1,6 +1,9 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CreditRateResponseDto } from '@ayunis/api-client';
+import type {
+  CreditRateOverviewResponseDto,
+  CreditRateResponseDto,
+} from '@ayunis/api-client';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Card,
@@ -18,7 +21,7 @@ import { CreditRateItem } from './CreditRateItem';
 import { EditCreditRateDialog } from './EditCreditRateDialog';
 
 interface CreditRatesPageProps {
-  creditRates: CreditRateResponseDto[];
+  creditRates: CreditRateOverviewResponseDto[];
 }
 
 export default function CreditRatesPage({

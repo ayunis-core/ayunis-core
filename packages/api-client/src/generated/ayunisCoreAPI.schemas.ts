@@ -8326,6 +8326,31 @@ export interface UpdateCreditRateDto {
   creditsPerEuro?: number;
 }
 
+export interface CreditRateOverviewResponseDto {
+  id: string;
+  name: string;
+  /** Credits per euro of cost. */
+  creditsPerEuro: number;
+  /** Number of organizations that have the credit rate. */
+  orgCount: number;
+}
+
+export interface OrgCreditRateResponseDto {
+  /**
+     * The credit rate of the organization; `null` when it has none and uses the global credits per euro.
+     * @nullable
+     */
+  creditRate: CreditRateResponseDto | null;
+}
+
+export interface SetOrgCreditRateDto {
+  /**
+     * The credit rate to assign, or `null` for none (the organization then uses the global credits per euro).
+     * @nullable
+     */
+  creditRateId: string | null;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

@@ -1,89 +1,54 @@
-import { TransactionHost } from '@nestjs-cls/transactional';
-import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { randomUUID } from 'crypto';
-import { DataSource, EntitySchema, QueryFailedError } from 'typeorm';
-import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
-import 'src/config/env';
-import { typeormConfigRaw } from 'src/config/typeorm.config';
+import { QueryFailedError } from 'typeorm';
 import { DuplicateCreditRateNameError } from 'src/iam/credit-rates/application/credit-rates.errors';
 import { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
 import { LocalCreditRateRepository } from './local-credit-rate.repository';
+import { LocalOrgCreditRateRepository } from './local-org-credit-rate.repository';
 import { CreditRateMapper } from './mappers/credit-rate.mapper';
-import { CreditRateRecord } from './schema/credit-rate.record';
-
-// The real record extends BaseRecord, whose UUID-typed id has no design type
-// under ts-jest, so the table is declared as an entity schema with the
-// record's constraints.
-const creditRateSchema = new EntitySchema<CreditRateRecord>({
-  name: 'CreditRateRecord',
-  target: CreditRateRecord,
-  tableName: 'credit_rates',
-  columns: {
-    id: { type: 'varchar', primary: true },
-    createdAt: { type: 'timestamp', createDate: true },
-    updatedAt: { type: 'timestamp', updateDate: true },
-    name: { type: 'varchar', length: 100 },
-    creditsPerEuro: {
-      type: 'decimal',
-      precision: 16,
-      scale: 2,
-      transformer: { to: (value: number) => value, from: Number },
-    },
-  },
-  uniques: [{ columns: ['name'] }],
-  checks: [{ expression: '"creditsPerEuro" > 0' }],
-});
+import {
+  createCreditRateTestDb,
+  type CreditRateTestDb,
+} from './testing/credit-rate-db.fixtures';
 
 describe('LocalCreditRateRepository', () => {
-  let dataSource: DataSource;
-  let schemaName: string;
+  let db: CreditRateTestDb;
   let repository: LocalCreditRateRepository;
+  let orgCreditRates: LocalOrgCreditRateRepository;
 
   beforeAll(async () => {
-    schemaName = `credit_rates_${randomUUID().replaceAll('-', '')}`;
-    dataSource = new DataSource({
-      ...(typeormConfigRaw as PostgresConnectionOptions),
-      schema: schemaName,
-      entities: [creditRateSchema],
-      migrations: [],
-      migrationsRun: false,
-      logging: false,
-    });
-    await dataSource.initialize();
-    const queryRunner = dataSource.createQueryRunner();
-    await queryRunner.createSchema(schemaName, true);
-    await queryRunner.release();
-    await dataSource.synchronize();
-
-    const adapter = new TransactionalAdapterTypeOrm({
-      dataSourceToken: DataSource,
-    });
+    db = await createCreditRateTestDb();
     repository = new LocalCreditRateRepository(
       new CreditRateMapper(),
-      new TransactionHost<TransactionalAdapterTypeOrm>({
-        ...adapter.optionsFactory(dataSource),
-        connectionName: undefined,
-        enableTransactionProxy: false,
-        defaultTxOptions: {},
-        extraProviderTokens: [],
-      }),
+      db.txHost,
+    );
+    orgCreditRates = new LocalOrgCreditRateRepository(
+      new CreditRateMapper(),
+      db.txHost,
     );
   }, 30_000);
 
   afterEach(async () => {
-    await dataSource.getRepository(CreditRateRecord).clear();
+    await db.clear();
   });
 
   afterAll(async () => {
-    if (!dataSource.isInitialized) return;
-    const queryRunner = dataSource.createQueryRunner();
-    await queryRunner.dropSchema(schemaName, true, true);
-    await queryRunner.release();
-    await dataSource.destroy();
+    await db?.destroy();
   }, 30_000);
 
   const create = (name: string, creditsPerEuro: number) =>
     repository.create(new CreditRate({ name, creditsPerEuro }));
+
+  const stored = async () =>
+    (await repository.findAll()).map(({ creditRate }) => creditRate);
+
+  const createOrg = async () => {
+    const id = randomUUID();
+    await db.dataSource
+      .getRepository(OrgRecord)
+      .insert({ id, name: 'Gemeinde' });
+    return id;
+  };
 
   it('refuses a second credit rate with a taken name', async () => {
     await create('Standard', 1000);
@@ -102,7 +67,7 @@ describe('LocalCreditRateRepository', () => {
       repository.update(discount.id, { name: 'Standard', creditsPerEuro: 1 }),
     ).rejects.toThrow(DuplicateCreditRateNameError);
     expect(
-      (await repository.findAll()).map(({ name, creditsPerEuro }) => ({
+      (await stored()).map(({ name, creditsPerEuro }) => ({
         name,
         creditsPerEuro,
       })),
@@ -122,7 +87,7 @@ describe('LocalCreditRateRepository', () => {
 
     expect(renamed).toMatchObject({ name: 'Basic', creditsPerEuro: 1000 });
     expect(revalued).toMatchObject({ name: 'Basic', creditsPerEuro: 1250.5 });
-    expect(await repository.findAll()).toEqual([revalued]);
+    expect(await stored()).toEqual([revalued]);
   });
 
   it('keeps a credit rate unchanged when its own name is saved again', async () => {
@@ -139,17 +104,17 @@ describe('LocalCreditRateRepository', () => {
     const missingId = randomUUID();
 
     expect(await repository.update(missingId, { name: 'Standard' })).toBeNull();
-    expect(await repository.delete(missingId)).toBe(false);
+    expect(await repository.delete(missingId)).toBe('not-found');
     expect(await repository.findAll()).toEqual([]);
   });
 
   it('frees the name of a deleted credit rate for a new one', async () => {
     const standard = await create('Standard', 1000);
 
-    expect(await repository.delete(standard.id)).toBe(true);
+    expect(await repository.delete(standard.id)).toBe('deleted');
     await create('Standard', 900);
 
-    expect(await repository.findAll()).toEqual([
+    expect(await stored()).toEqual([
       expect.objectContaining({ name: 'Standard', creditsPerEuro: 900 }),
     ]);
   });
@@ -163,4 +128,37 @@ describe('LocalCreditRateRepository', () => {
       expect(await repository.findAll()).toEqual([]);
     },
   );
+
+  it('lists each credit rate with the number of orgs that have it, unassigned ones with 0', async () => {
+    const standard = await create('Standard', 1000);
+    const discount = await create('Discount', 800);
+    await create('Premium', 1200);
+    await orgCreditRates.assign(await createOrg(), standard.id);
+    await orgCreditRates.assign(await createOrg(), standard.id);
+    await orgCreditRates.assign(await createOrg(), discount.id);
+
+    expect(
+      (await repository.findAll()).map(({ creditRate, orgCount }) => [
+        creditRate.name,
+        orgCount,
+      ]),
+    ).toEqual([
+      ['Discount', 1],
+      ['Premium', 0],
+      ['Standard', 2],
+    ]);
+  });
+
+  it('keeps a credit rate an org has and deletes it once the org has none', async () => {
+    const standard = await create('Standard', 1000);
+    const orgId = await createOrg();
+    await orgCreditRates.assign(orgId, standard.id);
+
+    expect(await repository.delete(standard.id)).toBe('assigned');
+    expect((await stored()).map(({ id }) => id)).toEqual([standard.id]);
+
+    await orgCreditRates.unassign(orgId);
+    expect(await repository.delete(standard.id)).toBe('deleted');
+    expect(await repository.findAll()).toEqual([]);
+  });
 });

@@ -22,6 +22,20 @@ vi.mock(
     useSuperAdminDeactivateAddon: () => ({ deactivateAddon: vi.fn() }),
   }),
 );
+vi.mock(
+  '@/pages/super-admin-settings/org/api/useSuperAdminOrgCreditRate',
+  () => ({
+    useSuperAdminOrgCreditRate: () => ({
+      creditRate: null,
+      creditRates: [{ id: 'rate-id', name: 'Discount', creditsPerEuro: 800 }],
+      isLoading: false,
+      isError: false,
+    }),
+  }),
+);
+vi.mock('@/pages/super-admin-settings/org/api/useSetOrgCreditRate', () => ({
+  useSetOrgCreditRate: () => ({ setCreditRate: vi.fn(), isSetting: false }),
+}));
 vi.mock('@/features/feature-toggles', () => ({
   useFeatureToggles: () => ({
     toggles:
@@ -34,7 +48,10 @@ vi.mock('@/features/feature-toggles', () => ({
   }),
 }));
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: 'en' },
+  }),
 }));
 vi.mock('@/widgets/confirmation-modal', () => ({
   useConfirmation: () => ({ confirm: vi.fn() }),
@@ -178,8 +195,13 @@ describe('Externally managed subscription UI', () => {
       expect(html).toContain('Municipal Test Org');
       expect(html).toContain('licenseSeats.usedSeats');
       if (managed) {
+        const document = new DOMParser().parseFromString(html, 'text/html');
         expect(html).toContain('subscription.managedExternally');
-        expect(html).not.toContain('<button');
+        expect(
+          document.querySelector(
+            '[data-testid="subscription-readonly-details"] button',
+          ),
+        ).toBeNull();
       } else {
         expect(html).toContain('change-package');
         expect(html).toContain('edit-seats');
@@ -202,6 +224,32 @@ describe('Externally managed subscription UI', () => {
       );
       expect(html.includes('create-subscription')).toBe(!managed);
       expect(html).toContain('noSubscription.title');
+    },
+  );
+
+  it.each([
+    [false, subscription],
+    [true, subscription],
+    [false, null],
+    [true, null],
+  ])(
+    'keeps the credit rate editable, also when Fynn manages the subscription: managed=%s',
+    (managed, currentSubscription) => {
+      state.managed = managed;
+      const html = renderToStaticMarkup(
+        <SubscriptionsTab
+          orgId="org-id"
+          subscription={currentSubscription}
+          subscriptionHistory={[]}
+          activeSubscriptionCount={currentSubscription ? 1 : 0}
+        />,
+      );
+      const document = new DOMParser().parseFromString(html, 'text/html');
+      const picker = document.querySelector(
+        '[data-testid="org-credit-rate-select"]',
+      );
+      expect(picker).not.toBeNull();
+      expect(picker?.hasAttribute('disabled')).toBe(false);
     },
   );
 });

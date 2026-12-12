@@ -732,5 +732,16 @@
       "isDateString": "Enter a valid end date."
     },
     "invalid": "Please check this value."
+  },
+  "creditRate": {
+    "title": "Credit rate",
+    "description": "How many credits one euro of usage costs for this organization. With “None”, the global value from Platform Config applies. A change applies to new usage only.",
+    "none": "None",
+    "option": "{{name}} ({{value}} credits per euro)",
+    "success": "Credit rate updated",
+    "error": "Could not update the credit rate",
+    "orgNotFound": "Organization not found",
+    "creditRateNotFound": "This credit rate no longer exists",
+    "loadError": "Could not load the credit rate."
   }
 }

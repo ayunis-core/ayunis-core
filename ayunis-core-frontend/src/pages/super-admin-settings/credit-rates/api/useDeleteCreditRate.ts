@@ -22,9 +22,11 @@ export function useDeleteCreditRate() {
       },
       onError: (error: unknown) => {
         try {
-          const { code } = extractErrorData(error);
+          const { code, metadata } = extractErrorData(error);
           if (code === 'CREDIT_RATE_NOT_FOUND') {
             showError(t('toast.notFound'));
+          } else if (code === 'CREDIT_RATE_IN_USE') {
+            showError(t('toast.inUse', { count: Number(metadata?.orgCount) }));
           } else {
             showError(t('toast.deleteError'));
           }

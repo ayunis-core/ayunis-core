@@ -31,9 +31,8 @@ import {
 import { Charge } from 'src/domain/usage/domain/value-objects/charge';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
-import { PlatformConfigNotFoundError } from 'src/iam/platform-config/application/platform-config.errors';
-import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
+import type { GetOrgCreditsPerEuroUseCase } from 'src/iam/credit-rates/application/use-cases/get-org-credits-per-euro/get-org-credits-per-euro.use-case';
+import type { GetOrgCreditsPerEuroQuery } from 'src/iam/credit-rates/application/use-cases/get-org-credits-per-euro/get-org-credits-per-euro.query';
 
 const requestId = '66666666-6666-6666-6666-666666666666' as UUID;
 const gpt = new ProviderModel(ModelProvider.OPENAI, 'gpt-4o');
@@ -66,7 +65,7 @@ function command(
 
 describe('CollectUsageUseCase', () => {
   let usageRepository: ReturnType<typeof createMockUsageRepository>;
-  let getCreditsPerEuro: { execute: jest.Mock };
+  let creditsPerEuroByOrg: Record<string, number | null>;
   let eventEmitter: { emitAsync: jest.Mock };
   let useCase: CollectUsageUseCase;
 
@@ -78,17 +77,23 @@ describe('CollectUsageUseCase', () => {
 
   beforeEach(() => {
     usageRepository = createMockUsageRepository();
-    getCreditsPerEuro = { execute: jest.fn().mockResolvedValue(100) };
+    creditsPerEuroByOrg = { [TEST_ORGANIZATION_ID]: 100 };
+    const getOrgCreditsPerEuro = {
+      execute: ({ orgId }: GetOrgCreditsPerEuroQuery) =>
+        Promise.resolve(
+          orgId in creditsPerEuroByOrg ? creditsPerEuroByOrg[orgId] : 1,
+        ),
+    };
     eventEmitter = { emitAsync: jest.fn().mockResolvedValue([]) };
     useCase = new CollectUsageUseCase(
       usageRepository,
-      getCreditsPerEuro as unknown as GetCreditsPerEuroUseCase,
+      getOrgCreditsPerEuro as unknown as GetOrgCreditsPerEuroUseCase,
       eventEmitter as unknown as EventEmitter2,
     );
   });
 
   describe('charge', () => {
-    it('charges the consumption cost in EUR and cost × credits per euro', async () => {
+    it("charges the consumption cost in EUR and cost × the organization's credits per euro", async () => {
       await useCase.execute(command());
 
       // 1M input × 2 EUR + 0.5M output × 8 EUR = 6 EUR = 600 credits
@@ -100,13 +105,10 @@ describe('CollectUsageUseCase', () => {
       await useCase.execute(command({ consumption: tokens(100, 50, null) }));
 
       expect(savedUsage().charge).toBeNull();
-      expect(getCreditsPerEuro.execute).not.toHaveBeenCalled();
     });
 
     it('keeps the EUR cost without credits when credits per euro is not configured', async () => {
-      getCreditsPerEuro.execute.mockRejectedValue(
-        new PlatformConfigNotFoundError(PlatformConfigKey.CREDITS_PER_EURO),
-      );
+      creditsPerEuroByOrg[TEST_ORGANIZATION_ID] = null;
 
       await useCase.execute(command());
 

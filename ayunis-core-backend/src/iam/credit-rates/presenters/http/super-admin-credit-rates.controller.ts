@@ -24,6 +24,7 @@ import { DeleteCreditRateCommand } from 'src/iam/credit-rates/application/use-ca
 import { CreateCreditRateDto } from './dtos/create-credit-rate.dto';
 import { UpdateCreditRateDto } from './dtos/update-credit-rate.dto';
 import { CreditRateResponseDto } from './dtos/credit-rate-response.dto';
+import { CreditRateOverviewResponseDto } from './dtos/credit-rate-overview-response.dto';
 import { CreditRateDtoMapper } from './mappers/credit-rate-dto.mapper';
 
 @ApiTags('Super Admin Credit Rates')
@@ -39,11 +40,14 @@ export class SuperAdminCreditRatesController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'List all credit rates, ordered by name' })
-  @ApiResponse({ status: HttpStatus.OK, type: [CreditRateResponseDto] })
-  async findAll(): Promise<CreditRateResponseDto[]> {
-    const creditRates = await this.listCreditRates.execute();
-    return creditRates.map((creditRate) => this.mapper.toDto(creditRate));
+  @ApiOperation({
+    summary:
+      'List all credit rates, ordered by name, with the number of organizations that have each',
+  })
+  @ApiResponse({ status: HttpStatus.OK, type: [CreditRateOverviewResponseDto] })
+  async findAll(): Promise<CreditRateOverviewResponseDto[]> {
+    const overviews = await this.listCreditRates.execute();
+    return overviews.map((overview) => this.mapper.toOverviewDto(overview));
   }
 
   @Post()
@@ -92,6 +96,11 @@ export class SuperAdminCreditRatesController {
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
     description: 'No credit rate has this ID (CREDIT_RATE_NOT_FOUND)',
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description:
+      'Organizations have the credit rate (CREDIT_RATE_IN_USE, `metadata.orgCount`)',
   })
   async delete(@Param('id', ParseUUIDPipe) id: UUID): Promise<void> {
     await this.deleteCreditRate.execute(new DeleteCreditRateCommand(id));
