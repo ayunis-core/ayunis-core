@@ -57,6 +57,11 @@ overrides:
   tsup>esbuild: ^0.28.0
   mermaid>dompurify: ^3.4.17
 
+patchedDependencies:
+  pdf-parse@1.1.4:
+    hash: 64182fcff80c242cd7bfea8beb3aebd54f3e1e388a5720e4261bff1393f6c7bd
+    path: patches/pdf-parse@1.1.4.patch
+
 importers:
 
   .:
@@ -566,7 +571,7 @@ importers:
         version: 1.17.1
       pdf-parse:
         specifier: ^1.1.1
-        version: 1.1.4
+        version: 1.1.4(patch_hash=64182fcff80c242cd7bfea8beb3aebd54f3e1e388a5720e4261bff1393f6c7bd)
       pdfjs-dist:
         specifier: 5.7.284
         version: 5.7.284
@@ -27789,7 +27794,7 @@ snapshots:
       pako: 1.0.11
       tslib: 1.14.1
 
-  pdf-parse@1.1.4:
+  pdf-parse@1.1.4(patch_hash=64182fcff80c242cd7bfea8beb3aebd54f3e1e388a5720e4261bff1393f6c7bd):
     dependencies:
       node-ensure: 0.0.0
 
