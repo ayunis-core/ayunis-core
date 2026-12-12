@@ -1,0 +1,432 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ayunis Inference",
+    "description": "Embeddings, anonymisation and OCR behind one contract.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "Liveness only: backend health is checked by the proxy in front of them.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/embed": {
+      "post": {
+        "summary": "Embed",
+        "description": "Embed `texts` with `model`; one vector per text, in input order.",
+        "operationId": "embed",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmbedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: where and which error, never the input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Backend unreachable or returned an unusable answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend overloaded; retry later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Backend did not answer within the configured timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/anonymize": {
+      "post": {
+        "summary": "Anonymize",
+        "description": "Detect personal data in `text`; non-overlapping detections in code-point offsets.",
+        "operationId": "anonymize",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnonymizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnonymizeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request: where and which error, never the input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Backend unreachable or returned an unusable answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend overloaded; retry later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Backend did not answer within the configured timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnonymizeRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 60000,
+            "title": "Text",
+            "description": "Text to search for personal data, at most 60,000 Unicode code points."
+          },
+          "categories": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Category"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categories",
+            "description": "Only detect these categories. Omit to detect all of them."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["text"],
+        "title": "AnonymizeRequest"
+      },
+      "AnonymizeResponse": {
+        "properties": {
+          "detections": {
+            "items": {
+              "$ref": "#/components/schemas/Detection"
+            },
+            "type": "array",
+            "title": "Detections",
+            "description": "Non-overlapping detections, ordered by `start`. Offsets count Unicode code points (Python string indices), not UTF-16 units or bytes."
+          }
+        },
+        "type": "object",
+        "required": ["detections"],
+        "title": "AnonymizeResponse"
+      },
+      "Category": {
+        "type": "string",
+        "enum": [
+          "person_name",
+          "organization",
+          "location",
+          "email_address",
+          "phone_number",
+          "url_or_ip",
+          "date_time",
+          "financial_account",
+          "government_id",
+          "nationality_religion_politics",
+          "other"
+        ],
+        "title": "Category",
+        "description": "Engine-independent kind of personal data. Unknown engine types map to `other`."
+      },
+      "Detection": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type",
+            "description": "The engine's own type, e.g. `PERSON`. Informational: it may change with the engine; use `category`."
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start",
+            "description": "Start offset in Unicode code points."
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "End",
+            "description": "End offset (exclusive) in Unicode code points."
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "The engine's confidence, 0 to 1."
+          }
+        },
+        "type": "object",
+        "required": ["category", "entity_type", "start", "end", "score"],
+        "title": "Detection"
+      },
+      "EmbedRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Model",
+            "description": "Served model name, e.g. `ayunis-embed-1`."
+          },
+          "input_type": {
+            "$ref": "#/components/schemas/InputType",
+            "description": "`query` for search queries, `passage` for the documents searched."
+          },
+          "texts": {
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Texts",
+            "description": "Texts to embed. Each text must be non-empty."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["model", "input_type", "texts"],
+        "title": "EmbedRequest"
+      },
+      "EmbedResponse": {
+        "properties": {
+          "embeddings": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Embeddings",
+            "description": "One vector per text, in the order of `texts`."
+          }
+        },
+        "type": "object",
+        "required": ["embeddings"],
+        "title": "EmbedResponse"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Human-readable reason. Never contains request content."
+          }
+        },
+        "type": "object",
+        "required": ["detail"],
+        "title": "ErrorResponse",
+        "description": "Body of every non-validation error (401, 404, 502, 503, 504)."
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          }
+        },
+        "type": "object",
+        "title": "HealthResponse"
+      },
+      "InputType": {
+        "type": "string",
+        "enum": ["query", "passage"],
+        "title": "InputType",
+        "description": "What the texts are used for; selects the model's stored prompt."
+      },
+      "ValidationErrorItem": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Loc",
+            "description": "Where the request is invalid, e.g. `[\"body\", \"texts\", 0]`. Names of fields that are not allowed are left out."
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Pydantic error type, e.g. `missing` or `string_too_short`."
+          }
+        },
+        "type": "object",
+        "required": ["loc", "type"],
+        "title": "ValidationErrorItem"
+      },
+      "ValidationErrorResponse": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationErrorItem"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": ["detail"],
+        "title": "ValidationErrorResponse",
+        "description": "Body of a 422. Never contains request content: no input values, no messages."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Token configured in `AUTH_TOKEN`.",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

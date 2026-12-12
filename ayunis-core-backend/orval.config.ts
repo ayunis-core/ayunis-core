@@ -64,4 +64,23 @@ export default defineConfig({
       },
     },
   },
+  ayunisInference: {
+    input: {
+      target: './src/common/clients/ayunis-inference/openapi.json',
+    },
+    output: {
+      target: './src/common/clients/ayunis-inference/generated',
+      client: 'axios',
+      mode: 'split',
+      mock: false,
+      clean: true,
+      tsconfig: commonJsImports,
+      override: {
+        mutator: {
+          path: 'src/common/clients/ayunis-inference/client.ts',
+          name: 'ayunisInferenceAxiosInstance',
+        },
+      },
+    },
+  },
 });

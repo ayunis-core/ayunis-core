@@ -2,6 +2,7 @@ import { Agent } from 'node:http';
 import { Logger } from '@nestjs/common';
 import axios, { isAxiosError } from 'axios';
 import type { AxiosRequestConfig } from 'axios';
+import { toSlimTransportError } from 'src/common/clients/slim-transport-error';
 
 const logger = new Logger('AnonymizeClient');
 
@@ -75,29 +76,6 @@ const anonymizeAxios = axios.create({
     'Content-Type': 'application/json',
   },
 });
-
-/**
- * An AxiosError carries the request config — including `data`, the raw
- * pre-anonymization user text — so it must never escape this client: any
- * downstream log or error-metadata sink would persist the very PII this
- * service exists to remove. Rebuild a slim error that keeps only what the
- * transport classifier and the provider taxonomy read: message, code,
- * upstream status, and the low-level cause chain (errno codes, never
- * request bodies). Replacing failures with a bare `new Error(message)`
- * instead would make every anonymize outage unclassifiable (AYC-654).
- */
-export function toSlimTransportError(error: unknown): Error {
-  if (!isAxiosError(error)) {
-    return error instanceof Error ? error : new Error(String(error));
-  }
-  const slim = new Error(error.message, { cause: error.cause }) as Error & {
-    code?: string;
-    status?: number;
-  };
-  slim.code = error.code;
-  slim.status = error.response?.status;
-  return slim;
-}
 
 const requestStartedAt = new WeakMap<object, number>();
 

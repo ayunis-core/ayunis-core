@@ -29,7 +29,7 @@ The configuration module provides strongly-typed, namespaced configuration for e
 
 `TRUST_PROXY` is validated at boot and parsed into `app.trustProxy` for Express. Empty/zero trusts no proxies; non-negative safe integer hop counts and explicit proxy IP/CIDR lists are supported. Boolean values and named subnet aliases are rejected.
 
-`anonymization-measurement.config.ts` is loaded only by `AnonymizationModule` with `forFeature`; its dedicated key, detector revision, and expiry settings enable the temporary AYC-1434 study. Missing or invalid settings disable measurement without changing detection or startup.
+`anonymization.config.ts` (`ANONYMIZATION_PROVIDER`, `presidio` | `ayunis`, default `presidio`) is likewise loaded by `AnonymizationModule` with `forFeature` and selects its detection adapter; `env.validation.ts` rejects other values and, for `ayunis`, requires an http(s) `AYUNIS_INFERENCE_BASE_URL` and `AYUNIS_INFERENCE_AUTH_TOKEN` (`anonymization-env.validation.ts`). `ayunis-inference.config.ts` reads those two for the generated ayunis-inference client, which reads it per request. `anonymization-measurement.config.ts` is loaded only by `AnonymizationModule` with `forFeature`; its dedicated key, detector revision, and expiry settings enable the temporary AYC-1434 study. Missing or invalid settings disable measurement without changing detection or startup.
 
 `FEATURE_EXTERNAL_SUBSCRIPTIONS_ENABLED` defaults to false and resolves to true only with `APP_ENVIRONMENT=cloud`. It is exposed as `externalSubscriptionsEnabled` by the feature-toggle endpoint. Enable at external billing cutover; disabling and restarting restores manual management.
 
