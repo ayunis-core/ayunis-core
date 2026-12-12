@@ -8,6 +8,8 @@ export type SourceProcessingErrorReason =
   | 'recordingTooLong'
   | 'spreadsheetTooLarge'
   | 'creditBudgetExceeded'
+  | 'trialCreditsExhausted'
+  | 'noActiveSubscription'
   | 'timeout'
   | 'unavailable'
   | 'failed';
@@ -20,6 +22,8 @@ const REASONS: Record<Code, SourceProcessingErrorReason> = {
   [Code.RECORDING_TOO_LONG]: 'recordingTooLong',
   [Code.SPREADSHEET_TOO_LARGE]: 'spreadsheetTooLarge',
   [Code.CREDIT_BUDGET_EXCEEDED]: 'creditBudgetExceeded',
+  [Code.TRIAL_CREDITS_EXHAUSTED]: 'trialCreditsExhausted',
+  [Code.NO_ACTIVE_SUBSCRIPTION]: 'noActiveSubscription',
   [Code.PROCESSING_TIMEOUT]: 'timeout',
   [Code.PROCESSING_UNAVAILABLE]: 'unavailable',
   [Code.PROCESSING_FAILED]: 'failed',

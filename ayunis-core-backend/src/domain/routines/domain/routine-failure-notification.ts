@@ -30,6 +30,10 @@ const REASON_SENTENCES: Readonly<Record<string, string>> = {
     'Ihre Organisation setzt zuerst die KI-Schulung nach EU AI Act voraus.',
   ROUTINE_SUBSCRIPTION_REQUIRED:
     'Ein Abonnement oder verbleibende Testnachrichten sind erforderlich.',
+  TRIAL_CREDITS_EXHAUSTED:
+    'Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren.',
+  NO_ACTIVE_SUBSCRIPTION:
+    'Ihre Organisation hat kein aktives Abonnement. Schließen Sie einen kostenpflichtigen Tarif ab, um fortzufahren.',
   ROUTINE_OWNER_LOCKED: 'Ihr Konto ist gesperrt.',
   ROUTINE_INTEGRATION_UNAVAILABLE:
     'Eine aktivierte Integration ist nicht verfügbar.',

@@ -16,6 +16,7 @@ import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/sub
 import type { ApiKeyCreditLimitGuardService } from './api-key-credit-limit-guard.service';
 import type { CreditBudgetGuardService } from './credit-budget-guard.service';
 import type { CreditLimitGuardService } from './credit-limit-guard.service';
+import type { TrialCreditGuardService } from './trial-credit-guard.service';
 import { InferenceAdmissionGuard } from './inference-admission-guard.service';
 import { PaidCallBilling } from './paid-call-billing.service';
 
@@ -61,6 +62,7 @@ describe('PaidCallBilling.admit', () => {
             if (apiKeyLimitReached) throw new ApiKeyCreditLimitExceededError();
           },
         } as unknown as ApiKeyCreditLimitGuardService,
+        {} as TrialCreditGuardService,
       ),
       {} as CollectUsageAsyncService,
     );

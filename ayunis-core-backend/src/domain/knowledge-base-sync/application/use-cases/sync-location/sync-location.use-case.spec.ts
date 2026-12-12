@@ -6,6 +6,8 @@ import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-fi
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { withChanges } from 'src/domain/knowledge-base-sync/application/testing/in-memory-synced-locations.fixtures';
+import { NoActiveSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import { SyncLocationOutcome } from './sync-location.result';
 
 type Harness = ReturnType<typeof createSyncHarness>;
@@ -465,6 +467,43 @@ describe('SyncLocationUseCase', () => {
 
     expect(await synced(harness)).toMatchObject({ added: 1 });
   });
+
+  it.each([
+    [
+      'trial credits are used up',
+      new TrialCreditsExhaustedError(),
+      SyncedLocationPauseReason.TRIAL_CREDITS,
+    ],
+    [
+      'organization has neither a subscription nor a trial',
+      new NoActiveSubscriptionError(),
+      SyncedLocationPauseReason.NO_SUBSCRIPTION,
+    ],
+  ])(
+    'pauses the location with its own reason while the %s, and syncs once paid calls are admitted again',
+    async (_, refusal, pauseReason) => {
+      const harness = createSyncHarness();
+      harness.system.add('Hundesteuer.pdf');
+      harness.credits.exhausted = true;
+      harness.credits.refusal = refusal;
+
+      const result = await harness.sync();
+
+      expect(result.outcome).toBe(SyncLocationOutcome.PAUSED);
+      expect(
+        harness.repository.locations.get(harness.location.id),
+      ).toMatchObject({ pauseReason, syncingSince: null });
+
+      harness.credits.exhausted = false;
+      const location = harness.repository.locations.get(harness.location.id)!;
+      harness.repository.locations.set(
+        location.id,
+        withChanges(location, { pausedUntil: new Date(0) }),
+      );
+
+      expect(await synced(harness)).toMatchObject({ added: 1 });
+    },
+  );
 
   it('never lists again at once when the connector asks to retry immediately', async () => {
     const harness = createSyncHarness();

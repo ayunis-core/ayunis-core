@@ -22289,6 +22289,8 @@
           "RECORDING_TOO_LONG",
           "SPREADSHEET_TOO_LARGE",
           "CREDIT_BUDGET_EXCEEDED",
+          "TRIAL_CREDITS_EXHAUSTED",
+          "NO_ACTIVE_SUBSCRIPTION",
           "PROCESSING_TIMEOUT",
           "PROCESSING_UNAVAILABLE",
           "PROCESSING_FAILED"
@@ -26671,7 +26673,7 @@
             "nullable": true
           },
           "pauseReason": {
-            "description": "While syncing is paused: whether a provider was unavailable or the organization's credits are used up",
+            "description": "While syncing is paused: whether a provider was unavailable, the organization's credits or trial credits are used up, or it has neither a subscription nor a trial",
             "nullable": true,
             "allOf": [
               {
@@ -27552,6 +27554,8 @@
           "NO_SUMMARY_MODEL",
           "CREDIT_BUDGET_EXCEEDED",
           "CREDIT_LIMIT_EXCEEDED",
+          "TRIAL_CREDITS_EXHAUSTED",
+          "NO_ACTIVE_SUBSCRIPTION",
           "TRANSCRIPT_TOO_LONG",
           "TRANSCRIPT_EMPTY",
           "PROVIDER_ERROR",
@@ -31453,8 +31457,8 @@
       },
       "SyncedLocationPauseReason": {
         "type": "string",
-        "enum": ["provider", "credits"],
-        "description": "While syncing is paused: whether a provider was unavailable or the organization's credits are used up"
+        "enum": ["provider", "credits", "trial_credits", "no_subscription"],
+        "description": "While syncing is paused: whether a provider was unavailable, the organization's credits or trial credits are used up, or it has neither a subscription nor a trial"
       },
       "ImproveRoutinePromptDto": {
         "type": "object",

@@ -25,6 +25,7 @@ import {
   OrganizationAttribution,
 } from 'src/domain/usage/domain/value-objects/attribution';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import type { harnessFor } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
 import {
@@ -61,6 +62,8 @@ class FakePipeline {
   outage: Error | null = null;
   /** While set, every paid call is refused for used-up credits. */
   creditsExhausted = false;
+  /** Why paid calls are refused; a used-up monthly budget unless set. */
+  creditRefusal: Error | null = null;
   runs = 0;
   /** What each run was handed. */
   readonly documents: DocumentToProcess[] = [];
@@ -111,7 +114,9 @@ class FakePipeline {
     }
     if (this.creditsExhausted) {
       if (document.deferCreditExhaustion)
-        throw new ProcessingDeferredError(new CreditBudgetExceededError());
+        throw new ProcessingDeferredError(
+          this.creditRefusal ?? new CreditBudgetExceededError(),
+        );
       source.status = SourceStatus.FAILED;
       source.processingErrorCode =
         SourceProcessingErrorCode.CREDIT_BUDGET_EXCEEDED;
@@ -870,6 +875,24 @@ describe('SyncedFileProcessingConsumer', () => {
     ).toBe(true);
   });
 
+  it('pauses the location for used-up trial credits with the trial reason instead of failing the file', async () => {
+    const harness = createProcessingHarness();
+    harness.system.add('Hundesteuer.pdf');
+    await harness.sync();
+    const [job] = harness.jobs.splice(0);
+    harness.pipeline.creditsExhausted = true;
+    harness.pipeline.creditRefusal = new TrialCreditsExhaustedError();
+
+    await expect(harness.process(job, 2)).rejects.toBeInstanceOf(DelayedError);
+
+    expect(
+      harness.repository.locations.get(harness.location.id)?.pauseReason,
+    ).toBe(SyncedLocationPauseReason.TRIAL_CREDITS);
+    expect(documentOf(harness, 'Hundesteuer.pdf')?.status).toBe(
+      SourceStatus.PROCESSING,
+    );
+  });
+
   it('delays a job that hits an outage until the longer credits pause its location got meanwhile ends, not before', async () => {
     const harness = createProcessingHarness();
     harness.system.add('Hundesteuer.pdf');
@@ -885,6 +908,7 @@ describe('SyncedFileProcessingConsumer', () => {
     // Another job of the location runs out of credits meanwhile.
     const creditsPausedUntil = await harness.creditPause.pause(
       harness.location.id,
+      new CreditBudgetExceededError(),
     );
     release();
 

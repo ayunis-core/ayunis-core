@@ -10,7 +10,11 @@ import {
   TeamCreditLimitExceededError,
   UserCreditLimitExceededError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
 const FAILURES: [
   abstract new (...args: never[]) => Error,
@@ -20,6 +24,8 @@ const FAILURES: [
   [CreditBudgetExceededError, RecordingSummaryFailure.CREDIT_BUDGET_EXCEEDED],
   [UserCreditLimitExceededError, RecordingSummaryFailure.CREDIT_LIMIT_EXCEEDED],
   [TeamCreditLimitExceededError, RecordingSummaryFailure.CREDIT_LIMIT_EXCEEDED],
+  [TrialCreditsExhaustedError, RecordingSummaryFailure.TRIAL_CREDITS_EXHAUSTED],
+  [NoActiveSubscriptionError, RecordingSummaryFailure.NO_ACTIVE_SUBSCRIPTION],
   [
     RecordingTranscriptTooLongError,
     RecordingSummaryFailure.TRANSCRIPT_TOO_LONG,

@@ -5,6 +5,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 export enum TrialErrorCode {
   TRIAL_NOT_FOUND = 'TRIAL_NOT_FOUND',
   TRIAL_ALREADY_EXISTS = 'TRIAL_ALREADY_EXISTS',
+  TRIAL_CREDITS_EXHAUSTED = 'TRIAL_CREDITS_EXHAUSTED',
   UNEXPECTED_ERROR = 'UNEXPECTED_ERROR',
 }
 
@@ -52,6 +53,22 @@ export class TrialAlreadyExistsError extends TrialError {
         orgId,
         ...metadata,
       },
+    );
+  }
+}
+
+/**
+ * A paid call of an organization without an active subscription whose trial
+ * has no credits left. The metadata stays free of credit figures: org admins
+ * and users must not see the trial's allowance or usage.
+ */
+export class TrialCreditsExhaustedError extends TrialError {
+  constructor(metadata?: ErrorMetadata) {
+    super(
+      'Your trial credits are used up. Upgrade to a paid plan to continue.',
+      TrialErrorCode.TRIAL_CREDITS_EXHAUSTED,
+      403,
+      metadata,
     );
   }
 }

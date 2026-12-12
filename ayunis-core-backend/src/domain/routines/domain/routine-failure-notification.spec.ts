@@ -57,6 +57,14 @@ describe('routineFailureNotification', () => {
 
   it.each([
     ['CREDIT_BUDGET_EXCEEDED', 'Das Credit-Limit wurde erreicht.'],
+    [
+      'TRIAL_CREDITS_EXHAUSTED',
+      'Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren.',
+    ],
+    [
+      'NO_ACTIVE_SUBSCRIPTION',
+      'Ihre Organisation hat kein aktives Abonnement. Schließen Sie einen kostenpflichtigen Tarif ab, um fortzufahren.',
+    ],
     ['MODEL_NOT_FOUND', 'Das Modell steht Ihnen nicht mehr zur Verfügung.'],
     [
       'MODEL_MODE_UNAVAILABLE',

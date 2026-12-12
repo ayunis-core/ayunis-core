@@ -192,6 +192,16 @@ function ProcessingProgress({
   );
 }
 
+const PAUSED_STATUS_KEYS: Record<SyncedLocationPauseReason, string> = {
+  [SyncedLocationPauseReason.provider]: 'detail.syncedLocations.status.paused',
+  [SyncedLocationPauseReason.credits]:
+    'detail.syncedLocations.status.pausedForCredits',
+  [SyncedLocationPauseReason.trial_credits]:
+    'detail.syncedLocations.status.pausedForTrialCredits',
+  [SyncedLocationPauseReason.no_subscription]:
+    'detail.syncedLocations.status.pausedForNoSubscription',
+};
+
 function SyncStatus({
   location,
 }: Readonly<{ location: SyncedLocationResponseDto }>) {
@@ -217,12 +227,9 @@ function SyncStatus({
     case 'paused':
       return (
         <p className="text-warning">
-          {t(
-            status.reason === SyncedLocationPauseReason.credits
-              ? 'detail.syncedLocations.status.pausedForCredits'
-              : 'detail.syncedLocations.status.paused',
-            { time: formatRelativeDate(status.until, i18n.language) },
-          )}
+          {t(PAUSED_STATUS_KEYS[status.reason], {
+            time: formatRelativeDate(status.until, i18n.language),
+          })}
         </p>
       );
     case 'syncing':

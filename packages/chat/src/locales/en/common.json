@@ -144,6 +144,8 @@
       "recordingTooLong": "The recording is too long to transcribe. Split it into shorter parts and upload them separately in this chat.",
       "spreadsheetTooLarge": "The spreadsheet is too large. Remove unused rows and columns or split it into smaller files, then upload it again in this chat.",
       "creditBudgetExceeded": "The file could not be processed: the monthly credits are used up. Remove it and upload it again in this chat once credits are available.",
+      "trialCreditsExhausted": "The file could not be processed: your trial credits are used up. Upgrade to a paid plan to continue.",
+      "noActiveSubscription": "The file could not be processed: your organization has no active subscription. Get a paid plan to continue.",
       "unavailable": "The document processing service is temporarily unavailable. Remove the file and upload it again in this chat later."
     },
     "failedToAdd": "Error uploading file",

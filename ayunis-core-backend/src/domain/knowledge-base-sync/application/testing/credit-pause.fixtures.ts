@@ -6,6 +6,8 @@ import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/sub
 /** The organization's credits, as the quotas module admits paid work. */
 export interface FakeCredits {
   exhausted: boolean;
+  /** Why credits are refused while exhausted; a used-up monthly budget unless set. */
+  refusal?: Error;
 }
 
 export function creditPauseFor(
@@ -16,11 +18,12 @@ export function creditPauseFor(
     ensureCreditsAvailable: ({ orgId }: { orgId: UUID }) =>
       credits.exhausted
         ? Promise.reject(
-            new CreditBudgetExceededError({
-              orgId,
-              creditsUsed: 1000,
-              monthlyCredits: 1000,
-            }),
+            credits.refusal ??
+              new CreditBudgetExceededError({
+                orgId,
+                creditsUsed: 1000,
+                monthlyCredits: 1000,
+              }),
           )
         : Promise.resolve(),
   } as never);

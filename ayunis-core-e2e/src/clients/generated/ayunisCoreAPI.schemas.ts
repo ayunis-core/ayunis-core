@@ -3000,6 +3000,8 @@ export const SourceProcessingErrorCode = {
   RECORDING_TOO_LONG: 'RECORDING_TOO_LONG',
   SPREADSHEET_TOO_LARGE: 'SPREADSHEET_TOO_LARGE',
   CREDIT_BUDGET_EXCEEDED: 'CREDIT_BUDGET_EXCEEDED',
+  TRIAL_CREDITS_EXHAUSTED: 'TRIAL_CREDITS_EXHAUSTED',
+  NO_ACTIVE_SUBSCRIPTION: 'NO_ACTIVE_SUBSCRIPTION',
   PROCESSING_TIMEOUT: 'PROCESSING_TIMEOUT',
   PROCESSING_UNAVAILABLE: 'PROCESSING_UNAVAILABLE',
   PROCESSING_FAILED: 'PROCESSING_FAILED',
@@ -5600,7 +5602,7 @@ export interface SkippedSyncedFileResponseDto {
 }
 
 /**
- * While syncing is paused: whether a provider was unavailable or the organization's credits are used up
+ * While syncing is paused: whether a provider was unavailable, the organization's credits or trial credits are used up, or it has neither a subscription nor a trial
  */
 export type SyncedLocationPauseReason = typeof SyncedLocationPauseReason[keyof typeof SyncedLocationPauseReason];
 
@@ -5608,6 +5610,8 @@ export type SyncedLocationPauseReason = typeof SyncedLocationPauseReason[keyof t
 export const SyncedLocationPauseReason = {
   provider: 'provider',
   credits: 'credits',
+  trial_credits: 'trial_credits',
+  no_subscription: 'no_subscription',
 } as const;
 
 export interface SyncedLocationResponseDto {
@@ -5634,7 +5638,7 @@ export interface SyncedLocationResponseDto {
      * @nullable
      */
   pausedUntil: string | null;
-  /** While syncing is paused: whether a provider was unavailable or the organization's credits are used up */
+  /** While syncing is paused: whether a provider was unavailable, the organization's credits or trial credits are used up, or it has neither a subscription nor a trial */
   pauseReason: SyncedLocationPauseReason | null;
   /** When the next scheduled sync is due */
   nextSyncAt: string;
@@ -6107,6 +6111,8 @@ export const RecordingSummaryFailure = {
   NO_SUMMARY_MODEL: 'NO_SUMMARY_MODEL',
   CREDIT_BUDGET_EXCEEDED: 'CREDIT_BUDGET_EXCEEDED',
   CREDIT_LIMIT_EXCEEDED: 'CREDIT_LIMIT_EXCEEDED',
+  TRIAL_CREDITS_EXHAUSTED: 'TRIAL_CREDITS_EXHAUSTED',
+  NO_ACTIVE_SUBSCRIPTION: 'NO_ACTIVE_SUBSCRIPTION',
   TRANSCRIPT_TOO_LONG: 'TRANSCRIPT_TOO_LONG',
   TRANSCRIPT_EMPTY: 'TRANSCRIPT_EMPTY',
   PROVIDER_ERROR: 'PROVIDER_ERROR',

@@ -15,6 +15,8 @@ import { GetTrialStandingUseCase } from 'src/iam/trials/application/use-cases/ge
 import { GetTrialStandingQuery } from 'src/iam/trials/application/use-cases/get-trial-standing/get-trial-standing.query';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { SubscriptionRequiredError } from 'src/iam/authorization/application/authorization.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
+import type { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
 import { IS_PUBLIC_KEY } from 'src/common/guards/public.guard';
 import {
   REQUIRE_SUBSCRIPTION_KEY,
@@ -90,12 +92,7 @@ export class SubscriptionGuard implements CanActivate {
     options: RequireSubscriptionOptions,
   ): Promise<boolean> {
     try {
-      const { hasActiveSubscription } =
-        await this.hasActiveSubscriptionUseCase.execute(
-          new HasActiveSubscriptionQuery(principal.orgId, options.type),
-        );
-
-      if (hasActiveSubscription) {
+      if (await this.hasActiveSubscription(principal.orgId, options.type)) {
         this.logger.debug(
           {
             orgId: principal.orgId,
@@ -107,16 +104,23 @@ export class SubscriptionGuard implements CanActivate {
         return true;
       }
 
-      const grantedByTrial = await this.evaluateTrialAccess(principal);
-      if (grantedByTrial) {
-        return true;
+      // The trial ended when another subscription started, so only the
+      // required type admits the organization.
+      if (options.type && (await this.hasActiveSubscription(principal.orgId))) {
+        this.logger.warn(
+          { orgId: principal.orgId, requiredType: options.type },
+          'Access denied: active subscription of another type',
+        );
+        throw new SubscriptionRequiredError(options.type);
       }
 
-      throw new SubscriptionRequiredError(options.type);
+      await this.ensureTrialAdmits(principal, options);
+      return true;
     } catch (error) {
-      // Denials (SubscriptionRequiredError) and other domain errors are normal
-      // outcomes: let them surface so ApplicationErrorFilter renders a coded
-      // 403. Only truly unexpected failures fall through to the error log.
+      // Denials (SubscriptionRequiredError, TrialCreditsExhaustedError) and
+      // other domain errors are normal outcomes: let them surface so
+      // ApplicationErrorFilter renders a coded 403. Only truly unexpected
+      // failures fall through to the error log.
       if (error instanceof ApplicationError) {
         throw error;
       }
@@ -133,9 +137,26 @@ export class SubscriptionGuard implements CanActivate {
     }
   }
 
-  private async evaluateTrialAccess(
-    principal: GuardPrincipal,
+  private async hasActiveSubscription(
+    orgId: UUID,
+    type?: SubscriptionType,
   ): Promise<boolean> {
+    const { hasActiveSubscription } =
+      await this.hasActiveSubscriptionUseCase.execute(
+        new HasActiveSubscriptionQuery(orgId, type),
+      );
+    return hasActiveSubscription;
+  }
+
+  /**
+   * Admits an organization whose trial has credits remaining. Under a type
+   * filter, a used-up trial is refused with the trial reason; a trial a
+   * started subscription ended counts as none.
+   */
+  private async ensureTrialAdmits(
+    principal: GuardPrincipal,
+    options: RequireSubscriptionOptions,
+  ): Promise<void> {
     this.logger.debug(
       {
         orgId: principal.orgId,
@@ -155,7 +176,7 @@ export class SubscriptionGuard implements CanActivate {
         'Access denied: no trial found',
       );
 
-      return false;
+      throw new SubscriptionRequiredError(options.type);
     }
 
     const trialCredits = {
@@ -172,12 +193,15 @@ export class SubscriptionGuard implements CanActivate {
         'Access granted: trial has credits remaining',
       );
 
-      return true;
+      return;
     }
 
     this.logger.warn(trialCredits, 'Access denied: trial exhausted');
 
-    return false;
+    if (options.type && !standing.endedBySubscription) {
+      throw new TrialCreditsExhaustedError({ orgId: principal.orgId });
+    }
+    throw new SubscriptionRequiredError(options.type);
   }
 
   private resolvePrincipal(

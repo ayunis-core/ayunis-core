@@ -23,8 +23,6 @@ import {
 import { findProviderOutage } from 'src/common/errors/find-provider-outage.helper';
 import { TranscriptReadyEvent } from 'src/domain/sources/application/events/transcript-ready.event';
 import { classifyJobFailure } from './bullmq-job.helpers';
-import { classifySourceProcessingError } from 'src/domain/sources/application/services/classify-source-processing-error';
-import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
 import { processingStage } from './job-telemetry';
 import { cleanupMinioProcessingFile } from 'src/domain/sources/application/util/minio-processing-file.helpers';
@@ -35,6 +33,7 @@ import {
   type ExtractedContent,
 } from './recording-transcript.extractor';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
+import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import type { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { processingBillingOf } from 'src/domain/sources/application/util/processing-billing';
 import {
@@ -356,9 +355,5 @@ export class DocumentProcessingPipeline {
 
 function isDeferred(document: DocumentToProcess, error: unknown): boolean {
   if (document.deferProviderOutages && findProviderOutage(error)) return true;
-  return (
-    !!document.deferCreditExhaustion &&
-    classifySourceProcessingError(error) ===
-      SourceProcessingErrorCode.CREDIT_BUDGET_EXCEEDED
-  );
+  return !!document.deferCreditExhaustion && isCreditExhaustion(error);
 }

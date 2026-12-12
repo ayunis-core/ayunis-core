@@ -29,7 +29,11 @@ import {
   TeamCreditLimitExceededError,
   UserCreditLimitExceededError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
 describe('classifySourceProcessingError', () => {
   it.each([
@@ -55,6 +59,8 @@ describe('classifySourceProcessingError', () => {
     [new UserCreditLimitExceededError(), Code.CREDIT_BUDGET_EXCEEDED],
     [new TeamCreditLimitExceededError(), Code.CREDIT_BUDGET_EXCEEDED],
     [new ApiKeyCreditLimitExceededError(), Code.CREDIT_BUDGET_EXCEEDED],
+    [new TrialCreditsExhaustedError(), Code.TRIAL_CREDITS_EXHAUSTED],
+    [new NoActiveSubscriptionError(), Code.NO_ACTIVE_SUBSCRIPTION],
     [
       new ProviderTimeoutError({ provider: 'mistral' }),
       Code.PROCESSING_TIMEOUT,

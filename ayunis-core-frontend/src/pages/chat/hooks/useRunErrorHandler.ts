@@ -83,6 +83,12 @@ export function useRunErrorHandler() {
         case 'TEAM_CREDIT_LIMIT_EXCEEDED':
           showError(t('chat.errorTeamCreditLimitExceeded'));
           break;
+        case 'TRIAL_CREDITS_EXHAUSTED':
+          showError(t('chat.errorTrialCreditsExhausted'));
+          break;
+        case 'NO_ACTIVE_SUBSCRIPTION':
+          showError(t('chat.errorNoActiveSubscription'));
+          break;
         case undefined:
         default:
           showError(t('chat.errorUnexpected'));

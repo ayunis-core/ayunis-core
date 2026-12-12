@@ -20,6 +20,7 @@ export enum SubscriptionErrorCode {
   UNEXPECTED_ERROR = 'UNEXPECTED_ERROR',
   PRICE_NOT_FOUND = 'PRICE_NOT_FOUND',
   CREDIT_BUDGET_EXCEEDED = 'CREDIT_BUDGET_EXCEEDED',
+  NO_ACTIVE_SUBSCRIPTION = 'NO_ACTIVE_SUBSCRIPTION',
 }
 
 /**
@@ -300,6 +301,21 @@ export class CreditBudgetExceededError extends SubscriptionError {
       'Credit limit for this month reached',
       SubscriptionErrorCode.CREDIT_BUDGET_EXCEEDED,
       429,
+      metadata,
+    );
+  }
+}
+
+/**
+ * A paid call of an organization with neither an active subscription nor a
+ * trial: it never had one, or a subscription that started ended it.
+ */
+export class NoActiveSubscriptionError extends SubscriptionError {
+  constructor(metadata?: ErrorMetadata) {
+    super(
+      'Your organization has no active subscription. Get a paid plan to continue.',
+      SubscriptionErrorCode.NO_ACTIVE_SUBSCRIPTION,
+      403,
       metadata,
     );
   }

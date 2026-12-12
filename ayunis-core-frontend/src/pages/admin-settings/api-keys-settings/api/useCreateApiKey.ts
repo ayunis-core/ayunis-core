@@ -36,6 +36,8 @@ export function useCreateApiKey(
             showError(t('apiKeys.createApiKey.expirationInPast'));
           } else if (code === 'SUBSCRIPTION_REQUIRED') {
             showError(t('apiKeys.createApiKey.subscriptionRequired'));
+          } else if (code === 'TRIAL_CREDITS_EXHAUSTED') {
+            showError(t('apiKeys.createApiKey.trialCreditsExhausted'));
           } else {
             showError(t('apiKeys.createApiKey.error'));
           }

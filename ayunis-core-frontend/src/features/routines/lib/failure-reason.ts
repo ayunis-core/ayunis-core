@@ -18,6 +18,8 @@ const KNOWN_REASONS: Readonly<Record<string, string>> = {
   interrupted: 'interrupted',
   ACADEMY_CERTIFICATE_REQUIRED: 'academyCertificate',
   ROUTINE_SUBSCRIPTION_REQUIRED: 'subscriptionRequired',
+  TRIAL_CREDITS_EXHAUSTED: 'trialCreditsExhausted',
+  NO_ACTIVE_SUBSCRIPTION: 'noActiveSubscription',
   ROUTINE_OWNER_LOCKED: 'ownerLocked',
   ROUTINE_INTEGRATION_UNAVAILABLE: 'integrationUnavailable',
   RUN_MAX_ITERATIONS_REACHED: 'maxIterations',

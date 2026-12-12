@@ -8,8 +8,7 @@ import {
   DocumentConversionTimeoutError,
   DocumentConverterBusyError,
 } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
-import { classifySourceProcessingError } from 'src/domain/sources/application/services/classify-source-processing-error';
-import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
+import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { isFinalAttempt, recordJobFailure } from './job-telemetry';
 
 /**
@@ -216,22 +215,13 @@ function shouldScheduleRetry(
     expected &&
     !RETRYABLE_EXPECTED_STATUSES.has((error as ApplicationError).statusCode) &&
     !isFirstConversionTimeout(job, error);
+  // Used-up credits stay used up until a new period, a raised budget or
+  // allowance, or a subscription, so a retry within seconds would only be
+  // refused again.
   return (
     !retryIsPointless &&
     !isDeterministicProviderRejection(error) &&
     !isCreditExhaustion(error)
-  );
-}
-
-/**
- * An exhausted credit budget or limit (429) stays exhausted until the next
- * period or an admin raises it, so a retry within seconds would only be
- * refused again.
- */
-function isCreditExhaustion(error: unknown): boolean {
-  return (
-    classifySourceProcessingError(error) ===
-    SourceProcessingErrorCode.CREDIT_BUDGET_EXCEEDED
   );
 }
 
