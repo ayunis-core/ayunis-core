@@ -6,8 +6,11 @@ import {
 } from 'src/domain/models/application/models.errors';
 import { ModelProviderInfoRegistry } from 'src/domain/models/application/registry/model-provider-info.registry';
 import { ModelConfigurationService } from 'src/domain/models/application/services/model-configuration.service';
+import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import { GetAvailableProvidersUseCase } from 'src/domain/rag/embeddings/application/use-cases/get-available-providers/get-available-providers.use-case';
 
 const createLanguageModel = (params?: {
   provider?: ModelProvider;
@@ -30,6 +33,7 @@ describe('ModelConfigurationService', () => {
   let service: ModelConfigurationService;
   let configService: jest.Mocked<ConfigService>;
   let providerRegistry: jest.Mocked<ModelProviderInfoRegistry>;
+  let embeddingsProviders: jest.Mocked<GetAvailableProvidersUseCase>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -43,12 +47,17 @@ describe('ModelConfigurationService', () => {
           provide: ModelProviderInfoRegistry,
           useValue: { getConfigKey: jest.fn() },
         },
+        {
+          provide: GetAvailableProvidersUseCase,
+          useValue: { execute: jest.fn().mockReturnValue([]) },
+        },
       ],
     }).compile();
 
     service = module.get(ModelConfigurationService);
     configService = module.get(ConfigService);
     providerRegistry = module.get(ModelProviderInfoRegistry);
+    embeddingsProviders = module.get(GetAvailableProvidersUseCase);
     providerRegistry.getConfigKey.mockReturnValue('models.openai.apiKey');
   });
 
@@ -89,5 +98,29 @@ describe('ModelConfigurationService', () => {
       ModelNotConfiguredError,
     );
     expect(configService.get).not.toHaveBeenCalled();
+  });
+
+  describe('embedding models', () => {
+    const ayunisEmbed = new EmbeddingModel({
+      name: 'ayunis-embed-1',
+      provider: ModelProvider.AYUNIS,
+      displayName: 'Ayunis Embed',
+      dimensions: EmbeddingDimensions.DIMENSION_1024,
+      isArchived: false,
+    });
+
+    it('offers an embedding model only when its embeddings provider can embed, whatever the chat key says', () => {
+      configService.get.mockReturnValue('https://ollama.ayunis.example');
+      embeddingsProviders.execute.mockReturnValue([ModelProvider.MISTRAL]);
+
+      expect(service.isConfiguredAndActive(ayunisEmbed)).toBe(false);
+    });
+
+    it('offers an embedding model whose embeddings provider can embed without the chat key', () => {
+      configService.get.mockReturnValue(undefined);
+      embeddingsProviders.execute.mockReturnValue([ModelProvider.AYUNIS]);
+
+      expect(service.isConfiguredAndActive(ayunisEmbed)).toBe(true);
+    });
   });
 });

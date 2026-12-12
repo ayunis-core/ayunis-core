@@ -16,6 +16,7 @@ import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embe
 import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
 import { ModelProviderInfoRegistry } from 'src/domain/models/application/registry/model-provider-info.registry';
 import { ModelConfigurationService } from 'src/domain/models/application/services/model-configuration.service';
+import { GetAvailableProvidersUseCase } from 'src/domain/rag/embeddings/application/use-cases/get-available-providers/get-available-providers.use-case';
 import { GetConfiguredModelsByTypeQuery } from './get-configured-models-by-type.query';
 import { GetConfiguredModelsByTypeUseCase } from './get-configured-models-by-type.use-case';
 
@@ -79,6 +80,12 @@ describe('GetConfiguredModelsByTypeUseCase', () => {
         {
           provide: ModelProviderInfoRegistry,
           useValue: mockModelProviderInfoRegistry,
+        },
+        {
+          provide: GetAvailableProvidersUseCase,
+          useValue: {
+            execute: jest.fn().mockReturnValue([ModelProvider.OPENAI]),
+          },
         },
       ],
     }).compile();
