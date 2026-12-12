@@ -62,7 +62,8 @@ async function stubOfficeMicrophoneConsent(page: Page, host: OfficeHost) {
           microphone: host === 'Outlook' ? 1 : 'microphone',
         };
         const grantMicrophone = (permissions: PermissionId[]) => {
-          if (permissions.length !== 1 || permissions[0] !== 1) {
+          const microphone = value.DevicePermissionType?.microphone;
+          if (permissions.length !== 1 || permissions[0] !== microphone) {
             throw new Error('Expected only microphone');
           }
           const previouslyGranted = sessionStorage.getItem(grantKey) === 'true';
