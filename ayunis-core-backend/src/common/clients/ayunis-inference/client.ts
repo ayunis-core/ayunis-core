@@ -4,6 +4,7 @@ import axios from 'axios';
 import type { AxiosRequestConfig } from 'axios';
 import { ayunisInferenceConfig } from 'src/config/ayunis-inference.config';
 import { toSlimTransportError } from 'src/common/clients/slim-transport-error';
+import { withValidationErrorTypes } from './validation-error-types';
 
 const ayunisInferenceAxios = axios.create({
   // The service gives its backends 60 s by default (EMBED_TIMEOUT_SECONDS,
@@ -24,17 +25,23 @@ const ayunisInferenceAxios = axios.create({
 });
 
 ayunisInferenceAxios.interceptors.response.use(undefined, (error: unknown) =>
-  Promise.reject(toSlimTransportError(error)),
+  Promise.reject(withValidationErrorTypes(toSlimTransportError(error), error)),
 );
 
 export const ayunisInferenceAxiosInstance = async <T = unknown>(
   config: AxiosRequestConfig,
+  options?: AxiosRequestConfig,
 ): Promise<T> => {
   const { baseURL, authToken } = ayunisInferenceConfig();
   const response = await ayunisInferenceAxios({
     ...config,
+    ...options,
     baseURL,
-    headers: { ...config.headers, Authorization: `Bearer ${authToken}` },
+    headers: {
+      ...config.headers,
+      ...options?.headers,
+      Authorization: `Bearer ${authToken}`,
+    },
   });
   return response.data as T;
 };

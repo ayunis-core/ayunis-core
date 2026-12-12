@@ -1,4 +1,4 @@
 export enum FileRetrieverType {
-  MISTRAL = 'mistral',
+  OCR = 'ocr',
   NPM_PDF_PARSE = 'npm-pdf-parse',
 }

@@ -202,6 +202,110 @@
           }
         ]
       }
+    },
+    "/ocr": {
+      "post": {
+        "summary": "Ocr",
+        "description": "Transcribe each page of a PDF to Markdown, in page order.",
+        "operationId": "ocr",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OcrRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Document above the page or byte limit, or request body too large; split the document and send the parts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request, or a PDF that cannot be read (`pdf_unreadable`) or is password-protected (`pdf_password_protected`): where and which error, never the input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Backend unreachable or returned an unusable answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Backend overloaded; retry later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Backend did not answer within the configured timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -358,7 +462,7 @@
         "type": "object",
         "required": ["detail"],
         "title": "ErrorResponse",
-        "description": "Body of every non-validation error (401, 404, 502, 503, 504)."
+        "description": "Body of every non-validation error (401, 404, 413, 502, 503, 504)."
       },
       "HealthResponse": {
         "properties": {
@@ -377,6 +481,60 @@
         "enum": ["query", "passage"],
         "title": "InputType",
         "description": "What the texts are used for; selects the model's stored prompt."
+      },
+      "OcrPage": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page",
+            "description": "Page number, 1-based within `document`."
+          },
+          "markdown": {
+            "type": "string",
+            "title": "Markdown",
+            "description": "The page's content as Markdown; empty for a blank page."
+          }
+        },
+        "type": "object",
+        "required": ["page", "markdown"],
+        "title": "OcrPage"
+      },
+      "OcrRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Model",
+            "description": "Served model name, e.g. `ayunis-ocr`."
+          },
+          "document": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "contentMediaType": "application/pdf",
+            "title": "Document",
+            "description": "The PDF, standard base64 (RFC 4648, padded, no line breaks). Above the service's page or byte limit (by default 20 pages, 10 MiB decoded) it answers 413; an unreadable or password-protected PDF is 422."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["model", "document"],
+        "title": "OcrRequest"
+      },
+      "OcrResponse": {
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/OcrPage"
+            },
+            "type": "array",
+            "title": "Pages",
+            "description": "One entry per page of `document`, in page order."
+          }
+        },
+        "type": "object",
+        "required": ["pages"],
+        "title": "OcrResponse"
       },
       "ValidationErrorItem": {
         "properties": {

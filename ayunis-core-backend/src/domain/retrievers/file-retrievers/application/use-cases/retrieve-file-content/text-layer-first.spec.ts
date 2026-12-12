@@ -55,7 +55,7 @@ describe('RetrieveFileContentUseCase with the text layer first', () => {
           provide: FileRetrieverRegistry,
           useValue: {
             getHandler: (type: FileRetrieverType) =>
-              type === FileRetrieverType.MISTRAL ? ocr : localParser,
+              type === FileRetrieverType.OCR ? ocr : localParser,
           },
         },
         { provide: ContextService, useValue: context },

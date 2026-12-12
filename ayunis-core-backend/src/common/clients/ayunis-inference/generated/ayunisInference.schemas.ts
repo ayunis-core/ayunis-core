@@ -89,7 +89,7 @@ export interface EmbedResponse {
 }
 
 /**
- * Body of every non-validation error (401, 404, 502, 503, 504).
+ * Body of every non-validation error (401, 404, 413, 502, 503, 504).
  */
 export interface ErrorResponse {
   /** Human-readable reason. Never contains request content. */
@@ -100,6 +100,31 @@ export const HealthResponseValue = {
   status: 'ok',
 } as const;
 export type HealthResponse = typeof HealthResponseValue;
+
+export interface OcrPage {
+  /**
+   * Page number, 1-based within `document`.
+   * @minimum 1
+   */
+  page: number;
+  /** The page's content as Markdown; empty for a blank page. */
+  markdown: string;
+}
+
+export interface OcrRequest {
+  /**
+   * Served model name, e.g. `ayunis-ocr`.
+   * @minLength 1
+   */
+  model: string;
+  /** The PDF, standard base64 (RFC 4648, padded, no line breaks). Above the service's page or byte limit (by default 20 pages, 10 MiB decoded) it answers 413; an unreadable or password-protected PDF is 422. */
+  document: string;
+}
+
+export interface OcrResponse {
+  /** One entry per page of `document`, in page order. */
+  pages: OcrPage[];
+}
 
 export interface ValidationErrorItem {
   /** Where the request is invalid, e.g. `["body", "texts", 0]`. Names of fields that are not allowed are left out. */

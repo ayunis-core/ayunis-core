@@ -27,7 +27,8 @@ import {
 import { validateConnectorRules } from 'src/config/connector-env.validation';
 import { IsOptionalHttpUrl } from 'src/config/is-optional-http-url.decorator';
 import { ANONYMIZATION_PROVIDERS } from 'src/config/anonymization.config';
-import { validateAnonymizationProviderRules } from 'src/config/anonymization-env.validation';
+import { validateAyunisInferenceRules } from 'src/config/ayunis-inference-env.validation';
+import { OCR_PROVIDERS } from 'src/config/retrieval.config';
 
 const NODE_ENVS = ['development', 'production', 'test'] as const;
 const BOOLEAN_STRINGS = ['true', 'false'] as const;
@@ -224,6 +225,7 @@ export class EnvironmentVariables {
   @Min(1)
   PDF_MAX_UPLOAD_BYTES?: number;
   @IsOptional() @IsIn(BOOLEAN_STRINGS) OCR_IMAGE_TEXT_ENABLED?: string;
+  @IsOptional() @IsIn(OCR_PROVIDERS) OCR_PROVIDER?: string;
   @IsOptional() @IsIn(BOOLEAN_STRINGS) INGESTION_EARLY_EMBEDDING?: string;
   @IsOptional()
   @Type(() => Number)
@@ -481,7 +483,7 @@ export function validateEnv(
           : [],
     ),
     ...validateConnectorRules(env),
-    ...validateAnonymizationProviderRules(env),
+    ...validateAyunisInferenceRules(env),
     ...validateSubscriptionSyncRules(env),
   ];
   if (messages.length > 0) {
