@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { FeatureFlag } from 'src/config/features.config';
-import { RequireFeature } from 'src/common/guards/feature.guard';
+import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FindUserMemoryUseCase } from 'src/domain/memory/application/use-cases/find-user-memory/find-user-memory.use-case';
 import { UpsertMemoryEntryUseCase } from 'src/domain/memory/application/use-cases/upsert-memory-entry/upsert-memory-entry.use-case';
 import { UpsertMemoryEntryCommand } from 'src/domain/memory/application/use-cases/upsert-memory-entry/upsert-memory-entry.command';

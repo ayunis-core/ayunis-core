@@ -19,12 +19,14 @@ import { RELEASE_NOTE_SYNC_QUEUE } from './infrastructure/queue/release-note-syn
 import { ReleaseNoteSyncConsumer } from './infrastructure/queue/release-note-sync.consumer';
 import { ReleaseNoteDtoMapper } from './presenters/http/mappers/release-note-dto.mapper';
 import { ReleaseNotesController } from './presenters/http/release-notes.controller';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
   imports: [
     BullModule.registerQueue({ name: RELEASE_NOTE_SYNC_QUEUE }),
     LocalReleaseNotesRepositoryModule,
     StorageModule,
+    FeatureFlagsModule,
   ],
   controllers: [ReleaseNotesController],
   providers: [

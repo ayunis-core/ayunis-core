@@ -14,7 +14,7 @@ import {
   ApiUnauthorizedResponse,
   ApiInternalServerErrorResponse,
 } from '@nestjs/swagger';
-import { RequireFeature } from 'src/common/guards/feature.guard';
+import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';

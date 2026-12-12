@@ -1,48 +1,104 @@
 import { registerAs } from '@nestjs/config';
+import { FeatureFlag } from 'src/config/feature-flag';
+import {
+  SETTABLE_FEATURE_FLAGS,
+  type SettableFeatureFlag,
+} from 'src/iam/feature-flags/domain/settable-feature-flag';
 import { releaseNotesConfig } from './release-notes.config';
 
-export enum FeatureFlag {
-  ExternalSubscriptions = 'externalSubscriptionsEnabled',
-  Recordings = 'recordingsEnabled',
-  ReleaseNotes = 'releaseNotesEnabled',
-  /** Voice input and read-aloud both run on Mistral, so they need its key. */
-  Voice = 'voiceEnabled',
-  /**
-   * Opt-in while Mistral TTS is a preview model, whose inputs Mistral may
-   * train on regardless of opt-outs.
-   */
-  ReadAloud = 'readAloudEnabled',
-  /** Off until released: the memory API and memory in chat runs. */
-  Memory = 'memoryEnabled',
-  /**
-   * Off until released: the Connections admin settings, connector endpoints
-   * and everything that syncs knowledge base sources through a connector.
-   */
-  Connectors = 'connectorsEnabled',
-  /**
-   * Off until released: orgs linking council information systems (OParl)
-   * and searching them in chat. The super-admin catalog and the mirror's
-   * sync are not gated, so mirrors fill before release.
-   */
-  Oparl = 'oparlEnabled',
-  /** Off until the Excel add-in has passed the internal rollout. */
-  ExcelAddin = 'excelAddinEnabled',
-}
+export { FeatureFlag };
 
 export type FeaturesConfig = Record<FeatureFlag, boolean>;
+
+/** Server config of a settable flag: On, Off, or `null` when not set. */
+export type ServerFeatureSetting = boolean | null;
+
+export interface SettableFeatureConfig {
+  /** Wins over the org and platform settings when set. */
+  server: ServerFeatureSetting;
+  /** Applies when no level sets the flag. */
+  builtInDefault: boolean;
+}
+
+export type SettableFeaturesConfig = Record<
+  SettableFeatureFlag,
+  SettableFeatureConfig
+>;
+
+const SETTABLE_FEATURE_ENV: Record<
+  SettableFeatureFlag,
+  { variable: string; builtInDefault: boolean }
+> = {
+  [FeatureFlag.Recordings]: {
+    variable: 'FEATURE_RECORDINGS_ENABLED',
+    builtInDefault: false,
+  },
+  [FeatureFlag.Memory]: {
+    variable: 'FEATURE_MEMORY_ENABLED',
+    builtInDefault: false,
+  },
+  [FeatureFlag.Connectors]: {
+    variable: 'FEATURE_CONNECTORS_ENABLED',
+    builtInDefault: false,
+  },
+  [FeatureFlag.Oparl]: {
+    variable: 'FEATURE_OPARL_ENABLED',
+    builtInDefault: false,
+  },
+  [FeatureFlag.ExcelAddin]: {
+    variable: 'FEATURE_EXCEL_ADDIN_ENABLED',
+    builtInDefault: false,
+  },
+  [FeatureFlag.ReadAloud]: {
+    variable: 'FEATURE_READ_ALOUD_ENABLED',
+    builtInDefault: false,
+  },
+};
+
+export const parseServerFeatureSetting = (
+  value: string | undefined,
+): ServerFeatureSetting => {
+  // Treat unset and empty/whitespace as "not set" — copying .env.example
+  // sets these to "" via dotenv, which must not lock a flag.
+  if (value === undefined || value.trim() === '') return null;
+  return value.trim() === 'true';
+};
 
 export const parseBooleanWithDefault = (
   value: string | undefined,
   defaultValue: boolean,
-): boolean => {
-  // Treat unset and empty/whitespace as "use default" — copying .env.example
-  // sets these to "" via dotenv, which must not flip a default-on flag off.
-  if (value === undefined || value.trim() === '') return defaultValue;
-  return value.trim() === 'true';
-};
+): boolean => parseServerFeatureSetting(value) ?? defaultValue;
 
+const isVoiceConfigured = (): boolean =>
+  Boolean(process.env.MISTRAL_API_KEY?.trim());
+
+export const settableFeaturesConfig = registerAs(
+  'settableFeatures',
+  (): SettableFeaturesConfig => {
+    const voiceConfigured = isVoiceConfigured();
+    const entries = SETTABLE_FEATURE_FLAGS.map((flag) => {
+      const { variable, builtInDefault } = SETTABLE_FEATURE_ENV[flag];
+      // Read aloud speaks through the voice provider, so without it the
+      // server switches read aloud off whatever is set.
+      const server =
+        flag === FeatureFlag.ReadAloud && !voiceConfigured
+          ? false
+          : parseServerFeatureSetting(process.env[variable]);
+      return [flag, { server, builtInDefault }] as const;
+    });
+    return Object.fromEntries(entries) as SettableFeaturesConfig;
+  },
+);
+
+/**
+ * Settable flags read here are server config, else their built-in default,
+ * and ignore org and platform settings. Per-org decisions go through the
+ * feature-flags module.
+ */
 export const featuresConfig = registerAs('features', (): FeaturesConfig => {
-  const voiceEnabled = Boolean(process.env.MISTRAL_API_KEY?.trim());
+  const settable = settableFeaturesConfig();
+  const serverOrDefault = (flag: SettableFeatureFlag): boolean =>
+    settable[flag].server ?? settable[flag].builtInDefault;
   return {
     externalSubscriptionsEnabled:
       process.env.APP_ENVIRONMENT === 'cloud' &&
@@ -50,30 +106,13 @@ export const featuresConfig = registerAs('features', (): FeaturesConfig => {
         process.env.FEATURE_EXTERNAL_SUBSCRIPTIONS_ENABLED,
         false,
       ),
-    recordingsEnabled: parseBooleanWithDefault(
-      process.env.FEATURE_RECORDINGS_ENABLED,
-      false,
-    ),
     releaseNotesEnabled: releaseNotesConfig().announcableOrgId !== null,
-    voiceEnabled,
-    readAloudEnabled:
-      voiceEnabled &&
-      parseBooleanWithDefault(process.env.FEATURE_READ_ALOUD_ENABLED, false),
-    memoryEnabled: parseBooleanWithDefault(
-      process.env.FEATURE_MEMORY_ENABLED,
-      false,
-    ),
-    connectorsEnabled: parseBooleanWithDefault(
-      process.env.FEATURE_CONNECTORS_ENABLED,
-      false,
-    ),
-    oparlEnabled: parseBooleanWithDefault(
-      process.env.FEATURE_OPARL_ENABLED,
-      false,
-    ),
-    excelAddinEnabled: parseBooleanWithDefault(
-      process.env.FEATURE_EXCEL_ADDIN_ENABLED,
-      false,
-    ),
+    voiceEnabled: isVoiceConfigured(),
+    recordingsEnabled: serverOrDefault(FeatureFlag.Recordings),
+    readAloudEnabled: serverOrDefault(FeatureFlag.ReadAloud),
+    memoryEnabled: serverOrDefault(FeatureFlag.Memory),
+    connectorsEnabled: serverOrDefault(FeatureFlag.Connectors),
+    oparlEnabled: serverOrDefault(FeatureFlag.Oparl),
+    excelAddinEnabled: serverOrDefault(FeatureFlag.ExcelAddin),
   };
 });

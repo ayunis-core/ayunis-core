@@ -1,0 +1,56 @@
+import { TransactionHost } from '@nestjs-cls/transactional';
+import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
+import { Injectable } from '@nestjs/common';
+import type { UUID } from 'crypto';
+import type { EntityManager, EntityTarget, ObjectLiteral } from 'typeorm';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import type { FeatureFlagSettings } from 'src/iam/feature-flags/domain/feature-flag-settings';
+import { isSettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
+import { OrgFeatureFlagRecord } from './schema/org-feature-flag.record';
+import { PlatformFeatureFlagRecord } from './schema/platform-feature-flag.record';
+
+interface SettingRow {
+  level: keyof FeatureFlagSettings;
+  flag: string;
+  enabled: boolean;
+}
+
+@Injectable()
+export class PostgresFeatureFlagSettingsRepository extends FeatureFlagSettingsRepository {
+  constructor(
+    private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
+  ) {
+    super();
+  }
+
+  async findForOrg(orgId: UUID): Promise<FeatureFlagSettings> {
+    const manager = this.txHost.tx;
+    const rows: SettingRow[] = await manager.query(
+      `SELECT 'platform' AS "level", "flag", "enabled"
+       FROM ${tablePath(manager, PlatformFeatureFlagRecord)}
+       UNION ALL
+       SELECT 'org' AS "level", "flag", "enabled"
+       FROM ${tablePath(manager, OrgFeatureFlagRecord)}
+       WHERE "orgId" = $1`,
+      [orgId],
+    );
+    const settings: FeatureFlagSettings = { platform: {}, org: {} };
+    for (const { level, flag, enabled } of rows) {
+      // A row of a flag that is no longer settable has no effect.
+      if (isSettableFeatureFlag(flag)) settings[level][flag] = enabled;
+    }
+    return settings;
+  }
+}
+
+function tablePath(
+  manager: EntityManager,
+  record: EntityTarget<ObjectLiteral>,
+): string {
+  const { schema, tableName } = manager.connection.getMetadata(record);
+  const { driver } = manager.connection;
+  return [schema, tableName]
+    .filter((part): part is string => Boolean(part))
+    .map((part) => driver.escape(part))
+    .join('.');
+}

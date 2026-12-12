@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { RequireFeature } from 'src/common/guards/feature.guard';
+import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';

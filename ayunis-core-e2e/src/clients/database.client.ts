@@ -474,3 +474,27 @@ export async function markSourceProcessing(sourceId: string): Promise<void> {
     await client.end();
   }
 }
+
+/**
+ * Saves an org setting for a settable feature flag, as the super admin page
+ * will. Only takes effect on a backend whose server config leaves the flag
+ * unset.
+ */
+export async function setOrgFeatureFlag(
+  orgId: string,
+  flag: string,
+  enabled: boolean,
+): Promise<void> {
+  const client = createDatabaseClient();
+  await client.connect();
+  try {
+    await client.query(
+      `INSERT INTO org_feature_flags ("orgId", flag, enabled)
+       VALUES ($1, $2, $3)
+       ON CONFLICT ("orgId", flag) DO UPDATE SET enabled = EXCLUDED.enabled`,
+      [orgId, flag, enabled],
+    );
+  } finally {
+    await client.end();
+  }
+}

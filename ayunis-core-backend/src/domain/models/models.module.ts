@@ -105,6 +105,7 @@ import { RecordingSummaryModelController } from './presenters/http/recording-sum
 import { GetRecordingSummaryModelUseCase } from './application/use-cases/get-recording-summary-model/get-recording-summary-model.use-case';
 import { SetRecordingSummaryModelUseCase } from './application/use-cases/set-recording-summary-model/set-recording-summary-model.use-case';
 import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/resolve-recording-summary-model/resolve-recording-summary-model.use-case';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
   imports: [
@@ -118,6 +119,7 @@ import { ResolveRecordingSummaryModelUseCase } from './application/use-cases/res
     TeamsModule,
     StorageModule,
     EmbeddingsModule,
+    FeatureFlagsModule,
   ],
   controllers: [
     ModelsController,

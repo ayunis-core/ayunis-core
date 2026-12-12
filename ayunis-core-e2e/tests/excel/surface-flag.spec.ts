@@ -2,6 +2,7 @@ import { request } from "@playwright/test";
 import type { APIRequestContext } from "@playwright/test";
 import { login } from "../../src/clients/api/auth.client";
 import { config } from "../../src/config";
+import { requestFeatureToggles } from "../../src/clients/api/routines.client";
 import {
   currentUserForAccessToken,
   handOffSessionToExcel,
@@ -17,10 +18,9 @@ const disabledApiUrl =
 async function expectSurfaceContract(
   api: APIRequestContext,
   excelEnabled: boolean,
-): Promise<unknown> {
-  const toggles = await api.get("/api/feature-toggles");
-  expect(toggles.status()).toBe(200);
-  const toggleValues: unknown = await toggles.json();
+): Promise<void> {
+  // The toggles answer for the caller's org, so they need sign-in.
+  expect((await api.get("/api/feature-toggles")).status()).toBe(401);
 
   expect(
     (
@@ -46,17 +46,18 @@ async function expectSurfaceContract(
     ).status(),
   ).toBe(401);
   expect((await api.post("/api/auth/logout", { data: {} })).status()).toBe(200);
-  return toggleValues;
 }
 
 test("the Excel surface follows its boot-time flag without affecting Outlook or session cleanup", async ({
+  api,
   page,
 }) => {
   const enabledApi = await request.newContext({
     baseURL: config.apiURL,
     storageState: { cookies: [], origins: [] },
   });
-  expect(await expectSurfaceContract(enabledApi, true)).toMatchObject({
+  await expectSurfaceContract(enabledApi, true);
+  expect(await (await requestFeatureToggles(api)).json()).toMatchObject({
     excelAddinEnabled: true,
   });
   await page.goto("/admin-settings/integrations/office-add-ins");
@@ -68,9 +69,10 @@ test("the Excel surface follows its boot-time flag without affecting Outlook or 
     storageState: { cookies: [], origins: [] },
   });
   try {
-    expect(await expectSurfaceContract(disabledApi, false)).toMatchObject({
-      excelAddinEnabled: false,
-    });
+    await expectSurfaceContract(disabledApi, false);
+    expect(
+      await (await requestFeatureToggles(api, disabledApiUrl)).json(),
+    ).toMatchObject({ excelAddinEnabled: false });
     await page.goto(
       `${disabledBaseUrl}/admin-settings/integrations/office-add-ins`,
     );

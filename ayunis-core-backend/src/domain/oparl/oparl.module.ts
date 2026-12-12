@@ -56,6 +56,7 @@ import { OparlSyncJobsProducer } from './infrastructure/queue/oparl-sync-jobs.pr
 import { OparlBodiesController } from './presenters/http/oparl-bodies.controller';
 import { SuperAdminOparlEmbeddingModelController } from './presenters/http/super-admin-oparl-embedding-model.controller';
 import { SuperAdminOparlSystemsController } from './presenters/http/super-admin-oparl-systems.controller';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 /**
  * The OParl mirror. Its consumer and schedule are provided by
@@ -75,6 +76,7 @@ import { SuperAdminOparlSystemsController } from './presenters/http/super-admin-
     EmbeddingsModule,
     ModelsModule,
     PlatformConfigModule,
+    FeatureFlagsModule,
   ],
   controllers: [
     OparlBodiesController,

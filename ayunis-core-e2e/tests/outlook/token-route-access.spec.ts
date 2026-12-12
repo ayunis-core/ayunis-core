@@ -26,6 +26,7 @@ function routesByScope(threadId: string): Record<string, RouteCall[]> {
   return {
     "academy:read": [{ method: "GET", path: "/academy-access/status" }],
     chat: [
+      { method: "GET", path: "/feature-toggles" },
       { method: "POST", path: "/threads" },
       { method: "GET", path: "/threads" },
       { method: "GET", path: `/threads/${threadId}` },

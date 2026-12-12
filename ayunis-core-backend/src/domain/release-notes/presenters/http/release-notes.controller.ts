@@ -12,7 +12,7 @@ import {
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
 import { Readable } from 'stream';
-import { RequireFeature } from 'src/common/guards/feature.guard';
+import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 import { CountUnreadReleaseNotesUseCase } from 'src/domain/release-notes/application/use-cases/count-unread-release-notes/count-unread-release-notes.use-case';
 import { DownloadReleaseNoteImageQuery } from 'src/domain/release-notes/application/use-cases/download-release-note-image/download-release-note-image.query';

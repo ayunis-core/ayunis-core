@@ -1,4 +1,8 @@
-import { featuresConfig, parseBooleanWithDefault } from './features.config';
+import {
+  featuresConfig,
+  parseBooleanWithDefault,
+  settableFeaturesConfig,
+} from './features.config';
 
 describe('Externally managed subscriptions', () => {
   const original = process.env;
@@ -94,5 +98,58 @@ describe('parseBooleanWithDefault', () => {
     expect(parseBooleanWithDefault(' true ', false)).toBe(true);
     expect(parseBooleanWithDefault('false', true)).toBe(false);
     expect(parseBooleanWithDefault('yes', true)).toBe(false);
+  });
+});
+
+describe('Server config of settable flags', () => {
+  const original = process.env;
+  afterEach(() => {
+    process.env = original;
+  });
+
+  it.each([
+    [undefined, null, false],
+    ['', null, false],
+    ['  ', null, false],
+    ['true', true, true],
+    [' true ', true, true],
+    ['false', false, false],
+    ['yes', false, false],
+  ])(
+    'reads FEATURE_RECORDINGS_ENABLED=%p as %p, and features.recordingsEnabled as %p',
+    (value, server, enabled) => {
+      process.env = { ...original };
+      if (value === undefined) delete process.env.FEATURE_RECORDINGS_ENABLED;
+      else process.env.FEATURE_RECORDINGS_ENABLED = value;
+
+      expect(settableFeaturesConfig().recordingsEnabled).toEqual({
+        server,
+        builtInDefault: false,
+      });
+      expect(featuresConfig().recordingsEnabled).toBe(enabled);
+    },
+  );
+
+  it.each([
+    [undefined, false],
+    ['true', false],
+    ['false', false],
+  ])(
+    'switches read aloud off on the server without a Mistral API key, with FEATURE_READ_ALOUD_ENABLED=%p',
+    (value, server) => {
+      process.env = { ...original };
+      delete process.env.MISTRAL_API_KEY;
+      if (value === undefined) delete process.env.FEATURE_READ_ALOUD_ENABLED;
+      else process.env.FEATURE_READ_ALOUD_ENABLED = value;
+
+      expect(settableFeaturesConfig().readAloudEnabled.server).toBe(server);
+    },
+  );
+
+  it('leaves read aloud unset on the server when a Mistral API key is configured', () => {
+    process.env = { ...original, MISTRAL_API_KEY: 'mistral-key' };
+    delete process.env.FEATURE_READ_ALOUD_ENABLED;
+
+    expect(settableFeaturesConfig().readAloudEnabled.server).toBeNull();
   });
 });

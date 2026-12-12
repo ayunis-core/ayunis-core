@@ -8,6 +8,7 @@ import { ListConnectorChangesUseCase } from './application/use-cases/list-connec
 import { FetchConnectorItemContentUseCase } from './application/use-cases/fetch-connector-item-content/fetch-connector-item-content.use-case';
 import { FindSetUpConnectorUseCase } from './application/use-cases/find-set-up-connector/find-set-up-connector.use-case';
 import { ResolveConnectorLocationUseCase } from './application/use-cases/resolve-connector-location/resolve-connector-location.use-case';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 /**
  * Product-neutral: connectors, their credentials and the sync contract.
@@ -16,7 +17,7 @@ import { ResolveConnectorLocationUseCase } from './application/use-cases/resolve
  * cases.
  */
 @Module({
-  imports: [ConnectorsInternalModule],
+  imports: [ConnectorsInternalModule, FeatureFlagsModule],
   controllers: [ConnectorsController],
   providers: [
     ConnectorSyncAccessService,

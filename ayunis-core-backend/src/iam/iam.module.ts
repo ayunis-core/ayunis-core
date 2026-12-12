@@ -23,6 +23,7 @@ import { BudgetAlertsModule } from './budget-alerts/budget-alerts.module';
 import { PlatformConfigModule } from './platform-config/platform-config.module';
 import { AddonsModule } from './addons/addons.module';
 import { AcademyAccessModule } from './academy-access/academy-access.module';
+import { FeatureFlagsModule } from './feature-flags/feature-flags.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { IpAllowlistModule } from './ip-allowlist/ip-allowlist.module';
 import { ApiKeysModule } from './api-keys/api-keys.module';
@@ -66,6 +67,7 @@ const IAM_FEATURE_MODULES = [
   AcademyAccessModule,
   PermissionsModule,
   MfaModule,
+  FeatureFlagsModule,
 ];
 
 // Global guard execution order is declared HERE — explicitly, in array
