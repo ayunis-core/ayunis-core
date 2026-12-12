@@ -106,7 +106,14 @@
       "placeholder": "Geben Sie Anweisungen ein, die für alle Chats in diesem Arbeitsbereich gelten.",
       "save": "Speichern",
       "saveSuccess": "Anweisungen wurden gespeichert.",
-      "saveError": "Anweisungen konnten nicht gespeichert werden."
+      "saveError": "Anweisungen konnten nicht gespeichert werden.",
+      "validation": {
+        "instruction": {
+          "maxLength": "Anweisungen dürfen höchstens 10.000 Zeichen lang sein.",
+          "invalid": "Diese Anweisungen können nicht gespeichert werden. Prüfen Sie den Text und versuchen Sie es erneut."
+        },
+        "invalid": "Diese Anweisungen können nicht gespeichert werden. Prüfen Sie den Text und versuchen Sie es erneut."
+      }
     }
   },
   "members": {

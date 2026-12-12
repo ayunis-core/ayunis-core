@@ -106,7 +106,14 @@
       "placeholder": "Enter instructions that apply to every chat in this workspace.",
       "save": "Save",
       "saveSuccess": "Instructions were saved.",
-      "saveError": "Instructions could not be saved."
+      "saveError": "Instructions could not be saved.",
+      "validation": {
+        "instruction": {
+          "maxLength": "Instructions can be at most 10,000 characters long.",
+          "invalid": "These instructions cannot be saved. Check the text and try again."
+        },
+        "invalid": "These instructions cannot be saved. Check the text and try again."
+      }
     }
   },
   "members": {
