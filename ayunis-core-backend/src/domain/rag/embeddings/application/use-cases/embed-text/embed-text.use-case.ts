@@ -32,7 +32,7 @@ export class EmbedTextUseCase {
       // The await is load-bearing: returning the bare promise would let
       // rejections bypass this catch block.
       return await this.throttle.run(command.priority, () =>
-        handler.embed(texts, command.model),
+        handler.embed(texts, command.model, command.inputType),
       );
     } catch (error) {
       if (error instanceof ApplicationError) {

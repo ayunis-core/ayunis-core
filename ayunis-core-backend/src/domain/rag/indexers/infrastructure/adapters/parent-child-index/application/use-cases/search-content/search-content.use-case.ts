@@ -8,6 +8,7 @@ import {
 } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/application/ports/parent-child-indexer-repository.port';
 import { EmbedTextUseCase } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.use-case';
 import { EmbedTextCommand } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.command';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
 import { GetPermittedEmbeddingModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.use-case';
 import { GetPermittedEmbeddingModelQuery } from 'src/domain/models/application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.query';
@@ -66,6 +67,7 @@ export class SearchContentUseCase {
       new EmbedTextCommand({
         model: model.model,
         texts: queries,
+        inputType: EmbeddingInputType.QUERY,
         orgId,
         // Chat-query embed — jump ahead of ingestion on the shared throttle.
         priority: EmbeddingPriority.RETRIEVAL,

@@ -7,6 +7,7 @@ import {
   ProviderServerError,
 } from 'src/common/errors/provider.errors';
 import type { EmbeddingModel } from 'src/domain/rag/embeddings/domain/embedding-model.entity';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 
 const model = {
   name: 'mistral-embed',
@@ -17,6 +18,7 @@ function makeCommand(): EmbedTextCommand {
   return new EmbedTextCommand({
     model,
     texts: ['Wie beantrage ich einen Anwohnerparkausweis?'],
+    inputType: EmbeddingInputType.QUERY,
     orgId: '123e4567-e89b-12d3-a456-426614174000',
   });
 }
@@ -105,6 +107,7 @@ describe('EmbedTextUseCase payload sanitization', () => {
       new EmbedTextCommand({
         model,
         texts: ['chunk ends mid-pair \uD83D', 'intact text'],
+        inputType: EmbeddingInputType.PASSAGE,
         orgId: '123e4567-e89b-12d3-a456-426614174000',
       }),
     );
@@ -112,4 +115,38 @@ describe('EmbedTextUseCase payload sanitization', () => {
     expect(received).toHaveLength(1);
     expect(received[0]).toEqual(['chunk ends mid-pair �', 'intact text']);
   });
+});
+
+describe('EmbedTextUseCase input type', () => {
+  it.each([EmbeddingInputType.QUERY, EmbeddingInputType.PASSAGE])(
+    'tells the handler the texts are a %s, so asymmetric models embed them on the right side',
+    async (inputType) => {
+      const received: EmbeddingInputType[] = [];
+      const registry = {
+        getHandler: () => ({
+          embed: (
+            _texts: string[],
+            _model: EmbeddingModel,
+            type: EmbeddingInputType,
+          ) => {
+            received.push(type);
+            return Promise.resolve([]);
+          },
+        }),
+      };
+      const throttle = {
+        run: (_priority: unknown, fn: () => Promise<unknown>) => fn(),
+      };
+      const useCase = new EmbedTextUseCase(
+        registry as never,
+        throttle as never,
+      );
+
+      await useCase.execute(
+        new EmbedTextCommand({ model, texts: ['Satzung'], inputType }),
+      );
+
+      expect(received).toEqual([inputType]);
+    },
+  );
 });

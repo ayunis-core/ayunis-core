@@ -4,6 +4,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { EmbedTextCommand } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.command';
+import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import { EmbedTextUseCase } from 'src/domain/rag/embeddings/application/use-cases/embed-text/embed-text.use-case';
 import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
 import type {
@@ -119,6 +120,7 @@ export class SearchOparlUseCase {
         new EmbedTextCommand({
           model,
           texts: queries,
+          inputType: EmbeddingInputType.QUERY,
           priority: EmbeddingPriority.RETRIEVAL,
         }),
       );
