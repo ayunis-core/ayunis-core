@@ -11,8 +11,10 @@ and the planned website surface. Session client IDs come from the token entries.
 server uses the registry keys to find the built surfaces and the prefixes to
 route requests. Outlook and Excel use `webShellPaths` for their login and
 handoff routes. Framing can use a validated environment key or an asynchronous
-request resolver. Outlook is available by default. `features.config.ts`
-resolves the independent, boot-time Excel add-in flag. Excel alone receives the
+request resolver. Outlook is available by default; Excel follows the
+settable ExcelAddin flag. The registry's helpers (`isSurfaceEnabled`,
+`getTokenSurfaceScopes`) take the flags as resolved by the caller: per org for
+a signed-in user, by server config alone where no org is known. Excel alone receives the
 `artifacts:read` token scope used by its spreadsheet proposal card to fetch the
 exact artifact returned by `create_spreadsheet`; Outlook remains denied on the
 artifact detail route.
@@ -47,4 +49,4 @@ The configuration module provides strongly-typed, namespaced configuration for e
 
 `POSTGRES_CONNECTION_TIMEOUT_MS` limits database connection establishment and pool acquisition for every feature and deployment mode, independently of subscription management. It defaults to 10,000 ms; `0` disables the timeout. Startup accepts only nonnegative decimal integers up to 2,147,483,647 ms (the Node timer limit). It does not limit query execution (`POSTGRES_STATEMENT_TIMEOUT_MS`) or idle transactions (`POSTGRES_IDLE_TX_TIMEOUT_MS`). A timeout reports unavailable database capacity; it does not fix pool exhaustion. `isDatabaseUnavailableError` classifies pg-pool's acquisition and connect timeouts as database-unavailable, so boundaries that opt in via `HandleUnexpectedErrors({ databaseUnavailable })` (e.g. token refresh) return 503 instead of 500; `LocalOrgsRepository.findById` applies the same classification before wrapping other failures as `OrgRetrievalFailedError`, so the organisation guard on every authenticated request also returns 503.
 
-The surface registry grants API scopes to token surfaces. `SurfaceScopeGuard` and the current-user response both resolve grants from the verified session client.
+The surface registry grants API scopes to token surfaces. `SurfaceScopeGuard` and the current-user response both resolve grants from the verified session client and the flags of the user's org.

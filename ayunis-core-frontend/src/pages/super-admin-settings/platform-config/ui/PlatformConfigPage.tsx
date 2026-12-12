@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import SuperAdminSettingsLayout from '@/pages/super-admin-settings/super-admin-settings-layout';
 import AcademyMinimumModuleSecondsSection from './AcademyMinimumModuleSecondsSection';
 import ConsumptionPricesSection from './ConsumptionPricesSection';
@@ -10,7 +9,6 @@ import RecordingFairUseSection from './RecordingFairUseSection';
 
 export default function PlatformConfigPage() {
   const { t } = useTranslation('super-admin-settings-platform-config');
-  const recordingsEnabled = useIsFeatureEnabled('recordingsEnabled');
 
   return (
     <SuperAdminSettingsLayout pageTitle={t('title')}>
@@ -19,7 +17,7 @@ export default function PlatformConfigPage() {
         <ConsumptionPricesSection />
         <FairUseLimitsSection />
         <ImageGenerationFairUseSection />
-        {recordingsEnabled && <RecordingFairUseSection />}
+        <RecordingFairUseSection />
         <AcademyMinimumModuleSecondsSection />
       </div>
     </SuperAdminSettingsLayout>

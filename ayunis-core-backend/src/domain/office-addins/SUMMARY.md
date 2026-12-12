@@ -3,15 +3,18 @@
 ## Purpose
 
 Serves the manifests that Microsoft 365 and Exchange admins deploy to install
-Ayunis Core as an Office add-in. Outlook is always available; Excel is behind
-`FEATURE_EXCEL_ADDIN_ENABLED`.
+Ayunis Core as an Office add-in. Outlook is always available; Excel follows
+the ExcelAddin feature flag.
 
 ## Serving manifests
 
 `GET /api/office-addins/:surface/manifest.xml` is public, excluded from
 OpenAPI, and served by `GetOfficeAddinManifestUseCase`. It answers 404
 (`OFFICE_ADDIN_MANIFEST_NOT_FOUND`) for a surface without a manifest and for a
-surface whose registry `featureFlag` is off; only a rendered manifest gets
+surface whose registry `featureFlag` server config switches off. Nobody is
+signed in, so an org's own setting doesn't apply here: an org with the flag
+off is refused when signing in to the add-in, and its admins don't see the
+download. Only a rendered manifest gets
 `application/xml` and `Cache-Control: no-cache`.
 
 `OFFICE_ADDIN_MANIFESTS` maps every surface whose registry entry has a
@@ -35,8 +38,9 @@ calls Microsoft's online validation service.
 
 ## Excel manifest
 
-`GET /api/office-addins/excel/manifest.xml` returns 404 while the Excel
-feature flag is off. When enabled it renders an add-in-only `TaskPaneApp`
+`GET /api/office-addins/excel/manifest.xml` returns 404 while server config
+switches the Excel add-in off (`FEATURE_EXCEL_ADDIN_ENABLED` other than
+`true`). When enabled it renders an add-in-only `TaskPaneApp`
 manifest for `FRONTEND_BASEURL` with Excel's
 `Workbook` host, ExcelApi 1.2, `ReadWriteDocument`, and one Home-ribbon button
 that opens the existing `/excel/taskpane.html` build. ExcelApi 1.2 is the

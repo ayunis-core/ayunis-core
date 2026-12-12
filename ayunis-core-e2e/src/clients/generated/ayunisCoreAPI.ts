@@ -3841,7 +3841,7 @@ const superAdminPlatformConfigControllerSetImageFairUseLimit = (
     }
 
 /**
- * Update how many recording uploads each user may start per window. Takes effect on the next upload. Not available while recordings are disabled. Super admin only.
+ * Update how many recording uploads each user may start per window. Takes effect on the next upload. Not available while server config switches recordings off; the super admin's own organization doesn't matter. Super admin only.
  * @summary Set the fair-use limit for recording uploads
  */
 const superAdminPlatformConfigControllerSetRecordingFairUseLimit = (

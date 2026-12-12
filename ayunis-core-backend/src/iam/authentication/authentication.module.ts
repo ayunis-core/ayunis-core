@@ -42,6 +42,7 @@ import { MfaPendingJwtService } from 'src/iam/authentication/application/service
 import { SsoConnectionPolicyModule } from 'src/iam/sso/sso-connection-policy.module';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import { CompleteMfaLoginUseCase } from 'src/iam/authentication/application/use-cases/complete-mfa-login/complete-mfa-login.use-case';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 export interface AuthenticationConfig {
   provider?: AuthProvider;
@@ -63,6 +64,7 @@ const AUTHENTICATION_IMPORTS = [
   JwtConfigModule,
   ClsModule.forFeature(),
   SsoConnectionPolicyModule,
+  FeatureFlagsModule,
 ];
 
 // The authentication repository is provider-dependent (local vs cloud), so it

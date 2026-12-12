@@ -23,6 +23,7 @@ import {
   createSuperAdminSubscription,
   e2eSubscriptionBilling,
 } from "../../src/clients/api/super-admin-subscriptions.client";
+import { requestFeatureToggles } from "../../src/clients/api/routines.client";
 import { createEmptyThread } from "../../src/clients/api/threads.client";
 import {
   expireRecordingUploadWindow,
@@ -39,6 +40,11 @@ import { test, expect } from "../../src/fixtures/test";
 test.describe.configure({ mode: "serial" });
 
 const DEFAULT_LIMIT = 5;
+// Same database, served by a backend where server config leaves recordings
+// unset (see .github/workflows/e2e-tests.yml).
+const unsetBaseUrl =
+  process.env.E2E_RECORDINGS_DISABLED_BASE_URL ?? "http://localhost:3003";
+const unsetApiUrl = process.env.E2E_RECORDINGS_DISABLED_API_URL ?? unsetBaseUrl;
 const AUDIO = {
   fileName: "sitzung.mp3",
   mimeType: "audio/mpeg",
@@ -227,6 +233,38 @@ test("a limit raised by a super admin applies to the next upload, and uploads st
   } finally {
     await superAdmin.dispose();
     await uploader.api.dispose();
+  }
+});
+
+test("a super admin whose organization has recordings off sets the limit on a backend where server config leaves recordings unset", async ({
+  browser,
+}) => {
+  const superAdmin = await loginSuperAdmin();
+  const { context, page } = await openAs(browser, superAdmin);
+  try {
+    expect(
+      await (await requestFeatureToggles(superAdmin, unsetApiUrl)).json(),
+    ).toMatchObject({ recordingsEnabled: false });
+
+    await page.goto(`${unsetBaseUrl}/super-admin-settings/platform-config`);
+    await page
+      .getByTestId("recording-fair-use-limit")
+      .fill(String(DEFAULT_LIMIT + 1));
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "PUT" &&
+        new URL(response.url()).pathname ===
+          "/api/super-admin/platform-config/recording-fair-use-limit",
+    );
+    await page.getByTestId("recording-fair-use-save").click();
+    expect((await saved).status()).toBe(204);
+    expect(await getRecordingFairUseLimit(superAdmin)).toMatchObject({
+      limit: DEFAULT_LIMIT + 1,
+    });
+  } finally {
+    await setRecordingFairUseLimit(superAdmin, DEFAULT_LIMIT);
+    await context.close();
+    await superAdmin.dispose();
   }
 });
 

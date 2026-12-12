@@ -14,7 +14,8 @@ import {
   ApiUnauthorizedResponse,
   ApiInternalServerErrorResponse,
 } from '@nestjs/swagger';
-import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
+import { RequireServerFeature } from 'src/iam/feature-flags/application/guards/server-feature.guard';
+import { ServerAllowsFeatureUseCase } from 'src/iam/feature-flags/application/use-cases/server-allows-feature/server-allows-feature.use-case';
 import { FeatureFlag } from 'src/config/features.config';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
@@ -64,6 +65,7 @@ export class SuperAdminPlatformConfigController {
     private readonly setAcademyMinimumModuleSecondsUseCase: SetAcademyMinimumModuleSecondsUseCase,
     private readonly getConsumptionPricesUseCase: GetConsumptionPricesUseCase,
     private readonly setConsumptionPricesUseCase: SetConsumptionPricesUseCase,
+    private readonly serverAllowsFeatureUseCase: ServerAllowsFeatureUseCase,
   ) {}
 
   @Get('consumption-prices')
@@ -205,7 +207,12 @@ export class SuperAdminPlatformConfigController {
   async getFairUseLimits(): Promise<FairUseLimitsResponseDto> {
     this.logger.log('Getting fair-use limits configuration');
     const limits = await this.getFairUseLimitsUseCase.execute();
-    return limits;
+    return {
+      ...limits,
+      recordingsAvailable: this.serverAllowsFeatureUseCase.execute(
+        FeatureFlag.Recordings,
+      ),
+    };
   }
 
   @Put('fair-use-limits')
@@ -280,12 +287,12 @@ export class SuperAdminPlatformConfigController {
   }
 
   @Put('recording-fair-use-limit')
-  @RequireFeature(FeatureFlag.Recordings)
+  @RequireServerFeature(FeatureFlag.Recordings)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Set the fair-use limit for recording uploads',
     description:
-      'Update how many recording uploads each user may start per window. Takes effect on the next upload. Not available while recordings are disabled. Super admin only.',
+      "Update how many recording uploads each user may start per window. Takes effect on the next upload. Not available while server config switches recordings off; the super admin's own organization doesn't matter. Super admin only.",
   })
   @ApiResponse({
     status: HttpStatus.NO_CONTENT,
@@ -297,7 +304,7 @@ export class SuperAdminPlatformConfigController {
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
-    description: 'Recordings are disabled',
+    description: 'Server config switches recordings off',
   })
   @ApiUnauthorizedResponse({
     description: 'User not authenticated or not authorized as super admin',

@@ -8,7 +8,11 @@ jest.mock('@nestjs-cls/transactional', () => ({
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
-import { LocalPasswordLoginDisabledError } from 'src/iam/authentication/application/authentication.errors';
+import { FeatureFlag, featuresConfig } from 'src/config/features.config';
+import {
+  HandoffClientNotEnabledError,
+  LocalPasswordLoginDisabledError,
+} from 'src/iam/authentication/application/authentication.errors';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/tokens/authentication-repository.token';
 import { HandOffSessionCommand } from 'src/iam/authentication/application/use-cases/hand-off-session/hand-off-session.command';
@@ -23,12 +27,16 @@ import { PrepareSessionRotationUseCase } from 'src/iam/sessions/application/use-
 import { RevokeSessionFamilyCommand } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.command';
 import { RevokeSessionFamilyUseCase } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.use-case';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import { GetFeatureTogglesUseCase } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.use-case';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 
 describe(HandOffSessionUseCase.name, () => {
   const userId = 'user-id-123' as UUID;
+  const excelOrgId = '0b9f1d64-5e2a-4c7b-9a31-6f2d8c4e1a01' as UUID;
+  const otherOrgId = '0b9f1d64-5e2a-4c7b-9a31-6f2d8c4e1a02' as UUID;
   const browserToken = 'dialog-refresh-token';
   const authRepository = { generateAccessToken: jest.fn() };
   const findUser = { execute: jest.fn() };
@@ -48,23 +56,21 @@ describe(HandOffSessionUseCase.name, () => {
         { provide: ForkSessionUseCase, useValue: fork },
         { provide: RevokeSessionFamilyUseCase, useValue: revokeFamily },
         { provide: LocalPasswordLoginPolicyService, useValue: policy },
+        {
+          provide: GetFeatureTogglesUseCase,
+          useValue: new GetFeatureTogglesUseCase(
+            createResolveFeatureFlagsUseCase({
+              [excelOrgId]: [FeatureFlag.ExcelAddin],
+            }),
+            featuresConfig(),
+          ),
+        },
       ],
     }).compile();
     useCase = module.get(HandOffSessionUseCase);
 
     prepare.execute.mockResolvedValue(aRefreshToken({ userId }));
-    findUser.execute.mockResolvedValue(
-      new User({
-        id: userId,
-        email: 'pane@example.com',
-        emailVerified: true,
-        passwordHash: 'hash',
-        role: UserRole.USER,
-        orgId: 'org-id' as UUID,
-        name: 'Pane User',
-        hasAcceptedMarketing: false,
-      }),
-    );
+    findUser.execute.mockResolvedValue(userOf(otherOrgId));
     policy.assertSessionIssuanceAllowed.mockResolvedValue(0);
     fork.execute.mockResolvedValue({
       userId,
@@ -76,6 +82,19 @@ describe(HandOffSessionUseCase.name, () => {
   });
 
   afterEach(() => jest.clearAllMocks());
+
+  function userOf(orgId: UUID): User {
+    return new User({
+      id: userId,
+      email: 'pane@example.com',
+      emailVerified: true,
+      passwordHash: 'hash',
+      role: UserRole.USER,
+      orgId,
+      name: 'Pane User',
+      hasAcceptedMarketing: false,
+    });
+  }
 
   const handOff = () =>
     useCase.execute(new HandOffSessionCommand(browserToken, 'outlook'));
@@ -120,6 +139,34 @@ describe(HandOffSessionUseCase.name, () => {
     await expect(handOff()).rejects.toBeInstanceOf(RefreshTokenReuseError);
     expect(revokeFamily.execute).toHaveBeenCalledWith(
       new RevokeSessionFamilyCommand(browserToken),
+    );
+  });
+
+  it('issues no Excel session to a user whose organisation has the add-in off', async () => {
+    await expect(
+      useCase.execute(new HandOffSessionCommand(browserToken, 'excel')),
+    ).rejects.toBeInstanceOf(HandoffClientNotEnabledError);
+    expect(fork.execute).not.toHaveBeenCalled();
+    expect(authRepository.generateAccessToken).not.toHaveBeenCalled();
+  });
+
+  it('issues an Excel session to a user whose organisation has the add-in on', async () => {
+    findUser.execute.mockResolvedValue(userOf(excelOrgId));
+    fork.execute.mockResolvedValue({
+      userId,
+      refreshToken: 'excel-refresh-token',
+      authenticationMethod: SessionAuthenticationMethod.PASSWORD,
+      client: 'excel',
+    });
+
+    const tokens = await useCase.execute(
+      new HandOffSessionCommand(browserToken, 'excel'),
+    );
+
+    expect(tokens.refresh_token).toBe('excel-refresh-token');
+    expect(authRepository.generateAccessToken).toHaveBeenCalledWith(
+      expect.objectContaining({ orgId: excelOrgId, client: 'excel' }),
+      0,
     );
   });
 });

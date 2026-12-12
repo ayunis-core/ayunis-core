@@ -1,5 +1,4 @@
-import type { APIRequestContext, APIResponse } from "@playwright/test";
-import { config } from "../../config";
+import type { APIRequestContext } from "@playwright/test";
 import { generatedApi } from "./generated-api";
 
 export const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -22,18 +21,5 @@ export async function setRecordingFairUseLimit(
   await generatedApi.superAdminPlatformConfigControllerSetRecordingFairUseLimit(
     { limit, windowMs },
     { api },
-  );
-}
-
-// Raw request for asserting the status of a call that may be denied; `apiURL`
-// targets another backend (e.g. the one started with recordings disabled).
-export function requestRecordingFairUseLimitChange(
-  api: APIRequestContext,
-  limit: number,
-  apiURL = config.apiURL,
-): Promise<APIResponse> {
-  return api.put(
-    `${apiURL}/api/super-admin/platform-config/recording-fair-use-limit`,
-    { data: { limit, windowMs: ONE_HOUR_MS } },
   );
 }

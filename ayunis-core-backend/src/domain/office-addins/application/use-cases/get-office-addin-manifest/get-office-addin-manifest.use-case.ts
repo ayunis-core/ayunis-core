@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { appConfig } from 'src/config/app.config';
-import { featuresConfig } from 'src/config/features.config';
 import {
   isSurfaceEnabled,
   SURFACE_REGISTRY,
@@ -15,15 +14,19 @@ import {
   isManifestSurface,
   OFFICE_ADDIN_MANIFESTS,
 } from 'src/domain/office-addins/application/util/office-addin-manifests';
+import { GetServerAllowedFeaturesUseCase } from 'src/iam/feature-flags/application/use-cases/get-server-allowed-features/get-server-allowed-features.use-case';
 import type { GetOfficeAddinManifestCommand } from './get-office-addin-manifest.command';
 
+/**
+ * The manifest is downloaded without sign-in, so it follows server config;
+ * an org with the add-in off is refused when signing in to it.
+ */
 @Injectable()
 export class GetOfficeAddinManifestUseCase {
   constructor(
     @Inject(appConfig.KEY)
     private readonly app: ConfigType<typeof appConfig>,
-    @Inject(featuresConfig.KEY)
-    private readonly features: ConfigType<typeof featuresConfig>,
+    private readonly getServerAllowedFeaturesUseCase: GetServerAllowedFeaturesUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedOfficeAddinError)
@@ -31,7 +34,10 @@ export class GetOfficeAddinManifestUseCase {
     const { surface } = command;
     if (
       !isManifestSurface(surface) ||
-      !isSurfaceEnabled(SURFACE_REGISTRY[surface], this.features)
+      !isSurfaceEnabled(
+        SURFACE_REGISTRY[surface],
+        this.getServerAllowedFeaturesUseCase.execute(),
+      )
     ) {
       throw new OfficeAddinManifestNotFoundError();
     }

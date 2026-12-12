@@ -1,20 +1,19 @@
 import {
   CanActivate,
   ExecutionContext,
-  Inject,
   Injectable,
   Logger,
 } from '@nestjs/common';
-import type { ConfigType } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { buildAccessDeniedAuditContext } from 'src/common/util/access-denied-audit.util';
-import { featuresConfig } from 'src/config/features.config';
 import { getTokenSurfaceScopes } from 'src/config/surface-registry';
 import type { SurfaceScope } from 'src/config/surface-scope';
 import type { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { SURFACE_SCOPE_KEY } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 import { ClientNotAllowedError } from 'src/iam/authorization/application/authorization.errors';
+import { GetFeatureTogglesQuery } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.query';
+import { GetFeatureTogglesUseCase } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.use-case';
 
 @Injectable()
 export class SurfaceScopeGuard implements CanActivate {
@@ -22,11 +21,10 @@ export class SurfaceScopeGuard implements CanActivate {
 
   constructor(
     private readonly reflector: Reflector,
-    @Inject(featuresConfig.KEY)
-    private readonly features: ConfigType<typeof featuresConfig>,
+    private readonly getFeatureTogglesUseCase: GetFeatureTogglesUseCase,
   ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
     const user = request.user as ActiveUser | undefined;
     if (!user?.client) return true;
@@ -34,11 +32,15 @@ export class SurfaceScopeGuard implements CanActivate {
     const requiredScope = this.reflector.getAllAndOverride<
       SurfaceScope | undefined
     >(SURFACE_SCOPE_KEY, [context.getHandler(), context.getClass()]);
-    if (
-      requiredScope &&
-      getTokenSurfaceScopes(user.client, this.features).includes(requiredScope)
-    ) {
-      return true;
+    if (requiredScope) {
+      // Runs before the interceptor that fills the request context, so the
+      // org comes from the token.
+      const flags = await this.getFeatureTogglesUseCase.execute(
+        new GetFeatureTogglesQuery(user.orgId),
+      );
+      if (getTokenSurfaceScopes(user.client, flags).includes(requiredScope)) {
+        return true;
+      }
     }
 
     this.logger.warn(

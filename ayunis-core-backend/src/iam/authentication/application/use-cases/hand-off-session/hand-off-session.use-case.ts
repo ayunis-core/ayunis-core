@@ -1,13 +1,20 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import type { UUID } from 'crypto';
 import { Transactional } from '@nestjs-cls/transactional';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UnexpectedAuthenticationError } from 'src/iam/authentication/application/authentication.errors';
+import { isTokenSurfaceEnabled } from 'src/config/surface-registry';
+import {
+  HandoffClientNotEnabledError,
+  UnexpectedAuthenticationError,
+} from 'src/iam/authentication/application/authentication.errors';
 import { AuthenticationRepository } from 'src/iam/authentication/application/ports/authentication.repository';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/tokens/authentication-repository.token';
 import { HandOffSessionCommand } from 'src/iam/authentication/application/use-cases/hand-off-session/hand-off-session.command';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';
+import { GetFeatureTogglesQuery } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.query';
+import { GetFeatureTogglesUseCase } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.use-case';
 import { RefreshTokenReuseError } from 'src/iam/sessions/application/sessions.errors';
 import { ForkSessionCommand } from 'src/iam/sessions/application/use-cases/fork-session/fork-session.command';
 import { ForkSessionUseCase } from 'src/iam/sessions/application/use-cases/fork-session/fork-session.use-case';
@@ -35,6 +42,7 @@ export class HandOffSessionUseCase {
     private readonly forkSessionUseCase: ForkSessionUseCase,
     private readonly revokeSessionFamilyUseCase: RevokeSessionFamilyUseCase,
     private readonly localPasswordLoginPolicy: LocalPasswordLoginPolicyService,
+    private readonly getFeatureTogglesUseCase: GetFeatureTogglesUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedAuthenticationError, {
@@ -65,6 +73,7 @@ export class HandOffSessionUseCase {
     const user = await this.findUserByIdUseCase.execute(
       new FindUserByIdQuery(current.userId),
     );
+    await this.assertClientEnabledForOrg(command.client, user.orgId);
     const sessionVersion =
       await this.localPasswordLoginPolicy.assertSessionIssuanceAllowed(
         user.orgId,
@@ -87,5 +96,17 @@ export class HandOffSessionUseCase {
       sessionVersion,
     );
     return new AuthTokens(accessToken, fork.refreshToken);
+  }
+
+  private async assertClientEnabledForOrg(
+    client: HandOffSessionCommand['client'],
+    orgId: UUID,
+  ): Promise<void> {
+    const flags = await this.getFeatureTogglesUseCase.execute(
+      new GetFeatureTogglesQuery(orgId),
+    );
+    if (isTokenSurfaceEnabled(client, flags)) return;
+    this.logger.warn({ client, orgId }, 'Handoff refused: client is off');
+    throw new HandoffClientNotEnabledError({ client });
   }
 }

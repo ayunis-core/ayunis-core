@@ -45,9 +45,10 @@ rows through the cascade (orgs deletion cascade contract).
 - `ServerAllowsFeatureUseCase(flag)` → true unless server config switches the
   flag Off. For places that serve no known org (the Excel add-in's files and
   manifest, the recording fair-use limit).
-- `GetFeatureTogglesUseCase()` → every `FeatureFlag` for the caller's org:
-  settable flags resolved, the others from server config. Backs
-  `GET /feature-toggles`.
+  `GetServerAllowedFeaturesUseCase()` answers it for every settable flag.
+- `GetFeatureTogglesUseCase(query)` → every `FeatureFlag` for `query.orgId`,
+  by default the caller's org: settable flags resolved, the others from
+  server config. Backs `GET /feature-toggles`.
 
 `RequestScopedFeatureFlagSettingsService` loads an org's settings with one
 `UNION ALL` query over both tables (`PostgresFeatureFlagSettingsRepository`)
@@ -66,6 +67,8 @@ it takes the org from `request.user`. A settable flag is resolved for that
 org, any other flag is read from server config. Off, or no signed-in user,
 answers 404. Each module with a gated controller imports
 `FeatureFlagsModule`, whose exports the guard is built from.
+`@RequireServerFeature(flag)` is its counterpart for routes that serve no
+particular org (see Consumers).
 
 ## Consumers
 
@@ -84,11 +87,20 @@ org in its runs and file jobs; its sweep takes connector locations unless
 recording summary worker starts unless server config switches Recordings off
 and runs queued jobs whatever the org's setting is by then.
 
+Excel add-in sign-in follows the user's org: `SurfaceScopeGuard`,
+`MeResponseDtoMapper` and `HandOffSessionUseCase` pass
+`GetFeatureTogglesUseCase` for the user's org (`GetFeatureTogglesQuery`) to
+the surface registry's pure helpers.
+
+Places that serve no known org follow server config only:
+`GetServerAllowedFeaturesUseCase` (`ServerAllowsFeatureUseCase` for every
+settable flag) feeds `serveSurfaces`, the add-in manifest and the early 404
+of the session handoff; `@RequireServerFeature(flag)`
+(`application/guards/server-feature.guard.ts`) answers 404 only while server
+config switches the flag off, and gates the super admin's recording fair-use
+limit, which applies to the whole platform.
+
 ## Not yet moved
 
-Until the remaining consumers move to the resolver (AYC-2508), the Excel
-surface scopes, `serveSurfaces` and the add-in manifest still read
-`features.<flag>`, which for a settable flag is server config, else its
-built-in default, and ignores both settings.
 No setting can be written yet; super admin endpoints come with AYC-2509 and
 AYC-2510.
