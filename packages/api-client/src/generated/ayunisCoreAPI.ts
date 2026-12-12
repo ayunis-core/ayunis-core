@@ -37787,7 +37787,7 @@ export const useSuperAdminCreditRatesControllerCreate = <TError = void,
     }
 
 /**
- * @summary Rename a credit rate or change its value
+ * @summary Rename a credit rate, change its value, or mark or unmark it as the default
  */
 export const superAdminCreditRatesControllerUpdate = (
     id: string,
@@ -37842,7 +37842,7 @@ const {mutation: mutationOptions} = options ?
     export type SuperAdminCreditRatesControllerUpdateMutationVariables = {id: string;data: UpdateCreditRateDto}
 
     /**
- * @summary Rename a credit rate or change its value
+ * @summary Rename a credit rate, change its value, or mark or unmark it as the default
  */
 export const useSuperAdminCreditRatesControllerUpdate = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerUpdate>>, TError,SuperAdminCreditRatesControllerUpdateMutationVariables, TContext>, }

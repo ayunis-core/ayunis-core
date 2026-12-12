@@ -16,7 +16,7 @@ export function CreateCreditRateDialog({
 }: Readonly<CreateCreditRateDialogProps>) {
   const { t } = useTranslation('super-admin-settings-credit-rates');
   const form = useForm<CreditRateFormFields>({
-    defaultValues: { name: '', creditsPerEuro: '' },
+    defaultValues: { name: '', creditsPerEuro: '', isDefault: false },
   });
   const { createCreditRate, isCreating } = useCreateCreditRate(form, () => {
     onOpenChange(false);

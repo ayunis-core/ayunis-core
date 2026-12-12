@@ -25,6 +25,7 @@ import type { RolePermissionsRepository } from 'src/iam/permissions/application/
 import { LocalRolePermissionsRepository } from 'src/iam/permissions/infrastructure/persistence/local/local-role-permissions.repository';
 import { RolePermissionRecord } from 'src/iam/permissions/infrastructure/persistence/local/schema/role-permission.record';
 import { SeedDefaultRolePermissionsUseCase } from 'src/iam/permissions/application/use-cases/seed-default-role-permissions/seed-default-role-permissions.use-case';
+import type { AssignDefaultCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/assign-default-credit-rate/assign-default-credit-rate.use-case';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { User } from 'src/iam/users/domain/user.entity';
@@ -73,6 +74,9 @@ describe('RegisterUserUseCase transaction', () => {
   const sendConfirmationEmailUseCase = {
     execute: jest.fn(),
   } as jest.Mocked<Pick<SendConfirmationEmailUseCase, 'execute'>>;
+  const assignDefaultCreditRateUseCase = {
+    execute: jest.fn(),
+  } as unknown as AssignDefaultCreditRateUseCase;
 
   beforeAll(async () => {
     schemaName = `ayc_627_${randomUUID().replaceAll('-', '')}`;
@@ -110,6 +114,7 @@ describe('RegisterUserUseCase transaction', () => {
         emitAsync: jest.fn().mockResolvedValue([]),
       } as unknown as EventEmitter2,
       seedDefaultRolePermissionsUseCase,
+      assignDefaultCreditRateUseCase,
     );
 
     useCase = new RegisterUserUseCase(
@@ -227,6 +232,7 @@ describe('RegisterUserUseCase transaction', () => {
           .fn()
           .mockRejectedValue(new Error('permission seeding failed')),
       } as unknown as SeedDefaultRolePermissionsUseCase,
+      assignDefaultCreditRateUseCase,
     );
 
     await expect(

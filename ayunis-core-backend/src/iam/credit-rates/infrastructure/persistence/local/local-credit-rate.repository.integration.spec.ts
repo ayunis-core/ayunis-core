@@ -1,6 +1,11 @@
 import { randomUUID } from 'crypto';
+import { Propagation } from '@nestjs-cls/transactional';
 import { QueryFailedError } from 'typeorm';
-import { DuplicateCreditRateNameError } from 'src/iam/credit-rates/application/credit-rates.errors';
+import {
+  CreditRateDefaultConflictError,
+  CreditRateNotFoundError,
+  DuplicateCreditRateNameError,
+} from 'src/iam/credit-rates/application/credit-rates.errors';
 import { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
 import { LocalCreditRateRepository } from './local-credit-rate.repository';
@@ -36,11 +41,16 @@ describe('LocalCreditRateRepository', () => {
     await db?.destroy();
   }, 30_000);
 
-  const create = (name: string, creditsPerEuro: number) =>
-    repository.create(new CreditRate({ name, creditsPerEuro }));
+  const create = (name: string, creditsPerEuro: number, isDefault = false) =>
+    repository.create(new CreditRate({ name, creditsPerEuro, isDefault }));
 
   const stored = async () =>
     (await repository.findAll()).map(({ creditRate }) => creditRate);
+
+  const defaults = async () =>
+    (await stored())
+      .filter(({ isDefault }) => isDefault)
+      .map(({ name }) => name);
 
   const createOrg = async () => {
     const id = randomUUID();
@@ -103,9 +113,85 @@ describe('LocalCreditRateRepository', () => {
   it('reports a missing credit rate on update and delete instead of creating or ignoring it', async () => {
     const missingId = randomUUID();
 
-    expect(await repository.update(missingId, { name: 'Standard' })).toBeNull();
+    await expect(
+      repository.update(missingId, { name: 'Standard' }),
+    ).rejects.toThrow(CreditRateNotFoundError);
     expect(await repository.delete(missingId)).toBe('not-found');
     expect(await repository.findAll()).toEqual([]);
+  });
+
+  it('moves the default mark to a credit rate marked on create or update, so one is the default at most', async () => {
+    await create('Standard', 1000, true);
+    expect(await defaults()).toEqual(['Standard']);
+
+    const discount = await create('Discount', 800, true);
+    expect(await defaults()).toEqual(['Discount']);
+
+    const premium = await create('Premium', 1200);
+    const marked = await repository.update(premium.id, { isDefault: true });
+    expect(marked).toMatchObject({ name: 'Premium', isDefault: true });
+    expect(await defaults()).toEqual(['Premium']);
+
+    await repository.update(discount.id, { isDefault: false });
+    expect(await defaults()).toEqual(['Premium']);
+  });
+
+  it('keeps the default when it is updated without the mark or marked again', async () => {
+    const standard = await create('Standard', 1000, true);
+
+    await repository.update(standard.id, { name: 'Basic', creditsPerEuro: 1 });
+    await repository.update(standard.id, { isDefault: true });
+
+    expect(await defaults()).toEqual(['Basic']);
+  });
+
+  it('leaves no default when the mark is removed or the default is deleted', async () => {
+    const standard = await create('Standard', 1000, true);
+
+    await repository.update(standard.id, { isDefault: false });
+    expect(await defaults()).toEqual([]);
+
+    await repository.update(standard.id, { isDefault: true });
+    expect(await repository.delete(standard.id)).toBe('deleted');
+    await create('Discount', 800);
+    expect(await defaults()).toEqual([]);
+  });
+
+  it('keeps the previous default when marking a new one fails', async () => {
+    await create('Standard', 1000, true);
+    const discount = await create('Discount', 800);
+
+    await expect(
+      repository.update(randomUUID(), { isDefault: true }),
+    ).rejects.toThrow(CreditRateNotFoundError);
+    await expect(create('Discount', 900, true)).rejects.toThrow(
+      DuplicateCreditRateNameError,
+    );
+    await expect(
+      repository.update(discount.id, { name: 'Standard', isDefault: true }),
+    ).rejects.toThrow(DuplicateCreditRateNameError);
+
+    expect(await defaults()).toEqual(['Standard']);
+  });
+
+  it('refuses a default marked while another one is being marked, instead of keeping two', async () => {
+    const standard = await create('Standard', 1000);
+    const discount = await create('Discount', 800);
+    let markDiscount: Promise<unknown> | undefined;
+
+    await db.txHost.withTransaction(async () => {
+      await repository.update(standard.id, { isDefault: true });
+      // Outside the transaction: waits on the uncommitted default until it
+      // commits.
+      markDiscount = db.txHost.withTransaction(Propagation.RequiresNew, () =>
+        repository.update(discount.id, { isDefault: true }),
+      );
+      markDiscount.catch(() => undefined);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+
+    await expect(markDiscount).rejects.toThrow(CreditRateDefaultConflictError);
+    expect(await defaults()).toEqual(['Standard']);
   });
 
   it('frees the name of a deleted credit rate for a new one', async () => {

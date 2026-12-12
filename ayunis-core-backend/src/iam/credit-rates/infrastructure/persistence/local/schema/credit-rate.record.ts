@@ -1,4 +1,4 @@
-import { Check, Column, Entity, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, Unique } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import {
   CREDIT_RATE_NAME_MAX_LENGTH,
@@ -13,6 +13,7 @@ const decimalTransformer = {
 @Entity('credit_rates')
 @Unique(['name'])
 @Check(`"creditsPerEuro" > 0`)
+@Index(['isDefault'], { unique: true, where: '"isDefault"' })
 export class CreditRateRecord extends BaseRecord {
   @Column({ type: 'varchar', length: CREDIT_RATE_NAME_MAX_LENGTH })
   name: string;
@@ -24,4 +25,7 @@ export class CreditRateRecord extends BaseRecord {
     transformer: decimalTransformer,
   })
   creditsPerEuro: number;
+
+  @Column({ type: 'boolean', default: false })
+  isDefault: boolean;
 }

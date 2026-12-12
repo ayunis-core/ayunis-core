@@ -5,6 +5,7 @@ export enum CreditRateErrorCode {
   CREDIT_RATE_NOT_FOUND = 'CREDIT_RATE_NOT_FOUND',
   DUPLICATE_CREDIT_RATE_NAME = 'DUPLICATE_CREDIT_RATE_NAME',
   CREDIT_RATE_IN_USE = 'CREDIT_RATE_IN_USE',
+  CREDIT_RATE_DEFAULT_CONFLICT = 'CREDIT_RATE_DEFAULT_CONFLICT',
   ORG_NOT_FOUND = 'ORG_NOT_FOUND',
   UNEXPECTED_ERROR = 'UNEXPECTED_CREDIT_RATE_ERROR',
 }
@@ -49,6 +50,16 @@ export class CreditRateInUseError extends CreditRateError {
       CreditRateErrorCode.CREDIT_RATE_IN_USE,
       409,
       { creditRateId, orgCount },
+    );
+  }
+}
+
+export class CreditRateDefaultConflictError extends CreditRateError {
+  constructor() {
+    super(
+      'The default credit rate was changed at the same time, try again',
+      CreditRateErrorCode.CREDIT_RATE_DEFAULT_CONFLICT,
+      409,
     );
   }
 }

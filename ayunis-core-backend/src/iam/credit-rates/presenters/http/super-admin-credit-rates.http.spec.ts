@@ -50,9 +50,20 @@ const endpoints: [string, string, unknown][] = [
     { name: 'Municipal discount', creditsPerEuro: 800 },
   ],
   [
+    'POST',
+    '/super-admin/credit-rates',
+    { name: 'Default', creditsPerEuro: 1000, isDefault: true },
+  ],
+  [
     'PATCH',
     `/super-admin/credit-rates/${CREDIT_RATE_ID}`,
     { creditsPerEuro: 900 },
+  ],
+  ['PATCH', `/super-admin/credit-rates/${CREDIT_RATE_ID}`, { isDefault: true }],
+  [
+    'PATCH',
+    `/super-admin/credit-rates/${CREDIT_RATE_ID}`,
+    { isDefault: false },
   ],
   ['DELETE', `/super-admin/credit-rates/${CREDIT_RATE_ID}`, undefined],
   ['GET', `/super-admin/orgs/${OTHER_ORG_ID}/credit-rate`, undefined],
@@ -147,7 +158,7 @@ describe('super-admin credit rates HTTP role boundary', () => {
     });
 
   it.each(refusedRequests)(
-    'refuses %s on %s %s',
+    'refuses %s on %s %s %j',
     async (principal, method, path, body) => {
       const response = await call(principal, method, path, body);
 
@@ -157,7 +168,7 @@ describe('super-admin credit rates HTTP role boundary', () => {
   );
 
   it.each(endpoints)(
-    'lets a super admin through %s %s',
+    'lets a super admin through %s %s %j',
     async (method, path, body) => {
       const response = await call('superAdmin', method, path, body);
 

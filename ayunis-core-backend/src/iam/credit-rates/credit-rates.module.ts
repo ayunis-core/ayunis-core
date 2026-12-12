@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PlatformConfigModule } from 'src/iam/platform-config/platform-config.module';
 import { CreditRateRepository } from './application/ports/credit-rate.repository';
 import { OrgCreditRateRepository } from './application/ports/org-credit-rate.repository';
+import { AssignDefaultCreditRateUseCase } from './application/use-cases/assign-default-credit-rate/assign-default-credit-rate.use-case';
 import { CreateCreditRateUseCase } from './application/use-cases/create-credit-rate/create-credit-rate.use-case';
 import { DeleteCreditRateUseCase } from './application/use-cases/delete-credit-rate/delete-credit-rate.use-case';
 import { GetOrgCreditRateUseCase } from './application/use-cases/get-org-credit-rate/get-org-credit-rate.use-case';
@@ -37,7 +38,8 @@ import { SuperAdminOrgCreditRateController } from './presenters/http/super-admin
     GetOrgCreditRateUseCase,
     SetOrgCreditRateUseCase,
     GetOrgCreditsPerEuroUseCase,
+    AssignDefaultCreditRateUseCase,
   ],
-  exports: [GetOrgCreditsPerEuroUseCase],
+  exports: [GetOrgCreditsPerEuroUseCase, AssignDefaultCreditRateUseCase],
 })
 export class CreditRatesModule {}

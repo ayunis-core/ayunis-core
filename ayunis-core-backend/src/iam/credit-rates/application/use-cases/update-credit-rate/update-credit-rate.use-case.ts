@@ -1,9 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import {
-  CreditRateNotFoundError,
-  UnexpectedCreditRateError,
-} from 'src/iam/credit-rates/application/credit-rates.errors';
+import { UnexpectedCreditRateError } from 'src/iam/credit-rates/application/credit-rates.errors';
 import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository';
 import type { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
 import { UpdateCreditRateCommand } from './update-credit-rate.command';
@@ -16,21 +13,15 @@ export class UpdateCreditRateUseCase {
 
   @HandleUnexpectedErrors(UnexpectedCreditRateError)
   async execute(command: UpdateCreditRateCommand): Promise<CreditRate> {
+    const { creditRateId, name, creditsPerEuro, isDefault } = command;
     this.logger.log(
-      {
-        creditRateId: command.creditRateId,
-        name: command.name,
-        creditsPerEuro: command.creditsPerEuro,
-      },
+      { creditRateId, name, creditsPerEuro, isDefault },
       'Updating credit rate',
     );
-    const updated = await this.creditRateRepository.update(
-      command.creditRateId,
-      { name: command.name, creditsPerEuro: command.creditsPerEuro },
-    );
-    if (!updated) {
-      throw new CreditRateNotFoundError(command.creditRateId);
-    }
-    return updated;
+    return await this.creditRateRepository.update(creditRateId, {
+      name,
+      creditsPerEuro,
+      isDefault,
+    });
   }
 }

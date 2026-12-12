@@ -25,6 +25,7 @@ import { SuperAdminGetOrgUseCase } from './application/use-cases/super-admin-get
 import { SuperAdminOrgsController } from './presenters/http/super-admin-orgs.controller';
 import { SuperAdminOrgResponseDtoMapper } from './presenters/http/mappers/super-admin-org-response-dto.mapper';
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
+import { CreditRatesModule } from 'src/iam/credit-rates/credit-rates.module';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 
@@ -32,6 +33,7 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
   imports: [
     TypeOrmModule.forFeature([OrgRecord]),
     PermissionsModule,
+    CreditRatesModule,
     SessionsModule,
   ],
   controllers: [

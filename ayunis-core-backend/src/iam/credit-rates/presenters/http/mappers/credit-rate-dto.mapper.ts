@@ -13,6 +13,7 @@ export class CreditRateDtoMapper {
       id: creditRate.id,
       name: creditRate.name,
       creditsPerEuro: creditRate.creditsPerEuro,
+      isDefault: creditRate.isDefault,
     };
   }
 

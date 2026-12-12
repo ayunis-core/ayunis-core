@@ -1,12 +1,14 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsNotEmpty,
   IsNumber,
   IsPositive,
   IsString,
   Max,
   MaxLength,
+  ValidateIf,
 } from 'class-validator';
 import {
   CREDIT_RATE_NAME_MAX_LENGTH,
@@ -37,4 +39,14 @@ export class CreateCreditRateDto {
   @IsPositive()
   @Max(MAX_CREDITS_PER_EURO)
   creditsPerEuro: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Make this the default credit rate, which new organizations get. The previous default loses the mark. Defaults to false.',
+    example: false,
+  })
+  // ValidateIf instead of IsOptional so an explicit null is rejected.
+  @ValidateIf((dto: CreateCreditRateDto) => dto.isDefault !== undefined)
+  @IsBoolean()
+  isDefault?: boolean;
 }

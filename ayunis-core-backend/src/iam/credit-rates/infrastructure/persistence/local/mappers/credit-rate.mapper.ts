@@ -9,6 +9,7 @@ export class CreditRateMapper {
     record.id = creditRate.id;
     record.name = creditRate.name;
     record.creditsPerEuro = creditRate.creditsPerEuro;
+    record.isDefault = creditRate.isDefault;
     record.createdAt = creditRate.createdAt;
     record.updatedAt = creditRate.updatedAt;
     return record;
@@ -19,6 +20,7 @@ export class CreditRateMapper {
       id: record.id,
       name: record.name,
       creditsPerEuro: record.creditsPerEuro,
+      isDefault: record.isDefault,
       createdAt: record.createdAt,
       updatedAt: record.updatedAt,
     });

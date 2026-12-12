@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsNotEmpty,
   IsNumber,
   IsPositive,
@@ -42,4 +43,13 @@ export class UpdateCreditRateDto {
   @IsPositive()
   @Max(MAX_CREDITS_PER_EURO)
   creditsPerEuro?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'true makes this the default credit rate, which new organizations get, and removes the mark from the previous default; false removes the mark, leaving no default. Organizations that already exist keep their credit rate. Omit to keep the current mark.',
+    example: true,
+  })
+  @ValidateIf((dto: UpdateCreditRateDto) => dto.isDefault !== undefined)
+  @IsBoolean()
+  isDefault?: boolean;
 }

@@ -41,9 +41,11 @@ const creditRateSchema = new EntitySchema<CreditRateRecord>({
       scale: 2,
       transformer: { to: (value: number) => value, from: Number },
     },
+    isDefault: { type: 'boolean', default: false },
   },
   uniques: [{ columns: ['name'] }],
   checks: [{ expression: '"creditsPerEuro" > 0' }],
+  indices: [{ columns: ['isDefault'], unique: true, where: '"isDefault"' }],
 });
 
 const orgCreditRateSchema = new EntitySchema<OrgCreditRateRecord>({

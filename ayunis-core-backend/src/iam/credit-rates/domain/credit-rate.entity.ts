@@ -13,18 +13,21 @@ export interface CreditRateParams {
   id?: UUID;
   name: string;
   creditsPerEuro: number;
+  isDefault?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
 /**
  * A named credits-per-euro value that super admins manage centrally. The
- * database guarantees unique names and a value above 0.
+ * database guarantees unique names, a value above 0 and at most one default,
+ * which new orgs get when they are created.
  */
 export class CreditRate {
   public readonly id: UUID;
   public readonly name: string;
   public readonly creditsPerEuro: number;
+  public readonly isDefault: boolean;
   public readonly createdAt: Date;
   public readonly updatedAt: Date;
 
@@ -32,6 +35,7 @@ export class CreditRate {
     this.id = params.id ?? randomUUID();
     this.name = params.name;
     this.creditsPerEuro = params.creditsPerEuro;
+    this.isDefault = params.isDefault ?? false;
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
   }

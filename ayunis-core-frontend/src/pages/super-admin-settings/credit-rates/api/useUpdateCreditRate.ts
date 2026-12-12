@@ -32,6 +32,8 @@ export function useUpdateCreditRate(
             setValidationErrors(form, errors, t, 'validation');
           } else if (code === 'DUPLICATE_CREDIT_RATE_NAME') {
             form.setError('name', { message: t('validation.name.duplicate') });
+          } else if (code === 'CREDIT_RATE_DEFAULT_CONFLICT') {
+            showError(t('toast.defaultConflict'));
           } else if (code === 'CREDIT_RATE_NOT_FOUND') {
             showError(t('toast.notFound'));
           } else {

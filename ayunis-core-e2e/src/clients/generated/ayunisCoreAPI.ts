@@ -6865,7 +6865,7 @@ const superAdminCreditRatesControllerCreate = (
     }
 
 /**
- * @summary Rename a credit rate or change its value
+ * @summary Rename a credit rate, change its value, or mark or unmark it as the default
  */
 const superAdminCreditRatesControllerUpdate = (
     id: string,
