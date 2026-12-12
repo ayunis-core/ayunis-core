@@ -6,25 +6,40 @@ import type { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { aNotification } from 'src/domain/notifications/application/testing/notification.fixtures';
+import {
+  aNotification,
+  aWorkspaceNotification,
+} from 'src/domain/notifications/application/testing/notification.fixtures';
+import {
+  type Notification,
+  RoutineNotification,
+  WorkspaceNotification,
+} from 'src/domain/notifications/domain/notification.entity';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { LocalNotificationsRepository } from './local-notifications.repository';
 import { NotificationMapper } from './mappers/notification.mapper';
-import { NotificationRecord } from './schema/notification.record';
+import {
+  NotificationRecord,
+  RoutineNotificationRecord,
+  WorkspaceNotificationRecord,
+} from './schema/notification.record';
 
-// The table without its foreign keys, so the test needs no users, orgs,
+// The tables without their foreign keys, so the test needs no users, orgs,
 // routines, threads or workspaces.
 const notificationSchema = new EntitySchema<NotificationRecord>({
   name: 'NotificationRecord',
   target: NotificationRecord,
   tableName: 'notifications',
+  inheritance: { column: { name: 'subject', type: 'varchar' } },
   columns: {
     id: { type: 'uuid', primary: true },
     createdAt: { type: 'timestamp', createDate: true },
     updatedAt: { type: 'timestamp', updateDate: true },
     userId: { type: 'uuid' },
     orgId: { type: 'uuid' },
+    subject: { type: String },
     type: { type: String },
     headline: { type: String },
     subheadline: { type: String, nullable: true },
@@ -33,12 +48,31 @@ const notificationSchema = new EntitySchema<NotificationRecord>({
     mediaUrl: { type: String, nullable: true },
     mediaStorageKey: { type: String, nullable: true },
     mediaContentType: { type: String, nullable: true },
-    routineId: { type: 'uuid', nullable: true },
-    routineThreadId: { type: 'uuid', nullable: true },
-    workspaceId: { type: 'uuid', nullable: true },
     readAt: { type: 'timestamptz', nullable: true },
   },
 });
+
+const routineNotificationSchema = new EntitySchema<RoutineNotificationRecord>({
+  name: 'RoutineNotificationRecord',
+  target: RoutineNotificationRecord,
+  type: 'entity-child',
+  discriminatorValue: NotificationSubject.ROUTINE,
+  columns: {
+    routineId: { type: 'uuid', nullable: true },
+    routineThreadId: { type: 'uuid', nullable: true },
+  },
+});
+
+const workspaceNotificationSchema =
+  new EntitySchema<WorkspaceNotificationRecord>({
+    name: 'WorkspaceNotificationRecord',
+    target: WorkspaceNotificationRecord,
+    type: 'entity-child',
+    discriminatorValue: NotificationSubject.WORKSPACE,
+    columns: {
+      workspaceId: { type: 'uuid', nullable: true },
+    },
+  });
 
 describe('LocalNotificationsRepository (PostgreSQL)', () => {
   let db: DataSource;
@@ -53,7 +87,11 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     db = new DataSource({
       ...(typeormConfigRaw as PostgresConnectionOptions),
       schema,
-      entities: [notificationSchema],
+      entities: [
+        notificationSchema,
+        routineNotificationSchema,
+        workspaceNotificationSchema,
+      ],
       migrations: [],
       migrationsRun: false,
       logging: false,
@@ -80,8 +118,15 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     await db.destroy();
   }, 30_000);
 
-  function stored(overrides: Parameters<typeof aNotification>[0] = {}) {
-    return repository.create(
+  async function stored<T extends Notification>(notification: T): Promise<T> {
+    await repository.createMany([notification]);
+    return notification;
+  }
+
+  function storedRoutineNotification(
+    overrides: Parameters<typeof aNotification>[0] = {},
+  ) {
+    return stored(
       aNotification({
         id: randomUUID(),
         userId: owner,
@@ -92,22 +137,17 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
   }
 
   describe('createMany', () => {
-    it('stores every recipient with the same content and workspace link', async () => {
+    it('stores every recipient as a workspace notification with the same content and link', async () => {
       const workspaceId = randomUUID();
-      const content = {
-        orgId: org,
-        type: NotificationType.ORGANIZATION,
-        headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
-        subheadline: 'Bürgeranfragen',
-        body: 'Clara hat Sie zum Arbeitsbereich „Bürgeranfragen“ hinzugefügt.',
-        routineId: null,
-        routineThreadId: null,
-        workspaceId,
-      };
 
       await repository.createMany(
         [owner, otherUser].map((userId) =>
-          aNotification({ id: randomUUID(), userId, ...content }),
+          aWorkspaceNotification({
+            id: randomUUID(),
+            userId,
+            orgId: org,
+            workspaceId,
+          }),
         ),
       );
 
@@ -116,35 +156,103 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
           limit: 10,
           offset: 0,
         });
-        expect(page.data).toEqual([
-          expect.objectContaining({ userId, readAt: null, ...content }),
-        ]);
+        expect(page.data).toHaveLength(1);
+        expect(page.data[0]).toBeInstanceOf(WorkspaceNotification);
+        expect(page.data[0]).toMatchObject({
+          userId,
+          subject: NotificationSubject.WORKSPACE,
+          type: NotificationType.ORGANIZATION,
+          headline: 'Sie wurden zu einem Arbeitsbereich hinzugefügt',
+          workspaceId,
+          readAt: null,
+        });
+      }
+    });
+  });
+
+  describe('subjects', () => {
+    it('lists routine and workspace notifications together, each with its own links', async () => {
+      const workspaceId = randomUUID();
+      await storedRoutineNotification({
+        createdAt: new Date('2026-11-07T06:00:00.000Z'),
+      });
+      await stored(
+        aWorkspaceNotification({
+          id: randomUUID(),
+          userId: owner,
+          orgId: org,
+          workspaceId,
+          createdAt: new Date('2026-11-07T07:00:00.000Z'),
+        }),
+      );
+
+      const { data } = await repository.findPageByUserId(owner, {
+        limit: 10,
+        offset: 0,
+      });
+
+      expect(data).toHaveLength(2);
+      expect(data[0]).toBeInstanceOf(WorkspaceNotification);
+      expect(data[0]).toMatchObject({ workspaceId });
+      expect(data[1]).toBeInstanceOf(RoutineNotification);
+      expect(data[1]).toMatchObject({
+        routineId: aNotification().routineId,
+        routineThreadId: aNotification().routineThreadId,
+      });
+    });
+
+    it('keeps the workspace link when a workspace notification is read or unread again', async () => {
+      const workspaceId = randomUUID();
+      const notification = await stored(
+        aWorkspaceNotification({
+          id: randomUUID(),
+          userId: owner,
+          orgId: org,
+          workspaceId,
+        }),
+      );
+
+      const read = await repository.markRead(
+        owner,
+        notification.id,
+        new Date(),
+      );
+      const unread = await repository.markUnread(owner, notification.id);
+
+      for (const changed of [read, unread]) {
+        expect(changed).toBeInstanceOf(WorkspaceNotification);
+        expect(changed).toMatchObject({ workspaceId });
       }
     });
   });
 
   describe('createWithinRoutineThreadLimit', () => {
+    function aRunNotification(routineThreadId: UUID) {
+      return aNotification({
+        id: randomUUID(),
+        userId: owner,
+        orgId: org,
+        routineThreadId,
+      });
+    }
+
     it('creates at most the limit of notifications for one thread, even when sent at once', async () => {
       const routineThreadId = randomUUID();
 
       const results = await Promise.all(
         Array.from({ length: 5 }, () =>
           repository.createWithinRoutineThreadLimit(
-            aNotification({
-              id: randomUUID(),
-              userId: owner,
-              orgId: org,
-              routineThreadId,
-            }) as ReturnType<typeof aNotification> & { routineThreadId: UUID },
+            [aRunNotification(routineThreadId)],
+            routineThreadId,
             3,
           ),
         ),
       );
 
-      expect(results.filter((result) => result !== null)).toHaveLength(3);
+      expect(results.filter(Boolean)).toHaveLength(3);
       expect(
         await db
-          .getRepository(NotificationRecord)
+          .getRepository(RoutineNotificationRecord)
           .count({ where: { routineThreadId } }),
       ).toBe(3);
     });
@@ -153,25 +261,21 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
       const first = randomUUID();
       const second = randomUUID();
       for (let i = 0; i < 3; i++) {
-        await stored({ routineThreadId: first });
+        await storedRoutineNotification({ routineThreadId: first });
       }
 
       await expect(
         repository.createWithinRoutineThreadLimit(
-          aNotification({
-            id: randomUUID(),
-            userId: owner,
-            orgId: org,
-            routineThreadId: second,
-          }) as ReturnType<typeof aNotification> & { routineThreadId: UUID },
+          [aRunNotification(second)],
+          second,
           3,
         ),
-      ).resolves.not.toBeNull();
+      ).resolves.toBe(true);
     });
   });
 
   it('reads back a notification without subheadline and with its image', async () => {
-    const notification = await stored({
+    const notification = await storedRoutineNotification({
       subheadline: null,
       media: {
         type: NotificationMediaType.IMAGE,
@@ -196,7 +300,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
 
   describe('owner scope', () => {
     it("does not find another user's notification", async () => {
-      const notification = await stored();
+      const notification = await storedRoutineNotification();
 
       await expect(
         repository.findById(otherUser, notification.id),
@@ -207,7 +311,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     });
 
     it("does not mark another user's notification read", async () => {
-      const notification = await stored();
+      const notification = await storedRoutineNotification();
 
       await expect(
         repository.markRead(otherUser, notification.id, new Date()),
@@ -219,7 +323,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
 
     it("does not mark another user's notification unread", async () => {
       const readAt = new Date('2026-11-07T08:00:00.000Z');
-      const notification = await stored({ readAt });
+      const notification = await storedRoutineNotification({ readAt });
 
       await expect(
         repository.markUnread(otherUser, notification.id),
@@ -232,13 +336,13 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
 
   describe('findPageByUserId', () => {
     it("lists only the user's notifications, newest first, with the total", async () => {
-      const older = await stored({
+      const older = await storedRoutineNotification({
         createdAt: new Date('2026-11-05T06:00:00.000Z'),
       });
-      const newer = await stored({
+      const newer = await storedRoutineNotification({
         createdAt: new Date('2026-11-07T06:00:00.000Z'),
       });
-      await stored({ userId: otherUser });
+      await storedRoutineNotification({ userId: otherUser });
 
       const page = await repository.findPageByUserId(owner, {
         limit: 1,
@@ -256,18 +360,18 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
 
     it("lists only the user's notifications of one routine when filtered by it", async () => {
       const routineId = randomUUID();
-      const error = await stored({
+      const error = await storedRoutineNotification({
         routineId,
         type: NotificationType.ROUTINE_ERROR,
         createdAt: new Date('2026-11-07T06:00:00.000Z'),
       });
-      const finding = await stored({
+      const finding = await storedRoutineNotification({
         routineId,
         createdAt: new Date('2026-11-06T06:00:00.000Z'),
       });
-      await stored({ routineId: randomUUID() });
-      await stored({ routineId: null });
-      await stored({ userId: otherUser, routineId });
+      await storedRoutineNotification({ routineId: randomUUID() });
+      await storedRoutineNotification({ routineId: null });
+      await storedRoutineNotification({ userId: otherUser, routineId });
 
       const page = await repository.findPageByUserId(
         owner,
@@ -287,16 +391,19 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     });
 
     it("lists only the user's notifications of one type when filtered by it", async () => {
-      const error = await stored({
+      const error = await storedRoutineNotification({
         type: NotificationType.ROUTINE_ERROR,
         createdAt: new Date('2026-11-07T06:00:00.000Z'),
       });
-      const olderError = await stored({
+      const olderError = await storedRoutineNotification({
         type: NotificationType.ROUTINE_ERROR,
         createdAt: new Date('2026-11-06T06:00:00.000Z'),
       });
-      await stored({ type: NotificationType.ROUTINE });
-      await stored({ userId: otherUser, type: NotificationType.ROUTINE_ERROR });
+      await storedRoutineNotification({ type: NotificationType.ROUTINE });
+      await storedRoutineNotification({
+        userId: otherUser,
+        type: NotificationType.ROUTINE_ERROR,
+      });
 
       const page = await repository.findPageByUserId(
         owner,
@@ -309,20 +416,23 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     });
 
     it("lists only the user's unread notifications of one type when filtered by both", async () => {
-      const unread = await stored({
+      const unread = await storedRoutineNotification({
         type: NotificationType.ROUTINE_ERROR,
         createdAt: new Date('2026-11-07T06:00:00.000Z'),
       });
-      const olderUnread = await stored({
+      const olderUnread = await storedRoutineNotification({
         type: NotificationType.ROUTINE_ERROR,
         createdAt: new Date('2026-11-06T06:00:00.000Z'),
       });
-      await stored({
+      await storedRoutineNotification({
         type: NotificationType.ROUTINE_ERROR,
         readAt: new Date('2026-11-07T08:00:00.000Z'),
       });
-      await stored({ type: NotificationType.ROUTINE });
-      await stored({ userId: otherUser, type: NotificationType.ROUTINE_ERROR });
+      await storedRoutineNotification({ type: NotificationType.ROUTINE });
+      await storedRoutineNotification({
+        userId: otherUser,
+        type: NotificationType.ROUTINE_ERROR,
+      });
 
       const page = await repository.findPageByUserId(
         owner,
@@ -336,18 +446,18 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
 
     it('lists unread notifications before read ones, each newest first, when asked to', async () => {
       const readAt = new Date('2026-11-08T08:00:00.000Z');
-      const newestRead = await stored({
+      const newestRead = await storedRoutineNotification({
         readAt,
         createdAt: new Date('2026-11-07T06:00:00.000Z'),
       });
-      const olderUnread = await stored({
+      const olderUnread = await storedRoutineNotification({
         createdAt: new Date('2026-11-05T06:00:00.000Z'),
       });
-      const olderRead = await stored({
+      const olderRead = await storedRoutineNotification({
         readAt,
         createdAt: new Date('2026-11-04T06:00:00.000Z'),
       });
-      const newerUnread = await stored({
+      const newerUnread = await storedRoutineNotification({
         createdAt: new Date('2026-11-06T06:00:00.000Z'),
       });
 
@@ -375,7 +485,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
 
     it("finds nothing for another user's routine", async () => {
       const routineId = randomUUID();
-      await stored({ userId: otherUser, routineId });
+      await storedRoutineNotification({ userId: otherUser, routineId });
 
       const page = await repository.findPageByUserId(
         owner,
@@ -389,7 +499,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
 
   describe('read state', () => {
     it('keeps the first read time when read again', async () => {
-      const notification = await stored();
+      const notification = await storedRoutineNotification();
       const firstRead = new Date('2026-11-07T08:00:00.000Z');
 
       await repository.markRead(owner, notification.id, firstRead);
@@ -403,7 +513,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     });
 
     it('marks a read notification unread', async () => {
-      const notification = await stored({
+      const notification = await storedRoutineNotification({
         readAt: new Date('2026-11-07T08:00:00.000Z'),
       });
 
@@ -416,10 +526,12 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     });
 
     it("counts and marks all of only the user's unread notifications", async () => {
-      await stored();
-      await stored();
-      await stored({ readAt: new Date('2026-11-06T08:00:00.000Z') });
-      await stored({ userId: otherUser });
+      await storedRoutineNotification();
+      await storedRoutineNotification();
+      await storedRoutineNotification({
+        readAt: new Date('2026-11-06T08:00:00.000Z'),
+      });
+      await storedRoutineNotification({ userId: otherUser });
 
       await expect(repository.countUnreadByType(owner)).resolves.toEqual([
         { type: NotificationType.ROUTINE, count: 2 },
@@ -432,14 +544,17 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
     });
 
     it("counts only the user's unread notifications per type", async () => {
-      await stored({ type: NotificationType.ROUTINE_ERROR });
-      await stored();
-      await stored({ type: NotificationType.ROUTINE_ERROR });
-      await stored({
+      await storedRoutineNotification({ type: NotificationType.ROUTINE_ERROR });
+      await storedRoutineNotification();
+      await storedRoutineNotification({ type: NotificationType.ROUTINE_ERROR });
+      await storedRoutineNotification({
         type: NotificationType.ROUTINE_ERROR,
         readAt: new Date('2026-11-06T08:00:00.000Z'),
       });
-      await stored({ userId: otherUser, type: NotificationType.ROUTINE_ERROR });
+      await storedRoutineNotification({
+        userId: otherUser,
+        type: NotificationType.ROUTINE_ERROR,
+      });
 
       await expect(repository.countUnreadByType(owner)).resolves.toEqual([
         { type: NotificationType.ROUTINE, count: 1 },
@@ -451,20 +566,24 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
   describe('deleteByUserIdAndWorkspaceId', () => {
     it("deletes only the user's notifications about that workspace", async () => {
       const workspaceId = randomUUID();
-      const aboutWorkspace = (overrides: Parameters<typeof stored>[0] = {}) =>
-        stored({
-          type: NotificationType.ORGANIZATION,
-          routineId: null,
-          routineThreadId: null,
-          workspaceId,
-          ...overrides,
-        });
+      const aboutWorkspace = (
+        overrides: Parameters<typeof aWorkspaceNotification>[0] = {},
+      ) =>
+        stored(
+          aWorkspaceNotification({
+            id: randomUUID(),
+            userId: owner,
+            orgId: org,
+            workspaceId,
+            ...overrides,
+          }),
+        );
       const removed = await aboutWorkspace();
       const otherMember = await aboutWorkspace({ userId: otherUser });
       const otherWorkspace = await aboutWorkspace({
         workspaceId: randomUUID(),
       });
-      const routineFinding = await stored();
+      const routineFinding = await storedRoutineNotification();
 
       await expect(
         repository.deleteByUserIdAndWorkspaceId(owner, workspaceId),
@@ -486,13 +605,13 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
   describe('retention', () => {
     it("deletes only the org's notifications created before the cutoff", async () => {
       const cutoff = new Date('2026-08-09T04:00:00.000Z');
-      const expired = await stored({
+      const expired = await storedRoutineNotification({
         createdAt: new Date('2026-08-01T06:00:00.000Z'),
       });
-      const kept = await stored({
+      const kept = await storedRoutineNotification({
         createdAt: new Date('2026-08-10T06:00:00.000Z'),
       });
-      const otherOrg = await stored({
+      const otherOrg = await storedRoutineNotification({
         orgId: randomUUID(),
         createdAt: new Date('2026-08-01T06:00:00.000Z'),
       });

@@ -2,7 +2,10 @@ import type { UUID } from 'crypto';
 import type { Paginated } from 'src/common/pagination/paginated.entity';
 import type { PaginatedQueryParams } from 'src/common/pagination/paginated.query';
 import type { UnreadNotificationTypeCount } from 'src/domain/notifications/application/models/unread-notification-counts';
-import type { Notification } from 'src/domain/notifications/domain/notification.entity';
+import type {
+  Notification,
+  RoutineNotification,
+} from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 
 export interface NotificationsFilter {
@@ -17,18 +20,22 @@ export interface NotificationsOrder {
 }
 
 export abstract class NotificationsRepository {
-  abstract create(notification: Notification): Promise<Notification>;
-  /** Inserts all notifications in one statement, however many there are. */
+  /**
+   * One insert per subject, however many recipients: a fan-out to many users
+   * is a single statement.
+   */
   abstract createMany(notifications: Notification[]): Promise<void>;
   /**
-   * Creates the notification unless its routine thread already has `limit`
-   * notifications, in which case nothing is written and null is returned.
-   * Concurrent calls for the same thread are serialized, so the limit holds.
+   * Creates the notifications unless their routine thread would then have
+   * more than `limit`, in which case nothing is written and false is
+   * returned. Concurrent calls for the same thread are serialized, so the
+   * limit holds.
    */
   abstract createWithinRoutineThreadLimit(
-    notification: Notification & { routineThreadId: UUID },
+    notifications: RoutineNotification[],
+    routineThreadId: UUID,
     limit: number,
-  ): Promise<Notification | null>;
+  ): Promise<boolean>;
   abstract findById(userId: UUID, id: UUID): Promise<Notification | null>;
   /** Newest first. */
   abstract findPageByUserId(

@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import {
   aRoutine,
   TEST_ORG_ID,
@@ -12,16 +12,16 @@ const THREAD_ID = '77777777-7777-4777-8777-777777777777' as UUID;
 
 describe('RoutineFailureNotifier', () => {
   function setup() {
-    const createNotification = { execute: jest.fn().mockResolvedValue({}) };
+    const notifyUser = { execute: jest.fn().mockResolvedValue({}) };
     const notifier = new RoutineFailureNotifier(
-      createNotification as never,
+      notifyUser as never,
       { frontend: { baseUrl: 'https://core.example.test' } } as never,
     );
-    return { createNotification, notifier };
+    return { notifyUser, notifier };
   }
 
   it("posts an error notification to the owner's inbox linking to the routine thread", async () => {
-    const { createNotification, notifier } = setup();
+    const { notifyUser, notifier } = setup();
 
     await notifier.notify({
       routine: aRoutine(),
@@ -30,20 +30,23 @@ describe('RoutineFailureNotifier', () => {
       routineThreadId: THREAD_ID,
     });
 
-    expect(createNotification.execute).toHaveBeenCalledWith(
+    expect(notifyUser.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: TEST_USER_ID,
         orgId: TEST_ORG_ID,
-        type: NotificationType.ROUTINE_ERROR,
+        subject: {
+          kind: NotificationSubject.ROUTINE,
+          routineId: TEST_ROUTINE_ID,
+          routineThreadId: THREAD_ID,
+          failed: true,
+        },
         headline: 'Routine „Verkündungsplattform“ fehlgeschlagen',
-        routineId: TEST_ROUTINE_ID,
-        routineThreadId: THREAD_ID,
       }),
     );
   });
 
   it('says the routine is paused and links to the routines page', async () => {
-    const { createNotification, notifier } = setup();
+    const { notifyUser, notifier } = setup();
 
     await notifier.notify({
       routine: aRoutine(),
@@ -52,19 +55,23 @@ describe('RoutineFailureNotifier', () => {
       routineThreadId: null,
     });
 
-    const [command] = createNotification.execute.mock.calls[0] as [
-      { headline: string; body: string; routineThreadId: UUID | null },
+    const [command] = notifyUser.execute.mock.calls[0] as [
+      {
+        headline: string;
+        body: string;
+        subject: { routineThreadId: UUID | null };
+      },
     ];
     expect(command.headline).toBe('Routine „Verkündungsplattform“ pausiert');
     expect(command.body).toContain(
       '[Routinen](https://core.example.test/routines)',
     );
-    expect(command.routineThreadId).toBeNull();
+    expect(command.subject.routineThreadId).toBeNull();
   });
 
   it('never fails the run bookkeeping when the notification cannot be posted', async () => {
-    const { createNotification, notifier } = setup();
-    createNotification.execute.mockRejectedValue(new Error('Connection lost'));
+    const { notifyUser, notifier } = setup();
+    notifyUser.execute.mockRejectedValue(new Error('Connection lost'));
 
     await expect(
       notifier.notify({
