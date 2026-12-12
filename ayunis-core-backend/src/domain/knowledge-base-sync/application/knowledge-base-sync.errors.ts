@@ -11,8 +11,8 @@ export enum KnowledgeBaseSyncErrorCode {
 }
 
 /**
- * The provider of the location is switched off, e.g. connectors
- * (`FEATURE_CONNECTORS_ENABLED`).
+ * The provider of the location is switched off for the organization, e.g.
+ * connectors (the Connectors feature flag).
  */
 export class KnowledgeBaseSyncDisabledError extends ApplicationError {
   constructor() {

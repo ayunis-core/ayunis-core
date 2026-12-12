@@ -6,7 +6,9 @@ import {
   type Job,
   type WorkerOptions,
 } from 'bullmq';
+import { FeatureFlag } from 'src/config/features.config';
 import type { SyncedFileJobData } from 'src/domain/knowledge-base-sync/application/ports/synced-file-jobs.port';
+import type { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import {
   CONNECTOR_ID,
   createSyncHarness,
@@ -14,12 +16,15 @@ import {
   KNOWLEDGE_BASE_ID,
   ORG_ID,
 } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+import { providersFor } from 'src/domain/knowledge-base-sync/application/testing/enabled-sync-providers.fixtures';
 import { FinishLocationSyncUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/finish-location-sync/finish-location-sync.use-case';
 import { PauseSyncedLocationUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/pause-synced-location/pause-synced-location.use-case';
 import { SyncDueLocationsUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/sync-due-locations/sync-due-locations.use-case';
+import { SyncLocationOutcome } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.result';
 import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/connector-synced-location.entity';
 import { SYNC_INTERVALS_MS } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
+import type { SettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
 import {
   KNOWLEDGE_BASE_SYNC_QUEUE,
   SYNCED_FILE_JOB,
@@ -37,6 +42,8 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 const redisPort = process.env.QUEUE_TELEMETRY_REDIS_PORT;
 const describeRedis = redisPort ? describe : describe.skip;
+
+const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -83,9 +90,14 @@ describeRedis('location syncs against real Redis', () => {
   function startInstance(
     harness: Harness,
     processFile: (job: Job<SyncedFileJobData>) => Promise<void>,
-    options: { name?: string; connectorsEnabled?: boolean } = {},
+    options: {
+      name?: string;
+      connectorsEnabled?: boolean;
+      providers?: EnabledSyncProviders;
+    } = {},
   ) {
-    const providers = enabledProviders(options.connectorsEnabled ?? true);
+    const providers =
+      options.providers ?? enabledProviders(options.connectorsEnabled ?? true);
     const queue = new Queue(KNOWLEDGE_BASE_SYNC_QUEUE, { connection, prefix });
     const runs = new SyncRunsProducer(queue);
     const runner = new SyncRunner(
@@ -123,15 +135,61 @@ describeRedis('location syncs against real Redis', () => {
     return { runner, runs };
   }
 
-  function addLocation(harness: Harness): ConnectorSyncedLocation {
+  function addLocation(
+    harness: Harness,
+    orgId: UUID = ORG_ID,
+  ): ConnectorSyncedLocation {
     const location = new ConnectorSyncedLocation({
-      orgId: ORG_ID,
+      orgId,
       knowledgeBaseId: KNOWLEDGE_BASE_ID,
       connectorId: CONNECTOR_ID,
       location: `https://municipality.sharepoint.com/sites/${randomUUID()}`,
     });
     void harness.repository.create(location);
     return location;
+  }
+
+  /** The outcomes of each location's listings, in order. */
+  function recordOutcomes(harness: Harness): Map<UUID, SyncLocationOutcome[]> {
+    const outcomes = new Map<UUID, SyncLocationOutcome[]>();
+    const listLocation = harness.syncLocation.execute.bind(
+      harness.syncLocation,
+    );
+    harness.syncLocation.execute = async (command) => {
+      const result = await listLocation(command);
+      outcomes.set(command.locationId, [
+        ...(outcomes.get(command.locationId) ?? []),
+        result.outcome,
+      ]);
+      return result;
+    };
+    return outcomes;
+  }
+
+  function processEveryFile(harness: Harness) {
+    return (job: Job<SyncedFileJobData>) => {
+      harness.repository.files
+        .get(job.data.syncedFileId)!
+        .recordProcessed(job.data.version, null);
+      return Promise.resolve();
+    };
+  }
+
+  async function runEnded(locationId: UUID): Promise<void> {
+    const deadline = Date.now() + 20_000;
+    while (await instances[0].queue.getJob(syncRunJobId(locationId))) {
+      if (Date.now() > deadline) throw new Error('Timed out');
+      await sleep(20);
+    }
+  }
+
+  /** Due at the next sweep. */
+  async function makeDue(harness: Harness, locationId: UUID): Promise<void> {
+    const now = new Date();
+    await harness.repository.recordSyncEnded(locationId, {
+      [SyncedLocationProvider.CONNECTOR]: now,
+      [SyncedLocationProvider.WEB]: now,
+    });
   }
 
   it('never runs a location twice at once across two instances, however often its sync is due or asked for', async () => {
@@ -282,6 +340,84 @@ describeRedis('location syncs against real Redis', () => {
     await waitFor(() => filesProcessedBeforeAsked !== null);
 
     expect(filesProcessedBeforeAsked).toBeLessThanOrEqual(4);
+  }, 30_000);
+
+  it('syncs the due locations of an org with connectors switched on, and leaves those of an org without a setting as they are', async () => {
+    const providers = providersFor({ [ORG_ID]: [FeatureFlag.Connectors] });
+    const harness = createSyncHarness({ providers });
+    const other = addLocation(harness, OTHER_ORG_ID);
+    harness.system.add('Hundesteuer.pdf');
+    const outcomes = recordOutcomes(harness);
+    const { runner } = startInstance(harness, processEveryFile(harness), {
+      providers,
+    });
+
+    await runner.schedule(250);
+    await waitFor(
+      () =>
+        outcomes.get(other.id)?.length === 1 &&
+        harness.filesOf().some((file) => file.documentVersion !== null),
+    );
+    await runEnded(other.id);
+
+    expect(outcomes.get(harness.location.id)).toEqual([
+      SyncLocationOutcome.SYNCED,
+    ]);
+    expect(outcomes.get(other.id)).toEqual([SyncLocationOutcome.DISABLED]);
+    expect(harness.knowledgeBase.names()).toEqual(['Hundesteuer.pdf']);
+    expect(
+      [...harness.repository.files.values()].filter(
+        (file) => file.locationId === other.id,
+      ),
+    ).toEqual([]);
+    expect(harness.repository.locations.get(other.id)).toMatchObject({
+      cursor: null,
+      lastSyncedAt: null,
+      syncingSince: null,
+    });
+  }, 30_000);
+
+  it('stops syncing the locations of an org once connectors are switched off for it, keeping their documents, and syncs them again once switched back on', async () => {
+    const enabledByOrg: Partial<Record<UUID, SettableFeatureFlag[]>> = {
+      [ORG_ID]: [FeatureFlag.Connectors],
+    };
+    const providers = providersFor(enabledByOrg);
+    const harness = createSyncHarness({ providers });
+    harness.system.add('Hundesteuer.pdf');
+    const outcomes = recordOutcomes(harness);
+    const { runner } = startInstance(harness, processEveryFile(harness), {
+      providers,
+    });
+    const id = harness.location.id;
+    await runner.schedule(250);
+    await waitFor(() => outcomes.get(id)?.length === 1);
+    await runEnded(id);
+
+    enabledByOrg[ORG_ID] = [];
+    harness.system.add('Zweitwohnungsteuer.pdf');
+    await makeDue(harness, id);
+    await waitFor(() => outcomes.get(id)?.length === 2);
+    await runEnded(id);
+
+    expect(outcomes.get(id)).toEqual([
+      SyncLocationOutcome.SYNCED,
+      SyncLocationOutcome.DISABLED,
+    ]);
+    expect(harness.knowledgeBase.names()).toEqual(['Hundesteuer.pdf']);
+    expect(harness.filesOf()).toHaveLength(1);
+
+    enabledByOrg[ORG_ID] = [FeatureFlag.Connectors];
+    await makeDue(harness, id);
+    await waitFor(
+      () =>
+        harness.filesOf().length === 2 &&
+        harness.filesOf().every((file) => file.documentVersion !== null),
+    );
+
+    expect(harness.knowledgeBase.names()).toEqual([
+      'Hundesteuer.pdf',
+      'Zweitwohnungsteuer.pdf',
+    ]);
   }, 30_000);
 
   it('registers the schedule also with connectors switched off', async () => {

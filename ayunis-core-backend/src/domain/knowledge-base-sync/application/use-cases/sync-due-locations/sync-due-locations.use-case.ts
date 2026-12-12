@@ -14,12 +14,14 @@ import { SyncDueLocationsCommand } from './sync-due-locations.command';
 const SWEEP_BATCH_SIZE = 500;
 
 /**
- * The schedule: queues a sync of every location of an enabled provider whose
- * next sync is due and that is not paused; a location of a switched-off
- * provider stays due until it is switched on again. Each due location is
- * taken by one sweep, which moves its next sync on by its provider's
- * interval, so a run lost with its queue is retried then; the run itself
- * schedules the next one when it ends.
+ * The schedule: queues a sync of every location whose next sync is due and
+ * that is not paused, of the providers server config leaves to the
+ * organizations; the sync of a location whose organization has its provider
+ * switched off then does nothing until its next sync. A location of a
+ * provider server config switches off stays due until it is switched on
+ * again. Each due location is taken by one sweep, which moves its next sync
+ * on by its provider's interval, so a run lost with its queue is retried
+ * then; the run itself schedules the next one when it ends.
  */
 @Injectable()
 export class SyncDueLocationsUseCase {
@@ -35,7 +37,7 @@ export class SyncDueLocationsUseCase {
   async execute(command: SyncDueLocationsCommand): Promise<number> {
     const next = nextSyncsAfter(command.now);
     const enabled: Partial<NextSyncs> = Object.fromEntries(
-      this.providers.all().map((provider) => [provider, next[provider]]),
+      this.providers.claimable().map((provider) => [provider, next[provider]]),
     );
     const due = await this.repository.claimDue(
       command.now,

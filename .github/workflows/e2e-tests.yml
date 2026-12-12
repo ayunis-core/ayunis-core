@@ -515,7 +515,9 @@ jobs:
       # (tests/feature-flags/org-feature-flags.spec.ts,
       # tests/feature-flags/org-chat-feature-flags.spec.ts, which also proves
       # that OParl's false wins over an org setting). It runs the same
-      # routine worker as the main backend, so it may take its jobs.
+      # routine worker and, with recordings left to the orgs, the same
+      # recording summary worker as the main backend, so it may take their
+      # jobs.
       - name: Start backend with recordings, memory, connectors, OParl and Excel disabled
         working-directory: ayunis-core-backend
         env:

@@ -1,4 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { getRequiredUserContext } from 'src/common/context/required-context';
+import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ListConnectorsUseCase } from 'src/domain/connectors/application/use-cases/list-connectors/list-connectors.use-case';
 import { ConnectorStatus } from 'src/domain/connectors/domain/connector-status.enum';
@@ -34,6 +36,7 @@ export class ListSyncedLocationsUseCase {
     private readonly readAccess: AssertKnowledgeBaseReadAccessUseCase,
     private readonly listConnectors: ListConnectorsUseCase,
     private readonly providers: EnabledSyncProviders,
+    private readonly contextService: ContextService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseSyncError)
@@ -41,18 +44,18 @@ export class ListSyncedLocationsUseCase {
     query: ListSyncedLocationsQuery,
   ): Promise<KnowledgeBaseSyncOverview> {
     this.logger.log({ knowledgeBaseId: query.knowledgeBaseId }, 'execute');
+    const { orgId } = getRequiredUserContext(this.contextService);
     const knowledgeBase = await this.readAccess.execute(
       new AssertKnowledgeBaseReadAccessQuery(query.knowledgeBaseId),
     );
+    const enabled = await this.providers.forOrg(orgId);
     const [all, connectors] = await Promise.all([
       this.repository.findByKnowledgeBaseId(knowledgeBase.id),
-      this.providers.includes(SyncedLocationProvider.CONNECTOR)
+      enabled.includes(SyncedLocationProvider.CONNECTOR)
         ? this.listConnectors.execute()
         : [],
     ]);
-    const locations = all.filter(({ provider }) =>
-      this.providers.includes(provider),
-    );
+    const locations = all.filter(({ provider }) => enabled.includes(provider));
     const summaries = await this.repository.summarizeFiles(
       locations.map(({ id }) => id),
       SKIPPED_FILES_SHOWN,

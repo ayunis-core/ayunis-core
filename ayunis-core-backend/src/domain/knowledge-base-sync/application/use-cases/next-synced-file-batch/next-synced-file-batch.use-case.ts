@@ -32,7 +32,7 @@ export class NextSyncedFileBatchUseCase {
     const location = await this.repository.findById(query.locationId);
     if (
       location?.state !== SyncedLocationState.ACTIVE ||
-      !this.providers.includes(location.provider)
+      !(await this.providers.includes(location.provider, location.orgId))
     )
       return [];
     const files = await this.repository.findFilesToProcess(

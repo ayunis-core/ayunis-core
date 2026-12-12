@@ -73,8 +73,8 @@ export class SyncRunner implements OnApplicationBootstrap {
   }
 
   /**
-   * Whatever the feature flags: the sweep leaves the locations of switched-off
-   * providers alone.
+   * Whatever the feature flags: the sweep and the runs leave the locations of
+   * switched-off providers alone.
    */
   async schedule(every = SYNC_DUE_LOCATIONS_INTERVAL_MS): Promise<void> {
     await this.queue.upsertJobScheduler(

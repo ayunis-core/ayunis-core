@@ -1,3 +1,7 @@
+import {
+  aUserContext,
+  createMockContextService,
+} from 'src/common/context/testing/context.fixtures';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
 import { ConnectorStatus } from 'src/domain/connectors/domain/connector-status.enum';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
@@ -40,6 +44,7 @@ describe('ListSyncedLocationsUseCase', () => {
           ]),
       } as never,
       enabledProviders(options.connectorsEnabled ?? true),
+      createMockContextService(aUserContext({ orgId: ORG_ID })),
     ).execute(new ListSyncedLocationsQuery(KNOWLEDGE_BASE_ID));
   }
 

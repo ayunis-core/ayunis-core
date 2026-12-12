@@ -1,5 +1,4 @@
 import { randomUUID, type UUID } from 'crypto';
-import type { ConfigService } from '@nestjs/config';
 import type { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Readable } from 'stream';
@@ -18,7 +17,7 @@ import type { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/a
 import { SyncReconciler } from 'src/domain/knowledge-base-sync/application/services/sync-reconciler.service';
 import { SyncPlanApplier } from 'src/domain/knowledge-base-sync/application/services/sync-plan-applier.service';
 import { ConnectorSyncSource } from 'src/domain/knowledge-base-sync/application/services/connector-sync-source.service';
-import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
+import type { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import { SyncSources } from 'src/domain/knowledge-base-sync/application/services/sync-sources.service';
 import { WebSyncSource } from 'src/domain/knowledge-base-sync/application/services/web-sync-source.service';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
@@ -33,7 +32,9 @@ import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/c
 import { CheckSourceFileAcceptanceUseCase } from 'src/domain/sources/application/use-cases/check-source-file-acceptance/check-source-file-acceptance.use-case';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { FeatureFlag } from 'src/config/features.config';
 import { creditPauseFor, type FakeCredits } from './credit-pause.fixtures';
+import { providersFor } from './enabled-sync-providers.fixtures';
 
 export { InMemorySyncedLocationsRepository };
 
@@ -314,13 +315,13 @@ export const inlineTransactions = {
   withTransaction: <T>(operation: () => Promise<T>) => operation(),
 } as unknown as TransactionHost<TransactionalAdapterTypeOrm>;
 
+/** Connectors on for `ORG_ID`, or for no organization. */
 export function enabledProviders(
   connectorsEnabled: boolean,
 ): EnabledSyncProviders {
-  return new EnabledSyncProviders({
-    get: (key: string) =>
-      key === 'features.connectorsEnabled' ? connectorsEnabled : undefined,
-  } as unknown as ConfigService);
+  return providersFor({
+    [ORG_ID]: connectorsEnabled ? [FeatureFlag.Connectors] : [],
+  });
 }
 
 export interface FakeQueue {
@@ -367,7 +368,7 @@ function syncLocationUseCase(
   repository: InMemorySyncedLocationsRepository,
   knowledgeBase: FakeKnowledgeBase,
   sources: SyncSources,
-  connectorsEnabled: boolean,
+  providers: EnabledSyncProviders,
   creditPause: SyncedLocationCreditPause,
 ): SyncLocationUseCase {
   return new SyncLocationUseCase(
@@ -386,7 +387,7 @@ function syncLocationUseCase(
       knowledgeBase.deleteSources as never,
       inlineTransactions,
     ),
-    enabledProviders(connectorsEnabled),
+    providers,
     creditPause,
   );
 }
@@ -419,10 +420,14 @@ async function feedAll(
   }
 }
 
+interface HarnessOptions {
+  /** Connectors on for `ORG_ID`; ignored when `providers` is given. */
+  connectorsEnabled?: boolean;
+  providers?: EnabledSyncProviders;
+}
+
 /** The sync engine around one location, with a fake provider and store. */
-export function createSyncHarness(
-  options: { connectorsEnabled?: boolean } = {},
-) {
+export function createSyncHarness(options: HarnessOptions = {}) {
   const system = new FakeSourceSystem();
   const location = new ConnectorSyncedLocation({
     orgId: ORG_ID,
@@ -440,26 +445,24 @@ export function createSyncHarness(
 export function harnessFor<L extends SyncedLocation>(
   location: L,
   sources: SyncSources,
-  options: { connectorsEnabled?: boolean } = {},
+  options: HarnessOptions = {},
 ) {
   const repository = new InMemorySyncedLocationsRepository();
   const knowledgeBase = new FakeKnowledgeBase(() => repository);
   const queue: FakeQueue = { jobs: [], failing: false };
   void repository.create(location);
-  const connectorsEnabled = options.connectorsEnabled ?? true;
+  const providers =
+    options.providers ?? enabledProviders(options.connectorsEnabled ?? true);
   const credits: FakeCredits = { exhausted: false };
   const creditPause = creditPauseFor(repository, credits);
   const syncLocation = syncLocationUseCase(
     repository,
     knowledgeBase,
     sources,
-    connectorsEnabled,
+    providers,
     creditPause,
   );
-  const nextBatch = new NextSyncedFileBatchUseCase(
-    repository,
-    enabledProviders(connectorsEnabled),
-  );
+  const nextBatch = new NextSyncedFileBatchUseCase(repository, providers);
   return {
     repository,
     knowledgeBase,
