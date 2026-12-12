@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import type { UUID } from 'crypto';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
@@ -14,6 +14,8 @@ import {
   FEATURE_GUIDES,
   type FeatureGuide,
 } from 'src/domain/runs/application/run-capabilities/capabilities/feature-guides';
+import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
+import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
 import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 
@@ -28,7 +30,7 @@ import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/
 @Injectable()
 export class FeatureGuideCapability implements RunCapability {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
     private readonly contextService: ContextService,
     private readonly hasPermissionUseCase: HasPermissionUseCase,
   ) {}
@@ -40,7 +42,7 @@ export class FeatureGuideCapability implements RunCapability {
     const { origin } = context.thread;
     if (origin.kind !== ThreadOriginKind.FEATURE_GUIDE) return {};
     const guide = FEATURE_GUIDES[origin.feature];
-    if (!this.isEnabled(guide)) return {};
+    if (!(await this.isEnabled(guide, context.orgId))) return {};
     const mayCreate = await this.mayCreate(context, guide);
     const content = renderGuide(
       guide,
@@ -49,11 +51,12 @@ export class FeatureGuideCapability implements RunCapability {
     return { sections: [{ slot: PromptSlot.RESOURCES, content }] };
   }
 
-  private isEnabled(guide: FeatureGuide): boolean {
-    return (
-      !guide.flag ||
-      Boolean(this.configService.get<boolean>(`features.${guide.flag}`))
+  private async isEnabled(guide: FeatureGuide, orgId: UUID): Promise<boolean> {
+    if (!guide.flag) return true;
+    const flags = await this.resolveFeatureFlagsUseCase.execute(
+      new ResolveFeatureFlagsQuery(orgId),
     );
+    return flags[guide.flag].enabled;
   }
 
   private mayCreate(

@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { FeatureFlag } from 'src/config/features.config';
+import { FeatureFlag } from 'src/config/feature-flag';
 import type { CitedRecording } from 'src/domain/recordings/application/models/recording-search';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import {
@@ -10,12 +9,13 @@ import {
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
+import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import { FindCitedRecordingQuery } from './find-cited-recording.query';
 
 /**
  * A recording cited in a chat or a chat is about, while the recording search
- * could still find it there: recordings are enabled, the user can read it and
- * a workspace recording is in that workspace's chat.
+ * could still find it there: recordings are on for the user's org, the user
+ * can read it and a workspace recording is in that workspace's chat.
  */
 @Injectable()
 export class FindCitedRecordingUseCase {
@@ -24,14 +24,15 @@ export class FindCitedRecordingUseCase {
   constructor(
     private readonly repository: RecordingRepository,
     private readonly access: RecordingAccessService,
-    private readonly config: ConfigService,
+    private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRecordingError)
   async execute(query: FindCitedRecordingQuery): Promise<CitedRecording> {
     const { recordingId, workspaceId } = query;
     this.logger.log({ recordingId, workspaceId }, 'Finding cited recording');
-    if (!this.config.get<boolean>(`features.${FeatureFlag.Recordings}`)) {
+    const flags = await this.resolveFeatureFlagsUseCase.execute();
+    if (!flags[FeatureFlag.Recordings].enabled) {
       throw new RecordingNotFoundError(recordingId);
     }
     const recording = await this.repository.findById(recordingId);

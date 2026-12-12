@@ -20,8 +20,9 @@ import {
 import { expect, test } from '../../src/fixtures/test';
 import { openModelSettings, openSettings } from '../../src/flows/memory.flow';
 
-// Same database and frontend build, served by a second backend started with
-// FEATURE_MEMORY_ENABLED=false (see .github/workflows/e2e-tests.yml).
+// Same database and frontend build, served by a second backend that leaves
+// FEATURE_MEMORY_ENABLED unset, so memory is off by its built-in default for
+// the worker org, which has no org setting (see .github/workflows/e2e-tests.yml).
 const disabledBaseUrl =
   process.env.E2E_MEMORY_DISABLED_BASE_URL ?? 'http://localhost:3003';
 // Locally the dev frontend and backend listen on different ports.

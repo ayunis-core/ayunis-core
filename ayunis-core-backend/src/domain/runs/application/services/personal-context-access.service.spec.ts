@@ -1,9 +1,14 @@
+import type { UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
 import { TEST_ORG_ID } from 'src/domain/runs/testing/run-capability.fixture';
 import { PersonalContextAccessService } from './personal-context-access.service';
+
+const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;
 
 function permit(access: {
   memoryAccess: boolean;
@@ -43,10 +48,14 @@ function resolve(
     memoryAccess = true,
     chatHistoryAccess = true,
   } = options;
-  return new PersonalContextAccessService({
-    get: () => enabled,
-  } as never).resolve({
+  return new PersonalContextAccessService(
+    createResolveFeatureFlagsUseCase({
+      [TEST_ORG_ID]: enabled ? [FeatureFlag.Memory] : [],
+      [OTHER_ORG_ID]: [FeatureFlag.Memory],
+    }),
+  ).resolve({
     profile,
+    orgId: TEST_ORG_ID,
     isAnonymous,
     permit: permit({ memoryAccess, chatHistoryAccess }),
   });
@@ -60,23 +69,23 @@ describe('PersonalContextAccessService', () => {
     { memoryAccess: false, chatHistoryAccess: false },
   ])(
     'gives a chat run on a model with memory access $memoryAccess and past-chat access $chatHistoryAccess exactly what its grant allows',
-    (access) => {
-      expect(resolve(access)).toEqual({
+    async (access) => {
+      expect(await resolve(access)).toEqual({
         memory: access.memoryAccess,
         chatHistory: access.chatHistoryAccess,
       });
     },
   );
 
-  it('gives an anonymous run no personal context, even on a model that allows it', () => {
-    expect(resolve({ isAnonymous: true })).toEqual({
+  it('gives an anonymous run no personal context, even on a model that allows it', async () => {
+    expect(await resolve({ isAnonymous: true })).toEqual({
       memory: false,
       chatHistory: false,
     });
   });
 
-  it('gives no personal context while the feature is off, whatever the grant says', () => {
-    expect(resolve({ enabled: false })).toEqual({
+  it('gives no personal context to a run in an org with memory off, whatever the grant says and even while another org has it on', async () => {
+    expect(await resolve({ enabled: false })).toEqual({
       memory: false,
       chatHistory: false,
     });
@@ -84,22 +93,24 @@ describe('PersonalContextAccessService', () => {
 
   it.each<RunProfileInput>([{ id: 'outlook' }, { id: 'excel' }])(
     'gives $id runs the user’s past chats but not memory, which stays with the web app',
-    (profile) => {
-      expect(resolve({ profile })).toEqual({
+    async (profile) => {
+      expect(await resolve({ profile })).toEqual({
         memory: false,
         chatHistory: true,
       });
     },
   );
 
-  it('gives routine runs no memory', () => {
+  it('gives routine runs no memory', async () => {
     expect(
-      resolve({
-        profile: {
-          id: 'routine',
-          routine: { name: 'Pressespiegel', internetEnabled: true },
-        },
-      }).memory,
+      (
+        await resolve({
+          profile: {
+            id: 'routine',
+            routine: { name: 'Pressespiegel', internetEnabled: true },
+          },
+        })
+      ).memory,
     ).toBe(false);
   });
 });

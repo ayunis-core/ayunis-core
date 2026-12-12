@@ -67,12 +67,22 @@ org, any other flag is read from server config. Off, or no signed-in user,
 answers 404. Each module with a gated controller imports
 `FeatureFlagsModule`, whose exports the guard is built from.
 
+## Consumers
+
+Chat and onboarding resolve per org through `ResolveFeatureFlagsUseCase`:
+the runs module's `RecordingsCapability`, `OparlCapability`,
+`OnboardingCapability` (Memory), `FeatureGuideCapability` (a guide's
+settable `flag`) and `PersonalContextAccessService` (Memory) pass the run's
+org, so a routine run in a worker resolves for the routine's org; onboarding's
+`GetOnboardingStageUseCase` resolves for the user's org and recordings'
+`FindCitedRecordingUseCase` for the org of the request.
+
 ## Not yet moved
 
-Until the consumers move to the resolver (AYC-2506, AYC-2507, AYC-2508), the
-run capabilities, memory access, onboarding, recording citations, sync
-providers, Excel surface scopes, `serveSurfaces`, the add-in manifest and the
-recording summary worker still read `features.<flag>`, which for a settable
-flag is server config, else its built-in default, and ignores both settings.
+Until the remaining consumers move to the resolver (AYC-2507, AYC-2508), the
+sync providers, Excel surface scopes, `serveSurfaces`, the add-in manifest and
+the recording summary worker still read `features.<flag>`, which for a
+settable flag is server config, else its built-in default, and ignores both
+settings.
 No setting can be written yet; super admin endpoints come with AYC-2509 and
 AYC-2510.

@@ -1,5 +1,8 @@
-import { randomUUID } from 'crypto';
+import { randomUUID, type UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import {
+  TEST_ORG_ID,
   aCapabilityContext,
   aThread,
   createAssembleToolUseCase,
@@ -12,10 +15,16 @@ import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { RecordingsCapability } from './recordings.capability';
 
 describe('RecordingsCapability', () => {
+  const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;
+
   function capability(recordingsEnabled: boolean) {
-    return new RecordingsCapability(createAssembleToolUseCase(), {
-      get: () => recordingsEnabled,
-    } as never);
+    return new RecordingsCapability(
+      createAssembleToolUseCase(),
+      createResolveFeatureFlagsUseCase({
+        [TEST_ORG_ID]: recordingsEnabled ? [FeatureFlag.Recordings] : [],
+        [OTHER_ORG_ID]: [FeatureFlag.Recordings],
+      }),
+    );
   }
 
   function workspacesOf(tools: readonly unknown[] = []) {
@@ -55,7 +64,7 @@ describe('RecordingsCapability', () => {
     ]);
   });
 
-  it('offers nothing with recordings turned off', async () => {
+  it('offers nothing in a chat of an org with recordings off, even while another org has them on', async () => {
     const contribution =
       await capability(false).contribute(aCapabilityContext());
 

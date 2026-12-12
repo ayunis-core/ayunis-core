@@ -53,7 +53,7 @@ Controller: `MemoryController`, base path `/memory`, tag `Memory`. Behind the `m
 
 ## Boundaries
 
-- **Behind the `memoryEnabled` feature flag.** With it off, chat runs get no tools, prompt section or reminder, and the API answers 404. There is no organization or user switch.
+- **Behind the `memoryEnabled` feature flag.** With it off for an org, that org's chat runs get no tools, prompt section or reminder, and the API answers 404 (resolved per org by the feature-flags module). There is no user switch.
 - **Chat runs only.** Routine and Outlook runs get no memory.
 - **Anonymous runs are excluded entirely** — anonymous chats and models with enforced anonymous mode get no tools, no prompt section and no reminder. Anonymization does not cover the system prompt, so the `<memory>` block would reach the model in clear text, and PII in the conversation is replaced with per-thread `{{pii:…}}` placeholders that would be meaningless in every other thread.
 - **Memory never enters the transcript.** It lives in the run instructions, which are not persisted, so sharing a thread does not expose it. A `get_memory` tool *result* is persisted like any other tool result.

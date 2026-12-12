@@ -1,5 +1,9 @@
+import type { UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import { PromptSlot } from 'src/domain/runs/application/run-capabilities/run-capability';
 import {
+  TEST_ORG_ID,
   aCapabilityContext,
   aThread,
   createAssembleToolUseCase,
@@ -11,6 +15,8 @@ import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { OnboardingStage } from 'src/iam/onboarding/domain/value-objects/onboarding-stage.enum';
 import type { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import { OnboardingCapability } from './onboarding.capability';
+
+const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;
 
 describe('OnboardingCapability', () => {
   const profileChat = aThread({
@@ -47,7 +53,11 @@ describe('OnboardingCapability', () => {
 
   function capability(options: { memoryEnabled?: boolean } = {}) {
     const onboarding = new OnboardingCapability(
-      { get: () => options.memoryEnabled ?? true } as never,
+      createResolveFeatureFlagsUseCase({
+        [TEST_ORG_ID]:
+          (options.memoryEnabled ?? true) ? [FeatureFlag.Memory] : [],
+        [OTHER_ORG_ID]: [FeatureFlag.Memory],
+      }),
       {
         execute: jest.fn().mockResolvedValue({ name: 'Stadt Musterstadt' }),
       } as unknown as FindOrgByIdUseCase,
@@ -252,7 +262,7 @@ describe('OnboardingCapability', () => {
     ['welcome', welcomeChat],
     ['first-skill', firstSkillChat],
   ])(
-    'gives a %s chat no instructions while the memory feature is off',
+    'gives a %s chat no instructions while the org has memory off, even while another org has it on',
     async (_, thread) => {
       expect(
         await capability({ memoryEnabled: false }).contribute(

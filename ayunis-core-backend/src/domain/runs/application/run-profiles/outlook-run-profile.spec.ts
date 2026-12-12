@@ -1,4 +1,6 @@
 import type { UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
@@ -81,6 +83,9 @@ function buildOutlookProfile(): OfficeRunProfile {
       { id: integrationId, name: 'Stadtwerke', logoUrl: null },
     ]) as never,
   );
+  const featureFlags = createResolveFeatureFlagsUseCase({
+    [TEST_ORG_ID]: [FeatureFlag.Recordings, FeatureFlag.Oparl],
+  });
   return new OfficeRunProfileFactory({
     dateTime: new DateTimeCapability(),
     dataHandling: new DataHandlingCapability(),
@@ -99,12 +104,10 @@ function buildOutlookProfile(): OfficeRunProfile {
     ),
     threadSources: new ThreadSourcesCapability(assembleTool),
     knowledgeBases: new KnowledgeBasesCapability(assembleTool),
-    recordings: new RecordingsCapability(assembleTool, {
-      get: () => true,
-    } as never),
+    recordings: new RecordingsCapability(assembleTool, featureFlags),
     oparl: new OparlCapability(
       assembleTool,
-      { get: () => true } as never,
+      featureFlags,
       resolved([]) as never,
     ),
     notificationContext: new NotificationContextCapability(

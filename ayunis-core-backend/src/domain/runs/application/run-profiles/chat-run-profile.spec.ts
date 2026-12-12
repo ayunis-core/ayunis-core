@@ -1,4 +1,6 @@
 import type { UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
@@ -99,6 +101,13 @@ function buildChatProfile(memory?: MemoryEntry[]): ChatRunProfile {
       { id: integrationId, name: 'Stadtwerke', logoUrl: null },
     ]) as never,
   );
+  const featureFlags = createResolveFeatureFlagsUseCase({
+    [TEST_ORG_ID]: [
+      FeatureFlag.Recordings,
+      FeatureFlag.Oparl,
+      FeatureFlag.Memory,
+    ],
+  });
   return new ChatRunProfile(
     new DateTimeCapability(),
     new DataHandlingCapability(),
@@ -136,12 +145,8 @@ function buildChatProfile(memory?: MemoryEntry[]): ChatRunProfile {
     new ImageGenerationCapability(resolved({}) as never, assembleTool),
     new ThreadSourcesCapability(assembleTool),
     new KnowledgeBasesCapability(assembleTool),
-    new RecordingsCapability(assembleTool, { get: () => true } as never),
-    new OparlCapability(
-      assembleTool,
-      { get: () => true } as never,
-      resolved([]) as never,
-    ),
+    new RecordingsCapability(assembleTool, featureFlags),
+    new OparlCapability(assembleTool, featureFlags, resolved([]) as never),
     new NotificationContextCapability(resolved(notification) as never),
     new ReleaseNoteContextCapability(
       resolved(null) as never,
@@ -149,12 +154,12 @@ function buildChatProfile(memory?: MemoryEntry[]): ChatRunProfile {
     ),
     new RecordingContextCapability(resolved(null) as never),
     new OnboardingCapability(
-      { get: () => true } as never,
+      featureFlags,
       resolved({ name: 'Stadt Musterstadt' }) as never,
       assembleTool,
     ),
     new FeatureGuideCapability(
-      { get: () => true } as never,
+      featureFlags,
       userContext as never,
       resolved(true) as never,
     ),
