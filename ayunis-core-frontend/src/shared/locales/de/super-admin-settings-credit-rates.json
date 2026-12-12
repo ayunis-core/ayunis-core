@@ -10,6 +10,7 @@
     "creditsPerEuro": "{{value}} Credits pro Euro",
     "edit": "Bearbeiten",
     "delete": "Löschen",
+    "default": "Standard",
     "orgCount_one": "{{count}} Organisation",
     "orgCount_other": "{{count}} Organisationen"
   },
@@ -19,6 +20,8 @@
     "name": "Name",
     "namePlaceholder": "z. B. Kommunalrabatt",
     "creditsPerEuro": "Credits pro Euro",
+    "isDefault": "Standard für neue Organisationen",
+    "isDefaultDescription": "Neue Organisationen erhalten diese Credit-Rate statt des bisherigen Standards. Bestehende Organisationen behalten ihre.",
     "create": "Erstellen",
     "creating": "Wird erstellt…",
     "submit": "Speichern",
@@ -33,6 +36,7 @@
     "deleteSuccess": "Credit-Rate gelöscht",
     "deleteError": "Credit-Rate konnte nicht gelöscht werden",
     "notFound": "Diese Credit-Rate existiert nicht mehr",
+    "defaultConflict": "Die Standard-Credit-Rate wurde gleichzeitig geändert. Versuchen Sie es erneut.",
     "inUse_one": "{{count}} Organisation hat diese Credit-Rate noch. Ändern Sie zuerst ihre Credit-Rate.",
     "inUse_other": "{{count}} Organisationen haben diese Credit-Rate noch. Ändern Sie zuerst deren Credit-Rate."
   },

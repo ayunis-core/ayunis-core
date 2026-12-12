@@ -8,6 +8,7 @@ import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema
 import { LocalCreditRateRepository } from './local-credit-rate.repository';
 import { LocalOrgCreditRateRepository } from './local-org-credit-rate.repository';
 import { CreditRateMapper } from './mappers/credit-rate.mapper';
+import { CreditRateRecord } from './schema/credit-rate.record';
 import {
   createCreditRateTestDb,
   type CreditRateTestDb,
@@ -46,8 +47,14 @@ describe('LocalOrgCreditRateRepository', () => {
     return id;
   };
 
-  const createCreditRate = (name: string, creditsPerEuro: number) =>
-    creditRates.create(new CreditRate({ name, creditsPerEuro }));
+  const createCreditRate = (
+    name: string,
+    creditsPerEuro: number,
+    isDefault = false,
+  ) => creditRates.create(new CreditRate({ name, creditsPerEuro, isDefault }));
+
+  const creditRateIdOf = async (orgId: UUID) =>
+    (await repository.findByOrgId(orgId))?.creditRate?.id ?? null;
 
   it('reports an org without a credit rate as "None" and an unknown org as missing', async () => {
     const orgId = await createOrg();
@@ -130,5 +137,54 @@ describe('LocalOrgCreditRateRepository', () => {
     expect(
       (await creditRates.findAll()).map(({ creditRate }) => creditRate.id),
     ).toEqual([standard.id]);
+  });
+
+  it('gives a new org the default credit rate, and none without a default', async () => {
+    const withoutDefault = await createOrg();
+    expect(await repository.assignDefault(withoutDefault)).toBeNull();
+    expect(await creditRateIdOf(withoutDefault)).toBeNull();
+
+    const standard = await createCreditRate('Standard', 1000, true);
+    const withDefault = await createOrg();
+    expect(await repository.assignDefault(withDefault)).toBe(standard.id);
+    expect(await creditRateIdOf(withDefault)).toBe(standard.id);
+    expect(await creditRateIdOf(withoutDefault)).toBeNull();
+  });
+
+  it('keeps the credit rates of existing orgs when the default changes or is removed', async () => {
+    const standard = await createCreditRate('Standard', 1000, true);
+    const first = await createOrg();
+    await repository.assignDefault(first);
+    const discount = await createCreditRate('Discount', 800, true);
+    const second = await createOrg();
+    await repository.assignDefault(second);
+
+    await creditRates.update(discount.id, { isDefault: false });
+    const third = await createOrg();
+    await repository.assignDefault(third);
+
+    expect(await creditRateIdOf(first)).toBe(standard.id);
+    expect(await creditRateIdOf(second)).toBe(discount.id);
+    expect(await creditRateIdOf(third)).toBeNull();
+  });
+
+  it('gives a new org no credit rate, without failing, when the default is deleted concurrently', async () => {
+    const standard = await createCreditRate('Standard', 1000, true);
+    const orgId = await createOrg();
+    const deleter = db.dataSource.createQueryRunner();
+    await deleter.connect();
+    try {
+      await deleter.startTransaction();
+      await deleter.manager.delete(CreditRateRecord, { id: standard.id });
+
+      const assigned = repository.assignDefault(orgId);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      await deleter.commitTransaction();
+
+      expect(await assigned).toBeNull();
+      expect(await creditRateIdOf(orgId)).toBeNull();
+    } finally {
+      await deleter.release();
+    }
   });
 });

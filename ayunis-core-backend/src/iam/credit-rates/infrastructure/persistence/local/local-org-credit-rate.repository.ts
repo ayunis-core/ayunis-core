@@ -2,7 +2,12 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import type { Repository } from 'typeorm';
+import type {
+  EntityManager,
+  EntityTarget,
+  ObjectLiteral,
+  Repository,
+} from 'typeorm';
 import {
   CreditRateNotFoundError,
   CreditRateOrgNotFoundError,
@@ -11,6 +16,7 @@ import type { OrgCreditRate } from 'src/iam/credit-rates/application/models/org-
 import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
 import { CreditRateMapper } from './mappers/credit-rate.mapper';
+import { CreditRateRecord } from './schema/credit-rate.record';
 import { OrgCreditRateRecord } from './schema/org-credit-rate.record';
 import {
   isConstraintViolation,
@@ -65,6 +71,22 @@ export class LocalOrgCreditRateRepository extends OrgCreditRateRepository {
     }
   }
 
+  async assignDefault(orgId: UUID): Promise<UUID | null> {
+    const manager = this.txHost.tx;
+    // FOR KEY SHARE: a delete of the default that commits first makes the
+    // SELECT skip it instead of failing the insert on the foreign key; one
+    // that comes later waits and is then refused by the foreign key.
+    const rows: { creditRateId: UUID }[] = await manager.query(
+      `INSERT INTO ${tablePath(manager, OrgCreditRateRecord)} ("orgId", "creditRateId")
+       SELECT $1, "id" FROM ${tablePath(manager, CreditRateRecord)}
+       WHERE "isDefault"
+       FOR KEY SHARE
+       RETURNING "creditRateId"`,
+      [orgId],
+    );
+    return rows.at(0)?.creditRateId ?? null;
+  }
+
   async unassign(orgId: UUID): Promise<boolean> {
     const result = await this.repository.delete({ orgId });
     return (result.affected ?? 0) > 0 || (await this.orgExists(orgId));
@@ -93,4 +115,16 @@ export class LocalOrgCreditRateRepository extends OrgCreditRateRepository {
       foreignKey?.name,
     );
   }
+}
+
+function tablePath(
+  manager: EntityManager,
+  record: EntityTarget<ObjectLiteral>,
+): string {
+  const { schema, tableName } = manager.connection.getMetadata(record);
+  const { driver } = manager.connection;
+  return [schema, tableName]
+    .filter((part): part is string => Boolean(part))
+    .map((part) => driver.escape(part))
+    .join('.');
 }

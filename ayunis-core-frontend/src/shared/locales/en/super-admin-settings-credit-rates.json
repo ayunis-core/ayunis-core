@@ -10,6 +10,7 @@
     "creditsPerEuro": "{{value}} credits per euro",
     "edit": "Edit",
     "delete": "Delete",
+    "default": "Default",
     "orgCount_one": "{{count}} organization",
     "orgCount_other": "{{count}} organizations"
   },
@@ -19,6 +20,8 @@
     "name": "Name",
     "namePlaceholder": "e.g. Municipal discount",
     "creditsPerEuro": "Credits per euro",
+    "isDefault": "Default for new organizations",
+    "isDefaultDescription": "New organizations get this credit rate instead of the current default. Existing organizations keep theirs.",
     "create": "Create",
     "creating": "Creating…",
     "submit": "Save",
@@ -33,6 +36,7 @@
     "deleteSuccess": "Credit rate deleted",
     "deleteError": "Failed to delete the credit rate",
     "notFound": "This credit rate no longer exists",
+    "defaultConflict": "The default credit rate was changed at the same time. Try again.",
     "inUse_one": "{{count}} organization still has this credit rate. Change its credit rate first.",
     "inUse_other": "{{count}} organizations still have this credit rate. Change their credit rate first."
   },

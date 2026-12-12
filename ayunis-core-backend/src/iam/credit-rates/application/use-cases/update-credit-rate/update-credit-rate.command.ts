@@ -5,5 +5,6 @@ export class UpdateCreditRateCommand {
     public readonly creditRateId: UUID,
     public readonly name?: string,
     public readonly creditsPerEuro?: number,
+    public readonly isDefault?: boolean,
   ) {}
 }

@@ -14,13 +14,18 @@ export class CreateCreditRateUseCase {
   @HandleUnexpectedErrors(UnexpectedCreditRateError)
   async execute(command: CreateCreditRateCommand): Promise<CreditRate> {
     this.logger.log(
-      { name: command.name, creditsPerEuro: command.creditsPerEuro },
+      {
+        name: command.name,
+        creditsPerEuro: command.creditsPerEuro,
+        isDefault: command.isDefault,
+      },
       'Creating credit rate',
     );
     return await this.creditRateRepository.create(
       new CreditRate({
         name: command.name,
         creditsPerEuro: command.creditsPerEuro,
+        isDefault: command.isDefault,
       }),
     );
   }

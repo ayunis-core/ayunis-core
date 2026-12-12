@@ -8304,6 +8304,8 @@ export interface CreateCreditRateDto {
      * @maximum 99999999999999
      */
   creditsPerEuro: number;
+  /** Make this the default credit rate, which new organizations get. The previous default loses the mark. Defaults to false. */
+  isDefault?: boolean;
 }
 
 export interface CreditRateResponseDto {
@@ -8311,6 +8313,8 @@ export interface CreditRateResponseDto {
   name: string;
   /** Credits per euro of cost. */
   creditsPerEuro: number;
+  /** Whether new organizations get this credit rate. */
+  isDefault: boolean;
 }
 
 export interface UpdateCreditRateDto {
@@ -8324,6 +8328,8 @@ export interface UpdateCreditRateDto {
      * @maximum 99999999999999
      */
   creditsPerEuro?: number;
+  /** true makes this the default credit rate, which new organizations get, and removes the mark from the previous default; false removes the mark, leaving no default. Organizations that already exist keep their credit rate. Omit to keep the current mark. */
+  isDefault?: boolean;
 }
 
 export interface CreditRateOverviewResponseDto {
@@ -8331,6 +8337,8 @@ export interface CreditRateOverviewResponseDto {
   name: string;
   /** Credits per euro of cost. */
   creditsPerEuro: number;
+  /** Whether new organizations get this credit rate. */
+  isDefault: boolean;
   /** Number of organizations that have the credit rate. */
   orgCount: number;
 }

@@ -23,6 +23,7 @@ import {
 } from 'src/iam/orgs/application/orgs.errors';
 import { OrgCreatedEvent } from 'src/iam/orgs/application/events/org-created.event';
 import { SeedDefaultRolePermissionsUseCase } from 'src/iam/permissions/application/use-cases/seed-default-role-permissions/seed-default-role-permissions.use-case';
+import { AssignDefaultCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/assign-default-credit-rate/assign-default-credit-rate.use-case';
 import type { UUID } from 'crypto';
 
 describe('CreateOrgUseCase', () => {
@@ -31,6 +32,9 @@ describe('CreateOrgUseCase', () => {
   let eventEmitter: jest.Mocked<Pick<EventEmitter2, 'emitAsync'>>;
   let seedDefaultRolePermissionsUseCase: jest.Mocked<
     Pick<SeedDefaultRolePermissionsUseCase, 'execute'>
+  >;
+  let assignDefaultCreditRateUseCase: jest.Mocked<
+    Pick<AssignDefaultCreditRateUseCase, 'execute'>
   >;
 
   beforeAll(async () => {
@@ -50,6 +54,10 @@ describe('CreateOrgUseCase', () => {
           provide: SeedDefaultRolePermissionsUseCase,
           useValue: { execute: jest.fn() },
         },
+        {
+          provide: AssignDefaultCreditRateUseCase,
+          useValue: { execute: jest.fn() },
+        },
       ],
     }).compile();
 
@@ -58,6 +66,7 @@ describe('CreateOrgUseCase', () => {
     seedDefaultRolePermissionsUseCase = module.get(
       SeedDefaultRolePermissionsUseCase,
     );
+    assignDefaultCreditRateUseCase = module.get(AssignDefaultCreditRateUseCase);
   });
   beforeEach(() => {
     jest.clearAllMocks();
@@ -138,6 +147,28 @@ describe('CreateOrgUseCase', () => {
     );
 
     await expect(useCase.execute(command)).rejects.toThrow(UnexpectedOrgError);
+    expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
+  });
+
+  it('gives the created org the default credit rate and fails org creation when that fails', async () => {
+    const mockOrg = new Org({
+      id: 'org-id' as UUID,
+      name: 'Test Organization',
+    });
+    jest.spyOn(mockOrgsRepository, 'create').mockResolvedValue(mockOrg);
+
+    await useCase.execute(new CreateOrgCommand('Test Organization'));
+    expect(assignDefaultCreditRateUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ orgId: 'org-id' }),
+    );
+
+    jest.clearAllMocks();
+    assignDefaultCreditRateUseCase.execute.mockRejectedValueOnce(
+      new Error('credit rate store unavailable'),
+    );
+    await expect(
+      useCase.execute(new CreateOrgCommand('Test Organization')),
+    ).rejects.toThrow(UnexpectedOrgError);
     expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
   });
 

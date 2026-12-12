@@ -55,20 +55,28 @@ export class SuperAdminCreditRatesController {
   @ApiResponse({ status: HttpStatus.CREATED, type: CreditRateResponseDto })
   @ApiResponse({
     status: HttpStatus.CONFLICT,
-    description: 'The name is taken (DUPLICATE_CREDIT_RATE_NAME)',
+    description:
+      'The name is taken (DUPLICATE_CREDIT_RATE_NAME), or another default was set at the same time (CREDIT_RATE_DEFAULT_CONFLICT)',
   })
   async create(
     @Body() dto: CreateCreditRateDto,
   ): Promise<CreditRateResponseDto> {
     return this.mapper.toDto(
       await this.createCreditRate.execute(
-        new CreateCreditRateCommand(dto.name, dto.creditsPerEuro),
+        new CreateCreditRateCommand(
+          dto.name,
+          dto.creditsPerEuro,
+          dto.isDefault,
+        ),
       ),
     );
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Rename a credit rate or change its value' })
+  @ApiOperation({
+    summary:
+      'Rename a credit rate, change its value, or mark or unmark it as the default',
+  })
   @ApiResponse({ status: HttpStatus.OK, type: CreditRateResponseDto })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -76,7 +84,8 @@ export class SuperAdminCreditRatesController {
   })
   @ApiResponse({
     status: HttpStatus.CONFLICT,
-    description: 'The name is taken (DUPLICATE_CREDIT_RATE_NAME)',
+    description:
+      'The name is taken (DUPLICATE_CREDIT_RATE_NAME), or another default was set at the same time (CREDIT_RATE_DEFAULT_CONFLICT)',
   })
   async update(
     @Param('id', ParseUUIDPipe) id: UUID,
@@ -84,7 +93,12 @@ export class SuperAdminCreditRatesController {
   ): Promise<CreditRateResponseDto> {
     return this.mapper.toDto(
       await this.updateCreditRate.execute(
-        new UpdateCreditRateCommand(id, dto.name, dto.creditsPerEuro),
+        new UpdateCreditRateCommand(
+          id,
+          dto.name,
+          dto.creditsPerEuro,
+          dto.isDefault,
+        ),
       ),
     );
   }

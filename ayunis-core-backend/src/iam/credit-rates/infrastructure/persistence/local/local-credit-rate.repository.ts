@@ -3,7 +3,11 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type { Repository } from 'typeorm';
-import { DuplicateCreditRateNameError } from 'src/iam/credit-rates/application/credit-rates.errors';
+import {
+  CreditRateDefaultConflictError,
+  CreditRateNotFoundError,
+  DuplicateCreditRateNameError,
+} from 'src/iam/credit-rates/application/credit-rates.errors';
 import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview';
 import {
   CreditRateRepository,
@@ -60,36 +64,39 @@ export class LocalCreditRateRepository extends CreditRateRepository {
 
   async create(creditRate: CreditRate): Promise<CreditRate> {
     try {
-      await this.repository.insert(this.mapper.toRecord(creditRate));
+      await this.writeTakingDefault(creditRate.isDefault, creditRate.id, () =>
+        this.repository.insert(this.mapper.toRecord(creditRate)),
+      );
       return creditRate;
     } catch (error) {
-      throw this.translateNameConflict(error, creditRate.name);
+      throw this.translateConflict(error, creditRate.name);
     }
   }
 
-  async update(
-    id: UUID,
-    changes: CreditRateChanges,
-  ): Promise<CreditRate | null> {
+  async update(id: UUID, changes: CreditRateChanges): Promise<CreditRate> {
     const values = definedChanges(changes);
     try {
-      const result = await this.repository
-        .createQueryBuilder()
-        .update()
-        .set(values)
-        .where('id = :id', { id })
-        .returning('*')
-        .execute();
-      const row = (result.raw as CreditRateRow[]).at(0);
-      return row
-        ? this.mapper.toDomain(
-            Object.assign(new CreditRateRecord(), row, {
-              creditsPerEuro: Number(row.creditsPerEuro),
-            }),
-          )
-        : null;
+      return await this.writeTakingDefault(values.isDefault, id, async () => {
+        const result = await this.repository
+          .createQueryBuilder()
+          .update()
+          .set(values)
+          .where('id = :id', { id })
+          .returning('*')
+          .execute();
+        const row = (result.raw as CreditRateRow[]).at(0);
+        // Thrown inside the transaction, so a cleared default is restored.
+        if (!row) {
+          throw new CreditRateNotFoundError(id);
+        }
+        return this.mapper.toDomain(
+          Object.assign(new CreditRateRecord(), row, {
+            creditsPerEuro: Number(row.creditsPerEuro),
+          }),
+        );
+      });
     } catch (error) {
-      throw this.translateNameConflict(error, values.name);
+      throw this.translateConflict(error, values.name);
     }
   }
 
@@ -111,7 +118,31 @@ export class LocalCreditRateRepository extends CreditRateRepository {
     }
   }
 
-  private translateNameConflict(error: unknown, name?: string): unknown {
+  /**
+   * The partial unique index refuses a second default at once, so the
+   * previous default loses the mark before `write` gives it to `id`; the
+   * transaction hides the moment without a default.
+   */
+  private async writeTakingDefault<T>(
+    isDefault: boolean | undefined,
+    id: UUID,
+    write: () => Promise<T>,
+  ): Promise<T> {
+    if (!isDefault) {
+      return await write();
+    }
+    return await this.txHost.withTransaction(async () => {
+      await this.repository
+        .createQueryBuilder()
+        .update()
+        .set({ isDefault: false })
+        .where('"isDefault" AND id <> :id', { id })
+        .execute();
+      return await write();
+    });
+  }
+
+  private translateConflict(error: unknown, name?: string): unknown {
     if (
       name !== undefined &&
       isConstraintViolation(
@@ -122,12 +153,25 @@ export class LocalCreditRateRepository extends CreditRateRepository {
     ) {
       return new DuplicateCreditRateNameError(name);
     }
+    if (
+      isConstraintViolation(error, PG_UNIQUE_VIOLATION, this.defaultUniqueIndex)
+    ) {
+      return new CreditRateDefaultConflictError();
+    }
     return error;
   }
 
   private get nameUniqueConstraint(): string | undefined {
     return this.repository.metadata.uniques.find((unique) =>
       unique.columns.some((column) => column.propertyName === 'name'),
+    )?.name;
+  }
+
+  private get defaultUniqueIndex(): string | undefined {
+    return this.repository.metadata.indices.find(
+      (index) =>
+        index.isUnique &&
+        index.columns.some((column) => column.propertyName === 'isDefault'),
     )?.name;
   }
 

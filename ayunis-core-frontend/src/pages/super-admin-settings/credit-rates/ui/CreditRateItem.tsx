@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CreditRateOverviewResponseDto } from '@ayunis/api-client';
+import { Badge } from '@ayunis/ui/components/badge';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Item,
@@ -28,7 +29,18 @@ export function CreditRateItem({
   return (
     <Item data-testid="credit-rate-item">
       <ItemContent>
-        <ItemTitle>{creditRate.name}</ItemTitle>
+        <ItemTitle>
+          {creditRate.name}
+          {creditRate.isDefault && (
+            <Badge
+              variant="secondary"
+              className="ml-2"
+              data-testid="credit-rate-default-badge"
+            >
+              {t('item.default')}
+            </Badge>
+          )}
+        </ItemTitle>
         <ItemDescription>
           {t('item.creditsPerEuro', {
             value: new Intl.NumberFormat(i18n.language).format(

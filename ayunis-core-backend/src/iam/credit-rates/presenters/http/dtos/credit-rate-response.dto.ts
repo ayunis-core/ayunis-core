@@ -10,4 +10,10 @@ export class CreditRateResponseDto {
 
   @ApiProperty({ description: 'Credits per euro of cost.', example: 1000 })
   creditsPerEuro: number;
+
+  @ApiProperty({
+    description: 'Whether new organizations get this credit rate.',
+    example: false,
+  })
+  isDefault: boolean;
 }

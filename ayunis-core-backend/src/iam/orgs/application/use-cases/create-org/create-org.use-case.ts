@@ -11,6 +11,8 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { OrgCreatedEvent } from 'src/iam/orgs/application/events/org-created.event';
 import { SeedDefaultRolePermissionsUseCase } from 'src/iam/permissions/application/use-cases/seed-default-role-permissions/seed-default-role-permissions.use-case';
 import { SeedDefaultRolePermissionsCommand } from 'src/iam/permissions/application/use-cases/seed-default-role-permissions/seed-default-role-permissions.command';
+import { AssignDefaultCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/assign-default-credit-rate/assign-default-credit-rate.use-case';
+import { AssignDefaultCreditRateCommand } from 'src/iam/credit-rates/application/use-cases/assign-default-credit-rate/assign-default-credit-rate.command';
 import { Transactional } from '@nestjs-cls/transactional';
 
 @Injectable()
@@ -21,6 +23,7 @@ export class CreateOrgUseCase {
     private readonly orgsRepository: OrgsRepository,
     private readonly eventEmitter: EventEmitter2,
     private readonly seedDefaultRolePermissionsUseCase: SeedDefaultRolePermissionsUseCase,
+    private readonly assignDefaultCreditRateUseCase: AssignDefaultCreditRateUseCase,
   ) {}
   @Transactional()
   @HandleUnexpectedErrors(UnexpectedOrgError)
@@ -44,6 +47,9 @@ export class CreateOrgUseCase {
 
     await this.seedDefaultRolePermissionsUseCase.execute(
       new SeedDefaultRolePermissionsCommand(createdOrg.id),
+    );
+    await this.assignDefaultCreditRateUseCase.execute(
+      new AssignDefaultCreditRateCommand(createdOrg.id),
     );
 
     this.eventEmitter

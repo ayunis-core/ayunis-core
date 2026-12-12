@@ -1,6 +1,7 @@
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
+import { Checkbox } from '@ayunis/ui/components/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -11,6 +12,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -97,6 +99,30 @@ export function CreditRateFormDialog({
                     />
                   </FormControl>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="isDefault"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-start gap-2">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={(checked) =>
+                        field.onChange(checked === true)
+                      }
+                      disabled={isSubmitting}
+                      data-testid="credit-rate-form-default"
+                    />
+                  </FormControl>
+                  <div className="space-y-1">
+                    <FormLabel>{t('form.isDefault')}</FormLabel>
+                    <FormDescription>
+                      {t('form.isDefaultDescription')}
+                    </FormDescription>
+                  </div>
                 </FormItem>
               )}
             />

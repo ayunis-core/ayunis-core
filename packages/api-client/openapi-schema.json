@@ -17487,7 +17487,7 @@
             }
           },
           "409": {
-            "description": "The name is taken (DUPLICATE_CREDIT_RATE_NAME)"
+            "description": "The name is taken (DUPLICATE_CREDIT_RATE_NAME), or another default was set at the same time (CREDIT_RATE_DEFAULT_CONFLICT)"
           }
         },
         "summary": "Create a credit rate",
@@ -17532,10 +17532,10 @@
             "description": "No credit rate has this ID (CREDIT_RATE_NOT_FOUND)"
           },
           "409": {
-            "description": "The name is taken (DUPLICATE_CREDIT_RATE_NAME)"
+            "description": "The name is taken (DUPLICATE_CREDIT_RATE_NAME), or another default was set at the same time (CREDIT_RATE_DEFAULT_CONFLICT)"
           }
         },
-        "summary": "Rename a credit rate or change its value",
+        "summary": "Rename a credit rate, change its value, or mark or unmark it as the default",
         "tags": ["Super Admin Credit Rates"]
       },
       "delete": {
@@ -31302,6 +31302,11 @@
             "description": "Credits per euro of cost. Must be above 0, with at most 2 decimal places.",
             "example": 1000,
             "maximum": 99999999999999
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Make this the default credit rate, which new organizations get. The previous default loses the mark. Defaults to false.",
+            "example": false
           }
         },
         "required": ["name", "creditsPerEuro"]
@@ -31321,9 +31326,14 @@
             "type": "number",
             "description": "Credits per euro of cost.",
             "example": 1000
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether new organizations get this credit rate.",
+            "example": false
           }
         },
-        "required": ["id", "name", "creditsPerEuro"]
+        "required": ["id", "name", "creditsPerEuro", "isDefault"]
       },
       "UpdateCreditRateDto": {
         "type": "object",
@@ -31339,6 +31349,11 @@
             "description": "New credits per euro of cost. Must be above 0, with at most 2 decimal places. Omit to keep the current value.",
             "example": 1000,
             "maximum": 99999999999999
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "true makes this the default credit rate, which new organizations get, and removes the mark from the previous default; false removes the mark, leaving no default. Organizations that already exist keep their credit rate. Omit to keep the current mark.",
+            "example": true
           }
         }
       },
@@ -31358,13 +31373,18 @@
             "description": "Credits per euro of cost.",
             "example": 1000
           },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether new organizations get this credit rate.",
+            "example": false
+          },
           "orgCount": {
             "type": "number",
             "description": "Number of organizations that have the credit rate.",
             "example": 3
           }
         },
-        "required": ["id", "name", "creditsPerEuro", "orgCount"]
+        "required": ["id", "name", "creditsPerEuro", "isDefault", "orgCount"]
       },
       "OrgCreditRateResponseDto": {
         "type": "object",
