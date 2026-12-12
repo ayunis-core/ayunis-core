@@ -9,19 +9,14 @@ import {
   Logger,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import type { Subscription } from 'rxjs';
 import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { RateLimit } from 'src/common/decorators/rate-limit.decorator';
 import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
-import {
-  SubscriptionGuard,
-  RequestWithSubscriptionContext,
-} from 'src/iam/authorization/application/guards/subscription.guard';
+import { SubscriptionGuard } from 'src/iam/authorization/application/guards/subscription.guard';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
-import { IncrementTrialMessagesCommand } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.command';
 import { Public } from 'src/common/guards/public.guard';
 import { ExecuteOpenAIChatCompletionUseCase } from 'src/domain/openai-compat/application/use-cases/execute-openai-chat-completion/execute-openai-chat-completion.use-case';
 import { ExecuteOpenAIChatCompletionCommand } from 'src/domain/openai-compat/application/use-cases/execute-openai-chat-completion/execute-openai-chat-completion.command';
@@ -61,19 +56,16 @@ export class ChatCompletionsController {
   constructor(
     private readonly useCase: ExecuteOpenAIChatCompletionUseCase,
     private readonly contextService: ContextService,
-    private readonly incrementTrialMessagesUseCase: IncrementTrialMessagesUseCase,
   ) {}
 
   @Post('completions')
   async create(
     @Body() dto: ChatCompletionRequestDto,
-    @Req() request: RequestWithSubscriptionContext,
+    @Req() request: Request,
     @Res() response: Response,
   ): Promise<void> {
     const principal = this.resolvePrincipal();
     const command = new ExecuteOpenAIChatCompletionCommand(dto, principal);
-
-    this.maybeIncrementTrial(request, principal.orgId);
 
     if (dto.stream) {
       await this.streamCompletion(command, request, response);
@@ -99,32 +91,9 @@ export class ChatCompletionsController {
     return { apiKeyId, orgId };
   }
 
-  private maybeIncrementTrial(
-    request: RequestWithSubscriptionContext,
-    orgId: UUID,
-  ): void {
-    if (!request.subscriptionContext?.hasRemainingTrialMessages) {
-      return;
-    }
-    // Fire-and-forget — mirrors RunsController.send-message. The trial
-    // counter is a soft cap; failing to increment is logged but never blocks
-    // a request that has already passed the gate.
-    void this.incrementTrialMessagesUseCase
-      .execute(new IncrementTrialMessagesCommand(orgId))
-      .catch((error: unknown) => {
-        this.logger.warn(
-          {
-            orgId,
-            error: error instanceof Error ? error.message : 'Unknown error',
-          },
-          'Failed to increment trial messages',
-        );
-      });
-  }
-
   private async streamCompletion(
     command: ExecuteOpenAIChatCompletionCommand,
-    request: RequestWithSubscriptionContext,
+    request: Request,
     response: Response,
   ): Promise<void> {
     const stream$ = await this.useCase.executeStreaming(command);

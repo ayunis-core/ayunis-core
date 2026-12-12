@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
 
-export class IncrementTrialMessagesCommand {
+export class GetTrialStandingQuery {
   constructor(public readonly orgId: UUID) {}
 }

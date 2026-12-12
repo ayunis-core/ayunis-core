@@ -1,13 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
 import { TrialRepository } from 'src/iam/trials/application/ports/trial.repository';
 import { UpdateTrialCommand } from './update-trial.command';
 import {
   TrialNotFoundError,
-  TrialUpdateFailedError,
   UnexpectedTrialError,
 } from 'src/iam/trials/application/trial.errors';
-import { ApplicationError } from 'src/common/errors/base.error';
 import { ContextService } from 'src/common/context/services/context.service';
 import { isSuperAdmin } from 'src/common/context/required-context';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
@@ -21,87 +20,26 @@ export class UpdateTrialUseCase {
     private readonly contextService: ContextService,
   ) {}
 
+  @HandleUnexpectedErrors(UnexpectedTrialError)
   async execute(command: UpdateTrialCommand): Promise<Trial> {
-    try {
-      this.ensureSuperAdmin(command.orgId);
-      const existingTrial = await this.findTrial(command.orgId);
-      return await this.updateTrial(command, existingTrial);
-    } catch (error) {
-      if (error instanceof ApplicationError) {
-        // Already logged and properly typed error, just rethrow
-        throw error;
-      }
-
-      this.logger.error(
-        { err: error as Error, orgId: command.orgId },
-        'Trial update failed',
-      );
-
-      throw new UnexpectedTrialError(
-        command.orgId,
-        'Unexpected error during trial update',
-        { ...(error instanceof Error && { originalError: error.message }) },
-      );
-    }
-  }
-
-  private ensureSuperAdmin(orgId: UpdateTrialCommand['orgId']): void {
     if (!isSuperAdmin(this.contextService)) {
-      throw new UnauthorizedAccessError({ orgId });
+      throw new UnauthorizedAccessError({ orgId: command.orgId });
     }
-  }
-
-  private async findTrial(orgId: UpdateTrialCommand['orgId']): Promise<Trial> {
-    const trial = await this.trialRepository.findByOrgId(orgId);
-    if (!trial) {
-      this.logger.warn({ orgId }, 'Trial not found for organization');
-      throw new TrialNotFoundError(orgId);
-    }
-    return trial;
-  }
-
-  private async updateTrial(
-    command: UpdateTrialCommand,
-    existingTrial: Trial,
-  ): Promise<Trial> {
     this.logger.log(
       {
         orgId: command.orgId,
-        maxMessages: command.maxMessages,
-        messagesSent: command.messagesSent,
+        creditAllowance: command.creditAllowance,
+        resetUsage: command.resetUsage,
       },
       'Updating trial for organization',
     );
-    const updatedTrial = new Trial({
-      id: existingTrial.id,
-      createdAt: existingTrial.createdAt,
-      updatedAt: new Date(),
-      orgId: existingTrial.orgId,
-      messagesSent: command.messagesSent ?? existingTrial.messagesSent,
-      maxMessages: command.maxMessages ?? existingTrial.maxMessages,
+    const trial = await this.trialRepository.update(command.orgId, {
+      creditAllowance: command.creditAllowance,
+      countingSince: command.resetUsage ? new Date() : undefined,
     });
-    const savedTrial = await this.trialRepository.update(updatedTrial);
-    // Persistence implementations are guarded even when their port types are non-null.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    if (!savedTrial) {
-      this.logger.error(
-        { orgId: command.orgId },
-        'Failed to update trial in repository',
-      );
-      throw new TrialUpdateFailedError(
-        command.orgId,
-        'Repository operation failed',
-      );
+    if (!trial) {
+      throw new TrialNotFoundError(command.orgId);
     }
-    this.logger.log(
-      {
-        trialId: savedTrial.id,
-        orgId: savedTrial.orgId,
-        maxMessages: savedTrial.maxMessages,
-        messagesSent: savedTrial.messagesSent,
-      },
-      'Trial updated successfully',
-    );
-    return savedTrial;
+    return trial;
   }
 }

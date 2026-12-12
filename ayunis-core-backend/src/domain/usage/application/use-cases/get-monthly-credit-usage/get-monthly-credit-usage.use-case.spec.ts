@@ -7,13 +7,13 @@ import type { UUID } from 'crypto';
 
 describe('GetMonthlyCreditUsageUseCase', () => {
   let useCase: GetMonthlyCreditUsageUseCase;
-  let mockUsageRepository: { getMonthlyCreditUsage: jest.Mock };
+  let mockUsageRepository: { getCreditsConsumed: jest.Mock };
 
   const orgId = 'org-id' as UUID;
 
   beforeAll(async () => {
     mockUsageRepository = {
-      getMonthlyCreditUsage: jest.fn().mockResolvedValue(42.5),
+      getCreditsConsumed: jest.fn().mockResolvedValue(42.5),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -30,14 +30,14 @@ describe('GetMonthlyCreditUsageUseCase', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockUsageRepository.getMonthlyCreditUsage.mockResolvedValue(42.5);
+    mockUsageRepository.getCreditsConsumed.mockResolvedValue(42.5);
   });
 
   it('should return creditsUsed from repository', async () => {
     const result = await useCase.execute(new GetMonthlyCreditUsageQuery(orgId));
 
     expect(result).toEqual({ creditsUsed: 42.5 });
-    expect(mockUsageRepository.getMonthlyCreditUsage).toHaveBeenCalledWith(
+    expect(mockUsageRepository.getCreditsConsumed).toHaveBeenCalledWith(
       orgId,
       expect.any(Date),
     );
@@ -46,7 +46,7 @@ describe('GetMonthlyCreditUsageUseCase', () => {
   it('should pass the first day of current month as monthStart', async () => {
     await useCase.execute(new GetMonthlyCreditUsageQuery(orgId));
 
-    const monthStart = mockUsageRepository.getMonthlyCreditUsage.mock
+    const monthStart = mockUsageRepository.getCreditsConsumed.mock
       .calls[0][1] as Date;
     const now = new Date();
     expect(monthStart.getUTCFullYear()).toBe(now.getUTCFullYear());
@@ -64,7 +64,7 @@ describe('GetMonthlyCreditUsageUseCase', () => {
     const since = new Date(monthStart.getTime() + 24 * 60 * 60 * 1000);
     await useCase.execute(new GetMonthlyCreditUsageQuery(orgId, since));
 
-    const startDate = mockUsageRepository.getMonthlyCreditUsage.mock
+    const startDate = mockUsageRepository.getCreditsConsumed.mock
       .calls[0][1] as Date;
     expect(startDate).toEqual(since);
   });
@@ -73,7 +73,7 @@ describe('GetMonthlyCreditUsageUseCase', () => {
     const since = new Date('2025-12-15T00:00:00.000Z');
     await useCase.execute(new GetMonthlyCreditUsageQuery(orgId, since));
 
-    const startDate = mockUsageRepository.getMonthlyCreditUsage.mock
+    const startDate = mockUsageRepository.getCreditsConsumed.mock
       .calls[0][1] as Date;
     const now = new Date();
     expect(startDate.getUTCFullYear()).toBe(now.getUTCFullYear());
@@ -82,7 +82,7 @@ describe('GetMonthlyCreditUsageUseCase', () => {
   });
 
   it('should handle zero usage (new month)', async () => {
-    mockUsageRepository.getMonthlyCreditUsage.mockResolvedValue(0);
+    mockUsageRepository.getCreditsConsumed.mockResolvedValue(0);
 
     const result = await useCase.execute(new GetMonthlyCreditUsageQuery(orgId));
 

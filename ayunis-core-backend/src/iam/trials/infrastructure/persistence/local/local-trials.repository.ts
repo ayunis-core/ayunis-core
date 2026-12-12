@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { EntityManager, Repository } from 'typeorm';
-import { TrialRepository } from 'src/iam/trials/application/ports/trial.repository';
+import type { Repository } from 'typeorm';
+import {
+  TrialRepository,
+  type TrialChanges,
+} from 'src/iam/trials/application/ports/trial.repository';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
 import { TrialRecord } from './schema/trial.record';
 import type { UUID } from 'crypto';
@@ -15,118 +18,58 @@ export class LocalTrialsRepository extends TrialRepository {
     super();
   }
 
-  private getManager(): EntityManager {
-    return this.txHost.tx;
-  }
-
   private get trialRecord(): Repository<TrialRecord> {
-    return this.getManager().getRepository(TrialRecord);
+    return this.txHost.tx.getRepository(TrialRecord);
   }
 
   async create(trial: Trial): Promise<Trial> {
     const record = new TrialRecord();
-
     record.id = trial.id;
     record.createdAt = trial.createdAt;
     record.updatedAt = trial.updatedAt;
     record.orgId = trial.orgId;
-    record.messagesSent = trial.messagesSent;
-    record.maxMessages = trial.maxMessages;
-
-    const saved = await this.trialRecord.save(record);
-
-    return new Trial({
-      id: saved.id,
-      createdAt: saved.createdAt,
-      updatedAt: saved.updatedAt,
-      orgId: saved.orgId,
-      messagesSent: saved.messagesSent,
-      maxMessages: saved.maxMessages,
-    });
+    record.creditAllowance = trial.creditAllowance;
+    record.countingSince = trial.countingSince;
+    return toDomain(await this.trialRecord.save(record));
   }
 
   async findByOrgId(orgId: UUID): Promise<Trial | null> {
-    const record = await this.trialRecord.findOne({
-      where: { orgId },
-    });
-
-    if (!record) {
-      return null;
-    }
-
-    return new Trial({
-      id: record.id,
-      createdAt: record.createdAt,
-      updatedAt: record.updatedAt,
-      orgId: record.orgId,
-      messagesSent: record.messagesSent,
-      maxMessages: record.maxMessages,
-    });
+    const record = await this.trialRecord.findOne({ where: { orgId } });
+    return record ? toDomain(record) : null;
   }
 
-  async incrementMessagesSent(orgId: UUID): Promise<Trial | null> {
-    const result = await this.trialRecord.increment(
-      { orgId },
-      'messagesSent',
-      1,
-    );
-
-    if (result.affected === 0) {
-      return null;
-    }
-
-    const record = await this.trialRecord.findOne({
-      where: { orgId },
-    });
-
-    if (!record) {
-      return null;
-    }
-
-    return new Trial({
-      id: record.id,
-      createdAt: record.createdAt,
-      updatedAt: record.updatedAt,
-      orgId: record.orgId,
-      messagesSent: record.messagesSent,
-      maxMessages: record.maxMessages,
-    });
-  }
-
-  async endRemainingAllowance(orgId: UUID): Promise<boolean> {
+  async update(orgId: UUID, changes: TrialChanges): Promise<Trial | null> {
     const result = await this.trialRecord
       .createQueryBuilder()
       .update(TrialRecord)
-      .set({ maxMessages: () => '"messagesSent"' })
+      .set({
+        ...(changes.creditAllowance !== undefined && {
+          creditAllowance: changes.creditAllowance,
+        }),
+        ...(changes.countingSince && { countingSince: changes.countingSince }),
+      })
       .where('"orgId" = :orgId', { orgId })
-      .andWhere('"messagesSent" < "maxMessages"')
+      .returning('*')
       .execute();
-    return (result.affected ?? 0) > 0;
+    const row = (result.raw as TrialRow[]).at(0);
+    return row
+      ? toDomain({ ...row, creditAllowance: Number(row.creditAllowance) })
+      : null;
   }
+}
 
-  async update(trial: Trial): Promise<Trial> {
-    const record = await this.trialRecord.findOne({
-      where: { id: trial.id },
-    });
+// RETURNING yields raw values: the decimal arrives as a string.
+type TrialRow = Omit<TrialRecord, 'creditAllowance' | 'org'> & {
+  creditAllowance: string;
+};
 
-    if (!record) {
-      // This should not happen if use case validates first, but handle gracefully
-      throw new Error(`Trial with id ${trial.id} not found`);
-    }
-
-    record.updatedAt = new Date();
-    record.messagesSent = trial.messagesSent;
-    record.maxMessages = trial.maxMessages;
-
-    const saved = await this.trialRecord.save(record);
-
-    return new Trial({
-      id: saved.id,
-      createdAt: saved.createdAt,
-      updatedAt: saved.updatedAt,
-      orgId: saved.orgId,
-      messagesSent: saved.messagesSent,
-      maxMessages: saved.maxMessages,
-    });
-  }
+function toDomain(record: Omit<TrialRecord, 'org'>): Trial {
+  return new Trial({
+    id: record.id,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+    orgId: record.orgId,
+    creditAllowance: record.creditAllowance,
+    countingSince: record.countingSince,
+  });
 }

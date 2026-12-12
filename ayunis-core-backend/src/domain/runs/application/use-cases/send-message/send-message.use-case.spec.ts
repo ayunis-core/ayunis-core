@@ -1,6 +1,5 @@
 import type { UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
 import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
 import type { ExecuteRunAndSetTitleUseCase } from 'src/domain/runs/application/use-cases/execute-run-and-set-title/execute-run-and-set-title.use-case';
 import { ExecuteRunAndSetTitleCommand } from 'src/domain/runs/application/use-cases/execute-run-and-set-title/execute-run-and-set-title.command';
@@ -38,16 +37,11 @@ const executeRunAndSetTitleUseCase = {
   execute: jest.fn(),
 };
 
-const incrementTrialMessagesUseCase = {
-  execute: jest.fn(),
-};
-
 const contextService = {
   get: jest.fn(),
 };
 
 function commandWith(
-  consumeTrialMessage: boolean,
   signal?: AbortSignal,
   input = new RunUserInput('Wie beantrage ich einen Pass?', []),
 ): SendMessageCommand {
@@ -55,7 +49,6 @@ function commandWith(
     threadId: THREAD_ID,
     input,
     streaming: true,
-    consumeTrialMessage,
     signal,
   });
 }
@@ -89,19 +82,17 @@ describe('SendMessageUseCase', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     executeRunAndSetTitleUseCase.execute.mockImplementation(runEvents);
-    incrementTrialMessagesUseCase.execute.mockResolvedValue(undefined);
     contextService.get.mockImplementation((key: string) => userContext[key]);
     activeThreadRuns = new ActiveThreadRuns();
     useCase = new SendMessageUseCase(
       executeRunAndSetTitleUseCase as unknown as ExecuteRunAndSetTitleUseCase,
-      incrementTrialMessagesUseCase as unknown as IncrementTrialMessagesUseCase,
       contextService as unknown as ContextService,
       activeThreadRuns,
     );
   });
 
   it('streams the run events for the thread', async () => {
-    const events = await collect(useCase.execute(commandWith(false)));
+    const events = await collect(useCase.execute(commandWith()));
 
     expect(events).toEqual([sessionEvent]);
     expect(executeRunAndSetTitleUseCase.execute).toHaveBeenCalledWith(
@@ -117,7 +108,7 @@ describe('SendMessageUseCase', () => {
   it('keeps the run going when the requester stops listening', async () => {
     const run = blockedRun();
     const listener = new AbortController();
-    const events = useCase.execute(commandWith(false, listener.signal));
+    const events = useCase.execute(commandWith(listener.signal));
     await events.next();
 
     listener.abort();
@@ -132,7 +123,7 @@ describe('SendMessageUseCase', () => {
 
   it('lets another listener of the owner attach to the run', async () => {
     const run = blockedRun();
-    const events = useCase.execute(commandWith(false));
+    const events = useCase.execute(commandWith());
     await events.next();
 
     const attached = activeThreadRuns.find(THREAD_ID, USER_ID)?.subscribe();
@@ -146,7 +137,7 @@ describe('SendMessageUseCase', () => {
 
   it('stops the run when the owner cancels it', async () => {
     const run = blockedRun();
-    const events = useCase.execute(commandWith(false));
+    const events = useCase.execute(commandWith());
     await events.next();
 
     activeThreadRuns.cancel(THREAD_ID, USER_ID);
@@ -156,7 +147,7 @@ describe('SendMessageUseCase', () => {
   });
 
   it('removes the run once it has finished', async () => {
-    await collect(useCase.execute(commandWith(false)));
+    await collect(useCase.execute(commandWith()));
 
     expect(activeThreadRuns.listForUser(USER_ID)).toEqual([]);
   });
@@ -167,7 +158,6 @@ describe('SendMessageUseCase', () => {
     const listener = new AbortController();
     const events = useCase.execute(
       commandWith(
-        false,
         listener.signal,
         new RunUserInput(
           'Was steht auf dem Foto?',
@@ -188,34 +178,10 @@ describe('SendMessageUseCase', () => {
     expect(releaseUploads).toHaveBeenCalled();
   });
 
-  it('consumes a trial message when the command asks for it', async () => {
-    await collect(useCase.execute(commandWith(true)));
-
-    expect(incrementTrialMessagesUseCase.execute).toHaveBeenCalledWith(
-      expect.objectContaining({ orgId: ORG_ID }),
-    );
-  });
-
-  it('does not touch trial accounting for subscribed orgs', async () => {
-    await collect(useCase.execute(commandWith(false)));
-
-    expect(incrementTrialMessagesUseCase.execute).not.toHaveBeenCalled();
-  });
-
-  it('rejects a request without a user before consuming a trial message', async () => {
-    contextService.get.mockReturnValue(undefined);
-
-    await expect(collect(useCase.execute(commandWith(true)))).rejects.toThrow(
-      UnauthorizedAccessError,
-    );
-    expect(incrementTrialMessagesUseCase.execute).not.toHaveBeenCalled();
-  });
-
   it('releases uploaded images when it cannot start the run', async () => {
     contextService.get.mockReturnValue(undefined);
     const releaseUploads = jest.fn();
     const command = commandWith(
-      false,
       undefined,
       new RunUserInput(
         'Was steht auf dem Foto?',
@@ -229,15 +195,5 @@ describe('SendMessageUseCase', () => {
       UnauthorizedAccessError,
     );
     expect(releaseUploads).toHaveBeenCalled();
-  });
-
-  it('still streams the run when trial accounting fails', async () => {
-    incrementTrialMessagesUseCase.execute.mockRejectedValue(
-      new Error('connection terminated unexpectedly'),
-    );
-
-    const events = await collect(useCase.execute(commandWith(true)));
-
-    expect(events).toEqual([sessionEvent]);
   });
 });

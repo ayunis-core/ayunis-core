@@ -13,8 +13,8 @@ import type { OrgsFilters } from 'src/iam/orgs/application/ports/orgs.repository
 import { SortOrder } from 'src/common/sorting/sort';
 import { OrgsSortField } from 'src/iam/orgs/domain/orgs-sort-field.enum';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end';
 import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { wasEverActive } from 'src/iam/subscriptions/application/util/was-ever-active';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
@@ -92,8 +92,8 @@ const trialSchema = new EntitySchema<TrialRecord>({
     createdAt: { type: 'timestamp', createDate: true },
     updatedAt: { type: 'timestamp', updateDate: true },
     orgId: { type: String },
-    messagesSent: { type: 'integer', default: 0 },
-    maxMessages: { type: 'integer' },
+    creditAllowance: { type: 'decimal', precision: 16, scale: 2 },
+    countingSince: { type: 'timestamp' },
   },
 });
 
@@ -272,14 +272,6 @@ const cases: OrgCase[] = [
   },
 ];
 
-const wasEverActive = (subscription: Subscription) => {
-  const accessEnd = getEffectiveAccessEnd(subscription);
-  return (
-    subscription.startsAt <= new Date() &&
-    (accessEnd === null || accessEnd > subscription.startsAt)
-  );
-};
-
 const expectedStatus = ({
   archived,
   trial,
@@ -335,7 +327,13 @@ describe('LocalOrgsRepository super-admin lifecycle status', () => {
     for (const { name, archived = false, trial, subscriptions = [] } of cases) {
       const orgId = randomUUID();
       orgs.push({ id: orgId, name, archived });
-      if (trial) trials.push({ id: randomUUID(), orgId, maxMessages: 100 });
+      if (trial)
+        trials.push({
+          id: randomUUID(),
+          orgId,
+          creditAllowance: 100,
+          countingSince: new Date(),
+        });
       for (const subscription of subscriptions) {
         subscriptionRows.push({
           id: randomUUID(),

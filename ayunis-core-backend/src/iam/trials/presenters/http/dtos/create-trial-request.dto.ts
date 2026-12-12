@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsUUID, IsNumber, IsNotEmpty, Min } from 'class-validator';
+import { IsUUID, IsInt, IsNotEmpty, Min } from 'class-validator';
 import { UUID } from 'crypto';
 
 export class CreateTrialRequestDto {
@@ -14,13 +14,12 @@ export class CreateTrialRequestDto {
   orgId: UUID;
 
   @ApiProperty({
-    description: 'Maximum number of messages allowed in the trial',
-    example: 1000,
+    description: 'One-time credit allowance of the trial',
+    example: 15000000,
     minimum: 1,
     required: true,
   })
-  @IsNumber()
-  @IsNotEmpty()
+  @IsInt()
   @Min(1)
-  maxMessages: number;
+  creditAllowance: number;
 }

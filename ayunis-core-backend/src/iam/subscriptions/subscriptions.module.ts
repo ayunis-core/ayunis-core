@@ -1,6 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HasActiveSubscriptionUseCase } from './application/use-cases/has-active-subscription/has-active-subscription.use-case';
+import { GetFirstAccessStartUseCase } from './application/use-cases/get-first-access-start/get-first-access-start.use-case';
 import { GetActiveSubscriptionUseCase } from './application/use-cases/get-active-subscription/get-active-subscription.use-case';
 import { GetLatestSubscriptionUseCase } from './application/use-cases/get-latest-subscription/get-latest-subscription.use-case';
 import { ListOrgSubscriptionsUseCase } from './application/use-cases/list-org-subscriptions/list-org-subscriptions.use-case';
@@ -75,6 +76,7 @@ import { ApplySubscriptionSyncUseCase } from 'src/iam/subscriptions/application/
     SubscriptionBillingInfoMapper,
     SubscriptionFactory,
     HasActiveSubscriptionUseCase,
+    GetFirstAccessStartUseCase,
     GetActiveSubscriptionUseCase,
     GetLatestSubscriptionUseCase,
     ListOrgSubscriptionsUseCase,
@@ -100,6 +102,7 @@ import { ApplySubscriptionSyncUseCase } from 'src/iam/subscriptions/application/
   ],
   exports: [
     HasActiveSubscriptionUseCase,
+    GetFirstAccessStartUseCase,
     GetActiveSubscriptionUseCase,
     CreateSubscriptionUseCase,
     UpdateSeatsUseCase,

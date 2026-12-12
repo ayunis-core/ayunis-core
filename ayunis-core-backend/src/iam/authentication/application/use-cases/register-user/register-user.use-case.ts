@@ -117,11 +117,11 @@ export class RegisterUserUseCase {
       new CreateOrgCommand(orgName),
     );
     this.logger.debug({ orgId: org.id }, 'Creating trial for organization');
-    const maxMessages = this.configService.get<number>(
-      'subscriptions.trialMaxMessages',
+    const creditAllowance = this.configService.get<number>(
+      'subscriptions.trialCredits',
     )!;
     await this.createTrialUseCase.execute(
-      new CreateTrialCommand(org.id, maxMessages),
+      new CreateTrialCommand(org.id, creditAllowance),
     );
     return org.id;
   }

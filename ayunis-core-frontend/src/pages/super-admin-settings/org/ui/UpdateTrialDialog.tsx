@@ -18,6 +18,7 @@ import {
   FormMessage,
 } from '@ayunis/ui/components/form';
 import { Input } from '@ayunis/ui/components/input';
+import { Checkbox } from '@ayunis/ui/components/checkbox';
 import { Button } from '@ayunis/ui/components/button';
 import { useTranslation } from 'react-i18next';
 import type { SuperAdminTrialResponseDto } from '@ayunis/api-client';
@@ -63,23 +64,23 @@ export default function UpdateTrialDialog({
           >
             <FormField
               control={form.control}
-              name="maxMessages"
+              name="creditAllowance"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t('trialUpdateDialog.maxMessagesLabel')}
+                    {t('trialUpdateDialog.creditAllowanceLabel')}
                   </FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       placeholder={t(
-                        'trialUpdateDialog.maxMessagesPlaceholder',
+                        'trialUpdateDialog.creditAllowancePlaceholder',
                       )}
                       {...field}
                     />
                   </FormControl>
                   <FormDescription>
-                    {t('trialUpdateDialog.maxMessagesDescription')}
+                    {t('trialUpdateDialog.creditAllowanceDescription')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -87,23 +88,25 @@ export default function UpdateTrialDialog({
             />
             <FormField
               control={form.control}
-              name="messagesSent"
+              name="resetUsage"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    {t('trialUpdateDialog.messagesSentLabel')}
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder={t(
-                        'trialUpdateDialog.messagesSentPlaceholder',
-                      )}
-                      {...field}
-                    />
-                  </FormControl>
+                  <div className="flex items-center gap-2">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={(checked) =>
+                          field.onChange(checked === true)
+                        }
+                        data-testid="trial-reset-usage"
+                      />
+                    </FormControl>
+                    <FormLabel className="font-normal">
+                      {t('trialUpdateDialog.resetUsageLabel')}
+                    </FormLabel>
+                  </div>
                   <FormDescription>
-                    {t('trialUpdateDialog.messagesSentDescription')}
+                    {t('trialUpdateDialog.resetUsageDescription')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

@@ -56,8 +56,7 @@ import { PiiMaskResponseDto } from 'src/domain/thread-pii-masks/presenters/http/
 import { SendMessageUseCase } from 'src/domain/runs/application/use-cases/send-message/send-message.use-case';
 import { SendMessageCommand } from 'src/domain/runs/application/use-cases/send-message/send-message.command';
 import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
-import { RequestWithSubscriptionContext } from 'src/iam/authorization/application/guards/subscription.guard';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 
 import { MAX_IMAGES } from './image-upload.constants';
 import {
@@ -124,7 +123,7 @@ export class RunsController {
     @Body() sendMessageDto: SendMessageDto,
     @UploadedFiles() files: Express.Multer.File[] | undefined,
     @CurrentUser(UserProperty.ID) userId: UUID,
-    @Req() request: RequestWithSubscriptionContext,
+    @Req() request: Request,
     @Res() response: Response,
   ): Promise<void> {
     const uploadedFiles = files ?? [];
@@ -147,12 +146,7 @@ export class RunsController {
         sendMessageDto.threadId,
         (signal) =>
           this.sendMessageUseCase.execute(
-            this.createCommand(sendMessageDto, input, {
-              consumeTrialMessage: Boolean(
-                request.subscriptionContext?.hasRemainingTrialMessages,
-              ),
-              signal,
-            }),
+            this.createCommand(sendMessageDto, input, signal),
           ),
       );
     } catch (error) {
@@ -183,14 +177,13 @@ export class RunsController {
   private createCommand(
     dto: SendMessageDto,
     input: RunInput,
-    run: { consumeTrialMessage: boolean; signal: AbortSignal },
+    signal: AbortSignal,
   ): SendMessageCommand {
     return new SendMessageCommand({
       threadId: dto.threadId,
       input,
       streaming: dto.streaming ?? true,
-      consumeTrialMessage: run.consumeTrialMessage,
-      signal: run.signal,
+      signal,
     });
   }
 }

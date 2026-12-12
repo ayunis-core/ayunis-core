@@ -6,7 +6,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { CoreConnectAuthModule } from 'src/integrations/core-connect/auth/core-connect-auth.module';
 import { WebhooksModule } from 'src/integrations/webhooks/webhooks.module';
 import { SubscriptionsModule } from 'src/iam/subscriptions/subscriptions.module';
-import { TrialsModule } from 'src/iam/trials/trials.module';
 import { AddonsModule } from 'src/iam/addons/addons.module';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { SubscriptionSyncLinkRepository } from './application/ports/subscription-sync-link.repository';
@@ -33,7 +32,6 @@ import { SubscriptionSyncController } from './presenters/http/subscription-sync.
     CoreConnectAuthModule,
     WebhooksModule,
     SubscriptionsModule,
-    TrialsModule,
     AddonsModule,
     OrgsModule,
     TypeOrmModule.forFeature([

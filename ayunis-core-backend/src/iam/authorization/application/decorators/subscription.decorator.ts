@@ -13,8 +13,8 @@ export interface RequireSubscriptionOptions {
 }
 
 /**
- * Decorator to mark routes that require an active subscription (or trial with
- * remaining messages).
+ * Decorator to mark routes that require an active subscription (or a trial
+ * with credits remaining).
  *
  * @example
  * ```typescript

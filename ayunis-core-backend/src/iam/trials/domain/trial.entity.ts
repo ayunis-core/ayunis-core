@@ -6,24 +6,28 @@ export interface TrialParams {
   createdAt?: Date;
   updatedAt?: Date;
   orgId: UUID;
-  messagesSent?: number;
-  maxMessages: number;
+  creditAllowance: number;
+  countingSince?: Date;
 }
 
+/**
+ * A one-time credit allowance. Usage counts against it from `countingSince`;
+ * how much is used is derived from the usage ledger, never stored.
+ */
 export class Trial {
   id: UUID;
   createdAt: Date;
   updatedAt: Date;
   orgId: UUID;
-  messagesSent: number;
-  maxMessages: number;
+  creditAllowance: number;
+  countingSince: Date;
 
   constructor(params: TrialParams) {
     this.id = params.id ?? randomUUID();
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
     this.orgId = params.orgId;
-    this.messagesSent = params.messagesSent ?? 0;
-    this.maxMessages = params.maxMessages;
+    this.creditAllowance = params.creditAllowance;
+    this.countingSince = params.countingSince ?? this.createdAt;
   }
 }

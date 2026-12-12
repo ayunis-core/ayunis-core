@@ -27,9 +27,7 @@ import { OpenAIFileContentService } from './application/services/openai-file-con
     QuotasModule,
     // Provides SubscriptionGuard for `@UseGuards(AuthGuard('api-key'),
     // SubscriptionGuard)` so subscription gating runs AFTER api-key auth
-    // populates `request.user`. Also exposes TrialsModule transitively, which
-    // is how IncrementTrialMessagesUseCase reaches the controller for the
-    // trial-message accounting path.
+    // populates `request.user`.
     AuthorizationModule,
     FileRetrieverModule,
     // ApiKeyStrategy is registered globally by IamModule; AuthGuard('api-key')

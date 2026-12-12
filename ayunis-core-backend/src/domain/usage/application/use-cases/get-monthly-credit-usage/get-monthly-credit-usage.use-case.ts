@@ -25,7 +25,7 @@ export class GetMonthlyCreditUsageUseCase {
     );
 
     try {
-      const creditsUsed = await this.usageRepository.getMonthlyCreditUsage(
+      const creditsUsed = await this.usageRepository.getCreditsConsumed(
         query.orgId,
         effectiveStart,
       );

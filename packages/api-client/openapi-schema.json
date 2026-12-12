@@ -11464,7 +11464,7 @@
         "tags": ["Super Admin Trials"]
       },
       "put": {
-        "description": "Update a trial for an organization. Can update maxMessages and/or messagesSent. Only accessible to users with the super admin system role.",
+        "description": "Update a trial for an organization: change its credit allowance and/or reset its usage. Only accessible to users with the super admin system role.",
         "operationId": "SuperAdminTrialsController_updateTrial",
         "parameters": [
           {
@@ -26475,17 +26475,28 @@
             "format": "uuid",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
-          "messagesSent": {
+          "creditAllowance": {
             "type": "number",
-            "description": "Number of messages sent in this trial",
-            "example": 150,
+            "description": "One-time credit allowance of the trial",
+            "example": 15000000,
             "minimum": 0
           },
-          "maxMessages": {
+          "creditsUsed": {
             "type": "number",
-            "description": "Maximum number of messages allowed in this trial",
-            "example": 1000,
-            "minimum": 1
+            "description": "Credits the organization used since counting started, up to when a subscription ended the trial",
+            "example": 1250000.5,
+            "minimum": 0
+          },
+          "creditsRemaining": {
+            "type": "number",
+            "description": "Credits left in the trial; 0 once a subscription ended the trial",
+            "example": 13749999.5,
+            "minimum": 0
+          },
+          "endedBySubscription": {
+            "type": "boolean",
+            "description": "Whether the trial ended because a subscription of the organization started. Such a trial never resumes.",
+            "example": false
           },
           "createdAt": {
             "format": "date-time",
@@ -26503,8 +26514,10 @@
         "required": [
           "id",
           "orgId",
-          "messagesSent",
-          "maxMessages",
+          "creditAllowance",
+          "creditsUsed",
+          "creditsRemaining",
+          "endedBySubscription",
           "createdAt",
           "updatedAt"
         ]
@@ -26531,29 +26544,28 @@
             "format": "uuid",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
-          "maxMessages": {
+          "creditAllowance": {
             "type": "number",
-            "description": "Maximum number of messages allowed in the trial",
-            "example": 1000,
+            "description": "One-time credit allowance of the trial",
+            "example": 15000000,
             "minimum": 1
           }
         },
-        "required": ["orgId", "maxMessages"]
+        "required": ["orgId", "creditAllowance"]
       },
       "UpdateTrialRequestDto": {
         "type": "object",
         "properties": {
-          "maxMessages": {
+          "creditAllowance": {
             "type": "number",
-            "description": "Maximum number of messages allowed in the trial",
-            "example": 2000,
-            "minimum": 1
-          },
-          "messagesSent": {
-            "type": "number",
-            "description": "Number of messages already sent (can be used to reset or adjust)",
-            "example": 0,
+            "description": "New one-time credit allowance of the trial",
+            "example": 20000000,
             "minimum": 0
+          },
+          "resetUsage": {
+            "type": "boolean",
+            "description": "Restart counting credits used at zero from now. Recorded usage is not changed.",
+            "example": false
           }
         }
       },

@@ -345,16 +345,18 @@ export class LocalUsageRepository extends UsageRepository {
     );
   }
 
-  async getMonthlyCreditUsage(
+  async getCreditsConsumed(
     organizationId: UUID,
-    monthStart: Date,
+    from: Date,
+    until?: Date,
   ): Promise<number> {
-    const result = await this.usageRepository
+    const query = this.usageRepository
       .createQueryBuilder('usage')
       .select('COALESCE(SUM(usage.creditsConsumed), 0)', 'total')
       .where('usage.organizationId = :organizationId', { organizationId })
-      .andWhere('usage.createdAt >= :monthStart', { monthStart })
-      .getRawOne<{ total: string }>();
+      .andWhere('usage.createdAt >= :from', { from });
+    if (until) query.andWhere('usage.createdAt < :until', { until });
+    const result = await query.getRawOne<{ total: string }>();
 
     return parseFloat(result?.total ?? '0') || 0;
   }

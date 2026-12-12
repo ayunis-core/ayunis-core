@@ -20,7 +20,7 @@ import {
 import { Input } from '@ayunis/ui/components/input';
 import { Button } from '@ayunis/ui/components/button';
 import { useTranslation } from 'react-i18next';
-import useSuperAdminTrialCreate from '../api/useSuperAdminTrialCreate';
+import useSuperAdminTrialCreate from '@/pages/super-admin-settings/org/api/useSuperAdminTrialCreate';
 
 interface CreateTrialDialogProps {
   trigger: React.ReactNode;
@@ -55,19 +55,19 @@ export default function CreateTrialDialog({
           >
             <FormField
               control={form.control}
-              name="maxMessages"
+              name="creditAllowance"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('trialDialog.maxMessagesLabel')}</FormLabel>
+                  <FormLabel>{t('trialDialog.creditAllowanceLabel')}</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
-                      placeholder={t('trialDialog.maxMessagesPlaceholder')}
+                      placeholder={t('trialDialog.creditAllowancePlaceholder')}
                       {...field}
                     />
                   </FormControl>
                   <FormDescription>
-                    {t('trialDialog.maxMessagesDescription')}
+                    {t('trialDialog.creditAllowanceDescription')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

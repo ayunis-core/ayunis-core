@@ -311,8 +311,8 @@ Backend transaction enrollment and review checklist: [TRANSACTIONS.md](ayunis-co
 Billing providers are isolated behind Ayunis Connect. Connect reads and translates
 canonical provider state and reconciles missed notifications. Core's
 `integrations/core-connect/subscription-sync` accepts validated, provider-neutral access
-snapshots through its service-authenticated SDK API. It owns local subscription,
-trial and Academy rules, transactional ownership and revision fencing, plus durable
+snapshots through its service-authenticated SDK API. It owns local subscription
+and Academy rules, transactional ownership and revision fencing, plus durable
 outbound Core events. Generic expiring leases coordinate Connect reconciliation
 workers without introducing a second database. Authentication is a separate sibling module at `integrations/core-connect/auth`.
 The sync records use provider-neutral `subscription_sync_*` table names.

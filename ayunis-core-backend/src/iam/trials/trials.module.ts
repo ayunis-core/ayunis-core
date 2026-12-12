@@ -1,18 +1,22 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { UsageModule } from 'src/domain/usage/usage.module';
+import { SubscriptionsModule } from 'src/iam/subscriptions/subscriptions.module';
 import { CreateTrialUseCase } from './application/use-cases/create-trial/create-trial.use-case';
-import { GetTrialUseCase } from './application/use-cases/get-trial/get-trial.use-case';
-import { IncrementTrialMessagesUseCase } from './application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
+import { GetTrialStandingUseCase } from './application/use-cases/get-trial-standing/get-trial-standing.use-case';
 import { UpdateTrialUseCase } from './application/use-cases/update-trial/update-trial.use-case';
 import { TrialRepository } from './application/ports/trial.repository';
 import { LocalTrialsRepository } from './infrastructure/persistence/local/local-trials.repository';
 import { TrialRecord } from './infrastructure/persistence/local/schema/trial.record';
 import { SuperAdminTrialsController } from './presenters/http/super-admin-trials.controller';
 import { SuperAdminTrialResponseDtoMapper } from './presenters/http/mappers/super-admin-trial-response-dto.mapper';
-import { EndTrialUseCase } from 'src/iam/trials/application/use-cases/end-trial/end-trial.use-case';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([TrialRecord])],
+  imports: [
+    TypeOrmModule.forFeature([TrialRecord]),
+    SubscriptionsModule,
+    UsageModule,
+  ],
   controllers: [SuperAdminTrialsController],
   providers: [
     {
@@ -20,19 +24,10 @@ import { EndTrialUseCase } from 'src/iam/trials/application/use-cases/end-trial/
       useClass: LocalTrialsRepository,
     },
     CreateTrialUseCase,
-    GetTrialUseCase,
-    IncrementTrialMessagesUseCase,
+    GetTrialStandingUseCase,
     UpdateTrialUseCase,
-    EndTrialUseCase,
     SuperAdminTrialResponseDtoMapper,
   ],
-  exports: [
-    TrialRepository,
-    CreateTrialUseCase,
-    GetTrialUseCase,
-    IncrementTrialMessagesUseCase,
-    UpdateTrialUseCase,
-    EndTrialUseCase,
-  ],
+  exports: [CreateTrialUseCase, GetTrialStandingUseCase, UpdateTrialUseCase],
 })
 export class TrialsModule {}

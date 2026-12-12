@@ -131,7 +131,7 @@ describe('RegisterUserUseCase transaction', () => {
       createTrialUseCase as unknown as CreateTrialUseCase,
       {
         get: jest.fn((key: string): unknown => {
-          if (key === 'subscriptions.trialMaxMessages') return 100;
+          if (key === 'subscriptions.trialCredits') return 15_000_000;
           if (key === 'emails.hasConfig') return emailsConfigured;
           return false;
         }),
@@ -187,8 +187,7 @@ describe('RegisterUserUseCase transaction', () => {
       async (command) =>
         new Trial({
           orgId: command.orgId,
-          maxMessages: command.maxMessages,
-          messagesSent: 0,
+          creditAllowance: command.creditAllowance,
         }),
     );
     createAdminUserUseCase.execute.mockImplementation(

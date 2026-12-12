@@ -171,6 +171,16 @@ describe('usage ledger migrations', () => {
       await runner.query(`DELETE FROM "usage"`);
     });
 
+    const creditReader = () =>
+      new LocalUsageRepository(
+        dataSource.getRepository(UsageRecord),
+        {} as Repository<UserRecord>,
+        {} as Repository<ApiKeyRecord>,
+        new UsageMapper(),
+        new UsageQueryMapper(),
+        {} as TransactionHost<TransactionalAdapterTypeOrm>,
+      );
+
     it.each([
       ['a token entry', { ...user, ...ledgerTokens }],
       [
@@ -307,18 +317,9 @@ describe('usage ledger migrations', () => {
         ...pages,
         creditsConsumed: 40,
       });
-      const repository = new LocalUsageRepository(
-        dataSource.getRepository(UsageRecord),
-        {} as Repository<UserRecord>,
-        {} as Repository<ApiKeyRecord>,
-        new UsageMapper(),
-        new UsageQueryMapper(),
-        {} as TransactionHost<TransactionalAdapterTypeOrm>,
-      );
+      const repository = creditReader();
 
-      expect(await repository.getMonthlyCreditUsage(orgId, monthStart)).toBe(
-        70,
-      );
+      expect(await repository.getCreditsConsumed(orgId, monthStart)).toBe(70);
       expect(
         await repository.getTotalMonthlyCreditUsageForUser(
           orgId,
@@ -340,6 +341,29 @@ describe('usage ledger migrations', () => {
           monthStart,
         ),
       ).toBe(20);
+    });
+
+    it('sums a credit window across months from its start up to, but excluding, its end', async () => {
+      const from = new Date('2026-01-20T08:00:00.000Z');
+      const until = new Date('2026-03-05T08:00:00.000Z');
+      const at = (createdAt: Date, creditsConsumed: number) =>
+        insert({
+          ...user,
+          category: 'document_processing',
+          consumption_kind: 'pages',
+          pages: 1,
+          createdAt,
+          creditsConsumed,
+        });
+      await at(new Date('2026-01-20T07:59:59.000Z'), 1);
+      await at(from, 10);
+      await at(new Date('2026-02-15T12:00:00.000Z'), 100);
+      await at(until, 1000);
+
+      expect(await creditReader().getCreditsConsumed(orgId, from, until)).toBe(
+        110,
+      );
+      expect(await creditReader().getCreditsConsumed(orgId, from)).toBe(1110);
     });
   });
 

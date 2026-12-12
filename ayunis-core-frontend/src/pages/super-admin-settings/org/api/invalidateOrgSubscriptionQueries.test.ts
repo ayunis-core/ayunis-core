@@ -5,6 +5,7 @@ import {
   getSuperAdminOrgsControllerGetOrgByIdQueryKey,
   getSuperAdminSubscriptionsControllerGetSubscriptionHistoryQueryKey,
   getSuperAdminSubscriptionsControllerGetSubscriptionQueryKey,
+  getSuperAdminTrialsControllerGetTrialByOrgIdQueryKey,
 } from '@ayunis/api-client';
 import { invalidateOrgSubscriptionQueries } from './invalidateOrgSubscriptionQueries';
 
@@ -61,5 +62,20 @@ describe(invalidateOrgSubscriptionQueries.name, () => {
         getSuperAdminOrgsControllerGetOrgByIdQueryKey(ORG_ID),
       )?.isInvalidated,
     ).toBe(true);
+  });
+
+  it('marks the trial stale, since a started subscription ends the trial', () => {
+    const queryClient = new QueryClient();
+    const trialKey =
+      getSuperAdminTrialsControllerGetTrialByOrgIdQueryKey(ORG_ID);
+    queryClient.setQueryData(trialKey, { trial: { id: 'trial' } });
+
+    invalidateOrgSubscriptionQueries(
+      queryClient,
+      { invalidate: vi.fn() } as never,
+      ORG_ID,
+    );
+
+    expect(queryClient.getQueryState(trialKey)?.isInvalidated).toBe(true);
   });
 });

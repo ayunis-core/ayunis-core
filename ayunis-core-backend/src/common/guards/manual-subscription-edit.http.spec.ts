@@ -126,7 +126,7 @@ describe.each([
           await fetch(`${baseUrl}/super-admin/trials`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ orgId: ORG, maxMessages: 100 }),
+            body: JSON.stringify({ orgId: ORG, creditAllowance: 100 }),
           })
         ).status,
       ).toBe(201);

@@ -101,9 +101,11 @@ export abstract class UsageRepository {
     endDate?: Date,
   ): Promise<number>;
 
-  abstract getMonthlyCreditUsage(
+  /** Credits the organization consumed from `from`, before `until` when set. */
+  abstract getCreditsConsumed(
     organizationId: UUID,
-    monthStart: Date,
+    from: Date,
+    until?: Date,
   ): Promise<number>;
 
   abstract getCreditTotalsByOrganization(

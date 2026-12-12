@@ -1,27 +1,30 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, Min } from 'class-validator';
+import { IsBoolean, IsInt, Min, ValidateIf } from 'class-validator';
+
+// Omitted fields stay unchanged; an explicit null is rejected rather than
+// skipped like @IsOptional() would.
+const isPresent = (_dto: UpdateTrialRequestDto, value: unknown) =>
+  value !== undefined;
 
 export class UpdateTrialRequestDto {
   @ApiProperty({
-    description: 'Maximum number of messages allowed in the trial',
-    example: 2000,
-    minimum: 1,
-    required: false,
-  })
-  @IsNumber()
-  @IsOptional()
-  @Min(1)
-  maxMessages?: number;
-
-  @ApiProperty({
-    description:
-      'Number of messages already sent (can be used to reset or adjust)',
-    example: 0,
+    description: 'New one-time credit allowance of the trial',
+    example: 20000000,
     minimum: 0,
     required: false,
   })
-  @IsNumber()
-  @IsOptional()
+  @ValidateIf(isPresent)
+  @IsInt()
   @Min(0)
-  messagesSent?: number;
+  creditAllowance?: number;
+
+  @ApiProperty({
+    description:
+      'Restart counting credits used at zero from now. Recorded usage is not changed.',
+    example: false,
+    required: false,
+  })
+  @ValidateIf(isPresent)
+  @IsBoolean()
+  resetUsage?: boolean;
 }
