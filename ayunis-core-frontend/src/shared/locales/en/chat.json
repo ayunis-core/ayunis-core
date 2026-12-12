@@ -529,6 +529,7 @@
       "tabs": {
         "routine_error": "Needs attention",
         "routine": "Routines",
+        "organization": "Organization",
         "product_updates": "Product updates"
       },
       "viewAll": "View all in inbox",

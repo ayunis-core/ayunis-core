@@ -40,6 +40,7 @@ export function createMockNotificationsRepository(): jest.Mocked<NotificationsRe
       .mockImplementation((notification: Notification) =>
         Promise.resolve(notification),
       ),
+    createMany: jest.fn().mockResolvedValue(undefined),
     createWithinRoutineThreadLimit: jest
       .fn()
       .mockImplementation((notification: Notification) =>
@@ -60,5 +61,6 @@ export function createMockNotificationsRepository(): jest.Mocked<NotificationsRe
     markAllRead: jest.fn().mockResolvedValue(0),
     countByOrgCreatedBefore: jest.fn().mockResolvedValue(0),
     deleteByOrgCreatedBefore: jest.fn().mockResolvedValue(0),
+    deleteByUserIdAndWorkspaceId: jest.fn().mockResolvedValue(0),
   };
 }
