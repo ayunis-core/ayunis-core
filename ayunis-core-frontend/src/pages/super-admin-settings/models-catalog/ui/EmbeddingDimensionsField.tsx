@@ -14,11 +14,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ayunis/ui/components/select';
-import type { EmbeddingModelFormData } from '../model/types';
+import type { EmbeddingModelFormData } from '@/pages/super-admin-settings/models-catalog/model/types';
 
 const DIMENSIONS = [
   { value: 1024, label: '1024' },
   { value: 1536, label: '1536' },
+  { value: 2048, label: '2048' },
   { value: 2560, label: '2560' },
 ] as const;
 

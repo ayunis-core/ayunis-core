@@ -833,6 +833,7 @@ export type EmbeddingModelResponseDtoDimensions = typeof EmbeddingModelResponseD
 export const EmbeddingModelResponseDtoDimensions = {
   NUMBER_1024: 1024,
   NUMBER_1536: 1536,
+  NUMBER_2048: 2048,
   NUMBER_2560: 2560,
 } as const;
 
@@ -1163,6 +1164,7 @@ export type CreateEmbeddingModelRequestDtoDimensions = typeof CreateEmbeddingMod
 export const CreateEmbeddingModelRequestDtoDimensions = {
   NUMBER_1024: 1024,
   NUMBER_1536: 1536,
+  NUMBER_2048: 2048,
   NUMBER_2560: 2560,
 } as const;
 
@@ -1221,6 +1223,7 @@ export type UpdateEmbeddingModelRequestDtoDimensions = typeof UpdateEmbeddingMod
 export const UpdateEmbeddingModelRequestDtoDimensions = {
   NUMBER_1024: 1024,
   NUMBER_1536: 1536,
+  NUMBER_2048: 2048,
   NUMBER_2560: 2560,
 } as const;
 

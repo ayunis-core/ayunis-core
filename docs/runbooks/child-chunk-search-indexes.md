@@ -5,7 +5,9 @@ v2.83.1 adds two migrations for document search (AYC-2053):
 - `AddRelatedDocumentIdToChildChunks1795470331058` adds `child_chunks."relatedDocumentId"`, fills it from `parent_chunks`, and indexes it with B-tree `IDX_010d0425e18fa71b492aa9b05c` (AYC-2055).
 - `AddHnswIndexesToChildChunks1795480080226` adds one partial HNSW index per embedding column, `IDX_child_chunks_embedding_{1024,1536,2560}_hnsw`, on the vectors cast to `halfvec` (AYC-2056).
 
-Both migrations are idempotent, and on a small database they finish at startup in seconds. On a large one they would hold up startup and block writes to `child_chunks` for a long time: all migrations run in one transaction, so they cannot use `CREATE INDEX CONCURRENTLY`. Measured times:
+A later release adds a fourth index, `IDX_child_chunks_embedding_2048_hnsw`, with its new column `embedding_2048` (migration `Add2048EmbeddingDimension1796935477610`, AYC-2448). The column is empty when the migration runs, so building its index takes about a second even on 5.5M rows. That migration is not idempotent: do not create this column or index by hand before the upgrade.
+
+Both v2.83.1 migrations are idempotent, and on a small database they finish at startup in seconds. On a large one they would hold up startup and block writes to `child_chunks` for a long time: all migrations run in one transaction, so they cannot use `CREATE INDEX CONCURRENTLY`. Measured times:
 
 - the HNSW build inside the migration took 17 min for 613k vectors on a laptop;
 - the manual HNSW build below took 2 h 9 min for 5.5M vectors on Ayunis production.
@@ -134,6 +136,8 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS "IDX_child_chunks_embedding_1024_hnsw" O
 
 -- Step 3: all three must be t. IF NOT EXISTS silently skips an INVALID index of the
 -- same name, so this check is not optional. Keep the oids for the checks after the upgrade.
+-- IDX_child_chunks_embedding_2048_hnsw is not listed yet: the upgrade creates it (see the top).
+-- If it is listed, the database already runs a release with AYC-2448; it must be t as well.
 SELECT c.relname, c.oid, i.indisvalid, pg_size_pretty(pg_relation_size(c.oid)) AS size
 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
 WHERE c.relname LIKE 'IDX_child_chunks_embedding_%_hnsw' ORDER BY 1;
@@ -175,7 +179,7 @@ Deploy v2.83.1 as usual. The migrations only read the catalog and fill the rows 
    ```
 
    On Ayunis production, 123 such rows were filled in 0.5 s. Search skips chunks without a document until they are filled.
-2. **Indexes:** part 2 step 3 again. All rows must be `t`, with the oids from before the upgrade. Changed oids mean the migration rebuilt an index.
+2. **Indexes:** part 2 step 3 again. All rows must be `t`. The 1024, 1536 and 2560 indexes must keep the oids from before the upgrade; changed oids mean the migration rebuilt an index. When the upgrade reaches a release with AYC-2448, a fourth row, `IDX_child_chunks_embedding_2048_hnsw`, appears with a new oid. That is expected.
 3. **Migrations recorded:**
 
    ```sql

@@ -5,6 +5,7 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { CreateOparlMirrorTables1795478677149 } from 'src/db/migrations/1795478677149-CreateOparlMirrorTables';
 import { CreateOparlDocumentTables1795481678749 } from 'src/db/migrations/1795481678749-CreateOparlDocumentTables';
+import { Add2048EmbeddingDimension1796935477610 } from 'src/db/migrations/1796935477610-Add2048EmbeddingDimension';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import type {
   OparlChunkText,
@@ -20,6 +21,8 @@ import {
 } from 'src/domain/oparl/domain/oparl-file-text';
 import { PostgresOparlDocumentsRepository } from './postgres-oparl-documents.repository';
 import { PostgresOparlMirrorRepository } from './postgres-oparl-mirror.repository';
+import { PostgresOparlReadRepository } from './postgres-oparl-read.repository';
+import { vectorSql } from './oparl-read-sql';
 
 const T = OparlEntityType;
 const BASE = 'https://ris.example.de/oparl/body/1';
@@ -90,6 +93,7 @@ describe('PostgresOparlDocumentsRepository', () => {
   let db: DataSource;
   let mirror: PostgresOparlMirrorRepository;
   let documents: PostgresOparlDocumentsRepository;
+  let reads: PostgresOparlReadRepository;
   let systemId: UUID;
   let bodyId: UUID;
 
@@ -112,6 +116,9 @@ describe('PostgresOparlDocumentsRepository', () => {
       `CREATE TABLE "${schema}".models (id varchar PRIMARY KEY)`,
     );
     await setup.query(
+      `CREATE TABLE "${schema}".child_chunks (id varchar PRIMARY KEY)`,
+    );
+    await setup.query(
       `CREATE TABLE "${schema}".typeorm_metadata ("type" varchar NOT NULL, "database" varchar, "schema" varchar, "table" varchar, "name" varchar, "value" text)`,
     );
     // The migrations name their enum types in "public"; keep them in the schema.
@@ -121,6 +128,7 @@ describe('PostgresOparlDocumentsRepository', () => {
     } as QueryRunner;
     await new CreateOparlMirrorTables1795478677149().up(runner);
     await new CreateOparlDocumentTables1795481678749().up(runner);
+    await new Add2048EmbeddingDimension1796935477610().up(runner);
     await setup.release();
     mirror = new PostgresOparlMirrorRepository(db, {
       get tx() {
@@ -128,6 +136,7 @@ describe('PostgresOparlDocumentsRepository', () => {
       },
     } as never);
     documents = new PostgresOparlDocumentsRepository(db);
+    reads = new PostgresOparlReadRepository(db);
   }, 30_000);
 
   afterAll(async () => {
@@ -408,5 +417,62 @@ describe('PostgresOparlDocumentsRepository', () => {
     });
     const [stats] = (await documents.stats([systemId], modelA)).values();
     expect(stats.index).toEqual({ chunks: 1, embeddedChunks: 1 });
+  });
+
+  it('stores a 2048-dimension vector in its column and finds it through its HNSW index', async () => {
+    const model = randomUUID();
+    await db.query(`INSERT INTO models (id) VALUES ($1)`, [model]);
+    const id = `${BASE}/file/12`;
+    await write(T.FILE, [file(id)]);
+    await documents.saveFileText(
+      await readFile(id),
+      extracted(KITA),
+      chunks(KITA, 'Haushaltssatzung 2026'),
+    );
+    const toEmbed = await documents.findChunksToEmbed(bodyId, model, null, 10);
+    const axis = (index: number) =>
+      Array.from({ length: 2048 }, (_, i) => (i === index ? 1 : 0));
+
+    await documents.saveEmbeddings(
+      model,
+      EmbeddingDimensions.DIMENSION_2048,
+      toEmbed.map((chunk, index) => ({ id: chunk.id, vector: axis(index) })),
+    );
+
+    const rows: { filled: string }[] = await db.query(
+      `SELECT concat_ws(',',
+         CASE WHEN "embedding1024" IS NOT NULL THEN '1024' END,
+         CASE WHEN "embedding1536" IS NOT NULL THEN '1536' END,
+         CASE WHEN "embedding2048" IS NOT NULL THEN '2048' END,
+         CASE WHEN "embedding2560" IS NOT NULL THEN '2560' END) AS filled
+       FROM oparl_chunks WHERE "bodyId" = $1`,
+      [bodyId],
+    );
+    expect(rows.map((row) => row.filled)).toEqual(['2048', '2048']);
+    const scope = { bodyIds: [bodyId] };
+    const query = {
+      modelId: model,
+      dimensions: EmbeddingDimensions.DIMENSION_2048,
+      vector: axis(1),
+    };
+    const matches = await reads.vectorMatches(scope, query, {}, 1);
+    expect(matches.map((match) => match.id)).toEqual([toEmbed[1].id]);
+
+    const { sql, params } = vectorSql(scope, query, {}, 1);
+    const plan = await db.transaction(async (manager) => {
+      // With two chunks the planner would read the body's chunks through
+      // the bodyId index and sort them; without sorts it can only take the
+      // order from the HNSW index, which it can if the index fits the query.
+      await manager.query('SET LOCAL enable_seqscan = off');
+      await manager.query('SET LOCAL enable_sort = off');
+      const lines: { 'QUERY PLAN': string }[] = await manager.query(
+        `EXPLAIN (COSTS OFF) ${sql}`,
+        params,
+      );
+      return lines.map((line) => line['QUERY PLAN']).join('\n');
+    });
+    expect(plan).toContain(
+      'Index Scan using "IDX_oparl_chunks_embedding2048_hnsw"',
+    );
   });
 });

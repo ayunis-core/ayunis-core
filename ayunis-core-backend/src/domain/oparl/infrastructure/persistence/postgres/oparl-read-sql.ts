@@ -27,6 +27,7 @@ export interface SqlStatement {
 const EMBEDDING_COLUMNS: Record<EmbeddingDimensions, string> = {
   [EmbeddingDimensions.DIMENSION_1024]: 'embedding1024',
   [EmbeddingDimensions.DIMENSION_1536]: 'embedding1536',
+  [EmbeddingDimensions.DIMENSION_2048]: 'embedding2048',
   [EmbeddingDimensions.DIMENSION_2560]: 'embedding2560',
 };
 

@@ -48,6 +48,7 @@ const childChunkSchema = new EntitySchema<ChildChunkRecord>({
     embedding1024: { name: 'embedding_1024', type: 'vector', nullable: true },
     embedding1536: { name: 'embedding_1536', type: 'vector', nullable: true },
     embedding2560: { name: 'embedding_2560', type: 'vector', nullable: true },
+    embedding2048: { name: 'embedding_2048', type: 'vector', nullable: true },
   },
   relations: {
     parent: {
@@ -67,8 +68,8 @@ function vector(dimensions: number, seed: number): number[] {
 
 // A unit vector at the given angle from the query vector, whose cosine
 // distance to it is therefore 1 - cos(angle).
-function angled(angle: number): number[] {
-  const embedding = new Array<number>(1024).fill(0);
+function angled(angle: number, dimensions = 1024): number[] {
+  const embedding = new Array<number>(dimensions).fill(0);
   embedding[0] = Math.cos(angle);
   embedding[1] = Math.sin(angle);
   return embedding;
@@ -78,6 +79,7 @@ function searchable(
   relatedDocumentId: UUID,
   content: string,
   angles: number[],
+  dimensions?: number,
 ): ParentChunk {
   const parentId = randomUUID();
   return new ParentChunk({
@@ -86,7 +88,8 @@ function searchable(
     relatedChunkId: randomUUID(),
     content,
     children: angles.map(
-      (angle) => new ChildChunk({ parentId, embedding: angled(angle) }),
+      (angle) =>
+        new ChildChunk({ parentId, embedding: angled(angle, dimensions) }),
     ),
   });
 }
@@ -150,11 +153,16 @@ describe('ParentChildIndexerRepository against Postgres', () => {
       "relatedDocumentId" character varying,
       embedding_1024 vector(1024),
       embedding_1536 vector(1536),
-      embedding_2560 vector(2560))`);
+      embedding_2560 vector(2560),
+      embedding_2048 vector)`);
     // As created by the migration AddHnswIndexesToChildChunks.
     await runner.query(`CREATE INDEX "IDX_child_chunks_embedding_1024_hnsw"
       ON child_chunks USING hnsw ((embedding_1024::halfvec(1024)) halfvec_cosine_ops)
       WHERE embedding_1024 IS NOT NULL`);
+    // As created by the migration Add2048EmbeddingDimension.
+    await runner.query(`CREATE INDEX "IDX_child_chunks_embedding_2048_hnsw"
+      ON child_chunks USING hnsw ((embedding_2048::halfvec(2048)) halfvec_cosine_ops)
+      WHERE embedding_2048 IS NOT NULL`);
     repository = new ParentChildIndexerRepository(
       {} as never,
       new ParentChildIndexerMapper(),
@@ -307,6 +315,51 @@ describe('ParentChildIndexerRepository against Postgres', () => {
       );
       expect(plan.map((line) => line['QUERY PLAN']).join('\n')).toContain(
         'Index Scan using "IDX_child_chunks_embedding_1024_hnsw"',
+      );
+    } finally {
+      await runner.query('RESET enable_seqscan');
+    }
+  });
+
+  it('stores a 2048-dimension vector in its own column and finds it through its HNSW index', async () => {
+    const statute = randomUUID();
+    const angles = [0.1, 0.5, 1.2];
+    await repository.saveMany(
+      angles.map((angle) =>
+        searchable(statute, `Satzung ${angle}`, [angle], 2048),
+      ),
+    );
+    const columns: { filled: string }[] = await runner.query(
+      `SELECT concat_ws(',',
+         CASE WHEN embedding_1024 IS NOT NULL THEN '1024' END,
+         CASE WHEN embedding_1536 IS NOT NULL THEN '1536' END,
+         CASE WHEN embedding_2048 IS NOT NULL THEN '2048' END,
+         CASE WHEN embedding_2560 IS NOT NULL THEN '2560' END) AS filled
+       FROM child_chunks`,
+    );
+    expect(columns.map((row) => row.filled)).toEqual(['2048', '2048', '2048']);
+    await runner.query('ANALYZE child_chunks');
+    await runner.query('SET enable_seqscan = off');
+
+    try {
+      const results = await repository.findByDocumentIds(
+        angled(0, 2048),
+        [statute],
+        2,
+      );
+
+      expect(results.map(({ parentChunk }) => parentChunk.content)).toEqual([
+        'Satzung 0.1',
+        'Satzung 0.5',
+      ]);
+      expect(results[0].distance).toBeCloseTo(1 - Math.cos(0.1), 6);
+      const search = selects[selects.length - 1];
+      const plan: { 'QUERY PLAN': string }[] = await runner.query(
+        `EXPLAIN (COSTS OFF) ${search.sql}`,
+        search.parameters,
+      );
+      expect(plan.map((line) => line['QUERY PLAN']).join('\n')).toContain(
+        'Index Scan using "IDX_child_chunks_embedding_2048_hnsw"',
       );
     } finally {
       await runner.query('RESET enable_seqscan');

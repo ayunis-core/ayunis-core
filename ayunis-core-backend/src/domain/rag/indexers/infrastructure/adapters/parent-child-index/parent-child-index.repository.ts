@@ -30,6 +30,7 @@ const CANDIDATES_PER_MATCH = 4;
 const EMBEDDING_COLUMNS: Record<number, string> = {
   1024: 'child.embedding_1024',
   1536: 'child.embedding_1536',
+  2048: 'child.embedding_2048',
   2560: 'child.embedding_2560',
 };
 

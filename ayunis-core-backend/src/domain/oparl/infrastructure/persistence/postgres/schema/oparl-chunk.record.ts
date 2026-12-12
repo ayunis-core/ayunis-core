@@ -22,10 +22,10 @@ import { OparlPaperRecord } from './oparl-paper.record';
  * to and goes with any of it. Full text through `searchVector` (german);
  * vectors in the column of the model's dimensions, each with a partial
  * HNSW index. TypeORM cannot express the GIN and HNSW indexes, so the
- * migration CreateOparlDocumentTables creates them, by these names; it also
- * records the generated column's expression under `current_database()`
- * rather than the database it was generated on, so drift checks find it
- * under any database name.
+ * migrations CreateOparlDocumentTables and Add2048EmbeddingDimension create
+ * them, by these names. The former also records the generated column's
+ * expression under `current_database()` rather than the database it was
+ * generated on, so drift checks find it under any database name.
  */
 @Entity({ name: 'oparl_chunks' })
 @Index(['bodyId', 'id'])
@@ -33,6 +33,7 @@ import { OparlPaperRecord } from './oparl-paper.record';
 @Index('IDX_oparl_chunks_embedding1024_hnsw', { synchronize: false })
 @Index('IDX_oparl_chunks_embedding1536_hnsw', { synchronize: false })
 @Index('IDX_oparl_chunks_embedding2560_hnsw', { synchronize: false })
+@Index('IDX_oparl_chunks_embedding2048_hnsw', { synchronize: false })
 export class OparlChunkRecord extends BaseRecord {
   @Column({ type: 'uuid' })
   bodyId: UUID;
@@ -121,4 +122,7 @@ export class OparlChunkRecord extends BaseRecord {
 
   @Column({ type: 'halfvec', length: 2560, nullable: true, select: false })
   embedding2560: number[] | null;
+
+  @Column({ type: 'halfvec', length: 2048, nullable: true, select: false })
+  embedding2048: number[] | null;
 }
