@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.98.0](https://github.com/ayunis-core/ayunis-core/compare/v2.97.0...v2.98.0) (2026-12-12)
+
+
+### Features
+
+* **credit-rates:** let super admins set per-org credit rates with a default for new orgs (AYC-2493) ([#2850](https://github.com/ayunis-core/ayunis-core/issues/2850)) ([ef27690](https://github.com/ayunis-core/ayunis-core/commit/ef2769020ef15efb3a34575eb505c6a838d1ea55))
+* **models:** support 2048-dimension embedding models (AYC-2448) ([#2800](https://github.com/ayunis-core/ayunis-core/issues/2800)) ([e36e972](https://github.com/ayunis-core/ayunis-core/commit/e36e9720b67d175438e98d82d0aeefa7d419cd70))
+* **retrievers:** select the ocr provider and add ayunis ocr (AYC-2452) ([#2842](https://github.com/ayunis-core/ayunis-core/issues/2842)) ([294615b](https://github.com/ayunis-core/ayunis-core/commit/294615bd49ab6b4dbaad235b760cf21f287d591d))
+
+
+### Miscellaneous
+
+* **anonymize:** upgrade transformers to 5.10.4 for security advisories (AYC-000) ([#2852](https://github.com/ayunis-core/ayunis-core/issues/2852)) ([57a6d4b](https://github.com/ayunis-core/ayunis-core/commit/57a6d4bb84669df4e0fb72ee029132659d91b0b8))
+
 ## [2.97.0](https://github.com/ayunis-core/ayunis-core/compare/v2.96.0...v2.97.0) (2026-12-11)
 
 
