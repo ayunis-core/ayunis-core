@@ -8,6 +8,7 @@ import { mockOparlResponse } from './mock-oparl-response';
 import { mockImageEditResponse } from './mock-image-edit-response';
 import { mockCreateFileResponse } from './mock-create-file-response';
 import { mockCodeExecutionResponse } from './mock-code-execution-response';
+import { mockCitationLabel } from './mock-citation-label';
 import { mockToolPreparationResponse } from './mock-tool-preparation-response';
 import { mockFinishRoutineResponse } from './mock-finish-routine-response';
 import { mockRoutineWidgetResponse } from './mock-routine-widget-response';
@@ -373,11 +374,7 @@ function firstToolEnumValue(
 
 function sourceCitationLabel(value: unknown): string {
   if (typeof value !== 'string') return 'Source';
-  const plainLabel = value
-    .replace(/[|{}\r\n]/g, ' ')
-    .trim()
-    .slice(0, 200);
-  return plainLabel || 'Source';
+  return mockCitationLabel(value.slice(0, 200), 'Source');
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

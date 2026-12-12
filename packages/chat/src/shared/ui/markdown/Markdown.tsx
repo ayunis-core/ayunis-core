@@ -317,9 +317,10 @@ function resolveRehypePlugins(
   if (renderSourceCitations) {
     const sourcePlugin: [typeof rehypeSourceCitations, { separator?: string }] =
       [rehypeSourceCitations, { separator }];
+    // Before the inline tokens, which would split a PII token in a label off the marker.
     return references.size
-      ? [...plugins, sourcePlugin, urlPlugin]
-      : [...plugins, sourcePlugin];
+      ? [sourcePlugin, ...plugins, urlPlugin]
+      : [sourcePlugin, ...plugins];
   }
   return references.size ? [...plugins, urlPlugin] : plugins;
 }

@@ -1,4 +1,5 @@
 import type { ProviderChunk, ProviderRequest } from '@ayunis/inference';
+import { mockCitationLabel } from './mock-citation-label';
 import { mockLoadToolsFirst } from './mock-load-tools-response';
 
 const PREFIX = 'E2E search recordings';
@@ -61,7 +62,7 @@ function answer(toolResult: string): string {
     `recording-search::${matches.length}`,
     ...matches.map(
       (match) =>
-        `- ${match.recordingName} (${match.position}) {{source:${match.chunkId}|${label(match.recordingName)}}}${speakers(match)}`,
+        `- ${match.recordingName} (${match.position}) {{source:${match.chunkId}|${mockCitationLabel(match.recordingName, 'Recording')}}}${speakers(match)}`,
     ),
   ].join('\n');
 }
@@ -70,10 +71,6 @@ function speakers(match: RecordingMatch): string {
   return match.speakers?.length
     ? ` speakers: ${match.speakers.join(', ')}`
     : '';
-}
-
-function label(name: string): string {
-  return name.replace(/[|{}\r\n]/g, ' ').trim() || 'Recording';
 }
 
 async function* toolCallResponse(
