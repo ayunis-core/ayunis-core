@@ -15,7 +15,7 @@ import { ExecuteToolUseCase } from 'src/domain/tools/application/use-cases/execu
 import { ExecuteToolCommand } from 'src/domain/tools/application/use-cases/execute-tool/execute-tool.command';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
 import { AnonymizeTextForThreadCommand } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.command';
 import { ThreadPiiMaskThreadMissingError } from 'src/domain/thread-pii-masks/application/thread-pii-masks.errors';

@@ -4,10 +4,8 @@ import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/applic
 import { creditPauseEnd } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
-import {
-  InferenceAdmissionGuard,
-  isCreditExhaustion,
-} from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
+import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { NoActiveSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 

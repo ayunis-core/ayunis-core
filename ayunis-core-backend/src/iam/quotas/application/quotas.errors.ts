@@ -1,6 +1,16 @@
 import type { ErrorMetadata } from 'src/common/errors/base.error';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { HttpStatus } from '@nestjs/common';
+import {
+  ApiKeyCreditLimitExceededError,
+  TeamCreditLimitExceededError,
+  UserCreditLimitExceededError,
+} from 'src/iam/credit-limits/application/credit-limits.errors';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
 export enum QuotaErrorCode {
   QUOTA_EXCEEDED = 'QUOTA_EXCEEDED',
@@ -37,4 +47,19 @@ export class QuotaExceededError extends QuotaError {
       { quotaType, limit, windowMs, retryAfterSeconds, ...metadata },
     );
   }
+}
+
+/**
+ * Whether `error` is a refusal for an exhausted credit budget or limit, used-up
+ * trial credits or the lack of both a subscription and a trial.
+ */
+export function isCreditExhaustion(error: unknown): boolean {
+  return (
+    error instanceof CreditBudgetExceededError ||
+    error instanceof UserCreditLimitExceededError ||
+    error instanceof TeamCreditLimitExceededError ||
+    error instanceof ApiKeyCreditLimitExceededError ||
+    error instanceof TrialCreditsExhaustedError ||
+    error instanceof NoActiveSubscriptionError
+  );
 }

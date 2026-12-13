@@ -6,7 +6,7 @@ import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-con
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
-import type { InferencePrincipal } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import type { InferencePrincipal } from 'src/iam/quotas/application/models/inference-principal.model';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { ProcessingEmbeddingBilling } from './processing-embedding-billing.service';
 
@@ -46,7 +46,7 @@ describe('ProcessingEmbeddingBilling', () => {
           },
         } as never,
         {
-          collectCritical: async (command: CollectUsageCommand) => {
+          execute: async (command: CollectUsageCommand) => {
             if (failRecording) throw new Error('usage table unavailable');
             recorded.push(command);
           },

@@ -21,7 +21,7 @@ import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/coll
 import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { ProviderServerError } from 'src/common/errors/provider.errors';
 import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt';
 import {
@@ -35,10 +35,8 @@ import {
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { RecordingModelCaller } from './recording-model-caller.service';
 import { RecordingSpeakerSuggester } from './recording-speaker-suggester.service';
-import type {
-  InferenceAdmissionGuard,
-  InferencePrincipal,
-} from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import type { InferencePrincipal } from 'src/iam/quotas/application/models/inference-principal.model';
+import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   RecordingSummaryWriter,
@@ -140,12 +138,12 @@ describe(RecordingSummaryWriter.name, () => {
       },
     };
     const collectUsage = {
-      collectCritical: jest.fn().mockResolvedValue(undefined),
+      execute: jest.fn().mockResolvedValue(undefined),
     };
     const modelCaller = new RecordingModelCaller(
       new PaidCallBilling(
         admission as unknown as InferenceAdmissionGuard,
-        collectUsage as unknown as CollectUsageAsyncService,
+        collectUsage as unknown as CollectCriticalUsageUseCase,
       ),
       getInference as unknown as GetInferenceUseCase,
     );
@@ -199,7 +197,7 @@ describe(RecordingSummaryWriter.name, () => {
       category: UsageCategory.RECORDINGS,
       consumption: tokenConsumptionOf(summaryModel, 1200, 300),
     });
-    expect(collectUsage.collectCritical.mock.calls).toEqual([
+    expect(collectUsage.execute.mock.calls).toEqual([
       [recordingUsage],
       [recordingUsage],
     ]);
@@ -234,7 +232,7 @@ describe(RecordingSummaryWriter.name, () => {
       category: UsageCategory.RECORDINGS,
       consumption: tokenConsumptionOf(summaryModel, 1200, 300),
     });
-    expect(collectUsage.collectCritical.mock.calls).toEqual([
+    expect(collectUsage.execute.mock.calls).toEqual([
       [organizationUsage],
       [organizationUsage],
     ]);
@@ -385,7 +383,7 @@ describe(RecordingSummaryWriter.name, () => {
       RecordingTranscriptTooLongError,
     );
     expect(inferences).toHaveLength(2);
-    expect(collectUsage.collectCritical).toHaveBeenCalledTimes(2);
+    expect(collectUsage.execute).toHaveBeenCalledTimes(2);
   });
 
   it('hands out neither suggestions nor a summary of paid calls that reported no usage', async () => {

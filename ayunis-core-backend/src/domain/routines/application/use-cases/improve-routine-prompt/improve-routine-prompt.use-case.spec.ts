@@ -4,7 +4,7 @@ import { createMockContextService } from 'src/common/context/testing/context.fix
 import { InferenceCallService } from 'src/domain/models/application/services/inference-call.service';
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
@@ -63,7 +63,10 @@ describe('ImproveRoutinePromptUseCase', () => {
           provide: InferenceAdmissionGuard,
           useValue: { preflight, ensureCreditsAvailable },
         },
-        { provide: CollectUsageAsyncService, useValue: { collectCritical } },
+        {
+          provide: CollectCriticalUsageUseCase,
+          useValue: { execute: collectCritical },
+        },
         { provide: ContextService, useValue: createMockContextService() },
       ],
     }).compile();
@@ -145,7 +148,6 @@ describe('ImproveRoutinePromptUseCase', () => {
           outputTokens: 30,
         }) as unknown,
       }),
-      undefined,
     );
   });
 
@@ -198,7 +200,6 @@ describe('ImproveRoutinePromptUseCase', () => {
           outputTokens: 1024,
         }) as unknown,
       }),
-      undefined,
     );
   });
 

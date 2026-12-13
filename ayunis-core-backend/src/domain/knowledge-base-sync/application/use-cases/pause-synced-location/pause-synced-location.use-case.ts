@@ -10,7 +10,7 @@ import { outagePauseEnd } from 'src/domain/knowledge-base-sync/domain/sync-sched
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { PauseSourceProcessingCommand } from 'src/domain/sources/application/use-cases/pause-source-processing/pause-source-processing.command';
 import { PauseSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/pause-source-processing/pause-source-processing.use-case';
-import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { PauseSyncedLocationCommand } from './pause-synced-location.command';
 import type { SyncedLocationPause } from './pause-synced-location.result';
 

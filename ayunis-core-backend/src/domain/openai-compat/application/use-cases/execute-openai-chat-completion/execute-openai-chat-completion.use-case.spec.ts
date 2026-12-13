@@ -23,7 +23,7 @@ import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/coll
 import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import {
@@ -39,7 +39,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
   let getInferenceUseCase: jest.Mocked<GetInferenceUseCase>;
   let streamInferenceUseCase: jest.Mocked<StreamInferenceUseCase>;
   let inferenceAdmissionGuard: jest.Mocked<InferenceAdmissionGuard>;
-  let collectUsageAsyncService: jest.Mocked<CollectUsageAsyncService>;
+  let collectCriticalUsage: jest.Mocked<CollectCriticalUsageUseCase>;
   let fileContentService: jest.Mocked<OpenAIFileContentService>;
 
   const orgId = randomUUID();
@@ -112,10 +112,9 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       preflight: jest.fn().mockResolvedValue(undefined),
       ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<InferenceAdmissionGuard>;
-    collectUsageAsyncService = {
-      collect: jest.fn(),
-      collectCritical: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<CollectUsageAsyncService>;
+    collectCriticalUsage = {
+      execute: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<CollectCriticalUsageUseCase>;
 
     fileContentService = {
       expand: jest.fn().mockImplementation(async (request) => request),
@@ -126,7 +125,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       getInferenceUseCase,
       streamInferenceUseCase,
       inferenceAdmissionGuard,
-      new PaidCallBilling(inferenceAdmissionGuard, collectUsageAsyncService),
+      new PaidCallBilling(inferenceAdmissionGuard, collectCriticalUsage),
       fileContentService,
       new OpenAIRequestMapper(),
       new OpenAIResponseMapper(),
@@ -165,12 +164,10 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       expect(
         inferenceAdmissionGuard.ensureCreditsAvailable,
       ).toHaveBeenCalledWith(principal);
-      expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledTimes(1);
-      expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledWith(
+      expect(collectCriticalUsage.execute).toHaveBeenCalledTimes(1);
+      expect(collectCriticalUsage.execute).toHaveBeenCalledWith(
         apiUsage(10, 5, expect.any(String)),
-        undefined,
       );
-      expect(collectUsageAsyncService.collect).not.toHaveBeenCalled();
     });
 
     it('fails a paid non-streaming call that reports no usage', async () => {
@@ -184,11 +181,11 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       ).rejects.toMatchObject({
         code: 'OPENAI_COMPAT_USAGE_ACCOUNTING_FAILED',
       });
-      expect(collectUsageAsyncService.collectCritical).not.toHaveBeenCalled();
+      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
     });
 
     it('reports a failed critical usage write as an accounting failure', async () => {
-      collectUsageAsyncService.collectCritical.mockRejectedValue(
+      collectCriticalUsage.execute.mockRejectedValue(
         new Error('connection terminated'),
       );
       getInferenceUseCase.execute.mockImplementation(async (command) => {
@@ -241,7 +238,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         rejected,
       );
       expect(getInferenceUseCase.execute).not.toHaveBeenCalled();
-      expect(collectUsageAsyncService.collectCritical).not.toHaveBeenCalled();
+      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
     });
 
     it('passes extracted inline file text to inference', async () => {
@@ -319,7 +316,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         code: 'OPENAI_COMPAT_TOKEN_LIMIT',
         statusCode: 422,
       });
-      expect(collectUsageAsyncService.collectCritical).not.toHaveBeenCalled();
+      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
     });
 
     it('classifies a provider context-length rejection as an invalid OpenAI request', async () => {
@@ -358,7 +355,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         OpenAIModelNotFoundError,
       );
       expect(inferenceAdmissionGuard.preflight).not.toHaveBeenCalled();
-      expect(collectUsageAsyncService.collectCritical).not.toHaveBeenCalled();
+      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
     });
 
     it('rejects the provider name so a provider model swap cannot break clients that rely on it', async () => {
@@ -412,7 +409,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         QuotaExceededError,
       );
       expect(getInferenceUseCase.execute).not.toHaveBeenCalled();
-      expect(collectUsageAsyncService.collectCritical).not.toHaveBeenCalled();
+      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
     });
   });
 
@@ -552,9 +549,8 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
           usage: { inputTokens: 15, outputTokens: 8 },
         });
 
-        expect(collectUsageAsyncService.collectCritical).toHaveBeenCalledWith(
+        expect(collectCriticalUsage.execute).toHaveBeenCalledWith(
           apiUsage(15, 8, expect.stringMatching(/^[0-9a-f-]{36}$/)),
-          undefined,
         );
         subject.complete();
       },
@@ -565,7 +561,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       streamInferenceUseCase.execute.mockReturnValue(subject.asObservable());
       let release!: () => void;
       const persistence = new Promise<void>((resolve) => (release = resolve));
-      collectUsageAsyncService.collectCritical.mockReturnValue(persistence);
+      collectCriticalUsage.execute.mockReturnValue(persistence);
 
       await useCase.executeStreaming(baseCommand({ stream: true }));
       const onCallTerminal =
@@ -600,7 +596,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         await expect(onCallTerminal?.({ outcome })).rejects.toMatchObject({
           code: 'OPENAI_COMPAT_USAGE_ACCOUNTING_FAILED',
         });
-        expect(collectUsageAsyncService.collectCritical).not.toHaveBeenCalled();
+        expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
         expect(logger.error).toHaveBeenCalledTimes(1);
         expect(logger.error).toHaveBeenCalledWith(
           {
@@ -647,7 +643,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       await expect(
         onCallTerminal?.({ outcome: 'completed' }),
       ).resolves.toBeUndefined();
-      expect(collectUsageAsyncService.collectCritical).not.toHaveBeenCalled();
+      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
       expect(logger.error).not.toHaveBeenCalled();
       subject.complete();
     });

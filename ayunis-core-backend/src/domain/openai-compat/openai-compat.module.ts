@@ -23,7 +23,7 @@ import { OpenAIFileContentService } from './application/services/openai-file-con
     // Required to consume GetInferenceUseCase, StreamInferenceUseCase,
     // and PermittedModelsRepository.
     ModelsModule,
-    // Required to consume InferenceAdmissionGuard and CollectUsageAsyncService.
+    // Required to consume InferenceAdmissionGuard and PaidCallBilling.
     QuotasModule,
     // Provides SubscriptionGuard for `@UseGuards(AuthGuard('api-key'),
     // SubscriptionGuard)` so subscription gating runs AFTER api-key auth

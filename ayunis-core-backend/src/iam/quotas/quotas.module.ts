@@ -16,6 +16,10 @@ import { PaidCallBilling } from './application/services/paid-call-billing.servic
 import { QuotaLimitResolverService } from './application/services/quota-limit-resolver.service';
 import { TrialCreditGuardService } from './application/services/trial-credit-guard.service';
 import { CheckQuotaUseCase } from './application/use-cases/check-quota/check-quota.use-case';
+import { CheckFairUseUseCase } from './application/use-cases/check-fair-use/check-fair-use.use-case';
+import { EnsureCreditsAvailableUseCase } from './application/use-cases/ensure-credits-available/ensure-credits-available.use-case';
+import { AdmitPaidCallUseCase } from './application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallUseCase } from './application/use-cases/record-paid-call/record-paid-call.use-case';
 
 @Module({
   imports: [
@@ -39,7 +43,19 @@ import { CheckQuotaUseCase } from './application/use-cases/check-quota/check-quo
     TrialCreditGuardService,
     InferenceAdmissionGuard,
     PaidCallBilling,
+    CheckFairUseUseCase,
+    EnsureCreditsAvailableUseCase,
+    AdmitPaidCallUseCase,
+    RecordPaidCallUseCase,
   ],
-  exports: [CheckQuotaUseCase, InferenceAdmissionGuard, PaidCallBilling],
+  exports: [
+    CheckQuotaUseCase,
+    CheckFairUseUseCase,
+    EnsureCreditsAvailableUseCase,
+    AdmitPaidCallUseCase,
+    RecordPaidCallUseCase,
+    InferenceAdmissionGuard,
+    PaidCallBilling,
+  ],
 })
 export class QuotasModule {}

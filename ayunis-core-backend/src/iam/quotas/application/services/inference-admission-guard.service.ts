@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { UUID } from 'crypto';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import type { InferencePrincipal } from 'src/iam/quotas/application/models/inference-principal.model';
 import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CheckQuotaQuery } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.query';
 import { tierToFairUseQuotaType } from 'src/iam/quotas/domain/tier-to-quota-type';
@@ -8,43 +8,6 @@ import { ApiKeyCreditLimitGuardService } from './api-key-credit-limit-guard.serv
 import { CreditBudgetGuardService } from './credit-budget-guard.service';
 import { CreditLimitGuardService } from './credit-limit-guard.service';
 import { TrialCreditGuardService } from './trial-credit-guard.service';
-import {
-  CreditBudgetExceededError,
-  NoActiveSubscriptionError,
-} from 'src/iam/subscriptions/application/subscription.errors';
-import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
-import {
-  ApiKeyCreditLimitExceededError,
-  TeamCreditLimitExceededError,
-  UserCreditLimitExceededError,
-} from 'src/iam/credit-limits/application/credit-limits.errors';
-
-/**
- * Whether `error` is a refusal for an exhausted credit budget or limit, used-up
- * trial credits or the lack of both a subscription and a trial.
- */
-export function isCreditExhaustion(error: unknown): boolean {
-  return (
-    error instanceof CreditBudgetExceededError ||
-    error instanceof UserCreditLimitExceededError ||
-    error instanceof TeamCreditLimitExceededError ||
-    error instanceof ApiKeyCreditLimitExceededError ||
-    error instanceof TrialCreditsExhaustedError ||
-    error instanceof NoActiveSubscriptionError
-  );
-}
-
-/**
- * Flat principal shape passed to the guard. Either `userId` or `apiKeyId`
- * must be set (DB-enforced by the XOR `@Check` on `usage`). Fair-use is
- * user-scoped today, so api-key principals skip that bucket but still pay
- * the org-scoped credit budget — the binding limit in either case.
- */
-export interface InferencePrincipal {
-  userId?: UUID;
-  apiKeyId?: UUID;
-  orgId: UUID;
-}
 
 /**
  * Admission policy for paid work. Run admission checks fair-use once; every
