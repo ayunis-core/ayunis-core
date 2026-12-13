@@ -44,7 +44,10 @@ export class AddSyncedLocationUseCase {
       { knowledgeBaseId: command.knowledgeBaseId, product: command.product },
       'execute',
     );
-    if (!this.providers.includes(SyncedLocationProvider.CONNECTOR))
+    const { orgId, userId } = getRequiredUserContext(this.context);
+    if (
+      !(await this.providers.includes(SyncedLocationProvider.CONNECTOR, orgId))
+    )
       throw new KnowledgeBaseSyncDisabledError();
     const knowledgeBase = await this.writeAccess.execute(
       new AssertKnowledgeBaseWriteAccessQuery(command.knowledgeBaseId),
@@ -52,7 +55,6 @@ export class AddSyncedLocationUseCase {
     const connector = await this.findConnector.execute(
       new FindSetUpConnectorQuery(command.product),
     );
-    const { userId } = getRequiredUserContext(this.context);
     await this.admission.ensureCreditsAvailable({
       orgId: knowledgeBase.orgId,
       userId,

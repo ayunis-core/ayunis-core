@@ -59,7 +59,7 @@ export class SyncLocationUseCase {
     this.logger.log({ locationId: command.locationId }, 'execute');
     const location = await this.repository.findById(command.locationId);
     if (!location) throw new SyncedLocationNotFoundError(command.locationId);
-    if (!this.providers.includes(location.provider))
+    if (!(await this.providers.includes(location.provider, location.orgId)))
       return { outcome: SyncLocationOutcome.DISABLED };
     const now = new Date();
     // While the organization's credits are used up, a sync does not start.

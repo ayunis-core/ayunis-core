@@ -12,6 +12,9 @@ import type { GenerateRecordingSummaryUseCase } from 'src/domain/recordings/appl
 import { RecordingSummaryGenerationFailedError } from 'src/domain/recordings/application/recordings.errors';
 import { JobRetryScheduledError } from 'src/domain/sources/infrastructure/queue/bullmq-job.helpers';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { FeatureFlag } from 'src/config/features.config';
+import type { ServerAllowsFeatureUseCase } from 'src/iam/feature-flags/application/use-cases/server-allows-feature/server-allows-feature.use-case';
+import type { SettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
 import { RecordingSummaryConsumer } from './recording-summary.consumer';
 
 jest.mock('src/domain/sources/infrastructure/queue/job-telemetry', () => ({
@@ -38,7 +41,7 @@ describe(RecordingSummaryConsumer.name, () => {
     } as Job<RecordingSummaryJobData>;
   }
 
-  function consumer(options: { error?: Error; recordingsEnabled?: boolean }) {
+  function consumer(options: { error?: Error; serverAllows?: boolean }) {
     const failed: FailRecordingSummaryCommand[] = [];
     const instance = new RecordingSummaryConsumer(
       new ContextService(new AsyncLocalStorage<MyClsStore>()),
@@ -53,13 +56,15 @@ describe(RecordingSummaryConsumer.name, () => {
         },
       } as unknown as FailRecordingSummaryUseCase,
       {
-        get: (key: string, fallback?: unknown) => {
-          if (key === 'features.recordingsEnabled')
-            return options.recordingsEnabled ?? true;
-          if (key === 'recordings.summaryConcurrency') return 3;
-          return fallback;
-        },
+        get: (key: string, fallback?: unknown) =>
+          key === 'recordings.summaryConcurrency' ? 3 : fallback,
       } as unknown as ConfigService,
+      {
+        execute: (flag: SettableFeatureFlag) =>
+          flag === FeatureFlag.Recordings
+            ? (options.serverAllows ?? true)
+            : true,
+      } as unknown as ServerAllowsFeatureUseCase,
     );
     const worker = {
       concurrency: 1,
@@ -69,12 +74,21 @@ describe(RecordingSummaryConsumer.name, () => {
     return { instance, worker, failed };
   }
 
-  it('takes no summary jobs while recordings are disabled', () => {
-    const { instance, worker } = consumer({ recordingsEnabled: false });
+  it('takes no summary jobs while server config switches recordings off', () => {
+    const { instance, worker } = consumer({ serverAllows: false });
 
     instance.onApplicationBootstrap();
 
     expect(worker.run).not.toHaveBeenCalled();
+  });
+
+  it('takes summary jobs while server config leaves recordings to the orgs, so an org with recordings switched on gets its summaries', () => {
+    const { instance, worker } = consumer({ serverAllows: true });
+
+    instance.onApplicationBootstrap();
+
+    expect(worker.run).toHaveBeenCalled();
+    expect(worker.concurrency).toBe(3);
   });
 
   it('fails a run at once, without retrying, when the budget of the org is used up', async () => {

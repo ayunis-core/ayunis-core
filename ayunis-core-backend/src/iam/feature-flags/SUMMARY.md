@@ -77,12 +77,18 @@ org, so a routine run in a worker resolves for the routine's org; onboarding's
 `GetOnboardingStageUseCase` resolves for the user's org and recordings'
 `FindCitedRecordingUseCase` for the org of the request.
 
+Background work: the knowledge-base-sync module's `EnabledSyncProviders`
+resolves Connectors for the caller's org on its routes and for the location's
+org in its runs and file jobs; its sweep takes connector locations unless
+`ServerAllowsFeatureUseCase` says server config switches Connectors off. The
+recording summary worker starts unless server config switches Recordings off
+and runs queued jobs whatever the org's setting is by then.
+
 ## Not yet moved
 
-Until the remaining consumers move to the resolver (AYC-2507, AYC-2508), the
-sync providers, Excel surface scopes, `serveSurfaces`, the add-in manifest and
-the recording summary worker still read `features.<flag>`, which for a
-settable flag is server config, else its built-in default, and ignores both
-settings.
+Until the remaining consumers move to the resolver (AYC-2508), the Excel
+surface scopes, `serveSurfaces` and the add-in manifest still read
+`features.<flag>`, which for a settable flag is server config, else its
+built-in default, and ignores both settings.
 No setting can be written yet; super admin endpoints come with AYC-2509 and
 AYC-2510.

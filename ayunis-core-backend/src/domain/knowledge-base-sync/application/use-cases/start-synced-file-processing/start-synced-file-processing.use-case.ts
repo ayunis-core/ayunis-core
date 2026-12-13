@@ -78,7 +78,12 @@ export class StartSyncedFileProcessingUseCase {
     );
     const current = await this.currentFile(job);
     if (!current) return { outcome: StartSyncedFileProcessingOutcome.SKIPPED };
-    if (!this.providers.includes(current.location.provider))
+    if (
+      !(await this.providers.includes(
+        current.location.provider,
+        current.location.orgId,
+      ))
+    )
       return { outcome: StartSyncedFileProcessingOutcome.DISABLED };
     // Nothing is read while the organization's credits are used up.
     const pausedUntil =

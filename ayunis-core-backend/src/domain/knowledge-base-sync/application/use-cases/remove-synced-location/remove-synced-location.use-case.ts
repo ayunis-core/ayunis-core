@@ -52,7 +52,7 @@ export class RemoveSyncedLocationUseCase {
       location.knowledgeBaseId !== command.knowledgeBaseId
     )
       throw new SyncedLocationNotFoundError(command.locationId);
-    if (!this.providers.includes(location.provider))
+    if (!(await this.providers.includes(location.provider, orgId)))
       throw new KnowledgeBaseSyncDisabledError();
     await this.writeAccess.execute(
       new AssertKnowledgeBaseWriteAccessQuery(location.knowledgeBaseId),

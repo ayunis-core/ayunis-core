@@ -6,6 +6,7 @@ import { KnowledgeBasesModule } from 'src/domain/knowledge-bases/knowledge-bases
 import { UrlRetrieverModule } from 'src/domain/retrievers/url-retrievers/url-retriever.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { StorageModule } from 'src/domain/storage/storage.module';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { SyncReconciler } from './application/services/sync-reconciler.service';
@@ -49,6 +50,7 @@ import { KnowledgeBaseSyncQueueModule } from './infrastructure/queue/knowledge-b
     OrgsModule,
     QuotasModule,
     ContextModule,
+    FeatureFlagsModule,
   ],
   controllers: [KnowledgeBaseSyncedLocationsController],
   providers: [

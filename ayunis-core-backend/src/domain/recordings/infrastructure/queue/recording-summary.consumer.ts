@@ -18,15 +18,19 @@ import {
   observeJob,
   recordJobFailure,
 } from 'src/domain/sources/infrastructure/queue/job-telemetry';
+import { ServerAllowsFeatureUseCase } from 'src/iam/feature-flags/application/use-cases/server-allows-feature/server-allows-feature.use-case';
 import { RECORDING_SUMMARY_QUEUE } from './recording-summary.constants';
 
 const DEFAULT_CONCURRENCY = 2;
 
 /**
  * Generates recording summaries on their own queue, so they never hold up
- * document processing. Starts only when recordings are enabled: an instance
- * with the flag off takes no jobs, so they wait for one that may run them.
- * Each job acts as the user its run is billed to, if any.
+ * document processing. Starts unless server config switches recordings off,
+ * as any org may have them on: an instance with them off takes no jobs, so
+ * they wait for one that may run them. A queued job runs whatever its org's
+ * setting is by now, so a summary under way when recordings are switched off
+ * for the org still finishes. Each job acts as the user its run is billed
+ * to, if any.
  */
 @Processor(RECORDING_SUMMARY_QUEUE, { autorun: false })
 export class RecordingSummaryConsumer
@@ -40,14 +44,13 @@ export class RecordingSummaryConsumer
     private readonly generateSummary: GenerateRecordingSummaryUseCase,
     private readonly failSummary: FailRecordingSummaryUseCase,
     private readonly configService: ConfigService,
+    private readonly serverAllowsFeature: ServerAllowsFeatureUseCase,
   ) {
     super();
   }
 
   onApplicationBootstrap(): void {
-    if (
-      !this.configService.get<boolean>(`features.${FeatureFlag.Recordings}`)
-    ) {
+    if (!this.serverAllowsFeature.execute(FeatureFlag.Recordings)) {
       this.logger.log('Recordings are disabled, not summarizing recordings');
       return;
     }
