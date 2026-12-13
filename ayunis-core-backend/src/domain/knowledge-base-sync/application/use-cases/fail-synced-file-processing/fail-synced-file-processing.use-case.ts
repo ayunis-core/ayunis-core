@@ -2,7 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedKnowledgeBaseSyncError } from 'src/domain/knowledge-base-sync/application/knowledge-base-sync.errors';
 import { SyncedFileDocuments } from 'src/domain/knowledge-base-sync/application/services/synced-file-documents.service';
-import { classifySourceProcessingError } from 'src/domain/sources/application/services/classify-source-processing-error';
+import { ClassifySourceProcessingErrorQuery } from 'src/domain/sources/application/use-cases/classify-source-processing-error/classify-source-processing-error.query';
+import { ClassifySourceProcessingErrorUseCase } from 'src/domain/sources/application/use-cases/classify-source-processing-error/classify-source-processing-error.use-case';
 import { FailSyncedFileProcessingCommand } from './fail-synced-file-processing.command';
 
 /**
@@ -14,7 +15,10 @@ import { FailSyncedFileProcessingCommand } from './fail-synced-file-processing.c
 export class FailSyncedFileProcessingUseCase {
   private readonly logger = new Logger(FailSyncedFileProcessingUseCase.name);
 
-  constructor(private readonly documents: SyncedFileDocuments) {}
+  constructor(
+    private readonly documents: SyncedFileDocuments,
+    private readonly classifyError: ClassifySourceProcessingErrorUseCase,
+  ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseSyncError)
   async execute(command: FailSyncedFileProcessingCommand): Promise<void> {
@@ -22,7 +26,9 @@ export class FailSyncedFileProcessingUseCase {
     this.logger.log({ syncedFileId: job.syncedFileId }, 'execute');
     await this.documents.fail(
       job,
-      classifySourceProcessingError(error),
+      await this.classifyError.execute(
+        new ClassifySourceProcessingErrorQuery(error),
+      ),
       error instanceof Error ? error.message : 'Unknown processing error',
     );
   }

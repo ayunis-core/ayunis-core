@@ -22,7 +22,6 @@ import { RecordingSummaryTriggerModule } from 'src/domain/recordings/recording-s
 import { DocumentProcessingModule } from 'src/domain/sources/infrastructure/queue/document-processing.module';
 import { DataSourceProcessingModule } from 'src/domain/sources/infrastructure/queue/data-source-processing.module';
 import { DocumentProcessingConsumer } from 'src/domain/sources/infrastructure/queue/document-processing.consumer';
-import { DocumentProcessingPipeline } from 'src/domain/sources/infrastructure/queue/document-processing.pipeline';
 import { DataSourceProcessingConsumer } from 'src/domain/sources/infrastructure/queue/data-source-processing.consumer';
 import { DOCUMENT_PROCESSING_QUEUE } from 'src/domain/sources/infrastructure/queue/document-processing.constants';
 import { DATA_SOURCE_PROCESSING_QUEUE } from 'src/domain/sources/infrastructure/queue/data-source-processing.constants';
@@ -44,6 +43,7 @@ import { DocumentTextExtractor } from 'src/domain/sources/application/services/d
 import { ProcessDocumentUseCase } from 'src/domain/sources/application/use-cases/process-document/process-document.use-case';
 import { ProcessDataSourceUseCase } from 'src/domain/sources/application/use-cases/process-data-source/process-data-source.use-case';
 import { ReindexSourceUseCase } from 'src/domain/sources/application/use-cases/reindex-source/reindex-source.use-case';
+import { ReindexSourceIfModelChangedUseCase } from 'src/domain/sources/application/use-cases/reindex-source-if-model-changed/reindex-source-if-model-changed.use-case';
 import { ProcessingEmbeddingBilling } from 'src/domain/sources/application/services/processing-embedding-billing.service';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 
@@ -100,13 +100,13 @@ export const INGESTION_QUEUES = [
     DocumentTextExtractor,
     ProcessingEmbeddingBilling,
     ProcessDocumentUseCase,
-    DocumentProcessingPipeline,
     DocumentProcessingConsumer,
     ProcessDataSourceUseCase,
     DataSourceProcessingConsumer,
     SourceReindexScheduler,
     SourceReindexer,
     ReindexSourceUseCase,
+    ReindexSourceIfModelChangedUseCase,
     SourceReindexConsumer,
     SyncedFileProcessingConsumer,
     SyncRunner,
