@@ -44,6 +44,7 @@ import { SetUserMcpConfigUseCase } from './application/use-cases/set-user-mcp-co
 import { GetUserMcpConfigUseCase } from './application/use-cases/get-user-mcp-config/get-user-mcp-config.use-case';
 import { GetMcpIntegrationUseCase } from './application/use-cases/get-mcp-integration/get-mcp-integration.use-case';
 import { GetMcpIntegrationsByIdsUseCase } from './application/use-cases/get-mcp-integrations-by-ids/get-mcp-integrations-by-ids.use-case';
+import { FindMcpIntegrationUseCase } from './application/use-cases/find-mcp-integration/find-mcp-integration.use-case';
 import { ListOrgMcpIntegrationsUseCase } from './application/use-cases/list-org-mcp-integrations/list-org-mcp-integrations.use-case';
 import { ListAvailableMcpIntegrationsUseCase } from './application/use-cases/list-available-mcp-integrations/list-available-mcp-integrations.use-case';
 import { UpdateMcpIntegrationUseCase } from './application/use-cases/update-mcp-integration/update-mcp-integration.use-case';
@@ -176,6 +177,7 @@ import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-to
     CreateMcpIntegrationUseCase,
     GetMcpIntegrationUseCase,
     GetMcpIntegrationsByIdsUseCase,
+    FindMcpIntegrationUseCase,
     ListOrgMcpIntegrationsUseCase,
     ListAvailableMcpIntegrationsUseCase,
     UpdateMcpIntegrationUseCase,
@@ -205,7 +207,6 @@ import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-to
   exports: [
     McpCredentialEncryptionPort,
     McpClientPort,
-    McpIntegrationsRepositoryPort,
     McpIntegrationUserConfigRepositoryPort,
     PredefinedMcpIntegrationRegistry,
     RetrieveMcpResourceUseCase,
@@ -214,6 +215,7 @@ import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-to
     ExecuteMcpToolUseCase,
     GetMcpPromptUseCase,
     GetMcpIntegrationsByIdsUseCase,
+    FindMcpIntegrationUseCase,
     AllowMcpToolUseCase,
     FindMcpToolAllowancesUseCase,
   ],

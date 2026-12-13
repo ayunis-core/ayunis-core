@@ -1,7 +1,7 @@
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { MarketplaceSkillInstallationService } from './marketplace-skill-installation.service';
 import type { GetMarketplaceSkillUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-skill/get-marketplace-skill.use-case';
-import type { MarketplaceClient } from 'src/domain/marketplace/application/ports/marketplace-client.port';
+import type { ListPreInstalledMarketplaceSkillsUseCase } from 'src/domain/marketplace/application/use-cases/list-pre-installed-marketplace-skills/list-pre-installed-marketplace-skills.use-case';
 import type { CreateSkillWithUniqueNameUseCase } from 'src/domain/skills/application/use-cases/create-skill-with-unique-name/create-skill-with-unique-name.use-case';
 import type {
   SkillListResponseDto,
@@ -11,7 +11,6 @@ import type {
 import type { UUID } from 'crypto';
 import { MarketplaceSkillNotFoundError } from 'src/domain/marketplace/application/marketplace.errors';
 import { CreateSkillWithUniqueNameCommand } from 'src/domain/skills/application/use-cases/create-skill-with-unique-name/create-skill-with-unique-name.command';
-import { createMockMarketplaceClient } from 'src/domain/marketplace/application/testing/marketplace.fixtures';
 
 const USER_ID = '550e8400-e29b-41d4-a716-446655440000' as UUID;
 
@@ -31,7 +30,7 @@ describe('MarketplaceSkillInstallationService', () => {
   let service: MarketplaceSkillInstallationService;
   let getMarketplaceSkillUseCase: jest.Mocked<GetMarketplaceSkillUseCase>;
   let createSkillWithUniqueNameUseCase: jest.Mocked<CreateSkillWithUniqueNameUseCase>;
-  let marketplaceClient: jest.Mocked<MarketplaceClient>;
+  let listPreInstalledMarketplaceSkillsUseCase: jest.Mocked<ListPreInstalledMarketplaceSkillsUseCase>;
 
   beforeEach(() => {
     getMarketplaceSkillUseCase = {
@@ -42,12 +41,14 @@ describe('MarketplaceSkillInstallationService', () => {
       execute: jest.fn(),
     } as unknown as jest.Mocked<CreateSkillWithUniqueNameUseCase>;
 
-    marketplaceClient = createMockMarketplaceClient();
+    listPreInstalledMarketplaceSkillsUseCase = {
+      execute: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<ListPreInstalledMarketplaceSkillsUseCase>;
 
     service = new MarketplaceSkillInstallationService(
       getMarketplaceSkillUseCase,
       createSkillWithUniqueNameUseCase,
-      marketplaceClient,
+      listPreInstalledMarketplaceSkillsUseCase,
     );
   });
 
@@ -150,17 +151,21 @@ describe('MarketplaceSkillInstallationService', () => {
         makeSkillSummary('email-writer', 'Email Writer'),
         makeSkillSummary('meeting-notes', 'Meeting Notes'),
       ];
-      marketplaceClient.getPreInstalledSkills.mockResolvedValue(skills);
+      listPreInstalledMarketplaceSkillsUseCase.execute.mockResolvedValue(
+        skills,
+      );
       setupInstallMocks();
 
       const count = await service.installAllPreInstalled(USER_ID);
 
       expect(count).toBe(2);
-      expect(marketplaceClient.getPreInstalledSkills).toHaveBeenCalled();
+      expect(
+        listPreInstalledMarketplaceSkillsUseCase.execute,
+      ).toHaveBeenCalled();
     });
 
     it('should return zero when marketplace returns empty array', async () => {
-      marketplaceClient.getPreInstalledSkills.mockResolvedValue([]);
+      listPreInstalledMarketplaceSkillsUseCase.execute.mockResolvedValue([]);
 
       const count = await service.installAllPreInstalled(USER_ID);
 
@@ -173,7 +178,9 @@ describe('MarketplaceSkillInstallationService', () => {
         makeSkillSummary('failing-skill', 'Failing Skill'),
         makeSkillSummary('working-skill', 'Working Skill'),
       ];
-      marketplaceClient.getPreInstalledSkills.mockResolvedValue(skills);
+      listPreInstalledMarketplaceSkillsUseCase.execute.mockResolvedValue(
+        skills,
+      );
 
       getMarketplaceSkillUseCase.execute
         .mockRejectedValueOnce(new Error('Network error'))
@@ -199,7 +206,7 @@ describe('MarketplaceSkillInstallationService', () => {
     });
 
     it('should return zero and not throw when marketplace is unavailable', async () => {
-      marketplaceClient.getPreInstalledSkills.mockRejectedValue(
+      listPreInstalledMarketplaceSkillsUseCase.execute.mockRejectedValue(
         new Error('Marketplace down'),
       );
 

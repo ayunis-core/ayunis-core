@@ -11,6 +11,7 @@ import { ListMarketplaceRoutinesUseCase } from './application/use-cases/list-mar
 import { ListMarketplaceRoutineCategoriesUseCase } from './application/use-cases/list-marketplace-routine-categories/list-marketplace-routine-categories.use-case';
 import { ListSuggestedMarketplaceSkillsUseCase } from './application/use-cases/list-suggested-marketplace-skills/list-suggested-marketplace-skills.use-case';
 import { ListSuggestedMarketplaceRoutinesUseCase } from './application/use-cases/list-suggested-marketplace-routines/list-suggested-marketplace-routines.use-case';
+import { ListPreInstalledMarketplaceSkillsUseCase } from './application/use-cases/list-pre-installed-marketplace-skills/list-pre-installed-marketplace-skills.use-case';
 import { MarketplaceController } from './presenters/http/marketplace.controller';
 
 @Module({
@@ -29,10 +30,10 @@ import { MarketplaceController } from './presenters/http/marketplace.controller'
     ListMarketplaceRoutineCategoriesUseCase,
     ListSuggestedMarketplaceSkillsUseCase,
     ListSuggestedMarketplaceRoutinesUseCase,
+    ListPreInstalledMarketplaceSkillsUseCase,
   ],
   controllers: [MarketplaceController],
   exports: [
-    MarketplaceClient,
     GetMarketplaceSkillUseCase,
     GetMarketplaceIntegrationUseCase,
     GetMarketplaceRoutineUseCase,
@@ -41,6 +42,7 @@ import { MarketplaceController } from './presenters/http/marketplace.controller'
     ListMarketplaceSkillCategoriesUseCase,
     ListMarketplaceRoutinesUseCase,
     ListMarketplaceRoutineCategoriesUseCase,
+    ListPreInstalledMarketplaceSkillsUseCase,
   ],
 })
 export class MarketplaceModule {}
