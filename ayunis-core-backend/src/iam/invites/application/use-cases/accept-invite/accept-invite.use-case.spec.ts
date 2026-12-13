@@ -20,7 +20,7 @@ import { FindUserByEmailUseCase } from 'src/iam/users/application/use-cases/find
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import type { UUID } from 'crypto';
-import { UserCreatedEventPublisher } from 'src/iam/users/application/services/user-created-event-publisher.service';
+import { PublishUserCreatedUseCase } from 'src/iam/users/application/use-cases/publish-user-created/publish-user-created.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
@@ -33,7 +33,7 @@ describe('AcceptInviteUseCase', () => {
   let mockCreateUserUseCase: Partial<CreateUserUseCase>;
   let mockIsValidPasswordUseCase: Partial<IsValidPasswordUseCase>;
   let mockFindUserByEmailUseCase: Partial<FindUserByEmailUseCase>;
-  let mockPublishUserCreated: Partial<UserCreatedEventPublisher>;
+  let mockPublishUserCreated: { execute: jest.Mock };
   let mockAcquireAllocationLock: Partial<AcquireSeatAllocationLockUseCase>;
   let mockGetOrgAuthenticationPolicy: { execute: jest.Mock };
   let mockAssignUserToTeams: { execute: jest.Mock };
@@ -64,7 +64,7 @@ describe('AcceptInviteUseCase', () => {
     };
     mockIsValidPasswordUseCase = { execute: jest.fn() };
     mockFindUserByEmailUseCase = { execute: jest.fn() };
-    mockPublishUserCreated = { publish: jest.fn() };
+    mockPublishUserCreated = { execute: jest.fn() };
     mockAcquireAllocationLock = { execute: jest.fn() };
     mockGetOrgAuthenticationPolicy = { execute: jest.fn() };
     mockAssignUserToTeams = { execute: jest.fn() };
@@ -84,7 +84,7 @@ describe('AcceptInviteUseCase', () => {
           useValue: mockFindUserByEmailUseCase,
         },
         {
-          provide: UserCreatedEventPublisher,
+          provide: PublishUserCreatedUseCase,
           useValue: mockPublishUserCreated,
         },
         {
@@ -154,7 +154,9 @@ describe('AcceptInviteUseCase', () => {
       expect(
         mockCreateUserUseCase.createPreparedWithoutPublishing,
       ).toHaveBeenCalledWith(createdUser);
-      expect(mockPublishUserCreated.publish).toHaveBeenCalledWith(createdUser);
+      expect(mockPublishUserCreated.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ user: createdUser }),
+      );
     },
   );
 
@@ -192,9 +194,7 @@ describe('AcceptInviteUseCase', () => {
     );
     expect(
       mockAssignUserToTeams.execute.mock.invocationCallOrder[0],
-    ).toBeLessThan(
-      jest.mocked(mockPublishUserCreated.publish!).mock.invocationCallOrder[0],
-    );
+    ).toBeLessThan(mockPublishUserCreated.execute.mock.invocationCallOrder[0]);
   });
 
   it('passes department through to user creation', async () => {
@@ -242,7 +242,7 @@ describe('AcceptInviteUseCase', () => {
     expect(
       mockCreateUserUseCase.createPreparedWithoutPublishing,
     ).not.toHaveBeenCalled();
-    expect(mockPublishUserCreated.publish).not.toHaveBeenCalled();
+    expect(mockPublishUserCreated.execute).not.toHaveBeenCalled();
   });
 
   it('rejects when an account appears while invite acceptance waits for the organization lock', async () => {

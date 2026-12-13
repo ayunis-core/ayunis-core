@@ -20,13 +20,14 @@ import {
 import { AcceptInviteCommand } from 'src/iam/invites/application/use-cases/accept-invite/accept-invite.command';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import { UserCreatedEventPublisher } from 'src/iam/users/application/services/user-created-event-publisher.service';
 import { CreateUserCommand } from 'src/iam/users/application/use-cases/create-user/create-user.command';
 import { CreateUserUseCase } from 'src/iam/users/application/use-cases/create-user/create-user.use-case';
 import { FindUserByEmailQuery } from 'src/iam/users/application/use-cases/find-user-by-email/find-user-by-email.query';
 import { FindUserByEmailUseCase } from 'src/iam/users/application/use-cases/find-user-by-email/find-user-by-email.use-case';
 import { IsValidPasswordQuery } from 'src/iam/users/application/use-cases/is-valid-password/is-valid-password.query';
 import { IsValidPasswordUseCase } from 'src/iam/users/application/use-cases/is-valid-password/is-valid-password.use-case';
+import { PublishUserCreatedCommand } from 'src/iam/users/application/use-cases/publish-user-created/publish-user-created.command';
+import { PublishUserCreatedUseCase } from 'src/iam/users/application/use-cases/publish-user-created/publish-user-created.use-case';
 import type { User } from 'src/iam/users/domain/user.entity';
 import { GetOrgAuthenticationPolicyQuery } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.query';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
@@ -43,7 +44,7 @@ export class AcceptInviteUseCase {
     private readonly createUserUseCase: CreateUserUseCase,
     private readonly isValidPasswordUseCase: IsValidPasswordUseCase,
     private readonly findUserByEmailUseCase: FindUserByEmailUseCase,
-    private readonly publishUserCreated: UserCreatedEventPublisher,
+    private readonly publishUserCreated: PublishUserCreatedUseCase,
     private readonly acquireAllocationLock: AcquireSeatAllocationLockUseCase,
     private readonly getOrgAuthenticationPolicy: GetOrgAuthenticationPolicyUseCase,
     private readonly assignUserToTeams: AssignUserToTeamsUseCase,
@@ -70,7 +71,7 @@ export class AcceptInviteUseCase {
     );
 
     const user = await this.acceptAndCreateUser(invite, preparedUser);
-    this.publishUserCreated.publish(user);
+    await this.publishUserCreated.execute(new PublishUserCreatedCommand(user));
     this.logger.debug(
       { inviteId: invite.id, email: invite.email },
       'Invite accepted successfully',
