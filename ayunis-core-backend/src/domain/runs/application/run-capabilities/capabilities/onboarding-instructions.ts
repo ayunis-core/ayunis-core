@@ -12,6 +12,8 @@ export interface ProfileInstructionsInput {
   readonly orgName: string;
   readonly withSkills: boolean;
   readonly withMarketplace: boolean;
+  /** Tells the model to load the tool groups of the skill tools first. */
+  readonly loadHints: readonly string[];
 }
 
 const SKILL_BUILDING = `- Draft each skill together with the user: a name, a short description that says when the skill should be used, and the instructions to follow while it is active. Show the draft and refine it until the user is happy with it, then create it with ${ToolType.CREATE_SKILL}.
@@ -45,8 +47,17 @@ const MARKETPLACE_STEP = `- The first skill created in this chat is also the mom
 
 const PROFILE_SKILL_STEPS = `- Once the profile is saved, move on to skills: pick the most important of the recurring tasks they mentioned, suggest a concrete skill for it and say in a sentence what it would save them. If they are up for it, build it with them as described below, and offer the next one afterwards for as long as they want. If they would rather stop, close the chat warmly.`;
 
-function skillSteps(steps: string, withMarketplace: boolean): string {
-  return [steps, SKILL_BUILDING, withMarketplace && MARKETPLACE_STEP]
+function skillSteps(
+  steps: string,
+  withMarketplace: boolean,
+  loadHints: readonly string[],
+): string {
+  return [
+    steps,
+    SKILL_BUILDING,
+    withMarketplace && MARKETPLACE_STEP,
+    ...loadHints,
+  ]
     .filter(Boolean)
     .join('\n');
 }
@@ -62,6 +73,7 @@ export function profileInstructions({
   orgName,
   withSkills,
   withMarketplace,
+  loadHints,
 }: ProfileInstructionsInput): string {
   const opening = firstTime ? WELCOME_OPENING : PROFILE_OPENING;
   const intro = [opening, KEPT_IN[store], withSkills && PROFILE_SKILLS_INTRO]
@@ -71,7 +83,7 @@ export function profileInstructions({
     aboutTheUser(orgName),
     CONVERSATION_STEPS,
     SAVE_STEPS[store],
-    withSkills && skillSteps(PROFILE_SKILL_STEPS, withMarketplace),
+    withSkills && skillSteps(PROFILE_SKILL_STEPS, withMarketplace, loadHints),
   ]
     .filter(Boolean)
     .join('\n');
@@ -87,6 +99,7 @@ ${ASK_USER_STEP}
 /** The instructions of a first-skill chat. */
 export function firstSkillInstructions({
   withMarketplace,
-}: Readonly<{ withMarketplace: boolean }>): string {
-  return `<onboarding>\n${FIRST_SKILL_INTRO}\n\n${skillSteps(FIRST_SKILL_STEPS, withMarketplace)}\n</onboarding>`;
+  loadHints,
+}: Pick<ProfileInstructionsInput, 'withMarketplace' | 'loadHints'>): string {
+  return `<onboarding>\n${FIRST_SKILL_INTRO}\n\n${skillSteps(FIRST_SKILL_STEPS, withMarketplace, loadHints)}\n</onboarding>`;
 }
