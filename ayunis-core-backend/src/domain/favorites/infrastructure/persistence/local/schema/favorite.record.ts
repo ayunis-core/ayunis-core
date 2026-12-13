@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import { FavoriteReferenceType } from 'src/domain/favorites/domain/value-objects/favorite-reference-type.enum';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 
 @Entity({ name: 'favorites' })
 @Unique(['userId', 'referenceType', 'referenceId'])

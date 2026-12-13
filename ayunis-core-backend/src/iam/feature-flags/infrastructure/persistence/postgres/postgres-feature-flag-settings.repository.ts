@@ -12,7 +12,7 @@ import {
   isSettableFeatureFlag,
   type SettableFeatureFlag,
 } from 'src/iam/feature-flags/domain/settable-feature-flag';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { OrgFeatureFlagRecord } from './schema/org-feature-flag.record';
 import { PlatformFeatureFlagRecord } from './schema/platform-feature-flag.record';
 

@@ -9,7 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import type { UUID } from 'crypto';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 
 @Entity('sso_broker_sessions')
 export class SsoBrokerSessionRecord {

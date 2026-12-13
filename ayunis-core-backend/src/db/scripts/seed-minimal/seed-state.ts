@@ -1,6 +1,6 @@
 import type { SeedRunner } from 'src/db/scripts/utils/seed-runner';
-import type { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import type { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import type { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
+import type { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import type { AcademyChapterRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-chapter.record';
 import type { SeededModels } from './seed-types';
 import { minimalFixture } from 'src/db/fixtures/minimal.fixture';

@@ -12,7 +12,7 @@ import {
   TEST_LOOM_URL,
 } from 'src/domain/release-notes/testing/release-note.fixtures';
 import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/release-note-attention-mechanism';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { LocalReleaseNotesRepository } from './local-release-notes.repository';
 import { ReleaseNoteMapper } from './mappers/release-note.mapper';
 import { ReleaseNoteReadRecord } from './schema/release-note-read.record';

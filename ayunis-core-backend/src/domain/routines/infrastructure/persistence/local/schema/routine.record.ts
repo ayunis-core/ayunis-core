@@ -12,8 +12,8 @@ import {
 } from 'typeorm';
 import type { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
 import { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
 import { PermittedModelRecord } from 'src/domain/models/infrastructure/persistence/local-permitted-models/schema/permitted-model.record';

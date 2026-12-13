@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { DataSource, ViewColumn, ViewEntity } from 'typeorm';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { AcademyCompletionRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-completion.record';
 
 @ViewEntity({

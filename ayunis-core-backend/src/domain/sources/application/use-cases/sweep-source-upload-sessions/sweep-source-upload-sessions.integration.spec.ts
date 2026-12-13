@@ -1,6 +1,6 @@
 import { request as httpRequest, type ClientRequest } from 'http';
 import storageConfig from 'src/config/storage.config';
-import { MinioObjectStorageProvider } from 'src/domain/storage/infrastructure/providers/minio-object-storage.provider';
+import { MinioObjectStorageProvider } from 'src/domain/storage/infrastructure/adapters/providers/minio-object-storage.provider';
 import { AbortMultipartUploadUseCase } from 'src/domain/storage/application/use-cases/abort-multipart-upload/abort-multipart-upload.use-case';
 import { DeleteObjectUseCase } from 'src/domain/storage/application/use-cases/delete-object/delete-object.use-case';
 import { StorageUrl } from 'src/domain/storage/domain/storage-url.entity';

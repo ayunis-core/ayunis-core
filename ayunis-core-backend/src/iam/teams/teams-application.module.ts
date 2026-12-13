@@ -21,10 +21,10 @@ import { ListTeamMembersUseCase } from 'src/iam/teams/application/use-cases/list
 import { ListTeamsUseCase } from 'src/iam/teams/application/use-cases/list-teams/list-teams.use-case';
 import { RemoveTeamMemberUseCase } from 'src/iam/teams/application/use-cases/remove-team-member/remove-team-member.use-case';
 import { UpdateTeamUseCase } from 'src/iam/teams/application/use-cases/update-team/update-team.use-case';
-import { LocalTeamMembersRepository } from 'src/iam/teams/infrastructure/repositories/local/local-team-members.repository';
-import { LocalTeamsRepository } from 'src/iam/teams/infrastructure/repositories/local/local-teams.repository';
-import { TeamMemberRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team-member.record';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
+import { LocalTeamMembersRepository } from 'src/iam/teams/infrastructure/persistence/local/local-team-members.repository';
+import { LocalTeamsRepository } from 'src/iam/teams/infrastructure/persistence/local/local-teams.repository';
+import { TeamMemberRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team-member.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
 import { UsersModule } from 'src/iam/users/users.module';
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
 import { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';

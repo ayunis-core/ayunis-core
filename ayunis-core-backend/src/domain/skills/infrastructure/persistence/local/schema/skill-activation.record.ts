@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { UUID } from 'crypto';
 import { SkillRecord } from './skill.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { WorkspaceRecord } from 'src/domain/workspaces/infrastructure/persistence/local/schema/workspace.record';
 
 @Entity({ name: 'skill_activations' })

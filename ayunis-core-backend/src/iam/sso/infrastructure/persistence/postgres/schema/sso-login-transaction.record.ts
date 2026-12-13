@@ -9,9 +9,9 @@ import {
   Unique,
 } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { SsoLoginPurpose } from 'src/iam/sso/domain/sso-login-purpose.enum';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 
 @Entity('sso_login_transactions')
 @Unique(['stateHash'])

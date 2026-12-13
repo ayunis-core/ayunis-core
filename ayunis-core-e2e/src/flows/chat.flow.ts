@@ -6,7 +6,7 @@ import { getConfiguredImageCandidates } from '../clients/api/models.client';
 
 const MOBILE_PHOTO = fileURLToPath(
   new URL(
-    '../../../ayunis-core-backend/src/domain/models/infrastructure/image-generation/fixtures/mobile-hdr.jpg',
+    '../../../ayunis-core-backend/src/domain/models/infrastructure/adapters/image-generation/fixtures/mobile-hdr.jpg',
     import.meta.url,
   ),
 );

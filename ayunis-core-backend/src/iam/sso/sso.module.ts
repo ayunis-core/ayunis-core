@@ -16,8 +16,8 @@ import { SetOrgSsoEnabledUseCase } from 'src/iam/sso/application/use-cases/set-o
 import { SetOrgSsoJitProvisioningUseCase } from 'src/iam/sso/application/use-cases/set-org-sso-jit-provisioning/set-org-sso-jit-provisioning.use-case';
 import { SetOrgSsoIdpUseCase } from 'src/iam/sso/application/use-cases/set-org-sso-idp/set-org-sso-idp.use-case';
 import { StartOrgSsoLoginUseCase } from 'src/iam/sso/application/use-cases/start-org-sso-login/start-org-sso-login.use-case';
-import { SsoEncryptionService } from 'src/iam/sso/infrastructure/encryption/sso-encryption.service';
-import { ZitadelOidcBrokerClient } from 'src/iam/sso/infrastructure/oidc/zitadel-oidc-broker.client';
+import { SsoEncryptionService } from 'src/iam/sso/infrastructure/adapters/encryption/sso-encryption.service';
+import { ZitadelOidcBrokerClient } from 'src/iam/sso/infrastructure/adapters/oidc/zitadel-oidc-broker.client';
 import { PostgresFederatedIdentitiesRepository } from 'src/iam/sso/infrastructure/persistence/postgres/federated-identities.repository';
 import { FederatedIdentityMapper } from 'src/iam/sso/infrastructure/persistence/postgres/mappers/federated-identity.mapper';
 import { FederatedIdentityRecord } from 'src/iam/sso/infrastructure/persistence/postgres/schema/federated-identity.record';
@@ -51,7 +51,7 @@ import { SsoAccountLinkPolicyService } from 'src/iam/sso/application/services/ss
 import { GetSsoAccountLinkStatusUseCase } from 'src/iam/sso/application/use-cases/get-sso-account-link-status/get-sso-account-link-status.use-case';
 import { SsoAccountController } from 'src/iam/sso/presenters/http/sso-account.controller';
 import { BrokerIdentityAdminClient } from 'src/iam/sso/application/ports/broker-identity-admin.client.port';
-import { ZitadelIdentityAdminClient } from 'src/iam/sso/infrastructure/zitadel/zitadel-identity-admin.client';
+import { ZitadelIdentityAdminClient } from 'src/iam/sso/infrastructure/adapters/zitadel/zitadel-identity-admin.client';
 import { BrokerIdentityCleanupService } from 'src/iam/sso/application/services/broker-identity-cleanup.service';
 import { SsoUserDeletionRequestedListener } from 'src/iam/sso/application/listeners/user-deletion-requested.listener';
 import { SsoOrgDeletionRequestedListener } from 'src/iam/sso/application/listeners/org-deletion-requested.listener';

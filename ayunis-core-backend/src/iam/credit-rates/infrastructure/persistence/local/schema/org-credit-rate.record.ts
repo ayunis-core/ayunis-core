@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { CreditRateRecord } from './credit-rate.record';
 
 @Entity({ name: 'org_credit_rates' })

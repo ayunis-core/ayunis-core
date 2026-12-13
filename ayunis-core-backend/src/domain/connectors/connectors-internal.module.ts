@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConnectorCredentialEncryptionPort } from './application/ports/connector-credential-encryption.port';
 import { ConnectorSyncAdapterRegistry } from 'src/domain/connectors/application/services/connector-sync-adapter.registry';
-import { ConnectorCredentialEncryptionService } from './infrastructure/encryption/connector-credential-encryption.service';
+import { ConnectorCredentialEncryptionService } from 'src/domain/connectors/infrastructure/adapters/encryption/connector-credential-encryption.service';
 import { LocalConnectorsRepositoryModule } from './infrastructure/persistence/local/local-connectors-repository.module';
 
 /**

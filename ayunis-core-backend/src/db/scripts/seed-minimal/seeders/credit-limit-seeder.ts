@@ -1,14 +1,14 @@
 import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
 import {
   UserCreditLimitRecord,
   TeamCreditLimitRecord,
 } from 'src/iam/credit-limits/infrastructure/persistence/local/schema/credit-limit.record';
 import { OrgSeeder } from './base-seeder';
-import type { SeedState } from '../seed-state';
-import type { OrgFixture } from '../seed-types';
+import type { SeedState } from 'src/db/scripts/seed-minimal/seed-state';
+import type { OrgFixture } from 'src/db/scripts/seed-minimal/seed-types';
 
 export class CreditLimitSeeder extends OrgSeeder {
   async seedForOrg(ctx: SeedState, org: OrgFixture): Promise<void> {

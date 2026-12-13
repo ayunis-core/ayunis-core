@@ -1,9 +1,9 @@
 import { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { PermittedModelRecord } from 'src/domain/models/infrastructure/persistence/local-permitted-models/schema/permitted-model.record';
 

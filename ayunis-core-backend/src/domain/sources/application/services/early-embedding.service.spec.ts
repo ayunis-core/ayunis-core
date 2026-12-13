@@ -1,7 +1,7 @@
 import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 import type { UUID } from 'crypto';
 import { EarlyEmbeddingService } from './early-embedding.service';
-import { RecursiveSplitterHandler } from 'src/domain/rag/splitters/infrastructure/handlers/recursive.splitter';
+import { RecursiveSplitterHandler } from 'src/domain/rag/splitters/infrastructure/adapters/handlers/recursive.splitter';
 import type { SplitTextUseCase } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.use-case';
 import type { SplitTextCommand } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.command';
 import type { PrepareContentEmbeddingsUseCase } from 'src/domain/rag/indexers/application/use-cases/prepare-content-embeddings/prepare-content-embeddings.use-case';

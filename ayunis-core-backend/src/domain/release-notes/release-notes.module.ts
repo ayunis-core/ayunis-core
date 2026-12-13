@@ -12,7 +12,7 @@ import { FindReleaseNoteUseCase } from './application/use-cases/find-release-not
 import { MarkAllReleaseNotesReadUseCase } from './application/use-cases/mark-all-release-notes-read/mark-all-release-notes-read.use-case';
 import { MarkReleaseNoteReadUseCase } from './application/use-cases/mark-release-note-read/mark-release-note-read.use-case';
 import { SyncReleaseNotesUseCase } from './application/use-cases/sync-release-notes/sync-release-notes.use-case';
-import { AnnouncableHttpFeed } from './infrastructure/announcable/announcable-http.feed';
+import { AnnouncableHttpFeed } from 'src/domain/release-notes/infrastructure/adapters/announcable/announcable-http.feed';
 import { LocalReleaseNotesRepositoryModule } from './infrastructure/persistence/local/local-release-notes-repository.module';
 import { LocalReleaseNotesRepository } from './infrastructure/persistence/local/local-release-notes.repository';
 import { RELEASE_NOTE_SYNC_QUEUE } from './infrastructure/queue/release-note-sync.constants';

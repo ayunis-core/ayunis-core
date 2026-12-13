@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository.port';
-import { LocalApiKeysRepository } from './infrastructure/repositories/local/local-api-keys.repository';
-import { ApiKeyRecord } from './infrastructure/repositories/local/schema/api-key.record';
+import { LocalApiKeysRepository } from 'src/iam/api-keys/infrastructure/persistence/local/local-api-keys.repository';
+import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/persistence/local/schema/api-key.record';
 
 import { CreateApiKeyUseCase } from './application/use-cases/create-api-key/create-api-key.use-case';
 import { ListApiKeysByOrgUseCase } from './application/use-cases/list-api-keys-by-org/list-api-keys-by-org.use-case';

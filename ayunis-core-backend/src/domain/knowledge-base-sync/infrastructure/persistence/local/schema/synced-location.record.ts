@@ -17,7 +17,7 @@ import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
 import { WEB_SYNC_MAX_DEPTH } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 
 // The unique constraint leads with knowledgeBaseId and so also serves the
 // knowledge base's FK cascade.

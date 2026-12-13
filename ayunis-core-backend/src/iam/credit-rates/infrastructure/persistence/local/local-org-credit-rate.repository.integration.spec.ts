@@ -4,7 +4,7 @@ import {
   CreditRateOrgNotFoundError,
 } from 'src/iam/credit-rates/application/credit-rates.errors';
 import { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { LocalCreditRateRepository } from './local-credit-rate.repository';
 import { LocalOrgCreditRateRepository } from './local-org-credit-rate.repository';
 import { CreditRateMapper } from './mappers/credit-rate.mapper';

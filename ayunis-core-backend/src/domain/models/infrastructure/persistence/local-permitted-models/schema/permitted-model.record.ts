@@ -1,7 +1,7 @@
 import { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { Org } from 'src/iam/orgs/domain/org.entity';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import {
   Check,
   Column,
@@ -12,7 +12,7 @@ import {
   VirtualColumn,
 } from 'typeorm';
 import { ModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 
 @Entity({ name: 'permitted_models' })

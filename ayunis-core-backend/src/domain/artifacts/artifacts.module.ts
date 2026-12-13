@@ -4,7 +4,7 @@ import { ArtifactsRepository } from './application/ports/artifacts-repository.po
 import { SpreadsheetExportPort } from './application/ports/spreadsheet-export.port';
 import { LocalArtifactsRepositoryModule } from './infrastructure/persistence/local/local-artifacts-repository.module';
 import { LocalArtifactsRepository } from './infrastructure/persistence/local/local-artifacts.repository';
-import { XlsxSpreadsheetExportService } from './infrastructure/export/xlsx-spreadsheet-export.service';
+import { XlsxSpreadsheetExportService } from 'src/domain/artifacts/infrastructure/adapters/export/xlsx-spreadsheet-export.service';
 import { ArtifactDtoMapper } from './presenters/http/mappers/artifact-dto.mapper';
 import { ThreadsModule } from 'src/domain/threads/threads.module';
 import { DocumentsModule } from 'src/domain/documents/documents.module';

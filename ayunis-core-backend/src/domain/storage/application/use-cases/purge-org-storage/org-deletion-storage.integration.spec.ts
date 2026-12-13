@@ -16,7 +16,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 }));
 
 import storageConfig from 'src/config/storage.config';
-import { MinioObjectStorageProvider } from 'src/domain/storage/infrastructure/providers/minio-object-storage.provider';
+import { MinioObjectStorageProvider } from 'src/domain/storage/infrastructure/adapters/providers/minio-object-storage.provider';
 import { PurgeStoragePrefixesUseCase } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.use-case';
 import { PurgeOrgStorageUseCase } from './purge-org-storage.use-case';
 import { StorageOrgDeletionRequestedListener } from 'src/domain/storage/application/listeners/org-deletion-requested.listener';

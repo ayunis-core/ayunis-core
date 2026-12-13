@@ -1,7 +1,7 @@
 import { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 
 @Entity({ name: 'org_system_prompts' })
 export class OrgSystemPromptRecord extends BaseRecord {

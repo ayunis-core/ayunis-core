@@ -30,7 +30,7 @@ import {
 import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { DeleteOrgCommand } from 'src/iam/orgs/application/use-cases/delete-org/delete-org.command';
 import { DeleteOrgUseCase } from 'src/iam/orgs/application/use-cases/delete-org/delete-org.use-case';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { UsageOrgDeletionRequestedListener } from './org-deletion-requested.listener';
 
 interface StoredRow {

@@ -39,7 +39,7 @@ import { SubscriptionsModule } from 'src/iam/subscriptions/subscriptions.module'
 import { TeamsModule } from 'src/iam/teams/teams.module';
 import { MonthlyCreditsReconciliationTask } from 'src/domain/usage/infrastructure/tasks/monthly-credits-reconciliation.task';
 import { CreditReconciliationLock } from 'src/domain/usage/application/ports/credit-reconciliation-lock.port';
-import { PostgresCreditReconciliationLock } from 'src/domain/usage/infrastructure/locking/postgres-credit-reconciliation-lock';
+import { PostgresCreditReconciliationLock } from 'src/domain/usage/infrastructure/adapters/locking/postgres-credit-reconciliation-lock';
 
 @Module({
   imports: [

@@ -12,16 +12,14 @@ import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-i
 import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
 import { McpAuthMethod } from 'src/domain/mcp/domain/value-objects/mcp-auth-method.enum';
 import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-integration-kind.enum';
-import {
-  BearerMcpIntegrationAuthRecord,
-  CustomHeaderMcpIntegrationAuthRecord,
-  CustomMcpIntegrationRecord,
-  MarketplaceMcpIntegrationRecord,
-  McpIntegrationAuthRecord,
-  NoAuthMcpIntegrationAuthRecord,
-  OAuthMcpIntegrationAuthRecord,
-  PredefinedMcpIntegrationRecord,
-} from 'src/domain/mcp/infrastructure/persistence/postgres/schema';
+import { BearerMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/bearer-mcp-integration-auth.record';
+import { CustomHeaderMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-header-mcp-integration-auth.record';
+import { CustomMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-mcp-integration.record';
+import { MarketplaceMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/marketplace-mcp-integration.record';
+import { McpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration-auth.record';
+import { NoAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/no-auth-mcp-integration-auth.record';
+import { OAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/oauth-mcp-integration-auth.record';
+import { PredefinedMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/predefined-mcp-integration.record';
 import { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
 
 /**

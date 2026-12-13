@@ -9,7 +9,7 @@ import {
   Unique,
 } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { EMAIL_DOMAIN_PATTERN } from 'src/iam/sso/domain/sso-connection-values';
 import { OrgSsoEmailDomainRecord } from 'src/iam/sso/infrastructure/persistence/postgres/schema/org-sso-email-domain.record';
 

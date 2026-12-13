@@ -1,7 +1,7 @@
 import { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { Column, Entity, JoinColumn, ManyToOne, Unique } from 'typeorm';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import {
   MEMORY_DESCRIPTION_MAX_LENGTH,
   MEMORY_KEY_MAX_LENGTH,

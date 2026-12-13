@@ -11,9 +11,9 @@ import { MarkOrgSetupCompletedUseCase } from 'src/iam/orgs/application/use-cases
 import { SuperAdminOrgUsageVisibilityController } from 'src/iam/orgs/presenters/http/super-admin-org-usage-visibility.controller';
 import { Module } from '@nestjs/common';
 import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
-import { LocalOrgsRepository } from './infrastructure/repositories/local/local-orgs.repository';
+import { LocalOrgsRepository } from 'src/iam/orgs/infrastructure/persistence/local/local-orgs.repository';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { OrgRecord } from './infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 // Import use cases
 import { FindOrgByIdUseCase } from './application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import { CreateOrgUseCase } from './application/use-cases/create-org/create-org.use-case';

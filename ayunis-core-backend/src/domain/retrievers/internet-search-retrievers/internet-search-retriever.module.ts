@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { BraveInternetSearchHandler } from './infrastructure/handlers/brave-internet-search.handler';
-import { StaanInternetSearchHandler } from './infrastructure/handlers/staan-internet-search.handler';
+import { BraveInternetSearchHandler } from 'src/domain/retrievers/internet-search-retrievers/infrastructure/adapters/handlers/brave-internet-search.handler';
+import { StaanInternetSearchHandler } from 'src/domain/retrievers/internet-search-retrievers/infrastructure/adapters/handlers/staan-internet-search.handler';
 import { SearchWebUseCase } from './application/use-cases/search-web/search-web.use-case';
 import { InternetSearchHandler } from 'src/domain/retrievers/internet-search-retrievers/application/ports/internet-search.handler.port';
 

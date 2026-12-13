@@ -10,9 +10,9 @@ import type { PreflightCheckUseCase } from 'src/domain/retrievers/file-retriever
 import type { RetrieveFileContentUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.use-case';
 import { UrlRetrieverDomainNotAllowedError } from 'src/domain/retrievers/url-retrievers/application/url-retriever.errors';
 import { AllowedDomains } from 'src/domain/retrievers/url-retrievers/domain/allowed-domains';
-import { RequestPdfExtractionCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/cache/request-pdf-extraction-cache.service';
-import { RequestUrlRetrievalCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/cache/request-url-retrieval-cache.service';
-import { CheerioUrlRetrieverHandler } from 'src/domain/retrievers/url-retrievers/infrastructure/cheerio.url-retriever';
+import { RequestPdfExtractionCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/adapters/cache/request-pdf-extraction-cache.service';
+import { RequestUrlRetrievalCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/adapters/cache/request-url-retrieval-cache.service';
+import { CheerioUrlRetrieverHandler } from 'src/domain/retrievers/url-retrievers/infrastructure/adapters/cheerio/cheerio.url-retriever';
 import { RetrieveUrlCommand } from './retrieve-url.command';
 import { RetrieveUrlUseCase } from './retrieve-url.use-case';
 

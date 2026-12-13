@@ -2,9 +2,9 @@ import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
 import { MoreThanOrEqual } from 'typeorm';
 import dataSource from 'src/db/datasource';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
-import { TeamMemberRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team-member.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
+import { TeamMemberRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team-member.record';
 import {
   TokenUsageRecord,
   UsageRecord,

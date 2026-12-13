@@ -13,8 +13,8 @@ import { SharePointSyncAdapter } from './application/services/sharepoint/sharepo
 import { GetMicrosoft365ConnectorUseCase } from './application/use-cases/get-microsoft-365-connector/get-microsoft-365-connector.use-case';
 import { SaveMicrosoft365ConnectorUseCase } from './application/use-cases/save-microsoft-365-connector/save-microsoft-365-connector.use-case';
 import { TestMicrosoft365ConnectionUseCase } from './application/use-cases/test-microsoft-365-connection/test-microsoft-365-connection.use-case';
-import { EntraAppTokenService } from './infrastructure/entra/entra-app-token.service';
-import { MicrosoftGraphClient } from './infrastructure/microsoft-graph/microsoft-graph.client';
+import { EntraAppTokenService } from 'src/domain/connectors/providers/microsoft-365/infrastructure/adapters/entra/entra-app-token.service';
+import { MicrosoftGraphClient } from 'src/domain/connectors/providers/microsoft-365/infrastructure/adapters/microsoft-graph/microsoft-graph.client';
 import { Microsoft365ConnectorController } from './presenters/http/microsoft-365-connector.controller';
 import { SharePointLocationsController } from './presenters/http/sharepoint-locations.controller';
 import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';

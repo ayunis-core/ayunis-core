@@ -7,7 +7,7 @@ import { RetrieverModule } from 'src/domain/retrievers/retriever.module';
 import { SplitterModule } from 'src/domain/rag/splitters/splitter.module';
 import { IndexersModule } from 'src/domain/rag/indexers/indexers.module';
 import { StorageModule } from 'src/domain/storage/storage.module';
-import { SpreadsheetParsingModule } from 'src/domain/sources/infrastructure/parsing/spreadsheet-parsing.module';
+import { SpreadsheetParsingModule } from 'src/domain/sources/infrastructure/adapters/parsing/spreadsheet-parsing.module';
 import { LocalSourceRepositoryModule } from 'src/domain/sources/infrastructure/persistence/local/local-source-repository.module';
 import { StoredSourceFileService } from 'src/domain/sources/application/services/stored-source-file.service';
 import { ProcessingCheckpointService } from 'src/domain/sources/application/services/processing-checkpoint.service';
