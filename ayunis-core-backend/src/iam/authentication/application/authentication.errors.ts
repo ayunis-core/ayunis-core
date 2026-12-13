@@ -15,6 +15,7 @@ export enum AuthenticationErrorCode {
   PENDING_LOGIN_TOKEN_INVALID = 'MFA_PENDING_TOKEN_INVALID',
   LOCAL_PASSWORD_LOGIN_DISABLED = 'LOCAL_PASSWORD_LOGIN_DISABLED',
   HANDOFF_ORIGIN_NOT_ALLOWED = 'HANDOFF_ORIGIN_NOT_ALLOWED',
+  HANDOFF_CLIENT_NOT_ENABLED = 'HANDOFF_CLIENT_NOT_ENABLED',
 }
 
 /**
@@ -157,6 +158,18 @@ export class HandoffOriginNotAllowedError extends AuthenticationError {
       'Session handoff is only available to the sign-in dialog.',
       AuthenticationErrorCode.HANDOFF_ORIGIN_NOT_ALLOWED,
       403,
+      metadata,
+    );
+  }
+}
+
+/** 404, as for a surface the server doesn't serve at all. */
+export class HandoffClientNotEnabledError extends AuthenticationError {
+  constructor(metadata?: ErrorMetadata) {
+    super(
+      'This add-in is not available to your organization.',
+      AuthenticationErrorCode.HANDOFF_CLIENT_NOT_ENABLED,
+      404,
       metadata,
     );
   }

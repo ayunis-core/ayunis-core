@@ -13,5 +13,10 @@ export default function useRecordingFairUseLimit() {
       }
     : undefined;
 
-  return { recordings, isLoading, isError };
+  return {
+    recordings,
+    available: data?.recordingsAvailable ?? false,
+    isLoading,
+    isError,
+  };
 }

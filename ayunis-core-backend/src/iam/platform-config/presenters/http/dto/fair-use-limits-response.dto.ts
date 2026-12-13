@@ -53,8 +53,15 @@ export class FairUseLimitsResponseDto {
 
   @ApiProperty({
     description:
-      'Fair-use limit for recording uploads, counted per user when an upload starts. Only enforced while recordings are enabled.',
+      'Fair-use limit for recording uploads, counted per user when an upload starts. Only enforced for organizations that have recordings on.',
     type: FairUseTierLimitDto,
   })
   recordings: FairUseTierLimitDto;
+
+  @ApiProperty({
+    description:
+      'Whether the recording limit can be set: false while server config switches recordings off, whatever the organizations have set.',
+    type: Boolean,
+  })
+  recordingsAvailable: boolean;
 }

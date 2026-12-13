@@ -1,18 +1,18 @@
-import { Inject, Injectable } from '@nestjs/common';
-import type { ConfigType } from '@nestjs/config';
-import { featuresConfig } from 'src/config/features.config';
+import { Injectable } from '@nestjs/common';
 import { getTokenSurfaceScopes } from 'src/config/surface-registry';
+import type { SurfaceScope } from 'src/config/surface-scope';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { MeResponseDto } from 'src/iam/authentication/presenters/http/dtos/auth-response.dto';
+import { GetFeatureTogglesQuery } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.query';
+import { GetFeatureTogglesUseCase } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.use-case';
 
 @Injectable()
 export class MeResponseDtoMapper {
   constructor(
-    @Inject(featuresConfig.KEY)
-    private readonly features: ConfigType<typeof featuresConfig>,
+    private readonly getFeatureTogglesUseCase: GetFeatureTogglesUseCase,
   ) {}
 
-  toDto(user: ActiveUser): MeResponseDto {
+  async toDto(user: ActiveUser): Promise<MeResponseDto> {
     return {
       id: user.id,
       orgId: user.orgId,
@@ -20,7 +20,15 @@ export class MeResponseDtoMapper {
       role: user.role,
       systemRole: user.systemRole,
       name: user.name,
-      scopes: getTokenSurfaceScopes(user.client, this.features),
+      scopes: await this.scopesOf(user),
     };
+  }
+
+  private async scopesOf(user: ActiveUser): Promise<readonly SurfaceScope[]> {
+    if (!user.client) return [];
+    const flags = await this.getFeatureTogglesUseCase.execute(
+      new GetFeatureTogglesQuery(user.orgId),
+    );
+    return getTokenSurfaceScopes(user.client, flags);
   }
 }

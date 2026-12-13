@@ -9855,7 +9855,7 @@
     },
     "/super-admin/platform-config/recording-fair-use-limit": {
       "put": {
-        "description": "Update how many recording uploads each user may start per window. Takes effect on the next upload. Not available while recordings are disabled. Super admin only.",
+        "description": "Update how many recording uploads each user may start per window. Takes effect on the next upload. Not available while server config switches recordings off; the super admin's own organization doesn't matter. Super admin only.",
         "operationId": "SuperAdminPlatformConfigController_setRecordingFairUseLimit",
         "parameters": [],
         "requestBody": {
@@ -9879,7 +9879,7 @@
             "description": "User not authenticated or not authorized as super admin"
           },
           "404": {
-            "description": "Recordings are disabled"
+            "description": "Server config switches recordings off"
           },
           "500": {
             "description": "Internal server error"
@@ -15613,6 +15613,16 @@
           },
           "401": {
             "description": "No refresh cookie, or the refresh token is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The client is switched off on the server or for the user's organization",
             "content": {
               "application/json": {
                 "schema": {
@@ -25346,15 +25356,27 @@
             ]
           },
           "recordings": {
-            "description": "Fair-use limit for recording uploads, counted per user when an upload starts. Only enforced while recordings are enabled.",
+            "description": "Fair-use limit for recording uploads, counted per user when an upload starts. Only enforced for organizations that have recordings on.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FairUseTierLimitDto"
               }
             ]
+          },
+          "recordingsAvailable": {
+            "type": "boolean",
+            "description": "Whether the recording limit can be set: false while server config switches recordings off, whatever the organizations have set."
           }
         },
-        "required": ["zero", "low", "medium", "high", "images", "recordings"]
+        "required": [
+          "zero",
+          "low",
+          "medium",
+          "high",
+          "images",
+          "recordings",
+          "recordingsAvailable"
+        ]
       },
       "SetFairUseLimitRequestDto": {
         "type": "object",

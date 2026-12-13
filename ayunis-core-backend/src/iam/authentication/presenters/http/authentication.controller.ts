@@ -332,7 +332,7 @@ export class AuthenticationController {
     // First, try to get user info from access token
     const currentUser = await this.tryGetUserFromAccessToken(accessToken);
     if (currentUser) {
-      return res.json(this.meResponseDtoMapper.toDto(currentUser));
+      return res.json(await this.meResponseDtoMapper.toDto(currentUser));
     }
 
     // If access token is invalid/missing, try refresh token
@@ -382,7 +382,7 @@ export class AuthenticationController {
       const user = await this.getCurrentUserUseCase.execute(
         new GetCurrentUserCommand(tokens.access_token),
       );
-      return res.json(this.meResponseDtoMapper.toDto(user));
+      return res.json(await this.meResponseDtoMapper.toDto(user));
     } catch (error) {
       this.logger.error(
         { err: error as Error },

@@ -418,10 +418,12 @@ At least one must be configured:
   required — see above)
 - `OUTLOOK_ADDIN_FRAME_ORIGINS`: comma-separated origins allowed to frame the
   Outlook task pane and event runtime. See [Outlook Add-in](#outlook-add-in).
-- `FEATURE_EXCEL_ADDIN_ENABLED`: `true` permits Excel session handoff and
-  scoped API access. Off by default and independent of Outlook. Restart the
-  backend after changing it. The Excel application and manifest are delivered
-  by the follow-up add-in work; this flag reserves their surface configuration.
+- `FEATURE_EXCEL_ADDIN_ENABLED`: `true` turns the Excel add-in on for every
+  organization; any other value turns it off for all, and its manifest and
+  files then return 404. Unset, the manifest and files are served, and each
+  organization's setting decides whether its users can sign in to the add-in
+  (off by default). Independent of Outlook. Restart the backend after
+  changing it.
 - `EXCEL_ADDIN_FRAME_ORIGINS`: comma-separated origins allowed to frame the
   Excel task pane. Unset allows Excel on the web
   (`https://excel.cloud.microsoft`); setting it replaces that list. The Excel

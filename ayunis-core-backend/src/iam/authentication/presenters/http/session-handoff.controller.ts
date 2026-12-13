@@ -3,18 +3,17 @@ import {
   Controller,
   HttpCode,
   HttpStatus,
-  Inject,
   Logger,
   NotFoundException,
   Post,
   Req,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { ConfigType } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiCookieAuth,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -35,8 +34,8 @@ import {
 } from 'src/iam/authentication/presenters/http/dtos/session-tokens.dto';
 import { ErrorResponseDto } from 'src/iam/authentication/presenters/http/dtos/auth-response.dto';
 import { SessionTokensResponseDtoMapper } from 'src/iam/authentication/presenters/http/mappers/session-tokens-response-dto.mapper';
-import { featuresConfig } from 'src/config/features.config';
 import { isTokenSurfaceEnabled } from 'src/config/surface-registry';
+import { GetServerAllowedFeaturesUseCase } from 'src/iam/feature-flags/application/use-cases/get-server-allowed-features/get-server-allowed-features.use-case';
 
 @ApiTags('Authentication')
 @Controller('auth/session')
@@ -47,8 +46,7 @@ export class SessionHandoffController {
     private readonly handOffSessionUseCase: HandOffSessionUseCase,
     private readonly configService: ConfigService,
     private readonly sessionTokensMapper: SessionTokensResponseDtoMapper,
-    @Inject(featuresConfig.KEY)
-    private readonly features: ConfigType<typeof featuresConfig>,
+    private readonly getServerAllowedFeaturesUseCase: GetServerAllowedFeaturesUseCase,
   ) {}
 
   @Public()
@@ -75,13 +73,16 @@ export class SessionHandoffController {
     description: 'Unknown client',
     type: ErrorResponseDto,
   })
+  @ApiNotFoundResponse({
+    description:
+      "The client is switched off on the server or for the user's organization",
+    type: ErrorResponseDto,
+  })
   async handoff(
     @Req() req: Request,
     @Body() body: SessionHandoffRequestDto,
   ): Promise<SessionTokensResponseDto> {
-    if (!isTokenSurfaceEnabled(body.client, this.features)) {
-      throw new NotFoundException();
-    }
+    this.assertServerServes(body.client);
     this.logger.log({ client: body.client }, 'handoff');
     this.assertDialogOrigin(req);
     const refreshToken = this.refreshCookie(req);
@@ -92,6 +93,14 @@ export class SessionHandoffController {
       new HandOffSessionCommand(refreshToken, body.client),
     );
     return this.sessionTokensMapper.toDto(tokens);
+  }
+
+  // Answers before reading the cookie; the use case checks the user's org.
+  private assertServerServes(client: SessionHandoffRequestDto['client']): void {
+    const allowed = this.getServerAllowedFeaturesUseCase.execute();
+    if (!isTokenSurfaceEnabled(client, allowed)) {
+      throw new NotFoundException();
+    }
   }
 
   // The dialog always runs on the frontend origin. Self-hosted deployments may

@@ -14,7 +14,9 @@ import { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';
 import { SessionHandoffRequestDto } from 'src/iam/authentication/presenters/http/dtos/session-tokens.dto';
 import { SessionTokensResponseDtoMapper } from 'src/iam/authentication/presenters/http/mappers/session-tokens-response-dto.mapper';
 import { SessionHandoffController } from 'src/iam/authentication/presenters/http/session-handoff.controller';
-import { featuresConfig } from 'src/config/features.config';
+import { FeatureFlag } from 'src/config/features.config';
+import type { GetServerAllowedFeaturesUseCase } from 'src/iam/feature-flags/application/use-cases/get-server-allowed-features/get-server-allowed-features.use-case';
+import type { SettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
 
 describe(SessionHandoffController.name, () => {
   const handOffSessionUseCase = { execute: jest.fn() };
@@ -23,7 +25,14 @@ describe(SessionHandoffController.name, () => {
       key === 'app.frontend.baseUrl' ? 'http://localhost:3001' : defaultValue,
     ),
   } as unknown as ConfigService;
-  const features = { ...featuresConfig(), excelAddinEnabled: false };
+  let serverAllowsExcel = false;
+  const serverAllowedFeatures = {
+    execute: () =>
+      ({ [FeatureFlag.ExcelAddin]: serverAllowsExcel }) as Record<
+        SettableFeatureFlag,
+        boolean
+      >,
+  } as unknown as GetServerAllowedFeaturesUseCase;
   const dialogRequest = (cookies: Record<string, string>, origin?: string) =>
     ({
       cookies,
@@ -33,11 +42,11 @@ describe(SessionHandoffController.name, () => {
     handOffSessionUseCase as unknown as HandOffSessionUseCase,
     configService,
     new SessionTokensResponseDtoMapper(configService),
-    features,
+    serverAllowedFeatures,
   );
   beforeEach(() => {
     jest.clearAllMocks();
-    features.excelAddinEnabled = false;
+    serverAllowsExcel = false;
   });
 
   it('returns the client session tokens from the refresh cookie', async () => {
@@ -75,7 +84,7 @@ describe(SessionHandoffController.name, () => {
     expect(handOffSessionUseCase.execute).not.toHaveBeenCalled();
   });
 
-  it('hides Excel handoff while the Excel surface is disabled', async () => {
+  it('hides Excel handoff before reading the cookie while server config switches Excel off', async () => {
     await expect(
       controller.handoff(
         dialogRequest(
@@ -88,8 +97,8 @@ describe(SessionHandoffController.name, () => {
     expect(handOffSessionUseCase.execute).not.toHaveBeenCalled();
   });
 
-  it('hands off to Excel through the normal session path when enabled', async () => {
-    features.excelAddinEnabled = true;
+  it('leaves the org check of an Excel handoff to the session path while server config allows Excel', async () => {
+    serverAllowsExcel = true;
     handOffSessionUseCase.execute.mockResolvedValue(
       new AuthTokens('excel-access-jwt', 'excel-refresh-token'),
     );

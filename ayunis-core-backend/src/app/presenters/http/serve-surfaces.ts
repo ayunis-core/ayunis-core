@@ -6,18 +6,22 @@ import express, {
   type Router,
 } from 'express';
 import { join } from 'node:path';
-import type { FeaturesConfig } from 'src/config/features.config';
 import { frameOrigins, isFrameOrigin } from 'src/config/frame-origins';
 import {
   isSurfaceEnabled,
   SURFACE_REGISTRY,
   type SurfaceDefinition,
+  type SurfaceFeatureFlags,
   type SurfaceFraming,
 } from 'src/config/surface-registry';
 
+/**
+ * The add-in files load before sign-in, so no org is known: `flags` are the
+ * server-config values, and the org's own setting is checked at sign-in.
+ */
 export function serveSurfaces(
   rootPath: string,
-  features: FeaturesConfig,
+  flags: SurfaceFeatureFlags,
   registry: Readonly<Record<string, SurfaceDefinition>> = SURFACE_REGISTRY,
 ): Router {
   const router = express.Router();
@@ -39,7 +43,7 @@ export function serveSurfaces(
         join(rootPath, id),
         webPath,
         surface,
-        isSurfaceEnabled(surface, features),
+        isSurfaceEnabled(surface, flags),
       ),
     );
   }

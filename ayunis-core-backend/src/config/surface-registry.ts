@@ -1,5 +1,6 @@
 import { SurfaceScope } from 'src/config/surface-scope';
-import { FeatureFlag, type FeaturesConfig } from 'src/config/features.config';
+import { FeatureFlag } from 'src/config/feature-flag';
+import type { SettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { Request } from 'express';
 
@@ -27,7 +28,7 @@ export interface SurfaceDefinition {
   } | null;
   readonly clientTools: readonly ToolType[];
   readonly webShellPaths?: readonly string[];
-  readonly featureFlag: FeatureFlag | null;
+  readonly featureFlag: SettableFeatureFlag | null;
   readonly framing: SurfaceFraming | null;
   readonly manifest: {
     readonly taskPane: string;
@@ -237,12 +238,20 @@ export const TOKEN_SURFACES = (
   Object.keys(SURFACE_REGISTRY) as SurfaceId[]
 ).filter((id): id is TokenSurfaceId => SURFACE_REGISTRY[id].signIn === 'token');
 
+/**
+ * Whether each settable flag is on where the surface is used: resolved for
+ * the signed-in user's org, or by server config where no org is known.
+ */
+export type SurfaceFeatureFlags = Readonly<
+  Record<SettableFeatureFlag, boolean>
+>;
+
 export function getTokenSurfaceScopes(
   client: TokenSurfaceId | null,
-  features: FeaturesConfig,
+  flags: SurfaceFeatureFlags,
 ): readonly SurfaceScope[] {
   if (!client) return [];
-  if (!isTokenSurfaceEnabled(client, features)) {
+  if (!isTokenSurfaceEnabled(client, flags)) {
     return [SurfaceScope.SESSION];
   }
   return SURFACE_REGISTRY[client].scopes;
@@ -250,14 +259,14 @@ export function getTokenSurfaceScopes(
 
 export function isTokenSurfaceEnabled(
   client: TokenSurfaceId,
-  features: FeaturesConfig,
+  flags: SurfaceFeatureFlags,
 ): boolean {
-  return isSurfaceEnabled(SURFACE_REGISTRY[client], features);
+  return isSurfaceEnabled(SURFACE_REGISTRY[client], flags);
 }
 
 export function isSurfaceEnabled(
   surface: SurfaceDefinition,
-  features: FeaturesConfig,
+  flags: SurfaceFeatureFlags,
 ): boolean {
-  return surface.featureFlag === null || features[surface.featureFlag];
+  return surface.featureFlag === null || flags[surface.featureFlag];
 }

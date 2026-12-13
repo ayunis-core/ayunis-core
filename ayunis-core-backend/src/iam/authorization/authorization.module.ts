@@ -12,6 +12,7 @@ import { AddonGuard } from './application/guards/addon.guard';
 import { PermissionsGuard } from './application/guards/permissions.guard';
 import { UsageBasedSubscriptionGuard } from './application/guards/usage-based-subscription.guard';
 import { SurfaceScopeGuard } from './application/guards/surface-scope.guard';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 /**
  * Authorization guards live here as regular providers and are exported for
@@ -26,7 +27,13 @@ import { SurfaceScopeGuard } from './application/guards/surface-scope.guard';
  * @nestjs/passport exposes its strategy module.
  */
 @Module({
-  imports: [SubscriptionsModule, TrialsModule, AddonsModule, PermissionsModule],
+  imports: [
+    SubscriptionsModule,
+    TrialsModule,
+    AddonsModule,
+    PermissionsModule,
+    FeatureFlagsModule,
+  ],
   providers: [
     EmailConfirmGuard,
     RolesGuard,

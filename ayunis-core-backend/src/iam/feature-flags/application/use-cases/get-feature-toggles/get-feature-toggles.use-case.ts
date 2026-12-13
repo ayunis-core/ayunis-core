@@ -6,10 +6,12 @@ import {
   type FeaturesConfig,
 } from 'src/config/features.config';
 import { UnexpectedFeatureFlagsError } from 'src/iam/feature-flags/application/feature-flags.errors';
+import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
 import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import { SETTABLE_FEATURE_FLAGS } from 'src/iam/feature-flags/domain/settable-feature-flag';
+import { GetFeatureTogglesQuery } from './get-feature-toggles.query';
 
-/** Every flag for the org of the request: settable flags as resolved for it, the rest from server config. */
+/** Every flag for an org: settable flags as resolved for it, the rest from server config. */
 @Injectable()
 export class GetFeatureTogglesUseCase {
   constructor(
@@ -19,8 +21,12 @@ export class GetFeatureTogglesUseCase {
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedFeatureFlagsError)
-  async execute(): Promise<FeaturesConfig> {
-    const resolved = await this.resolveFeatureFlagsUseCase.execute();
+  async execute(
+    query: GetFeatureTogglesQuery = new GetFeatureTogglesQuery(),
+  ): Promise<FeaturesConfig> {
+    const resolved = await this.resolveFeatureFlagsUseCase.execute(
+      new ResolveFeatureFlagsQuery(query.orgId),
+    );
     const toggles: FeaturesConfig = { ...this.features };
     for (const flag of SETTABLE_FEATURE_FLAGS) {
       toggles[flag] = resolved[flag].enabled;

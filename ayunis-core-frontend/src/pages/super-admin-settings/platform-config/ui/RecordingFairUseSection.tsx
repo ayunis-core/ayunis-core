@@ -2,8 +2,12 @@ import useRecordingFairUseLimit from '@/pages/super-admin-settings/platform-conf
 import useSetRecordingFairUseLimit from '@/pages/super-admin-settings/platform-config/api/useSetRecordingFairUseLimit';
 import SingleFairUseLimitCard from './SingleFairUseLimitCard';
 
+// Platform-wide, so it follows server config rather than the super admin's org.
 export default function RecordingFairUseSection() {
-  const { recordings, isLoading, isError } = useRecordingFairUseLimit();
+  const { recordings, available, isLoading, isError } =
+    useRecordingFairUseLimit();
+
+  if (!available) return null;
 
   return (
     <SingleFairUseLimitCard
