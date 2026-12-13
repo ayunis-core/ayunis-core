@@ -12,7 +12,11 @@ on:
       - '**/*.ts'
       - '**/*.tsx'
       - '**/knip.json'
+      - 'ayunis-core-backend/src/**'
+      - 'ayunis-core-backend/package.json'
       - 'ayunis-core-backend/.dependency-cruiser.cjs'
+      - 'ayunis-core-backend/.dependency-cruiser-known-violations.json'
+      - 'ayunis-core-backend/.architecture-known-violations.json'
       - 'ayunis-core-frontend/.dependency-cruiser.cjs'
       - 'packages/chat/**'
       - 'apps/excel/**'
@@ -51,8 +55,12 @@ jobs:
               - '**/*.tsx'
               - '**/knip.json'
             deps:
-              - ayunis-core-backend/src/**/*.ts
+              - ayunis-core-backend/src/**
+              - ayunis-core-backend/package.json
               - ayunis-core-backend/.dependency-cruiser.cjs
+              - ayunis-core-backend/.dependency-cruiser-known-violations.json
+              - ayunis-core-backend/.architecture-known-violations.json
+              - ayunis-core-backend/scripts/check-architecture*.ts
               - ayunis-core-frontend/src/**/*.ts
               - ayunis-core-frontend/src/**/*.tsx
               - ayunis-core-frontend/.dependency-cruiser.cjs
@@ -117,11 +125,19 @@ jobs:
           done
           exit $status
 
+      # deps:check runs dependency-cruiser (import rules) and then
+      # scripts/check-architecture.ts (root-module exports, folder names, file
+      # suffixes), each against its own baseline of known violations.
       - name: Dependency check (backend hexagonal)
         id: deps-backend
         if: ${{ !cancelled() && steps.run.outputs.deps == 'true' }}
         working-directory: ayunis-core-backend
         run: pnpm run deps:check
+
+      - name: Architecture check self-test (backend)
+        if: ${{ !cancelled() && steps.run.outputs.deps == 'true' }}
+        working-directory: ayunis-core-backend
+        run: pnpm run deps:check:test
 
       - name: Dependency check (frontend FSD)
         id: deps-frontend

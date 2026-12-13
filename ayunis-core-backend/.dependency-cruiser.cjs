@@ -1,9 +1,9 @@
 // Two module groups nest their submodules one level deeper than flat modules:
 //   src/domain/rag/*        → embeddings, indexers, splitters
 //   src/domain/retrievers/* → file-retrievers, internet-search-retrievers, url-retrievers
-// The `(?:rag/|retrievers/)?` prefix lets the layer-boundary rules match those
-// submodules too. A literal alternation is used deliberately — depcruise's ReDoS
-// guard rejects the equivalent `(?:[^/]+/)?`.
+// The `(?:rag/|retrievers/)?` prefix makes those submodules modules of their
+// own. A literal alternation is used deliberately — depcruise's ReDoS guard
+// rejects the equivalent `(?:[^/]+/)?`.
 const MODULE_GROUP_PREFIX = '(?:rag/|retrievers/)?';
 
 // Connector providers (src/domain/connectors/providers/*) have their own
@@ -16,96 +16,57 @@ const LAYERED_GROUP_PREFIX = '(?:rag/|retrievers/|connectors/providers/)?';
 // rules that only need path scoping ignore it.
 const MODULE_ROOT = `^src/(domain|iam)/${LAYERED_GROUP_PREFIX}[^/]+`;
 
+// Files the module rules don't apply to: test fixtures under any `testing/`
+// folder, and nested sub-hexagons inside an adapter (e.g. rag/indexers'
+// parent-child-index), which have their own application layer.
+const EXEMPT_FROM = [
+  '/testing/',
+  '/infrastructure/adapters/[^/]+/application/',
+];
+
+// What one module may import from another module (rule 1 in ARCHITECTURE.md).
+// Everything else — services, ports, util, registries and all other
+// infrastructure — is internal to the module that owns it.
+const CROSS_MODULE_ALLOWED = [
+  `${MODULE_ROOT}/application/use-cases/`,
+  `${MODULE_ROOT}/domain/`,
+  `${MODULE_ROOT}/application/[^/]+\\.errors?\\.ts$`,
+  `${MODULE_ROOT}/application/(events|models|guards|decorators)/`,
+  `${MODULE_ROOT}/infrastructure/persistence/schema/[^/]+\\.record\\.ts$`,
+  `${MODULE_ROOT}/infrastructure/persistence/.+/schema/[^/]+\\.record\\.ts$`,
+  `${MODULE_ROOT}/infrastructure/persistence/mappers/`,
+  `${MODULE_ROOT}/infrastructure/persistence/.+/mappers/`,
+  `${MODULE_ROOT}/presenters/http/dtos/`,
+  `${MODULE_ROOT}/presenters/http/.+/dtos/`,
+  `${MODULE_ROOT}/presenters/http/mappers/`,
+  `${MODULE_ROOT}/presenters/http/.+/mappers/`,
+  // The shared owner model; it has no Nest module (see its SUMMARY.md).
+  '^src/domain/ownership/',
+];
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
     // ═══════════════════════════════════════════════════════════════════════════
-    // DOMAIN ENTITIES — Pure business objects
-    // CAN import: other entities (any module)
-    // CANNOT import: infrastructure, presenters, use cases
+    // RULE 1 — MODULES TALK THROUGH USE CASES
+    // A module may import another module's use cases (with their commands,
+    // queries and results), domain, root error files, events, models, guards,
+    // decorators, records, persistence mappers and presenter DTOs/mappers.
     // ═══════════════════════════════════════════════════════════════════════════
     {
-      name: 'domain-no-infrastructure',
-      comment: 'Domain layer cannot import infrastructure (repositories, records)',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/domain/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/infrastructure/`,
-      },
-    },
-    {
-      name: 'domain-no-presenters',
-      comment: 'Domain layer cannot import presenters (controllers, DTOs)',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/domain/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/presenters/`,
-      },
-    },
-    {
-      name: 'domain-no-use-cases',
-      comment: 'Domain entities cannot import use cases (application layer)',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/domain/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/application/use-cases/`,
-      },
-    },
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // USE CASES — Business operations
-    // CAN import: other use cases (any module), domain entities (any module), 
-    //             ports (own module), services (own module)
-    // CANNOT import: infrastructure, presenters
-    // ═══════════════════════════════════════════════════════════════════════════
-    {
-      name: 'use-cases-no-infrastructure',
-      comment: 'Use cases cannot import infrastructure (repositories, records, mappers)',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/application/use-cases/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/infrastructure/`,
-      },
-    },
-    {
-      name: 'use-cases-no-presenters',
-      comment: 'Use cases cannot import presenters (controllers, HTTP DTOs, presenter mappers)',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/application/use-cases/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/presenters/`,
-      },
-    },
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // CROSS-MODULE BOUNDARY — Use cases, not ports
-    // Module A may import use cases from module B, but NOT B's ports.
-    // Ports are internal contracts between a module's application and
-    // infrastructure layers.
-    // ═══════════════════════════════════════════════════════════════════════════
-    {
-      name: 'no-cross-module-port-imports',
+      name: 'cross-module-internals',
       comment:
-        'Modules must not import ports from other modules — use exported use cases instead',
+        "Modules must not import another module's internals (services, ports, util, registries, infrastructure). Call one of its exported use cases instead.",
       severity: 'error',
       from: {
         // `$2` captures the full module path (including any rag/retrievers group
         // segment) so the same-module exemption backreference below stays exact.
         path: `^src/(domain|iam)/(${MODULE_GROUP_PREFIX}[^/]+)/`,
+        pathNot: EXEMPT_FROM,
       },
       to: {
-        path: `${MODULE_ROOT}/application/ports/`,
-        pathNot: ['^src/$1/$2/application/ports/', '^src/$1/$2/providers/'],
+        path: '^src/(domain|iam)/',
+        pathNot: ['^src/$1/$2/', ...CROSS_MODULE_ALLOWED],
       },
     },
     {
@@ -123,40 +84,77 @@ module.exports = {
     },
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // PORTS — Abstract interfaces for INFRASTRUCTURE (repos, external APIs)
-    // Ports define contracts that infrastructure adapters implement.
-    // Cross-module communication goes through USE CASES, not ports.
+    // RULE 2 — LAYERS
+    // Applies within a module and across modules. Each rule scopes a whole
+    // layer, so a new folder inside it cannot slip past.
     // ═══════════════════════════════════════════════════════════════════════════
     {
-      name: 'ports-no-infrastructure',
-      comment: 'Ports cannot import infrastructure implementations',
+      name: 'domain-no-outer-layers',
+      comment:
+        'The domain layer is pure: it must not import application, infrastructure or presenters',
       severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/application/ports/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/infrastructure/`,
-      },
+      from: { path: `${MODULE_ROOT}/domain/`, pathNot: EXEMPT_FROM },
+      to: { path: `${MODULE_ROOT}/(application|infrastructure|presenters)/` },
     },
     {
-      name: 'ports-no-presenters',
-      comment: 'Ports cannot import presenters',
+      name: 'application-no-infrastructure',
+      comment:
+        'The application layer must not import infrastructure — depend on a port in application/ports instead',
       severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/application/ports/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/presenters/`,
-      },
+      from: { path: `${MODULE_ROOT}/application/`, pathNot: EXEMPT_FROM },
+      to: { path: `${MODULE_ROOT}/infrastructure/` },
     },
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // DRIVEN ADAPTERS — Port implementations, repositories, external clients
+    {
+      name: 'application-no-presenters',
+      comment:
+        'The application layer must not import presenters (controllers, HTTP DTOs)',
+      severity: 'error',
+      from: { path: `${MODULE_ROOT}/application/`, pathNot: EXEMPT_FROM },
+      to: { path: `${MODULE_ROOT}/presenters/` },
+    },
+    {
+      name: 'ports-no-use-cases-or-services',
+      comment:
+        'Ports are contracts for adapters and must not import use cases or services',
+      severity: 'error',
+      from: { path: `${MODULE_ROOT}/application/ports/`, pathNot: EXEMPT_FROM },
+      to: { path: `${MODULE_ROOT}/application/(use-cases|services)/` },
+    },
+    {
+      name: 'presenters-no-infrastructure',
+      comment:
+        'Presenters must not import infrastructure — call a use case instead',
+      severity: 'error',
+      from: { path: `${MODULE_ROOT}/presenters/`, pathNot: EXEMPT_FROM },
+      to: { path: `${MODULE_ROOT}/infrastructure/` },
+    },
+    {
+      name: 'presenters-no-ports-or-services',
+      comment:
+        'Presenters call use cases only — they must not import ports or services',
+      severity: 'error',
+      from: { path: `${MODULE_ROOT}/presenters/`, pathNot: EXEMPT_FROM },
+      to: { path: `${MODULE_ROOT}/application/(ports|services)/` },
+    },
+    {
+      name: 'infrastructure-no-presenters',
+      comment: 'Infrastructure must not import presenters',
+      severity: 'error',
+      from: { path: `${MODULE_ROOT}/infrastructure/`, pathNot: EXEMPT_FROM },
+      to: { path: `${MODULE_ROOT}/presenters/` },
+    },
+    {
+      name: 'infrastructure-no-services',
+      comment:
+        'Infrastructure must not import application services — inbound adapters call use cases, driven adapters implement ports',
+      severity: 'error',
+      from: { path: `${MODULE_ROOT}/infrastructure/`, pathNot: EXEMPT_FROM },
+      to: { path: `${MODULE_ROOT}/application/services/` },
+    },
     // Infrastructure is called BY the application layer through ports, never the
     // reverse — a driven adapter importing a use case inverts the dependency
     // (AYC-266). Driving/inbound adapters (queue consumers, scheduled tasks) are
     // entry points that legitimately orchestrate use cases, so they are exempt.
-    // ═══════════════════════════════════════════════════════════════════════════
     {
       name: 'adapters-no-use-cases',
       comment:
@@ -167,7 +165,7 @@ module.exports = {
         pathNot: [
           '/infrastructure/queue/', // BullMQ consumers/services (driving)
           '/infrastructure/tasks/', // scheduled cron tasks (driving)
-          '/infrastructure/adapters/[^/]+/application/', // nested sub-hexagons with their own app layer
+          ...EXEMPT_FROM,
         ],
       },
       to: {
@@ -176,86 +174,13 @@ module.exports = {
         pathNot: '/infrastructure/.+/application/use-cases/',
       },
     },
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // INFRASTRUCTURE MAPPERS — Convert domain entities ↔ records
-    // CAN import: entities, records, other mappers
-    // CANNOT import: use cases, presenters
-    // ═══════════════════════════════════════════════════════════════════════════
     {
-      name: 'mappers-no-use-cases',
-      comment: 'Infrastructure mappers cannot import use cases',
+      name: 'common-no-modules',
+      comment:
+        'src/common is shared infrastructure and must not import anything from src/domain or src/iam',
       severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/infrastructure/.*/mappers/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/application/use-cases/`,
-      },
-    },
-    {
-      name: 'mappers-no-presenters',
-      comment: 'Infrastructure mappers cannot import presenters',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/infrastructure/.*/mappers/`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/presenters/`,
-      },
-    },
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // RECORDS — TypeORM entities, no application layer imports
-    // ═══════════════════════════════════════════════════════════════════════════
-    {
-      name: 'records-no-use-cases',
-      comment: 'Records cannot import use cases',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/infrastructure/.*/schema/.*\\.record\\.ts$`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/application/use-cases/`,
-      },
-    },
-    {
-      name: 'records-no-presenters',
-      comment: 'Records cannot import presenters',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/infrastructure/.*/schema/.*\\.record\\.ts$`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/presenters/`,
-      },
-    },
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // CONTROLLERS — No direct infrastructure or port access
-    // Controllers should use use cases and services, not repositories directly.
-    // ═══════════════════════════════════════════════════════════════════════════
-    {
-      name: 'controllers-no-infrastructure',
-      comment: 'Controllers cannot import infrastructure directly (use cases instead)',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/presenters/http/.*\\.controller\\.ts$`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/infrastructure/`,
-      },
-    },
-    {
-      name: 'controllers-no-ports',
-      comment: 'Controllers cannot import repository ports directly (use services instead)',
-      severity: 'error',
-      from: {
-        path: `${MODULE_ROOT}/presenters/http/.*\\.controller\\.ts$`,
-      },
-      to: {
-        path: `${MODULE_ROOT}/application/ports/`,
-      },
+      from: { path: '^src/common/', pathNot: '/testing/' },
+      to: { path: '^src/(domain|iam)/' },
     },
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -276,7 +201,6 @@ module.exports = {
   ],
 
   options: {
-
     doNotFollow: {
       path: ['node_modules'],
     },
