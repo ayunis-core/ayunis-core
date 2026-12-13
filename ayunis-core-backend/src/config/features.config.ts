@@ -8,7 +8,10 @@ import { releaseNotesConfig } from './release-notes.config';
 
 export { FeatureFlag };
 
-export type FeaturesConfig = Record<FeatureFlag, boolean>;
+/** The flags that follow server config only; settable flags are not here. */
+export type ServerConfigFeatureFlag = Exclude<FeatureFlag, SettableFeatureFlag>;
+
+export type FeaturesConfig = Record<ServerConfigFeatureFlag, boolean>;
 
 /** Server config of a settable flag: On, Off, or `null` when not set. */
 export type ServerFeatureSetting = boolean | null;
@@ -72,18 +75,30 @@ export const parseBooleanWithDefault = (
 const isVoiceConfigured = (): boolean =>
   Boolean(process.env.MISTRAL_API_KEY?.trim());
 
+const isConnectorEncryptionKeyConfigured = (): boolean =>
+  Boolean(process.env.CONNECTOR_ENCRYPTION_KEY?.trim());
+
+/**
+ * Without these the server switches the flag off whatever is set: read aloud
+ * speaks through the voice provider, and connectors can't store credentials
+ * without their encryption key.
+ */
+const SERVER_PREREQUISITES: Partial<
+  Record<SettableFeatureFlag, () => boolean>
+> = {
+  [FeatureFlag.ReadAloud]: isVoiceConfigured,
+  [FeatureFlag.Connectors]: isConnectorEncryptionKeyConfigured,
+};
+
 export const settableFeaturesConfig = registerAs(
   'settableFeatures',
   (): SettableFeaturesConfig => {
-    const voiceConfigured = isVoiceConfigured();
     const entries = SETTABLE_FEATURE_FLAGS.map((flag) => {
       const { variable, builtInDefault } = SETTABLE_FEATURE_ENV[flag];
-      // Read aloud speaks through the voice provider, so without it the
-      // server switches read aloud off whatever is set.
-      const server =
-        flag === FeatureFlag.ReadAloud && !voiceConfigured
-          ? false
-          : parseServerFeatureSetting(process.env[variable]);
+      const prerequisiteMet = SERVER_PREREQUISITES[flag]?.() ?? true;
+      const server = prerequisiteMet
+        ? parseServerFeatureSetting(process.env[variable])
+        : false;
       return [flag, { server, builtInDefault }] as const;
     });
     return Object.fromEntries(entries) as SettableFeaturesConfig;
@@ -91,28 +106,16 @@ export const settableFeaturesConfig = registerAs(
 );
 
 /**
- * Settable flags read here are server config, else their built-in default,
- * and ignore org and platform settings. Per-org decisions go through the
- * feature-flags module.
+ * The flags that are not settable. Settable flags are decided per org by the
+ * feature-flags module, from `settableFeaturesConfig` and the saved settings.
  */
-export const featuresConfig = registerAs('features', (): FeaturesConfig => {
-  const settable = settableFeaturesConfig();
-  const serverOrDefault = (flag: SettableFeatureFlag): boolean =>
-    settable[flag].server ?? settable[flag].builtInDefault;
-  return {
-    externalSubscriptionsEnabled:
-      process.env.APP_ENVIRONMENT === 'cloud' &&
-      parseBooleanWithDefault(
-        process.env.FEATURE_EXTERNAL_SUBSCRIPTIONS_ENABLED,
-        false,
-      ),
-    releaseNotesEnabled: releaseNotesConfig().announcableOrgId !== null,
-    voiceEnabled: isVoiceConfigured(),
-    recordingsEnabled: serverOrDefault(FeatureFlag.Recordings),
-    readAloudEnabled: serverOrDefault(FeatureFlag.ReadAloud),
-    memoryEnabled: serverOrDefault(FeatureFlag.Memory),
-    connectorsEnabled: serverOrDefault(FeatureFlag.Connectors),
-    oparlEnabled: serverOrDefault(FeatureFlag.Oparl),
-    excelAddinEnabled: serverOrDefault(FeatureFlag.ExcelAddin),
-  };
-});
+export const featuresConfig = registerAs('features', (): FeaturesConfig => ({
+  externalSubscriptionsEnabled:
+    process.env.APP_ENVIRONMENT === 'cloud' &&
+    parseBooleanWithDefault(
+      process.env.FEATURE_EXTERNAL_SUBSCRIPTIONS_ENABLED,
+      false,
+    ),
+  releaseNotesEnabled: releaseNotesConfig().announcableOrgId !== null,
+  voiceEnabled: isVoiceConfigured(),
+}));

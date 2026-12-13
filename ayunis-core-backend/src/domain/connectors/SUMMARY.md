@@ -2,7 +2,7 @@
 
 Connects an organization to an external product, such as Microsoft 365, so that other features can read from it on the organization's behalf. The module owns one connector per organization and product, its setup and its encrypted credentials; each product is a **provider** in `providers/<provider>/` with its own layers and NestJS module. Other modules get listings and file contents through its exported use cases; tokens and credentials never leave it.
 
-Everything here is behind the `connectorsEnabled` feature flag (`FEATURE_CONNECTORS_ENABLED`, off by default).
+Everything here is behind the settable `connectorsEnabled` feature flag (`FEATURE_CONNECTORS_ENABLED`, else the platform and org settings, off by default; see `src/iam/feature-flags`). Without `CONNECTOR_ENCRYPTION_KEY` server config switches it off whatever is set.
 
 ## Structure
 
@@ -48,7 +48,7 @@ The sync engine (`domain/knowledge-base-sync`) sees only these outcomes, never t
 ## Infrastructure
 
 - **`LocalConnectorsRepository`** — TypeORM implementation backed by `connectors`. FK to `orgs` with cascade delete.
-- **`ConnectorCredentialEncryptionService`** — AES-256-GCM under `CONNECTOR_ENCRYPTION_KEY` (64 hex characters), output `base64(iv + ciphertext + authTag)` like the MCP credentials. The key is required only while the flag is on: the environment validation rejects a boot with the flag on and no key, and rejects a malformed key either way. Without a key the service fails on use, not at startup.
+- **`ConnectorCredentialEncryptionService`** — AES-256-GCM under `CONNECTOR_ENCRYPTION_KEY` (64 hex characters), output `base64(iv + ciphertext + authTag)` like the MCP credentials. The key is required only while the flag is on: the environment validation rejects a boot with `FEATURE_CONNECTORS_ENABLED=true` and no key, and rejects a malformed key either way. Without a key the flag is off on the server, so nothing reaches the service, which would fail on use, not at startup.
 
 ## HTTP API
 

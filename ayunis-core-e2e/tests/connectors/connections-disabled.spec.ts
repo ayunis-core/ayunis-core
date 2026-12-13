@@ -23,8 +23,9 @@ import {
   startWebsiteServer,
 } from '../../src/servers/website.server';
 
-// Same database and frontend build, served by a second backend started with
-// FEATURE_CONNECTORS_ENABLED=false (see .github/workflows/e2e-tests.yml).
+// Same database and frontend build, served by a second backend without a
+// connector encryption key, which switches connectors off in server config
+// (see .github/workflows/e2e-tests.yml).
 const disabledBaseUrl =
   process.env.E2E_CONNECTORS_DISABLED_BASE_URL ?? 'http://localhost:3003';
 // Locally the dev frontend and backend listen on different ports.

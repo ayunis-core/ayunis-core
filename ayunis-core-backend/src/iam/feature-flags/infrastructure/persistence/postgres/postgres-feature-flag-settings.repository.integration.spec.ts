@@ -74,4 +74,29 @@ describe('PostgresFeatureFlagSettingsRepository', () => {
       org: {},
     });
   });
+
+  it('saves, changes and removes a platform setting without touching the other flags or the org settings', async () => {
+    const orgId = await db.createOrg();
+    await db.setPlatformFlag(FeatureFlag.Memory, false);
+    await db.setOrgFlag(orgId, FeatureFlag.Recordings, false);
+
+    await repository.setPlatform(FeatureFlag.Recordings, true);
+    expect(await repository.findPlatform()).toEqual({
+      memoryEnabled: false,
+      recordingsEnabled: true,
+    });
+
+    await repository.setPlatform(FeatureFlag.Recordings, false);
+    expect(await repository.findPlatform()).toEqual({
+      memoryEnabled: false,
+      recordingsEnabled: false,
+    });
+
+    await repository.setPlatform(FeatureFlag.Recordings, null);
+    await repository.setPlatform(FeatureFlag.Oparl, null);
+    expect(await repository.findForOrg(orgId)).toEqual({
+      platform: { memoryEnabled: false },
+      org: { recordingsEnabled: false },
+    });
+  });
 });

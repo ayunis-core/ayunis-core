@@ -17646,6 +17646,76 @@
         "summary": "Assign a credit rate to an organization, or remove it with null",
         "tags": ["Super Admin Credit Rates"]
       }
+    },
+    "/super-admin/feature-flags": {
+      "get": {
+        "description": "Per flag: its server config, its platform setting and the resulting state for every org without its own setting. Super admin only.",
+        "operationId": "SuperAdminFeatureFlagsController_getPlatformFeatureFlags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlatformFeatureFlagResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a super admin"
+          }
+        },
+        "summary": "Get the platform setting of every settable feature flag",
+        "tags": ["Super Admin Feature Flags"]
+      }
+    },
+    "/super-admin/feature-flags/{flag}": {
+      "put": {
+        "description": "On, Off, or null for Default. Applies from the next request on to every org without its own setting. Super admin only.",
+        "operationId": "SuperAdminFeatureFlagsController_setPlatformFeatureFlag",
+        "parameters": [
+          {
+            "name": "flag",
+            "required": true,
+            "in": "path",
+            "description": "A feature flag super admins can set",
+            "schema": {
+              "$ref": "#/components/schemas/SettableFeatureFlag"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFeatureFlagRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The platform setting was saved"
+          },
+          "400": {
+            "description": "Unknown flag or invalid value"
+          },
+          "403": {
+            "description": "Not a super admin"
+          },
+          "409": {
+            "description": "Server config sets the flag, so a platform setting would have no effect"
+          }
+        },
+        "summary": "Set the platform setting of a feature flag",
+        "tags": ["Super Admin Feature Flags"]
+      }
     }
   },
   "info": {
@@ -31435,6 +31505,74 @@
           }
         },
         "required": ["creditRateId"]
+      },
+      "FeatureFlagSource": {
+        "type": "string",
+        "enum": ["server", "org", "platform", "default"],
+        "description": "The level that decided `enabled`."
+      },
+      "PlatformFeatureFlagResponseDto": {
+        "type": "object",
+        "properties": {
+          "flag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SettableFeatureFlag"
+              }
+            ]
+          },
+          "serverSetting": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "The flag's server config, `null` when not set. When set, it wins over every saved setting and the flag can't be set here."
+          },
+          "platformSetting": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "The platform setting, `null` for Default."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the flag is on for every org without its own setting."
+          },
+          "source": {
+            "description": "The level that decided `enabled`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeatureFlagSource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "flag",
+          "serverSetting",
+          "platformSetting",
+          "enabled",
+          "source"
+        ]
+      },
+      "SetFeatureFlagRequestDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "On, Off, or `null` for Default: the setting is removed."
+          }
+        },
+        "required": ["enabled"]
+      },
+      "SettableFeatureFlag": {
+        "type": "string",
+        "enum": [
+          "recordingsEnabled",
+          "memoryEnabled",
+          "connectorsEnabled",
+          "oparlEnabled",
+          "excelAddinEnabled",
+          "readAloudEnabled"
+        ]
       }
     }
   }

@@ -43,8 +43,9 @@ import { createApiContext } from '../../src/factories/api-context.factory';
 import { createOrg } from '../../src/factories/org.factory';
 import { test, expect } from '../../src/fixtures/test';
 
-// Same database and frontend build, served by a second backend started with
-// FEATURE_RECORDINGS_ENABLED=false (see .github/workflows/e2e-tests.yml).
+// Same database and frontend build, served by a second backend that leaves
+// FEATURE_RECORDINGS_ENABLED unset, so recordings are off by their built-in
+// default for orgs without a setting (see .github/workflows/e2e-tests.yml).
 const disabledBaseUrl =
   process.env.E2E_RECORDINGS_DISABLED_BASE_URL ?? 'http://localhost:3003';
 // Locally the dev frontend and backend listen on different ports.

@@ -1,4 +1,4 @@
-import { featuresConfig } from 'src/config/features.config';
+import { FeatureFlag } from 'src/config/feature-flag';
 import {
   getTokenSurfaceScopes,
   isTokenSurfaceEnabled,
@@ -7,11 +7,14 @@ import {
 } from 'src/config/surface-registry';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
+import { settableFeatureFlagStates } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 
 const excel = 'excel' as TokenSurfaceId;
 
 function featureState(excelAddinEnabled: boolean) {
-  return { ...featuresConfig(), excelAddinEnabled };
+  return settableFeatureFlagStates(
+    excelAddinEnabled ? [FeatureFlag.ExcelAddin] : [],
+  );
 }
 
 describe('Excel surface access', () => {

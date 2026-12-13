@@ -1,0 +1,34 @@
+{
+  "title": "Feature-Flags",
+  "section": {
+    "title": "Plattform-Einstellung",
+    "description": "Gilt für alle Organisationen ohne eigene Einstellung. Die Serverkonfiguration hat Vorrang."
+  },
+  "loadError": "Die Feature-Flags konnten nicht geladen werden.",
+  "flags": {
+    "recordingsEnabled": "Besprechungen",
+    "memoryEnabled": "Gedächtnis",
+    "connectorsEnabled": "Verbindungen",
+    "oparlEnabled": "Ratsinformationssysteme (OParl)",
+    "excelAddinEnabled": "Excel-Add-in",
+    "readAloudEnabled": "Vorlesen"
+  },
+  "setting": {
+    "default": "Standard",
+    "on": "An",
+    "off": "Aus"
+  },
+  "state": {
+    "on": "An für Organisationen ohne eigene Einstellung",
+    "off": "Aus für Organisationen ohne eigene Einstellung"
+  },
+  "serverConfig": {
+    "on": "Durch Serverkonfiguration festgelegt: An",
+    "off": "Durch Serverkonfiguration festgelegt: Aus"
+  },
+  "toast": {
+    "success": "{{flag}} gespeichert.",
+    "setByServerConfig": "{{flag}} ist durch die Serverkonfiguration festgelegt und kann hier nicht geändert werden.",
+    "error": "{{flag}} konnte nicht gespeichert werden."
+  }
+}

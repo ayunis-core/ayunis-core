@@ -16,7 +16,8 @@
     "appAlerts": "App-Hinweise",
     "anonymization": "Anonymisierung",
     "queueInspection": "Warteschlangen",
-    "oparl": "Ratsinformationssysteme"
+    "oparl": "Ratsinformationssysteme",
+    "featureFlags": "Feature-Flags"
   },
   "groups": {
     "operations": "Betrieb"

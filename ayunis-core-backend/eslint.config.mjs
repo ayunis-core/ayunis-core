@@ -25,6 +25,39 @@ const roleReadsThroughUserContext = {
     'Read roles via getUserContext / getRequiredUserContext / getSuperAdminContext / isSuperAdmin from src/common/context/required-context.',
 };
 
+// Settable feature flags are decided per org by src/iam/feature-flags, from
+// server config and the saved platform and org settings. Server config alone
+// ignores those settings, and `features.<settable flag>` no longer exists, so
+// a string key reading it silently resolves to off.
+const settableFlagPattern =
+  '(recordings|memory|connectors|oparl|excelAddin|readAloud)Enabled';
+const settableFlagConfigMessage =
+  'Resolve settable feature flags through ResolveFeatureFlagsUseCase, ServerAllowsFeatureUseCase or @RequireFeature from src/iam/feature-flags.';
+const settableFlagConfigReads = [
+  {
+    selector: `Literal[value=/^(features|settableFeatures)\\.${settableFlagPattern}/]`,
+    message: settableFlagConfigMessage,
+  },
+  {
+    selector: "Literal[value=/^settableFeatures$/]",
+    message: settableFlagConfigMessage,
+  },
+  {
+    selector:
+      "TemplateLiteral[quasis.0.value.raw=/^(settableF|f)eatures\\.$/][expressions.0.property.name=/^(Recordings|Memory|Connectors|Oparl|ExcelAddin|ReadAloud)$/]",
+    message: settableFlagConfigMessage,
+  },
+  {
+    selector: "Identifier[name='settableFeaturesConfig']",
+    message: settableFlagConfigMessage,
+  },
+  {
+    selector:
+      "MemberExpression[object.property.name='env']:matches([property.name=/^FEATURE_(RECORDINGS|MEMORY|CONNECTORS|OPARL|EXCEL_ADDIN|READ_ALOUD)_ENABLED$/], [property.value=/^FEATURE_(RECORDINGS|MEMORY|CONNECTORS|OPARL|EXCEL_ADDIN|READ_ALOUD)_ENABLED$/])",
+    message: settableFlagConfigMessage,
+  },
+];
+
 // Pino is an implementation detail of the logging boundary. Application
 // code logs through `Logger` from @nestjs/common, which bootstrap points
 // at the Pino adapter via installNestLogger.
@@ -183,6 +216,24 @@ export default tseslint.config(
     ignores: ['src/common/logger/**'],
     rules: {
       'no-restricted-imports': ['error', pinoImportRestrictions],
+      'no-restricted-syntax': [
+        'error',
+        loggerMetadataFirst,
+        roleReadsThroughUserContext,
+        ...settableFlagConfigReads,
+      ],
+    },
+  },
+  // The feature-flags module and the config read server config by design;
+  // specs set it up.
+  {
+    files: [
+      'src/iam/feature-flags/**/*.ts',
+      'src/config/**/*.ts',
+      'src/**/*.spec.ts',
+    ],
+    ignores: ['src/common/logger/**'],
+    rules: {
       'no-restricted-syntax': [
         'error',
         loggerMetadataFirst,

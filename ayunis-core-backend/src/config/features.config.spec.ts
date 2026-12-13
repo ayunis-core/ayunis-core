@@ -62,32 +62,6 @@ describe('Voice', () => {
   });
 });
 
-describe('Read aloud', () => {
-  const original = process.env;
-  afterEach(() => {
-    process.env = original;
-  });
-
-  it.each([
-    [undefined, 'mistral-key', false],
-    ['', 'mistral-key', false],
-    ['false', 'mistral-key', false],
-    ['true', 'mistral-key', true],
-    ['true', undefined, false],
-    ['true', ' ', false],
-  ])(
-    'with flag %p and Mistral API key %p resolves to %s',
-    (flag, apiKey, expected) => {
-      process.env = { ...original };
-      if (flag === undefined) delete process.env.FEATURE_READ_ALOUD_ENABLED;
-      else process.env.FEATURE_READ_ALOUD_ENABLED = flag;
-      if (apiKey === undefined) delete process.env.MISTRAL_API_KEY;
-      else process.env.MISTRAL_API_KEY = apiKey;
-      expect(featuresConfig().readAloudEnabled).toBe(expected);
-    },
-  );
-});
-
 describe('parseBooleanWithDefault', () => {
   it.each([undefined, '', '   '])('uses the default for %p', (value) => {
     expect(parseBooleanWithDefault(value, true)).toBe(true);
@@ -108,27 +82,23 @@ describe('Server config of settable flags', () => {
   });
 
   it.each([
-    [undefined, null, false],
-    ['', null, false],
-    ['  ', null, false],
-    ['true', true, true],
-    [' true ', true, true],
-    ['false', false, false],
-    ['yes', false, false],
-  ])(
-    'reads FEATURE_RECORDINGS_ENABLED=%p as %p, and features.recordingsEnabled as %p',
-    (value, server, enabled) => {
-      process.env = { ...original };
-      if (value === undefined) delete process.env.FEATURE_RECORDINGS_ENABLED;
-      else process.env.FEATURE_RECORDINGS_ENABLED = value;
+    [undefined, null],
+    ['', null],
+    ['  ', null],
+    ['true', true],
+    [' true ', true],
+    ['false', false],
+    ['yes', false],
+  ])('reads FEATURE_RECORDINGS_ENABLED=%p as %p', (value, server) => {
+    process.env = { ...original };
+    if (value === undefined) delete process.env.FEATURE_RECORDINGS_ENABLED;
+    else process.env.FEATURE_RECORDINGS_ENABLED = value;
 
-      expect(settableFeaturesConfig().recordingsEnabled).toEqual({
-        server,
-        builtInDefault: false,
-      });
-      expect(featuresConfig().recordingsEnabled).toBe(enabled);
-    },
-  );
+    expect(settableFeaturesConfig().recordingsEnabled).toEqual({
+      server,
+      builtInDefault: false,
+    });
+  });
 
   it.each([
     [undefined, false],
@@ -152,4 +122,23 @@ describe('Server config of settable flags', () => {
 
     expect(settableFeaturesConfig().readAloudEnabled.server).toBeNull();
   });
+
+  it.each([
+    [undefined, undefined, false],
+    ['', ' ', false],
+    ['false', undefined, false],
+    [undefined, '0123456789abcdef'.repeat(4), null],
+    ['false', '0123456789abcdef'.repeat(4), false],
+  ])(
+    'reads connectors with FEATURE_CONNECTORS_ENABLED=%p and CONNECTOR_ENCRYPTION_KEY=%p as %p, so connections are never offered without the key to store their credentials',
+    (value, key, server) => {
+      process.env = { ...original };
+      if (value === undefined) delete process.env.FEATURE_CONNECTORS_ENABLED;
+      else process.env.FEATURE_CONNECTORS_ENABLED = value;
+      if (key === undefined) delete process.env.CONNECTOR_ENCRYPTION_KEY;
+      else process.env.CONNECTOR_ENCRYPTION_KEY = key;
+
+      expect(settableFeaturesConfig().connectorsEnabled.server).toBe(server);
+    },
+  );
 });

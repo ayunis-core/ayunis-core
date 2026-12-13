@@ -12,6 +12,7 @@ import {
   Landmark,
   Gift,
   Coins,
+  Flag,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -61,6 +62,12 @@ export function SuperAdminSettingsSidebar() {
           to: '/super-admin-settings/platform-config',
           icon: <Settings2 />,
           label: t('layout.platformConfig'),
+        },
+        {
+          to: '/super-admin-settings/feature-flags',
+          testId: 'super-admin-nav-feature-flags',
+          icon: <Flag />,
+          label: t('layout.featureFlags'),
         },
         {
           to: '/super-admin-settings/credit-rates',

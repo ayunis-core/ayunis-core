@@ -501,30 +501,35 @@ jobs:
             || { cat backend-external-subscriptions.log; exit 1; }
 
       # Same database, Redis and frontend build with recordings, memory,
-      # connectors, OParl and the Excel add-in disabled: proves their flag-off
+      # connectors, OParl and the Excel add-in off: proves their flag-off
       # contracts
       # (tests/recordings/recordings-disabled.spec.ts,
       # tests/memory/memory-disabled.spec.ts,
       # tests/connectors/connections-disabled.spec.ts,
       # tests/super-admin/oparl-disabled.spec.ts,
       # tests/admin/oparl-body-links-disabled.spec.ts,
-      # tests/chat/oparl-council-data-disabled.spec.ts). Recordings and memory
-      # are empty rather than false: that overrides the .env's true and leaves
-      # them unset, so they are off by their built-in default and an org
-      # setting can switch them on for that org
-      # (tests/feature-flags/org-feature-flags.spec.ts,
-      # tests/feature-flags/org-chat-feature-flags.spec.ts, which also proves
-      # that OParl's false wins over an org setting). It runs the same
-      # routine worker and, with recordings left to the orgs, the same
-      # recording summary worker as the main backend, so it may take their
-      # jobs.
+      # tests/chat/oparl-council-data-disabled.spec.ts).
+      # Recordings, memory and connectors are empty rather than removed, which
+      # would inherit the .env's true and lock them on: left unset, they are
+      # off by their built-in default and the platform and org settings decide
+      # (tests/feature-flags/*.spec.ts). Without an encryption key connectors
+      # stay locked off on the server whatever is set. OParl and the Excel
+      # add-in keep an explicit false, which locks them off: it proves that
+      # server config wins over an org setting
+      # (tests/feature-flags/org-chat-feature-flags.spec.ts) and keeps the
+      # add-in files that follow server config alone at 404
+      # (tests/excel/surface-flag.spec.ts).
+      # It runs the same routine worker and, with recordings left to the
+      # settings, the same recording summary worker as the main backend, so
+      # it may take their jobs.
       - name: Start backend with recordings, memory, connectors, OParl and Excel disabled
         working-directory: ayunis-core-backend
         env:
           PORT: 3003
           FEATURE_RECORDINGS_ENABLED: ''
           FEATURE_MEMORY_ENABLED: ''
-          FEATURE_CONNECTORS_ENABLED: 'false'
+          FEATURE_CONNECTORS_ENABLED: ''
+          CONNECTOR_ENCRYPTION_KEY: ''
           FEATURE_OPARL_ENABLED: 'false'
           FEATURE_EXCEL_ADDIN_ENABLED: 'false'
         run: |
@@ -585,6 +590,22 @@ jobs:
           path: ayunis-core-e2e/blob-report
           if-no-files-found: error
           retention-days: 1
+
+      # Saves a platform setting on the backend above, which every org there
+      # follows, so it runs after the suite rather than next to its
+      # "disabled" specs, in one shard. The list reporter leaves the uploaded
+      # blob report alone.
+      - name: Test platform feature flags
+        id: platform-feature-flags
+        if: ${{ !cancelled() && matrix.shardIndex == 1 && steps.run-tests.outcome != 'skipped' }}
+        run: >-
+          pnpm --filter ayunis-core-e2e exec playwright test
+          --project=platform-feature-flags --reporter=list
+        env:
+          E2E_RECORDINGS_DISABLED_BASE_URL: http://localhost:3003
+          E2E_BASE_URL: http://localhost:3000
+          E2E_API_URL: http://localhost:3000
+          E2E_MAIL_URL: http://localhost:1080
 
       - name: Download PR media scenes
         if: matrix.shardIndex == 1 && needs.plan.outputs.pr-media == 'true'

@@ -213,6 +213,7 @@ import type {
   PermittedLanguageModelResponseDtoNullable,
   PiiMaskResponseDto,
   PiiWhitelistResponseDto,
+  PlatformFeatureFlagResponseDto,
   PredefinedConfigResponseDto,
   PreviewLetterheadDto,
   PriceResponseDto,
@@ -265,6 +266,7 @@ import type {
   SetCreditLimitDto,
   SetCreditsPerEuroRequestDto,
   SetFairUseLimitRequestDto,
+  SetFeatureFlagRequestDto,
   SetImageFairUseLimitRequestDto,
   SetKnowledgeBaseActivationRequestDto,
   SetModelModeDefaultDto,
@@ -284,6 +286,7 @@ import type {
   SetTeamDefaultModelDto,
   SetUserConfigDto,
   SetUserDefaultModelDto,
+  SettableFeatureFlag,
   SharePointLocationResolutionResponseDto,
   SignSourceUploadRequestDto,
   SignedUploadUrlResponseDto,
@@ -38081,5 +38084,169 @@ export const useSuperAdminOrgCreditRateControllerSet = <TError = void,
         TContext
       > => {
       return useMutation(getSuperAdminOrgCreditRateControllerSetMutationOptions(options), queryClient);
+    }
+
+/**
+ * Per flag: its server config, its platform setting and the resulting state for every org without its own setting. Super admin only.
+ * @summary Get the platform setting of every settable feature flag
+ */
+export const superAdminFeatureFlagsControllerGetPlatformFeatureFlags = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<PlatformFeatureFlagResponseDto[]>(
+      {url: `/super-admin/feature-flags`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminFeatureFlagsControllerGetPlatformFeatureFlagsQueryKey = () => {
+    return [
+    `/super-admin/feature-flags`
+    ] as const;
+    }
+
+
+export const getSuperAdminFeatureFlagsControllerGetPlatformFeatureFlagsQueryOptions = <TData = Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminFeatureFlagsControllerGetPlatformFeatureFlagsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>> = ({ signal }) => superAdminFeatureFlagsControllerGetPlatformFeatureFlags(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminFeatureFlagsControllerGetPlatformFeatureFlagsQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>>
+export type SuperAdminFeatureFlagsControllerGetPlatformFeatureFlagsQueryError = void
+
+
+export function useSuperAdminFeatureFlagsControllerGetPlatformFeatureFlags<TData = Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminFeatureFlagsControllerGetPlatformFeatureFlags<TData = Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminFeatureFlagsControllerGetPlatformFeatureFlags<TData = Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the platform setting of every settable feature flag
+ */
+
+export function useSuperAdminFeatureFlagsControllerGetPlatformFeatureFlags<TData = Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerGetPlatformFeatureFlags>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminFeatureFlagsControllerGetPlatformFeatureFlagsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * On, Off, or null for Default. Applies from the next request on to every org without its own setting. Super admin only.
+ * @summary Set the platform setting of a feature flag
+ */
+export const superAdminFeatureFlagsControllerSetPlatformFeatureFlag = (
+    flag: SettableFeatureFlag,
+    setFeatureFlagRequestDto: SetFeatureFlagRequestDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/super-admin/feature-flags/${flag}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setFeatureFlagRequestDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationKey = () => ['superAdminFeatureFlagsControllerSetPlatformFeatureFlag'] as const;
+
+export const getSuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerSetPlatformFeatureFlag>>, TError,SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerSetPlatformFeatureFlag>>, TError,SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerSetPlatformFeatureFlag>>, SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationVariables> = (props) => {
+          const {flag,data} = props ?? {};
+
+          return  superAdminFeatureFlagsControllerSetPlatformFeatureFlag(flag,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerSetPlatformFeatureFlag>>>
+    export type SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationBody = SetFeatureFlagRequestDto
+    export type SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationError = void
+    export type SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationVariables = {flag: SettableFeatureFlag;data: SetFeatureFlagRequestDto}
+
+    /**
+ * @summary Set the platform setting of a feature flag
+ */
+export const useSuperAdminFeatureFlagsControllerSetPlatformFeatureFlag = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminFeatureFlagsControllerSetPlatformFeatureFlag>>, TError,SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminFeatureFlagsControllerSetPlatformFeatureFlag>>,
+        TError,
+        SuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationOptions(options), queryClient);
     }
 

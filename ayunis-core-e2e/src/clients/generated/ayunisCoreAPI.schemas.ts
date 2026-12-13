@@ -8364,6 +8364,57 @@ export interface SetOrgCreditRateDto {
   creditRateId: string | null;
 }
 
+/**
+ * The level that decided `enabled`.
+ */
+export type FeatureFlagSource = typeof FeatureFlagSource[keyof typeof FeatureFlagSource];
+
+
+export const FeatureFlagSource = {
+  server: 'server',
+  org: 'org',
+  platform: 'platform',
+  default: 'default',
+} as const;
+
+export type SettableFeatureFlag = typeof SettableFeatureFlag[keyof typeof SettableFeatureFlag];
+
+
+export const SettableFeatureFlag = {
+  recordingsEnabled: 'recordingsEnabled',
+  memoryEnabled: 'memoryEnabled',
+  connectorsEnabled: 'connectorsEnabled',
+  oparlEnabled: 'oparlEnabled',
+  excelAddinEnabled: 'excelAddinEnabled',
+  readAloudEnabled: 'readAloudEnabled',
+} as const;
+
+export interface PlatformFeatureFlagResponseDto {
+  flag: SettableFeatureFlag;
+  /**
+     * The flag's server config, `null` when not set. When set, it wins over every saved setting and the flag can't be set here.
+     * @nullable
+     */
+  serverSetting: boolean | null;
+  /**
+     * The platform setting, `null` for Default.
+     * @nullable
+     */
+  platformSetting: boolean | null;
+  /** Whether the flag is on for every org without its own setting. */
+  enabled: boolean;
+  /** The level that decided `enabled`. */
+  source: FeatureFlagSource;
+}
+
+export interface SetFeatureFlagRequestDto {
+  /**
+     * On, Off, or `null` for Default: the setting is removed.
+     * @nullable
+     */
+  enabled: boolean | null;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

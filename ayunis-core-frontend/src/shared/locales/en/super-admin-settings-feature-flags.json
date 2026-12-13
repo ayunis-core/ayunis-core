@@ -1,0 +1,34 @@
+{
+  "title": "Feature flags",
+  "section": {
+    "title": "Platform setting",
+    "description": "Applies to every organization without its own setting. Server configuration overrides it."
+  },
+  "loadError": "The feature flags could not be loaded.",
+  "flags": {
+    "recordingsEnabled": "Recordings",
+    "memoryEnabled": "Memory",
+    "connectorsEnabled": "Connections",
+    "oparlEnabled": "Council information (OParl)",
+    "excelAddinEnabled": "Excel add-in",
+    "readAloudEnabled": "Read aloud"
+  },
+  "setting": {
+    "default": "Default",
+    "on": "On",
+    "off": "Off"
+  },
+  "state": {
+    "on": "On for organizations without their own setting",
+    "off": "Off for organizations without their own setting"
+  },
+  "serverConfig": {
+    "on": "Set by server configuration: On",
+    "off": "Set by server configuration: Off"
+  },
+  "toast": {
+    "success": "{{flag}} saved.",
+    "setByServerConfig": "{{flag}} is set by server configuration and can't be changed here.",
+    "error": "{{flag}} could not be saved."
+  }
+}
