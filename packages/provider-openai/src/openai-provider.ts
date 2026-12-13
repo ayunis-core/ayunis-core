@@ -287,6 +287,10 @@ const buildResponseParams = (
       : {}),
     ...buildReasoningParams(options),
     store: false,
+    // Explicit mode without breakpoints turns Azure's automatic prompt caching
+    // off (AYC-2519). Models before GPT-5.6 reject the field with a 400; we
+    // deliberately don't support them.
+    prompt_cache_options: { mode: 'explicit' },
     stream: true,
   };
 };

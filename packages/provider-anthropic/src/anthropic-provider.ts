@@ -17,10 +17,8 @@ import { classifyAnthropicRejection } from './classify-rejection';
 import { convertChunk, type AnthropicStreamEvent } from './convert-chunk';
 import {
   convertMessages,
-  convertSystem,
   convertTool,
   convertToolChoice,
-  markCacheBreakpoint,
 } from './convert-request';
 
 // Kept well below model maximums on purpose: Bedrock reserves
@@ -271,11 +269,10 @@ const buildParams = (
   codec: ToolNameCodec,
 ): MessageCreateParamsStreaming => ({
   model,
-  // Two prompt-cache breakpoints: the system block (which also covers the
-  // tool definitions rendered before it) and the conversation tail, so each
-  // turn and agent-loop iteration reuses the previous request's cache.
-  system: convertSystem(request.instructions),
-  messages: markCacheBreakpoint(convertMessages(request.messages, codec)),
+  // No cache_control anywhere: we promise customers that Claude keeps no copy
+  // of their prompts, and Anthropic caches only marked prefixes (AYC-2519).
+  system: request.instructions,
+  messages: convertMessages(request.messages, codec),
   // Keep Anthropic's buffered tool-input streaming so the server validates
   // each JSON parameter. The stream wrapper emits heartbeats while the server
   // buffers long tool values, without masking stalls outside tool input
