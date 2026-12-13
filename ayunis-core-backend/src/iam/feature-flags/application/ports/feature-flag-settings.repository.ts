@@ -16,4 +16,16 @@ export abstract class FeatureFlagSettingsRepository {
     flag: SettableFeatureFlag,
     enabled: boolean | null,
   ): Promise<void>;
+
+  abstract orgExists(orgId: UUID): Promise<boolean>;
+
+  /**
+   * `null` removes the org setting, so the org inherits the platform
+   * setting. False when the org doesn't exist.
+   */
+  abstract setOrg(
+    orgId: UUID,
+    flag: SettableFeatureFlag,
+    enabled: boolean | null,
+  ): Promise<boolean>;
 }

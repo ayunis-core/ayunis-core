@@ -162,7 +162,7 @@ jobs:
         env:
           FILES: ${{ steps.changes.outputs.duplication_backend_all_changed_files }}
         run: |
-          read -ra files <<< "$FILES"
+          read -a files <<< "$FILES"
           ./scripts/check-duplication.sh ayunis-core-backend "${files[@]}"
 
       - name: Duplication (frontend)
@@ -170,7 +170,7 @@ jobs:
         env:
           FILES: ${{ steps.changes.outputs.duplication_frontend_all_changed_files }}
         run: |
-          read -ra files <<< "$FILES"
+          read -a files <<< "$FILES"
           ./scripts/check-duplication.sh ayunis-core-frontend "${files[@]}"
 
       # Same thresholds and exclusions as eslint.config.mjs, via the dedicated

@@ -99,4 +99,51 @@ describe('PostgresFeatureFlagSettingsRepository', () => {
       org: { recordingsEnabled: false },
     });
   });
+
+  it("saves, changes and removes one org's setting without touching other orgs or the platform", async () => {
+    const orgA = await db.createOrg();
+    const orgB = await db.createOrg();
+    await db.setPlatformFlag(FeatureFlag.Recordings, false);
+    await db.setOrgFlag(orgB, FeatureFlag.Recordings, false);
+
+    expect(await repository.setOrg(orgA, FeatureFlag.Recordings, true)).toBe(
+      true,
+    );
+    expect(await repository.findForOrg(orgA)).toEqual({
+      platform: { recordingsEnabled: false },
+      org: { recordingsEnabled: true },
+    });
+
+    expect(await repository.setOrg(orgA, FeatureFlag.Recordings, false)).toBe(
+      true,
+    );
+    expect((await repository.findForOrg(orgA)).org).toEqual({
+      recordingsEnabled: false,
+    });
+
+    expect(await repository.setOrg(orgA, FeatureFlag.Recordings, null)).toBe(
+      true,
+    );
+    expect(await repository.setOrg(orgA, FeatureFlag.Memory, null)).toBe(true);
+    expect(await repository.findForOrg(orgA)).toEqual({
+      platform: { recordingsEnabled: false },
+      org: {},
+    });
+    expect((await repository.findForOrg(orgB)).org).toEqual({
+      recordingsEnabled: false,
+    });
+  });
+
+  it('saves nothing for an org that does not exist', async () => {
+    const orgId = await db.createOrg();
+    await db.deleteOrg(orgId);
+
+    expect(await repository.orgExists(orgId)).toBe(false);
+    for (const enabled of [true, false, null]) {
+      expect(
+        await repository.setOrg(orgId, FeatureFlag.Recordings, enabled),
+      ).toBe(false);
+    }
+    expect(await db.countOrgFlags(orgId)).toBe(0);
+  });
 });

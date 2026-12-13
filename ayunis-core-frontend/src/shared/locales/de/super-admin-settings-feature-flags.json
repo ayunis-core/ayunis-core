@@ -15,6 +15,7 @@
   },
   "setting": {
     "default": "Standard",
+    "inherit": "Übernehmen",
     "on": "An",
     "off": "Aus"
   },
@@ -29,6 +30,7 @@
   "toast": {
     "success": "{{flag}} gespeichert.",
     "setByServerConfig": "{{flag}} ist durch die Serverkonfiguration festgelegt und kann hier nicht geändert werden.",
-    "error": "{{flag}} konnte nicht gespeichert werden."
+    "error": "{{flag}} konnte nicht gespeichert werden.",
+    "orgNotFound": "Die Organisation existiert nicht mehr."
   }
 }

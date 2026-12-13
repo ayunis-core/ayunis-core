@@ -1,12 +1,8 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { ConfigType } from '@nestjs/config';
+import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { settableFeaturesConfig } from 'src/config/features.config';
-import {
-  FeatureFlagSetByServerConfigError,
-  UnexpectedFeatureFlagsError,
-} from 'src/iam/feature-flags/application/feature-flags.errors';
+import { UnexpectedFeatureFlagsError } from 'src/iam/feature-flags/application/feature-flags.errors';
 import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import { ServerConfigLockService } from 'src/iam/feature-flags/application/services/server-config-lock.service';
 import { SetPlatformFeatureFlagCommand } from './set-platform-feature-flag.command';
 
 /** Applies from the next request on to every org without its own setting. */
@@ -16,8 +12,7 @@ export class SetPlatformFeatureFlagUseCase {
 
   constructor(
     private readonly repository: FeatureFlagSettingsRepository,
-    @Inject(settableFeaturesConfig.KEY)
-    private readonly config: ConfigType<typeof settableFeaturesConfig>,
+    private readonly serverConfigLock: ServerConfigLockService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedFeatureFlagsError)
@@ -26,9 +21,7 @@ export class SetPlatformFeatureFlagUseCase {
       { flag: command.flag, enabled: command.enabled },
       'Setting a platform feature flag',
     );
-    if (this.config[command.flag].server !== null) {
-      throw new FeatureFlagSetByServerConfigError(command.flag);
-    }
+    this.serverConfigLock.assertNotLocked(command.flag);
     await this.repository.setPlatform(command.flag, command.enabled);
   }
 }

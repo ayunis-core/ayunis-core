@@ -29,6 +29,7 @@ import {
 } from 'src/iam/feature-flags/infrastructure/persistence/postgres/testing/feature-flag-db.fixtures';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import type { OrgFeatureFlagResponseDto } from './dto/org-feature-flag-response.dto';
 import type { PlatformFeatureFlagResponseDto } from './dto/platform-feature-flag-response.dto';
 
 const CONNECTOR_KEY = '0123456789abcdef'.repeat(4);
@@ -56,6 +57,7 @@ describe('super admin feature flags over HTTP', () => {
   let baseUrl: string;
   let superAdminOrg: UUID;
   let customerOrg: UUID;
+  let otherCustomerOrg: UUID;
 
   beforeAll(async () => {
     db = await createFeatureFlagTestDb();
@@ -64,6 +66,7 @@ describe('super admin feature flags over HTTP', () => {
   beforeEach(async () => {
     superAdminOrg = await db.createOrg();
     customerOrg = await db.createOrg();
+    otherCustomerOrg = await db.createOrg();
   });
 
   afterEach(async () => {
@@ -159,6 +162,30 @@ describe('super admin feature flags over HTTP', () => {
   ): Promise<PlatformFeatureFlagResponseDto | undefined> {
     const response = await call('superAdmin', '/super-admin/feature-flags');
     const flags = (await response.json()) as PlatformFeatureFlagResponseDto[];
+    return flags.find((entry) => entry.flag === flag);
+  }
+
+  const setOrg = (
+    principal: Principal,
+    orgId: string,
+    flag: string,
+    enabled: boolean | null,
+  ) =>
+    call(principal, `/super-admin/orgs/${orgId}/feature-flags/${flag}`, {
+      method: 'PUT',
+      body: JSON.stringify({ enabled }),
+    });
+
+  async function orgFlag(
+    orgId: UUID,
+    flag: FeatureFlag,
+  ): Promise<OrgFeatureFlagResponseDto | undefined> {
+    const response = await call(
+      'superAdmin',
+      `/super-admin/orgs/${orgId}/feature-flags`,
+    );
+    expect(response.status).toBe(200);
+    const flags = (await response.json()) as OrgFeatureFlagResponseDto[];
     return flags.find((entry) => entry.flag === flag);
   }
 
@@ -277,6 +304,148 @@ describe('super admin feature flags over HTTP', () => {
       await startApp();
 
       expect((await setPlatform('superAdmin', flag, true)).status).toBe(400);
+    },
+  );
+
+  it.each(['orgAdmin', 'regularUser'] as const)(
+    'refuses the org settings to an %s, of its own org and of any other, who can neither read nor change them',
+    async (principal) => {
+      await startApp();
+
+      for (const orgId of [customerOrg, otherCustomerOrg]) {
+        expect(
+          (await call(principal, `/super-admin/orgs/${orgId}/feature-flags`))
+            .status,
+        ).toBe(403);
+        expect(
+          (await setOrg(principal, orgId, FeatureFlag.Recordings, true)).status,
+        ).toBe(403);
+        expect(await orgFlag(orgId, FeatureFlag.Recordings)).toMatchObject({
+          orgSetting: null,
+        });
+      }
+      expect(await recordingsStatus()).toBe(404);
+    },
+  );
+
+  it('turns a flag on for one org only, as an exception to the platform setting, and Inherit makes the org follow the platform again', async () => {
+    await startApp();
+    await db.setPlatformFlag(FeatureFlag.Recordings, false);
+    expect(await recordingsStatus()).toBe(404);
+
+    expect(
+      (await setOrg('superAdmin', customerOrg, FeatureFlag.Recordings, true))
+        .status,
+    ).toBe(204);
+
+    expect(await orgFlag(customerOrg, FeatureFlag.Recordings)).toEqual({
+      flag: FeatureFlag.Recordings,
+      serverSetting: null,
+      platformSetting: false,
+      orgSetting: true,
+      enabled: true,
+      source: 'org',
+    });
+    expect(await recordingsStatus()).toBe(200);
+    expect((await call('superAdmin', '/recordings')).status).toBe(404);
+    expect(await orgFlag(otherCustomerOrg, FeatureFlag.Recordings)).toEqual({
+      flag: FeatureFlag.Recordings,
+      serverSetting: null,
+      platformSetting: false,
+      orgSetting: null,
+      enabled: false,
+      source: 'platform',
+    });
+
+    expect(
+      (await setOrg('superAdmin', customerOrg, FeatureFlag.Recordings, null))
+        .status,
+    ).toBe(204);
+
+    expect(await orgFlag(customerOrg, FeatureFlag.Recordings)).toMatchObject({
+      orgSetting: null,
+      enabled: false,
+      source: 'platform',
+    });
+    expect(await recordingsStatus()).toBe(404);
+
+    expect(
+      (await setOrg('superAdmin', customerOrg, FeatureFlag.Recordings, true))
+        .status,
+    ).toBe(204);
+    expect(await recordingsStatus()).toBe(200);
+  });
+
+  it.each([
+    ['false', false],
+    ['true', true],
+  ])(
+    'locks the org setting of a flag that server config sets to %s, which wins over a saved org setting',
+    async (env, server) => {
+      await db.setOrgFlag(customerOrg, FeatureFlag.Recordings, !server);
+      await startApp({ FEATURE_RECORDINGS_ENABLED: env });
+
+      for (const enabled of [true, false, null]) {
+        const response = await setOrg(
+          'superAdmin',
+          customerOrg,
+          FeatureFlag.Recordings,
+          enabled,
+        );
+        expect(response.status).toBe(409);
+        expect(await response.json()).toMatchObject({
+          code: 'FEATURE_FLAG_SET_BY_SERVER_CONFIG',
+        });
+      }
+      expect(await orgFlag(customerOrg, FeatureFlag.Recordings)).toEqual({
+        flag: FeatureFlag.Recordings,
+        serverSetting: server,
+        platformSetting: null,
+        orgSetting: !server,
+        enabled: server,
+        source: 'server',
+      });
+      expect(await recordingsStatus()).toBe(server ? 200 : 404);
+    },
+  );
+
+  it('answers 404 for an org that does not exist and 400 for an org ID that is not one', async () => {
+    await startApp();
+    const deletedOrg = await db.createOrg();
+    await db.deleteOrg(deletedOrg);
+
+    const missing = await call(
+      'superAdmin',
+      `/super-admin/orgs/${deletedOrg}/feature-flags`,
+    );
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({ code: 'ORG_NOT_FOUND' });
+    for (const enabled of [true, null]) {
+      expect(
+        (
+          await setOrg(
+            'superAdmin',
+            deletedOrg,
+            FeatureFlag.Recordings,
+            enabled,
+          )
+        ).status,
+      ).toBe(404);
+    }
+    expect(
+      (await call('superAdmin', '/super-admin/orgs/not-an-org/feature-flags'))
+        .status,
+    ).toBe(400);
+  });
+
+  it.each([FeatureFlag.Voice, 'unknownEnabled'])(
+    'rejects %s for an org, which is not a settable flag',
+    async (flag) => {
+      await startApp();
+
+      expect((await setOrg('superAdmin', customerOrg, flag, true)).status).toBe(
+        400,
+      );
     },
   );
 });

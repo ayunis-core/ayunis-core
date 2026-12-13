@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from '@ayunis/ui/components/card';
 import { useLanguageModels, useImageGenerationModels } from '@/features/models';
+import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import { ModelTypeCard } from '@/widgets/model-type-card';
 import type { ModelActions } from '@/widgets/model-type-card';
 import { TriangleAlert } from 'lucide-react';
@@ -63,6 +64,7 @@ export function TeamModelsTab({
   const effectiveOverrideEnabled =
     cachedTeam?.modelOverrideEnabled ?? modelOverrideEnabled;
   const { t } = useTranslation('admin-settings-models');
+  const isMemoryEnabled = useIsFeatureEnabled('memoryEnabled');
   const { toggleModelOverride, isToggling } = useToggleModelOverride(
     teamId,
     teamName,
@@ -180,6 +182,7 @@ export function TeamModelsTab({
               models={languageModelsForCard}
               actions={languageActions}
               testIdPrefix="team-model"
+              isMemoryEnabled={isMemoryEnabled}
             />
           )}
           {hasImageGenerationError || hasTeamImageError ? (
@@ -191,6 +194,7 @@ export function TeamModelsTab({
                 models={imageModelsForCard}
                 actions={imageActions}
                 testIdPrefix="team-model"
+                isMemoryEnabled={isMemoryEnabled}
                 isToggleDisabled={(model) =>
                   hasSelectedImageModel && !model.isPermitted
                 }

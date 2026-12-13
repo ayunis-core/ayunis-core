@@ -349,6 +349,7 @@
     "usage": "Usage",
     "crawlDomains": "Crawl Domains",
     "addons": "Add-ons",
+    "features": "Features",
     "sso": "SSO"
   },
   "sso": {
@@ -743,5 +744,20 @@
     "orgNotFound": "Organization not found",
     "creditRateNotFound": "This credit rate no longer exists",
     "loadError": "Could not load the credit rate."
+  },
+  "features": {
+    "title": "Features",
+    "description": "Inherit follows the platform setting. Server configuration overrides both.",
+    "loadError": "The features could not be loaded.",
+    "state": {
+      "on": "On for this organization, decided by {{source}}",
+      "off": "Off for this organization, decided by {{source}}"
+    },
+    "source": {
+      "server": "server configuration",
+      "org": "its own setting",
+      "platform": "the platform setting",
+      "default": "the default"
+    }
   }
 }

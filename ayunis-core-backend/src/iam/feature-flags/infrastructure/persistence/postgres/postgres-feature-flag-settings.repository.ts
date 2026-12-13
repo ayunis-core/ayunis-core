@@ -12,6 +12,7 @@ import {
   isSettableFeatureFlag,
   type SettableFeatureFlag,
 } from 'src/iam/feature-flags/domain/settable-feature-flag';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
 import { OrgFeatureFlagRecord } from './schema/org-feature-flag.record';
 import { PlatformFeatureFlagRecord } from './schema/platform-feature-flag.record';
 
@@ -69,6 +70,38 @@ export class PostgresFeatureFlagSettingsRepository extends FeatureFlagSettingsRe
     await manager.upsert(PlatformFeatureFlagRecord, { flag, enabled }, [
       'flag',
     ]);
+  }
+
+  // Reads `orgs` through its record rather than importing OrgsModule, which
+  // depends on this module through PlatformConfigModule.
+  async orgExists(orgId: UUID): Promise<boolean> {
+    return await this.txHost.tx
+      .getRepository(OrgRecord)
+      .exists({ where: { id: orgId } });
+  }
+
+  async setOrg(
+    orgId: UUID,
+    flag: SettableFeatureFlag,
+    enabled: boolean | null,
+  ): Promise<boolean> {
+    const manager = this.txHost.tx;
+    if (enabled === null) {
+      const { affected } = await manager.delete(OrgFeatureFlagRecord, {
+        orgId,
+        flag,
+      });
+      return (affected ?? 0) > 0 || (await this.orgExists(orgId));
+    }
+    const rows: unknown[] = await manager.query(
+      `INSERT INTO ${tablePath(manager, OrgFeatureFlagRecord)} ("orgId", "flag", "enabled")
+       SELECT "id", $2::varchar, $3::boolean
+       FROM ${tablePath(manager, OrgRecord)} WHERE "id" = $1
+       ON CONFLICT ("orgId", "flag") DO UPDATE SET "enabled" = EXCLUDED."enabled"
+       RETURNING "flag"`,
+      [orgId, flag, enabled],
+    );
+    return rows.length > 0;
   }
 }
 

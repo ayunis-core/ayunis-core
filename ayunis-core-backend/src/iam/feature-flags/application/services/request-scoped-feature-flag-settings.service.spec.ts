@@ -24,6 +24,8 @@ describe('RequestScopedFeatureFlagSettingsService', () => {
       findForOrg,
       findPlatform: jest.fn(),
       setPlatform: jest.fn(),
+      orgExists: jest.fn(),
+      setOrg: jest.fn(),
     });
   });
 

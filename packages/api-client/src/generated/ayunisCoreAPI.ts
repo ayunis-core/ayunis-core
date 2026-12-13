@@ -197,6 +197,7 @@ import type {
   OrgChatSettingsResponseDto,
   OrgCreditRateResponseDto,
   OrgErrorResponseDto,
+  OrgFeatureFlagResponseDto,
   OrgMfaRequirementResponseDto,
   OrgSsoConnectionResourceDto,
   OrgSubscriptionsResponseDto,
@@ -38248,5 +38249,170 @@ export const useSuperAdminFeatureFlagsControllerSetPlatformFeatureFlag = <TError
         TContext
       > => {
       return useMutation(getSuperAdminFeatureFlagsControllerSetPlatformFeatureFlagMutationOptions(options), queryClient);
+    }
+
+/**
+ * Per flag: its server config, platform setting and org setting, and the resulting state for the org with the level that decided it. Super admin only.
+ * @summary Get the setting of every settable feature flag for an org
+ */
+export const superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags = (
+    orgId: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<OrgFeatureFlagResponseDto[]>(
+      {url: `/super-admin/orgs/${orgId}/feature-flags`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlagsQueryKey = (orgId: string,) => {
+    return [
+    `/super-admin/orgs/${orgId}/feature-flags`
+    ] as const;
+    }
+
+
+export const getSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlagsQueryOptions = <TData = Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError = void>(orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlagsQueryKey(orgId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>> = ({ signal }) => superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags(orgId, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: orgId !== null && orgId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlagsQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>>
+export type SuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlagsQueryError = void
+
+
+export function useSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlags<TData = Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError = void>(
+ orgId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlags<TData = Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlags<TData = Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the setting of every settable feature flag for an org
+ */
+
+export function useSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlags<TData = Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError = void>(
+ orgId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerGetOrgFeatureFlags>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlagsQueryOptions(orgId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * On, Off, or null for Inherit: the org follows the platform setting again. Applies to the org from its next request on. Super admin only.
+ * @summary Set the org setting of a feature flag
+ */
+export const superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag = (
+    orgId: string,
+    flag: SettableFeatureFlag,
+    setFeatureFlagRequestDto: SetFeatureFlagRequestDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/super-admin/orgs/${orgId}/feature-flags/${flag}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setFeatureFlagRequestDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationKey = () => ['superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag'] as const;
+
+export const getSuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag>>, TError,SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag>>, TError,SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag>>, SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationVariables> = (props) => {
+          const {orgId,flag,data} = props ?? {};
+
+          return  superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag(orgId,flag,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag>>>
+    export type SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationBody = SetFeatureFlagRequestDto
+    export type SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationError = void
+    export type SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationVariables = {orgId: string;flag: SettableFeatureFlag;data: SetFeatureFlagRequestDto}
+
+    /**
+ * @summary Set the org setting of a feature flag
+ */
+export const useSuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlag = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag>>, TError,SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag>>,
+        TError,
+        SuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationOptions(options), queryClient);
     }
 

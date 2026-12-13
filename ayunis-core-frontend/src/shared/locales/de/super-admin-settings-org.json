@@ -349,6 +349,7 @@
     "usage": "Nutzung",
     "crawlDomains": "Crawl-Domains",
     "addons": "Add-ons",
+    "features": "Funktionen",
     "sso": "SSO"
   },
   "sso": {
@@ -743,5 +744,20 @@
     "orgNotFound": "Organisation nicht gefunden",
     "creditRateNotFound": "Diese Credit-Rate existiert nicht mehr",
     "loadError": "Credit-Rate konnte nicht geladen werden."
+  },
+  "features": {
+    "title": "Funktionen",
+    "description": "Übernehmen folgt der Plattform-Einstellung. Die Serverkonfiguration hat Vorrang vor beiden.",
+    "loadError": "Die Funktionen konnten nicht geladen werden.",
+    "state": {
+      "on": "An für diese Organisation, entschieden durch {{source}}",
+      "off": "Aus für diese Organisation, entschieden durch {{source}}"
+    },
+    "source": {
+      "server": "die Serverkonfiguration",
+      "org": "ihre eigene Einstellung",
+      "platform": "die Plattform-Einstellung",
+      "default": "den Standard"
+    }
   }
 }

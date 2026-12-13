@@ -17716,6 +17716,99 @@
         "summary": "Set the platform setting of a feature flag",
         "tags": ["Super Admin Feature Flags"]
       }
+    },
+    "/super-admin/orgs/{orgId}/feature-flags": {
+      "get": {
+        "description": "Per flag: its server config, platform setting and org setting, and the resulting state for the org with the level that decided it. Super admin only.",
+        "operationId": "SuperAdminOrgFeatureFlagsController_getOrgFeatureFlags",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrgFeatureFlagResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a super admin"
+          },
+          "404": {
+            "description": "No org has this ID (ORG_NOT_FOUND)"
+          }
+        },
+        "summary": "Get the setting of every settable feature flag for an org",
+        "tags": ["Super Admin Feature Flags"]
+      }
+    },
+    "/super-admin/orgs/{orgId}/feature-flags/{flag}": {
+      "put": {
+        "description": "On, Off, or null for Inherit: the org follows the platform setting again. Applies to the org from its next request on. Super admin only.",
+        "operationId": "SuperAdminOrgFeatureFlagsController_setOrgFeatureFlag",
+        "parameters": [
+          {
+            "name": "orgId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "flag",
+            "required": true,
+            "in": "path",
+            "description": "A feature flag super admins can set",
+            "schema": {
+              "$ref": "#/components/schemas/SettableFeatureFlag"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFeatureFlagRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The org setting was saved"
+          },
+          "400": {
+            "description": "Unknown flag or invalid value"
+          },
+          "403": {
+            "description": "Not a super admin"
+          },
+          "404": {
+            "description": "No org has this ID (ORG_NOT_FOUND)"
+          },
+          "409": {
+            "description": "Server config sets the flag, so an org setting would have no effect"
+          }
+        },
+        "summary": "Set the org setting of a feature flag",
+        "tags": ["Super Admin Feature Flags"]
+      }
     }
   },
   "info": {
@@ -31572,6 +31665,53 @@
           "oparlEnabled",
           "excelAddinEnabled",
           "readAloudEnabled"
+        ]
+      },
+      "OrgFeatureFlagResponseDto": {
+        "type": "object",
+        "properties": {
+          "flag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SettableFeatureFlag"
+              }
+            ]
+          },
+          "serverSetting": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "The flag's server config, `null` when not set. When set, it wins over every saved setting and the flag can't be set here."
+          },
+          "platformSetting": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "The platform setting, `null` for Default."
+          },
+          "orgSetting": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "The org's own setting, `null` for Inherit."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the flag is on for the org."
+          },
+          "source": {
+            "description": "The level that decided `enabled`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FeatureFlagSource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "flag",
+          "serverSetting",
+          "platformSetting",
+          "orgSetting",
+          "enabled",
+          "source"
         ]
       }
     }

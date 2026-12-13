@@ -35,6 +35,7 @@ const searchSchema = z.object({
       'usage',
       'crawl-domains',
       'addons',
+      'features',
       'sso',
     ])
     .optional(),

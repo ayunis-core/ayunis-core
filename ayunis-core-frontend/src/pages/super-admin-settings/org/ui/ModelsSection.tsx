@@ -5,7 +5,8 @@ import {
 } from '@ayunis/ui/components/alert';
 import { Card, CardContent } from '@ayunis/ui/components/card';
 import ModelTypeCard from './ModelTypeCard';
-import { useSuperAdminModels } from '../api/useSuperAdminModels';
+import { useSuperAdminModels } from '@/pages/super-admin-settings/org/api/useSuperAdminModels';
+import { useSuperAdminOrgFeatureFlags } from '@/pages/super-admin-settings/org/api/useSuperAdminOrgFeatureFlags';
 import { useTranslation } from 'react-i18next';
 import { SuperAdminOrgDefaultModelCard } from './SuperAdminOrgDefaultModelCard';
 import { TriangleAlert } from 'lucide-react';
@@ -27,6 +28,10 @@ export default function ModelsSection({ orgId }: Readonly<ModelsSectionProps>) {
     hasPartialError,
     hasCriticalError,
   } = useSuperAdminModels(orgId);
+  const { flags } = useSuperAdminOrgFeatureFlags(orgId);
+  const isMemoryEnabled = flags.some(
+    ({ flag, enabled }) => flag === 'memoryEnabled' && enabled,
+  );
 
   if (isLoading) {
     return (
@@ -80,6 +85,7 @@ export default function ModelsSection({ orgId }: Readonly<ModelsSectionProps>) {
                   type="language"
                   models={languageModels}
                   orgId={orgId}
+                  isMemoryEnabled={isMemoryEnabled}
                 />
               )}
               {!hasEmbeddingError && (
@@ -87,6 +93,7 @@ export default function ModelsSection({ orgId }: Readonly<ModelsSectionProps>) {
                   type="embedding"
                   models={embeddingModels}
                   orgId={orgId}
+                  isMemoryEnabled={isMemoryEnabled}
                 />
               )}
               {!hasImageGenerationError && (
@@ -94,6 +101,7 @@ export default function ModelsSection({ orgId }: Readonly<ModelsSectionProps>) {
                   type="image-generation"
                   models={imageGenerationModels}
                   orgId={orgId}
+                  isMemoryEnabled={isMemoryEnabled}
                 />
               )}
             </>

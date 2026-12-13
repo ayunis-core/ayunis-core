@@ -15,6 +15,7 @@
   },
   "setting": {
     "default": "Default",
+    "inherit": "Inherit",
     "on": "On",
     "off": "Off"
   },
@@ -29,6 +30,7 @@
   "toast": {
     "success": "{{flag}} saved.",
     "setByServerConfig": "{{flag}} is set by server configuration and can't be changed here.",
-    "error": "{{flag}} could not be saved."
+    "error": "{{flag}} could not be saved.",
+    "orgNotFound": "The organization no longer exists."
   }
 }
