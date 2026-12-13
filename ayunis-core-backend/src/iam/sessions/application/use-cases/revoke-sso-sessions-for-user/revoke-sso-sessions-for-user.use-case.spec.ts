@@ -3,7 +3,7 @@ import { RevokeSsoSessionsForUserUseCase } from 'src/iam/sessions/application/us
 import {
   createMockRefreshTokensRepository,
   TEST_USER_ID,
-} from 'src/iam/sessions/application/testing/refresh-token.fixtures';
+} from 'src/iam/sessions/testing/refresh-token.fixtures';
 
 describe(RevokeSsoSessionsForUserUseCase.name, () => {
   it('revokes SSO sessions without touching password sessions', async () => {

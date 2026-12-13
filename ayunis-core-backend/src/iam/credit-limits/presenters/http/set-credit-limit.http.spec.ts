@@ -2,7 +2,7 @@ import type { INestApplication, Type } from '@nestjs/common';
 import { ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
-import { aUserCreditLimit } from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+import { aUserCreditLimit } from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { MAX_MONTHLY_CREDITS } from 'src/iam/credit-limits/domain/credit-limit.entity';
 import { CreditLimitsController } from './credit-limits.controller';
 import { CreditLimitDtoMapper } from './mappers/credit-limit-dto.mapper';

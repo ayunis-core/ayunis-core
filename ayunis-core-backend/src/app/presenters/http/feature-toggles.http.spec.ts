@@ -14,7 +14,7 @@ import {
   featuresConfig,
   settableFeaturesConfig,
 } from 'src/config/features.config';
-import { UserContextInterceptor } from 'src/iam/authentication/application/interceptors/user-context.interceptor';
+import { UserContextInterceptor } from 'src/iam/authentication/infrastructure/adapters/interceptors/user-context.interceptor';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';

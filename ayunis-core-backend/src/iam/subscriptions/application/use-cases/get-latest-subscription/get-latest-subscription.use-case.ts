@@ -10,10 +10,10 @@ import {
 } from 'src/iam/subscriptions/application/subscription.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { ContextService } from 'src/common/context/services/context.service';
-import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access';
-import { computeAvailableSeats } from 'src/iam/subscriptions/application/util/compute-available-seats';
-import { getNextRenewalDate } from 'src/iam/subscriptions/application/util/get-next-renewal-date';
-import { selectCurrentSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription';
+import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
+import { computeAvailableSeats } from 'src/iam/subscriptions/application/util/compute-available-seats.util';
+import { getNextRenewalDate } from 'src/iam/subscriptions/application/util/get-next-renewal-date.util';
+import { selectCurrentSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
 
 @Injectable()
 export class GetLatestSubscriptionUseCase {

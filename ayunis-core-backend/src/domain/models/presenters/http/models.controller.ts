@@ -41,7 +41,7 @@ import { IsEmbeddingModelEnabledQuery } from 'src/domain/models/application/use-
 import { IsEmbeddingModelEnabledUseCase } from 'src/domain/models/application/use-cases/is-embedding-model-enabled/is-embedding-model-enabled.use-case';
 import { UpdatePermittedModelCommand } from 'src/domain/models/application/use-cases/update-permitted-model/update-permitted-model.command';
 import { UpdatePermittedModelUseCase } from 'src/domain/models/application/use-cases/update-permitted-model/update-permitted-model.use-case';
-import { ModelProviderInfoRegistry } from 'src/domain/models/application/registry/model-provider-info.registry';
+import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
 import { CreatePermittedModelDto } from './dto/create-permitted-model.dto';

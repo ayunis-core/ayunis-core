@@ -13,7 +13,7 @@ import {
   InMemorySyncedLocationsRepository,
   KNOWLEDGE_BASE_ID,
   ORG_ID,
-} from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
 import type { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
 import { AddWebSyncedLocationCommand } from './add-web-synced-location.command';

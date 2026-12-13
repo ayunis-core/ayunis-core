@@ -8,7 +8,7 @@ import {
   SSO_TEST_ORG_ID,
   SSO_TEST_SUBJECT,
   SSO_TEST_USER_ID,
-} from 'src/iam/sso/application/testing/sso-provisioning.fixtures';
+} from 'src/iam/sso/testing/sso-provisioning.fixtures';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';

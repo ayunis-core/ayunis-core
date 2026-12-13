@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EmbedTextCommand } from './embed-text.command';
-import { EmbeddingsHandlerRegistry } from 'src/domain/rag/embeddings/application/embeddings-handler.registry';
+import { EmbeddingsHandlerRegistry } from 'src/domain/rag/embeddings/application/services/embeddings-handler.registry';
 import { EmbeddingsThrottleService } from 'src/domain/rag/embeddings/application/services/embeddings-throttle.service';
 import type { EmbeddingsResponse } from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
 import { ApplicationError } from 'src/common/errors/base.error';

@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
-import { aRoutine } from 'src/domain/routines/application/testing/routine.fixtures';
+import { aRoutine } from 'src/domain/routines/testing/routine.fixtures';
 import {
   RoutineFrequency,
   type RoutineMonthDay,

@@ -7,9 +7,9 @@ import { ExecuteOpenAIChatCompletionCommand } from './execute-openai-chat-comple
 import type { GetPermittedLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.use-case';
 import type { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
 import type { StreamInferenceUseCase } from 'src/domain/models/application/use-cases/stream-inference/stream-inference.use-case';
-import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/mappers/openai-request.mapper';
-import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/mappers/openai-response.mapper';
-import { OpenAIStreamMapper } from 'src/domain/openai-compat/application/mappers/openai-stream.mapper';
+import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/services/openai-request.mapper';
+import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/services/openai-response.mapper';
+import { OpenAIStreamMapper } from 'src/domain/openai-compat/application/services/openai-stream.mapper';
 import { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk';
 import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';

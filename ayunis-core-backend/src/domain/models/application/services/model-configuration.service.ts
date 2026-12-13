@@ -4,7 +4,7 @@ import {
   ModelArchivedError,
   ModelNotConfiguredError,
 } from 'src/domain/models/application/models.errors';
-import { ModelProviderInfoRegistry } from 'src/domain/models/application/registry/model-provider-info.registry';
+import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { GetAvailableProvidersQuery } from 'src/domain/rag/embeddings/application/use-cases/get-available-providers/get-available-providers.query';

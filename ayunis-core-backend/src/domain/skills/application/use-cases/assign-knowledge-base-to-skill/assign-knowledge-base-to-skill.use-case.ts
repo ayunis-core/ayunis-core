@@ -17,7 +17,7 @@ import {
 } from 'src/domain/skills/application/skills.errors';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
-import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner';
+import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner.util';
 import { AssignKnowledgeBaseToSkillCommand } from './assign-knowledge-base-to-skill.command';
 
 @Injectable()

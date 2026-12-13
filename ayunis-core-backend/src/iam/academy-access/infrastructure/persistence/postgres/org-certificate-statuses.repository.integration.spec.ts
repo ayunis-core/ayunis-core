@@ -9,7 +9,7 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { AcademyCompletionRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-completion.record';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
-import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status';
+import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status.util';
 import { resolveCertificateValidityStatus } from 'src/iam/academy-access/testing/certificate-validity-status-reference';
 import type { OrgCertificateStatusesCriteria } from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository';
 import { PostgresOrgCertificateStatusesRepository } from './org-certificate-statuses.repository';

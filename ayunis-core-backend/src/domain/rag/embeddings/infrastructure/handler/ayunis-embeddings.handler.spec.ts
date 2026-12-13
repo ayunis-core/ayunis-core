@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { ConfigService } from '@nestjs/config';
 import { embeddingsConfig } from 'src/config/embeddings.config';
 import { ProviderUnavailableError } from 'src/common/errors/provider.errors';
-import { EmbeddingsHandlerRegistry } from 'src/domain/rag/embeddings/application/embeddings-handler.registry';
+import { EmbeddingsHandlerRegistry } from 'src/domain/rag/embeddings/application/services/embeddings-handler.registry';
 import {
   NoEmbeddingsProviderAvailableError,
   NoEmbeddingsReturnedError,

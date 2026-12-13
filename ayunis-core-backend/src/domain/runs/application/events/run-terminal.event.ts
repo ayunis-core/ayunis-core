@@ -1,4 +1,4 @@
-import type { RunExecutionPath } from '../run-execution-path';
+import type { RunExecutionPath } from 'src/domain/runs/application/models/run-execution-path.model';
 
 export const RUN_TERMINAL_OUTCOMES = [
   'completed',

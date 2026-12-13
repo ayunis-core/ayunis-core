@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { OpenAIEmbeddingsHandler } from './infrastructure/handler/openai-embeddings.handler';
-import { EmbeddingsHandlerRegistry } from './application/embeddings-handler.registry';
+import { EmbeddingsHandlerRegistry } from 'src/domain/rag/embeddings/application/services/embeddings-handler.registry';
 import { EmbeddingsProvider } from './domain/embeddings-provider.enum';
 import { EmbedTextUseCase } from './application/use-cases/embed-text/embed-text.use-case';
 import { GetAvailableProvidersUseCase } from './application/use-cases/get-available-providers/get-available-providers.use-case';

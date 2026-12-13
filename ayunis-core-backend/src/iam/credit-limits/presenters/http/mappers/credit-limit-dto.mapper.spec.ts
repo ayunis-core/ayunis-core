@@ -3,7 +3,7 @@ import {
   anApiKeyCreditLimit,
   aTeamCreditLimit,
   aUserCreditLimit,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { CreditLimitScope } from 'src/iam/credit-limits/domain/value-objects/credit-limit-scope.enum';
 import { CreditLimitDtoMapper } from './credit-limit-dto.mapper';
 

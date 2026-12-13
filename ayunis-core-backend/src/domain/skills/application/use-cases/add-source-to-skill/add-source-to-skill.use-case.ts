@@ -8,7 +8,7 @@ import {
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity';
+import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
 import { AddSourceToSkillCommand } from './add-source-to-skill.command';
 
 @Injectable()

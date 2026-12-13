@@ -16,7 +16,7 @@ import {
 import {
   isDocumentPipelineFile,
   maxSourceFileBytes,
-} from 'src/domain/sources/application/util/source-file-limits.helper';
+} from 'src/domain/sources/application/util/source-file-limits.util';
 import { EmbeddingReadinessService } from 'src/domain/sources/application/services/embedding-readiness.service';
 import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository';
 import {
@@ -26,7 +26,7 @@ import {
   UnsupportedFileTypeError,
   UnsupportedSourceFileTypeError,
 } from 'src/domain/sources/application/sources.errors';
-import { recordSourceUploadOutcome } from 'src/domain/sources/application/util/source-upload-telemetry.helper';
+import { recordSourceUploadOutcome } from 'src/domain/sources/application/util/source-upload-telemetry.util';
 import { SourceUploadSession } from 'src/domain/sources/domain/upload/source-upload-session.entity';
 import { SourceUploadPipeline } from 'src/domain/sources/domain/upload/source-upload-pipeline.enum';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';

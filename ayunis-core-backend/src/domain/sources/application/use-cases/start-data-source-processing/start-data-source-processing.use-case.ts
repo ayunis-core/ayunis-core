@@ -4,11 +4,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { buildMinioProcessingPath } from 'src/domain/sources/application/util/minio-processing-file.helpers';
+import { buildMinioProcessingPath } from 'src/domain/sources/application/util/minio-processing-file.util';
 import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
-import { classifySourceProcessingError } from 'src/domain/sources/application/services/classify-source-processing-error';
+import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
 import { SpreadsheetParserPort } from 'src/domain/sources/application/ports/spreadsheet-parser.port';
 import type { DataSourceProcessingTarget } from 'src/domain/sources/application/ports/data-source-processing.port';
@@ -24,7 +24,7 @@ import { UnexpectedSourceError } from 'src/domain/sources/application/sources.er
 import {
   type DataSourcePlan as SourcePlan,
   resolveDataSourcePlans,
-} from 'src/domain/sources/application/util/data-source-plans.helper';
+} from 'src/domain/sources/application/util/data-source-plans.util';
 import { StartDataSourceProcessingCommand } from './start-data-source-processing.command';
 
 /**

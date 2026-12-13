@@ -1,5 +1,5 @@
 import type { ModelProvider, ProviderChunk } from '@ayunis/inference';
-import { accumulateResponse } from 'src/domain/models/application/helpers/accumulate-response.helper';
+import { accumulateResponse } from 'src/domain/models/application/util/accumulate-response.util';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import { ThinkingTagInferenceProviderFactory } from './thinking-tag-inference-provider.factory';
 

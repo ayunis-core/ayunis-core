@@ -9,7 +9,7 @@ import {
   TEST_ORG_ID,
   TEST_USER_ID,
   TEST_WORKSPACE_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import { WorkspaceAccessService } from 'src/domain/workspaces/application/services/workspace-access.service';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';

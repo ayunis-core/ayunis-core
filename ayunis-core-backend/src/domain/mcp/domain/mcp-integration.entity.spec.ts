@@ -5,7 +5,7 @@ import { PredefinedMcpIntegration } from './integrations/predefined-mcp-integrat
 import { McpIntegrationKind } from './value-objects/mcp-integration-kind.enum';
 import { PredefinedMcpIntegrationSlug } from './value-objects/predefined-mcp-integration-slug.enum';
 import { McpAuthMethod } from './value-objects/mcp-auth-method.enum';
-import { aCustomMcpIntegration } from '../application/testing/mcp-integration.fixtures';
+import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
 
 describe('McpIntegration (Base Class)', () => {
   describe('Common base class behavior', () => {

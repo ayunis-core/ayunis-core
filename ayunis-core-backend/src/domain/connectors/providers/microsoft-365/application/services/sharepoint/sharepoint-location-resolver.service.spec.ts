@@ -5,7 +5,7 @@ import {
 import {
   FakeSharePoint,
   HOST,
-} from 'src/domain/connectors/providers/microsoft-365/application/testing/fake-sharepoint.fixtures';
+} from 'src/domain/connectors/providers/microsoft-365/testing/fake-sharepoint.fixtures';
 import { SharePointGrantScope } from 'src/domain/connectors/providers/microsoft-365/domain/sharepoint-grant';
 import { parseSharePointUrl } from 'src/domain/connectors/providers/microsoft-365/domain/sharepoint-url';
 import { SharePointLocationResolver } from './sharepoint-location-resolver.service';

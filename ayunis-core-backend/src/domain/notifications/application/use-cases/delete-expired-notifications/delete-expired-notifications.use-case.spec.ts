@@ -1,7 +1,7 @@
 import {
   createMockNotificationsRepository,
   TEST_ORG_ID,
-} from 'src/domain/notifications/application/testing/notification.fixtures';
+} from 'src/domain/notifications/testing/notification.fixtures';
 import { DeleteExpiredNotificationsCommand } from './delete-expired-notifications.command';
 import { DeleteExpiredNotificationsUseCase } from './delete-expired-notifications.use-case';
 

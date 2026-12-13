@@ -10,7 +10,7 @@ import { BudgetAlertScope } from 'src/iam/budget-alerts/domain/value-objects/bud
 import {
   notificationKey,
   type BudgetTarget,
-} from 'src/iam/budget-alerts/application/utils/budget-alert-crossing';
+} from 'src/iam/budget-alerts/application/util/budget-alert-crossing.util';
 import { SendBudgetWarningEmailUseCase } from 'src/iam/budget-alerts/application/use-cases/send-budget-warning-email/send-budget-warning-email.use-case';
 import { UnexpectedBudgetAlertError } from 'src/iam/budget-alerts/application/budget-alerts.errors';
 import { ProcessBudgetAlertCrossingsQuery } from './process-budget-alert-crossings.query';

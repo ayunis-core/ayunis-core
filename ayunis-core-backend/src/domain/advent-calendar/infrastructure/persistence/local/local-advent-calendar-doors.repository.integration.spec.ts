@@ -10,7 +10,7 @@ import {
   A_QUIZ,
   A_VIDEO,
   anImage,
-} from 'src/domain/advent-calendar/application/testing/advent-calendar.fixtures';
+} from 'src/domain/advent-calendar/testing/advent-calendar.fixtures';
 import { AdventCalendarButtonKind } from 'src/domain/advent-calendar/domain/advent-calendar-button';
 import { LocalAdventCalendarDoorsRepository } from './local-advent-calendar-doors.repository';
 import { AdventCalendarDoorRecord } from './schema/advent-calendar-door.record';

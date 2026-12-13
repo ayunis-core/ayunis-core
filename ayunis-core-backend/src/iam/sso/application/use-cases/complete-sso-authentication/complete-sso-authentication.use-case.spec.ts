@@ -14,7 +14,7 @@ import type { SsoBrokerSessionService } from 'src/iam/sso/application/services/s
 import {
   SSO_TEST_ORG_ID,
   SSO_TEST_USER_ID,
-} from 'src/iam/sso/application/testing/sso-provisioning.fixtures';
+} from 'src/iam/sso/testing/sso-provisioning.fixtures';
 
 describe(CompleteSsoAuthenticationUseCase.name, () => {
   const logger = createLoggerMock();

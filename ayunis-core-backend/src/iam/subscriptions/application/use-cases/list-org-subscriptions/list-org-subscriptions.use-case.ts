@@ -11,9 +11,9 @@ import {
   UnauthorizedSubscriptionAccessError,
   UnexpectedSubscriptionError,
 } from 'src/iam/subscriptions/application/subscription.errors';
-import { classifySubscriptionStatus } from 'src/iam/subscriptions/application/util/classify-subscription-status';
-import { getNextRenewalDate } from 'src/iam/subscriptions/application/util/get-next-renewal-date';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { classifySubscriptionStatus } from 'src/iam/subscriptions/application/util/classify-subscription-status.util';
+import { getNextRenewalDate } from 'src/iam/subscriptions/application/util/get-next-renewal-date.util';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import type { SubscriptionLifecycleStatus } from 'src/iam/subscriptions/domain/value-objects/subscription-lifecycle-status.enum';
 import { ListOrgSubscriptionsQuery } from './list-org-subscriptions.query';

@@ -12,8 +12,8 @@ import type { Subscription } from 'src/iam/subscriptions/domain/subscription.ent
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
-import { cloneSubscriptionWithType } from 'src/iam/subscriptions/application/util/subscription-sync-data.helper';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
+import { cloneSubscriptionWithType } from 'src/iam/subscriptions/application/util/subscription-sync-data.util';
 import { InvalidSubscriptionAccessEndError } from 'src/iam/subscriptions/application/subscription.errors';
 
 jest.mock('@nestjs-cls/transactional', () => ({

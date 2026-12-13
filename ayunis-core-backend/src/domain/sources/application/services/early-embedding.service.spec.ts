@@ -6,7 +6,7 @@ import type { SplitTextUseCase } from 'src/domain/rag/splitters/application/use-
 import type { SplitTextCommand } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.command';
 import type { PrepareContentEmbeddingsUseCase } from 'src/domain/rag/indexers/application/use-cases/prepare-content-embeddings/prepare-content-embeddings.use-case';
 import type { PrepareContentEmbeddingsCommand } from 'src/domain/rag/indexers/application/use-cases/prepare-content-embeddings/prepare-content-embeddings.command';
-import { SOURCE_CHUNKING } from 'src/domain/sources/application/util/source-chunking.helper';
+import { SOURCE_CHUNKING } from 'src/domain/sources/application/util/source-chunking.util';
 
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';

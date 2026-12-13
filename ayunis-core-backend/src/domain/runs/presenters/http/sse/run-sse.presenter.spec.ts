@@ -3,7 +3,7 @@ import type { Response } from 'express';
 import type { UUID } from 'crypto';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { markStreamingTransaction } from 'src/common/streaming/streaming-transaction.helper';
-import type { RunEvent } from 'src/domain/runs/application/run-events';
+import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import type { RunEventResponseMapper } from 'src/domain/runs/presenters/http/mappers/run-event-response.mapper';
 import { RunSsePresenter } from './run-sse.presenter';
 

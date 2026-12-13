@@ -18,7 +18,7 @@ import {
   TEST_ORG_ID,
   TEST_USER_ID,
   aRoutine,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineModelService } from './routine-model.service';
 
 describe('RoutineModelService', () => {

@@ -20,7 +20,7 @@ import {
   TEST_ORG_ID,
   TEST_USER_ID,
   createMockRoutinesRepository,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineInternetAccess } from 'src/domain/routines/domain/routine-internet-access';
 import { RoutineFrequency } from 'src/domain/routines/domain/routine-frequency';
 import { InstallRoutineFromMarketplaceCommand } from './install-routine-from-marketplace.command';

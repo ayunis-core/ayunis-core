@@ -45,4 +45,4 @@ With cloud external subscription management enabled, the super-admin HTTP guard 
 
 The PostgreSQL adapter uses the CLS transaction manager so Academy writes join the coordinating subscription sync transaction.
 
-`PendingAddonEvent` pairs the persisted activation/deactivation names with their event types; `addon-event.validation.ts` owns the class-validator shape that readers of persisted rows use. Integrations consume that contract without making IAM depend on webhook or Connect code.
+`PendingAddonEvent` pairs the persisted activation/deactivation names with their event types; `addon-event-validation.util.ts` owns the class-validator shape that readers of persisted rows use. Integrations consume that contract without making IAM depend on webhook or Connect code.

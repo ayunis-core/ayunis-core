@@ -1,5 +1,5 @@
 import { PasswordSetTokenCleanupTask } from './password-set-token-cleanup.task';
-import { createMockPasswordSetTokensRepository } from 'src/iam/users/application/testing/password-set-token.fixtures';
+import { createMockPasswordSetTokensRepository } from 'src/iam/users/testing/password-set-token.fixtures';
 
 describe('PasswordSetTokenCleanupTask', () => {
   let task: PasswordSetTokenCleanupTask;

@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import { GetThreadPiiMasksUseCase } from 'src/domain/thread-pii-masks/application/use-cases/get-thread-pii-masks/get-thread-pii-masks.use-case';
 import { GetThreadPiiMasksQuery } from 'src/domain/thread-pii-masks/application/use-cases/get-thread-pii-masks/get-thread-pii-masks.query';
-import { revealUnmaskedTermsInMessages } from 'src/domain/runs/application/helpers/reveal-unmasked-terms.helper';
+import { revealUnmaskedTermsInMessages } from 'src/domain/runs/application/util/reveal-unmasked-terms.util';
 
 /**
  * Applies the thread's manually unmasked dictionary entries to the message

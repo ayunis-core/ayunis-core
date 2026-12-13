@@ -8,7 +8,7 @@ import { SourceAssignment } from 'src/domain/threads/domain/thread-source-assign
 import { ApplicationError } from 'src/common/errors/base.error';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SourceAlreadyAssignedError } from 'src/domain/threads/application/threads.errors';
-import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity';
+import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity.util';
 
 @Injectable()
 export class AddSourceToThreadUseCase {

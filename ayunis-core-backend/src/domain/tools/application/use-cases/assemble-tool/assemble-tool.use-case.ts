@@ -1,9 +1,9 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { AssembleToolCommand } from './assemble-tool.command';
 
-import { ToolFactory } from '../../tool.factory';
+import { ToolFactory } from 'src/domain/tools/application/services/tool.factory';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
-import { ToolConfigRepository } from '../../ports/tool-config.repository';
+import { ToolConfigRepository } from 'src/domain/tools/application/ports/tool-config.repository';
 import { ContextService } from 'src/common/context/services/context.service';
 
 @Injectable()

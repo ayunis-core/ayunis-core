@@ -1,10 +1,10 @@
 import type { UUID } from 'crypto';
 import { FeatureFlag } from 'src/config/feature-flag';
-import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
+import type { RunProfileInput } from 'src/domain/runs/application/models/run-profiles/run-profile-input.model';
 import { TEST_ORG_ID } from 'src/domain/runs/testing/run-capability.fixture';
 import { PersonalContextAccessService } from './personal-context-access.service';
 

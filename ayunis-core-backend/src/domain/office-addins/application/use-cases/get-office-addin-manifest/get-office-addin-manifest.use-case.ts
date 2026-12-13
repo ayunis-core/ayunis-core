@@ -13,7 +13,7 @@ import {
 import {
   isManifestSurface,
   OFFICE_ADDIN_MANIFESTS,
-} from 'src/domain/office-addins/application/util/office-addin-manifests';
+} from 'src/domain/office-addins/application/util/office-addin-manifests.util';
 import { GetServerAllowedFeaturesUseCase } from 'src/iam/feature-flags/application/use-cases/get-server-allowed-features/get-server-allowed-features.use-case';
 import type { GetOfficeAddinManifestCommand } from './get-office-addin-manifest.command';
 

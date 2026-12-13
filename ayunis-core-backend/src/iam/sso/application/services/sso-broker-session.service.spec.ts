@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { SsoBrokerSessionService } from 'src/iam/sso/application/services/sso-broker-session.service';
-import { SSO_TEST_USER_ID } from 'src/iam/sso/application/testing/sso-provisioning.fixtures';
+import { SSO_TEST_USER_ID } from 'src/iam/sso/testing/sso-provisioning.fixtures';
 
 describe(SsoBrokerSessionService.name, () => {
   const now = new Date('2026-08-28T12:00:00.000Z');

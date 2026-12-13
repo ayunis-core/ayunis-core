@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConnectorsCoreModule } from 'src/domain/connectors/connectors-core.module';
 import { ConnectorsInternalModule } from 'src/domain/connectors/connectors-internal.module';
-import { ConnectorSyncAdapterRegistry } from 'src/domain/connectors/application/connector-sync-adapter.registry';
+import { ConnectorSyncAdapterRegistry } from 'src/domain/connectors/application/services/connector-sync-adapter.registry';
 import { EntraAppTokenPort } from './application/ports/entra-app-token.port';
 import { MicrosoftGraphPort } from './application/ports/microsoft-graph.port';
 import { Microsoft365AppTokenService } from './application/services/microsoft-365-app-token.service';

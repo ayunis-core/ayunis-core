@@ -1,12 +1,12 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { ToolHandlerRegistry } from './application/tool-handler.registry';
+import { ToolHandlerRegistry } from 'src/domain/tools/application/services/tool-handler.registry';
 import {
   TOOL_HANDLER_ENTRIES_PROVIDER,
   TOOL_HANDLER_PROVIDERS,
-} from './application/tool-handler.entries';
+} from 'src/domain/tools/application/services/tool-handler-entries.provider';
 import { ToolConfigRepository } from './application/ports/tool-config.repository';
 import { LocalToolConfigRepository } from './infrastructure/persistence/local/local-tool-config.repository';
-import { ToolFactory } from './application/tool.factory';
+import { ToolFactory } from 'src/domain/tools/application/services/tool.factory';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { LocalToolConfigRepositoryModule } from './infrastructure/persistence/local/local-tool-config-repository.module';
 import { RetrieverModule } from 'src/domain/retrievers/retriever.module';

@@ -11,7 +11,7 @@ import { CompleteMfaLoginUseCase } from 'src/iam/authentication/application/use-
 import type { LoginUseCase } from 'src/iam/authentication/application/use-cases/login/login.use-case';
 import type { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import { aUser } from 'src/iam/users/application/testing/user.fixtures';
+import { aUser } from 'src/iam/users/testing/user.fixtures';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import type { ConfirmTotpUseCase } from 'src/iam/mfa/application/use-cases/confirm-totp/confirm-totp.use-case';
 import type { VerifyMfaCodeUseCase } from 'src/iam/mfa/application/use-cases/verify-mfa-code/verify-mfa-code.use-case';

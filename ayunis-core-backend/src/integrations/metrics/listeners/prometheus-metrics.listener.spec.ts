@@ -8,10 +8,10 @@ import {
   RUN_TERMINAL_OUTCOMES,
   RunTerminalEvent,
 } from 'src/domain/runs/application/events/run-terminal.event';
-import { RUN_EXECUTION_PATHS } from 'src/domain/runs/application/run-execution-path';
+import { RUN_EXECUTION_PATHS } from 'src/domain/runs/application/models/run-execution-path.model';
 import { InferenceCompletedEvent } from 'src/domain/runs/application/events/inference-completed.event';
 import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
-import { buildTokenUsage } from 'src/domain/usage/application/testing/usage.fixtures';
+import { buildTokenUsage } from 'src/domain/usage/testing/usage.fixtures';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
 import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';

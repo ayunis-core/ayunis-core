@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import type { Job } from 'bullmq';
 import type { DataSourceProcessingJobData } from 'src/domain/sources/application/ports/data-source-processing.port';
 import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
-import { createMockSourceRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceRepository } from 'src/domain/sources/testing/source.fixtures';
 import type { SpreadsheetParserPort } from 'src/domain/sources/application/ports/spreadsheet-parser.port';
 import type { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
 import type { StoredSourceFileService } from 'src/domain/sources/application/services/stored-source-file.service';

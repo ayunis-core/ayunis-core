@@ -1,9 +1,6 @@
 import type { UsersRepository } from 'src/iam/users/application/ports/users.repository';
 import { UserAuthenticationFailedError } from 'src/iam/users/application/users.errors';
-import {
-  aUser,
-  TEST_USER_ID,
-} from 'src/iam/users/application/testing/user.fixtures';
+import { aUser, TEST_USER_ID } from 'src/iam/users/testing/user.fixtures';
 import { AuthorizeUserLoginCommand } from 'src/iam/users/application/use-cases/authorize-user-login/authorize-user-login.command';
 import { AuthorizeUserLoginUseCase } from 'src/iam/users/application/use-cases/authorize-user-login/authorize-user-login.use-case';
 

@@ -6,7 +6,7 @@ import {
   createMockCreditLimitRepository,
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { RemoveUserCreditLimitUseCase } from './remove-user-credit-limit.use-case';
 import { RemoveUserCreditLimitCommand } from './remove-user-credit-limit.command';
 

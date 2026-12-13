@@ -6,7 +6,7 @@ import {
   createMockCreditLimitRepository,
   TEST_ORG_ID,
   TEST_TEAM_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { RemoveTeamCreditLimitUseCase } from './remove-team-credit-limit.use-case';
 import { RemoveTeamCreditLimitCommand } from './remove-team-credit-limit.command';
 

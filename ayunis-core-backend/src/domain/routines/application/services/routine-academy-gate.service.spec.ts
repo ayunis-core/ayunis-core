@@ -6,7 +6,7 @@ import { AcademyAccessMode } from 'src/iam/academy-access/domain/value-objects/a
 import {
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineAcademyGate } from './routine-academy-gate.service';
 
 describe('RoutineAcademyGate', () => {

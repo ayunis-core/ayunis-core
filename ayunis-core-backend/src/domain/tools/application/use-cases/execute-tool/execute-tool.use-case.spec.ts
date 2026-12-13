@@ -6,7 +6,7 @@ import {
 } from 'src/common/testing/logger.mock';
 import { ExecuteToolUseCase } from './execute-tool.use-case';
 import { ExecuteToolCommand } from './execute-tool.command';
-import { ToolHandlerRegistry } from 'src/domain/tools/application/tool-handler.registry';
+import { ToolHandlerRegistry } from 'src/domain/tools/application/services/tool-handler.registry';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { JSONSchema } from 'json-schema-to-ts';

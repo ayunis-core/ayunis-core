@@ -7,7 +7,7 @@ import {
   SkillMcpIntegrationNotAssignedError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { findSkillWithMcpIntegrations } from 'src/domain/skills/application/util/find-skill-with-mcp-integrations';
+import { findSkillWithMcpIntegrations } from 'src/domain/skills/application/util/find-skill-with-mcp-integrations.util';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { UnassignMcpIntegrationFromSkillCommand } from './unassign-mcp-integration-from-skill.command';
 

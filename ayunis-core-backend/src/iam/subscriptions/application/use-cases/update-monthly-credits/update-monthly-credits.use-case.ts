@@ -10,11 +10,11 @@ import {
 import { isUsageBased } from 'src/iam/subscriptions/domain/subscription-type-guards';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { SubscriptionMonthlyCreditsUpdatedEvent } from 'src/iam/subscriptions/application/events/subscription-monthly-credits-updated.event';
-import { toSubscriptionEventData } from 'src/iam/subscriptions/application/mappers/to-subscription-event-data.mapper';
+import { toSubscriptionEventData } from 'src/iam/subscriptions/application/services/to-subscription-event-data.mapper';
 import { ContextService } from 'src/common/context/services/context.service';
-import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access';
+import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
 import type { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
-import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription';
+import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
 
 @Injectable()
 export class UpdateMonthlyCreditsUseCase {

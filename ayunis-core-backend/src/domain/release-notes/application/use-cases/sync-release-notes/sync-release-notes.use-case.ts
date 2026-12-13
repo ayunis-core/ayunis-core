@@ -13,7 +13,7 @@ import { ReleaseNoteMediaService } from 'src/domain/release-notes/application/se
 import {
   publishedOn,
   releaseNoteText,
-} from 'src/domain/release-notes/application/util/release-note-content.helper';
+} from 'src/domain/release-notes/application/util/release-note-content.util';
 import { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
 
 export interface ReleaseNoteSyncResult {

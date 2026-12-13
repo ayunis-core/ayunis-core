@@ -17,7 +17,7 @@ import {
   anOrgSsoConnection,
   anOrgSsoConnectionDomainState,
   createMockOrgSsoConnectionsRepository,
-} from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+} from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import { ConfigureOrgSsoConnectionCommand } from 'src/iam/sso/application/use-cases/configure-org-sso-connection/configure-org-sso-connection.command';
 import { ConfigureOrgSsoConnectionUseCase } from 'src/iam/sso/application/use-cases/configure-org-sso-connection/configure-org-sso-connection.use-case';
 import {

@@ -5,8 +5,8 @@ import {
   InMemorySyncedLocationsRepository,
   KNOWLEDGE_BASE_ID,
   ORG_ID,
-} from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
-import { providersFor } from 'src/domain/knowledge-base-sync/application/testing/enabled-sync-providers.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
+import { providersFor } from 'src/domain/knowledge-base-sync/testing/enabled-sync-providers.fixtures';
 import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/connector-synced-location.entity';
 import { SyncDueLocationsCommand } from './sync-due-locations.command';
 import { SyncDueLocationsUseCase } from './sync-due-locations.use-case';

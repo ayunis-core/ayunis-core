@@ -9,13 +9,13 @@ import {
 } from 'src/iam/subscriptions/application/subscription.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { SubscriptionCancelledEvent } from 'src/iam/subscriptions/application/events/subscription-cancelled.event';
-import { toSubscriptionEventData } from 'src/iam/subscriptions/application/mappers/to-subscription-event-data.mapper';
+import { toSubscriptionEventData } from 'src/iam/subscriptions/application/services/to-subscription-event-data.mapper';
 import { ContextService } from 'src/common/context/services/context.service';
-import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
-import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription';
-import { getCancellationAccessEnd } from 'src/iam/subscriptions/application/util/get-cancellation-access-end';
+import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
+import { getCancellationAccessEnd } from 'src/iam/subscriptions/application/util/get-cancellation-access-end.util';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 
 @Injectable()

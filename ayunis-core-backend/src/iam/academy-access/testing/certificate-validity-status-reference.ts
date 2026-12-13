@@ -1,5 +1,5 @@
 import { CertificateValidityStatus } from 'src/iam/academy-access/domain/value-objects/certificate-validity-status.enum';
-import { EXPIRING_SOON_DAYS } from 'src/iam/academy-access/application/util/certificate-validity-status';
+import { EXPIRING_SOON_DAYS } from 'src/iam/academy-access/application/util/certificate-validity-status.util';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

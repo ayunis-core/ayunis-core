@@ -9,7 +9,7 @@ import {
   TEST_ROUTINE_ID,
   TEST_USER_ID,
   createMockRoutinesRepository,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { DeleteRoutineCommand } from './delete-routine.command';
 import { DeleteRoutineUseCase } from './delete-routine.use-case';
 

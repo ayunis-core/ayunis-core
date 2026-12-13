@@ -3,7 +3,7 @@ import type { Message } from 'src/domain/messages/domain/message.entity';
 import type {
   RunEvent,
   RunMessageEvent,
-} from 'src/domain/runs/application/run-events';
+} from 'src/domain/runs/application/models/run-events.model';
 import {
   ActiveThreadRuns,
   UNWATCHED_RUN_TIMEOUT_MS,

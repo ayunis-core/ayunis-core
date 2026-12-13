@@ -2,7 +2,7 @@ import { createMockContextService } from 'src/common/context/testing/context.fix
 import {
   createMockNotificationsRepository,
   TEST_USER_ID,
-} from 'src/domain/notifications/application/testing/notification.fixtures';
+} from 'src/domain/notifications/testing/notification.fixtures';
 import { MarkAllNotificationsReadUseCase } from './mark-all-notifications-read.use-case';
 
 describe('MarkAllNotificationsReadUseCase', () => {

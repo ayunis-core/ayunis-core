@@ -7,7 +7,7 @@ import {
   TEST_API_KEY_ID,
   TEST_ORGANIZATION_ID,
   TEST_SECOND_API_KEY_ID,
-} from 'src/domain/usage/application/testing/usage.fixtures';
+} from 'src/domain/usage/testing/usage.fixtures';
 import { GetMonthlyCreditUsageForApiKeysQuery } from './get-monthly-credit-usage-for-api-keys.query';
 import { GetMonthlyCreditUsageForApiKeysUseCase } from './get-monthly-credit-usage-for-api-keys.use-case';
 

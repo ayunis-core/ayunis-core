@@ -6,7 +6,7 @@ import { PermittedEmbeddingModel } from 'src/domain/models/domain/permitted-mode
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
-import { EmbeddingsHandlerRegistry } from 'src/domain/rag/embeddings/application/embeddings-handler.registry';
+import { EmbeddingsHandlerRegistry } from 'src/domain/rag/embeddings/application/services/embeddings-handler.registry';
 import { AssertEmbeddingsProviderAvailableUseCase } from 'src/domain/rag/embeddings/application/use-cases/assert-embeddings-provider-available/assert-embeddings-provider-available.use-case';
 
 describe('EmbeddingReadinessService', () => {

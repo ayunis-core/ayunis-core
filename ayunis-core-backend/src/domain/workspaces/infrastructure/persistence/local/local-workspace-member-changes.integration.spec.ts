@@ -13,7 +13,7 @@ import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { WorkspaceAccessService } from 'src/domain/workspaces/application/services/workspace-access.service';
 import { WorkspaceMemberRemovalService } from 'src/domain/workspaces/application/services/workspace-member-removal.service';
 import type { WorkspaceMemberProfilesService } from 'src/domain/workspaces/application/services/workspace-member-profiles.service';
-import { createRoleMatrix } from 'src/domain/workspaces/application/testing/workspace.fixtures';
+import { createRoleMatrix } from 'src/domain/workspaces/testing/workspace.fixtures';
 import { UpdateWorkspaceMemberRoleCommand } from 'src/domain/workspaces/application/use-cases/update-workspace-member-role/update-workspace-member-role.command';
 import { UpdateWorkspaceMemberRoleUseCase } from 'src/domain/workspaces/application/use-cases/update-workspace-member-role/update-workspace-member-role.use-case';
 import { WorkspaceLastAdminError } from 'src/domain/workspaces/application/workspaces.errors';

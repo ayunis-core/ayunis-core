@@ -7,7 +7,7 @@ import {
   createMockContextService,
   createMockWorkspacesRepository,
   TEST_WORKSPACE_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import { GetWorkspaceAiContextUseCase } from './get-workspace-ai-context.use-case';
 
 function setup() {

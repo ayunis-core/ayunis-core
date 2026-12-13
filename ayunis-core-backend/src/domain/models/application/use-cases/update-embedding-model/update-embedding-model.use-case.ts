@@ -11,7 +11,7 @@ import {
   ModelNotFoundByIdError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
-import { resolveTokenCosts } from 'src/domain/models/application/helpers/resolve-token-costs.helper';
+import { resolveTokenCosts } from 'src/domain/models/application/util/resolve-token-costs.util';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

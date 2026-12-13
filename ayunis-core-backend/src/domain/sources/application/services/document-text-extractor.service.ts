@@ -22,7 +22,7 @@ import type { DocumentToProcess } from 'src/domain/sources/application/models/do
 import { SpreadsheetParserPort } from 'src/domain/sources/application/ports/spreadsheet-parser.port';
 import { StoredSourceFileService } from 'src/domain/sources/application/services/stored-source-file.service';
 import { EmptyFileDataError } from 'src/domain/sources/application/sources.errors';
-import { tableToText } from 'src/domain/sources/application/util/table-to-text';
+import { tableToText } from 'src/domain/sources/application/util/table-to-text.util';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 import { processingStage } from 'src/common/queue/job-telemetry';
 import {

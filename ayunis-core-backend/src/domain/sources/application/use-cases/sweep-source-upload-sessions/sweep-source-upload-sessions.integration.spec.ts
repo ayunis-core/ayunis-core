@@ -13,7 +13,7 @@ import type { SourceUploadSession } from 'src/domain/sources/domain/upload/sourc
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { SourceUploadSessionStatus } from 'src/domain/sources/domain/upload/source-upload-session-status.enum';
-import { buildUploadSession } from 'src/domain/sources/application/testing/source-upload.fixtures';
+import { buildUploadSession } from 'src/domain/sources/testing/source-upload.fixtures';
 import { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
 import { LocalSourceUploadSessionRepository } from 'src/domain/sources/infrastructure/persistence/local/local-source-upload-session.repository';
 import { SourceUploadSessionMapper } from 'src/domain/sources/infrastructure/persistence/local/mappers/source-upload-session.mapper';

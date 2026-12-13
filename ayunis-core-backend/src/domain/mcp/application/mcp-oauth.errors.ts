@@ -1,5 +1,5 @@
 import type { ErrorMetadata } from 'src/common/errors/base.error';
-import type { McpOAuthRequestStage } from 'src/domain/mcp/application/util/mcp-oauth-response-observer.helper';
+import type { McpOAuthRequestStage } from 'src/domain/mcp/application/util/mcp-oauth-response-observer.util';
 import { McpError, McpErrorCode } from './mcp.errors';
 
 export type McpOAuthStage = 'discovery' | 'authorization' | 'token exchange';

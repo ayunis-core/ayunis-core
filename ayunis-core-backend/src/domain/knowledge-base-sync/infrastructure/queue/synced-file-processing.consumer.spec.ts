@@ -30,7 +30,7 @@ import {
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
-import type { harnessFor } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+import type { harnessFor } from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
 import {
   createSyncHarness,
   enabledProviders,
@@ -38,12 +38,12 @@ import {
   syncedLocationLocks,
   type FakeDocument,
   type FakeKnowledgeBase,
-} from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
-import { withChanges } from 'src/domain/knowledge-base-sync/application/testing/in-memory-synced-locations.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
+import { withChanges } from 'src/domain/knowledge-base-sync/testing/in-memory-synced-locations.fixtures';
 import {
   createWebSyncHarness,
   WEBSITE,
-} from 'src/domain/knowledge-base-sync/application/testing/web-sync.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/web-sync.fixtures';
 import { SyncedFileProcessingConsumer } from './synced-file-processing.consumer';
 
 const INDEXED = new Set([

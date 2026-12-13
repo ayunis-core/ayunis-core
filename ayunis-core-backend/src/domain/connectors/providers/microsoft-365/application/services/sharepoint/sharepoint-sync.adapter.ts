@@ -46,7 +46,7 @@ import {
   GraphRequestRejectedError,
   GraphStop,
   GraphStopReason,
-} from './sharepoint-graph.helpers';
+} from 'src/domain/connectors/providers/microsoft-365/application/util/sharepoint/sharepoint-graph.util';
 import {
   SharePointListing,
   type SharePointScope,

@@ -23,7 +23,7 @@ import {
   TEST_USER_ID,
   aRoutine,
   createMockRoutinesRepository,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { UpdateRoutineCommand } from './update-routine.command';
 import { UpdateRoutineUseCase } from './update-routine.use-case';
 

@@ -21,14 +21,14 @@ import {
   SourceUploadTargetMismatchError,
 } from 'src/domain/sources/application/sources.errors';
 import type { CreateProcessingSourceUseCase } from 'src/domain/sources/application/use-cases/create-processing-source/create-processing-source.use-case';
-import { createMockSourceRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceRepository } from 'src/domain/sources/testing/source.fixtures';
 import {
   buildUploadSession,
   createMockSourceUploadSessionRepository,
   createOwnerContext,
   UPLOAD_SESSION_ID,
   UPLOAD_TARGET_ID,
-} from 'src/domain/sources/application/testing/source-upload.fixtures';
+} from 'src/domain/sources/testing/source-upload.fixtures';
 import { SourceUploadSessionStatus } from 'src/domain/sources/domain/upload/source-upload-session-status.enum';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
 import type { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';

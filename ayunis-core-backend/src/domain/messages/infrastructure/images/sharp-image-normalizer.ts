@@ -10,7 +10,7 @@ import {
   MAX_IMAGE_INPUT_PIXELS,
   MAX_IMAGE_LONG_EDGE_PX,
   MAX_IMAGE_SIZE_BYTES,
-} from 'src/domain/messages/application/utils/image-upload.policy';
+} from 'src/domain/messages/application/util/image-upload-policy.util';
 
 const LOSSY_QUALITY = 85;
 // libvips sizes its thread pool from the host's core count and ignores the

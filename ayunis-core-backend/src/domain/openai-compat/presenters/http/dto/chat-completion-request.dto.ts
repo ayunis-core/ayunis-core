@@ -16,7 +16,7 @@ import type {
   OpenAIChatCompletionRequest,
   OpenAIChatCompletionRole,
   OpenAIChatCompletionToolChoice,
-} from 'src/domain/openai-compat/application/types/openai-request.types';
+} from 'src/domain/openai-compat/application/models/openai-request.model';
 
 export class ChatCompletionFunctionDto {
   @IsString()

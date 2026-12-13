@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { CreateProcessingSourceUseCase } from './create-processing-source.use-case';
 import { CreateProcessingSourceCommand } from './create-processing-source.command';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
-import { createMockSourceRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceRepository } from 'src/domain/sources/testing/source.fixtures';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { UnsupportedSourceFileTypeError } from 'src/domain/sources/application/sources.errors';

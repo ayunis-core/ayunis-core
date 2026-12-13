@@ -1,4 +1,4 @@
-import { aNotification } from 'src/domain/notifications/application/testing/notification.fixtures';
+import { aNotification } from 'src/domain/notifications/testing/notification.fixtures';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
 import { NotificationMapper } from './notification.mapper';
 

@@ -8,7 +8,7 @@ import { getRequiredOrgId } from 'src/common/context/required-context';
 import { OrgCertificateStatusesRepository } from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository';
 import { GetOrgAcademyAccessSettingsUseCase } from 'src/iam/academy-access/application/use-cases/get-org-academy-access-settings/get-org-academy-access-settings.use-case';
 import { GetOrgAcademyAccessSettingsQuery } from 'src/iam/academy-access/application/use-cases/get-org-academy-access-settings/get-org-academy-access-settings.query';
-import { buildOrgCertificateStatusesCriteria } from 'src/iam/academy-access/application/util/org-certificate-statuses-criteria';
+import { buildOrgCertificateStatusesCriteria } from 'src/iam/academy-access/application/util/org-certificate-statuses-criteria.util';
 import { ListOrgCertificateStatusesQuery } from './list-org-certificate-statuses.query';
 
 /**

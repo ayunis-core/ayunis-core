@@ -3,7 +3,7 @@ import { MessageDtoMapper } from 'src/domain/threads/presenters/http/mappers/mes
 import type {
   RunErrorEvent,
   RunEvent,
-} from 'src/domain/runs/application/run-events';
+} from 'src/domain/runs/application/models/run-events.model';
 import type {
   RunErrorResponseDto,
   RunResponse,

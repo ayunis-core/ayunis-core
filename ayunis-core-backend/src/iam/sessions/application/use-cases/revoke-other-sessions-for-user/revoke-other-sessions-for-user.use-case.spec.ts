@@ -5,7 +5,7 @@ import {
   createMockRefreshTokensRepository,
   TEST_FAMILY_ID,
   TEST_USER_ID,
-} from 'src/iam/sessions/application/testing/refresh-token.fixtures';
+} from 'src/iam/sessions/testing/refresh-token.fixtures';
 
 describe('RevokeOtherSessionsForUserUseCase', () => {
   let useCase: RevokeOtherSessionsForUserUseCase;

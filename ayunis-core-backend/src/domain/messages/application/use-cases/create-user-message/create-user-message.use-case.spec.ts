@@ -13,7 +13,7 @@ import {
 } from 'src/domain/messages/application/messages.errors';
 import { ImageNormalizerPort } from 'src/domain/messages/application/ports/image-normalizer.port';
 import { ImageMessageContent } from 'src/domain/messages/domain/message-contents/image-message-content.entity';
-import { MAX_IMAGE_SIZE_BYTES } from 'src/domain/messages/application/utils/image-upload.policy';
+import { MAX_IMAGE_SIZE_BYTES } from 'src/domain/messages/application/util/image-upload-policy.util';
 import type { UploadOrgObjectCommand } from 'src/domain/storage/application/use-cases/upload-org-object/upload-org-object.command';
 import { randomUUID } from 'crypto';
 import { UploadOrgObjectUseCase } from 'src/domain/storage/application/use-cases/upload-org-object/upload-org-object.use-case';

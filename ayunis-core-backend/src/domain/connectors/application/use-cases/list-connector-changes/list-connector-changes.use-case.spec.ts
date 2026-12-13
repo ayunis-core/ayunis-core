@@ -1,5 +1,5 @@
 import { randomUUID, type UUID } from 'crypto';
-import { ConnectorSyncAdapterRegistry } from 'src/domain/connectors/application/connector-sync-adapter.registry';
+import { ConnectorSyncAdapterRegistry } from 'src/domain/connectors/application/services/connector-sync-adapter.registry';
 import {
   ConnectorSyncOutcome,
   type ConnectorChangesResult,

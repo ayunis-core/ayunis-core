@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SplitResult } from 'src/domain/rag/splitters/domain/split-result.entity';
-import { SplitterHandlerRegistry } from 'src/domain/rag/splitters/application/splitter-handler.registry';
+import { SplitterHandlerRegistry } from 'src/domain/rag/splitters/application/services/splitter-handler.registry';
 import { SplitTextCommand } from './split-text.command';
 
 @Injectable()

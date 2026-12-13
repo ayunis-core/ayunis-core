@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import { IndexRegistry } from 'src/domain/rag/indexers/application/services/indexer.registry';
 import { SearchMultiContentQuery } from './search-content.query';
 import type { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
 import { UnexpectedIndexError } from 'src/domain/rag/indexers/application/indexer.errors';

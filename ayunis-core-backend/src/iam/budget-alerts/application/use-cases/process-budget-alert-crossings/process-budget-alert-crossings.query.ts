@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { BudgetTarget } from '../../utils/budget-alert-crossing';
+import type { BudgetTarget } from 'src/iam/budget-alerts/application/util/budget-alert-crossing.util';
 
 export class ProcessBudgetAlertCrossingsQuery {
   constructor(

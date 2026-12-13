@@ -1,6 +1,6 @@
 import { ListAvailableMcpIntegrationsUseCase } from 'src/domain/mcp/application/use-cases/list-available-mcp-integrations/list-available-mcp-integrations.use-case';
-import { aCustomMcpIntegration } from 'src/domain/mcp/application/testing/mcp-integration.fixtures';
-import { mcpConnectionRevision } from 'src/domain/mcp/application/services/mcp-connection-revision';
+import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
+import { mcpConnectionRevision } from 'src/domain/mcp/application/util/mcp-connection-revision.util';
 import { randomUUID } from 'crypto';
 import { DataSource, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';

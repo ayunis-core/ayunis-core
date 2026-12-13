@@ -1,0 +1,202 @@
+import type { Message, TextContent, ToolUseContent } from '@ayunis/inference';
+import { Injectable } from '@nestjs/common';
+import { randomUUID, type UUID } from 'crypto';
+import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
+import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
+import { OpenAIInvalidRequestError } from 'src/domain/openai-compat/application/openai-compat.errors';
+import type {
+  OpenAIChatCompletionMessage,
+  OpenAIChatCompletionRequest,
+} from 'src/domain/openai-compat/application/models/openai-request.model';
+
+/**
+ * Maps OpenAI chat-completion request DTOs into the `@ayunis/inference`
+ * messages that `GetInferenceUseCase` / `StreamInferenceUseCase` expect.
+ *
+ * Tool-call scoping note: the previous attempt built a *global*
+ * tool_call_id → name map across the entire conversation, so a tool result
+ * for a reused id resolved to the first-ever occurrence instead of the
+ * most-recent assistant turn that emitted it. This mapper rebuilds the map
+ * per assistant turn — tool results resolve against the most recent
+ * assistant turn that introduced the id (AYC-78 finding I6).
+ */
+@Injectable()
+export class OpenAIRequestMapper {
+  toInferenceMessages(request: OpenAIChatCompletionRequest): {
+    systemPrompt: string;
+    messages: Message[];
+  } {
+    const messages: Message[] = [];
+    let systemPrompt = '';
+    let currentTurnToolMap = new Map<string, string>();
+
+    for (const msg of request.messages) {
+      if (msg.role === 'system' || msg.role === 'developer') {
+        // OpenAI's 'developer' role (o1+ models) replaces 'system' — fold
+        // both into the same system prompt.
+        const text = this.extractTextContent(msg);
+        systemPrompt = systemPrompt ? `${systemPrompt}\n\n${text}` : text;
+      } else if (msg.role === 'user') {
+        messages.push(this.buildUserMessage(msg));
+      } else if (msg.role === 'assistant') {
+        currentTurnToolMap = new Map();
+        messages.push(this.buildAssistantMessage(msg, currentTurnToolMap));
+      } else {
+        messages.push(this.buildToolResultMessage(msg, currentTurnToolMap));
+      }
+    }
+
+    return { systemPrompt, messages };
+  }
+
+  private buildUserMessage(msg: OpenAIChatCompletionMessage): Message {
+    // OpenAI permits empty user content (turn markers, conversation
+    // replays). Forward an empty text block rather than throwing.
+    const text = this.extractTextContent(msg);
+    return { role: 'user', content: [{ type: 'text', text }] };
+  }
+
+  private buildAssistantMessage(
+    msg: OpenAIChatCompletionMessage,
+    turnToolMap: Map<string, string>,
+  ): Message {
+    const blocks: Array<TextContent | ToolUseContent> = [];
+
+    const text = this.extractTextContent(msg);
+    if (text) {
+      blocks.push({ type: 'text', text });
+    }
+    if (msg.tool_calls && msg.tool_calls.length > 0) {
+      for (const tc of msg.tool_calls) {
+        blocks.push({
+          type: 'tool_use',
+          id: tc.id,
+          name: tc.function.name,
+          input: this.safeParseToolArgs(tc.function.arguments),
+        });
+        turnToolMap.set(tc.id, tc.function.name);
+      }
+    }
+    if (blocks.length === 0) {
+      // OpenAI clients sometimes replay assistant turns with content=null
+      // and no tool_calls (placeholders / continuation markers). Emit an
+      // empty text block so providers receive a non-empty assistant turn.
+      blocks.push({ type: 'text', text: '' });
+    }
+    return { role: 'assistant', content: blocks };
+  }
+
+  private buildToolResultMessage(
+    msg: OpenAIChatCompletionMessage,
+    turnToolMap: Map<string, string>,
+  ): Message {
+    if (!msg.tool_call_id) {
+      throw new OpenAIInvalidRequestError(
+        'tool message must include tool_call_id',
+      );
+    }
+    const toolName = turnToolMap.get(msg.tool_call_id) ?? msg.name ?? 'unknown';
+    const result = this.extractTextContent(msg);
+    return {
+      role: 'tool_result',
+      content: [
+        {
+          type: 'tool_result',
+          toolCallId: msg.tool_call_id,
+          toolName,
+          result,
+        },
+      ],
+    };
+  }
+
+  toModelToolChoice(request: OpenAIChatCompletionRequest): ModelToolChoice {
+    const tc = request.tool_choice;
+    if (tc === 'required') return ModelToolChoice.REQUIRED;
+    // typeof null === 'object', and JSON can deliver null even though the
+    // DTO type does not model it — guard explicitly.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, sonarjs/different-types-comparison
+    if (tc !== null && typeof tc === 'object') {
+      // Forward the named tool. Downstream the models module's provider
+      // request mapper (`toInferenceToolChoice`) treats any non-enum string
+      // as a tool name and emits a named-tool tool_choice in the provider
+      // call.
+      const fn = (tc as { function?: { name?: unknown } }).function;
+      if (!fn || typeof fn.name !== 'string' || fn.name.length === 0) {
+        throw new OpenAIInvalidRequestError(
+          "tool_choice object must include a 'function.name' string",
+        );
+      }
+      return fn.name as ModelToolChoice;
+    }
+    // 'auto' | 'none' | undefined → AUTO ('none' best-effort: tools are
+    // still passed but model is told it's free to ignore them).
+    return ModelToolChoice.AUTO;
+  }
+
+  /**
+   * Map the OpenAI request's `tools` array into the inference port's
+   * `ToolSchema[]` contract. The OpenAI surface is stateless and the client
+   * owns execution, so we never construct domain `Tool` entities here — the
+   * schema is all the LLM needs to be told the tool exists.
+   */
+  toToolSchemas(request: OpenAIChatCompletionRequest): ToolSchema[] {
+    return (request.tools ?? []).map((t) => ({
+      name: t.function.name,
+      description: t.function.description ?? '',
+      parameters: t.function.parameters ?? {},
+    }));
+  }
+
+  newRequestId(): UUID {
+    return randomUUID();
+  }
+
+  private extractTextContent(msg: OpenAIChatCompletionMessage): string {
+    if (msg.content === undefined || msg.content === null) return '';
+    if (typeof msg.content === 'string') return msg.content;
+    // Many OpenAI-SDK clients always wrap content as an array of parts even
+    // for plain text. Inline files have already been expanded to text by
+    // OpenAIFileContentService. The DTO doesn't deeply validate parts, so
+    // treat each as unknown at runtime.
+    if (!Array.isArray(msg.content)) {
+      throw new OpenAIInvalidRequestError(
+        'message content must be a string or an array of content parts',
+      );
+    }
+    const texts: string[] = [];
+    for (const raw of msg.content as unknown[]) {
+      if (raw === null || typeof raw !== 'object') {
+        throw new OpenAIInvalidRequestError(
+          'message content parts must be objects with a "type" field',
+        );
+      }
+      const part = raw as { type?: unknown; text?: unknown };
+      if (part.type === 'text') {
+        if (typeof part.text !== 'string') {
+          throw new OpenAIInvalidRequestError(
+            'text content part must include a "text" string',
+          );
+        }
+        texts.push(part.text);
+      } else {
+        throw new OpenAIInvalidRequestError(
+          `message content part of type '${String(part.type)}' is not supported`,
+        );
+      }
+    }
+    return texts.join('');
+  }
+
+  private safeParseToolArgs(raw: string): Record<string, unknown> {
+    if (!raw) return {};
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+}

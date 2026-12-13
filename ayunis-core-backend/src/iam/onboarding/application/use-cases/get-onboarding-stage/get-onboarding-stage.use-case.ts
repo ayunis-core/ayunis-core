@@ -30,7 +30,7 @@ import { Permission } from 'src/iam/permissions/domain/value-objects/permission.
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { FindOrgByIdQuery } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.query';
 import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
-import type { OnboardingStageResult } from './onboarding-stage-result';
+import type { OnboardingStageResult } from './onboarding-stage.result';
 
 const PERSONAL_MEMORY_KEY: ReservedMemoryKey = 'personal';
 const NO_STAGE: OnboardingStageResult = {

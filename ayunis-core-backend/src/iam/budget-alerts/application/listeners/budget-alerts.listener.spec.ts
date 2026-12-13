@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { OrgContextRunner } from 'src/common/context/services/org-context-runner.service';
 import { UsageCollectedEvent } from 'src/domain/usage/application/events/usage-collected.event';
-import { buildTokenUsage } from 'src/domain/usage/application/testing/usage.fixtures';
+import { buildTokenUsage } from 'src/domain/usage/testing/usage.fixtures';
 import { EvaluateBudgetAlertsForOrgUseCase } from 'src/iam/budget-alerts/application/use-cases/evaluate-budget-alerts-for-org/evaluate-budget-alerts-for-org.use-case';
 import { BudgetAlertEvaluator } from 'src/iam/budget-alerts/application/services/budget-alert-evaluator.service';
 import { BudgetAlertsListener } from './budget-alerts.listener';

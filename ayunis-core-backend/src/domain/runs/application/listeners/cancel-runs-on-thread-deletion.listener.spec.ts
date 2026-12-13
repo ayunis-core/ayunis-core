@@ -1,4 +1,4 @@
-import type { RunEvent } from 'src/domain/runs/application/run-events';
+import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import { ThreadDeletionRequestedEvent } from 'src/domain/threads/application/events/thread-deletion-requested.event';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
 import {

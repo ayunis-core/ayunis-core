@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
 import type { AcademyCompletionView } from 'src/domain/academy/domain/academy-completion-view';
-import { toAcademyCompletionView } from 'src/domain/academy/application/util/academy-completion-view';
+import { toAcademyCompletionView } from 'src/domain/academy/application/util/academy-completion-view.util';
 import { GetAcademyCompletionQuery } from './get-academy-completion.query';
 
 /**

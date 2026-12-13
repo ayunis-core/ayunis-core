@@ -13,7 +13,7 @@ import {
   SURFACE_REGISTRY,
   type SurfaceFeatureFlags,
 } from 'src/config/surface-registry';
-import { settableFeatureFlagStates } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import { settableFeatureFlagStates } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 import { serveSurfaces } from './serve-surfaces';
 
 const WEB_SHELL = '<div id="app"></div>';

@@ -7,7 +7,7 @@ import {
   type OrgCertificateStatusesPage,
 } from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository';
 import type { OrgCertificateStatus } from 'src/iam/academy-access/application/models/org-certificate-status';
-import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status';
+import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status.util';
 import { CertificateValidityStatus } from 'src/iam/academy-access/domain/value-objects/certificate-validity-status.enum';
 
 import { certificateExpirySql } from './org-certificate-statuses-sql';

@@ -1,6 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { AuthenticationRepository } from 'src/iam/authentication/application/ports/authentication.repository';
-import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/tokens/authentication-repository.token';
+import {
+  AUTHENTICATION_REPOSITORY,
+  AuthenticationRepository,
+} from 'src/iam/authentication/application/ports/authentication.repository';
 import { JwtService } from '@nestjs/jwt';
 import type { UUID } from 'crypto';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';

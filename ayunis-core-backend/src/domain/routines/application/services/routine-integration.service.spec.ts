@@ -4,7 +4,7 @@ import { ListAvailableMcpIntegrationsUseCase } from 'src/domain/mcp/application/
 import { DiscoverMcpCapabilitiesUseCase } from 'src/domain/mcp/application/use-cases/discover-mcp-capabilities/discover-mcp-capabilities.use-case';
 import { McpConnectionFailedError } from 'src/domain/mcp/application/mcp.errors';
 import { RoutineIntegrationUnavailableError } from 'src/domain/routines/application/routines.errors';
-import { aRoutine } from 'src/domain/routines/application/testing/routine.fixtures';
+import { aRoutine } from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineIntegrationService } from './routine-integration.service';
 
 const TICKETS = '88888888-8888-4888-8888-888888888888' as UUID;

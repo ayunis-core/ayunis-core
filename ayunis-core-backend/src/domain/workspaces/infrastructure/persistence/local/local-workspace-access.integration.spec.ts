@@ -7,7 +7,7 @@ import {
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { WorkspaceAccessService } from 'src/domain/workspaces/application/services/workspace-access.service';
 import type { WorkspaceDeletionService } from 'src/domain/workspaces/application/services/workspace-deletion.service';
-import { createRoleMatrix } from 'src/domain/workspaces/application/testing/workspace.fixtures';
+import { createRoleMatrix } from 'src/domain/workspaces/testing/workspace.fixtures';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
 import { DeleteWorkspaceCommand } from 'src/domain/workspaces/application/use-cases/delete-workspace/delete-workspace.command';

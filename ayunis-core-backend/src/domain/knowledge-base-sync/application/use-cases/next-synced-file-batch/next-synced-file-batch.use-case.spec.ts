@@ -3,8 +3,8 @@ import { FeatureFlag } from 'src/config/features.config';
 import {
   createSyncHarness,
   ORG_ID,
-} from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
-import { providersFor } from 'src/domain/knowledge-base-sync/application/testing/enabled-sync-providers.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
+import { providersFor } from 'src/domain/knowledge-base-sync/testing/enabled-sync-providers.fixtures';
 import type { SettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
 import { NextSyncedFileBatchQuery } from './next-synced-file-batch.query';
 

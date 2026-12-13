@@ -11,7 +11,7 @@ import {
   SkillNotFoundError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity';
+import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
 import { AddSourceToSkillUseCase } from 'src/domain/skills/application/use-cases/add-source-to-skill/add-source-to-skill.use-case';
 import { AddSourceToSkillCommand } from 'src/domain/skills/application/use-cases/add-source-to-skill/add-source-to-skill.command';
 import { CompleteSkillSourceUploadCommand } from './complete-skill-source-upload.command';

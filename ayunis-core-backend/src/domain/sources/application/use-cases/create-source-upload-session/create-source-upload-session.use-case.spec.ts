@@ -21,7 +21,7 @@ import {
   UPLOAD_ORG_ID,
   UPLOAD_TARGET_ID,
   UPLOAD_USER_ID,
-} from 'src/domain/sources/application/testing/source-upload.fixtures';
+} from 'src/domain/sources/testing/source-upload.fixtures';
 
 jest.mock('@appsignal/nodejs', () => ({
   Appsignal: { client: { isActive: true, metrics: jest.fn() } },

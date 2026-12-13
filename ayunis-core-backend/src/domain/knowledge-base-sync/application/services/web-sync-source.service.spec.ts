@@ -2,7 +2,7 @@ import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowl
 import {
   createWebSyncHarness,
   WEBSITE,
-} from 'src/domain/knowledge-base-sync/application/testing/web-sync.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/web-sync.fixtures';
 import { SyncLocationOutcome } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.result';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';

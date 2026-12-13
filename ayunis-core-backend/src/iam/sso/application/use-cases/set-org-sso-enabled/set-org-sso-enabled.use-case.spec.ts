@@ -10,7 +10,7 @@ import {
   anOrgSsoConnection,
   anOrgSsoConnectionDomainState,
   createMockOrgSsoConnectionsRepository,
-} from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+} from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import {
   InvalidSsoConfigurationError,
   SsoConnectionChangedError,

@@ -13,7 +13,7 @@ import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.en
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import { ContextService } from 'src/common/context/services/context.service';
-import { prepareContentForWrite } from 'src/domain/artifacts/application/helpers/prepare-content-for-write';
+import { prepareContentForWrite } from 'src/domain/artifacts/application/util/prepare-content-for-write.util';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';

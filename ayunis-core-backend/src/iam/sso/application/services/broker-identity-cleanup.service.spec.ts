@@ -9,7 +9,7 @@ import {
   LINKED_SUBJECT,
   UNLINKED_SUBJECT,
   createMockBrokerIdentityAdminClient,
-} from 'src/iam/sso/application/testing/broker-identity-cleanup.fixtures';
+} from 'src/iam/sso/testing/broker-identity-cleanup.fixtures';
 
 describe(BrokerIdentityCleanupService.name, () => {
   let brokerAdmin: ReturnType<typeof createMockBrokerIdentityAdminClient>;

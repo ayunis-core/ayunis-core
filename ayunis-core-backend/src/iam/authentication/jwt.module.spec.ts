@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import { ConfigModule } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { JwtConfigModule } from './jwt.module';
-import { JWT_SECRET } from './application/tokens/jwt-secret.token';
-import { authenticationConfig } from '../../config/authentication.config';
+import { JWT_SECRET } from 'src/iam/authentication/infrastructure/adapters/tokens/jwt-secret.token';
+import { authenticationConfig } from 'src/config/authentication.config';
 
 describe('JwtConfigModule', () => {
   const originalSecret = process.env.JWT_SECRET;

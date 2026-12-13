@@ -10,7 +10,7 @@ import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
-import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity';
+import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity.util';
 import { CreateThreadSourceUploadCommand } from './create-thread-source-upload.command';
 
 @Injectable()

@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { ContextService } from 'src/common/context/services/context.service';
 import retrievalConfig from 'src/config/retrieval.config';
-import { FileRetrieverRegistry } from 'src/domain/retrievers/file-retrievers/application/file-retriever-handler.registry';
+import { FileRetrieverRegistry } from 'src/domain/retrievers/file-retrievers/application/services/file-retriever-handler.registry';
 import {
   FileRetrieverUnauthorizedError,
   UnprocessableDocumentError,
@@ -19,7 +19,7 @@ import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/applicatio
 import { Test } from '@nestjs/testing';
 import { RetrieveFileContentCommand } from './retrieve-file-content.command';
 import { RetrieveFileContentUseCase } from './retrieve-file-content.use-case';
-import { hasUsableTextLayer } from './text-layer';
+import { hasUsableTextLayer } from 'src/domain/retrievers/file-retrievers/application/util/text-layer.util';
 
 const RESOLUTION =
   'Die Gemeindevertretung beschliesst den Ausbau der Kindertagesstaette.';

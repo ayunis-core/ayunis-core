@@ -1,7 +1,7 @@
 import type { ModelProvider } from '@ayunis/inference';
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { InferenceProviderRegistry } from 'src/domain/models/application/registry/inference-provider.registry';
+import { InferenceProviderRegistry } from 'src/domain/models/application/services/inference-provider.registry';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
 import { ResolveModelProviderQuery } from './resolve-model-provider.query';
 

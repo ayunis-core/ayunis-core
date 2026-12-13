@@ -1,17 +1,17 @@
 import { ConfigService } from '@nestjs/config';
 import { SsoAccountLinkPolicyService } from 'src/iam/sso/application/services/sso-account-link-policy.service';
-import { aUser } from 'src/iam/users/application/testing/user.fixtures';
+import { aUser } from 'src/iam/users/testing/user.fixtures';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import type { UUID } from 'crypto';
 import { createHash } from 'crypto';
 import { StartSsoAccountLinkCommand } from 'src/iam/sso/application/use-cases/start-sso-account-link/start-sso-account-link.command';
 import { StartSsoAccountLinkUseCase } from 'src/iam/sso/application/use-cases/start-sso-account-link/start-sso-account-link.use-case';
 import { SsoAuthorizationTransactionService } from 'src/iam/sso/application/services/sso-authorization-transaction.service';
-import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import {
   anEnabledSsoConnection,
   SSO_TEST_ORG_ID,
-} from 'src/iam/sso/application/testing/sso-login.fixtures';
+} from 'src/iam/sso/testing/sso-login.fixtures';
 import { SsoLoginPurpose } from 'src/iam/sso/domain/sso-login-purpose.enum';
 
 const USER_ID = 'd19130fa-f2e6-4c92-84a9-62a651269104' as UUID;

@@ -40,7 +40,7 @@ import {
   TEST_USER_ID,
   aRoutine,
   createMockRoutinesRepository,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineRunTrigger } from 'src/domain/routines/domain/routine-run-trigger.enum';
 import { ExecuteRoutineCommand } from './execute-routine.command';
 import { ExecuteRoutineUseCase } from './execute-routine.use-case';

@@ -2,7 +2,7 @@ import { createMockContextService } from 'src/common/context/testing/context.fix
 import {
   createMockNotificationsRepository,
   TEST_USER_ID,
-} from 'src/domain/notifications/application/testing/notification.fixtures';
+} from 'src/domain/notifications/testing/notification.fixtures';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { CountUnreadNotificationsUseCase } from './count-unread-notifications.use-case';
 

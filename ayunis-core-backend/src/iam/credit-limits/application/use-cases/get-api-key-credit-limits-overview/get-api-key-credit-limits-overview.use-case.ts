@@ -9,7 +9,7 @@ import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/cr
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
 import type { ApiKeyCreditLimit } from 'src/iam/credit-limits/domain/api-key-credit-limit.entity';
 import type { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
-import type { ApiKeyCreditLimitOverviewItem } from './api-key-credit-limit.view';
+import type { ApiKeyCreditLimitOverviewItem } from './api-key-credit-limit.result';
 import { GetApiKeyCreditLimitsOverviewQuery } from './get-api-key-credit-limits-overview.query';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 

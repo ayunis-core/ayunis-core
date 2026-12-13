@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import type { McpConnectionConfig } from 'src/domain/mcp/application/ports/mcp-client.port';
 import { McpConnectionObservationRepositoryPort } from 'src/domain/mcp/application/ports/mcp-connection-observation.repository.port';
 import type { McpConnectionObservation } from 'src/domain/mcp/domain/mcp-connection-observation';
-import { mcpConnectionFailure } from 'src/domain/mcp/application/mcp-connection-failure';
+import { mcpConnectionFailure } from 'src/domain/mcp/application/util/mcp-connection-failure.util';
 import { McpRuntimeConnectionError } from 'src/domain/mcp/application/mcp-runtime-connection.error';
 
 @Injectable()

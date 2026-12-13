@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import type { Request } from 'express';
 import { SystemRolesGuard } from 'src/iam/authorization/application/guards/system-roles.guard';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { aDoor } from 'src/domain/advent-calendar/application/testing/advent-calendar.fixtures';
+import { aDoor } from 'src/domain/advent-calendar/testing/advent-calendar.fixtures';
 import { AdventCalendarDtoMapper } from './mappers/advent-calendar-dto.mapper';
 import { SuperAdminAdventCalendarController } from './super-admin-advent-calendar.controller';
 

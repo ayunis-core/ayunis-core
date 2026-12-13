@@ -7,14 +7,14 @@ import { RequireSubscription } from 'src/iam/authorization/application/decorator
 import { SubscriptionGuard } from 'src/iam/authorization/application/guards/subscription.guard';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
 import { Public } from 'src/common/guards/public.guard';
-import { ListOpenAIModelsUseCase } from '../../application/use-cases/list-openai-models/list-openai-models.use-case';
-import { ListOpenAIModelsQuery } from '../../application/use-cases/list-openai-models/list-openai-models.query';
-import { GetOpenAIModelUseCase } from '../../application/use-cases/get-openai-model/get-openai-model.use-case';
-import { GetOpenAIModelQuery } from '../../application/use-cases/get-openai-model/get-openai-model.query';
+import { ListOpenAIModelsUseCase } from 'src/domain/openai-compat/application/use-cases/list-openai-models/list-openai-models.use-case';
+import { ListOpenAIModelsQuery } from 'src/domain/openai-compat/application/use-cases/list-openai-models/list-openai-models.query';
+import { GetOpenAIModelUseCase } from 'src/domain/openai-compat/application/use-cases/get-openai-model/get-openai-model.use-case';
+import { GetOpenAIModelQuery } from 'src/domain/openai-compat/application/use-cases/get-openai-model/get-openai-model.query';
 import type {
   OpenAIModelListResponse,
   OpenAIModelObject,
-} from '../../application/types/openai-model.types';
+} from 'src/domain/openai-compat/application/models/openai-model.model';
 import { OpenAIExceptionFilter } from './filters/openai-exception.filter';
 
 /**

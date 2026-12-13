@@ -18,7 +18,7 @@ import type {
   RunErrorEvent,
   RunMasksEvent,
   RunMessageEvent,
-} from 'src/domain/runs/application/run-events';
+} from 'src/domain/runs/application/models/run-events.model';
 import { RunPiiMasksUpdate } from 'src/domain/runs/domain/run-pii-masks-update.entity';
 import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';

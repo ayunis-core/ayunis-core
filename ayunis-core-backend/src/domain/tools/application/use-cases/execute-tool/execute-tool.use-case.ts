@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ToolHandlerRegistry } from 'src/domain/tools/application/tool-handler.registry';
+import { ToolHandlerRegistry } from 'src/domain/tools/application/services/tool-handler.registry';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { ExecuteToolCommand } from './execute-tool.command';
 import { ApplicationError } from 'src/common/errors/base.error';

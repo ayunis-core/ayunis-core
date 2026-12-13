@@ -4,7 +4,7 @@ import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/c
 import {
   createMockCreditLimitRepository,
   TEST_ORG_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { RemoveOrgCreditLimitsUseCase } from './remove-org-credit-limits.use-case';
 import { RemoveOrgCreditLimitsCommand } from './remove-org-credit-limits.command';
 

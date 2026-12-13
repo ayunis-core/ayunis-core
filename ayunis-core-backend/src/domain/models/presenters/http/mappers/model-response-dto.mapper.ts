@@ -9,7 +9,7 @@ import {
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,
 } from 'src/domain/models/domain/permitted-model.entity';
-import { ModelProviderInfoRegistry } from 'src/domain/models/application/registry/model-provider-info.registry';
+import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
 
 @Injectable()
 export class ModelResponseDtoMapper {

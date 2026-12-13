@@ -9,7 +9,7 @@ import {
   BulkInviteDeliveryService,
   type BulkInviteResult,
 } from 'src/iam/invites/application/services/bulk-invite-delivery.service';
-import { getInviteExpiresAt } from 'src/iam/invites/application/services/invite-expiration.util';
+import { getInviteExpiresAt } from 'src/iam/invites/application/util/invite-expiration.util';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import { ResendExpiredInvitesCommand } from './resend-expired-invites.command';

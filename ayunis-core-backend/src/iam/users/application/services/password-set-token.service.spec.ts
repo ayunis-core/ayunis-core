@@ -10,7 +10,7 @@ import {
   aPasswordSetToken,
   createMockPasswordSetTokensRepository,
   TEST_USER_ID,
-} from 'src/iam/users/application/testing/password-set-token.fixtures';
+} from 'src/iam/users/testing/password-set-token.fixtures';
 
 describe('PasswordSetTokenService', () => {
   let service: PasswordSetTokenService;

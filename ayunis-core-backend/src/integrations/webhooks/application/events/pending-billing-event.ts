@@ -1,5 +1,5 @@
-import type { PendingSubscriptionEvent } from 'src/iam/subscriptions/application/events/pending-subscription-event';
-import type { PendingAddonEvent } from 'src/iam/addons/application/events/pending-addon-event';
+import type { PendingSubscriptionEvent } from 'src/iam/subscriptions/application/models/pending-subscription-event.model';
+import type { PendingAddonEvent } from 'src/iam/addons/application/models/pending-addon-event.model';
 
 export type PendingBillingEvent = PendingSubscriptionEvent | PendingAddonEvent;
 

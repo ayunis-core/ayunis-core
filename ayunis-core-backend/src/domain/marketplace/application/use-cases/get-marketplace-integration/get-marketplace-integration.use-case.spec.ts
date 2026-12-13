@@ -6,7 +6,7 @@ import {
   MarketplaceUnavailableError,
 } from 'src/domain/marketplace/application/marketplace.errors';
 import type { IntegrationResponseDto } from 'src/common/clients/marketplace/generated/ayunisMarketplaceAPI.schemas';
-import { createMockMarketplaceClient } from 'src/domain/marketplace/application/testing/marketplace.fixtures';
+import { createMockMarketplaceClient } from 'src/domain/marketplace/testing/marketplace.fixtures';
 
 describe('GetMarketplaceIntegrationUseCase', () => {
   let useCase: GetMarketplaceIntegrationUseCase;

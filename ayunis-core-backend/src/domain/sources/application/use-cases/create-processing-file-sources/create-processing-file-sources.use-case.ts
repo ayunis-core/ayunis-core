@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { SourceBatchWriteRepository } from 'src/domain/sources/application/ports/source-batch-write.repository';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
-import { fileTypeFromName } from 'src/domain/sources/application/util/source-file-type.helpers';
+import { fileTypeFromName } from 'src/domain/sources/application/util/source-file-type.util';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { TextType } from 'src/domain/sources/domain/source-type.enum';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';

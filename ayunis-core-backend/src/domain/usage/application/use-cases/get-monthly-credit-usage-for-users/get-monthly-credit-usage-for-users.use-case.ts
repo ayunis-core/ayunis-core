@@ -4,7 +4,7 @@ import { GetMonthlyCreditUsageForUsersQuery } from './get-monthly-credit-usage-f
 import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
 import { UnexpectedUsageError } from 'src/domain/usage/application/usage.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { getEffectiveMonthStart } from 'src/domain/usage/application/util/get-effective-month-start';
+import { getEffectiveMonthStart } from 'src/domain/usage/application/util/get-effective-month-start.util';
 
 @Injectable()
 export class GetMonthlyCreditUsageForUsersUseCase {

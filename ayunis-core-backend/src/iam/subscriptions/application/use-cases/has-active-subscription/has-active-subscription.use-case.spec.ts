@@ -10,10 +10,10 @@ import { HasActiveSubscriptionQuery } from './has-active-subscription.query';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
 import { SubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 
 // Mock the isActive utility
-jest.mock('../../util/is-active');
+jest.mock('src/iam/subscriptions/application/util/is-active.util');
 
 describe('HasActiveSubscriptionUseCase', () => {
   let useCase: HasActiveSubscriptionUseCase;

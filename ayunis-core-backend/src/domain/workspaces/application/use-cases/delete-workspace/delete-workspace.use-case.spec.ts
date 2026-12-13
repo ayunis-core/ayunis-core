@@ -14,7 +14,7 @@ import {
   createMockWorkspacesRepository,
   TEST_ORG_ID,
   TEST_WORKSPACE_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import { DeleteWorkspaceCommand } from './delete-workspace.command';
 import { DeleteWorkspaceUseCase } from './delete-workspace.use-case';
 

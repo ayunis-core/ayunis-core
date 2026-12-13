@@ -13,7 +13,7 @@ import {
   SkillNotFoundError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity';
+import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
 import { CreateSkillSourceUploadCommand } from './create-skill-source-upload.command';
 
 @Injectable()

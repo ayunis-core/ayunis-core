@@ -11,12 +11,12 @@ import {
   SubscriptionAccessOverlapError,
   UnexpectedSubscriptionError,
 } from 'src/iam/subscriptions/application/subscription.errors';
-import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access';
+import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
 import { UpdateStartDateCommand } from './update-start-date.command';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end';
-import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription';
+import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap.util';
+import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
+import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
 
 @Injectable()
 export class UpdateStartDateUseCase {

@@ -15,7 +15,7 @@ import {
   enabledProviders,
   KNOWLEDGE_BASE_ID,
   ORG_ID,
-} from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import type { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';

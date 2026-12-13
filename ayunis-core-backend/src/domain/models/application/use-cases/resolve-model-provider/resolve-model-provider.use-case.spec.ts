@@ -3,7 +3,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import { InferenceProviderRegistry } from 'src/domain/models/application/registry/inference-provider.registry';
+import { InferenceProviderRegistry } from 'src/domain/models/application/services/inference-provider.registry';
 import { ResolveModelProviderQuery } from './resolve-model-provider.query';
 import { ResolveModelProviderUseCase } from './resolve-model-provider.use-case';
 

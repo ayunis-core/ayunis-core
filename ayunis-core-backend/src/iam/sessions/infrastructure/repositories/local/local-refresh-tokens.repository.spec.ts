@@ -4,7 +4,7 @@ import type { Repository } from 'typeorm';
 import { LocalRefreshTokensRepository } from 'src/iam/sessions/infrastructure/repositories/local/local-refresh-tokens.repository';
 import type { RefreshTokenRecord } from 'src/iam/sessions/infrastructure/repositories/local/schema/refresh-token.record';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import { TEST_ORG_ID } from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+import { TEST_ORG_ID } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import { RefreshToken } from 'src/iam/sessions/domain/refresh-token.entity';
 
 describe(LocalRefreshTokensRepository.name, () => {

@@ -11,7 +11,7 @@ import { DeleteObjectUseCase } from 'src/domain/storage/application/use-cases/de
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
 import { SourceProcessingHelper } from 'src/domain/sources/application/services/source-processing-helper.service';
 import { EarlyEmbeddingService } from 'src/domain/sources/application/services/early-embedding.service';
-import { SOURCE_CHUNKING } from 'src/domain/sources/application/util/source-chunking.helper';
+import { SOURCE_CHUNKING } from 'src/domain/sources/application/util/source-chunking.util';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { SplitterType } from 'src/domain/rag/splitters/domain/splitter-type.enum';
@@ -26,7 +26,7 @@ import { classifySourceJobFailure } from 'src/domain/sources/application/models/
 import type { ProcessingJobOutcome } from 'src/domain/sources/application/models/processing-job-outcome.model';
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
 import { processingStage } from 'src/common/queue/job-telemetry';
-import { cleanupMinioProcessingFile } from 'src/domain/sources/application/util/minio-processing-file.helpers';
+import { cleanupMinioProcessingFile } from 'src/domain/sources/application/util/minio-processing-file.util';
 import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
 import { SourceTranscriptContentService } from 'src/domain/sources/application/services/source-transcript-content.service';
 import {
@@ -37,7 +37,7 @@ import { UnexpectedSourceError } from 'src/domain/sources/application/sources.er
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
-import { processingBillingOf } from 'src/domain/sources/application/util/processing-billing';
+import { processingBillingOf } from 'src/domain/sources/application/util/processing-billing.util';
 import {
   ProcessingEmbeddingBilling,
   type ProcessingEmbeddingMeter,

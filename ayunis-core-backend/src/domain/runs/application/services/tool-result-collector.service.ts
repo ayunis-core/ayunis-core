@@ -1,5 +1,5 @@
 import { MCP_CONNECTION_UNAVAILABLE_MESSAGE } from 'src/domain/mcp/application/mcp-runtime-connection.error';
-import { mcpIntegrationWarning } from 'src/domain/runs/application/helpers/mcp-integration-warning.helper';
+import { mcpIntegrationWarning } from 'src/domain/runs/application/util/mcp-integration-warning.util';
 import type { IntegrationWarning } from 'src/domain/runs/domain/run-integration-warning';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -15,7 +15,7 @@ import {
   isAwaitingClientResultTool,
   isExternallyHandledTool,
   isHybridArtifactTool,
-} from 'src/domain/runs/application/agent-runtime/runtime-tool-policy';
+} from 'src/domain/runs/application/services/agent-runtime/runtime-tool.policy';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
 import { AnonymizeTextForThreadCommand } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.command';
@@ -29,7 +29,7 @@ import {
   RunToolCompletedEvent,
   type RunToolOutcome,
 } from 'src/domain/runs/application/events/run-tool-completed.event';
-import type { RunExecutionPath } from 'src/domain/runs/application/run-execution-path';
+import type { RunExecutionPath } from 'src/domain/runs/application/models/run-execution-path.model';
 import {
   RunAnonymizationUnavailableError,
   RunToolExecutionFailedError,
@@ -43,10 +43,10 @@ import {
   addToolResultTruncationNotice,
   limitToolResult,
   truncateAnonymousToolResult,
-} from 'src/domain/runs/application/helpers/limit-tool-result.helper';
+} from 'src/domain/runs/application/util/limit-tool-result.util';
 import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
 import { REJECTED_TOOL_RESULT } from 'src/domain/runs/application/services/tool-call-confirmation.service';
-import { findOpenToolCalls } from 'src/domain/runs/application/helpers/open-tool-calls.helper';
+import { findOpenToolCalls } from 'src/domain/runs/application/util/open-tool-calls.util';
 
 const DISPLAY_ACK = 'Tool has been displayed successfully';
 const EXTERNAL_TOOL_RESULT = 'Tool execution is handled externally';

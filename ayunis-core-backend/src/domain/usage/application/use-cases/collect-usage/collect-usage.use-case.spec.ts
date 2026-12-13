@@ -13,7 +13,7 @@ import {
   TEST_API_KEY_ID,
   TEST_ORGANIZATION_ID,
   TEST_USER_ID,
-} from 'src/domain/usage/application/testing/usage.fixtures';
+} from 'src/domain/usage/testing/usage.fixtures';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import type { Usage } from 'src/domain/usage/domain/usage.entity';

@@ -15,7 +15,7 @@ import {
   createMockWorkspaceAccessService,
   createMockWorkspacesRepository,
   TEST_WORKSPACE_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import { UpdateWorkspaceCommand } from './update-workspace.command';
 import { UpdateWorkspaceUseCase } from './update-workspace.use-case';
 

@@ -28,7 +28,7 @@ import {
   type NormalizableImage,
 } from 'src/domain/messages/application/ports/image-normalizer.port';
 import { MessageContentInvalidError } from 'src/domain/messages/application/messages.errors';
-import { MAX_IMAGE_SIZE_BYTES } from 'src/domain/messages/application/utils/image-upload.policy';
+import { MAX_IMAGE_SIZE_BYTES } from 'src/domain/messages/application/util/image-upload-policy.util';
 import { sniffAllowedImageContentType } from 'src/common/util/content-type.util';
 import type { ImageUploadData } from './create-user-message.command';
 

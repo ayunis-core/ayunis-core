@@ -7,7 +7,7 @@ import { AppsignalNamespaceMiddleware } from 'src/common/middleware/appsignal-na
 import type { ContextService } from 'src/common/context/services/context.service';
 import { ProviderRequestRejectedError } from 'src/common/errors/provider.errors';
 import type { ExecuteOpenAIChatCompletionUseCase } from 'src/domain/openai-compat/application/use-cases/execute-openai-chat-completion/execute-openai-chat-completion.use-case';
-import type { ChatCompletionChunk } from 'src/domain/openai-compat/application/types/openai-chunk.types';
+import type { ChatCompletionChunk } from 'src/domain/openai-compat/application/models/openai-chunk.model';
 import { ChatCompletionsController } from './chat-completions.controller';
 import type { ChatCompletionRequestDto } from './dto/chat-completion-request.dto';
 

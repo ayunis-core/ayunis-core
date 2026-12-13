@@ -13,7 +13,7 @@ import {
   createMockCreditLimitRepository,
   TEST_API_KEY_ID,
   TEST_ORG_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { SetApiKeyCreditLimitCommand } from './set-api-key-credit-limit.command';
 import { SetApiKeyCreditLimitUseCase } from './set-api-key-credit-limit.use-case';
 

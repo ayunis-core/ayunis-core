@@ -5,7 +5,7 @@ import {
   isMemoryAvailable,
   type PermittedLanguageModel,
 } from 'src/domain/models/domain/permitted-model.entity';
-import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
+import type { RunProfileInput } from 'src/domain/runs/application/models/run-profiles/run-profile-input.model';
 import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
 import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 

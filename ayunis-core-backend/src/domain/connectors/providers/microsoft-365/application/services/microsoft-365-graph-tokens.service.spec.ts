@@ -4,7 +4,7 @@ import { Connector } from 'src/domain/connectors/domain/connector.entity';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
 import type { Microsoft365AppTokenService } from './microsoft-365-app-token.service';
 import { Microsoft365GraphTokensService } from './microsoft-365-graph-tokens.service';
-import { GraphRequestRejectedError } from './sharepoint/sharepoint-graph.helpers';
+import { GraphRequestRejectedError } from 'src/domain/connectors/providers/microsoft-365/application/util/sharepoint/sharepoint-graph.util';
 
 describe('Microsoft365GraphTokensService', () => {
   function setUp() {

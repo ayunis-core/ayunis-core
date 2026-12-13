@@ -10,7 +10,7 @@ import {
   createMockWorkspaceAccessService,
   createMockWorkspacesRepository,
   TEST_USER_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import { FindAllWorkspacesUseCase } from './find-all-workspaces.use-case';
 import { FindAllWorkspacesQuery } from './find-all-workspaces.query';
 import { Paginated } from 'src/common/pagination/paginated.entity';

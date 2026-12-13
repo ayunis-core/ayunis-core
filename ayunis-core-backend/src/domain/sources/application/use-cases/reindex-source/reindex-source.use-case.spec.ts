@@ -5,7 +5,7 @@ import type { SourceReindexJobData } from 'src/domain/sources/application/ports/
 import type { SourceProcessingHelper } from 'src/domain/sources/application/services/source-processing-helper.service';
 import type { SourceReindexScheduler } from 'src/domain/sources/application/services/source-reindex-scheduler.service';
 import type { SourceReindexer } from 'src/domain/sources/application/services/source-reindexer.service';
-import { createMockSourceReindexRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceReindexRepository } from 'src/domain/sources/testing/source.fixtures';
 import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { ReindexSourceCommand } from './reindex-source.command';

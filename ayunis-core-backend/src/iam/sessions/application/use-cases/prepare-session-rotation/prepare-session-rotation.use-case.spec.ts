@@ -6,7 +6,7 @@ import {
 import {
   aRefreshToken,
   createMockRefreshTokensRepository,
-} from 'src/iam/sessions/application/testing/refresh-token.fixtures';
+} from 'src/iam/sessions/testing/refresh-token.fixtures';
 import { PrepareSessionRotationCommand } from 'src/iam/sessions/application/use-cases/prepare-session-rotation/prepare-session-rotation.command';
 import { PrepareSessionRotationUseCase } from 'src/iam/sessions/application/use-cases/prepare-session-rotation/prepare-session-rotation.use-case';
 

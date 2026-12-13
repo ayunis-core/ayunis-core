@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import { IndexRegistry } from 'src/domain/rag/indexers/application/services/indexer.registry';
 import { DeleteContentCommand } from './delete-content.command';
 import { UnexpectedIndexError } from 'src/domain/rag/indexers/application/indexer.errors';
 

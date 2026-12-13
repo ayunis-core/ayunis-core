@@ -25,7 +25,7 @@ and description, permissions, add-in ID namespace, manifest version,
 Office host and requirement set. Outlook is a `MailApp`
 with launch events and keeps its own renderer.
 
-`application/testing/*.golden.xml` hold the Outlook and Excel manifests as
+`testing/*.golden.xml` hold the Outlook and Excel manifests as
 deployed. Their spec fails on any byte change: a changed Id is a new add-in
 every tenant must redeploy, and other changes only apply with a higher
 version. Update a golden file only together with a deliberate version bump.

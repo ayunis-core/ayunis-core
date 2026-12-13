@@ -4,7 +4,7 @@ import {
   TEST_ROUTINE_ID,
   TEST_ROUTINE_THREAD_ID,
   TEST_USER_ID,
-} from 'src/domain/notifications/application/testing/notification.fixtures';
+} from 'src/domain/notifications/testing/notification.fixtures';
 import {
   NotificationInvalidError,
   NotificationLimitReachedError,

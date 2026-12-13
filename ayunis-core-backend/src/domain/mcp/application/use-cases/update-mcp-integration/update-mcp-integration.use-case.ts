@@ -29,7 +29,7 @@ import { CustomMcpIntegration } from 'src/domain/mcp/domain/integrations/custom-
 import {
   assertServerUrlConfigurable,
   validateServerUrlUpdate,
-} from 'src/domain/mcp/application/util/mcp-server-url-update.helper';
+} from 'src/domain/mcp/application/util/mcp-server-url-update.util';
 import {
   type ConfigField,
   normalizeScopes,

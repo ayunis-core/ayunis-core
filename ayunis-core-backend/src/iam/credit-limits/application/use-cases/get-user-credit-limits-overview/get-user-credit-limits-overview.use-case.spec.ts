@@ -13,7 +13,7 @@ import {
   createMockCreditLimitRepository,
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { GetUserCreditLimitsOverviewUseCase } from './get-user-credit-limits-overview.use-case';
 import { GetUserCreditLimitsOverviewQuery } from './get-user-credit-limits-overview.query';
 

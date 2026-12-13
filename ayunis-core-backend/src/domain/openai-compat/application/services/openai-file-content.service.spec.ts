@@ -3,7 +3,7 @@ import {
   FileRetrieverPage,
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
-import type { OpenAIChatCompletionRequest } from 'src/domain/openai-compat/application/types/openai-request.types';
+import type { OpenAIChatCompletionRequest } from 'src/domain/openai-compat/application/models/openai-request.model';
 import {
   OPENAI_COMPAT_MAX_EXTRACTED_TEXT_CHARS,
   OPENAI_COMPAT_MAX_FILE_BYTES,

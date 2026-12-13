@@ -6,7 +6,7 @@ import { GetMcpIntegrationsByIdsUseCase } from 'src/domain/mcp/application/use-c
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import { UnexpectedSkillError } from 'src/domain/skills/application/skills.errors';
-import { findSkillWithMcpIntegrations } from 'src/domain/skills/application/util/find-skill-with-mcp-integrations';
+import { findSkillWithMcpIntegrations } from 'src/domain/skills/application/util/find-skill-with-mcp-integrations.util';
 import { ListSkillMcpIntegrationsQuery } from './list-skill-mcp-integrations.query';
 
 @Injectable()

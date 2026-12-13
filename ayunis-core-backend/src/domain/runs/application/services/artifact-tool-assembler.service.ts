@@ -17,7 +17,7 @@ import {
 } from 'src/domain/artifacts/domain/artifact.entity';
 import { FindAllLetterheadsUseCase } from 'src/domain/letterheads/application/use-cases/find-all-letterheads/find-all-letterheads.use-case';
 import type { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity';
-import { buildLetterheadSuffix } from './letterhead-suffix.helper';
+import { buildLetterheadSuffix } from 'src/domain/runs/application/util/letterhead-suffix.util';
 
 /**
  * Assembles artifact-related tools (document + diagram + spreadsheet) for a

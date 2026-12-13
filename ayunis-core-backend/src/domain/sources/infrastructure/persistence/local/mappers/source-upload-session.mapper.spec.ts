@@ -1,4 +1,4 @@
-import { buildUploadSession } from 'src/domain/sources/application/testing/source-upload.fixtures';
+import { buildUploadSession } from 'src/domain/sources/testing/source-upload.fixtures';
 import { SourceUploadSessionMapper } from './source-upload-session.mapper';
 
 describe('SourceUploadSessionMapper', () => {

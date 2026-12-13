@@ -28,7 +28,7 @@ import {
   createMockWorkspacesRepository,
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import { CreateWorkspaceCommand } from './create-workspace.command';
 import { CreateWorkspaceUseCase } from './create-workspace.use-case';
 

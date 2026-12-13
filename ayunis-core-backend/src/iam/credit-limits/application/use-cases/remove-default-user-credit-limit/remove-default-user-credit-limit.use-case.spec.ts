@@ -5,7 +5,7 @@ import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/c
 import {
   createMockCreditLimitRepository,
   TEST_ORG_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { RemoveDefaultUserCreditLimitUseCase } from './remove-default-user-credit-limit.use-case';
 
 describe('RemoveDefaultUserCreditLimitUseCase', () => {

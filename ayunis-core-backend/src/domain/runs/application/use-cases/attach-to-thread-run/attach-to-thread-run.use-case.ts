@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import type { RunEvent } from 'src/domain/runs/application/run-events';
+import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import { UnexpectedRunError } from 'src/domain/runs/application/runs.errors';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
 import { AttachToThreadRunQuery } from './attach-to-thread-run.query';

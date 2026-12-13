@@ -12,7 +12,7 @@ import {
   createMockCreditLimitRepository,
   TEST_ORG_ID,
   TEST_TEAM_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { SetTeamCreditLimitUseCase } from './set-team-credit-limit.use-case';
 import { SetTeamCreditLimitCommand } from './set-team-credit-limit.command';
 

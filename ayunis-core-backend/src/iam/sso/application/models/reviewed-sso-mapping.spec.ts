@@ -1,6 +1,6 @@
 import { InvalidSsoConfigurationError } from 'src/iam/sso/application/sso.errors';
 import { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping';
-import { anOrgSsoConnection } from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+import { anOrgSsoConnection } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 
 describe(ReviewedSsoMapping.name, () => {
   it('matches the normalized mapping reviewed by the operator', () => {

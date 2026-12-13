@@ -1,7 +1,7 @@
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import { GenerateImageUseCase } from './generate-image.use-case';
 import { GenerateImageCommand } from './generate-image.command';
-import type { ImageGenerationHandlerRegistry } from 'src/domain/models/application/registry/image-generation-handler.registry';
+import type { ImageGenerationHandlerRegistry } from 'src/domain/models/application/services/image-generation-handler.registry';
 import {
   ImageGenerationFailedError,
   ModelProviderNotSupportedError,

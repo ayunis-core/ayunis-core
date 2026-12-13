@@ -20,7 +20,7 @@ import { RoutineModelService } from 'src/domain/routines/application/services/ro
 import {
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { ImproveRoutinePromptCommand } from './improve-routine-prompt.command';
 import { ImproveRoutinePromptUseCase } from './improve-routine-prompt.use-case';
 

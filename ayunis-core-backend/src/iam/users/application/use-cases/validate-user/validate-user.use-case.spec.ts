@@ -10,7 +10,7 @@ import { ValidateUserUseCase } from './validate-user.use-case';
 import { ValidateUserQuery } from './validate-user.query';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
 import { CompareHashUseCase } from 'src/iam/hashing/application/use-cases/compare-hash/compare-hash.use-case';
-import { aUser } from 'src/iam/users/application/testing/user.fixtures';
+import { aUser } from 'src/iam/users/testing/user.fixtures';
 import {
   UserNotFoundError,
   UserAuthenticationFailedError,

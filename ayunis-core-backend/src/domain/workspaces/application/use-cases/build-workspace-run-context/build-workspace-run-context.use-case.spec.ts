@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { GetWorkspaceAiContextUseCase } from 'src/domain/workspaces/application/use-cases/get-workspace-ai-context/get-workspace-ai-context.use-case';
-import { TEST_WORKSPACE_ID } from 'src/domain/workspaces/application/testing/workspace.fixtures';
+import { TEST_WORKSPACE_ID } from 'src/domain/workspaces/testing/workspace.fixtures';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { BuildWorkspaceRunContextQuery } from './build-workspace-run-context.query';
 import { BuildWorkspaceRunContextUseCase } from './build-workspace-run-context.use-case';

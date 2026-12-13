@@ -24,8 +24,8 @@ import { GetBudgetAlertTargetsForOrgUseCase } from './application/use-cases/get-
 import { ProcessBudgetAlertCrossingsUseCase } from './application/use-cases/process-budget-alert-crossings/process-budget-alert-crossings.use-case';
 import { CleanupBudgetAlertNotificationsUseCase } from './application/use-cases/cleanup-budget-alert-notifications/cleanup-budget-alert-notifications.use-case';
 import { BudgetAlertEvaluator } from './application/services/budget-alert-evaluator.service';
-import { BudgetAlertCleanupTask } from './application/tasks/budget-alert-cleanup.task';
-import { BudgetAlertEvaluationTask } from './application/tasks/budget-alert-evaluation.task';
+import { BudgetAlertCleanupTask } from 'src/iam/budget-alerts/infrastructure/tasks/budget-alert-cleanup.task';
+import { BudgetAlertEvaluationTask } from 'src/iam/budget-alerts/infrastructure/tasks/budget-alert-evaluation.task';
 import { BudgetAlertsListener } from './application/listeners/budget-alerts.listener';
 
 @Module({

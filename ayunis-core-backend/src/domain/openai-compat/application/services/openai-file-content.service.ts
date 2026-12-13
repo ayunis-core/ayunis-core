@@ -10,7 +10,7 @@ import type {
   OpenAIChatCompletionFilePart,
   OpenAIChatCompletionMessage,
   OpenAIChatCompletionRequest,
-} from 'src/domain/openai-compat/application/types/openai-request.types';
+} from 'src/domain/openai-compat/application/models/openai-request.model';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 
 export const OPENAI_COMPAT_MAX_FILE_BYTES = 3 * 1024 * 1024;

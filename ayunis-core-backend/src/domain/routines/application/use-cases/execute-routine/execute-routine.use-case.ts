@@ -10,7 +10,7 @@ import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import { ExecuteUnattendedRunUseCase } from 'src/domain/runs/application/use-cases/execute-unattended-run/execute-unattended-run.use-case';
 import { ExecuteUnattendedRunCommand } from 'src/domain/runs/application/use-cases/execute-unattended-run/execute-unattended-run.command';
-import type { UnattendedRunResult } from 'src/domain/runs/application/use-cases/execute-unattended-run/unattended-run-result';
+import type { UnattendedRunResult } from 'src/domain/runs/application/use-cases/execute-unattended-run/unattended-run.result';
 import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { FindUserByIdQuery } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.query';

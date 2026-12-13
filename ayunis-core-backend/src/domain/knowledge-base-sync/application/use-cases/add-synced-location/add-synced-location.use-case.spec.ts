@@ -16,7 +16,7 @@ import {
   InMemorySyncedLocationsRepository,
   KNOWLEDGE_BASE_ID,
   ORG_ID,
-} from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
 import type { SyncRunRequest } from 'src/domain/knowledge-base-sync/application/ports/sync-runs.port';
 import { SyncedLocationRegistrar } from 'src/domain/knowledge-base-sync/application/services/synced-location-registrar.service';
 import { TeamCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';

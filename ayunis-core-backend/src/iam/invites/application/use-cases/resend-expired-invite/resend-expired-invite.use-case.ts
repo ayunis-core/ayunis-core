@@ -13,7 +13,7 @@ import {
   UnexpectedInviteError,
 } from 'src/iam/invites/application/invites.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { getInviteExpiresAt } from 'src/iam/invites/application/services/invite-expiration.util';
+import { getInviteExpiresAt } from 'src/iam/invites/application/util/invite-expiration.util';
 
 interface ResendExpiredInviteResult {
   token: string;

@@ -4,7 +4,7 @@ import {
   OpenAIModelNotFoundError,
   OpenAIUnexpectedError,
 } from 'src/domain/openai-compat/application/openai-compat.errors';
-import type { OpenAIModelObject } from 'src/domain/openai-compat/application/types/openai-model.types';
+import type { OpenAIModelObject } from 'src/domain/openai-compat/application/models/openai-model.model';
 import { ListOpenAIModelsUseCase } from 'src/domain/openai-compat/application/use-cases/list-openai-models/list-openai-models.use-case';
 import { ListOpenAIModelsQuery } from 'src/domain/openai-compat/application/use-cases/list-openai-models/list-openai-models.query';
 import { GetOpenAIModelQuery } from './get-openai-model.query';

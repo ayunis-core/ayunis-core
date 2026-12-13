@@ -5,7 +5,7 @@ import type {
   RunMessageEvent,
   RunSessionEvent,
   RunThreadEvent,
-} from 'src/domain/runs/application/run-events';
+} from 'src/domain/runs/application/models/run-events.model';
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
 import { RunEventResponseMapper } from './run-event-response.mapper';

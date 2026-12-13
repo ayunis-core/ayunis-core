@@ -9,7 +9,7 @@ import {
 import {
   validateOptionalDateRange,
   processModelDistribution,
-} from 'src/domain/usage/application/usage.utils';
+} from 'src/domain/usage/application/util/usage.util';
 import { ApplicationError } from 'src/common/errors/base.error';
 
 @Injectable()

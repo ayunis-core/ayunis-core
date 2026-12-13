@@ -8,7 +8,7 @@ import {
   InferenceTokenLimitError,
 } from 'src/domain/models/application/models.errors';
 import { StreamInferenceUseCase } from 'src/domain/models/application/use-cases/stream-inference/stream-inference.use-case';
-import { StreamInferenceInput } from 'src/domain/models/application/use-cases/stream-inference/stream-inference.input';
+import { StreamInferenceInput } from 'src/domain/models/application/use-cases/stream-inference/stream-inference.command';
 import type {
   InferenceCallTerminal,
   InferenceCallTerminalHandler,
@@ -26,12 +26,12 @@ import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
-import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/mappers/openai-request.mapper';
-import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/mappers/openai-response.mapper';
+import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/services/openai-request.mapper';
+import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/services/openai-response.mapper';
 import {
   OpenAIStreamMapper,
   OpenAIStreamSession,
-} from 'src/domain/openai-compat/application/mappers/openai-stream.mapper';
+} from 'src/domain/openai-compat/application/services/openai-stream.mapper';
 import {
   OpenAIInvalidRequestError,
   OpenAIModelNotFoundError,
@@ -45,8 +45,8 @@ import {
 } from './execute-openai-chat-completion.command';
 import { OpenAIFileContentService } from 'src/domain/openai-compat/application/services/openai-file-content.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { ChatCompletionResponse } from 'src/domain/openai-compat/application/types/openai-response.types';
-import type { ChatCompletionChunk } from 'src/domain/openai-compat/application/types/openai-chunk.types';
+import type { ChatCompletionResponse } from 'src/domain/openai-compat/application/models/openai-response.model';
+import type { ChatCompletionChunk } from 'src/domain/openai-compat/application/models/openai-chunk.model';
 import { ProviderErrorReason } from 'src/common/errors/extract-provider-error-diagnostics.helper';
 
 /**

@@ -5,7 +5,7 @@ import {
   downloadMinioFile,
   downloadMinioFileToPath,
   type DownloadedFile,
-} from 'src/domain/sources/application/util/minio-processing-file.helpers';
+} from 'src/domain/sources/application/util/minio-processing-file.util';
 import { DeleteObjectUseCase } from 'src/domain/storage/application/use-cases/delete-object/delete-object.use-case';
 import { DeleteObjectCommand } from 'src/domain/storage/application/use-cases/delete-object/delete-object.command';
 import { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';

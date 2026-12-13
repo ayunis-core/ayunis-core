@@ -11,7 +11,7 @@ import {
   anImage,
   mockDoorsRepository,
   mockImageService,
-} from 'src/domain/advent-calendar/application/testing/advent-calendar.fixtures';
+} from 'src/domain/advent-calendar/testing/advent-calendar.fixtures';
 import { SaveAdventCalendarDoorCommand } from './save-advent-calendar-door.command';
 import { SaveAdventCalendarDoorUseCase } from './save-advent-calendar-door.use-case';
 

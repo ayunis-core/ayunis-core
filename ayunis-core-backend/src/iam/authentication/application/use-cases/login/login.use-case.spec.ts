@@ -9,8 +9,10 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { LoginUseCase } from './login.use-case';
 import { LoginCommand } from './login.command';
-import type { AuthenticationRepository } from 'src/iam/authentication/application/ports/authentication.repository';
-import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/tokens/authentication-repository.token';
+import {
+  AUTHENTICATION_REPOSITORY,
+  type AuthenticationRepository,
+} from 'src/iam/authentication/application/ports/authentication.repository';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
@@ -21,7 +23,7 @@ import { AuthorizeUserLoginUseCase } from 'src/iam/users/application/use-cases/a
 import { UserAuthenticationFailedError } from 'src/iam/users/application/users.errors';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import { LocalPasswordLoginDisabledError } from 'src/iam/authentication/application/authentication.errors';
-import { aUser } from 'src/iam/users/application/testing/user.fixtures';
+import { aUser } from 'src/iam/users/testing/user.fixtures';
 
 describe('LoginUseCase', () => {
   let useCase: LoginUseCase;

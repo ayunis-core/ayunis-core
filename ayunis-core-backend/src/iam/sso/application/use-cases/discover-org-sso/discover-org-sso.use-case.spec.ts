@@ -1,8 +1,8 @@
 import { InvalidSsoDiscoveryEmailError } from 'src/iam/sso/application/sso.errors';
 import { DiscoverOrgSsoQuery } from 'src/iam/sso/application/use-cases/discover-org-sso/discover-org-sso.query';
 import { DiscoverOrgSsoUseCase } from 'src/iam/sso/application/use-cases/discover-org-sso/discover-org-sso.use-case';
-import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
-import { anEnabledSsoConnection } from 'src/iam/sso/application/testing/sso-login.fixtures';
+import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/testing/org-sso-connection.fixtures';
+import { anEnabledSsoConnection } from 'src/iam/sso/testing/sso-login.fixtures';
 
 describe(DiscoverOrgSsoUseCase.name, () => {
   it('returns only the non-secret routing identifier for an enabled connection', async () => {

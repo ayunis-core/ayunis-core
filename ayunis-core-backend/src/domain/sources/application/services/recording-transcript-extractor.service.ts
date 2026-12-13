@@ -4,7 +4,7 @@ import transcriptionConfig from 'src/config/transcription.config';
 import type { ProcessingContext } from 'src/common/types/processing-context';
 import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process';
 import { StoredSourceFileService } from 'src/domain/sources/application/services/stored-source-file.service';
-import { transcriptChunks } from 'src/domain/sources/application/util/transcript-chunks';
+import { transcriptChunks } from 'src/domain/sources/application/util/transcript-chunks.util';
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/application/use-cases/transcribe-recording/transcribe-recording.use-case';
 import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.command';

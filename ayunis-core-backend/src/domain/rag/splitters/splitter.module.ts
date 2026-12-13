@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { RecursiveSplitterHandler } from './infrastructure/handlers/recursive.splitter';
 import { SplitterType } from './domain/splitter-type.enum';
-import { SplitterHandlerRegistry } from './application/splitter-handler.registry';
+import { SplitterHandlerRegistry } from 'src/domain/rag/splitters/application/services/splitter-handler.registry';
 import { SplitTextUseCase } from './application/use-cases/split-text/split-text.use-case';
 
 @Module({

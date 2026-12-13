@@ -12,7 +12,7 @@ import { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.e
 import { WorkspacesRepository } from 'src/domain/workspaces/application/ports/workspaces-repository.port';
 import { WorkspaceMembersRepository } from 'src/domain/workspaces/application/ports/workspace-members-repository.port';
 import { UnexpectedWorkspaceError } from 'src/domain/workspaces/application/workspaces.errors';
-import { assertValidWorkspaceFields } from 'src/domain/workspaces/application/util/workspace-fields';
+import { assertValidWorkspaceFields } from 'src/domain/workspaces/application/util/workspace-fields.util';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { CreateWorkspaceCommand } from './create-workspace.command';
 import { getRequiredUserContext } from 'src/common/context/required-context';

@@ -11,7 +11,7 @@ import {
   InMemoryReleaseNotesRepository,
   TEST_LOOM_URL,
   TEST_RELEASE_NOTE_ID,
-} from 'src/domain/release-notes/application/testing/release-note.fixtures';
+} from 'src/domain/release-notes/testing/release-note.fixtures';
 import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/release-note-attention-mechanism';
 import { ObjectNotFoundError } from 'src/domain/storage/application/storage.errors';
 import type { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';

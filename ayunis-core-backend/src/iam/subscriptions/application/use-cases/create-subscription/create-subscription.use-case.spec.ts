@@ -5,8 +5,8 @@ jest.mock('@nestjs-cls/transactional', () => ({
       descriptor,
 }));
 
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
-import { classifySubscriptionStatus } from 'src/iam/subscriptions/application/util/classify-subscription-status';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
+import { classifySubscriptionStatus } from 'src/iam/subscriptions/application/util/classify-subscription-status.util';
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';

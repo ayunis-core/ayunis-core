@@ -13,8 +13,8 @@ import type { OrgsFilters } from 'src/iam/orgs/application/ports/orgs.repository
 import { SortOrder } from 'src/common/sorting/sort';
 import { OrgsSortField } from 'src/iam/orgs/domain/orgs-sort-field.enum';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
-import { wasEverActive } from 'src/iam/subscriptions/application/util/was-ever-active';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
+import { wasEverActive } from 'src/iam/subscriptions/application/util/was-ever-active.util';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';

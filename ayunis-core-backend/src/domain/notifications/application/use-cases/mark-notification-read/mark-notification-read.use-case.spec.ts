@@ -4,7 +4,7 @@ import {
   createMockNotificationsRepository,
   TEST_NOTIFICATION_ID,
   TEST_USER_ID,
-} from 'src/domain/notifications/application/testing/notification.fixtures';
+} from 'src/domain/notifications/testing/notification.fixtures';
 import { NotificationNotFoundError } from 'src/domain/notifications/application/notifications.errors';
 import { MarkNotificationReadCommand } from './mark-notification-read.command';
 import { MarkNotificationReadUseCase } from './mark-notification-read.use-case';

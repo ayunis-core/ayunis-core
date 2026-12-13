@@ -10,7 +10,7 @@ import {
   aReleaseNote,
   TEST_IMAGE_PATH,
   TEST_LOOM_URL,
-} from 'src/domain/release-notes/application/testing/release-note.fixtures';
+} from 'src/domain/release-notes/testing/release-note.fixtures';
 import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/release-note-attention-mechanism';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { LocalReleaseNotesRepository } from './local-release-notes.repository';

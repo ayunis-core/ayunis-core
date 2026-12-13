@@ -22,9 +22,9 @@ import { CreateProcessingSourceCommand } from 'src/domain/sources/application/us
 import {
   type DataSourcePlan,
   resolveDataSourcePlans,
-} from 'src/domain/sources/application/util/data-source-plans.helper';
-import { recordSourceUploadOutcome } from 'src/domain/sources/application/util/source-upload-telemetry.helper';
-import { downloadMinioFile } from 'src/domain/sources/application/util/minio-processing-file.helpers';
+} from 'src/domain/sources/application/util/data-source-plans.util';
+import { recordSourceUploadOutcome } from 'src/domain/sources/application/util/source-upload-telemetry.util';
+import { downloadMinioFile } from 'src/domain/sources/application/util/minio-processing-file.util';
 import { Source } from 'src/domain/sources/domain/source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';

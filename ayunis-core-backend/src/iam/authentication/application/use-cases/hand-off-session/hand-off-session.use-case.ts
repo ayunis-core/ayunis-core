@@ -7,9 +7,11 @@ import {
   HandoffClientNotEnabledError,
   UnexpectedAuthenticationError,
 } from 'src/iam/authentication/application/authentication.errors';
-import { AuthenticationRepository } from 'src/iam/authentication/application/ports/authentication.repository';
+import {
+  AUTHENTICATION_REPOSITORY,
+  AuthenticationRepository,
+} from 'src/iam/authentication/application/ports/authentication.repository';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
-import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/tokens/authentication-repository.token';
 import { HandOffSessionCommand } from 'src/iam/authentication/application/use-cases/hand-off-session/hand-off-session.command';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';

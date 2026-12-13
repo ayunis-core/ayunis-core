@@ -6,7 +6,7 @@ import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adap
 import type { EntityManager } from 'typeorm';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { aRoutine } from 'src/domain/routines/application/testing/routine.fixtures';
+import { aRoutine } from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineAlreadyCreatedError } from 'src/domain/routines/application/routines.errors';
 import { RoutineRunStatus } from 'src/domain/routines/domain/routine-run-status.enum';
 import { RoutineInternetAccess } from 'src/domain/routines/domain/routine-internet-access';

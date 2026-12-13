@@ -53,7 +53,7 @@ import { GetModelByIdUseCase } from './application/use-cases/get-model-by-id/get
 import { GetAllModelsUseCase } from './application/use-cases/get-all-models/get-all-models.use-case';
 import { DeleteModelUseCase } from './application/use-cases/delete-model/delete-model.use-case';
 
-import { ModelProviderInfoRegistry } from './application/registry/model-provider-info.registry';
+import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
 import { AnthropicInferenceProviderFactory } from './infrastructure/inference-providers/anthropic.inference-provider';
 import { AyunisOllamaInferenceProviderFactory } from './infrastructure/inference-providers/ayunis-ollama.inference-provider';
 import { AzureInferenceProviderFactory } from './infrastructure/inference-providers/azure.inference-provider';
@@ -67,7 +67,7 @@ import { ScalewayInferenceProviderFactory } from './infrastructure/inference-pro
 import { StackitInferenceProviderFactory } from './infrastructure/inference-providers/stackit.inference-provider';
 import { SynaforceInferenceProviderFactory } from './infrastructure/inference-providers/synaforce.inference-provider';
 import { MockInferenceProviderFactory } from './infrastructure/inference-providers/mock.inference-provider';
-import { InferenceProviderRegistry } from './application/registry/inference-provider.registry';
+import { InferenceProviderRegistry } from 'src/domain/models/application/services/inference-provider.registry';
 import { InferenceCallService } from './application/services/inference-call.service';
 import { GetModelProviderInfoUseCase } from './application/use-cases/get-model-provider-info/get-model-provider-info.use-case';
 import { ModelProviderInfoResponseDtoMapper } from './presenters/http/mappers/model-provider-info-response-dto.mapper';
@@ -81,7 +81,7 @@ import { GetPermittedImageGenerationModelUseCase } from './application/use-cases
 import { UsersModule } from 'src/iam/users/users.module';
 import { IsEmbeddingModelEnabledUseCase } from './application/use-cases/is-embedding-model-enabled/is-embedding-model-enabled.use-case';
 import { ConfigService } from '@nestjs/config';
-import { ImageGenerationHandlerRegistry } from './application/registry/image-generation-handler.registry';
+import { ImageGenerationHandlerRegistry } from 'src/domain/models/application/services/image-generation-handler.registry';
 import { AzureImageGenerationHandler } from './infrastructure/image-generation/azure.image-generation';
 import { MockImageGenerationHandler } from './infrastructure/image-generation/mock.image-generation';
 import { GenerateImageUseCase } from './application/use-cases/generate-image/generate-image.use-case';

@@ -11,7 +11,7 @@ import {
   TEST_USER_ID,
   createMockRoutineExecutionQueue,
   createMockRoutinesRepository,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineFrequency } from 'src/domain/routines/domain/routine-frequency';
 import { SweepDueRoutinesCommand } from './sweep-due-routines.command';
 import { SweepDueRoutinesUseCase } from './sweep-due-routines.use-case';

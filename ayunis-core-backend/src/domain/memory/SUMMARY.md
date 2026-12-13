@@ -49,7 +49,7 @@ Controller: `MemoryController`, base path `/memory`, tag `Memory`. Behind the `m
 
 - **`tools`** — `GetMemoryTool` / `SetMemoryTool` and their handlers
 - **`onboarding`** — `GetOnboardingStageUseCase` offers the profile onboarding chat while `personal` is empty
-- **`runs`** — `MemoryCapability` of the chat run profile loads memory, offers the tools, renders the `<memory>` block (`memory-prompt-section.ts`) and reminds the assistant to keep memory current on every fifth user message
+- **`runs`** — `MemoryCapability` of the chat run profile loads memory, offers the tools, renders the `<memory>` block (`memory-prompt-section.util.ts`) and reminds the assistant to keep memory current on every fifth user message
 
 ## Boundaries
 

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
 import { UnexpectedUsageError } from 'src/domain/usage/application/usage.errors';
-import { validateOptionalDateRange } from 'src/domain/usage/application/usage.utils';
+import { validateOptionalDateRange } from 'src/domain/usage/application/util/usage.util';
 import type { CategoryUsage } from 'src/domain/usage/domain/category-usage.entity';
 import { GetCategoryUsageQuery } from './get-category-usage.query';
 

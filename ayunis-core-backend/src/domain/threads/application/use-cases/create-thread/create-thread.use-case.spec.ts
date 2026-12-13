@@ -28,12 +28,12 @@ import {
 } from 'src/domain/threads/application/threads.errors';
 import { FindNotificationUseCase } from 'src/domain/notifications/application/use-cases/find-notification/find-notification.use-case';
 import { NotificationNotFoundError } from 'src/domain/notifications/application/notifications.errors';
-import { aNotification } from 'src/domain/notifications/application/testing/notification.fixtures';
+import { aNotification } from 'src/domain/notifications/testing/notification.fixtures';
 import { FindCitedRecordingUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.use-case';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import { FindReleaseNoteUseCase } from 'src/domain/release-notes/application/use-cases/find-release-note/find-release-note.use-case';
 import { ReleaseNoteNotFoundError } from 'src/domain/release-notes/application/release-notes.errors';
-import { TEST_RELEASE_NOTE_ID } from 'src/domain/release-notes/application/testing/release-note.fixtures';
+import { TEST_RELEASE_NOTE_ID } from 'src/domain/release-notes/testing/release-note.fixtures';
 import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
 import { GetMcpIntegrationsByIdsUseCase } from 'src/domain/mcp/application/use-cases/get-mcp-integrations-by-ids/get-mcp-integrations-by-ids.use-case';
 import { McpIntegrationNotFoundError } from 'src/domain/mcp/application/mcp.errors';

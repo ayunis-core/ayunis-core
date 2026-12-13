@@ -5,7 +5,7 @@ import {
   TEST_ORG_ID,
   TEST_ROUTINE_ID,
   TEST_USER_ID,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineRunTrigger } from 'src/domain/routines/domain/routine-run-trigger.enum';
 import { ROUTINE_EXECUTION_QUEUE } from './routine-execution.constants';
 import { RoutineExecutionProducer } from './routine-execution.producer';

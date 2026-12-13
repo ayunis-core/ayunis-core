@@ -3,9 +3,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { stripReplayedToolNulls } from 'src/common/util/strip-replayed-tool-nulls';
 import { UnexpectedMessageError } from 'src/domain/messages/application/messages.errors';
-import { toInferenceMessages } from 'src/domain/messages/application/mappers/message-to-inference.mapper';
+import { toInferenceMessages } from 'src/domain/messages/application/services/message-to-inference.mapper';
 import { ImageContentService } from 'src/domain/messages/application/services/image-content.service';
-import { pairToolResults } from 'src/domain/messages/application/utils/pair-tool-results.util';
+import { pairToolResults } from 'src/domain/messages/application/util/pair-tool-results.util';
 import { MapMessagesToInferenceCommand } from './map-messages-to-inference.command';
 
 /**

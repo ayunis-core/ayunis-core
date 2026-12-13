@@ -7,7 +7,7 @@ import { InvalidTokenError } from 'src/iam/authentication/application/authentica
 import {
   aPasswordSetToken,
   createMockPasswordSetTokensRepository,
-} from 'src/iam/users/application/testing/password-set-token.fixtures';
+} from 'src/iam/users/testing/password-set-token.fixtures';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 import { User } from 'src/iam/users/domain/user.entity';

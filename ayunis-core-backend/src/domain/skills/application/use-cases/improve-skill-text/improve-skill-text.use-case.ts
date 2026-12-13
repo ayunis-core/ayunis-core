@@ -28,7 +28,7 @@ import {
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
 import { ImproveSkillTextCommand } from './improve-skill-text.command';
-import { buildImproveSkillTextPrompt } from './improve-skill-text.prompt';
+import { buildImproveSkillTextPrompt } from 'src/domain/skills/application/util/improve-skill-text-prompt.util';
 import { stripWrappingQuotes } from 'src/common/util/strip-wrapping-quotes';
 
 @Injectable()

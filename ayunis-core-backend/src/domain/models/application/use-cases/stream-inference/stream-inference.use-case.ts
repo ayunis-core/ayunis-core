@@ -3,7 +3,7 @@ import { Observable, catchError, throwError } from 'rxjs';
 import { Injectable, Logger } from '@nestjs/common';
 import { InferenceCallService } from 'src/domain/models/application/services/inference-call.service';
 import type { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk';
-import { StreamInferenceInput } from './stream-inference.input';
+import { StreamInferenceInput } from './stream-inference.command';
 import {
   InferenceAbortedError,
   InferenceFailedError,

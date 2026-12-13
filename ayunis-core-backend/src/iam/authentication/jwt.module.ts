@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { JWT_SECRET } from './application/tokens/jwt-secret.token';
+import { JWT_SECRET } from 'src/iam/authentication/infrastructure/adapters/tokens/jwt-secret.token';
 
 /**
  * Provides and exports the JWT secret value, read from `auth.jwt.secret`

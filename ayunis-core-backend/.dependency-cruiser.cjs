@@ -153,18 +153,20 @@ module.exports = {
     },
     // Infrastructure is called BY the application layer through ports, never the
     // reverse — a driven adapter importing a use case inverts the dependency
-    // (AYC-266). Driving/inbound adapters (queue consumers, scheduled tasks) are
-    // entry points that legitimately orchestrate use cases, so they are exempt.
+    // (AYC-266). Driving/inbound adapters (queue consumers, scheduled tasks,
+    // passport strategies) are entry points that legitimately orchestrate use
+    // cases, so they are exempt.
     {
       name: 'adapters-no-use-cases',
       comment:
-        'Driven infrastructure adapters must not import use cases — infrastructure is called BY the application layer via ports, not the reverse. Queue consumers and scheduled tasks (driving adapters) are exempt.',
+        'Driven infrastructure adapters must not import use cases — infrastructure is called BY the application layer via ports, not the reverse. Queue consumers, scheduled tasks and passport strategies (driving adapters) are exempt.',
       severity: 'error',
       from: {
         path: `${MODULE_ROOT}/infrastructure/`,
         pathNot: [
           '/infrastructure/queue/', // BullMQ consumers/services (driving)
           '/infrastructure/tasks/', // scheduled cron tasks (driving)
+          '/infrastructure/adapters/strategies/', // passport strategies (driving)
           ...EXEMPT_FROM,
         ],
       },

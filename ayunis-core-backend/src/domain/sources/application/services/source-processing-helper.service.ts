@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { classifySourceProcessingError } from './classify-source-processing-error';
+import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
 import type { UUID } from 'crypto';
 import { IngestBulkContentUseCase } from 'src/domain/rag/indexers/application/use-cases/ingest-bulk-content/ingest-bulk-content.use-case';
 import { IngestBulkContentCommand } from 'src/domain/rag/indexers/application/use-cases/ingest-bulk-content/ingest-bulk-content.command';

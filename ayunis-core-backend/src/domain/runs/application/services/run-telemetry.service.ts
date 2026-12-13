@@ -7,8 +7,8 @@ import {
   RunTerminalEvent,
   type RunTerminalOutcome,
 } from 'src/domain/runs/application/events/run-terminal.event';
-import type { RunExecutionPath } from 'src/domain/runs/application/run-execution-path';
-import type { RunExecutionOutcome } from 'src/domain/runs/application/run-execution-outcome';
+import type { RunExecutionPath } from 'src/domain/runs/application/models/run-execution-path.model';
+import type { RunExecutionOutcome } from 'src/domain/runs/application/models/run-execution-outcome.model';
 
 @Injectable()
 export class RunTelemetryService {

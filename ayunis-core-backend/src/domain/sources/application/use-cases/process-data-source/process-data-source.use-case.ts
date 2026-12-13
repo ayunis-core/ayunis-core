@@ -9,7 +9,7 @@ import {
   SpreadsheetParserPort,
 } from 'src/domain/sources/application/ports/spreadsheet-parser.port';
 import { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
-import { classifySourceProcessingError } from 'src/domain/sources/application/services/classify-source-processing-error';
+import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
 import {
   EmptyFileDataError,
   UnexpectedSourceError,
@@ -25,7 +25,7 @@ import type {
 import { classifySourceJobFailure } from 'src/domain/sources/application/models/document-job-retry.model';
 import type { ProcessingJobOutcome } from 'src/domain/sources/application/models/processing-job-outcome.model';
 import { processingStage } from 'src/common/queue/job-telemetry';
-import { cleanupMinioProcessingFile } from 'src/domain/sources/application/util/minio-processing-file.helpers';
+import { cleanupMinioProcessingFile } from 'src/domain/sources/application/util/minio-processing-file.util';
 import { ProcessDataSourceCommand } from './process-data-source.command';
 
 /**

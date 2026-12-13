@@ -11,7 +11,7 @@ import {
 } from 'src/domain/skills/application/skills.errors';
 import { InvalidSkillNameError } from 'src/domain/skills/domain/abstract-skill.entity';
 import type { Skill } from 'src/domain/skills/domain/skill';
-import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner';
+import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner.util';
 import { UpdateSkillCommand } from './update-skill.command';
 
 @Injectable()

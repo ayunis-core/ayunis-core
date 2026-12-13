@@ -10,7 +10,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 import { StartDataSourceProcessingUseCase } from './start-data-source-processing.use-case';
 import { StartDataSourceProcessingCommand } from './start-data-source-processing.command';
 import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
-import { createMockSourceRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceRepository } from 'src/domain/sources/testing/source.fixtures';
 import type { SpreadsheetParserPort } from 'src/domain/sources/application/ports/spreadsheet-parser.port';
 import type { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
 import type { EnqueueDataSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/enqueue-data-source-processing/enqueue-data-source-processing.use-case';

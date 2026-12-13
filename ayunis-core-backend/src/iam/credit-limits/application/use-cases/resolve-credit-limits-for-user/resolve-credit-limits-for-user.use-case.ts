@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { FindTeamsByUserIdUseCase } from 'src/iam/teams/application/use-cases/find-teams-by-user-id/find-teams-by-user-id.use-case';
 import { FindTeamsByUserIdQuery } from 'src/iam/teams/application/use-cases/find-teams-by-user-id/find-teams-by-user-id.query';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
-import { selectTeamCreditLimits } from 'src/iam/credit-limits/application/utils/select-team-credit-limits';
+import { selectTeamCreditLimits } from 'src/iam/credit-limits/application/util/select-team-credit-limits.util';
 import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { ResolveCreditLimitsForUserQuery } from './resolve-credit-limits-for-user.query';
 import type { CreditLimitsForUser } from './resolve-credit-limits-for-user.result';

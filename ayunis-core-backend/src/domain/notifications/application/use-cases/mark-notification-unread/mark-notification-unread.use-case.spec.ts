@@ -2,7 +2,7 @@ import { createMockContextService } from 'src/common/context/testing/context.fix
 import {
   createMockNotificationsRepository,
   TEST_NOTIFICATION_ID,
-} from 'src/domain/notifications/application/testing/notification.fixtures';
+} from 'src/domain/notifications/testing/notification.fixtures';
 import { NotificationNotFoundError } from 'src/domain/notifications/application/notifications.errors';
 import { MarkNotificationUnreadCommand } from './mark-notification-unread.command';
 import { MarkNotificationUnreadUseCase } from './mark-notification-unread.use-case';
