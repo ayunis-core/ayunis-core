@@ -34,10 +34,9 @@ interface OnboardingPlan {
  * memory (written through `MemoryCapability`) when the run has memory, and
  * otherwise in the user's personal instructions with `set_user_instructions`,
  * so onboarding works for users whose models have no memory access. The
- * whole onboarding stays behind the memory feature flag. Skills are created through
- * `SkillsCapability` and suggested from the marketplace through
- * `MarketplaceCapability`; the capability reads the tools contributed before
- * it, so it must come after both.
+ * whole onboarding stays behind the memory feature flag. Skills are created and
+ * suggested from the marketplace through `SkillManagementCapability`; the
+ * capability reads the tools contributed before it, so it must come after it.
  */
 @Injectable()
 export class OnboardingCapability implements RunCapability {
