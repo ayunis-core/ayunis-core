@@ -30,6 +30,8 @@ export class Thread {
   contextTokens: number;
   /** The newest compaction; only `FindThreadUseCase` loads it. */
   compaction: ThreadCompaction | null;
+  /** Ids of the run capabilities the chat loaded on demand; they stay loaded. */
+  loadedCapabilityIds: string[];
   lastActivityAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -50,6 +52,7 @@ export class Thread {
     client?: SessionClient | null;
     contextTokens?: number;
     compaction?: ThreadCompaction | null;
+    loadedCapabilityIds?: string[];
     lastActivityAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;
@@ -69,6 +72,7 @@ export class Thread {
     this.client = params.client ?? null;
     this.contextTokens = params.contextTokens ?? 0;
     this.compaction = params.compaction ?? null;
+    this.loadedCapabilityIds = params.loadedCapabilityIds ?? [];
     this.createdAt = params.createdAt ?? new Date();
     this.updatedAt = params.updatedAt ?? new Date();
     // A freshly created thread's last activity is its creation time; it is

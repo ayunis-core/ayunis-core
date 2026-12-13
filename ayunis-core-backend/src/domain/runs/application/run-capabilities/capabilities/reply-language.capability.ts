@@ -21,6 +21,9 @@ const CLOSE_RUNNER_UP_SCORE = 0.9;
 
 @Injectable()
 export class ReplyLanguageCapability implements RunCapability {
+  readonly id = 'reply_language';
+  readonly description = 'The language to reply in.';
+
   contribute({ thread }: RunCapabilityContext): CapabilityContribution {
     return {
       sections: [

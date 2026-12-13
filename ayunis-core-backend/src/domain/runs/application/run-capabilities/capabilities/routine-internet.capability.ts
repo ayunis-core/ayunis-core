@@ -14,6 +14,9 @@ import { InternetCapability } from './internet.capability';
  */
 @Injectable()
 export class RoutineInternetCapability implements RunCapability {
+  readonly id = 'routine_internet';
+  readonly description = 'Search the web and read web pages in a routine run.';
+
   constructor(private readonly internetCapability: InternetCapability) {}
 
   async contribute(

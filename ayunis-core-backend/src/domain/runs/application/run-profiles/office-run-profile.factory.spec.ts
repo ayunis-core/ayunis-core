@@ -1,5 +1,6 @@
 import type { RunCapability } from 'src/domain/runs/application/run-capabilities/run-capability';
 import { OfficeRunProfileFactory } from './office-run-profile.factory';
+import { eager } from './run-profile';
 
 const capability = (name: string) => ({ name }) as unknown as RunCapability;
 
@@ -34,26 +35,28 @@ describe('OfficeRunProfileFactory', () => {
     const profile = buildFactory().create('outlook', { outlookAddIn });
 
     expect(profile.id).toBe('outlook');
-    expect(profile.capabilities).toEqual([
-      common.dateTime,
-      common.dataHandling,
-      common.anonymization,
-      common.behavior,
-      common.replyLanguage,
-      common.legalReferences,
-      outlookAddIn,
-      common.customInstructions,
-      common.internet,
-      common.threadSources,
-      common.knowledgeBases,
-      common.recordings,
-      common.oparl,
-      common.notificationContext,
-      common.releaseNoteContext,
-      common.workspaceInstructions,
-      common.chatHistory,
-      common.mcp,
-    ]);
+    expect(profile.capabilities).toEqual(
+      eager(
+        common.dateTime,
+        common.dataHandling,
+        common.anonymization,
+        common.behavior,
+        common.replyLanguage,
+        common.legalReferences,
+        outlookAddIn,
+        common.customInstructions,
+        common.internet,
+        common.threadSources,
+        common.knowledgeBases,
+        common.recordings,
+        common.oparl,
+        common.notificationContext,
+        common.releaseNoteContext,
+        common.workspaceInstructions,
+        common.chatHistory,
+        common.mcp,
+      ),
+    );
   });
 
   it('builds Excel from the registry-defined capability order', () => {
@@ -61,25 +64,27 @@ describe('OfficeRunProfileFactory', () => {
     const profile = buildFactory().create('excel', { excelAddIn });
 
     expect(profile.id).toBe('excel');
-    expect(profile.capabilities).toEqual([
-      common.dateTime,
-      common.dataHandling,
-      common.anonymization,
-      common.behavior,
-      common.replyLanguage,
-      common.legalReferences,
-      excelAddIn,
-      common.customInstructions,
-      common.internet,
-      common.threadSources,
-      common.knowledgeBases,
-      common.recordings,
-      common.oparl,
-      common.notificationContext,
-      common.releaseNoteContext,
-      common.workspaceInstructions,
-      common.chatHistory,
-      common.mcp,
-    ]);
+    expect(profile.capabilities).toEqual(
+      eager(
+        common.dateTime,
+        common.dataHandling,
+        common.anonymization,
+        common.behavior,
+        common.replyLanguage,
+        common.legalReferences,
+        excelAddIn,
+        common.customInstructions,
+        common.internet,
+        common.threadSources,
+        common.knowledgeBases,
+        common.recordings,
+        common.oparl,
+        common.notificationContext,
+        common.releaseNoteContext,
+        common.workspaceInstructions,
+        common.chatHistory,
+        common.mcp,
+      ),
+    );
   });
 });

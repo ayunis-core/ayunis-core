@@ -3,6 +3,8 @@ import type { RunCapability } from 'src/domain/runs/application/run-capabilities
 import {
   AYUNIS_PREAMBLE,
   DONE_WHEN_MODEL_STOPS,
+  eager,
+  type ProfileCapability,
   type RunCompletionPolicy,
   type RunProfile,
 } from './run-profile';
@@ -16,11 +18,13 @@ export class OfficeRunProfile implements RunProfile {
   readonly completionPolicy: RunCompletionPolicy = DONE_WHEN_MODEL_STOPS;
   readonly maxIterations = 50;
   readonly asksForToolConfirmation = true;
+  readonly capabilities: readonly ProfileCapability[];
 
   constructor(
     surface: OfficeRunProfileSurface,
-    readonly capabilities: readonly RunCapability[],
+    capabilities: readonly RunCapability[],
   ) {
     this.id = SURFACE_REGISTRY[surface].run.profile.id;
+    this.capabilities = eager(...capabilities);
   }
 }

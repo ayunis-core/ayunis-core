@@ -28,6 +28,10 @@ const OPARL_TOOLS = [
  */
 @Injectable()
 export class OparlCapability implements RunCapability {
+  readonly id = 'oparl';
+  readonly description =
+    'Search and read the council information (OParl) of the linked bodies.';
+
   constructor(
     private readonly assembleToolUseCase: AssembleToolUseCase,
     private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
