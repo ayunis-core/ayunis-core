@@ -10,6 +10,7 @@ import { GetModelDistributionUseCase } from './application/use-cases/get-model-d
 import { GetUserUsageUseCase } from './application/use-cases/get-user-usage/get-user-usage.use-case';
 import { GetUsageStatsUseCase } from './application/use-cases/get-usage-stats/get-usage-stats.use-case';
 import { GetMonthlyCreditUsageUseCase } from './application/use-cases/get-monthly-credit-usage/get-monthly-credit-usage.use-case';
+import { GetCreditsConsumedUseCase } from './application/use-cases/get-credits-consumed/get-credits-consumed.use-case';
 import { GetMonthlyCreditUsageForUserUseCase } from './application/use-cases/get-monthly-credit-usage-for-user/get-monthly-credit-usage-for-user.use-case';
 import { GetMonthlyCreditUsageForUsersUseCase } from './application/use-cases/get-monthly-credit-usage-for-users/get-monthly-credit-usage-for-users.use-case';
 import { GetMonthlyCreditUsageForApiKeyUseCase } from './application/use-cases/get-monthly-credit-usage-for-api-key/get-monthly-credit-usage-for-api-key.use-case';
@@ -71,6 +72,7 @@ import { PostgresCreditReconciliationLock } from 'src/domain/usage/infrastructur
     GetUsageConfigUseCase,
     GetUsageStatsUseCase,
     GetMonthlyCreditUsageUseCase,
+    GetCreditsConsumedUseCase,
     GetMonthlyCreditUsageForUserUseCase,
     GetMonthlyCreditUsageForUsersUseCase,
     GetMonthlyCreditUsageForApiKeyUseCase,
@@ -100,6 +102,7 @@ import { PostgresCreditReconciliationLock } from 'src/domain/usage/infrastructur
     GetUsageConfigUseCase,
     GetUsageStatsUseCase,
     GetMonthlyCreditUsageUseCase,
+    GetCreditsConsumedUseCase,
     GetMonthlyCreditUsageForUserUseCase,
     GetMonthlyCreditUsageForUsersUseCase,
     GetMonthlyCreditUsageForApiKeyUseCase,

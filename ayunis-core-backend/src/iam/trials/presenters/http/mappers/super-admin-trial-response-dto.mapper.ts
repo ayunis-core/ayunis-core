@@ -1,15 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { Trial } from 'src/iam/trials/domain/trial.entity';
-import { SuperAdminTrialResponseDto } from '../dtos/super-admin-trial-response.dto';
+import type { TrialStanding } from 'src/iam/trials/application/models/trial-standing';
+import { SuperAdminTrialResponseDto } from 'src/iam/trials/presenters/http/dtos/super-admin-trial-response.dto';
 
 @Injectable()
 export class SuperAdminTrialResponseDtoMapper {
-  toDto(trial: Trial): SuperAdminTrialResponseDto {
+  toDto(standing: TrialStanding): SuperAdminTrialResponseDto {
+    const { trial } = standing;
     return {
       id: trial.id,
       orgId: trial.orgId,
-      messagesSent: trial.messagesSent,
-      maxMessages: trial.maxMessages,
+      creditAllowance: trial.creditAllowance,
+      creditsUsed: standing.creditsUsed,
+      creditsRemaining: standing.creditsRemaining,
+      endedBySubscription: standing.endedBySubscription,
       createdAt: trial.createdAt,
       updatedAt: trial.updatedAt,
     };

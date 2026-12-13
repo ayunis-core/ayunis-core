@@ -13,7 +13,6 @@ describe('skill rewrite language guidance', () => {
           field: SkillTextField.TRIGGER,
           trigger: 'asdkfj qwpoeir zxcv',
           instructions: '',
-          consumeTrialMessage: false,
           language,
         }),
       );
@@ -35,7 +34,6 @@ describe('skill rewrite language guidance', () => {
         field: SkillTextField.INSTRUCTIONS,
         trigger: '',
         instructions: '12345',
-        consumeTrialMessage: false,
       }),
     );
     expect(prompt).toContain(

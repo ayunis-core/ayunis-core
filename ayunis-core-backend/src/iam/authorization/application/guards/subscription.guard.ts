@@ -11,9 +11,8 @@ import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import type { ApiKeyPrincipal } from 'src/iam/authentication/application/strategies/api-key.strategy';
 import { HasActiveSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/has-active-subscription/has-active-subscription.use-case';
 import { HasActiveSubscriptionQuery } from 'src/iam/subscriptions/application/use-cases/has-active-subscription/has-active-subscription.query';
-import { GetTrialUseCase } from 'src/iam/trials/application/use-cases/get-trial/get-trial.use-case';
-import { GetTrialQuery } from 'src/iam/trials/application/use-cases/get-trial/get-trial.query';
-import { TrialNotFoundError } from 'src/iam/trials/application/trial.errors';
+import { GetTrialStandingUseCase } from 'src/iam/trials/application/use-cases/get-trial-standing/get-trial-standing.use-case';
+import { GetTrialStandingQuery } from 'src/iam/trials/application/use-cases/get-trial-standing/get-trial-standing.query';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { SubscriptionRequiredError } from 'src/iam/authorization/application/authorization.errors';
 import { IS_PUBLIC_KEY } from 'src/common/guards/public.guard';
@@ -22,14 +21,8 @@ import {
   RequireSubscriptionOptions,
 } from 'src/iam/authorization/application/decorators/subscription.decorator';
 
-export interface SubscriptionContext {
-  hasActiveSubscription: boolean;
-  hasRemainingTrialMessages: boolean;
-}
-
-export interface RequestWithSubscriptionContext extends Request {
+interface RequestWithPrincipal extends Request {
   user: ActiveUser | ApiKeyPrincipal;
-  subscriptionContext?: SubscriptionContext;
 }
 
 interface GuardPrincipal {
@@ -38,8 +31,6 @@ interface GuardPrincipal {
   apiKeyId?: UUID;
 }
 
-type Trial = Awaited<ReturnType<GetTrialUseCase['execute']>>;
-
 @Injectable()
 export class SubscriptionGuard implements CanActivate {
   private readonly logger = new Logger(SubscriptionGuard.name);
@@ -47,7 +38,7 @@ export class SubscriptionGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly hasActiveSubscriptionUseCase: HasActiveSubscriptionUseCase,
-    private readonly getTrialUseCase: GetTrialUseCase,
+    private readonly getTrialStandingUseCase: GetTrialStandingUseCase,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -59,9 +50,7 @@ export class SubscriptionGuard implements CanActivate {
       return true;
     }
 
-    const request = context
-      .switchToHttp()
-      .getRequest<RequestWithSubscriptionContext>();
+    const request = context.switchToHttp().getRequest<RequestWithPrincipal>();
 
     const principal = this.resolvePrincipal(request);
     if (!principal) {
@@ -93,13 +82,12 @@ export class SubscriptionGuard implements CanActivate {
       'Checking subscription for organization',
     );
 
-    return this.evaluateSubscriptionAccess(principal, options, request);
+    return this.evaluateSubscriptionAccess(principal, options);
   }
 
   private async evaluateSubscriptionAccess(
     principal: GuardPrincipal,
     options: RequireSubscriptionOptions,
-    request: RequestWithSubscriptionContext,
   ): Promise<boolean> {
     try {
       const { hasActiveSubscription } =
@@ -116,15 +104,10 @@ export class SubscriptionGuard implements CanActivate {
           'Access granted: active subscription found',
         );
 
-        request.subscriptionContext = {
-          hasActiveSubscription: true,
-          hasRemainingTrialMessages: false,
-        };
-
         return true;
       }
 
-      const grantedByTrial = await this.evaluateTrialAccess(principal, request);
+      const grantedByTrial = await this.evaluateTrialAccess(principal);
       if (grantedByTrial) {
         return true;
       }
@@ -152,18 +135,19 @@ export class SubscriptionGuard implements CanActivate {
 
   private async evaluateTrialAccess(
     principal: GuardPrincipal,
-    request: RequestWithSubscriptionContext,
   ): Promise<boolean> {
     this.logger.debug(
       {
         orgId: principal.orgId,
       },
-      'No matching subscription, checking trial capacity',
+      'No matching subscription, checking trial credits',
     );
 
-    const trial = await this.getTrialOrNull(principal.orgId);
+    const standing = await this.getTrialStandingUseCase.execute(
+      new GetTrialStandingQuery(principal.orgId),
+    );
 
-    if (!trial) {
+    if (!standing) {
       this.logger.warn(
         {
           orgId: principal.orgId,
@@ -174,51 +158,30 @@ export class SubscriptionGuard implements CanActivate {
       return false;
     }
 
-    if (trial.messagesSent < trial.maxMessages) {
-      this.logger.debug(
-        {
-          orgId: principal.orgId,
-          messagesSent: trial.messagesSent,
-          maxMessages: trial.maxMessages,
-          remainingMessages: trial.maxMessages - trial.messagesSent,
-        },
-        'Access granted: trial has remaining messages',
-      );
+    const trialCredits = {
+      orgId: principal.orgId,
+      creditAllowance: standing.trial.creditAllowance,
+      creditsUsed: standing.creditsUsed,
+      creditsRemaining: standing.creditsRemaining,
+      endedBySubscription: standing.endedBySubscription,
+    };
 
-      request.subscriptionContext = {
-        hasActiveSubscription: false,
-        hasRemainingTrialMessages: true,
-      };
+    if (!standing.exhausted) {
+      this.logger.debug(
+        trialCredits,
+        'Access granted: trial has credits remaining',
+      );
 
       return true;
     }
 
-    this.logger.warn(
-      {
-        orgId: principal.orgId,
-        messagesSent: trial.messagesSent,
-        maxMessages: trial.maxMessages,
-      },
-      'Access denied: trial exhausted',
-    );
+    this.logger.warn(trialCredits, 'Access denied: trial exhausted');
 
     return false;
   }
 
-  private async getTrialOrNull(orgId: UUID): Promise<Trial | null> {
-    try {
-      return await this.getTrialUseCase.execute(new GetTrialQuery(orgId));
-    } catch (error) {
-      if (error instanceof TrialNotFoundError) {
-        return null;
-      }
-
-      throw error;
-    }
-  }
-
   private resolvePrincipal(
-    request: RequestWithSubscriptionContext,
+    request: RequestWithPrincipal,
   ): GuardPrincipal | null {
     const user = request.user as unknown;
     if (!user || typeof user !== 'object') {

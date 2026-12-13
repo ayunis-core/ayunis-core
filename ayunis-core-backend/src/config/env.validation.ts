@@ -211,7 +211,7 @@ export class EnvironmentVariables {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  TRIAL_MAX_MESSAGES?: number;
+  TRIAL_CREDITS?: number;
 
   // Retrieval / tools / URL retriever
   @IsOptional()

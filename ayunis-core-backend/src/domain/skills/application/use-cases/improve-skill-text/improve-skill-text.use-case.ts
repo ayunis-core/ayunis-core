@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
@@ -17,8 +16,6 @@ import {
 } from 'src/iam/quotas/application/models/call-pricing';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
-import { IncrementTrialMessagesCommand } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.command';
-import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
 import { SkillTextModelResolver } from 'src/domain/skills/application/services/skill-text-model-resolver.service';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
@@ -37,7 +34,6 @@ export class ImproveSkillTextUseCase {
     private readonly modelResolver: SkillTextModelResolver,
     private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
     private readonly paidCalls: PaidCallBilling,
-    private readonly incrementTrialMessagesUseCase: IncrementTrialMessagesUseCase,
     private readonly getInferenceUseCase: GetInferenceUseCase,
     private readonly contextService: ContextService,
     private readonly authorization: SkillAuthorizationService,
@@ -58,12 +54,10 @@ export class ImproveSkillTextUseCase {
         category: UsageCategory.CHAT,
       },
       TokenPricing.of(model),
-      () => {
-        if (command.consumeTrialMessage) this.consumeTrialMessage(orgId);
-        return this.getInferenceUseCase.execute(
+      () =>
+        this.getInferenceUseCase.execute(
           this.buildInferenceCommand(command, model),
-        );
-      },
+        ),
       (reply) => reportedTokens(reply.meta),
       {
         missingUsage: () =>
@@ -94,23 +88,6 @@ export class ImproveSkillTextUseCase {
       toolChoice: ModelToolChoice.AUTO,
       acceptTokenLimitCompletion: true,
     });
-  }
-
-  // Fire-and-forget like send-message: a rewrite admitted on trial capacity
-  // counts against the trial cap, but trial accounting must never delay or
-  // fail the rewrite itself.
-  private consumeTrialMessage(orgId: UUID): void {
-    this.incrementTrialMessagesUseCase
-      .execute(new IncrementTrialMessagesCommand(orgId))
-      .catch((error: unknown) => {
-        this.logger.error(
-          {
-            orgId,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          'Failed to increment trial messages',
-        );
-      });
   }
 }
 

@@ -25,17 +25,17 @@ import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum'
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { CreateTrialUseCase } from 'src/iam/trials/application/use-cases/create-trial/create-trial.use-case';
 import { CreateTrialCommand } from 'src/iam/trials/application/use-cases/create-trial/create-trial.command';
-import { GetTrialUseCase } from 'src/iam/trials/application/use-cases/get-trial/get-trial.use-case';
-import { GetTrialQuery } from 'src/iam/trials/application/use-cases/get-trial/get-trial.query';
+import { GetTrialStandingUseCase } from 'src/iam/trials/application/use-cases/get-trial-standing/get-trial-standing.use-case';
+import { GetTrialStandingQuery } from 'src/iam/trials/application/use-cases/get-trial-standing/get-trial-standing.query';
 import { UpdateTrialUseCase } from 'src/iam/trials/application/use-cases/update-trial/update-trial.use-case';
 import { UpdateTrialCommand } from 'src/iam/trials/application/use-cases/update-trial/update-trial.command';
-import { CreateTrialRequestDto } from './dtos/create-trial-request.dto';
-import { UpdateTrialRequestDto } from './dtos/update-trial-request.dto';
+import { CreateTrialRequestDto } from 'src/iam/trials/presenters/http/dtos/create-trial-request.dto';
+import { UpdateTrialRequestDto } from 'src/iam/trials/presenters/http/dtos/update-trial-request.dto';
 import {
   SuperAdminTrialResponseDto,
   SuperAdminTrialResponseDtoNullable,
-} from './dtos/super-admin-trial-response.dto';
-import { SuperAdminTrialResponseDtoMapper } from './mappers/super-admin-trial-response-dto.mapper';
+} from 'src/iam/trials/presenters/http/dtos/super-admin-trial-response.dto';
+import { SuperAdminTrialResponseDtoMapper } from 'src/iam/trials/presenters/http/mappers/super-admin-trial-response-dto.mapper';
 import { TrialNotFoundError } from 'src/iam/trials/application/trial.errors';
 
 @ApiTags('Super Admin Trials')
@@ -52,7 +52,7 @@ export class SuperAdminTrialsController {
 
   constructor(
     private readonly createTrialUseCase: CreateTrialUseCase,
-    private readonly getTrialUseCase: GetTrialUseCase,
+    private readonly getTrialStandingUseCase: GetTrialStandingUseCase,
     private readonly updateTrialUseCase: UpdateTrialUseCase,
     private readonly superAdminTrialResponseDtoMapper: SuperAdminTrialResponseDtoMapper,
   ) {}
@@ -84,17 +84,18 @@ export class SuperAdminTrialsController {
     this.logger.log(
       {
         orgId: createTrialDto.orgId,
-        maxMessages: createTrialDto.maxMessages,
+        creditAllowance: createTrialDto.creditAllowance,
       },
       'Creating trial',
     );
 
-    const command = new CreateTrialCommand(
-      createTrialDto.orgId,
-      createTrialDto.maxMessages,
+    await this.createTrialUseCase.execute(
+      new CreateTrialCommand(
+        createTrialDto.orgId,
+        createTrialDto.creditAllowance,
+      ),
     );
-    const trial = await this.createTrialUseCase.execute(command);
-    return this.superAdminTrialResponseDtoMapper.toDto(trial);
+    return this.standingOf(createTrialDto.orgId);
   }
 
   @Get(':orgId')
@@ -123,18 +124,14 @@ export class SuperAdminTrialsController {
   async getTrialByOrgId(
     @Param('orgId') orgId: UUID,
   ): Promise<SuperAdminTrialResponseDtoNullable> {
-    try {
-      const trial = await this.getTrialUseCase.execute(
-        new GetTrialQuery(orgId),
-      );
-      return { trial: this.superAdminTrialResponseDtoMapper.toDto(trial) };
-    } catch (error) {
-      if (error instanceof TrialNotFoundError) {
-        return { trial: undefined };
-      } else {
-        throw error;
-      }
-    }
+    const standing = await this.getTrialStandingUseCase.execute(
+      new GetTrialStandingQuery(orgId),
+    );
+    return {
+      trial: standing
+        ? this.superAdminTrialResponseDtoMapper.toDto(standing)
+        : undefined,
+    };
   }
 
   @Put(':orgId')
@@ -142,7 +139,7 @@ export class SuperAdminTrialsController {
   @ApiOperation({
     summary: 'Update a trial',
     description:
-      'Update a trial for an organization. Can update maxMessages and/or messagesSent. Only accessible to users with the super admin system role.',
+      'Update a trial for an organization: change its credit allowance and/or reset its usage. Only accessible to users with the super admin system role.',
   })
   @ApiBody({
     type: UpdateTrialRequestDto,
@@ -171,18 +168,29 @@ export class SuperAdminTrialsController {
     this.logger.log(
       {
         orgId,
-        maxMessages: updateTrialDto.maxMessages,
-        messagesSent: updateTrialDto.messagesSent,
+        creditAllowance: updateTrialDto.creditAllowance,
+        resetUsage: updateTrialDto.resetUsage,
       },
       'Updating trial',
     );
 
-    const command = new UpdateTrialCommand(
-      orgId,
-      updateTrialDto.maxMessages,
-      updateTrialDto.messagesSent,
+    await this.updateTrialUseCase.execute(
+      new UpdateTrialCommand({
+        orgId,
+        creditAllowance: updateTrialDto.creditAllowance,
+        resetUsage: updateTrialDto.resetUsage,
+      }),
     );
-    const trial = await this.updateTrialUseCase.execute(command);
-    return this.superAdminTrialResponseDtoMapper.toDto(trial);
+    return this.standingOf(orgId);
+  }
+
+  private async standingOf(orgId: UUID): Promise<SuperAdminTrialResponseDto> {
+    const standing = await this.getTrialStandingUseCase.execute(
+      new GetTrialStandingQuery(orgId),
+    );
+    if (!standing) {
+      throw new TrialNotFoundError(orgId);
+    }
+    return this.superAdminTrialResponseDtoMapper.toDto(standing);
   }
 }

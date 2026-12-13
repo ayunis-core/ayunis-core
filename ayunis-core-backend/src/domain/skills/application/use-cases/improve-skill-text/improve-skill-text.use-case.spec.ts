@@ -16,7 +16,6 @@ import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-categ
 import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
-import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
 import { SkillTextModelResolver } from 'src/domain/skills/application/services/skill-text-model-resolver.service';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
@@ -41,7 +40,6 @@ describe('ImproveSkillTextUseCase', () => {
     ensureCreditsAvailable: jest.Mock;
   };
   let collectUsage: { collectCritical: jest.Mock };
-  let incrementTrialMessages: { execute: jest.Mock };
   let authorization: { requireTextImprovement: jest.Mock };
   const permittedModel = {
     model: {
@@ -73,9 +71,6 @@ describe('ImproveSkillTextUseCase', () => {
       ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
     };
     collectUsage = { collectCritical: jest.fn().mockResolvedValue(undefined) };
-    incrementTrialMessages = {
-      execute: jest.fn().mockResolvedValue(undefined),
-    };
     authorization = {
       requireTextImprovement: jest.fn().mockResolvedValue(undefined),
     };
@@ -94,10 +89,6 @@ describe('ImproveSkillTextUseCase', () => {
         { provide: InferenceAdmissionGuard, useValue: admissionGuard },
         { provide: CollectUsageAsyncService, useValue: collectUsage },
         {
-          provide: IncrementTrialMessagesUseCase,
-          useValue: incrementTrialMessages,
-        },
-        {
           provide: ContextService,
           useValue: { get: (key: string) => values[key] },
         },
@@ -115,16 +106,12 @@ describe('ImproveSkillTextUseCase', () => {
     jest.clearAllMocks();
   });
 
-  function aCommand(
-    field = SkillTextField.TRIGGER,
-    consumeTrialMessage = false,
-  ) {
+  function aCommand(field = SkillTextField.TRIGGER) {
     return new ImproveSkillTextCommand({
       field,
       name: 'Fristenprüfung',
       trigger: 'Immer wenn relevant',
       instructions: 'Prüfe die Fristen im Bauantrag.',
-      consumeTrialMessage,
     });
   }
 
@@ -157,7 +144,6 @@ describe('ImproveSkillTextUseCase', () => {
           field: SkillTextField.TRIGGER,
           trigger: 'Immer wenn relevant',
           instructions: 'Prüfe die Fristen im Bauantrag.',
-          consumeTrialMessage: false,
           workspaceId,
         }),
       ),
@@ -328,119 +314,6 @@ describe('ImproveSkillTextUseCase', () => {
   });
 });
 
-describe('ImproveSkillTextUseCase trial accounting', () => {
-  const userId = randomUUID();
-  const orgId = randomUUID();
-  let useCase: ImproveSkillTextUseCase;
-  let getInference: { execute: jest.Mock };
-  let admissionGuard: {
-    preflight: jest.Mock;
-    ensureCreditsAvailable: jest.Mock;
-  };
-  let incrementTrialMessages: { execute: jest.Mock };
-
-  beforeEach(async () => {
-    getInference = {
-      execute: jest.fn().mockResolvedValue({
-        content: [{ type: 'text', text: 'Wenn Fristen genannt werden.' }],
-        meta: { inputTokens: 1, outputTokens: 1 },
-      }),
-    };
-    admissionGuard = {
-      preflight: jest.fn().mockResolvedValue(undefined),
-      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
-    };
-    incrementTrialMessages = {
-      execute: jest.fn().mockResolvedValue(undefined),
-    };
-    const module = await Test.createTestingModule({
-      providers: [
-        ImproveSkillTextUseCase,
-        GetInferenceUseCase,
-        PaidCallBilling,
-        {
-          provide: InferenceCallService,
-          useValue: {
-            complete: getInference.execute,
-          },
-        },
-        {
-          provide: SkillTextModelResolver,
-          useValue: {
-            resolve: jest.fn().mockResolvedValue({ model: { id: 'm' } }),
-          },
-        },
-        { provide: InferenceAdmissionGuard, useValue: admissionGuard },
-        {
-          provide: CollectUsageAsyncService,
-          useValue: { collectCritical: jest.fn().mockResolvedValue(undefined) },
-        },
-        {
-          provide: IncrementTrialMessagesUseCase,
-          useValue: incrementTrialMessages,
-        },
-        {
-          provide: ContextService,
-          useValue: { get: getFromUserContext({ userId, orgId }) },
-        },
-        {
-          provide: SkillAuthorizationService,
-          useValue: { requireTextImprovement: async () => undefined },
-        },
-      ],
-    }).compile();
-    useCase = module.get(ImproveSkillTextUseCase);
-  });
-
-  function aCommand(consumeTrialMessage: boolean) {
-    return new ImproveSkillTextCommand({
-      field: SkillTextField.TRIGGER,
-      trigger: 'Immer wenn relevant',
-      instructions: 'Prüfe die Fristen.',
-      consumeTrialMessage,
-    });
-  }
-
-  it('consumes a trial message when the caller was admitted on trial capacity', async () => {
-    await useCase.execute(aCommand(true));
-
-    expect(incrementTrialMessages.execute).toHaveBeenCalledTimes(1);
-    expect(incrementTrialMessages.execute.mock.calls[0][0]).toMatchObject({
-      orgId,
-    });
-    expect(
-      incrementTrialMessages.execute.mock.invocationCallOrder[0],
-    ).toBeLessThan(getInference.execute.mock.invocationCallOrder[0]);
-  });
-
-  it('leaves the trial counter alone for subscribed callers', async () => {
-    await useCase.execute(aCommand(false));
-
-    expect(incrementTrialMessages.execute).not.toHaveBeenCalled();
-  });
-
-  it('does not consume a trial message when the caller is over a limit', async () => {
-    admissionGuard.preflight.mockRejectedValue(
-      new QuotaExceededError('FAIR_USE_MESSAGES_MEDIUM', 10, 3_600_000, 60),
-    );
-
-    await expect(useCase.execute(aCommand(true))).rejects.toThrow(
-      QuotaExceededError,
-    );
-    expect(incrementTrialMessages.execute).not.toHaveBeenCalled();
-  });
-
-  it('still returns the rewrite when trial accounting fails', async () => {
-    incrementTrialMessages.execute.mockRejectedValue(
-      new Error('trial store unavailable'),
-    );
-
-    await expect(useCase.execute(aCommand(true))).resolves.toBe(
-      'Wenn Fristen genannt werden.',
-    );
-  });
-});
-
 describe('ImproveSkillTextUseCase with real inference accounting', () => {
   it('records consumed tokens even when a truncated rewrite is rejected', async () => {
     const orgId = randomUUID();
@@ -480,10 +353,6 @@ describe('ImproveSkillTextUseCase with real inference accounting', () => {
           },
         },
         {
-          provide: IncrementTrialMessagesUseCase,
-          useValue: { execute: async () => undefined },
-        },
-        {
           provide: ContextService,
           useValue: { get: getFromUserContext({ userId, orgId }) },
         },
@@ -510,7 +379,6 @@ describe('ImproveSkillTextUseCase with real inference accounting', () => {
           field: SkillTextField.INSTRUCTIONS,
           trigger: 'Bei Bauanträgen',
           instructions: 'Prüfe die Vollständigkeit.',
-          consumeTrialMessage: false,
         }),
       ),
     ).rejects.toThrow(InferenceFailedError);

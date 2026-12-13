@@ -17,18 +17,34 @@ export class SuperAdminTrialResponseDto {
   orgId: UUID;
 
   @ApiProperty({
-    description: 'Number of messages sent in this trial',
-    example: 150,
+    description: 'One-time credit allowance of the trial',
+    example: 15000000,
     minimum: 0,
   })
-  messagesSent: number;
+  creditAllowance: number;
 
   @ApiProperty({
-    description: 'Maximum number of messages allowed in this trial',
-    example: 1000,
-    minimum: 1,
+    description:
+      'Credits the organization used since counting started, up to when a subscription ended the trial',
+    example: 1250000.5,
+    minimum: 0,
   })
-  maxMessages: number;
+  creditsUsed: number;
+
+  @ApiProperty({
+    description:
+      'Credits left in the trial; 0 once a subscription ended the trial',
+    example: 13749999.5,
+    minimum: 0,
+  })
+  creditsRemaining: number;
+
+  @ApiProperty({
+    description:
+      'Whether the trial ended because a subscription of the organization started. Such a trial never resumes.',
+    example: false,
+  })
+  endedBySubscription: boolean;
 
   @ApiProperty({
     description: 'Date when the trial was created',

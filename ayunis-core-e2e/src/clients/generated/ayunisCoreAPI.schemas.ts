@@ -5502,15 +5502,22 @@ export interface SuperAdminTrialResponseDto {
   /** Organization ID associated with this trial */
   orgId: string;
   /**
-     * Number of messages sent in this trial
+     * One-time credit allowance of the trial
      * @minimum 0
      */
-  messagesSent: number;
+  creditAllowance: number;
   /**
-     * Maximum number of messages allowed in this trial
-     * @minimum 1
+     * Credits the organization used since counting started, up to when a subscription ended the trial
+     * @minimum 0
      */
-  maxMessages: number;
+  creditsUsed: number;
+  /**
+     * Credits left in the trial; 0 once a subscription ended the trial
+     * @minimum 0
+     */
+  creditsRemaining: number;
+  /** Whether the trial ended because a subscription of the organization started. Such a trial never resumes. */
+  endedBySubscription: boolean;
   /** Date when the trial was created */
   createdAt: string;
   /** Date when the trial was last updated */
@@ -5526,23 +5533,20 @@ export interface CreateTrialRequestDto {
   /** Organization ID for which to create the trial */
   orgId: string;
   /**
-     * Maximum number of messages allowed in the trial
+     * One-time credit allowance of the trial
      * @minimum 1
      */
-  maxMessages: number;
+  creditAllowance: number;
 }
 
 export interface UpdateTrialRequestDto {
   /**
-     * Maximum number of messages allowed in the trial
-     * @minimum 1
-     */
-  maxMessages?: number;
-  /**
-     * Number of messages already sent (can be used to reset or adjust)
+     * New one-time credit allowance of the trial
      * @minimum 0
      */
-  messagesSent?: number;
+  creditAllowance?: number;
+  /** Restart counting credits used at zero from now. Recorded usage is not changed. */
+  resetUsage?: boolean;
 }
 
 /**

@@ -12,7 +12,6 @@ import {
   Post,
   Put,
   Query,
-  Req,
 } from '@nestjs/common';
 import {
   ApiBody,
@@ -43,7 +42,6 @@ import { UpdateSkillUseCase } from 'src/domain/skills/application/use-cases/upda
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
-import { RequestWithSubscriptionContext } from 'src/iam/authorization/application/guards/subscription.guard';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { CreateSkillDto } from './dto/create-skill.dto';
 import {
@@ -147,7 +145,6 @@ export class SkillsController {
   @HttpCode(HttpStatus.OK)
   async improveText(
     @Body() dto: ImproveSkillTextDto,
-    @Req() request: RequestWithSubscriptionContext,
   ): Promise<ImprovedSkillTextResponseDto> {
     this.logger.log({ field: dto.field }, 'improveText');
     const text = await this.improveSkillText.execute(
@@ -158,9 +155,6 @@ export class SkillsController {
         trigger: dto.trigger,
         instructions: dto.instructions,
         workspaceId: dto.workspaceId,
-        consumeTrialMessage: Boolean(
-          request.subscriptionContext?.hasRemainingTrialMessages,
-        ),
       }),
     );
     return { text };

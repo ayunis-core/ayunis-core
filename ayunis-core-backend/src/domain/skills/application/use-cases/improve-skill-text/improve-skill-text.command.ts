@@ -11,7 +11,6 @@ export class ImproveSkillTextCommand {
   public readonly language?: 'en' | 'de';
   public readonly trigger: string;
   public readonly instructions: string;
-  public readonly consumeTrialMessage: boolean;
   /** Set when the draft belongs to a skill of this workspace. */
   public readonly workspaceId?: UUID;
 
@@ -21,7 +20,6 @@ export class ImproveSkillTextCommand {
     language?: 'en' | 'de';
     trigger: string;
     instructions: string;
-    consumeTrialMessage: boolean;
     workspaceId?: UUID;
   }) {
     this.field = params.field;
@@ -29,7 +27,6 @@ export class ImproveSkillTextCommand {
     this.language = params.language;
     this.trigger = params.trigger;
     this.instructions = params.instructions;
-    this.consumeTrialMessage = params.consumeTrialMessage;
     this.workspaceId = params.workspaceId;
   }
 }

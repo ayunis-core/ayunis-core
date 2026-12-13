@@ -296,7 +296,7 @@ describe('ExecuteRoutineUseCase', () => {
     },
   );
 
-  it('fails the run when an integration is unavailable, before it consumes a trial message', async () => {
+  it('fails the run when an integration is unavailable, before the subscription gate', async () => {
     routineIntegrationService.assertUsable.mockRejectedValue(
       new RoutineIntegrationUnavailableError(
         '88888888-8888-4888-8888-888888888888',

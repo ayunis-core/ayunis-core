@@ -30,24 +30,23 @@ export default function useSuperAdminTrialUpdate({
   const form = useForm({
     resolver: zodResolver(
       z.object({
-        maxMessages: z.coerce
+        creditAllowance: z.coerce
           .number<number>()
-          .min(1, t('trial.updateErrorMaxMessagesRequired')),
-        messagesSent: z.coerce
-          .number<number>()
-          .min(0, t('trial.updateErrorMessagesSentRequired')),
+          .int(t('trial.updateErrorCreditAllowanceRequired'))
+          .min(0, t('trial.updateErrorCreditAllowanceRequired')),
+        resetUsage: z.boolean(),
       }),
     ),
     defaultValues: {
-      maxMessages: trial.maxMessages,
-      messagesSent: trial.messagesSent,
+      creditAllowance: trial.creditAllowance,
+      resetUsage: false,
     },
   });
 
   useEffect(() => {
     form.reset({
-      maxMessages: trial.maxMessages,
-      messagesSent: trial.messagesSent,
+      creditAllowance: trial.creditAllowance,
+      resetUsage: false,
     });
   }, [trial, form]);
 
@@ -56,27 +55,19 @@ export default function useSuperAdminTrialUpdate({
       mutation: {
         onSuccess: (updatedTrial) => {
           form.reset({
-            maxMessages: updatedTrial.maxMessages,
-            messagesSent: updatedTrial.messagesSent,
+            creditAllowance: updatedTrial.creditAllowance,
+            resetUsage: false,
           });
           showSuccess(t('trial.updateSuccess'));
         },
         onError: (error) => {
           try {
             const { code } = extractErrorData(error);
-            switch (code) {
-              case 'TRIAL_NOT_FOUND':
-                showError(t('trial.updateErrorNotFound'));
-                break;
-              case 'TRIAL_CAPACITY_EXCEEDED':
-                showError(t('trial.updateErrorCapacityExceeded'));
-                break;
-              case 'TRIAL_UPDATE_FAILED':
-                showError(t('trial.updateErrorUnexpected'));
-                break;
-              default:
-                showError(t('trial.updateErrorUnexpected'));
-            }
+            showError(
+              code === 'TRIAL_NOT_FOUND'
+                ? t('trial.updateErrorNotFound')
+                : t('trial.updateErrorUnexpected'),
+            );
           } catch {
             // Non-AxiosError (network failure, request cancellation, etc.)
             showError(t('trial.updateErrorUnexpected'));
@@ -93,12 +84,12 @@ export default function useSuperAdminTrialUpdate({
       },
     });
 
-  const handleSubmit = form.handleSubmit(({ maxMessages, messagesSent }) => {
+  const handleSubmit = form.handleSubmit(({ creditAllowance, resetUsage }) => {
     updateTrial({
       orgId,
       data: {
-        maxMessages,
-        messagesSent,
+        creditAllowance,
+        resetUsage,
       },
     });
   });

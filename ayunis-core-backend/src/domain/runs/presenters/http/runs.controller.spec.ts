@@ -1,7 +1,6 @@
 import { EventEmitter } from 'events';
 import type { UUID } from 'crypto';
-import type { Response } from 'express';
-import type { RequestWithSubscriptionContext } from 'src/iam/authorization/application/guards/subscription.guard';
+import type { Request, Response } from 'express';
 import type { SendMessageUseCase } from 'src/domain/runs/application/use-cases/send-message/send-message.use-case';
 import type { SendMessageRequestValidator } from 'src/domain/runs/presenters/http/validation/send-message-request.validator';
 import type { RunEventResponseMapper } from 'src/domain/runs/presenters/http/mappers/run-event-response.mapper';
@@ -30,7 +29,7 @@ describe('RunsController.sendMessage', () => {
     const response = new FakeSseResponse();
     const request = Object.assign(new EventEmitter(), {
       res: response,
-    }) as unknown as RequestWithSubscriptionContext;
+    }) as unknown as Request;
     const before = IMAGE_UPLOAD_ADMISSION.reservedBytes;
     expect(IMAGE_UPLOAD_ADMISSION.reserve(request, 4096)).toBe(true);
     const sendMessageUseCase = { execute: jest.fn() };

@@ -32,7 +32,7 @@ export function createMockUsageRepository(): jest.Mocked<UsageRepository> {
     getApiKeyUsage: jest.fn().mockResolvedValue([]),
     getUsageStats: jest.fn(),
     getUsageCount: jest.fn().mockResolvedValue(0),
-    getMonthlyCreditUsage: jest.fn().mockResolvedValue(0),
+    getCreditsConsumed: jest.fn().mockResolvedValue(0),
     getCreditTotalsByOrganization: jest.fn().mockResolvedValue([]),
     getTotalMonthlyCreditUsageForUser: jest.fn().mockResolvedValue(0),
     getMonthlyCreditUsagePerUser: jest.fn().mockResolvedValue(new Map()),

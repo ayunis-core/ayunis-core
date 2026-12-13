@@ -10,7 +10,6 @@ import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-categ
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
-import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
 import {
   RoutinePromptImprovementFailedError,
   UnexpectedRoutineError,
@@ -45,7 +44,6 @@ describe('ImproveRoutinePromptUseCase', () => {
   const preflight = jest.fn();
   const ensureCreditsAvailable = jest.fn();
   const collectCritical = jest.fn();
-  const incrementTrialMessages = jest.fn();
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -54,7 +52,6 @@ describe('ImproveRoutinePromptUseCase', () => {
     preflight.mockResolvedValue(undefined);
     ensureCreditsAvailable.mockResolvedValue(undefined);
     collectCritical.mockResolvedValue(undefined);
-    incrementTrialMessages.mockResolvedValue(undefined);
     const module = await Test.createTestingModule({
       providers: [
         ImproveRoutinePromptUseCase,
@@ -67,10 +64,6 @@ describe('ImproveRoutinePromptUseCase', () => {
           useValue: { preflight, ensureCreditsAvailable },
         },
         { provide: CollectUsageAsyncService, useValue: { collectCritical } },
-        {
-          provide: IncrementTrialMessagesUseCase,
-          useValue: { execute: incrementTrialMessages },
-        },
         { provide: ContextService, useValue: createMockContextService() },
       ],
     }).compile();
@@ -85,7 +78,6 @@ describe('ImproveRoutinePromptUseCase', () => {
     return new ImproveRoutinePromptCommand({
       name: 'Amtsblatt',
       prompt: DRAFT,
-      consumeTrialMessage: false,
       ...overrides,
     });
   }
@@ -125,11 +117,10 @@ describe('ImproveRoutinePromptUseCase', () => {
       new QuotaExceededError('FAIR_USE_MESSAGES_MEDIUM', 10, 3_600_000, 60),
     );
 
-    await expect(
-      useCase.execute(aCommand({ consumeTrialMessage: true })),
-    ).rejects.toThrow(QuotaExceededError);
+    await expect(useCase.execute(aCommand())).rejects.toThrow(
+      QuotaExceededError,
+    );
     expect(complete).not.toHaveBeenCalled();
-    expect(incrementTrialMessages).not.toHaveBeenCalled();
   });
 
   it('checks the limits of the caller for the model it calls', async () => {
@@ -221,27 +212,4 @@ describe('ImproveRoutinePromptUseCase', () => {
       );
     },
   );
-
-  it('consumes a trial message when the caller was admitted on trial capacity', async () => {
-    await useCase.execute(aCommand({ consumeTrialMessage: true }));
-
-    expect(incrementTrialMessages).toHaveBeenCalledTimes(1);
-    expect(incrementTrialMessages.mock.calls[0][0]).toMatchObject({
-      orgId: TEST_ORG_ID,
-    });
-  });
-
-  it('leaves the trial counter alone for subscribed callers', async () => {
-    await useCase.execute(aCommand());
-
-    expect(incrementTrialMessages).not.toHaveBeenCalled();
-  });
-
-  it('still returns the rewrite when trial accounting fails', async () => {
-    incrementTrialMessages.mockRejectedValue(new Error('trial store down'));
-
-    await expect(
-      useCase.execute(aCommand({ consumeTrialMessage: true })),
-    ).resolves.toBe(REWRITE);
-  });
 });

@@ -10,7 +10,6 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  Req,
 } from '@nestjs/common';
 import {
   ApiBody,
@@ -23,7 +22,6 @@ import type { UUID } from 'crypto';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
-import { RequestWithSubscriptionContext } from 'src/iam/authorization/application/guards/subscription.guard';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { CreateRoutineUseCase } from 'src/domain/routines/application/use-cases/create-routine/create-routine.use-case';
 import { CreateRoutineCommand } from 'src/domain/routines/application/use-cases/create-routine/create-routine.command';
@@ -158,7 +156,6 @@ export class RoutinesController {
   })
   async improvePrompt(
     @Body() dto: ImproveRoutinePromptDto,
-    @Req() request: RequestWithSubscriptionContext,
   ): Promise<ImprovedRoutinePromptResponseDto> {
     this.logger.log('improvePrompt');
     const text = await this.improveRoutinePromptUseCase.execute(
@@ -166,9 +163,6 @@ export class RoutinesController {
         name: dto.name,
         language: dto.language,
         prompt: dto.prompt,
-        consumeTrialMessage: Boolean(
-          request.subscriptionContext?.hasRemainingTrialMessages,
-        ),
       }),
     );
     return { text };

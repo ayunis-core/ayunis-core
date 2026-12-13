@@ -98,7 +98,6 @@ import { ExecuteUnattendedRunUseCase } from './application/use-cases/execute-una
 import { RunProfileAssembler } from './application/run-profiles/run-profile-assembler.service';
 import { RunProfileRegistry } from './application/run-profiles/run-profile.registry';
 
-import { TrialsModule } from 'src/iam/trials/trials.module';
 import { McpModule } from 'src/domain/mcp/mcp.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/anonymization-settings.module';
@@ -123,7 +122,6 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     ThreadsModule,
     MessagesModule,
     ToolsModule,
-    TrialsModule,
     McpModule,
     SourcesModule,
     AnonymizationSettingsModule,

@@ -8,8 +8,6 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { ProviderRequestRejectedError } from 'src/common/errors/provider.errors';
 import type { ExecuteOpenAIChatCompletionUseCase } from 'src/domain/openai-compat/application/use-cases/execute-openai-chat-completion/execute-openai-chat-completion.use-case';
 import type { ChatCompletionChunk } from 'src/domain/openai-compat/application/types/openai-chunk.types';
-import type { RequestWithSubscriptionContext } from 'src/iam/authorization/application/guards/subscription.guard';
-import type { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
 import { ChatCompletionsController } from './chat-completions.controller';
 import type { ChatCompletionRequestDto } from './dto/chat-completion-request.dto';
 
@@ -45,7 +43,7 @@ describe('ChatCompletionsController streaming', () => {
   } as unknown as ChatCompletionRequestDto;
   const request = {
     on: jest.fn(),
-  } as unknown as RequestWithSubscriptionContext;
+  } as unknown as Request;
   let source: Subject<ChatCompletionChunk>;
   let controller: ChatCompletionsController;
 
@@ -57,11 +55,7 @@ describe('ChatCompletionsController streaming', () => {
     const contextService = {
       get: jest.fn((key: string) => (key === 'orgId' ? orgId : apiKeyId)),
     } as unknown as ContextService;
-    controller = new ChatCompletionsController(
-      useCase,
-      contextService,
-      {} as IncrementTrialMessagesUseCase,
-    );
+    controller = new ChatCompletionsController(useCase, contextService);
   });
 
   it('leaves the response uncommitted when the provider fails before any output', async () => {
@@ -133,7 +127,6 @@ describe('ChatCompletionsController monitoring namespace', () => {
             ? '50cf7b62-280d-4c59-8711-326698c13ce8'
             : '838c7a34-c2f9-46be-b176-6500da96d41d',
       } as unknown as ContextService,
-      {} as IncrementTrialMessagesUseCase,
     );
 
     new AppsignalNamespaceMiddleware().use(
@@ -147,7 +140,7 @@ describe('ChatCompletionsController monitoring namespace', () => {
         messages: [{ role: 'user', content: 'Hello' }],
         stream,
       },
-      request as unknown as RequestWithSubscriptionContext,
+      request as unknown as Request,
       response as unknown as Response,
     );
 

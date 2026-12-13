@@ -46,10 +46,6 @@ import { LocalSubscriptionsRepository } from 'src/iam/subscriptions/infrastructu
 import { PostgresSeatAllocationLock } from 'src/iam/subscriptions/infrastructure/persistence/local/postgres-seat-allocation-lock';
 import { SubscriptionMapper } from 'src/iam/subscriptions/infrastructure/persistence/local/mappers/subscription.mapper';
 import { SubscriptionBillingInfoMapper } from 'src/iam/subscriptions/infrastructure/persistence/local/mappers/subscription-billing-info.mapper';
-import { TrialRepository } from 'src/iam/trials/application/ports/trial.repository';
-import { LocalTrialsRepository } from 'src/iam/trials/infrastructure/persistence/local/local-trials.repository';
-import { TrialRecord } from 'src/iam/trials/infrastructure/persistence/local/schema/trial.record';
-import { EndTrialUseCase } from 'src/iam/trials/application/use-cases/end-trial/end-trial.use-case';
 import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository';
 import { PostgresOrgAddonRepository } from 'src/iam/addons/infrastructure/persistence/postgres/org-addon.repository';
 import { OrgAddonRecord } from 'src/iam/addons/infrastructure/persistence/postgres/schema/org-addon.record';
@@ -150,7 +146,6 @@ describe('External subscription lifecycle with real Core records and transaction
           provide: SubscriptionRepository,
           useClass: LocalSubscriptionsRepository,
         },
-        { provide: TrialRepository, useClass: LocalTrialsRepository },
         { provide: OrgAddonRepository, useClass: PostgresOrgAddonRepository },
         {
           provide: CountUsersByOrgIdUseCase,
@@ -198,7 +193,6 @@ describe('External subscription lifecycle with real Core records and transaction
         SubscriptionFactory,
         ApplySubscriptionSyncUseCase,
         AcquireSeatAllocationLockUseCase,
-        EndTrialUseCase,
         SyncAcademyAddonUseCase,
         SubscriptionSyncEventsService,
         ApplySubscriptionSyncStateUseCase,
@@ -258,9 +252,6 @@ describe('External subscription lifecycle with real Core records and transaction
     await db
       .getRepository(OrgRecord)
       .save({ id: orgId, name: 'External subscription lifecycle' });
-    await db
-      .getRepository(TrialRecord)
-      .save({ id: randomUUID(), orgId, maxMessages: 50, messagesSent: 2 });
     sendWebhook.mockReset();
     config.set('features.externalSubscriptionsEnabled', true);
   });
@@ -433,7 +424,7 @@ describe('External subscription lifecycle with real Core records and transaction
     expect(await run()).toEqual({ changed: false });
     expect(await subscriptions()).toHaveLength(1);
   });
-  it('rolls subscription, trial, Academy, ownership and outbox back together', async () => {
+  it('rolls subscription, Academy, ownership and outbox back together', async () => {
     const log = jest
       .spyOn(Logger.prototype, 'log')
       .mockImplementation(() => undefined);
@@ -452,9 +443,6 @@ describe('External subscription lifecycle with real Core records and transaction
       log.mockRestore();
     }
     expect(await subscriptions()).toHaveLength(0);
-    expect(
-      await db.getRepository(TrialRecord).findOneBy({ orgId }),
-    ).toMatchObject({ maxMessages: 50, messagesSent: 2 });
     expect(await db.getRepository(OrgAddonRecord).countBy({ orgId })).toBe(0);
     expect(
       await db.getRepository(SubscriptionSyncLinkRecord).countBy({ orgId }),
@@ -479,13 +467,6 @@ describe('External subscription lifecycle with real Core records and transaction
     expect(
       await db.getRepository(SubscriptionSyncOutboxRecord).countBy({ orgId }),
     ).toBe(0);
-  });
-  it('leaves the free trial available for future access', async () => {
-    state.subscription!.startsAt = '2099-01-01T00:00:00.000Z';
-    await run();
-    expect(
-      await db.getRepository(TrialRecord).findOneBy({ orgId }),
-    ).toMatchObject({ maxMessages: 50, messagesSent: 2 });
   });
   it('blocks incoming writes on an independently booted flag-off instance', async () => {
     const disabled = await Test.createTestingModule(definition)

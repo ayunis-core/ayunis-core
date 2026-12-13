@@ -1,9 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
-import { IncrementTrialMessagesCommand } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.command';
 import type { RunEvent } from 'src/domain/runs/application/run-events';
 import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
@@ -23,7 +20,6 @@ export class SendMessageUseCase {
 
   constructor(
     private readonly executeRunAndSetTitleUseCase: ExecuteRunAndSetTitleUseCase,
-    private readonly incrementTrialMessagesUseCase: IncrementTrialMessagesUseCase,
     private readonly contextService: ContextService,
     private readonly activeThreadRuns: ActiveThreadRuns,
   ) {}
@@ -35,10 +31,7 @@ export class SendMessageUseCase {
 
   private startRun(command: SendMessageCommand): ActiveThreadRun {
     try {
-      const { userId, orgId } = getRequiredUserContext(this.contextService);
-      if (command.consumeTrialMessage) {
-        this.consumeTrialMessage(orgId);
-      }
+      const { userId } = getRequiredUserContext(this.contextService);
       return this.activeThreadRuns.startDetached(
         { threadId: command.threadId, userId },
         (signal) => this.runEvents(command, signal),
@@ -67,28 +60,5 @@ export class SendMessageUseCase {
       // failures before it got that far.
       if (command.input instanceof RunUserInput) command.input.releaseImages();
     }
-  }
-
-  private consumeTrialMessage(orgId: UUID): void {
-    this.logger.debug(
-      {
-        orgId,
-      },
-      'Incrementing trial messages for non-subscription org',
-    );
-
-    // Fire-and-forget by design: trial accounting must not delay or fail the
-    // run. The .catch keeps a failure out of the unhandledRejection path.
-    this.incrementTrialMessagesUseCase
-      .execute(new IncrementTrialMessagesCommand(orgId))
-      .catch((error: unknown) => {
-        this.logger.error(
-          {
-            orgId,
-            error: error instanceof Error ? error.message : String(error),
-          },
-          'Failed to increment trial messages',
-        );
-      });
   }
 }

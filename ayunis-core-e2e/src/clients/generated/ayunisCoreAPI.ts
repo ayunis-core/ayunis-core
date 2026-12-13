@@ -4400,7 +4400,7 @@ const superAdminTrialsControllerGetTrialByOrgId = (
     }
 
 /**
- * Update a trial for an organization. Can update maxMessages and/or messagesSent. Only accessible to users with the super admin system role.
+ * Update a trial for an organization: change its credit allowance and/or reset its usage. Only accessible to users with the super admin system role.
  * @summary Update a trial
  */
 const superAdminTrialsControllerUpdateTrial = (

@@ -26,13 +26,14 @@ export default function useSuperAdminTrialCreate({
   const form = useForm({
     resolver: zodResolver(
       z.object({
-        maxMessages: z.coerce
+        creditAllowance: z.coerce
           .number<number>()
-          .min(1, t('trial.createErrorMaxMessagesRequired')),
+          .int(t('trial.createErrorCreditAllowanceRequired'))
+          .min(1, t('trial.createErrorCreditAllowanceRequired')),
       }),
     ),
     defaultValues: {
-      maxMessages: 1000,
+      creditAllowance: 15_000_000,
     },
   });
 
@@ -45,16 +46,11 @@ export default function useSuperAdminTrialCreate({
       onError: (error) => {
         try {
           const { code } = extractErrorData(error);
-          switch (code) {
-            case 'TRIAL_ALREADY_EXISTS':
-              showError(t('trial.createErrorAlreadyExists'));
-              break;
-            case 'TRIAL_CAPACITY_EXCEEDED':
-              showError(t('trial.createErrorCapacityExceeded'));
-              break;
-            default:
-              showError(t('trial.createErrorUnexpected'));
-          }
+          showError(
+            code === 'TRIAL_ALREADY_EXISTS'
+              ? t('trial.createErrorAlreadyExists')
+              : t('trial.createErrorUnexpected'),
+          );
         } catch {
           // Non-AxiosError (network failure, request cancellation, etc.)
           showError(t('trial.createErrorUnexpected'));
@@ -70,11 +66,11 @@ export default function useSuperAdminTrialCreate({
     },
   });
 
-  const handleSubmit = form.handleSubmit(({ maxMessages }) => {
+  const handleSubmit = form.handleSubmit(({ creditAllowance }) => {
     createTrial({
       data: {
         orgId,
-        maxMessages,
+        creditAllowance,
       },
     });
   });

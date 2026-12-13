@@ -7,9 +7,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { assertSubscriptionSyncEnabled } from 'src/integrations/core-connect/subscription-sync/application/util/assert-subscription-sync-enabled.helper';
 import { ApplySubscriptionSyncUseCase } from 'src/iam/subscriptions/application/use-cases/apply-subscription-sync/apply-subscription-sync.use-case';
 import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
-import { EndTrialUseCase } from 'src/iam/trials/application/use-cases/end-trial/end-trial.use-case';
 import { SyncAcademyAddonUseCase } from 'src/iam/addons/application/use-cases/sync-academy-addon/sync-academy-addon.use-case';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
 import { SubscriptionSyncLinkRepository } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-link.repository';
 import { SubscriptionSyncRevision } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-revision';
 import { SubscriptionSyncEventsService } from 'src/integrations/core-connect/subscription-sync/application/services/subscription-sync-events.service';
@@ -33,7 +31,6 @@ export class ApplySubscriptionSyncStateUseCase {
     private readonly config: ConfigService,
     private readonly findOrg: FindOrgByIdUseCase,
     private readonly subscriptions: ApplySubscriptionSyncUseCase,
-    private readonly trial: EndTrialUseCase,
     private readonly academy: SyncAcademyAddonUseCase,
     private readonly events: SubscriptionSyncEventsService,
     private readonly links: SubscriptionSyncLinkRepository,
@@ -126,12 +123,8 @@ export class ApplySubscriptionSyncStateUseCase {
         previousOwnerId,
       };
     // Subscription application acquires the allocation lock; the enclosing
-    // transaction retains it through trial, Academy, ownership and event writes.
+    // transaction retains it through Academy, ownership and event writes.
     const applied = await this.subscriptions.execute(command);
-    const trialChanged =
-      applied.subscription && isActive(applied.subscription)
-        ? await this.trial.execute(command.orgId)
-        : false;
     const addonEvents = await this.academy.execute({
       orgId: command.orgId,
       active: command.academyActive,
@@ -145,7 +138,7 @@ export class ApplySubscriptionSyncStateUseCase {
     ]);
     await this.revisions.begin(command.orgId);
     return {
-      changed: applied.changed || trialChanged || addonEvents.length > 0,
+      changed: applied.changed || addonEvents.length > 0,
       applied: true,
       previousOwnerId,
     };

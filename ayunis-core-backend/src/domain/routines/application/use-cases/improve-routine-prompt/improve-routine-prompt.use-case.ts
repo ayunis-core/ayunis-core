@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
@@ -17,8 +16,6 @@ import {
 } from 'src/iam/quotas/application/models/call-pricing';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
-import { IncrementTrialMessagesCommand } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.command';
-import { IncrementTrialMessagesUseCase } from 'src/iam/trials/application/use-cases/increment-trial-messages/increment-trial-messages.use-case';
 import {
   RoutinePromptImprovementFailedError,
   UnexpectedRoutineError,
@@ -39,7 +36,6 @@ export class ImproveRoutinePromptUseCase {
     private readonly routineModelService: RoutineModelService,
     private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
     private readonly paidCalls: PaidCallBilling,
-    private readonly incrementTrialMessagesUseCase: IncrementTrialMessagesUseCase,
     private readonly getInferenceUseCase: GetInferenceUseCase,
     private readonly contextService: ContextService,
   ) {}
@@ -59,11 +55,10 @@ export class ImproveRoutinePromptUseCase {
         category: UsageCategory.CHAT,
       },
       TokenPricing.of(model),
-      () => {
-        if (command.consumeTrialMessage) this.consumeTrialMessage(orgId);
-        // A reply cut off at the token limit is accepted so that its tokens
-        // are billed; the rewrite itself is refused below.
-        return this.getInferenceUseCase.execute(
+      // A reply cut off at the token limit is accepted so that its tokens
+      // are billed; the rewrite itself is refused below.
+      () =>
+        this.getInferenceUseCase.execute(
           new GetInferenceCommand({
             model,
             messages: [{ role: 'user', content: [{ type: 'text', text }] }],
@@ -71,8 +66,7 @@ export class ImproveRoutinePromptUseCase {
             toolChoice: ModelToolChoice.AUTO,
             acceptTokenLimitCompletion: true,
           }),
-        );
-      },
+        ),
       (reply) => reportedTokens(reply.meta),
       {
         missingUsage: () =>
@@ -86,19 +80,6 @@ export class ImproveRoutinePromptUseCase {
       throw new RoutinePromptImprovementFailedError();
     }
     return improved;
-  }
-
-  // Fire-and-forget like send-message: trial accounting must never delay or
-  // fail the rewrite itself.
-  private consumeTrialMessage(orgId: UUID): void {
-    this.incrementTrialMessagesUseCase
-      .execute(new IncrementTrialMessagesCommand(orgId))
-      .catch((error: unknown) => {
-        this.logger.error(
-          { orgId, err: error as Error },
-          'Failed to increment trial messages',
-        );
-      });
   }
 }
 

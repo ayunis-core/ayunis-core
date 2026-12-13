@@ -3,16 +3,14 @@ import type { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
-import {
-  SubscriptionGuard,
-  type RequestWithSubscriptionContext,
-} from './subscription.guard';
+import type { Request } from 'express';
+import { SubscriptionGuard } from './subscription.guard';
 import type { HasActiveSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/has-active-subscription/has-active-subscription.use-case';
-import type { GetTrialUseCase } from 'src/iam/trials/application/use-cases/get-trial/get-trial.use-case';
+import type { GetTrialStandingUseCase } from 'src/iam/trials/application/use-cases/get-trial-standing/get-trial-standing.use-case';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
 import { REQUIRE_SUBSCRIPTION_KEY } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { IS_PUBLIC_KEY } from 'src/common/guards/public.guard';
-import { TrialNotFoundError } from 'src/iam/trials/application/trial.errors';
+import { TrialStanding } from 'src/iam/trials/application/models/trial-standing';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
 import { SubscriptionRequiredError } from 'src/iam/authorization/application/authorization.errors';
 
@@ -24,7 +22,6 @@ interface ContextOverrides {
 
 function createContext(overrides: ContextOverrides): {
   context: ExecutionContext;
-  request: RequestWithSubscriptionContext;
   reflector: Reflector;
 } {
   const reflector = new Reflector();
@@ -38,7 +35,7 @@ function createContext(overrides: ContextOverrides): {
 
   const request = {
     user: overrides.user,
-  } as unknown as RequestWithSubscriptionContext;
+  } as unknown as Request;
 
   const context = {
     getHandler: jest.fn(),
@@ -48,7 +45,7 @@ function createContext(overrides: ContextOverrides): {
     }),
   } as unknown as ExecutionContext;
 
-  return { context, request, reflector };
+  return { context, reflector };
 }
 
 describe('SubscriptionGuard', () => {
@@ -57,7 +54,7 @@ describe('SubscriptionGuard', () => {
   const apiKeyId = randomUUID();
 
   let hasActiveSubscriptionUseCase: jest.Mocked<HasActiveSubscriptionUseCase>;
-  let getTrialUseCase: jest.Mocked<GetTrialUseCase>;
+  let getTrialStandingUseCase: jest.Mocked<GetTrialStandingUseCase>;
   let logger: ReturnType<typeof createLoggerMock>;
 
   beforeEach(() => {
@@ -65,16 +62,23 @@ describe('SubscriptionGuard', () => {
     hasActiveSubscriptionUseCase = {
       execute: jest.fn(),
     } as unknown as jest.Mocked<HasActiveSubscriptionUseCase>;
-    getTrialUseCase = {
+    getTrialStandingUseCase = {
       execute: jest.fn(),
-    } as unknown as jest.Mocked<GetTrialUseCase>;
+    } as unknown as jest.Mocked<GetTrialStandingUseCase>;
   });
+
+  const standing = (creditsUsed: number, endedBySubscription = false) =>
+    new TrialStanding(
+      new Trial({ orgId, creditAllowance: 15_000_000 }),
+      creditsUsed,
+      endedBySubscription,
+    );
 
   const makeGuard = (reflector: Reflector): SubscriptionGuard =>
     new SubscriptionGuard(
       reflector,
       hasActiveSubscriptionUseCase,
-      getTrialUseCase,
+      getTrialStandingUseCase,
     );
 
   describe('metadata absent', () => {
@@ -85,7 +89,7 @@ describe('SubscriptionGuard', () => {
 
       expect(result).toBe(true);
       expect(hasActiveSubscriptionUseCase.execute).not.toHaveBeenCalled();
-      expect(getTrialUseCase.execute).not.toHaveBeenCalled();
+      expect(getTrialStandingUseCase.execute).not.toHaveBeenCalled();
     });
   });
 
@@ -124,7 +128,7 @@ describe('SubscriptionGuard', () => {
         subscriptionType: SubscriptionType.USAGE_BASED,
       });
 
-      const { context, request, reflector } = createContext({
+      const { context, reflector } = createContext({
         options: { type: SubscriptionType.USAGE_BASED },
         user: { id: userId, orgId },
       });
@@ -135,10 +139,6 @@ describe('SubscriptionGuard', () => {
       expect(hasActiveSubscriptionUseCase.execute).toHaveBeenCalledWith(
         expect.objectContaining({ orgId, type: SubscriptionType.USAGE_BASED }),
       );
-      expect(request.subscriptionContext).toEqual({
-        hasActiveSubscription: true,
-        hasRemainingTrialMessages: false,
-      });
     });
 
     it('falls through to trial when no matching subscription is found', async () => {
@@ -146,11 +146,9 @@ describe('SubscriptionGuard', () => {
         hasActiveSubscription: false,
         subscriptionType: null,
       });
-      getTrialUseCase.execute.mockResolvedValue(
-        new Trial({ orgId, messagesSent: 1, maxMessages: 10 }),
-      );
+      getTrialStandingUseCase.execute.mockResolvedValue(standing(14_999_999.5));
 
-      const { context, request, reflector } = createContext({
+      const { context, reflector } = createContext({
         options: { type: SubscriptionType.USAGE_BASED },
         user: { id: userId, orgId },
       });
@@ -158,10 +156,6 @@ describe('SubscriptionGuard', () => {
       const result = await makeGuard(reflector).canActivate(context);
 
       expect(result).toBe(true);
-      expect(request.subscriptionContext).toEqual({
-        hasActiveSubscription: false,
-        hasRemainingTrialMessages: true,
-      });
     });
 
     it('throws a usage-based SubscriptionRequiredError when the filter is unmet AND trial is exhausted', async () => {
@@ -169,11 +163,9 @@ describe('SubscriptionGuard', () => {
         hasActiveSubscription: false,
         subscriptionType: null,
       });
-      getTrialUseCase.execute.mockResolvedValue(
-        new Trial({ orgId, messagesSent: 10, maxMessages: 10 }),
-      );
+      getTrialStandingUseCase.execute.mockResolvedValue(standing(15_000_000));
 
-      const { context, request, reflector } = createContext({
+      const { context, reflector } = createContext({
         options: { type: SubscriptionType.USAGE_BASED },
         user: { id: userId, orgId },
       });
@@ -185,7 +177,6 @@ describe('SubscriptionGuard', () => {
         statusCode: 403,
         message: expect.stringContaining('usage-based'),
       });
-      expect(request.subscriptionContext).toBeUndefined();
     });
 
     it('throws an active-subscription SubscriptionRequiredError for an untyped gate', async () => {
@@ -193,9 +184,7 @@ describe('SubscriptionGuard', () => {
         hasActiveSubscription: false,
         subscriptionType: null,
       });
-      getTrialUseCase.execute.mockResolvedValue(
-        new Trial({ orgId, messagesSent: 10, maxMessages: 10 }),
-      );
+      getTrialStandingUseCase.execute.mockResolvedValue(standing(15_000_000));
 
       const { context, reflector } = createContext({
         options: {},
@@ -215,7 +204,7 @@ describe('SubscriptionGuard', () => {
         hasActiveSubscription: false,
         subscriptionType: null,
       });
-      getTrialUseCase.execute.mockRejectedValue(new TrialNotFoundError(orgId));
+      getTrialStandingUseCase.execute.mockResolvedValue(null);
 
       const { context, reflector } = createContext({
         options: {},
@@ -238,7 +227,9 @@ describe('SubscriptionGuard', () => {
         hasActiveSubscription: false,
         subscriptionType: null,
       });
-      getTrialUseCase.execute.mockRejectedValue(new Error('db unavailable'));
+      getTrialStandingUseCase.execute.mockRejectedValue(
+        new Error('db unavailable'),
+      );
 
       const { context, reflector } = createContext({
         options: {},
@@ -247,7 +238,7 @@ describe('SubscriptionGuard', () => {
 
       const result = await makeGuard(reflector).canActivate(context);
 
-      // Only TrialNotFoundError is graceful; a real fault still surfaces at error.
+      // A real fault surfaces at error rather than as a normal denial.
       expect(result).toBe(false);
       expect(logger.error).toHaveBeenCalled();
     });
@@ -279,7 +270,7 @@ describe('SubscriptionGuard', () => {
         subscriptionType: SubscriptionType.USAGE_BASED,
       });
 
-      const { context, request, reflector } = createContext({
+      const { context, reflector } = createContext({
         options: { type: SubscriptionType.USAGE_BASED },
         user: { apiKeyId, orgId },
       });
@@ -287,7 +278,6 @@ describe('SubscriptionGuard', () => {
       const result = await makeGuard(reflector).canActivate(context);
 
       expect(result).toBe(true);
-      expect(request.subscriptionContext?.hasActiveSubscription).toBe(true);
     });
 
     it('grants access via trial when no matching subscription exists', async () => {
@@ -295,11 +285,9 @@ describe('SubscriptionGuard', () => {
         hasActiveSubscription: false,
         subscriptionType: null,
       });
-      getTrialUseCase.execute.mockResolvedValue(
-        new Trial({ orgId, messagesSent: 0, maxMessages: 10 }),
-      );
+      getTrialStandingUseCase.execute.mockResolvedValue(standing(0));
 
-      const { context, request, reflector } = createContext({
+      const { context, reflector } = createContext({
         options: { type: SubscriptionType.USAGE_BASED },
         user: { apiKeyId, orgId },
       });
@@ -307,7 +295,26 @@ describe('SubscriptionGuard', () => {
       const result = await makeGuard(reflector).canActivate(context);
 
       expect(result).toBe(true);
-      expect(request.subscriptionContext?.hasRemainingTrialMessages).toBe(true);
+    });
+
+    it('denies a seat-based organization whose trial its subscription ended, though allowance is left', async () => {
+      hasActiveSubscriptionUseCase.execute.mockResolvedValue({
+        hasActiveSubscription: false,
+        subscriptionType: null,
+      });
+      getTrialStandingUseCase.execute.mockResolvedValue(standing(0, true));
+
+      const { context, reflector } = createContext({
+        options: { type: SubscriptionType.USAGE_BASED },
+        user: { apiKeyId, orgId },
+      });
+
+      await expect(
+        makeGuard(reflector).canActivate(context),
+      ).rejects.toMatchObject({
+        code: 'SUBSCRIPTION_REQUIRED',
+        message: expect.stringContaining('usage-based'),
+      });
     });
 
     it('denies (throws SubscriptionRequiredError) when seat-only and trial-exhausted under a usage-based filter', async () => {
@@ -315,9 +322,7 @@ describe('SubscriptionGuard', () => {
         hasActiveSubscription: false,
         subscriptionType: null,
       });
-      getTrialUseCase.execute.mockResolvedValue(
-        new Trial({ orgId, messagesSent: 10, maxMessages: 10 }),
-      );
+      getTrialStandingUseCase.execute.mockResolvedValue(standing(15_000_000));
 
       const { context, reflector } = createContext({
         options: { type: SubscriptionType.USAGE_BASED },
