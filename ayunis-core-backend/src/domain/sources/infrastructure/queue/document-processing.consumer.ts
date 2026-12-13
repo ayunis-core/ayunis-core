@@ -10,7 +10,8 @@ import { setJobContext } from './job-context';
 import { DOCUMENT_PROCESSING_QUEUE } from './document-processing.constants';
 import { documentRetryDelayMs } from 'src/domain/sources/application/models/document-job-retry.model';
 import { observeJob } from 'src/common/queue/job-telemetry';
-import { DocumentProcessingPipeline } from './document-processing.pipeline';
+import { ProcessDocumentUseCase } from 'src/domain/sources/application/use-cases/process-document/process-document.use-case';
+import { ProcessDocumentCommand } from 'src/domain/sources/application/use-cases/process-document/process-document.command';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 
 @Processor(DOCUMENT_PROCESSING_QUEUE, {
@@ -26,7 +27,7 @@ export class DocumentProcessingConsumer extends WorkerHost {
   constructor(
     private readonly contextService: ContextService,
     private readonly admitOrgProcessing: AdmitOrgProcessingUseCase,
-    private readonly pipeline: DocumentProcessingPipeline,
+    private readonly processDocumentUseCase: ProcessDocumentUseCase,
   ) {
     super();
   }
@@ -52,7 +53,14 @@ export class DocumentProcessingConsumer extends WorkerHost {
     await this.contextService.run(async () => {
       setJobContext(this.contextService, orgId, userId);
       if (!(await this.isAdmitted(job))) return;
-      await this.pipeline.process(job, job.data, Attribution.user(userId));
+      const { failure } = await this.processDocumentUseCase.execute(
+        new ProcessDocumentCommand({
+          job,
+          document: job.data,
+          attribution: Attribution.user(userId),
+        }),
+      );
+      if (failure) throw failure;
     });
   }
 

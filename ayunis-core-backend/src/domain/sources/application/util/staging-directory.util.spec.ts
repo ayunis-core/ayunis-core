@@ -12,7 +12,7 @@ import { join } from 'path';
 import {
   STALE_STAGING_AGE_MS,
   withStagingDirectory,
-} from './staging-directory';
+} from './staging-directory.util';
 
 describe('withStagingDirectory', () => {
   let root: string;

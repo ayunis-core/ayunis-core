@@ -6,7 +6,7 @@ import type { DocumentToProcess } from 'src/domain/sources/application/models/do
 import type { StoredSourceFileService } from 'src/domain/sources/application/services/stored-source-file.service';
 import type { LocalFile } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
 import { processingStage } from 'src/common/queue/job-telemetry';
-import { withStagingDirectory } from './staging-directory';
+import { withStagingDirectory } from './staging-directory.util';
 
 /** Recordings are staged under the transcription temp directory. */
 export function audioStagingRoot(

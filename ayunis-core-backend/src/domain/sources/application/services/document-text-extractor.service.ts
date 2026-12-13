@@ -25,7 +25,10 @@ import { EmptyFileDataError } from 'src/domain/sources/application/sources.error
 import { tableToText } from 'src/domain/sources/application/util/table-to-text';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 import { processingStage } from 'src/common/queue/job-telemetry';
-import { audioStagingRoot, withStagedJobFile } from './staged-job-file';
+import {
+  audioStagingRoot,
+  withStagedJobFile,
+} from 'src/domain/sources/application/util/staged-job-file.util';
 
 function isProcessedFromDisk(fileType: DetectedFileType): boolean {
   return fileType === 'pdf' || isOfficeDocumentFile(fileType);

@@ -11,7 +11,10 @@ import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cas
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
-import { audioStagingRoot, withStagedJobFile } from './staged-job-file';
+import {
+  audioStagingRoot,
+  withStagedJobFile,
+} from 'src/domain/sources/application/util/staged-job-file.util';
 
 export interface ExtractedContent {
   text: string;
