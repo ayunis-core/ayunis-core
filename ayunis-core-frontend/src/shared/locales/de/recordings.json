@@ -147,6 +147,8 @@
         "noModel": "Die Zusammenfassung konnte nicht erstellt werden: Dafür ist kein Sprachmodell verfügbar. Administratoren können eines in den Modelleinstellungen auswählen.",
         "creditBudget": "Die Zusammenfassung konnte nicht erstellt werden: Die Credits der Organisation für diesen Monat sind aufgebraucht.",
         "creditLimit": "Die Zusammenfassung konnte nicht erstellt werden: Das monatliche Credit-Limit ist erreicht.",
+        "trialCreditsExhausted": "Die Zusammenfassung konnte nicht erstellt werden: Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren.",
+        "noActiveSubscription": "Die Zusammenfassung konnte nicht erstellt werden: Ihre Organisation hat kein aktives Abonnement. Schließen Sie einen kostenpflichtigen Tarif ab, um fortzufahren.",
         "tooLong": "Die Zusammenfassung konnte nicht erstellt werden: Das Transkript ist zu lang für das Modell.",
         "empty": "Die Zusammenfassung konnte nicht erstellt werden: Das Audio enthält keine Sprache.",
         "unavailable": "Die Zusammenfassung konnte nicht erstellt werden: Der Modellanbieter ist nicht erreichbar.",
@@ -171,6 +173,8 @@
         "imageTooLarge": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "spreadsheetTooLarge": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "creditBudgetExceeded": "Das Audio konnte nicht transkribiert werden: Die monatlichen Credits sind aufgebraucht. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch, sobald wieder Credits verfügbar sind.",
+        "trialCreditsExhausted": "Das Audio konnte nicht transkribiert werden: Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren.",
+        "noActiveSubscription": "Das Audio konnte nicht transkribiert werden: Ihre Organisation hat kein aktives Abonnement. Schließen Sie einen kostenpflichtigen Tarif ab, um fortzufahren.",
         "timeout": "Die Transkription hat zu lange gedauert. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch.",
         "unavailable": "Der Transkriptionsdienst ist nicht erreichbar. Löschen Sie die Besprechung und laden Sie die Datei später erneut hoch.",
         "failed": "Das Audio konnte nicht transkribiert werden. Löschen Sie die Besprechung und laden Sie die Datei erneut hoch. Wenn das Problem bleibt, wenden Sie sich an den Support."

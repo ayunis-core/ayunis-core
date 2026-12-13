@@ -155,6 +155,8 @@
     "ownerLocked": "Ihr Konto ist gesperrt.",
     "maxIterations": "Der Lauf hat sein Schrittlimit erreicht.",
     "credits": "Das Credit-Limit wurde erreicht.",
+    "trialCreditsExhausted": "Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren.",
+    "noActiveSubscription": "Ihre Organisation hat kein aktives Abonnement. Schließen Sie einen kostenpflichtigen Tarif ab, um fortzufahren.",
     "model": "Das Modell steht Ihnen nicht mehr zur Verfügung.",
     "integrationUnavailable": "Eine aktivierte Integration ist nicht verfügbar.",
     "interrupted": "Der Lauf wurde unterbrochen.",

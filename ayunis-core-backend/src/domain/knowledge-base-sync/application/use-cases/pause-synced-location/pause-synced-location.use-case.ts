@@ -2,7 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedKnowledgeBaseSyncError } from 'src/domain/knowledge-base-sync/application/knowledge-base-sync.errors';
 import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository';
-import { SyncedLocationCreditPause } from 'src/domain/knowledge-base-sync/application/services/synced-location-credit-pause.service';
+import {
+  creditPauseReasonOf,
+  SyncedLocationCreditPause,
+} from 'src/domain/knowledge-base-sync/application/services/synced-location-credit-pause.service';
 import { outagePauseEnd } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { PauseSourceProcessingCommand } from 'src/domain/sources/application/use-cases/pause-source-processing/pause-source-processing.command';
@@ -49,8 +52,8 @@ export class PauseSyncedLocationUseCase {
   }: PauseSyncedLocationCommand): Promise<SyncedLocationPause | null> {
     if (isCreditExhaustion(error))
       return {
-        until: await this.creditPause.pause(locationId),
-        reason: SyncedLocationPauseReason.CREDITS,
+        until: await this.creditPause.pause(locationId, error),
+        reason: creditPauseReasonOf(error),
       };
     const until = outagePauseEnd(error, pausesMade, new Date());
     if (!until) return null;

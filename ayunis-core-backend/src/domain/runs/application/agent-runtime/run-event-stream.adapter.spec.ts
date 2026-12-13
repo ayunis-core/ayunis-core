@@ -59,7 +59,11 @@ import type { CollectUsageAsyncService } from 'src/domain/usage/application/serv
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
-import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import {
   ApiKeyCreditLimitExceededError,
   TeamCreditLimitExceededError,
@@ -1085,6 +1089,8 @@ describe('adaptRunEventsToStream', () => {
     ['USER_CREDIT_LIMIT_EXCEEDED', UserCreditLimitExceededError],
     ['TEAM_CREDIT_LIMIT_EXCEEDED', TeamCreditLimitExceededError],
     ['API_KEY_CREDIT_LIMIT_EXCEEDED', ApiKeyCreditLimitExceededError],
+    ['TRIAL_CREDITS_EXHAUSTED', TrialCreditsExhaustedError],
+    ['NO_ACTIVE_SUBSCRIPTION', NoActiveSubscriptionError],
   ])('preserves %s through the runtime boundary', async (code, ErrorType) => {
     const metadata = { creditsUsed: 105, limit: 100, modelTurn: 2 };
 

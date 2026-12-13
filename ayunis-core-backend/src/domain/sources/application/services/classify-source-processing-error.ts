@@ -23,7 +23,11 @@ import {
   TeamCreditLimitExceededError,
   UserCreditLimitExceededError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
 type ErrorClass = abstract new (...args: never[]) => unknown;
 
@@ -38,6 +42,8 @@ const CLASSIFICATION: ReadonlyArray<[ErrorClass, Code]> = [
   [UserCreditLimitExceededError, Code.CREDIT_BUDGET_EXCEEDED],
   [TeamCreditLimitExceededError, Code.CREDIT_BUDGET_EXCEEDED],
   [ApiKeyCreditLimitExceededError, Code.CREDIT_BUDGET_EXCEEDED],
+  [TrialCreditsExhaustedError, Code.TRIAL_CREDITS_EXHAUSTED],
+  [NoActiveSubscriptionError, Code.NO_ACTIVE_SUBSCRIPTION],
   [EmptyOcrResultError, Code.DOCUMENT_EMPTY],
   [EmptyFileDataError, Code.DOCUMENT_EMPTY],
   [DocumentConversionTimeoutError, Code.PROCESSING_TIMEOUT],

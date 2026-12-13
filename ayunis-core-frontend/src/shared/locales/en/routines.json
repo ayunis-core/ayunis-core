@@ -155,6 +155,8 @@
     "ownerLocked": "Your account is locked.",
     "maxIterations": "The run reached its step limit.",
     "credits": "The credit limit was reached.",
+    "trialCreditsExhausted": "Your trial credits are used up. Upgrade to a paid plan to continue.",
+    "noActiveSubscription": "Your organization has no active subscription. Get a paid plan to continue.",
     "model": "The model is no longer available to you.",
     "integrationUnavailable": "An integration it uses is not available.",
     "interrupted": "The run was interrupted.",

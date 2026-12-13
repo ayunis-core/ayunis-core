@@ -7,20 +7,30 @@ import { tierToFairUseQuotaType } from 'src/iam/quotas/domain/tier-to-quota-type
 import { ApiKeyCreditLimitGuardService } from './api-key-credit-limit-guard.service';
 import { CreditBudgetGuardService } from './credit-budget-guard.service';
 import { CreditLimitGuardService } from './credit-limit-guard.service';
-import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditGuardService } from './trial-credit-guard.service';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import {
   ApiKeyCreditLimitExceededError,
   TeamCreditLimitExceededError,
   UserCreditLimitExceededError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
 
-/** Whether `error` is a refusal for an exhausted credit budget or limit. */
+/**
+ * Whether `error` is a refusal for an exhausted credit budget or limit, used-up
+ * trial credits or the lack of both a subscription and a trial.
+ */
 export function isCreditExhaustion(error: unknown): boolean {
   return (
     error instanceof CreditBudgetExceededError ||
     error instanceof UserCreditLimitExceededError ||
     error instanceof TeamCreditLimitExceededError ||
-    error instanceof ApiKeyCreditLimitExceededError
+    error instanceof ApiKeyCreditLimitExceededError ||
+    error instanceof TrialCreditsExhaustedError ||
+    error instanceof NoActiveSubscriptionError
   );
 }
 
@@ -48,6 +58,7 @@ export class InferenceAdmissionGuard {
     private readonly creditBudgetGuardService: CreditBudgetGuardService,
     private readonly creditLimitGuardService: CreditLimitGuardService,
     private readonly apiKeyCreditLimitGuardService: ApiKeyCreditLimitGuardService,
+    private readonly trialCreditGuardService: TrialCreditGuardService,
   ) {}
 
   async preflight(
@@ -63,16 +74,22 @@ export class InferenceAdmissionGuard {
   }
 
   /**
-   * Refuses a paid call, or work that will incur paid calls later such as an
-   * upload whose processing is billed, once the organization's budget or the principal's
-   * credit limit is exhausted.
+   * Refuses a paid call, or work that will incur paid calls later such as a
+   * knowledge-base sync, once the organization's budget or the principal's
+   * credit limit is exhausted. Without a usage-based subscription, another
+   * active subscription or a trial with credits remaining must admit it.
    */
   async ensureCreditsAvailable(principal: InferencePrincipal): Promise<void> {
     const { monetaryLimitsApply } =
       await this.creditBudgetGuardService.ensureBudgetAvailable(
         principal.orgId,
       );
-    if (!monetaryLimitsApply) return;
+    if (!monetaryLimitsApply) {
+      await this.trialCreditGuardService.ensureSubscribedOrTrialCreditsLeft(
+        principal.orgId,
+      );
+      return;
+    }
     if (principal.userId) {
       await this.creditLimitGuardService.ensureWithinLimits(
         principal.orgId,

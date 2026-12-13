@@ -17,7 +17,11 @@ import {
   TeamCreditLimitExceededError,
   UserCreditLimitExceededError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import {
   ProviderRequestRejectedError,
   ProviderTimeoutError,
@@ -223,6 +227,8 @@ describe('classifyJobFailure', () => {
       new CreditBudgetExceededError(),
       new UserCreditLimitExceededError(),
       new TeamCreditLimitExceededError(),
+      new TrialCreditsExhaustedError(),
+      new NoActiveSubscriptionError(),
     ])(
       'settles an exhausted budget or credit limit (%p) at once instead of retrying it like other 429s',
       (error) => {

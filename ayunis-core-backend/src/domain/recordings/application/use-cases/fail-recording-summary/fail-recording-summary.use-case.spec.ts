@@ -5,7 +5,11 @@ import type { RecordingSummaryRepository } from 'src/domain/recordings/applicati
 import { RecordingTranscriptTooLongError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { TeamCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import { FailRecordingSummaryCommand } from './fail-recording-summary.command';
 import { FailRecordingSummaryUseCase } from './fail-recording-summary.use-case';
 
@@ -25,6 +29,14 @@ describe(FailRecordingSummaryUseCase.name, () => {
     [
       new TeamCreditLimitExceededError(),
       RecordingSummaryFailure.CREDIT_LIMIT_EXCEEDED,
+    ],
+    [
+      new TrialCreditsExhaustedError(),
+      RecordingSummaryFailure.TRIAL_CREDITS_EXHAUSTED,
+    ],
+    [
+      new NoActiveSubscriptionError(),
+      RecordingSummaryFailure.NO_ACTIVE_SUBSCRIPTION,
     ],
     [
       new RecordingTranscriptTooLongError({

@@ -24,6 +24,10 @@ export function improveTextErrorKey(
   if (code === codes.emptyAnswer) return 'improveText.emptyAnswer';
   if (code === codes.anonymousOnly) return 'improveText.anonymousOnly';
   if (code === 'NO_DEFAULT_MODEL_FOUND') return 'improveText.noModel';
+  if (code === 'TRIAL_CREDITS_EXHAUSTED')
+    return 'improveText.trialCreditsExhausted';
+  if (code === 'NO_ACTIVE_SUBSCRIPTION')
+    return 'improveText.noActiveSubscription';
   if (code && LIMIT_CODES.has(code)) return 'improveText.limitReached';
   return 'improveText.error';
 }

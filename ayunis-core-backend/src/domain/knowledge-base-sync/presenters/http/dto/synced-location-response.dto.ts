@@ -87,7 +87,7 @@ export class SyncedLocationResponseDto {
 
   @ApiProperty({
     description:
-      "While syncing is paused: whether a provider was unavailable or the organization's credits are used up",
+      "While syncing is paused: whether a provider was unavailable, the organization's credits or trial credits are used up, or it has neither a subscription nor a trial",
     enum: SyncedLocationPauseReason,
     enumName: 'SyncedLocationPauseReason',
     nullable: true,

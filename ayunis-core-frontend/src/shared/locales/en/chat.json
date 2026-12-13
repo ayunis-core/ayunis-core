@@ -83,6 +83,8 @@
     "errorCreditBudgetExceeded": "You have reached the credit limit for this month. Please contact your administrator.",
     "errorUserCreditLimitExceeded": "You have reached your monthly credit limit. Please contact your administrator.",
     "errorTeamCreditLimitExceeded": "Your team has reached its monthly credit limit. Please contact your administrator.",
+    "errorTrialCreditsExhausted": "Your trial credits are used up. Upgrade to a paid plan to continue.",
+    "errorNoActiveSubscription": "Your organization has no active subscription. Get a paid plan to continue.",
     "errorAddKnowledgeBase": "Failed to add knowledge base. Please try again.",
     "errorRemoveKnowledgeBase": "Failed to remove knowledge base. Please try again.",
     "errorKnowledgeBaseUnavailable": "This knowledge base or chat is no longer available.",

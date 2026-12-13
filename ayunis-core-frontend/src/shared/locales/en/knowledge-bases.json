@@ -137,6 +137,8 @@
         "recordingTooLong": "The recording is too long to transcribe. Split it into shorter parts and upload them separately.",
         "spreadsheetTooLarge": "The spreadsheet is too large. Remove unused rows and columns or split it into smaller files, then upload it again.",
         "creditBudgetExceeded": "The file could not be processed: the monthly credits are used up. Upload it again once credits are available.",
+        "trialCreditsExhausted": "The file could not be processed: your trial credits are used up. Upgrade to a paid plan to continue.",
+        "noActiveSubscription": "The file could not be processed: your organization has no active subscription. Get a paid plan to continue.",
         "unavailable": "The document processing service is temporarily unavailable. Upload the file again later."
       }
     },
@@ -158,6 +160,8 @@
         "synced": "Last synced {{time}}",
         "paused": "Paused after a service was unavailable, next attempt {{time}}",
         "pausedForCredits": "Paused because your organization's credits are used up. Continues automatically once credits are available, next check {{time}}",
+        "pausedForTrialCredits": "Paused because your trial credits are used up. Upgrade to a paid plan to continue. Next check {{time}}",
+        "pausedForNoSubscription": "Paused because your organization has no active subscription. Get a paid plan to continue. Next check {{time}}",
         "noLongerAccessible": "No longer accessible to Ayunis. Its documents stay until you remove the source.",
         "lastSyncFailed": "Last sync failed, the website could not be reached. Last succeeded {{time}}",
         "firstSyncFailed": "Sync failed, the website could not be reached"
@@ -244,7 +248,9 @@
         "notFound": "This source no longer exists",
         "creditBudgetExceeded": "Your organization's credits for this month are used up. Please contact your administrator.",
         "userCreditLimitExceeded": "You have reached your monthly credit limit. Please contact your administrator.",
-        "teamCreditLimitExceeded": "Your team has reached its monthly credit limit. Please contact your administrator."
+        "teamCreditLimitExceeded": "Your team has reached its monthly credit limit. Please contact your administrator.",
+        "trialCreditsExhausted": "Your trial credits are used up. Upgrade to a paid plan to continue.",
+        "noActiveSubscription": "Your organization has no active subscription. Get a paid plan to continue."
       },
       "website": {
         "add": "Add URL",

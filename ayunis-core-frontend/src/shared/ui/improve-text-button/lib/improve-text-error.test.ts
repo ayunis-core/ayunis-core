@@ -18,6 +18,8 @@ describe('improveTextErrorKey', () => {
     ['ROUTINE_PROMPT_IMPROVEMENT_UNAVAILABLE', 'improveText.anonymousOnly'],
     ['NO_DEFAULT_MODEL_FOUND', 'improveText.noModel'],
     ['TEAM_CREDIT_LIMIT_EXCEEDED', 'improveText.limitReached'],
+    ['TRIAL_CREDITS_EXHAUSTED', 'improveText.trialCreditsExhausted'],
+    ['NO_ACTIVE_SUBSCRIPTION', 'improveText.noActiveSubscription'],
   ])("explains the improver's own failure %s", (code, key) => {
     expect(improveTextErrorKey(failure(code), ROUTINE_CODES)).toBe(key);
   });

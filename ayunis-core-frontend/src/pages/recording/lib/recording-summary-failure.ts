@@ -4,6 +4,8 @@ type RecordingSummaryFailureReason =
   | 'noModel'
   | 'creditBudget'
   | 'creditLimit'
+  | 'trialCreditsExhausted'
+  | 'noActiveSubscription'
   | 'tooLong'
   | 'empty'
   | 'unavailable'
@@ -13,6 +15,8 @@ const REASONS: Record<Failure, RecordingSummaryFailureReason> = {
   [Failure.NO_SUMMARY_MODEL]: 'noModel',
   [Failure.CREDIT_BUDGET_EXCEEDED]: 'creditBudget',
   [Failure.CREDIT_LIMIT_EXCEEDED]: 'creditLimit',
+  [Failure.TRIAL_CREDITS_EXHAUSTED]: 'trialCreditsExhausted',
+  [Failure.NO_ACTIVE_SUBSCRIPTION]: 'noActiveSubscription',
   [Failure.TRANSCRIPT_TOO_LONG]: 'tooLong',
   [Failure.TRANSCRIPT_EMPTY]: 'empty',
   [Failure.PROVIDER_ERROR]: 'unavailable',

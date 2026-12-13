@@ -3,6 +3,7 @@ import type { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/che
 import type { ApiKeyCreditLimitGuardService } from './api-key-credit-limit-guard.service';
 import type { CreditBudgetGuardService } from './credit-budget-guard.service';
 import type { CreditLimitGuardService } from './credit-limit-guard.service';
+import type { TrialCreditGuardService } from './trial-credit-guard.service';
 import { InferenceAdmissionGuard } from './inference-admission-guard.service';
 import {
   ApiKeyCreditLimitExceededError,
@@ -14,6 +15,7 @@ import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enu
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
 describe('InferenceAdmissionGuard', () => {
   let guard: InferenceAdmissionGuard;
@@ -21,6 +23,7 @@ describe('InferenceAdmissionGuard', () => {
   let creditBudgetGuardService: jest.Mocked<CreditBudgetGuardService>;
   let creditLimitGuardService: jest.Mocked<CreditLimitGuardService>;
   let apiKeyCreditLimitGuardService: jest.Mocked<ApiKeyCreditLimitGuardService>;
+  let trialCreditGuardService: jest.Mocked<TrialCreditGuardService>;
 
   const userId = randomUUID();
   const apiKeyId = randomUUID();
@@ -64,11 +67,17 @@ describe('InferenceAdmissionGuard', () => {
     apiKeyCreditLimitGuardService = {
       ensureWithinLimit: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<ApiKeyCreditLimitGuardService>;
+    trialCreditGuardService = {
+      ensureSubscribedOrTrialCreditsLeft: jest
+        .fn()
+        .mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<TrialCreditGuardService>;
     guard = new InferenceAdmissionGuard(
       checkQuotaUseCase,
       creditBudgetGuardService,
       creditLimitGuardService,
       apiKeyCreditLimitGuardService,
+      trialCreditGuardService,
     );
   });
 
@@ -195,6 +204,29 @@ describe('InferenceAdmissionGuard', () => {
       expect(
         apiKeyCreditLimitGuardService.ensureWithinLimit,
       ).not.toHaveBeenCalled();
+    });
+
+    it('refuses a paid call of an organization without a credit budget whose trial is used up', async () => {
+      creditBudgetGuardService.ensureBudgetAvailable.mockResolvedValue({
+        monetaryLimitsApply: false,
+      });
+      trialCreditGuardService.ensureSubscribedOrTrialCreditsLeft.mockRejectedValue(
+        new TrialCreditsExhaustedError({ orgId }),
+      );
+
+      await expect(
+        guard.ensureCreditsAvailable({ apiKeyId, orgId }),
+      ).rejects.toBeInstanceOf(TrialCreditsExhaustedError);
+    });
+
+    it('does not consult the trial while a usage-based budget applies', async () => {
+      trialCreditGuardService.ensureSubscribedOrTrialCreditsLeft.mockRejectedValue(
+        new TrialCreditsExhaustedError({ orgId }),
+      );
+
+      await expect(
+        guard.ensureCreditsAvailable({ userId, orgId }),
+      ).resolves.toBeUndefined();
     });
   });
 });

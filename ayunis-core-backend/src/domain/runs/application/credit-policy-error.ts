@@ -5,7 +5,11 @@ import {
   TeamCreditLimitExceededError,
   UserCreditLimitExceededError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import {
+  CreditBudgetExceededError,
+  NoActiveSubscriptionError,
+} from 'src/iam/subscriptions/application/subscription.errors';
+import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
 type RunErrorEvent = Extract<RunEvent, { type: 'error' }>;
 
@@ -28,6 +32,14 @@ const CREDIT_POLICY_ERROR_FACTORIES = new Map<
   [
     'API_KEY_CREDIT_LIMIT_EXCEEDED',
     (event) => new ApiKeyCreditLimitExceededError(event.details),
+  ],
+  [
+    'TRIAL_CREDITS_EXHAUSTED',
+    (event) => new TrialCreditsExhaustedError(event.details),
+  ],
+  [
+    'NO_ACTIVE_SUBSCRIPTION',
+    (event) => new NoActiveSubscriptionError(event.details),
   ],
 ]);
 

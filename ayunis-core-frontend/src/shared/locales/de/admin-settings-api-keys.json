@@ -68,7 +68,8 @@
       "success": "API-Schlüssel erstellt",
       "error": "API-Schlüssel konnte nicht erstellt werden",
       "expirationInPast": "Das Ablaufdatum muss in der Zukunft liegen",
-      "subscriptionRequired": "API-Schlüssel erfordern ein nutzungsbasiertes Abonnement. Wenden Sie sich an Ihre Administration, um das Abonnement zu erweitern."
+      "subscriptionRequired": "API-Schlüssel erfordern ein nutzungsbasiertes Abonnement. Wenden Sie sich an Ihre Administration, um das Abonnement zu erweitern.",
+      "trialCreditsExhausted": "Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren."
     },
     "revokeApiKey": {
       "title": "API-Schlüssel widerrufen",

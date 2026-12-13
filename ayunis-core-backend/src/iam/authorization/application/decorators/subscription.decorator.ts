@@ -5,9 +5,11 @@ export const REQUIRE_SUBSCRIPTION_KEY = 'requiresSubscription';
 
 export interface RequireSubscriptionOptions {
   /**
-   * Restrict the subscription branch of the gate to subscriptions of this type.
-   * The trial fallback still applies regardless. When omitted, any active
-   * subscription satisfies the gate.
+   * Only an active subscription of this type admits the organization; any
+   * other active subscription is refused. Without one, a trial with credits
+   * remaining admits it and a used-up trial is refused with
+   * `TRIAL_CREDITS_EXHAUSTED`. When omitted, any active subscription or a
+   * trial with credits remaining satisfies the gate.
    */
   type?: SubscriptionType;
 }
@@ -18,10 +20,6 @@ export interface RequireSubscriptionOptions {
  *
  * @example
  * ```typescript
- * @RequireSubscription()
- * @Post('chat')
- * sendMessage() {}
- *
  * @RequireSubscription({ type: SubscriptionType.USAGE_BASED })
  * @Post('v1/chat/completions')
  * apiCompletion() {}

@@ -147,6 +147,8 @@
         "noModel": "The summary could not be generated: no language model is available for it. An admin can choose one in the model settings.",
         "creditBudget": "The summary could not be generated: the organization's credits for this month are used up.",
         "creditLimit": "The summary could not be generated: the monthly credit limit is reached.",
+        "trialCreditsExhausted": "The summary could not be generated: your trial credits are used up. Upgrade to a paid plan to continue.",
+        "noActiveSubscription": "The summary could not be generated: your organization has no active subscription. Get a paid plan to continue.",
         "tooLong": "The summary could not be generated: the transcript is too long for the summary model.",
         "empty": "The summary could not be generated: the audio contains no speech.",
         "unavailable": "The summary could not be generated: the model provider is not available.",
@@ -171,6 +173,8 @@
         "imageTooLarge": "The audio could not be transcribed. Delete the meeting and upload the file again.",
         "spreadsheetTooLarge": "The audio could not be transcribed. Delete the meeting and upload the file again.",
         "creditBudgetExceeded": "The audio could not be transcribed: the monthly credits are used up. Delete the meeting and upload the file again once credits are available.",
+        "trialCreditsExhausted": "The audio could not be transcribed: your trial credits are used up. Upgrade to a paid plan to continue.",
+        "noActiveSubscription": "The audio could not be transcribed: your organization has no active subscription. Get a paid plan to continue.",
         "timeout": "The transcription took too long. Delete the meeting and upload the file again.",
         "unavailable": "The transcription service is not available. Delete the meeting and upload the file again later.",
         "failed": "The audio could not be transcribed. Delete the meeting and upload the file again. If the problem persists, contact support."

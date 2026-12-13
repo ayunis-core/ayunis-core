@@ -68,7 +68,8 @@
       "success": "API key created",
       "error": "Failed to create API key",
       "expirationInPast": "Expiration date must be in the future",
-      "subscriptionRequired": "API keys require a usage-based subscription. Contact your administrator to upgrade."
+      "subscriptionRequired": "API keys require a usage-based subscription. Contact your administrator to upgrade.",
+      "trialCreditsExhausted": "Your trial credits are used up. Upgrade to a paid plan to continue."
     },
     "revokeApiKey": {
       "title": "Revoke API key",
