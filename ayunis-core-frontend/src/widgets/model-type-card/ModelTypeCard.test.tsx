@@ -22,6 +22,7 @@ const model = (
   canUseTools: false,
   canVision: false,
   isPermitted,
+  isAvailable: true,
   isDefault: false,
   anonymousOnly: isPermitted ? false : null,
   memoryAccess: isPermitted ? false : null,
@@ -238,6 +239,32 @@ describe(ModelTypeCard.name, () => {
     fireEvent.click(selected);
     expect(modelActions.deletePermittedModel).toHaveBeenCalledWith(
       'permit-selected',
+    );
+  });
+
+  it('lets an admin remove an unavailable permitted model but not enable an unavailable one', () => {
+    const modelActions = actions();
+    render(
+      <ModelTypeCard
+        type="embedding"
+        models={[
+          { ...model('stale', true), isAvailable: false },
+          { ...model('removed', false), isAvailable: false },
+        ]}
+        actions={modelActions}
+        testIdPrefix="model"
+        isMemoryEnabled
+      />,
+    );
+
+    const stale = screen.getByTestId('model-stale-toggle');
+    const removed = screen.getByTestId('model-removed-toggle');
+    expect(removed.hasAttribute('disabled')).toBe(true);
+    expect(stale.hasAttribute('disabled')).toBe(false);
+
+    fireEvent.click(stale);
+    expect(modelActions.deletePermittedModel).toHaveBeenCalledWith(
+      'permit-stale',
     );
   });
 });

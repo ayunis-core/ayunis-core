@@ -33,6 +33,7 @@ import {
 } from '@ayunis/ui/components/popover';
 import { CircleHelp } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
+import { Badge } from '@ayunis/ui/components/badge';
 import { cn } from '@ayunis/ui/lib/cn';
 import {
   getHostingPriority,
@@ -170,6 +171,23 @@ function ModelTitleWithInfo({
         <ModelInfoCard model={{ ...model, displayName }} />
       </PopoverContent>
     </Popover>
+  );
+}
+
+// Listed only while permitted, so the admin can remove it and enable another.
+function UnavailableBadge() {
+  const { t } = useTranslation('admin-settings-models');
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Badge variant="outline" tabIndex={0}>
+          {t('models.unavailable')}
+        </Badge>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs">
+        {t('models.unavailableHint')}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -364,6 +382,7 @@ export default function ModelTypeCard({
                   <ItemContent>
                     <ItemTitle>
                       <ModelTitleWithInfo model={model} />
+                      {!model.isAvailable && <UnavailableBadge />}
                     </ItemTitle>
                     {model.displayName && (
                       <ItemDescription>
@@ -388,6 +407,7 @@ export default function ModelTypeCard({
                       disabled={
                         isEnabling ||
                         isDisabling ||
+                        (!model.isAvailable && !model.isPermitted) ||
                         (isToggleDisabled?.(model) ?? false)
                       }
                       checked={model.isPermitted}

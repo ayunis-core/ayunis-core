@@ -25,8 +25,8 @@ import {
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { GetConfiguredModelsByTypeQuery } from 'src/domain/models/application/use-cases/get-configured-models-by-type/get-configured-models-by-type.query';
-import { GetConfiguredModelsByTypeUseCase } from 'src/domain/models/application/use-cases/get-configured-models-by-type/get-configured-models-by-type.use-case';
+import { GetManageableModelsByTypeQuery } from 'src/domain/models/application/use-cases/get-manageable-models-by-type/get-manageable-models-by-type.query';
+import { GetManageableModelsByTypeUseCase } from 'src/domain/models/application/use-cases/get-manageable-models-by-type/get-manageable-models-by-type.use-case';
 import { CreatePermittedModelCommand } from 'src/domain/models/application/use-cases/create-permitted-model/create-permitted-model.command';
 import { CreatePermittedModelUseCase } from 'src/domain/models/application/use-cases/create-permitted-model/create-permitted-model.use-case';
 import { DeletePermittedModelCommand } from 'src/domain/models/application/use-cases/delete-permitted-model/delete-permitted-model.command';
@@ -37,8 +37,6 @@ import { GetModelProviderInfoQuery } from 'src/domain/models/application/use-cas
 import { GetModelProviderInfoUseCase } from 'src/domain/models/application/use-cases/get-model-provider-info/get-model-provider-info.use-case';
 import { GetPermittedLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.query';
 import { GetPermittedLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.use-case';
-import { GetPermittedModelsQuery } from 'src/domain/models/application/use-cases/get-permitted-models/get-permitted-models.query';
-import { GetPermittedModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-models/get-permitted-models.use-case';
 import { IsEmbeddingModelEnabledQuery } from 'src/domain/models/application/use-cases/is-embedding-model-enabled/is-embedding-model-enabled.query';
 import { IsEmbeddingModelEnabledUseCase } from 'src/domain/models/application/use-cases/is-embedding-model-enabled/is-embedding-model-enabled.use-case';
 import { UpdatePermittedModelCommand } from 'src/domain/models/application/use-cases/update-permitted-model/update-permitted-model.command';
@@ -67,8 +65,7 @@ export class ModelsController {
 
   constructor(
     private readonly createPermittedModelUseCase: CreatePermittedModelUseCase,
-    private readonly getConfiguredModelsByTypeUseCase: GetConfiguredModelsByTypeUseCase,
-    private readonly getPermittedModelsUseCase: GetPermittedModelsUseCase,
+    private readonly getManageableModelsByTypeUseCase: GetManageableModelsByTypeUseCase,
     private readonly deletePermittedModelUseCase: DeletePermittedModelUseCase,
     private readonly updatePermittedModelUseCase: UpdatePermittedModelUseCase,
     private readonly getModelProviderInfoUseCase: GetModelProviderInfoUseCase,
@@ -100,16 +97,10 @@ export class ModelsController {
     @CurrentUser(UserProperty.ORG_ID) orgId: UUID,
   ): Promise<ModelWithConfigResponseDto[]> {
     this.logger.log('getAvailableLanguageModels');
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.LANGUAGE),
+    const models = await this.getManageableModelsByTypeUseCase.execute(
+      new GetManageableModelsByTypeQuery(orgId, ModelType.LANGUAGE),
     );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.modelWithConfigResponseDtoMapper.toDto(models);
   }
 
   @Get('available/embedding')
@@ -131,16 +122,10 @@ export class ModelsController {
     @CurrentUser(UserProperty.ORG_ID) orgId: UUID,
   ): Promise<ModelWithConfigResponseDto[]> {
     this.logger.log('getAvailableEmbeddingModels');
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.EMBEDDING),
+    const models = await this.getManageableModelsByTypeUseCase.execute(
+      new GetManageableModelsByTypeQuery(orgId, ModelType.EMBEDDING),
     );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.modelWithConfigResponseDtoMapper.toDto(models);
   }
 
   @Get('available/image-generation')
@@ -161,16 +146,10 @@ export class ModelsController {
     @CurrentUser(UserProperty.ORG_ID) orgId: UUID,
   ): Promise<ModelWithConfigResponseDto[]> {
     this.logger.log('getAvailableImageGenerationModels');
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.IMAGE_GENERATION),
+    const models = await this.getManageableModelsByTypeUseCase.execute(
+      new GetManageableModelsByTypeQuery(orgId, ModelType.IMAGE_GENERATION),
     );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.modelWithConfigResponseDtoMapper.toDto(models);
   }
 
   @Get('providers')

@@ -94,6 +94,13 @@ export class ModelWithConfigResponseDto {
 
   @ApiProperty({
     type: 'boolean',
+    description:
+      'False when the model is archived or its provider is not configured. Only permitted embedding and image-generation models are listed while unavailable, so admins can remove them; they cannot be enabled.',
+  })
+  isAvailable: boolean;
+
+  @ApiProperty({
+    type: 'boolean',
     description: 'Whether the model is the default model',
   })
   isDefault: boolean;

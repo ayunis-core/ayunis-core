@@ -61,6 +61,8 @@
     "memoryAccess": "Access to memory",
     "chatHistoryAccess": "Access to past chats",
     "permitted": "Permitted",
+    "unavailable": "Unavailable",
+    "unavailableHint": "This model is no longer available. Turn it off to remove it.",
     "tier": {
       "label": "Performance",
       "unset": "Unset",

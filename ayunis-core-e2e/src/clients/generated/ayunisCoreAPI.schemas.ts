@@ -373,6 +373,8 @@ export interface ModelWithConfigResponseDto {
   contextWindowSize?: number;
   /** Whether the model is permitted to be used */
   isPermitted: boolean;
+  /** False when the model is archived or its provider is not configured. Only permitted embedding and image-generation models are listed while unavailable, so admins can remove them; they cannot be enabled. */
+  isAvailable: boolean;
   /** Whether the model is the default model */
   isDefault: boolean;
   /**
