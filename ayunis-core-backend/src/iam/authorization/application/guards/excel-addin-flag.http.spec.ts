@@ -21,7 +21,7 @@ import type { MeResponseDto } from 'src/iam/authentication/presenters/http/dtos/
 import { MeResponseDtoMapper } from 'src/iam/authentication/presenters/http/mappers/me-response-dto.mapper';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 import { SurfaceScopeGuard } from 'src/iam/authorization/application/guards/surface-scope.guard';
-import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository.port';
 import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 import { PostgresFeatureFlagSettingsRepository } from 'src/iam/feature-flags/infrastructure/persistence/postgres/postgres-feature-flag-settings.repository';
 import {

@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 
 import { AddMcpIntegrationToThreadUseCase } from './add-mcp-integration-to-thread.use-case';
 import { AddMcpIntegrationToThreadCommand } from './add-mcp-integration-to-thread.command';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';

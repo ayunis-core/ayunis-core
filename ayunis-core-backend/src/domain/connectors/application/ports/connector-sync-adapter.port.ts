@@ -4,8 +4,8 @@ import type { ConnectorCredentialScope } from 'src/domain/connectors/domain/conn
 import type {
   ConnectorChangesResult,
   ConnectorItemContentResult,
-} from 'src/domain/connectors/application/models/connector-sync-results';
-import type { ConnectorLocationResolution } from 'src/domain/connectors/application/models/connector-location-resolution';
+} from 'src/domain/connectors/application/models/connector-sync-results.model';
+import type { ConnectorLocationResolution } from 'src/domain/connectors/application/models/connector-location-resolution.model';
 
 /**
  * How one product lists and reads the files below a synced location. The

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DeletePermittedModelCommand } from './delete-permitted-model.command';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import {
   PermittedModelDeletionFailedError,
   CannotDeleteDefaultModelError,

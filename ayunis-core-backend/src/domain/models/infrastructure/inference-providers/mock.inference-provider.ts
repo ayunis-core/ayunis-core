@@ -31,7 +31,7 @@ import type {
   ProviderRequest,
 } from '@ayunis/inference';
 import { Injectable } from '@nestjs/common';
-import { InferenceProviderFactory } from 'src/domain/models/application/ports/inference-provider.factory';
+import { InferenceProviderFactory } from 'src/domain/models/application/ports/inference-provider.factory.port';
 import type { Model } from 'src/domain/models/domain/model.entity';
 
 /**

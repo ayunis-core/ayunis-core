@@ -50,7 +50,7 @@ import {
   readTextLayerFirst,
   type PdfProcessOptions,
 } from 'src/domain/retrievers/file-retrievers/application/util/text-layer.util';
-import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 
 // Only these are processed from disk; everything else is small and read whole.

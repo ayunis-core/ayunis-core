@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GetUserUsageQuery } from './get-user-usage.query';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import type { UserUsageResult } from 'src/domain/usage/application/models/user-usage-result.model';
 import {
   InvalidPaginationError,

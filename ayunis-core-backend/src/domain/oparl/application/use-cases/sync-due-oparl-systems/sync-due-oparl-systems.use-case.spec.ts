@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
-import type { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
-import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import type { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
+import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import type { OparlChunkEmbedder } from 'src/domain/oparl/application/services/oparl-chunk-embedder.service';
 import { SyncDueOparlSystemsUseCase } from './sync-due-oparl-systems.use-case';
 

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedCreditRateError } from 'src/iam/credit-rates/application/credit-rates.errors';
-import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository';
+import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository.port';
 import { PlatformConfigNotFoundError } from 'src/iam/platform-config/application/platform-config.errors';
 import { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
 import { GetOrgCreditsPerEuroQuery } from './get-org-credits-per-euro.query';

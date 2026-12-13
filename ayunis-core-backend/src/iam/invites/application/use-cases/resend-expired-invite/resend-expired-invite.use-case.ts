@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { ResendExpiredInviteCommand } from './resend-expired-invite.command';
 import { ConfigService } from '@nestjs/config';

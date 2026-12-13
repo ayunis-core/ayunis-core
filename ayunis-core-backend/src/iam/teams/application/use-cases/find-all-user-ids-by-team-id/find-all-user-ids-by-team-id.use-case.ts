@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { FindAllUserIdsByTeamIdQuery } from './find-all-user-ids-by-team-id.query';
 
 /**

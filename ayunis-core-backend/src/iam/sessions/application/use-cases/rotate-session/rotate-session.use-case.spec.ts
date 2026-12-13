@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { RotateSessionUseCase } from './rotate-session.use-case';
 import { RotateSessionCommand } from './rotate-session.command';
-import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository';
+import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository.port';
 import { RefreshTokenFactory } from 'src/iam/sessions/application/services/refresh-token.factory';
 import { RefreshTokenReuseError } from 'src/iam/sessions/application/sessions.errors';
 import {

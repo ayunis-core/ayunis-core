@@ -1,8 +1,8 @@
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
-import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 import { StoredFileMismatchError } from 'src/domain/sources/application/sources.errors';
-import { ProcessingDeferredError } from 'src/domain/sources/application/models/document-to-process';
+import { ProcessingDeferredError } from 'src/domain/sources/application/models/document-to-process.model';
 import {
   ProviderRequestRejectedError,
   ProviderServerError,
@@ -18,7 +18,7 @@ import {
   FileTooLargeError,
   TooManyPagesError,
 } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
-import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process';
+import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process.model';
 import { ProcessDocumentUseCase } from './process-document.use-case';
 import { ProcessDocumentCommand } from './process-document.command';
 import { StaleProcessingCleanupTask } from 'src/domain/sources/infrastructure/tasks/stale-processing-cleanup.task';

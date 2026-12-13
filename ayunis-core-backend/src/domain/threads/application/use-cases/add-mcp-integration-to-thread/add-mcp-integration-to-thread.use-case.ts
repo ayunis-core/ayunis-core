@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { AddMcpIntegrationToThreadCommand } from './add-mcp-integration-to-thread.command';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';

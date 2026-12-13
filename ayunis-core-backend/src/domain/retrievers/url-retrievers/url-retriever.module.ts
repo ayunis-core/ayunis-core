@@ -5,7 +5,7 @@ import { UrlRetrievalCachePort } from './application/ports/url-retrieval-cache.p
 import { RequestUrlRetrievalCacheService } from './infrastructure/cache/request-url-retrieval-cache.service';
 import { Module } from '@nestjs/common';
 import { CheerioUrlRetrieverHandler } from './infrastructure/cheerio.url-retriever';
-import { UrlRetrieverHandler } from './application/ports/url-retriever.handler';
+import { UrlRetrieverHandler } from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler.port';
 import { RetrieveUrlUseCase } from './application/use-cases/retrieve-url/retrieve-url.use-case';
 import { CrawlUrlUseCase } from './application/use-cases/crawl-url/crawl-url.use-case';
 import { GetPdfVersionUseCase } from './application/use-cases/get-pdf-version/get-pdf-version.use-case';

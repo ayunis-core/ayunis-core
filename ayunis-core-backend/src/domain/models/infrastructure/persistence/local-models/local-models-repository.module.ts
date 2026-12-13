@@ -7,7 +7,7 @@ import {
   ImageGenerationModelRecord,
 } from './schema/model.record';
 import { LocalModelsRepository } from './local-models.repository';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import { ModelMapper } from './mappers/model.mapper';
 
 @Module({

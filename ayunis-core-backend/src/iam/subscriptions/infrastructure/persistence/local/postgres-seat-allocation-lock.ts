@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import type { UUID } from 'crypto';
-import { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock';
+import { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock.port';
 
 @Injectable()
 export class PostgresSeatAllocationLock extends SeatAllocationLock {

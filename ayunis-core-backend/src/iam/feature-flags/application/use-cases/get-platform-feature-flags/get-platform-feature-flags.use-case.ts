@@ -3,7 +3,7 @@ import type { ConfigType } from '@nestjs/config';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { settableFeaturesConfig } from 'src/config/features.config';
 import { UnexpectedFeatureFlagsError } from 'src/iam/feature-flags/application/feature-flags.errors';
-import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository.port';
 import { resolveFeatureFlag } from 'src/iam/feature-flags/domain/feature-flag-resolution';
 import type { PlatformFeatureFlagState } from 'src/iam/feature-flags/domain/platform-feature-flag-state';
 import { SETTABLE_FEATURE_FLAGS } from 'src/iam/feature-flags/domain/settable-feature-flag';

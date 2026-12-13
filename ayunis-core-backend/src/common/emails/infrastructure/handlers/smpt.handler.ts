@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { EmailDeliveryReceipt } from 'src/common/emails/application/models/email-delivery-receipt';
+import type { EmailDeliveryReceipt } from 'src/common/emails/application/models/email-delivery-receipt.model';
 import { EmailHandlerPort } from 'src/common/emails/application/ports/email-handler.port';
 import { Email } from 'src/common/emails/domain/email.entity';
 import nodemailer, { type Transporter } from 'nodemailer';

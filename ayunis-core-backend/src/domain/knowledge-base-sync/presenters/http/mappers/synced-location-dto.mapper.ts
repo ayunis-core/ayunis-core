@@ -1,7 +1,7 @@
 import type {
   KnowledgeBaseSyncOverview,
   SyncedLocationOverview,
-} from 'src/domain/knowledge-base-sync/application/models/knowledge-base-sync-overview';
+} from 'src/domain/knowledge-base-sync/application/models/knowledge-base-sync-overview.model';
 import type {
   SyncedLocationListResponseDto,
   SyncedLocationResponseDto,

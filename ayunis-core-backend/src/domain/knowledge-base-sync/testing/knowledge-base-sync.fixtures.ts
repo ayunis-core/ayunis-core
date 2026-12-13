@@ -6,14 +6,14 @@ import {
   ConnectorSyncOutcome,
   type ConnectorChangesResult,
   type ConnectorItemContentResult,
-} from 'src/domain/connectors/application/models/connector-sync-results';
+} from 'src/domain/connectors/application/models/connector-sync-results.model';
 import {
   type ConnectorItem,
   ConnectorItemUnprocessableReason,
 } from 'src/domain/connectors/domain/sync/connector-item';
 import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
 import type { SyncedFileJobData } from 'src/domain/knowledge-base-sync/application/ports/synced-file-jobs.port';
-import type { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository';
+import type { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository.port';
 import { SyncReconciler } from 'src/domain/knowledge-base-sync/application/services/sync-reconciler.service';
 import { SyncPlanApplier } from 'src/domain/knowledge-base-sync/application/services/sync-plan-applier.service';
 import { ConnectorSyncSource } from 'src/domain/knowledge-base-sync/application/services/connector-sync-source.service';

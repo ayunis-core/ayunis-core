@@ -2,8 +2,8 @@ import type { UUID } from 'crypto';
 import { QueryFailedError, type Repository } from 'typeorm';
 import type { MessageRole } from 'src/domain/messages/domain/value-objects/message-role.object';
 import { MessageRecord } from 'src/domain/messages/infrastructure/persistence/local/schema/message.record';
-import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match';
-import type { GrepPastMessagesParams } from 'src/domain/threads/application/ports/threads.repository';
+import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match.model';
+import type { GrepPastMessagesParams } from 'src/domain/threads/application/ports/threads.repository.port';
 import {
   InvalidPastMessagePatternError,
   PastMessageSearchTimeoutError,

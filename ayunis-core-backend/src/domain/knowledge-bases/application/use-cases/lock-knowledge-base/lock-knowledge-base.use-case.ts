@@ -4,7 +4,7 @@ import {
   KnowledgeBaseNotFoundError,
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
-import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { LockKnowledgeBaseCommand } from './lock-knowledge-base.command';
 
 /**

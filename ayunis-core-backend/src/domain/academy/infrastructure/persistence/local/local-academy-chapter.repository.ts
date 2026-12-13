@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import type { UUID } from 'crypto';
 
-import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
+import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
 import { AcademyChapter } from 'src/domain/academy/domain/academy-chapter.entity';
 import { AcademyChapterRecord } from './schema/academy-chapter.record';
 import { AcademyMapper } from './mappers/academy.mapper';

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import {
   SourceNotFoundError,
   UnexpectedSourceError,

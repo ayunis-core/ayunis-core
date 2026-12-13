@@ -1,8 +1,8 @@
 import type { UUID } from 'crypto';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
-import type { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
-import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import type { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
+import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import type { ClearDefaultsByCatalogModelIdUseCase } from 'src/domain/models/application/use-cases/clear-defaults-by-catalog-model-id/clear-defaults-by-catalog-model-id.use-case';
 import { EmbeddingModelVectorFieldsChangingEvent } from 'src/domain/models/application/events/embedding-model-vector-fields-changing.event';
 import { EmbeddingModelInUseError } from 'src/domain/models/application/embedding-model-catalog.errors';

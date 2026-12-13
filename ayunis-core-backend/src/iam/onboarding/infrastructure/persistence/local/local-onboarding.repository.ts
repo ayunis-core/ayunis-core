@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomUUID, UUID } from 'crypto';
-import { OnboardingRepository } from 'src/iam/onboarding/application/ports/onboarding.repository';
+import { OnboardingRepository } from 'src/iam/onboarding/application/ports/onboarding.repository.port';
 import { Onboarding } from 'src/iam/onboarding/domain/onboarding.entity';
 import { OnboardingRecord } from './schema/onboarding.record';
 import { OnboardingMapper } from './mappers/onboarding.mapper';

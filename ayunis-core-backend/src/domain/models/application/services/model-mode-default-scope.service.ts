@@ -5,7 +5,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelModeDefaultLevel } from 'src/domain/models/domain/value-objects/model-mode-default-level.enum';
 import type { DefaultModelSelectionOwner } from 'src/domain/models/domain/default-model-selection';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { TeamPermittedModelValidator } from 'src/domain/models/application/services/team-permitted-model-validator.service';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';

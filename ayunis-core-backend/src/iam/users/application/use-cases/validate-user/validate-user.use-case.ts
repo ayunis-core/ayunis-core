@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Transactional } from '@nestjs-cls/transactional';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { ValidateUserQuery } from './validate-user.query';
 import { User } from 'src/iam/users/domain/user.entity';
 import { CompareHashUseCase } from 'src/iam/hashing/application/use-cases/compare-hash/compare-hash.use-case';

@@ -1,5 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
-import { MESSAGES_REPOSITORY } from './application/ports/messages.repository';
+import { MESSAGES_REPOSITORY } from 'src/domain/messages/application/ports/messages.repository.port';
 import { LocalMessagesRepository } from './infrastructure/persistence/local/local-messages.repository';
 import { LocalMessagesRepositoryModule } from './infrastructure/persistence/local/local-messages-repository.module';
 import { StorageModule } from 'src/domain/storage/storage.module';

@@ -15,7 +15,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { CreateSkillUseCase } from './create-skill.use-case';
 import { CreateSkillCommand } from './create-skill.command';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 
 import { ContextService } from 'src/common/context/services/context.service';

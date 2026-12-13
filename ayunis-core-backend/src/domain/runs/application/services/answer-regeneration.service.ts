@@ -10,7 +10,7 @@ import { UpdateThreadContextTokensUseCase } from 'src/domain/threads/application
 import { UpdateThreadContextTokensCommand } from 'src/domain/threads/application/use-cases/update-thread-context-tokens/update-thread-context-tokens.command';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RunInvalidInputError } from 'src/domain/runs/application/runs.errors';

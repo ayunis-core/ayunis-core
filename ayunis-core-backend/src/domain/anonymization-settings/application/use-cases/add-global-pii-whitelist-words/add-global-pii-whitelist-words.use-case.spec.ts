@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
 import { GlobalAnonymizationWhitelistWord } from 'src/domain/anonymization-settings/domain/global-anonymization-whitelist-word.entity';
-import type { GlobalAnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/global-anonymization-whitelist.repository';
+import type { GlobalAnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/global-anonymization-whitelist.repository.port';
 import { EmptyGlobalWhitelistWordError } from 'src/domain/anonymization-settings/application/anonymization-settings.errors';
 import { AddGlobalPiiWhitelistWordsCommand } from './add-global-pii-whitelist-words.command';
 import { AddGlobalPiiWhitelistWordsUseCase } from './add-global-pii-whitelist-words.use-case';

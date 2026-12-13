@@ -2,9 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Transactional } from '@nestjs-cls/transactional';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
+import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note.model';
 import { AnnouncableFeed } from 'src/domain/release-notes/application/ports/announcable-feed.port';
-import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository';
+import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository.port';
 import {
   AnnouncableFeedInvalidError,
   UnexpectedReleaseNoteError,

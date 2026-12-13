@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import type { Source } from 'src/domain/sources/domain/source.entity';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { GetSourcesByKnowledgeBaseIdQuery } from './get-sources-by-knowledge-base-id.query';
 

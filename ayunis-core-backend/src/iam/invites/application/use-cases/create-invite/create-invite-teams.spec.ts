@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { CreateInviteUseCase } from './create-invite.use-case';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import { GetActiveSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/get-active-subscription/get-active-subscription.use-case';
 import { SendInvitationEmailUseCase } from 'src/iam/invites/application/use-cases/send-invitation-email/send-invitation-email.use-case';

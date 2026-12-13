@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import type { EntityManager, Repository } from 'typeorm';
-import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import type {
   OparlSystem,
   OparlSystemMetadata,

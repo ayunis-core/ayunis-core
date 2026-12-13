@@ -8,12 +8,12 @@ import {
   CreditRateNotFoundError,
   DuplicateCreditRateNameError,
 } from 'src/iam/credit-rates/application/credit-rates.errors';
-import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview';
+import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview.model';
 import {
   CreditRateRepository,
   type CreditRateChanges,
   type CreditRateDeletion,
-} from 'src/iam/credit-rates/application/ports/credit-rate.repository';
+} from 'src/iam/credit-rates/application/ports/credit-rate.repository.port';
 import type { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
 import { CreditRateMapper } from './mappers/credit-rate.mapper';
 import { CreditRateRecord } from './schema/credit-rate.record';

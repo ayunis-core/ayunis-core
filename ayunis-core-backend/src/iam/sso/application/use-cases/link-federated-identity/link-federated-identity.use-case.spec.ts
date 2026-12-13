@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import { FederatedIdentityAlreadyExistsError } from 'src/iam/sso/application/ports/federated-identities.repository';
+import { FederatedIdentityAlreadyExistsError } from 'src/iam/sso/application/ports/federated-identities.repository.port';
 import { LinkFederatedIdentityCommand } from 'src/iam/sso/application/use-cases/link-federated-identity/link-federated-identity.command';
 import { LinkFederatedIdentityUseCase } from 'src/iam/sso/application/use-cases/link-federated-identity/link-federated-identity.use-case';
 import {

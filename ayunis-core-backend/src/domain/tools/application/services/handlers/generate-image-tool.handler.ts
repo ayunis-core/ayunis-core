@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { GenerateImageTool } from 'src/domain/tools/domain/tools/generate-image-tool.entity';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { GetPermittedImageGenerationModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-image-generation-model/get-permitted-image-generation-model.use-case';
@@ -25,7 +25,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 import {
   reportedTokens,
   TokenPricing,
-} from 'src/iam/quotas/application/models/call-pricing';
+} from 'src/iam/quotas/application/models/call-pricing.model';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';

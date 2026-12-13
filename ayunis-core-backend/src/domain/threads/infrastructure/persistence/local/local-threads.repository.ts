@@ -1,7 +1,7 @@
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match';
-import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context';
+import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match.model';
+import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context.model';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
 import {
   AddLoadedCapabilityIdsParams,
@@ -16,7 +16,7 @@ import {
   ThreadsRepository,
   ThreadContextRefs,
   type StaleThreadSourceRef,
-} from 'src/domain/threads/application/ports/threads.repository';
+} from 'src/domain/threads/application/ports/threads.repository.port';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { HasAcceptedLatestVersionQuery } from './has-accepted-latest-version.query';
-import { LegalAcceptancesRepository } from '../../ports/legal-acceptances.repository';
+import { LegalAcceptancesRepository } from 'src/iam/legal-acceptances/application/ports/legal-acceptances.repository.port';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()

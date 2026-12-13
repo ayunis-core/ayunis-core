@@ -21,11 +21,11 @@ import {
   type OidcAuthorizationRequest,
   type ValidateOidcCallback,
   type ValidatedOidcCallback,
-} from 'src/iam/sso/application/ports/oidc-broker.client';
+} from 'src/iam/sso/application/ports/oidc-broker.client.port';
 import {
   OidcBrokerLogoutClient,
   type ValidatedBackchannelLogout,
-} from 'src/iam/sso/application/ports/oidc-broker-logout.client';
+} from 'src/iam/sso/application/ports/oidc-broker-logout.client.port';
 
 const RESOURCE_OWNER_ID_CLAIM =
   'urn:zitadel:iam:user:resourceowner:id' as const;

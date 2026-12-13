@@ -10,9 +10,9 @@ import { UnexpectedKnowledgeBaseSyncError } from 'src/domain/knowledge-base-sync
 import type {
   KnowledgeBaseSyncOverview,
   SyncedLocationOverview,
-} from 'src/domain/knowledge-base-sync/application/models/knowledge-base-sync-overview';
-import { EMPTY_SYNCED_FILES_SUMMARY } from 'src/domain/knowledge-base-sync/application/models/synced-files-summary';
-import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository';
+} from 'src/domain/knowledge-base-sync/application/models/knowledge-base-sync-overview.model';
+import { EMPTY_SYNCED_FILES_SUMMARY } from 'src/domain/knowledge-base-sync/application/models/synced-files-summary.model';
+import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository.port';
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/connector-synced-location.entity';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';

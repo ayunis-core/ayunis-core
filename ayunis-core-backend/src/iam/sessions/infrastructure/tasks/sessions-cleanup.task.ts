@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { checkIn } from '@appsignal/nodejs';
-import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository';
+import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository.port';
 
 /**
  * Nightly job that deletes expired refresh tokens. Runs at 5 AM. Deletes

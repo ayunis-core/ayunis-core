@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { FindTeamsByUserIdQuery } from './find-teams-by-user-id.query';
 import { UnexpectedTeamError } from 'src/iam/teams/application/teams.errors';

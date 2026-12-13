@@ -1,5 +1,5 @@
 import { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import {
   PermittedModelNotFoundError,
   UnexpectedModelError,

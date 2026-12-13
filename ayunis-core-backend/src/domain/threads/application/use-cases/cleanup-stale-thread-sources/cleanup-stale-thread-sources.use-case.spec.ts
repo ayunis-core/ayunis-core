@@ -4,7 +4,7 @@ import {
   CleanupStaleThreadSourcesUseCase,
   STALE_SOURCE_DELETE_BATCH_SIZE,
 } from './cleanup-stale-thread-sources.use-case';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import type { FindUnreferencedSourceIdsUseCase } from 'src/domain/sources/application/use-cases/find-unreferenced-source-ids/find-unreferenced-source-ids.use-case';
 import type { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
 import { FindUnreferencedSourceIdsQuery } from 'src/domain/sources/application/use-cases/find-unreferenced-source-ids/find-unreferenced-source-ids.query';

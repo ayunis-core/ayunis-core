@@ -3,7 +3,7 @@ import {
   UNREFERENCED_ORIGINAL_MIN_AGE_MS,
 } from './sweep-unreferenced-originals.use-case';
 import type { ListObjectSummariesUseCase } from 'src/domain/storage/application/use-cases/list-object-summaries/list-object-summaries.use-case';
-import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import type { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
 
 describe(SweepUnreferencedOriginalsUseCase.name, () => {

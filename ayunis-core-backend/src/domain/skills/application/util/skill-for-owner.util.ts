@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
-import type { SkillOwner } from 'src/domain/skills/application/models/skill-owner';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillOwner } from 'src/domain/skills/application/models/skill-owner.model';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillParams } from 'src/domain/skills/domain/abstract-skill.entity';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';

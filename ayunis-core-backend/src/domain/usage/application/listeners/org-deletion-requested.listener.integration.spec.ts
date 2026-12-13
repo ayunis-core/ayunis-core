@@ -12,7 +12,7 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
 import { DataSource } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import { AnonymiseOrgUsageUseCase } from 'src/domain/usage/application/use-cases/anonymise-org-usage/anonymise-org-usage.use-case';
 import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
@@ -27,7 +27,7 @@ import {
   createUsageDataSource,
   dropUsageDataSource,
 } from 'src/domain/usage/infrastructure/persistence/local-usage/testing/usage-db.fixtures';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { DeleteOrgCommand } from 'src/iam/orgs/application/use-cases/delete-org/delete-org.command';
 import { DeleteOrgUseCase } from 'src/iam/orgs/application/use-cases/delete-org/delete-org.use-case';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';

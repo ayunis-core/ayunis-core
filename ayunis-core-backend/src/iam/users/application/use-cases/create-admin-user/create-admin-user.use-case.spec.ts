@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { CreateAdminUserUseCase } from './create-admin-user.use-case';
 import { CreateAdminUserCommand } from './create-admin-user.command';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { HashTextUseCase } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';

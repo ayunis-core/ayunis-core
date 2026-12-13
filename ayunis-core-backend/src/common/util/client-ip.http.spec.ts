@@ -13,7 +13,7 @@ import { IpAllowlistController } from 'src/iam/ip-allowlist/presenters/http/ip-a
 import type { GetIpAllowlistUseCase } from 'src/iam/ip-allowlist/application/use-cases/get-ip-allowlist/get-ip-allowlist.use-case';
 import type { DeleteIpAllowlistUseCase } from 'src/iam/ip-allowlist/application/use-cases/delete-ip-allowlist/delete-ip-allowlist.use-case';
 import { IpAllowlist } from 'src/iam/ip-allowlist/domain/ip-allowlist.entity';
-import type { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository';
+import type { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository.port';
 import type { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { buildAccessDeniedAuditContext } from './access-denied-audit.util';
 import { getClientIp } from './ip.util';

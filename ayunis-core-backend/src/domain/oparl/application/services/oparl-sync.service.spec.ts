@@ -5,11 +5,11 @@ import {
   OparlSyncKind,
   OparlSyncRun,
 } from 'src/domain/oparl/domain/oparl-sync-run.entity';
-import type { OparlPage } from 'src/domain/oparl/application/models/oparl-object';
-import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress';
+import type { OparlPage } from 'src/domain/oparl/application/models/oparl-object.model';
+import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress.model';
 import type { OparlClientPort } from 'src/domain/oparl/application/ports/oparl-client.port';
-import type { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository';
-import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import type { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
+import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import { OparlRequestFailedError } from 'src/domain/oparl/application/oparl.errors';
 import type { OparlPageWriter } from './oparl-page-writer.service';
 import { OparlSyncService } from './oparl-sync.service';

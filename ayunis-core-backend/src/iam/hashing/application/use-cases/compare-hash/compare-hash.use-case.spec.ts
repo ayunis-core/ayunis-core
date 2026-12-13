@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { CompareHashUseCase } from './compare-hash.use-case';
 import { CompareHashCommand } from './compare-hash.command';
-import { HashingHandler } from 'src/iam/hashing/application/ports/hashing.handler';
+import { HashingHandler } from 'src/iam/hashing/application/ports/hashing.handler.port';
 import { ComparisonFailedError } from 'src/iam/hashing/application/hashing.errors';
 
 describe('CompareHashUseCase', () => {

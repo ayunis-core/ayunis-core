@@ -1,7 +1,7 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 import { ContextService } from 'src/common/context/services/context.service';
 import { Paginated } from 'src/common/pagination/paginated.entity';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { UserUnauthorizedError } from 'src/iam/users/application/users.errors';
 import type { SuperAdminUserListItem } from 'src/iam/users/domain/super-admin-user-list-item';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';

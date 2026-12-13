@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
+import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
 import type { ConnectorSyncAdapter } from 'src/domain/connectors/application/ports/connector-sync-adapter.port';
 import { ConnectorSyncAdapterRegistry } from 'src/domain/connectors/application/services/connector-sync-adapter.registry';
 import type { Connector } from 'src/domain/connectors/domain/connector.entity';

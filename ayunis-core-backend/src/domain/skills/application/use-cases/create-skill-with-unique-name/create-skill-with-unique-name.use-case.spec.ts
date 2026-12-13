@@ -9,7 +9,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { CreateSkillWithUniqueNameUseCase } from './create-skill-with-unique-name.use-case';
 import { CreateSkillWithUniqueNameCommand } from './create-skill-with-unique-name.command';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 
 import { SkillNameResolutionError } from 'src/domain/skills/application/skills.errors';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { RetentionPoliciesRepository } from 'src/domain/retention-policies/application/ports/retention-policies.repository';
+import { RetentionPoliciesRepository } from 'src/domain/retention-policies/application/ports/retention-policies.repository.port';
 import {
   InvalidRetentionPeriodError,
   UnexpectedRetentionPolicyError,

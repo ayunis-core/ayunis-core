@@ -3,7 +3,7 @@ import type { ConfigService } from '@nestjs/config';
 import { ImageGenerationHandlerRegistry } from './image-generation-handler.registry';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelProviderNotSupportedError } from 'src/domain/models/application/models.errors';
-import type { ImageGenerationHandler } from 'src/domain/models/application/ports/image-generation.handler';
+import type { ImageGenerationHandler } from 'src/domain/models/application/ports/image-generation.handler.port';
 
 describe('ImageGenerationHandlerRegistry', () => {
   const logger = createLoggerMock();

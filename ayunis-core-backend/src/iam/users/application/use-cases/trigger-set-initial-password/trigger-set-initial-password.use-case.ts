@@ -7,7 +7,7 @@ import { SendSetInitialPasswordEmailCommand } from 'src/iam/users/application/us
 import { PasswordSetTokenService } from 'src/iam/users/application/services/password-set-token.service';
 import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
 import { UserNotFoundError } from 'src/iam/users/application/users.errors';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { GetOrgAuthenticationPolicyQuery } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.query';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 

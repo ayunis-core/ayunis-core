@@ -6,8 +6,8 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import {
   isOwnedBy,
   recordingOwnedBy,
-} from 'src/domain/recordings/application/models/recording-owner';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+} from 'src/domain/recordings/application/models/recording-owner.model';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import {
   RecordingNotFoundError,
   UnexpectedRecordingError,

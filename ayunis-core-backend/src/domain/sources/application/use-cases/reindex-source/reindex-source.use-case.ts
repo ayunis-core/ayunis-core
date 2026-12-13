@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { SourceReindexJobData } from 'src/domain/sources/application/ports/source-reindex-processing.port';
-import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
+import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository.port';
 import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { SourceProcessingHelper } from 'src/domain/sources/application/services/source-processing-helper.service';

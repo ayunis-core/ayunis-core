@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
-import { TrialRepository } from 'src/iam/trials/application/ports/trial.repository';
+import { TrialRepository } from 'src/iam/trials/application/ports/trial.repository.port';
 import { CreateTrialCommand } from './create-trial.command';
 import {
   TrialAlreadyExistsError,

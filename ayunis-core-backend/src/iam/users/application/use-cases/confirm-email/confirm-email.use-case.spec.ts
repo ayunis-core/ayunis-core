@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { ConfirmEmailUseCase } from './confirm-email.use-case';
 import { ConfirmEmailCommand } from './confirm-email.command';
 import { UserUpdatedEvent } from 'src/iam/users/application/events/user-updated.event';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import {
   EmailConfirmationJwtService,
   EMAIL_CONFIRMATION_TOKEN_TYPE,

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { RecordingSummaryQueue } from 'src/domain/recordings/application/ports/recording-summary-queue.port';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   EmbeddingsHandler,
   type EmbeddingsResponse,
-} from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+} from 'src/domain/rag/embeddings/application/ports/embeddings.handler.port';
 import { OpenAI } from 'openai';
 import { ConfigService } from '@nestjs/config';
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';

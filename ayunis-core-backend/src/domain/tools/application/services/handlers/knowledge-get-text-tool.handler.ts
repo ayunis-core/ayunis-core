@@ -8,7 +8,7 @@ import { GetKnowledgeBaseDocumentTextQuery } from 'src/domain/knowledge-bases/ap
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { TextSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { ContextService } from 'src/common/context/services/context.service';
 import toolsConfig from 'src/config/tools.config';

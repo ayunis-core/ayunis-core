@@ -9,7 +9,7 @@ import { SourceContentChunkRecord } from './schema/source-content-chunk.record';
 import { LocalSourceRepository } from './local-source.repository';
 import { SourceMapper } from './mappers/source.mapper';
 import { SourceContentChunkMapper } from './mappers/source-content-chunk.mapper';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import {
   FileSourceDetailsRecord,
   TextSourceDetailsRecord,
@@ -19,13 +19,13 @@ import { DataSourceDetailsRecord } from './schema/data-source-details.record';
 import { SourceUploadSessionRecord } from './schema/source-upload-session.record';
 import { SourceUploadSessionMapper } from './mappers/source-upload-session.mapper';
 import { LocalSourceUploadSessionRepository } from './local-source-upload-session.repository';
-import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository';
-import { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository';
+import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository.port';
+import { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository.port';
 import { SourceTranscriptSegmentRecord } from './schema/source-transcript-segment.record';
 import { LocalSourceTranscriptRepository } from './local-source-transcript.repository';
-import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
+import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository.port';
 import { LocalSourceReindexRepository } from './local-source-reindex.repository';
-import { SourceBatchWriteRepository } from 'src/domain/sources/application/ports/source-batch-write.repository';
+import { SourceBatchWriteRepository } from 'src/domain/sources/application/ports/source-batch-write.repository.port';
 import { LocalSourceBatchWriteRepository } from './local-source-batch-write.repository';
 
 @Module({

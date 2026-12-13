@@ -11,8 +11,8 @@ import type {
   OparlChunkText,
   OparlFileText,
   OparlPendingFile,
-} from 'src/domain/oparl/application/models/oparl-document';
-import type { MirrorObject } from 'src/domain/oparl/application/models/oparl-object';
+} from 'src/domain/oparl/application/models/oparl-document.model';
+import type { MirrorObject } from 'src/domain/oparl/application/models/oparl-object.model';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
 import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
 import {

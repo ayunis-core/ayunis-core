@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { CompareHashUseCase } from 'src/iam/hashing/application/use-cases/compare-hash/compare-hash.use-case';
 import { CompareHashCommand } from 'src/iam/hashing/application/use-cases/compare-hash/compare-hash.command';
-import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository';
+import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository.port';
 import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import { ValidateApiKeyCommand } from './validate-api-key.command';
 import {

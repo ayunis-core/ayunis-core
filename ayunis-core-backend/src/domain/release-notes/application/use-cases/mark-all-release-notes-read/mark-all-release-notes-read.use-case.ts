@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository';
+import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository.port';
 import { UnexpectedReleaseNoteError } from 'src/domain/release-notes/application/release-notes.errors';
 
 @Injectable()

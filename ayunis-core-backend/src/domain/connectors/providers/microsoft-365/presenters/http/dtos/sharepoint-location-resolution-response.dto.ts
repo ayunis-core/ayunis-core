@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ConnectorLocationOutcome } from 'src/domain/connectors/application/models/connector-location-resolution';
-import { SharePointLocationKind } from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-location';
+import { ConnectorLocationOutcome } from 'src/domain/connectors/application/models/connector-location-resolution.model';
+import { SharePointLocationKind } from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-location.model';
 import { SharePointGrantScope } from 'src/domain/connectors/providers/microsoft-365/domain/sharepoint-grant';
 
 export class SharePointGrantResponseDto {

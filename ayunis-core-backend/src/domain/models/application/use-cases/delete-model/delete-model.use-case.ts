@@ -5,8 +5,8 @@ import {
   ModelStillPermittedError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { DeleteModelCommand } from './delete-model.command';
 
 @Injectable()

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, LessThanOrEqual, MoreThan, type Repository } from 'typeorm';
-import { SsoLoginTransactionsRepository } from 'src/iam/sso/application/ports/sso-login-transactions.repository';
+import { SsoLoginTransactionsRepository } from 'src/iam/sso/application/ports/sso-login-transactions.repository.port';
 import type { SsoLoginTransaction } from 'src/iam/sso/domain/sso-login-transaction.entity';
 import { SsoLoginTransactionMapper } from 'src/iam/sso/infrastructure/persistence/postgres/mappers/sso-login-transaction.mapper';
 import { SsoLoginTransactionRecord } from 'src/iam/sso/infrastructure/persistence/postgres/schema/sso-login-transaction.record';

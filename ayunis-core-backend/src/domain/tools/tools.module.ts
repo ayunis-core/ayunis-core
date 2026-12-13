@@ -4,7 +4,7 @@ import {
   TOOL_HANDLER_ENTRIES_PROVIDER,
   TOOL_HANDLER_PROVIDERS,
 } from 'src/domain/tools/application/services/tool-handler-entries.provider';
-import { ToolConfigRepository } from './application/ports/tool-config.repository';
+import { ToolConfigRepository } from 'src/domain/tools/application/ports/tool-config.repository.port';
 import { LocalToolConfigRepository } from './infrastructure/persistence/local/local-tool-config.repository';
 import { ToolFactory } from 'src/domain/tools/application/services/tool.factory';
 import { SourcesModule } from 'src/domain/sources/sources.module';

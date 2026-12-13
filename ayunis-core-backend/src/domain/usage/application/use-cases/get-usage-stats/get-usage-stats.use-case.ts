@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GetUsageStatsQuery } from './get-usage-stats.query';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import { UsageStats } from 'src/domain/usage/domain/usage-stats.entity';
 import { validateOptionalDateRange } from 'src/domain/usage/application/util/usage.util';
 import { UnexpectedUsageError } from 'src/domain/usage/application/usage.errors';

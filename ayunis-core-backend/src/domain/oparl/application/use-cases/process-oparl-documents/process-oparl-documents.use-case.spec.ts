@@ -1,10 +1,10 @@
 import type { UUID } from 'crypto';
 import { OparlFileTextStatus } from 'src/domain/oparl/domain/oparl-file-text';
-import type { OparlPendingFile } from 'src/domain/oparl/application/models/oparl-document';
-import type { OparlDocumentsProgress } from 'src/domain/oparl/application/models/oparl-documents-progress';
-import type { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
-import type { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository';
-import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import type { OparlPendingFile } from 'src/domain/oparl/application/models/oparl-document.model';
+import type { OparlDocumentsProgress } from 'src/domain/oparl/application/models/oparl-documents-progress.model';
+import type { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
+import type { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
+import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import { OparlSyncInterruptedError } from 'src/domain/oparl/application/oparl.errors';
 import type { OparlChunkEmbedder } from 'src/domain/oparl/application/services/oparl-chunk-embedder.service';
 import type { OparlChunker } from 'src/domain/oparl/application/services/oparl-chunker.service';

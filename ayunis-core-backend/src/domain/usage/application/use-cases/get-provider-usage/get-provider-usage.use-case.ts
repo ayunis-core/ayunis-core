@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GetProviderUsageQuery } from './get-provider-usage.query';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import {
   validateOptionalDateRange,

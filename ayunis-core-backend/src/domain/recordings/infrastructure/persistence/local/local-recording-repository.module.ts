@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { LocalRecordingRepository } from './local-recording.repository';
 import { LocalRecordingSpeakerNameRepository } from './local-recording-speaker-name.repository';
 import { LocalRecordingSummaryRepository } from './local-recording-summary.repository';

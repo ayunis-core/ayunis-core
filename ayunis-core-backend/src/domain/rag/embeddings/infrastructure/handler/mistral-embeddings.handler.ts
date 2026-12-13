@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   EmbeddingsHandler,
   type EmbeddingsResponse,
-} from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+} from 'src/domain/rag/embeddings/application/ports/embeddings.handler.port';
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
 import { Mistral } from '@mistralai/mistralai';
 import type { EmbeddingResponse } from '@mistralai/mistralai/models/components';

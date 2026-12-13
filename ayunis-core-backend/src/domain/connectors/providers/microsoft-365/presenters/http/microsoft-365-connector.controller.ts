@@ -16,7 +16,7 @@ import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { RemoveConnectionUseCase } from 'src/domain/connectors/application/use-cases/remove-connection/remove-connection.use-case';
 import { RemoveConnectionCommand } from 'src/domain/connectors/application/use-cases/remove-connection/remove-connection.command';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
-import type { Microsoft365ConnectorOverview } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connector-overview';
+import type { Microsoft365ConnectorOverview } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connector-overview.model';
 import { GetMicrosoft365ConnectorUseCase } from 'src/domain/connectors/providers/microsoft-365/application/use-cases/get-microsoft-365-connector/get-microsoft-365-connector.use-case';
 import { SaveMicrosoft365ConnectorUseCase } from 'src/domain/connectors/providers/microsoft-365/application/use-cases/save-microsoft-365-connector/save-microsoft-365-connector.use-case';
 import { SaveMicrosoft365ConnectorCommand } from 'src/domain/connectors/providers/microsoft-365/application/use-cases/save-microsoft-365-connector/save-microsoft-365-connector.command';

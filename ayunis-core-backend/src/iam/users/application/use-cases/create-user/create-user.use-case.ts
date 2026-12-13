@@ -4,7 +4,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 import { HashingError } from 'src/iam/hashing/application/hashing.errors';
 import { HashTextCommand } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.command';
 import { HashTextUseCase } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.use-case';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { UserCreatedEventPublisher } from 'src/iam/users/application/services/user-created-event-publisher.service';
 import { CreateUserCommand } from 'src/iam/users/application/use-cases/create-user/create-user.command';
 import {

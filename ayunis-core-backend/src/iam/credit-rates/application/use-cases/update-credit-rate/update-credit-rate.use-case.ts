@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedCreditRateError } from 'src/iam/credit-rates/application/credit-rates.errors';
-import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository';
+import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository.port';
 import type { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
 import { UpdateCreditRateCommand } from './update-credit-rate.command';
 

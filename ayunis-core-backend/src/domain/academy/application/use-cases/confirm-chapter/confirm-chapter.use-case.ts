@@ -12,10 +12,10 @@ import {
   ChapterNotFoundError,
   UnexpectedAcademyError,
 } from 'src/domain/academy/application/academy.errors';
-import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository';
-import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
-import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
-import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
+import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository.port';
+import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
+import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
+import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
 import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay.util';
 import { ConfirmChapterCommand } from './confirm-chapter.command';

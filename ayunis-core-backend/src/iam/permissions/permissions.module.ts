@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { RolePermissionRecord } from './infrastructure/persistence/local/schema/role-permission.record';
-import { RolePermissionsRepository } from './application/ports/role-permissions.repository';
+import { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { LocalRolePermissionsRepository } from './infrastructure/persistence/local/local-role-permissions.repository';
 
 import { HasPermissionUseCase } from './application/use-cases/has-permission/has-permission.use-case';

@@ -7,8 +7,8 @@ import {
   ConnectorNotSetUpError,
   UnexpectedConnectorError,
 } from 'src/domain/connectors/application/connectors.errors';
-import type { ConnectorLocationResolution } from 'src/domain/connectors/application/models/connector-location-resolution';
-import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
+import type { ConnectorLocationResolution } from 'src/domain/connectors/application/models/connector-location-resolution.model';
+import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
 import { ConnectorStatus } from 'src/domain/connectors/domain/connector-status.enum';
 import { ResolveConnectorLocationQuery } from './resolve-connector-location.query';
 

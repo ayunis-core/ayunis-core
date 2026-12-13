@@ -13,8 +13,8 @@ import {
   UnexpecteThreadError,
   UnsupportedImageContentTypeError,
 } from 'src/domain/threads/application/threads.errors';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
-import { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
+import { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository.port';
 import {
   DownloadReferenceImagesQuery,
   UploadedImageRef,

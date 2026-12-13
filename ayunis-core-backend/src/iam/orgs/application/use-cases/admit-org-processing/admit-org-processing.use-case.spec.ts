@@ -11,7 +11,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { randomUUID } from 'crypto';
 import { OrgNotFoundError } from 'src/iam/orgs/application/orgs.errors';
-import type { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import type { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { AdmitOrgProcessingQuery } from './admit-org-processing.query';
 import { AdmitOrgProcessingUseCase } from './admit-org-processing.use-case';
 

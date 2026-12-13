@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
 import { FindThreadContextRefsQuery } from './find-thread-context-refs.query';
 import { FindThreadContextRefsUseCase } from './find-thread-context-refs.use-case';

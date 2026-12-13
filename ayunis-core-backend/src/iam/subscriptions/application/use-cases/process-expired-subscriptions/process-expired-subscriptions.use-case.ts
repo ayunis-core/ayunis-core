@@ -5,7 +5,7 @@ import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { SubscriptionExpiredEvent } from 'src/iam/subscriptions/application/events/subscription-expired.event';
 import { toSubscriptionEventData } from 'src/iam/subscriptions/application/services/to-subscription-event-data.mapper';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 
 @Injectable()

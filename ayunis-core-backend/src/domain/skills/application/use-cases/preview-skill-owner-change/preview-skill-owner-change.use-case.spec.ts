@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import type { SkillOwnerChangeService } from 'src/domain/skills/application/services/skill-owner-change.service';
 import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';

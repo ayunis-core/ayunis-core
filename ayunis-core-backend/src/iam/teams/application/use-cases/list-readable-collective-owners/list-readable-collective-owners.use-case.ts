@@ -3,7 +3,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { ReadableCollectiveOwners } from 'src/iam/teams/application/models/collective-owner.model';
-import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { UnexpectedTeamError } from 'src/iam/teams/application/teams.errors';
 
 @Injectable()

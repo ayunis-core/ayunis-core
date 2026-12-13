@@ -1,5 +1,5 @@
 import { ReleaseProcessedOriginalsUseCase } from './release-processed-originals.use-case';
-import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import type { CleanupSourceProcessingCommand } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.command';
 import type { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
 

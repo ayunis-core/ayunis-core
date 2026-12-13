@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { HashingHandler } from 'src/iam/hashing/application/ports/hashing.handler';
+import { HashingHandler } from 'src/iam/hashing/application/ports/hashing.handler.port';
 import {
   HashingFailedError,
   ComparisonFailedError,

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { CrawlDomainGrant } from 'src/domain/crawl-domain-grants/domain/crawl-domain-grant.entity';
-import { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository';
+import { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository.port';
 import { UnexpectedCrawlDomainGrantError } from 'src/domain/crawl-domain-grants/application/crawl-domain-grants.errors';
 import { ListOrgCrawlDomainsQuery } from './list-org-crawl-domains.query';
 

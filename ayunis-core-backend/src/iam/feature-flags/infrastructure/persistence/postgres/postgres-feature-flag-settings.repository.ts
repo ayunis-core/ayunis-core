@@ -3,7 +3,7 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type { EntityManager, EntityTarget, ObjectLiteral } from 'typeorm';
-import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository.port';
 import type {
   FeatureFlagSettings,
   FeatureFlagSettingValues,

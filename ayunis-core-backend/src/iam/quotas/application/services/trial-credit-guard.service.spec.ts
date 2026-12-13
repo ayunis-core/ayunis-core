@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import { NoActiveSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import type { HasActiveSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/has-active-subscription/has-active-subscription.use-case';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { TrialStanding } from 'src/iam/trials/application/models/trial-standing';
+import { TrialStanding } from 'src/iam/trials/application/models/trial-standing.model';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import type { GetTrialStandingUseCase } from 'src/iam/trials/application/use-cases/get-trial-standing/get-trial-standing.use-case';
 import { Trial } from 'src/iam/trials/domain/trial.entity';

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedSkillError } from 'src/domain/skills/application/skills.errors';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 @Injectable()
 export class GetWorkspaceSkillsUseCase {
   private readonly logger = new Logger(GetWorkspaceSkillsUseCase.name);

@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { GetSourcesByIdsQuery } from 'src/domain/sources/application/use-cases/get-sources-by-ids/get-sources-by-ids.query';
 import { GetSourcesByIdsUseCase } from 'src/domain/sources/application/use-cases/get-sources-by-ids/get-sources-by-ids.use-case';
 import type { Source } from 'src/domain/sources/domain/source.entity';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
   SkillNotFoundError,

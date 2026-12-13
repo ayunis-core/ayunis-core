@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { RemoveDirectKnowledgeBaseFromThreadsUseCase } from './remove-direct-knowledge-base-from-threads.use-case';
 import { RemoveDirectKnowledgeBaseFromThreadsCommand } from './remove-direct-knowledge-base-from-threads.command';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 
 describe('RemoveDirectKnowledgeBaseFromThreadsUseCase', () => {
   let useCase: RemoveDirectKnowledgeBaseFromThreadsUseCase;

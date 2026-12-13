@@ -7,7 +7,7 @@ import {
   IsString,
   IsUUID,
 } from 'class-validator';
-import type { LetterheadSampleLanguage } from 'src/domain/letterheads/application/models/letterhead-sample';
+import type { LetterheadSampleLanguage } from 'src/domain/letterheads/application/models/letterhead-sample.model';
 import { MultipartDocumentTypographyDto } from './multipart-document-typography.dto';
 
 export class PreviewLetterheadDto extends MultipartDocumentTypographyDto {

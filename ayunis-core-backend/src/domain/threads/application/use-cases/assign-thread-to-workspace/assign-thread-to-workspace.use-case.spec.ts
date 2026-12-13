@@ -5,7 +5,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
 import { AssignThreadToWorkspaceCommand } from './assign-thread-to-workspace.command';
 import { AssignThreadToWorkspaceUseCase } from './assign-thread-to-workspace.use-case';

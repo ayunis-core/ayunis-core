@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
 import { getMillisecondsFromJwtExpiry } from 'src/common/util/jwt.util';
-import { SsoBrokerSessionsRepository } from 'src/iam/sso/application/ports/sso-broker-sessions.repository';
+import { SsoBrokerSessionsRepository } from 'src/iam/sso/application/ports/sso-broker-sessions.repository.port';
 import { SsoEncryptionPort } from 'src/iam/sso/application/ports/sso-encryption.port';
 
 @Injectable()

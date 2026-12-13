@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { CreateOrgCommand } from './create-org.command';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import {

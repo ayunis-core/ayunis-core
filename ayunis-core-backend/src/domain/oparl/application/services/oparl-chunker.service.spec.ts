@@ -5,7 +5,7 @@ import {
   TextChunk,
 } from 'src/domain/rag/splitters/domain/split-result.entity';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
-import type { OparlTextObject } from 'src/domain/oparl/application/models/oparl-document';
+import type { OparlTextObject } from 'src/domain/oparl/application/models/oparl-document.model';
 import { OparlChunker } from './oparl-chunker.service';
 
 const splitText = {

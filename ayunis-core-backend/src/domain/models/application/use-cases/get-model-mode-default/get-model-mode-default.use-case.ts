@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
-import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
+import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
 import { ModelModeDefaultScopeService } from 'src/domain/models/application/services/model-mode-default-scope.service';
 import { resolveModelMode } from 'src/domain/models/application/util/resolve-model-mode.util';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';

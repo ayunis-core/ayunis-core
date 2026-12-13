@@ -1,8 +1,8 @@
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { CreateUserMessageUseCase } from './create-user-message.use-case';
-import type { MessagesRepository } from 'src/domain/messages/application/ports/messages.repository';
-import { MESSAGES_REPOSITORY } from 'src/domain/messages/application/ports/messages.repository';
+import type { MessagesRepository } from 'src/domain/messages/application/ports/messages.repository.port';
+import { MESSAGES_REPOSITORY } from 'src/domain/messages/application/ports/messages.repository.port';
 import type { ImageUploadData } from './create-user-message.command';
 import { CreateUserMessageCommand } from './create-user-message.command';
 

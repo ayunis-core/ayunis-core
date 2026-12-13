@@ -1,7 +1,7 @@
 import {
   SharePointLocationKind,
   SharePointResolutionOutcome as Outcome,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-location';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-location.model';
 import {
   FakeSharePoint,
   HOST,

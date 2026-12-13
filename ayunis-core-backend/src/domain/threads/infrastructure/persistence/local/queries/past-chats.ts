@@ -6,7 +6,7 @@ import { MessageRecord } from 'src/domain/messages/infrastructure/persistence/lo
 import type {
   FindPastChatParams,
   FindPastChatsParams,
-} from 'src/domain/threads/application/ports/threads.repository';
+} from 'src/domain/threads/application/ports/threads.repository.port';
 import type {
   PastChatActivityRange,
   PastChatScope,

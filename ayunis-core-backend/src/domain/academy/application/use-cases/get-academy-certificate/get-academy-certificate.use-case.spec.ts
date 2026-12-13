@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { GetAcademyCertificateUseCase } from './get-academy-certificate.use-case';
 import { GetAcademyCertificateQuery } from './get-academy-certificate.query';
-import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
+import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
 import { CertificateRendererPort } from 'src/domain/academy/application/ports/certificate-renderer.port';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';

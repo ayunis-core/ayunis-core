@@ -7,7 +7,7 @@ import { QueryTextSourceCommand } from 'src/domain/sources/application/use-cases
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { handleEmbeddingError } from 'src/domain/tools/application/util/embedding-error.util';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { SourceNotFoundError } from 'src/domain/sources/application/sources.errors';

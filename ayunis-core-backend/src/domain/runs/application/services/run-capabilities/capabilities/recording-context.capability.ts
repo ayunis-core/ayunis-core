@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import type { RecordingChatContext } from 'src/domain/recordings/application/models/recording-chat-context';
+import type { RecordingChatContext } from 'src/domain/recordings/application/models/recording-chat-context.model';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import { GetRecordingChatContextQuery } from 'src/domain/recordings/application/use-cases/get-recording-chat-context/get-recording-chat-context.query';
 import { GetRecordingChatContextUseCase } from 'src/domain/recordings/application/use-cases/get-recording-chat-context/get-recording-chat-context.use-case';

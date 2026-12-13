@@ -3,7 +3,7 @@ import type {
   InferenceCallTerminal,
   InferenceCallTerminalHandler,
   InferenceCallUsage,
-} from 'src/domain/models/application/models/inference-call-terminal';
+} from 'src/domain/models/application/models/inference-call-terminal.model';
 import { InferenceStreamStalledError } from 'src/domain/models/application/models.errors';
 
 type CallOutcome = InferenceCallTerminal['outcome'];

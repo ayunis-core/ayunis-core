@@ -1,12 +1,12 @@
 import { DefaultModelSelectionService } from 'src/domain/models/application/services/default-model-selection.service';
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import type { DefaultModelSelectionOwner } from 'src/domain/models/domain/default-model-selection';
-import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
+import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
 import { Test } from '@nestjs/testing';
 import { randomUUID, type UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { DefaultModelNotFoundError } from 'src/domain/models/application/models.errors';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { EffectiveModelScopeResolverService } from 'src/domain/models/application/services/effective-model-scope-resolver.service';
 import { GetDefaultModelUseCase } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.use-case';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';

@@ -19,7 +19,7 @@ import type { User } from 'src/iam/users/domain/user.entity';
 import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import {
   RoutineOwnerLockedError,
   UnexpectedRoutineError,

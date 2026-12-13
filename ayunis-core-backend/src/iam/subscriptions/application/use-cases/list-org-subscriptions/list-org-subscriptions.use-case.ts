@@ -6,7 +6,7 @@ import {
   isSuperAdmin,
 } from 'src/common/context/required-context';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import {
   UnauthorizedSubscriptionAccessError,
   UnexpectedSubscriptionError,

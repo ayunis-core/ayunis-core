@@ -16,7 +16,7 @@ import {
   PermittedModelNotInTeamError,
   TeamNotFoundInOrgError,
 } from 'src/domain/models/application/models.errors';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import type { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';
 

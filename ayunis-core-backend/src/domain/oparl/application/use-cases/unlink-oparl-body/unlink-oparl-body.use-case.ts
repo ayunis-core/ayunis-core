@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository';
+import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository.port';
 import {
   OparlBodyNotLinkedError,
   UnexpectedOparlError,

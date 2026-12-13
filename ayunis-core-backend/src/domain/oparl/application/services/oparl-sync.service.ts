@@ -6,12 +6,12 @@ import type {
   OparlSyncRun,
   OparlTypeCounts,
 } from 'src/domain/oparl/domain/oparl-sync-run.entity';
-import type { OparlPage } from 'src/domain/oparl/application/models/oparl-object';
-import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress';
-import { OPARL_BODY_LISTS } from 'src/domain/oparl/application/models/oparl-type-specs';
+import type { OparlPage } from 'src/domain/oparl/application/models/oparl-object.model';
+import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress.model';
+import { OPARL_BODY_LISTS } from 'src/domain/oparl/application/models/oparl-type-specs.model';
 import { OparlClientPort } from 'src/domain/oparl/application/ports/oparl-client.port';
-import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository';
-import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
+import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import {
   OparlInvalidResponseError,
   OparlRequestFailedError,

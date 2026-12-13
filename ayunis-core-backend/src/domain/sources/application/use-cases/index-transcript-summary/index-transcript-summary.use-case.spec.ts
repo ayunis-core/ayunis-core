@@ -13,7 +13,7 @@ import {
   SplitResult,
   TextChunk,
 } from 'src/domain/rag/splitters/domain/split-result.entity';
-import type { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository';
+import type { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository.port';
 import { TranscriptSummaryIndexer } from 'src/domain/sources/application/services/transcript-summary-indexer.service';
 import { createMockSourceReindexRepository } from 'src/domain/sources/testing/source.fixtures';
 import { IndexTranscriptSummaryCommand } from './index-transcript-summary.command';

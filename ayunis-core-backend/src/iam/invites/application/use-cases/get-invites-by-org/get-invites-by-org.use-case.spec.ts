@@ -11,7 +11,7 @@ import { Paginated } from 'src/common/pagination/paginated.entity';
 import { SortOrder } from 'src/common/sorting/sort';
 import { InvitesSortField } from 'src/iam/invites/domain/invites-sort-field.enum';
 import { UnauthorizedInviteAccessError } from 'src/iam/invites/application/invites.errors';
-import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { GetInvitesByOrgQuery } from 'src/iam/invites/application/use-cases/get-invites-by-org/get-invites-by-org.query';
 import { GetInvitesByOrgUseCase } from 'src/iam/invites/application/use-cases/get-invites-by-org/get-invites-by-org.use-case';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';

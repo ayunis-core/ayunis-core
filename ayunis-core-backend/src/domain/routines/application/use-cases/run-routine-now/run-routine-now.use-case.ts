@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { RoutineExecutionQueue } from 'src/domain/routines/application/ports/routine-execution-queue.port';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import {
   RoutineNotFoundError,
   UnexpectedRoutineError,

@@ -5,7 +5,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import {
   SourceBatchWriteRepository,
   type ReplacedSource,
-} from 'src/domain/sources/application/ports/source-batch-write.repository';
+} from 'src/domain/sources/application/ports/source-batch-write.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { DeleteSourcesCommand } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.command';
 import { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';

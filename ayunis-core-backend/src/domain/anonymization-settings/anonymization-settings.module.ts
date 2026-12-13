@@ -4,9 +4,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AnonymizationModule } from 'src/common/anonymization/anonymization.module';
 import { AnonymizationWhitelistEntryRecord } from './infrastructure/persistence/postgres/schema/anonymization-whitelist-entry.record';
 import { GlobalAnonymizationWhitelistWordRecord } from './infrastructure/persistence/postgres/schema/global-anonymization-whitelist-word.record';
-import { AnonymizationWhitelistRepository } from './application/ports/anonymization-whitelist.repository';
+import { AnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/anonymization-whitelist.repository.port';
 import { PostgresAnonymizationWhitelistRepository } from './infrastructure/persistence/postgres/anonymization-whitelist.repository';
-import { GlobalAnonymizationWhitelistRepository } from './application/ports/global-anonymization-whitelist.repository';
+import { GlobalAnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/global-anonymization-whitelist.repository.port';
 import { PostgresGlobalAnonymizationWhitelistRepository } from './infrastructure/persistence/postgres/global-anonymization-whitelist.repository';
 
 import { GetPiiWhitelistUseCase } from './application/use-cases/get-pii-whitelist/get-pii-whitelist.use-case';

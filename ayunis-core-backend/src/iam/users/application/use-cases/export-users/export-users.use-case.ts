@@ -3,7 +3,7 @@ import { convertCSVToString } from 'src/common/util/csv';
 import {
   UserExportRow,
   UsersExportRepository,
-} from 'src/iam/users/application/ports/users-export.repository';
+} from 'src/iam/users/application/ports/users-export.repository.port';
 import {
   UserError,
   UserUnexpectedError,

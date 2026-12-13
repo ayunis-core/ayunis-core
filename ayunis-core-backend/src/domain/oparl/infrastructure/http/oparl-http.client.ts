@@ -15,7 +15,7 @@ import {
 import type {
   OparlObject,
   OparlPage,
-} from 'src/domain/oparl/application/models/oparl-object';
+} from 'src/domain/oparl/application/models/oparl-object.model';
 import {
   OparlClientPort,
   type OparlDownload,

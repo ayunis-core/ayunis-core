@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type { DeferredCleanupEvent } from 'src/common/events/deferred-cleanup.event';
-import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { CleanupSourceProcessingCommand } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.command';
 import { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';

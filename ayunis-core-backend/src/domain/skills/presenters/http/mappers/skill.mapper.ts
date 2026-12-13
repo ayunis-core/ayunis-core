@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { SkillUserContext } from 'src/domain/skills/application/models/skill-context';
+import type { SkillUserContext } from 'src/domain/skills/application/models/skill-context.model';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';

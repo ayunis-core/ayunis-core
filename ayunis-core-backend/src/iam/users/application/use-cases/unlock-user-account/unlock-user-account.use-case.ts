@@ -6,7 +6,7 @@ import {
   isSuperAdmin,
 } from 'src/common/context/required-context';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import {
   UserNotFoundError,
   UserUnauthorizedError,

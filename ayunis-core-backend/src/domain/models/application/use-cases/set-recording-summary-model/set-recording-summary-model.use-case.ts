@@ -8,8 +8,8 @@ import {
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
 import { AnonymousOnlySummaryModelError } from 'src/domain/models/application/recording-summary-model.errors';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
-import { RecordingSummaryModelsRepository } from 'src/domain/models/application/ports/recording-summary-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
+import { RecordingSummaryModelsRepository } from 'src/domain/models/application/ports/recording-summary-models.repository.port';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import { SetRecordingSummaryModelCommand } from './set-recording-summary-model.command';

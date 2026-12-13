@@ -1,8 +1,8 @@
 import { randomUUID, type UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { ListManageableTeamsUseCase } from './list-manageable-teams.use-case';
-import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
-import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
+import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import type { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import { Team } from 'src/iam/teams/domain/team.entity';

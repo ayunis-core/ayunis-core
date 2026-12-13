@@ -3,7 +3,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Repository } from 'typeorm';
 import type { UUID } from 'crypto';
-import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository';
+import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository.port';
 import { UserTotp } from 'src/iam/mfa/domain/user-totp.entity';
 import { UserTotpRecord } from './schema/user-totp.record';
 import { UserTotpMapper } from './mappers/user-totp.mapper';

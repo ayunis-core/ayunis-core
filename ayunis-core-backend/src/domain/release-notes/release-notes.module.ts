@@ -2,7 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { StorageModule } from 'src/domain/storage/storage.module';
 import { AnnouncableFeed } from './application/ports/announcable-feed.port';
-import { ReleaseNotesRepository } from './application/ports/release-notes.repository';
+import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository.port';
 import { ReleaseNoteMediaService } from './application/services/release-note-media.service';
 import { CountUnreadReleaseNotesUseCase } from './application/use-cases/count-unread-release-notes/count-unread-release-notes.use-case';
 import { DownloadReleaseNoteImageUseCase } from './application/use-cases/download-release-note-image/download-release-note-image.use-case';

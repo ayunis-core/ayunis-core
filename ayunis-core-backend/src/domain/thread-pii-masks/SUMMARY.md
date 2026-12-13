@@ -20,7 +20,7 @@ thread-pii-masks/
 ├── application/
 │   ├── thread-pii-masks.errors.ts
 │   ├── ports/
-│   │   └── thread-pii-mask.repository.ts
+│   │   └── thread-pii-mask.repository.port.ts
 │   ├── services/
 │   │   └── thread-mask-allocation-lock.service.ts  # per-thread mutex around mask allocation
 │   └── use-cases/

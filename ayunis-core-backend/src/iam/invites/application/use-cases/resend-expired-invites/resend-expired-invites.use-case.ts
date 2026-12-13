@@ -4,7 +4,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedInviteError } from 'src/iam/invites/application/invites.errors';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import {
   BulkInviteDeliveryService,
   type BulkInviteResult,

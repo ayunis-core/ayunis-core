@@ -2,12 +2,12 @@ import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embe
 import {
   OparlListType,
   type OparlListFilters,
-} from 'src/domain/oparl/application/models/oparl-read';
+} from 'src/domain/oparl/application/models/oparl-read.model';
 import type {
   OparlQueryVector,
   OparlReadScope,
   OparlSearchFilters,
-} from 'src/domain/oparl/application/models/oparl-search';
+} from 'src/domain/oparl/application/models/oparl-search.model';
 
 /** Collects positional parameters while a statement is built. */
 export class SqlParams {

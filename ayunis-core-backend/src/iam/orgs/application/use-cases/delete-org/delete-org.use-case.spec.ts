@@ -15,7 +15,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { DeleteOrgUseCase } from './delete-org.use-case';
 import { DeleteOrgCommand } from './delete-org.command';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import {
   OrgErrorCode,
   UnexpectedOrgError,

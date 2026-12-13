@@ -10,7 +10,7 @@ import {
 import {
   AudioPricing,
   TokenPricing,
-} from 'src/iam/quotas/application/models/call-pricing';
+} from 'src/iam/quotas/application/models/call-pricing.model';
 import type { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import type { ApiKeyCreditLimitGuardService } from './api-key-credit-limit-guard.service';

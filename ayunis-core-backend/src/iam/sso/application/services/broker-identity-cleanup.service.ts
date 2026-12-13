@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { BrokerIdentityAdminClient } from 'src/iam/sso/application/ports/broker-identity-admin.client';
+import { BrokerIdentityAdminClient } from 'src/iam/sso/application/ports/broker-identity-admin.client.port';
 import {
   brokerFailureDetails,
   SsoBrokerIdentityCleanupIncompleteError,

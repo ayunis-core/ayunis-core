@@ -1,4 +1,4 @@
-import type { EmailDeliveryReceipt } from 'src/common/emails/application/models/email-delivery-receipt';
+import type { EmailDeliveryReceipt } from 'src/common/emails/application/models/email-delivery-receipt.model';
 import type { Email } from 'src/common/emails/domain/email.entity';
 
 export abstract class EmailHandlerPort {

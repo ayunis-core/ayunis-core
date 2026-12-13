@@ -17,7 +17,7 @@ import type {
   ThreadAiContext,
   ThreadAiContextKnowledgeBase,
   ThreadAiContextSkill,
-} from 'src/domain/runs/application/models/thread-ai-context';
+} from 'src/domain/runs/application/models/thread-ai-context.model';
 import { UnexpectedRunError } from 'src/domain/runs/application/runs.errors';
 import { mergeKnowledgeBases } from 'src/domain/runs/application/util/merge-knowledge-bases.util';
 import { GetThreadAiContextQuery } from 'src/domain/runs/application/use-cases/get-thread-ai-context/get-thread-ai-context.query';

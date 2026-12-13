@@ -1,5 +1,5 @@
 import type { ModelProvider as InferenceProvider } from '@ayunis/inference';
-import { InferenceProviderFactory } from 'src/domain/models/application/ports/inference-provider.factory';
+import { InferenceProviderFactory } from 'src/domain/models/application/ports/inference-provider.factory.port';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import type { ChunkTransform } from './chunk-transform';
 import { applyChunkTransform } from './chunk-transform';

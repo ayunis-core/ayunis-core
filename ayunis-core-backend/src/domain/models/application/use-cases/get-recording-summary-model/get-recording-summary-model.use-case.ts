@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
-import { RecordingSummaryModelsRepository } from 'src/domain/models/application/ports/recording-summary-models.repository';
+import { RecordingSummaryModelsRepository } from 'src/domain/models/application/ports/recording-summary-models.repository.port';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 
 /**

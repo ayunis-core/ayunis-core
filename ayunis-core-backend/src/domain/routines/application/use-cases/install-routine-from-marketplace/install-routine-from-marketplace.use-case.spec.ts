@@ -7,7 +7,7 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import { GetMarketplaceRoutineUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-routine/get-marketplace-routine.use-case';
 import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import { RoutineModelService } from 'src/domain/routines/application/services/routine-model.service';
 import {
   RoutineInvalidAllowedDomainsError,

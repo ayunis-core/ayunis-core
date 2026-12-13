@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';

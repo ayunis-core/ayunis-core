@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { FindContentChunksByIdsUseCase } from './find-content-chunks-by-ids.use-case';
 import { FindContentChunksByIdsQuery } from './find-content-chunks-by-ids.query';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { randomUUID } from 'crypto';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';

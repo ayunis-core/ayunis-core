@@ -1,6 +1,6 @@
 import { FindThreadsByIdsUseCase } from './find-threads-by-ids.use-case';
 import { FindThreadsByIdsQuery } from './find-threads-by-ids.query';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import type { UUID } from 'crypto';
 
 describe('FindThreadsByIdsUseCase', () => {

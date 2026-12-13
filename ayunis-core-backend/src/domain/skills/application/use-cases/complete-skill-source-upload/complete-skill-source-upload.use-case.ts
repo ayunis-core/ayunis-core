@@ -5,7 +5,7 @@ import { Source } from 'src/domain/sources/domain/source.entity';
 import { CompleteSourceUploadUseCase } from 'src/domain/sources/application/use-cases/complete-source-upload/complete-source-upload.use-case';
 import { CompleteSourceUploadCommand } from 'src/domain/sources/application/use-cases/complete-source-upload/complete-source-upload.command';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
   SkillNotFoundError,

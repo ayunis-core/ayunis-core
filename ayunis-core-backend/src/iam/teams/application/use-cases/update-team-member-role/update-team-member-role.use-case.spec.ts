@@ -7,8 +7,8 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { UpdateTeamMemberRoleUseCase } from './update-team-member-role.use-case';
 import { UpdateTeamMemberRoleCommand } from './update-team-member-role.command';
-import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
-import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
+import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import type { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';
 import type { TeamRolePolicyService } from 'src/iam/teams/application/services/team-role-policy.service';
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';

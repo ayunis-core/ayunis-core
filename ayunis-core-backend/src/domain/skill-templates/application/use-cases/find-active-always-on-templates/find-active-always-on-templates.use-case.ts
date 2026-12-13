@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository';
+import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository.port';
 import { SkillTemplate } from 'src/domain/skill-templates/domain/skill-template.entity';
 import { DistributionMode } from 'src/domain/skill-templates/domain/distribution-mode.enum';
 import { FindActiveAlwaysOnTemplatesQuery } from './find-active-always-on-templates.query';

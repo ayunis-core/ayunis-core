@@ -3,7 +3,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { isSuperAdmin } from 'src/common/context/required-context';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import {
   OrgUnauthorizedError,
   UnexpectedOrgError,

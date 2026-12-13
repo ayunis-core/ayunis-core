@@ -3,7 +3,7 @@ import { DeliverBillingWebhookUseCase } from 'src/integrations/webhooks/applicat
 import type {
   SubscriptionSyncOutbox,
   SubscriptionSyncOutboxEntry,
-} from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-outbox';
+} from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-outbox.port';
 import { AddonActivatedEvent } from 'src/iam/addons/application/events/addon-activated.event';
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -18,7 +18,7 @@ import { UserNotFoundError } from 'src/iam/users/application/users.errors';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import {
   RoutineIntegrationUnavailableError,
   UnexpectedRoutineError,

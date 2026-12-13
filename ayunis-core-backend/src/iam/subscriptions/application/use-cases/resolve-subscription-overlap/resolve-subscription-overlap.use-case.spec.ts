@@ -7,7 +7,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { randomUUID } from 'crypto';
 import type { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';

@@ -3,7 +3,7 @@ import { FindTeamsByIdsAndOrgIdUseCase } from 'src/iam/teams/application/use-cas
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import type { UUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { CreateInviteCommand } from './create-invite.command';
 import { ConfigService } from '@nestjs/config';

@@ -13,7 +13,7 @@ import { GetThreadPiiMasksUseCase } from 'src/domain/thread-pii-masks/applicatio
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { AddAnonymizationExceptionTool } from 'src/domain/tools/domain/tools/add-anonymization-exception-tool.entity';
 

@@ -10,7 +10,7 @@ import {
   FileRetrieverHandler,
   PdfOcrRequestPort,
   type FileRetrieverProcessOptions,
-} from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+} from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import {
   PdfBatcherPort,
   type PdfBatch,

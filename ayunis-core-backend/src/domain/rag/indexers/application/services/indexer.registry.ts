@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { IndexerPort } from 'src/domain/rag/indexers/application/ports/indexer';
+import { IndexerPort } from 'src/domain/rag/indexers/application/ports/indexer.port';
 import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-type.enum';
 
 @Injectable()

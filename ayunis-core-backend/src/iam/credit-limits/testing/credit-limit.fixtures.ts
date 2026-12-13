@@ -3,7 +3,7 @@ import { DefaultUserCreditLimit } from 'src/iam/credit-limits/domain/default-use
 import { ApiKeyCreditLimit } from 'src/iam/credit-limits/domain/api-key-credit-limit.entity';
 import { TeamCreditLimit } from 'src/iam/credit-limits/domain/team-credit-limit.entity';
 import { UserCreditLimit } from 'src/iam/credit-limits/domain/user-credit-limit.entity';
-import type { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
+import type { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 
 // Shared identifiers — one source of truth for credit-limits test IDs.
 export const TEST_ORG_ID = '11111111-1111-1111-1111-111111111111' as UUID;

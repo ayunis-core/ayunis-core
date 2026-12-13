@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
+import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
 import { AcademyChapter } from 'src/domain/academy/domain/academy-chapter.entity';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
 import { CreateChapterCommand } from './create-chapter.command';

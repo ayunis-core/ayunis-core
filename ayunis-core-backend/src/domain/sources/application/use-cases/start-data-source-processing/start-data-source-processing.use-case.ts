@@ -9,7 +9,7 @@ import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.ent
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { SpreadsheetParserPort } from 'src/domain/sources/application/ports/spreadsheet-parser.port';
 import type { DataSourceProcessingTarget } from 'src/domain/sources/application/ports/data-source-processing.port';
 import { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';

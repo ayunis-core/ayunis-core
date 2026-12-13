@@ -10,7 +10,7 @@ import type { EmbeddingModel } from 'src/domain/rag/embeddings/domain/embedding-
 import { SplitTextUseCase } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.use-case';
 import { SplitTextCommand } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.command';
 import { SplitterType } from 'src/domain/rag/splitters/domain/splitter-type.enum';
-import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter.model';
 
 /**
  * Maximum number of texts to send in a single embedding API call.

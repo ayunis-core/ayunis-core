@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
+import type { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import type {
   DefaultModelSelection,
   DefaultModelSelectionOwner,

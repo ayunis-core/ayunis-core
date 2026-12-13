@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import type { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
@@ -11,11 +11,11 @@ import type {
   UserAttribution,
 } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import {
   reportedTokens,
   TokenPricing,
-} from 'src/iam/quotas/application/models/call-pricing';
+} from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';

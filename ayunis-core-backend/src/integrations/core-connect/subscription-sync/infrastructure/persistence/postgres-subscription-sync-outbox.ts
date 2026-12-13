@@ -7,7 +7,7 @@ import type { PendingBillingEvent } from 'src/integrations/webhooks/application/
 import {
   SubscriptionSyncOutbox,
   type SubscriptionSyncOutboxEntry,
-} from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-outbox';
+} from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-outbox.port';
 import { SubscriptionSyncOutboxRecord } from './schema/subscription-sync-outbox.record';
 
 @Injectable()

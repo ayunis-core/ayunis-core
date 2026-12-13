@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { CreateSessionCommand } from 'src/iam/sessions/application/use-cases/create-session/create-session.command';
-import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository';
+import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository.port';
 import { RefreshTokenFactory } from 'src/iam/sessions/application/services/refresh-token.factory';
 import { UnexpectedSessionsError } from 'src/iam/sessions/application/sessions.errors';
 

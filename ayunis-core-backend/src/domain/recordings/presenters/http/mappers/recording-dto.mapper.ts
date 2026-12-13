@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   recordingStatusOf,
   type RecordingDetails,
-} from 'src/domain/recordings/application/models/recording-details';
+} from 'src/domain/recordings/application/models/recording-details.model';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { RecordingStatus } from 'src/domain/recordings/domain/recording-status.enum';

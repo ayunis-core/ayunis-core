@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RefreshTokenRecord } from './infrastructure/repositories/local/schema/refresh-token.record';
 import { LocalRefreshTokensRepository } from './infrastructure/repositories/local/local-refresh-tokens.repository';
-import { RefreshTokensRepository } from './application/ports/refresh-tokens.repository';
+import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository.port';
 import { RefreshTokenFactory } from './application/services/refresh-token.factory';
 import { CreateSessionUseCase } from './application/use-cases/create-session/create-session.use-case';
 import { RotateSessionUseCase } from './application/use-cases/rotate-session/rotate-session.use-case';

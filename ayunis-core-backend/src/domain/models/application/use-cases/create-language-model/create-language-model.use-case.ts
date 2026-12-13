@@ -1,6 +1,6 @@
 import { CreateLanguageModelCommand } from './create-language-model.command';
 
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import {
   ModelAlreadyExistsError,

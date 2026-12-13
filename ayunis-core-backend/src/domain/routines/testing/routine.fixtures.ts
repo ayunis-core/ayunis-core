@@ -6,7 +6,7 @@ import {
 import { Routine } from 'src/domain/routines/domain/routine.entity';
 import { RoutineInternetAccess } from 'src/domain/routines/domain/routine-internet-access';
 import { RoutineFrequency } from 'src/domain/routines/domain/routine-frequency';
-import type { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import type { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import type { RoutineExecutionQueue } from 'src/domain/routines/application/ports/routine-execution-queue.port';
 
 export { TEST_ORG_ID, TEST_USER_ID };

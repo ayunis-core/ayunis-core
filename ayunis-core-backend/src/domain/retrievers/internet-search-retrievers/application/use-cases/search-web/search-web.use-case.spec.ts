@@ -6,7 +6,7 @@ import {
 } from 'src/common/testing/logger.mock';
 import { SearchWebUseCase } from './search-web.use-case';
 import { SearchWebCommand } from './search-web.command';
-import { InternetSearchHandler } from 'src/domain/retrievers/internet-search-retrievers/application/ports/internet-search.handler';
+import { InternetSearchHandler } from 'src/domain/retrievers/internet-search-retrievers/application/ports/internet-search.handler.port';
 import { InternetSearchResult } from 'src/domain/retrievers/internet-search-retrievers/domain/internet-search-result.entity';
 import { InternetSearchResultType } from 'src/domain/retrievers/internet-search-retrievers/domain/value-objects/internet-search-result-type.enum';
 import { AllowedDomains } from 'src/domain/retrievers/url-retrievers/domain/allowed-domains';

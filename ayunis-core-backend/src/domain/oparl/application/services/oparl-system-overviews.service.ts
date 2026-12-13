@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { OparlSystem } from 'src/domain/oparl/domain/oparl-system.entity';
-import { emptyOparlDocumentStats } from 'src/domain/oparl/application/models/oparl-document';
-import type { OparlSystemOverview } from 'src/domain/oparl/application/models/oparl-system-overview';
-import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository';
-import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
-import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository';
-import { OparlSyncRunsRepository } from 'src/domain/oparl/application/ports/oparl-sync-runs.repository';
+import { emptyOparlDocumentStats } from 'src/domain/oparl/application/models/oparl-document.model';
+import type { OparlSystemOverview } from 'src/domain/oparl/application/models/oparl-system-overview.model';
+import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository.port';
+import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
+import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
+import { OparlSyncRunsRepository } from 'src/domain/oparl/application/ports/oparl-sync-runs.repository.port';
 import { OparlChunkEmbedder } from './oparl-chunk-embedder.service';
 
 /** Systems with their bodies and the orgs that linked them, counts, running sync and document stats, in a fixed number of queries however many systems. */

@@ -24,8 +24,8 @@ anonymization-settings/
 ├── application/
 │   ├── anonymization-settings.errors.ts
 │   ├── ports/
-│   │   ├── anonymization-whitelist.repository.ts
-│   │   └── global-anonymization-whitelist.repository.ts
+│   │   ├── anonymization-whitelist.repository.port.ts
+│   │   └── global-anonymization-whitelist.repository.port.ts
 │   └── use-cases/
 │       ├── get-pii-whitelist/            # org entries for one org
 │       ├── update-pii-whitelist/         # full replacement of an org's entries

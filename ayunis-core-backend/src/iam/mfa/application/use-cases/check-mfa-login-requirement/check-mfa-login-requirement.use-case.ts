@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository';
-import { OrgMfaRequirementsRepository } from 'src/iam/mfa/application/ports/org-mfa-requirements.repository';
+import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository.port';
+import { OrgMfaRequirementsRepository } from 'src/iam/mfa/application/ports/org-mfa-requirements.repository.port';
 import { UnexpectedMfaError } from 'src/iam/mfa/application/mfa.errors';
 import { CheckMfaLoginRequirementQuery } from './check-mfa-login-requirement.query';
 

@@ -7,7 +7,7 @@ import {
   OrgUnauthorizedError,
   UnexpectedOrgError,
 } from 'src/iam/orgs/application/orgs.errors';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { DeleteOrgUseCase } from 'src/iam/orgs/application/use-cases/delete-org/delete-org.use-case';
 import { DeleteOrgCommand } from 'src/iam/orgs/application/use-cases/delete-org/delete-org.command';
 import type { SuperAdminDeleteOrgCommand } from './super-admin-delete-org.command';

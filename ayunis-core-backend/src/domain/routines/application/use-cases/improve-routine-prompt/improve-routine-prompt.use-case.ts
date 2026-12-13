@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { stripWrappingQuotes } from 'src/common/util/strip-wrapping-quotes';
-import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import type { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
@@ -14,8 +14,8 @@ import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-categ
 import {
   reportedTokens,
   TokenPricing,
-} from 'src/iam/quotas/application/models/call-pricing';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+} from 'src/iam/quotas/application/models/call-pricing.model';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';

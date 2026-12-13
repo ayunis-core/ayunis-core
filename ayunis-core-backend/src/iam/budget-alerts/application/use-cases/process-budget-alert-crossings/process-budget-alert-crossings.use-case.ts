@@ -16,7 +16,7 @@ import {
   notificationKey,
   type BudgetCrossing,
 } from 'src/iam/budget-alerts/application/util/budget-alert-crossing.util';
-import { BudgetAlertNotificationRepository } from 'src/iam/budget-alerts/application/ports/budget-alert-notification.repository';
+import { BudgetAlertNotificationRepository } from 'src/iam/budget-alerts/application/ports/budget-alert-notification.repository.port';
 import { BudgetWarningScope } from 'src/common/email-templates/domain/value-objects/budget-warning-scope.enum';
 import { SendBudgetWarningEmailUseCase } from 'src/iam/budget-alerts/application/use-cases/send-budget-warning-email/send-budget-warning-email.use-case';
 import { SendBudgetWarningEmailCommand } from 'src/iam/budget-alerts/application/use-cases/send-budget-warning-email/send-budget-warning-email.command';

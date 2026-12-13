@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { UUID } from 'crypto';
 import { Repository } from 'typeorm';
-import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
+import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
 import type {
   Connector,
   ConnectorSetup,

@@ -7,8 +7,8 @@ jest.mock('@nestjs-cls/transactional', () => ({
 }));
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
-import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
+import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';

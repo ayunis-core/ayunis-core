@@ -2,7 +2,7 @@ import type { Message, ProviderRequest, Tool } from '@ayunis/agent-runtime';
 import type { UUID } from 'crypto';
 import type { Message as ThreadMessage } from 'src/domain/messages/domain/message.entity';
 import { MessageRole } from 'src/domain/messages/domain/value-objects/message-role.object';
-import { CONVERSATION_SUMMARY_PROMPT } from 'src/domain/runs/application/models/conversation-summary-prompt';
+import { CONVERSATION_SUMMARY_PROMPT } from 'src/domain/runs/application/models/conversation-summary-prompt.model';
 import {
   compactionSummaryText,
   isCompactionSummaryText,

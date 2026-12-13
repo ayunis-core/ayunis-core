@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, Repository } from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm';
 import type { UUID } from 'crypto';
-import { BudgetAlertNotificationRepository } from 'src/iam/budget-alerts/application/ports/budget-alert-notification.repository';
+import { BudgetAlertNotificationRepository } from 'src/iam/budget-alerts/application/ports/budget-alert-notification.repository.port';
 import { BudgetAlertNotification } from 'src/iam/budget-alerts/domain/budget-alert-notification.entity';
 import {
   ApiKeyBudgetAlertNotificationRecord,

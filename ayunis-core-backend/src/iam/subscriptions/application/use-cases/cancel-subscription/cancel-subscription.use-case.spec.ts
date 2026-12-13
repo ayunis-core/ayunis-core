@@ -12,7 +12,7 @@ import { SubscriptionCancelledEvent } from 'src/iam/subscriptions/application/ev
 import { randomUUID } from 'crypto';
 import { CancelSubscriptionUseCase } from './cancel-subscription.use-case';
 import { CancelSubscriptionCommand } from './cancel-subscription.command';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import {
   MultipleActiveSubscriptionsError,
   SubscriptionAlreadyCancelledError,

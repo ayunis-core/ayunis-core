@@ -1,5 +1,5 @@
 import { GetAppAlertUseCase } from './get-app-alert.use-case';
-import type { PlatformConfigRepositoryPort } from '../../ports/platform-config.repository';
+import type { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import { PlatformConfig } from 'src/iam/platform-config/domain/platform-config.entity';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 

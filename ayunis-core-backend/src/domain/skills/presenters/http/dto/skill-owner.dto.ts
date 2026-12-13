@@ -6,7 +6,7 @@ import type {
   SkillListScope,
   SkillOwner,
   SkillTransferOwner,
-} from 'src/domain/skills/application/models/skill-owner';
+} from 'src/domain/skills/application/models/skill-owner.model';
 
 export enum SkillOwnerType {
   PERSONAL = 'personal',

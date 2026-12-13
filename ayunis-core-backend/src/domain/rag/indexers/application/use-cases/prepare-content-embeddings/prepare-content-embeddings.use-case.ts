@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { IndexRegistry } from 'src/domain/rag/indexers/application/services/indexer.registry';
 import { UnexpectedIndexError } from 'src/domain/rag/indexers/application/indexer.errors';
 import { PrepareContentEmbeddingsCommand } from './prepare-content-embeddings.command';
-import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 
 /**
  * Computes the vectors a later IngestBulkContentUseCase call for these

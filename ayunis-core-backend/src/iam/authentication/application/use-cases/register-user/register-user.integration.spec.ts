@@ -18,10 +18,10 @@ import { CreateOrgCommand } from 'src/iam/orgs/application/use-cases/create-org/
 import type { CreateLegalAcceptanceUseCase } from 'src/iam/legal-acceptances/application/use-cases/create-legal-acceptance/create-legal-acceptance.use-case';
 import type { SendConfirmationEmailUseCase } from 'src/iam/users/application/use-cases/send-confirmation-email/send-confirmation-email.use-case';
 import type { CreateTrialUseCase } from 'src/iam/trials/application/use-cases/create-trial/create-trial.use-case';
-import type { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import type { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { LocalOrgsRepository } from 'src/iam/orgs/infrastructure/repositories/local/local-orgs.repository';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository';
+import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { LocalRolePermissionsRepository } from 'src/iam/permissions/infrastructure/persistence/local/local-role-permissions.repository';
 import { RolePermissionRecord } from 'src/iam/permissions/infrastructure/persistence/local/schema/role-permission.record';
 import { SeedDefaultRolePermissionsUseCase } from 'src/iam/permissions/application/use-cases/seed-default-role-permissions/seed-default-role-permissions.use-case';

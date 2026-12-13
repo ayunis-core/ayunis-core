@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository';
+import { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { chunkIdsOfTurns } from 'src/domain/sources/application/util/transcript-chunks.util';
 import {

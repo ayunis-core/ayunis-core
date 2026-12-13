@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { UUID } from 'crypto';
 import type { EntityManager, Repository } from 'typeorm';
-import { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
+import { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository.port';
 import type { ThreadCompaction } from 'src/domain/threads/domain/thread-compaction.entity';
 import { ThreadCompactionMapper } from './mappers/thread-compaction.mapper';
 import { ThreadCompactionRecord } from './schema/thread-compaction.record';

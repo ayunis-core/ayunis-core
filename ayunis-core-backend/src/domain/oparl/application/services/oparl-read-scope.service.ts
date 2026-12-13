@@ -2,8 +2,8 @@ import type { UUID } from 'crypto';
 import { Injectable } from '@nestjs/common';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
-import type { OparlReadScope } from 'src/domain/oparl/application/models/oparl-search';
-import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository';
+import type { OparlReadScope } from 'src/domain/oparl/application/models/oparl-search.model';
+import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository.port';
 
 /**
  * The bodies the current org may read, looked up on every read so a link

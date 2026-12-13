@@ -24,7 +24,7 @@ import { RefreshTokenCommand } from './refresh-token.command';
 import {
   AUTHENTICATION_REPOSITORY,
   type AuthenticationRepository,
-} from 'src/iam/authentication/application/ports/authentication.repository';
+} from 'src/iam/authentication/application/ports/authentication.repository.port';
 import { JwtService } from '@nestjs/jwt';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { User } from 'src/iam/users/domain/user.entity';

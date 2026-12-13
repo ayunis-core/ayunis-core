@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import {
   MultipleActiveSubscriptionsError,
   SubscriptionNotFoundError,

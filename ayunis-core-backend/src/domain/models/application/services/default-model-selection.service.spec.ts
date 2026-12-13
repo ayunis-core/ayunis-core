@@ -1,10 +1,10 @@
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import { createDefaultModelSelectionsFake } from 'src/domain/models/testing/default-model-selections.fake';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
-import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
+import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetDefaultModelQuery } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.query';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';

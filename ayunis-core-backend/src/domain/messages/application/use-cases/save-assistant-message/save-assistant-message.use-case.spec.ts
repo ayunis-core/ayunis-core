@@ -1,8 +1,8 @@
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { SaveAssistantMessageUseCase } from './save-assistant-message.use-case';
-import type { MessagesRepository } from 'src/domain/messages/application/ports/messages.repository';
-import { MESSAGES_REPOSITORY } from 'src/domain/messages/application/ports/messages.repository';
+import type { MessagesRepository } from 'src/domain/messages/application/ports/messages.repository.port';
+import { MESSAGES_REPOSITORY } from 'src/domain/messages/application/ports/messages.repository.port';
 import { SaveAssistantMessageCommand } from './save-assistant-message.command';
 import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
 import {

@@ -9,7 +9,7 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { AcademyChapter } from 'src/domain/academy/domain/academy-chapter.entity';
 import { AcademyCourseModule } from 'src/domain/academy/domain/academy-course-module.entity';
-import type { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
+import type { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
 import type { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
 import { AcademyMapper } from 'src/domain/academy/infrastructure/persistence/local/mappers/academy.mapper';

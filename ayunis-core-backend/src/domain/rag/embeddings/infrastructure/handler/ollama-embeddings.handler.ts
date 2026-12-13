@@ -4,7 +4,7 @@ import { Ollama } from 'ollama';
 import {
   EmbeddingsHandler,
   type EmbeddingsResponse,
-} from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+} from 'src/domain/rag/embeddings/application/ports/embeddings.handler.port';
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
 import type { EmbeddingModel } from 'src/domain/rag/embeddings/domain/embedding-model.entity';
 

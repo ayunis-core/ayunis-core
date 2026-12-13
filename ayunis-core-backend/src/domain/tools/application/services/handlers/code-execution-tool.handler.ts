@@ -2,7 +2,7 @@ import { CodeExecutionTool } from 'src/domain/tools/domain/tools/code-execution-
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { UUID } from 'crypto';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { getAyunisCodeExecutionService } from 'src/common/clients/code-execution/generated/ayunisCodeExecutionService';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import {
   InviteAlreadyAcceptedError,
   UnexpectedInviteError,

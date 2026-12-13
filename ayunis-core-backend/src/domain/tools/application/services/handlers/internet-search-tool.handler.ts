@@ -4,7 +4,7 @@ import { SearchWebCommand } from 'src/domain/retrievers/internet-search-retrieve
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { InternetSearchTool } from 'src/domain/tools/domain/tools/internet-search-tool.entity';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 

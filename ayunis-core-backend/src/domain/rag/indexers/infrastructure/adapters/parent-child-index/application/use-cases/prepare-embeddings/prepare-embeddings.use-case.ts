@@ -1,4 +1,4 @@
-import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedIndexError } from 'src/domain/rag/indexers/application/indexer.errors';
 import { Injectable } from '@nestjs/common';

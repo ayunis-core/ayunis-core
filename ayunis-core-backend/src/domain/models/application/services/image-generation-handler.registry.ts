@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import { ImageGenerationHandler } from 'src/domain/models/application/ports/image-generation.handler';
+import { ImageGenerationHandler } from 'src/domain/models/application/ports/image-generation.handler.port';
 import { ModelProviderNotSupportedError } from 'src/domain/models/application/models.errors';
 
 @Injectable()

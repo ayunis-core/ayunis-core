@@ -1,4 +1,4 @@
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { DeleteInviteByEmailCommand } from './delete-invite-by-email.command';
 import { Injectable, Logger } from '@nestjs/common';
 import { InviteNotFoundError } from 'src/iam/invites/application/invites.errors';

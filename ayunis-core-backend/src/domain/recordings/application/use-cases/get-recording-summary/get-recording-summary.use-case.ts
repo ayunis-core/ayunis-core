@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker.model';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import {
   RecordingNotFoundError,
   RecordingSummaryNotFoundError,

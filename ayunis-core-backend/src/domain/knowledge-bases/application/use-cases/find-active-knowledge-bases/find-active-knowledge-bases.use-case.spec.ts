@@ -3,7 +3,7 @@ import { aUserContext } from 'src/common/context/testing/context.fixtures';
 import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnexpectedKnowledgeBaseError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
-import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { FindActiveKnowledgeBasesQuery } from './find-active-knowledge-bases.query';
 import { FindActiveKnowledgeBasesUseCase } from './find-active-knowledge-bases.use-case';

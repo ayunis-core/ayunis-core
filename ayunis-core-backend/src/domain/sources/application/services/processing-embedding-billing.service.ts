@@ -3,9 +3,9 @@ import { EmbeddingsProcessingError } from 'src/domain/rag/embeddings/application
 import type {
   EmbeddingMeter,
   MeteredEmbeddingModel,
-} from 'src/domain/rag/indexers/application/models/embedding-meter';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
-import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+} from 'src/domain/rag/indexers/application/models/embedding-meter.model';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';

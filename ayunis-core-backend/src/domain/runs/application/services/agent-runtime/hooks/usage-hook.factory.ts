@@ -4,11 +4,11 @@ import type { UUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { RuntimeLanguageModelResolver } from 'src/domain/runs/application/services/agent-runtime/runtime-model.registry';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import {
   TokenPricing,
   type TokenQuantities,
-} from 'src/iam/quotas/application/models/call-pricing';
+} from 'src/iam/quotas/application/models/call-pricing.model';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
 import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 

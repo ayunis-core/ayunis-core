@@ -1,7 +1,7 @@
 import { SetImageFairUseLimitUseCase } from './set-image-fair-use-limit.use-case';
 import { SetImageFairUseLimitCommand } from './set-image-fair-use-limit.command';
-import type { PlatformConfigRepositoryPort } from '../../ports/platform-config.repository';
-import { PlatformConfigInvalidValueError } from '../../platform-config.errors';
+import type { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
+import { PlatformConfigInvalidValueError } from 'src/iam/platform-config/application/platform-config.errors';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 
 describe('SetImageFairUseLimitUseCase', () => {

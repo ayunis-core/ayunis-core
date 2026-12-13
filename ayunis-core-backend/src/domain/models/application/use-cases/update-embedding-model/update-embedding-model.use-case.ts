@@ -1,6 +1,6 @@
 import { UpdateEmbeddingModelCommand } from './update-embedding-model.command';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import {
   EmbeddingModelInUseError,

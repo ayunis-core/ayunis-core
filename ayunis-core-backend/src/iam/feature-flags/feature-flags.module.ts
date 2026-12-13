@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { FeatureFlagSettingsRepository } from './application/ports/feature-flag-settings.repository';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository.port';
 import { ServerConfigLockService } from './application/services/server-config-lock.service';
 import { RequestScopedFeatureFlagSettingsService } from './application/services/request-scoped-feature-flag-settings.service';
 import { GetFeatureTogglesUseCase } from './application/use-cases/get-feature-toggles/get-feature-toggles.use-case';

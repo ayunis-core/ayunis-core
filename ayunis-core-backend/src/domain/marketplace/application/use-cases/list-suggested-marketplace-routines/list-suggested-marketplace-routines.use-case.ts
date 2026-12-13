@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { RoutineListItemResponseDto } from 'src/common/clients/marketplace/generated/ayunisMarketplaceAPI.schemas';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedMarketplaceError } from 'src/domain/marketplace/application/marketplace.errors';
-import { selectMarketplaceSuggestions } from 'src/domain/marketplace/application/models/marketplace-suggestions';
+import { selectMarketplaceSuggestions } from 'src/domain/marketplace/application/models/marketplace-suggestions.model';
 import { MarketplaceClient } from 'src/domain/marketplace/application/ports/marketplace-client.port';
 
 @Injectable()

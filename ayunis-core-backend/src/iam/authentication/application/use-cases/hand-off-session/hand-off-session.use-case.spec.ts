@@ -14,7 +14,7 @@ import {
   LocalPasswordLoginDisabledError,
 } from 'src/iam/authentication/application/authentication.errors';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
-import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/ports/authentication.repository';
+import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/ports/authentication.repository.port';
 import { HandOffSessionCommand } from 'src/iam/authentication/application/use-cases/hand-off-session/hand-off-session.command';
 import { HandOffSessionUseCase } from 'src/iam/authentication/application/use-cases/hand-off-session/hand-off-session.use-case';
 import {

@@ -3,7 +3,7 @@ import { SYSTEM_ROLES_KEY } from 'src/iam/authorization/application/decorators/s
 import { ConfigureOrgSsoConnectionCommand } from 'src/iam/sso/application/use-cases/configure-org-sso-connection/configure-org-sso-connection.command';
 import { GetOrgSsoConnectionQuery } from 'src/iam/sso/application/use-cases/get-org-sso-connection/get-org-sso-connection.query';
 import { SetOrgSsoEnabledCommand } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.command';
-import { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping';
+import { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping.model';
 import { SetOrgSsoJitProvisioningCommand } from 'src/iam/sso/application/use-cases/set-org-sso-jit-provisioning/set-org-sso-jit-provisioning.command';
 import { SetOrgLocalPasswordLoginEnabledCommand } from 'src/iam/sso/application/use-cases/set-org-local-password-login-enabled/set-org-local-password-login-enabled.command';
 import {

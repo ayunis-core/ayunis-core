@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SendInvitationEmailCommand } from './send-invitation-email.command';
 import type { RenderedEmailContent } from 'src/common/email-templates/domain/rendered-email-content.entity';
-import type { EmailDeliveryReceipt } from 'src/common/emails/application/models/email-delivery-receipt';
+import type { EmailDeliveryReceipt } from 'src/common/emails/application/models/email-delivery-receipt.model';
 import { SendEmailCommand } from 'src/common/emails/application/use-cases/send-email/send-email.command';
 import { SendEmailUseCase } from 'src/common/emails/application/use-cases/send-email/send-email.use-case';
 import { ConfigService } from '@nestjs/config';

@@ -6,7 +6,7 @@ import { OparlFileTextStatus } from 'src/domain/oparl/domain/oparl-file-text';
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import {
   oparlFileToolResult,

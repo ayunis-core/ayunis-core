@@ -8,7 +8,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { randomUUID } from 'crypto';
 import { SubscriptionExpiredEvent } from 'src/iam/subscriptions/application/events/subscription-expired.event';
-import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';

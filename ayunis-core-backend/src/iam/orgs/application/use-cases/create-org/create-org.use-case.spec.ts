@@ -15,7 +15,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { CreateOrgUseCase } from './create-org.use-case';
 import { CreateOrgCommand } from './create-org.command';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import {
   OrgCreationFailedError,

@@ -3,7 +3,7 @@ import type { Repository } from 'typeorm';
 import {
   TrialRepository,
   type TrialChanges,
-} from 'src/iam/trials/application/ports/trial.repository';
+} from 'src/iam/trials/application/ports/trial.repository.port';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
 import { TrialRecord } from './schema/trial.record';
 import type { UUID } from 'crypto';

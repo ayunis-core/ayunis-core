@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository';
+import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository.port';
 import { RevokeApiKeyCommand } from './revoke-api-key.command';
 import {
   ApiKeyNotFoundError,

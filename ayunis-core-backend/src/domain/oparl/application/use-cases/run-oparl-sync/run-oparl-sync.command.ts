@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress';
+import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress.model';
 
 export class RunOparlSyncCommand {
   constructor(

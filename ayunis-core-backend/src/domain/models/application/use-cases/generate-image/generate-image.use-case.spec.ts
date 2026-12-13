@@ -9,8 +9,8 @@ import {
 import {
   ImageGenerationInput,
   ImageGenerationResult,
-} from 'src/domain/models/application/ports/image-generation.handler';
-import type { ImageGenerationHandler } from 'src/domain/models/application/ports/image-generation.handler';
+} from 'src/domain/models/application/ports/image-generation.handler.port';
+import type { ImageGenerationHandler } from 'src/domain/models/application/ports/image-generation.handler.port';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 

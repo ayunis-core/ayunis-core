@@ -7,7 +7,7 @@ import {
   CreditLimitTargetNotFoundError,
   InvalidCreditLimitError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
+import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import {
   anApiKeyCreditLimit,
   createMockCreditLimitRepository,

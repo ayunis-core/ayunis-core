@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { SortOrder } from 'src/common/sorting/sort';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
 import type { User } from 'src/iam/users/domain/user.entity';
 import { OrgUsersSortField } from 'src/iam/users/domain/value-objects/org-users-sort.enum';

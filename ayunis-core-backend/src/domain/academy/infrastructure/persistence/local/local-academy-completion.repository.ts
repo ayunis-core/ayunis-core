@@ -4,7 +4,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import type { UUID } from 'crypto';
 
-import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
+import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
 import { AcademyCompletionRecord } from './schema/academy-completion.record';
 import { AcademyMapper } from './mappers/academy.mapper';

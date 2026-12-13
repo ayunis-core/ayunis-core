@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository';
+import type { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository.port';
 import {
   PlatformConfigInvalidValueError,
   PlatformConfigNotFoundError,

@@ -5,7 +5,7 @@ import { ImageGenerationHandlerRegistry } from 'src/domain/models/application/se
 import {
   ImageGenerationInput,
   ImageGenerationResult,
-} from 'src/domain/models/application/ports/image-generation.handler';
+} from 'src/domain/models/application/ports/image-generation.handler.port';
 import { ImageGenerationFailedError } from 'src/domain/models/application/models.errors';
 import { GenerateImageCommand } from './generate-image.command';
 

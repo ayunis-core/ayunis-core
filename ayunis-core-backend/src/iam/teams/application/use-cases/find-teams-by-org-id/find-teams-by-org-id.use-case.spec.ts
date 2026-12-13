@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { FindTeamsByOrgIdQuery } from './find-teams-by-org-id.query';
 import { FindTeamsByOrgIdUseCase } from './find-teams-by-org-id.use-case';

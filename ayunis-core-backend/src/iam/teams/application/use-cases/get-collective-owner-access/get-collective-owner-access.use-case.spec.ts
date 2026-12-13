@@ -7,7 +7,7 @@ import {
 import type { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
-import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import type { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { GetCollectiveOwnerAccessQuery } from './get-collective-owner-access.query';

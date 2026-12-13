@@ -3,7 +3,7 @@ import {
   ConnectorSyncOutcome,
   type ConnectorAccessLost,
   type ConnectorThrottled,
-} from 'src/domain/connectors/application/models/connector-sync-results';
+} from 'src/domain/connectors/application/models/connector-sync-results.model';
 import { FetchConnectorItemContentCommand } from 'src/domain/connectors/application/use-cases/fetch-connector-item-content/fetch-connector-item-content.command';
 import { FetchConnectorItemContentUseCase } from 'src/domain/connectors/application/use-cases/fetch-connector-item-content/fetch-connector-item-content.use-case';
 import { ListConnectorChangesCommand } from 'src/domain/connectors/application/use-cases/list-connector-changes/list-connector-changes.command';
@@ -20,7 +20,7 @@ import {
   type SyncItemContentResult,
   type SyncItemSkipReason,
   type SyncThrottled,
-} from 'src/domain/knowledge-base-sync/application/models/sync-source-results';
+} from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
 import { SyncSource } from 'src/domain/knowledge-base-sync/application/ports/sync-source.port';
 import type { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/connector-synced-location.entity';
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';

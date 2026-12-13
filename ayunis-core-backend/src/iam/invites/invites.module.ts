@@ -10,7 +10,7 @@ import { InviteMapper } from './infrastructure/persistence/local/mappers/invite.
 import { LocalInvitesRepository } from './infrastructure/persistence/local/local-invites.repository';
 
 // Ports
-import { InvitesRepository } from './application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 
 // Services
 import { InviteJwtService } from './application/services/invite-jwt.service';
@@ -27,7 +27,7 @@ import { DeleteInviteByEmailUseCase } from './application/use-cases/delete-invit
 import { DeleteAllPendingInvitesUseCase } from './application/use-cases/delete-all-pending-invites/delete-all-pending-invites.use-case';
 import { ResendExpiredInviteUseCase } from './application/use-cases/resend-expired-invite/resend-expired-invite.use-case';
 import { ResendExpiredInvitesUseCase } from 'src/iam/invites/application/use-cases/resend-expired-invites/resend-expired-invites.use-case';
-import { PendingInviteCountsRepository } from 'src/iam/invites/application/ports/pending-invite-counts.repository';
+import { PendingInviteCountsRepository } from 'src/iam/invites/application/ports/pending-invite-counts.repository.port';
 import { LocalPendingInviteCountsRepository } from 'src/iam/invites/infrastructure/persistence/local/local-pending-invite-counts.repository';
 import { CountPendingInvitesByOrgIdUseCase } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.use-case';
 import { CreateInviteWithSeatReservationUseCase } from 'src/iam/invites/application/use-cases/create-invite-with-seat-reservation/create-invite-with-seat-reservation.use-case';

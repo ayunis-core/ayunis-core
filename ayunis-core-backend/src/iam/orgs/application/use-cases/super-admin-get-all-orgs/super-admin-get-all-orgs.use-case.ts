@@ -1,7 +1,7 @@
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedOrgError } from 'src/iam/orgs/application/orgs.errors';
 import { Injectable, Logger } from '@nestjs/common';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import {
   getUserContext,
@@ -10,8 +10,8 @@ import {
 import { OrgUnauthorizedError } from 'src/iam/orgs/application/orgs.errors';
 import { SuperAdminGetAllOrgsQuery } from './super-admin-get-all-orgs.query';
 import { Paginated } from 'src/common/pagination/paginated.entity';
-import type { SuperAdminOrgList } from 'src/iam/orgs/application/models/super-admin-org-list';
-import type { SuperAdminOrgOverview } from 'src/iam/orgs/application/models/super-admin-org-overview';
+import type { SuperAdminOrgList } from 'src/iam/orgs/application/models/super-admin-org-list.model';
+import type { SuperAdminOrgOverview } from 'src/iam/orgs/application/models/super-admin-org-overview.model';
 
 @Injectable()
 export class SuperAdminGetAllOrgsUseCase {

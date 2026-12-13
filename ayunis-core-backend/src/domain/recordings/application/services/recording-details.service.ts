@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
-import type { RecordingDetails } from 'src/domain/recordings/application/models/recording-details';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
+import type { RecordingDetails } from 'src/domain/recordings/application/models/recording-details.model';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { FindUsersByIdsQuery } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.query';
 import { FindUsersByIdsUseCase } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.use-case';

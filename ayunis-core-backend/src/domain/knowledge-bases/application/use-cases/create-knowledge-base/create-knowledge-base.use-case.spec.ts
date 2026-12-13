@@ -7,14 +7,14 @@ import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/worksp
 import { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 import { ContextService } from 'src/common/context/services/context.service';
-import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { CreateKnowledgeBaseCommand } from './create-knowledge-base.command';
 import { CreateKnowledgeBaseUseCase } from './create-knowledge-base.use-case';
 import { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { KnowledgeBaseOwner } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner';
+import type { KnowledgeBaseOwner } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner.model';
 
 jest.mock('@nestjs-cls/transactional', () => ({
   Transactional:

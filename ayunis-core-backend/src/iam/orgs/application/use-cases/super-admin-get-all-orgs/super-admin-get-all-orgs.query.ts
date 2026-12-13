@@ -1,6 +1,6 @@
 import type { PaginatedQueryParams } from 'src/common/pagination/paginated.query';
 import { PaginatedQuery } from 'src/common/pagination/paginated.query';
-import type { OrgLifecycleStatus } from 'src/iam/orgs/application/models/org-lifecycle-status';
+import type { OrgLifecycleStatus } from 'src/iam/orgs/application/models/org-lifecycle-status.model';
 import { SortOrder } from 'src/common/sorting/sort';
 import { OrgsSortField } from 'src/iam/orgs/domain/orgs-sort-field.enum';
 

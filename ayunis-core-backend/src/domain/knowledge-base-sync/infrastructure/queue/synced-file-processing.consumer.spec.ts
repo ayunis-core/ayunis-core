@@ -10,7 +10,7 @@ import { StartSyncedFileProcessingUseCase } from 'src/domain/knowledge-base-sync
 import {
   ProcessingDeferredError,
   type DocumentToProcess,
-} from 'src/domain/sources/application/models/document-to-process';
+} from 'src/domain/sources/application/models/document-to-process.model';
 import { FailedSourcesDeletedEvent } from 'src/domain/sources/application/events/failed-sources-deleted.event';
 import type { ProcessingJobOutcome } from 'src/domain/sources/application/models/processing-job-outcome.model';
 import { ClassifySourceProcessingErrorUseCase } from 'src/domain/sources/application/use-cases/classify-source-processing-error/classify-source-processing-error.use-case';

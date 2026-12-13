@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { ContextService } from 'src/common/context/services/context.service';
 import { createMockContextService } from 'src/common/context/testing/context.fixtures';
 import { RoutineExecutionQueue } from 'src/domain/routines/application/ports/routine-execution-queue.port';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import { RoutineNotFoundError } from 'src/domain/routines/application/routines.errors';
 import {
   TEST_ORG_ID,

@@ -1,7 +1,7 @@
 import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
 import { forwardRef, Module } from '@nestjs/common';
-import { UsersRepository } from './application/ports/users.repository';
-import { UsersExportRepository } from './application/ports/users-export.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
+import { UsersExportRepository } from 'src/iam/users/application/ports/users-export.repository.port';
 import { LocalUsersRepository } from './infrastructure/repositories/local/local-users.repository';
 import { LocalUsersExportRepository } from './infrastructure/repositories/local/local-users-export.repository';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -45,7 +45,7 @@ import { ResetPasswordUseCase } from './application/use-cases/reset-password/res
 import { ValidatePasswordResetTokenUseCase } from './application/use-cases/validate-password-reset-token/validate-password-reset-token.use-case';
 import { SendPasswordResetEmailUseCase } from './application/use-cases/send-password-reset-email/send-password-reset-email.use-case';
 import { PasswordSetTokenService } from './application/services/password-set-token.service';
-import { PasswordSetTokensRepository } from './application/ports/password-set-tokens.repository';
+import { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository.port';
 import { LocalPasswordSetTokensRepository } from './infrastructure/repositories/local/local-password-set-tokens.repository';
 import { PasswordSetTokenCleanupTask } from './infrastructure/tasks/password-set-token-cleanup.task';
 import { FindUserByEmailUseCase } from './application/use-cases/find-user-by-email/find-user-by-email.use-case';
@@ -70,7 +70,7 @@ import { SuperAdminFindAllUsersUseCase } from './application/use-cases/super-adm
 import { SuperAdminUserListItemResponseDtoMapper } from './presenters/http/mappers/super-admin-user-list-item-response-dto.mapper';
 import { SuperAdminUserListController } from './presenters/http/super-admin-user-list.controller';
 import { CreateFederatedUserUseCase } from 'src/iam/users/application/use-cases/create-federated-user/create-federated-user.use-case';
-import { UserCountsRepository } from 'src/iam/users/application/ports/user-counts.repository';
+import { UserCountsRepository } from 'src/iam/users/application/ports/user-counts.repository.port';
 import { LocalUserCountsRepository } from 'src/iam/users/infrastructure/repositories/local/local-user-counts.repository';
 import { CountUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.use-case';
 import { FindUsersByEmailsUseCase } from 'src/iam/users/application/use-cases/find-users-by-emails/find-users-by-emails.use-case';

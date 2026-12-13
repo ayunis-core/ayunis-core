@@ -2,7 +2,7 @@ import {
   TEST_ORG_ID,
   createMockContextService,
 } from 'src/common/context/testing/context.fixtures';
-import type { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
+import type { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
 import { Connector } from 'src/domain/connectors/domain/connector.entity';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
 import { ConnectorStatus } from 'src/domain/connectors/domain/connector-status.enum';

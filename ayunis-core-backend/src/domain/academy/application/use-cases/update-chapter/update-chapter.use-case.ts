@@ -5,7 +5,7 @@ import {
   ChapterNotFoundError,
   UnexpectedAcademyError,
 } from 'src/domain/academy/application/academy.errors';
-import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
+import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
 import { UpdateChapterCommand } from './update-chapter.command';
 
 @Injectable()

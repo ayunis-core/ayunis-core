@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
-import type { OparlSearchHit } from 'src/domain/oparl/application/models/oparl-search';
+import type { OparlSearchHit } from 'src/domain/oparl/application/models/oparl-search.model';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
 import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import { SearchOparlQuery } from './search-oparl.query';

@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { SkillOwner } from 'src/domain/skills/application/models/skill-owner';
+import type { SkillOwner } from 'src/domain/skills/application/models/skill-owner.model';
 
 export class CreateSkillWithUniqueNameCommand {
   public readonly name: string;

@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository';
+import type { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository.port';
 import { SourceUploadSession } from 'src/domain/sources/domain/upload/source-upload-session.entity';
 import { SourceUploadSessionStatus } from 'src/domain/sources/domain/upload/source-upload-session-status.enum';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';

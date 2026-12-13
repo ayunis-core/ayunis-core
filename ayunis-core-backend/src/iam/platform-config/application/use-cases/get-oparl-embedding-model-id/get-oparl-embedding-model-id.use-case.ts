@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository';
+import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 
 /** The model chosen for the OParl mirror, `null` while none was chosen. */

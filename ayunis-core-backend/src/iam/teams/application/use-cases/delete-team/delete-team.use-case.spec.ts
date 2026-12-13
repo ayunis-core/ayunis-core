@@ -3,7 +3,7 @@ import type { EventEmitter2 } from '@nestjs/event-emitter';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
 import { TeamDeletionRequestedEvent } from 'src/iam/teams/application/events/team-deletion-requested.event';
-import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { DeleteTeamCommand } from './delete-team.command';

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CrawlDomainGrantRecord } from './infrastructure/persistence/postgres/schema/crawl-domain-grant.record';
-import { CrawlDomainGrantRepository } from './application/ports/crawl-domain-grant.repository';
+import { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository.port';
 import { PostgresCrawlDomainGrantRepository } from './infrastructure/persistence/postgres/crawl-domain-grant.repository';
 
 import { AssertCrawlDomainAccessUseCase } from './application/use-cases/assert-crawl-domain-access/assert-crawl-domain-access.use-case';

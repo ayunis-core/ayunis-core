@@ -6,7 +6,7 @@ import {
   KnowledgeBaseNotFoundError,
   UnexpectedKnowledgeBaseError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
-import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
 import { CreateProcessingFileSourcesCommand } from 'src/domain/sources/application/use-cases/create-processing-file-sources/create-processing-file-sources.command';
 import { CreateProcessingFileSourcesUseCase } from 'src/domain/sources/application/use-cases/create-processing-file-sources/create-processing-file-sources.use-case';

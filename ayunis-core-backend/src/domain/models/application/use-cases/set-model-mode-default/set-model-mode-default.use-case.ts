@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import { ModelModeDefaultScopeService } from 'src/domain/models/application/services/model-mode-default-scope.service';
 import { SetModelModeDefaultCommand } from './set-model-mode-default.command';
 

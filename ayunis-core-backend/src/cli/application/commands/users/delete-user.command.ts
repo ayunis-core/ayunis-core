@@ -1,8 +1,8 @@
 import { Command, CommandRunner } from 'nest-commander';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { Option } from 'nest-commander';
 import { UUID } from 'crypto';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 
 type Options = { userId: UUID };
 

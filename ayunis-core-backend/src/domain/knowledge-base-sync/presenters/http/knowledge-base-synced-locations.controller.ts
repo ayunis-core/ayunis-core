@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
-import { EMPTY_SYNCED_FILES_SUMMARY } from 'src/domain/knowledge-base-sync/application/models/synced-files-summary';
+import { EMPTY_SYNCED_FILES_SUMMARY } from 'src/domain/knowledge-base-sync/application/models/synced-files-summary.model';
 import { AddSyncedLocationCommand } from 'src/domain/knowledge-base-sync/application/use-cases/add-synced-location/add-synced-location.command';
 import { AddSyncedLocationUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/add-synced-location/add-synced-location.use-case';
 import { AddWebSyncedLocationCommand } from 'src/domain/knowledge-base-sync/application/use-cases/add-web-synced-location/add-web-synced-location.command';

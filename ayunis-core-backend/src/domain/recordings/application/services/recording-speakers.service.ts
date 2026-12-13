@@ -4,9 +4,9 @@ import {
   recordingSpeakers,
   type RecordingSpeaker,
   type SpeakerName,
-} from 'src/domain/recordings/application/models/recording-speaker';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
+} from 'src/domain/recordings/application/models/recording-speaker.model';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import { GetSourceTranscriptSegmentsQuery } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.query';
 import { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
 import {

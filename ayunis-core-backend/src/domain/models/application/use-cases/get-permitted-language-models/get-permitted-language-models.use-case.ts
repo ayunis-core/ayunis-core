@@ -1,5 +1,5 @@
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { GetPermittedLanguageModelsQuery } from './get-permitted-language-models.query';
 import { Injectable, Logger } from '@nestjs/common';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';

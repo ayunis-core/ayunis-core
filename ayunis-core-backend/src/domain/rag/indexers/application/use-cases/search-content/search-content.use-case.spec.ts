@@ -7,7 +7,7 @@ import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-ty
 import { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';
 import { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
 import { UnexpectedIndexError } from 'src/domain/rag/indexers/application/indexer.errors';
-import type { IndexerPort } from 'src/domain/rag/indexers/application/ports/indexer';
+import type { IndexerPort } from 'src/domain/rag/indexers/application/ports/indexer.port';
 import type { UUID } from 'crypto';
 
 describe('SearchContentUseCase', () => {

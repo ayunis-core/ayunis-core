@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository';
+import { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { CONFIGURABLE_ROLES } from 'src/iam/permissions/domain/default-role-permissions.constants';
 import { UnexpectedPermissionError } from 'src/iam/permissions/application/permissions.errors';

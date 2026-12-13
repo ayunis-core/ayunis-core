@@ -4,7 +4,7 @@ import { reportUnexpectedError } from 'src/common/errors/report-unexpected-error
 import {
   type Microsoft365ConnectionTestResult,
   toMicrosoft365ConnectionTestResult,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connection-test-result';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connection-test-result.model';
 import {
   EntraResource,
   EntraTokenRejection,

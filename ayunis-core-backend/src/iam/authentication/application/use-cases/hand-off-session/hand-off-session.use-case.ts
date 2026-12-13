@@ -10,7 +10,7 @@ import {
 import {
   AUTHENTICATION_REPOSITORY,
   AuthenticationRepository,
-} from 'src/iam/authentication/application/ports/authentication.repository';
+} from 'src/iam/authentication/application/ports/authentication.repository.port';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import { HandOffSessionCommand } from 'src/iam/authentication/application/use-cases/hand-off-session/hand-off-session.command';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';

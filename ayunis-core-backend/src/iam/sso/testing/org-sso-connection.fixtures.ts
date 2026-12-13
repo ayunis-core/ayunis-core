@@ -3,7 +3,7 @@ import { Org } from 'src/iam/orgs/domain/org.entity';
 import type {
   OrgSsoConnectionDomainState,
   OrgSsoConnectionsRepository,
-} from 'src/iam/sso/application/ports/org-sso-connections.repository';
+} from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
 
 export const TEST_ORG_ID = '11111111-1111-1111-1111-111111111111' as UUID;

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GetInferenceCommand } from './get-inference.command';
 import { InferenceCallService } from 'src/domain/models/application/services/inference-call.service';
-import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import type { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import {
   InferenceAbortedError,
   InferenceFailedError,

@@ -1,4 +1,4 @@
-import type { SubscriptionSyncData } from 'src/iam/subscriptions/application/models/subscription-sync-state';
+import type { SubscriptionSyncData } from 'src/iam/subscriptions/application/models/subscription-sync-state.model';
 import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
 import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { selectCurrentSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';

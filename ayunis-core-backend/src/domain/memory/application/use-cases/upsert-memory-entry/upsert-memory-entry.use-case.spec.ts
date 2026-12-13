@@ -5,7 +5,7 @@ import {
 import type { ContextService } from 'src/common/context/services/context.service';
 
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { MemoryRepository } from 'src/domain/memory/application/ports/memory.repository';
+import type { MemoryRepository } from 'src/domain/memory/application/ports/memory.repository.port';
 import {
   InvalidMemoryKeyError,
   MemoryContentEmptyError,

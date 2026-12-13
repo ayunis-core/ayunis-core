@@ -6,7 +6,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import {
   MESSAGES_REPOSITORY,
   MessagesRepository,
-} from 'src/domain/messages/application/ports/messages.repository';
+} from 'src/domain/messages/application/ports/messages.repository.port';
 import {
   MessageContentInvalidError,
   MessageNotEditableError,

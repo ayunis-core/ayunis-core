@@ -4,8 +4,8 @@ import {
   type EntityManager,
   type WhereExpressionBuilder,
 } from 'typeorm';
-import type { ReadableSkillOwners } from 'src/domain/skills/application/models/skill-owner';
-import type { CollectiveOwnerRef } from 'src/domain/skills/application/ports/skill.repository';
+import type { ReadableSkillOwners } from 'src/domain/skills/application/models/skill-owner.model';
+import type { CollectiveOwnerRef } from 'src/domain/skills/application/ports/skill.repository.port';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import type { CollectiveSkill } from 'src/domain/skills/domain/skill';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';

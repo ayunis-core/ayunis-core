@@ -5,7 +5,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import { GetMcpIntegrationsByIdsUseCase } from 'src/domain/mcp/application/use-cases/get-mcp-integrations-by-ids/get-mcp-integrations-by-ids.use-case';
 import { GetMcpIntegrationsByIdsQuery } from 'src/domain/mcp/application/use-cases/get-mcp-integrations-by-ids/get-mcp-integrations-by-ids.query';
 import type { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import {
   RoutineNotFoundError,
   UnexpectedRoutineError,

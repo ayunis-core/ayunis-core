@@ -1,6 +1,6 @@
 import { CreateFederatedUserCommand } from 'src/iam/users/application/use-cases/create-federated-user/create-federated-user.command';
 import { CreateFederatedUserUseCase } from 'src/iam/users/application/use-cases/create-federated-user/create-federated-user.use-case';
-import type { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import type { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import type { UUID } from 'crypto';
 

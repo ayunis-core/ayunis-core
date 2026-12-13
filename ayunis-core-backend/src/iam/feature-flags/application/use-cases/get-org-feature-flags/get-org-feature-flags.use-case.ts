@@ -6,7 +6,7 @@ import {
   FeatureFlagOrgNotFoundError,
   UnexpectedFeatureFlagsError,
 } from 'src/iam/feature-flags/application/feature-flags.errors';
-import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository.port';
 import { resolveFeatureFlag } from 'src/iam/feature-flags/domain/feature-flag-resolution';
 import type { OrgFeatureFlagState } from 'src/iam/feature-flags/domain/org-feature-flag-state';
 import { SETTABLE_FEATURE_FLAGS } from 'src/iam/feature-flags/domain/settable-feature-flag';

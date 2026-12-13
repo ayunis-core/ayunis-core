@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { GetTeamPermittedImageGenerationModelsUseCase } from './get-team-permitted-image-generation-models.use-case';
 import { GetTeamPermittedImageGenerationModelsQuery } from './get-team-permitted-image-generation-models.query';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { GetTeamUseCase } from 'src/iam/teams/application/use-cases/get-team/get-team.use-case';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';

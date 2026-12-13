@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { PresignDownloadUseCase } from 'src/domain/storage/application/use-cases/presign-download/presign-download.use-case';
 import { PresignDownloadCommand } from 'src/domain/storage/application/use-cases/presign-download/presign-download.command';
-import type { ThreadFileObject } from 'src/domain/threads/application/models/thread-file-object';
+import type { ThreadFileObject } from 'src/domain/threads/application/models/thread-file-object.model';
 import {
   ThreadFileAddedBySkillError,
   ThreadFileNotFoundError,

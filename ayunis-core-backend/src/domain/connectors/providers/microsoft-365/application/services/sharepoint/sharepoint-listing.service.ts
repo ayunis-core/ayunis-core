@@ -2,17 +2,17 @@ import { Injectable } from '@nestjs/common';
 import {
   ConnectorSyncOutcome,
   type ConnectorChanges,
-} from 'src/domain/connectors/application/models/connector-sync-results';
+} from 'src/domain/connectors/application/models/connector-sync-results.model';
 import {
   DELTA_SELECT,
   type GraphDrive,
   type GraphDriveItem,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-graph-resources';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-graph-resources.model';
 import {
   type SharePointCursor,
   type SharePointDriveCursor,
   sharePointItemId,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-cursor';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-cursor.model';
 import { MicrosoftGraphPort } from 'src/domain/connectors/providers/microsoft-365/application/ports/microsoft-graph.port';
 import type { ConnectorItem } from 'src/domain/connectors/domain/sync/connector-item';
 import {

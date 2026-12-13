@@ -12,7 +12,7 @@ import {
   PastChatScope,
   type PastChatActivityRange,
 } from 'src/domain/threads/domain/past-chat-scope';
-import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match';
+import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match.model';
 import {
   InvalidPastMessagePatternError,
   PastMessageSearchTimeoutError,

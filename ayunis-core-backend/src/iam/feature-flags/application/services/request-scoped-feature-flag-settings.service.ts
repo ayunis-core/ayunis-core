@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
-import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository.port';
 import type { FeatureFlagSettings } from 'src/iam/feature-flags/domain/feature-flag-settings';
 
 type Loads = Map<UUID, Promise<FeatureFlagSettings>>;

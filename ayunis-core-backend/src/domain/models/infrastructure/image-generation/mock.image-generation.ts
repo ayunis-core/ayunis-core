@@ -3,7 +3,7 @@ import {
   ImageGenerationHandler,
   ImageGenerationInput,
   ImageGenerationResult,
-} from 'src/domain/models/application/ports/image-generation.handler';
+} from 'src/domain/models/application/ports/image-generation.handler.port';
 
 /**
  * Mock image generation handler for testing environments.

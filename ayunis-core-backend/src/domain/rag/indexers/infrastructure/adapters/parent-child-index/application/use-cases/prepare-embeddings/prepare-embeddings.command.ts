@@ -1,4 +1,4 @@
-import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter.model';
 import type { UUID } from 'crypto';
 import type { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
 

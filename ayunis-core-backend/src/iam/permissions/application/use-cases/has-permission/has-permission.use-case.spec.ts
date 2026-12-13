@@ -1,8 +1,8 @@
 import { HasPermissionUseCase } from './has-permission.use-case';
 import { HasPermissionQuery } from './has-permission.query';
-import type { RolePermissionsRepository } from '../../ports/role-permissions.repository';
+import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { Permission } from '../../../domain/value-objects/permission.enum';
+import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import type { UUID } from 'crypto';
 
 describe('HasPermissionUseCase', () => {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { IsEmbeddingModelEnabledQuery } from './is-embedding-model-enabled.query';
-import { PermittedModelsRepository } from '../../ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 
 @Injectable()
 export class IsEmbeddingModelEnabledUseCase {

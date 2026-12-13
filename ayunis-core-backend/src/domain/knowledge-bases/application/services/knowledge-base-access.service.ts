@@ -12,7 +12,7 @@ import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledg
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
-import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner';
+import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner.model';
 import { ResourceAccessService } from 'src/domain/ownership/application/services/resource-access.service';
 import { AssertWorkspaceExecutionAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-execution-access/assert-workspace-execution-access.use-case';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';

@@ -1,5 +1,5 @@
 import type { Job } from 'bullmq';
-import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process';
+import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process.model';
 import type { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 
 export class ProcessDocumentCommand {

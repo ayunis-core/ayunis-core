@@ -5,7 +5,7 @@ import { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-resu
 import {
   MESSAGES_REPOSITORY,
   MessagesRepository,
-} from 'src/domain/messages/application/ports/messages.repository';
+} from 'src/domain/messages/application/ports/messages.repository.port';
 import {
   MessageThreadMissingError,
   UnexpectedToolResultMessageError,

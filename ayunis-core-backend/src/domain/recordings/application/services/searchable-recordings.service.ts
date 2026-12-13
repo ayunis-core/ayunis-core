@@ -5,8 +5,8 @@ import { ContextService } from 'src/common/context/services/context.service';
 import type {
   SearchableRecording,
   UploadTimeRange,
-} from 'src/domain/recordings/application/models/recording-search';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+} from 'src/domain/recordings/application/models/recording-search.model';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';

@@ -7,7 +7,7 @@ import {
   isAllowedImageContentType,
 } from 'src/common/util/content-type.util';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
-import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository';
+import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository.port';
 import {
   ReleaseNoteImageNotFoundError,
   ReleaseNoteNotFoundError,

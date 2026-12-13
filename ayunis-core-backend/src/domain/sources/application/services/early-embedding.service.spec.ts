@@ -1,4 +1,4 @@
-import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 import type { UUID } from 'crypto';
 import { EarlyEmbeddingService } from './early-embedding.service';
 import { RecursiveSplitterHandler } from 'src/domain/rag/splitters/infrastructure/handlers/recursive.splitter';

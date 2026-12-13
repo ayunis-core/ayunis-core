@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { FailRecordingSummaryCommand } from './fail-recording-summary.command';
 import { recordingSummaryFailureOf } from 'src/domain/recordings/application/util/recording-summary-failure-of.util';

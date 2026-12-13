@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { In, Not, type EntityManager, type Repository } from 'typeorm';
-import { OparlSyncRunsRepository } from 'src/domain/oparl/application/ports/oparl-sync-runs.repository';
+import { OparlSyncRunsRepository } from 'src/domain/oparl/application/ports/oparl-sync-runs.repository.port';
 import {
   OparlSyncRunStatus,
   type OparlSyncRun,

@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type { DeferredCleanupEvent } from 'src/common/events/deferred-cleanup.event';
-import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio.model';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { CleanupSourceProcessingCommand } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.command';
 import { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';

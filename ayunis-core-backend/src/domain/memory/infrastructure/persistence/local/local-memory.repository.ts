@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UUID } from 'crypto';
-import { MemoryRepository } from 'src/domain/memory/application/ports/memory.repository';
+import { MemoryRepository } from 'src/domain/memory/application/ports/memory.repository.port';
 import { MemoryEntry } from 'src/domain/memory/domain/memory-entry.entity';
 import { MemoryEntryRecord } from './schema/memory-entry.record';
 import { MemoryEntryMapper } from './mappers/memory-entry.mapper';

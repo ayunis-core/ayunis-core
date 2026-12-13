@@ -2,10 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio.model';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import {
   RecordingSummaryWriter,

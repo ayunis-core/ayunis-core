@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OrgChatSettings } from 'src/domain/chat-settings/domain/org-chat-settings.entity';
-import { OrgChatSettingsRepository } from 'src/domain/chat-settings/application/ports/org-chat-settings.repository';
+import { OrgChatSettingsRepository } from 'src/domain/chat-settings/application/ports/org-chat-settings.repository.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnexpectedChatSettingsError } from 'src/domain/chat-settings/application/chat-settings.errors';
 import { ApplicationError } from 'src/common/errors/base.error';

@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { GrantCrawlDomainUseCase } from './grant-crawl-domain.use-case';
 import { GrantCrawlDomainCommand } from './grant-crawl-domain.command';
-import type { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository';
+import type { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository.port';
 import { CrawlDomainGrant } from 'src/domain/crawl-domain-grants/domain/crawl-domain-grant.entity';
 import {
   CrawlDomainAlreadyAssignedError,

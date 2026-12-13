@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
+import { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository.port';
 import {
   CompactionCutNotInThreadError,
   UnexpecteThreadError,

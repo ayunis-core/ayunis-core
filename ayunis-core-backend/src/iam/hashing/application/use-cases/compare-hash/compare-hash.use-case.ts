@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { HashingHandler } from 'src/iam/hashing/application/ports/hashing.handler';
+import { HashingHandler } from 'src/iam/hashing/application/ports/hashing.handler.port';
 import { CompareHashCommand } from './compare-hash.command';
 import {
   ComparisonFailedError,

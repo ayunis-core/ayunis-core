@@ -4,7 +4,7 @@ import { AddLoadedCapabilitiesToThreadUseCase } from 'src/domain/threads/applica
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import {
   type LoadableToolGroup,

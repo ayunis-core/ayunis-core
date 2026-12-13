@@ -3,7 +3,7 @@ import { WorkspaceDeletionRequestedEvent } from 'src/domain/workspaces/applicati
 import type { RemoveFavoriteReferenceUseCase } from 'src/domain/favorites/application/use-cases/remove-favorite-reference/remove-favorite-reference.use-case';
 import { FavoriteReferenceType } from 'src/domain/favorites/domain/value-objects/favorite-reference-type.enum';
 import type { PurgeStoragePrefixesUseCase } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.use-case';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { ThreadsWorkspaceDeletionRequestedListener } from './workspace-deletion-requested.listener';
 
 const WORKSPACE_ID = '11111111-1111-4111-8111-111111111111' as UUID;

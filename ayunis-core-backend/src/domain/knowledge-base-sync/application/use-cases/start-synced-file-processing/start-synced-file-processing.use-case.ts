@@ -9,9 +9,9 @@ import { UnexpectedKnowledgeBaseSyncError } from 'src/domain/knowledge-base-sync
 import {
   SyncSourceOutcome,
   type SyncItemContent,
-} from 'src/domain/knowledge-base-sync/application/models/sync-source-results';
+} from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
 import type { SyncedFileJobData } from 'src/domain/knowledge-base-sync/application/ports/synced-file-jobs.port';
-import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository';
+import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository.port';
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import { SyncedFileDocuments } from 'src/domain/knowledge-base-sync/application/services/synced-file-documents.service';
 import { SyncSources } from 'src/domain/knowledge-base-sync/application/services/sync-sources.service';

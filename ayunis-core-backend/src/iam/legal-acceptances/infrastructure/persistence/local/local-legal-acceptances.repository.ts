@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { LegalAcceptancesRepository } from 'src/iam/legal-acceptances/application/ports/legal-acceptances.repository';
+import { LegalAcceptancesRepository } from 'src/iam/legal-acceptances/application/ports/legal-acceptances.repository.port';
 import { LegalAcceptancesMapper } from './mappers/legal-acceptances.mapper';
 import { LegalAcceptanceRecord } from './schema/legal-acceptance.record';
 import { LegalAcceptanceType } from 'src/iam/legal-acceptances/domain/value-objects/legal-acceptance-type.enum';

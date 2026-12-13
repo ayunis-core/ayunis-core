@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import {
   ThreadsRepository,
   type StaleThreadSourceRef,
-} from 'src/domain/threads/application/ports/threads.repository';
+} from 'src/domain/threads/application/ports/threads.repository.port';
 import { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
 import { DeleteSourcesCommand } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.command';
 import { FindUnreferencedSourceIdsUseCase } from 'src/domain/sources/application/use-cases/find-unreferenced-source-ids/find-unreferenced-source-ids.use-case';

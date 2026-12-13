@@ -4,7 +4,7 @@ import { UnexpecteThreadError } from 'src/domain/threads/application/threads.err
 import { GetThreadSourcesUseCase } from 'src/domain/threads/application/use-cases/get-thread-sources/get-thread-sources.use-case';
 import { FindThreadSourcesQuery } from 'src/domain/threads/application/use-cases/get-thread-sources/get-thread-sources.query';
 import { GetSourceProcessingProgressUseCase } from 'src/domain/sources/application/use-cases/get-source-processing-progress/get-source-processing-progress.use-case';
-import type { SourceProcessingProgress } from 'src/domain/sources/application/models/source-processing-progress';
+import type { SourceProcessingProgress } from 'src/domain/sources/application/models/source-processing-progress.model';
 
 @Injectable()
 export class GetThreadSourceProgressUseCase {

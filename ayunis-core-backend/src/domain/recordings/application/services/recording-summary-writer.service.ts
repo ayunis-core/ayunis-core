@@ -2,20 +2,20 @@ import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { CountTokensCommand } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.command';
 import { CountTokensUseCase } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.use-case';
-import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import type { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import { ResolveRecordingSummaryModelUseCase } from 'src/domain/models/application/use-cases/resolve-recording-summary-model/resolve-recording-summary-model.use-case';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import {
   recordingSpeakers,
   type SuggestedSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker';
-import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt';
+} from 'src/domain/recordings/application/models/recording-speaker.model';
+import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt.model';
 import {
   RECORDING_SUMMARY_INSTRUCTIONS,
   recordingSummaryInput,
   splitRecordingSummaryTitle,
-} from 'src/domain/recordings/application/models/recording-summary-prompt';
-import type { GeneratedRecordingSummary } from 'src/domain/recordings/application/ports/recording-summary.repository';
+} from 'src/domain/recordings/application/models/recording-summary-prompt.model';
+import type { GeneratedRecordingSummary } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import {
   RecordingSummaryGenerationFailedError,
   RecordingTranscriptEmptyError,

@@ -12,11 +12,11 @@ import {
   ApiKeyCreditLimitRecord,
   DefaultUserCreditLimitRecord,
 } from 'src/iam/credit-limits/infrastructure/persistence/local/schema/credit-limit.record';
-import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
+import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { SubscriptionCancelledEvent } from 'src/iam/subscriptions/application/events/subscription-cancelled.event';
 import { ResendExpiredInviteUseCase } from 'src/iam/invites/application/use-cases/resend-expired-invite/resend-expired-invite.use-case';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import { LocalInvitesRepository } from 'src/iam/invites/infrastructure/persistence/local/local-invites.repository';
 import { InviteMapper } from 'src/iam/invites/infrastructure/persistence/local/mappers/invite.mapper';
@@ -40,13 +40,13 @@ import { ApplySubscriptionSyncUseCase } from 'src/iam/subscriptions/application/
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import { SubscriptionFactory } from 'src/iam/subscriptions/application/services/subscription-factory.service';
 import { IsUsageBasedSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/is-usage-based-subscription/is-usage-based-subscription.use-case';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
-import { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
+import { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock.port';
 import { LocalSubscriptionsRepository } from 'src/iam/subscriptions/infrastructure/persistence/local/local-subscriptions.repository';
 import { PostgresSeatAllocationLock } from 'src/iam/subscriptions/infrastructure/persistence/local/postgres-seat-allocation-lock';
 import { SubscriptionMapper } from 'src/iam/subscriptions/infrastructure/persistence/local/mappers/subscription.mapper';
 import { SubscriptionBillingInfoMapper } from 'src/iam/subscriptions/infrastructure/persistence/local/mappers/subscription-billing-info.mapper';
-import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository';
+import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository.port';
 import { PostgresOrgAddonRepository } from 'src/iam/addons/infrastructure/persistence/postgres/org-addon.repository';
 import { OrgAddonRecord } from 'src/iam/addons/infrastructure/persistence/postgres/schema/org-addon.record';
 import { SyncAcademyAddonUseCase } from 'src/iam/addons/application/use-cases/sync-academy-addon/sync-academy-addon.use-case';
@@ -55,11 +55,11 @@ import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-
 import { CountUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.use-case';
 import { CountPendingInvitesByOrgIdUseCase } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.use-case';
 import { DeliverBillingWebhookUseCase } from 'src/integrations/webhooks/application/use-cases/deliver-billing-webhook/deliver-billing-webhook.use-case';
-import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler';
+import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler.port';
 
-import { SubscriptionSyncOutbox } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-outbox';
-import { SubscriptionSyncLinkRepository } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-link.repository';
-import { SubscriptionSyncRevision } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-revision';
+import { SubscriptionSyncOutbox } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-outbox.port';
+import { SubscriptionSyncLinkRepository } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-link.repository.port';
+import { SubscriptionSyncRevision } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-revision.port';
 import { SubscriptionSyncEventsService } from 'src/integrations/core-connect/subscription-sync/application/services/subscription-sync-events.service';
 import { ApplySubscriptionSyncStateUseCase } from 'src/integrations/core-connect/subscription-sync/application/use-cases/apply-subscription-sync-state/apply-subscription-sync-state.use-case';
 import { PrepareSubscriptionSyncUseCase } from 'src/integrations/core-connect/subscription-sync/application/use-cases/prepare-subscription-sync/prepare-subscription-sync.use-case';
@@ -71,7 +71,7 @@ import { PostgresSubscriptionSyncOutbox } from 'src/integrations/core-connect/su
 import { PostgresSubscriptionSyncRevision } from 'src/integrations/core-connect/subscription-sync/infrastructure/persistence/postgres-subscription-sync-revision';
 import { SubscriptionSyncLinkRecord } from 'src/integrations/core-connect/subscription-sync/infrastructure/persistence/schema/subscription-sync-link.record';
 import { SubscriptionSyncOutboxRecord } from 'src/integrations/core-connect/subscription-sync/infrastructure/persistence/schema/subscription-sync-outbox.record';
-import { SubscriptionSyncLease } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-lease';
+import { SubscriptionSyncLease } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-lease.port';
 import { PostgresSubscriptionSyncLease } from 'src/integrations/core-connect/subscription-sync/infrastructure/persistence/postgres-subscription-sync-lease';
 import { ValidationPipe } from '@nestjs/common';
 import { toSubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/presenters/http/mappers/subscription-sync-command.mapper';

@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
-import type { RecordingChatContext } from 'src/domain/recordings/application/models/recording-chat-context';
+import type { RecordingChatContext } from 'src/domain/recordings/application/models/recording-chat-context.model';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import { PromptSlot } from 'src/domain/runs/application/models/run-capabilities/run-capability.model';
 import {

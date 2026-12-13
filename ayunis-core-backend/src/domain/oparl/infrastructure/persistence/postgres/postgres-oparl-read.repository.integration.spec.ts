@@ -10,8 +10,8 @@ import {
   OparlListType,
   type OparlMeetingListItem,
   type OparlPaperDetail,
-} from 'src/domain/oparl/application/models/oparl-read';
-import type { OparlQueryVector } from 'src/domain/oparl/application/models/oparl-search';
+} from 'src/domain/oparl/application/models/oparl-read.model';
+import type { OparlQueryVector } from 'src/domain/oparl/application/models/oparl-search.model';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
 import { PostgresOparlReadRepository } from './postgres-oparl-read.repository';
 

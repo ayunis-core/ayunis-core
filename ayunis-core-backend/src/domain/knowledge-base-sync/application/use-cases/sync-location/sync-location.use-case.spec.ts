@@ -1,4 +1,4 @@
-import { ConnectorSyncOutcome } from 'src/domain/connectors/application/models/connector-sync-results';
+import { ConnectorSyncOutcome } from 'src/domain/connectors/application/models/connector-sync-results.model';
 import { ConnectorItemUnprocessableReason } from 'src/domain/connectors/domain/sync/connector-item';
 import { createSyncHarness } from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';

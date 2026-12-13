@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedWebhookError } from 'src/integrations/webhooks/application/errors/webhook.errors';
 import { SendWebhookCommand } from './send-webhook.command';
-import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler';
+import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler.port';
 
 @Injectable()
 export class SendWebhookUseCase {

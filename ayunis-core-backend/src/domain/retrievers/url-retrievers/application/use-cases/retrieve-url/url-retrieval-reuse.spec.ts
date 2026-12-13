@@ -4,7 +4,7 @@ import {
   ContextService,
   type MyClsStore,
 } from 'src/common/context/services/context.service';
-import { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository';
+import { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository.port';
 import { AssertCrawlDomainAccessUseCase } from 'src/domain/crawl-domain-grants/application/use-cases/assert-crawl-domain-access/assert-crawl-domain-access.use-case';
 import { CrawlDomainAccessDeniedError } from 'src/domain/crawl-domain-grants/application/crawl-domain-grants.errors';
 import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.use-case';
@@ -14,7 +14,7 @@ import { UrlRetrievalCachePort } from 'src/domain/retrievers/url-retrievers/appl
 import {
   UrlRetrieverHandler,
   type UrlRetrieverInput,
-} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler';
+} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler.port';
 import { UrlRetrieverHttpError } from 'src/domain/retrievers/url-retrievers/application/url-retriever.errors';
 import { RequestPdfExtractionCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/cache/request-pdf-extraction-cache.service';
 import { RequestUrlRetrievalCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/cache/request-url-retrieval-cache.service';

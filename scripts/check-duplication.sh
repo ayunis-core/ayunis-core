@@ -99,8 +99,12 @@ else
   KNOWN_PAIRS="[]"
 fi
 
-# Extract clones where at least one side is a staged file, excluding known pairs
-MATCHES=$(jq --argjson staged "$JQ_PATTERNS" --argjson known "$KNOWN_PAIRS" '
+# Extract clones where at least one side is a staged file, excluding known pairs.
+# The staged list goes through a file: as one argument, a rename PR's list
+# outgrows the 128 KiB limit of a single argument.
+printf '%s' "$JQ_PATTERNS" > "$REPORT_DIR/staged.json"
+MATCHES=$(jq --slurpfile staged "$REPORT_DIR/staged.json" --argjson known "$KNOWN_PAIRS" '
+  $staged[0] as $staged |
   [.duplicates[] | select(
     ((.firstFile.name as $f | $staged | any(. == $f)) or
      (.secondFile.name as $s | $staged | any(. == $s)))

@@ -7,11 +7,11 @@ import { TranscriptionFailedError } from 'src/domain/transcriptions/application/
 import type { RecordingTranscript } from 'src/domain/transcriptions/domain/recording-transcript';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { GetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import {
   AudioPricing,
   type AudioQuantities,
-} from 'src/iam/quotas/application/models/call-pricing';
+} from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';

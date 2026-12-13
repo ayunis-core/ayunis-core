@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository';
+import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository.port';
 import { SourceUploadSessionAccessService } from 'src/domain/sources/application/services/source-upload-session-access.service';
 import {
   SourceUploadRequestNotAllowedError,

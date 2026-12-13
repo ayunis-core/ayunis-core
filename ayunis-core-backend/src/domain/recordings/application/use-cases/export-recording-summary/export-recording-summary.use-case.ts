@@ -2,9 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ExportDocumentCommand } from 'src/domain/documents/application/use-cases/export-document/export-document.command';
 import { ExportDocumentUseCase } from 'src/domain/documents/application/use-cases/export-document/export-document.use-case';
-import { recordingSummaryDocumentHtml } from 'src/domain/recordings/application/models/recording-summary-document';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+import { recordingSummaryDocumentHtml } from 'src/domain/recordings/application/models/recording-summary-document.model';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import {
   RecordingNotFoundError,
   RecordingSummaryNotFoundError,

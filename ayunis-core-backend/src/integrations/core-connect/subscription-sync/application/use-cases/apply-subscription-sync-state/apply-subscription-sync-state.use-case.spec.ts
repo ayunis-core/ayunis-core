@@ -6,7 +6,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 import { Logger } from '@nestjs/common';
 import { ApplySubscriptionSyncUseCase } from 'src/iam/subscriptions/application/use-cases/apply-subscription-sync/apply-subscription-sync.use-case';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import type { SubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/application/models/subscription-sync-command';
+import type { SubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/application/models/subscription-sync-command.model';
 import { ApplySubscriptionSyncStateUseCase } from './apply-subscription-sync-state.use-case';
 
 const orgId = '00000000-0000-4000-8000-000000000004';

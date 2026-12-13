@@ -9,7 +9,7 @@ import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-ty
 import { SplitTextCommand } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.command';
 import { SplitTextUseCase } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.use-case';
 import { SplitterType } from 'src/domain/rag/splitters/domain/splitter-type.enum';
-import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
+import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository.port';
 import {
   TRANSCRIPT_SUMMARY_CHUNK_KIND,
   type TranscriptSummaryChunkMeta,

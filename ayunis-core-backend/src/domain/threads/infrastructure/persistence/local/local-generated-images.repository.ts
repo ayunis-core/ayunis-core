@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import type { UUID } from 'crypto';
 import type { GeneratedImage } from 'src/domain/threads/domain/generated-image.entity';
 import { GeneratedImageRecord } from './schema/generated-image.record';
-import { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository';
+import { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository.port';
 import { GeneratedImageMapper } from './mappers/generated-image.mapper';
 
 @Injectable()

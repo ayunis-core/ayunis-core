@@ -5,7 +5,7 @@ import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum'
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { TrialNotFoundError } from 'src/iam/trials/application/trial.errors';
-import type { TrialChanges } from 'src/iam/trials/application/ports/trial.repository';
+import type { TrialChanges } from 'src/iam/trials/application/ports/trial.repository.port';
 import type { UUID } from 'crypto';
 
 const orgId = '11111111-1111-1111-1111-111111111111' as UUID;

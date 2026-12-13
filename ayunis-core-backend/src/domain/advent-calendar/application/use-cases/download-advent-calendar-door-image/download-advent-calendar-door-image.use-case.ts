@@ -4,7 +4,7 @@ import {
   AdventCalendarDoorImageNotFoundError,
   UnexpectedAdventCalendarError,
 } from 'src/domain/advent-calendar/application/advent-calendar.errors';
-import { AdventCalendarDoorsRepository } from 'src/domain/advent-calendar/application/ports/advent-calendar-doors.repository';
+import { AdventCalendarDoorsRepository } from 'src/domain/advent-calendar/application/ports/advent-calendar-doors.repository.port';
 import {
   AdventCalendarAccessService,
   openableDoorFor,

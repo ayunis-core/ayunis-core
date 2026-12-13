@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { PermittedModelNotFoundError } from 'src/domain/models/application/models.errors';
-import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { AnonymousOnlySummaryModelError } from 'src/domain/models/application/recording-summary-model.errors';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';

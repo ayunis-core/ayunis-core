@@ -3,15 +3,15 @@ import { FileRetrievalFailedError } from 'src/domain/retrievers/file-retrievers/
 import type {
   OcrUsage,
   PdfOcrResponse,
-} from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+} from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import type { FileRetrieverResult } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { GetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import {
   PagePricing,
   type PageQuantities,
-} from 'src/iam/quotas/application/models/call-pricing';
+} from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';

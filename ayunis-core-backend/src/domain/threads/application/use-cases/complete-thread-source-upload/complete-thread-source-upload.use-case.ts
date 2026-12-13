@@ -6,7 +6,7 @@ import { CompleteSourceUploadCommand } from 'src/domain/sources/application/use-
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { ThreadsConstants } from 'src/domain/threads/domain/threads.constants';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
 import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity.util';

@@ -8,7 +8,7 @@ import type { UUID } from 'crypto';
 import { SplitTextUseCase } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.use-case';
 import { SplitTextCommand } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.command';
 import { DeleteObjectUseCase } from 'src/domain/storage/application/use-cases/delete-object/delete-object.use-case';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { SourceProcessingHelper } from 'src/domain/sources/application/services/source-processing-helper.service';
 import { EarlyEmbeddingService } from 'src/domain/sources/application/services/early-embedding.service';
 import { SOURCE_CHUNKING } from 'src/domain/sources/application/util/source-chunking.util';
@@ -19,7 +19,7 @@ import { TextSource } from 'src/domain/sources/domain/sources/text-source.entity
 import {
   ProcessingDeferredError,
   type DocumentToProcess,
-} from 'src/domain/sources/application/models/document-to-process';
+} from 'src/domain/sources/application/models/document-to-process.model';
 import { findProviderOutage } from 'src/common/errors/find-provider-outage.helper';
 import { TranscriptReadyEvent } from 'src/domain/sources/application/events/transcript-ready.event';
 import { classifySourceJobFailure } from 'src/domain/sources/application/models/document-job-retry.model';
@@ -27,7 +27,7 @@ import type { ProcessingJobOutcome } from 'src/domain/sources/application/models
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
 import { processingStage } from 'src/common/queue/job-telemetry';
 import { cleanupMinioProcessingFile } from 'src/domain/sources/application/util/minio-processing-file.util';
-import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 import { SourceTranscriptContentService } from 'src/domain/sources/application/services/source-transcript-content.service';
 import {
   RecordingTranscriptExtractor,
@@ -35,7 +35,7 @@ import {
 } from 'src/domain/sources/application/services/recording-transcript-extractor.service';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { processingBillingOf } from 'src/domain/sources/application/util/processing-billing.util';
 import {

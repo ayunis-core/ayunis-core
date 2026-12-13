@@ -1,8 +1,8 @@
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { UUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
-import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { UnexpectedTeamError } from 'src/iam/teams/application/teams.errors';
 import { ContextService } from 'src/common/context/services/context.service';
 import { TeamWithMemberCount } from './team-with-member-count.result';

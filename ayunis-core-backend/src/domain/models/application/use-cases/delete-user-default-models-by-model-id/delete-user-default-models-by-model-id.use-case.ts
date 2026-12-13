@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import { DeleteUserDefaultModelsByModelIdCommand } from './delete-user-default-models-by-model-id.command';
 
 /** Removes every default (user, team or org) pointing at a permit being deleted. */

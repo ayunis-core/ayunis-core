@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { KnowledgeBaseTransferOwner } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner';
+import type { KnowledgeBaseTransferOwner } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner.model';
 
 export class ChangeKnowledgeBaseOwnerCommand {
   constructor(

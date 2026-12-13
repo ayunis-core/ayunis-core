@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { Repository } from 'typeorm';
-import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context';
+import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context.model';
 import type { ThreadRecord } from 'src/domain/threads/infrastructure/persistence/local/schema/thread.record';
 import { personalOrMemberWorkspaceSql } from './personal-or-member-workspace';
 

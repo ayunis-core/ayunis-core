@@ -7,7 +7,7 @@ import { CleanupSourceProcessingCommand } from 'src/domain/sources/application/u
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { DeleteSourcesCommand } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.command';
 import { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
-import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 
 /**
  * Snapshots the sources of a user's personal knowledge bases before the

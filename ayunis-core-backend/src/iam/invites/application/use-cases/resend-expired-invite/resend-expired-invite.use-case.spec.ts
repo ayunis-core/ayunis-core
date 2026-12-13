@@ -6,7 +6,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 import type { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import type { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
-import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import type { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import { InviteNotFoundError } from 'src/iam/invites/application/invites.errors';
 import { Invite } from 'src/iam/invites/domain/invite.entity';

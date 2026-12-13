@@ -1,4 +1,4 @@
-import type { OparlSearchResult } from 'src/domain/oparl/application/models/oparl-search';
+import type { OparlSearchResult } from 'src/domain/oparl/application/models/oparl-search.model';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
 import {
   OPARL_RESOLUTION_TEXT_LIMIT,

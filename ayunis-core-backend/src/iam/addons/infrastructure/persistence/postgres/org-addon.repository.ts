@@ -3,7 +3,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import type { Repository } from 'typeorm';
 import type { UUID } from 'crypto';
-import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository';
+import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository.port';
 import { OrgAddon } from 'src/iam/addons/domain/org-addon.entity';
 import type { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { OrgAddonRecord } from './schema/org-addon.record';

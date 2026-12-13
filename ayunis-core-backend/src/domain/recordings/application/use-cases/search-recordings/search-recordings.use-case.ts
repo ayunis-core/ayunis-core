@@ -6,12 +6,12 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import type {
   RecordingSearchResult,
   SearchableRecording,
-} from 'src/domain/recordings/application/models/recording-search';
+} from 'src/domain/recordings/application/models/recording-search.model';
 import {
   resolveSpeakerNames,
   speakerName,
   type RecordingSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker';
+} from 'src/domain/recordings/application/models/recording-speaker.model';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';

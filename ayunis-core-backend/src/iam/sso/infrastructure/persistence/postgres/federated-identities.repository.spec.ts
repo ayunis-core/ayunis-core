@@ -9,7 +9,7 @@ import {
   SSO_TEST_ISSUER,
   SSO_TEST_SUBJECT,
 } from 'src/iam/sso/testing/sso-provisioning.fixtures';
-import { FederatedIdentityAlreadyExistsError } from 'src/iam/sso/application/ports/federated-identities.repository';
+import { FederatedIdentityAlreadyExistsError } from 'src/iam/sso/application/ports/federated-identities.repository.port';
 
 describe(PostgresFederatedIdentitiesRepository.name, () => {
   let records: jest.Mocked<

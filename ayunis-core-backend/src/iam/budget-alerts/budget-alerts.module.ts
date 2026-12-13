@@ -8,7 +8,7 @@ import { UsageModule } from 'src/domain/usage/usage.module';
 import { EmailsModule } from 'src/common/emails/emails.module';
 import { EmailTemplatesModule } from 'src/common/email-templates/email-templates.module';
 
-import { BudgetAlertNotificationRepository } from './application/ports/budget-alert-notification.repository';
+import { BudgetAlertNotificationRepository } from 'src/iam/budget-alerts/application/ports/budget-alert-notification.repository.port';
 import { LocalBudgetAlertNotificationRepository } from './infrastructure/persistence/local/local-budget-alert-notification.repository';
 import {
   ApiKeyBudgetAlertNotificationRecord,

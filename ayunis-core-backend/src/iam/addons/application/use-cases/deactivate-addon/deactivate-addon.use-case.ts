@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository';
+import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository.port';
 import { AddonDeactivatedEvent } from 'src/iam/addons/application/events/addon-deactivated.event';
 import { UnexpectedAddonError } from 'src/iam/addons/application/addons.errors';
 import { DeactivateAddonCommand } from './deactivate-addon.command';

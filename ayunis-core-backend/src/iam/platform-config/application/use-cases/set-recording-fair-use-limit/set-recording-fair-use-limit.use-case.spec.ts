@@ -1,6 +1,6 @@
 import { SetRecordingFairUseLimitUseCase } from './set-recording-fair-use-limit.use-case';
 import { SetRecordingFairUseLimitCommand } from './set-recording-fair-use-limit.command';
-import type { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository';
+import type { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import { PlatformConfigInvalidValueError } from 'src/iam/platform-config/application/platform-config.errors';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 

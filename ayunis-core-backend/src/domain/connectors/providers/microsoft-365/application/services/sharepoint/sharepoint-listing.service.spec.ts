@@ -1,5 +1,5 @@
-import type { GraphDriveItem } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-graph-resources';
-import type { SharePointCursor } from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-cursor';
+import type { GraphDriveItem } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-graph-resources.model';
+import type { SharePointCursor } from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-cursor.model';
 import type { MicrosoftGraphPort } from 'src/domain/connectors/providers/microsoft-365/application/ports/microsoft-graph.port';
 import { SharePointListing } from './sharepoint-listing.service';
 

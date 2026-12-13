@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { RecordingSearchResult } from 'src/domain/recordings/application/models/recording-search';
+import type { RecordingSearchResult } from 'src/domain/recordings/application/models/recording-search.model';
 import { SearchRecordingsQuery } from 'src/domain/recordings/application/use-cases/search-recordings/search-recordings.query';
 import { SearchRecordingsUseCase } from 'src/domain/recordings/application/use-cases/search-recordings/search-recordings.use-case';
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { handleEmbeddingError } from 'src/domain/tools/application/util/embedding-error.util';
 import {

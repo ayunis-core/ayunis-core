@@ -4,7 +4,7 @@ import {
   TEST_USER_ID,
 } from 'src/common/context/testing/context.fixtures';
 import { Paginated } from 'src/common/pagination/paginated.entity';
-import type { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository';
+import type { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository.port';
 import { Notification } from 'src/domain/notifications/domain/notification.entity';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 

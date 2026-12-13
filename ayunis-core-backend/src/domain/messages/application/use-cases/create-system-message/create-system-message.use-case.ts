@@ -4,7 +4,7 @@ import { SystemMessage } from 'src/domain/messages/domain/messages/system-messag
 import {
   MESSAGES_REPOSITORY,
   MessagesRepository,
-} from 'src/domain/messages/application/ports/messages.repository';
+} from 'src/domain/messages/application/ports/messages.repository.port';
 import { MessageRole } from 'src/domain/messages/domain/value-objects/message-role.object';
 import { MessageCreationError } from 'src/domain/messages/application/messages.errors';
 

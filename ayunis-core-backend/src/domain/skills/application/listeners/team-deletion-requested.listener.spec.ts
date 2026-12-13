@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillSourceCleanupService } from 'src/domain/skills/application/services/skill-source-cleanup.service';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { TeamDeletionRequestedEvent } from 'src/iam/teams/application/events/team-deletion-requested.event';

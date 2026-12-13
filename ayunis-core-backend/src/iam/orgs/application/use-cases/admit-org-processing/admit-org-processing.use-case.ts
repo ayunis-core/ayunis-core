@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { OrgNotFoundError } from 'src/iam/orgs/application/orgs.errors';
 import type { AdmitOrgProcessingQuery } from './admit-org-processing.query';
 

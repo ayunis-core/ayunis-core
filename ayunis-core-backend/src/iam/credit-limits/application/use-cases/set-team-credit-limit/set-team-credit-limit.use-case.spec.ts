@@ -4,7 +4,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { GetTeamUseCase } from 'src/iam/teams/application/use-cases/get-team/get-team.use-case';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
-import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
+import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import { TeamCreditLimit } from 'src/iam/credit-limits/domain/team-credit-limit.entity';
 import { InvalidCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import {

@@ -5,7 +5,7 @@ import { CleanupSourceProcessingUseCase } from './cleanup-source-processing.use-
 import { CleanupSourceProcessingCommand } from './cleanup-source-processing.command';
 import { DocumentProcessingPort } from 'src/domain/sources/application/ports/document-processing.port';
 import { PurgeStoragePrefixesUseCase } from 'src/domain/storage/application/use-cases/purge-storage-prefixes/purge-storage-prefixes.use-case';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
 
 describe('CleanupSourceProcessingUseCase', () => {

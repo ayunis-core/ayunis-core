@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
-import type { ExpiredThreadRef } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
+import type { ExpiredThreadRef } from 'src/domain/threads/application/ports/threads.repository.port';
 import type { FindExpiredThreadRefsByOrgQuery } from './find-expired-thread-refs-by-org.query';
 
 // Re-exported so other modules consume this type through the use-case surface

@@ -1,10 +1,10 @@
 import { GetCreditsPerEuroUseCase } from './get-credits-per-euro.use-case';
-import type { PlatformConfigRepositoryPort } from '../../ports/platform-config.repository';
+import type { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import { PlatformConfig } from 'src/iam/platform-config/domain/platform-config.entity';
 import {
   PlatformConfigInvalidValueError,
   PlatformConfigNotFoundError,
-} from '../../platform-config.errors';
+} from 'src/iam/platform-config/application/platform-config.errors';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 
 describe('GetCreditsPerEuroUseCase', () => {

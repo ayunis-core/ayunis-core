@@ -2,8 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match.model';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
 import { GrepPastMessagesQuery } from './grep-past-messages.query';
 

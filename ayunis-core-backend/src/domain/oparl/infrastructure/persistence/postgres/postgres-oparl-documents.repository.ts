@@ -13,11 +13,11 @@ import {
   type OparlFileText,
   type OparlPendingFile,
   type OparlTextObject,
-} from 'src/domain/oparl/application/models/oparl-document';
+} from 'src/domain/oparl/application/models/oparl-document.model';
 import {
   OparlDocumentsRepository,
   type OparlObjectChunks,
-} from 'src/domain/oparl/application/ports/oparl-documents.repository';
+} from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
 import {
   OPARL_FILE_MAX_ATTEMPTS,

@@ -19,9 +19,9 @@ import {
 } from 'src/domain/models/application/services/provider-request.mapper';
 import { toStreamChunk } from 'src/domain/models/application/services/stream-chunk.mapper';
 import { InferenceStreamStalledError } from 'src/domain/models/application/models.errors';
-import type { InferenceCallTerminalHandler } from 'src/domain/models/application/models/inference-call-terminal';
-import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
-import type { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk';
+import type { InferenceCallTerminalHandler } from 'src/domain/models/application/models/inference-call-terminal.model';
+import type { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
+import type { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk.model';
 import { InferenceProviderRegistry } from 'src/domain/models/application/services/inference-provider.registry';
 import type { Model } from 'src/domain/models/domain/model.entity';
 

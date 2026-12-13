@@ -5,8 +5,8 @@ import {
   ModelNotRestrictableForTeamError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { ModelConfigurationService } from 'src/domain/models/application/services/model-configuration.service';
 import { TeamPermittedModelValidator } from 'src/domain/models/application/services/team-permitted-model-validator.service';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';

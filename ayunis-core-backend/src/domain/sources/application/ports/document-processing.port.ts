@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process';
+import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process.model';
 
 export interface DocumentProcessingJobData extends DocumentToProcess {
   userId: UUID;

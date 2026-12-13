@@ -6,7 +6,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 }));
 
 import { randomUUID } from 'crypto';
-import type { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock';
+import type { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock.port';
 import { CreateInviteCommand } from 'src/iam/invites/application/use-cases/create-invite/create-invite.command';
 import { CreateInviteUseCase } from 'src/iam/invites/application/use-cases/create-invite/create-invite.use-case';
 import { CreateInviteWithSeatReservationUseCase } from 'src/iam/invites/application/use-cases/create-invite-with-seat-reservation/create-invite-with-seat-reservation.use-case';

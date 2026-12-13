@@ -4,7 +4,7 @@ import {
   ConnectorSyncOutcome,
   type ConnectorChanges,
   type ConnectorChangesResult,
-} from 'src/domain/connectors/application/models/connector-sync-results';
+} from 'src/domain/connectors/application/models/connector-sync-results.model';
 import type { EntraAppToken } from 'src/domain/connectors/providers/microsoft-365/application/ports/entra-app-token.port';
 import { EntraTokenRejection } from 'src/domain/connectors/providers/microsoft-365/application/ports/entra-app-token.port';
 import { Microsoft365GraphTokensService } from 'src/domain/connectors/providers/microsoft-365/application/services/microsoft-365-graph-tokens.service';

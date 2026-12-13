@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Source } from 'src/domain/sources/domain/source.entity';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { GetSourcesByIdsQuery } from './get-sources-by-ids.query';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { ApplicationError } from 'src/common/errors/base.error';

@@ -4,7 +4,7 @@ import {
   FeatureFlagOrgNotFoundError,
   UnexpectedFeatureFlagsError,
 } from 'src/iam/feature-flags/application/feature-flags.errors';
-import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository.port';
 import { ServerConfigLockService } from 'src/iam/feature-flags/application/services/server-config-lock.service';
 import { SetOrgFeatureFlagCommand } from './set-org-feature-flag.command';
 

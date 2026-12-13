@@ -4,9 +4,9 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import {
   BrokerIdentityAdminClient,
   type BrokerUser,
-} from 'src/iam/sso/application/ports/broker-identity-admin.client';
-import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository';
-import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository';
+} from 'src/iam/sso/application/ports/broker-identity-admin.client.port';
+import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository.port';
+import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import {
   brokerFailureDetails,
   SsoBrokerIdentityCleanupNotConfiguredError,

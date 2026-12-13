@@ -12,7 +12,7 @@ import {
   type DueRoutine,
   type InterruptedRoutineRun,
   type RoutineDefinitionChanges,
-} from 'src/domain/routines/application/ports/routines.repository';
+} from 'src/domain/routines/application/ports/routines.repository.port';
 import type { Routine } from 'src/domain/routines/domain/routine.entity';
 import type { RoutineRunOutcome } from 'src/domain/routines/domain/routine-run-outcome';
 import { RoutineRunStatus } from 'src/domain/routines/domain/routine-run-status.enum';

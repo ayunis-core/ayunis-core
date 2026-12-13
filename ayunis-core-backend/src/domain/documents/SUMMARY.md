@@ -20,7 +20,7 @@ documents/
 ├── application/
 │   ├── documents.errors.ts
 │   ├── ports/
-│   │   ├── document-defaults.repository.ts
+│   │   ├── document-defaults.repository.port.ts
 │   │   └── document-export.port.ts
 │   └── use-cases/
 │       ├── export-document/

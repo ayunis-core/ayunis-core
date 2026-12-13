@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SourceProcessingStage } from 'src/domain/sources/application/models/source-processing-progress';
+import { SourceProcessingStage } from 'src/domain/sources/application/models/source-processing-progress.model';
 
 export class SourceProcessingProgressDto {
   @ApiProperty({ format: 'uuid' })

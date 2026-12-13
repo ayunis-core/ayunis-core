@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { SendEmailCommand } from './send-email.command';
-import type { EmailDeliveryReceipt } from 'src/common/emails/application/models/email-delivery-receipt';
+import type { EmailDeliveryReceipt } from 'src/common/emails/application/models/email-delivery-receipt.model';
 import { EmailSendFailedError } from 'src/common/emails/application/emails.errors';
 import { EmailHandlerPort } from 'src/common/emails/application/ports/email-handler.port';
 import { Email } from 'src/common/emails/domain/email.entity';

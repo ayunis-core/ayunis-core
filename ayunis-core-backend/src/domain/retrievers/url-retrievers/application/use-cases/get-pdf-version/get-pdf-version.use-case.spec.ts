@@ -1,14 +1,14 @@
 /* eslint-disable sonarjs/no-hardcoded-ip -- Fixture IPs exercise private-destination grants. */
 import type { UUID } from 'crypto';
 import { Test } from '@nestjs/testing';
-import { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository';
+import { CrawlDomainGrantRepository } from 'src/domain/crawl-domain-grants/application/ports/crawl-domain-grant.repository.port';
 import { AssertCrawlDomainAccessUseCase } from 'src/domain/crawl-domain-grants/application/use-cases/assert-crawl-domain-access/assert-crawl-domain-access.use-case';
 import { CrawlDomainAccessDeniedError } from 'src/domain/crawl-domain-grants/application/crawl-domain-grants.errors';
 import {
   UrlRetrieverHandler,
   type UrlHeadResponse,
   type UrlRetrieverInput,
-} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler';
+} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler.port';
 import {
   UrlRetrieverContentTooLargeError,
   UrlRetrieverHttpError,

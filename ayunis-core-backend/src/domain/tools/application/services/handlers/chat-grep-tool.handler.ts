@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match';
+import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match.model';
 import {
   InvalidPastMessagePatternError,
   PastMessageSearchTimeoutError,
@@ -9,7 +9,7 @@ import { GrepPastMessagesUseCase } from 'src/domain/threads/application/use-case
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import {
   CHAT_GREP_MAX_MATCHES,

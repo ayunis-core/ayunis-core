@@ -26,7 +26,7 @@ import {
   type KnowledgeBaseListOptions,
   type KnowledgeBaseTarget,
   type WorkspaceKnowledgeBaseState,
-} from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+} from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import type {
   CollectiveKnowledgeBase,
   KnowledgeBase,
@@ -50,7 +50,7 @@ import {
   type CollectiveOwnerFilter,
   whereCollectiveOwner,
 } from 'src/domain/ownership/infrastructure/persistence/collective-owner.db-query';
-import { AccessibleKnowledgeBasesByIdsRepository } from 'src/domain/knowledge-bases/application/ports/accessible-knowledge-bases-by-ids.repository';
+import { AccessibleKnowledgeBasesByIdsRepository } from 'src/domain/knowledge-bases/application/ports/accessible-knowledge-bases-by-ids.repository.port';
 
 @Injectable()
 export class LocalKnowledgeBaseRepository

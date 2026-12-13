@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { FindOrgByIdQuery } from './find-org-by-id.query';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import {

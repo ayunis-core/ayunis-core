@@ -6,11 +6,11 @@ import type { OparlTypeCounts } from 'src/domain/oparl/domain/oparl-sync-run.ent
 import type {
   ExtractedObjects,
   MirrorObject,
-} from 'src/domain/oparl/application/models/oparl-object';
+} from 'src/domain/oparl/application/models/oparl-object.model';
 import {
   OparlMirrorRepository,
   type OparlMirrorScope,
-} from 'src/domain/oparl/application/ports/oparl-mirror.repository';
+} from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
 import { OparlObjectExtractor } from './oparl-object-extractor.service';
 
 export interface OparlPageResult {

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
 import type { HasUsersOutsideOrgWithEmailDomainsQuery } from './has-users-outside-org-with-email-domains.query';
 

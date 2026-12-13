@@ -2,11 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'crypto';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { OidcBrokerClient } from 'src/iam/sso/application/ports/oidc-broker.client';
-import type { ValidatedOrgOidcIdentity } from 'src/iam/sso/application/models/validated-org-oidc-identity';
+import { OidcBrokerClient } from 'src/iam/sso/application/ports/oidc-broker.client.port';
+import type { ValidatedOrgOidcIdentity } from 'src/iam/sso/application/models/validated-org-oidc-identity.model';
 import { SsoEncryptionPort } from 'src/iam/sso/application/ports/sso-encryption.port';
-import { SsoLoginTransactionsRepository } from 'src/iam/sso/application/ports/sso-login-transactions.repository';
-import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository';
+import { SsoLoginTransactionsRepository } from 'src/iam/sso/application/ports/sso-login-transactions.repository.port';
+import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import {
   InvalidSsoBrokerResponseError,
   InvalidSsoLoginTransactionError,

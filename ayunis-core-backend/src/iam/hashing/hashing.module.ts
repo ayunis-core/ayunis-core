@@ -4,7 +4,7 @@ import { BcryptHandler } from './infrastructure/handlers/bcrypt.handler';
 // Import use cases
 import { HashTextUseCase } from './application/use-cases/hash-text/hash-text.use-case';
 import { CompareHashUseCase } from './application/use-cases/compare-hash/compare-hash.use-case';
-import { HashingHandler } from './application/ports/hashing.handler';
+import { HashingHandler } from 'src/iam/hashing/application/ports/hashing.handler.port';
 
 @Module({
   providers: [

@@ -17,7 +17,7 @@ import {
 import { UserContextInterceptor } from 'src/iam/authentication/infrastructure/adapters/interceptors/user-context.interceptor';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
-import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
+import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository.port';
 import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 import { PostgresFeatureFlagSettingsRepository } from 'src/iam/feature-flags/infrastructure/persistence/postgres/postgres-feature-flag-settings.repository';
 import {

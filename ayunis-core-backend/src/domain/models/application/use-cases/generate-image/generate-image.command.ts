@@ -1,5 +1,5 @@
 import type { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
-import type { ReferenceImage } from 'src/domain/models/application/ports/image-generation.handler';
+import type { ReferenceImage } from 'src/domain/models/application/ports/image-generation.handler.port';
 
 export class GenerateImageCommand {
   public readonly model: ImageGenerationModel;

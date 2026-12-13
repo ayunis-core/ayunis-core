@@ -1,5 +1,5 @@
 import type { SelectQueryBuilder } from 'typeorm';
-import type { ThreadsFindAllFilters } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadsFindAllFilters } from 'src/domain/threads/application/ports/threads.repository.port';
 import type { ThreadRecord } from 'src/domain/threads/infrastructure/persistence/local/schema/thread.record';
 import { applyThreadSearch } from './apply-thread-search';
 import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';

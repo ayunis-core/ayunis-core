@@ -6,7 +6,7 @@ import { GetTeamUseCase } from 'src/iam/teams/application/use-cases/get-team/get
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { TeamNotFoundInOrgError } from 'src/domain/models/application/models.errors';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { ModelModeDefaultLevel } from 'src/domain/models/domain/value-objects/model-mode-default-level.enum';
 import { TeamPermittedModelValidator } from './team-permitted-model-validator.service';

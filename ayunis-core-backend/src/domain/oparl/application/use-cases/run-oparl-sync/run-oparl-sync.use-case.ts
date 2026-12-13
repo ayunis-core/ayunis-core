@@ -7,11 +7,11 @@ import {
   OparlSyncRunStatus,
   type OparlSyncRun,
 } from 'src/domain/oparl/domain/oparl-sync-run.entity';
-import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress';
-import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository';
+import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress.model';
+import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
 import { OparlSyncJobsPort } from 'src/domain/oparl/application/ports/oparl-sync-jobs.port';
-import { OparlSyncRunsRepository } from 'src/domain/oparl/application/ports/oparl-sync-runs.repository';
-import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import { OparlSyncRunsRepository } from 'src/domain/oparl/application/ports/oparl-sync-runs.repository.port';
+import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import {
   OparlSyncInterruptedError,
   UnexpectedOparlError,

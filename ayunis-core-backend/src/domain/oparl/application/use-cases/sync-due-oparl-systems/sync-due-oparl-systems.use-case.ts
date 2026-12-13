@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
+import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
 import { OparlSyncJobsPort } from 'src/domain/oparl/application/ports/oparl-sync-jobs.port';
-import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import { UnexpectedOparlError } from 'src/domain/oparl/application/oparl.errors';
 import { OparlChunkEmbedder } from 'src/domain/oparl/application/services/oparl-chunk-embedder.service';
 

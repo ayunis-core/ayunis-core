@@ -4,10 +4,10 @@ import { KnowledgeBaseRecord } from './schema/knowledge-base.record';
 import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/local/schema/source.record';
 import { LocalKnowledgeBaseRepository } from './local-knowledge-base.repository';
 import { KnowledgeBaseMapper } from './mappers/knowledge-base.mapper';
-import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+import { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { LocalSourceRepositoryModule } from 'src/domain/sources/infrastructure/persistence/local/local-source-repository.module';
 import { KnowledgeBaseActivationRecord } from './schema/knowledge-base-activation.record';
-import { AccessibleKnowledgeBasesByIdsRepository } from 'src/domain/knowledge-bases/application/ports/accessible-knowledge-bases-by-ids.repository';
+import { AccessibleKnowledgeBasesByIdsRepository } from 'src/domain/knowledge-bases/application/ports/accessible-knowledge-bases-by-ids.repository.port';
 
 @Module({
   imports: [

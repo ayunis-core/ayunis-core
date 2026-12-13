@@ -1,7 +1,7 @@
 /* eslint-disable sonarjs/no-hardcoded-ip -- test fixtures require hardcoded IPs */
 import { UpdateIpAllowlistUseCase } from './update-ip-allowlist.use-case';
 import { UpdateIpAllowlistCommand } from './update-ip-allowlist.command';
-import type { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository';
+import type { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository.port';
 import { IpAllowlist } from 'src/iam/ip-allowlist/domain/ip-allowlist.entity';
 import {
   AdminLockoutError,

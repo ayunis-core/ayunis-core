@@ -18,7 +18,7 @@ import { StartSyncedFileProcessingUseCase } from 'src/domain/knowledge-base-sync
 import {
   ProcessingDeferredError,
   type DocumentToProcess,
-} from 'src/domain/sources/application/models/document-to-process';
+} from 'src/domain/sources/application/models/document-to-process.model';
 import { PauseSyncedLocationCommand } from 'src/domain/knowledge-base-sync/application/use-cases/pause-synced-location/pause-synced-location.command';
 import { PauseSyncedLocationUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/pause-synced-location/pause-synced-location.use-case';
 import { mayPauseForOutage } from 'src/domain/knowledge-base-sync/domain/sync-schedule';

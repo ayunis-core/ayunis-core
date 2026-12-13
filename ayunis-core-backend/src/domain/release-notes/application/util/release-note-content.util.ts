@@ -2,7 +2,7 @@ import {
   NOTIFICATION_BODY_MAX_LENGTH,
   NOTIFICATION_HEADLINE_MAX_LENGTH,
 } from 'src/domain/notifications/domain/notifications.constants';
-import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
+import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note.model';
 import { RELEASE_NOTE_DEFAULT_LINK_LABEL } from 'src/domain/release-notes/domain/release-notes.constants';
 
 export type ReleaseNoteText =

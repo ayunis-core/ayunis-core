@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { UpdateCourseModuleUseCase } from './update-course-module.use-case';
 import { UpdateCourseModuleCommand } from './update-course-module.command';
-import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository';
+import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
 import { AcademyCourseModule } from 'src/domain/academy/domain/academy-course-module.entity';
 import { CourseModuleNotFoundError } from 'src/domain/academy/application/academy.errors';
 

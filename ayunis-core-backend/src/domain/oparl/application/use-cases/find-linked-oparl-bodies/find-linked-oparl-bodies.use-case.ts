@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { OparlLinkedBody } from 'src/domain/oparl/application/models/oparl-linked-body';
-import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository';
+import type { OparlLinkedBody } from 'src/domain/oparl/application/models/oparl-linked-body.model';
+import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository.port';
 import { UnexpectedOparlError } from 'src/domain/oparl/application/oparl.errors';
 import { FindLinkedOparlBodiesQuery } from './find-linked-oparl-bodies.query';
 

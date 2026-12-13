@@ -4,12 +4,12 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
-import type { OparlBodySummary } from 'src/domain/oparl/application/models/oparl-body-summary';
-import type { MirrorObject } from 'src/domain/oparl/application/models/oparl-object';
+import type { OparlBodySummary } from 'src/domain/oparl/application/models/oparl-body-summary.model';
+import type { MirrorObject } from 'src/domain/oparl/application/models/oparl-object.model';
 import {
   OparlMirrorRepository,
   type OparlMirrorScope,
-} from 'src/domain/oparl/application/ports/oparl-mirror.repository';
+} from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
 import type { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
 import type { OparlTypeReconciliation } from 'src/domain/oparl/domain/oparl-reconciliation';
 import type { OparlTypeCounts } from 'src/domain/oparl/domain/oparl-sync-run.entity';

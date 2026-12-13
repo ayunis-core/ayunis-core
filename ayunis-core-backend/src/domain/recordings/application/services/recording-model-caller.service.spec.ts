@@ -1,4 +1,4 @@
-import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { UsageCollectionFailedError } from 'src/domain/usage/application/usage.errors';

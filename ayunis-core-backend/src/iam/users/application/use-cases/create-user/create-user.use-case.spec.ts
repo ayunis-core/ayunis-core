@@ -6,7 +6,7 @@ import {
   UserAlreadyExistsError,
   UserEmailProviderBlacklistedError,
 } from 'src/iam/users/application/users.errors';
-import type { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import type { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import type { HashTextUseCase } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.use-case';
 import type { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';

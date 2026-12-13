@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';

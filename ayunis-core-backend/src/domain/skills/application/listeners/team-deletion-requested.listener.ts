@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillSourceCleanupService } from 'src/domain/skills/application/services/skill-source-cleanup.service';
 import { TeamDeletionRequestedEvent } from 'src/iam/teams/application/events/team-deletion-requested.event';
 

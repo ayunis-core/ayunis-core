@@ -2,12 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { CountTokensCommand } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.command';
 import { CountTokensUseCase } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.use-case';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { RecordingChatContext } from 'src/domain/recordings/application/models/recording-chat-context';
+import type { RecordingChatContext } from 'src/domain/recordings/application/models/recording-chat-context.model';
 import {
   resolveSpeakerNames,
   speakerName,
-} from 'src/domain/recordings/application/models/recording-speaker';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+} from 'src/domain/recordings/application/models/recording-speaker.model';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { FindCitedRecordingQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.query';

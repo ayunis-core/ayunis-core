@@ -11,7 +11,7 @@ import type { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.en
 import type { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import type { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import type { CollectiveSkill, Skill } from 'src/domain/skills/domain/skill';
-import type { ReadableSkillOwners } from 'src/domain/skills/application/models/skill-owner';
+import type { ReadableSkillOwners } from 'src/domain/skills/application/models/skill-owner.model';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, IsNull, Repository } from 'typeorm';
@@ -24,7 +24,7 @@ import {
   type CollectiveOwnerRef,
   type SkillListOptions,
   type WorkspaceSkillState,
-} from 'src/domain/skills/application/ports/skill.repository';
+} from 'src/domain/skills/application/ports/skill.repository.port';
 
 import { SkillRecord } from './schema/skill.record';
 import { SkillActivationRecord } from './schema/skill-activation.record';

@@ -1,5 +1,5 @@
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
 import { UpdateBillingInfoCommand } from './update-billing-info.command';

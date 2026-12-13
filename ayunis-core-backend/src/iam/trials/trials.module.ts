@@ -5,7 +5,7 @@ import { SubscriptionsModule } from 'src/iam/subscriptions/subscriptions.module'
 import { CreateTrialUseCase } from './application/use-cases/create-trial/create-trial.use-case';
 import { GetTrialStandingUseCase } from './application/use-cases/get-trial-standing/get-trial-standing.use-case';
 import { UpdateTrialUseCase } from './application/use-cases/update-trial/update-trial.use-case';
-import { TrialRepository } from './application/ports/trial.repository';
+import { TrialRepository } from 'src/iam/trials/application/ports/trial.repository.port';
 import { LocalTrialsRepository } from './infrastructure/persistence/local/local-trials.repository';
 import { TrialRecord } from './infrastructure/persistence/local/schema/trial.record';
 import { SuperAdminTrialsController } from './presenters/http/super-admin-trials.controller';

@@ -1,7 +1,7 @@
 import { SetAppAlertUseCase } from './set-app-alert.use-case';
 import { SetAppAlertCommand } from './set-app-alert.command';
-import type { PlatformConfigRepositoryPort } from '../../ports/platform-config.repository';
-import { PlatformConfigInvalidValueError } from '../../platform-config.errors';
+import type { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
+import { PlatformConfigInvalidValueError } from 'src/iam/platform-config/application/platform-config.errors';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 import { APP_ALERT_MESSAGE_MAX_LENGTH } from 'src/iam/platform-config/domain/app-alert';
 

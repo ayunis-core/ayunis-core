@@ -1,7 +1,7 @@
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 
 import { GetSkillsByIdsQuery } from './get-skills-by-ids.query';
 import { GetSkillsByIdsUseCase } from './get-skills-by-ids.use-case';

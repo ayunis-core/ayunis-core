@@ -5,7 +5,7 @@ import type { UUID } from 'crypto';
 import {
   SubscriptionSyncLinkRepository,
   type SubscriptionSyncLink,
-} from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-link.repository';
+} from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-link.repository.port';
 import { SubscriptionSyncLinkRecord } from './schema/subscription-sync-link.record';
 
 @Injectable()

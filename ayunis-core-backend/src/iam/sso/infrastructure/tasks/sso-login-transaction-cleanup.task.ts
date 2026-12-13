@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { SsoLoginTransactionsRepository } from 'src/iam/sso/application/ports/sso-login-transactions.repository';
+import { SsoLoginTransactionsRepository } from 'src/iam/sso/application/ports/sso-login-transactions.repository.port';
 
 @Injectable()
 export class SsoLoginTransactionCleanupTask {

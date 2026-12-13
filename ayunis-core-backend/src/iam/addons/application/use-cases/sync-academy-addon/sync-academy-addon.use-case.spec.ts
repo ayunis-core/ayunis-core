@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { SyncAcademyAddonUseCase } from './sync-academy-addon.use-case';
 import type { OrgAddon } from 'src/iam/addons/domain/org-addon.entity';
-import type { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository';
+import type { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository.port';
 
 describe('Synchronizing Academy entitlement without a user principal', () => {
   const orgId = randomUUID();

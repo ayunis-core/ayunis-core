@@ -1,8 +1,8 @@
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { CreateToolResultMessageUseCase } from './create-tool-result-message.use-case';
-import type { MessagesRepository } from 'src/domain/messages/application/ports/messages.repository';
-import { MESSAGES_REPOSITORY } from 'src/domain/messages/application/ports/messages.repository';
+import type { MessagesRepository } from 'src/domain/messages/application/ports/messages.repository.port';
+import { MESSAGES_REPOSITORY } from 'src/domain/messages/application/ports/messages.repository.port';
 import { CreateToolResultMessageCommand } from './create-tool-result-message.command';
 import { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
 import { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';

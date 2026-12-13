@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import type { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.use-case';
 import {
   SourceNotFoundError,

@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { UpdateOrgUseCase } from './update-org.use-case';
 import { UpdateOrgCommand } from './update-org.command';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import {
   OrgNotFoundError,

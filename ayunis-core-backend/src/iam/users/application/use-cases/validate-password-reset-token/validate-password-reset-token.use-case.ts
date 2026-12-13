@@ -4,7 +4,7 @@ import { PasswordSetTokenService } from 'src/iam/users/application/services/pass
 import { InvalidTokenError } from 'src/iam/authentication/application/authentication.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { GetOrgAuthenticationPolicyQuery } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.query';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 

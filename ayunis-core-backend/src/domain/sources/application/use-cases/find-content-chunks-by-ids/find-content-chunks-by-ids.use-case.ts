@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { ApplicationError } from 'src/common/errors/base.error';
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { FindContentChunksByIdsQuery } from './find-content-chunks-by-ids.query';
 import type { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';

@@ -1,6 +1,6 @@
 import { CreateEmbeddingModelUseCase } from './create-embedding-model.use-case';
 import { CreateEmbeddingModelCommand } from './create-embedding-model.command';
-import type { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
+import type { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';

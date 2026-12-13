@@ -8,7 +8,7 @@ import type { EmbedTextUseCase } from 'src/domain/rag/embeddings/application/use
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
 import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import type { GetOparlEmbeddingModelIdUseCase } from 'src/iam/platform-config/application/use-cases/get-oparl-embedding-model-id/get-oparl-embedding-model-id.use-case';
-import type { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
+import type { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
 import { OparlChunkEmbedder } from './oparl-chunk-embedder.service';
 
 const BODY_ID = '9c2f4e1a-3b5d-4f6e-8a7b-1c2d3e4f5a6b';

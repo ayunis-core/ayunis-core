@@ -10,7 +10,7 @@ import { SetOrgUsageVisibilityUseCase } from 'src/iam/orgs/application/use-cases
 import { MarkOrgSetupCompletedUseCase } from 'src/iam/orgs/application/use-cases/mark-org-setup-completed/mark-org-setup-completed.use-case';
 import { SuperAdminOrgUsageVisibilityController } from 'src/iam/orgs/presenters/http/super-admin-org-usage-visibility.controller';
 import { Module } from '@nestjs/common';
-import { OrgsRepository } from './application/ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { LocalOrgsRepository } from './infrastructure/repositories/local/local-orgs.repository';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { OrgRecord } from './infrastructure/repositories/local/schema/org.record';

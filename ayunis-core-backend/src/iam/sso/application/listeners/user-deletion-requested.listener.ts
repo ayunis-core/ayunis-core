@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { OnEvent } from '@nestjs/event-emitter';
 import { UserDeletionRequestedEvent } from 'src/iam/users/application/events/user-deletion-requested.event';
-import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository';
+import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository.port';
 import { BrokerIdentityCleanupService } from 'src/iam/sso/application/services/broker-identity-cleanup.service';
 
 /**

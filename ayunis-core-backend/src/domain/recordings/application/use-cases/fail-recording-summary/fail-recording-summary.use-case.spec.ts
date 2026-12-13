@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
 import { NoRecordingSummaryModelError } from 'src/domain/models/application/recording-summary-model.errors';
-import type { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+import type { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { RecordingTranscriptTooLongError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { TeamCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';

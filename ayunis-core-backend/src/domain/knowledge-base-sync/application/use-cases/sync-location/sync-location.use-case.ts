@@ -9,8 +9,8 @@ import {
   SyncSourceOutcome,
   type SyncChanges,
   type SyncItem,
-} from 'src/domain/knowledge-base-sync/application/models/sync-source-results';
-import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository';
+} from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
+import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository.port';
 import {
   SyncPlanApplier,
   type AppliedSync,
@@ -25,7 +25,7 @@ import { throttlePauseEnd } from 'src/domain/knowledge-base-sync/domain/sync-sch
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { CheckSourceFileAcceptanceQuery } from 'src/domain/sources/application/use-cases/check-source-file-acceptance/check-source-file-acceptance.query';
 import { CheckSourceFileAcceptanceUseCase } from 'src/domain/sources/application/use-cases/check-source-file-acceptance/check-source-file-acceptance.use-case';
-import { SourceFileRejection } from 'src/domain/sources/application/models/source-file-rejection';
+import { SourceFileRejection } from 'src/domain/sources/application/models/source-file-rejection.model';
 import { SyncLocationCommand } from './sync-location.command';
 import {
   SyncLocationOutcome,

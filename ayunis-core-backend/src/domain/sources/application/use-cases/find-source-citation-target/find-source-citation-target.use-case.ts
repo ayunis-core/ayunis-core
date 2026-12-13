@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target.model';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { FindSourceCitationTargetQuery } from './find-source-citation-target.query';
 

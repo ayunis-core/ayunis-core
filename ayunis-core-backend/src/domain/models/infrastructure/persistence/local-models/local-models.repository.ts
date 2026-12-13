@@ -7,7 +7,7 @@ import { UUID } from 'crypto';
 import {
   FindOneModelParams,
   ModelsRepository,
-} from 'src/domain/models/application/ports/models.repository';
+} from 'src/domain/models/application/ports/models.repository.port';
 import { Model } from 'src/domain/models/domain/model.entity';
 import {
   EmbeddingModelRecord,

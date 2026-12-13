@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { TeamAccessService } from './team-access.service';
-import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import type { GetMyPermissionsUseCase } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.use-case';
 import type { GetMyPermissionsQuery } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.query';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';

@@ -13,7 +13,7 @@ import {
   InvalidSeatsError,
   UnexpectedInviteError,
 } from 'src/iam/invites/application/invites.errors';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { getInviteExpiresAt } from 'src/iam/invites/application/util/invite-expiration.util';
 import { CreateBulkInvitesCommand } from 'src/iam/invites/application/use-cases/create-bulk-invites/create-bulk-invites.command';
 import { Invite } from 'src/iam/invites/domain/invite.entity';

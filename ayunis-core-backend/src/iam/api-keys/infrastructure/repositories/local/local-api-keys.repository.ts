@@ -5,7 +5,7 @@ import { UUID } from 'crypto';
 import {
   ApiKeysRepository,
   type ApiKeyMetadataChanges,
-} from 'src/iam/api-keys/application/ports/api-keys.repository';
+} from 'src/iam/api-keys/application/ports/api-keys.repository.port';
 import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
 import { ApiKeyMapper } from 'src/iam/api-keys/infrastructure/repositories/local/mappers/api-key.mapper';

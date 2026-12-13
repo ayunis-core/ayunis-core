@@ -4,7 +4,7 @@ import transcriptionConfig from 'src/config/transcription.config';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import {
   RecordingAudioAlreadyUploadedError,
   RecordingNotFoundError,

@@ -3,7 +3,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import {
   EmailVerificationResult,
   UsersRepository,
-} from 'src/iam/users/application/ports/users.repository';
+} from 'src/iam/users/application/ports/users.repository.port';
 import type { VerifyUserEmailCommand } from 'src/iam/users/application/use-cases/verify-user-email/verify-user-email.command';
 
 @Injectable()

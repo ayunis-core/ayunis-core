@@ -7,8 +7,8 @@ import {
   UserNotFoundError,
   UserUnauthorizedError,
 } from 'src/iam/users/application/users.errors';
-import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository';
-import { MfaRecoveryCodesRepository } from 'src/iam/mfa/application/ports/mfa-recovery-codes.repository';
+import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository.port';
+import { MfaRecoveryCodesRepository } from 'src/iam/mfa/application/ports/mfa-recovery-codes.repository.port';
 import {
   MfaSelfResetNotAllowedError,
   UnexpectedMfaError,

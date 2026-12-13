@@ -5,7 +5,7 @@ import { FeatureFlag } from 'src/config/features.config';
 import {
   ConnectorLocationOutcome,
   type ConnectorLocationResolution,
-} from 'src/domain/connectors/application/models/connector-location-resolution';
+} from 'src/domain/connectors/application/models/connector-location-resolution.model';
 import { ResolveConnectorLocationQuery } from 'src/domain/connectors/application/use-cases/resolve-connector-location/resolve-connector-location.query';
 import { ResolveConnectorLocationUseCase } from 'src/domain/connectors/application/use-cases/resolve-connector-location/resolve-connector-location.use-case';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';

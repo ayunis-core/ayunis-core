@@ -4,7 +4,7 @@ import { FindPastChatsUseCase } from 'src/domain/threads/application/use-cases/f
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import {
   CHAT_LIST_PAGE_SIZE,

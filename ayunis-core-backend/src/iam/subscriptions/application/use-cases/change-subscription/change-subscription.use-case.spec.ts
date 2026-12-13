@@ -12,7 +12,7 @@ import { randomUUID } from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ChangeSubscriptionUseCase } from './change-subscription.use-case';
 import { ChangeSubscriptionCommand } from './change-subscription.command';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { SubscriptionFactory } from 'src/iam/subscriptions/application/services/subscription-factory.service';
 import { CountPendingInvitesByOrgIdUseCase } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.use-case';
 import { CountUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.use-case';
@@ -32,7 +32,7 @@ import {
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { SubscriptionCreatedEvent } from 'src/iam/subscriptions/application/events/subscription-created.event';
 import { SubscriptionCancelledEvent } from 'src/iam/subscriptions/application/events/subscription-cancelled.event';
-import type { ReplaceSubscriptionParams } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import type { ReplaceSubscriptionParams } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 
 describe('ChangeSubscriptionUseCase', () => {

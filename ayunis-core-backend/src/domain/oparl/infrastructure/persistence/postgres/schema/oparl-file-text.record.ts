@@ -7,7 +7,7 @@ import {
   PrimaryColumn,
   type Relation,
 } from 'typeorm';
-import type { OparlFilePage } from 'src/domain/oparl/application/models/oparl-document';
+import type { OparlFilePage } from 'src/domain/oparl/application/models/oparl-document.model';
 import {
   OparlFileSkipReason,
   OparlFileTextStatus,

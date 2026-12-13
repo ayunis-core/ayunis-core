@@ -1,15 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { NameFilter } from 'src/domain/recordings/application/models/name-filter';
+import { NameFilter } from 'src/domain/recordings/application/models/name-filter.model';
 import type {
   RecordingList,
   SearchableRecording,
-} from 'src/domain/recordings/application/models/recording-search';
+} from 'src/domain/recordings/application/models/recording-search.model';
 import {
   speakerName,
   type SpeakerName,
-} from 'src/domain/recordings/application/models/recording-speaker';
-import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
+} from 'src/domain/recordings/application/models/recording-speaker.model';
+import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';

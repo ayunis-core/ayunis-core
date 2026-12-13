@@ -5,7 +5,7 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { CreateOparlMirrorTables1795478677149 } from 'src/db/migrations/1795478677149-CreateOparlMirrorTables';
 import { RemoveOparlOrganizationLocations1795513616341 } from 'src/db/migrations/1795513616341-RemoveOparlOrganizationLocations';
-import type { MirrorObject } from 'src/domain/oparl/application/models/oparl-object';
+import type { MirrorObject } from 'src/domain/oparl/application/models/oparl-object.model';
 import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
 import { PostgresOparlMirrorRepository } from './postgres-oparl-mirror.repository';
 

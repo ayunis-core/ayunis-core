@@ -3,7 +3,7 @@ import {
   ORPHANED_SOURCE_MIN_AGE_MS,
   SweepOrphanedSourcesUseCase,
 } from './sweep-orphaned-sources.use-case';
-import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import type { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
 
 describe(SweepOrphanedSourcesUseCase.name, () => {

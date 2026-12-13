@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { TeamLastAdminError } from 'src/iam/teams/application/team-members.errors';
 import type { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import type { TeamMember } from 'src/iam/teams/domain/team-member.entity';

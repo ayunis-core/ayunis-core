@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { UploadTimeRange } from 'src/domain/recordings/application/models/recording-search';
+import type { UploadTimeRange } from 'src/domain/recordings/application/models/recording-search.model';
 
 export class SearchRecordingsQuery {
   constructor(

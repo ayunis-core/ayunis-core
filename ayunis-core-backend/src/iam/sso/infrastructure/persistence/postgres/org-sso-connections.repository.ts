@@ -13,7 +13,7 @@ import {
   SsoConnectionUniqueConstraintError,
   type OrgSsoConnectionDomainState,
   type SsoConnectionUniqueField,
-} from 'src/iam/sso/application/ports/org-sso-connections.repository';
+} from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
 import { OrgSsoConnectionMapper } from 'src/iam/sso/infrastructure/persistence/postgres/mappers/org-sso-connection.mapper';
 import { OrgSsoConnectionRecord } from 'src/iam/sso/infrastructure/persistence/postgres/schema/org-sso-connection.record';

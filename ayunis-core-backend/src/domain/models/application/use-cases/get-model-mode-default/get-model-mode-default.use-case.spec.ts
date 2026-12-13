@@ -1,8 +1,8 @@
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
-import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
+import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
 import { ModelModeDefaultScopeService } from 'src/domain/models/application/services/model-mode-default-scope.service';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PlatformConfigRepositoryPort } from '../../ports/platform-config.repository';
+import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
-import { PlatformConfigInvalidValueError } from '../../platform-config.errors';
+import { PlatformConfigInvalidValueError } from 'src/iam/platform-config/application/platform-config.errors';
 import { SetCreditsPerEuroCommand } from './set-credits-per-euro.command';
 
 @Injectable()

@@ -5,7 +5,7 @@ import { getUserContext } from 'src/common/context/required-context';
 import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import { UnexpectedRoutineError } from 'src/domain/routines/application/routines.errors';
 import type { Routine } from 'src/domain/routines/domain/routine.entity';
 

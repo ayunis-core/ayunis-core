@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { StorageModule } from 'src/domain/storage/storage.module';
 import { PlatformConfigModule } from 'src/iam/platform-config/platform-config.module';
-import { AdventCalendarDoorsRepository } from './application/ports/advent-calendar-doors.repository';
+import { AdventCalendarDoorsRepository } from 'src/domain/advent-calendar/application/ports/advent-calendar-doors.repository.port';
 import { AdventCalendarAccessService } from './application/services/advent-calendar-access.service';
 import { AdventCalendarClock } from './application/services/advent-calendar-clock.service';
 import { AdventCalendarImageService } from './application/services/advent-calendar-image.service';

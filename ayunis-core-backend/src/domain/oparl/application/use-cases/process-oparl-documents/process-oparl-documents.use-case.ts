@@ -2,11 +2,11 @@ import type { UUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { OparlFileTextStatus } from 'src/domain/oparl/domain/oparl-file-text';
-import type { OparlPendingFile } from 'src/domain/oparl/application/models/oparl-document';
-import type { OparlDocumentsProgress } from 'src/domain/oparl/application/models/oparl-documents-progress';
-import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
-import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository';
-import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import type { OparlPendingFile } from 'src/domain/oparl/application/models/oparl-document.model';
+import type { OparlDocumentsProgress } from 'src/domain/oparl/application/models/oparl-documents-progress.model';
+import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
+import { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
+import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import {
   OparlSyncInterruptedError,
   UnexpectedOparlError,

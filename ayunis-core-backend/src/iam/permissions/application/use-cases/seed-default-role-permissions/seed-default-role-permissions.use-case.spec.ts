@@ -1,6 +1,6 @@
 import { SeedDefaultRolePermissionsUseCase } from './seed-default-role-permissions.use-case';
 import { SeedDefaultRolePermissionsCommand } from './seed-default-role-permissions.command';
-import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository';
+import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import {
   CONFIGURABLE_ROLES,
   DEFAULT_ROLE_PERMISSIONS,

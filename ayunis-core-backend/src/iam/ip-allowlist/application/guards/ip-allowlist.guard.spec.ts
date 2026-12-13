@@ -3,7 +3,7 @@ import { createLoggerMock } from 'src/common/testing/logger.mock';
 import type { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IpAllowlistGuard } from './ip-allowlist.guard';
-import type { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository';
+import type { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository.port';
 import { IpAllowlist } from 'src/iam/ip-allowlist/domain/ip-allowlist.entity';
 import { IpNotAllowedError } from 'src/iam/ip-allowlist/application/ip-allowlist.errors';
 import type { UUID } from 'crypto';

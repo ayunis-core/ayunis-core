@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
-import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { ListReadableCollectiveOwnersUseCase } from './list-readable-collective-owners.use-case';
 

@@ -10,8 +10,8 @@ import type { ObjectStoragePort } from 'src/domain/storage/application/ports/obj
 import { PresignDownloadUseCase } from 'src/domain/storage/application/use-cases/presign-download/presign-download.use-case';
 import type { DownloadRequest } from 'src/domain/storage/domain/download-request.object';
 import type { StorageUrl } from 'src/domain/storage/domain/storage-url.entity';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
-import type { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
+import type { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository.port';
 import {
   ThreadFileAddedBySkillError,
   ThreadFileNotFoundError,

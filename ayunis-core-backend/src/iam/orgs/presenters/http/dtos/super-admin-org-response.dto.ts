@@ -4,7 +4,7 @@ import { PaginationDto } from 'src/common/pagination/pagination.dto';
 import {
   ORG_LIFECYCLE_STATUSES,
   type OrgLifecycleStatus,
-} from 'src/iam/orgs/application/models/org-lifecycle-status';
+} from 'src/iam/orgs/application/models/org-lifecycle-status.model';
 
 export class SuperAdminOrgResponseDto {
   @ApiProperty({

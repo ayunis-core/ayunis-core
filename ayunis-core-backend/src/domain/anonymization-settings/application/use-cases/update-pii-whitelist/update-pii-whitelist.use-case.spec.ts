@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { UpdatePiiWhitelistUseCase } from './update-pii-whitelist.use-case';
 import { UpdatePiiWhitelistCommand } from './update-pii-whitelist.command';
-import type { AnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/anonymization-whitelist.repository';
+import type { AnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/anonymization-whitelist.repository.port';
 import {
   DuplicateCategoryError,
   InvalidPatternError,

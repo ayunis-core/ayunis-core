@@ -7,7 +7,7 @@ import {
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 
 @Injectable()
 export class HttpToolHandler extends ToolExecutionHandler {

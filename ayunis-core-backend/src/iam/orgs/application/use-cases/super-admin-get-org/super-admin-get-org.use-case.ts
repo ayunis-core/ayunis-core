@@ -9,8 +9,8 @@ import {
   OrgUnauthorizedError,
   UnexpectedOrgError,
 } from 'src/iam/orgs/application/orgs.errors';
-import type { SuperAdminOrgOverview } from 'src/iam/orgs/application/models/super-admin-org-overview';
-import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository';
+import type { SuperAdminOrgOverview } from 'src/iam/orgs/application/models/super-admin-org-overview.model';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { SuperAdminGetOrgQuery } from './super-admin-get-org.query';
 
 @Injectable()

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { OnboardingRepository } from 'src/iam/onboarding/application/ports/onboarding.repository';
+import { OnboardingRepository } from 'src/iam/onboarding/application/ports/onboarding.repository.port';
 import { UpdateOnboardingCommand } from './update-onboarding.command';
 import { Onboarding } from 'src/iam/onboarding/domain/onboarding.entity';
 import { OnboardingUnexpectedError } from 'src/iam/onboarding/application/onboarding.errors';

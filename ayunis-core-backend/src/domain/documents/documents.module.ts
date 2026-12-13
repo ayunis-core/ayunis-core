@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DocumentDefaultsRepository } from './application/ports/document-defaults.repository';
+import { DocumentDefaultsRepository } from 'src/domain/documents/application/ports/document-defaults.repository.port';
 import { DocumentExportPort } from './application/ports/document-export.port';
 import { ExportDocumentUseCase } from './application/use-cases/export-document/export-document.use-case';
 import { GetDocumentDefaultsUseCase } from './application/use-cases/get-document-defaults/get-document-defaults.use-case';

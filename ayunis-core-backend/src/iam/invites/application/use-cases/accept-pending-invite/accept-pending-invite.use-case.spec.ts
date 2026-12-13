@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { AcceptPendingInviteCommand } from './accept-pending-invite.command';
 import { AcceptPendingInviteUseCase } from './accept-pending-invite.use-case';
-import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { InviteAlreadyAcceptedError } from 'src/iam/invites/application/invites.errors';
 
 describe(AcceptPendingInviteUseCase.name, () => {

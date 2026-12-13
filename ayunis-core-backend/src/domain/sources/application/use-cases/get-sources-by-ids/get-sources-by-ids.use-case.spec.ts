@@ -1,6 +1,6 @@
 import { GetSourcesByIdsUseCase } from './get-sources-by-ids.use-case';
 import { GetSourcesByIdsQuery } from './get-sources-by-ids.query';
-import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { createMockSourceRepository } from 'src/domain/sources/testing/source.fixtures';
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';

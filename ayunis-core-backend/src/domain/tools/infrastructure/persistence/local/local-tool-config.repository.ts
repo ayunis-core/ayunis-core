@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ToolConfigRepository } from 'src/domain/tools/application/ports/tool-config.repository';
+import { ToolConfigRepository } from 'src/domain/tools/application/ports/tool-config.repository.port';
 import { In, Repository } from 'typeorm';
 import { ToolConfigRecord } from './schema/tool-config.record';
 import { UUID } from 'crypto';
