@@ -103,6 +103,7 @@
       "submit": "Save",
       "error": "The message could not be saved."
     },
+    "regenerateAnswer": "Regenerate answer",
     "readAloud": "Read aloud",
     "stopReadingAloud": "Stop reading aloud",
     "readAloudError": "The message could not be read aloud.",

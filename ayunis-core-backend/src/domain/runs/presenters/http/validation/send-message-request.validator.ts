@@ -3,14 +3,15 @@ import type { SendMessageDto } from 'src/domain/runs/presenters/http/dto/send-me
 import { MAX_TOTAL_SIZE_BYTES } from 'src/domain/runs/presenters/http/image-upload.constants';
 
 // Cross-field rules that DTO decorators cannot express: the "at least one
-// input" and "decisions alone" rules span body fields and uploaded files,
-// and the total-size rule aggregates over all files (multer only limits
-// per-file size).
+// input", "decisions alone" and "regenerate alone" rules span body fields and
+// uploaded files, and the total-size rule aggregates over all files (multer
+// only limits per-file size).
 @Injectable()
 export class SendMessageRequestValidator {
   validate(dto: SendMessageDto, files: Express.Multer.File[]): void {
     this.requireInput(dto, files);
     this.requireDecisionsAlone(dto, files);
+    this.requireRegenerateAlone(dto, files);
     this.validateTotalFileSize(files);
   }
 
@@ -23,11 +24,12 @@ export class SendMessageRequestValidator {
       files.length > 0 ||
       Boolean(dto.toolResult) ||
       Boolean(dto.skillId) ||
-      Boolean(dto.decisions);
+      Boolean(dto.decisions) ||
+      Boolean(dto.regenerate);
 
     if (!hasInput) {
       throw new BadRequestException(
-        'Message must contain text, images, tool result, decisions, or skillId',
+        'Message must contain text, images, tool result, decisions, skillId, or regenerate',
       );
     }
   }
@@ -45,6 +47,24 @@ export class SendMessageRequestValidator {
     if (hasOtherInput) {
       throw new BadRequestException(
         'Decisions cannot be combined with text, images, tool result, or skillId',
+      );
+    }
+  }
+
+  private requireRegenerateAlone(
+    dto: SendMessageDto,
+    files: Express.Multer.File[],
+  ): void {
+    if (!dto.regenerate) return;
+    const hasOtherInput =
+      Boolean(dto.text?.trim()) ||
+      files.length > 0 ||
+      Boolean(dto.toolResult) ||
+      Boolean(dto.skillId) ||
+      Boolean(dto.decisions);
+    if (hasOtherInput) {
+      throw new BadRequestException(
+        'Regenerate cannot be combined with text, images, tool result, skillId, or decisions',
       );
     }
   }

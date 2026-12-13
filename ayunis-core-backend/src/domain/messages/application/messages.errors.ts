@@ -108,6 +108,14 @@ export class UnexpectedMessageEditError extends ApplicationError {
   }
 }
 
+export class UnexpectedMessageDeletionError extends ApplicationError {
+  constructor(error: Error) {
+    super('Failed to delete messages', 'MESSAGE_DELETION_FAILED', 500, {
+      originalError: error.message,
+    });
+  }
+}
+
 export class MessageNotFoundError extends ApplicationError {
   constructor(messageId: string, metadata?: ErrorMetadata) {
     super(

@@ -26,6 +26,7 @@ import { CreateToolResultMessageUseCase } from 'src/domain/messages/application/
 import { CreateToolResultMessageCommand } from 'src/domain/messages/application/use-cases/create-tool-result-message/create-tool-result-message.command';
 import {
   RunNudgeInput,
+  RunRegenerateInput,
   RunUserInput,
   RunToolContinuationInput,
   RunToolDecisionsInput,
@@ -53,6 +54,7 @@ import {
 import type { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';
 import type { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
 import { RunModelAdmissionService } from 'src/domain/runs/application/services/run-model-admission.service';
+import { AnswerRegenerationService } from 'src/domain/runs/application/services/answer-regeneration.service';
 import { BackendToolAdapter } from 'src/domain/runs/application/agent-runtime/backend-tool.adapter';
 import { adaptRunEventsToStream } from 'src/domain/runs/application/agent-runtime/run-event-stream.adapter';
 import { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/agent-runtime/runtime-tool-integration.registry';
@@ -92,6 +94,7 @@ export class ExecuteRunUseCase {
     private readonly threadRunLock: ThreadRunLock,
     private readonly toolCallConfirmationService: ToolCallConfirmationService,
     private readonly threadCompactionRecorder: ThreadCompactionRecorder,
+    private readonly answerRegeneration: AnswerRegenerationService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRunError)
@@ -126,7 +129,7 @@ export class ExecuteRunUseCase {
     const found = await this.findThreadUseCase.execute(
       new FindThreadQuery(command.threadId),
     );
-    this.toolCallConfirmationService.validateInput(found.thread, command.input);
+    this.validateInput(found.thread, command.input);
     const admitted = await this.runModelAdmission.admit(
       found.thread,
       command.profile,
@@ -170,6 +173,13 @@ export class ExecuteRunUseCase {
       profileHooks: assembled.createHooks(preparedTools.toolIntegrations),
       skillInstructions: activated.skillInstructions,
     };
+  }
+
+  private validateInput(thread: Thread, input: RunInput): void {
+    this.toolCallConfirmationService.validateInput(thread, input);
+    if (input instanceof RunRegenerateInput) {
+      this.answerRegeneration.validate(thread);
+    }
   }
 
   private prepareTools(
@@ -308,6 +318,10 @@ export class ExecuteRunUseCase {
   ): Promise<SeededInput | null> {
     if (input instanceof RunUserInput) {
       return this.persistUserMessage(prepared, input, own);
+    }
+    if (input instanceof RunRegenerateInput) {
+      await this.answerRegeneration.removeLastAnswer(prepared);
+      return { messages: [], masks: null };
     }
     if (
       input instanceof RunToolResultInput ||

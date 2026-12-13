@@ -878,6 +878,51 @@ describe('shared chat composition', () => {
     });
   });
 
+  describe('regenerating the last answer', () => {
+    const chat = {
+      ...first,
+      messages: [
+        userMessage('u1', [{ type: 'text', text: 'Wann tagt der Rat?' }]),
+        answer(first.id, 'a1', 'Am Dienstag.').message,
+        userMessage('u2', [{ type: 'text', text: 'Und der Bauausschuss?' }]),
+        answer(first.id, 'a2', 'Am Donnerstag.').message,
+      ],
+    } as ServedThread;
+
+    it('shows the old answer again when the server refuses to regenerate it', async () => {
+      const refused = stream();
+      const send = vi.fn<RunEndpoints['send']>(async () => refused.response);
+      render(
+        <Conversation threadId={chat.id} config={chatConfig({ send })} />,
+        [chat],
+      );
+
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'chat.regenerateAnswer' }),
+      );
+      await waitFor(() =>
+        expect(screen.queryByText('Am Donnerstag.')).toBeNull(),
+      );
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({ threadId: chat.id, regenerate: true }),
+        expect.anything(),
+      );
+      await act(async () => {
+        refused.push({
+          type: 'error',
+          threadId: chat.id,
+          code: 'USER_CREDIT_LIMIT_EXCEEDED',
+          message: 'Credit limit reached',
+          timestamp: '2026-12-13T12:00:00Z',
+        });
+        refused.close();
+      });
+
+      expect(await screen.findByText('Am Donnerstag.')).toBeTruthy();
+      expect(screen.getByText('Am Dienstag.')).toBeTruthy();
+    });
+  });
+
   it('reports a copied code block of an answer to the host', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,

@@ -1,4 +1,4 @@
-import { Repository, type QueryDeepPartialEntity } from 'typeorm';
+import { In, Repository, type QueryDeepPartialEntity } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MessageRecord } from './schema/message.record';
 import { Message } from 'src/domain/messages/domain/message.entity';
@@ -69,6 +69,11 @@ export class LocalMessagesRepository extends MessagesRepository {
 
   async delete(id: UUID): Promise<void> {
     await this.repository.delete(id);
+  }
+
+  async deleteManyInThread(threadId: UUID, ids: UUID[]): Promise<void> {
+    if (ids.length === 0) return;
+    await this.repository.delete({ threadId, id: In(ids) });
   }
 
   async updateContent(message: Message): Promise<void> {

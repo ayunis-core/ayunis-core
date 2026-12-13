@@ -37,6 +37,7 @@ import {
   openAskUserCallId,
 } from '#/features/ask-user/index.ts';
 import type { ToolCallRef } from '#/shared/model/tool-call-result.ts';
+import { useAnswerRegeneration } from './use-answer-regeneration';
 
 const NO_ACTIVE_RUN = { dataUpdatedAt: 0, isFetching: false };
 type RunEnded = ReturnType<typeof useClientToolLifecycle>['runEnded'];
@@ -327,20 +328,27 @@ function useConversationControls(options: ConversationControlsOptions) {
     run.abort();
     state.setMessages(removePendingToolCalls);
   }
-  return { ...conversationSends(options), stop, resumeStartedRun };
+  const regenerate = useAnswerRegeneration({
+    threadId: thread.id,
+    state,
+    isBusy: () => isThreadBusy(options),
+    beginRun: tools.beginRun,
+    regenerateAnswer: run.regenerateAnswer,
+  });
+  return { ...conversationSends(options), stop, regenerate, resumeStartedRun };
 }
 
-function conversationSends({
+function isThreadBusy({
   lifecycle,
   thread,
-  state,
-  run,
-  tools,
   status,
-  onAccepted,
-}: ConversationControlsOptions) {
-  const isBusy = () =>
-    status.isCheckingForRun || lifecycle.isThreadRunActive(thread.id);
+}: ConversationControlsOptions): boolean {
+  return status.isCheckingForRun || lifecycle.isThreadRunActive(thread.id);
+}
+
+function conversationSends(options: ConversationControlsOptions) {
+  const { state, run, tools, onAccepted } = options;
+  const isBusy = () => isThreadBusy(options);
   function submitToolResult(
     call: ToolCallRef,
     result: string,

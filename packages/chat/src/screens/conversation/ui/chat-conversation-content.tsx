@@ -24,6 +24,7 @@ import {
   CopyMessageButton,
   copyableMessageContent,
   EditMessageButton,
+  RegenerateAnswerButton,
   UserMessage,
   ConversationMessageImage,
   ResponseStartOrb,
@@ -90,6 +91,10 @@ interface ContentProps {
   readonly showOrb: boolean;
   /** False while a run would overwrite what the chat shows. */
   readonly canEdit: boolean;
+  /** False while an answer runs or files are processing. */
+  readonly canRegenerate: boolean;
+  /** Replaces the last answer; keeps its identity across renders. */
+  readonly regenerate: () => void;
 }
 
 export function useConversationTimeline<Context, Outcome>(
@@ -204,6 +209,7 @@ function ConversationMessages({
   const { config } = content;
   const editMessage = useEditMessage(content.threadId);
   const waiting = content.pendingSubmission !== null && content.processing;
+  const lastAnswer = lastAnswerUnit(units, content.pendingSubmission);
   return (
     <ChatMessageList<AgentRunUnit>
       units={units}
@@ -227,6 +233,7 @@ function ConversationMessages({
           onOpenArtifact={config.events.onOpenArtifact}
           timeline={content.timeline}
           onMessageCopied={config.events.onMessageCopied}
+          {...regenerateProps(unit === lastAnswer, content)}
         />
       )}
       waiting={
@@ -241,6 +248,24 @@ function ConversationMessages({
   );
 }
 
+/** The answer that may be regenerated: it follows a prompt and ends the chat. */
+function lastAnswerUnit(
+  units: ReturnType<typeof useRenderUnits>,
+  pendingSubmission: string | null,
+): AgentRunUnit | undefined {
+  const last = units.at(-1);
+  if (pendingSubmission !== null || last?.kind !== 'agent-run') return;
+  return units.some((unit) => unit.kind === 'user') ? last : undefined;
+}
+
+/** Only the last answer gets them, so the other answers keep their props. */
+function regenerateProps(isLastAnswer: boolean, content: ContentProps) {
+  return {
+    onRegenerate: isLastAnswer ? content.regenerate : undefined,
+    regenerateDisabled: isLastAnswer && !content.canRegenerate,
+  };
+}
+
 const ConversationAssistantRun = memo(function ConversationAssistantRun({
   unit,
   grouped,
@@ -248,6 +273,8 @@ const ConversationAssistantRun = memo(function ConversationAssistantRun({
   onOpenArtifact,
   timeline,
   onMessageCopied,
+  onRegenerate,
+  regenerateDisabled,
 }: Readonly<{
   unit: AgentRunUnit;
   grouped: boolean;
@@ -255,21 +282,24 @@ const ConversationAssistantRun = memo(function ConversationAssistantRun({
   onOpenArtifact: ChatViewConfig['events']['onOpenArtifact'];
   timeline: ContentProps['timeline'];
   onMessageCopied: ChatViewConfig['events']['onMessageCopied'];
+  onRegenerate?: () => void;
+  regenerateDisabled: boolean;
 }>) {
   const hasText = unit.blocks.some((block) => block.kind === 'text');
   return (
     <AssistantMessageFrame
       grouped={grouped}
       actions={
-        hasText
+        hasText || onRegenerate
           ? (ref) => (
-              <>
-                <CopyAssistantMessage
-                  contentRef={ref}
-                  onCopied={() => onMessageCopied?.('assistant')}
-                />
-                <ReadAloudAction unit={unit} contentRef={ref} />
-              </>
+              <AssistantRunActions
+                unit={unit}
+                contentRef={ref}
+                hasText={hasText}
+                onCopied={() => onMessageCopied?.('assistant')}
+                onRegenerate={onRegenerate}
+                regenerateDisabled={regenerateDisabled}
+              />
             )
           : undefined
       }
@@ -330,6 +360,39 @@ const ConversationUserMessage = memo(function ConversationUserMessage({
     />
   );
 });
+
+function AssistantRunActions({
+  unit,
+  contentRef,
+  hasText,
+  onCopied,
+  onRegenerate,
+  regenerateDisabled,
+}: Readonly<{
+  unit: AgentRunUnit;
+  contentRef: RefObject<HTMLDivElement | null>;
+  hasText: boolean;
+  onCopied: () => void;
+  onRegenerate?: () => void;
+  regenerateDisabled: boolean;
+}>) {
+  return (
+    <>
+      {hasText && (
+        <>
+          <CopyAssistantMessage contentRef={contentRef} onCopied={onCopied} />
+          <ReadAloudAction unit={unit} contentRef={contentRef} />
+        </>
+      )}
+      {onRegenerate && (
+        <RegenerateAnswerButton
+          disabled={regenerateDisabled}
+          onRegenerate={onRegenerate}
+        />
+      )}
+    </>
+  );
+}
 
 function CopyAssistantMessage({
   contentRef,

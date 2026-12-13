@@ -10,6 +10,7 @@ import { CreateSystemMessageUseCase } from './application/use-cases/create-syste
 import { SaveAssistantMessageUseCase } from './application/use-cases/save-assistant-message/save-assistant-message.use-case';
 import { CreateToolResultMessageUseCase } from './application/use-cases/create-tool-result-message/create-tool-result-message.use-case';
 import { DeleteMessageUseCase } from './application/use-cases/delete-message/delete-message.use-case';
+import { DeleteMessagesUseCase } from './application/use-cases/delete-messages/delete-messages.use-case';
 import { EditUserMessageUseCase } from './application/use-cases/edit-user-message/edit-user-message.use-case';
 import { CleanupOrphanedImagesUseCase } from './application/use-cases/cleanup-orphaned-images/cleanup-orphaned-images.use-case';
 import { MapMessagesToInferenceUseCase } from './application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
@@ -44,6 +45,7 @@ import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-mas
     SaveAssistantMessageUseCase,
     CreateToolResultMessageUseCase,
     DeleteMessageUseCase,
+    DeleteMessagesUseCase,
     EditUserMessageUseCase,
     CleanupOrphanedImagesUseCase,
     MapMessagesToInferenceUseCase,
@@ -60,6 +62,7 @@ import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-mas
     SaveAssistantMessageUseCase,
     CreateToolResultMessageUseCase,
     DeleteMessageUseCase,
+    DeleteMessagesUseCase,
     EditUserMessageUseCase,
     CleanupOrphanedImagesUseCase,
     MapMessagesToInferenceUseCase,

@@ -129,6 +129,7 @@
     "deleteText": "Delete",
     "cancelText": "Cancel",
     "errorDeleteThread": "Failed to delete chat",
+    "regenerateAnswer": "Regenerate answer",
     "readAloud": "Read aloud",
     "stopReadingAloud": "Stop reading aloud",
     "readAloudError": "The message could not be read aloud.",

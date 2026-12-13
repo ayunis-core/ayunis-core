@@ -129,6 +129,7 @@
     "deleteText": "Löschen",
     "cancelText": "Abbrechen",
     "errorDeleteThread": "Chat konnte nicht gelöscht werden",
+    "regenerateAnswer": "Antwort neu generieren",
     "readAloud": "Vorlesen",
     "stopReadingAloud": "Vorlesen beenden",
     "readAloudError": "Die Nachricht konnte nicht vorgelesen werden.",

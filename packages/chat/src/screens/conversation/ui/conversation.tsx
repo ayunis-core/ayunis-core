@@ -239,6 +239,13 @@ function ConversationView<Context, Outcome>(
             !run.isCheckingForRun &&
             submission.pendingSubmission === null
           }
+          canRegenerate={
+            !run.isStreaming &&
+            !run.isCheckingForRun &&
+            submission.pendingSubmission === null &&
+            !activity.processing
+          }
+          regenerate={run.regenerate}
         />
       }
       composer={<ViewComposer key={thread.id} props={props} view={view} />}

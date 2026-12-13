@@ -79,6 +79,7 @@ import { ToolResultCollectorService } from 'src/domain/runs/application/services
 import { ToolCallConfirmationService } from 'src/domain/runs/application/services/tool-call-confirmation.service';
 import { PersonalContextAccessService } from 'src/domain/runs/application/services/personal-context-access.service';
 import { RunModelAdmissionService } from 'src/domain/runs/application/services/run-model-admission.service';
+import { AnswerRegenerationService } from 'src/domain/runs/application/services/answer-regeneration.service';
 import { FeatureFlag } from 'src/config/feature-flag';
 import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import type { AllowMcpToolUseCase } from 'src/domain/mcp/application/use-cases/allow-mcp-tool/allow-mcp-tool.use-case';
@@ -121,6 +122,7 @@ import {
   type RunStreamItem,
 } from 'src/domain/runs/domain/run-pii-masks-update.entity';
 import {
+  RunRegenerateInput,
   RunUserInput,
   RunToolDecisionsInput,
   RunToolResultInput,
@@ -197,6 +199,7 @@ interface Harness {
   resolveModelAccess: jest.Mock;
   materializeHistory: jest.Mock;
   allowTool: jest.Mock;
+  deleteMessages: jest.Mock;
 }
 
 interface HarnessOptions {
@@ -208,6 +211,7 @@ interface HarnessOptions {
   rebuiltRuntimeTools?: RuntimeTool[];
   rebuiltBackendTools?: BackendTool[];
   lastMessage?: Message;
+  messages?: Message[];
   toolResultCollector?: ToolResultCollectorService;
   backendToolAdapter?: BackendToolAdapter;
   providerRejects?: boolean;
@@ -247,7 +251,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     id: threadId,
     model: permitted,
     mode: overrides.mode ?? null,
-    messages: [],
+    messages: overrides.messages ?? [],
     isAnonymous: overrides.anonymous ?? false,
     workspaceId: overrides.workspaceId,
     getLastMessage: () => overrides.lastMessage,
@@ -446,6 +450,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
   const modelCallObservabilityHookFactory =
     new ModelCallObservabilityHookFactory(eventEmitter);
   const cleanup = jest.fn().mockResolvedValue(undefined);
+  const deleteMessages = jest.fn().mockResolvedValue(undefined);
   const allowTool = jest.fn().mockResolvedValue(undefined);
   const messageCleanupService = {
     cleanupTrailingNonAssistantMessages: cleanup,
@@ -530,6 +535,11 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
       execute: allowTool,
     } as unknown as AllowMcpToolUseCase),
     { record: jest.fn().mockResolvedValue(undefined) } as never,
+    new AnswerRegenerationService(
+      paidCalls,
+      { execute: deleteMessages } as never,
+      { execute: jest.fn().mockResolvedValue(undefined) } as never,
+    ),
   );
 
   return {
@@ -558,6 +568,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     resolveModelAccess,
     materializeHistory,
     allowTool,
+    deleteMessages,
   };
 }
 
@@ -890,6 +901,103 @@ describe('ExecuteRunUseCase', () => {
     expect(createUser).toHaveBeenCalledTimes(1);
     expect(provider.requests).toHaveLength(0);
     expect(cleanup).toHaveBeenCalledWith(threadId, expect.any(Set));
+  });
+
+  describe('regenerating the last answer', () => {
+    const prompt = (id: string) =>
+      new UserMessage({ id: id as UUID, threadId, content: [] });
+    const answer = (id: string, content: AssistantMessage['content'] = []) =>
+      new AssistantMessage({ id: id as UUID, threadId, content });
+    const history = (): Message[] => [
+      prompt('prompt-1'),
+      answer('answer-1'),
+      prompt('prompt-2'),
+      answer('answer-2-call', [
+        new ToolUseMessageContent('call-1', 'internet_search', {}),
+      ]),
+      new ToolResultMessage({
+        id: 'answer-2-result' as UUID,
+        threadId,
+        content: [
+          new ToolResultMessageContent('call-1', 'internet_search', '[]'),
+        ],
+      }),
+      answer('answer-2'),
+    ];
+    const regenerateCommand = () =>
+      new ExecuteRunCommand({
+        profile: { id: 'chat' },
+        threadId,
+        input: new RunRegenerateInput(),
+      });
+
+    it('deletes everything after the last prompt and answers that prompt on the history before', async () => {
+      const { useCase, deleteMessages, materializeHistory, createUser } =
+        buildHarness({ messages: history() });
+
+      await drain(await useCase.execute(regenerateCommand()));
+
+      expect(deleteMessages).toHaveBeenCalledWith({
+        threadId,
+        messageIds: ['answer-2-call', 'answer-2-result', 'answer-2'],
+      });
+      const [{ messages }] = materializeHistory.mock.calls[0] as [
+        { messages: Message[] },
+      ];
+      expect(messages.map(({ id }) => id)).toEqual([
+        'prompt-1',
+        'answer-1',
+        'prompt-2',
+      ]);
+      expect(createUser).not.toHaveBeenCalled();
+    });
+
+    it('keeps a result a stopped run stored late for a call of the earlier answer', async () => {
+      const lateResult = new ToolResultMessage({
+        id: 'late-result' as UUID,
+        threadId,
+        content: [
+          new ToolResultMessageContent('call-0', 'internet_search', '[]'),
+        ],
+      });
+      const { useCase, deleteMessages } = buildHarness({
+        messages: [
+          prompt('prompt-1'),
+          answer('answer-1-call', [
+            new ToolUseMessageContent('call-0', 'internet_search', {}),
+          ]),
+          prompt('prompt-2'),
+          lateResult,
+          answer('answer-2'),
+        ],
+      });
+
+      await drain(await useCase.execute(regenerateCommand()));
+
+      expect(deleteMessages).toHaveBeenCalledWith({
+        threadId,
+        messageIds: ['answer-2'],
+      });
+    });
+
+    it('keeps the old answer when the credits are used up', async () => {
+      const { useCase, ensureCreditsAvailable, deleteMessages, provider } =
+        buildHarness({ messages: history(), modelConsumesCredits: true });
+      ensureCreditsAvailable.mockRejectedValue(
+        new CreditBudgetExceededError({
+          orgId,
+          creditsUsed: 100,
+          monthlyCredits: 100,
+        }),
+      );
+
+      await expect(
+        drain(await useCase.execute(regenerateCommand())),
+      ).rejects.toBeInstanceOf(CreditBudgetExceededError);
+
+      expect(deleteMessages).not.toHaveBeenCalled();
+      expect(provider.requests).toHaveLength(0);
+    });
   });
 
   it('preserves a seeded tool result when its continuation call is rejected', async () => {

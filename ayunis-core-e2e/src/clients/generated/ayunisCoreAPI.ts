@@ -5282,6 +5282,9 @@ if(runsControllerSendMessageBody.decisions !== undefined) {
 if(runsControllerSendMessageBody.skillId !== undefined) {
  formData.append(`skillId`, runsControllerSendMessageBody.skillId);
  }
+if(runsControllerSendMessageBody.regenerate !== undefined) {
+ formData.append(`regenerate`, runsControllerSendMessageBody.regenerate.toString())
+ }
 if(runsControllerSendMessageBody.streaming !== undefined) {
  formData.append(`streaming`, runsControllerSendMessageBody.streaming.toString())
  }
