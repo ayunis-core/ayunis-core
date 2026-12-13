@@ -1,6 +1,6 @@
 ---
 name: dev-environment
-description: Start, stop, and manage the local dev stack (Docker infra, backend, frontend). Works in any directory — worktree or main repo.
+description: Start, stop, and manage the local dev stack (Docker infra, backend, frontend). Works in any directory — worktree or main repo. Also use when the user asks for a link or URL to test or see a change.
 ---
 
 # Dev Environment
@@ -33,6 +33,28 @@ Before starting the stack, decide whether the task actually exercises anonymisat
 4. Starts the backend natively (`nest start --watch`)
 5. Starts the frontend natively (`vite`)
 6. Waits for the backend health check, prints port summary, returns
+
+## Giving the User a URL to Test
+
+"Send me a link to test it", "what's the URL?", and "show me the marketplace"
+all mean a **localhost URL on the user's machine**, served from the worktree
+that holds the change. They do not mean the PR preview deployment
+(`pr-<n>.preview.ayunis.de`), a description of the UI, or a screenshot. Do not
+add the `preview` label or wait for a preview deploy to answer this.
+
+1. Start or reuse the stack for that worktree (`./dev up`). Check that the
+   frontend port is served from this worktree, not another one (see
+   "Cross-worktree slot squat" below).
+2. Make the change reachable: set any feature flag it needs in
+   `ayunis-core-backend/.env.local`, and seed data (`seed-database`) so the new
+   state actually shows.
+3. Reply with clickable `http://localhost:<port>/...` links that go straight to
+   the changed page, the login, and how to reach the state under test.
+4. Leave the stack running until the user says to shut it down. Then run
+   `./dev down` and remove the task's `.env.local` entries.
+
+The rule is the same in a repo without `./dev`, such as the marketplace: serve
+the branch locally and give the localhost URL.
 
 ## Local Backend Environment Overrides
 
@@ -87,6 +109,25 @@ Ports are offset by `slot × 10`:
 ./dev logs --tail 200 backend     # More lines
 ```
 
+## Querying the Slot's Postgres and Redis
+
+Use the slot's containers (`ayunis-dev-<SLOT>-<service>-1`) instead of guessing
+the connection details:
+
+```bash
+# Postgres: user postgres, database ayunis (not ayunis-core)
+docker exec -i ayunis-dev-<SLOT>-postgres-1 psql -U postgres -d ayunis -Atc 'select …'
+
+# Redis runs with requirepass; read the password inside the container
+docker exec ayunis-dev-<SLOT>-redis-1 \
+  sh -c 'redis-cli --no-auth-warning -a "$REDIS_PASSWORD" <command>'
+```
+
+A bare `redis-cli` fails with `NOAUTH`. Don't grep `REDIS_PASSWORD` out of the
+env files: `.env` can hold a different value than the one `./dev` set up for
+the slot, which gives `WRONGPASS`. The container's own environment always
+matches.
+
 ## Restarting
 
 The backend runs `nest start --watch` — it auto-reloads on code changes. If it crashes:
@@ -112,11 +153,17 @@ will stop, so start it in a way that makes it end by itself:
 
 ```bash
 # From ayunis-core-backend/: one process, bounded lifetime, log to a file
-(timeout 600 env PORT=<spare-port> FEATURE_<NAME>_ENABLED=false \
+(timeout -k 30 600 env PORT=<spare-port> FEATURE_<NAME>_ENABLED=false \
   node dist/src/main > /tmp/<task>/backend-extra.log 2>&1 &)
 ```
 
-- Wrap it in `timeout <seconds>`, sized to the check plus some margin.
+- Wrap it in `timeout -k 30 <seconds>`, sized to the check plus some margin.
+  Always pass `-k`. Plain `timeout` only sends SIGTERM and then waits for the
+  child. A NestJS backend whose Redis or Postgres has gone away can hang in
+  shutdown and never exit, so `timeout` waits forever too. `-k 30` sends
+  SIGKILL 30 seconds after the SIGTERM. Backends started with plain
+  `timeout 1500` / `timeout 2700` have survived their deadline by 26 minutes
+  and by six days.
 - Run the built artifact (`pnpm run build`, then `node dist/src/main`), not
   `pnpm run start:dev`. `timeout` signals only its direct child, and the
   `pnpm → nest → node` watcher tree survives that.
@@ -124,8 +171,12 @@ will stop, so start it in a way that makes it end by itself:
   this because the runner is discarded afterwards. On the host, nothing but a
   forbidden `kill` can end such a process.
 - Before reporting done, check that the port is free
-  (`lsof -nP -iTCP:<port> -sTCP:LISTEN` prints nothing). If something is still
-  listening, report its PID and port to the user. Do not kill it.
+  (`lsof -nP -iTCP:<port> -sTCP:LISTEN` prints nothing) **and** that the
+  process is gone. A hung backend can release its port and keep running. The
+  `timeout` wrapper lives as long as its child and carries `PORT=<spare-port>`
+  in its command line, so `pgrep -fl '[P]ORT=<spare-port>'` must print nothing.
+  The brackets stop the pattern from matching your own shell's command line. If either check finds
+  something, report its PID and port to the user. Do not kill it.
 
 ## Troubleshooting
 

@@ -21,9 +21,11 @@ gh pr view <number> --json comments --jq \
   '.comments[] | select(.author.login == "devbydaniel" or .author.login == "cursor[bot]") | "--- \(.author.login) at \(.createdAt) ---\n\(.body)\n"'
 
 # 2. Inline review comments (where most feedback lives)
-gh api repos/{owner}/{repo}/pulls/<number>/comments --jq \
+gh api --paginate repos/{owner}/{repo}/pulls/<number>/comments --jq \
   '.[] | select(.user.login == "devbydaniel" or .user.login == "cursor[bot]") | "--- \(.user.login) at \(.created_at) on \(.path):\(.line // .original_line) ---\n\(.body)\n"'
 ```
+
+`--paginate` is required: the REST API returns 30 comments per page, so without it later comments are silently missed.
 
 The `{owner}/{repo}` can be read from `gh repo view --json nameWithOwner --jq .nameWithOwner`.
 

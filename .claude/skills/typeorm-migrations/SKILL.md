@@ -105,6 +105,35 @@ pnpm exec tsc --noEmit
 pnpm run test
 ```
 
+## Large Tables — Flag the Migration to the Developer
+
+The API runs migrations at startup (`migrationsRun: true`), all in one transaction, under the app's `statement_timeout` (`POSTGRES_STATEMENT_TIMEOUT_MS`, default 60 s). A migration that scans or rewrites a large production table, such as a backfill `UPDATE`, a `SET NOT NULL` on a filled column or a type change, hits that timeout. The migration then fails, and the API doesn't come up. `BackfillUsageModelName` on `usage` (~1.9M rows) took production down this way.
+
+Lifting the timeout only removes the crash. The migration still runs while the API boots, holds its locks until the transaction commits (a rewrite or `SET NOT NULL` takes an `ACCESS EXCLUSIVE` lock; a backfill locks every row it updates), and the new API isn't up until it finishes. How such a migration ships is a release decision, so the developer makes it, not you.
+
+When a migration you write or review scans or rewrites a large table (`usage`, `child_chunks`, or any table that grows with usage):
+
+1. **Flag it to the developer as soon as you know.** Say it in the conversation when the migration appears, not only in the final summary. Name the table, what the statement does to it, and the lock it takes. Don't guess production row counts or durations from a local DB; say they are unknown. Then ask which way it ships:
+   - **Run it manually** before or during the release, for example as a batched backfill against the database. Write the migration so it is a no-op when the work is already done (`UPDATE … WHERE <column> IS NULL`), so the startup run stays fast.
+   - **Ship it as a startup migration with extra care**: a planned release window, a fresh backup, and someone watching the deploy until the API is healthy.
+2. **Lift the statement timeout in either case.** It is the safety net if the manual step is skipped or the table is bigger than expected:
+
+   ```typescript
+   import { liftStatementTimeout } from 'src/db/migration-utils/statement-timeout';
+
+   public async up(queryRunner: QueryRunner): Promise<void> {
+     const restoreStatementTimeout = await liftStatementTimeout(queryRunner);
+     // … generated or backfill statements …
+     await restoreStatementTimeout();
+   }
+   ```
+
+   - **This is the one allowed edit to a generated migration.** It changes no schema statement, so the reason behind the Golden Rule (drifting names) doesn't apply. Don't argue against it by citing that rule.
+   - **Always restore before `up()` returns.** The migrations share one transaction, so a timeout left lifted would also apply to every migration after it.
+3. **Put the flag in the PR description** under a `## Large-table migration` heading: the migration, the table, the operation and lock, and the release plan the developer chose. This is what the release check below looks for.
+
+**Before a Core release**, list the migrations added since the last tag. For each one that touches a large table, check that it uses the helper and that its PR carries the `Large-table migration` section. Raise every one with whoever runs the release before it goes out, including the ones planned as manual steps.
+
 ## Naming Convention
 
 PascalCase describing the change:
@@ -166,7 +195,9 @@ If a `VerifyNoDrift` file *is* produced, entities and migrations are genuinely o
 | --- | --- | --- |
 | Write migration SQL by hand | Drift between entities and schema | Modify the entity, then auto-generate |
 | Hand-author a migration to reconcile drift | Poisons migration history for teammates and deploys | Rebuild the DB (`./dev down` + wipe volume + `./dev up`) |
-| Edit a generated migration | Constraint names will mismatch | Fix the entity and regenerate |
+| Edit a generated migration | Constraint names will mismatch | Fix the entity and regenerate (exception: wrapping it in `liftStatementTimeout`) |
+| Scan or rewrite a large table under the app's timeout | Startup migration hits the 60 s timeout; API doesn't start | `liftStatementTimeout` at the start of `up()`, restore at the end |
+| Ship a large-table migration without telling anyone | Long locks and a slow API start surprise whoever runs the release | Flag it to the developer and in the PR; let them choose a manual run or a careful release |
 | Hand-write FK/index/constraint names | Perpetual drift on future generates | Let TypeORM name everything |
 | Use `@Column` for a FK without `@ManyToOne` | No FK in the database, no referential integrity | Add `@ManyToOne` + `@JoinColumn` |
 | Add enum values without a migration | DB enum won't match TypeScript enum | Generate a migration after adding values |

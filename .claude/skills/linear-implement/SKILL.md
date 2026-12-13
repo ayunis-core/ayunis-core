@@ -39,15 +39,12 @@ If anything material is unclear or the premise looks off, stop and ask the user 
 
 Move the ticket to the team's "started" state. **The state name is not the same
 across teams** — see the per-team state-names table in the `manage-linear` skill
-and use the team's actual started-state name. For AYC tickets this is
-`"In Development"`, not `"In Progress"`:
+and use the team's actual started-state name (e.g. `"In Development"` for AYC and
+AYI, not `"In Progress"`). For a team not in the table, look its states up as
+`manage-linear` describes:
 
 ```bash
-# AYC ticket
-linear issue update <ID> --state "In Development"
-
-# Other teams (default until proven otherwise)
-linear issue update <ID> --state "In Progress"
+linear issue update <ID> --state "<team's started state>"
 ```
 
 ### 4. Execute

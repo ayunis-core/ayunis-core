@@ -12,7 +12,7 @@ Setup, once per machine: `gh extension install github/gh-stack`. `gh stack init`
 | Situation | Read first |
 | --- | --- |
 | Starting or resuming any work in a stacked-PR context—including amendments—or choosing a base for a new/follow-up PR | `references/starting-work.md` — sync and verify the base **before** the first edit |
-| A `gh stack` command failed, exited non-zero, or printed `Sync aborted` (not in a stack, rebase conflict, diverged stack, worktree collision, remote-only commits) | `references/submit-troubleshooting.md` |
+| A `gh stack` command failed, exited non-zero, or printed `Sync aborted` (not in a stack, rebase conflict, rebase already in progress, diverged stack, worktree collision, remote-only commits) | `references/submit-troubleshooting.md` |
 
 ## Commit Message Format
 
@@ -26,7 +26,7 @@ Setup, once per machine: `gh extension install github/gh-stack`. `gh stack init`
 
 ### Rules
 
-1. **Ticket ID is required** — appended in parentheses at the end of the subject line. Use the provided ticket ID. If the repository instructions define a fallback ID for unticketed work, use it only within the scope they allow. Otherwise ask; never invent a ticket ID.
+1. **Ticket ID is required** — appended in parentheses at the end of the subject line. Use the provided ticket ID. If the repository instructions define a fallback ID for unticketed work, use it only within the scope they allow. Otherwise get a real ticket the way the repository instructions say (in ayunis-core, create the missing ticket in Linear), and ask only if they don't say. Never invent a ticket ID.
 2. **Type** must be one of: `feat`, `fix`, `chore`, `refactor`, `ci`, `docs`, `test`, `perf`, `wip`.
 3. **Scope** — a short noun describing the area of the codebase (e.g., `auth`, `chat`, `api`). Required for `feat` and `fix`; optional for other types. For `chore` commits without a specific scope (e.g., release, tooling), use a generic scope: `chore(main): release 1.8.0`.
 4. **Subject** is lowercase, imperative mood, no period at end.
@@ -143,8 +143,15 @@ gh stack top                           # back to where you were
 ```bash
 git fetch origin
 gh stack view --short                         # list every branch in the stack
-git log --oneline <branch>..origin/<branch>   # remote-only commits — for EACH branch, not just the edited ones
+# for EACH branch, not just the edited ones:
+if git rev-parse --verify --quiet origin/<branch> >/dev/null; then
+  git log --oneline <branch>..origin/<branch>  # remote-only commits
+else
+  echo "<branch>: not on origin yet"           # first push of this layer, nothing remote to lose
+fi
 ```
+
+A branch that has never been pushed has no `origin/<branch>`, and the bare range fails with `fatal: ambiguous argument '<branch>..origin/<branch>'`. That is the expected first-push case, not a failed check. Use the guard above instead of running the range and pushing past the error.
 
 Any commits in `<branch>..origin/<branch>` → **stop and reconcile** (see `references/submit-troubleshooting.md`). Never push past them: Cursor agent autofixes, CI commits, and teammate pushes routinely land on branches you didn't touch this session.
 

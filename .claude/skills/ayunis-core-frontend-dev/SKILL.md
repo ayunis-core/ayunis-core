@@ -26,6 +26,11 @@ Give users enough information to choose confidently, with minimal repetition.
 - Prefer one useful explanation over repeated helper text. Keep implementation details out of product copy unless they help the user decide or recover from an error.
 - Review the rendered copy in each affected locale. Short labels must remain clear in context; do not impose word limits that make translations unnatural.
 
+### Product name and terms
+
+- The product is **Ayunis Core**, never bare **Ayunis**. Ayunis is the company. This applies to every user-facing string: app and add-in names, manifests, tooltips, greetings, sign-in and error texts, in both locales. Grep the locale files for a bare "Ayunis" before finishing.
+- Use the established feature terms in the `docs-writing` skill's **Terms** table, which is verified against the locale files. **Marketplace**, Academy, Editor and Teams stay English in German, so write **Marketplace**, not "Marktplatz". Knowledge collections are **Wissenssammlungen**. For a term that isn't in the table, grep `de` and `en` locale files for the existing translation before you write a new one.
+
 ## Validation Sequence
 
 Choose validation breadth using the repository's Proportional Workflow. Load
@@ -134,6 +139,15 @@ For hooks that back a form (create/update dialogs), load the **frontend-form-pat
 ## Verifying in the Browser
 
 When the change affects rendered UI or browser behavior, use your harness's browser tooling to check the affected page renders and the console is clean. A render failure shows the React dev-server error overlay — the element `#webpack-dev-server-client-overlay` must not exist. The frontend URL depends on the dev slot (see `dev-environment`); seeded login credentials are in `seed-database`.
+
+## User-Reported Visual Defects
+
+When the user reports a visual problem (misaligned text, off spacing, wrong size), usually with a screenshot, the screenshot is the reproduction. Treat the defect as real and fix it. Do not measure layout boxes, baselines, or glyph pixels to argue that it isn't there.
+
+- Fix it where the user saw it: a scoped `className` on that usage, or the feature's own `ui/` wrapper. This keeps `packages/ui/` untouched, as the Shared UI Package rules require.
+- Screenshot the result and show it. The user decides whether it looks right.
+- If only a design-system change would fix it everywhere, make the local fix now and offer the primitive change as a separate follow-up. Don't hold the local fix back waiting for that decision.
+- "Don't measure, just fix it", or the same defect reported a second time, means stop investigating and ship the visual change.
 
 ## Completion Checklist
 
