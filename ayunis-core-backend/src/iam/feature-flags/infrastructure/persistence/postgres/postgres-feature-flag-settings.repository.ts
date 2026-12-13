@@ -4,8 +4,14 @@ import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type { EntityManager, EntityTarget, ObjectLiteral } from 'typeorm';
 import { FeatureFlagSettingsRepository } from 'src/iam/feature-flags/application/ports/feature-flag-settings.repository';
-import type { FeatureFlagSettings } from 'src/iam/feature-flags/domain/feature-flag-settings';
-import { isSettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
+import type {
+  FeatureFlagSettings,
+  FeatureFlagSettingValues,
+} from 'src/iam/feature-flags/domain/feature-flag-settings';
+import {
+  isSettableFeatureFlag,
+  type SettableFeatureFlag,
+} from 'src/iam/feature-flags/domain/settable-feature-flag';
 import { OrgFeatureFlagRecord } from './schema/org-feature-flag.record';
 import { PlatformFeatureFlagRecord } from './schema/platform-feature-flag.record';
 
@@ -40,6 +46,29 @@ export class PostgresFeatureFlagSettingsRepository extends FeatureFlagSettingsRe
       if (isSettableFeatureFlag(flag)) settings[level][flag] = enabled;
     }
     return settings;
+  }
+
+  async findPlatform(): Promise<FeatureFlagSettingValues> {
+    const records = await this.txHost.tx.find(PlatformFeatureFlagRecord);
+    const settings: FeatureFlagSettingValues = {};
+    for (const { flag, enabled } of records) {
+      if (isSettableFeatureFlag(flag)) settings[flag] = enabled;
+    }
+    return settings;
+  }
+
+  async setPlatform(
+    flag: SettableFeatureFlag,
+    enabled: boolean | null,
+  ): Promise<void> {
+    const manager = this.txHost.tx;
+    if (enabled === null) {
+      await manager.delete(PlatformFeatureFlagRecord, { flag });
+      return;
+    }
+    await manager.upsert(PlatformFeatureFlagRecord, { flag, enabled }, [
+      'flag',
+    ]);
   }
 }
 

@@ -43,8 +43,18 @@ export default defineConfig({
       name: 'chromium',
       testIgnore: [
         /tests\/setup\//,
+        /tests\/feature-flags\/platform-feature-flags\.spec\.ts/,
         /pr-media\//,
       ],
+      dependencies: setupDependencies,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // Changes a platform-wide flag setting on the backend that leaves the
+    // flags to the UI, which the "disabled" specs of the chromium project
+    // rely on being unset: run on its own, after that project.
+    {
+      name: 'platform-feature-flags',
+      testMatch: /tests\/feature-flags\/platform-feature-flags\.spec\.ts/,
       dependencies: setupDependencies,
       use: { ...devices['Desktop Chrome'] },
     },

@@ -37,3 +37,12 @@ export function createResolveFeatureFlagsUseCase(
     }),
   } as unknown as ResolveFeatureFlagsUseCase;
 }
+
+/** Every settable flag off except the listed ones. */
+export function settableFeatureFlagStates(
+  enabled: readonly SettableFeatureFlag[] = [],
+): Record<SettableFeatureFlag, boolean> {
+  return Object.fromEntries(
+    SETTABLE_FEATURE_FLAGS.map((flag) => [flag, enabled.includes(flag)]),
+  ) as Record<SettableFeatureFlag, boolean>;
+}

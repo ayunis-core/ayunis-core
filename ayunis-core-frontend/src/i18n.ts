@@ -83,6 +83,8 @@ import deSuperAdminSettingsAppAlerts from './shared/locales/de/super-admin-setti
 import enSuperAdminSettingsAdventCalendar from './shared/locales/en/super-admin-settings-advent-calendar.json';
 import deSuperAdminSettingsAdventCalendar from './shared/locales/de/super-admin-settings-advent-calendar.json';
 import enSuperAdminSettingsOparl from './shared/locales/en/super-admin-settings-oparl.json';
+import enSuperAdminSettingsFeatureFlags from './shared/locales/en/super-admin-settings-feature-flags.json';
+import deSuperAdminSettingsFeatureFlags from './shared/locales/de/super-admin-settings-feature-flags.json';
 import deSuperAdminSettingsOparl from './shared/locales/de/super-admin-settings-oparl.json';
 import enSuperAdminSettingsAnonymization from './shared/locales/en/super-admin-settings-anonymization.json';
 import deSuperAdminSettingsAnonymization from './shared/locales/de/super-admin-settings-anonymization.json';
@@ -156,6 +158,7 @@ const resources = {
     'super-admin-settings-app-alerts': enSuperAdminSettingsAppAlerts,
     'super-admin-settings-advent-calendar': enSuperAdminSettingsAdventCalendar,
     'super-admin-settings-oparl': enSuperAdminSettingsOparl,
+    'super-admin-settings-feature-flags': enSuperAdminSettingsFeatureFlags,
     'admin-settings-security': enAdminSettingsSecurity,
     'admin-settings-academy': enAdminSettingsAcademy,
     'admin-settings-anonymization': enAdminSettingsAnonymization,
@@ -212,6 +215,7 @@ const resources = {
     'super-admin-settings-app-alerts': deSuperAdminSettingsAppAlerts,
     'super-admin-settings-advent-calendar': deSuperAdminSettingsAdventCalendar,
     'super-admin-settings-oparl': deSuperAdminSettingsOparl,
+    'super-admin-settings-feature-flags': deSuperAdminSettingsFeatureFlags,
     'admin-settings-security': deAdminSettingsSecurity,
     'admin-settings-academy': deAdminSettingsAcademy,
     'admin-settings-anonymization': deAdminSettingsAnonymization,

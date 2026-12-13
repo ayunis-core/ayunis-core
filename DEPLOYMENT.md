@@ -385,12 +385,13 @@ short-lived pre-signed URLs issued per upload session.
 - `LOCABOO_4_URL`: Base URL of Locaboo 4 MCP server (if using Locaboo integration)
   - Example: `http://localhost:8080` or `https://locaboo.your-domain.com`
 
-#### Connectors (Required with `FEATURE_CONNECTORS_ENABLED=true`)
+#### Connectors (Required for Connections)
 
 - `CONNECTOR_ENCRYPTION_KEY`: 64-character hex string for encrypting connector
   credentials (e.g. a Microsoft 365 client secret). The backend refuses to
-  start with the flag on and no key, and with a malformed key either way. Use
-  a key of its own, not `MCP_ENCRYPTION_KEY`.
+  start with `FEATURE_CONNECTORS_ENABLED=true` and no key, and with a
+  malformed key either way. Without a key, Connections stay off and super
+  admins can't switch them on. Use a key of its own, not `MCP_ENCRYPTION_KEY`.
 
   ```bash
   openssl rand -hex 32
@@ -420,17 +421,19 @@ At least one must be configured:
   Outlook task pane and event runtime. See [Outlook Add-in](#outlook-add-in).
 - `FEATURE_EXCEL_ADDIN_ENABLED`: `true` turns the Excel add-in on for every
   organization; any other value turns it off for all, and its manifest and
-  files then return 404. Unset, the manifest and files are served, and each
-  organization's setting decides whether its users can sign in to the add-in
-  (off by default). Independent of Outlook. Restart the backend after
-  changing it.
+  files then return 404. Unset, the manifest and files are served, and the
+  feature flag settings decide whether an organization's users can sign in to
+  the add-in (off by default; see
+  [Letting super admins set feature flags](#letting-super-admins-set-feature-flags)).
+  Independent of Outlook. Restart the backend after changing it.
 - `EXCEL_ADDIN_FRAME_ORIGINS`: comma-separated origins allowed to frame the
   Excel task pane. Unset allows Excel on the web
   (`https://excel.cloud.microsoft`); setting it replaces that list. The Excel
   manifest and Microsoft 365 deployment are added separately.
 - `FEATURE_OPARL_ENABLED`: `true` lets org admins link bodies of council
   information systems (OParl) to their organization and its chats search them.
-  Off by default. Independent of this flag, super admins add systems whose data
+  Off by default; unset, the feature flag settings decide (see
+  [Letting super admins set feature flags](#letting-super-admins-set-feature-flags)). Independent of this flag, super admins add systems whose data
   is mirrored and synced daily from the API or ingestion worker, which then
   makes outbound requests to those public hosts. Their documents are downloaded
   and read (OCR for scans) and, once a super admin chose an OParl embedding
@@ -459,7 +462,7 @@ Before starting the application:
 - [ ] `JWT_SECRET` is a secure random string
 - [ ] `COOKIE_SECRET` is a secure random string
 - [ ] `MCP_ENCRYPTION_KEY` is set and is 64 hex characters
-- [ ] `CONNECTOR_ENCRYPTION_KEY` is set and is 64 hex characters if `FEATURE_CONNECTORS_ENABLED=true`
+- [ ] `CONNECTOR_ENCRYPTION_KEY` is set and is 64 hex characters if Connections should be available
 - [ ] `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` are set to strong, non-default values
 - [ ] `MINIO_INTERNAL_ENDPOINT` targets this deployment's own MinIO service
 - [ ] `MINIO_PUBLIC_ENDPOINT` is the browser-reachable MinIO host and its CORS allows the app origin; for file handover to MCP servers it is also reachable from the internet over HTTPS
@@ -660,6 +663,32 @@ Microsoft 365 subscribers only.
 3. **Verify changes**
    - Check logs: `docker compose logs ayunis-core-backend`
    - Test functionality through UI or API
+
+### Letting super admins set feature flags
+
+Super admins set Recordings, Memory, Connections, OParl, the Excel add-in and
+Read aloud under Super admin settings → Feature flags, without a restart. For
+an organization the first level that sets a flag wins: the
+`FEATURE_*_ENABLED` variable in `ayunis-core-backend/.env` (`true` is on, any
+other value off), the organization's own setting, the platform setting, else
+the built-in default (off). A variable that is set, also to `false` copied
+from an older `.env.example`, locks the flag for every organization, and the
+page shows it as "Set by server configuration".
+
+To hand a flag to the UI on a host:
+
+1. Delete its line from `ayunis-core-backend/.env`, or leave it empty:
+   `FEATURE_RECORDINGS_ENABLED`, `FEATURE_MEMORY_ENABLED`,
+   `FEATURE_CONNECTORS_ENABLED`, `FEATURE_OPARL_ENABLED`,
+   `FEATURE_EXCEL_ADDIN_ENABLED`, `FEATURE_READ_ALOUD_ENABLED`.
+2. Restart the backend.
+3. Check that the flag is no longer locked on the Feature flags page.
+
+Removing a line that is `true` turns the feature off for every organization
+until a super admin sets its platform setting to On, which is only possible
+after the restart. Keep the line if the feature should stay on for everyone.
+Connections stay locked off without `CONNECTOR_ENCRYPTION_KEY`, and Read aloud
+without `MISTRAL_API_KEY`.
 
 ### Adding New Model Providers
 

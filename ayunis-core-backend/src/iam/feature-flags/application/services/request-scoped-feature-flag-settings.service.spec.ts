@@ -22,6 +22,8 @@ describe('RequestScopedFeatureFlagSettingsService', () => {
     findForOrg = jest.fn((orgId: UUID) => Promise.resolve(saved[orgId]));
     service = new RequestScopedFeatureFlagSettingsService(cls, {
       findForOrg,
+      findPlatform: jest.fn(),
+      setPlatform: jest.fn(),
     });
   });
 

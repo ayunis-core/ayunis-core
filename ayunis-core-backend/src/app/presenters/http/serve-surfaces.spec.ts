@@ -8,11 +8,12 @@ import type { Express } from 'express';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { FeatureFlag } from 'src/config/feature-flag';
 import {
-  featuresConfig,
-  type FeaturesConfig,
-} from 'src/config/features.config';
-import { SURFACE_REGISTRY } from 'src/config/surface-registry';
+  SURFACE_REGISTRY,
+  type SurfaceFeatureFlags,
+} from 'src/config/surface-registry';
+import { settableFeatureFlagStates } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import { serveSurfaces } from './serve-surfaces';
 
 const WEB_SHELL = '<div id="app"></div>';
@@ -34,7 +35,7 @@ function writeFixture(rootPath: string): void {
   writeFileSync(join(rootPath, 'website/widget.html'), '<div>widget</div>');
 }
 
-async function createTestApp(rootPath: string, features: FeaturesConfig) {
+async function createTestApp(rootPath: string, features: SurfaceFeatureFlags) {
   @Module({})
   class TestModule implements OnModuleInit {
     constructor(private readonly adapterHost: HttpAdapterHost) {}
@@ -74,10 +75,7 @@ describe('serveSurfaces', () => {
   beforeAll(async () => {
     rootPath = mkdtempSync(join(tmpdir(), '.surface-builds-'));
     writeFixture(rootPath);
-    app = await createTestApp(rootPath, {
-      ...featuresConfig(),
-      excelAddinEnabled: false,
-    });
+    app = await createTestApp(rootPath, settableFeatureFlagStates());
     baseUrl = await app.getUrl();
   });
 
@@ -144,10 +142,10 @@ describe('serveSurfaces', () => {
   });
 
   it('serves Excel from an independently enabled application instance', async () => {
-    const enabledApp = await createTestApp(rootPath, {
-      ...featuresConfig(),
-      excelAddinEnabled: true,
-    });
+    const enabledApp = await createTestApp(
+      rootPath,
+      settableFeatureFlagStates([FeatureFlag.ExcelAddin]),
+    );
     try {
       const enabledUrl = await enabledApp.getUrl();
       const taskPane = await fetch(`${enabledUrl}/excel/taskpane.html`);

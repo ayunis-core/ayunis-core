@@ -86,6 +86,7 @@ import { Route as AuthenticatedSuperAdminSettingsAdventCalendarIndexRouteImport 
 import { Route as AuthenticatedSuperAdminSettingsAnonymizationIndexRouteImport } from './routes/_authenticated/super-admin-settings.anonymization.index'
 import { Route as AuthenticatedSuperAdminSettingsAppAlertsIndexRouteImport } from './routes/_authenticated/super-admin-settings.app-alerts.index'
 import { Route as AuthenticatedSuperAdminSettingsCreditRatesIndexRouteImport } from './routes/_authenticated/super-admin-settings.credit-rates.index'
+import { Route as AuthenticatedSuperAdminSettingsFeatureFlagsIndexRouteImport } from './routes/_authenticated/super-admin-settings.feature-flags.index'
 import { Route as AuthenticatedSuperAdminSettingsModelsCatalogIndexRouteImport } from './routes/_authenticated/super-admin-settings.models-catalog.index'
 import { Route as AuthenticatedSuperAdminSettingsOparlIndexRouteImport } from './routes/_authenticated/super-admin-settings.oparl.index'
 import { Route as AuthenticatedSuperAdminSettingsOrgsIndexRouteImport } from './routes/_authenticated/super-admin-settings.orgs.index'
@@ -538,6 +539,12 @@ const AuthenticatedSuperAdminSettingsCreditRatesIndexRoute =
     path: '/credit-rates/',
     getParentRoute: () => AuthenticatedSuperAdminSettingsRoute,
   } as any)
+const AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute =
+  AuthenticatedSuperAdminSettingsFeatureFlagsIndexRouteImport.update({
+    id: '/feature-flags/',
+    path: '/feature-flags/',
+    getParentRoute: () => AuthenticatedSuperAdminSettingsRoute,
+  } as any)
 const AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute =
   AuthenticatedSuperAdminSettingsModelsCatalogIndexRouteImport.update({
     id: '/models-catalog/',
@@ -698,6 +705,7 @@ export interface FileRoutesByFullPath {
   '/super-admin-settings/anonymization/': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
   '/super-admin-settings/app-alerts/': typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRoute
   '/super-admin-settings/credit-rates/': typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRoute
+  '/super-admin-settings/feature-flags/': typeof AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute
   '/super-admin-settings/models-catalog/': typeof AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute
   '/super-admin-settings/oparl/': typeof AuthenticatedSuperAdminSettingsOparlIndexRoute
   '/super-admin-settings/orgs/': typeof AuthenticatedSuperAdminSettingsOrgsIndexRoute
@@ -786,6 +794,7 @@ export interface FileRoutesByTo {
   '/super-admin-settings/anonymization': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
   '/super-admin-settings/app-alerts': typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRoute
   '/super-admin-settings/credit-rates': typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRoute
+  '/super-admin-settings/feature-flags': typeof AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute
   '/super-admin-settings/models-catalog': typeof AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute
   '/super-admin-settings/oparl': typeof AuthenticatedSuperAdminSettingsOparlIndexRoute
   '/super-admin-settings/orgs': typeof AuthenticatedSuperAdminSettingsOrgsIndexRoute
@@ -879,6 +888,7 @@ export interface FileRoutesById {
   '/_authenticated/super-admin-settings/anonymization/': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
   '/_authenticated/super-admin-settings/app-alerts/': typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRoute
   '/_authenticated/super-admin-settings/credit-rates/': typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRoute
+  '/_authenticated/super-admin-settings/feature-flags/': typeof AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute
   '/_authenticated/super-admin-settings/models-catalog/': typeof AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute
   '/_authenticated/super-admin-settings/oparl/': typeof AuthenticatedSuperAdminSettingsOparlIndexRoute
   '/_authenticated/super-admin-settings/orgs/': typeof AuthenticatedSuperAdminSettingsOrgsIndexRoute
@@ -972,6 +982,7 @@ export interface FileRouteTypes {
     | '/super-admin-settings/anonymization/'
     | '/super-admin-settings/app-alerts/'
     | '/super-admin-settings/credit-rates/'
+    | '/super-admin-settings/feature-flags/'
     | '/super-admin-settings/models-catalog/'
     | '/super-admin-settings/oparl/'
     | '/super-admin-settings/orgs/'
@@ -1060,6 +1071,7 @@ export interface FileRouteTypes {
     | '/super-admin-settings/anonymization'
     | '/super-admin-settings/app-alerts'
     | '/super-admin-settings/credit-rates'
+    | '/super-admin-settings/feature-flags'
     | '/super-admin-settings/models-catalog'
     | '/super-admin-settings/oparl'
     | '/super-admin-settings/orgs'
@@ -1152,6 +1164,7 @@ export interface FileRouteTypes {
     | '/_authenticated/super-admin-settings/anonymization/'
     | '/_authenticated/super-admin-settings/app-alerts/'
     | '/_authenticated/super-admin-settings/credit-rates/'
+    | '/_authenticated/super-admin-settings/feature-flags/'
     | '/_authenticated/super-admin-settings/models-catalog/'
     | '/_authenticated/super-admin-settings/oparl/'
     | '/_authenticated/super-admin-settings/orgs/'
@@ -1728,6 +1741,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRouteImport
       parentRoute: typeof AuthenticatedSuperAdminSettingsRoute
     }
+    '/_authenticated/super-admin-settings/feature-flags/': {
+      id: '/_authenticated/super-admin-settings/feature-flags/'
+      path: '/feature-flags'
+      fullPath: '/super-admin-settings/feature-flags/'
+      preLoaderRoute: typeof AuthenticatedSuperAdminSettingsFeatureFlagsIndexRouteImport
+      parentRoute: typeof AuthenticatedSuperAdminSettingsRoute
+    }
     '/_authenticated/super-admin-settings/models-catalog/': {
       id: '/_authenticated/super-admin-settings/models-catalog/'
       path: '/models-catalog'
@@ -1913,6 +1933,7 @@ interface AuthenticatedSuperAdminSettingsRouteChildren {
   AuthenticatedSuperAdminSettingsAnonymizationIndexRoute: typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
   AuthenticatedSuperAdminSettingsAppAlertsIndexRoute: typeof AuthenticatedSuperAdminSettingsAppAlertsIndexRoute
   AuthenticatedSuperAdminSettingsCreditRatesIndexRoute: typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRoute
+  AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute: typeof AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute
   AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute: typeof AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute
   AuthenticatedSuperAdminSettingsOparlIndexRoute: typeof AuthenticatedSuperAdminSettingsOparlIndexRoute
   AuthenticatedSuperAdminSettingsOrgsIndexRoute: typeof AuthenticatedSuperAdminSettingsOrgsIndexRoute
@@ -1938,6 +1959,8 @@ const AuthenticatedSuperAdminSettingsRouteChildren: AuthenticatedSuperAdminSetti
       AuthenticatedSuperAdminSettingsAppAlertsIndexRoute,
     AuthenticatedSuperAdminSettingsCreditRatesIndexRoute:
       AuthenticatedSuperAdminSettingsCreditRatesIndexRoute,
+    AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute:
+      AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute,
     AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute:
       AuthenticatedSuperAdminSettingsModelsCatalogIndexRoute,
     AuthenticatedSuperAdminSettingsOparlIndexRoute:

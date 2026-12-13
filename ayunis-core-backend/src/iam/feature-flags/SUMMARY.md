@@ -18,7 +18,9 @@ Each settable flag has three levels, each On, Off or not set:
 1. **Server config**: the flag's `FEATURE_*_ENABLED` env variable, read by
    `settableFeaturesConfig` (`settableFeatures` namespace): `true` is On, any
    other non-empty value is Off, unset or blank is not set. Read aloud is Off
-   at this level while voice isn't configured (no `MISTRAL_API_KEY`).
+   at this level while voice isn't configured (no `MISTRAL_API_KEY`), and
+   Connectors while `CONNECTOR_ENCRYPTION_KEY` isn't set, since connections
+   couldn't store their credentials.
 2. **Org setting**: a row in `org_feature_flags` (`orgId`, `flag`,
    `enabled`, primary key `(orgId, flag)`, FK to `orgs` `ON DELETE CASCADE`).
 3. **Platform setting**: a row in `platform_feature_flags` (`flag` primary
@@ -49,6 +51,14 @@ rows through the cascade (orgs deletion cascade contract).
 - `GetFeatureTogglesUseCase(query)` → every `FeatureFlag` for `query.orgId`,
   by default the caller's org: settable flags resolved, the others from
   server config. Backs `GET /feature-toggles`.
+
+- `GetPlatformFeatureFlagsUseCase()` → per settable flag its server config,
+  platform setting (`null` when not set) and the state every org without its
+  own setting gets, with its source (`server`, `platform` or `default`).
+- `SetPlatformFeatureFlagUseCase(command)` saves On or Off, or removes the
+  platform setting for `enabled: null` (Default). Refuses with
+  `FeatureFlagSetByServerConfigError` (409) while server config sets the
+  flag, since the setting would have no effect.
 
 `RequestScopedFeatureFlagSettingsService` loads an org's settings with one
 `UNION ALL` query over both tables (`PostgresFeatureFlagSettingsRepository`)
@@ -100,7 +110,21 @@ of the session handoff; `@RequireServerFeature(flag)`
 config switches the flag off, and gates the super admin's recording fair-use
 limit, which applies to the whole platform.
 
-## Not yet moved
+## Super admin endpoints
 
-No setting can be written yet; super admin endpoints come with AYC-2509 and
-AYC-2510.
+`SuperAdminFeatureFlagsController` (`super-admin/feature-flags`,
+`SUPER_ADMIN` only, 403 for anyone else): `GET` lists every settable flag
+(`PlatformFeatureFlagResponseDto`: `serverSetting`, `platformSetting`,
+`enabled`, `source`); `PUT :flag` with `{ enabled: boolean | null }` sets the
+platform setting, `null` meaning Default. An unknown or non-settable flag
+answers 400, a flag that server config sets 409. Org settings can't be written
+yet (AYC-2510).
+
+## Guardrail
+
+The backend ESLint config (`settableFlagConfigReads` in `eslint.config.mjs`)
+fails on reading a settable flag from config outside this module, `src/config`
+and specs: `features.<flag>` or `settableFeatures` keys,
+`settableFeaturesConfig`, and the flags' `FEATURE_*_ENABLED` variables. The
+`features` namespace (`featuresConfig`) holds only the flags that are not
+settable, so a missed string key would otherwise silently read as off.

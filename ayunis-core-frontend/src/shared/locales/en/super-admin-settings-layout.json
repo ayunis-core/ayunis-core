@@ -16,7 +16,8 @@
     "appAlerts": "App Alerts",
     "anonymization": "Anonymization",
     "queueInspection": "Queue inspection",
-    "oparl": "Council information"
+    "oparl": "Council information",
+    "featureFlags": "Feature flags"
   },
   "groups": {
     "operations": "Operations"
