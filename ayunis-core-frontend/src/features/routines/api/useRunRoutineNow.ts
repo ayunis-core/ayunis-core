@@ -30,16 +30,9 @@ export function useRunRoutineNow() {
     onError: (error) => {
       try {
         const { code } = extractErrorData(error);
-        switch (code) {
-          case 'ROUTINE_NOT_FOUND':
-            showError(t('toast.notFound'));
-            break;
-          case 'SUBSCRIPTION_REQUIRED':
-            showError(t('toast.subscriptionRequired'));
-            break;
-          default:
-            showError(t('toast.runError'));
-        }
+        showError(
+          t(code === 'ROUTINE_NOT_FOUND' ? 'toast.notFound' : 'toast.runError'),
+        );
       } catch {
         showError(t('toast.runError'));
       }

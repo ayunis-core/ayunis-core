@@ -8,15 +8,16 @@ export interface RequireSubscriptionOptions {
    * Only an active subscription of this type admits the organization; any
    * other active subscription is refused. Without one, a trial with credits
    * remaining admits it and a used-up trial is refused with
-   * `TRIAL_CREDITS_EXHAUSTED`. When omitted, any active subscription or a
-   * trial with credits remaining satisfies the gate.
+   * `TRIAL_CREDITS_EXHAUSTED`.
    */
-  type?: SubscriptionType;
+  type: SubscriptionType;
 }
 
 /**
- * Decorator to mark routes that require an active subscription (or a trial
- * with credits remaining).
+ * Marks routes that are refused, free models included, unless the
+ * organization has an active subscription of the given type or a trial with
+ * credits remaining. Web app features are not gated here: every paid call is
+ * admitted on its own (`InferenceAdmissionGuard`), so free models stay usable.
  *
  * @example
  * ```typescript
@@ -25,5 +26,5 @@ export interface RequireSubscriptionOptions {
  * apiCompletion() {}
  * ```
  */
-export const RequireSubscription = (options: RequireSubscriptionOptions = {}) =>
+export const RequireSubscription = (options: RequireSubscriptionOptions) =>
   SetMetadata(REQUIRE_SUBSCRIPTION_KEY, options);

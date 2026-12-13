@@ -92,8 +92,6 @@ function notifySendFailure(
     );
   } else if (error.message.includes('ACADEMY_CERTIFICATE_REQUIRED')) {
     showError(t('chat.academyCertificateRequiredError'));
-  } else if (error.message.includes('403')) {
-    showError(t('chat.upgradeToProError'));
   } else {
     onError?.(error);
   }

@@ -55,7 +55,6 @@ import {
 import { PiiMaskResponseDto } from 'src/domain/thread-pii-masks/presenters/http/dtos/pii-mask-response.dto';
 import { SendMessageUseCase } from 'src/domain/runs/application/use-cases/send-message/send-message.use-case';
 import { SendMessageCommand } from 'src/domain/runs/application/use-cases/send-message/send-message.command';
-import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { Request, Response } from 'express';
 
 import { MAX_IMAGES } from './image-upload.constants';
@@ -109,14 +108,16 @@ export class RunsController {
 
   @RequireSurfaceScope(SurfaceScope.CHAT)
   @Post('send-message')
-  @RequireSubscription()
   @UseInterceptors(FilesInterceptor('images', MAX_IMAGES, IMAGE_UPLOAD_OPTIONS))
   @ApiConsumes('multipart/form-data')
   @ApiOperation(SEND_MESSAGE_API_OPERATION)
   @ApiBody(SEND_MESSAGE_API_BODY)
   @ApiResponse(SEND_MESSAGE_SSE_RESPONSE)
   @ApiResponse({ status: 400, description: 'Invalid request payload' })
-  @ApiResponse({ status: 403, description: 'Subscription required' })
+  @ApiResponse({
+    status: 403,
+    description: 'Academy certificate required or surface not allowed',
+  })
   @ApiResponse({ status: 429, description: 'Image uploads busy' })
   @ApiResponse({ status: 500, description: 'Internal server error' })
   async sendMessage(

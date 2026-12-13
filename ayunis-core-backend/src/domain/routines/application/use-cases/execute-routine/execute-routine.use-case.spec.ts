@@ -21,14 +21,12 @@ import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum'
 import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
 import {
   RoutineIntegrationUnavailableError,
-  RoutineSubscriptionRequiredError,
   UnexpectedRoutineError,
 } from 'src/domain/routines/application/routines.errors';
 import { RoutineModelService } from 'src/domain/routines/application/services/routine-model.service';
 import { RoutineIntegrationService } from 'src/domain/routines/application/services/routine-integration.service';
 import { RoutineKnowledgeBaseService } from 'src/domain/routines/application/services/routine-knowledge-base.service';
 import { RoutineInternetAccess } from 'src/domain/routines/domain/routine-internet-access';
-import { RoutineSubscriptionGate } from 'src/domain/routines/application/services/routine-subscription-gate.service';
 import { RoutineAcademyGate } from 'src/domain/routines/application/services/routine-academy-gate.service';
 import { RoutineFailureNotifier } from 'src/domain/routines/application/services/routine-failure-notifier.service';
 import { AcademyCertificateRequiredError } from 'src/iam/academy-access/application/academy-access.errors';
@@ -53,7 +51,6 @@ describe('ExecuteRoutineUseCase', () => {
   let contextService: ContextService;
   const threadId = '77777777-7777-4777-8777-777777777777' as UUID;
   const findUserById = { execute: jest.fn() };
-  const subscriptionGate = { admit: jest.fn() };
   const academyGate = { admit: jest.fn() };
   const hasPermission = { execute: jest.fn() };
   const routineModelService = { forRun: jest.fn() };
@@ -88,7 +85,6 @@ describe('ExecuteRoutineUseCase', () => {
     repository = createMockRoutinesRepository();
     repository.findByIdForExecution.mockResolvedValue(aRoutine());
     findUserById.execute.mockResolvedValue(owner());
-    subscriptionGate.admit.mockResolvedValue(undefined);
     academyGate.admit.mockResolvedValue(undefined);
     hasPermission.execute.mockResolvedValue(true);
     routineModelService.forRun.mockResolvedValue({ modelId: TEST_MODEL_ID });
@@ -110,7 +106,6 @@ describe('ExecuteRoutineUseCase', () => {
           provide: UserContextRunner,
           useValue: new UserContextRunner(contextService),
         },
-        { provide: RoutineSubscriptionGate, useValue: subscriptionGate },
         { provide: RoutineAcademyGate, useValue: academyGate },
         { provide: HasPermissionUseCase, useValue: hasPermission },
         { provide: RoutineModelService, useValue: routineModelService },
@@ -233,18 +228,6 @@ describe('ExecuteRoutineUseCase', () => {
     expect(executeUnattendedRun.execute).not.toHaveBeenCalled();
   });
 
-  it('does not start a run for an organization without subscription or trial', async () => {
-    subscriptionGate.admit.mockRejectedValue(
-      new RoutineSubscriptionRequiredError(),
-    );
-
-    await expect(run()).resolves.toEqual({
-      status: 'failed',
-      failureReason: 'ROUTINE_SUBSCRIPTION_REQUIRED',
-    });
-    expect(createThread.execute).not.toHaveBeenCalled();
-  });
-
   it("creates the routine thread with the routine's integrations", async () => {
     const integrationIds = [
       '88888888-8888-4888-8888-888888888888',
@@ -296,7 +279,7 @@ describe('ExecuteRoutineUseCase', () => {
     },
   );
 
-  it('fails the run when an integration is unavailable, before the subscription gate', async () => {
+  it('fails the run when an integration is unavailable, before creating its thread', async () => {
     routineIntegrationService.assertUsable.mockRejectedValue(
       new RoutineIntegrationUnavailableError(
         '88888888-8888-4888-8888-888888888888',
@@ -307,7 +290,6 @@ describe('ExecuteRoutineUseCase', () => {
       status: 'failed',
       failureReason: 'ROUTINE_INTEGRATION_UNAVAILABLE',
     });
-    expect(subscriptionGate.admit).not.toHaveBeenCalled();
     expect(createThread.execute).not.toHaveBeenCalled();
     expect(executeUnattendedRun.execute).not.toHaveBeenCalled();
   });
@@ -328,7 +310,6 @@ describe('ExecuteRoutineUseCase', () => {
 
     await expect(run(RoutineRunTrigger.SCHEDULED)).resolves.toBeNull();
     expect(createThread.execute).not.toHaveBeenCalled();
-    expect(subscriptionGate.admit).not.toHaveBeenCalled();
     expect(repository.recordRunOutcome).not.toHaveBeenCalled();
   });
 
@@ -340,7 +321,6 @@ describe('ExecuteRoutineUseCase', () => {
       failureReason: 'ACADEMY_CERTIFICATE_REQUIRED',
     });
     expect(academyGate.admit).toHaveBeenCalledWith(TEST_USER_ID, TEST_ORG_ID);
-    expect(subscriptionGate.admit).not.toHaveBeenCalled();
     expect(createThread.execute).not.toHaveBeenCalled();
   });
 
@@ -371,7 +351,6 @@ describe('ExecuteRoutineUseCase', () => {
         expect.any(Date),
       );
       expect(academyGate.admit).not.toHaveBeenCalled();
-      expect(subscriptionGate.admit).not.toHaveBeenCalled();
       expect(createThread.execute).not.toHaveBeenCalled();
     },
   );
@@ -383,7 +362,6 @@ describe('ExecuteRoutineUseCase', () => {
       status: 'failed',
       failureReason: 'ROUTINE_OWNER_LOCKED',
     });
-    expect(subscriptionGate.admit).not.toHaveBeenCalled();
     expect(createThread.execute).not.toHaveBeenCalled();
   });
 
@@ -492,15 +470,15 @@ describe('ExecuteRoutineUseCase', () => {
     });
 
     it('notifies without a thread when the run failed before it had one', async () => {
-      subscriptionGate.admit.mockRejectedValue(
-        new RoutineSubscriptionRequiredError(),
+      academyGate.admit.mockRejectedValue(
+        new AcademyCertificateRequiredError(),
       );
 
       await run();
 
       expect(notified()).toEqual([
         expect.objectContaining({
-          failureReason: 'ROUTINE_SUBSCRIPTION_REQUIRED',
+          failureReason: 'ACADEMY_CERTIFICATE_REQUIRED',
           routineThreadId: null,
         }),
       ]);

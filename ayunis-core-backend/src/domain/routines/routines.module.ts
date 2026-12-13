@@ -7,8 +7,6 @@ import { McpIntegrationDtoMapper } from 'src/domain/mcp/presenters/http/mappers/
 import { KnowledgeBaseDtoMapper } from 'src/domain/knowledge-bases/presenters/http/mappers/knowledge-base-dto.mapper';
 import { RunsModule } from 'src/domain/runs/runs.module';
 import { ThreadsModule } from 'src/domain/threads/threads.module';
-import { SubscriptionsModule } from 'src/iam/subscriptions/subscriptions.module';
-import { TrialsModule } from 'src/iam/trials/trials.module';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 import { UsersModule } from 'src/iam/users/users.module';
 import { AcademyAccessModule } from 'src/iam/academy-access/academy-access.module';
@@ -19,7 +17,6 @@ import { RoutinesRepository } from './application/ports/routines.repository';
 import { RoutineModelService } from './application/services/routine-model.service';
 import { RoutineIntegrationService } from './application/services/routine-integration.service';
 import { RoutineKnowledgeBaseService } from './application/services/routine-knowledge-base.service';
-import { RoutineSubscriptionGate } from './application/services/routine-subscription-gate.service';
 import { RoutineAcademyGate } from './application/services/routine-academy-gate.service';
 import { RoutineFailureNotifier } from './application/services/routine-failure-notifier.service';
 import { NotificationsModule } from 'src/domain/notifications/notifications.module';
@@ -65,8 +62,6 @@ import { RoutineKnowledgeBasesController } from './presenters/http/routine-knowl
     ThreadsModule,
     forwardRef(() => RunsModule), // Runs → Routines → Runs (circular)
     UsersModule,
-    SubscriptionsModule,
-    TrialsModule,
     QuotasModule,
     AcademyAccessModule,
     PermissionsModule,
@@ -87,7 +82,6 @@ import { RoutineKnowledgeBasesController } from './presenters/http/routine-knowl
     RoutineModelService,
     RoutineIntegrationService,
     RoutineKnowledgeBaseService,
-    RoutineSubscriptionGate,
     RoutineAcademyGate,
     RoutineFailureNotifier,
     CreateRoutineUseCase,

@@ -183,7 +183,6 @@
     "integrationUnavailable": "Eine ausgewählte Integration ist für Sie nicht verfügbar.",
     "runStarted": "Routine gestartet. Das Ergebnis erscheint als neuer Chat.",
     "runError": "Die Routine konnte nicht gestartet werden.",
-    "subscriptionRequired": "Ein Abonnement oder verbleibende Testnachrichten sind erforderlich.",
     "contextSaveError": "Die Änderung konnte nicht gespeichert werden.",
     "knowledgeBaseUnavailable": "Diese Wissenssammlung steht Ihnen nicht zur Verfügung."
   },
