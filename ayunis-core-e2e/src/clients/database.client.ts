@@ -476,9 +476,9 @@ export async function markSourceProcessing(sourceId: string): Promise<void> {
 }
 
 /**
- * Saves an org setting for a settable feature flag, as the super admin page
- * will. Only takes effect on a backend whose server config leaves the flag
- * unset.
+ * Saves an org setting for a settable feature flag straight to the database,
+ * also for a flag that server config sets, which the API refuses. Only takes
+ * effect on a backend whose server config leaves the flag unset.
  */
 export async function setOrgFeatureFlag(
   orgId: string,

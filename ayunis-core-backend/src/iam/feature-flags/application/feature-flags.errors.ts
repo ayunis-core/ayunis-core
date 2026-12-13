@@ -2,6 +2,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 
 export enum FeatureFlagsErrorCode {
   FEATURE_FLAG_SET_BY_SERVER_CONFIG = 'FEATURE_FLAG_SET_BY_SERVER_CONFIG',
+  ORG_NOT_FOUND = 'ORG_NOT_FOUND',
   UNEXPECTED_ERROR = 'UNEXPECTED_FEATURE_FLAGS_ERROR',
 }
 
@@ -13,6 +14,17 @@ export class FeatureFlagSetByServerConfigError extends ApplicationError {
       FeatureFlagsErrorCode.FEATURE_FLAG_SET_BY_SERVER_CONFIG,
       409,
       { flag },
+    );
+  }
+}
+
+export class FeatureFlagOrgNotFoundError extends ApplicationError {
+  constructor(orgId: string) {
+    super(
+      `Organization with ID ${orgId} not found`,
+      FeatureFlagsErrorCode.ORG_NOT_FOUND,
+      404,
+      { orgId },
     );
   }
 }

@@ -34,7 +34,6 @@ import {
 import { CircleHelp } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { cn } from '@ayunis/ui/lib/cn';
-import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import {
   getHostingPriority,
   ProviderFlag,
@@ -60,6 +59,8 @@ interface ModelTypeCardProps {
   readonly actions: ModelActions;
   readonly testIdPrefix?: string;
   readonly isToggleDisabled?: (model: ModelWithConfigResponseDto) => boolean;
+  /** The memory flag of the org whose models these are. */
+  readonly isMemoryEnabled: boolean;
 }
 
 interface ModelTypeConfig {
@@ -267,9 +268,9 @@ export default function ModelTypeCard({
   actions,
   testIdPrefix,
   isToggleDisabled,
+  isMemoryEnabled,
 }: ModelTypeCardProps) {
   const { t } = useTranslation('admin-settings-models');
-  const isMemoryEnabled = useIsFeatureEnabled('memoryEnabled');
   const {
     deletePermittedModel,
     updatePermittedModel,

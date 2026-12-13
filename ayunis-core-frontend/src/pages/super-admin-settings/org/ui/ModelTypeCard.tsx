@@ -8,12 +8,14 @@ interface ModelTypeCardProps {
   readonly type: 'language' | 'embedding' | 'image-generation';
   readonly models: ModelWithConfigResponseDto[];
   readonly orgId: string;
+  readonly isMemoryEnabled: boolean;
 }
 
 export default function ModelTypeCard({
   type,
   models,
   orgId,
+  isMemoryEnabled,
 }: ModelTypeCardProps) {
   const { deletePermittedModel } = useSuperAdminDeletePermittedModel(orgId);
   const { updatePermittedModel } = useSuperAdminUpdatePermittedModel(orgId);
@@ -29,6 +31,7 @@ export default function ModelTypeCard({
         enableModel,
         isEnabling,
       }}
+      isMemoryEnabled={isMemoryEnabled}
     />
   );
 }

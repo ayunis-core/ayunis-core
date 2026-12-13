@@ -8415,6 +8415,29 @@ export interface SetFeatureFlagRequestDto {
   enabled: boolean | null;
 }
 
+export interface OrgFeatureFlagResponseDto {
+  flag: SettableFeatureFlag;
+  /**
+     * The flag's server config, `null` when not set. When set, it wins over every saved setting and the flag can't be set here.
+     * @nullable
+     */
+  serverSetting: boolean | null;
+  /**
+     * The platform setting, `null` for Default.
+     * @nullable
+     */
+  platformSetting: boolean | null;
+  /**
+     * The org's own setting, `null` for Inherit.
+     * @nullable
+     */
+  orgSetting: boolean | null;
+  /** Whether the flag is on for the org. */
+  enabled: boolean;
+  /** The level that decided `enabled`. */
+  source: FeatureFlagSource;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

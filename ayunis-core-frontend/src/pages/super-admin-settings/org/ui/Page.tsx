@@ -12,6 +12,7 @@ import OrgDetails from './OrgDetails';
 import ModelsSection from './ModelsSection';
 import CrawlDomainsSection from './CrawlDomainsSection';
 import AddonsSection from './AddonsSection';
+import FeaturesSection from './FeaturesSection';
 import TrialSection from './TrialSection';
 import NoTrialSection from './NoTrialSection';
 import UsageTab from './UsageTab';
@@ -58,6 +59,7 @@ interface SuperAdminSettingsOrgPageProps {
     | 'usage'
     | 'crawl-domains'
     | 'addons'
+    | 'features'
     | 'sso';
 }
 export default function SuperAdminSettingsOrgPage({
@@ -123,6 +125,7 @@ export default function SuperAdminSettingsOrgPage({
             | 'usage'
             | 'crawl-domains'
             | 'addons'
+            | 'features'
             | 'sso',
         },
       });
@@ -160,6 +163,12 @@ export default function SuperAdminSettingsOrgPage({
               {t('tabs.crawlDomains')}
             </TabsTrigger>
             <TabsTrigger value="addons">{t('tabs.addons')}</TabsTrigger>
+            <TabsTrigger
+              value="features"
+              data-testid="super-admin-org-features-tab"
+            >
+              {t('tabs.features')}
+            </TabsTrigger>
             <TabsTrigger value="usage" data-testid="super-admin-org-usage-tab">
               {t('tabs.usage')}
             </TabsTrigger>
@@ -226,6 +235,9 @@ export default function SuperAdminSettingsOrgPage({
         </TabsContent>
         <TabsContent value="addons" className="mt-4">
           <AddonsSection orgId={org.id} />
+        </TabsContent>
+        <TabsContent value="features" className="mt-4">
+          <FeaturesSection orgId={org.id} />
         </TabsContent>
         <TabsContent value="usage" className="mt-4">
           <UsageTab orgId={org.id} />

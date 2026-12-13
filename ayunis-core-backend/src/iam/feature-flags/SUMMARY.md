@@ -56,9 +56,22 @@ rows through the cascade (orgs deletion cascade contract).
   platform setting (`null` when not set) and the state every org without its
   own setting gets, with its source (`server`, `platform` or `default`).
 - `SetPlatformFeatureFlagUseCase(command)` saves On or Off, or removes the
-  platform setting for `enabled: null` (Default). Refuses with
-  `FeatureFlagSetByServerConfigError` (409) while server config sets the
-  flag, since the setting would have no effect.
+  platform setting for `enabled: null` (Default).
+- `GetOrgFeatureFlagsUseCase(query)` → per settable flag its server config,
+  platform setting, the org's setting (each `null` when not set) and the
+  state the org gets, with its source. `FeatureFlagOrgNotFoundError` (404,
+  `ORG_NOT_FOUND`) for an unknown org.
+- `SetOrgFeatureFlagUseCase(command)` saves On or Off for one org, or removes
+  the org setting for `enabled: null` (Inherit), so the org follows the
+  platform setting again. 404 for an unknown org.
+
+Both setters refuse with `FeatureFlagSetByServerConfigError` (409) while
+server config sets the flag, since the setting would have no effect
+(`ServerConfigLockService`). The repository reads `orgs` through `OrgRecord`
+instead of importing `OrgsModule`, which depends on this module through
+`CreditRatesModule` and `PlatformConfigModule`: `setOrg` inserts only when the
+org exists (`INSERT … SELECT` from `orgs`, upsert on the primary key), and a
+removal checks the org only when there was no row.
 
 `RequestScopedFeatureFlagSettingsService` loads an org's settings with one
 `UNION ALL` query over both tables (`PostgresFeatureFlagSettingsRepository`)
@@ -116,9 +129,13 @@ limit, which applies to the whole platform.
 `SUPER_ADMIN` only, 403 for anyone else): `GET` lists every settable flag
 (`PlatformFeatureFlagResponseDto`: `serverSetting`, `platformSetting`,
 `enabled`, `source`); `PUT :flag` with `{ enabled: boolean | null }` sets the
-platform setting, `null` meaning Default. An unknown or non-settable flag
-answers 400, a flag that server config sets 409. Org settings can't be written
-yet (AYC-2510).
+platform setting, `null` meaning Default. `SuperAdminOrgFeatureFlagsController`
+(`super-admin/orgs/:orgId/feature-flags`, same role) does the same for one
+org: `GET` (`OrgFeatureFlagResponseDto`, which adds `orgSetting`) and
+`PUT :flag`, `null` meaning Inherit. An unknown or non-settable flag answers
+400, a flag that server config sets 409, an unknown org 404 and an org ID that
+is no UUID 400. The frontend shows them on Super admin settings → Feature
+flags and in the Features tab of the org detail page.
 
 ## Guardrail
 

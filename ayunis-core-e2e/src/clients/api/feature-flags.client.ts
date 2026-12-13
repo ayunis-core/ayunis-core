@@ -46,3 +46,38 @@ export function requestPlatformFeatureFlagChange(
     data: { enabled },
   });
 }
+
+export async function setOrgFeatureFlag(
+  superAdminApi: APIRequestContext,
+  orgId: string,
+  flag: SettableFeatureFlag,
+  enabled: boolean | null,
+): Promise<void> {
+  await generatedApi.superAdminOrgFeatureFlagsControllerSetOrgFeatureFlag(
+    orgId,
+    flag,
+    { enabled },
+    { api: superAdminApi },
+  );
+}
+
+export function requestOrgFeatureFlags(
+  api: APIRequestContext,
+  orgId: string,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.get(`${apiURL}/api/super-admin/orgs/${orgId}/feature-flags`);
+}
+
+export function requestOrgFeatureFlagChange(
+  api: APIRequestContext,
+  orgId: string,
+  flag: SettableFeatureFlag,
+  enabled: boolean | null,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.put(
+    `${apiURL}/api/super-admin/orgs/${orgId}/feature-flags/${flag}`,
+    { data: { enabled } },
+  );
+}

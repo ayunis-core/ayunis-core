@@ -1,16 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ModelWithConfigResponseDto } from '@ayunis/api-client';
 import ModelTypeCard, { type ModelActions } from './ModelTypeCard';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
-}));
-
-const memoryEnabled = vi.hoisted(() => ({ value: true }));
-vi.mock('@/features/feature-toggles', () => ({
-  useIsFeatureEnabled: (feature: string) =>
-    feature === 'memoryEnabled' && memoryEnabled.value,
 }));
 
 const model = (
@@ -42,10 +36,6 @@ const actions = (): ModelActions => ({
 });
 
 describe(ModelTypeCard.name, () => {
-  beforeEach(() => {
-    memoryEnabled.value = true;
-  });
-
   it('adds stable selectors only when a prefix is supplied', () => {
     const { rerender } = render(
       <ModelTypeCard
@@ -53,6 +43,7 @@ describe(ModelTypeCard.name, () => {
         models={[model('selected', true)]}
         actions={actions()}
         testIdPrefix="team-model"
+        isMemoryEnabled
       />,
     );
 
@@ -64,6 +55,7 @@ describe(ModelTypeCard.name, () => {
         type="image-generation"
         models={[model('selected', true)]}
         actions={actions()}
+        isMemoryEnabled
       />,
     );
     expect(screen.queryByTestId('team-model-image-generation-card')).toBeNull();
@@ -75,6 +67,7 @@ describe(ModelTypeCard.name, () => {
         type="image-generation"
         models={[model('selected', true)]}
         actions={actions()}
+        isMemoryEnabled
       />,
     );
 
@@ -85,6 +78,7 @@ describe(ModelTypeCard.name, () => {
         type="language"
         models={[model('selected', true)]}
         actions={actions()}
+        isMemoryEnabled
       />,
     );
 
@@ -98,6 +92,7 @@ describe(ModelTypeCard.name, () => {
         type="language"
         models={[model('selected', true)]}
         actions={modelActions}
+        isMemoryEnabled
       />,
     );
 
@@ -109,6 +104,7 @@ describe(ModelTypeCard.name, () => {
           type={type}
           models={[model('selected', true)]}
           actions={modelActions}
+          isMemoryEnabled
         />,
       );
       expect(screen.queryByText('models.anonymousOnly')).toBeNull();
@@ -117,12 +113,12 @@ describe(ModelTypeCard.name, () => {
 
   it('offers the memory and past-chat access switches only while the memory feature is on', () => {
     const modelActions = { ...actions(), updatePermittedModel: vi.fn() };
-    memoryEnabled.value = false;
     const { rerender } = render(
       <ModelTypeCard
         type="language"
         models={[model('selected', true)]}
         actions={modelActions}
+        isMemoryEnabled={false}
       />,
     );
 
@@ -133,12 +129,12 @@ describe(ModelTypeCard.name, () => {
       screen.queryByTestId('model-selected-chat-history-access-toggle'),
     ).toBeNull();
 
-    memoryEnabled.value = true;
     rerender(
       <ModelTypeCard
         type="language"
         models={[model('selected', true)]}
         actions={modelActions}
+        isMemoryEnabled
       />,
     );
     expect(
@@ -156,6 +152,7 @@ describe(ModelTypeCard.name, () => {
         type="language"
         models={[model('selected', true)]}
         actions={{ ...actions(), updatePermittedModel }}
+        isMemoryEnabled
       />,
     );
 
@@ -174,6 +171,7 @@ describe(ModelTypeCard.name, () => {
         type="language"
         models={[model('selected', true)]}
         actions={{ ...actions(), updatePermittedModel }}
+        isMemoryEnabled
       />,
     );
 
@@ -200,6 +198,7 @@ describe(ModelTypeCard.name, () => {
           },
         ]}
         actions={actions()}
+        isMemoryEnabled
       />,
     );
 
@@ -227,6 +226,7 @@ describe(ModelTypeCard.name, () => {
         actions={modelActions}
         testIdPrefix="team-model"
         isToggleDisabled={(item) => !item.isPermitted}
+        isMemoryEnabled
       />,
     );
 
