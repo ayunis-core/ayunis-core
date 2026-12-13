@@ -75,9 +75,10 @@ export class InferenceAdmissionGuard {
 
   /**
    * Refuses a paid call, or work that will incur paid calls later such as a
-   * knowledge-base sync, once the organization's budget or the principal's
-   * credit limit is exhausted. Without a usage-based subscription, another
-   * active subscription or a trial with credits remaining must admit it.
+   * knowledge-base sync or an upload, once the organization's budget or the
+   * principal's credit limit is exhausted. Without a usage-based subscription,
+   * another active subscription or a trial with credits remaining must admit
+   * it.
    */
   async ensureCreditsAvailable(principal: InferencePrincipal): Promise<void> {
     const { monetaryLimitsApply } =

@@ -67,6 +67,21 @@ export default function handleSourceUploadError(
       case 'EMBEDDINGS_PROVIDER_NOT_AVAILABLE':
         showError(t('sources.embeddingModelUnavailableError'));
         break;
+      case 'CREDIT_BUDGET_EXCEEDED':
+        showError(t('sources.creditBudgetExceededError'));
+        break;
+      case 'USER_CREDIT_LIMIT_EXCEEDED':
+        showError(t('sources.userCreditLimitExceededError'));
+        break;
+      case 'TEAM_CREDIT_LIMIT_EXCEEDED':
+        showError(t('sources.teamCreditLimitExceededError'));
+        break;
+      case 'TRIAL_CREDITS_EXHAUSTED':
+        showError(t('sources.trialCreditsExhaustedError'));
+        break;
+      case 'NO_ACTIVE_SUBSCRIPTION':
+        showError(t('sources.noActiveSubscriptionError'));
+        break;
       case 'SERVICE_BUSY':
       case 'STORAGE_UNAVAILABLE':
         showError(t('sources.fileSourceServiceBusyError'));
