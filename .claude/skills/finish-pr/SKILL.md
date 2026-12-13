@@ -24,7 +24,7 @@ Use the remote `headRefOid` as the revision under verification. If the remote he
 
 ### Bugbot only where it is set up
 
-Bugbot is used on the `ayunis-core` product repos. It is **not** used on `ayunis-infra`, and not on any of Daniel's private `devbydaniel/*` repos (`agentqueue-v2`, `taproot`, `homelab`, `agentfiles-private`). In those repos the loop is CI only: skip the `@bugbot run` trigger, the Bugbot wait in §2 and §4 entirely; the gate in §5 then needs only green CI on the current head. Never post `@bugbot run` there. A stray trigger comment is a visible mutation that someone has to delete. When you can't tell whether a repo uses Bugbot, check whether `cursor[bot]` has commented on any of its recent PRs before you trigger it, and treat "never" as "not set up".
+Bugbot is used on the `ayunis-core` product repos. It is **not** used on `ayunis-infra`, and not on any of Daniel's private `devbydaniel/*` repos (`agentqueue-v2`, `taproot`, `homelab`, `agentfiles-private`). In those repos the loop is CI only: skip the `@bugbot run` trigger and the Bugbot steps in §2 and §4; the gate in §5 then needs only green CI on the current head. Never post `@bugbot run` there. A stray trigger comment is a visible mutation that someone has to delete. When you can't tell whether a repo uses Bugbot, look at its recent PRs before you trigger it: a `Cursor Bugbot` check run (`gh pr checks <pr-number>`) or a `cursor[bot]` comment on any of them means it is set up. A clean Bugbot pass leaves only the check run, so don't judge by comments alone. Treat "neither, on any recent PR" as "not set up".
 
 ### Trigger Bugbot — it does not run on its own
 
@@ -51,7 +51,7 @@ Bugbot reviews code changes. Don't post `@bugbot run` in these two cases:
 
   Every line must show `=`. Any `!`, `<` or `>` means a commit changed, for example through conflict resolution. In that case the diff is new, so trigger Bugbot as usual.
 
-In both cases, skip the Bugbot items in §2 and §5. A rebase-only push is the one exception to §3's "results from the previous SHA no longer count": the earlier Bugbot pass stays valid, but CI must still be green on the new head. Say in the report that you skipped Bugbot, and why.
+In both cases, skip the trigger and the Bugbot wait in §2. For a docs-only diff, the Bugbot conditions in §5 don't apply. For a rebase-only push they still apply, to the previous head: its Bugbot pass must have completed and its findings must be triaged. A rebase-only push is the one exception to §3's "results from the previous SHA no longer count": the earlier Bugbot pass stays valid, but CI must still be green on the new head. Say in the report that you skipped Bugbot, and why.
 
 ## 2. Wait for CI and Bugbot
 
@@ -167,7 +167,7 @@ gh pr create --draft --base <real-pr-base-branch> --head probe/<ticket>-<what> \
 gh pr close <probe-pr> --delete-branch
 ```
 
-The real PR branch only ever carries the real change. If a diagnostic already landed on it, amend it out (`git commit --amend` on the PR branch, then push per `git-workflow`), return the PR to ready-for-review, and re-run this loop on the clean head.
+The real PR branch only ever carries the real change. If a diagnostic already landed on it, amend it out (`git commit --amend` on the PR branch, then push per `git-workflow`) and re-run this loop on the clean head. Leave the PR in draft until that head passes §5, which then marks it ready.
 
 ## 4. Address Bugbot findings
 
