@@ -4,12 +4,14 @@ import { createMockContextService } from 'src/common/context/testing/context.fix
 import { InferenceCallService } from 'src/domain/models/application/services/inference-call.service';
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
-import { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import {
+  aPaidCallFixture,
+  type PaidCallFixture,
+} from 'src/iam/quotas/testing/paid-call.fixtures';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   RoutinePromptImprovementFailedError,
   UnexpectedRoutineError,
@@ -41,32 +43,20 @@ describe('ImproveRoutinePromptUseCase', () => {
   let useCase: ImproveRoutinePromptUseCase;
   const complete = jest.fn();
   const forPromptImprovement = jest.fn();
-  const preflight = jest.fn();
-  const ensureCreditsAvailable = jest.fn();
-  const collectCritical = jest.fn();
+  let paidCalls: PaidCallFixture;
 
   beforeEach(async () => {
     jest.resetAllMocks();
     complete.mockResolvedValue(answer(REWRITE));
     forPromptImprovement.mockResolvedValue(PAID_MODEL);
-    preflight.mockResolvedValue(undefined);
-    ensureCreditsAvailable.mockResolvedValue(undefined);
-    collectCritical.mockResolvedValue(undefined);
+    paidCalls = aPaidCallFixture();
     const module = await Test.createTestingModule({
       providers: [
         ImproveRoutinePromptUseCase,
         GetInferenceUseCase,
-        PaidCallBilling,
+        ...paidCalls.providers,
         { provide: InferenceCallService, useValue: { complete } },
         { provide: RoutineModelService, useValue: { forPromptImprovement } },
-        {
-          provide: InferenceAdmissionGuard,
-          useValue: { preflight, ensureCreditsAvailable },
-        },
-        {
-          provide: CollectCriticalUsageUseCase,
-          useValue: { execute: collectCritical },
-        },
         { provide: ContextService, useValue: createMockContextService() },
       ],
     }).compile();
@@ -116,7 +106,7 @@ describe('ImproveRoutinePromptUseCase', () => {
   );
 
   it('does not call the model when the caller is over a limit', async () => {
-    preflight.mockRejectedValue(
+    paidCalls.fairUse.mockRejectedValue(
       new QuotaExceededError('FAIR_USE_MESSAGES_MEDIUM', 10, 3_600_000, 60),
     );
 
@@ -126,19 +116,52 @@ describe('ImproveRoutinePromptUseCase', () => {
     expect(complete).not.toHaveBeenCalled();
   });
 
+  it('does not call the model when the caller’s credits are used up', async () => {
+    paidCalls.credits.mockRejectedValue(
+      new CreditBudgetExceededError({
+        orgId: TEST_ORG_ID,
+        creditsUsed: 105,
+        monthlyCredits: 100,
+      }),
+    );
+
+    await expect(useCase.execute(aCommand())).rejects.toThrow(
+      CreditBudgetExceededError,
+    );
+    expect(complete).not.toHaveBeenCalled();
+  });
+
   it('checks the limits of the caller for the model it calls', async () => {
     await useCase.execute(aCommand());
 
     const principal = { userId: TEST_USER_ID, orgId: TEST_ORG_ID };
-    expect(preflight).toHaveBeenCalledWith(principal, PAID_MODEL);
-    expect(ensureCreditsAvailable).toHaveBeenCalledWith(principal);
+    expect(paidCalls.fairUse).toHaveBeenCalledWith(principal, PAID_MODEL);
+    expect(paidCalls.credits).toHaveBeenCalledWith(principal);
     expect(complete.mock.calls[0][0].model).toBe(PAID_MODEL);
+  });
+
+  it('admits the call before the model runs and records it before returning the rewrite', async () => {
+    complete.mockImplementation(async () => {
+      paidCalls.steps.push('inference');
+      return answer(REWRITE);
+    });
+
+    await useCase.execute(aCommand());
+    paidCalls.steps.push('returned');
+
+    expect(paidCalls.steps).toEqual([
+      'fair-use',
+      'admit',
+      'inference',
+      'record',
+      'returned',
+    ]);
   });
 
   it('charges the tokens the rewrite used', async () => {
     await useCase.execute(aCommand());
 
-    expect(collectCritical).toHaveBeenCalledWith(
+    expect(paidCalls.usage).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: TEST_ORG_ID,
         attribution: Attribution.user(TEST_USER_ID),
@@ -177,7 +200,7 @@ describe('ImproveRoutinePromptUseCase', () => {
   });
 
   it('does not hand out the rewrite when its usage cannot be stored', async () => {
-    collectCritical.mockRejectedValue(new Error('usage database unavailable'));
+    paidCalls.usage.mockRejectedValue(new Error('usage database unavailable'));
 
     await expect(useCase.execute(aCommand())).rejects.toThrow(
       UnexpectedRoutineError,
@@ -193,7 +216,7 @@ describe('ImproveRoutinePromptUseCase', () => {
     await expect(useCase.execute(aCommand())).rejects.toThrow(
       InferenceFailedError,
     );
-    expect(collectCritical).toHaveBeenCalledWith(
+    expect(paidCalls.usage).toHaveBeenCalledWith(
       expect.objectContaining({
         consumption: expect.objectContaining({
           inputTokens: 500,

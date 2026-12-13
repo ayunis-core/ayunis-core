@@ -9,7 +9,8 @@ import {
   TokenPricing,
   type TokenQuantities,
 } from 'src/iam/quotas/application/models/call-pricing';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 
 type ModelCallOutcome = AfterModelCallContext['outcome'];
 
@@ -17,7 +18,7 @@ type ModelCallOutcome = AfterModelCallContext['outcome'];
 export class UsageHookFactory {
   private readonly logger = new Logger(UsageHookFactory.name);
 
-  constructor(private readonly paidCalls: PaidCallBilling) {}
+  constructor(private readonly recordPaidCallUseCase: RecordPaidCallUseCase) {}
 
   create(params: {
     billing: Billing;
@@ -33,13 +34,18 @@ export class UsageHookFactory {
         const pricing = TokenPricing.of(model);
         const tokens = reportedTokensOf(ctx.outcome.usage);
         if (!tokens && this.isMissingUsageExcused(ctx, model, pricing)) return;
-        await this.paidCalls.record(params.billing, pricing, tokens, {
-          missingUsage: () =>
-            new Error('Paid model call completed without reporting usage'),
-          requestId: ctx.modelCallId as UUID,
-          mode: params.mode,
-          executionPath: 'agent_runtime',
-        });
+        await this.recordPaidCallUseCase.execute(
+          new RecordPaidCallCommand({
+            billing: params.billing,
+            pricing,
+            quantities: tokens,
+            missingUsage: () =>
+              new Error('Paid model call completed without reporting usage'),
+            requestId: ctx.modelCallId as UUID,
+            mode: params.mode,
+            executionPath: 'agent_runtime',
+          }),
+        );
       },
     };
   }

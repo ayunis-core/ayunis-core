@@ -14,8 +14,13 @@ import {
   reportedTokens,
   TokenPricing,
 } from 'src/iam/quotas/application/models/call-pricing';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import { SkillTextModelResolver } from 'src/domain/skills/application/services/skill-text-model-resolver.service';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
@@ -32,8 +37,9 @@ export class ImproveSkillTextUseCase {
 
   constructor(
     private readonly modelResolver: SkillTextModelResolver,
-    private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
-    private readonly paidCalls: PaidCallBilling,
+    private readonly checkFairUseUseCase: CheckFairUseUseCase,
+    private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
+    private readonly recordPaidCallUseCase: RecordPaidCallUseCase,
     private readonly getInferenceUseCase: GetInferenceUseCase,
     private readonly contextService: ContextService,
     private readonly authorization: SkillAuthorizationService,
@@ -46,32 +52,46 @@ export class ImproveSkillTextUseCase {
     const { userId, orgId } = getRequiredUserContext(this.contextService);
     await this.authorization.requireTextImprovement(command.workspaceId);
     const { model } = await this.modelResolver.resolve(orgId, userId);
-    await this.inferenceAdmissionGuard.preflight({ userId, orgId }, model);
-    const response = await this.paidCalls.call(
-      {
-        organizationId: orgId,
-        attribution: Attribution.user(userId),
-        category: UsageCategory.CHAT,
-      },
-      TokenPricing.of(model),
-      () =>
-        this.getInferenceUseCase.execute(
-          this.buildInferenceCommand(command, model),
-        ),
-      (reply) => reportedTokens(reply.meta),
-      {
-        missingUsage: () =>
-          new SkillTextImprovementFailedError({
-            field: command.field,
-            reason: 'paid model call reported no usage',
-          }),
-      },
+    await this.checkFairUseUseCase.execute(
+      new CheckFairUseQuery({ userId, orgId }, model),
     );
+    const response = await this.callBilled(command, model, {
+      organizationId: orgId,
+      attribution: Attribution.user(userId),
+      category: UsageCategory.CHAT,
+    });
     const improved = stripWrappingQuotes(textOf(response));
     if (!improved) {
       throw new SkillTextImprovementFailedError({ field: command.field });
     }
     return improved;
+  }
+
+  private async callBilled(
+    command: ImproveSkillTextCommand,
+    model: LanguageModel,
+    billing: Billing,
+  ): Promise<InferenceResponse> {
+    const pricing = TokenPricing.of(model);
+    await this.admitPaidCallUseCase.execute(
+      new AdmitPaidCallCommand(billing, pricing),
+    );
+    const response = await this.getInferenceUseCase.execute(
+      this.buildInferenceCommand(command, model),
+    );
+    await this.recordPaidCallUseCase.execute(
+      new RecordPaidCallCommand({
+        billing,
+        pricing,
+        quantities: reportedTokens(response.meta),
+        missingUsage: () =>
+          new SkillTextImprovementFailedError({
+            field: command.field,
+            reason: 'paid model call reported no usage',
+          }),
+      }),
+    );
+    return response;
   }
 
   // The inference accepts a reply cut off at the token limit so that its

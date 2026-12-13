@@ -8,8 +8,10 @@ import type { UUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import {
+  aPaidCallFixture,
+  type PaidCallFixture,
+} from 'src/iam/quotas/testing/paid-call.fixtures';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { CreditGateHookFactory } from './credit-gate-hook.factory';
 
@@ -26,16 +28,6 @@ const billing = {
   category: UsageCategory.CHAT,
 };
 
-function factoryAdmittingWith(
-  ensureCreditsAvailable: jest.Mock,
-): CreditGateHookFactory {
-  return new CreditGateHookFactory(
-    new PaidCallBilling(
-      { ensureCreditsAvailable } as unknown as InferenceAdmissionGuard,
-      {} as never,
-    ),
-  );
-}
 const messages = [
   {
     role: 'user' as const,
@@ -52,13 +44,23 @@ async function collectEvents(
 }
 
 describe('CreditGateHookFactory', () => {
+  let paidCalls: PaidCallFixture;
+  let factory: CreditGateHookFactory;
+
+  beforeEach(() => {
+    paidCalls = aPaidCallFixture();
+    factory = new CreditGateHookFactory(paidCalls.admitPaidCall);
+  });
+
   it('checks monetary policy before every actual model call', async () => {
-    const ensureCreditsAvailable = jest.fn().mockResolvedValue(undefined);
-    const factory = factoryAdmittingWith(ensureCreditsAvailable);
     const provider = new MockProvider([
       [{ usage: { inputTokens: 4 }, finishReason: 'stop' }],
       textTurn('The office opens at 8.'),
     ]);
+    const requestsSentAtAdmission: number[] = [];
+    paidCalls.credits.mockImplementation(async () => {
+      requestsSentAtAdmission.push(provider.requests.length);
+    });
 
     await collectEvents(
       run({
@@ -75,25 +77,20 @@ describe('CreditGateHookFactory', () => {
       }),
     );
 
-    expect(ensureCreditsAvailable).toHaveBeenNthCalledWith(1, {
-      userId,
-      orgId,
-    });
-    expect(ensureCreditsAvailable).toHaveBeenNthCalledWith(2, {
-      userId,
-      orgId,
-    });
+    expect(requestsSentAtAdmission).toEqual([0, 1]);
+    expect(provider.requests).toHaveLength(2);
+    expect(paidCalls.credits).toHaveBeenNthCalledWith(1, { userId, orgId });
+    expect(paidCalls.credits).toHaveBeenNthCalledWith(2, { userId, orgId });
   });
 
   it('preserves credit policy codes and metadata through the runtime boundary', async () => {
-    const ensureCreditsAvailable = jest.fn().mockRejectedValue(
+    paidCalls.credits.mockRejectedValue(
       new CreditBudgetExceededError({
         orgId,
         creditsUsed: 105,
         monthlyCredits: 100,
       }),
     );
-    const factory = factoryAdmittingWith(ensureCreditsAvailable);
     const provider = new MockProvider([textTurn('Not called')]);
 
     const events = await collectEvents(

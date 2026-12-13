@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
 import { RunNoModelFoundError } from 'src/domain/runs/application/runs.errors';
 import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
 import { EffectiveRunModelResolverService } from './effective-run-model-resolver.service';
@@ -25,7 +26,7 @@ export interface AdmittedRunModel {
 export class RunModelAdmissionService {
   constructor(
     private readonly effectiveRunModelResolver: EffectiveRunModelResolverService,
-    private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
+    private readonly checkFairUseUseCase: CheckFairUseUseCase,
     private readonly personalContextAccess: PersonalContextAccessService,
   ) {}
 
@@ -43,9 +44,8 @@ export class RunModelAdmissionService {
       userId,
       orgId,
     });
-    await this.inferenceAdmissionGuard.preflight(
-      { userId, orgId },
-      permit.model,
+    await this.checkFairUseUseCase.execute(
+      new CheckFairUseQuery({ userId, orgId }, permit.model),
     );
     const isAnonymous = thread.isAnonymous || permit.anonymousOnly;
     return {

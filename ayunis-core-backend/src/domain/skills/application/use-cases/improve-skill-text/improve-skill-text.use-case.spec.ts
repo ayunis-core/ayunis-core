@@ -9,13 +9,14 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import { InferenceCallService } from 'src/domain/models/application/services/inference-call.service';
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
-import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import type { CollectCriticalUsageCommand } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.command';
 import type { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import {
+  aPaidCallFixture,
+  type PaidCallFixture,
+} from 'src/iam/quotas/testing/paid-call.fixtures';
 import { SkillTextModelResolver } from 'src/domain/skills/application/services/skill-text-model-resolver.service';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
@@ -23,6 +24,7 @@ import {
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
+import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   ImproveSkillTextCommand,
   SkillTextField,
@@ -35,11 +37,7 @@ describe('ImproveSkillTextUseCase', () => {
   let useCase: ImproveSkillTextUseCase;
   let getInference: { execute: jest.Mock };
   let modelResolver: { resolve: jest.Mock };
-  let admissionGuard: {
-    preflight: jest.Mock;
-    ensureCreditsAvailable: jest.Mock;
-  };
-  let collectUsage: { execute: jest.Mock };
+  let paidCalls: PaidCallFixture;
   let authorization: { requireTextImprovement: jest.Mock };
   const permittedModel = {
     model: {
@@ -66,11 +64,7 @@ describe('ImproveSkillTextUseCase', () => {
         .mockResolvedValue(answer('Wenn es um Fristen bei Bauanträgen geht.')),
     };
     modelResolver = { resolve: jest.fn().mockResolvedValue(permittedModel) };
-    admissionGuard = {
-      preflight: jest.fn().mockResolvedValue(undefined),
-      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
-    };
-    collectUsage = { execute: jest.fn().mockResolvedValue(undefined) };
+    paidCalls = aPaidCallFixture();
     authorization = {
       requireTextImprovement: jest.fn().mockResolvedValue(undefined),
     };
@@ -78,7 +72,7 @@ describe('ImproveSkillTextUseCase', () => {
       providers: [
         ImproveSkillTextUseCase,
         GetInferenceUseCase,
-        PaidCallBilling,
+        ...paidCalls.providers,
         {
           provide: InferenceCallService,
           useValue: {
@@ -86,8 +80,6 @@ describe('ImproveSkillTextUseCase', () => {
           },
         },
         { provide: SkillTextModelResolver, useValue: modelResolver },
-        { provide: InferenceAdmissionGuard, useValue: admissionGuard },
-        { provide: CollectCriticalUsageUseCase, useValue: collectUsage },
         {
           provide: ContextService,
           useValue: { get: (key: string) => values[key] },
@@ -163,21 +155,47 @@ describe('ImproveSkillTextUseCase', () => {
     );
   });
 
-  it('checks the caller’s usage limits before calling the model', async () => {
-    await useCase.execute(aCommand());
+  it('checks the caller’s usage limits before calling the model and records its tokens before returning the rewrite', async () => {
+    getInference.execute.mockImplementation(async () => {
+      paidCalls.steps.push('inference');
+      return answer('Wenn es um Fristen bei Bauanträgen geht.');
+    });
 
+    await useCase.execute(aCommand());
+    paidCalls.steps.push('returned');
+
+    expect(paidCalls.steps).toEqual([
+      'fair-use',
+      'admit',
+      'inference',
+      'record',
+      'returned',
+    ]);
     const principal = { userId, orgId };
-    expect(admissionGuard.preflight).toHaveBeenCalledWith(
+    expect(paidCalls.fairUse).toHaveBeenCalledWith(
       principal,
       permittedModel.model,
     );
-    expect(admissionGuard.ensureCreditsAvailable).toHaveBeenCalledWith(
-      principal,
+    expect(paidCalls.credits).toHaveBeenCalledWith(principal);
+  });
+
+  it('does not call the model when the caller’s credits are used up', async () => {
+    paidCalls.credits.mockRejectedValue(
+      new CreditBudgetExceededError({
+        orgId,
+        creditsUsed: 105,
+        monthlyCredits: 100,
+      }),
     );
+
+    await expect(useCase.execute(aCommand())).rejects.toThrow(
+      CreditBudgetExceededError,
+    );
+    expect(getInference.execute).not.toHaveBeenCalled();
   });
 
   it('does not call the model when the caller is over a limit', async () => {
-    admissionGuard.preflight.mockRejectedValue(
+    paidCalls.fairUse.mockRejectedValue(
       new QuotaExceededError('FAIR_USE_MESSAGES_MEDIUM', 10, 3_600_000, 60),
     );
 
@@ -190,7 +208,7 @@ describe('ImproveSkillTextUseCase', () => {
   it('counts the tokens the rewrite used', async () => {
     await useCase.execute(aCommand());
 
-    expect(collectUsage.execute).toHaveBeenCalledWith(
+    expect(paidCalls.usage).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: orgId,
         attribution: Attribution.user(userId),
@@ -276,7 +294,7 @@ describe('ImproveSkillTextUseCase', () => {
     await expect(useCase.execute(aCommand())).rejects.toThrow(
       SkillTextImprovementFailedError,
     );
-    expect(collectUsage.execute).not.toHaveBeenCalled();
+    expect(paidCalls.usage).not.toHaveBeenCalled();
   });
 
   it('returns the rewrite of a free model that reports no usage', async () => {
@@ -291,13 +309,11 @@ describe('ImproveSkillTextUseCase', () => {
     await expect(useCase.execute(aCommand())).resolves.toBe(
       'Wenn Fristen genannt werden.',
     );
-    expect(collectUsage.execute).not.toHaveBeenCalled();
+    expect(paidCalls.usage).not.toHaveBeenCalled();
   });
 
   it('does not hand out the rewrite when usage persistence fails', async () => {
-    collectUsage.execute.mockRejectedValue(
-      new Error('usage database unavailable'),
-    );
+    paidCalls.usage.mockRejectedValue(new Error('usage database unavailable'));
 
     await expect(useCase.execute(aCommand())).rejects.toThrow(
       UnexpectedSkillError,
@@ -325,31 +341,21 @@ describe('ImproveSkillTextUseCase with real inference accounting', () => {
       outputTokenCost: 6,
     };
     const charges: Array<{ inputTokens: number; outputTokens: number }> = [];
+    const paidCalls = aPaidCallFixture();
+    paidCalls.usage.mockImplementation(
+      async ({ consumption }: CollectCriticalUsageCommand) => {
+        const { inputTokens, outputTokens } = consumption as TokenConsumption;
+        charges.push({ inputTokens, outputTokens });
+      },
+    );
     const module = await Test.createTestingModule({
       providers: [
         ImproveSkillTextUseCase,
         GetInferenceUseCase,
-        PaidCallBilling,
+        ...paidCalls.providers,
         {
           provide: SkillTextModelResolver,
           useValue: { resolve: async () => ({ model }) },
-        },
-        {
-          provide: InferenceAdmissionGuard,
-          useValue: {
-            preflight: async () => undefined,
-            ensureCreditsAvailable: async () => undefined,
-          },
-        },
-        {
-          provide: CollectCriticalUsageUseCase,
-          useValue: {
-            execute: async ({ consumption }: CollectUsageCommand) => {
-              const { inputTokens, outputTokens } =
-                consumption as TokenConsumption;
-              charges.push({ inputTokens, outputTokens });
-            },
-          },
         },
         {
           provide: ContextService,

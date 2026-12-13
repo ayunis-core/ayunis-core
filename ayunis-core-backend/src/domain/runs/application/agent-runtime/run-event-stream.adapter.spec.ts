@@ -55,10 +55,9 @@ import { RunCompactionStatus } from 'src/domain/runs/domain/run-compaction-statu
 import { RuntimeModelRegistry } from './runtime-model.registry';
 import { ModelCallObservabilityHookFactory } from './hooks/model-call-observability-hook.factory';
 import { UsageHookFactory } from './hooks/usage-hook.factory';
-import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { aPaidCallFixture } from 'src/iam/quotas/testing/paid-call.fixtures';
 import {
   CreditBudgetExceededError,
   NoActiveSubscriptionError,
@@ -182,14 +181,7 @@ const usageBilling = {
 };
 
 function usageHook(models: RuntimeModelRegistry): Hook {
-  return new UsageHookFactory(
-    new PaidCallBilling(
-      {} as never,
-      {
-        execute: jest.fn().mockResolvedValue(undefined),
-      } as unknown as CollectCriticalUsageUseCase,
-    ),
-  ).create({
+  return new UsageHookFactory(aPaidCallFixture().recordPaidCall).create({
     billing: usageBilling,
     mode: null,
     resolveModel: models.resolve,
@@ -929,7 +921,8 @@ describe('adaptRunEventsToStream', () => {
   ] as const)(
     'accounts a terminal %s before surfacing its classified failure',
     async (finishReason, reason, code) => {
-      const collectCritical = jest.fn().mockResolvedValue(undefined);
+      const paidCalls = aPaidCallFixture();
+      const collectCritical = paidCalls.usage;
       const observed: string[] = [];
       const model = {
         name: 'claude-opus-5-5',
@@ -951,14 +944,7 @@ describe('adaptRunEventsToStream', () => {
       await expect(
         collectRuntime(provider, model, undefined, [
           (models) =>
-            new UsageHookFactory(
-              new PaidCallBilling(
-                {} as never,
-                {
-                  execute: collectCritical,
-                } as unknown as CollectCriticalUsageUseCase,
-              ),
-            ).create({
+            new UsageHookFactory(paidCalls.recordPaidCall).create({
               billing: usageBilling,
               mode: null,
               resolveModel: models.resolve,
