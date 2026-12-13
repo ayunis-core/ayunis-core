@@ -624,7 +624,7 @@ export function useAppControllerHealth<TData = Awaited<ReturnType<typeof appCont
 
 
 /**
- * @summary Get the current feature toggle states
+ * @summary Get the feature toggle states for the caller's organization
  */
 export const appControllerFeatureToggles = (
 
@@ -695,7 +695,7 @@ export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get the current feature toggle states
+ * @summary Get the feature toggle states for the caller's organization
  */
 
 export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError = unknown>(

@@ -14,7 +14,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
-import { RequireFeature } from 'src/common/guards/feature.guard';
+import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 import { ChangeRecordingOwnerCommand } from 'src/domain/recordings/application/use-cases/change-recording-owner/change-recording-owner.command';
 import { ChangeRecordingOwnerUseCase } from 'src/domain/recordings/application/use-cases/change-recording-owner/change-recording-owner.use-case';

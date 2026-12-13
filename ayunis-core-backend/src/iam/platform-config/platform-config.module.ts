@@ -22,9 +22,13 @@ import { GetAdventCalendarEnabledUseCase } from './application/use-cases/get-adv
 import { SetAdventCalendarEnabledUseCase } from './application/use-cases/set-advent-calendar-enabled/set-advent-calendar-enabled.use-case';
 import { GetConsumptionPricesUseCase } from './application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
 import { SetConsumptionPricesUseCase } from './application/use-cases/set-consumption-prices/set-consumption-prices.use-case';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([PlatformConfigRecord])],
+  imports: [
+    TypeOrmModule.forFeature([PlatformConfigRecord]),
+    FeatureFlagsModule,
+  ],
   controllers: [SuperAdminPlatformConfigController, AppAlertController],
   providers: [
     {

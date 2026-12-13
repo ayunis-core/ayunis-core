@@ -1,7 +1,7 @@
 import type { ConfigService } from '@nestjs/config';
 import { PATH_METADATA } from '@nestjs/common/constants';
 import type { Request, Response } from 'express';
-import { FEATURE_KEY } from 'src/common/guards/feature.guard';
+import { FEATURE_KEY } from 'src/iam/feature-flags/application/guards/feature.guard';
 import type { CompleteSsoLogoutUseCase } from 'src/iam/sso/application/use-cases/complete-sso-logout/complete-sso-logout.use-case';
 import { LogoutController } from 'src/iam/sso/presenters/http/logout.controller';
 

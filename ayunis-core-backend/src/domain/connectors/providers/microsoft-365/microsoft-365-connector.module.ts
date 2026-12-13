@@ -17,9 +17,10 @@ import { EntraAppTokenService } from './infrastructure/entra/entra-app-token.ser
 import { MicrosoftGraphClient } from './infrastructure/microsoft-graph/microsoft-graph.client';
 import { Microsoft365ConnectorController } from './presenters/http/microsoft-365-connector.controller';
 import { SharePointLocationsController } from './presenters/http/sharepoint-locations.controller';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
-  imports: [ConnectorsCoreModule, ConnectorsInternalModule],
+  imports: [ConnectorsCoreModule, ConnectorsInternalModule, FeatureFlagsModule],
   controllers: [Microsoft365ConnectorController, SharePointLocationsController],
   providers: [
     { provide: EntraAppTokenPort, useClass: EntraAppTokenService },

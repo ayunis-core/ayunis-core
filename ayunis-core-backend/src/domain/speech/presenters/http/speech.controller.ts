@@ -4,7 +4,7 @@ import type { Response } from 'express';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { reportUnexpectedError } from 'src/common/errors/report-unexpected-error.helper';
-import { RequireFeature } from 'src/common/guards/feature.guard';
+import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { SynthesizeSpeechCommand } from 'src/domain/speech/application/use-cases/synthesize-speech/synthesize-speech.command';

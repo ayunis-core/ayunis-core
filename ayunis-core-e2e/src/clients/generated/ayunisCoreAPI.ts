@@ -428,7 +428,7 @@ const appControllerHealth = (
     }
 
 /**
- * @summary Get the current feature toggle states
+ * @summary Get the feature toggle states for the caller's organization
  */
 const appControllerFeatureToggles = (
 

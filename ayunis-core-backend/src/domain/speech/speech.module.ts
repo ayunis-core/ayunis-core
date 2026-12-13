@@ -5,9 +5,10 @@ import { SpeechLanguageDetectorService } from './application/services/speech-lan
 import { SynthesizeSpeechUseCase } from './application/use-cases/synthesize-speech/synthesize-speech.use-case';
 import { MistralSpeechService } from './infrastructure/mistral-speech.service';
 import { SpeechController } from './presenters/http/speech.controller';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
-  imports: [ContextModule],
+  imports: [ContextModule, FeatureFlagsModule],
   controllers: [SpeechController],
   providers: [
     SynthesizeSpeechUseCase,

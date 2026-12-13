@@ -7,9 +7,10 @@ import { DeleteMemoryEntryUseCase } from './application/use-cases/delete-memory-
 import { ClearUserMemoryUseCase } from './application/use-cases/clear-user-memory/clear-user-memory.use-case';
 import { MemoryController } from './presenters/http/memory.controller';
 import { MemoryEntryDtoMapper } from './presenters/http/mappers/memory-entry.mapper';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
-  imports: [LocalMemoryRepositoryModule],
+  imports: [LocalMemoryRepositoryModule, FeatureFlagsModule],
   controllers: [MemoryController],
   providers: [
     FindUserMemoryUseCase,

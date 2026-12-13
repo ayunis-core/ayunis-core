@@ -18,6 +18,7 @@ import { PermissionsModule } from 'src/iam/permissions/permissions.module';
 import { ThreadsModule } from 'src/domain/threads/threads.module';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { ChatSettingsModule } from 'src/domain/chat-settings/chat-settings.module';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { ChatSettingsModule } from 'src/domain/chat-settings/chat-settings.modul
     ThreadsModule,
     OrgsModule,
     ChatSettingsModule,
+    FeatureFlagsModule,
   ],
   controllers: [OnboardingController],
   providers: [

@@ -13,7 +13,7 @@ import internetSearchConfig from './internet-search.config';
 import { mcpConfig } from './mcp.config';
 import { marketplaceConfig } from './marketplace.config';
 import toolsConfig from './tools.config';
-import { featuresConfig } from './features.config';
+import { featuresConfig, settableFeaturesConfig } from './features.config';
 import { frontendConfig } from './frontend.config';
 import { metricsConfig } from './metrics.config';
 import { redisConfig } from './redis.config';
@@ -55,6 +55,7 @@ export const rootConfigs = [
   marketplaceConfig,
   toolsConfig,
   featuresConfig,
+  settableFeaturesConfig,
   frontendConfig,
   metricsConfig,
   redisConfig,

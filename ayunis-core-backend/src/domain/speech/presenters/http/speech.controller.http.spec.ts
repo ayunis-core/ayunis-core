@@ -3,14 +3,20 @@ import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
+import type { Request } from 'express';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ApplicationErrorFilter } from 'src/common/filters/application-error.filter';
-import { featuresConfig } from 'src/config/features.config';
+import {
+  featuresConfig,
+  settableFeaturesConfig,
+} from 'src/config/features.config';
 import type { SpeechSynthesisRequest } from 'src/domain/speech/application/ports/speech.port';
 import { SpeechPort } from 'src/domain/speech/application/ports/speech.port';
 import { SpeechLanguageDetectorService } from 'src/domain/speech/application/services/speech-language-detector.service';
 import { SpeechGenerationFailedError } from 'src/domain/speech/application/speech.errors';
 import { SynthesizeSpeechUseCase } from 'src/domain/speech/application/use-cases/synthesize-speech/synthesize-speech.use-case';
+import { RequestScopedFeatureFlagSettingsService } from 'src/iam/feature-flags/application/services/request-scoped-feature-flag-settings.service';
+import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import { SpeechController } from './speech.controller';
 
 class FakeSpeechPort extends SpeechPort {
@@ -56,7 +62,7 @@ async function startApp(
         ConfigModule.forRoot({
           isGlobal: true,
           ignoreEnvFile: true,
-          load: [featuresConfig],
+          load: [featuresConfig, settableFeaturesConfig],
         }),
       ],
       controllers: [SpeechController],
@@ -64,6 +70,11 @@ async function startApp(
         SynthesizeSpeechUseCase,
         SpeechLanguageDetectorService,
         { provide: SpeechPort, useValue: port },
+        ResolveFeatureFlagsUseCase,
+        {
+          provide: RequestScopedFeatureFlagSettingsService,
+          useValue: { load: () => Promise.resolve({ platform: {}, org: {} }) },
+        },
         {
           provide: ContextService,
           useValue: { get: (key: string) => USER_CONTEXT[key] },
@@ -72,6 +83,10 @@ async function startApp(
       ],
     }).compile();
     const app = module.createNestApplication({ logger: false });
+    app.use((req: Request, _res: unknown, next: () => void) => {
+      req.user = { orgId: USER_CONTEXT.orgId };
+      next();
+    });
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,

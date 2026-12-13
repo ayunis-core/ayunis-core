@@ -54,6 +54,7 @@ import { RecordingDtoMapper } from './presenters/http/mappers/recording-dto.mapp
 import { RecordingsController } from './presenters/http/recordings.controller';
 import { RecordingUploadsController } from './presenters/http/recording-uploads.controller';
 import { RecordingSummaryController } from './presenters/http/recording-summary.controller';
+import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { RecordingSummaryController } from './presenters/http/recording-summary.
     UsersModule,
     forwardRef(() => WorkspacesModule), // Recordings → Workspaces → Threads → Recordings (circular)
     DocumentsModule,
+    FeatureFlagsModule,
   ],
   providers: [
     RecordingAccessService,
