@@ -6987,7 +6987,7 @@
             }
           },
           "403": {
-            "description": "Subscription required, or missing manage_skills (manage_workspace for a workspace skill)"
+            "description": "Missing manage_skills (manage_workspace for a workspace skill), or a paid model refused: TRIAL_CREDITS_EXHAUSTED, NO_ACTIVE_SUBSCRIPTION"
           },
           "404": {
             "description": "Workspace not found"
@@ -13617,7 +13617,7 @@
             "description": "Invalid request payload"
           },
           "403": {
-            "description": "Subscription required"
+            "description": "Academy certificate required or surface not allowed"
           },
           "429": {
             "description": "Image uploads busy"
@@ -14252,7 +14252,7 @@
             "description": "Run queued"
           },
           "403": {
-            "description": "Subscription or the manage routines permission required"
+            "description": "Manage routines permission required"
           },
           "404": {
             "description": "Routine not found"
@@ -17437,7 +17437,7 @@
             }
           },
           "403": {
-            "description": "Subscription or the manage routines permission required"
+            "description": "Manage routines permission required, or a paid model refused: TRIAL_CREDITS_EXHAUSTED, NO_ACTIVE_SUBSCRIPTION"
           },
           "422": {
             "description": "NO_DEFAULT_MODEL_FOUND when the caller may use no model at all; ROUTINE_PROMPT_IMPROVEMENT_UNAVAILABLE when every permitted model is anonymous-only"

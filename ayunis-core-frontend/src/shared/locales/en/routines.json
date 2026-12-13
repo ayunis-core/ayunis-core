@@ -183,7 +183,6 @@
     "integrationUnavailable": "An integration you selected is not available to you.",
     "runStarted": "Routine started. Its result appears as a new chat.",
     "runError": "The routine could not be started.",
-    "subscriptionRequired": "A subscription or remaining trial messages are required.",
     "contextSaveError": "The change could not be saved.",
     "knowledgeBaseUnavailable": "This knowledge base is not available to you."
   },

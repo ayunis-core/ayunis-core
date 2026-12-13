@@ -12,7 +12,6 @@ import { REQUIRE_SUBSCRIPTION_KEY } from 'src/iam/authorization/application/deco
 import { IS_PUBLIC_KEY } from 'src/common/guards/public.guard';
 import { TrialStanding } from 'src/iam/trials/application/models/trial-standing';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
-import { SubscriptionRequiredError } from 'src/iam/authorization/application/authorization.errors';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
 interface ContextOverrides {
@@ -97,7 +96,7 @@ describe('SubscriptionGuard', () => {
   describe('public route deferral', () => {
     it('returns true without checking when route is @Public() and no principal yet', async () => {
       const { context, reflector } = createContext({
-        options: {},
+        options: { type: SubscriptionType.USAGE_BASED },
         isPublic: true,
         user: undefined,
       });
@@ -110,7 +109,7 @@ describe('SubscriptionGuard', () => {
 
     it('returns false when route is not @Public() and no principal is present', async () => {
       const { context, reflector } = createContext({
-        options: {},
+        options: { type: SubscriptionType.USAGE_BASED },
         isPublic: false,
         user: undefined,
       });
@@ -194,7 +193,7 @@ describe('SubscriptionGuard', () => {
       ).rejects.toBeInstanceOf(TrialCreditsExhaustedError);
     });
 
-    it('refuses an organization without a trial with the usage-based reason', async () => {
+    it('refuses an organization without a trial with the usage-based reason, logged as a denial rather than an error', async () => {
       activeSubscription(null);
       getTrialStandingUseCase.execute.mockResolvedValue(null);
 
@@ -209,6 +208,11 @@ describe('SubscriptionGuard', () => {
         code: 'SUBSCRIPTION_REQUIRED',
         message: 'This feature requires a usage-based subscription.',
       });
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({ orgId }),
+        'Access denied: no trial found',
+      );
+      expect(logger.error).not.toHaveBeenCalled();
     });
 
     it('refuses with the usage-based reason after the subscription that ended the trial has ended', async () => {
@@ -227,59 +231,6 @@ describe('SubscriptionGuard', () => {
         message: 'This feature requires a usage-based subscription.',
       });
     });
-  });
-
-  describe('untyped gate', () => {
-    it('grants access when any active subscription exists', async () => {
-      activeSubscription(SubscriptionType.SEAT_BASED);
-
-      const { context, reflector } = createContext({
-        options: {},
-        user: { id: userId, orgId },
-      });
-
-      await expect(makeGuard(reflector).canActivate(context)).resolves.toBe(
-        true,
-      );
-    });
-
-    it('throws an active-subscription SubscriptionRequiredError once the trial is used up', async () => {
-      activeSubscription(null);
-      getTrialStandingUseCase.execute.mockResolvedValue(standing(15_000_000));
-
-      const { context, reflector } = createContext({
-        options: {},
-        user: { id: userId, orgId },
-      });
-
-      await expect(
-        makeGuard(reflector).canActivate(context),
-      ).rejects.toMatchObject({
-        code: 'SUBSCRIPTION_REQUIRED',
-        message: 'This feature requires an active subscription.',
-      });
-    });
-
-    it('denies at warn (not error) with SubscriptionRequiredError when the org has no trial', async () => {
-      activeSubscription(null);
-      getTrialStandingUseCase.execute.mockResolvedValue(null);
-
-      const { context, reflector } = createContext({
-        options: {},
-        user: { id: userId, orgId },
-      });
-
-      await expect(
-        makeGuard(reflector).canActivate(context),
-      ).rejects.toBeInstanceOf(SubscriptionRequiredError);
-      // A "no trial" denial is a normal authz decision: warn, never error.
-      expect(logger.warn).toHaveBeenCalledWith(
-        expect.objectContaining({ orgId }),
-        'Access denied: no trial found',
-      );
-      expect(logger.error).not.toHaveBeenCalled();
-    });
-
     it('logs at error and denies when the trial lookup fails unexpectedly', async () => {
       activeSubscription(null);
       getTrialStandingUseCase.execute.mockRejectedValue(
@@ -287,7 +238,7 @@ describe('SubscriptionGuard', () => {
       );
 
       const { context, reflector } = createContext({
-        options: {},
+        options: api,
         user: { id: userId, orgId },
       });
 

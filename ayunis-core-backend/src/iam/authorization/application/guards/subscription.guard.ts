@@ -106,7 +106,7 @@ export class SubscriptionGuard implements CanActivate {
 
       // The trial ended when another subscription started, so only the
       // required type admits the organization.
-      if (options.type && (await this.hasActiveSubscription(principal.orgId))) {
+      if (await this.hasActiveSubscription(principal.orgId)) {
         this.logger.warn(
           { orgId: principal.orgId, requiredType: options.type },
           'Access denied: active subscription of another type',
@@ -149,9 +149,9 @@ export class SubscriptionGuard implements CanActivate {
   }
 
   /**
-   * Admits an organization whose trial has credits remaining. Under a type
-   * filter, a used-up trial is refused with the trial reason; a trial a
-   * started subscription ended counts as none.
+   * Admits an organization whose trial has credits remaining. A used-up
+   * trial is refused with the trial reason; a trial a started subscription
+   * ended counts as none.
    */
   private async ensureTrialAdmits(
     principal: GuardPrincipal,
@@ -198,7 +198,7 @@ export class SubscriptionGuard implements CanActivate {
 
     this.logger.warn(trialCredits, 'Access denied: trial exhausted');
 
-    if (options.type && !standing.endedBySubscription) {
+    if (!standing.endedBySubscription) {
       throw new TrialCreditsExhaustedError({ orgId: principal.orgId });
     }
     throw new SubscriptionRequiredError(options.type);

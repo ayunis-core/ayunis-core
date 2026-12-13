@@ -28,8 +28,6 @@ const REASON_SENTENCES: Readonly<Record<string, string>> = {
   interrupted: 'Der Lauf wurde unterbrochen.',
   ACADEMY_CERTIFICATE_REQUIRED:
     'Ihre Organisation setzt zuerst die KI-Schulung nach EU AI Act voraus.',
-  ROUTINE_SUBSCRIPTION_REQUIRED:
-    'Ein Abonnement oder verbleibende Testnachrichten sind erforderlich.',
   TRIAL_CREDITS_EXHAUSTED:
     'Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren.',
   NO_ACTIVE_SUBSCRIPTION:

@@ -27,7 +27,6 @@ import {
 import { RoutineModelService } from 'src/domain/routines/application/services/routine-model.service';
 import { RoutineIntegrationService } from 'src/domain/routines/application/services/routine-integration.service';
 import { RoutineKnowledgeBaseService } from 'src/domain/routines/application/services/routine-knowledge-base.service';
-import { RoutineSubscriptionGate } from 'src/domain/routines/application/services/routine-subscription-gate.service';
 import { RoutineAcademyGate } from 'src/domain/routines/application/services/routine-academy-gate.service';
 import { RoutineFailureNotifier } from 'src/domain/routines/application/services/routine-failure-notifier.service';
 import type { Routine } from 'src/domain/routines/domain/routine.entity';
@@ -50,17 +49,17 @@ interface RunAttempt {
 
 /**
  * One execution of a routine on behalf of its owner, as a chat message would
- * run: same academy certificate and subscription/trial gates, model access
- * check (when the thread is created) and credit gate (inside the run). An
- * owner whose role lacks the manage routines permission is skipped before any
- * of these, so no trial message is consumed and no failure is counted. Every
- * outcome of a started run is recorded on the routine, and a failure is posted
- * to the owner's inbox; only failures that are not the routine's own (bugs,
- * provider outages) are rethrown so the queue reports them (and retries a
- * scheduled job that failed before starting). Returns null when the routine
- * or its owner no longer exists, when a scheduled run's routine was disabled
- * after it was queued, or when a retried job's run already started (each job
- * runs at most once).
+ * run: same academy certificate gate, model access check (when the thread is
+ * created) and credit admission of every paid call (inside the run), so free
+ * models run without a subscription or trial credits. An owner whose role
+ * lacks the manage routines permission is skipped before any of these, so no
+ * failure is counted. Every outcome of a started run is recorded on the
+ * routine, and a failure is posted to the owner's inbox; only failures that
+ * are not the routine's own (bugs, provider outages) are rethrown so the
+ * queue reports them (and retries a scheduled job that failed before
+ * starting). Returns null when the routine or its owner no longer exists,
+ * when a scheduled run's routine was disabled after it was queued, or when a
+ * retried job's run already started (each job runs at most once).
  */
 @Injectable()
 export class ExecuteRoutineUseCase {
@@ -70,7 +69,6 @@ export class ExecuteRoutineUseCase {
     private readonly routinesRepository: RoutinesRepository,
     private readonly findUserByIdUseCase: FindUserByIdUseCase,
     private readonly userContextRunner: UserContextRunner,
-    private readonly subscriptionGate: RoutineSubscriptionGate,
     private readonly academyGate: RoutineAcademyGate,
     private readonly hasPermissionUseCase: HasPermissionUseCase,
     private readonly routineModelService: RoutineModelService,
@@ -218,9 +216,7 @@ export class ExecuteRoutineUseCase {
       return { status: 'skipped', reason: 'permission_missing' };
     }
     await this.academyGate.admit(owner.id, owner.orgId);
-    // Before the subscription gate, which consumes a trial message.
     await this.routineIntegrationService.assertUsable(routine);
-    await this.subscriptionGate.admit(routine.orgId);
     const thread = await this.createRoutineThread(routine);
     attempt.routineThreadId = thread.id;
     const result = await this.executeUnattendedRunUseCase.execute(

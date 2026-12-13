@@ -20,7 +20,6 @@ import {
 } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
-import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { CreateRoutineUseCase } from 'src/domain/routines/application/use-cases/create-routine/create-routine.use-case';
@@ -135,14 +134,14 @@ export class RoutinesController {
   }
 
   @Post('improve-prompt')
-  @RequireSubscription()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Rewrite a routine's task without saving it" })
   @ApiBody({ type: ImproveRoutinePromptDto })
   @ApiResponse({ status: 200, type: ImprovedRoutinePromptResponseDto })
   @ApiResponse({
     status: 403,
-    description: 'Subscription or the manage routines permission required',
+    description:
+      'Manage routines permission required, or a paid model refused: TRIAL_CREDITS_EXHAUSTED, NO_ACTIVE_SUBSCRIPTION',
   })
   @ApiResponse({
     status: 422,
@@ -211,7 +210,6 @@ export class RoutinesController {
   }
 
   @Post(':id/run')
-  @RequireSubscription()
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     summary: 'Run a routine now',
@@ -222,7 +220,7 @@ export class RoutinesController {
   @ApiResponse({ status: 202, description: 'Run queued' })
   @ApiResponse({
     status: 403,
-    description: 'Subscription or the manage routines permission required',
+    description: 'Manage routines permission required',
   })
   @ApiResponse({ status: 404, description: 'Routine not found' })
   async runNow(@Param('id', ParseUUIDPipe) id: UUID): Promise<void> {

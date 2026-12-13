@@ -11,7 +11,6 @@ import {
 
 export enum RoutineErrorCode {
   ROUTINE_NOT_FOUND = 'ROUTINE_NOT_FOUND',
-  ROUTINE_SUBSCRIPTION_REQUIRED = 'ROUTINE_SUBSCRIPTION_REQUIRED',
   ROUTINE_OWNER_LOCKED = 'ROUTINE_OWNER_LOCKED',
   ROUTINE_ALREADY_CREATED = 'ROUTINE_ALREADY_CREATED',
   ROUTINE_INTEGRATION_UNAVAILABLE = 'ROUTINE_INTEGRATION_UNAVAILABLE',
@@ -43,18 +42,6 @@ export class RoutineNotFoundError extends RoutineError {
       RoutineErrorCode.ROUTINE_NOT_FOUND,
       404,
       { routineId, ...metadata },
-    );
-  }
-}
-
-/** The owner's organization has neither a subscription nor trial messages left. */
-export class RoutineSubscriptionRequiredError extends RoutineError {
-  constructor(metadata?: ErrorMetadata) {
-    super(
-      'An active subscription or remaining trial messages are required to run routines',
-      RoutineErrorCode.ROUTINE_SUBSCRIPTION_REQUIRED,
-      403,
-      metadata,
     );
   }
 }

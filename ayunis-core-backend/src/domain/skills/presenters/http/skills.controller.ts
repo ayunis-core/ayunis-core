@@ -41,7 +41,6 @@ import { UpdateSkillCommand } from 'src/domain/skills/application/use-cases/upda
 import { UpdateSkillUseCase } from 'src/domain/skills/application/use-cases/update-skill/update-skill.use-case';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
-import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { CreateSkillDto } from './dto/create-skill.dto';
 import {
@@ -118,7 +117,6 @@ export class SkillsController {
     });
   }
 
-  @RequireSubscription()
   @RequireAcademyCertificate()
   @Post('improve-text')
   @ApiOperation({
@@ -129,7 +127,7 @@ export class SkillsController {
   @ApiResponse({
     status: 403,
     description:
-      'Subscription required, or missing manage_skills (manage_workspace for a workspace skill)',
+      'Missing manage_skills (manage_workspace for a workspace skill), or a paid model refused: TRIAL_CREDITS_EXHAUSTED, NO_ACTIVE_SUBSCRIPTION',
   })
   @ApiResponse({ status: 404, description: 'Workspace not found' })
   @ApiResponse({
