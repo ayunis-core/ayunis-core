@@ -1,5 +1,34 @@
 # Changelog
 
+## [2.98.0](https://github.com/ayunis-core/ayunis-core/compare/v2.97.0...v2.98.0) (2026-12-13)
+
+
+### Features
+
+* **chat:** load chat capabilities on demand (AYC-2023) ([#2476](https://github.com/ayunis-core/ayunis-core/issues/2476)) ([d75503b](https://github.com/ayunis-core/ayunis-core/commit/d75503bae96230863edac02cf8c6dbedc43983da))
+* **credit-rates:** let super admins set per-org credit rates with a default for new orgs (AYC-2493) ([#2850](https://github.com/ayunis-core/ayunis-core/issues/2850)) ([ef27690](https://github.com/ayunis-core/ayunis-core/commit/ef2769020ef15efb3a34575eb505c6a838d1ea55))
+* **feature-flags:** let super admins switch features per platform and organization (AYC-2510) ([#2864](https://github.com/ayunis-core/ayunis-core/issues/2864)) ([a51d446](https://github.com/ayunis-core/ayunis-core/commit/a51d4464da8ee2823b813ecaab4a0942bbf6d18c))
+* **models:** support 2048-dimension embedding models (AYC-2448) ([#2800](https://github.com/ayunis-core/ayunis-core/issues/2800)) ([e36e972](https://github.com/ayunis-core/ayunis-core/commit/e36e9720b67d175438e98d82d0aeefa7d419cd70))
+* **retrievers:** select the ocr provider and add ayunis ocr (AYC-2452) ([#2842](https://github.com/ayunis-core/ayunis-core/issues/2842)) ([294615b](https://github.com/ayunis-core/ayunis-core/commit/294615bd49ab6b4dbaad235b760cf21f287d591d))
+* **trials:** limit trials by credits and keep free models usable (AYC-2514) ([#2862](https://github.com/ayunis-core/ayunis-core/issues/2862)) ([1947a57](https://github.com/ayunis-core/ayunis-core/commit/1947a57141f3e9826096a78b91ee22a03c449c46))
+
+
+### Bug Fixes
+
+* **models:** let admins remove a permitted model that became unavailable (AYC-2518) ([#2867](https://github.com/ayunis-core/ayunis-core/issues/2867)) ([66d31ab](https://github.com/ayunis-core/ayunis-core/commit/66d31abe5604d70cc2c351801c2ccf7fce07f629))
+* **models:** stop prompt caching for claude and azure (AYC-2519) ([#2868](https://github.com/ayunis-core/ayunis-core/issues/2868)) ([f118669](https://github.com/ayunis-core/ayunis-core/commit/f11866990852ce5a2522999fff4628a399b0a430))
+
+
+### Documentation
+
+* **agents:** sync agent files from agentfiles (AYC-000) ([#2865](https://github.com/ayunis-core/ayunis-core/issues/2865)) ([89fe095](https://github.com/ayunis-core/ayunis-core/commit/89fe09507dbd0fd67ce4f17a712eafe596d3dddf))
+* **agents:** sync finish-pr and bugbot-triage fixes from agentfiles (AYC-000) ([#2866](https://github.com/ayunis-core/ayunis-core/issues/2866)) ([8948678](https://github.com/ayunis-core/ayunis-core/commit/8948678fe43c54b4aa9aa8f1c87af90bb18b8407))
+
+
+### Miscellaneous
+
+* **anonymize:** upgrade transformers to 5.10.4 for security advisories (AYC-000) ([#2852](https://github.com/ayunis-core/ayunis-core/issues/2852)) ([57a6d4b](https://github.com/ayunis-core/ayunis-core/commit/57a6d4bb84669df4e0fb72ee029132659d91b0b8))
+
 ## [2.97.0](https://github.com/ayunis-core/ayunis-core/compare/v2.96.0...v2.97.0) (2026-12-11)
 
 
