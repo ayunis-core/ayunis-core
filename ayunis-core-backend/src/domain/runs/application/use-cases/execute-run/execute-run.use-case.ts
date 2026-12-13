@@ -11,7 +11,8 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { ContextService } from 'src/common/context/services/context.service';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { Tool as BackendTool } from 'src/domain/tools/domain/tool.entity';
-import { SkillActivationService } from 'src/domain/skills/application/services/skill-activation.service';
+import { ActivateSkillOnThreadUseCase } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.use-case';
+import { ActivateSkillOnThreadCommand } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.command';
 import { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
 import { AnonymizeTextForThreadCommand } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.command';
 import type { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
@@ -80,7 +81,7 @@ export class ExecuteRunUseCase {
     private readonly findThreadUseCase: FindThreadUseCase,
     private readonly runModelAdmission: RunModelAdmissionService,
     private readonly backendToolAdapter: BackendToolAdapter,
-    private readonly skillActivationService: SkillActivationService,
+    private readonly activateSkillOnThreadUseCase: ActivateSkillOnThreadUseCase,
     private readonly anonymizeTextForThreadUseCase: AnonymizeTextForThreadUseCase,
     private readonly createUserMessageUseCase: CreateUserMessageUseCase,
     private readonly createToolResultMessageUseCase: CreateToolResultMessageUseCase,
@@ -215,9 +216,8 @@ export class ExecuteRunUseCase {
     if (!(input instanceof RunUserInput) || !input.skillId) {
       return { thread };
     }
-    const activation = await this.skillActivationService.activateOnThread(
-      input.skillId,
-      thread,
+    const activation = await this.activateSkillOnThreadUseCase.execute(
+      new ActivateSkillOnThreadCommand(input.skillId, thread),
     );
     const refreshed = await this.findThreadUseCase.execute(
       new FindThreadQuery(command.threadId),

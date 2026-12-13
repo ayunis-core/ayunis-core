@@ -48,7 +48,7 @@ import { MarketplaceSkillInstallationService } from './application/services/mark
 import { FindActivatableSkillUseCase } from './application/use-cases/find-activatable-skill/find-activatable-skill.use-case';
 import { SkillAuthorizationService } from './application/services/skill-authorization.service';
 import { GetWorkspaceSkillsUseCase } from './application/use-cases/get-workspace-skills/get-workspace-skills.use-case';
-import { SkillActivationService } from './application/services/skill-activation.service';
+import { ActivateSkillOnThreadUseCase } from './application/use-cases/activate-skill-on-thread/activate-skill-on-thread.use-case';
 import { SkillTextModelResolver } from './application/services/skill-text-model-resolver.service';
 import { ImproveSkillTextUseCase } from './application/use-cases/improve-skill-text/improve-skill-text.use-case';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
@@ -117,7 +117,7 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     UnlinkKnowledgeBaseFromOtherOwnersUseCase,
     FindActiveCollectiveSkillByNameUseCase,
     FindActivatableSkillUseCase,
-    SkillActivationService,
+    ActivateSkillOnThreadUseCase,
     SkillTextModelResolver,
     ImproveSkillTextUseCase,
 
@@ -178,7 +178,7 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     FindOneSkillUseCase,
     FindSkillByNameUseCase,
     FindActiveCollectiveSkillByNameUseCase,
-    SkillActivationService,
+    ActivateSkillOnThreadUseCase,
     CreateSkillWithUniqueNameUseCase,
     HasPersonalSkillUseCase,
   ],

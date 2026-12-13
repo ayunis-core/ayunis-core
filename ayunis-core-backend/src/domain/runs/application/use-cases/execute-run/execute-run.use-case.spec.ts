@@ -86,7 +86,7 @@ import type { AllowMcpToolUseCase } from 'src/domain/mcp/application/use-cases/a
 import type { EffectiveRunModelResolverService } from 'src/domain/runs/application/services/effective-run-model-resolver.service';
 import type { UnmaskedTermsService } from 'src/domain/runs/application/services/unmasked-terms.service';
 import { BackendToolAdapter } from 'src/domain/runs/application/agent-runtime/backend-tool.adapter';
-import type { SkillActivationService } from 'src/domain/skills/application/services/skill-activation.service';
+import type { ActivateSkillOnThreadUseCase } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.use-case';
 import type { BuildWorkspaceRunContextUseCase } from 'src/domain/workspaces/application/use-cases/build-workspace-run-context/build-workspace-run-context.use-case';
 import type { WorkspaceRunContext } from 'src/domain/workspaces/domain/workspace-run-context.entity';
 import { PersistenceHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/persistence-hook.factory';
@@ -185,7 +185,7 @@ interface Harness {
   createSeedToolResult: jest.Mock;
   emitAsync: jest.Mock;
   anonymize: jest.Mock;
-  activateOnThread: jest.Mock;
+  activateSkillOnThread: jest.Mock;
   workspaceContextFetch: jest.Mock;
   profileContribute: jest.Mock;
   resolveProfile: jest.Mock;
@@ -343,13 +343,13 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
   const backendToolAdapter =
     overrides.backendToolAdapter ??
     ({ toRuntimeTools } as unknown as BackendToolAdapter);
-  const activateOnThread = jest.fn().mockResolvedValue({
+  const activateSkillOnThread = jest.fn().mockResolvedValue({
     instructions: 'Be a helpful clerk',
     skillName: 'Clerk',
   });
-  const skillActivationService = {
-    activateOnThread,
-  } as unknown as SkillActivationService;
+  const activateSkillOnThreadUseCase = {
+    execute: activateSkillOnThread,
+  } as unknown as ActivateSkillOnThreadUseCase;
   const workspaceContext = overrides.workspaceSkills
     ? ({
         skills: overrides.workspaceSkills.map((skill) => ({
@@ -519,7 +519,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
       ),
     ),
     backendToolAdapter,
-    skillActivationService,
+    activateSkillOnThreadUseCase,
     anonymizeTextForThreadUseCase,
     createUserMessageUseCase,
     createToolResultMessageUseCase,
@@ -554,7 +554,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     createSeedToolResult: createToolResult,
     emitAsync,
     anonymize,
-    activateOnThread,
+    activateSkillOnThread,
     workspaceContextFetch,
     profileContribute,
     resolveProfile: runProfileRegistry.get as jest.Mock,
@@ -2841,7 +2841,7 @@ describe('ExecuteRunUseCase', () => {
   });
 
   it('activates a requested skill before the run and folds in its instructions', async () => {
-    const { useCase, activateOnThread, createUser, profileContribute } =
+    const { useCase, activateSkillOnThread, createUser, profileContribute } =
       buildHarness();
 
     const command = userCommand(
@@ -2849,7 +2849,9 @@ describe('ExecuteRunUseCase', () => {
     );
     await drain(await useCase.execute(command));
 
-    expect(activateOnThread).toHaveBeenCalledWith('skill-1', expect.anything());
+    expect(activateSkillOnThread).toHaveBeenCalledWith(
+      expect.objectContaining({ skillId: 'skill-1' }),
+    );
     // the skill instructions are folded into the created user message
     expect(createUser.mock.calls[0][0]).toMatchObject({
       skillInstructions: 'Be a helpful clerk',
@@ -2879,7 +2881,7 @@ describe('ExecuteRunUseCase', () => {
     const projectSkillId = randomUUID();
     const {
       useCase,
-      activateOnThread,
+      activateSkillOnThread,
       provider,
       workspaceContextFetch,
       createUser,
@@ -2894,16 +2896,15 @@ describe('ExecuteRunUseCase', () => {
       ],
     });
 
-    activateOnThread.mockResolvedValue({
+    activateSkillOnThread.mockResolvedValue({
       instructions: 'Review the permit.',
       skillName: 'Permit Review',
     });
     const command = userCommand(new RunUserInput('Hi', [], projectSkillId));
 
     await drain(await useCase.execute(command));
-    expect(activateOnThread).toHaveBeenCalledWith(
-      projectSkillId,
-      expect.anything(),
+    expect(activateSkillOnThread).toHaveBeenCalledWith(
+      expect.objectContaining({ skillId: projectSkillId }),
     );
     expect(workspaceContextFetch).toHaveBeenCalledTimes(1);
     expect(provider.requests).toHaveLength(1);

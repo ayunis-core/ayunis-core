@@ -8,7 +8,8 @@ import { randomUUID } from 'crypto';
 import { ActivateSkillToolHandler } from './activate-skill-tool.handler';
 import { FindSkillByNameUseCase } from 'src/domain/skills/application/use-cases/find-skill-by-name/find-skill-by-name.use-case';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
-import { SkillActivationService } from 'src/domain/skills/application/services/skill-activation.service';
+import { ActivateSkillOnThreadUseCase } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.use-case';
+import { ActivateSkillOnThreadCommand } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.command';
 import { FindAlwaysOnTemplateByNameUseCase } from 'src/domain/skill-templates/application/use-cases/find-always-on-template-by-name/find-always-on-template-by-name.use-case';
 import { ActivateSkillTool } from 'src/domain/tools/domain/tools/activate-skill-tool.entity';
 
@@ -20,7 +21,7 @@ describe('ActivateSkillToolHandler', () => {
   let handler: ActivateSkillToolHandler;
   let mockFindSkillByName: jest.Mocked<FindSkillByNameUseCase>;
   let mockFindThread: jest.Mocked<FindThreadUseCase>;
-  let mockSkillActivationService: jest.Mocked<SkillActivationService>;
+  let mockActivateSkillOnThread: jest.Mocked<ActivateSkillOnThreadUseCase>;
   let mockFindAlwaysOnTemplateByName: jest.Mocked<FindAlwaysOnTemplateByNameUseCase>;
 
   const activateWorkspace = jest.fn();
@@ -35,9 +36,9 @@ describe('ActivateSkillToolHandler', () => {
     mockFindThread = {
       execute: jest.fn(),
     } as unknown as jest.Mocked<FindThreadUseCase>;
-    mockSkillActivationService = {
-      activateOnThread: jest.fn(),
-    } as unknown as jest.Mocked<SkillActivationService>;
+    mockActivateSkillOnThread = {
+      execute: jest.fn(),
+    } as unknown as jest.Mocked<ActivateSkillOnThreadUseCase>;
     mockFindAlwaysOnTemplateByName = {
       execute: jest.fn(),
     } as unknown as jest.Mocked<FindAlwaysOnTemplateByNameUseCase>;
@@ -52,8 +53,8 @@ describe('ActivateSkillToolHandler', () => {
         { provide: FindSkillByNameUseCase, useValue: mockFindSkillByName },
         { provide: FindThreadUseCase, useValue: mockFindThread },
         {
-          provide: SkillActivationService,
-          useValue: mockSkillActivationService,
+          provide: ActivateSkillOnThreadUseCase,
+          useValue: mockActivateSkillOnThread,
         },
         {
           provide: FindAlwaysOnTemplateByNameUseCase,
@@ -111,7 +112,7 @@ describe('ActivateSkillToolHandler', () => {
       const thread = new Thread({ userId: randomUUID(), messages: [] });
       findCollective.mockResolvedValue(skill);
       mockFindThread.execute.mockResolvedValue({ thread });
-      mockSkillActivationService.activateOnThread.mockResolvedValue({
+      mockActivateSkillOnThread.execute.mockResolvedValue({
         instructions: 'Team instructions',
         skillName: skill.name,
       });
@@ -131,9 +132,8 @@ describe('ActivateSkillToolHandler', () => {
       expect(findCollective).toHaveBeenCalledWith(
         expect.objectContaining({ name: 'Budget Analysis', ownerType }),
       );
-      expect(mockSkillActivationService.activateOnThread).toHaveBeenCalledWith(
-        skill.id,
-        thread,
+      expect(mockActivateSkillOnThread.execute).toHaveBeenCalledWith(
+        new ActivateSkillOnThreadCommand(skill.id, thread),
       );
       expect(mockFindSkillByName.execute).not.toHaveBeenCalled();
     },
@@ -187,7 +187,7 @@ describe('ActivateSkillToolHandler', () => {
       mockFindThread.execute.mockResolvedValue({
         thread,
       });
-      mockSkillActivationService.activateOnThread.mockResolvedValue({
+      mockActivateSkillOnThread.execute.mockResolvedValue({
         instructions,
         skillName: 'Budget Analysis',
       });
@@ -202,9 +202,8 @@ describe('ActivateSkillToolHandler', () => {
       expect(mockFindSkillByName.execute).toHaveBeenCalledWith(
         expect.objectContaining({ name: 'Budget Analysis' }),
       );
-      expect(mockSkillActivationService.activateOnThread).toHaveBeenCalledWith(
-        skill.id,
-        thread,
+      expect(mockActivateSkillOnThread.execute).toHaveBeenCalledWith(
+        new ActivateSkillOnThreadCommand(skill.id, thread),
       );
       expect(mockFindAlwaysOnTemplateByName.execute).not.toHaveBeenCalled();
     });
@@ -250,9 +249,7 @@ describe('ActivateSkillToolHandler', () => {
         expect.objectContaining({ name: 'German Administrative Law' }),
       );
       expect(mockFindSkillByName.execute).not.toHaveBeenCalled();
-      expect(
-        mockSkillActivationService.activateOnThread,
-      ).not.toHaveBeenCalled();
+      expect(mockActivateSkillOnThread.execute).not.toHaveBeenCalled();
     });
 
     it('should throw ToolExecutionFailedError when system template is not found', async () => {
@@ -318,7 +315,7 @@ describe('ActivateSkillToolHandler', () => {
       ).rejects.toThrow(ToolExecutionFailedError);
     });
 
-    it('should wrap unexpected errors from SkillActivationService as ToolExecutionFailedError', async () => {
+    it('should wrap unexpected errors from ActivateSkillOnThreadUseCase as ToolExecutionFailedError', async () => {
       const skill = createMockSkill();
       const thread = new Thread({
         userId: randomUUID(),
@@ -332,7 +329,7 @@ describe('ActivateSkillToolHandler', () => {
       mockFindThread.execute.mockResolvedValue({
         thread,
       });
-      mockSkillActivationService.activateOnThread.mockRejectedValue(
+      mockActivateSkillOnThread.execute.mockRejectedValue(
         new Error('Database connection lost'),
       );
 
