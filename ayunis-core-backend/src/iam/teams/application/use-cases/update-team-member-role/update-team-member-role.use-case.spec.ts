@@ -16,8 +16,8 @@ import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import { TeamMemberNotFoundError } from 'src/iam/teams/application/team-members.errors';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 const orgId = randomUUID();
 const actorId = randomUUID();

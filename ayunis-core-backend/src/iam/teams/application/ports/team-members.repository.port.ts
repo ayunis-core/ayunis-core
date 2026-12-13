@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import type { TeamMember } from 'src/iam/teams/domain/team-member.entity';
 import type { Paginated, PaginatedQueryParams } from 'src/common/pagination';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 
 export abstract class TeamMembersRepository {
   abstract findByTeamId(

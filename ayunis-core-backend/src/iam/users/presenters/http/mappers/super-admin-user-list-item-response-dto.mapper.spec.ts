@@ -1,7 +1,7 @@
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import { SuperAdminUserListItem } from 'src/iam/users/domain/super-admin-user-list-item';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UserResponseDtoMapper } from './user-response-dto.mapper';
 import { SuperAdminUserListItemResponseDtoMapper } from './super-admin-user-list-item-response-dto.mapper';
 

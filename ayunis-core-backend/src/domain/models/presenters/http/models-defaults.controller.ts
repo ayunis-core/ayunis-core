@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Put, Logger } from '@nestjs/common';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import {
   ApiBody,
   ApiExtraModels,
@@ -30,9 +30,9 @@ import { ModelNotFoundError } from 'src/domain/models/application/models.errors'
 import {
   PermittedLanguageModelResponseDto,
   PermittedLanguageModelResponseDtoNullable,
-} from './dto/permitted-language-model-response.dto';
-import { SetOrgDefaultModelDto } from './dto/set-org-default-model.dto';
-import { SetUserDefaultModelDto } from './dto/set-user-default-model.dto';
+} from 'src/domain/models/presenters/http/dtos/permitted-language-model-response.dto';
+import { SetOrgDefaultModelDto } from 'src/domain/models/presenters/http/dtos/set-org-default-model.dto';
+import { SetUserDefaultModelDto } from 'src/domain/models/presenters/http/dtos/set-user-default-model.dto';
 import { ModelResponseDtoMapper } from './mappers/model-response-dto.mapper';
 
 @ApiTags('models')

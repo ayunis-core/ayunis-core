@@ -1,4 +1,4 @@
-import { RequireManualSubscriptionEditing } from 'src/common/guards/manual-subscription-edit.guard';
+import { RequireManualSubscriptionEditing } from 'src/iam/subscriptions/application/guards/manual-subscription-edit.guard';
 import {
   Body,
   Controller,
@@ -21,9 +21,9 @@ import {
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { ResolveSubscriptionOverlapCommand } from 'src/iam/subscriptions/application/use-cases/resolve-subscription-overlap/resolve-subscription-overlap.command';
 import { ResolveSubscriptionOverlapUseCase } from 'src/iam/subscriptions/application/use-cases/resolve-subscription-overlap/resolve-subscription-overlap.use-case';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { ResolveSubscriptionOverlapDto } from './dto/resolve-subscription-overlap.dto';
-import { OrgIdParam } from './super-admin-subscriptions.decorators';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { ResolveSubscriptionOverlapDto } from 'src/iam/subscriptions/presenters/http/dtos/resolve-subscription-overlap.dto';
+import { OrgIdParam } from 'src/iam/subscriptions/presenters/http/decorators/super-admin-subscriptions.decorators';
 
 @RequireManualSubscriptionEditing()
 @ApiTags('Super Admin Subscriptions')

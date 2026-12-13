@@ -2,7 +2,7 @@ import { UserCreatedListener } from './user-created.listener';
 import { UserCreatedEvent } from 'src/iam/users/application/events/user-created.event';
 import type { MarketplaceSkillInstallationService } from 'src/domain/skills/application/services/marketplace-skill-installation.service';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { UUID } from 'crypto';
 
 const USER_ID = '00000000-0000-0000-0000-000000000001' as UUID;

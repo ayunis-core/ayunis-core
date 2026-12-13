@@ -8,7 +8,7 @@ import type {
 } from 'src/domain/threads/domain/past-chat-scope';
 import type { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 
 export interface ThreadsFindAllOptions {
   withSources?: boolean;

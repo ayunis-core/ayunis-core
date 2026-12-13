@@ -7,8 +7,8 @@ import {
   TextSource,
   UrlSource,
 } from 'src/domain/sources/domain/sources/text-source.entity';
-import type { KnowledgeBaseResponseDto } from 'src/domain/knowledge-bases/presenters/http/dto/knowledge-base-response.dto';
-import type { KnowledgeBaseDocumentResponseDto } from 'src/domain/knowledge-bases/presenters/http/dto/knowledge-base-document-response.dto';
+import type { KnowledgeBaseResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-response.dto';
+import type { KnowledgeBaseDocumentResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-document-response.dto';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 

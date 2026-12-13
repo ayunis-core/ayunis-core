@@ -44,12 +44,12 @@ import { StartOrgSsoLoginCommand } from 'src/iam/sso/application/use-cases/start
 import { StartOrgSsoLoginUseCase } from 'src/iam/sso/application/use-cases/start-org-sso-login/start-org-sso-login.use-case';
 import { StartSsoAccountLinkCommand } from 'src/iam/sso/application/use-cases/start-sso-account-link/start-sso-account-link.command';
 import { StartSsoAccountLinkUseCase } from 'src/iam/sso/application/use-cases/start-sso-account-link/start-sso-account-link.use-case';
-import { DiscoverSsoDto } from 'src/iam/sso/presenters/http/dto/discover-sso.request-dto';
-import { SsoAuthorizationResponseDto } from 'src/iam/sso/presenters/http/dto/sso-authorization.response-dto';
+import { DiscoverSsoDto } from 'src/iam/sso/presenters/http/dtos/discover-sso-request.dto';
+import { SsoAuthorizationResponseDto } from 'src/iam/sso/presenters/http/dtos/sso-authorization-response.dto';
 import { HandleSsoBackchannelLogoutCommand } from 'src/iam/sso/application/use-cases/handle-sso-backchannel-logout/handle-sso-backchannel-logout.command';
 import { HandleSsoBackchannelLogoutUseCase } from 'src/iam/sso/application/use-cases/handle-sso-backchannel-logout/handle-sso-backchannel-logout.use-case';
-import { SsoBackchannelLogoutRequestDto } from 'src/iam/sso/presenters/http/dto/sso-backchannel-logout.request-dto';
-import { SsoDiscoveryResponseDto } from 'src/iam/sso/presenters/http/dto/sso-discovery.response-dto';
+import { SsoBackchannelLogoutRequestDto } from 'src/iam/sso/presenters/http/dtos/sso-backchannel-logout-request.dto';
+import { SsoDiscoveryResponseDto } from 'src/iam/sso/presenters/http/dtos/sso-discovery-response.dto';
 import { SsoErrorCode } from 'src/iam/sso/application/sso.errors';
 
 const SSO_LOGIN_COOKIE_MAX_AGE_MS = 10 * 60 * 1000;

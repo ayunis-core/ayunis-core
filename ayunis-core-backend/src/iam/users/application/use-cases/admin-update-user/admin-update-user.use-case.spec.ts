@@ -7,7 +7,7 @@ import { AdminUpdateUserCommand } from './admin-update-user.command';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UserUpdatedEvent } from 'src/iam/users/application/events/user-updated.event';
 import { SendConfirmationEmailUseCase } from 'src/iam/users/application/use-cases/send-confirmation-email/send-confirmation-email.use-case';
 import {

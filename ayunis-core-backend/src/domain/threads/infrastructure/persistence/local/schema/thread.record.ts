@@ -27,7 +27,7 @@ import { OnboardingStage } from 'src/iam/onboarding/domain/value-objects/onboard
 import { GuideFeature } from 'src/domain/threads/domain/guide-feature.enum';
 
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 
 @Entity({ name: 'threads' })
 @Check(`"routineId" IS NULL OR "origin" = 'routine'`)

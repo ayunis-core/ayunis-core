@@ -18,7 +18,7 @@ import { RequireServerFeature } from 'src/iam/feature-flags/application/guards/s
 import { ServerAllowsFeatureUseCase } from 'src/iam/feature-flags/application/use-cases/server-allows-feature/server-allows-feature.use-case';
 import { FeatureFlag } from 'src/config/features.config';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
 import { SetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/set-credits-per-euro/set-credits-per-euro.use-case';
 import { SetCreditsPerEuroCommand } from 'src/iam/platform-config/application/use-cases/set-credits-per-euro/set-credits-per-euro.command';
@@ -37,15 +37,15 @@ import { SetAcademyMinimumModuleSecondsCommand } from 'src/iam/platform-config/a
 import { GetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
 import { SetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/set-consumption-prices/set-consumption-prices.use-case';
 import { SetConsumptionPricesCommand } from 'src/iam/platform-config/application/use-cases/set-consumption-prices/set-consumption-prices.command';
-import { AcademyMinimumModuleSecondsDto } from './dto/academy-minimum-module-seconds.dto';
-import { ConsumptionPricesDto } from './dto/consumption-prices.dto';
-import { CreditsPerEuroResponseDto } from './dto/credits-per-euro-response.dto';
-import { SetCreditsPerEuroRequestDto } from './dto/set-credits-per-euro-request.dto';
-import { FairUseLimitsResponseDto } from './dto/fair-use-limits-response.dto';
-import { SetFairUseLimitRequestDto } from './dto/set-fair-use-limit-request.dto';
-import { SetImageFairUseLimitRequestDto } from './dto/set-image-fair-use-limit-request.dto';
-import { SetRecordingFairUseLimitRequestDto } from './dto/set-recording-fair-use-limit-request.dto';
-import { SetAppAlertRequestDto } from './dto/set-app-alert-request.dto';
+import { AcademyMinimumModuleSecondsDto } from 'src/iam/platform-config/presenters/http/dtos/academy-minimum-module-seconds.dto';
+import { ConsumptionPricesDto } from 'src/iam/platform-config/presenters/http/dtos/consumption-prices.dto';
+import { CreditsPerEuroResponseDto } from 'src/iam/platform-config/presenters/http/dtos/credits-per-euro-response.dto';
+import { SetCreditsPerEuroRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-credits-per-euro-request.dto';
+import { FairUseLimitsResponseDto } from 'src/iam/platform-config/presenters/http/dtos/fair-use-limits-response.dto';
+import { SetFairUseLimitRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-fair-use-limit-request.dto';
+import { SetImageFairUseLimitRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-image-fair-use-limit-request.dto';
+import { SetRecordingFairUseLimitRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-recording-fair-use-limit-request.dto';
+import { SetAppAlertRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-app-alert-request.dto';
 
 @ApiTags('Super Admin Platform Config')
 @Controller('super-admin/platform-config')

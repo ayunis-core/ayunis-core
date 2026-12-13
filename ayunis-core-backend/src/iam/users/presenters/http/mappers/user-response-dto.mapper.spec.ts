@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UserResponseDtoMapper } from 'src/iam/users/presenters/http/mappers/user-response-dto.mapper';
 
 describe(UserResponseDtoMapper.name, () => {

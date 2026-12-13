@@ -56,7 +56,7 @@ import { ResendEmailConfirmationDto } from 'src/iam/users/presenters/http/dtos/r
 import { ContextService } from 'src/common/context/services/context.service';
 import { isSuperAdmin } from 'src/common/context/required-context';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Public } from 'src/common/guards/public.guard';
 import { RateLimit } from 'src/common/decorators/rate-limit.decorator';
 

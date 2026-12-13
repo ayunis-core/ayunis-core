@@ -25,7 +25,7 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { AdminUpdateUserUseCase } from 'src/iam/users/application/use-cases/admin-update-user/admin-update-user.use-case';
 import { AdminUpdateUserCommand } from 'src/iam/users/application/use-cases/admin-update-user/admin-update-user.command';
 import { AdminUpdateUserDto } from './dtos/admin-update-user.dto';

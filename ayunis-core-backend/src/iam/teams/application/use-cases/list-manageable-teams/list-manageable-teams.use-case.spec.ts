@@ -7,8 +7,8 @@ import type { TeamAccessService } from 'src/iam/teams/application/services/team-
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 const orgId = randomUUID();
 const userId = randomUUID();

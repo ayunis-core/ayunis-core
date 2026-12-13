@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import type { SendMessageDto } from 'src/domain/runs/presenters/http/dto/send-message.dto';
-import { MAX_TOTAL_SIZE_BYTES } from 'src/domain/runs/presenters/http/image-upload.constants';
+import type { SendMessageDto } from 'src/domain/runs/presenters/http/dtos/send-message.dto';
+import { MAX_TOTAL_SIZE_BYTES } from 'src/domain/runs/presenters/http/image-upload/image-upload.constants';
 import { SendMessageRequestValidator } from './send-message-request.validator';
 
 const THREAD_ID = 'f4b2e1d0-3c5a-4b7e-9d8f-1a2b3c4d5e6f' as UUID;

@@ -9,14 +9,14 @@ import {
 } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { GetOparlEmbeddingModelUseCase } from 'src/domain/oparl/application/use-cases/get-oparl-embedding-model/get-oparl-embedding-model.use-case';
 import { SetOparlEmbeddingModelCommand } from 'src/domain/oparl/application/use-cases/set-oparl-embedding-model/set-oparl-embedding-model.command';
 import { SetOparlEmbeddingModelUseCase } from 'src/domain/oparl/application/use-cases/set-oparl-embedding-model/set-oparl-embedding-model.use-case';
 import {
   OparlEmbeddingModelResponseDto,
   SetOparlEmbeddingModelDto,
-} from './dto/oparl-embedding-model.dto';
+} from 'src/domain/oparl/presenters/http/dtos/oparl-embedding-model.dto';
 import { toOparlEmbeddingModelResponseDto } from './mappers/oparl-embedding-model-dto.mapper';
 
 @ApiTags('Super Admin OParl')

@@ -36,7 +36,7 @@ import { PublishUserCreatedUseCase } from 'src/iam/users/application/use-cases/p
 import { PublishUserUpdatedCommand } from 'src/iam/users/application/use-cases/publish-user-updated/publish-user-updated.command';
 import { PublishUserUpdatedUseCase } from 'src/iam/users/application/use-cases/publish-user-updated/publish-user-updated.use-case';
 import type { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UserAlreadyExistsError } from 'src/iam/users/application/users.errors';
 import type { Invite } from 'src/iam/invites/domain/invite.entity';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';

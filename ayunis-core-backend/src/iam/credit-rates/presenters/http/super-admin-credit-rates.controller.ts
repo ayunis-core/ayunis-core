@@ -14,7 +14,7 @@ import {
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { ListCreditRatesUseCase } from 'src/iam/credit-rates/application/use-cases/list-credit-rates/list-credit-rates.use-case';
 import { GetCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/get-credit-rate/get-credit-rate.use-case';
 import { GetCreditRateQuery } from 'src/iam/credit-rates/application/use-cases/get-credit-rate/get-credit-rate.query';

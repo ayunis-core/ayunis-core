@@ -17,12 +17,12 @@ import { FindKnowledgeBaseUseCase } from 'src/domain/knowledge-bases/application
 import { PreviewKnowledgeBaseOwnerChangeUseCase } from 'src/domain/knowledge-bases/application/use-cases/preview-knowledge-base-owner-change/preview-knowledge-base-owner-change.use-case';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { KnowledgeBaseOwnerChangePreviewResponseDto } from './dto/knowledge-base-owner-change-preview-response.dto';
+import { KnowledgeBaseOwnerChangePreviewResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-owner-change-preview-response.dto';
 import {
   KnowledgeBaseTransferOwnerDto,
   toKnowledgeBaseTransferOwner,
-} from './dto/knowledge-base-owner.dto';
-import { KnowledgeBaseResponseDto } from './dto/knowledge-base-response.dto';
+} from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-owner.dto';
+import { KnowledgeBaseResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-response.dto';
 import { KnowledgeBaseDtoMapper } from './mappers/knowledge-base-dto.mapper';
 
 @ApiTags('knowledge-bases')

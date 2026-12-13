@@ -27,14 +27,14 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CreateLanguageModelCommand } from 'src/domain/models/application/use-cases/create-language-model/create-language-model.command';
 import { CreateLanguageModelUseCase } from 'src/domain/models/application/use-cases/create-language-model/create-language-model.use-case';
 import { UpdateLanguageModelCommand } from 'src/domain/models/application/use-cases/update-language-model/update-language-model.command';
 import { UpdateLanguageModelUseCase } from 'src/domain/models/application/use-cases/update-language-model/update-language-model.use-case';
-import { CreateLanguageModelRequestDto } from './dto/create-language-model-request.dto';
-import { LanguageModelResponseDto } from './dto/language-model-response.dto';
-import { UpdateLanguageModelRequestDto } from './dto/update-language-model-request.dto';
+import { CreateLanguageModelRequestDto } from 'src/domain/models/presenters/http/dtos/create-language-model-request.dto';
+import { LanguageModelResponseDto } from 'src/domain/models/presenters/http/dtos/language-model-response.dto';
+import { UpdateLanguageModelRequestDto } from 'src/domain/models/presenters/http/dtos/update-language-model-request.dto';
 import { CatalogModelResponseDtoMapper } from './mappers/catalog-model-response-dto.mapper';
 
 @ApiTags('Super Admin Models')

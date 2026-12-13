@@ -27,14 +27,14 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CreateEmbeddingModelCommand } from 'src/domain/models/application/use-cases/create-embedding-model/create-embedding-model.command';
 import { CreateEmbeddingModelUseCase } from 'src/domain/models/application/use-cases/create-embedding-model/create-embedding-model.use-case';
 import { UpdateEmbeddingModelCommand } from 'src/domain/models/application/use-cases/update-embedding-model/update-embedding-model.command';
 import { UpdateEmbeddingModelUseCase } from 'src/domain/models/application/use-cases/update-embedding-model/update-embedding-model.use-case';
-import { CreateEmbeddingModelRequestDto } from './dto/create-embedding-model-request.dto';
-import { EmbeddingModelResponseDto } from './dto/embedding-model-response.dto';
-import { UpdateEmbeddingModelRequestDto } from './dto/update-embedding-model-request.dto';
+import { CreateEmbeddingModelRequestDto } from 'src/domain/models/presenters/http/dtos/create-embedding-model-request.dto';
+import { EmbeddingModelResponseDto } from 'src/domain/models/presenters/http/dtos/embedding-model-response.dto';
+import { UpdateEmbeddingModelRequestDto } from 'src/domain/models/presenters/http/dtos/update-embedding-model-request.dto';
 import { CatalogModelResponseDtoMapper } from './mappers/catalog-model-response-dto.mapper';
 
 @ApiTags('Super Admin Models')

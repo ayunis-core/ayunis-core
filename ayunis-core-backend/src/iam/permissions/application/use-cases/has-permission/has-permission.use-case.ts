@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { UnexpectedPermissionError } from 'src/iam/permissions/application/permissions.errors';
 import { HasPermissionQuery } from './has-permission.query';

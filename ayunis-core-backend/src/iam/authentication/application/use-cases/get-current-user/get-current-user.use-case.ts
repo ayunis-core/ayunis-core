@@ -3,13 +3,13 @@ import { JwtService } from '@nestjs/jwt';
 import { GetCurrentUserCommand } from './get-current-user.command';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { InvalidTokenError } from 'src/iam/authentication/application/authentication.errors';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UUID } from 'crypto';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { FindUserByIdQuery } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.query';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { isSessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { isSessionClient } from 'src/common/context/session-client';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 interface JwtPayload {
   sub: UUID;

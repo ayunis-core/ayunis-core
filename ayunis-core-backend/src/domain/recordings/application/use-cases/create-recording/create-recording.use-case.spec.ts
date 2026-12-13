@@ -3,8 +3,8 @@ import type { ContextService } from 'src/common/context/services/context.service
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CreateRecordingCommand } from './create-recording.command';
 import { CreateRecordingUseCase } from './create-recording.use-case';
 

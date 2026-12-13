@@ -13,8 +13,8 @@ import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity'
 import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { ChangeRecordingOwnerCommand } from './change-recording-owner.command';
 import { ChangeRecordingOwnerUseCase } from './change-recording-owner.use-case';
 

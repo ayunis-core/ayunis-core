@@ -4,7 +4,7 @@ import type { UserUsageResult } from 'src/domain/usage/application/models/user-u
 import {
   UserUsageResponseDto,
   UserUsageDto,
-} from 'src/domain/usage/presenters/http/dto/user-usage-response.dto';
+} from 'src/domain/usage/presenters/http/dtos/user-usage-response.dto';
 
 @Injectable()
 export class UserUsageResponseDtoMapper {

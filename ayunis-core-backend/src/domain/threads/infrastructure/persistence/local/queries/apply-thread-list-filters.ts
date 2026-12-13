@@ -2,7 +2,7 @@ import type { SelectQueryBuilder } from 'typeorm';
 import type { ThreadsFindAllFilters } from 'src/domain/threads/application/ports/threads.repository.port';
 import type { ThreadRecord } from 'src/domain/threads/infrastructure/persistence/local/schema/thread.record';
 import { applyThreadSearch } from './apply-thread-search';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
 
 export function applyThreadListFilters(

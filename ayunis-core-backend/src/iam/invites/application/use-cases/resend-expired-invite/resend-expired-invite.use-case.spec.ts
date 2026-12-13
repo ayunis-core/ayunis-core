@@ -10,7 +10,7 @@ import type { InvitesRepository } from 'src/iam/invites/application/ports/invite
 import type { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import { InviteNotFoundError } from 'src/iam/invites/application/invites.errors';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { ResendExpiredInviteCommand } from './resend-expired-invite.command';
 import { ResendExpiredInviteUseCase } from './resend-expired-invite.use-case';
 

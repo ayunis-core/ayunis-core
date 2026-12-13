@@ -5,10 +5,10 @@ import {
   RunToolDecisionsInput,
   RunToolResultInput,
 } from 'src/domain/runs/domain/run-input.entity';
-import type { SendMessageDto } from 'src/domain/runs/presenters/http/dto/send-message.dto';
+import type { SendMessageDto } from 'src/domain/runs/presenters/http/dtos/send-message.dto';
 import type { ImageUploadData } from 'src/domain/runs/domain/run-input.entity';
 import type { UUID } from 'crypto';
-import { uploadedImageFile } from 'src/domain/runs/presenters/http/upload-bytes';
+import { uploadedImageFile } from 'src/domain/runs/presenters/http/image-upload/upload-bytes';
 
 export class RunInputMapper {
   /**

@@ -8,8 +8,8 @@ import { GetTeamUseCase } from 'src/iam/teams/application/use-cases/get-team/get
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import { ContextService } from 'src/common/context/services/context.service';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import {
   PermittedModelNotFoundError,

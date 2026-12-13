@@ -14,7 +14,7 @@ import { ModelConfigurationService } from 'src/domain/models/application/service
 import type { Model } from 'src/domain/models/domain/model.entity';
 import type { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetManageableModelsByTypeQuery } from './get-manageable-models-by-type.query';
 
 /**

@@ -13,7 +13,7 @@ import {
   WorkspaceMemberNotFoundError,
 } from 'src/domain/workspaces/application/workspaces.errors';
 import type { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UpdateWorkspaceMemberRoleCommand } from './update-workspace-member-role.command';
 
 @Injectable()

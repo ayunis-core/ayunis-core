@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { TeamWithMemberCount } from 'src/iam/teams/application/use-cases/list-teams/team-with-member-count.result';
 import type { TeamWithAccess } from 'src/iam/teams/application/use-cases/list-my-team-access/team-with-access.result';

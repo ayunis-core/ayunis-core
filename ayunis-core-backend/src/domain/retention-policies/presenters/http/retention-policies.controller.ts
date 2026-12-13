@@ -12,7 +12,7 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetOrgRetentionPolicyUseCase } from 'src/domain/retention-policies/application/use-cases/get-org-retention-policy/get-org-retention-policy.use-case';
 import { GetOrgRetentionPolicyQuery } from 'src/domain/retention-policies/application/use-cases/get-org-retention-policy/get-org-retention-policy.query';
 import { UpsertOrgRetentionPolicyUseCase } from 'src/domain/retention-policies/application/use-cases/upsert-org-retention-policy/upsert-org-retention-policy.use-case';

@@ -2,7 +2,7 @@ import type { UUID } from 'crypto';
 import { SYSTEM_ROLES_KEY } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { ResolveSubscriptionOverlapCommand } from 'src/iam/subscriptions/application/use-cases/resolve-subscription-overlap/resolve-subscription-overlap.command';
 import { SuperAdminSubscriptionOverlapController } from 'src/iam/subscriptions/presenters/http/super-admin-subscription-overlap.controller';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 const ORG_ID = '11111111-1111-1111-1111-111111111111' as UUID;
 const USER_ID = '22222222-2222-2222-2222-222222222222' as UUID;

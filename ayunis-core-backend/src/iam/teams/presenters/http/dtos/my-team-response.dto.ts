@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { TeamResponseDto } from './team-response.dto';
 
 export class MyTeamResponseDto extends TeamResponseDto {

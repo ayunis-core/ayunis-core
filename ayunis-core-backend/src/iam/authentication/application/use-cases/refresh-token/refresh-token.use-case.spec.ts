@@ -28,7 +28,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import {
   InvalidTokenError,
   LocalPasswordLoginDisabledError,

@@ -10,8 +10,8 @@ import type { SeatAllocationLock } from 'src/iam/subscriptions/application/ports
 import { CreateInviteCommand } from 'src/iam/invites/application/use-cases/create-invite/create-invite.command';
 import { CreateInviteUseCase } from 'src/iam/invites/application/use-cases/create-invite/create-invite.use-case';
 import { CreateInviteWithSeatReservationUseCase } from 'src/iam/invites/application/use-cases/create-invite-with-seat-reservation/create-invite-with-seat-reservation.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import { Test } from '@nestjs/testing';
 import { ContextService } from 'src/common/context/services/context.service';

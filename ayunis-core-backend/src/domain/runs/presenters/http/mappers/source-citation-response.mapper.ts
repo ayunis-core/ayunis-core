@@ -4,7 +4,7 @@ import {
   SourceCitationRecordingPosition,
   type SourceCitationRecordingResponseDto,
   type SourceCitationResponseDto,
-} from 'src/domain/runs/presenters/http/dto/source-citation-response.dto';
+} from 'src/domain/runs/presenters/http/dtos/source-citation-response.dto';
 
 @Injectable()
 export class SourceCitationResponseMapper {

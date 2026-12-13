@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';
 import { TeamMemberResponseDto } from 'src/iam/teams/presenters/http/dtos/team-member-response.dto';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 @Injectable()
 export class TeamMemberDtoMapper {

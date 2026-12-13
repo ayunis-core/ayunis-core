@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 
 @Entity({ name: 'refresh_tokens' })
 export class RefreshTokenRecord extends BaseRecord {

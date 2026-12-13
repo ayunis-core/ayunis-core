@@ -18,8 +18,8 @@ import type { HasPermissionUseCase } from 'src/iam/permissions/application/use-c
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import type { GetCollectiveOwnerAccessQuery } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.query';
 import type { GetCollectiveOwnerAccessUseCase } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { RecordingAccessService } from './recording-access.service';
 
 describe(RecordingAccessService.name, () => {

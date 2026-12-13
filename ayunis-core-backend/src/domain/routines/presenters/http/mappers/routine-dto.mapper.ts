@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Routine } from 'src/domain/routines/domain/routine.entity';
-import { RoutineResponseDto } from 'src/domain/routines/presenters/http/dto/routine-response.dto';
+import { RoutineResponseDto } from 'src/domain/routines/presenters/http/dtos/routine-response.dto';
 
 @Injectable()
 export class RoutineDtoMapper {

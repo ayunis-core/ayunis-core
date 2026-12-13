@@ -4,7 +4,7 @@ import { CreateOrgCommand } from 'src/iam/orgs/application/use-cases/create-org/
 import { UpdateOrgCommand } from 'src/iam/orgs/application/use-cases/update-org/update-org.command';
 import { SuperAdminOrgsController } from 'src/iam/orgs/presenters/http/super-admin-orgs.controller';
 import { SuperAdminOrgResponseDtoMapper } from 'src/iam/orgs/presenters/http/mappers/super-admin-org-response-dto.mapper';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import type { UUID } from 'crypto';
 
 const ORG_ID = '11111111-1111-1111-1111-111111111111' as UUID;

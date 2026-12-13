@@ -29,7 +29,7 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { EvaluateAcademyAccessUseCase } from 'src/iam/academy-access/application/use-cases/evaluate-academy-access/evaluate-academy-access.use-case';
 import { EvaluateAcademyAccessQuery } from 'src/iam/academy-access/application/use-cases/evaluate-academy-access/evaluate-academy-access.query';
 import { GetOrgAcademyAccessSettingsUseCase } from 'src/iam/academy-access/application/use-cases/get-org-academy-access-settings/get-org-academy-access-settings.use-case';
@@ -42,12 +42,12 @@ import { ExportOrgCertificateStatusesUseCase } from 'src/iam/academy-access/appl
 import { ExportOrgCertificateStatusesQuery } from 'src/iam/academy-access/application/use-cases/export-org-certificate-statuses/export-org-certificate-statuses.query';
 import { GetOrgMemberCertificateUseCase } from 'src/iam/academy-access/application/use-cases/get-org-member-certificate/get-org-member-certificate.use-case';
 import { GetOrgMemberCertificateQuery } from 'src/iam/academy-access/application/use-cases/get-org-member-certificate/get-org-member-certificate.query';
-import { AcademyAccessStatusResponseDto } from './dto/academy-access-status-response.dto';
-import { OrgAcademyAccessSettingsResponseDto } from './dto/org-academy-access-settings-response.dto';
-import { UpsertOrgAcademyAccessSettingsDto } from './dto/upsert-org-academy-access-settings.dto';
-import { OrgCertificateStatusesQueryParamsDto } from './dto/org-certificate-statuses-query-params.dto';
-import { OrgCertificateStatusesExportQueryParamsDto } from './dto/org-certificate-statuses-export-query-params.dto';
-import { PaginatedOrgCertificateStatusesResponseDto } from './dto/org-certificate-status-response.dto';
+import { AcademyAccessStatusResponseDto } from 'src/iam/academy-access/presenters/http/dtos/academy-access-status-response.dto';
+import { OrgAcademyAccessSettingsResponseDto } from 'src/iam/academy-access/presenters/http/dtos/org-academy-access-settings-response.dto';
+import { UpsertOrgAcademyAccessSettingsDto } from 'src/iam/academy-access/presenters/http/dtos/upsert-org-academy-access-settings.dto';
+import { OrgCertificateStatusesQueryParamsDto } from 'src/iam/academy-access/presenters/http/dtos/org-certificate-statuses-query-params.dto';
+import { OrgCertificateStatusesExportQueryParamsDto } from 'src/iam/academy-access/presenters/http/dtos/org-certificate-statuses-export-query-params.dto';
+import { PaginatedOrgCertificateStatusesResponseDto } from 'src/iam/academy-access/presenters/http/dtos/org-certificate-status-response.dto';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 

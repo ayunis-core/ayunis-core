@@ -7,7 +7,7 @@ import {
 } from '@nestjs/swagger';
 import { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SetOrgUsageVisibilityUseCase } from 'src/iam/orgs/application/use-cases/set-org-usage-visibility/set-org-usage-visibility.use-case';
 import { SetOrgUsageVisibilityRequestDto } from './dtos/set-org-usage-visibility-request.dto';
 import { SuperAdminOrgResponseDto } from './dtos/super-admin-org-response.dto';

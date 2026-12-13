@@ -5,7 +5,7 @@ import type { GetMyPermissionsUseCase } from 'src/iam/permissions/application/us
 import type { GetMyPermissionsQuery } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.query';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 const orgId = randomUUID();
 const userId = randomUUID();

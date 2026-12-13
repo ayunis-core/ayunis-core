@@ -7,8 +7,8 @@ import {
 import { aUser, TEST_USER_ID } from 'src/iam/users/testing/user.fixtures';
 import { UnlockUserAccountCommand } from 'src/iam/users/application/use-cases/unlock-user-account/unlock-user-account.command';
 import { UnlockUserAccountUseCase } from 'src/iam/users/application/use-cases/unlock-user-account/unlock-user-account.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 describe(UnlockUserAccountUseCase.name, () => {
   const lockedAt = new Date('2026-08-24T10:00:00.000Z');

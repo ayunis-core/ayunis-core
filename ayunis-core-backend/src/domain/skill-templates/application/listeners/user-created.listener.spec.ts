@@ -2,7 +2,7 @@ import { SkillTemplateUserCreatedListener } from './user-created.listener';
 import type { SkillTemplateInstallationService } from 'src/domain/skill-templates/application/services/skill-template-installation.service';
 import { UserCreatedEvent } from 'src/iam/users/application/events/user-created.event';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 

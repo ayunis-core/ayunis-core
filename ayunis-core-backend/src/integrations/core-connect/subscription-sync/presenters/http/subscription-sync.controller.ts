@@ -33,7 +33,7 @@ import {
   ExternalSubscriptionLeaseDto,
   ExternalSubscriptionLeaseResultDto,
   ExternalSubscriptionLinksQueryDto,
-} from './dto/subscription-sync.dto';
+} from 'src/integrations/core-connect/subscription-sync/presenters/http/dtos/subscription-sync.dto';
 import { toSubscriptionSyncCommand } from './mappers/subscription-sync-command.mapper';
 
 @ApiExcludeController()

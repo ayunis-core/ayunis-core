@@ -7,7 +7,7 @@ import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { InviteStatus } from 'src/iam/invites/domain/invite-status.enum';
 import type { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import type { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 const INVITE_ID = '9bbc61a7-99ef-403d-ac44-d4c84301728c' as UUID;
 const ORG_ID = '36532f02-21de-4a23-a49c-0e690fb97509' as UUID;

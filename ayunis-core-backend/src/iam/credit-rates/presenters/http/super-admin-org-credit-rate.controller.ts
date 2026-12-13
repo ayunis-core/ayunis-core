@@ -10,7 +10,7 @@ import {
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { GetOrgCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/get-org-credit-rate/get-org-credit-rate.use-case';
 import { GetOrgCreditRateQuery } from 'src/iam/credit-rates/application/use-cases/get-org-credit-rate/get-org-credit-rate.query';
 import { SetOrgCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/set-org-credit-rate/set-org-credit-rate.use-case';

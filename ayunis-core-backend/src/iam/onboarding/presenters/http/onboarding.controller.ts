@@ -39,7 +39,7 @@ import { OnboardingStageResponseDto } from './dtos/onboarding-stage-response.dto
 import { CompleteOrgSetupDto } from './dtos/complete-org-setup.dto';
 import { CompleteOrgSetupUseCase } from 'src/iam/onboarding/application/use-cases/complete-org-setup/complete-org-setup.use-case';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 

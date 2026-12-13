@@ -1,8 +1,8 @@
 import { UpdateTrialUseCase } from './update-trial.use-case';
 import { UpdateTrialCommand } from './update-trial.command';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { TrialNotFoundError } from 'src/iam/trials/application/trial.errors';
 import type { TrialChanges } from 'src/iam/trials/application/ports/trial.repository.port';

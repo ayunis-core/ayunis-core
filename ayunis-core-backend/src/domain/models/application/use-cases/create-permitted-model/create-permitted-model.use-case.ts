@@ -11,7 +11,7 @@ import {
   getRequiredUserContext,
   isSuperAdmin,
 } from 'src/common/context/required-context';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import {
   ModelNotFoundError,

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { ThreadAiContext } from 'src/domain/runs/application/models/thread-ai-context.model';
-import type { ThreadAiContextResponseDto } from 'src/domain/runs/presenters/http/dto/thread-ai-context-response.dto';
+import type { ThreadAiContextResponseDto } from 'src/domain/runs/presenters/http/dtos/thread-ai-context-response.dto';
 
 @Injectable()
 export class ThreadAiContextResponseMapper {

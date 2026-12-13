@@ -6,7 +6,7 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { GetThreadSourceCitationQuery } from 'src/domain/runs/application/use-cases/get-thread-source-citation/get-thread-source-citation.query';
 import { GetThreadSourceCitationUseCase } from 'src/domain/runs/application/use-cases/get-thread-source-citation/get-thread-source-citation.use-case';
-import { SourceCitationResponseDto } from './dto/source-citation-response.dto';
+import { SourceCitationResponseDto } from 'src/domain/runs/presenters/http/dtos/source-citation-response.dto';
 import { SourceCitationResponseMapper } from './mappers/source-citation-response.mapper';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';

@@ -12,7 +12,7 @@ import { SynthesizeSpeechUseCase } from 'src/domain/speech/application/use-cases
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 import { ApiSynthesizeSpeech } from './decorators/api-synthesize-speech.decorator';
-import { SynthesizeSpeechDto } from './dto/synthesize-speech.dto';
+import { SynthesizeSpeechDto } from 'src/domain/speech/presenters/http/dtos/synthesize-speech.dto';
 
 @ApiTags('speech')
 @ApiBearerAuth()

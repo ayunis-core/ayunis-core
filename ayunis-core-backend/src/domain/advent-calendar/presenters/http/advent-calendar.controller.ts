@@ -11,9 +11,9 @@ import type { Response } from 'express';
 import { DownloadAdventCalendarDoorImageQuery } from 'src/domain/advent-calendar/application/use-cases/download-advent-calendar-door-image/download-advent-calendar-door-image.query';
 import { DownloadAdventCalendarDoorImageUseCase } from 'src/domain/advent-calendar/application/use-cases/download-advent-calendar-door-image/download-advent-calendar-door-image.use-case';
 import { GetAdventCalendarUseCase } from 'src/domain/advent-calendar/application/use-cases/get-advent-calendar/get-advent-calendar.use-case';
-import { streamAdventCalendarImage } from './advent-calendar-image-response';
-import { AdventCalendarDayParamsDto } from './dto/advent-calendar-day-params.dto';
-import { AdventCalendarResponseDto } from './dto/advent-calendar-response.dto';
+import { streamAdventCalendarImage } from 'src/domain/advent-calendar/presenters/http/mappers/advent-calendar-image-response.mapper';
+import { AdventCalendarDayParamsDto } from 'src/domain/advent-calendar/presenters/http/dtos/advent-calendar-day-params.dto';
+import { AdventCalendarResponseDto } from 'src/domain/advent-calendar/presenters/http/dtos/advent-calendar-response.dto';
 import { AdventCalendarDtoMapper } from './mappers/advent-calendar-dto.mapper';
 
 /** The advent calendar every signed-in user opens doors of. */

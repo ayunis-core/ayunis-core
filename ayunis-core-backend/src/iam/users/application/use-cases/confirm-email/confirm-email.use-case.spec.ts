@@ -9,7 +9,7 @@ import {
   EMAIL_CONFIRMATION_TOKEN_TYPE,
 } from 'src/iam/users/application/services/email-confirmation-jwt.service';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import {
   InvalidEmailConfirmationTokenError,
   UserNotFoundError,

@@ -14,8 +14,8 @@ import {
   type AuthenticationRepository,
 } from 'src/iam/authentication/application/ports/authentication.repository.port';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CreateSessionUseCase } from 'src/iam/sessions/application/use-cases/create-session/create-session.use-case';
 import type { UUID } from 'crypto';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';

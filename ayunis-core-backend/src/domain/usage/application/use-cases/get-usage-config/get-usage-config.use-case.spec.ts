@@ -1,6 +1,6 @@
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { GetUsageConfigQuery } from './get-usage-config.query';
 import { GetUsageConfigUseCase } from './get-usage-config.use-case';

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { toThreadOriginDto } from './thread-origin.mapper';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
-import { GetThreadResponseDto } from 'src/domain/threads/presenters/http/dto/get-thread-response.dto';
-import { McpIntegrationSummaryResponseDto } from 'src/domain/threads/presenters/http/dto/mcp-integration-summary-response.dto';
+import { GetThreadResponseDto } from 'src/domain/threads/presenters/http/dtos/get-thread-response/get-thread-response.dto';
+import { McpIntegrationSummaryResponseDto } from 'src/domain/threads/presenters/http/dtos/mcp-integration-summary-response.dto';
 import { MessageDtoMapper } from './message.mapper';
 import { SourceDtoMapper } from './source.mapper';
 import { PiiMaskDtoMapper } from 'src/domain/thread-pii-masks/presenters/http/mappers/pii-mask.mapper';

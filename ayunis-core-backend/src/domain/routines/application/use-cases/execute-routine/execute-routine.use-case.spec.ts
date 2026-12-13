@@ -16,8 +16,8 @@ import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { UserNotFoundError } from 'src/iam/users/application/users.errors';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import {
   RoutineIntegrationUnavailableError,

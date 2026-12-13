@@ -22,15 +22,16 @@ import { UUID } from 'crypto';
 import { DeleteUserMcpConfigUseCase } from 'src/domain/mcp/application/use-cases/delete-user-mcp-config/delete-user-mcp-config.use-case';
 import { DeleteUserMcpConfigCommand } from 'src/domain/mcp/application/use-cases/delete-user-mcp-config/delete-user-mcp-config.command';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { CreatePredefinedIntegrationDto } from './dto/create-predefined-integration.dto';
-import { CreateCustomIntegrationDto } from './dto/create-custom-integration.dto';
-import { UpdateMcpIntegrationDto } from './dto/update-mcp-integration.dto';
-import { InstallMarketplaceIntegrationDto } from './dto/install-marketplace-integration.dto';
-import { SetUserConfigDto, UserConfigResponseDto } from './dto/user-config.dto';
-import { McpIntegrationResponseDto } from './dto/mcp-integration-response.dto';
-import { ValidationResponseDto } from './dto/validation-response.dto';
-import { PredefinedConfigResponseDto } from './dto/predefined-config-response.dto';
+import { UserRole } from 'src/common/context/role.object';
+import { CreatePredefinedIntegrationDto } from 'src/domain/mcp/presenters/http/dtos/create-predefined-integration.dto';
+import { CreateCustomIntegrationDto } from 'src/domain/mcp/presenters/http/dtos/create-custom-integration.dto';
+import { UpdateMcpIntegrationDto } from 'src/domain/mcp/presenters/http/dtos/update-mcp-integration.dto';
+import { InstallMarketplaceIntegrationDto } from 'src/domain/mcp/presenters/http/dtos/install-marketplace-integration.dto';
+import { SetUserConfigDto } from 'src/domain/mcp/presenters/http/dtos/user-config.dto';
+import { UserConfigResponseDto } from 'src/domain/mcp/presenters/http/dtos/user-config.dto';
+import { McpIntegrationResponseDto } from 'src/domain/mcp/presenters/http/dtos/mcp-integration-response.dto';
+import { ValidationResponseDto } from 'src/domain/mcp/presenters/http/dtos/validation-response.dto';
+import { PredefinedConfigResponseDto } from 'src/domain/mcp/presenters/http/dtos/predefined-config-response.dto';
 import { McpIntegrationResponseMapper } from './mappers/mcp-integration-response.mapper';
 import { PredefinedConfigDtoMapper } from './mappers/predefined-config-dto.mapper';
 import { CreateMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/create-mcp-integration/create-mcp-integration.use-case';
@@ -69,7 +70,7 @@ import {
   CompleteMcpOAuthDto,
   McpOAuthAuthorizationUrlDto,
   McpOAuthCompleteResponseDto,
-} from './dto/mcp-oauth.dto';
+} from 'src/domain/mcp/presenters/http/dtos/mcp-oauth.dto';
 
 @ApiTags('mcp-integrations')
 @Controller('mcp-integrations')

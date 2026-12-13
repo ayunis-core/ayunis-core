@@ -12,8 +12,8 @@ import { SessionTokensResponseDtoMapper } from './mappers/session-tokens-respons
 import { RefreshTokenReuseError } from 'src/iam/sessions/application/sessions.errors';
 import { UnexpectedAuthenticationError } from 'src/iam/authentication/application/authentication.errors';
 import type { Request, Response } from 'express';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';
 import { HttpStatus } from '@nestjs/common';

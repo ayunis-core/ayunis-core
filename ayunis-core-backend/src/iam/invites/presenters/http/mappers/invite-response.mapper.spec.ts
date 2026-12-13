@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { InviteResponseMapper } from './invite-response.mapper';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import { InviteStatus } from 'src/iam/invites/domain/invite-status.enum';
 

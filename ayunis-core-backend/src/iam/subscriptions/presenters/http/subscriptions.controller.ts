@@ -10,11 +10,11 @@ import {
   CurrentUser,
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
-import { ActiveSubscriptionResponseDto } from './dto/active-subscription-response.dto';
+import { ActiveSubscriptionResponseDto } from 'src/iam/subscriptions/presenters/http/dtos/active-subscription-response.dto';
 import { HasActiveSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/has-active-subscription/has-active-subscription.use-case';
 import { HasActiveSubscriptionQuery } from 'src/iam/subscriptions/application/use-cases/has-active-subscription/has-active-subscription.query';
 import { GetCurrentPriceUseCase } from 'src/iam/subscriptions/application/use-cases/get-current-price/get-current-price.use-case';
-import { PriceResponseDto } from './dto/price-response.dto';
+import { PriceResponseDto } from 'src/iam/subscriptions/presenters/http/dtos/price-response.dto';
 import { UUID } from 'crypto';
 
 @ApiTags('subscriptions')

@@ -13,7 +13,7 @@ import {
   FileSourceResponseDto,
   UrlSourceResponseDto,
   CSVDataSourceResponseDto,
-} from 'src/domain/threads/presenters/http/dto/get-thread-response.dto/source-response.dto';
+} from 'src/domain/threads/presenters/http/dtos/get-thread-response/source-response.dto';
 
 @Injectable()
 export class SourceDtoMapper {

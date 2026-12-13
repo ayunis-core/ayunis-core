@@ -1,7 +1,7 @@
 import { Controller, Get, Put, Body } from '@nestjs/common';
 import { ApiOperation, ApiTags, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetOrgChatSettingsUseCase } from 'src/domain/chat-settings/application/use-cases/get-org-chat-settings/get-org-chat-settings.use-case';
 import { UpsertOrgChatSettingsUseCase } from 'src/domain/chat-settings/application/use-cases/upsert-org-chat-settings/upsert-org-chat-settings.use-case';
 import { UpsertOrgChatSettingsCommand } from 'src/domain/chat-settings/application/use-cases/upsert-org-chat-settings/upsert-org-chat-settings.command';

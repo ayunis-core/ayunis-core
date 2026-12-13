@@ -24,7 +24,7 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetIpAllowlistUseCase } from 'src/iam/ip-allowlist/application/use-cases/get-ip-allowlist/get-ip-allowlist.use-case';
 import { GetIpAllowlistQuery } from 'src/iam/ip-allowlist/application/use-cases/get-ip-allowlist/get-ip-allowlist.query';
 import { UpdateIpAllowlistUseCase } from 'src/iam/ip-allowlist/application/use-cases/update-ip-allowlist/update-ip-allowlist.use-case';

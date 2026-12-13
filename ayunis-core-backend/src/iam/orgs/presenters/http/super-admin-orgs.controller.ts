@@ -41,7 +41,7 @@ import { CreateOrgRequestDto } from './dtos/create-org-request.dto';
 import { UpdateOrgUseCase } from 'src/iam/orgs/application/use-cases/update-org/update-org.use-case';
 import { UpdateOrgCommand } from 'src/iam/orgs/application/use-cases/update-org/update-org.command';
 import { UpdateOrgRequestDto } from './dtos/update-org-request.dto';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { SuperAdminGetAllOrgsQueryParamsDto } from './dtos/super-admin-get-all-orgs-query-params.dto';
 import { SuperAdminGetAllOrgsQuery } from 'src/iam/orgs/application/use-cases/super-admin-get-all-orgs/super-admin-get-all-orgs.query';

@@ -14,8 +14,8 @@ import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import { TeamLastAdminError } from 'src/iam/teams/application/team-members.errors';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 const orgId = randomUUID();
 const team = new Team({ name: 'Planning', orgId });

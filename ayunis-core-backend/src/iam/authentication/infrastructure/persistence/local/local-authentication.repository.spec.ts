@@ -4,8 +4,8 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { LocalAuthenticationRepository } from './local-authentication.repository';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 describe('LocalAuthenticationRepository', () => {
   let repository: LocalAuthenticationRepository;

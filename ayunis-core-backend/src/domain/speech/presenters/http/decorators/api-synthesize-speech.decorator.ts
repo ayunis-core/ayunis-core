@@ -5,7 +5,7 @@ import {
   ApiProduces,
   ApiResponse,
 } from '@nestjs/swagger';
-import { SynthesizeSpeechDto } from 'src/domain/speech/presenters/http/dto/synthesize-speech.dto';
+import { SynthesizeSpeechDto } from 'src/domain/speech/presenters/http/dtos/synthesize-speech.dto';
 
 export function ApiSynthesizeSpeech() {
   return applyDecorators(

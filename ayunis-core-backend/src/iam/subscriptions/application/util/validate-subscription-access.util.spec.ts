@@ -9,8 +9,8 @@ import {
 } from 'src/common/context/testing/context.fixtures';
 import { UnauthorizedSubscriptionAccessError } from 'src/iam/subscriptions/application/subscription.errors';
 import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 
 const OTHER_ORG_ID = '33333333-3333-4333-8333-333333333333' as UUID;
 const API_KEY_ID = '44444444-4444-4444-8444-444444444444' as UUID;

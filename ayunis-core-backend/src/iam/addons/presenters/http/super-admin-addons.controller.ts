@@ -1,4 +1,4 @@
-import { RequireManualSubscriptionEditing } from 'src/common/guards/manual-subscription-edit.guard';
+import { RequireManualSubscriptionEditing } from 'src/iam/subscriptions/application/guards/manual-subscription-edit.guard';
 import {
   Controller,
   Delete,
@@ -19,7 +19,7 @@ import {
 } from '@nestjs/swagger';
 import { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import {
   CurrentUser,
   UserProperty,
@@ -31,7 +31,7 @@ import { ActivateAddonUseCase } from 'src/iam/addons/application/use-cases/activ
 import { ActivateAddonCommand } from 'src/iam/addons/application/use-cases/activate-addon/activate-addon.command';
 import { DeactivateAddonUseCase } from 'src/iam/addons/application/use-cases/deactivate-addon/deactivate-addon.use-case';
 import { DeactivateAddonCommand } from 'src/iam/addons/application/use-cases/deactivate-addon/deactivate-addon.command';
-import { AddonStatusResponseDto } from './dto/addon-status-response.dto';
+import { AddonStatusResponseDto } from 'src/iam/addons/presenters/http/dtos/addon-status-response.dto';
 
 @RequireManualSubscriptionEditing(AddonType.AYUNIS_CORE_ACADEMY)
 @ApiTags('Super Admin Addons')

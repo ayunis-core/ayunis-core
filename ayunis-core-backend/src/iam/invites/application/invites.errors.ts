@@ -1,6 +1,6 @@
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import type { ErrorMetadata } from '../../../common/errors/base.error';
-import { ApplicationError } from '../../../common/errors/base.error';
+import type { UserRole } from 'src/common/context/role.object';
+import type { ErrorMetadata } from 'src/common/errors/base.error';
+import { ApplicationError } from 'src/common/errors/base.error';
 
 export enum InvitesErrorCode {
   INVITE_NOT_FOUND = 'INVITE_NOT_FOUND',
@@ -105,13 +105,17 @@ export class InviteRoleError extends InviteError {
   }
 }
 
+function withReason(message: string, reason?: string): string {
+  return reason ? `${message}: ${reason}` : message;
+}
+
 /**
  * Error thrown when an invite token is invalid
  */
 export class InvalidInviteTokenError extends InviteError {
   constructor(reason?: string, metadata?: ErrorMetadata) {
     super(
-      `Invalid invite token${reason ? `: ${reason}` : ''}`,
+      withReason('Invalid invite token', reason),
       InvitesErrorCode.INVALID_INVITE_TOKEN,
       400,
       metadata,
@@ -145,7 +149,7 @@ export class InvalidSeatsError extends InviteError {
 export class InvalidPasswordError extends InviteError {
   constructor(reason?: string, metadata?: ErrorMetadata) {
     super(
-      `Invalid password${reason ? `: ${reason}` : ''}`,
+      withReason('Invalid password', reason),
       InvitesErrorCode.INVALID_PASSWORD,
       400,
       metadata,
@@ -156,7 +160,7 @@ export class InvalidPasswordError extends InviteError {
 export class EmailNotAvailableError extends InviteError {
   constructor(reason?: string, metadata?: ErrorMetadata) {
     super(
-      `Email not available${reason ? `: ${reason}` : ''}`,
+      withReason('Email not available', reason),
       InvitesErrorCode.EMAIL_NOT_AVAILABLE,
       400,
       metadata,
@@ -167,7 +171,7 @@ export class EmailNotAvailableError extends InviteError {
 export class UserAlreadyExistsError extends InviteError {
   constructor(reason?: string, metadata?: ErrorMetadata) {
     super(
-      `User already exists${reason ? `: ${reason}` : ''}`,
+      withReason('User already exists', reason),
       InvitesErrorCode.USER_ALREADY_EXISTS,
       400,
       metadata,
@@ -181,7 +185,7 @@ export class UserAlreadyExistsError extends InviteError {
 export class InviteEmailSendingFailedError extends InviteError {
   constructor(reason?: string, metadata?: ErrorMetadata) {
     super(
-      `Failed to send invitation email${reason ? `: ${reason}` : ''}`,
+      withReason('Failed to send invitation email', reason),
       InvitesErrorCode.INVITE_EMAIL_SENDING_FAILED,
       500,
       metadata,

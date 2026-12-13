@@ -14,10 +14,10 @@ import { CreateKnowledgeBaseUploadUseCase } from 'src/domain/knowledge-bases/app
 import { CreateKnowledgeBaseUploadCommand } from 'src/domain/knowledge-bases/application/use-cases/create-knowledge-base-upload/create-knowledge-base-upload.command';
 import { CompleteKnowledgeBaseUploadUseCase } from 'src/domain/knowledge-bases/application/use-cases/complete-knowledge-base-upload/complete-knowledge-base-upload.use-case';
 import { CompleteKnowledgeBaseUploadCommand } from 'src/domain/knowledge-bases/application/use-cases/complete-knowledge-base-upload/complete-knowledge-base-upload.command';
-import { CreateSourceUploadDto } from 'src/domain/sources/presenters/http/dto/create-source-upload.dto';
-import { SourceUploadSessionResponseDto } from 'src/domain/sources/presenters/http/dto/source-upload-session-response.dto';
+import { CreateSourceUploadDto } from 'src/domain/sources/presenters/http/dtos/create-source-upload.dto';
+import { SourceUploadSessionResponseDto } from 'src/domain/sources/presenters/http/dtos/source-upload-session-response.dto';
 import { toSourceUploadSessionDto } from 'src/domain/sources/presenters/http/mappers/source-upload.mapper';
-import { KnowledgeBaseDocumentResponseDto } from './dto/knowledge-base-document-response.dto';
+import { KnowledgeBaseDocumentResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-document-response.dto';
 import { KnowledgeBaseDtoMapper } from './mappers/knowledge-base-dto.mapper';
 
 const KB_ID_PARAM = {

@@ -35,14 +35,14 @@ import { SetOrgSsoJitProvisioningUseCase } from 'src/iam/sso/application/use-cas
 import { SetOrgSsoIdpCommand } from 'src/iam/sso/application/use-cases/set-org-sso-idp/set-org-sso-idp.command';
 import { SetOrgSsoIdpUseCase } from 'src/iam/sso/application/use-cases/set-org-sso-idp/set-org-sso-idp.use-case';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';
-import { ConfigureOrgSsoConnectionRequestDto } from 'src/iam/sso/presenters/http/dto/configure-org-sso-connection.request-dto';
-import { OrgSsoConnectionResourceDto } from 'src/iam/sso/presenters/http/dto/org-sso-connection.response-dto';
-import { SetOrgSsoEnabledRequestDto } from 'src/iam/sso/presenters/http/dto/set-org-sso-enabled.request-dto';
+import { ConfigureOrgSsoConnectionRequestDto } from 'src/iam/sso/presenters/http/dtos/configure-org-sso-connection-request.dto';
+import { OrgSsoConnectionResourceDto } from 'src/iam/sso/presenters/http/dtos/org-sso-connection-response.dto';
+import { SetOrgSsoEnabledRequestDto } from 'src/iam/sso/presenters/http/dtos/set-org-sso-enabled-request.dto';
 import { OrgSsoConnectionResponseDtoMapper } from 'src/iam/sso/presenters/http/mappers/org-sso-connection-response-dto.mapper';
-import { SetOrgSsoIdpRequestDto } from 'src/iam/sso/presenters/http/dto/set-org-sso-idp.request-dto';
-import { SetOrgSsoStateRequestDto } from 'src/iam/sso/presenters/http/dto/set-org-sso-state.request-dto';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { SetOrgLocalPasswordLoginEnabledRequestDto } from 'src/iam/sso/presenters/http/dto/set-org-local-password-login-enabled.request-dto';
+import { SetOrgSsoIdpRequestDto } from 'src/iam/sso/presenters/http/dtos/set-org-sso-idp-request.dto';
+import { SetOrgSsoStateRequestDto } from 'src/iam/sso/presenters/http/dtos/set-org-sso-state-request.dto';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { SetOrgLocalPasswordLoginEnabledRequestDto } from 'src/iam/sso/presenters/http/dtos/set-org-local-password-login-enabled-request.dto';
 
 interface SsoAuditEvent {
   operation: string;

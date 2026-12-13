@@ -4,7 +4,7 @@ import { IsMcpOAuthClientConfiguredUseCase } from 'src/domain/mcp/application/us
 import { IsMcpOAuthClientConfiguredQuery } from 'src/domain/mcp/application/use-cases/is-mcp-oauth-client-configured/is-mcp-oauth-client-configured.query';
 import { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
 import { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
-import { McpIntegrationResponseDto } from 'src/domain/mcp/presenters/http/dto/mcp-integration-response.dto';
+import { McpIntegrationResponseDto } from 'src/domain/mcp/presenters/http/dtos/mcp-integration-response.dto';
 import { McpIntegrationDtoMapper } from './mcp-integration-dto.mapper';
 
 @Injectable()

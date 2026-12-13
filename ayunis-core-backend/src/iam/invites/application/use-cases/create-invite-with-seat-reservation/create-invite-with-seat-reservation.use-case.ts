@@ -9,7 +9,7 @@ import {
   UnauthorizedInviteAccessError,
   UnexpectedInviteError,
 } from 'src/iam/invites/application/invites.errors';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { InviteCreatedEventPublisher } from 'src/iam/invites/application/services/invite-created-event-publisher.service';
 

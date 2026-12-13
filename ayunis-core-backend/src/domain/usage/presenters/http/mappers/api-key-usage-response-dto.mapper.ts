@@ -3,7 +3,7 @@ import type { ApiKeyUsageItem } from 'src/domain/usage/domain/api-key-usage-item
 import type {
   ApiKeyUsageDto,
   ApiKeyUsageResponseDto,
-} from 'src/domain/usage/presenters/http/dto/api-key-usage-response.dto';
+} from 'src/domain/usage/presenters/http/dtos/api-key-usage-response.dto';
 
 @Injectable()
 export class ApiKeyUsageResponseDtoMapper {

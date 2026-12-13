@@ -6,7 +6,7 @@ import {
   INTERNAL_SERVER_ERROR_MESSAGE,
 } from 'src/common/errors/base.error';
 import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
-import type { RunErrorResponseDto } from 'src/domain/runs/presenters/http/dto/run-response.dto';
+import type { RunErrorResponseDto } from 'src/domain/runs/presenters/http/dtos/run-response.dto';
 import { RunEventResponseMapper } from 'src/domain/runs/presenters/http/mappers/run-event-response.mapper';
 import { markStreamingTransaction } from 'src/common/streaming/streaming-transaction.helper';
 

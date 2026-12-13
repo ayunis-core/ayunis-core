@@ -37,15 +37,15 @@ import { DeleteThreadCommand } from 'src/domain/threads/application/use-cases/de
 import { UpdateThreadTitleUseCase } from 'src/domain/threads/application/use-cases/update-thread-title/update-thread-title.use-case';
 import { UpdateThreadTitleCommand } from 'src/domain/threads/application/use-cases/update-thread-title/update-thread-title.command';
 
-import { CreateThreadDto } from './dto/create-thread.dto';
-import { UpdateThreadTitleDto } from './dto/update-thread-title.dto';
-import { AssignThreadWorkspaceDto } from './dto/assign-thread-workspace.dto';
+import { CreateThreadDto } from 'src/domain/threads/presenters/http/dtos/create-thread.dto';
+import { UpdateThreadTitleDto } from 'src/domain/threads/presenters/http/dtos/update-thread-title.dto';
+import { AssignThreadWorkspaceDto } from 'src/domain/threads/presenters/http/dtos/assign-thread-workspace.dto';
 import { AssignThreadToWorkspaceUseCase } from 'src/domain/threads/application/use-cases/assign-thread-to-workspace/assign-thread-to-workspace.use-case';
 import { AssignThreadToWorkspaceCommand } from 'src/domain/threads/application/use-cases/assign-thread-to-workspace/assign-thread-to-workspace.command';
-import { GetThreadResponseDto } from './dto/get-thread-response.dto';
-import { GetThreadsResponseDtoItem } from './dto/get-threads-response-item.dto';
-import { GetThreadsResponseDto } from './dto/get-threads-response.dto';
-import { FindAllThreadsQueryParamsDto } from './dto/find-all-threads-query-params.dto';
+import { GetThreadResponseDto } from 'src/domain/threads/presenters/http/dtos/get-thread-response/get-thread-response.dto';
+import { GetThreadsResponseDtoItem } from 'src/domain/threads/presenters/http/dtos/get-threads-response-item.dto';
+import { GetThreadsResponseDto } from 'src/domain/threads/presenters/http/dtos/get-threads-response.dto';
+import { FindAllThreadsQueryParamsDto } from 'src/domain/threads/presenters/http/dtos/find-all-threads-query-params.dto';
 import { GetThreadDtoMapper } from './mappers/get-thread.mapper';
 import { GetThreadsDtoMapper } from './mappers/get-threads.mapper';
 import {

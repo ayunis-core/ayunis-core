@@ -8,7 +8,7 @@ import { CertificateRendererPort } from 'src/domain/academy/application/ports/ce
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import {
   AcademyCompletionNotFoundError,
   UnexpectedAcademyError,

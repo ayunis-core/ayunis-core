@@ -32,7 +32,7 @@ import { RemoveWorkspaceMemberCommand } from 'src/domain/workspaces/application/
 import { RemoveWorkspaceMemberUseCase } from 'src/domain/workspaces/application/use-cases/remove-workspace-member/remove-workspace-member.use-case';
 import { UpdateWorkspaceMemberRoleCommand } from 'src/domain/workspaces/application/use-cases/update-workspace-member-role/update-workspace-member-role.command';
 import { UpdateWorkspaceMemberRoleUseCase } from 'src/domain/workspaces/application/use-cases/update-workspace-member-role/update-workspace-member-role.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { AddWorkspaceMembersDto } from './dtos/add-workspace-members.dto';
 import { ListWorkspaceMemberCandidatesQueryParamsDto } from './dtos/list-workspace-member-candidates-query-params.dto';
 import { UpdateWorkspaceMemberRoleDto } from './dtos/update-workspace-member-role.dto';

@@ -9,8 +9,8 @@ import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SetKnowledgeBaseActivationCommand } from './set-knowledge-base-activation.command';
 import { SetKnowledgeBaseActivationUseCase } from './set-knowledge-base-activation.use-case';
 

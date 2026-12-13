@@ -1,5 +1,5 @@
 import { ExportUsersUseCase } from './export-users.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { UUID } from 'crypto';
 import type { UsersExportRepository } from 'src/iam/users/application/ports/users-export.repository.port';
 

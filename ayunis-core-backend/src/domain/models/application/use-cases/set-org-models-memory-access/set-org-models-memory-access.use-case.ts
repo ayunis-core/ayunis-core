@@ -5,7 +5,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 /**
  * Switches memory and past-chat access together on every language model of

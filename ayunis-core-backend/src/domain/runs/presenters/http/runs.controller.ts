@@ -24,7 +24,7 @@ import {
   TextInput,
   ToolCallDecisionDto,
   ToolResultInput,
-} from './dto/send-message.dto';
+} from 'src/domain/runs/presenters/http/dtos/send-message.dto';
 import { UUID } from 'crypto';
 import {
   CurrentUser,
@@ -40,7 +40,7 @@ import {
   ToolUseMessageContentResponseDto,
   ToolResultMessageContentResponseDto as ToolResultContentDto,
   ThinkingMessageContentResponseDto,
-} from 'src/domain/threads/presenters/http/dto/get-thread-response.dto/message-response.dto';
+} from 'src/domain/threads/presenters/http/dtos/get-thread-response/message-response.dto';
 import type { RunInput } from 'src/domain/runs/domain/run-input.entity';
 import { RunInputMapper } from './mappers/run-input.mapper';
 import {
@@ -51,22 +51,22 @@ import {
   RunMasksResponseDto,
   RunIntegrationWarningResponseDto,
   RunCompactionResponseDto,
-} from './dto/run-response.dto';
+} from 'src/domain/runs/presenters/http/dtos/run-response.dto';
 import { PiiMaskResponseDto } from 'src/domain/thread-pii-masks/presenters/http/dtos/pii-mask-response.dto';
 import { SendMessageUseCase } from 'src/domain/runs/application/use-cases/send-message/send-message.use-case';
 import { SendMessageCommand } from 'src/domain/runs/application/use-cases/send-message/send-message.command';
 import { Request, Response } from 'express';
 
-import { MAX_IMAGES } from './image-upload.constants';
+import { MAX_IMAGES } from 'src/domain/runs/presenters/http/image-upload/image-upload.constants';
 import {
   IMAGE_UPLOAD_ADMISSION,
   IMAGE_UPLOAD_OPTIONS,
-} from './image-upload.options';
+} from 'src/domain/runs/presenters/http/image-upload/image-upload.options';
 import {
   SEND_MESSAGE_API_BODY,
   SEND_MESSAGE_API_OPERATION,
   SEND_MESSAGE_SSE_RESPONSE,
-} from './send-message.swagger';
+} from 'src/domain/runs/presenters/http/swagger/send-message.swagger';
 import { RunSsePresenter } from './sse/run-sse.presenter';
 import { SendMessageRequestValidator } from './validation/send-message-request.validator';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';

@@ -20,10 +20,10 @@ import { SystemRoles } from 'src/iam/authorization/application/decorators/system
 import { GetPlatformFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/get-platform-feature-flags/get-platform-feature-flags.use-case';
 import { SetPlatformFeatureFlagCommand } from 'src/iam/feature-flags/application/use-cases/set-platform-feature-flag/set-platform-feature-flag.command';
 import { SetPlatformFeatureFlagUseCase } from 'src/iam/feature-flags/application/use-cases/set-platform-feature-flag/set-platform-feature-flag.use-case';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { FeatureFlagParamsDto } from './dto/feature-flag-params.dto';
-import { PlatformFeatureFlagResponseDto } from './dto/platform-feature-flag-response.dto';
-import { SetFeatureFlagRequestDto } from './dto/set-feature-flag-request.dto';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { FeatureFlagParamsDto } from 'src/iam/feature-flags/presenters/http/dtos/feature-flag-params.dto';
+import { PlatformFeatureFlagResponseDto } from 'src/iam/feature-flags/presenters/http/dtos/platform-feature-flag-response.dto';
+import { SetFeatureFlagRequestDto } from 'src/iam/feature-flags/presenters/http/dtos/set-feature-flag-request.dto';
 
 @ApiTags('Super Admin Feature Flags')
 @Controller('super-admin/feature-flags')

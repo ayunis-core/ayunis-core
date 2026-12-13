@@ -8,7 +8,7 @@ import type { Source } from 'src/domain/sources/domain/source.entity';
 import {
   SkillResponseDto,
   SkillSourceResponseDto,
-} from 'src/domain/skills/presenters/http/dto/skill-response.dto';
+} from 'src/domain/skills/presenters/http/dtos/skill-response.dto';
 
 @Injectable()
 export class SkillDtoMapper {

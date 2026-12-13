@@ -9,7 +9,7 @@ import { GetTeamQuery } from 'src/iam/teams/application/use-cases/get-team/get-t
 import { GetMyPermissionsUseCase } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.use-case';
 import { GetMyPermissionsQuery } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.query';
 import type { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetTeamRolePermissionsQuery } from './get-team-role-permissions.query';
 
 export interface TeamRolePermissions {

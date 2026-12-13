@@ -30,8 +30,8 @@ import { SetFairUseLimitUseCase } from 'src/iam/platform-config/application/use-
 import { SetImageFairUseLimitUseCase } from 'src/iam/platform-config/application/use-cases/set-image-fair-use-limit/set-image-fair-use-limit.use-case';
 import { SetRecordingFairUseLimitUseCase } from 'src/iam/platform-config/application/use-cases/set-recording-fair-use-limit/set-recording-fair-use-limit.use-case';
 import type { FairUseLimitsByTier } from 'src/iam/platform-config/domain/fair-use-limits';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SuperAdminPlatformConfigController } from './super-admin-platform-config.controller';
 
 const HOUR_MS = 60 * 60 * 1000;

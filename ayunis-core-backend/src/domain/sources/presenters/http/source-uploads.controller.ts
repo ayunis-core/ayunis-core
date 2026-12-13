@@ -17,8 +17,8 @@ import { AbortSourceUploadUseCase } from 'src/domain/sources/application/use-cas
 import { AbortSourceUploadCommand } from 'src/domain/sources/application/use-cases/abort-source-upload/abort-source-upload.command';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
-import { SignSourceUploadRequestDto } from './dto/sign-source-upload-request.dto';
-import { SignedUploadUrlResponseDto } from './dto/signed-upload-url-response.dto';
+import { SignSourceUploadRequestDto } from 'src/domain/sources/presenters/http/dtos/sign-source-upload-request.dto';
+import { SignedUploadUrlResponseDto } from 'src/domain/sources/presenters/http/dtos/signed-upload-url-response.dto';
 import { toSignedUploadUrlDto } from './mappers/source-upload.mapper';
 
 const UPLOAD_ID_PARAM = {

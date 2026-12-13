@@ -5,7 +5,7 @@ import type {
 import type {
   SyncedLocationListResponseDto,
   SyncedLocationResponseDto,
-} from 'src/domain/knowledge-base-sync/presenters/http/dto/synced-location-response.dto';
+} from 'src/domain/knowledge-base-sync/presenters/http/dtos/synced-location-response.dto';
 
 export function toSyncedLocationListDto(
   overview: KnowledgeBaseSyncOverview,

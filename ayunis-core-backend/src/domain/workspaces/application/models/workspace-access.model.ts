@@ -1,5 +1,5 @@
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { Workspace } from 'src/domain/workspaces/domain/workspace.entity';
 
 /** The permissions a workspace role can grant within its workspace. */

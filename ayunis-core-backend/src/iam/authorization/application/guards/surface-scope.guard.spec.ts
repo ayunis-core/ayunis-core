@@ -11,9 +11,9 @@ import {
 import { SurfaceScope } from 'src/config/surface-scope';
 import { ClientNotAllowedError } from 'src/iam/authorization/application/authorization.errors';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import type { SessionClient } from 'src/common/context/session-client';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { FeatureFlag, featuresConfig } from 'src/config/features.config';
 import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 import { GetFeatureTogglesUseCase } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.use-case';

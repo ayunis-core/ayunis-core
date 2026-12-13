@@ -27,9 +27,9 @@ import { PredefinedMcpIntegration } from 'src/domain/mcp/domain/integrations/pre
 import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
 import { PredefinedMcpIntegrationSlug } from 'src/domain/mcp/domain/value-objects/predefined-mcp-integration-slug.enum';
 import { McpAuthMethod } from 'src/domain/mcp/domain/value-objects/mcp-auth-method.enum';
-import type { CreatePredefinedIntegrationDto } from './dto/create-predefined-integration.dto';
-import type { CreateCustomIntegrationDto } from './dto/create-custom-integration.dto';
-import type { UpdateMcpIntegrationDto } from './dto/update-mcp-integration.dto';
+import type { CreatePredefinedIntegrationDto } from 'src/domain/mcp/presenters/http/dtos/create-predefined-integration.dto';
+import type { CreateCustomIntegrationDto } from 'src/domain/mcp/presenters/http/dtos/create-custom-integration.dto';
+import type { UpdateMcpIntegrationDto } from 'src/domain/mcp/presenters/http/dtos/update-mcp-integration.dto';
 import { randomUUID } from 'crypto';
 import { CustomHeaderMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/custom-header-mcp-integration-auth.entity';
 import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';

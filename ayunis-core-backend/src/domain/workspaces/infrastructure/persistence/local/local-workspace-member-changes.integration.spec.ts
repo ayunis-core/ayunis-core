@@ -18,7 +18,7 @@ import { UpdateWorkspaceMemberRoleCommand } from 'src/domain/workspaces/applicat
 import { UpdateWorkspaceMemberRoleUseCase } from 'src/domain/workspaces/application/use-cases/update-workspace-member-role/update-workspace-member-role.use-case';
 import { WorkspaceLastAdminError } from 'src/domain/workspaces/application/workspaces.errors';
 import { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { LocalWorkspaceMembersRepository } from './local-workspace-members.repository';
 import { WorkspaceMemberMapper } from './mappers/workspace-member.mapper';
 import { WorkspaceMemberRecord } from './schema/workspace-member.record';

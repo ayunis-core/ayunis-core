@@ -24,8 +24,8 @@ import {
   createFeatureFlagTestDb,
   type FeatureFlagTestDb,
 } from 'src/iam/feature-flags/infrastructure/persistence/postgres/testing/feature-flag-db.fixtures';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { AppController } from './app.controller';
 
 @Controller('recordings-area')

@@ -15,7 +15,7 @@ import {
 } from 'src/domain/workspaces/application/workspaces.errors';
 import type { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 /**
  * Ends a membership, whether a member leaves or is removed. Any member may

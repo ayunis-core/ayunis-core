@@ -9,11 +9,11 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { GetOrgSystemPromptUseCase } from '../../application/use-cases/get-org-system-prompt/get-org-system-prompt.use-case';
-import { UpsertOrgSystemPromptUseCase } from '../../application/use-cases/upsert-org-system-prompt/upsert-org-system-prompt.use-case';
-import { UpsertOrgSystemPromptCommand } from '../../application/use-cases/upsert-org-system-prompt/upsert-org-system-prompt.command';
-import { DeleteOrgSystemPromptUseCase } from '../../application/use-cases/delete-org-system-prompt/delete-org-system-prompt.use-case';
+import { UserRole } from 'src/common/context/role.object';
+import { GetOrgSystemPromptUseCase } from 'src/domain/chat-settings/application/use-cases/get-org-system-prompt/get-org-system-prompt.use-case';
+import { UpsertOrgSystemPromptUseCase } from 'src/domain/chat-settings/application/use-cases/upsert-org-system-prompt/upsert-org-system-prompt.use-case';
+import { UpsertOrgSystemPromptCommand } from 'src/domain/chat-settings/application/use-cases/upsert-org-system-prompt/upsert-org-system-prompt.command';
+import { DeleteOrgSystemPromptUseCase } from 'src/domain/chat-settings/application/use-cases/delete-org-system-prompt/delete-org-system-prompt.use-case';
 import { UpsertOrgSystemPromptDto } from './dtos/upsert-org-system-prompt.dto';
 import { OrgSystemPromptResponseDto } from './dtos/org-system-prompt-response.dto';
 

@@ -12,7 +12,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { RemoveConnectionUseCase } from 'src/domain/connectors/application/use-cases/remove-connection/remove-connection.use-case';
 import { RemoveConnectionCommand } from 'src/domain/connectors/application/use-cases/remove-connection/remove-connection.command';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';

@@ -9,7 +9,7 @@ import type { ProvisionOrgSsoUserUseCase } from 'src/iam/sso/application/use-cas
 import type { LinkFederatedIdentityUseCase } from 'src/iam/sso/application/use-cases/link-federated-identity/link-federated-identity.use-case';
 import { SsoLoginPurpose } from 'src/iam/sso/domain/sso-login-purpose.enum';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { SsoBrokerSessionService } from 'src/iam/sso/application/services/sso-broker-session.service';
 import {
   SSO_TEST_ORG_ID,

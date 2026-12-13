@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 import type { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import type { RolePermission } from 'src/iam/permissions/domain/role-permission.entity';
 

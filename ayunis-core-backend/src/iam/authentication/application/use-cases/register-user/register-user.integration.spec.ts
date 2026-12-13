@@ -26,7 +26,7 @@ import { LocalRolePermissionsRepository } from 'src/iam/permissions/infrastructu
 import { RolePermissionRecord } from 'src/iam/permissions/infrastructure/persistence/local/schema/role-permission.record';
 import { SeedDefaultRolePermissionsUseCase } from 'src/iam/permissions/application/use-cases/seed-default-role-permissions/seed-default-role-permissions.use-case';
 import type { AssignDefaultCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/assign-default-credit-rate/assign-default-credit-rate.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { User } from 'src/iam/users/domain/user.entity';
 import { Trial } from 'src/iam/trials/domain/trial.entity';

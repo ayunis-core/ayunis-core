@@ -3,7 +3,7 @@ import {
   aUserContext,
   TEST_ORG_ID,
 } from 'src/common/context/testing/context.fixtures';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { MarkOrgSetupCompletedUseCase } from './mark-org-setup-completed.use-case';
 
 describe('MarkOrgSetupCompletedUseCase', () => {

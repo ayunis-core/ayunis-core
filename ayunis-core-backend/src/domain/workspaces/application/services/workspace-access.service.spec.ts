@@ -12,7 +12,7 @@ import {
 } from 'src/domain/workspaces/testing/workspace.fixtures';
 import { WorkspaceAccessService } from 'src/domain/workspaces/application/services/workspace-access.service';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { createMockContextService as createMockUserContextService } from 'src/common/context/testing/context.fixtures';
 
 const ALL_WORKSPACE_PERMISSIONS = [

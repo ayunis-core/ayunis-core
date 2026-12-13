@@ -33,7 +33,7 @@ import { UserUsageResponseDtoMapper } from './presenters/http/mappers/user-usage
 import { ApiKeyUsageResponseDtoMapper } from './presenters/http/mappers/api-key-usage-response-dto.mapper';
 import { CategoryUsageResponseDtoMapper } from './presenters/http/mappers/category-usage-response-dto.mapper';
 import { UsageResponseMapper } from './presenters/http/mappers/usage-response.mapper';
-import { UsageUseCasesFacade } from './presenters/http/usage-use-cases.facade';
+import { UsageUseCasesFacade } from 'src/domain/usage/presenters/http/facades/usage-use-cases.facade';
 import { CreditRatesModule } from 'src/iam/credit-rates/credit-rates.module';
 import { SubscriptionsModule } from 'src/iam/subscriptions/subscriptions.module';
 import { TeamsModule } from 'src/iam/teams/teams.module';

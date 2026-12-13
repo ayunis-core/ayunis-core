@@ -1,9 +1,9 @@
 import { Column, Entity, Index, ManyToOne } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UUID } from 'crypto';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 @Entity({ name: 'users' })
 export class UserRecord extends BaseRecord {

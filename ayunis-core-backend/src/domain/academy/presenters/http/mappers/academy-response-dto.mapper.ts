@@ -3,14 +3,14 @@ import type { AcademyProgressView } from 'src/domain/academy/application/use-cas
 import type { ChapterConfirmationResult } from 'src/domain/academy/application/use-cases/confirm-chapter/confirm-chapter.use-case';
 import type { AcademyChapter } from 'src/domain/academy/domain/academy-chapter.entity';
 import type { AcademyCourseModule } from 'src/domain/academy/domain/academy-course-module.entity';
-import { AcademyChapterResponseDto } from 'src/domain/academy/presenters/http/dto/academy-chapter-response.dto';
+import { AcademyChapterResponseDto } from 'src/domain/academy/presenters/http/dtos/academy-chapter-response.dto';
 import {
   AcademyProgressResponseDto,
   ChapterProgressResponseDto,
   CourseModuleProgressResponseDto,
-} from 'src/domain/academy/presenters/http/dto/academy-progress-response.dto';
-import { ChapterConfirmationResponseDto } from 'src/domain/academy/presenters/http/dto/chapter-confirmation-response.dto';
-import { CourseModuleResponseDto } from 'src/domain/academy/presenters/http/dto/course-module-response.dto';
+} from 'src/domain/academy/presenters/http/dtos/academy-progress-response.dto';
+import { ChapterConfirmationResponseDto } from 'src/domain/academy/presenters/http/dtos/chapter-confirmation-response.dto';
+import { CourseModuleResponseDto } from 'src/domain/academy/presenters/http/dtos/course-module-response.dto';
 
 @Injectable()
 export class AcademyResponseDtoMapper {

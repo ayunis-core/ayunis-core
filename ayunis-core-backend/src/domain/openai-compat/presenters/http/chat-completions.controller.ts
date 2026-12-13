@@ -20,7 +20,7 @@ import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/sub
 import { Public } from 'src/common/guards/public.guard';
 import { ExecuteOpenAIChatCompletionUseCase } from 'src/domain/openai-compat/application/use-cases/execute-openai-chat-completion/execute-openai-chat-completion.use-case';
 import { ExecuteOpenAIChatCompletionCommand } from 'src/domain/openai-compat/application/use-cases/execute-openai-chat-completion/execute-openai-chat-completion.command';
-import { ChatCompletionRequestDto } from './dto/chat-completion-request.dto';
+import { ChatCompletionRequestDto } from 'src/domain/openai-compat/presenters/http/dtos/chat-completion-request.dto';
 import { OpenAIExceptionFilter } from './filters/openai-exception.filter';
 
 /**

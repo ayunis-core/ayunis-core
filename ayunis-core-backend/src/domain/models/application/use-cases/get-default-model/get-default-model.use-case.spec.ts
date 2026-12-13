@@ -13,7 +13,7 @@ import { randomUUID, type UUID } from 'crypto';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';
 import { EffectiveModelScopeResolverService } from 'src/domain/models/application/services/effective-model-scope-resolver.service';
 import { ContextService } from 'src/common/context/services/context.service';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { DefaultModelSelectionService } from 'src/domain/models/application/services/default-model-selection.service';
 import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import { createDefaultModelSelectionsFake } from 'src/domain/models/testing/default-model-selections.fake';

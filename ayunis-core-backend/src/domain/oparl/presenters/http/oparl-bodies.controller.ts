@@ -23,14 +23,14 @@ import type { UUID } from 'crypto';
 import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { LinkOparlBodiesCommand } from 'src/domain/oparl/application/use-cases/link-oparl-bodies/link-oparl-bodies.command';
 import { LinkOparlBodiesUseCase } from 'src/domain/oparl/application/use-cases/link-oparl-bodies/link-oparl-bodies.use-case';
 import { ListOparlCatalogBodiesUseCase } from 'src/domain/oparl/application/use-cases/list-oparl-catalog-bodies/list-oparl-catalog-bodies.use-case';
 import { UnlinkOparlBodyCommand } from 'src/domain/oparl/application/use-cases/unlink-oparl-body/unlink-oparl-body.command';
 import { UnlinkOparlBodyUseCase } from 'src/domain/oparl/application/use-cases/unlink-oparl-body/unlink-oparl-body.use-case';
-import { LinkOparlBodiesDto } from './dto/link-oparl-bodies.dto';
-import { OparlCatalogBodyResponseDto } from './dto/oparl-catalog-body-response.dto';
+import { LinkOparlBodiesDto } from 'src/domain/oparl/presenters/http/dtos/link-oparl-bodies.dto';
+import { OparlCatalogBodyResponseDto } from 'src/domain/oparl/presenters/http/dtos/oparl-catalog-body-response.dto';
 import { toOparlCatalogBodyResponseDto } from './mappers/oparl-catalog-body-dto.mapper';
 
 @ApiTags('OParl')

@@ -8,7 +8,7 @@ import {
   OrgUnauthorizedError,
   UnexpectedOrgError,
 } from 'src/iam/orgs/application/orgs.errors';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 /**
  * Marks the current admin's organization as set up. Only the first admin to

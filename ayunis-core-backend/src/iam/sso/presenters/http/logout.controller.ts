@@ -14,8 +14,8 @@ import { Public } from 'src/common/guards/public.guard';
 import { clearCookies } from 'src/common/util/cookie.util';
 import { CompleteSsoLogoutCommand } from 'src/iam/sso/application/use-cases/complete-sso-logout/complete-sso-logout.command';
 import { CompleteSsoLogoutUseCase } from 'src/iam/sso/application/use-cases/complete-sso-logout/complete-sso-logout.use-case';
-import { LogoutResponseDto } from 'src/iam/sso/presenters/http/dto/logout.response-dto';
-import { LogoutRequestDto } from 'src/iam/sso/presenters/http/dto/logout.request-dto';
+import { LogoutResponseDto } from 'src/iam/sso/presenters/http/dtos/logout-response.dto';
+import { LogoutRequestDto } from 'src/iam/sso/presenters/http/dtos/logout-request.dto';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 

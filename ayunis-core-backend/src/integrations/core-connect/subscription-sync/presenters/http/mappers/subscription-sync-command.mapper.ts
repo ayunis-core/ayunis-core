@@ -5,7 +5,7 @@ import { InvalidSubscriptionSyncError } from 'src/integrations/core-connect/subs
 import type {
   ApplyExternalSubscriptionDto,
   ExternalSubscriptionDataDto,
-} from 'src/integrations/core-connect/subscription-sync/presenters/http/dto/subscription-sync.dto';
+} from 'src/integrations/core-connect/subscription-sync/presenters/http/dtos/subscription-sync.dto';
 
 function subscription(data: ExternalSubscriptionDataDto) {
   const base = {

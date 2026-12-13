@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto';
 import { LocalUsersRepository } from 'src/iam/users/infrastructure/persistence/local/local-users.repository';
 import { UserMapper } from 'src/iam/users/infrastructure/persistence/local/mappers/user.mapper';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { FindOperator } from 'typeorm';
 
 describe(LocalUsersRepository.name, () => {

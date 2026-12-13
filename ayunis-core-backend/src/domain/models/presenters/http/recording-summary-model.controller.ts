@@ -3,13 +3,13 @@ import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetRecordingSummaryModelUseCase } from 'src/domain/models/application/use-cases/get-recording-summary-model/get-recording-summary-model.use-case';
 import { SetRecordingSummaryModelCommand } from 'src/domain/models/application/use-cases/set-recording-summary-model/set-recording-summary-model.command';
 import { SetRecordingSummaryModelUseCase } from 'src/domain/models/application/use-cases/set-recording-summary-model/set-recording-summary-model.use-case';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
-import { PermittedLanguageModelResponseDtoNullable } from './dto/permitted-language-model-response.dto';
-import { SetRecordingSummaryModelDto } from './dto/set-recording-summary-model.dto';
+import { PermittedLanguageModelResponseDtoNullable } from 'src/domain/models/presenters/http/dtos/permitted-language-model-response.dto';
+import { SetRecordingSummaryModelDto } from 'src/domain/models/presenters/http/dtos/set-recording-summary-model.dto';
 import { ModelResponseDtoMapper } from './mappers/model-response-dto.mapper';
 
 @ApiTags('models')

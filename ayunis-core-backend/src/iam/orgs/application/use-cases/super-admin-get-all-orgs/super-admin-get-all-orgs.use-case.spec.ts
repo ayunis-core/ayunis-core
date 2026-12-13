@@ -5,7 +5,7 @@ import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.p
 import { ContextService } from 'src/common/context/services/context.service';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import type { UUID } from 'crypto';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { OrgUnauthorizedError } from 'src/iam/orgs/application/orgs.errors';
 import { SuperAdminGetAllOrgsQuery } from './super-admin-get-all-orgs.query';
 import { Paginated } from 'src/common/pagination/paginated.entity';

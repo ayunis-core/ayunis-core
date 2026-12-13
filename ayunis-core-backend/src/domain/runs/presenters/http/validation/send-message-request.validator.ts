@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import type { SendMessageDto } from 'src/domain/runs/presenters/http/dto/send-message.dto';
-import { MAX_TOTAL_SIZE_BYTES } from 'src/domain/runs/presenters/http/image-upload.constants';
+import type { SendMessageDto } from 'src/domain/runs/presenters/http/dtos/send-message.dto';
+import { MAX_TOTAL_SIZE_BYTES } from 'src/domain/runs/presenters/http/image-upload/image-upload.constants';
 
 // Cross-field rules that DTO decorators cannot express: the "at least one
 // input", "decisions alone" and "regenerate alone" rules span body fields and

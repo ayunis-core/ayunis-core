@@ -42,22 +42,22 @@ import { UpdateSkillUseCase } from 'src/domain/skills/application/use-cases/upda
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { CreateSkillDto } from './dto/create-skill.dto';
+import { CreateSkillDto } from 'src/domain/skills/presenters/http/dtos/create-skill.dto';
 import {
   ImproveSkillTextDto,
   ImprovedSkillTextResponseDto,
-} from './dto/improve-skill-text.dto';
-import { InstallSkillFromMarketplaceDto } from './dto/install-skill-from-marketplace.dto';
-import { InstalledMarketplaceSkillResponseDto } from './dto/installed-marketplace-skill-response.dto';
-import { ListSkillsQueryDto } from './dto/list-skills-query.dto';
+} from 'src/domain/skills/presenters/http/dtos/improve-skill-text.dto';
+import { InstallSkillFromMarketplaceDto } from 'src/domain/skills/presenters/http/dtos/install-skill-from-marketplace.dto';
+import { InstalledMarketplaceSkillResponseDto } from 'src/domain/skills/presenters/http/dtos/installed-marketplace-skill-response.dto';
+import { ListSkillsQueryDto } from 'src/domain/skills/presenters/http/dtos/list-skills-query.dto';
 import {
   SkillOwnerType,
   SkillTransferOwnerDto,
   toSkillListScope,
   toSkillOwner,
   toSkillTransferOwner,
-} from './dto/skill-owner.dto';
-import { SkillOwnerChangePreviewResponseDto } from './dto/skill-owner-change-preview-response.dto';
+} from 'src/domain/skills/presenters/http/dtos/skill-owner.dto';
+import { SkillOwnerChangePreviewResponseDto } from 'src/domain/skills/presenters/http/dtos/skill-owner-change-preview-response.dto';
 import { ChangeSkillOwnerUseCase } from 'src/domain/skills/application/use-cases/change-skill-owner/change-skill-owner.use-case';
 import { ChangeSkillOwnerCommand } from 'src/domain/skills/application/use-cases/change-skill-owner/change-skill-owner.command';
 import { PreviewSkillOwnerChangeUseCase } from 'src/domain/skills/application/use-cases/preview-skill-owner-change/preview-skill-owner-change.use-case';
@@ -65,12 +65,12 @@ import { PreviewSkillOwnerChangeQuery } from 'src/domain/skills/application/use-
 import {
   SkillListResponseDto,
   SkillResponseDto,
-} from './dto/skill-response.dto';
+} from 'src/domain/skills/presenters/http/dtos/skill-response.dto';
 import {
   SetSkillActivationDto,
   SetSkillPinDto,
-} from './dto/set-skill-state.dto';
-import { UpdateSkillDto } from './dto/update-skill.dto';
+} from 'src/domain/skills/presenters/http/dtos/set-skill-state.dto';
+import { UpdateSkillDto } from 'src/domain/skills/presenters/http/dtos/update-skill.dto';
 import { SkillDtoMapper } from './mappers/skill.mapper';
 
 @ApiTags('skills')

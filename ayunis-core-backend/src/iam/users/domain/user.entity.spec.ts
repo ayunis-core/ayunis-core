@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 describe(User.name, () => {
   it('starts with an unlocked account', () => {

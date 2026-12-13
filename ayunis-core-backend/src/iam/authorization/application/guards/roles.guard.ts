@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { buildAccessDeniedAuditContext } from 'src/common/util/access-denied-audit.util';
 import { ROLES_KEY } from 'src/iam/authorization/application/decorators/roles.decorator';

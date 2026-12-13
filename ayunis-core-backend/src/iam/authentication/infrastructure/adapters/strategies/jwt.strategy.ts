@@ -6,14 +6,14 @@ import { ConfigService } from '@nestjs/config';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { Request } from 'express';
 import { UUID } from 'crypto';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { JWT_SECRET } from 'src/iam/authentication/infrastructure/adapters/tokens/jwt-secret.token';
 import { extractAccessToken } from 'src/common/util/access-token.util';
 import {
   isSessionClient,
   type SessionClient,
-} from 'src/iam/sessions/domain/value-objects/session-client';
+} from 'src/common/context/session-client';
 
 interface JwtPayload {
   sub: UUID;

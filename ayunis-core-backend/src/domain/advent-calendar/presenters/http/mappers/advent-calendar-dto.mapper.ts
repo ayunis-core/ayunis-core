@@ -7,14 +7,14 @@ import type { AdventCalendarDoor } from 'src/domain/advent-calendar/domain/adven
 import type { AdventCalendarMedia } from 'src/domain/advent-calendar/domain/advent-calendar-media';
 import { AdventCalendarMediaType } from 'src/domain/advent-calendar/domain/advent-calendar-media';
 import { ADVENT_CALENDAR_DOOR_COUNT } from 'src/domain/advent-calendar/domain/advent-calendar.constants';
-import type { AdventCalendarButtonRequestDto } from 'src/domain/advent-calendar/presenters/http/dto/advent-calendar-button.dto';
+import type { AdventCalendarButtonRequestDto } from 'src/domain/advent-calendar/presenters/http/dtos/advent-calendar-button.dto';
 import type {
   AdventCalendarDoorContentResponseDto,
   AdventCalendarDoorMediaResponseDto,
   AdventCalendarResponseDto,
   SuperAdminAdventCalendarDoorResponseDto,
   SuperAdminAdventCalendarResponseDto,
-} from 'src/domain/advent-calendar/presenters/http/dto/advent-calendar-response.dto';
+} from 'src/domain/advent-calendar/presenters/http/dtos/advent-calendar-response.dto';
 
 @Injectable()
 export class AdventCalendarDtoMapper {

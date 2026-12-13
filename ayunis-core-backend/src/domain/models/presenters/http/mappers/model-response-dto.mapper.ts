@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
-import { PermittedLanguageModelResponseDto } from 'src/domain/models/presenters/http/dto/permitted-language-model-response.dto';
-import { PermittedEmbeddingModelResponseDto } from 'src/domain/models/presenters/http/dto/permitted-embedding-model-response.dto';
-import { PermittedImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dto/permitted-image-generation-model-response.dto';
+import { PermittedLanguageModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-language-model-response.dto';
+import { PermittedEmbeddingModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-embedding-model-response.dto';
+import { PermittedImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-image-generation-model-response.dto';
 import {
   PermittedModel,
   PermittedLanguageModel,

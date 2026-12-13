@@ -6,7 +6,7 @@ import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import { TeamLastAdminError } from 'src/iam/teams/application/team-members.errors';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 const teamId = randomUUID();
 

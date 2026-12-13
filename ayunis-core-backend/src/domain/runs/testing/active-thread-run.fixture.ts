@@ -1,8 +1,8 @@
 import type { UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 
 export const RUN_THREAD_ID = '3f1c2a7e-5b4d-4e8f-9a6c-0d2e4f6a8b1c' as UUID;
 export const RUN_OWNER_ID = 'b6a1c3e5-7d9f-4b2a-8c4e-6f8a0b2c4d6e' as UUID;

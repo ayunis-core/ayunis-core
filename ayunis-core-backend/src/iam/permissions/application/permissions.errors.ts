@@ -1,6 +1,6 @@
 import type { ErrorMetadata } from 'src/common/errors/base.error';
 import { ApplicationError } from 'src/common/errors/base.error';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 
 export enum PermissionErrorCode {
   UNEXPECTED_ERROR = 'PERMISSION_UNEXPECTED_ERROR',

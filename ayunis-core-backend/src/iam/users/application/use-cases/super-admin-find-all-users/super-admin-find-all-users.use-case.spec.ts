@@ -4,7 +4,7 @@ import { Paginated } from 'src/common/pagination/paginated.entity';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { UserUnauthorizedError } from 'src/iam/users/application/users.errors';
 import type { SuperAdminUserListItem } from 'src/iam/users/domain/super-admin-user-list-item';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SortOrder } from 'src/common/sorting/sort';
 import { SuperAdminUsersSortField } from 'src/iam/users/domain/value-objects/super-admin-users-sort.enum';
 import { SuperAdminFindAllUsersQuery } from './super-admin-find-all-users.query';

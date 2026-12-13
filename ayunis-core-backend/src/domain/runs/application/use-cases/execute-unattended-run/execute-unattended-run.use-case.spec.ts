@@ -25,8 +25,8 @@ import type { ExecuteRunUseCase } from 'src/domain/runs/application/use-cases/ex
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 import { ExecuteUnattendedRunCommand } from './execute-unattended-run.command';
 import { ExecuteUnattendedRunUseCase } from './execute-unattended-run.use-case';
 

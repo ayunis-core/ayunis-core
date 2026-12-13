@@ -1,7 +1,7 @@
 import type { User } from 'src/iam/users/domain/user.entity';
 import type { UUID } from 'crypto';
 import type { Paginated } from 'src/common/pagination/paginated.entity';
-import type { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import type { SystemRole } from 'src/common/context/system-role.enum';
 import type { SuperAdminUserListItem } from 'src/iam/users/domain/super-admin-user-list-item';
 import type { Sort } from 'src/common/sorting/sort';
 import type { SuperAdminUsersSortField } from 'src/iam/users/domain/value-objects/super-admin-users-sort.enum';

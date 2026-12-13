@@ -35,7 +35,7 @@ import { RateLimit } from 'src/common/decorators/rate-limit.decorator';
 import { RequireSubscription } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 @ApiTags('api-keys')
 @Controller('api-keys')

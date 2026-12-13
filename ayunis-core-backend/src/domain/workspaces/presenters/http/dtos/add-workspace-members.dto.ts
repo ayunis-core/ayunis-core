@@ -8,7 +8,7 @@ import {
   IsUUID,
 } from 'class-validator';
 import type { UUID } from 'crypto';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 export class AddWorkspaceMembersDto {
   @ApiProperty({

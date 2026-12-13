@@ -14,7 +14,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { UUID } from 'crypto';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { RequireUsageBasedSubscription } from 'src/iam/authorization/application/decorators/usage-based-subscription.decorator';
 import { GetDefaultUserCreditLimitUseCase } from 'src/iam/credit-limits/application/use-cases/get-default-user-credit-limit/get-default-user-credit-limit.use-case';
 import { RemoveDefaultUserCreditLimitUseCase } from 'src/iam/credit-limits/application/use-cases/remove-default-user-credit-limit/remove-default-user-credit-limit.use-case';

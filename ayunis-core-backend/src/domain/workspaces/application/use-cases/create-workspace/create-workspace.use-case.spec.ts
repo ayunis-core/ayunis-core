@@ -20,7 +20,7 @@ import {
 } from 'src/domain/workspaces/domain/workspaces.constants';
 import { WorkspacesRepository } from 'src/domain/workspaces/application/ports/workspaces-repository.port';
 import { WorkspaceMembersRepository } from 'src/domain/workspaces/application/ports/workspace-members-repository.port';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import {
   createMockContextService,

@@ -24,12 +24,12 @@ import { FindReleaseNoteQuery } from 'src/domain/release-notes/application/use-c
 import { FindReleaseNoteUseCase } from 'src/domain/release-notes/application/use-cases/find-release-note/find-release-note.use-case';
 import { MarkReleaseNoteReadCommand } from 'src/domain/release-notes/application/use-cases/mark-release-note-read/mark-release-note-read.command';
 import { MarkReleaseNoteReadUseCase } from 'src/domain/release-notes/application/use-cases/mark-release-note-read/mark-release-note-read.use-case';
-import { ReleaseNoteParamsDto } from './dto/release-note-params.dto';
+import { ReleaseNoteParamsDto } from 'src/domain/release-notes/presenters/http/dtos/release-note-params.dto';
 import {
   InstantOpenReleaseNoteResponseDto,
   ReleaseNoteResponseDto,
   UnreadReleaseNoteCountResponseDto,
-} from './dto/release-note-response.dto';
+} from 'src/domain/release-notes/presenters/http/dtos/release-note-response.dto';
 import { ReleaseNoteDtoMapper } from './mappers/release-note-dto.mapper';
 
 /**

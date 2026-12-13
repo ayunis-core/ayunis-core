@@ -50,7 +50,7 @@ skill-templates/
 │       └── local-skill-template-repository.module.ts
 ├── presenters/http/
 │   ├── super-admin-skill-templates.controller.ts  # CRUD controller (super-admin only)
-│   ├── dto/
+│   ├── dtos/
 │   │   ├── create-skill-template.dto.ts           # Create request DTO
 │   │   ├── update-skill-template.dto.ts           # Update request DTO
 │   │   └── skill-template-response.dto.ts         # Response DTO

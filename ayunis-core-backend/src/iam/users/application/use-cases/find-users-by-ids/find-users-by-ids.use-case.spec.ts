@@ -4,7 +4,7 @@ import { FindUsersByIdsUseCase } from './find-users-by-ids.use-case';
 import { FindUsersByIdsQuery } from './find-users-by-ids.query';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import type { UUID } from 'crypto';

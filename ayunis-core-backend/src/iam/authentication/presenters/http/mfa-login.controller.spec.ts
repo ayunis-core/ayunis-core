@@ -7,7 +7,7 @@ import type { VerifyMfaPendingTokenUseCase } from 'src/iam/authentication/applic
 import type { SetupTotpUseCase } from 'src/iam/mfa/application/use-cases/setup-totp/setup-totp.use-case';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { LocalPasswordLoginDisabledError } from 'src/iam/authentication/application/authentication.errors';
 import type { AuthorizeMfaPendingLoginUseCase } from 'src/iam/authentication/application/use-cases/authorize-mfa-pending-login/authorize-mfa-pending-login.use-case';
 import type { CompleteMfaLoginUseCase } from 'src/iam/authentication/application/use-cases/complete-mfa-login/complete-mfa-login.use-case';

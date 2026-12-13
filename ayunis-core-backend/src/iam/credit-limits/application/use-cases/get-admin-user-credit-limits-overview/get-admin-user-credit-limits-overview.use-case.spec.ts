@@ -1,6 +1,6 @@
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
 import { GetAdminUserCreditLimitsOverviewUseCase } from './get-admin-user-credit-limits-overview.use-case';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 const stored = [
   {

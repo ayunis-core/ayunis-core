@@ -4,20 +4,20 @@ import { ConfigType } from '@nestjs/config';
 import { marketplaceConfig } from 'src/config/marketplace.config';
 import { GetMarketplaceSkillUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-skill/get-marketplace-skill.use-case';
 import { GetMarketplaceSkillQuery } from 'src/domain/marketplace/application/use-cases/get-marketplace-skill/get-marketplace-skill.query';
-import { MarketplaceSkillResponseDto } from './dto/marketplace-skill-response.dto';
+import { MarketplaceSkillResponseDto } from 'src/domain/marketplace/presenters/http/dtos/marketplace-skill-response.dto';
 import { GetMarketplaceIntegrationUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-integration/get-marketplace-integration.use-case';
 import { GetMarketplaceIntegrationQuery } from 'src/domain/marketplace/application/use-cases/get-marketplace-integration/get-marketplace-integration.query';
-import { MarketplaceIntegrationResponseDto } from './dto/marketplace-integration-response.dto';
-import { MarketplaceConfigResponseDto } from './dto/marketplace-config-response.dto';
+import { MarketplaceIntegrationResponseDto } from 'src/domain/marketplace/presenters/http/dtos/marketplace-integration-response.dto';
+import { MarketplaceConfigResponseDto } from 'src/domain/marketplace/presenters/http/dtos/marketplace-config-response.dto';
 import { GetMarketplaceRoutineUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-routine/get-marketplace-routine.use-case';
 import { GetMarketplaceRoutineQuery } from 'src/domain/marketplace/application/use-cases/get-marketplace-routine/get-marketplace-routine.query';
-import { MarketplaceRoutineResponseDto } from './dto/marketplace-routine-response.dto';
+import { MarketplaceRoutineResponseDto } from 'src/domain/marketplace/presenters/http/dtos/marketplace-routine-response.dto';
 import { ListSuggestedMarketplaceSkillsUseCase } from 'src/domain/marketplace/application/use-cases/list-suggested-marketplace-skills/list-suggested-marketplace-skills.use-case';
 import { ListSuggestedMarketplaceRoutinesUseCase } from 'src/domain/marketplace/application/use-cases/list-suggested-marketplace-routines/list-suggested-marketplace-routines.use-case';
 import {
   MarketplaceRoutineSuggestionResponseDto,
   MarketplaceSuggestionResponseDto,
-} from './dto/marketplace-suggestion-response.dto';
+} from 'src/domain/marketplace/presenters/http/dtos/marketplace-suggestion-response.dto';
 
 @ApiTags('marketplace')
 @Controller('marketplace')

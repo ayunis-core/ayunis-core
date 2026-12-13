@@ -6,7 +6,7 @@ import { TeamLastAdminError } from 'src/iam/teams/application/team-members.error
 import type { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import type { TeamMember } from 'src/iam/teams/domain/team-member.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 /**
  * Who may change team roles or remove team admins. Organisation-wide member

@@ -5,8 +5,8 @@ import type { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/p
 import type { McpToolAllowanceRepositoryPort } from 'src/domain/mcp/application/ports/mcp-tool-allowance.repository.port';
 import { ValidateIntegrationAccessService } from 'src/domain/mcp/application/services/validate-integration-access.service';
 import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { AllowMcpToolCommand } from './allow-mcp-tool.command';
 import { AllowMcpToolUseCase } from './allow-mcp-tool.use-case';
 

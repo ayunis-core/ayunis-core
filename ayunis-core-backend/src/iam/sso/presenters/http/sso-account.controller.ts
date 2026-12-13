@@ -8,7 +8,7 @@ import {
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { GetSsoAccountLinkStatusUseCase } from 'src/iam/sso/application/use-cases/get-sso-account-link-status/get-sso-account-link-status.use-case';
 import { GetSsoAccountLinkStatusQuery } from 'src/iam/sso/application/use-cases/get-sso-account-link-status/get-sso-account-link-status.query';
-import { SsoAccountLinkStatusResponseDto } from './dto/sso-account-link-status.response-dto';
+import { SsoAccountLinkStatusResponseDto } from 'src/iam/sso/presenters/http/dtos/sso-account-link-status-response.dto';
 
 @ApiTags('SSO')
 @Controller('auth/sso/link')

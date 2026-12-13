@@ -14,10 +14,10 @@ import {
   ToolUseMessageContentResponseDto,
   ToolResultMessageContentResponseDto,
   ThinkingMessageContentResponseDto,
-} from 'src/domain/threads/presenters/http/dto/get-thread-response.dto/message-response.dto';
+} from 'src/domain/threads/presenters/http/dtos/get-thread-response/message-response.dto';
 import { ThinkingMessageContent } from 'src/domain/messages/domain/message-contents/thinking-message-content.entity';
 import { ImageMessageContent } from 'src/domain/messages/domain/message-contents/image-message-content.entity';
-import { ImageMessageContentResponseDto } from 'src/domain/threads/presenters/http/dto/get-thread-response.dto/message-response.dto';
+import { ImageMessageContentResponseDto } from 'src/domain/threads/presenters/http/dtos/get-thread-response/message-response.dto';
 
 interface MessageBaseProps {
   id: string;

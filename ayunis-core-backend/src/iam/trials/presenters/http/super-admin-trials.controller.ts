@@ -21,7 +21,7 @@ import {
   ApiExtraModels,
 } from '@nestjs/swagger';
 import { UUID } from 'crypto';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { CreateTrialUseCase } from 'src/iam/trials/application/use-cases/create-trial/create-trial.use-case';
 import { CreateTrialCommand } from 'src/iam/trials/application/use-cases/create-trial/create-trial.command';

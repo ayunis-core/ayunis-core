@@ -34,22 +34,22 @@ import { RenameRecordingSpeakerCommand } from 'src/domain/recordings/application
 import { RenameRecordingSpeakerUseCase } from 'src/domain/recordings/application/use-cases/rename-recording-speaker/rename-recording-speaker.use-case';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { CreateRecordingDto } from './dto/create-recording.dto';
+import { CreateRecordingDto } from 'src/domain/recordings/presenters/http/dtos/create-recording.dto';
 import {
   RecordingListScopeDto,
   RecordingTransferOwnerDto,
   toRecordingListScope,
   toRecordingOwner,
   toRecordingTransferOwner,
-} from './dto/recording-owner.dto';
+} from 'src/domain/recordings/presenters/http/dtos/recording-owner.dto';
 import {
   RecordingListResponseDto,
   RecordingResponseDto,
-} from './dto/recording-response.dto';
-import { RecordingTranscriptResponseDto } from './dto/recording-transcript-response.dto';
-import { RecordingSpeakersResponseDto } from './dto/recording-speaker-response.dto';
-import { RenameRecordingDto } from './dto/rename-recording.dto';
-import { RenameRecordingSpeakerDto } from './dto/rename-recording-speaker.dto';
+} from 'src/domain/recordings/presenters/http/dtos/recording-response.dto';
+import { RecordingTranscriptResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-transcript-response.dto';
+import { RecordingSpeakersResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-speaker-response.dto';
+import { RenameRecordingDto } from 'src/domain/recordings/presenters/http/dtos/rename-recording.dto';
+import { RenameRecordingSpeakerDto } from 'src/domain/recordings/presenters/http/dtos/rename-recording-speaker.dto';
 import { RecordingDtoMapper } from './mappers/recording-dto.mapper';
 
 @ApiTags('recordings')

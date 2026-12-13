@@ -10,7 +10,7 @@ import { DeleteAllPendingInvitesCommand } from 'src/iam/invites/application/use-
 import { GetInvitesByOrgQuery } from 'src/iam/invites/application/use-cases/get-invites-by-org/get-invites-by-org.query';
 import { GetInvitesByOrgUseCase } from 'src/iam/invites/application/use-cases/get-invites-by-org/get-invites-by-org.use-case';
 import { InviteResponseMapper } from 'src/iam/invites/presenters/http/mappers/invite-response.mapper';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SuperAdminInvitesController } from './super-admin-invites.controller';
 
 describe(SuperAdminInvitesController.name, () => {

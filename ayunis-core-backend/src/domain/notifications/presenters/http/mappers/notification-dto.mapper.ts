@@ -7,7 +7,7 @@ import type {
   NotificationMediaResponseDto,
   NotificationResponseDto,
   PaginatedNotificationsResponseDto,
-} from 'src/domain/notifications/presenters/http/dto/notification-response.dto';
+} from 'src/domain/notifications/presenters/http/dtos/notification-response.dto';
 
 @Injectable()
 export class NotificationDtoMapper {

@@ -6,7 +6,7 @@ import { TriggerPasswordResetUseCase } from 'src/iam/users/application/use-cases
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { UserInvalidInputError } from 'src/iam/users/application/users.errors';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { AdminTriggerPasswordResetCommand } from './admin-trigger-password-reset.command';
 import { AdminTriggerPasswordResetUseCase } from './admin-trigger-password-reset.use-case';
 

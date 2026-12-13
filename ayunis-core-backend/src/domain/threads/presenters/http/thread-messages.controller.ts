@@ -35,7 +35,7 @@ import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
 import { EditUserMessageUseCase } from 'src/domain/messages/application/use-cases/edit-user-message/edit-user-message.use-case';
 import { EditUserMessageCommand } from 'src/domain/messages/application/use-cases/edit-user-message/edit-user-message.command';
-import { EditUserMessageDto } from './dto/edit-user-message.dto';
+import { EditUserMessageDto } from 'src/domain/threads/presenters/http/dtos/edit-user-message.dto';
 import { InvalidateHistoryFromMessageUseCase } from 'src/domain/threads/application/use-cases/invalidate-history-from-message/invalidate-history-from-message.use-case';
 import { InvalidateHistoryFromMessageCommand } from 'src/domain/threads/application/use-cases/invalidate-history-from-message/invalidate-history-from-message.command';
 

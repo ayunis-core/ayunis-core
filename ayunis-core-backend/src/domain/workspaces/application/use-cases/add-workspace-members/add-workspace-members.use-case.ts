@@ -11,7 +11,7 @@ import {
 } from 'src/domain/workspaces/application/workspaces.errors';
 import { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { AddWorkspaceMembersCommand } from './add-workspace-members.command';
 
 /**

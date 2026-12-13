@@ -3,7 +3,7 @@ import { PredefinedMcpIntegrationConfig } from 'src/domain/mcp/domain/predefined
 import {
   CredentialFieldDto,
   PredefinedConfigResponseDto,
-} from '../dto/predefined-config-response.dto';
+} from 'src/domain/mcp/presenters/http/dtos/predefined-config-response.dto';
 
 /**
  * Mapper for converting predefined MCP integration configs to DTOs.

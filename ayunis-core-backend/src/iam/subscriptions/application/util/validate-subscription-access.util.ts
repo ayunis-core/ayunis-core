@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UnauthorizedSubscriptionAccessError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   getUserContext,
