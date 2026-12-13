@@ -20,7 +20,7 @@ import { OpenAIModelNotFoundError } from 'src/domain/openai-compat/application/o
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
-import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
@@ -77,7 +77,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       organizationId: orgId,
       attribution: Attribution.apiKey(apiKeyId),
       category: UsageCategory.API,
-      consumption: tokenConsumptionOf(model, inputTokens, outputTokens),
+      consumption: TokenConsumption.of(model, inputTokens, outputTokens),
       requestId: requestId as UUID,
     });
 

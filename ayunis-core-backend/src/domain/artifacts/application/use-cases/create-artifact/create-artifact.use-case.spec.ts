@@ -25,15 +25,15 @@ import { LetterheadNotFoundError } from 'src/domain/letterheads/application/lett
 import {
   ArtifactContentTooLargeError,
   InvalidSpreadsheetContentError,
-  ARTIFACT_MAX_CONTENT_LENGTH,
-} from 'src/domain/artifacts/application/artifacts.errors';
+} from 'src/domain/artifacts/domain/artifact-content.errors';
+import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import {
   DiagramArtifact,
   DocumentArtifact,
   SpreadsheetArtifact,
 } from 'src/domain/artifacts/domain/artifact.entity';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
-import { SPREADSHEET_CONTENT_FORMAT } from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
+import { SPREADSHEET_CONTENT_FORMAT } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 
 describe('CreateArtifactUseCase', () => {
   let useCase: CreateArtifactUseCase;

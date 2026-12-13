@@ -1,26 +1,15 @@
 import type { ErrorMetadata } from 'src/common/errors/base.error';
 import { ApplicationError } from 'src/common/errors/base.error';
 
-/** Maximum allowed artifact content length in characters (~500 KB). */
-export const ARTIFACT_MAX_CONTENT_LENGTH = 512_000;
-
-export {
-  MAX_SPREADSHEET_COLUMNS,
-  MAX_SPREADSHEET_FORMULA_LENGTH,
-  MAX_SPREADSHEET_ROWS,
-} from '@ayunis/spreadsheet-format';
-
 export enum ArtifactErrorCode {
   ARTIFACT_NOT_FOUND = 'ARTIFACT_NOT_FOUND',
   ARTIFACT_VERSION_NOT_FOUND = 'ARTIFACT_VERSION_NOT_FOUND',
   ARTIFACT_VERSION_CONFLICT = 'ARTIFACT_VERSION_CONFLICT',
   ARTIFACT_EXPECTED_VERSION_MISMATCH = 'ARTIFACT_EXPECTED_VERSION_MISMATCH',
-  ARTIFACT_CONTENT_TOO_LARGE = 'ARTIFACT_CONTENT_TOO_LARGE',
   ARTIFACT_EDIT_NOT_FOUND = 'ARTIFACT_EDIT_NOT_FOUND',
   ARTIFACT_EDIT_AMBIGUOUS = 'ARTIFACT_EDIT_AMBIGUOUS',
   ARTIFACT_LETTERHEAD_NOT_SUPPORTED = 'ARTIFACT_LETTERHEAD_NOT_SUPPORTED',
   ARTIFACT_NOT_EXPORTABLE = 'ARTIFACT_NOT_EXPORTABLE',
-  ARTIFACT_INVALID_SPREADSHEET_CONTENT = 'ARTIFACT_INVALID_SPREADSHEET_CONTENT',
   ARTIFACT_UNEXPECTED = 'ARTIFACT_UNEXPECTED',
 }
 
@@ -90,21 +79,6 @@ export class ArtifactExpectedVersionMismatchError extends ArtifactError {
   }
 }
 
-export class ArtifactContentTooLargeError extends ArtifactError {
-  constructor(
-    contentLength: number,
-    maxLength: number,
-    metadata?: ErrorMetadata,
-  ) {
-    super(
-      `Artifact content length (${contentLength} characters) exceeds maximum (${maxLength} characters)`,
-      ArtifactErrorCode.ARTIFACT_CONTENT_TOO_LARGE,
-      400,
-      { contentLength, maxLength, ...metadata },
-    );
-  }
-}
-
 export class ArtifactEditNotFoundError extends ArtifactError {
   constructor(editIndex: number, oldText: string, metadata?: ErrorMetadata) {
     const preview =
@@ -149,17 +123,6 @@ export class ArtifactNotExportableError extends ArtifactError {
       ArtifactErrorCode.ARTIFACT_NOT_EXPORTABLE,
       400,
       { artifactType, ...metadata },
-    );
-  }
-}
-
-export class InvalidSpreadsheetContentError extends ArtifactError {
-  constructor(reason: string, metadata?: ErrorMetadata) {
-    super(
-      `Invalid spreadsheet content: ${reason}`,
-      ArtifactErrorCode.ARTIFACT_INVALID_SPREADSHEET_CONTENT,
-      400,
-      metadata,
     );
   }
 }

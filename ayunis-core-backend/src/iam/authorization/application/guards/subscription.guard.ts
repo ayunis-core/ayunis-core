@@ -8,7 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import type { UUID } from 'crypto';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import type { ApiKeyPrincipal } from 'src/iam/authentication/application/strategies/api-key.strategy';
+import type { ApiKeyPrincipal } from 'src/iam/authentication/application/models/api-key-principal.model';
 import { HasActiveSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/has-active-subscription/has-active-subscription.use-case';
 import { HasActiveSubscriptionQuery } from 'src/iam/subscriptions/application/use-cases/has-active-subscription/has-active-subscription.query';
 import { GetTrialStandingUseCase } from 'src/iam/trials/application/use-cases/get-trial-standing/get-trial-standing.use-case';

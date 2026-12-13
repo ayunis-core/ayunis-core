@@ -7,19 +7,21 @@ import { UpdateArtifactUseCase } from './update-artifact.use-case';
 import { UpdateArtifactCommand } from './update-artifact.command';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import {
-  ArtifactContentTooLargeError,
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
   ArtifactVersionConflictError,
-  InvalidSpreadsheetContentError,
   UnexpectedArtifactError,
-  ARTIFACT_MAX_CONTENT_LENGTH,
 } from 'src/domain/artifacts/application/artifacts.errors';
+import {
+  ArtifactContentTooLargeError,
+  InvalidSpreadsheetContentError,
+} from 'src/domain/artifacts/domain/artifact-content.errors';
+import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import {
   DocumentArtifact,
   SpreadsheetArtifact,
 } from 'src/domain/artifacts/domain/artifact.entity';
-import { SPREADSHEET_CONTENT_FORMAT } from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
+import { SPREADSHEET_CONTENT_FORMAT } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 import type { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ContextService } from 'src/common/context/services/context.service';

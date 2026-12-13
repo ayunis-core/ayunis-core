@@ -1,5 +1,4 @@
 import { countMessageTokens } from 'src/common/token-counter/application/util/context-budget.helper';
-import { toBudgetParts } from 'src/domain/messages/application/utils/message-parts.util';
 import { toRuntimeBudgetParts } from './runtime-message-parts.helper';
 import type { TokenEstimator } from '@ayunis/inference';
 import { randomUUID } from 'crypto';
@@ -70,7 +69,7 @@ describe('RuntimeHistoryMaterializer', () => {
           sum + countMessageTokens(estimator, toRuntimeBudgetParts(message)),
         0,
       ),
-    ).toBe(countMessageTokens(estimator, toBudgetParts(retained)));
+    ).toBe(countMessageTokens(estimator, retained.toBudgetParts()));
     expect(result).toEqual([
       {
         role: 'user',

@@ -2,15 +2,15 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import { ApplyEditsToArtifactCommand } from './apply-edits-to-artifact.command';
 import {
-  ArtifactContentTooLargeError,
   ArtifactEditAmbiguousError,
   ArtifactEditNotFoundError,
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
   ArtifactVersionNotFoundError,
   UnexpectedArtifactError,
-  ARTIFACT_MAX_CONTENT_LENGTH,
 } from 'src/domain/artifacts/application/artifacts.errors';
+import { ArtifactContentTooLargeError } from 'src/domain/artifacts/domain/artifact-content.errors';
+import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UpdateArtifactUseCase } from 'src/domain/artifacts/application/use-cases/update-artifact/update-artifact.use-case';

@@ -17,7 +17,6 @@ import { AcademyChapterRepository } from 'src/domain/academy/application/ports/a
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
-import { isConfirmationWithinValidity } from 'src/domain/academy/application/util/certificate-validity';
 import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay';
 import { ConfirmChapterCommand } from './confirm-chapter.command';
 
@@ -156,9 +155,7 @@ export class ConfirmChapterUseCase {
     const now = new Date();
     const validConfirmations = new Map(
       confirmations
-        .filter((confirmation) =>
-          isConfirmationWithinValidity(confirmation.confirmedAt, now),
-        )
+        .filter((confirmation) => confirmation.isWithinValidity(now))
         .map((confirmation) => [confirmation.chapterId, confirmation]),
     );
     const completed =

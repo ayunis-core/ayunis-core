@@ -11,7 +11,7 @@ import type { UUID } from 'crypto';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { IS_PUBLIC_KEY } from 'src/common/guards/public.guard';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import type { ApiKeyPrincipal } from 'src/iam/authentication/application/strategies/api-key.strategy';
+import type { ApiKeyPrincipal } from 'src/iam/authentication/application/models/api-key-principal.model';
 import { IsUsageBasedSubscriptionQuery } from 'src/iam/subscriptions/application/use-cases/is-usage-based-subscription/is-usage-based-subscription.query';
 import { IsUsageBasedSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/is-usage-based-subscription/is-usage-based-subscription.use-case';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';

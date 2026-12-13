@@ -1,8 +1,8 @@
 import {
-  tokenConsumptionOf,
-  tokenRateOf,
+  TokenConsumption,
+  TokenRate,
   type TokenPricedModel,
-} from 'src/domain/usage/application/util/token-consumption-of';
+} from 'src/domain/usage/domain/consumptions/token-consumption';
 import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
 import type { Consumption } from 'src/domain/usage/domain/consumptions/consumption';
 import { PageConsumption } from 'src/domain/usage/domain/consumptions/page-consumption';
@@ -53,7 +53,7 @@ export class TokenPricing extends CallPricing<TokenQuantities> {
   }
 
   get isPaid(): boolean {
-    const rate = tokenRateOf(this.model);
+    const rate = TokenRate.of(this.model);
     if (!rate) return false;
     return (
       rate.eurPerMillionInputTokens > 0 ||
@@ -62,7 +62,7 @@ export class TokenPricing extends CallPricing<TokenQuantities> {
   }
 
   consumptionOf({ inputTokens, outputTokens }: TokenQuantities): Consumption {
-    return tokenConsumptionOf(this.model, inputTokens, outputTokens);
+    return TokenConsumption.of(this.model, inputTokens, outputTokens);
   }
 }
 

@@ -23,6 +23,11 @@ export class ImageMessageContent extends MessageContent {
     return `${messageId}:${this.index}`;
   }
 
+  // Inference images carry no id, so a text label lets tools reference the upload.
+  getReferenceLabel(messageId: string): string {
+    return `[image ref: ${this.getReferenceId(messageId)}]`;
+  }
+
   /**
    * Computes the storage path for this image.
    * Path format: <orgId>/<threadId>/<messageId>/<index>.<ext>

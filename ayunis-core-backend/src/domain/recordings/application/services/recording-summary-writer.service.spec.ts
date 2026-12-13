@@ -18,7 +18,7 @@ import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entit
 import type { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
-import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
@@ -195,7 +195,7 @@ describe(RecordingSummaryWriter.name, () => {
       organizationId: orgId,
       attribution: Attribution.user(billedUserId),
       category: UsageCategory.RECORDINGS,
-      consumption: tokenConsumptionOf(summaryModel, 1200, 300),
+      consumption: TokenConsumption.of(summaryModel, 1200, 300),
     });
     expect(collectUsage.execute.mock.calls).toEqual([
       [recordingUsage],
@@ -230,7 +230,7 @@ describe(RecordingSummaryWriter.name, () => {
       organizationId: orgId,
       attribution: Attribution.organization(),
       category: UsageCategory.RECORDINGS,
-      consumption: tokenConsumptionOf(summaryModel, 1200, 300),
+      consumption: TokenConsumption.of(summaryModel, 1200, 300),
     });
     expect(collectUsage.execute.mock.calls).toEqual([
       [organizationUsage],

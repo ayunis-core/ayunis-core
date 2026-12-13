@@ -3,8 +3,8 @@ import type { CellRef, RangeRef } from 'fast-formula-parser';
 import type {
   SpreadsheetCell,
   SpreadsheetGrid,
-} from './spreadsheet-content-format';
-import { isFormulaCell } from './spreadsheet-content-format';
+} from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
+import { isFormulaCell } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 
 /**
  * Server-side spreadsheet evaluation for exports. Formulas use sheet

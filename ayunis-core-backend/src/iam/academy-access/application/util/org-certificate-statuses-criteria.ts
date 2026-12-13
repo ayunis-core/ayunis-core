@@ -1,4 +1,4 @@
-import { ACADEMY_COMPLETION_VALIDITY_MONTHS } from 'src/domain/academy/application/util/certificate-validity';
+import { ACADEMY_COMPLETION_VALIDITY_MONTHS } from 'src/domain/academy/domain/academy-completion.entity';
 import type {
   OrgCertificateStatusesCriteria,
   OrgCertificateStatusesFilter,

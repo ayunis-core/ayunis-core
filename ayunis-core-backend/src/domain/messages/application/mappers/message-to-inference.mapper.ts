@@ -1,4 +1,3 @@
-import { getImageReferenceLabel } from 'src/domain/messages/application/utils/image-reference-label.util';
 import type {
   Message as InferenceMessage,
   MessageContent as InferenceMessageContent,
@@ -98,7 +97,7 @@ async function toUserContent(
     return [
       {
         type: 'text',
-        text: getImageReferenceLabel(content, context.messageId),
+        text: content.getReferenceLabel(context.messageId),
       },
       {
         type: 'image',

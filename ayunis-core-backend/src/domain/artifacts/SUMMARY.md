@@ -21,17 +21,18 @@ artifacts/
 ├── domain/
 │   ├── artifact.entity.ts
 │   ├── artifact-version.entity.ts
+│   ├── artifact-content.errors.ts
 │   ├── artifacts.constants.ts
 │   └── value-objects/
 │       ├── artifact-type.enum.ts
-│       └── author-type.enum.ts
+│       ├── author-type.enum.ts
+│       └── spreadsheet-content.ts
 ├── application/
 │   ├── artifacts.errors.ts
 │   ├── helpers/
 │   │   ├── add-version-with-retry.ts
 │   │   ├── evaluate-spreadsheet.ts
-│   │   ├── prepare-content-for-write.ts
-│   │   └── spreadsheet-content-format.ts
+│   │   └── prepare-content-for-write.ts
 │   ├── ports/
 │   │   ├── artifacts-repository.port.ts
 │   │   └── spreadsheet-export.port.ts
@@ -84,12 +85,12 @@ artifacts/
 - DOCX and PDF export resolve the artifact's letterhead, download its PDFs from storage and pass them with the letterhead's font overrides to the documents module's `ExportDocumentUseCase` (rendering, compositing and typography defaults are described in the documents summary). If the letterhead cannot be resolved or downloaded, the document is exported without background; the letterhead's font overrides still apply when only the download fails
 - If PDF letterhead compositing fails, export retries once without the letterhead; a renderer timeout (`DOCUMENT_EXPORT_TIMEOUT`, 504) is not retried
 - Spreadsheet export delegates to `SpreadsheetExportPort`; XLSX preserves original formula-cell provenance through PII de-anonymization and emits live formulas only after successful local evaluation and dependency validation, while unsupported formulas remain text and CSV formula-like values are neutralized
-- Document HTML sanitization (XSS prevention, the documents module's `sanitizeHtmlContent`) before storage and export
-- Spreadsheet content uses the versioned `spreadsheet-v1` JSON contract owned by `@ayunis/spreadsheet-format`; the backend maps its shared shape, size, formula-length, and row-canonicalization failures to artifact domain errors, and formulas remain inert until export
+- Document HTML sanitization (XSS prevention, `sanitizeHtmlContent` from `src/common/util`) before storage and export
+- Spreadsheet content uses the versioned `spreadsheet-v1` JSON contract owned by `@ayunis/spreadsheet-format`; the `SpreadsheetContent` value object parses, validates and serializes it, mapping its shared shape, size, formula-length, and row-canonicalization failures to the artifact content errors in `domain/artifact-content.errors.ts`, and formulas remain inert until export
 - Diagram content is stored without document HTML or spreadsheet normalization
 - Content size validation (max ~512K characters) on create and update
 - Thread ownership verification when creating artifacts
-- Artifact lookups by id or by thread (detail, update, edits, revert, export, thread list) require, for an artifact in a workspace chat, that its creator is still a member of the workspace; they reuse the threads module's membership condition. Workspace listings check membership through `AssertWorkspaceReadAccessUseCase` before filtering by user
+- Artifact lookups by id or by thread (detail, update, edits, revert, export, thread list) require, for an artifact in a workspace chat, that its creator is still a member of the workspace; the repository applies the same `workspace_members` condition as the threads module's chat queries. Workspace listings check membership through `AssertWorkspaceReadAccessUseCase` before filtering by user
 - Token surfaces default-deny artifact routes. The read-only detail endpoint requires `artifacts:read`, granted to the feature-gated Excel surface so its proposal card can inspect the exact artifact ID returned by `create_spreadsheet`; Outlook is not granted this scope. Existing user and workspace ownership checks still apply after the surface check.
 - Workspace artifact listings ignore unsupported legacy discriminator values
 - Retry-on-conflict logic for version number uniqueness (unique constraint + up to 3 retries)

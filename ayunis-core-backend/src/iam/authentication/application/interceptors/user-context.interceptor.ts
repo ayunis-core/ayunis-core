@@ -9,7 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { setTag } from '@appsignal/nodejs';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import type { ApiKeyPrincipal } from 'src/iam/authentication/application/strategies/api-key.strategy';
+import type { ApiKeyPrincipal } from 'src/iam/authentication/application/models/api-key-principal.model';
 
 type RequestPrincipal = ActiveUser | ApiKeyPrincipal;
 

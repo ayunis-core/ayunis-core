@@ -7,7 +7,6 @@ import {
   getMessageBudget,
   type MessageBudgetParams,
 } from 'src/common/token-counter/application/util/context-budget.helper';
-import { toBudgetParts } from 'src/domain/messages/application/utils/message-parts.util';
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
 import { MapMessagesToInferenceCommand } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.command';
@@ -45,7 +44,7 @@ export class RuntimeHistoryMaterializer {
     const messages = loadedHistory(
       params.messages,
       getMessageBudget(params.request),
-      (message) => countMessageTokens(estimator, toBudgetParts(message)),
+      (message) => countMessageTokens(estimator, message.toBudgetParts()),
     );
     return this.mapMessagesToInferenceUseCase.execute(
       new MapMessagesToInferenceCommand(

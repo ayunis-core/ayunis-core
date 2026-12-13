@@ -1,9 +1,9 @@
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import type { EntityManager } from 'typeorm';
+import type { EntityManager, FindOperator } from 'typeorm';
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Raw, Repository } from 'typeorm';
 import { UUID } from 'crypto';
 
 import {
@@ -21,7 +21,6 @@ import { ArtifactMapper } from './mappers/artifact.mapper';
 import { ArtifactVersionMapper } from './mappers/artifact-version.mapper';
 import { isUniqueConstraintViolation } from 'src/common/util/unique-constraint.util';
 import { Paginated } from 'src/common/pagination/paginated.entity';
-import { personalOrMemberWorkspace } from 'src/domain/threads/infrastructure/persistence/local/queries/personal-or-member-workspace';
 
 @Injectable()
 export class LocalArtifactsRepository extends ArtifactsRepository {
@@ -249,4 +248,20 @@ export class LocalArtifactsRepository extends ArtifactsRepository {
   async delete(id: UUID): Promise<void> {
     await this.artifactRepo.delete({ id });
   }
+}
+
+/**
+ * An artifact's chat is reachable while it is personal or its creator is still
+ * a member of its workspace, as the threads module scopes chats. The column is
+ * compared outside the subquery so it cannot bind to
+ * `workspace_members."workspaceId"`.
+ */
+function personalOrMemberWorkspace(userId: UUID): FindOperator<UUID> {
+  return Raw(
+    (column) => `(${column} IS NULL OR ${column} IN (
+      SELECT member."workspaceId" FROM workspace_members member
+      WHERE member."userId" = :workspaceMemberId
+    ))`,
+    { workspaceMemberId: userId },
+  ) as FindOperator<UUID>;
 }

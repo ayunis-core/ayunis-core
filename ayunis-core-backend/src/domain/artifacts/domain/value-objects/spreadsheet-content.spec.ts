@@ -1,18 +1,19 @@
 import {
   isFormulaCell,
-  parseSpreadsheetContent,
-  serializeSpreadsheetContent,
+  SpreadsheetContent,
   SPREADSHEET_CONTENT_FORMAT,
-} from './spreadsheet-content-format';
+} from './spreadsheet-content';
 import {
-  ArtifactContentTooLargeError,
-  InvalidSpreadsheetContentError,
   MAX_SPREADSHEET_COLUMNS,
   MAX_SPREADSHEET_FORMULA_LENGTH,
   MAX_SPREADSHEET_ROWS,
-} from 'src/domain/artifacts/application/artifacts.errors';
+} from '@ayunis/spreadsheet-format';
+import {
+  ArtifactContentTooLargeError,
+  InvalidSpreadsheetContentError,
+} from 'src/domain/artifacts/domain/artifact-content.errors';
 
-describe('spreadsheet-content-format', () => {
+describe('SpreadsheetContent', () => {
   const validContent = JSON.stringify({
     format: SPREADSHEET_CONTENT_FORMAT,
     columns: ['Item', 'Amount'],
@@ -23,9 +24,9 @@ describe('spreadsheet-content-format', () => {
     ],
   });
 
-  describe('parseSpreadsheetContent', () => {
+  describe('parse', () => {
     it('should parse valid spreadsheet content', () => {
-      const result = parseSpreadsheetContent(validContent);
+      const result = SpreadsheetContent.parse(validContent);
 
       expect(result.format).toBe(SPREADSHEET_CONTENT_FORMAT);
       expect(result.columns).toEqual(['Item', 'Amount']);
@@ -37,16 +38,16 @@ describe('spreadsheet-content-format', () => {
     });
 
     it('should reject content that is not valid JSON', () => {
-      expect(() => parseSpreadsheetContent('not json {')).toThrow(
+      expect(() => SpreadsheetContent.parse('not json {')).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
 
     it('should reject JSON that is not an object', () => {
-      expect(() => parseSpreadsheetContent('[1, 2, 3]')).toThrow(
+      expect(() => SpreadsheetContent.parse('[1, 2, 3]')).toThrow(
         InvalidSpreadsheetContentError,
       );
-      expect(() => parseSpreadsheetContent('"text"')).toThrow(
+      expect(() => SpreadsheetContent.parse('"text"')).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
@@ -59,10 +60,10 @@ describe('spreadsheet-content-format', () => {
       });
       const missingFormat = JSON.stringify({ columns: ['A'], rows: [] });
 
-      expect(() => parseSpreadsheetContent(wrongFormat)).toThrow(
+      expect(() => SpreadsheetContent.parse(wrongFormat)).toThrow(
         InvalidSpreadsheetContentError,
       );
-      expect(() => parseSpreadsheetContent(missingFormat)).toThrow(
+      expect(() => SpreadsheetContent.parse(missingFormat)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
@@ -79,10 +80,10 @@ describe('spreadsheet-content-format', () => {
         rows: [],
       });
 
-      expect(() => parseSpreadsheetContent(emptyColumns)).toThrow(
+      expect(() => SpreadsheetContent.parse(emptyColumns)).toThrow(
         InvalidSpreadsheetContentError,
       );
-      expect(() => parseSpreadsheetContent(nonArrayColumns)).toThrow(
+      expect(() => SpreadsheetContent.parse(nonArrayColumns)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
@@ -94,7 +95,7 @@ describe('spreadsheet-content-format', () => {
         rows: [],
       });
 
-      expect(() => parseSpreadsheetContent(content)).toThrow(
+      expect(() => SpreadsheetContent.parse(content)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
@@ -109,7 +110,7 @@ describe('spreadsheet-content-format', () => {
         rows: [],
       });
 
-      expect(() => parseSpreadsheetContent(content)).toThrow(
+      expect(() => SpreadsheetContent.parse(content)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
@@ -121,7 +122,7 @@ describe('spreadsheet-content-format', () => {
         rows: Array.from({ length: MAX_SPREADSHEET_ROWS + 1 }, () => ['x']),
       });
 
-      expect(() => parseSpreadsheetContent(content)).toThrow(
+      expect(() => SpreadsheetContent.parse(content)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
@@ -133,7 +134,7 @@ describe('spreadsheet-content-format', () => {
         rows: ['not-an-array'],
       });
 
-      expect(() => parseSpreadsheetContent(content)).toThrow(
+      expect(() => SpreadsheetContent.parse(content)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
@@ -150,10 +151,10 @@ describe('spreadsheet-content-format', () => {
         rows: [[[true]]],
       });
 
-      expect(() => parseSpreadsheetContent(withObject)).toThrow(
+      expect(() => SpreadsheetContent.parse(withObject)).toThrow(
         InvalidSpreadsheetContentError,
       );
-      expect(() => parseSpreadsheetContent(withArray)).toThrow(
+      expect(() => SpreadsheetContent.parse(withArray)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
@@ -165,98 +166,96 @@ describe('spreadsheet-content-format', () => {
         rows: [['only-one-cell']],
       });
 
-      const result = parseSpreadsheetContent(content);
+      const result = SpreadsheetContent.parse(content);
 
       expect(result.rows).toEqual([['only-one-cell']]);
     });
   });
 
-  describe('serializeSpreadsheetContent', () => {
+  describe('serialize', () => {
     it('should serialize with the format literal and round-trip through parse', () => {
-      const serialized = serializeSpreadsheetContent({
+      const serialized = SpreadsheetContent.fromGrid({
         columns: ['Item', 'Amount'],
         rows: [['Rent', 1200]],
-      });
+      }).serialize();
 
-      const parsed = parseSpreadsheetContent(serialized);
+      const parsed = SpreadsheetContent.parse(serialized);
       expect(parsed.format).toBe(SPREADSHEET_CONTENT_FORMAT);
       expect(parsed.columns).toEqual(['Item', 'Amount']);
       expect(parsed.rows).toEqual([['Rent', 1200]]);
     });
 
     it('should pad short rows with null to the column count', () => {
-      const serialized = serializeSpreadsheetContent({
+      const serialized = SpreadsheetContent.fromGrid({
         columns: ['A', 'B', 'C'],
         rows: [['x']],
-      });
+      }).serialize();
 
-      expect(parseSpreadsheetContent(serialized).rows).toEqual([
+      expect(SpreadsheetContent.parse(serialized).rows).toEqual([
         ['x', null, null],
       ]);
     });
 
     it('should truncate rows longer than the column count', () => {
-      const serialized = serializeSpreadsheetContent({
+      const serialized = SpreadsheetContent.fromGrid({
         columns: ['A', 'B'],
         rows: [['x', 'y', 'z']],
-      });
+      }).serialize();
 
-      expect(parseSpreadsheetContent(serialized).rows).toEqual([['x', 'y']]);
+      expect(SpreadsheetContent.parse(serialized).rows).toEqual([['x', 'y']]);
     });
 
     it('should reject more columns than the maximum', () => {
       expect(() =>
-        serializeSpreadsheetContent({
+        SpreadsheetContent.fromGrid({
           columns: Array.from(
             { length: MAX_SPREADSHEET_COLUMNS + 1 },
             (_, i) => `Col ${i}`,
           ),
           rows: [],
-        }),
+        }).serialize(),
       ).toThrow(InvalidSpreadsheetContentError);
     });
 
     it('should reject more rows than the maximum', () => {
       expect(() =>
-        serializeSpreadsheetContent({
+        SpreadsheetContent.fromGrid({
           columns: ['A'],
           rows: Array.from({ length: MAX_SPREADSHEET_ROWS + 1 }, () => ['x']),
-        }),
+        }).serialize(),
       ).toThrow(InvalidSpreadsheetContentError);
     });
 
     it('should reject non-finite numbers', () => {
       expect(() =>
-        serializeSpreadsheetContent({
+        SpreadsheetContent.fromGrid({
           columns: ['A'],
           rows: [[Number.NaN]],
-        }),
+        }).serialize(),
       ).toThrow(InvalidSpreadsheetContentError);
       expect(() =>
-        serializeSpreadsheetContent({
+        SpreadsheetContent.fromGrid({
           columns: ['A'],
           rows: [[Number.POSITIVE_INFINITY]],
-        }),
+        }).serialize(),
       ).toThrow(InvalidSpreadsheetContentError);
     });
 
     it('should reject serialized content exceeding the maximum length', () => {
       expect(() =>
-        serializeSpreadsheetContent({
+        SpreadsheetContent.fromGrid({
           columns: ['A', 'B'],
           rows: Array.from({ length: 300 }, () => ['x'.repeat(2000), null]),
-        }),
+        }).serialize(),
       ).toThrow(ArtifactContentTooLargeError);
     });
 
     it('should be idempotent for already-canonical content', () => {
-      const first = serializeSpreadsheetContent({
+      const first = SpreadsheetContent.fromGrid({
         columns: ['A', 'B'],
         rows: [['x', 1]],
-      });
-      const second = serializeSpreadsheetContent(
-        parseSpreadsheetContent(first),
-      );
+      }).serialize();
+      const second = SpreadsheetContent.parse(first).serialize();
 
       expect(second).toBe(first);
     });
@@ -282,12 +281,10 @@ describe('spreadsheet-content-format', () => {
         ],
       });
 
-      const parsed = parseSpreadsheetContent(content);
+      const parsed = SpreadsheetContent.parse(content);
       expect(parsed.rows[1][1]).toBe('=SUM(B2:B2)');
 
-      const roundTripped = parseSpreadsheetContent(
-        serializeSpreadsheetContent(parsed),
-      );
+      const roundTripped = SpreadsheetContent.parse(parsed.serialize());
       expect(roundTripped.rows[1][1]).toBe('=SUM(B2:B2)');
     });
 
@@ -299,19 +296,19 @@ describe('spreadsheet-content-format', () => {
         rows: [[longFormula]],
       });
 
-      expect(() => parseSpreadsheetContent(content)).toThrow(
+      expect(() => SpreadsheetContent.parse(content)).toThrow(
         InvalidSpreadsheetContentError,
       );
     });
 
     it('should not cap plain string cells at the formula length limit', () => {
       const longText = 'x'.repeat(MAX_SPREADSHEET_FORMULA_LENGTH + 100);
-      const serialized = serializeSpreadsheetContent({
+      const serialized = SpreadsheetContent.fromGrid({
         columns: ['A'],
         rows: [[longText]],
-      });
+      }).serialize();
 
-      expect(parseSpreadsheetContent(serialized).rows[0][0]).toBe(longText);
+      expect(SpreadsheetContent.parse(serialized).rows[0][0]).toBe(longText);
     });
   });
 });

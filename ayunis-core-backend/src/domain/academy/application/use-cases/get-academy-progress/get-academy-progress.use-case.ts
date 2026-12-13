@@ -6,10 +6,6 @@ import { AcademyCompletionRepository } from 'src/domain/academy/application/port
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
-import {
-  certificateExpiresAt,
-  isConfirmationWithinValidity,
-} from 'src/domain/academy/application/util/certificate-validity';
 import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay';
 import { GetAcademyProgressQuery } from './get-academy-progress.query';
 
@@ -60,17 +56,12 @@ export class GetAcademyProgressUseCase {
       chapters: confirmations.map((confirmation) => ({
         chapterId: confirmation.chapterId,
         confirmed: true,
-        confirmationValid: isConfirmationWithinValidity(
-          confirmation.confirmedAt,
-          now,
-        ),
+        confirmationValid: confirmation.isWithinValidity(now),
         confirmedAt: confirmation.confirmedAt,
         replayable: isConfirmationReplayable(confirmation.confirmedAt, now),
       })),
       academyCompletedAt: completion?.completedAt ?? null,
-      academyCompletionExpiresAt: completion
-        ? certificateExpiresAt(completion.completedAt)
-        : null,
+      academyCompletionExpiresAt: completion?.expiresAt() ?? null,
       courseModules: viewTimes.map((viewTime) => ({
         courseModuleId: viewTime.courseModuleId,
         visibleSeconds: viewTime.visibleSeconds,

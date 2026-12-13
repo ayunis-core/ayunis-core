@@ -1,4 +1,4 @@
-import type { SpreadsheetGrid } from '../helpers/spreadsheet-content-format';
+import type { SpreadsheetGrid } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 
 export interface SpreadsheetExportInput {
   grid: SpreadsheetGrid;

@@ -10,7 +10,7 @@ import { SaveGeneratedImageUseCase } from 'src/domain/threads/application/use-ca
 import { DownloadReferenceImagesUseCase } from 'src/domain/threads/application/use-cases/download-reference-images/download-reference-images.use-case';
 import { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
-import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
+import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ContextService } from 'src/common/context/services/context.service';
@@ -456,7 +456,7 @@ describe('GenerateImageToolHandler', () => {
         organizationId: mockOrgId,
         attribution: Attribution.user(mockUserId),
         category: UsageCategory.CHAT,
-        consumption: tokenConsumptionOf(model, 120, 4096),
+        consumption: TokenConsumption.of(model, 120, 4096),
       }),
     );
   });

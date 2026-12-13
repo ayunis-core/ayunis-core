@@ -1,9 +1,6 @@
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
-import { sanitizeHtmlContent } from 'src/domain/documents/application/helpers/sanitize-html-content';
-import {
-  parseSpreadsheetContent,
-  serializeSpreadsheetContent,
-} from './spreadsheet-content-format';
+import { sanitizeHtmlContent } from 'src/common/util/sanitize-html-content';
+import { SpreadsheetContent } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 
 type ContentNormalizer = (content: string) => string;
 
@@ -12,7 +9,7 @@ const identity: ContentNormalizer = (content) => content;
 const CONTENT_NORMALIZERS = {
   [ArtifactType.DOCUMENT]: sanitizeHtmlContent,
   [ArtifactType.SPREADSHEET]: (content: string) =>
-    serializeSpreadsheetContent(parseSpreadsheetContent(content)),
+    SpreadsheetContent.parse(content).serialize(),
   [ArtifactType.DIAGRAM]: identity,
 } satisfies Record<ArtifactType, ContentNormalizer>;
 

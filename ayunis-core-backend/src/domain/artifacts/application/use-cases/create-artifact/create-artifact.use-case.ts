@@ -19,11 +19,9 @@ import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
 import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.use-case';
 import { FindLetterheadQuery } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.query';
-import {
-  ArtifactContentTooLargeError,
-  UnexpectedArtifactError,
-  ARTIFACT_MAX_CONTENT_LENGTH,
-} from 'src/domain/artifacts/application/artifacts.errors';
+import { UnexpectedArtifactError } from 'src/domain/artifacts/application/artifacts.errors';
+import { ArtifactContentTooLargeError } from 'src/domain/artifacts/domain/artifact-content.errors';
+import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 
 @Injectable()

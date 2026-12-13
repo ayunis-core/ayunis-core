@@ -6,7 +6,7 @@ import { PdfLetterheadCompositor } from './pdf-letterhead-compositor';
 import { markLayoutTables } from './letter-layout-tables';
 import { bundledDocumentFontCss } from './bundled-document-fonts';
 import { LazyChromiumBrowser } from 'src/common/puppeteer/lazy-chromium-browser';
-import { sanitizeHtmlContent } from 'src/domain/documents/application/helpers/sanitize-html-content';
+import { sanitizeHtmlContent } from 'src/common/util/sanitize-html-content';
 import { TimeoutError } from 'puppeteer-core';
 import { DocumentExportTimeoutError } from 'src/domain/documents/application/documents.errors';
 import type {

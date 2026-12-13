@@ -68,11 +68,13 @@ webhooks module enriches this fact for Startdeliver; calculated KPIs stay downst
 
 ## Completion validity and access
 
-`application/util/certificate-validity.ts` owns the 12-month period and derives
-`certificateExpiresAt` with month-end clamping. `AcademyCompletionView`
+The `AcademyCompletion` entity owns the 12-month period
+(`ACADEMY_COMPLETION_VALIDITY_MONTHS`) and derives `expiresAt()` with month-end
+clamping through `AcademyCompletion.expiryOf`; a chapter confirmation's
+`isWithinValidity` uses the same period. `AcademyCompletionView`
 publishes `{ completedAt, expiresAt }` to consumers. For its database reporting
 query, academy-access directly imports `ACADEMY_COMPLETION_VALIDITY_MONTHS`
-from the same utility. This shared policy constant is a deliberate exception
+from the entity's file. This shared policy constant is a deliberate exception
 to cross-module use-case composition. Reporting reads only whole-academy
 completion rows; it never reads chapter confirmations. SQL/TypeScript parity tests cover leap-day, UTC
 and daylight-saving boundaries.
@@ -86,7 +88,7 @@ users module, whose columns are also referenced by the view.
 
 The reporting query duplicates calendar arithmetic in SQL so status filtering,
 urgency sorting and pagination all run in PostgreSQL. Changes to
-`certificateExpiresAt` must update that SQL and its parity coverage together.
+`AcademyCompletion.expiryOf` must update that SQL and its parity coverage together.
 The reporting integration suite remains part of the regular backend tests.
 For expiry or timestamp-handling changes, run the local timezone check documented
 in [Academy Access](../../iam/academy-access/SUMMARY.md#timezone-parity-check).

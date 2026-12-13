@@ -29,10 +29,7 @@ import { FindSourceCitationTargetQuery } from 'src/domain/sources/application/us
 import { FindSourceCitationTargetUseCase } from 'src/domain/sources/application/use-cases/find-source-citation-target/find-source-citation-target.use-case';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
-import {
-  type TranscriptChunkPosition,
-  transcriptChunkPosition,
-} from 'src/domain/sources/application/util/transcript-chunks';
+import type { TranscriptChunkPosition } from 'src/domain/sources/domain/transcript-chunk-position';
 import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
 import { FindThreadCitationContextQuery } from 'src/domain/threads/application/use-cases/find-thread-citation-context/find-thread-citation-context.query';
@@ -88,7 +85,7 @@ export class GetThreadSourceCitationUseCase {
       throw new SourceCitationNotFoundError();
     }
     if (target.source.recordingId) {
-      const position = transcriptChunkPosition(target.chunk);
+      const position = target.chunk.transcriptPosition();
       const { recording, content, speakers } = await this.findCitedRecording(
         target.source.recordingId,
         thread,

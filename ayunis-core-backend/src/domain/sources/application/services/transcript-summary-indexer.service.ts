@@ -13,7 +13,7 @@ import { SourceReindexRepository } from 'src/domain/sources/application/ports/so
 import {
   TRANSCRIPT_SUMMARY_CHUNK_KIND,
   type TranscriptSummaryChunkMeta,
-} from 'src/domain/sources/application/util/transcript-chunks';
+} from 'src/domain/sources/domain/transcript-chunk-position';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 
 /**

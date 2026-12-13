@@ -8,7 +8,7 @@ import {
   SourceTranscriptRepository,
   type SummaryChunksOutcome,
 } from 'src/domain/sources/application/ports/source-transcript.repository';
-import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/application/util/transcript-chunks';
+import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/domain/transcript-chunk-position';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';

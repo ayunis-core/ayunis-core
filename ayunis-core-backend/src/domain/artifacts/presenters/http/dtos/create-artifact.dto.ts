@@ -9,7 +9,7 @@ import {
 } from 'class-validator';
 import { UUID } from 'crypto';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
-import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/application/artifacts.errors';
+import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 
 export class CreateArtifactDto {
   @ApiProperty({

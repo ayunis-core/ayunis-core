@@ -1,9 +1,9 @@
-import type { MessageContent } from '../../domain/message-content.entity';
-import { MessageContentType } from '../../domain/value-objects/message-content-type.object';
-import type { TextMessageContent } from '../../domain/message-contents/text-message-content.entity';
-import type { ThinkingMessageContent } from '../../domain/message-contents/thinking-message-content.entity';
-import type { ToolUseMessageContent } from '../../domain/message-contents/tool-use.message-content.entity';
-import type { ToolResultMessageContent } from '../../domain/message-contents/tool-result.message-content.entity';
+import type { MessageContent } from 'src/domain/messages/domain/message-content.entity';
+import { MessageContentType } from 'src/domain/messages/domain/value-objects/message-content-type.object';
+import type { TextMessageContent } from 'src/domain/messages/domain/message-contents/text-message-content.entity';
+import type { ThinkingMessageContent } from 'src/domain/messages/domain/message-contents/thinking-message-content.entity';
+import type { ToolUseMessageContent } from 'src/domain/messages/domain/message-contents/tool-use.message-content.entity';
+import type { ToolResultMessageContent } from 'src/domain/messages/domain/message-contents/tool-result.message-content.entity';
 
 /**
  * Extracts text content from a message content entity for token counting purposes.
@@ -36,14 +36,4 @@ export function extractTextFromContent(content: MessageContent): string {
     default:
       return '';
   }
-}
-
-/**
- * Extracts all text from a message's content array and joins it.
- */
-export function extractTextFromMessage(content: MessageContent[]): string {
-  return content
-    .map((c) => extractTextFromContent(c))
-    .filter((text) => text.length > 0)
-    .join('\n');
 }

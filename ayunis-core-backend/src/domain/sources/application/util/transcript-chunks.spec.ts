@@ -3,14 +3,10 @@ import {
   formatTurn,
   toTranscriptTurns,
 } from 'src/domain/transcriptions/domain/transcript-turns';
-import {
-  chunkIdsOfTurns,
-  TRANSCRIPT_SUMMARY_CHUNK_KIND,
-  transcriptChunkPosition,
-  transcriptChunks,
-} from './transcript-chunks';
+import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/domain/transcript-chunk-position';
+import { chunkIdsOfTurns, transcriptChunks } from './transcript-chunks';
 
-describe('transcriptChunkPosition', () => {
+describe('TextSourceContentChunk.transcriptPosition', () => {
   it('numbers the speakers of a transcript chunk as the transcript text does, not by the provider labels', () => {
     const [chunk] = transcriptChunks(
       [
@@ -21,7 +17,7 @@ describe('transcriptChunkPosition', () => {
       'sitzung.mp3',
     );
 
-    expect(transcriptChunkPosition(chunk)).toEqual({
+    expect(chunk.transcriptPosition()).toEqual({
       kind: 'transcript',
       start: 0.2,
       end: 3.9,
@@ -35,7 +31,7 @@ describe('transcriptChunkPosition', () => {
       meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND },
     });
 
-    expect(transcriptChunkPosition(chunk)).toEqual({ kind: 'summary' });
+    expect(chunk.transcriptPosition()).toEqual({ kind: 'summary' });
   });
 });
 

@@ -3,13 +3,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import { UpdateArtifactCommand } from './update-artifact.command';
 import {
-  ArtifactContentTooLargeError,
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
   ArtifactLetterheadNotSupportedError,
   UnexpectedArtifactError,
-  ARTIFACT_MAX_CONTENT_LENGTH,
 } from 'src/domain/artifacts/application/artifacts.errors';
+import { ArtifactContentTooLargeError } from 'src/domain/artifacts/domain/artifact-content.errors';
+import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import {
