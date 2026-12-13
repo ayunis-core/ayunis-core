@@ -1,7 +1,7 @@
 import { Model } from 'src/domain/models/domain/model.entity';
 import { ModelWithConfigResponseDto } from 'src/domain/models/presenters/http/dto/model-with-config-response.dto';
 import { Injectable } from '@nestjs/common';
-import { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';
+import type { ManageableModel } from 'src/domain/models/application/models/manageable-model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 
 @Injectable()
@@ -31,31 +31,21 @@ export class ModelWithConfigResponseDtoMapper {
     };
   }
 
-  toDto(
-    allModels: Model[],
-    permittedModels: PermittedModel[],
-  ): ModelWithConfigResponseDto[] {
-    return allModels.map((model) => {
-      const permittedModel = permittedModels.find(
-        (permittedModel) => model.id === permittedModel.model.id,
-      );
-      const id = permittedModel?.id;
-      const isPermitted = permittedModel !== undefined;
-      const isDefault = permittedModel?.isDefault ?? false;
-      return {
-        modelId: model.id,
-        permittedModelId: id,
-        name: model.name,
-        provider: model.provider,
-        displayName: model.displayName,
-        type: model.type,
-        isPermitted,
-        isDefault,
-        anonymousOnly: permittedModel?.anonymousOnly,
-        memoryAccess: permittedModel?.memoryAccess,
-        chatHistoryAccess: permittedModel?.chatHistoryAccess,
-        ...this.languageModelFields(model),
-      };
-    });
+  toDto(manageableModels: ManageableModel[]): ModelWithConfigResponseDto[] {
+    return manageableModels.map(({ model, permittedModel, isAvailable }) => ({
+      modelId: model.id,
+      permittedModelId: permittedModel?.id,
+      name: model.name,
+      provider: model.provider,
+      displayName: model.displayName,
+      type: model.type,
+      isPermitted: permittedModel !== undefined,
+      isAvailable,
+      isDefault: permittedModel?.isDefault ?? false,
+      anonymousOnly: permittedModel?.anonymousOnly,
+      memoryAccess: permittedModel?.memoryAccess,
+      chatHistoryAccess: permittedModel?.chatHistoryAccess,
+      ...this.languageModelFields(model),
+    }));
   }
 }

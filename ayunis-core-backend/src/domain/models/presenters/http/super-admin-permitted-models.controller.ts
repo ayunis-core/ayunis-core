@@ -34,8 +34,8 @@ import { CreatePermittedModelCommand } from 'src/domain/models/application/use-c
 import { CreatePermittedModelUseCase } from 'src/domain/models/application/use-cases/create-permitted-model/create-permitted-model.use-case';
 import { DeletePermittedModelCommand } from 'src/domain/models/application/use-cases/delete-permitted-model/delete-permitted-model.command';
 import { DeletePermittedModelUseCase } from 'src/domain/models/application/use-cases/delete-permitted-model/delete-permitted-model.use-case';
-import { GetConfiguredModelsByTypeQuery } from 'src/domain/models/application/use-cases/get-configured-models-by-type/get-configured-models-by-type.query';
-import { GetConfiguredModelsByTypeUseCase } from 'src/domain/models/application/use-cases/get-configured-models-by-type/get-configured-models-by-type.use-case';
+import { GetManageableModelsByTypeQuery } from 'src/domain/models/application/use-cases/get-manageable-models-by-type/get-manageable-models-by-type.query';
+import { GetManageableModelsByTypeUseCase } from 'src/domain/models/application/use-cases/get-manageable-models-by-type/get-manageable-models-by-type.use-case';
 import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
 import { SetOrgDefaultLanguageModelCommand } from 'src/domain/models/application/use-cases/set-org-default-language-model/set-org-default-language-model.command';
 import { SetOrgDefaultLanguageModelUseCase } from 'src/domain/models/application/use-cases/set-org-default-language-model/set-org-default-language-model.use-case';
@@ -85,7 +85,7 @@ export class SuperAdminPermittedModelsController {
     private readonly createPermittedModelUseCase: CreatePermittedModelUseCase,
     private readonly deletePermittedModelUseCase: DeletePermittedModelUseCase,
     private readonly getPermittedModelsUseCase: GetPermittedModelsUseCase,
-    private readonly getConfiguredModelsByTypeUseCase: GetConfiguredModelsByTypeUseCase,
+    private readonly getManageableModelsByTypeUseCase: GetManageableModelsByTypeUseCase,
     private readonly modelResponseDtoMapper: ModelResponseDtoMapper,
     private readonly modelWithConfigResponseDtoMapper: ModelWithConfigResponseDtoMapper,
     private readonly setOrgDefaultLanguageModelUseCase: SetOrgDefaultLanguageModelUseCase,
@@ -113,16 +113,10 @@ export class SuperAdminPermittedModelsController {
       { orgId, userId },
       'Getting available language models for org by super admin',
     );
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.LANGUAGE),
+    const models = await this.getManageableModelsByTypeUseCase.execute(
+      new GetManageableModelsByTypeQuery(orgId, ModelType.LANGUAGE),
     );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.modelWithConfigResponseDtoMapper.toDto(models);
   }
 
   @Get(':orgId/available/embedding')
@@ -146,16 +140,10 @@ export class SuperAdminPermittedModelsController {
       { orgId, userId },
       'Getting available embedding models for org by super admin',
     );
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.EMBEDDING),
+    const models = await this.getManageableModelsByTypeUseCase.execute(
+      new GetManageableModelsByTypeQuery(orgId, ModelType.EMBEDDING),
     );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.modelWithConfigResponseDtoMapper.toDto(models);
   }
 
   @Get(':orgId/available/image-generation')
@@ -179,16 +167,10 @@ export class SuperAdminPermittedModelsController {
       { orgId, userId },
       'Getting available image-generation models for org by super admin',
     );
-    const availableModels = await this.getConfiguredModelsByTypeUseCase.execute(
-      new GetConfiguredModelsByTypeQuery(orgId, ModelType.IMAGE_GENERATION),
+    const models = await this.getManageableModelsByTypeUseCase.execute(
+      new GetManageableModelsByTypeQuery(orgId, ModelType.IMAGE_GENERATION),
     );
-    const permittedModels = await this.getPermittedModelsUseCase.execute(
-      new GetPermittedModelsQuery(orgId),
-    );
-    return this.modelWithConfigResponseDtoMapper.toDto(
-      availableModels,
-      permittedModels,
-    );
+    return this.modelWithConfigResponseDtoMapper.toDto(models);
   }
 
   @Put(':orgId/default-model')

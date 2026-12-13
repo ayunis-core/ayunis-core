@@ -18404,6 +18404,10 @@
             "type": "boolean",
             "description": "Whether the model is permitted to be used"
           },
+          "isAvailable": {
+            "type": "boolean",
+            "description": "False when the model is archived or its provider is not configured. Only permitted embedding and image-generation models are listed while unavailable, so admins can remove them; they cannot be enabled."
+          },
           "isDefault": {
             "type": "boolean",
             "description": "Whether the model is the default model"
@@ -18446,6 +18450,7 @@
           "canUseTools",
           "canVision",
           "isPermitted",
+          "isAvailable",
           "isDefault",
           "anonymousOnly",
           "memoryAccess",

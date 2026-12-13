@@ -61,6 +61,8 @@
     "memoryAccess": "Zugriff auf das Gedächtnis",
     "chatHistoryAccess": "Zugriff auf frühere Chats",
     "permitted": "Freigeschaltet",
+    "unavailable": "Nicht verfügbar",
+    "unavailableHint": "Dieses Modell ist nicht mehr verfügbar. Schalten Sie es aus, um es zu entfernen.",
     "tier": {
       "label": "Leistung",
       "unset": "Nicht festgelegt",

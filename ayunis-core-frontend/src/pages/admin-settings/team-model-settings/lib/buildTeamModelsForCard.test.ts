@@ -20,6 +20,7 @@ const candidate = (
   canUseTools: true,
   canVision: false,
   isPermitted,
+  isAvailable: true,
   isDefault: isPermitted,
   anonymousOnly: isPermitted ? false : null,
   memoryAccess: isPermitted ? true : null,
@@ -98,5 +99,17 @@ describe(buildTeamModelsForCard.name, () => {
       memoryAccess: true,
       chatHistoryAccess: true,
     });
+  });
+
+  it('does not offer teams a model the organization still permits but that is no longer available', () => {
+    const result = buildTeamModelsForCard(
+      [
+        candidate('available', true),
+        { ...candidate('unavailable', true), isAvailable: false },
+      ],
+      [],
+    );
+
+    expect(result.map(({ modelId }) => modelId)).toEqual(['available']);
   });
 });

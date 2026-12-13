@@ -21,7 +21,7 @@ import { SuperAdminEmbeddingCatalogModelsController } from './presenters/http/su
 import { SuperAdminImageGenerationCatalogModelsController } from './presenters/http/super-admin-image-generation-catalog-models.controller';
 import { ModelProvider } from './domain/value-objects/model-provider.enum';
 import { GetInferenceUseCase } from './application/use-cases/get-inference/get-inference.use-case';
-import { GetConfiguredModelsByTypeUseCase } from './application/use-cases/get-configured-models-by-type/get-configured-models-by-type.use-case';
+import { GetManageableModelsByTypeUseCase } from './application/use-cases/get-manageable-models-by-type/get-manageable-models-by-type.use-case';
 import { GetDefaultModelUseCase } from './application/use-cases/get-default-model/get-default-model.use-case';
 import { GetPermittedModelUseCase } from './application/use-cases/get-permitted-model/get-permitted-model.use-case';
 import { GetPermittedModelsUseCase } from './application/use-cases/get-permitted-models/get-permitted-models.use-case';
@@ -254,7 +254,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     GenerateImageUseCase,
     StreamInferenceUseCase,
     ResolveModelProviderUseCase,
-    GetConfiguredModelsByTypeUseCase,
+    GetManageableModelsByTypeUseCase,
     GetModelProviderInfoUseCase,
     GetPermittedLanguageModelsUseCase,
     IsEmbeddingModelEnabledUseCase,
@@ -313,7 +313,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     GenerateImageUseCase,
     StreamInferenceUseCase,
     ResolveModelProviderUseCase,
-    GetConfiguredModelsByTypeUseCase,
+    GetManageableModelsByTypeUseCase,
     IsEmbeddingModelEnabledUseCase,
     // User Default Model Use Cases
     SetUserDefaultLanguageModelUseCase,

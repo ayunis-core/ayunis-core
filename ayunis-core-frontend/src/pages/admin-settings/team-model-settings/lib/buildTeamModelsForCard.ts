@@ -17,16 +17,20 @@ export function buildTeamModelsForCard(
     teamGrants.map((grant) => [grant.modelId, grant]),
   );
 
-  return candidates.map((candidate) => {
-    const grant = grantsByModelId.get(candidate.modelId);
-    return {
-      ...candidate,
-      isPermitted: grant !== undefined,
-      isDefault: grant?.isDefault ?? false,
-      permittedModelId: grant?.id ?? null,
-      anonymousOnly: grant?.anonymousOnly ?? null,
-      memoryAccess: grant?.memoryAccess ?? null,
-      chatHistoryAccess: grant?.chatHistoryAccess ?? null,
-    };
-  });
+  // The org list keeps unavailable org permits so org admins can remove them;
+  // teams can't be granted those models.
+  return candidates
+    .filter((candidate) => candidate.isAvailable)
+    .map((candidate) => {
+      const grant = grantsByModelId.get(candidate.modelId);
+      return {
+        ...candidate,
+        isPermitted: grant !== undefined,
+        isDefault: grant?.isDefault ?? false,
+        permittedModelId: grant?.id ?? null,
+        anonymousOnly: grant?.anonymousOnly ?? null,
+        memoryAccess: grant?.memoryAccess ?? null,
+        chatHistoryAccess: grant?.chatHistoryAccess ?? null,
+      };
+    });
 }
