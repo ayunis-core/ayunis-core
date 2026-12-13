@@ -13,6 +13,7 @@ export interface RunMessagePayload {
   };
   decisions?: ToolCallDecisionDto[];
   skillId?: string;
+  regenerate?: boolean;
   streaming?: boolean;
 }
 
@@ -38,10 +39,15 @@ function messageForm(payload: RunMessagePayload): FormData {
     form.append('toolResult', JSON.stringify(payload.toolResult));
   if (payload.decisions)
     form.append('decisions', JSON.stringify(payload.decisions));
+  appendRunOptions(form, payload);
+  return form;
+}
+
+function appendRunOptions(form: FormData, payload: RunMessagePayload): void {
   if (payload.skillId) form.append('skillId', payload.skillId);
+  if (payload.regenerate) form.append('regenerate', 'true');
   if (payload.streaming !== undefined)
     form.append('streaming', String(payload.streaming));
-  return form;
 }
 
 export function createAuthenticatedRunEndpoints(

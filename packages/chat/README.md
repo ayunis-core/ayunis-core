@@ -185,7 +185,11 @@ citations through `@ayunis/api-client`, and renders the whole screen:
 - the timeline with copy, editing a sent prompt (a dialog that saves the
   new text through `PATCH /threads/:threadId/messages/:messageId`, stays
   open until it was saved and is not offered while an answer runs; the
-  answers stay as they are), read aloud (following the instance's
+  answers stay as they are), regenerating the last answer (it leaves the
+  chat at once, `regenerate` on `POST /runs/send-message` answers the last
+  prompt anew, and the stored chat is read again once the run ended, so an
+  answer the server kept comes back; not offered while an answer runs or a
+  file processes), read aloud (following the instance's
   `readAloudEnabled`), message images loaded with the configured transport,
   routine nudges, the citation dialog, PII reveal through the unmask endpoint,
   the response-start orb, the per-file processing rows, and the compaction

@@ -103,6 +103,7 @@
       "submit": "Speichern",
       "error": "Die Nachricht konnte nicht gespeichert werden."
     },
+    "regenerateAnswer": "Antwort neu generieren",
     "readAloud": "Vorlesen",
     "stopReadingAloud": "Vorlesen beenden",
     "readAloudError": "Die Nachricht konnte nicht vorgelesen werden.",

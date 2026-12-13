@@ -6946,6 +6946,8 @@ export interface SendMessageDto {
   decisions?: ToolCallDecisionDto[];
   /** Skill ID to activate for this message — injects skill instructions and resources into the thread */
   skillId?: string;
+  /** Replace the thread's last answer with a new answer to its last prompt; excludes all other inputs */
+  regenerate?: boolean;
   /** Enable streaming mode for real-time response updates */
   streaming?: boolean;
 }
@@ -9038,6 +9040,8 @@ export type RunsControllerSendMessageBody = {
   decisions?: string;
   /** Skill ID to activate for this message */
   skillId?: string;
+  /** Replace the thread's last answer with a new answer to its last prompt; excludes all other inputs */
+  regenerate?: boolean;
   streaming?: boolean;
 };
 

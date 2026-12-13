@@ -49,6 +49,11 @@ export const SEND_MESSAGE_API_BODY = {
         format: 'uuid',
         description: 'Skill ID to activate for this message',
       },
+      regenerate: {
+        type: 'boolean',
+        description:
+          "Replace the thread's last answer with a new answer to its last prompt; excludes all other inputs",
+      },
       streaming: { type: 'boolean', default: true },
     },
   },

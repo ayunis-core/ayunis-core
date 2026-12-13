@@ -118,6 +118,11 @@ export function useChatRunLifecycle(
     [send, threadId],
   );
 
+  const regenerateAnswer = useCallback(
+    () => send({ threadId, regenerate: true, streaming: true }),
+    [send, threadId],
+  );
+
   const attach = useCallback(
     () => send({ threadId, isAttach: true }),
     [send, threadId],
@@ -132,6 +137,7 @@ export function useChatRunLifecycle(
     sendTextMessage,
     sendToolResult,
     sendToolCallDecisions,
+    regenerateAnswer,
     attach,
     abort,
   };

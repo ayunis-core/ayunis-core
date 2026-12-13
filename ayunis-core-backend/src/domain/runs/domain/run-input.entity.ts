@@ -36,6 +36,9 @@ export class RunNudgeInput extends RunUserInput {
   }
 }
 
+/** Replaces the thread's last answer with a new answer to its last prompt. */
+export class RunRegenerateInput extends RunInput {}
+
 /** Answers the unanswered tool calls of the thread's last assistant turn. */
 export abstract class RunToolContinuationInput extends RunInput {}
 

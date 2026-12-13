@@ -46,3 +46,14 @@ export function requestRunCancel(
 ): Promise<APIResponse> {
   return api.post(`${config.apiURL}/api/runs/threads/${threadId}/cancel`);
 }
+
+/** Asks to regenerate the thread's last answer and reads the whole run stream. */
+export async function requestAnswerRegeneration(
+  api: APIRequestContext,
+  threadId: string,
+): Promise<string> {
+  const response = await api.post(`${config.apiURL}/api/runs/send-message`, {
+    multipart: { threadId, regenerate: 'true', streaming: 'true' },
+  });
+  return response.text();
+}

@@ -227,6 +227,18 @@ export class SendMessageDto {
   @IsBoolean()
   @Transform(({ value }) => value === 'true' || value === true)
   @ApiProperty({
+    description:
+      "Replace the thread's last answer with a new answer to its last prompt; excludes all other inputs",
+    type: 'boolean',
+    example: true,
+    required: false,
+  })
+  regenerate?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @ApiProperty({
     description: 'Enable streaming mode for real-time response updates',
     type: 'boolean',
     example: true,

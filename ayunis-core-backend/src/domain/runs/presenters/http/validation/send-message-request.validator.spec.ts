@@ -65,6 +65,18 @@ describe('SendMessageRequestValidator', () => {
     expect(() => validator.validate(dto, [])).toThrow(BadRequestException);
   });
 
+  it('accepts a regenerate request without any other input', () => {
+    expect(() =>
+      validator.validate(dtoWith({ regenerate: true }), []),
+    ).not.toThrow();
+  });
+
+  it('rejects regenerate sent together with a new message, which would drop the message', () => {
+    const dto = dtoWith({ regenerate: true, text: 'Und für Familien?' });
+
+    expect(() => validator.validate(dto, [])).toThrow(BadRequestException);
+  });
+
   it('accepts a skill-only message', () => {
     expect(() =>
       validator.validate(

@@ -8,5 +8,6 @@ export abstract class MessagesRepository {
   abstract findById(id: UUID): Promise<Message | null>;
   abstract findManyByThreadId(threadId: UUID): Promise<Message[]>;
   abstract delete(id: UUID): Promise<void>;
+  abstract deleteManyInThread(threadId: UUID, ids: UUID[]): Promise<void>;
   abstract updateContent(message: Message): Promise<void>;
 }

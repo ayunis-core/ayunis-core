@@ -1,5 +1,6 @@
 import type { RunInput } from 'src/domain/runs/domain/run-input.entity';
 import {
+  RunRegenerateInput,
   RunUserInput,
   RunToolDecisionsInput,
   RunToolResultInput,
@@ -28,6 +29,10 @@ export class RunInputMapper {
       contentType: file.mimetype,
       altText: dto.imageAltTexts?.[index],
     }));
+    if (dto.regenerate) {
+      releaseUploads?.();
+      return new RunRegenerateInput();
+    }
     if (dto.decisions) {
       releaseUploads?.();
       return new RunToolDecisionsInput(
