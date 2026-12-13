@@ -22,6 +22,10 @@ gh pr view <branch-or-number> --json number,url,headRefName,headRefOid
 
 Use the remote `headRefOid` as the revision under verification. If the remote head changes while waiting, discard the stale result and restart verification for the new SHA.
 
+### Bugbot only where it is set up
+
+Bugbot is used on the `ayunis-core` product repos. It is **not** used on `ayunis-infra`, and not on any of Daniel's private `devbydaniel/*` repos (`agentqueue-v2`, `taproot`, `homelab`, `agentfiles-private`). In those repos the loop is CI only: skip the `@bugbot run` trigger, the Bugbot wait in §2 and §4 entirely, and report the PR as done once CI is green on the current head. Never post `@bugbot run` there. A stray trigger comment is a visible mutation that someone has to delete. When you can't tell whether a repo uses Bugbot, check whether `cursor[bot]` has commented on any of its recent PRs before you trigger it, and treat "never" as "not set up".
+
 ### Trigger Bugbot — it does not run on its own
 
 Cursor Bugbot no longer reviews PRs automatically on open or push. Without a trigger comment, no `Cursor Bugbot` check run appears on the head SHA, and the wait in §2 never ends. After **every** submission (PR creation and every later `gh stack push` or `gh stack submit`), comment on each PR whose head changed:
@@ -32,12 +36,37 @@ gh pr comment <pr-number> --body "@bugbot run"
 
 For a stack, comment on every submitted PR in the stack, not only the top. A trigger posted before the latest push does not cover the new head; post it again.
 
+**No Bugbot on `ayunis-core/ayunis-infra`.** Do not trigger it and do not wait for it there; the loop for an infra PR is CI only (§2, §3), and the completion gate's Bugbot conditions do not apply.
+
+### When not to trigger Bugbot
+
+Bugbot reviews code changes. Don't post `@bugbot run` in these two cases:
+
+- **Docs-only diff.** This covers every PR in `ayunis-core-docs`, and any PR whose diff only touches Markdown/MDX files or code comments. CI is the whole verification.
+- **Rebase-only push.** The push only moved an unchanged diff onto a new base, and Bugbot already passed on the previous head. To check, compare the PR's commits before and after the push against the new base:
+
+  ```bash
+  git range-diff <new-base-sha> <old-head-sha> <new-head-sha>
+  ```
+
+  Every line must show `=`. Any `!`, `<` or `>` means a commit changed, for example through conflict resolution. In that case the diff is new, so trigger Bugbot as usual.
+
+In both cases, skip the Bugbot items in §2 and §5. A rebase-only push is the one exception to §3's "results from the previous SHA no longer count": the earlier Bugbot pass stays valid, but CI must still be green on the new head. Say in the report that you skipped Bugbot, and why.
+
 ## 2. Wait for CI and Bugbot
 
 Wait for all checks on every submitted PR. For an ordinary PR:
 
 ```bash
 gh pr checks <pr-number> --watch --interval 30
+```
+
+### Keep every wait inside one tool call's time limit
+
+A shell call can be killed before a long wait ends. Orchestrated child agents' bash calls have died at 120 s when no timeout was passed (`Command timed out after 120 seconds`), so a `--watch`, a `sleep 240`, or a polling loop in one call ends with no result and the wait starts over. Either pass the shell tool's timeout explicitly so it covers the whole wait, or poll with single short calls, each well under the limit:
+
+```bash
+sleep 90; gh pr checks <pr-number> --json name,bucket,state
 ```
 
 ### Legacy Graphite check — do not use `--watch` while it is pending
@@ -54,9 +83,19 @@ Continue while any other check is pending; handle any other failure or cancellat
 
 If no checks are visible immediately after submission, wait 30 seconds and query again. Do not interpret absent checks as success. If CI checks appear but `Cursor Bugbot` doesn't, first confirm you posted `@bugbot run` after the latest push (§1).
 
-### Zero runs created — check the platform before the repo
+### Zero runs created — check for a merge conflict, then the platform
 
-If **no workflow runs exist at all** for the new head SHA after a couple of minutes, the cause is far more often platform-side than repo-side. Check that first, before diagnosing workflow triggers, branch filters, or re-pushing:
+If **no workflow runs exist at all** for the new head SHA after a couple of minutes, check these two causes in order, before diagnosing workflow triggers or branch filters, or re-pushing.
+
+**1. A merge conflict anywhere in the stack.** GitHub does not run `pull_request` workflows on a PR with a merge conflict. In a stack, a conflict between the bottom PR and `main` is enough: the PRs above it stay at `mergeable: UNKNOWN` and get no runs either. Check every PR in the stack, bottom first:
+
+```bash
+gh pr view <pr-number> --json number,mergeable,mergeStateStatus
+```
+
+If any PR shows `CONFLICTING` / `DIRTY`, that conflict is the cause. Waiting, polling, or closing and reopening the PR won't start CI; only resolving the conflict does. Rebase the stack onto `main` per `git-workflow`, push, and restart this loop. If your brief rules out rebasing (for example, an orchestrator owns the stack), report blocked with the conflicting PR and its `mergeStateStatus` instead.
+
+**2. The platform.** With no conflict, the cause is far more often platform-side than repo-side:
 
 ```bash
 curl -s https://www.githubstatus.com/api/v2/summary.json \
@@ -136,6 +175,7 @@ The implementation request that produced the PR authorizes fixes for actionable 
 
 - **Valid and simple**: implement the direct root-cause fix.
 - **Valid but symptom**: implement the structural fix recommended by the triage, unless that would materially expand the requested scope; if it would, stop and explain the decision needed.
+- **Valid but theoretical**: no code change. Reply with the evidence that rules the failure path out and resolve the thread if permitted.
 - **Invalid**: record the evidence, reply when useful, and resolve the thread if permitted.
 
 For valid findings, amend the existing PR rather than creating a separate fix PR. Resolve addressed threads when permitted. Once every CI failure and Bugbot finding of the round is fixed, resubmit once per `git-workflow` and restart verification on the new head SHA.
@@ -146,9 +186,21 @@ Do not declare the task complete until all of these are true for every submitted
 
 - The recorded remote head SHA is still the PR's current head.
 - Every CI check has completed successfully or was intentionally skipped with a documented reason; a pending legacy `Graphite / mergeability_check` as described in §2 is also acceptable and must be documented.
-- Cursor Bugbot completed on the current head.
+- Cursor Bugbot completed on the current head (not for `ayunis-infra`, see §1).
 - All Bugbot comments across the submitted stack were triaged and no actionable finding remains.
 - The local worktree is clean and the submitted branches contain every fix.
+- Every submitted PR is marked ready for review (see below).
+
+### Mark the PRs ready, because that is part of done
+
+`git-workflow` opens PRs as drafts. Once the gate above holds for the whole stack, take every submitted PR out of draft before you report. Don't ask first:
+
+```bash
+gh pr ready <pr-number>                               # each submitted PR still in draft, bottom to top
+gh pr view <pr-number> --json isDraft --jq .isDraft   # must print false
+```
+
+If the user asked you to create a PR or to "finish" one, they have already authorized this. Asking "should I mark it ready?" or reporting "the PRs are still drafts" gives back to the user a step they asked you to do. Leave a PR in draft only when the user asked for a draft or the loop ended **blocked**. Marking a PR ready doesn't merge it, and it doesn't change the head SHA. Merging stays the user's call (`git-workflow`).
 
 A polling timeout is not success. Report **blocked**, never **done**, when authentication, infrastructure, or another external condition prevents verification.
 
@@ -158,4 +210,4 @@ If the same CI failure or Bugbot finding survives three fix attempts, stop and e
 
 ## Report
 
-Report the PR URLs and concise evidence for CI and Bugbot status. Mention fixes made during the loop. If blocked, name the exact unfinished check or finding and the evidence that prevents further progress.
+Report the PR URLs, that they are ready for review, and concise evidence for CI and Bugbot status. Mention fixes made during the loop. If blocked, name the exact unfinished check or finding and the evidence that prevents further progress.

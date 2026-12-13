@@ -47,6 +47,60 @@ Temporary PR-review screenshots/GIFs use `pnpm --filter ayunis-core-e2e run pr-m
 
 For visually meaningful frontend changes, use the `pr-media` skill when the result materially helps reviewers evaluate the PR. Include only the viewports and interactions needed to demonstrate the change.
 
+### Specs that need CI's stand-ins, flags or built surfaces
+
+CI runs the suite with more than `--e2e` provides: stand-in servers from
+`ayunis-core-e2e/src/servers/`, feature flags, and the built frontend served
+by the backend. The "Create backend environment file" step and the `Start …
+stand-in` steps in `.github/workflows/e2e-tests.yml` are the reference.
+Copy what the spec needs into `ayunis-core-backend/.env.local` (see
+`dev-environment`), then run `./dev down && ./dev up --e2e`. A failure like
+`ECONNREFUSED 127.0.0.1:3199` means a stand-in that you start yourself. It
+doesn't mean "needs a service that isn't running locally".
+
+**Mistral stand-in** (read aloud, transcription, OCR, recordings):
+
+```bash
+# .env.local, plus the FEATURE_* flags the spec needs (CI sets them in the same step)
+MISTRAL_API_KEY=e2e-local-dummy
+MISTRAL_OCR_SERVER_URL=http://127.0.0.1:3199
+MISTRAL_SPEECH_SERVER_URL=http://127.0.0.1:3199
+MISTRAL_TRANSCRIPTION_SERVER_URL=http://127.0.0.1:3199
+FEATURE_READ_ALOUD_ENABLED=true
+
+# bounded lifetime, like every extra process (dev-environment)
+(timeout 1800 node ayunis-core-e2e/src/servers/mistral-ocr-mock.mjs > /tmp/<task>/mistral-mock.log 2>&1 &)
+curl -sf http://127.0.0.1:3199/health
+```
+
+Stand-in ports belong to the machine, not to the slot. If another session
+already holds 3199, set `E2E_MISTRAL_OCR_PORT=<free port>` and point the three
+`MISTRAL_*_SERVER_URL`s at that port. Avoid 3195–3198, which the other
+stand-ins use. The other stand-ins follow the same pattern; their env vars
+and ports are in the workflow.
+
+**Built surfaces on the backend origin** (Outlook specs, same-origin
+behaviour). CI serves the built SPA and apps from `ayunis-core-backend/dist/frontend`:
+
+```bash
+pnpm run build:surfaces        # writes ayunis-core-backend/frontend/
+# copy after every build:surfaces AND every backend restart: the Nest build clears dist/ (deleteOutDir)
+rm -rf ayunis-core-backend/dist/frontend && cp -R ayunis-core-backend/frontend ayunis-core-backend/dist/frontend
+```
+
+- In `.env.local`, set `FRONTEND_BASEURL=http://localhost:3000` and
+  `CORS_ALLOWED_ORIGINS=http://localhost:3000`. These are **slot-0** values:
+  `src/config/dev-port-offset.ts` adds the slot offset to them. Writing the
+  slot's port yourself (e.g. `3060`) adds the offset twice, and the Outlook
+  sign-in then fails with `HANDOFF_ORIGIN_NOT_ALLOWED`.
+- Set all three URLs explicitly. `src/config.ts` derives the API and
+  Mailcatcher ports by assuming the base URL is the frontend port, so a
+  backend-origin base gives dead ports (slot 6: `ECONNREFUSED ::1:3059`).
+  Slot 6, for example:
+  `E2E_BASE_URL=http://localhost:3060 E2E_API_URL=http://localhost:3060 E2E_MAIL_URL=http://localhost:1140`
+  (backend 3000 + slot × 10, Mailcatcher web 1080 + slot × 10).
+- Remove the task's `.env.local` entries afterwards and restart.
+
 ## Fixtures — import from `src/fixtures/test`, never `@playwright/test`
 
 ```ts

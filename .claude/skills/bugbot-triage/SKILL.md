@@ -30,6 +30,9 @@ Classify every finding into exactly one verdict:
 1. **Invalid** — bugbot misread the code (wrong assumption about control flow, missed a guard, flagged intentional behavior). Requires evidence: cite the file:line that refutes it.
 2. **Valid & simple** — the finding is self-contained and the suggested fix *is* the root-cause fix (a real off-by-one, a missing await, a wrong error type). Fix as suggested.
 3. **Valid but symptom** — the finding is true, but it points at scaffolding whose *reason to exist* is gone or wrong. Applying the literal fix would polish code that should be deleted or redesigned. Propose the structural fix instead.
+4. **Valid but theoretical** — the code path exists, but nothing realistic reaches it: it needs input nobody sends, or vendor or spec behavior that every real system already meets. Answer it with the evidence that rules the path out (the data, the spec clause, the callers) and resolve it without a code change.
+
+A finding earns a code change only if it has a realistic failure path in real data or real vendor behavior, or a privacy, security or data-integrity impact. Everything else is verdict 1 or 4. Don't add hardening beyond what the finding itself needs.
 
 The default temptation is verdict 2. Most low-severity "dead code / needless indirection / unused parameter" findings are actually verdict 3 — dead code is rarely lonely; it usually signals a dead *contract*.
 
@@ -47,7 +50,7 @@ Work through these steps; stop early only for verdict 1:
 
 Report the assessment; do **not** implement a fix unless asked. Structure:
 
-- **Verdict** first: valid/invalid, and simple vs. symptom. If symptom: one sentence naming the actual disease ("the finding is the symptom, not the disease").
+- **Verdict** first: valid/invalid, and simple vs. symptom vs. theoretical. If symptom: one sentence naming the actual disease ("the finding is the symptom, not the disease").
 - **Evidence** with `file:line` references for every claim — especially the consumer trace ("grepped both packages: only the filter and its spec reference these fields").
 - **Root-cause fix** as a concrete numbered change list (what to delete, what registrations/comments/tests to update, what stays and why).
 - **Caveats**: behavioral changes (e.g. response body shape), possible external consumers, test coverage that becomes moot.

@@ -36,10 +36,12 @@ Verifying a change and committing a test are separate decisions. Verification is
 Principle 1 governs code you wrote. This one governs everything you *assert*: root causes, config values, provider behavior, "this is already fixed", "this should work".
 
 - **Reproduce before diagnosing.** A "likely root cause" derived from reading code and config is not an answer. Reproduce the failure at the smallest layer where it is observable, then explain it. For runtime, configuration, or integration failures, passing unit tests are not a substitute for one live request against the actual configured environment.
+- **Find the cause before patching the symptom.** When something produces malformed or rejected data (a model's tool call that breaks its schema, input a validator refuses, a value out of range), find out *why* it is produced before writing a fix. Parsers, repairs, clamps, and retries that make the consumer tolerate bad input are band-aids: do not commit or amend one into a PR until you have named the cause and the user has agreed the workaround is wanted. Also check that the violated constraint is actually required — a limit nobody asked for is the bug, not the input. "It used to work" means regression: start from `backend-debugging` Step 0.
 - **Never recommend a config value you haven't verified.** An example value found in the repo (an API version, endpoint, model id) is not "the fix". Check it against current provider documentation and the deployed environment, or label it explicitly as unverified.
 - **Name the environment.** Staging and production run different config and different model deployments. State which environment/app your evidence came from before drawing a conclusion; evidence from the wrong environment invalidates the whole analysis.
 - **Report only failure modes the evidence supports.** Do not append extra suspected bugs or "regressions" inferred from general model knowledge to an incident report. If you have a hypothesis, label it as one to check — an unsupported claim presented alongside real findings costs more trust than it buys.
 - **Check what the code does today before proposing a design.** When assessing a ticket in a known repo, read the current implementation and say what it actually does now, rather than reasoning from the ticket's description of intended behavior.
+- **"Today" means `origin/main`, not the local checkout.** Before you analyse how the code currently works or what a recent release contains, run `git fetch origin` and compare `HEAD` with `origin/main`. If the checkout is behind, fast-forward a clean local `main` or read `origin/main` directly (`git show origin/main:<path>`, `git grep <pattern> origin/main`). Say which commit the analysis is based on.
 
 When an access path or tool fails, report the blocker immediately. Do not keep silently probing alternate routes — a named blocker is useful, a long invisible search is not.
 
@@ -73,7 +75,7 @@ Do not introduce user-facing behavior, copy, metadata, controls, explanations, o
 
 ### 7. Implementation Delivery and PR Completion
 
-Unless the user explicitly asks to keep changes local, a request to implement or fix code includes committing the validated change and creating or updating its PR through the repository's `git-workflow`. Use the provided ticket ID. For a small unticketed maintenance, tooling, documentation, or agent-workflow fix, use `AYC-000` without asking. Features, product bugs, customer work, and ambiguous changes require a real ticket ID; ask rather than inventing one.
+Unless the user explicitly asks to keep changes local, a request to implement or fix code includes committing the validated change and creating or updating its PR through the repository's `git-workflow`. Use the provided ticket ID. For a small unticketed maintenance, tooling, documentation, or agent-workflow fix, use `AYC-000` without asking. Features, product bugs, customer work, and ambiguous changes require a real ticket. If none was provided, search Linear for a matching open AYC ticket; a `Done` ticket doesn't count, so don't reopen it. If nothing matches, create the ticket with `manage-linear` without asking: a clear title, the acceptance criteria, and the decisions the user made in the conversation. Then continue to the commit and PR, and name the new ticket in the report. Never invent a ticket ID.
 
 Before declaring implementation complete, apply the Proportional Workflow's runtime and review-evidence requirements. Use `e2e` for durable browser-journey and system-boundary regression coverage when lower-level tests are insufficient. Use `qa` for explicitly requested or PR-specific live verification, including behaviors, visuals, and edge cases that automated coverage does not prove. QA may supplement but does not replace required E2E coverage. For a visually meaningful frontend change, capture the required QA views and load `pr-media` when publishing them materially helps review. Do not create screenshots for backend-only or non-visual changes.
 
@@ -187,9 +189,11 @@ Flags resolve from `process.env` at boot, so mocking the guard or the config pro
 
 These rules exist because an agent violated them and caused data loss. They are non-negotiable.
 
-### Never kill processes
+### Never kill processes you didn't start
 
 You do not understand what is running on the host machine. Processes that look like "just postgres" or "just ssh" may be Colima's infrastructure, SSH tunnels, or other critical services. If a port is occupied or a process is blocking something, **describe the problem and ask** — never `kill`, `pkill`, or `killall`.
+
+There is one exception: a process this task launched itself, or that one of its child agents launched, which has hung or outlived its job. Typical cases are a test run, a scratch backend, or an extra dev server. Confirm it's yours first: `ps -o pid,ppid,etime,command -p <pid>` must show the command, worktree path, and port you launched. Then stop it by PID with `kill <pid>`, and use `kill -9 <pid>` only if it survives that. Never stop a process by name, and say in your report what you stopped. If you can't trace a process to your own launch, describe it and ask.
 
 ### Never use destructive Docker flags
 
@@ -202,6 +206,14 @@ Never use `docker compose down -v`, `docker volume rm`, `docker system prune`, o
 ### Never modify system or infrastructure state
 
 Do not stop/restart Colima, edit Docker configs, change network settings, modify `/etc/hosts`, or touch anything outside the repository that isn't a source file.
+
+### Deployed environments: read freely, change only after a yes
+
+When you have access to a deployed host (production, internal, staging), you may read freely. That includes `docker ps`, `docker logs`, `docker inspect`, read-only `docker exec`, `SELECT` queries and AppSignal. Changing anything needs the user's yes to the exact steps first. Changes include `docker restart`, `stop` or `rm`, deleting or editing files inside a container, writing SQL, and deploys or redeploys.
+
+- **A question is not a go-ahead.** "Could you restore X now?" asks for the plan. Reply with the exact commands and their user-visible impact, then wait.
+- **Name the downtime.** Core's API runs as a single container. Restarting it takes Core down until Nest is serving again, about a minute. Say so before you ask.
+- **A yes covers only the steps you listed.** If something new comes up along the way, ask again.
 
 ### When the environment is broken, stop and ask
 
@@ -243,8 +255,26 @@ Investigation reports, PR summaries, and status write-ups are decision tools, no
 
 Expand only on request. When the user wants more, they'll say so — then go deep.
 
+### Conceptual questions get short answers in the user's terms
+
+When the user asks how something works or why a change is needed ("why does this touch the runtime?", "what exactly does the backend decide?"), answer that question in a few sentences:
+
+- Start from the user's own model. If they state how they think it works, say whether that's right; if not, name the one point where it differs.
+- Describe behavior in plain terms: what happens, in which order, and who decides. Leave out code identifiers, flag names, and terms you made up during the answer. If an identifier can't be avoided, explain it in the same sentence.
+- A "why" or yes/no question doesn't get an options list, a scenario table, or a multi-section write-up.
+
+"I still don't get it" means the last answer was too long or framed the wrong way. Make the next one shorter and use the user's framing. Don't add more detail.
+
 ### Answered questions are settled
 
 Once the user has answered a scoping or design question, it is decided. Don't put it back on a later "remaining questions" list, and don't re-raise it in a different form. Re-open it only when new evidence changes the trade-off, and name that evidence.
 
 Child agents don't inherit the conversation. When you write the ticket, spec, or plan that children will read, record every decision the user made in conversation under its key decisions, including "don't revisit X". A child that finds nothing about a decided question in the durable source will escalate it again.
+
+### A question gets an answer, not an investigation
+
+When the user asks a question in the middle of a discussion ("what do you mean by X?", "what would the port look like?", "how much volume should we expect?"), the reply answers it. Build the answer from what the conversation and the code you have already read establish. Asking a question doesn't mean "rework the plan" or "go and measure".
+
+- If the answer needs one quick lookup, do that lookup, then answer.
+- If a good answer needs real measurement, such as probing external APIs, crawling, downloading samples or running a benchmark, don't start it on your own. Answer with what is known now, say what can't be known without measuring, and offer the measurement. Start it only after the user agrees, and tell them what it will do and roughly how long it will take.
+- Don't sleep-poll a background job while the user waits for an answer. Never leave a job that hits a third-party endpoint running after you reply.

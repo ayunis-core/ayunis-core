@@ -126,6 +126,27 @@ locally; CI provides one).
 For multi-statement atomicity, write a real PostgreSQL rollback test (see
 `ayunis-core-backend/TRANSACTIONS.md`).
 
+### Redis-backed specs
+
+`*.redis.integration.spec.ts` suites run only when `QUEUE_TELEMETRY_REDIS_PORT`
+is set. Without it Jest reports them as skipped, and a run with skipped Redis
+suites is not evidence for queue code. CI sets the port to a passwordless Redis
+on 6379. A dev slot's Redis runs with `requirepass`, so locally the suites also
+need the slot's password. Without it they fail with `NOAUTH Authentication
+required` or hang until the tool timeout. Most suites read
+`QUEUE_TELEMETRY_REDIS_PASSWORD`, but `routine-execution.producer.redis` reads
+`REDIS_PASSWORD`, so set both from the running slot. The slot's Redis port is
+`6379 + slot × 10`.
+
+```bash
+cd ayunis-core-backend
+redis=ayunis-dev-<SLOT>-redis-1
+port=$(docker port "$redis" 6379 | head -1 | sed 's/.*://')
+pw=$(docker exec "$redis" printenv REDIS_PASSWORD)
+QUEUE_TELEMETRY_REDIS_PORT=$port QUEUE_TELEMETRY_REDIS_PASSWORD=$pw REDIS_PASSWORD=$pw \
+  timeout 600 pnpm test <path-or-pattern>
+```
+
 ## Write it first
 
 When a test passes the commit criterion, write it before the fix or feature
@@ -163,3 +184,26 @@ them as pre-existing failures.
 Run the focused specs for the code you changed. Run the full suite for
 High-Risk changes and for changes to shared test infrastructure, as the
 Proportional Workflow requires.
+
+### Long runs: `--forceExit` and a timeout
+
+Any run that covers more than a single spec file, including all `--runInBand`
+runs and anything touching `*.integration.spec.ts`, gets `--forceExit` and a
+shell `timeout`:
+
+```bash
+timeout -k 30 900 pnpm test --runInBand --forceExit <paths> > /tmp/<task>/jest.log 2>&1
+echo EXIT=$?   # 124 = hit the timeout
+```
+
+The Jest config sets neither `forceExit` nor a global timeout. An integration
+spec that leaves a Postgres, Redis or BullMQ handle open keeps Jest alive after
+the last test, at 0% CPU, with no output. A run like this sat idle for 26+
+minutes inside a 30-minute tool timeout, and its parent orchestrator could only
+notice it with `ps`. `--forceExit` ends Jest once the tests are done.
+`timeout -k 30` is the backstop for a run that hangs before that point, and
+pnpm forwards its SIGTERM to the Jest process. Size the timeout to the run, and
+keep any tool-call timeout just above it.
+
+If the run times out (exit 124), report which suites finished and which one
+was running. Do not rerun the same command with a longer timeout.

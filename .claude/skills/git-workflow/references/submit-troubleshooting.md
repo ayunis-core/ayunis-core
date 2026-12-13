@@ -15,6 +15,8 @@ gh stack view --short                         # show the stack
 git log --oneline <branch>..origin/<branch>   # commits on remote that aren't local
 ```
 
+A branch that has never been pushed has no `origin/<branch>`, so the range fails with `fatal: ambiguous argument`. It has no remote commits to lose; guard the check with `git rev-parse --verify --quiet origin/<branch>` as shown in `SKILL.md` ("Pushing to remote").
+
 **Check every branch `gh stack view` shows, not just the ones you edited.** Cursor Agent autofixes, CI commits, and teammate pushes routinely land on the lower (scaffold/base) branches of a stack you've been working in. Skipping the check on "untouched" branches has overwritten work multiple times.
 
 If `git log --oneline <branch>..origin/<branch>` shows any commits, **stop and reconcile** before pushing. Commits you rewrote yourself (amended or rebased) show up here too; everything else must be folded in:
@@ -76,7 +78,14 @@ gh stack rebase --continue     # repeat if the next branch conflicts too
 gh stack rebase --abort        # or: restore every branch in the stack to its pre-rebase state
 ```
 
-`gh stack sync` restores all branches before it exits 3, so nothing is half-applied. Run `gh stack rebase` to reproduce the conflict, then resolve and continue as above. Exit 7 means a rebase is already in progress: `--continue` or `--abort` it.
+`gh stack sync` restores all branches before it exits 3, so nothing is half-applied. Run `gh stack rebase` to reproduce the conflict, then resolve and continue as above.
+
+## Rebase already in progress (exit 7)
+
+The rebase state lives in the main checkout's `.git` (`.git/gh-stack-rebase-state`), so every worktree of the clone sees it. The error names the worktree that started it (`Operation started in worktree <path>`).
+
+- **Started in your worktree by this task:** resolve the conflict, then `gh stack rebase --continue`, or `--abort`.
+- **Started in another worktree:** another session's rebase is in flight. Don't `--continue` or `--abort` it, because either one rewrites that session's branches mid-operation. Wait, check that the state file is gone, and retry. If it hasn't cleared after a few minutes, tell the user which worktree holds it.
 
 ## Worktree + stack collisions
 
@@ -93,7 +102,9 @@ Recovery when another worktree blocks the rebase:
 1. **It's your worktree from this task:** `cd` into it, commit or amend the pending work per `git-workflow`, come back and re-run the rebase.
 2. **It isn't yours, or the changes there are unclear:** don't touch it. Tell the user: *"<branch> is checked out with uncommitted changes in `<path>`; commit or stash there, then run `gh stack rebase && gh stack push`."*
 
-A paused rebase can be continued or aborted from any worktree of the clone; resolve and stage the conflict in the worktree the message names.
+A clean worktree is not automatically free. Several agent sessions often work in the same clone at once. If `git worktree list` shows a branch of your stack checked out in a worktree this task didn't create, `gh stack rebase` rewrites the files under that session's checkout and any backend it is running. Ask the user before rebasing that stack.
+
+Git lets you continue or abort a paused rebase from any worktree of the clone. Only the session that started it should do either (see exit 7 above). Resolve and stage the conflict in the worktree the message names.
 
 ## Diverged stack — `Sync aborted`
 
