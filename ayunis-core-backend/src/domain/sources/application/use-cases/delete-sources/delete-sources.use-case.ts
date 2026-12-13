@@ -8,14 +8,15 @@ import { ApplicationError } from 'src/common/errors/base.error';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import { DeleteContentsUseCase } from 'src/domain/rag/indexers/application/use-cases/delete-contents/delete-contents.use-case';
+import { DeleteContentsCommand } from 'src/domain/rag/indexers/application/use-cases/delete-contents/delete-contents.command';
 
 @Injectable()
 export class DeleteSourcesUseCase {
   private readonly logger = new Logger(DeleteSourcesUseCase.name);
 
   constructor(
-    private readonly indexRegistry: IndexRegistry,
+    private readonly deleteContentsUseCase: DeleteContentsUseCase,
     private readonly sourceRepository: SourceRepository,
     private readonly cleanupSourceProcessingUseCase: CleanupSourceProcessingUseCase,
     private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
@@ -80,11 +81,9 @@ export class DeleteSourcesUseCase {
       );
     }
 
-    // Batch delete indexed content from all indices
-    const indices = this.indexRegistry.getAll();
-    for (const index of indices) {
-      await index.deleteMany(command.sourceIds);
-    }
+    await this.deleteContentsUseCase.execute(
+      new DeleteContentsCommand({ documentIds: command.sourceIds }),
+    );
 
     // Batch delete sources
     await this.sourceRepository.deleteMany(command.sourceIds);

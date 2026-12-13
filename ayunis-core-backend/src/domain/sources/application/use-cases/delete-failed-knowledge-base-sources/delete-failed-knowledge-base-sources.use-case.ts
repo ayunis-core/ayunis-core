@@ -5,7 +5,8 @@ import { Transactional, TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import { DeleteContentsUseCase } from 'src/domain/rag/indexers/application/use-cases/delete-contents/delete-contents.use-case';
+import { DeleteContentsCommand } from 'src/domain/rag/indexers/application/use-cases/delete-contents/delete-contents.command';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { CleanupSourceProcessingCommand } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.command';
@@ -20,7 +21,7 @@ export class DeleteFailedKnowledgeBaseSourcesUseCase {
   );
 
   constructor(
-    private readonly indexRegistry: IndexRegistry,
+    private readonly deleteContentsUseCase: DeleteContentsUseCase,
     private readonly sourceRepository: SourceRepository,
     private readonly cleanupSourceProcessingUseCase: CleanupSourceProcessingUseCase,
     private readonly txHost: TransactionHost<TransactionalAdapterTypeOrm>,
@@ -66,9 +67,9 @@ export class DeleteFailedKnowledgeBaseSourcesUseCase {
       );
     const sourceIds = deleted.map(({ id }) => id);
     if (sourceIds.length > 0) {
-      for (const index of this.indexRegistry.getAll()) {
-        await index.deleteMany(sourceIds);
-      }
+      await this.deleteContentsUseCase.execute(
+        new DeleteContentsCommand({ documentIds: sourceIds }),
+      );
       await this.eventEmitter.emitAsync(
         FailedSourcesDeletedEvent.EVENT_NAME,
         new FailedSourcesDeletedEvent(sourceIds),

@@ -15,7 +15,7 @@ import { DeleteSourcesCommand } from './delete-sources.command';
 import { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import { DeleteContentsUseCase } from 'src/domain/rag/indexers/application/use-cases/delete-contents/delete-contents.use-case';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { TextType, FileType } from 'src/domain/sources/domain/source-type.enum';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
@@ -35,7 +35,7 @@ describe('DeleteSourcesUseCase', () => {
   let useCase: DeleteSourcesUseCase;
   let mockSourceRepository: Record<string, jest.Mock>;
   let mockCleanupSourceProcessingUseCase: Record<string, jest.Mock>;
-  let mockIndex: Record<string, jest.Mock>;
+  let mockDeleteContentsUseCase: Record<string, jest.Mock>;
   const mockTxHost = { isTransactionActive: jest.fn().mockReturnValue(false) };
 
   const orgId = '123e4567-e89b-12d3-a456-426614174099' as UUID;
@@ -48,7 +48,9 @@ describe('DeleteSourcesUseCase', () => {
     mockCleanupSourceProcessingUseCase = {
       execute: jest.fn().mockResolvedValue(undefined),
     };
-    mockIndex = { deleteMany: jest.fn().mockResolvedValue(undefined) };
+    mockDeleteContentsUseCase = {
+      execute: jest.fn().mockResolvedValue(undefined),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -60,8 +62,8 @@ describe('DeleteSourcesUseCase', () => {
         },
         { provide: TransactionHost, useValue: mockTxHost },
         {
-          provide: IndexRegistry,
-          useValue: { getAll: () => [mockIndex] },
+          provide: DeleteContentsUseCase,
+          useValue: mockDeleteContentsUseCase,
         },
       ],
     }).compile();
@@ -94,7 +96,9 @@ describe('DeleteSourcesUseCase', () => {
       expect.objectContaining({ sourceIds: [processingId], orgId }),
     );
     // Both should be deleted from index and DB
-    expect(mockIndex.deleteMany).toHaveBeenCalledWith([processingId, readyId]);
+    expect(mockDeleteContentsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ documentIds: [processingId, readyId] }),
+    );
     expect(mockSourceRepository.deleteMany).toHaveBeenCalledWith([
       processingId,
       readyId,

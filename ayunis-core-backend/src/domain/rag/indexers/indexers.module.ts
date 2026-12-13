@@ -4,6 +4,7 @@ import { IngestBulkContentUseCase } from './application/use-cases/ingest-bulk-co
 import { PrepareContentEmbeddingsUseCase } from './application/use-cases/prepare-content-embeddings/prepare-content-embeddings.use-case';
 import { SearchContentUseCase } from './application/use-cases/search-content/search-content.use-case';
 import { DeleteContentUseCase } from './application/use-cases/delete-content/delete-content.use-case';
+import { DeleteContentsUseCase } from './application/use-cases/delete-contents/delete-contents.use-case';
 import { IndexRegistry } from './application/indexer.registry';
 import { ParentChildIndexerAdapter } from './infrastructure/adapters/parent-child-index/application/parent-child-indexer.adapter';
 import { IndexType } from './domain/value-objects/index-type.enum';
@@ -24,13 +25,14 @@ import { IndexType } from './domain/value-objects/index-type.enum';
     PrepareContentEmbeddingsUseCase,
     SearchContentUseCase,
     DeleteContentUseCase,
+    DeleteContentsUseCase,
   ],
   exports: [
-    IndexRegistry,
     IngestBulkContentUseCase,
     PrepareContentEmbeddingsUseCase,
     SearchContentUseCase,
     DeleteContentUseCase,
+    DeleteContentsUseCase,
   ],
 })
 export class IndexersModule {}
