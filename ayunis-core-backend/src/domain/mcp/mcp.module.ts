@@ -40,6 +40,10 @@ import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 import { CreateMcpIntegrationUseCase } from './application/use-cases/create-mcp-integration/create-mcp-integration.use-case';
 import { InstallMarketplaceIntegrationUseCase } from './application/use-cases/install-marketplace-integration/install-marketplace-integration.use-case';
 import { DeleteUserMcpConfigUseCase } from './application/use-cases/delete-user-mcp-config/delete-user-mcp-config.use-case';
+import { AuthorizeMcpOAuthUseCase } from './application/use-cases/authorize-mcp-oauth/authorize-mcp-oauth.use-case';
+import { CompleteMcpOAuthUseCase } from './application/use-cases/complete-mcp-oauth/complete-mcp-oauth.use-case';
+import { DisconnectMcpOAuthUseCase } from './application/use-cases/disconnect-mcp-oauth/disconnect-mcp-oauth.use-case';
+import { IsMcpOAuthClientConfiguredUseCase } from './application/use-cases/is-mcp-oauth-client-configured/is-mcp-oauth-client-configured.use-case';
 import { SetUserMcpConfigUseCase } from './application/use-cases/set-user-mcp-config/set-user-mcp-config.use-case';
 import { GetUserMcpConfigUseCase } from './application/use-cases/get-user-mcp-config/get-user-mcp-config.use-case';
 import { GetMcpIntegrationUseCase } from './application/use-cases/get-mcp-integration/get-mcp-integration.use-case';
@@ -86,6 +90,7 @@ import { McpOAuthMetadataController } from './presenters/http/mcp-oauth-metadata
 import { McpOAuthProviderFactory } from './infrastructure/clients/mcp-oauth-provider.factory';
 import { McpOAuthAuthorizationService } from './application/services/mcp-oauth-authorization.service';
 import { McpOAuthFetchPort } from './application/ports/mcp-oauth-fetch.port';
+import { McpOAuthProviderFactoryPort } from './application/ports/mcp-oauth-provider-factory.port';
 import { McpOAuthFetchService } from './infrastructure/clients/mcp-oauth-fetch.service';
 import { McpIntegrationResponseMapper } from './presenters/http/mappers/mcp-integration-response.mapper';
 import { McpToolAllowancesController } from './presenters/http/mcp-tool-allowances.controller';
@@ -172,6 +177,10 @@ import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-to
     ValidateIntegrationAccessService,
     McpOAuthClientConfigurationService,
     McpOAuthProviderFactory,
+    {
+      provide: McpOAuthProviderFactoryPort,
+      useExisting: McpOAuthProviderFactory,
+    },
     McpOAuthAuthorizationService,
     // Use Cases
     CreateMcpIntegrationUseCase,
@@ -198,6 +207,10 @@ import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-to
     ListMcpToolAllowancesUseCase,
     RemoveMcpToolAllowanceUseCase,
     FindMcpToolAllowancesUseCase,
+    AuthorizeMcpOAuthUseCase,
+    CompleteMcpOAuthUseCase,
+    DisconnectMcpOAuthUseCase,
+    IsMcpOAuthClientConfiguredUseCase,
     // Mappers
     McpIntegrationDtoMapper,
     McpIntegrationResponseMapper,

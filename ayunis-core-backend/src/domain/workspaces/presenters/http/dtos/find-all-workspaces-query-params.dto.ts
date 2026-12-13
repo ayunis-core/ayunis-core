@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
-import type { WorkspaceSortKey } from 'src/domain/workspaces/application/ports/workspaces-repository.port';
+import type { WorkspaceSortKey } from 'src/domain/workspaces/application/models/workspace-sort-key.model';
 
 export class FindAllWorkspacesQueryParamsDto {
   @IsOptional()

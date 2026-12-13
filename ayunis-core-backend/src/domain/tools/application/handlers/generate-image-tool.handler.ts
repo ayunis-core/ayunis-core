@@ -91,7 +91,7 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     context: ToolExecutionContext;
   }): Promise<string> {
     const { tool, input, context } = params;
-    const validatedInput = tool.validateParams(input);
+    const validatedInput = this.validateInput(tool, input);
     const userId = this.requireUserId(tool.name);
 
     const permittedModel =
@@ -116,6 +116,23 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
       userId,
     });
     return this.persistImage(result, context, userId);
+  }
+
+  // The error boundary in handleError would replace the schema violation with
+  // its generic message, but the model needs it to correct the call.
+  private validateInput(
+    tool: GenerateImageTool,
+    input: Record<string, unknown>,
+  ): ValidatedGenerateImageInput {
+    try {
+      return tool.validateParams(input);
+    } catch (error) {
+      throw new ToolExecutionFailedError({
+        toolName: tool.name,
+        message: error instanceof Error ? error.message : 'Invalid input',
+        exposeToLLM: true,
+      });
+    }
   }
 
   private generateBilled(

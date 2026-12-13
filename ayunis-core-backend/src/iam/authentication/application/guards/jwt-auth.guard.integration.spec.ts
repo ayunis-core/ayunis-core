@@ -45,9 +45,7 @@ class CookieJwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 
 @Controller('single-flight')
 class SingleFlightController {
-  constructor(
-    private readonly refreshTokens: RefreshTokenSingleFlightService,
-  ) {}
+  constructor(private readonly refreshTokenUseCase: RefreshTokenUseCase) {}
 
   @Get('guarded')
   read(): string {
@@ -58,7 +56,7 @@ class SingleFlightController {
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   refresh(@Req() request: Request): Promise<AuthTokens> {
-    return this.refreshTokens.execute(
+    return this.refreshTokenUseCase.execute(
       new RefreshTokenCommand(request.cookies.refresh_token as string),
     );
   }
@@ -124,7 +122,11 @@ describe('JwtAuthGuard refresh single-flight over HTTP', () => {
         RefreshTokenSingleFlightService,
         {
           provide: RefreshTokenUseCase,
-          useValue: { execute: executeRefresh },
+          useFactory: (singleFlight: RefreshTokenSingleFlightService) => ({
+            execute: (command: RefreshTokenCommand) =>
+              singleFlight.run(command, executeRefresh),
+          }),
+          inject: [RefreshTokenSingleFlightService],
         },
         { provide: APP_GUARD, useExisting: JwtAuthGuard },
       ],

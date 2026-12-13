@@ -3,13 +3,13 @@ import type { UUID } from 'crypto';
 import type { Request, Response } from 'express';
 import { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';
 import { MfaLoginController } from 'src/iam/authentication/presenters/http/mfa-login.controller';
-import type { MfaPendingJwtService } from 'src/iam/authentication/application/services/mfa-pending-jwt.service';
+import type { VerifyMfaPendingTokenUseCase } from 'src/iam/authentication/application/use-cases/verify-mfa-pending-token/verify-mfa-pending-token.use-case';
 import type { SetupTotpUseCase } from 'src/iam/mfa/application/use-cases/setup-totp/setup-totp.use-case';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { LocalPasswordLoginDisabledError } from 'src/iam/authentication/application/authentication.errors';
-import type { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
+import type { AuthorizeMfaPendingLoginUseCase } from 'src/iam/authentication/application/use-cases/authorize-mfa-pending-login/authorize-mfa-pending-login.use-case';
 import type { CompleteMfaLoginUseCase } from 'src/iam/authentication/application/use-cases/complete-mfa-login/complete-mfa-login.use-case';
 import { InvalidMfaCodeError } from 'src/iam/mfa/application/mfa.errors';
 import { ServiceUnavailableError } from 'src/common/errors/service-unavailable.error';
@@ -19,8 +19,8 @@ describe(MfaLoginController.name, () => {
   const orgId = 'f4fcdc42-176e-4d32-bd5b-6dad8d2426b4' as UUID;
   const setupTotp = { execute: jest.fn() };
   const completeMfaLogin = { execute: jest.fn() };
-  const localPasswordLoginPolicy = { assertAllowedForUser: jest.fn() };
-  const pendingTokens = { verify: jest.fn() };
+  const authorizeMfaPendingLogin = { execute: jest.fn() };
+  const verifyMfaPendingToken = { execute: jest.fn() };
   const config = {
     get: jest.fn((_key: string, defaultValue?: unknown) => defaultValue),
   };
@@ -30,23 +30,23 @@ describe(MfaLoginController.name, () => {
     json: jest.fn().mockReturnThis(),
   } as unknown as Response;
   const controller = new MfaLoginController(
-    pendingTokens as unknown as MfaPendingJwtService,
+    verifyMfaPendingToken as unknown as VerifyMfaPendingTokenUseCase,
     setupTotp as unknown as SetupTotpUseCase,
     completeMfaLogin as unknown as CompleteMfaLoginUseCase,
-    localPasswordLoginPolicy as unknown as LocalPasswordLoginPolicyService,
+    authorizeMfaPendingLogin as unknown as AuthorizeMfaPendingLoginUseCase,
     config as unknown as ConfigService,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
-    pendingTokens.verify.mockReturnValue({
+    verifyMfaPendingToken.execute.mockResolvedValue({
       sub: userId,
       type: 'mfa_pending',
       enrollmentRequired: false,
       authenticationMethod: SessionAuthenticationMethod.SSO,
       zitadelSessionId: '385820595704563912',
     });
-    localPasswordLoginPolicy.assertAllowedForUser.mockResolvedValue(
+    authorizeMfaPendingLogin.execute.mockResolvedValue(
       new User({
         id: userId,
         email: 'siro@qa-stadt.local',
@@ -81,7 +81,7 @@ describe(MfaLoginController.name, () => {
   });
 
   it('does not complete a pending password MFA flow after SSO becomes required', async () => {
-    pendingTokens.verify.mockReturnValue({
+    verifyMfaPendingToken.execute.mockResolvedValue({
       sub: userId,
       type: 'mfa_pending',
       enrollmentRequired: false,
@@ -103,14 +103,14 @@ describe(MfaLoginController.name, () => {
   });
 
   it('does not mutate MFA enrollment after SSO becomes required', async () => {
-    pendingTokens.verify.mockReturnValue({
+    verifyMfaPendingToken.execute.mockResolvedValue({
       sub: userId,
       type: 'mfa_pending',
       enrollmentRequired: true,
       authenticationMethod: SessionAuthenticationMethod.PASSWORD,
       zitadelSessionId: null,
     });
-    localPasswordLoginPolicy.assertAllowedForUser.mockRejectedValue(
+    authorizeMfaPendingLogin.execute.mockRejectedValue(
       new LocalPasswordLoginDisabledError(),
     );
     completeMfaLogin.execute.mockRejectedValue(
@@ -145,7 +145,7 @@ describe(MfaLoginController.name, () => {
   });
 
   it('keeps forced enrollment retryable during a database outage', async () => {
-    pendingTokens.verify.mockReturnValue({
+    verifyMfaPendingToken.execute.mockResolvedValue({
       sub: userId,
       type: 'mfa_pending',
       enrollmentRequired: true,
@@ -157,9 +157,7 @@ describe(MfaLoginController.name, () => {
         code: 'ECONNREFUSED',
       }),
     );
-    localPasswordLoginPolicy.assertAllowedForUser.mockRejectedValue(
-      serviceUnavailable,
-    );
+    authorizeMfaPendingLogin.execute.mockRejectedValue(serviceUnavailable);
     const request = {
       cookies: { mfa_pending_token: 'retryable-enrollment' },
     } as unknown as Request;

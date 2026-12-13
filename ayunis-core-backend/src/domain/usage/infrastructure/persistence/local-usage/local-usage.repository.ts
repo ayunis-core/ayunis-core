@@ -6,6 +6,7 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
 import { UUID } from 'crypto';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
 import { AttributionType } from 'src/domain/usage/domain/value-objects/attribution';
+import type { UserUsageResult } from 'src/domain/usage/application/models/user-usage-result.model';
 import {
   UsageRepository,
   ProviderUsage,
@@ -14,7 +15,6 @@ import {
   type ModelDistributionParams,
   type UserUsageParams,
   type UsageStatsParams,
-  type UserUsageResult,
   type ApiKeyUsageParams,
   type CategoryUsageParams,
   ApiKeyUsageItem,

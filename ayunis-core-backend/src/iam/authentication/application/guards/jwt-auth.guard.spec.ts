@@ -4,7 +4,7 @@ import type { ConfigService } from '@nestjs/config';
 import type { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import type { RefreshTokenSingleFlightService } from 'src/iam/authentication/application/services/refresh-token-single-flight.service';
+import type { RefreshTokenUseCase } from 'src/iam/authentication/application/use-cases/refresh-token/refresh-token.use-case';
 import { InvalidTokenError } from 'src/iam/authentication/application/authentication.errors';
 import {
   OrgAccessError,
@@ -39,7 +39,7 @@ describe('JwtAuthGuard', () => {
     canActivate: (context: ExecutionContext) => Promise<boolean>;
   };
   let parentCanActivate: jest.SpyInstance;
-  let refreshTokens: jest.Mocked<RefreshTokenSingleFlightService>;
+  let refreshTokens: jest.Mocked<RefreshTokenUseCase>;
   let guard: JwtAuthGuard;
 
   beforeEach(() => {
@@ -48,7 +48,7 @@ describe('JwtAuthGuard', () => {
       .mockRejectedValue(new UnauthorizedException());
     refreshTokens = {
       execute: jest.fn(),
-    } as unknown as jest.Mocked<RefreshTokenSingleFlightService>;
+    } as unknown as jest.Mocked<RefreshTokenUseCase>;
     const reflector = {
       getAllAndOverride: jest.fn().mockReturnValue(false),
     } as unknown as Reflector;

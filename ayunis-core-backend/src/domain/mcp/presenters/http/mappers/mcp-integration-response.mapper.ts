@@ -1,6 +1,7 @@
 import type { AvailableMcpIntegration } from 'src/domain/mcp/application/use-cases/list-available-mcp-integrations/list-available-mcp-integrations.use-case';
 import { Injectable } from '@nestjs/common';
-import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
+import { IsMcpOAuthClientConfiguredUseCase } from 'src/domain/mcp/application/use-cases/is-mcp-oauth-client-configured/is-mcp-oauth-client-configured.use-case';
+import { IsMcpOAuthClientConfiguredQuery } from 'src/domain/mcp/application/use-cases/is-mcp-oauth-client-configured/is-mcp-oauth-client-configured.query';
 import { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
 import { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
 import { McpIntegrationResponseDto } from 'src/domain/mcp/presenters/http/dto/mcp-integration-response.dto';
@@ -10,7 +11,7 @@ import { McpIntegrationDtoMapper } from './mcp-integration-dto.mapper';
 export class McpIntegrationResponseMapper {
   constructor(
     private readonly dtoMapper: McpIntegrationDtoMapper,
-    private readonly oauthClientConfiguration: McpOAuthClientConfigurationService,
+    private readonly isMcpOAuthClientConfiguredUseCase: IsMcpOAuthClientConfiguredUseCase,
   ) {}
 
   async toDto(
@@ -19,8 +20,8 @@ export class McpIntegrationResponseMapper {
   ): Promise<McpIntegrationResponseDto> {
     const configured =
       integration instanceof SchemaConfiguredMcpIntegration
-        ? await this.oauthClientConfiguration.isStaticClientConfigured(
-            integration,
+        ? await this.isMcpOAuthClientConfiguredUseCase.execute(
+            new IsMcpOAuthClientConfiguredQuery(integration),
           )
         : undefined;
     return this.dtoMapper.toDto(integration, userAuthorized, configured);

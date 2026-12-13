@@ -41,6 +41,7 @@ import { ServiceUnavailableError } from 'src/common/errors/service-unavailable.e
 import type { UUID } from 'crypto';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
+import { RefreshTokenSingleFlightService } from 'src/iam/authentication/application/services/refresh-token-single-flight.service';
 import { PrepareSessionRotationUseCase } from 'src/iam/sessions/application/use-cases/prepare-session-rotation/prepare-session-rotation.use-case';
 import { RevokeSessionFamilyUseCase } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.use-case';
 import { RevokeSessionFamilyCommand } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.command';
@@ -107,6 +108,7 @@ describe('RefreshTokenUseCase', () => {
           provide: LocalPasswordLoginPolicyService,
           useValue: mockLocalPasswordLoginPolicy,
         },
+        RefreshTokenSingleFlightService,
       ],
     }).compile();
 
@@ -147,6 +149,28 @@ describe('RefreshTokenUseCase', () => {
       mockRotateSessionUseCase.execute.mock.invocationCallOrder[0],
     );
     expect(mockJwtService.verify).not.toHaveBeenCalled();
+  });
+
+  // Parallel requests holding the same cookie must not each rotate the session
+  // and occupy a database connection (AYC-1858).
+  it('rotates once for concurrent refreshes of the same token', async () => {
+    mockRotateSessionUseCase.execute.mockResolvedValue({
+      userId,
+      refreshToken: 'rotated-refresh-token',
+      authenticationMethod: SessionAuthenticationMethod.PASSWORD,
+    });
+    const command = new RefreshTokenCommand(opaqueToken);
+
+    const results = await Promise.all([
+      useCase.execute(command),
+      useCase.execute(command),
+    ]);
+
+    expect(results.map((tokens) => tokens.refresh_token)).toEqual([
+      'rotated-refresh-token',
+      'rotated-refresh-token',
+    ]);
+    expect(mockRotateSessionUseCase.execute).toHaveBeenCalledTimes(1);
   });
 
   // A pane session must stay restricted after its first refresh.

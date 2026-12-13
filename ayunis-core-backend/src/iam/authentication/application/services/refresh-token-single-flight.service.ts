@@ -1,34 +1,34 @@
 import { Injectable } from '@nestjs/common';
-import { RefreshTokenCommand } from 'src/iam/authentication/application/use-cases/refresh-token/refresh-token.command';
-import { RefreshTokenUseCase } from 'src/iam/authentication/application/use-cases/refresh-token/refresh-token.use-case';
+import type { RefreshTokenCommand } from 'src/iam/authentication/application/use-cases/refresh-token/refresh-token.command';
 import type { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';
 
 @Injectable()
 export class RefreshTokenSingleFlightService {
   private readonly inFlightRefreshes = new Map<string, Promise<AuthTokens>>();
 
-  constructor(private readonly refreshTokenUseCase: RefreshTokenUseCase) {}
-
-  execute(command: RefreshTokenCommand): Promise<AuthTokens> {
+  run(
+    command: RefreshTokenCommand,
+    refresh: () => Promise<AuthTokens>,
+  ): Promise<AuthTokens> {
     const key = this.keyFor(command);
     const inFlight = this.inFlightRefreshes.get(key);
     if (inFlight) return inFlight;
 
-    const refresh = this.executeRefresh(key, command);
-    this.inFlightRefreshes.set(key, refresh);
-    return refresh;
+    const flight = this.runFlight(key, refresh);
+    this.inFlightRefreshes.set(key, flight);
+    return flight;
   }
 
   private keyFor(command: RefreshTokenCommand): string {
     return `${command.clientBound ? 'client' : 'cookie'}:${command.refreshToken}`;
   }
 
-  private async executeRefresh(
+  private async runFlight(
     key: string,
-    command: RefreshTokenCommand,
+    refresh: () => Promise<AuthTokens>,
   ): Promise<AuthTokens> {
     try {
-      return await this.refreshTokenUseCase.execute(command);
+      return await refresh();
     } finally {
       this.inFlightRefreshes.delete(key);
     }

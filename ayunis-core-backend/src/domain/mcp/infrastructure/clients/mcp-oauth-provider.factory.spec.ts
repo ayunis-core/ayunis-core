@@ -5,8 +5,8 @@ import { createHash, randomUUID } from 'crypto';
 import {
   DurableMcpOAuthProvider,
   McpOAuthProviderFactory,
-  type McpOAuthProviderContext,
 } from './mcp-oauth-provider.factory';
+import type { McpOAuthProviderContext } from 'src/domain/mcp/application/ports/mcp-oauth-provider-factory.port';
 import { auth } from '@modelcontextprotocol/client';
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
 import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';

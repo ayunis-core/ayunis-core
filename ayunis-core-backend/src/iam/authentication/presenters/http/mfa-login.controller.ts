@@ -15,10 +15,11 @@ import { Public } from 'src/common/guards/public.guard';
 import { RateLimit } from 'src/common/decorators/rate-limit.decorator';
 import { ServiceUnavailableError } from 'src/common/errors/service-unavailable.error';
 import { setCookies, clearMfaPendingCookie } from 'src/common/util/cookie.util';
-import {
-  MfaPendingJwtService,
-  type MfaPendingJwtPayload,
-} from 'src/iam/authentication/application/services/mfa-pending-jwt.service';
+import type { MfaPendingJwtPayload } from 'src/iam/authentication/application/models/mfa-pending-jwt-payload.model';
+import { VerifyMfaPendingTokenUseCase } from 'src/iam/authentication/application/use-cases/verify-mfa-pending-token/verify-mfa-pending-token.use-case';
+import { VerifyMfaPendingTokenQuery } from 'src/iam/authentication/application/use-cases/verify-mfa-pending-token/verify-mfa-pending-token.query';
+import { AuthorizeMfaPendingLoginUseCase } from 'src/iam/authentication/application/use-cases/authorize-mfa-pending-login/authorize-mfa-pending-login.use-case';
+import { AuthorizeMfaPendingLoginQuery } from 'src/iam/authentication/application/use-cases/authorize-mfa-pending-login/authorize-mfa-pending-login.query';
 import { SetupTotpUseCase } from 'src/iam/mfa/application/use-cases/setup-totp/setup-totp.use-case';
 import { SetupTotpCommand } from 'src/iam/mfa/application/use-cases/setup-totp/setup-totp.command';
 import { MfaEnrollmentNotAllowedError } from 'src/iam/mfa/application/mfa.errors';
@@ -32,7 +33,6 @@ import {
   SuccessResponseDto,
   MfaLoginConfirmResponseDto,
 } from 'src/iam/authentication/presenters/http/dtos/auth-response.dto';
-import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import type { User } from 'src/iam/users/domain/user.entity';
 import {
   CompleteMfaLoginCommand,
@@ -59,10 +59,10 @@ export class MfaLoginController {
   private readonly logger = new Logger(MfaLoginController.name);
 
   constructor(
-    private readonly mfaPendingJwtService: MfaPendingJwtService,
+    private readonly verifyMfaPendingTokenUseCase: VerifyMfaPendingTokenUseCase,
     private readonly setupTotpUseCase: SetupTotpUseCase,
     private readonly completeMfaLoginUseCase: CompleteMfaLoginUseCase,
-    private readonly localPasswordLoginPolicy: LocalPasswordLoginPolicyService,
+    private readonly authorizeMfaPendingLoginUseCase: AuthorizeMfaPendingLoginUseCase,
     private readonly configService: ConfigService,
   ) {}
 
@@ -81,7 +81,7 @@ export class MfaLoginController {
     @Res() res: Response,
     @Body() dto: MfaCodeRequestDto,
   ) {
-    const payload = this.readPendingToken(req);
+    const payload = await this.readPendingToken(req);
     this.logger.log({ userId: payload.sub }, 'verify');
 
     await this.completeLogin(res, payload, dto.code, 'verify');
@@ -103,7 +103,7 @@ export class MfaLoginController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<MfaSetupResponseDto> {
-    const payload = this.readPendingToken(req);
+    const payload = await this.readPendingToken(req);
     const user = await this.authorizePendingLogin(res, payload);
     if (!payload.enrollmentRequired) {
       throw new MfaEnrollmentNotAllowedError();
@@ -131,7 +131,7 @@ export class MfaLoginController {
     @Res() res: Response,
     @Body() dto: MfaCodeRequestDto,
   ) {
-    const payload = this.readPendingToken(req);
+    const payload = await this.readPendingToken(req);
     if (!payload.enrollmentRequired) {
       throw new MfaEnrollmentNotAllowedError();
     }
@@ -146,7 +146,7 @@ export class MfaLoginController {
     return res.json({ success: true, recoveryCodes });
   }
 
-  private readPendingToken(req: Request): MfaPendingJwtPayload {
+  private readPendingToken(req: Request): Promise<MfaPendingJwtPayload> {
     const cookieName = this.configService.get<string>(
       'auth.cookie.mfaPendingTokenName',
       'mfa_pending_token',
@@ -155,7 +155,9 @@ export class MfaLoginController {
     if (!token) {
       throw new InvalidMfaPendingTokenError();
     }
-    return this.mfaPendingJwtService.verify(token);
+    return this.verifyMfaPendingTokenUseCase.execute(
+      new VerifyMfaPendingTokenQuery(token),
+    );
   }
 
   private async authorizePendingLogin(
@@ -163,9 +165,11 @@ export class MfaLoginController {
     payload: MfaPendingJwtPayload,
   ): Promise<User> {
     try {
-      return await this.localPasswordLoginPolicy.assertAllowedForUser(
-        payload.sub,
-        payload.authenticationMethod,
+      return await this.authorizeMfaPendingLoginUseCase.execute(
+        new AuthorizeMfaPendingLoginQuery(
+          payload.sub,
+          payload.authenticationMethod,
+        ),
       );
     } catch (error: unknown) {
       if (!(error instanceof ServiceUnavailableError)) {

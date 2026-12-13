@@ -8,7 +8,7 @@ import {
 import { ContextService } from 'src/common/context/services/context.service';
 import { classifyTransportError } from 'src/common/errors/provider-transport-error.classifier';
 import { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
-import { McpOAuthProviderFactory } from 'src/domain/mcp/infrastructure/clients/mcp-oauth-provider.factory';
+import { McpOAuthProviderFactoryPort } from 'src/domain/mcp/application/ports/mcp-oauth-provider-factory.port';
 import { McpCapabilityCacheService } from './mcp-capability-cache.service';
 import { ValidateIntegrationAccessService } from './validate-integration-access.service';
 import { McpOAuthPendingSessionRepositoryPort } from 'src/domain/mcp/application/ports/mcp-oauth-pending-session.repository.port';
@@ -42,7 +42,7 @@ export class McpOAuthAuthorizationService {
   constructor(
     private readonly access: ValidateIntegrationAccessService,
     private readonly context: ContextService,
-    private readonly providerFactory: McpOAuthProviderFactory,
+    private readonly providerFactory: McpOAuthProviderFactoryPort,
     private readonly pendingSessions: McpOAuthPendingSessionRepositoryPort,
     private readonly tokens: McpOAuthUserTokenRepositoryPort,
     private readonly registrations: McpOAuthClientRegistrationRepositoryPort,

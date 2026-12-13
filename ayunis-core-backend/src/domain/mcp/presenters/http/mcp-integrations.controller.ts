@@ -23,7 +23,6 @@ import { DeleteUserMcpConfigUseCase } from 'src/domain/mcp/application/use-cases
 import { DeleteUserMcpConfigCommand } from 'src/domain/mcp/application/use-cases/delete-user-mcp-config/delete-user-mcp-config.command';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-
 import { CreatePredefinedIntegrationDto } from './dto/create-predefined-integration.dto';
 import { CreateCustomIntegrationDto } from './dto/create-custom-integration.dto';
 import { UpdateMcpIntegrationDto } from './dto/update-mcp-integration.dto';
@@ -32,12 +31,8 @@ import { SetUserConfigDto, UserConfigResponseDto } from './dto/user-config.dto';
 import { McpIntegrationResponseDto } from './dto/mcp-integration-response.dto';
 import { ValidationResponseDto } from './dto/validation-response.dto';
 import { PredefinedConfigResponseDto } from './dto/predefined-config-response.dto';
-
-// Mappers
 import { McpIntegrationResponseMapper } from './mappers/mcp-integration-response.mapper';
 import { PredefinedConfigDtoMapper } from './mappers/predefined-config-dto.mapper';
-
-// Use Cases
 import { CreateMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/create-mcp-integration/create-mcp-integration.use-case';
 import { GetMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/get-mcp-integration/get-mcp-integration.use-case';
 import { ListOrgMcpIntegrationsUseCase } from 'src/domain/mcp/application/use-cases/list-org-mcp-integrations/list-org-mcp-integrations.use-case';
@@ -64,7 +59,12 @@ import { InstallMarketplaceIntegrationCommand } from 'src/domain/mcp/application
 import { SetUserMcpConfigCommand } from 'src/domain/mcp/application/use-cases/set-user-mcp-config/set-user-mcp-config.command';
 import { GetUserMcpConfigQuery } from 'src/domain/mcp/application/use-cases/get-user-mcp-config/get-user-mcp-config.query';
 import { CredentialFieldValue } from 'src/domain/mcp/domain/predefined-mcp-integration-config';
-import { McpOAuthAuthorizationService } from 'src/domain/mcp/application/services/mcp-oauth-authorization.service';
+import { AuthorizeMcpOAuthUseCase } from 'src/domain/mcp/application/use-cases/authorize-mcp-oauth/authorize-mcp-oauth.use-case';
+import { AuthorizeMcpOAuthCommand } from 'src/domain/mcp/application/use-cases/authorize-mcp-oauth/authorize-mcp-oauth.command';
+import { CompleteMcpOAuthUseCase } from 'src/domain/mcp/application/use-cases/complete-mcp-oauth/complete-mcp-oauth.use-case';
+import { CompleteMcpOAuthCommand } from 'src/domain/mcp/application/use-cases/complete-mcp-oauth/complete-mcp-oauth.command';
+import { DisconnectMcpOAuthUseCase } from 'src/domain/mcp/application/use-cases/disconnect-mcp-oauth/disconnect-mcp-oauth.use-case';
+import { DisconnectMcpOAuthCommand } from 'src/domain/mcp/application/use-cases/disconnect-mcp-oauth/disconnect-mcp-oauth.command';
 import {
   CompleteMcpOAuthDto,
   McpOAuthAuthorizationUrlDto,
@@ -93,7 +93,9 @@ export class McpIntegrationsController {
     private readonly getUserMcpConfigUseCase: GetUserMcpConfigUseCase,
     private readonly responseMapper: McpIntegrationResponseMapper,
     private readonly predefinedConfigDtoMapper: PredefinedConfigDtoMapper,
-    private readonly oauthAuthorization: McpOAuthAuthorizationService,
+    private readonly authorizeMcpOAuthUseCase: AuthorizeMcpOAuthUseCase,
+    private readonly completeMcpOAuthUseCase: CompleteMcpOAuthUseCase,
+    private readonly disconnectMcpOAuthUseCase: DisconnectMcpOAuthUseCase,
   ) {}
 
   @Post(':id/oauth/authorize')
@@ -102,7 +104,9 @@ export class McpIntegrationsController {
   authorizeOAuth(
     @Param('id', ParseUUIDPipe) id: UUID,
   ): Promise<McpOAuthAuthorizationUrlDto> {
-    return this.oauthAuthorization.authorize(id);
+    return this.authorizeMcpOAuthUseCase.execute(
+      new AuthorizeMcpOAuthCommand(id),
+    );
   }
 
   @Post('oauth/complete')
@@ -111,14 +115,18 @@ export class McpIntegrationsController {
   completeOAuth(
     @Body() dto: CompleteMcpOAuthDto,
   ): Promise<McpOAuthCompleteResponseDto> {
-    return this.oauthAuthorization.complete(dto);
+    return this.completeMcpOAuthUseCase.execute(
+      new CompleteMcpOAuthCommand(dto),
+    );
   }
 
   @Delete(':id/oauth/authorization')
   @Roles(UserRole.USER, UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   disconnectOAuth(@Param('id', ParseUUIDPipe) id: UUID): Promise<void> {
-    return this.oauthAuthorization.disconnect(id);
+    return this.disconnectMcpOAuthUseCase.execute(
+      new DisconnectMcpOAuthCommand(id),
+    );
   }
 
   @Post('predefined')
@@ -143,7 +151,6 @@ export class McpIntegrationsController {
   ): Promise<McpIntegrationResponseDto> {
     this.logger.log({ slug: dto.slug }, 'createPredefined');
 
-    // Map DTO config values to domain credential fields
     const credentialFields: CredentialFieldValue[] = dto.configValues.map(
       (cv) => ({
         name: cv.name,
@@ -388,12 +395,7 @@ export class McpIntegrationsController {
   async installFromMarketplace(
     @Body() dto: InstallMarketplaceIntegrationDto,
   ): Promise<McpIntegrationResponseDto> {
-    this.logger.log(
-      {
-        identifier: dto.identifier,
-      },
-      'installFromMarketplace',
-    );
+    this.logger.log({ identifier: dto.identifier }, 'installFromMarketplace');
 
     const command = new InstallMarketplaceIntegrationCommand(
       dto.identifier,
@@ -425,11 +427,7 @@ export class McpIntegrationsController {
   ): Promise<UserConfigResponseDto> {
     this.logger.log({ id }, 'getUserConfig');
 
-    const result = await this.getUserMcpConfigUseCase.execute(
-      new GetUserMcpConfigQuery(id),
-    );
-
-    return result;
+    return this.getUserMcpConfigUseCase.execute(new GetUserMcpConfigQuery(id));
   }
 
   @Delete(':id/user-config')
@@ -488,7 +486,6 @@ export class McpIntegrationsController {
       new ValidateMcpIntegrationCommand(id),
     );
 
-    // Map ValidationResult to ValidationResponseDto
     return {
       valid: result.isValid,
       capabilities: {

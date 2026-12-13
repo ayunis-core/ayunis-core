@@ -16,7 +16,7 @@ import { UsageStats } from 'src/domain/usage/domain/usage-stats.entity';
 import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import { ModelDistribution } from 'src/domain/usage/domain/model-distribution.entity';
 import type { CategoryUsage } from 'src/domain/usage/domain/category-usage.entity';
-import type { UserUsageResult } from 'src/domain/usage/application/ports/usage.repository';
+import type { UserUsageResult } from 'src/domain/usage/application/models/user-usage-result.model';
 import type { CreditUsage } from 'src/domain/usage/domain/credit-usage';
 
 @Injectable()

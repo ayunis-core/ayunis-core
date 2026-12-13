@@ -10,10 +10,8 @@ import {
   openableDoorFor,
   seesDoors,
 } from 'src/domain/advent-calendar/application/services/advent-calendar-access.service';
-import {
-  AdventCalendarImageService,
-  type AdventCalendarImageDownload,
-} from 'src/domain/advent-calendar/application/services/advent-calendar-image.service';
+import { AdventCalendarImageService } from 'src/domain/advent-calendar/application/services/advent-calendar-image.service';
+import type { AdventCalendarImageDownload } from 'src/domain/advent-calendar/application/models/advent-calendar-image-download.model';
 import { DownloadAdventCalendarDoorImageQuery } from './download-advent-calendar-door-image.query';
 
 /** The image of a door the caller may open; 404 for every other door. */
