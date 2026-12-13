@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import {
@@ -7,7 +6,7 @@ import {
   type UserContext,
 } from 'src/common/context/required-context';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { FeatureFlag } from 'src/config/features.config';
+import { FeatureFlag } from 'src/config/feature-flag';
 import { FindUserMemoryUseCase } from 'src/domain/memory/application/use-cases/find-user-memory/find-user-memory.use-case';
 import type { ReservedMemoryKey } from 'src/domain/memory/domain/memory.constants';
 import { GetDefaultModelQuery } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.query';
@@ -21,6 +20,8 @@ import {
 import { GetUserSystemPromptUseCase } from 'src/domain/chat-settings/application/use-cases/get-user-system-prompt/get-user-system-prompt.use-case';
 import { HasPersonalSkillUseCase } from 'src/domain/skills/application/use-cases/has-personal-skill/has-personal-skill.use-case';
 import { HasThreadsUseCase } from 'src/domain/threads/application/use-cases/has-threads/has-threads.use-case';
+import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
+import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import { OnboardingUnexpectedError } from 'src/iam/onboarding/application/onboarding.errors';
 import { OnboardingStage } from 'src/iam/onboarding/domain/value-objects/onboarding-stage.enum';
 import { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
@@ -47,9 +48,9 @@ interface ProfileTarget {
 
 /**
  * Which onboarding the user should see, worked out afresh on every request;
- * none while the memory feature is off. The profile goes into memory when a
- * model with memory and tools is available, otherwise into the user's
- * personal instructions, which needs a model with tools that is not
+ * none while the user's org has the memory feature off. The profile goes into
+ * memory when a model with memory and tools is available, otherwise into the
+ * user's personal instructions, which needs a model with tools that is not
  * anonymous-only. While it is missing:
  * `welcome` until the user has any chat, then `profile`. Once it is saved:
  * `first_skill` until they own a personal skill, provided they may create one.
@@ -59,7 +60,7 @@ export class GetOnboardingStageUseCase {
   private readonly logger = new Logger(GetOnboardingStageUseCase.name);
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
     private readonly contextService: ContextService,
     private readonly findUserMemoryUseCase: FindUserMemoryUseCase,
     private readonly getEffectiveLanguageModelsUseCase: GetEffectiveLanguageModelsUseCase,
@@ -75,7 +76,7 @@ export class GetOnboardingStageUseCase {
   async execute(): Promise<OnboardingStageResult> {
     const user = getRequiredUserContext(this.contextService);
     this.logger.log({ userId: user.userId }, 'execute');
-    if (!this.isMemoryEnabled()) return NO_STAGE;
+    if (!(await this.isMemoryEnabled(user.orgId))) return NO_STAGE;
     const target = await this.findProfileTarget(user);
     if (!(await this.isProfileSaved(target.store))) {
       return this.profileStage(user, target.modelId);
@@ -174,10 +175,11 @@ export class GetOnboardingStageUseCase {
       .id;
   }
 
-  private isMemoryEnabled(): boolean {
-    return Boolean(
-      this.configService.get<boolean>(`features.${FeatureFlag.Memory}`),
+  private async isMemoryEnabled(orgId: UUID): Promise<boolean> {
+    const flags = await this.resolveFeatureFlagsUseCase.execute(
+      new ResolveFeatureFlagsQuery(orgId),
     );
+    return flags[FeatureFlag.Memory].enabled;
   }
 
   private async isFirstSkillPending({

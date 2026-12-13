@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { FeatureFlag } from 'src/config/features.config';
+import { FeatureFlag } from 'src/config/feature-flag';
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
 import { RecordingSearchScope } from 'src/domain/tools/domain/tools/recording-search-tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { assembleTools } from 'src/domain/runs/application/run-capabilities/assemble-tools.helper';
+import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
+import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import type { RunCapabilityContext } from 'src/domain/runs/application/run-capabilities/run-capability-context';
 import type {
   CapabilityContribution,
@@ -20,18 +21,17 @@ import type {
 export class RecordingsCapability implements RunCapability {
   constructor(
     private readonly assembleToolUseCase: AssembleToolUseCase,
-    private readonly configService: ConfigService,
+    private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
   ) {}
 
   async contribute(
     context: RunCapabilityContext,
   ): Promise<CapabilityContribution> {
     if (!context.model.canUseTools) return {};
-    if (
-      !this.configService.get<boolean>(`features.${FeatureFlag.Recordings}`)
-    ) {
-      return {};
-    }
+    const flags = await this.resolveFeatureFlagsUseCase.execute(
+      new ResolveFeatureFlagsQuery(context.orgId),
+    );
+    if (!flags[FeatureFlag.Recordings].enabled) return {};
     const tools = await assembleTools(
       this.assembleToolUseCase,
       [

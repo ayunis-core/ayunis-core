@@ -1,4 +1,7 @@
-import { FeatureFlag } from 'src/config/features.config';
+import type { UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import type { SettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
 import { PromptSlot } from 'src/domain/runs/application/run-capabilities/run-capability';
 import {
   aCapabilityContext,
@@ -14,6 +17,8 @@ import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { FeatureGuideCapability } from './feature-guide.capability';
 
+const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;
+
 describe('FeatureGuideCapability', () => {
   const userContext = {
     get: (key: string) =>
@@ -26,14 +31,13 @@ describe('FeatureGuideCapability', () => {
   };
 
   function capability(
-    options: { disabledFlags?: FeatureFlag[]; mayCreate?: boolean } = {},
+    options: { enabledFlags?: SettableFeatureFlag[]; mayCreate?: boolean } = {},
   ) {
-    const disabled = new Set(options.disabledFlags ?? []);
     return new FeatureGuideCapability(
-      {
-        get: (key: string) =>
-          !disabled.has(key.replace('features.', '') as FeatureFlag),
-      } as never,
+      createResolveFeatureFlagsUseCase({
+        [TEST_ORG_ID]: options.enabledFlags ?? [FeatureFlag.Recordings],
+        [OTHER_ORG_ID]: [FeatureFlag.Recordings],
+      }),
       userContext as never,
       {
         execute: jest.fn().mockResolvedValue(options.mayCreate ?? true),
@@ -110,9 +114,9 @@ describe('FeatureGuideCapability', () => {
     },
   );
 
-  it('adds nothing for recordings while its feature is turned off', async () => {
+  it('adds nothing for recordings in a chat of an org with recordings off, even while another org has them on', async () => {
     expect(
-      await capability({ disabledFlags: [FeatureFlag.Recordings] }).contribute(
+      await capability({ enabledFlags: [] }).contribute(
         guideChat(GuideFeature.RECORDINGS),
         tools(ToolType.CREATE_ROUTINE),
       ),

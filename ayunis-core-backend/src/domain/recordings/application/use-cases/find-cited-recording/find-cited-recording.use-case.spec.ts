@@ -1,4 +1,6 @@
 import { randomUUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
@@ -10,6 +12,7 @@ import { FindCitedRecordingUseCase } from './find-cited-recording.use-case';
 
 describe(FindCitedRecordingUseCase.name, () => {
   const orgId = randomUUID();
+  const otherOrgId = randomUUID();
   const workspaceId = randomUUID();
   const createdAt = new Date('2026-03-02T09:30:00Z');
   const teamRecording = new TeamRecording({
@@ -41,9 +44,17 @@ describe(FindCitedRecordingUseCase.name, () => {
           : Promise.reject(new RecordingNotFoundError(recording!.id)),
       ),
     } as unknown as RecordingAccessService;
-    return new FindCitedRecordingUseCase(repository, access, {
-      get: () => recordingsEnabled,
-    } as never);
+    return new FindCitedRecordingUseCase(
+      repository,
+      access,
+      createResolveFeatureFlagsUseCase(
+        {
+          [orgId]: recordingsEnabled ? [FeatureFlag.Recordings] : [],
+          [otherOrgId]: [FeatureFlag.Recordings],
+        },
+        { contextOrgId: orgId },
+      ),
+    );
   }
 
   it('returns a readable recording with its name and upload time', async () => {
@@ -66,7 +77,7 @@ describe(FindCitedRecordingUseCase.name, () => {
     ).rejects.toThrow(RecordingNotFoundError);
   });
 
-  it('hides every recording with recordings turned off', async () => {
+  it('hides every recording from a user whose org has recordings off, even while another org has them on', async () => {
     await expect(
       setup(teamRecording, { recordingsEnabled: false }).execute(
         new FindCitedRecordingQuery(teamRecording.id, null),

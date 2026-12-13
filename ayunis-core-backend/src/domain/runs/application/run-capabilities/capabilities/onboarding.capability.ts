@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { FeatureFlag } from 'src/config/features.config';
+import type { UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
 import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
+import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
+import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 import { OnboardingStage } from 'src/iam/onboarding/domain/value-objects/onboarding-stage.enum';
 import { FindOrgByIdQuery } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.query';
 import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
@@ -40,7 +42,7 @@ interface OnboardingPlan {
 @Injectable()
 export class OnboardingCapability implements RunCapability {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
     private readonly findOrgByIdUseCase: FindOrgByIdUseCase,
     private readonly assembleToolUseCase: AssembleToolUseCase,
   ) {}
@@ -50,10 +52,9 @@ export class OnboardingCapability implements RunCapability {
     state: CapabilityAssemblyState,
   ): Promise<CapabilityContribution> {
     const { origin } = context.thread;
-    if (origin.kind !== ThreadOriginKind.ONBOARDING || !this.isEnabled()) {
-      return {};
-    }
+    if (origin.kind !== ThreadOriginKind.ONBOARDING) return {};
     if (!context.model.canUseTools) return {};
+    if (!(await this.isEnabled(context.orgId))) return {};
     const plan = await this.planFor(
       origin.stage,
       context,
@@ -101,10 +102,11 @@ export class OnboardingCapability implements RunCapability {
     };
   }
 
-  private isEnabled(): boolean {
-    return Boolean(
-      this.configService.get<boolean>(`features.${FeatureFlag.Memory}`),
+  private async isEnabled(orgId: UUID): Promise<boolean> {
+    const flags = await this.resolveFeatureFlagsUseCase.execute(
+      new ResolveFeatureFlagsQuery(orgId),
     );
+    return flags[FeatureFlag.Memory].enabled;
   }
 }
 

@@ -508,17 +508,20 @@ jobs:
       # tests/connectors/connections-disabled.spec.ts,
       # tests/super-admin/oparl-disabled.spec.ts,
       # tests/admin/oparl-body-links-disabled.spec.ts,
-      # tests/chat/oparl-council-data-disabled.spec.ts). Recordings is empty
-      # rather than false: that overrides the .env's true and leaves it unset,
-      # so it is off by its built-in default and an org setting can switch it
-      # on for that org (tests/feature-flags/org-feature-flags.spec.ts). It runs the same
+      # tests/chat/oparl-council-data-disabled.spec.ts). Recordings and memory
+      # are empty rather than false: that overrides the .env's true and leaves
+      # them unset, so they are off by their built-in default and an org
+      # setting can switch them on for that org
+      # (tests/feature-flags/org-feature-flags.spec.ts,
+      # tests/feature-flags/org-chat-feature-flags.spec.ts, which also proves
+      # that OParl's false wins over an org setting). It runs the same
       # routine worker as the main backend, so it may take its jobs.
       - name: Start backend with recordings, memory, connectors, OParl and Excel disabled
         working-directory: ayunis-core-backend
         env:
           PORT: 3003
           FEATURE_RECORDINGS_ENABLED: ''
-          FEATURE_MEMORY_ENABLED: 'false'
+          FEATURE_MEMORY_ENABLED: ''
           FEATURE_CONNECTORS_ENABLED: 'false'
           FEATURE_OPARL_ENABLED: 'false'
           FEATURE_EXCEL_ADDIN_ENABLED: 'false'

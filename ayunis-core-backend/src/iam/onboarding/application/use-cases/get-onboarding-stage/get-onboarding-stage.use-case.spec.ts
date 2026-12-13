@@ -1,10 +1,12 @@
-import type { ConfigService } from '@nestjs/config';
+import type { UUID } from 'crypto';
 import {
   aUserContext,
   createMockContextService,
   TEST_ORG_ID,
   TEST_USER_ID,
 } from 'src/common/context/testing/context.fixtures';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import type { FindUserMemoryUseCase } from 'src/domain/memory/application/use-cases/find-user-memory/find-user-memory.use-case';
 import { MemoryEntry } from 'src/domain/memory/domain/memory-entry.entity';
 import type { GetDefaultModelUseCase } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.use-case';
@@ -19,6 +21,8 @@ import type { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find
 import type { GetUserSystemPromptUseCase } from 'src/domain/chat-settings/application/use-cases/get-user-system-prompt/get-user-system-prompt.use-case';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { GetOnboardingStageUseCase } from './get-onboarding-stage.use-case';
+
+const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;
 
 function permit(
   name: string,
@@ -76,7 +80,11 @@ function setup(
 ) {
   const models = options.models ?? [];
   const useCase = new GetOnboardingStageUseCase(
-    { get: () => options.memoryEnabled ?? true } as unknown as ConfigService,
+    createResolveFeatureFlagsUseCase({
+      [TEST_ORG_ID]:
+        (options.memoryEnabled ?? true) ? [FeatureFlag.Memory] : [],
+      [OTHER_ORG_ID]: [FeatureFlag.Memory],
+    }),
     createMockContextService(
       aUserContext({ role: options.role ?? UserRole.USER }),
     ),
@@ -289,7 +297,7 @@ describe('GetOnboardingStageUseCase', () => {
     });
   });
 
-  it('offers no onboarding while the memory feature is off', async () => {
+  it("offers no onboarding while the user's org has memory off, even while another org has it on", async () => {
     await expect(
       setup({
         memoryEnabled: false,

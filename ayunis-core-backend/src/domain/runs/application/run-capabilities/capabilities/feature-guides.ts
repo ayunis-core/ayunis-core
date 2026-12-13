@@ -1,6 +1,7 @@
-import { FeatureFlag } from 'src/config/features.config';
+import { FeatureFlag } from 'src/config/feature-flag';
 import { GuideFeature } from 'src/domain/threads/domain/guide-feature.enum';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
+import type { SettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 
 export interface GuideCreatePermission {
@@ -22,7 +23,7 @@ export interface FeatureGuide {
   /** The page the chat was started from, e.g. "Knowledge" / "Wissen". */
   readonly page: string;
   readonly plural: string;
-  readonly flag?: FeatureFlag;
+  readonly flag?: SettableFeatureFlag;
   /** Who may create one; omitted when every user may. */
   readonly createPermission?: GuideCreatePermission;
   readonly facts: string;

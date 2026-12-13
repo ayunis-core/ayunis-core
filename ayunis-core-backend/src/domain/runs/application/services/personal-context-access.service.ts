@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { FeatureFlag } from 'src/config/features.config';
+import type { UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
 import {
   isMemoryAvailable,
   type PermittedLanguageModel,
 } from 'src/domain/models/domain/permitted-model.entity';
 import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
+import { ResolveFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.query';
+import { ResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/resolve-feature-flags/resolve-feature-flags.use-case';
 
 /** What a run may know about its user from outside the current chat. */
 export interface PersonalContextAccess {
@@ -18,25 +20,29 @@ export interface PersonalContextAccess {
  * The one gate for personal context. Anonymous runs never get it
  * (anonymization does not cover the system prompt, and stored memory would
  * hold `{{pii:…}}` placeholders that mean nothing outside the thread), nor
- * runs while the feature is off, and each part only when the effective grant
- * of the run's model allows it. Memory is for chat runs only. Chat history
- * needs no profile check: only profiles whose surface lists `chatHistory` in
- * `SURFACE_REGISTRY` carry the capability, and they see all of the user's
- * chats whichever surface started them. Memory follows `isMemoryAvailable`,
+ * runs while the run's org has the feature off, and each part only when the
+ * effective grant of the run's model allows it. Memory is for chat runs only.
+ * Chat history needs no profile check: only profiles whose surface lists
+ * `chatHistory` in `SURFACE_REGISTRY` carry the capability, and they see all
+ * of the user's chats whichever surface started them. Memory follows `isMemoryAvailable`,
  * which the onboarding stage also uses, so its hint and the run cannot
  * disagree. Runs resolve it afresh, so a changed grant applies from the next
  * message.
  */
 @Injectable()
 export class PersonalContextAccessService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly resolveFeatureFlagsUseCase: ResolveFeatureFlagsUseCase,
+  ) {}
 
-  resolve(params: {
+  async resolve(params: {
     profile: RunProfileInput;
+    orgId: UUID;
     isAnonymous: boolean;
     permit: PermittedLanguageModel;
-  }): PersonalContextAccess {
-    const eligible = !params.isAnonymous && this.isEnabled();
+  }): Promise<PersonalContextAccess> {
+    const eligible =
+      !params.isAnonymous && (await this.isEnabled(params.orgId));
     return {
       memory:
         eligible &&
@@ -46,9 +52,10 @@ export class PersonalContextAccessService {
     };
   }
 
-  private isEnabled(): boolean {
-    return Boolean(
-      this.configService.get<boolean>(`features.${FeatureFlag.Memory}`),
+  private async isEnabled(orgId: UUID): Promise<boolean> {
+    const flags = await this.resolveFeatureFlagsUseCase.execute(
+      new ResolveFeatureFlagsQuery(orgId),
     );
+    return flags[FeatureFlag.Memory].enabled;
   }
 }

@@ -1,4 +1,6 @@
 import type { UUID } from 'crypto';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import {
   TEST_ORG_ID,
   aCapabilityContext,
@@ -14,6 +16,8 @@ const MUSTERSTADT = {
   systemName: 'Ratsinfo Musterstadt',
 };
 
+const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;
+
 describe('OparlCapability', () => {
   function capability(
     options: { enabled?: boolean; linked?: (typeof MUSTERSTADT)[] } = {},
@@ -25,7 +29,10 @@ describe('OparlCapability', () => {
       findLinkedBodies,
       capability: new OparlCapability(
         createAssembleToolUseCase(),
-        { get: () => options.enabled ?? true } as never,
+        createResolveFeatureFlagsUseCase({
+          [TEST_ORG_ID]: (options.enabled ?? true) ? [FeatureFlag.Oparl] : [],
+          [OTHER_ORG_ID]: [FeatureFlag.Oparl],
+        }),
         findLinkedBodies as never,
       ),
     };
@@ -59,7 +66,7 @@ describe('OparlCapability', () => {
     expect(toolNames(await oparl.contribute(aCapabilityContext()))).toEqual([]);
   });
 
-  it('offers nothing with OParl turned off, without looking up links', async () => {
+  it('offers nothing in a chat of an org with OParl off, even while another org has it on, without looking up links', async () => {
     const { capability: oparl, findLinkedBodies } = capability({
       enabled: false,
     });

@@ -77,7 +77,8 @@ import { ToolResultCollectorService } from 'src/domain/runs/application/services
 import { ToolCallConfirmationService } from 'src/domain/runs/application/services/tool-call-confirmation.service';
 import { PersonalContextAccessService } from 'src/domain/runs/application/services/personal-context-access.service';
 import { RunModelAdmissionService } from 'src/domain/runs/application/services/run-model-admission.service';
-import type { ConfigService } from '@nestjs/config';
+import { FeatureFlag } from 'src/config/feature-flag';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
 import type { AllowMcpToolUseCase } from 'src/domain/mcp/application/use-cases/allow-mcp-tool/allow-mcp-tool.use-case';
 import type { EffectiveRunModelResolverService } from 'src/domain/runs/application/services/effective-run-model-resolver.service';
 import type { UnmaskedTermsService } from 'src/domain/runs/application/services/unmasked-terms.service';
@@ -500,9 +501,9 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     new RunModelAdmissionService(
       effectiveRunModelResolver,
       inferenceAdmissionGuard,
-      new PersonalContextAccessService({
-        get: () => true,
-      } as unknown as ConfigService),
+      new PersonalContextAccessService(
+        createResolveFeatureFlagsUseCase({ [orgId]: [FeatureFlag.Memory] }),
+      ),
     ),
     backendToolAdapter,
     skillActivationService,
