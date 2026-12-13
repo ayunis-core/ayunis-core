@@ -24,7 +24,7 @@ Use the remote `headRefOid` as the revision under verification. If the remote he
 
 ### Bugbot only where it is set up
 
-Bugbot is used on the `ayunis-core` product repos. It is **not** used on `ayunis-infra`, and not on any of Daniel's private `devbydaniel/*` repos (`agentqueue-v2`, `taproot`, `homelab`, `agentfiles-private`). In those repos the loop is CI only: skip the `@bugbot run` trigger, the Bugbot wait in §2 and §4 entirely, and report the PR as done once CI is green on the current head. Never post `@bugbot run` there. A stray trigger comment is a visible mutation that someone has to delete. When you can't tell whether a repo uses Bugbot, check whether `cursor[bot]` has commented on any of its recent PRs before you trigger it, and treat "never" as "not set up".
+Bugbot is used on the `ayunis-core` product repos. It is **not** used on `ayunis-infra`, and not on any of Daniel's private `devbydaniel/*` repos (`agentqueue-v2`, `taproot`, `homelab`, `agentfiles-private`). In those repos the loop is CI only: skip the `@bugbot run` trigger, the Bugbot wait in §2 and §4 entirely; the gate in §5 then needs only green CI on the current head. Never post `@bugbot run` there. A stray trigger comment is a visible mutation that someone has to delete. When you can't tell whether a repo uses Bugbot, check whether `cursor[bot]` has commented on any of its recent PRs before you trigger it, and treat "never" as "not set up".
 
 ### Trigger Bugbot — it does not run on its own
 
@@ -36,18 +36,18 @@ gh pr comment <pr-number> --body "@bugbot run"
 
 For a stack, comment on every submitted PR in the stack, not only the top. A trigger posted before the latest push does not cover the new head; post it again.
 
-**No Bugbot on `ayunis-core/ayunis-infra`.** Do not trigger it and do not wait for it there; the loop for an infra PR is CI only (§2, §3), and the completion gate's Bugbot conditions do not apply.
-
 ### When not to trigger Bugbot
 
 Bugbot reviews code changes. Don't post `@bugbot run` in these two cases:
 
 - **Docs-only diff.** This covers every PR in `ayunis-core-docs`, and any PR whose diff only touches Markdown/MDX files or code comments. CI is the whole verification.
-- **Rebase-only push.** The push only moved an unchanged diff onto a new base, and Bugbot already passed on the previous head. To check, compare the PR's commits before and after the push against the new base:
+- **Rebase-only push.** The push only moved an unchanged diff onto a new base, and Bugbot already passed on the previous head. To check, compare the PR's own commits before the push with its own commits after it, each against the base it had at that time:
 
   ```bash
-  git range-diff <new-base-sha> <old-head-sha> <new-head-sha>
+  git range-diff <old-base-sha>..<old-head-sha> <new-base-sha>..<new-head-sha>
   ```
+
+  The base is the tip of the branch the PR targets. In a stack, that is the PR below it: its head recorded in §1 before the push, and its current head after it. For a PR on `main`, use `git merge-base <old-head-sha> origin/main` and `git merge-base <new-head-sha> origin/main`. Don't use one shared base for both sides: after a stack rebase the lower PR's old commits are no longer reachable from its new head, so they show up as changed commits of this PR.
 
   Every line must show `=`. Any `!`, `<` or `>` means a commit changed, for example through conflict resolution. In that case the diff is new, so trigger Bugbot as usual.
 
@@ -92,6 +92,8 @@ If **no workflow runs exist at all** for the new head SHA after a couple of minu
 ```bash
 gh pr view <pr-number> --json number,mergeable,mergeStateStatus
 ```
+
+`UNKNOWN` is not a clear result. GitHub computes mergeability in the background and reports `UNKNOWN` until it is done. Query again after 30 seconds, and treat a PR as conflict-free only once it reports `MERGEABLE`. A PR that stays `UNKNOWN` while a PR below it is `CONFLICTING` is waiting on that conflict.
 
 If any PR shows `CONFLICTING` / `DIRTY`, that conflict is the cause. Waiting, polling, or closing and reopening the PR won't start CI; only resolving the conflict does. Rebase the stack onto `main` per `git-workflow`, push, and restart this loop. If your brief rules out rebasing (for example, an orchestrator owns the stack), report blocked with the conflicting PR and its `mergeStateStatus` instead.
 
@@ -182,18 +184,17 @@ For valid findings, amend the existing PR rather than creating a separate fix PR
 
 ## 5. Completion gate
 
-Do not declare the task complete until all of these are true for every submitted PR:
+Do not mark the PRs ready or declare the task complete until all of these are true for every submitted PR:
 
 - The recorded remote head SHA is still the PR's current head.
 - Every CI check has completed successfully or was intentionally skipped with a documented reason; a pending legacy `Graphite / mergeability_check` as described in §2 is also acceptable and must be documented.
-- Cursor Bugbot completed on the current head (not for `ayunis-infra`, see §1).
+- Cursor Bugbot completed on the current head, or on the previous head for a rebase-only push. This and the next condition apply only where Bugbot runs on the PR: not in repos without Bugbot, and not for docs-only diffs (§1).
 - All Bugbot comments across the submitted stack were triaged and no actionable finding remains.
 - The local worktree is clean and the submitted branches contain every fix.
-- Every submitted PR is marked ready for review (see below).
 
 ### Mark the PRs ready, because that is part of done
 
-`git-workflow` opens PRs as drafts. Once the gate above holds for the whole stack, take every submitted PR out of draft before you report. Don't ask first:
+`git-workflow` opens PRs as drafts. Once the gate above holds for the whole stack, take every submitted PR out of draft. The task is done only when every submitted PR is ready for review. Don't ask first:
 
 ```bash
 gh pr ready <pr-number>                               # each submitted PR still in draft, bottom to top
