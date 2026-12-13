@@ -15,6 +15,7 @@ import {
   ORG_ID,
 } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
+import type { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
 import { AddWebSyncedLocationCommand } from './add-web-synced-location.command';
 import { AddWebSyncedLocationUseCase } from './add-web-synced-location.use-case';
 
@@ -51,7 +52,7 @@ describe('AddWebSyncedLocationUseCase', () => {
             : Promise.resolve(),
       } as never,
       {
-        ensureCreditsAvailable: (principal: unknown) => {
+        execute: ({ principal }: EnsureCreditsAvailableQuery) => {
           admitted.push(principal);
           return options.creditDenial
             ? Promise.reject(options.creditDenial)

@@ -12,18 +12,23 @@ import {
   PagePricing,
   type PageQuantities,
 } from 'src/iam/quotas/application/models/call-pricing';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 
 /**
- * One OCR provider call, billed at the current platform price per page (see
- * `PaidCallBilling`). Its usage is recorded before the result is saved for a
- * retry, which then is not billed again.
+ * One OCR provider call, billed at the current platform price per page:
+ * admitted, made, and recorded before its result is returned. Its usage is
+ * recorded before the result is saved for a retry, which then is not billed
+ * again.
  */
 @Injectable()
 export class BilledOcrCaller {
   constructor(
     private readonly getPrices: GetConsumptionPricesUseCase,
-    private readonly paidCalls: PaidCallBilling,
+    private readonly admitPaidCall: AdmitPaidCallUseCase,
+    private readonly recordPaidCall: RecordPaidCallUseCase,
   ) {}
 
   /** Without `billing` the call is made unbilled and unadmitted. */
@@ -33,18 +38,22 @@ export class BilledOcrCaller {
   ): Promise<FileRetrieverResult> {
     if (!billing) return (await ocr()).result;
     const { ocrEurPerPage } = await this.getPrices.execute();
-    const { result } = await this.paidCalls.call(
-      billing,
-      new PagePricing(ocrEurPerPage),
-      ocr,
-      ({ usage }) => pagesOf(usage),
-      {
-        missingUsage: ({ usage }) =>
+    const pricing = new PagePricing(ocrEurPerPage);
+    await this.admitPaidCall.execute(
+      new AdmitPaidCallCommand(billing, pricing),
+    );
+    const { result, usage } = await ocr();
+    await this.recordPaidCall.execute(
+      new RecordPaidCallCommand({
+        billing,
+        pricing,
+        quantities: pagesOf(usage),
+        missingUsage: () =>
           new FileRetrievalFailedError('Paid OCR call reported no pages', {
             provider: usage.provider,
             model: usage.modelName,
           }),
-      },
+      }),
     );
     return result;
   }

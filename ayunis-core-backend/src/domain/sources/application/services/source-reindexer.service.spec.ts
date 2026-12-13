@@ -21,6 +21,8 @@ import { OrganizationAttribution } from 'src/domain/usage/domain/value-objects/a
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import { ProcessingEmbeddingBilling } from './processing-embedding-billing.service';
 import type { SourceReindexScheduler } from './source-reindex-scheduler.service';
 import { SourceReindexer } from './source-reindexer.service';
@@ -68,16 +70,18 @@ describe('SourceReindexer', () => {
         Promise.resolve(),
       ),
     };
+    const paidCalls = new PaidCallBilling(
+      {
+        ensureCreditsAvailable: () =>
+          credits.exhausted
+            ? Promise.reject(new CreditBudgetExceededError())
+            : Promise.resolve(),
+      } as never,
+      collectUsage as never,
+    );
     const embeddingBilling = new ProcessingEmbeddingBilling(
-      new PaidCallBilling(
-        {
-          ensureCreditsAvailable: () =>
-            credits.exhausted
-              ? Promise.reject(new CreditBudgetExceededError())
-              : Promise.resolve(),
-        } as never,
-        collectUsage as never,
-      ),
+      new AdmitPaidCallUseCase(paidCalls),
+      new RecordPaidCallUseCase(paidCalls),
     );
     const reindexer = new SourceReindexer(
       repository,

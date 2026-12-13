@@ -16,7 +16,8 @@ import {
   WEB_SYNC_MAX_DEPTH,
   WebSyncedLocation,
 } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
+import { EnsureCreditsAvailableUseCase } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.use-case';
 import { AddWebSyncedLocationCommand } from './add-web-synced-location.command';
 
 /**
@@ -34,7 +35,7 @@ export class AddWebSyncedLocationUseCase {
   constructor(
     private readonly writeAccess: AssertKnowledgeBaseWriteAccessUseCase,
     private readonly assertCrawlDomainAccess: AssertCrawlDomainAccessUseCase,
-    private readonly admission: InferenceAdmissionGuard,
+    private readonly ensureCreditsAvailable: EnsureCreditsAvailableUseCase,
     private readonly context: ContextService,
     private readonly registrar: SyncedLocationRegistrar,
   ) {}
@@ -63,10 +64,9 @@ export class AddWebSyncedLocationUseCase {
       new AssertCrawlDomainAccessCommand(url, knowledgeBase.orgId),
     );
     const { userId } = getRequiredUserContext(this.context);
-    await this.admission.ensureCreditsAvailable({
-      orgId: knowledgeBase.orgId,
-      userId,
-    });
+    await this.ensureCreditsAvailable.execute(
+      new EnsureCreditsAvailableQuery({ orgId: knowledgeBase.orgId, userId }),
+    );
     return this.registrar.register(
       new WebSyncedLocation({
         orgId: knowledgeBase.orgId,

@@ -24,6 +24,8 @@ import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-con
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import type { UUID } from 'crypto';
 import { AyunisEmbeddingsHandler } from './ayunis-embeddings.handler';
 
@@ -252,17 +254,20 @@ describe('AyunisEmbeddingsHandler', () => {
       recorded = [];
     });
 
-    const meter = () =>
-      new ProcessingEmbeddingBilling(
-        new PaidCallBilling(
-          { ensureCreditsAvailable: async () => undefined } as never,
-          {
-            execute: async (command: CollectUsageCommand) => {
-              recorded.push(command);
-            },
-          } as never,
-        ),
+    const meter = () => {
+      const paidCalls = new PaidCallBilling(
+        { ensureCreditsAvailable: async () => undefined } as never,
+        {
+          execute: async (command: CollectUsageCommand) => {
+            recorded.push(command);
+          },
+        } as never,
+      );
+      return new ProcessingEmbeddingBilling(
+        new AdmitPaidCallUseCase(paidCalls),
+        new RecordPaidCallUseCase(paidCalls),
       ).start(BILLING)!;
+    };
     const embedPassages = (
       texts: string[],
       processingMeter: ReturnType<typeof meter>,

@@ -18,6 +18,7 @@ import {
 } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
+import type { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
 import { SyncLocationNowUseCase } from './sync-location-now.use-case';
 
 describe('SyncLocationNowUseCase', () => {
@@ -57,7 +58,7 @@ describe('SyncLocationNowUseCase', () => {
       ),
       enabledProviders(options.connectorsEnabled ?? true),
       {
-        ensureCreditsAvailable: (principal: unknown) => {
+        execute: ({ principal }: EnsureCreditsAvailableQuery) => {
           admitted.push(principal);
           return options.creditDenial
             ? Promise.reject(options.creditDenial)

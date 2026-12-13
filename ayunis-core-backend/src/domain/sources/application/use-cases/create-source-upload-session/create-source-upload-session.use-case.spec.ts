@@ -11,6 +11,7 @@ import {
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
+import type { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
 import { PermittedEmbeddingModelNotFoundForOrgError } from 'src/domain/models/application/models.errors';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
 import { SOURCE_UPLOAD_MULTIPART_THRESHOLD_BYTES } from 'src/domain/sources/domain/upload/source-upload.constants';
@@ -32,8 +33,8 @@ describe('CreateSourceUploadSessionUseCase', () => {
   const embeddingReadiness = {
     assertOrgCanEmbed: jest.fn().mockResolvedValue(undefined),
   };
-  const admission = {
-    ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
+  const ensureCreditsAvailable = {
+    execute: jest.fn().mockResolvedValue(undefined),
   };
   const AUDIO_MAX = 200 * 1024 * 1024;
   const PDF_MAX = 100 * 1024 * 1024;
@@ -41,7 +42,7 @@ describe('CreateSourceUploadSessionUseCase', () => {
     sessions,
     assertOrgActive as never,
     embeddingReadiness as never,
-    admission as never,
+    ensureCreditsAvailable as never,
     createOwnerContext() as unknown as ContextService,
     { maxUploadBytes: AUDIO_MAX } as ConfigType<typeof transcriptionConfig>,
     { pdfMaxBytes: PDF_MAX },
@@ -312,7 +313,7 @@ describe('CreateSourceUploadSessionUseCase', () => {
         creditsUsed: 1000,
         monthlyCredits: 1000,
       });
-      admission.ensureCreditsAvailable.mockRejectedValueOnce(refusal);
+      ensureCreditsAvailable.execute.mockRejectedValueOnce(refusal);
       const admit = jest.fn().mockResolvedValue(undefined);
       const audio = targetType === SourceUploadTargetType.RECORDING;
 
@@ -333,9 +334,9 @@ describe('CreateSourceUploadSessionUseCase', () => {
   );
 
   it('checks the credits of the uploading user, so their exhausted limit refuses the upload', async () => {
-    admission.ensureCreditsAvailable.mockImplementationOnce(
-      ({ userId }: { userId: string }) =>
-        userId === UPLOAD_USER_ID
+    ensureCreditsAvailable.execute.mockImplementationOnce(
+      ({ principal }: EnsureCreditsAvailableQuery) =>
+        principal.userId === UPLOAD_USER_ID
           ? Promise.reject(
               new UserCreditLimitExceededError({
                 userId: UPLOAD_USER_ID,

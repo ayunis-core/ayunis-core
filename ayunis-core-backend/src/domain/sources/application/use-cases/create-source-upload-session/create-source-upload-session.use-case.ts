@@ -37,7 +37,8 @@ import {
   SOURCE_UPLOAD_SESSION_TTL_MS,
 } from 'src/domain/sources/domain/upload/source-upload.constants';
 import { AssertOrgActiveUseCase } from 'src/iam/orgs/application/use-cases/assert-org-active/assert-org-active.use-case';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
+import { EnsureCreditsAvailableUseCase } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.use-case';
 import { CreateSourceUploadSessionCommand } from './create-source-upload-session.command';
 
 export interface CreatedSourceUpload {
@@ -59,7 +60,7 @@ export class CreateSourceUploadSessionUseCase {
     private readonly sessions: SourceUploadSessionRepository,
     private readonly assertOrgActive: AssertOrgActiveUseCase,
     private readonly embeddingReadiness: EmbeddingReadinessService,
-    private readonly admission: InferenceAdmissionGuard,
+    private readonly ensureCreditsAvailable: EnsureCreditsAvailableUseCase,
     private readonly contextService: ContextService,
     @Inject(transcriptionConfig.KEY)
     private readonly transcription: ConfigType<typeof transcriptionConfig>,
@@ -96,7 +97,9 @@ export class CreateSourceUploadSessionUseCase {
     }
 
     // Before `admit`, so a refused recording is not charged to fair use.
-    await this.admission.ensureCreditsAvailable({ orgId, userId });
+    await this.ensureCreditsAvailable.execute(
+      new EnsureCreditsAvailableQuery({ orgId, userId }),
+    );
     await command.admit?.();
     await this.sessions.save(session);
     recordSourceUploadOutcome('created', session);

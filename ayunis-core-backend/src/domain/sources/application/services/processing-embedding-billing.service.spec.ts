@@ -8,6 +8,8 @@ import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-categ
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import type { InferencePrincipal } from 'src/iam/quotas/application/models/inference-principal.model';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import { ProcessingEmbeddingBilling } from './processing-embedding-billing.service';
 
 const ORG_ID = '00000000-0000-0000-0000-0000000000a1' as UUID;
@@ -37,21 +39,23 @@ describe('ProcessingEmbeddingBilling', () => {
   let failRecording: boolean;
 
   function billing(): ProcessingEmbeddingBilling {
+    const paidCalls = new PaidCallBilling(
+      {
+        ensureCreditsAvailable: async (principal: InferencePrincipal) => {
+          admitted.push(principal);
+          if (budgetExhausted) throw new CreditBudgetExceededError();
+        },
+      } as never,
+      {
+        execute: async (command: CollectUsageCommand) => {
+          if (failRecording) throw new Error('usage table unavailable');
+          recorded.push(command);
+        },
+      } as never,
+    );
     return new ProcessingEmbeddingBilling(
-      new PaidCallBilling(
-        {
-          ensureCreditsAvailable: async (principal: InferencePrincipal) => {
-            admitted.push(principal);
-            if (budgetExhausted) throw new CreditBudgetExceededError();
-          },
-        } as never,
-        {
-          execute: async (command: CollectUsageCommand) => {
-            if (failRecording) throw new Error('usage table unavailable');
-            recorded.push(command);
-          },
-        } as never,
-      ),
+      new AdmitPaidCallUseCase(paidCalls),
+      new RecordPaidCallUseCase(paidCalls),
     );
   }
 

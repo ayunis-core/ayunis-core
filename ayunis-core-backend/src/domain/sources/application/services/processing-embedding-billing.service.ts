@@ -6,7 +6,10 @@ import type {
 } from 'src/domain/rag/indexers/application/models/embedding-meter';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 
 export interface ProcessingEmbeddingMeter extends EmbeddingMeter {
   /**
@@ -20,20 +23,28 @@ export interface ProcessingEmbeddingMeter extends EmbeddingMeter {
 
 /**
  * Bills the embeddings of one source processing attempt at the catalog
- * input token cost of the embedding model (see `PaidCallBilling`): admitted
- * before each embedding request, summed over the attempt and recorded once
- * per model. A retry embeds anew and bills only its own calls.
+ * input token cost of the embedding model: admitted before each embedding
+ * request, summed over the attempt and recorded once per model. A retry
+ * embeds anew and bills only its own calls.
  */
 @Injectable()
 export class ProcessingEmbeddingBilling {
   private readonly logger = new Logger(ProcessingEmbeddingBilling.name);
 
-  constructor(private readonly paidCalls: PaidCallBilling) {}
+  constructor(
+    private readonly admitPaidCall: AdmitPaidCallUseCase,
+    private readonly recordPaidCall: RecordPaidCallUseCase,
+  ) {}
 
   /** Without `billing` the attempt's embedding is unbilled and gets no meter. */
   start(billing: Billing | undefined): ProcessingEmbeddingMeter | undefined {
     if (!billing) return undefined;
-    return new AttemptEmbeddingMeter(billing, this.paidCalls, this.logger);
+    return new AttemptEmbeddingMeter(
+      billing,
+      this.admitPaidCall,
+      this.recordPaidCall,
+      this.logger,
+    );
   }
 }
 
@@ -45,12 +56,15 @@ class AttemptEmbeddingMeter implements ProcessingEmbeddingMeter {
 
   constructor(
     private readonly billing: Billing,
-    private readonly paidCalls: PaidCallBilling,
+    private readonly admitPaidCall: AdmitPaidCallUseCase,
+    private readonly recordPaidCall: RecordPaidCallUseCase,
     private readonly logger: Logger,
   ) {}
 
   async admit(model: MeteredEmbeddingModel): Promise<void> {
-    await this.paidCalls.admit(this.billing, TokenPricing.inputOnly(model));
+    await this.admitPaidCall.execute(
+      new AdmitPaidCallCommand(this.billing, TokenPricing.inputOnly(model)),
+    );
   }
 
   // Checked per request, unlike recording, which happens once per attempt:
@@ -75,11 +89,13 @@ class AttemptEmbeddingMeter implements ProcessingEmbeddingMeter {
     this.tokensByModel.clear();
     for (const { model, inputTokens } of counted) {
       if (inputTokens === 0) continue;
-      await this.paidCalls.record(
-        this.billing,
-        TokenPricing.inputOnly(model),
-        { inputTokens, outputTokens: 0 },
-        { missingUsage: () => noInputTokensError(model) },
+      await this.recordPaidCall.execute(
+        new RecordPaidCallCommand({
+          billing: this.billing,
+          pricing: TokenPricing.inputOnly(model),
+          quantities: { inputTokens, outputTokens: 0 },
+          missingUsage: () => noInputTokensError(model),
+        }),
       );
     }
   }

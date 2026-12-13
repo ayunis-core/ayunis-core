@@ -20,6 +20,8 @@ import type { CreditLimitGuardService } from 'src/iam/quotas/application/service
 import type { TrialCreditGuardService } from 'src/iam/quotas/application/services/trial-credit-guard.service';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import type { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 
@@ -109,6 +111,11 @@ describe('uploaded recording transcription', () => {
       {} as ApiKeyCreditLimitGuardService,
       {} as TrialCreditGuardService,
     );
+    const paidCalls = new PaidCallBilling(admission, {
+      execute: async (usage: CollectUsageCommand) => {
+        collected.push(usage);
+      },
+    } as unknown as CollectCriticalUsageUseCase);
     return new BilledTranscriptionCaller(
       {
         execute: async () => ({
@@ -116,11 +123,8 @@ describe('uploaded recording transcription', () => {
           ocrEurPerPage: null,
         }),
       } as unknown as GetConsumptionPricesUseCase,
-      new PaidCallBilling(admission, {
-        execute: async (usage: CollectUsageCommand) => {
-          collected.push(usage);
-        },
-      } as unknown as CollectCriticalUsageUseCase),
+      new AdmitPaidCallUseCase(paidCalls),
+      new RecordPaidCallUseCase(paidCalls),
     );
   }
 

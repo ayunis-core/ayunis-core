@@ -12,18 +12,23 @@ import {
   AudioPricing,
   type AudioQuantities,
 } from 'src/iam/quotas/application/models/call-pricing';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 
 /**
  * One transcription provider call, billed at the current platform price per
- * audio minute (see `PaidCallBilling`). Its usage is recorded before the
- * result is saved for a retry, which then is not billed again.
+ * audio minute: admitted, made, and recorded before its result is returned.
+ * Its usage is recorded before the result is saved for a retry, which then
+ * is not billed again.
  */
 @Injectable()
 export class BilledTranscriptionCaller {
   constructor(
     private readonly getPrices: GetConsumptionPricesUseCase,
-    private readonly paidCalls: PaidCallBilling,
+    private readonly admitPaidCall: AdmitPaidCallUseCase,
+    private readonly recordPaidCall: RecordPaidCallUseCase,
   ) {}
 
   /** Without `billing` the call is made unbilled and unadmitted. */
@@ -33,17 +38,21 @@ export class BilledTranscriptionCaller {
   ): Promise<RecordingTranscript> {
     if (!billing) return (await transcribe()).transcript;
     const { transcriptionEurPerMinute } = await this.getPrices.execute();
-    const { transcript } = await this.paidCalls.call(
-      billing,
-      new AudioPricing(transcriptionEurPerMinute),
-      transcribe,
-      ({ usage }) => audioOf(usage),
-      {
+    const pricing = new AudioPricing(transcriptionEurPerMinute);
+    await this.admitPaidCall.execute(
+      new AdmitPaidCallCommand(billing, pricing),
+    );
+    const { transcript, usage } = await transcribe();
+    await this.recordPaidCall.execute(
+      new RecordPaidCallCommand({
+        billing,
+        pricing,
+        quantities: audioOf(usage),
         missingUsage: () =>
           new TranscriptionFailedError(
             'Paid transcription call reported no audio seconds',
           ),
-      },
+      }),
     );
     return transcript;
   }
