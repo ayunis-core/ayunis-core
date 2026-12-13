@@ -13,7 +13,7 @@ import {
 import { RoutineRunTrigger } from 'src/domain/routines/domain/routine-run-trigger.enum';
 import { RoutineExecutionConsumer } from './routine-execution.consumer';
 
-jest.mock('src/domain/sources/infrastructure/queue/job-telemetry', () => ({
+jest.mock('src/common/queue/job-telemetry', () => ({
   observeJob: (_job: unknown, run: () => Promise<unknown>) => run(),
 }));
 

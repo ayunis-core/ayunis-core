@@ -5,7 +5,7 @@ import {
   RecordingSummaryQueue,
   type RecordingSummaryJobData,
 } from 'src/domain/recordings/application/ports/recording-summary-queue.port';
-import { STANDARD_JOB_OPTIONS } from 'src/domain/sources/infrastructure/queue/bullmq-job.helpers';
+import { STANDARD_JOB_OPTIONS } from 'src/common/queue/bullmq-job.helpers';
 import {
   RECORDING_SUMMARY_QUEUE,
   SUMMARIZE_RECORDING_JOB,

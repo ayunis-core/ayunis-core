@@ -11,7 +11,7 @@ import {
 } from 'src/domain/knowledge-base-sync/application/ports/synced-file-jobs.port';
 import { AssertOrgActiveUseCase } from 'src/iam/orgs/application/use-cases/assert-org-active/assert-org-active.use-case';
 import { chunk } from 'src/common/util/chunk';
-import { DOCUMENT_JOB_OPTIONS } from 'src/domain/sources/infrastructure/queue/bullmq-job.helpers';
+import { DOCUMENT_JOB_OPTIONS } from 'src/domain/sources/application/models/document-job-retry.model';
 import {
   KNOWLEDGE_BASE_SYNC_QUEUE,
   SYNCED_FILE_JOB,

@@ -22,9 +22,9 @@ import {
 } from 'src/domain/sources/application/models/document-to-process';
 import { findProviderOutage } from 'src/common/errors/find-provider-outage.helper';
 import { TranscriptReadyEvent } from 'src/domain/sources/application/events/transcript-ready.event';
-import { classifyJobFailure } from './bullmq-job.helpers';
+import { classifySourceJobFailure } from 'src/domain/sources/application/models/document-job-retry.model';
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
-import { processingStage } from './job-telemetry';
+import { processingStage } from 'src/common/queue/job-telemetry';
 import { cleanupMinioProcessingFile } from 'src/domain/sources/application/util/minio-processing-file.helpers';
 import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
 import { SourceTranscriptContentService } from 'src/domain/sources/application/services/source-transcript-content.service';
@@ -111,7 +111,7 @@ export class DocumentProcessingPipeline {
         'Document processing failed',
       );
 
-      const { final, rethrow } = classifyJobFailure(job, error);
+      const { final, rethrow } = classifySourceJobFailure(job, error);
       if (final) {
         await this.helper.markFailed(sourceId, error);
         await this.helper.cleanupIndex(sourceId);

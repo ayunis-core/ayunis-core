@@ -4,7 +4,7 @@ import { brotliCompressSync, brotliDecompressSync } from 'node:zlib';
 import createHttpError from 'http-errors';
 import { DelayedError, WaitingChildrenError } from 'bullmq';
 import { errors as undiciErrors } from 'undici';
-import { JobRetryScheduledError } from 'src/domain/sources/infrastructure/queue/bullmq-job.helpers';
+import { JobRetryScheduledError } from 'src/common/queue/bullmq-job.helpers';
 import { MarketplaceUnavailableError } from 'src/domain/marketplace/application/marketplace.errors';
 import {
   ProviderConnectionError,

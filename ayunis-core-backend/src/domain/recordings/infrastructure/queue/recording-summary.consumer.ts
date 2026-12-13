@@ -13,11 +13,9 @@ import {
   classifyJobFailure,
   isExpectedFailure,
   type JobFailureOutcome,
-} from 'src/domain/sources/infrastructure/queue/bullmq-job.helpers';
-import {
-  observeJob,
-  recordJobFailure,
-} from 'src/domain/sources/infrastructure/queue/job-telemetry';
+} from 'src/common/queue/bullmq-job.helpers';
+import { observeJob, recordJobFailure } from 'src/common/queue/job-telemetry';
+import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { ServerAllowsFeatureUseCase } from 'src/iam/feature-flags/application/use-cases/server-allows-feature/server-allows-feature.use-case';
 import { RECORDING_SUMMARY_QUEUE } from './recording-summary.constants';
 
@@ -98,7 +96,8 @@ export class RecordingSummaryConsumer
  * Everything else is retried like document processing.
  */
 function summaryJobFailure(job: Job, error: unknown): JobFailureOutcome {
-  if (!isExpectedFailure(error)) return classifyJobFailure(job, error);
+  if (!isExpectedFailure(error))
+    return classifyJobFailure(job, error, { isPermanent: isCreditExhaustion });
   recordJobFailure(job, true);
   return { final: true, rethrow: null };
 }

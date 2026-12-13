@@ -10,7 +10,7 @@ import {
 } from 'src/domain/sources/application/ports/source-reindex-processing.port';
 import { chunk } from 'src/common/util/chunk';
 import { SOURCE_REINDEX_QUEUE } from './source-reindex.constants';
-import { STANDARD_JOB_OPTIONS } from './bullmq-job.helpers';
+import { STANDARD_JOB_OPTIONS } from 'src/common/queue/bullmq-job.helpers';
 
 const ADD_BATCH_SIZE = 500;
 // BullMQ's lowest priority; lower numbers run first.

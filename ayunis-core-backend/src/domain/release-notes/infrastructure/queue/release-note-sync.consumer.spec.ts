@@ -6,7 +6,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import type { SyncReleaseNotesUseCase } from 'src/domain/release-notes/application/use-cases/sync-release-notes/sync-release-notes.use-case';
 import { ReleaseNoteSyncConsumer } from './release-note-sync.consumer';
 
-jest.mock('src/domain/sources/infrastructure/queue/job-telemetry', () => ({
+jest.mock('src/common/queue/job-telemetry', () => ({
   observeJob: (_job: unknown, run: () => Promise<unknown>) => run(),
 }));
 

@@ -13,8 +13,8 @@ import { SourceProcessingHelper } from 'src/domain/sources/application/services/
 import { SourceReindexer } from 'src/domain/sources/application/services/source-reindexer.service';
 import { SourceReindexScheduler } from 'src/domain/sources/application/services/source-reindex-scheduler.service';
 import { SOURCE_REINDEX_QUEUE } from './source-reindex.constants';
-import { classifyJobFailure } from './bullmq-job.helpers';
-import { observeJob, processingStage } from './job-telemetry';
+import { classifySourceJobFailure } from 'src/domain/sources/application/models/document-job-retry.model';
+import { observeJob, processingStage } from 'src/common/queue/job-telemetry';
 
 const MAX_PASSES = 3;
 
@@ -72,7 +72,7 @@ export class SourceReindexConsumer extends WorkerHost {
         return;
       }
       this.logger.error({ sourceId, err: error as Error }, 'Re-index failed');
-      const { final, rethrow } = classifyJobFailure(job, error);
+      const { final, rethrow } = classifySourceJobFailure(job, error);
       if (final) await this.settleFailure(job, error, attemptModelId);
       if (rethrow) throw rethrow;
     }

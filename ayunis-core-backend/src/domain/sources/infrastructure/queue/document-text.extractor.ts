@@ -24,7 +24,7 @@ import { StoredSourceFileService } from 'src/domain/sources/application/services
 import { EmptyFileDataError } from 'src/domain/sources/application/sources.errors';
 import { tableToText } from 'src/domain/sources/application/util/table-to-text';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
-import { processingStage } from './job-telemetry';
+import { processingStage } from 'src/common/queue/job-telemetry';
 import { audioStagingRoot, withStagedJobFile } from './staged-job-file';
 
 function isProcessedFromDisk(fileType: DetectedFileType): boolean {
