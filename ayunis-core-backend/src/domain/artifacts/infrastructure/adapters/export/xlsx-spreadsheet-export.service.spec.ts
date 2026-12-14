@@ -231,6 +231,127 @@ describe('XlsxSpreadsheetExportService', () => {
     });
   });
 
+  describe('default format', () => {
+    async function readWorksheet(buffer: Buffer): Promise<ExcelJS.Worksheet> {
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
+      const sheet = workbook.getWorksheet(1);
+      if (!sheet) {
+        throw new Error('Exported workbook has no worksheet');
+      }
+      return sheet;
+    }
+
+    it('should size each column to its longest header or cell text', async () => {
+      const sheet = await readWorksheet(
+        await exportXlsx({
+          columns: ['Item', 'Description', 'Approved'],
+          rows: [
+            ['Rent', 'Monthly office rent', true],
+            ['Pump maintenance', 'Annual', false],
+          ],
+        }),
+      );
+
+      expect(sheet.getColumn(1).width).toBe('Pump maintenance'.length + 2);
+      expect(sheet.getColumn(2).width).toBe('Monthly office rent'.length + 2);
+      expect(sheet.getColumn(3).width).toBe('Approved'.length + 2);
+    });
+
+    it('should size formula columns by the computed result, not the formula text', async () => {
+      const sheet = await readWorksheet(
+        await exportXlsx({
+          columns: ['N'],
+          rows: [[1], [2], ['=SUM(A2:A3)']],
+        }),
+      );
+
+      expect(sheet.getColumn(1).width).toBe(3);
+    });
+
+    it('should size formula columns by results the file does not cache', async () => {
+      const sheet = await readWorksheet(
+        await exportXlsx({
+          columns: ['N'],
+          rows: [['="=a long text result"']],
+        }),
+      );
+
+      expect(sheet.getColumn(1).width).toBe('=a long text result'.length + 2);
+    });
+
+    it('should cap column widths at 60 and wrap only the cells that do not fit', async () => {
+      const longText = 'Kanalreinigung '.repeat(6).trim();
+      const sheet = await readWorksheet(
+        await exportXlsx({
+          columns: ['Leistung'],
+          rows: [[longText], ['Notdienst']],
+        }),
+      );
+
+      expect(sheet.getColumn(1).width).toBe(60);
+      expect(sheet.getCell('A2').alignment).toEqual({
+        vertical: 'top',
+        wrapText: true,
+      });
+      expect(sheet.getCell('A3').alignment).toEqual({ vertical: 'top' });
+    });
+
+    it('should wrap multi-line cells and size them by their longest line', async () => {
+      const sheet = await readWorksheet(
+        await exportXlsx({
+          columns: ['Note'],
+          rows: [['Line one\nThe longest line\nEnd']],
+        }),
+      );
+
+      expect(sheet.getColumn(1).width).toBe('The longest line'.length + 2);
+      expect(sheet.getCell('A2').alignment).toEqual({
+        vertical: 'top',
+        wrapText: true,
+      });
+    });
+
+    it('should export cells with more line breaks than a function call can take as arguments', async () => {
+      const sheet = await readWorksheet(
+        await exportXlsx({
+          columns: ['Note'],
+          rows: [['a\n'.repeat(170_000)]],
+        }),
+      );
+
+      expect(sheet.getColumn(1).width).toBe('Note'.length + 2);
+    });
+
+    it('should top-align every cell so cells next to wrapped text start at the top', async () => {
+      const sheet = await readWorksheet(
+        await exportXlsx({
+          columns: ['Pos.', 'Leistung', 'Preis'],
+          rows: [[1, 'Zeile 1\nZeile 2', '=1200*2']],
+        }),
+      );
+
+      for (const address of ['A1', 'B1', 'C1', 'A2', 'C2']) {
+        expect(sheet.getCell(address).alignment).toEqual({ vertical: 'top' });
+      }
+    });
+
+    it('should freeze the header row without bold text or filters', async () => {
+      const sheet = await readWorksheet(
+        await exportXlsx({
+          columns: ['Item', 'Amount'],
+          rows: [['Rent', 1200]],
+        }),
+      );
+
+      expect(sheet.views).toEqual([
+        expect.objectContaining({ state: 'frozen', ySplit: 1 }),
+      ]);
+      expect(sheet.getCell('A1').font?.bold).toBeFalsy();
+      expect(sheet.autoFilter).toBeUndefined();
+    });
+  });
+
   describe('exportToCsv', () => {
     it('should render headers and rows as CSV', async () => {
       const csv = await exportCsv({

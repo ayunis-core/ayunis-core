@@ -47,14 +47,15 @@ artifacts/
 │       └── prepare-content-for-write.util.ts
 ├── infrastructure/
 │   ├── adapters/
-│   │   └── fast-formula-parser.d.ts
-│   ├── persistence/local/
-│   │   ├── schema/
-│   │   ├── mappers/
-│   │   ├── local-artifacts.repository.ts
-│   │   └── local-artifacts-repository.module.ts
-│   └── export/
-│       └── xlsx-spreadsheet-export.service.ts
+│   │   ├── fast-formula-parser.d.ts
+│   │   └── export/
+│   │       ├── xlsx-spreadsheet-export.service.ts
+│   │       └── xlsx-default-sheet-format.ts
+│   └── persistence/local/
+│       ├── schema/
+│       ├── mappers/
+│       ├── local-artifacts.repository.ts
+│       └── local-artifacts-repository.module.ts
 ├── presenters/http/
 │   ├── artifacts.controller.ts
 │   ├── dtos/
@@ -87,6 +88,7 @@ artifacts/
 - DOCX and PDF export resolve the artifact's letterhead, download its PDFs from storage and pass them with the letterhead's font overrides to the documents module's `ExportDocumentUseCase` (rendering, compositing and typography defaults are described in the documents summary). If the letterhead cannot be resolved or downloaded, the document is exported without background; the letterhead's font overrides still apply when only the download fails
 - If PDF letterhead compositing fails, export retries once without the letterhead; a renderer timeout (`DOCUMENT_EXPORT_TIMEOUT`, 504) is not retried
 - Spreadsheet export delegates to `SpreadsheetExportPort`; XLSX preserves original formula-cell provenance through PII de-anonymization and emits live formulas only after successful local evaluation and dependency validation, while unsupported formulas remain text and CSV formula-like values are neutralized
+- XLSX export applies one fixed default format: columns sized to their displayed text (computed formula results, capped at 60), wrapped cells for text that doesn't fit or has line breaks, top alignment and a frozen header row. No row heights are written so spreadsheet apps grow wrapped rows on open
 - Document HTML sanitization (XSS prevention, `sanitizeHtmlContent` from `src/common/util`) before storage and export
 - Spreadsheet content uses the versioned `spreadsheet-v1` JSON contract owned by `@ayunis/spreadsheet-format`; the `SpreadsheetContent` value object parses, validates and serializes it, mapping its shared shape, size, formula-length, and row-canonicalization failures to the artifact content errors in `domain/artifact-content.errors.ts`, and formulas remain inert until export
 - Diagram content is stored without document HTML or spreadsheet normalization

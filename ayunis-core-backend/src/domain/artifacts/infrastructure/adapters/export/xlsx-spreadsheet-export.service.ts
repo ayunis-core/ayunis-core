@@ -14,6 +14,7 @@ import {
   isSpreadsheetErrorValue,
   SpreadsheetEvaluator,
 } from 'src/domain/artifacts/application/util/evaluate-spreadsheet.util';
+import { applyDefaultSheetFormat } from './xlsx-default-sheet-format';
 
 /**
  * Functions introduced after Excel 2007 are stored in the file format with an
@@ -92,15 +93,20 @@ const buildFormulaValue = (
     : { formula, result: undefined };
 };
 
-const toExcelValue = (
+interface ExportCell {
+  written: ExcelJS.CellValue;
+  shown: EvaluatedCell;
+}
+
+const toExportCell = (
   cell: SpreadsheetCell,
   computed: EvaluatedCell,
   isLiveFormula: boolean,
   isOriginalFormula: boolean,
-): ExcelJS.CellValue =>
+): ExportCell =>
   isOriginalFormula && isFormulaCell(cell) && isLiveFormula
-    ? buildFormulaValue(cell, computed)
-    : cell;
+    ? { written: buildFormulaValue(cell, computed), shown: computed }
+    : { written: cell, shown: cell };
 
 function csvText(cell: NonNullable<EvaluatedCell>): string {
   if (typeof cell === 'boolean') {
@@ -134,20 +140,24 @@ export class XlsxSpreadsheetExportService extends SpreadsheetExportPort {
     workbook.calcProperties.fullCalcOnLoad = true;
     const evaluated = this.evaluateSafe(data);
 
+    const rows = data.grid.rows.map((row, rowIndex) =>
+      row.map((cell, colIndex) =>
+        toExportCell(
+          cell,
+          evaluated.values[rowIndex]?.[colIndex] ?? null,
+          evaluated.liveFormulaCells[rowIndex]?.[colIndex] ?? false,
+          data.formulaCells[rowIndex]?.[colIndex] ?? false,
+        ),
+      ),
+    );
+
     const sheet = workbook.addWorksheet('Sheet1');
     sheet.addRow(data.grid.columns);
-    data.grid.rows.forEach((row, rowIndex) => {
-      sheet.addRow(
-        row.map((cell, colIndex) =>
-          toExcelValue(
-            cell,
-            evaluated.values[rowIndex]?.[colIndex] ?? null,
-            evaluated.liveFormulaCells[rowIndex]?.[colIndex] ?? false,
-            data.formulaCells[rowIndex]?.[colIndex] ?? false,
-          ),
-        ),
-      );
-    });
+    rows.forEach((row) => sheet.addRow(row.map((cell) => cell.written)));
+    applyDefaultSheetFormat(sheet, [
+      data.grid.columns,
+      ...rows.map((row) => row.map((cell) => cell.shown)),
+    ]);
 
     const buffer = await workbook.xlsx.writeBuffer();
     return Buffer.from(buffer);
