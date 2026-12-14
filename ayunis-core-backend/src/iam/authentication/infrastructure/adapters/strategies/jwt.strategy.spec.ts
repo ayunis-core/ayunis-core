@@ -7,8 +7,8 @@ import type { Request } from 'express';
 import type { UUID } from 'crypto';
 import { JwtStrategy } from './jwt.strategy';
 import { JWT_SECRET } from 'src/iam/authentication/infrastructure/adapters/tokens/jwt-secret.token';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import type { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 
 describe('JwtStrategy', () => {

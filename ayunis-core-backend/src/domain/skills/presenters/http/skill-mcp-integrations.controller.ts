@@ -22,9 +22,9 @@ import { ListSkillMcpIntegrationsQuery } from 'src/domain/skills/application/use
 import { FindOneSkillQuery } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.query';
 import { FindOneSkillUseCase } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.use-case';
 
-import { SkillResponseDto } from './dto/skill-response.dto';
+import { SkillResponseDto } from 'src/domain/skills/presenters/http/dtos/skill-response.dto';
 import { SkillDtoMapper } from './mappers/skill.mapper';
-import { McpIntegrationResponseDto } from 'src/domain/mcp/presenters/http/dto/mcp-integration-response.dto';
+import { McpIntegrationResponseDto } from 'src/domain/mcp/presenters/http/dtos/mcp-integration-response.dto';
 import { McpIntegrationDtoMapper } from 'src/domain/mcp/presenters/http/mappers/mcp-integration-dto.mapper';
 
 @ApiTags('skills')

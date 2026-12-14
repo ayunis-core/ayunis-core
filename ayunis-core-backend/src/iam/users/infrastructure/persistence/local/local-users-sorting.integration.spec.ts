@@ -8,7 +8,7 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { SortOrder } from 'src/common/sorting/sort';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { OrgUsersSortField } from 'src/iam/users/domain/value-objects/org-users-sort.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { SuperAdminUsersSortField } from 'src/iam/users/domain/value-objects/super-admin-users-sort.enum';
 import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { LocalUsersRepository } from './local-users.repository';

@@ -3,8 +3,8 @@ import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import {
   ProviderTimeSeriesRowDto,
   ProviderUsageChartResponseDto,
-} from '../dto/provider-usage-chart-response.dto';
-import { ProviderValuesDto } from '../dto/provider-values.dto';
+} from 'src/domain/usage/presenters/http/dtos/provider-usage-chart-response.dto';
+import { ProviderValuesDto } from 'src/domain/usage/presenters/http/dtos/provider-values.dto';
 
 @Injectable()
 export class ProviderUsageChartResponseDtoMapper {

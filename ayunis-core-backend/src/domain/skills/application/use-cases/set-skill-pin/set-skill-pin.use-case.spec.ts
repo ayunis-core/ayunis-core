@@ -10,8 +10,8 @@ import { SkillNotActiveError } from 'src/domain/skills/application/skills.errors
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SetSkillPinUseCase } from './set-skill-pin.use-case';
 
 function setup() {

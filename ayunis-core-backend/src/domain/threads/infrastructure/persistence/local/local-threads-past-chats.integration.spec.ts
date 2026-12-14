@@ -18,7 +18,7 @@ import {
   PastMessageSearchTimeoutError,
 } from 'src/domain/threads/application/threads.errors';
 import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 import type { LocalThreadAssignmentsRepository } from './local-thread-assignments.repository';
 import { LocalThreadsRepository } from './local-threads.repository';
 import type { ThreadMapper } from './mappers/thread.mapper';

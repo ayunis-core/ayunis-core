@@ -120,7 +120,7 @@ serves its plain 502 instead of the page.
 
 A chat message with images is sent as one multipart request. Each image may be
 up to 20 MiB and a message up to 80 MiB in total (AYC-1377), enforced in
-`ayunis-core-backend/src/domain/runs/presenters/http/image-upload.constants.ts`.
+`ayunis-core-backend/src/domain/runs/presenters/http/image-upload/image-upload.constants.ts`.
 A reverse proxy in front of the app must accept request bodies of at least that
 size, or it rejects the upload with its own 413 before the request reaches the
 app.

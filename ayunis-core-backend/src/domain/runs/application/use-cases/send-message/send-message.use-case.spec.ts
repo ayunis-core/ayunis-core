@@ -6,8 +6,8 @@ import { ExecuteRunAndSetTitleCommand } from 'src/domain/runs/application/use-ca
 import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 import { SendMessageCommand } from './send-message.command';
 import { SendMessageUseCase } from './send-message.use-case';
 

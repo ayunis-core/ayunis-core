@@ -19,7 +19,7 @@ import type { HasPermissionUseCase } from 'src/iam/permissions/application/use-c
 import type { HasThreadsUseCase } from 'src/domain/threads/application/use-cases/has-threads/has-threads.use-case';
 import type { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import type { GetUserSystemPromptUseCase } from 'src/domain/chat-settings/application/use-cases/get-user-system-prompt/get-user-system-prompt.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetOnboardingStageUseCase } from './get-onboarding-stage.use-case';
 
 const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;

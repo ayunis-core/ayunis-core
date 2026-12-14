@@ -33,7 +33,7 @@ import { CreateBulkInvitesDto } from 'src/iam/invites/presenters/http/dtos/creat
 import { GetInvitesQueryParamsDto } from 'src/iam/invites/presenters/http/dtos/get-invites-query-params.dto';
 import { PaginatedInvitesListResponseDto } from 'src/iam/invites/presenters/http/dtos/invite-response.dto';
 import { InviteResponseMapper } from 'src/iam/invites/presenters/http/mappers/invite-response.mapper';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 @ApiTags('Super Admin Invites')
 @Controller('super-admin/orgs/:orgId/invites')

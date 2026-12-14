@@ -31,8 +31,8 @@ import {
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import type { UUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { EmbeddingModelPermittedEvent } from 'src/domain/models/application/events/embedding-model-permitted.event';
 

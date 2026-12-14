@@ -25,7 +25,7 @@ import { UpdateWorkspaceUseCase } from 'src/domain/workspaces/application/use-ca
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 import { DEFAULT_ROLE_PERMISSIONS } from 'src/iam/permissions/domain/default-role-permissions.constants';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { LocalWorkspaceMembersRepository } from './local-workspace-members.repository';
 import { LocalWorkspacesRepository } from './local-workspaces.repository';
 import { WorkspaceMemberMapper } from './mappers/workspace-member.mapper';

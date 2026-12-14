@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'async_hooks';
 import type { UUID } from 'crypto';
 import { getUserContext } from 'src/common/context/required-context';
 import { aUserContext } from 'src/common/context/testing/context.fixtures';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { MyClsStore } from './context.service';
 import { ContextService } from './context.service';
 import { UserContextRunner } from './user-context-runner.service';

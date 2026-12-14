@@ -14,7 +14,7 @@ import { ImageGenerationModel } from 'src/domain/models/domain/models/image-gene
 import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { GetPermittedImageGenerationModelQuery } from './get-permitted-image-generation-model.query';
 import { GetPermittedImageGenerationModelUseCase } from './get-permitted-image-generation-model.use-case';
 

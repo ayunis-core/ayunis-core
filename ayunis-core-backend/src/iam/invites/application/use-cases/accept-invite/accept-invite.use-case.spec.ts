@@ -18,7 +18,7 @@ import { CreateUserUseCase } from 'src/iam/users/application/use-cases/create-us
 import { IsValidPasswordUseCase } from 'src/iam/users/application/use-cases/is-valid-password/is-valid-password.use-case';
 import { FindUserByEmailUseCase } from 'src/iam/users/application/use-cases/find-user-by-email/find-user-by-email.use-case';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { UUID } from 'crypto';
 import { PublishUserCreatedUseCase } from 'src/iam/users/application/use-cases/publish-user-created/publish-user-created.use-case';
 import { User } from 'src/iam/users/domain/user.entity';

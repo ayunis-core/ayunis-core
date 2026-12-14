@@ -34,8 +34,8 @@ import { PermittedModelScope } from 'src/domain/models/domain/value-objects/perm
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import { GetTeamUseCase } from 'src/iam/teams/application/use-cases/get-team/get-team.use-case';
 import { Team } from 'src/iam/teams/domain/team.entity';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 
 const orgId = randomUUID();
 

@@ -1,5 +1,5 @@
 import { Model } from 'src/domain/models/domain/model.entity';
-import { ModelWithConfigResponseDto } from 'src/domain/models/presenters/http/dto/model-with-config-response.dto';
+import { ModelWithConfigResponseDto } from 'src/domain/models/presenters/http/dtos/model-with-config-response.dto';
 import { Injectable } from '@nestjs/common';
 import type { ManageableModel } from 'src/domain/models/application/models/manageable-model.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';

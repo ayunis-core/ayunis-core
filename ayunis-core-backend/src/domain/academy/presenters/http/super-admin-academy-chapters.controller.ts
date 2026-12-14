@@ -24,7 +24,7 @@ import {
 } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { GetAcademyManagementContentUseCase } from 'src/domain/academy/application/use-cases/get-academy-management-content/get-academy-management-content.use-case';
 import { GetAcademyManagementContentQuery } from 'src/domain/academy/application/use-cases/get-academy-management-content/get-academy-management-content.query';
 import { CreateChapterUseCase } from 'src/domain/academy/application/use-cases/create-chapter/create-chapter.use-case';
@@ -35,10 +35,10 @@ import { DeleteChapterUseCase } from 'src/domain/academy/application/use-cases/d
 import { DeleteChapterCommand } from 'src/domain/academy/application/use-cases/delete-chapter/delete-chapter.command';
 import { ReorderChaptersUseCase } from 'src/domain/academy/application/use-cases/reorder-chapters/reorder-chapters.use-case';
 import { ReorderChaptersCommand } from 'src/domain/academy/application/use-cases/reorder-chapters/reorder-chapters.command';
-import { CreateChapterRequestDto } from './dto/create-chapter-request.dto';
-import { UpdateChapterRequestDto } from './dto/update-chapter-request.dto';
-import { ReorderChaptersRequestDto } from './dto/reorder-chapters-request.dto';
-import { AcademyChapterResponseDto } from './dto/academy-chapter-response.dto';
+import { CreateChapterRequestDto } from 'src/domain/academy/presenters/http/dtos/create-chapter-request.dto';
+import { UpdateChapterRequestDto } from 'src/domain/academy/presenters/http/dtos/update-chapter-request.dto';
+import { ReorderChaptersRequestDto } from 'src/domain/academy/presenters/http/dtos/reorder-chapters-request.dto';
+import { AcademyChapterResponseDto } from 'src/domain/academy/presenters/http/dtos/academy-chapter-response.dto';
 import { AcademyResponseDtoMapper } from './mappers/academy-response-dto.mapper';
 
 @ApiTags('Super Admin Academy')

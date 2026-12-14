@@ -7,7 +7,7 @@ import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refr
 import { RefreshTokenFactory } from 'src/iam/sessions/application/services/refresh-token.factory';
 import { RefreshToken } from 'src/iam/sessions/domain/refresh-token.entity';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 import {
   RefreshTokenReuseError,
   UnexpectedSessionsError,

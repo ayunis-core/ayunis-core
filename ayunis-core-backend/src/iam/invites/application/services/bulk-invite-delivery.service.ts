@@ -6,7 +6,7 @@ import { InviteJwtService } from 'src/iam/invites/application/services/invite-jw
 import { SendInvitationEmailCommand } from 'src/iam/invites/application/use-cases/send-invitation-email/send-invitation-email.command';
 import { SendInvitationEmailUseCase } from 'src/iam/invites/application/use-cases/send-invitation-email/send-invitation-email.use-case';
 import type { Invite } from 'src/iam/invites/domain/invite.entity';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 
 export interface BulkInviteResult {
   email: string;

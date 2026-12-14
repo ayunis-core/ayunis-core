@@ -13,13 +13,13 @@ import {
   ApiQuery,
   ApiParam,
 } from '@nestjs/swagger';
-import { UsageStatsResponseDto } from './dto/usage-stats-response.dto';
-import { UsageConfigResponseDto } from './dto/usage-config-response.dto';
-import { CreditUsageResponseDto } from './dto/credit-usage-response.dto';
-import { ModelDistributionResponseDto } from './dto/model-distribution-response.dto';
+import { UsageStatsResponseDto } from 'src/domain/usage/presenters/http/dtos/usage-stats-response.dto';
+import { UsageConfigResponseDto } from 'src/domain/usage/presenters/http/dtos/usage-config-response.dto';
+import { CreditUsageResponseDto } from 'src/domain/usage/presenters/http/dtos/credit-usage-response.dto';
+import { ModelDistributionResponseDto } from 'src/domain/usage/presenters/http/dtos/model-distribution-response.dto';
 import { UsageStatsResponseDtoMapper } from './mappers/usage-stats-response-dto.mapper';
 import { ModelDistributionResponseDtoMapper } from './mappers/model-distribution-response-dto.mapper';
-import { CategoryUsageResponseDto } from './dto/category-usage-response.dto';
+import { CategoryUsageResponseDto } from 'src/domain/usage/presenters/http/dtos/category-usage-response.dto';
 import { CategoryUsageResponseDtoMapper } from './mappers/category-usage-response-dto.mapper';
 import { GetCategoryUsageQuery } from 'src/domain/usage/application/use-cases/get-category-usage/get-category-usage.query';
 import { GetUsageConfigUseCase } from 'src/domain/usage/application/use-cases/get-usage-config/get-usage-config.use-case';
@@ -27,12 +27,12 @@ import { GetUsageConfigQuery } from 'src/domain/usage/application/use-cases/get-
 import { parseDate } from './utils/parse-date.util';
 import { UUID } from 'crypto';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import { UsageUseCasesFacade } from './usage-use-cases.facade';
+import { UsageUseCasesFacade } from 'src/domain/usage/presenters/http/facades/usage-use-cases.facade';
 import { GetModelDistributionQuery } from 'src/domain/usage/application/use-cases/get-model-distribution/get-model-distribution.query';
 import { GetUsageStatsQuery } from 'src/domain/usage/application/use-cases/get-usage-stats/get-usage-stats.query';
 import { UsageConstants } from 'src/domain/usage/domain/value-objects/usage.constants';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 @ApiTags('Super Admin Usage')
 @Controller('super-admin/usage')

@@ -25,7 +25,7 @@ import {
   CurrentUser,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetTeamPermittedModelsUseCase } from 'src/domain/models/application/use-cases/get-team-permitted-models/get-team-permitted-models.use-case';
 import { GetTeamPermittedModelsQuery } from 'src/domain/models/application/use-cases/get-team-permitted-models/get-team-permitted-models.query';
 import { GetTeamPermittedImageGenerationModelsUseCase } from 'src/domain/models/application/use-cases/get-team-permitted-image-generation-models/get-team-permitted-image-generation-models.use-case';
@@ -38,11 +38,11 @@ import { UpdateTeamPermittedModelUseCase } from 'src/domain/models/application/u
 import { UpdateTeamPermittedModelCommand } from 'src/domain/models/application/use-cases/update-team-permitted-model/update-team-permitted-model.command';
 import { SetTeamDefaultModelUseCase } from 'src/domain/models/application/use-cases/set-team-default-model/set-team-default-model.use-case';
 import { SetTeamDefaultModelCommand } from 'src/domain/models/application/use-cases/set-team-default-model/set-team-default-model.command';
-import { CreateTeamPermittedModelDto } from './dto/create-team-permitted-model.dto';
-import { UpdatePermittedModelDto } from './dto/update-permitted-model.dto';
-import { SetTeamDefaultModelDto } from './dto/set-team-default-model.dto';
-import { PermittedLanguageModelResponseDto } from './dto/permitted-language-model-response.dto';
-import { PermittedImageGenerationModelResponseDto } from './dto/permitted-image-generation-model-response.dto';
+import { CreateTeamPermittedModelDto } from 'src/domain/models/presenters/http/dtos/create-team-permitted-model.dto';
+import { UpdatePermittedModelDto } from 'src/domain/models/presenters/http/dtos/update-permitted-model.dto';
+import { SetTeamDefaultModelDto } from 'src/domain/models/presenters/http/dtos/set-team-default-model.dto';
+import { PermittedLanguageModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-language-model-response.dto';
+import { PermittedImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-image-generation-model-response.dto';
 import { ModelResponseDtoMapper } from './mappers/model-response-dto.mapper';
 
 @ApiTags('team-permitted-models')

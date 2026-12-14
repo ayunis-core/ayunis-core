@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from 'src/common/guards/public.guard';
-import { McpOAuthClientMetadataDto } from './dto/mcp-oauth.dto';
+import { McpOAuthClientMetadataDto } from 'src/domain/mcp/presenters/http/dtos/mcp-oauth.dto';
 
 @ApiTags('mcp-integrations')
 @Controller('mcp-integrations/oauth')

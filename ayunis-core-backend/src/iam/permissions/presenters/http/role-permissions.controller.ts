@@ -16,7 +16,7 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetRolePermissionsUseCase } from 'src/iam/permissions/application/use-cases/get-role-permissions/get-role-permissions.use-case';
 import { GetRolePermissionsQuery } from 'src/iam/permissions/application/use-cases/get-role-permissions/get-role-permissions.query';
 import { UpdateRolePermissionsUseCase } from 'src/iam/permissions/application/use-cases/update-role-permissions/update-role-permissions.use-case';

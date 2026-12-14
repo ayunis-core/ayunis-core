@@ -8,7 +8,7 @@ import {
 } from 'src/iam/orgs/application/orgs.errors';
 import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { Org } from 'src/iam/orgs/domain/org.entity';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SuperAdminGetOrgQuery } from './super-admin-get-org.query';
 import { SuperAdminGetOrgUseCase } from './super-admin-get-org.use-case';
 

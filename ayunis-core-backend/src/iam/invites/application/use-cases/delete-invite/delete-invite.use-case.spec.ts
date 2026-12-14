@@ -2,7 +2,7 @@ import type { UUID } from 'crypto';
 import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { InviteNotFoundError } from 'src/iam/invites/application/invites.errors';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { DeleteInviteCommand } from './delete-invite.command';
 import { DeleteInviteUseCase } from './delete-invite.use-case';
 

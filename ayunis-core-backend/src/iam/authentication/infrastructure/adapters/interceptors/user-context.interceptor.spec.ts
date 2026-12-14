@@ -1,8 +1,8 @@
 import type { CallHandler, ExecutionContext } from '@nestjs/common';
 import { lastValueFrom, of } from 'rxjs';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { UserContextInterceptor } from './user-context.interceptor';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { ConfigService } from '@nestjs/config';

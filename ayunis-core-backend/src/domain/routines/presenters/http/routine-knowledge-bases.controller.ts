@@ -14,7 +14,7 @@ import type { UUID } from 'crypto';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { KnowledgeBaseResponseDto } from 'src/domain/knowledge-bases/presenters/http/dto/knowledge-base-response.dto';
+import { KnowledgeBaseResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-response.dto';
 import { KnowledgeBaseDtoMapper } from 'src/domain/knowledge-bases/presenters/http/mappers/knowledge-base-dto.mapper';
 import { AddKnowledgeBaseToRoutineUseCase } from 'src/domain/routines/application/use-cases/add-knowledge-base-to-routine/add-knowledge-base-to-routine.use-case';
 import { AddKnowledgeBaseToRoutineCommand } from 'src/domain/routines/application/use-cases/add-knowledge-base-to-routine/add-knowledge-base-to-routine.command';

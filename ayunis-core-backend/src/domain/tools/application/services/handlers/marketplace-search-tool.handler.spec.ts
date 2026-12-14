@@ -23,8 +23,8 @@ import { MarketplaceSearchTool } from 'src/domain/tools/domain/tools/marketplace
 import type { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
 import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { MarketplaceSearchToolHandler } from './marketplace-search-tool.handler';
 
 const FRONTEND_BASE_URL = 'https://core.example.test';

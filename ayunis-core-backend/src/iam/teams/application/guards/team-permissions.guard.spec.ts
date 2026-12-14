@@ -7,7 +7,7 @@ import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import type { GetTeamAccessUseCase } from 'src/iam/teams/application/use-cases/get-team-access/get-team-access.use-case';
 import type { GetTeamAccessQuery } from 'src/iam/teams/application/use-cases/get-team-access/get-team-access.query';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 const teamId = randomUUID();
 const user = { id: randomUUID(), orgId: randomUUID(), role: UserRole.USER };

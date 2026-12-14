@@ -75,7 +75,7 @@ import { SubscriptionSyncLease } from 'src/integrations/core-connect/subscriptio
 import { PostgresSubscriptionSyncLease } from 'src/integrations/core-connect/subscription-sync/infrastructure/persistence/postgres-subscription-sync-lease';
 import { ValidationPipe } from '@nestjs/common';
 import { toSubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/presenters/http/mappers/subscription-sync-command.mapper';
-import type { ApplyExternalSubscriptionDto } from 'src/integrations/core-connect/subscription-sync/presenters/http/dto/subscription-sync.dto';
+import type { ApplyExternalSubscriptionDto } from 'src/integrations/core-connect/subscription-sync/presenters/http/dtos/subscription-sync.dto';
 
 describe('External subscription lifecycle with real Core records and transactions', () => {
   const schema = `external_sync_${randomUUID().replaceAll('-', '')}`;

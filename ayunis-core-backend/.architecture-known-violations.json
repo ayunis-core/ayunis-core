@@ -43,16 +43,5 @@
     "src/domain/models/README.md",
     "src/domain/usage/README.md"
   ],
-  "file-suffixes": [
-    "src/domain/advent-calendar/presenters/http/advent-calendar-image-response.ts",
-    "src/domain/runs/presenters/http/image-upload-admission.ts",
-    "src/domain/runs/presenters/http/image-upload.constants.ts",
-    "src/domain/runs/presenters/http/image-upload.options.ts",
-    "src/domain/runs/presenters/http/send-message.swagger.ts",
-    "src/domain/runs/presenters/http/total-size-limited-memory.storage.ts",
-    "src/domain/runs/presenters/http/upload-bytes.ts",
-    "src/domain/usage/presenters/http/usage-use-cases.facade.ts",
-    "src/iam/subscriptions/presenters/http/super-admin-subscription.mappers.ts",
-    "src/iam/subscriptions/presenters/http/super-admin-subscriptions.decorators.ts"
-  ]
+  "file-suffixes": []
 }

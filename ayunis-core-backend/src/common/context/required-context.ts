@@ -1,8 +1,8 @@
 import type { UUID } from 'crypto';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import type { ContextService } from 'src/common/context/services/context.service';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import type { UserRole } from 'src/common/context/role.object';
 
 // Free functions rather than ContextService methods: ContextService is only a
 // `useExisting` alias of nestjs-cls' ClsService, so the injected instance is a

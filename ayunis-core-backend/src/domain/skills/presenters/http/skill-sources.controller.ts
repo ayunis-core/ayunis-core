@@ -25,7 +25,7 @@ import { FindOneSkillUseCase } from 'src/domain/skills/application/use-cases/fin
 import {
   SkillResponseDto,
   SkillSourceResponseDto,
-} from './dto/skill-response.dto';
+} from 'src/domain/skills/presenters/http/dtos/skill-response.dto';
 import { SkillDtoMapper } from './mappers/skill.mapper';
 
 import {
@@ -41,8 +41,8 @@ import { CreateSkillSourceUploadUseCase } from 'src/domain/skills/application/us
 import { CreateSkillSourceUploadCommand } from 'src/domain/skills/application/use-cases/create-skill-source-upload/create-skill-source-upload.command';
 import { CompleteSkillSourceUploadUseCase } from 'src/domain/skills/application/use-cases/complete-skill-source-upload/complete-skill-source-upload.use-case';
 import { CompleteSkillSourceUploadCommand } from 'src/domain/skills/application/use-cases/complete-skill-source-upload/complete-skill-source-upload.command';
-import { CreateSourceUploadDto } from 'src/domain/sources/presenters/http/dto/create-source-upload.dto';
-import { SourceUploadSessionResponseDto } from 'src/domain/sources/presenters/http/dto/source-upload-session-response.dto';
+import { CreateSourceUploadDto } from 'src/domain/sources/presenters/http/dtos/create-source-upload.dto';
+import { SourceUploadSessionResponseDto } from 'src/domain/sources/presenters/http/dtos/source-upload-session-response.dto';
 import { toSourceUploadSessionDto } from 'src/domain/sources/presenters/http/mappers/source-upload.mapper';
 
 @ApiTags('skills')

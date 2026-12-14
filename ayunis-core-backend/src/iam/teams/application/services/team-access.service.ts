@@ -5,7 +5,7 @@ import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import { GetMyPermissionsUseCase } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.use-case';
 import { GetMyPermissionsQuery } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.query';
 import type { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 
 export interface TeamPrincipal {
   userId: UUID;

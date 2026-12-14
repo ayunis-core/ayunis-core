@@ -14,7 +14,7 @@ import {
 import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SetTeamCreditLimitUseCase } from 'src/iam/credit-limits/application/use-cases/set-team-credit-limit/set-team-credit-limit.use-case';
 import { SetTeamCreditLimitCommand } from 'src/iam/credit-limits/application/use-cases/set-team-credit-limit/set-team-credit-limit.command';
 import { RemoveTeamCreditLimitUseCase } from 'src/iam/credit-limits/application/use-cases/remove-team-credit-limit/remove-team-credit-limit.use-case';

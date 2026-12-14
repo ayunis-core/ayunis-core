@@ -7,7 +7,7 @@ import type { UUID } from 'crypto';
 import { In, Repository } from 'typeorm';
 import { WorkspaceMembersRepository } from 'src/domain/workspaces/application/ports/workspace-members-repository.port';
 import type { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { WorkspaceMemberMapper } from './mappers/workspace-member.mapper';
 import { WorkspaceMemberRecord } from './schema/workspace-member.record';
 import { WorkspaceRecord } from './schema/workspace.record';

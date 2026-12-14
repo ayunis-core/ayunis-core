@@ -1,6 +1,6 @@
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import type { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import type { UserRole } from 'src/common/context/role.object';
+import type { SystemRole } from 'src/common/context/system-role.enum';
 import type { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
 import type { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';

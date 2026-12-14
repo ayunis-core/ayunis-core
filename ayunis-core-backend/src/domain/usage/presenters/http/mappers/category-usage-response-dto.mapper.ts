@@ -4,7 +4,7 @@ import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-categ
 import type {
   CategoryTimeSeriesRowDto,
   CategoryUsageResponseDto,
-} from 'src/domain/usage/presenters/http/dto/category-usage-response.dto';
+} from 'src/domain/usage/presenters/http/dtos/category-usage-response.dto';
 
 type CreditsByCategory = Record<UsageCategory, number>;
 

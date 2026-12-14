@@ -7,7 +7,7 @@ import type {
 import type {
   RunErrorResponseDto,
   RunResponse,
-} from 'src/domain/runs/presenters/http/dto/run-response.dto';
+} from 'src/domain/runs/presenters/http/dtos/run-response.dto';
 
 // The application layer attaches stack traces and raw error strings to
 // error events for logging. Those must stay server-side; everything else

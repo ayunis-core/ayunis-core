@@ -22,15 +22,15 @@ import { Test } from '@nestjs/testing';
 import {
   IMAGE_UPLOAD_ADMISSION,
   IMAGE_UPLOAD_OPTIONS,
-} from './image-upload.options';
-import { ImageUploadAdmission } from './image-upload-admission';
-import { TotalSizeLimitedMemoryStorage } from './total-size-limited-memory.storage';
+} from 'src/domain/runs/presenters/http/image-upload/image-upload.options';
+import { ImageUploadAdmission } from 'src/domain/runs/presenters/http/image-upload/image-upload-admission';
+import { TotalSizeLimitedMemoryStorage } from 'src/domain/runs/presenters/http/image-upload/total-size-limited-memory.storage';
 import {
   IMAGE_UPLOAD_RETRY_AFTER_SECONDS,
   MAX_IMAGES,
   MAX_IMAGE_SIZE_BYTES,
   MAX_TOTAL_SIZE_BYTES,
-} from './image-upload.constants';
+} from 'src/domain/runs/presenters/http/image-upload/image-upload.constants';
 import { RunInputMapper } from './mappers/run-input.mapper';
 
 setFlagsFromString('--expose-gc');

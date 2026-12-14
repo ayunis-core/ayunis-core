@@ -5,8 +5,8 @@ import { DataSource, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { LocalUsersRepository } from 'src/iam/users/infrastructure/persistence/local/local-users.repository';
 import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 

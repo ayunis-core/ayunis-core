@@ -56,22 +56,22 @@ import { ListKnowledgeBaseDocumentsQuery } from 'src/domain/knowledge-bases/appl
 import { MissingFileError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
 
-import { CreateKnowledgeBaseDto } from './dto/create-knowledge-base.dto';
-import { ListKnowledgeBasesQueryDto } from './dto/list-knowledge-bases-query.dto';
+import { CreateKnowledgeBaseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/create-knowledge-base.dto';
+import { ListKnowledgeBasesQueryDto } from 'src/domain/knowledge-bases/presenters/http/dtos/list-knowledge-bases-query.dto';
 import {
   toKnowledgeBaseListScope,
   toKnowledgeBaseOwner,
-} from './dto/knowledge-base-owner.dto';
-import { UpdateKnowledgeBaseDto } from './dto/update-knowledge-base.dto';
-import { SetKnowledgeBaseActivationRequestDto } from './dto/set-knowledge-base-activation.request-dto';
+} from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-owner.dto';
+import { UpdateKnowledgeBaseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/update-knowledge-base.dto';
+import { SetKnowledgeBaseActivationRequestDto } from 'src/domain/knowledge-bases/presenters/http/dtos/set-knowledge-base-activation-request.dto';
 import {
   KnowledgeBaseResponseDto,
   KnowledgeBaseListResponseDto,
-} from './dto/knowledge-base-response.dto';
+} from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-response.dto';
 import {
   KnowledgeBaseDocumentResponseDto,
   KnowledgeBaseDocumentListResponseDto,
-} from './dto/knowledge-base-document-response.dto';
+} from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-document-response.dto';
 import { KnowledgeBaseDtoMapper } from './mappers/knowledge-base-dto.mapper';
 
 const KB_ID_PARAM: ApiParamOptions = {

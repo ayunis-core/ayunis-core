@@ -1,5 +1,5 @@
 import { GetThreadSourceProgressUseCase } from 'src/domain/threads/application/use-cases/get-thread-source-progress/get-thread-source-progress.use-case';
-import { SourceProcessingProgressDto } from './dto/source-processing-progress.dto';
+import { SourceProcessingProgressDto } from 'src/domain/threads/presenters/http/dtos/source-processing-progress.dto';
 import {
   BadRequestException,
   Body,
@@ -38,15 +38,15 @@ import {
   FileSourceResponseDto,
   UrlSourceResponseDto,
   CSVDataSourceResponseDto,
-} from './dto/get-thread-response.dto/source-response.dto';
+} from 'src/domain/threads/presenters/http/dtos/get-thread-response/source-response.dto';
 import { SourceDtoMapper } from './mappers/source.mapper';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { CreateThreadSourceUploadUseCase } from 'src/domain/threads/application/use-cases/create-thread-source-upload/create-thread-source-upload.use-case';
 import { CreateThreadSourceUploadCommand } from 'src/domain/threads/application/use-cases/create-thread-source-upload/create-thread-source-upload.command';
 import { CompleteThreadSourceUploadUseCase } from 'src/domain/threads/application/use-cases/complete-thread-source-upload/complete-thread-source-upload.use-case';
 import { CompleteThreadSourceUploadCommand } from 'src/domain/threads/application/use-cases/complete-thread-source-upload/complete-thread-source-upload.command';
-import { CreateSourceUploadDto } from 'src/domain/sources/presenters/http/dto/create-source-upload.dto';
-import { SourceUploadSessionResponseDto } from 'src/domain/sources/presenters/http/dto/source-upload-session-response.dto';
+import { CreateSourceUploadDto } from 'src/domain/sources/presenters/http/dtos/create-source-upload.dto';
+import { SourceUploadSessionResponseDto } from 'src/domain/sources/presenters/http/dtos/source-upload-session-response.dto';
 import { toSourceUploadSessionDto } from 'src/domain/sources/presenters/http/mappers/source-upload.mapper';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';

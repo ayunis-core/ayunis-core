@@ -17,7 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { GetModelModeEntriesUseCase } from 'src/domain/models/application/use-cases/get-model-mode-entries/get-model-mode-entries.use-case';
 import { GetModelModeEntriesQuery } from 'src/domain/models/application/use-cases/get-model-mode-entries/get-model-mode-entries.query';
@@ -26,7 +26,7 @@ import { ReplaceModelModeEntriesCommand } from 'src/domain/models/application/us
 import {
   ModelModeEntryDto,
   ReplaceModelModeEntriesDto,
-} from './dto/model-mode-entry.dto';
+} from 'src/domain/models/presenters/http/dtos/model-mode-entry.dto';
 
 const modeParam = new ParseEnumPipe(ModelMode);
 

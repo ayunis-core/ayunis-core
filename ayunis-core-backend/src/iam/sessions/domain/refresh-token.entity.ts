@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import type { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 
 export interface RefreshTokenParams {
   id?: UUID;

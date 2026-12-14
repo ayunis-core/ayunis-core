@@ -8,8 +8,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { IsCloudResponseDto } from './dto/is-cloud-response.dto';
-import { FeatureTogglesResponseDto } from './dto/feature-toggles-response.dto';
+import { IsCloudResponseDto } from 'src/app/presenters/http/dtos/is-cloud-response.dto';
+import { FeatureTogglesResponseDto } from 'src/app/presenters/http/dtos/feature-toggles-response.dto';
 import { Public } from 'src/common/guards/public.guard';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';

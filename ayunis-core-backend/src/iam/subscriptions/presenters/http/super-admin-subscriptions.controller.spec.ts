@@ -2,7 +2,7 @@ import { SYSTEM_ROLES_KEY } from 'src/iam/authorization/application/decorators/s
 import { SuperAdminSubscriptionsController } from 'src/iam/subscriptions/presenters/http/super-admin-subscriptions.controller';
 import type { SubscriptionResponseMapper } from 'src/iam/subscriptions/presenters/http/mappers/subscription-response.mapper';
 import { ListOrgSubscriptionsQuery } from 'src/iam/subscriptions/application/use-cases/list-org-subscriptions/list-org-subscriptions.query';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SubscriptionLifecycleStatus } from 'src/iam/subscriptions/domain/value-objects/subscription-lifecycle-status.enum';
 import type { UUID } from 'crypto';
 

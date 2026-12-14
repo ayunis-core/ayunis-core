@@ -3,7 +3,7 @@ import { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { TeamRecord } from './team.record';
 import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 @Entity({ name: 'team_members' })
 @Index(['teamId'])

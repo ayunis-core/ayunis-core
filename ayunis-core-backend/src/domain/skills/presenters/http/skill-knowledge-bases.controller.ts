@@ -22,9 +22,9 @@ import { ListSkillKnowledgeBasesQuery } from 'src/domain/skills/application/use-
 import { FindOneSkillQuery } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.query';
 import { FindOneSkillUseCase } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.use-case';
 
-import { SkillResponseDto } from './dto/skill-response.dto';
+import { SkillResponseDto } from 'src/domain/skills/presenters/http/dtos/skill-response.dto';
 import { SkillDtoMapper } from './mappers/skill.mapper';
-import { KnowledgeBaseResponseDto } from 'src/domain/knowledge-bases/presenters/http/dto/knowledge-base-response.dto';
+import { KnowledgeBaseResponseDto } from 'src/domain/knowledge-bases/presenters/http/dtos/knowledge-base-response.dto';
 import { KnowledgeBaseDtoMapper } from 'src/domain/knowledge-bases/presenters/http/mappers/knowledge-base-dto.mapper';
 
 @ApiTags('skills')

@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ResolveModelModesUseCase } from 'src/domain/models/application/use-cases/resolve-model-modes/resolve-model-modes.use-case';
-import { ModelModeResolutionResponseDto } from './dto/model-mode-resolution-response.dto';
+import { ModelModeResolutionResponseDto } from 'src/domain/models/presenters/http/dtos/model-mode-resolution-response.dto';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 

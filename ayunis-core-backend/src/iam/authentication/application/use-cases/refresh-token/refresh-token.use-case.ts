@@ -29,7 +29,7 @@ import { PrepareSessionRotationUseCase } from 'src/iam/sessions/application/use-
 import { RevokeSessionFamilyCommand } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.command';
 import { RevokeSessionFamilyUseCase } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.use-case';
 import { RefreshTokenReuseError } from 'src/iam/sessions/application/sessions.errors';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 
 interface RefreshTokenPayload {
   sub?: string;

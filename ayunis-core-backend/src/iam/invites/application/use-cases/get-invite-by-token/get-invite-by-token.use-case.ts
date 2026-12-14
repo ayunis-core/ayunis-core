@@ -8,7 +8,7 @@ import {
 import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import { FindOrgByIdQuery } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.query';
 import type { UUID } from 'crypto';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 import { InviteStatus } from 'src/iam/invites/domain/invite-status.enum';
 import { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import type { InviteJwtPayload } from 'src/iam/invites/application/services/invite-jwt.service';

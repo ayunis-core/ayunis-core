@@ -11,7 +11,7 @@ import type { InviteJwtService } from 'src/iam/invites/application/services/invi
 import type { SendInvitationEmailUseCase } from 'src/iam/invites/application/use-cases/send-invitation-email/send-invitation-email.use-case';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import type { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { ResendExpiredInvitesCommand } from './resend-expired-invites.command';
 import { ResendExpiredInvitesUseCase } from './resend-expired-invites.use-case';
 

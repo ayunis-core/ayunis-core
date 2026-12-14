@@ -25,7 +25,7 @@ import {
 } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CreateSkillTemplateUseCase } from 'src/domain/skill-templates/application/use-cases/create-skill-template/create-skill-template.use-case';
 import { CreateSkillTemplateCommand } from 'src/domain/skill-templates/application/use-cases/create-skill-template/create-skill-template.command';
 import { UpdateSkillTemplateUseCase } from 'src/domain/skill-templates/application/use-cases/update-skill-template/update-skill-template.use-case';
@@ -37,9 +37,9 @@ import { FindOneSkillTemplateUseCase } from 'src/domain/skill-templates/applicat
 import { FindAllSkillTemplatesQuery } from 'src/domain/skill-templates/application/use-cases/find-all-skill-templates/find-all-skill-templates.query';
 import { FindOneSkillTemplateQuery } from 'src/domain/skill-templates/application/use-cases/find-one-skill-template/find-one-skill-template.query';
 import { InvalidSkillTemplateNameError } from 'src/domain/skill-templates/domain/skill-template.entity';
-import { CreateSkillTemplateDto } from './dto/create-skill-template.dto';
-import { UpdateSkillTemplateDto } from './dto/update-skill-template.dto';
-import { SkillTemplateResponseDto } from './dto/skill-template-response.dto';
+import { CreateSkillTemplateDto } from 'src/domain/skill-templates/presenters/http/dtos/create-skill-template.dto';
+import { UpdateSkillTemplateDto } from 'src/domain/skill-templates/presenters/http/dtos/update-skill-template.dto';
+import { SkillTemplateResponseDto } from 'src/domain/skill-templates/presenters/http/dtos/skill-template-response.dto';
 import { SkillTemplateResponseMapper } from './mappers/skill-template-response.mapper';
 
 @ApiTags('Super Admin Skill Templates')

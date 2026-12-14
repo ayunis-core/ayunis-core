@@ -18,7 +18,7 @@ import type { UUID } from 'crypto';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { ModelModeDefaultLevel } from 'src/domain/models/domain/value-objects/model-mode-default-level.enum';
 import { GetDefaultModelSelectionUseCase } from 'src/domain/models/application/use-cases/get-default-model-selection/get-default-model-selection.use-case';
 import { GetModelModeDefaultUseCase } from 'src/domain/models/application/use-cases/get-model-mode-default/get-model-mode-default.use-case';
@@ -29,7 +29,7 @@ import {
   DefaultModelSelectionResponseDto,
   ModelModeDefaultResponseDto,
   SetModelModeDefaultDto,
-} from './dto/model-mode-default.dto';
+} from 'src/domain/models/presenters/http/dtos/model-mode-default.dto';
 
 @ApiTags('models')
 @Controller('models')

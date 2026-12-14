@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { Permission } from '../../../domain/value-objects/permission.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 
 export class RolePermissionSetDto {
   @ApiProperty({ enum: UserRole })

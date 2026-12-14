@@ -1,7 +1,6 @@
 import type { Response } from 'express';
 import type { ConfigService } from '@nestjs/config';
 import { getMillisecondsFromJwtExpiry } from './jwt.util';
-import type { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';
 import { Logger } from '@nestjs/common';
 
 const logger = new Logger('CookieUtil');
@@ -12,6 +11,11 @@ interface CookieOptions {
   sameSite: 'none' | 'lax' | 'strict';
   path: string;
   domain?: string;
+}
+
+interface CookieTokens {
+  access_token: string;
+  refresh_token: string;
 }
 
 interface CookieNames {
@@ -55,7 +59,7 @@ export function getAccessTokenCookieName(configService: ConfigService): string {
 
 export function setCookies(
   response: Response,
-  tokens: AuthTokens,
+  tokens: CookieTokens,
   configService: ConfigService,
   includeRefreshToken = false,
 ): void {

@@ -22,12 +22,12 @@ import { RemoveSyncedLocationCommand } from 'src/domain/knowledge-base-sync/appl
 import { RemoveSyncedLocationUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/remove-synced-location/remove-synced-location.use-case';
 import { SyncLocationNowCommand } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location-now/sync-location-now.command';
 import { SyncLocationNowUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location-now/sync-location-now.use-case';
-import { AddSyncedLocationDto } from './dto/add-synced-location.dto';
-import { AddWebsiteDto } from './dto/add-website.dto';
+import { AddSyncedLocationDto } from 'src/domain/knowledge-base-sync/presenters/http/dtos/add-synced-location.dto';
+import { AddWebsiteDto } from 'src/domain/knowledge-base-sync/presenters/http/dtos/add-website.dto';
 import {
   SyncedLocationListResponseDto,
   SyncedLocationResponseDto,
-} from './dto/synced-location-response.dto';
+} from 'src/domain/knowledge-base-sync/presenters/http/dtos/synced-location-response.dto';
 import {
   toSyncedLocationDto,
   toSyncedLocationListDto,

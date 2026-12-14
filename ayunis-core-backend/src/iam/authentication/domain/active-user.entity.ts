@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import type { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { UserRole } from 'src/common/context/role.object';
+import type { SystemRole } from 'src/common/context/system-role.enum';
+import type { SessionClient } from 'src/common/context/session-client';
 
 export class ActiveUser {
   readonly id: UUID;

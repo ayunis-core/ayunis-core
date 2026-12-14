@@ -5,7 +5,7 @@ import { sha256Hex } from 'src/common/util/sha256.util';
 import { getMillisecondsFromJwtExpiry } from 'src/common/util/jwt.util';
 import { RefreshToken } from 'src/iam/sessions/domain/refresh-token.entity';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 
 /**
  * Builds opaque refresh tokens. The plaintext (32 random bytes, base64url) is

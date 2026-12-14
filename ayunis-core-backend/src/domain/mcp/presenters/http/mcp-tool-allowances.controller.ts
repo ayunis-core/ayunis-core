@@ -13,7 +13,7 @@ import { UUID } from 'crypto';
 import { ListMcpToolAllowancesUseCase } from 'src/domain/mcp/application/use-cases/list-mcp-tool-allowances/list-mcp-tool-allowances.use-case';
 import { RemoveMcpToolAllowanceUseCase } from 'src/domain/mcp/application/use-cases/remove-mcp-tool-allowance/remove-mcp-tool-allowance.use-case';
 import { RemoveMcpToolAllowanceCommand } from 'src/domain/mcp/application/use-cases/remove-mcp-tool-allowance/remove-mcp-tool-allowance.command';
-import { McpToolAllowanceResponseDto } from './dto/mcp-tool-allowance-response.dto';
+import { McpToolAllowanceResponseDto } from 'src/domain/mcp/presenters/http/dtos/mcp-tool-allowance-response.dto';
 import { McpToolAllowanceResponseMapper } from './mappers/mcp-tool-allowance-response.mapper';
 
 @ApiTags('mcp-tool-allowances')

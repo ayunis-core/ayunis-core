@@ -1,5 +1,5 @@
 import type { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
-import type { OparlEmbeddingModelResponseDto } from 'src/domain/oparl/presenters/http/dto/oparl-embedding-model.dto';
+import type { OparlEmbeddingModelResponseDto } from 'src/domain/oparl/presenters/http/dtos/oparl-embedding-model.dto';
 
 export function toOparlEmbeddingModelResponseDto(
   model: EmbeddingModel | null,

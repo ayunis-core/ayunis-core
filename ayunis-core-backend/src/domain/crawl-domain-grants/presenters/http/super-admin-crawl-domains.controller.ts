@@ -22,7 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CrawlDomainGrant } from 'src/domain/crawl-domain-grants/domain/crawl-domain-grant.entity';
 import { ListOrgCrawlDomainsUseCase } from 'src/domain/crawl-domain-grants/application/use-cases/list-org-crawl-domains/list-org-crawl-domains.use-case';
 import { ListOrgCrawlDomainsQuery } from 'src/domain/crawl-domain-grants/application/use-cases/list-org-crawl-domains/list-org-crawl-domains.query';

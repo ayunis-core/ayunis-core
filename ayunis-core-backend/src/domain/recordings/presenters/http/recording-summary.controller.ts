@@ -30,10 +30,10 @@ import { RetryRecordingSummaryCommand } from 'src/domain/recordings/application/
 import { RetryRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/retry-recording-summary/retry-recording-summary.use-case';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { EditRecordingSummaryDto } from './dto/edit-recording-summary.dto';
-import { ExportRecordingSummaryQueryDto } from './dto/export-recording-summary.dto';
-import { RecordingResponseDto } from './dto/recording-response.dto';
-import { RecordingSummaryResponseDto } from './dto/recording-summary-response.dto';
+import { EditRecordingSummaryDto } from 'src/domain/recordings/presenters/http/dtos/edit-recording-summary.dto';
+import { ExportRecordingSummaryQueryDto } from 'src/domain/recordings/presenters/http/dtos/export-recording-summary.dto';
+import { RecordingResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-response.dto';
+import { RecordingSummaryResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-summary-response.dto';
 import { RecordingDtoMapper } from './mappers/recording-dto.mapper';
 
 const RECORDING_ID_PARAM = {

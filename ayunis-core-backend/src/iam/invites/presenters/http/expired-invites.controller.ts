@@ -9,7 +9,7 @@ import {
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { ResendExpiredInvitesCommand } from 'src/iam/invites/application/use-cases/resend-expired-invites/resend-expired-invites.command';
 import { ResendExpiredInvitesUseCase } from 'src/iam/invites/application/use-cases/resend-expired-invites/resend-expired-invites.use-case';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { ResendExpiredInvitesResponseDto } from './dtos/resend-expired-invites-response.dto';
 
 @ApiTags('invites')

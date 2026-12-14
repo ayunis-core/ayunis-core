@@ -22,7 +22,7 @@ import {
   WorkspaceNotFoundError,
 } from 'src/domain/workspaces/application/workspaces.errors';
 import { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { WorkspaceMemberRemovalService } from './workspace-member-removal.service';
 
 const CALLER_ID = TEST_USER_ID;

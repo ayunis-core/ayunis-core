@@ -1,5 +1,5 @@
 import { SuperAdminDeleteOrgUseCase } from './super-admin-delete-org.use-case';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import type { UUID } from 'crypto';
 const orgId = '11111111-1111-1111-1111-111111111111' as UUID;

@@ -32,7 +32,7 @@ import { SuperAdminUserResponseDto } from './dtos/super-admin-user-response.dto'
 import { PromoteToSuperAdminDto } from './dtos/promote-to-super-admin.dto';
 import { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import {
   CurrentUser,
   UserProperty,

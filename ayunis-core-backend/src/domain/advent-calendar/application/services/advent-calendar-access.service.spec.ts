@@ -7,8 +7,8 @@ import {
 } from 'src/domain/advent-calendar/testing/advent-calendar.fixtures';
 import { AdventCalendarDoorState } from 'src/domain/advent-calendar/domain/advent-calendar-season';
 import type { GetAdventCalendarEnabledUseCase } from 'src/iam/platform-config/application/use-cases/get-advent-calendar-enabled/get-advent-calendar-enabled.use-case';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 import {
   AdventCalendarAccessService,
   buildAdventCalendarView,

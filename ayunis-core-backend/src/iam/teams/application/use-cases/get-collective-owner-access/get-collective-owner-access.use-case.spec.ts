@@ -9,7 +9,7 @@ import { Permission } from 'src/iam/permissions/domain/value-objects/permission.
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import type { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetCollectiveOwnerAccessQuery } from './get-collective-owner-access.query';
 import { GetCollectiveOwnerAccessUseCase } from './get-collective-owner-access.use-case';
 

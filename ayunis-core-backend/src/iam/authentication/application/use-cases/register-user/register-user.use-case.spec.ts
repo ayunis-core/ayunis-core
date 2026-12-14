@@ -18,7 +18,7 @@ import { CreateAdminUserUseCase } from 'src/iam/users/application/use-cases/crea
 import { IsValidPasswordUseCase } from 'src/iam/users/application/use-cases/is-valid-password/is-valid-password.use-case';
 import { CreateOrgUseCase } from 'src/iam/orgs/application/use-cases/create-org/create-org.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import type { UUID } from 'crypto';

@@ -1,5 +1,5 @@
 import type { OparlCatalogBody } from 'src/domain/oparl/application/models/oparl-linked-body.model';
-import type { OparlCatalogBodyResponseDto } from 'src/domain/oparl/presenters/http/dto/oparl-catalog-body-response.dto';
+import type { OparlCatalogBodyResponseDto } from 'src/domain/oparl/presenters/http/dtos/oparl-catalog-body-response.dto';
 
 export function toOparlCatalogBodyResponseDto(
   body: OparlCatalogBody,

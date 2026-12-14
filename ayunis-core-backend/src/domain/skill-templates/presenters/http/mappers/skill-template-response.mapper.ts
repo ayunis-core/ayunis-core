@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { SkillTemplate } from 'src/domain/skill-templates/domain/skill-template.entity';
 import { PreCreatedCopySkillTemplate } from 'src/domain/skill-templates/domain/pre-created-copy-skill-template.entity';
-import { SkillTemplateResponseDto } from '../dto/skill-template-response.dto';
+import { SkillTemplateResponseDto } from 'src/domain/skill-templates/presenters/http/dtos/skill-template-response.dto';
 
 @Injectable()
 export class SkillTemplateResponseMapper {

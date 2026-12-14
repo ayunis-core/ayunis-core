@@ -14,8 +14,8 @@ import {
 import { GuideFeature } from 'src/domain/threads/domain/guide-feature.enum';
 import { ThreadOriginKind } from 'src/domain/threads/domain/thread-origin';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { FeatureGuideCapability } from './feature-guide.capability';
 
 const OTHER_ORG_ID = '44444444-4444-4444-8444-444444444444' as UUID;

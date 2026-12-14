@@ -1,5 +1,5 @@
 import type { RefreshToken } from 'src/iam/sessions/domain/refresh-token.entity';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 
 export class ForkSessionCommand {
   constructor(

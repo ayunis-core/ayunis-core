@@ -51,7 +51,7 @@ import { UnlockUserAccountUseCase } from 'src/iam/users/application/use-cases/un
 import { UUID } from 'crypto';
 import { randomBytes } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 @ApiTags('Super Admin Users')
 @Controller('super-admin/users')
@@ -59,7 +59,6 @@ import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum'
 export class SuperAdminUsersController {
   private readonly logger = new Logger(SuperAdminUsersController.name);
 
-  // eslint-disable-next-line max-params -- NestJS injects these explicit collaborators.
   constructor(
     private readonly findUsersByOrgIdUseCase: FindUsersByOrgIdUseCase,
     private readonly findUserByIdUseCase: FindUserByIdUseCase,

@@ -1,5 +1,5 @@
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import {
   aCapabilityContext,

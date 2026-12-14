@@ -3,8 +3,8 @@ import { FindUsersByOrgIdUseCase } from './find-users-by-org-id.use-case';
 import { FindUsersByOrgIdQuery } from './find-users-by-org-id.query';
 import { User } from 'src/iam/users/domain/user.entity';
 import { Paginated } from 'src/common/pagination/paginated.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { UserResponseDtoMapper } from 'src/iam/users/presenters/http/mappers/user-response-dto.mapper';
 

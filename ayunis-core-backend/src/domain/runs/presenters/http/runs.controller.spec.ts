@@ -5,7 +5,7 @@ import type { SendMessageUseCase } from 'src/domain/runs/application/use-cases/s
 import type { SendMessageRequestValidator } from 'src/domain/runs/presenters/http/validation/send-message-request.validator';
 import type { RunEventResponseMapper } from 'src/domain/runs/presenters/http/mappers/run-event-response.mapper';
 import { RunSsePresenter } from 'src/domain/runs/presenters/http/sse/run-sse.presenter';
-import { IMAGE_UPLOAD_ADMISSION } from 'src/domain/runs/presenters/http/image-upload.options';
+import { IMAGE_UPLOAD_ADMISSION } from 'src/domain/runs/presenters/http/image-upload/image-upload.options';
 import { RunsController } from './runs.controller';
 
 jest.mock('@appsignal/nodejs', () => ({ setNamespace: jest.fn() }));

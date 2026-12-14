@@ -24,10 +24,10 @@ import { GetOrgFeatureFlagsQuery } from 'src/iam/feature-flags/application/use-c
 import { GetOrgFeatureFlagsUseCase } from 'src/iam/feature-flags/application/use-cases/get-org-feature-flags/get-org-feature-flags.use-case';
 import { SetOrgFeatureFlagCommand } from 'src/iam/feature-flags/application/use-cases/set-org-feature-flag/set-org-feature-flag.command';
 import { SetOrgFeatureFlagUseCase } from 'src/iam/feature-flags/application/use-cases/set-org-feature-flag/set-org-feature-flag.use-case';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { FeatureFlagParamsDto } from './dto/feature-flag-params.dto';
-import { OrgFeatureFlagResponseDto } from './dto/org-feature-flag-response.dto';
-import { SetFeatureFlagRequestDto } from './dto/set-feature-flag-request.dto';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { FeatureFlagParamsDto } from 'src/iam/feature-flags/presenters/http/dtos/feature-flag-params.dto';
+import { OrgFeatureFlagResponseDto } from 'src/iam/feature-flags/presenters/http/dtos/org-feature-flag-response.dto';
+import { SetFeatureFlagRequestDto } from 'src/iam/feature-flags/presenters/http/dtos/set-feature-flag-request.dto';
 
 @ApiTags('Super Admin Feature Flags')
 @Controller('super-admin/orgs/:orgId/feature-flags')

@@ -20,7 +20,7 @@ import {
   InvalidTokenError,
 } from 'src/iam/authentication/application/authentication.errors';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import {
   aPasswordSetToken,
   createMockPasswordSetTokensRepository,

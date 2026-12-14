@@ -8,7 +8,7 @@ import { TeamMemberRecord } from 'src/iam/teams/infrastructure/persistence/local
 import { TeamMemberMapper } from 'src/iam/teams/infrastructure/persistence/local/mappers/team-member.mapper';
 import { UUID } from 'crypto';
 import { Paginated, PaginatedQueryParams } from 'src/common/pagination';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 @Injectable()
 export class LocalTeamMembersRepository extends TeamMembersRepository {

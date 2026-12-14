@@ -11,8 +11,8 @@ import {
   getSuperAdminContext,
   isSuperAdmin,
 } from 'src/common/context/required-context';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111' as UUID;
 const ORG_ID = '22222222-2222-4222-8222-222222222222' as UUID;

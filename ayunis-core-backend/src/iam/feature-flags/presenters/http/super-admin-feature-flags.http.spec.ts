@@ -27,10 +27,10 @@ import {
   createFeatureFlagTestDb,
   type FeatureFlagTestDb,
 } from 'src/iam/feature-flags/infrastructure/persistence/postgres/testing/feature-flag-db.fixtures';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import type { OrgFeatureFlagResponseDto } from './dto/org-feature-flag-response.dto';
-import type { PlatformFeatureFlagResponseDto } from './dto/platform-feature-flag-response.dto';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import type { OrgFeatureFlagResponseDto } from 'src/iam/feature-flags/presenters/http/dtos/org-feature-flag-response.dto';
+import type { PlatformFeatureFlagResponseDto } from 'src/iam/feature-flags/presenters/http/dtos/platform-feature-flag-response.dto';
 
 const CONNECTOR_KEY = '0123456789abcdef'.repeat(4);
 

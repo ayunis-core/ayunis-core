@@ -7,7 +7,7 @@ import {
   ApiInternalServerErrorResponse,
 } from '@nestjs/swagger';
 import { GetAppAlertUseCase } from 'src/iam/platform-config/application/use-cases/get-app-alert/get-app-alert.use-case';
-import { AppAlertResponseDto } from './dto/app-alert-response.dto';
+import { AppAlertResponseDto } from 'src/iam/platform-config/presenters/http/dtos/app-alert-response.dto';
 
 /**
  * Read-only endpoint for the app-wide alert banner, accessible to every

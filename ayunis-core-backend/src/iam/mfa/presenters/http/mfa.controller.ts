@@ -19,7 +19,7 @@ import {
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
 import { RateLimit } from 'src/common/decorators/rate-limit.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetMfaStatusUseCase } from 'src/iam/mfa/application/use-cases/get-mfa-status/get-mfa-status.use-case';
 import { GetMfaStatusQuery } from 'src/iam/mfa/application/use-cases/get-mfa-status/get-mfa-status.query';
 import { SetupTotpUseCase } from 'src/iam/mfa/application/use-cases/setup-totp/setup-totp.use-case';

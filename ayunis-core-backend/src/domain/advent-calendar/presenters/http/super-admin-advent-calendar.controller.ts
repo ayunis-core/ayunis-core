@@ -38,15 +38,15 @@ import { ADVENT_CALENDAR_IMAGE_MAX_BYTES } from 'src/domain/advent-calendar/doma
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { SetAdventCalendarEnabledCommand } from 'src/iam/platform-config/application/use-cases/set-advent-calendar-enabled/set-advent-calendar-enabled.command';
 import { SetAdventCalendarEnabledUseCase } from 'src/iam/platform-config/application/use-cases/set-advent-calendar-enabled/set-advent-calendar-enabled.use-case';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { streamAdventCalendarImage } from './advent-calendar-image-response';
-import { AdventCalendarDayParamsDto } from './dto/advent-calendar-day-params.dto';
-import { AdventCalendarEnabledDto } from './dto/advent-calendar-enabled.dto';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { streamAdventCalendarImage } from 'src/domain/advent-calendar/presenters/http/mappers/advent-calendar-image-response.mapper';
+import { AdventCalendarDayParamsDto } from 'src/domain/advent-calendar/presenters/http/dtos/advent-calendar-day-params.dto';
+import { AdventCalendarEnabledDto } from 'src/domain/advent-calendar/presenters/http/dtos/advent-calendar-enabled.dto';
 import {
   SuperAdminAdventCalendarDoorResponseDto,
   SuperAdminAdventCalendarResponseDto,
-} from './dto/advent-calendar-response.dto';
-import { SaveAdventCalendarDoorRequestDto } from './dto/save-advent-calendar-door-request.dto';
+} from 'src/domain/advent-calendar/presenters/http/dtos/advent-calendar-response.dto';
+import { SaveAdventCalendarDoorRequestDto } from 'src/domain/advent-calendar/presenters/http/dtos/save-advent-calendar-door-request.dto';
 import { AdventCalendarDtoMapper } from './mappers/advent-calendar-dto.mapper';
 
 const DoorImageInterceptor = FileInterceptor('file', {

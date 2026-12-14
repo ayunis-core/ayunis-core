@@ -9,7 +9,7 @@ import {
   UserNotFoundError,
   UserUnauthorizedError,
 } from 'src/iam/users/application/users.errors';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { DeleteInviteByEmailUseCase } from 'src/iam/invites/application/use-cases/delete-invite-by-email/delete-invite-by-email.use-case';
 import { DeleteInviteByEmailCommand } from 'src/iam/invites/application/use-cases/delete-invite-by-email/delete-invite-by-email.command';
 import { ContextService } from 'src/common/context/services/context.service';

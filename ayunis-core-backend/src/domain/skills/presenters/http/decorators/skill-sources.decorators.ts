@@ -11,7 +11,7 @@ import {
   SOURCE_FILE_API_BODY,
   SOURCE_FILE_UPLOAD_OPTIONS,
 } from 'src/common/util/source-file-upload';
-import { SkillResponseDto } from '../dto/skill-response.dto';
+import { SkillResponseDto } from 'src/domain/skills/presenters/http/dtos/skill-response.dto';
 
 export function ApiSkillIdParam() {
   return ApiParam({

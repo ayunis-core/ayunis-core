@@ -2,7 +2,7 @@ import { Paginated } from 'src/common/pagination/paginated.entity';
 import { aWorkspace } from 'src/domain/workspaces/testing/workspace.fixtures';
 import { WorkspaceAccess } from 'src/domain/workspaces/application/models/workspace-access.model';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { WorkspaceDtoMapper } from './workspace-dto.mapper';
 
 describe('WorkspaceDtoMapper', () => {

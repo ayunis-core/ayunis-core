@@ -19,7 +19,7 @@ import { ProvisionOrgSsoUserUseCase } from 'src/iam/sso/application/use-cases/pr
 import { FederatedIdentity } from 'src/iam/sso/domain/federated-identity.entity';
 import { UserAlreadyExistsError } from 'src/iam/users/application/users.errors';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 const ORG_ID = randomUUID();
 const OTHER_ORG_ID = randomUUID();

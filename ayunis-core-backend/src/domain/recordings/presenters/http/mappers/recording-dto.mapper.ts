@@ -10,12 +10,12 @@ import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity'
 import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
-import { RecordingOwnerType } from 'src/domain/recordings/presenters/http/dto/recording-owner.dto';
-import type { RecordingResponseDto } from 'src/domain/recordings/presenters/http/dto/recording-response.dto';
+import { RecordingOwnerType } from 'src/domain/recordings/presenters/http/dtos/recording-owner.dto';
+import type { RecordingResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-response.dto';
 import {
   RecordingSummaryState,
   type RecordingSummaryStateDto,
-} from 'src/domain/recordings/presenters/http/dto/recording-summary-response.dto';
+} from 'src/domain/recordings/presenters/http/dtos/recording-summary-response.dto';
 
 @Injectable()
 export class RecordingDtoMapper {

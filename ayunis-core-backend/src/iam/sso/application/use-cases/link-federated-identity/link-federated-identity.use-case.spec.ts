@@ -11,7 +11,7 @@ import {
 } from 'src/iam/sso/testing/sso-provisioning.fixtures';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 jest.mock('@nestjs-cls/transactional', () => ({
   Transactional:

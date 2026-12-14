@@ -12,7 +12,7 @@ import {
 } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import { SuperAdminSsoConnectionsController } from 'src/iam/sso/presenters/http/super-admin-sso-connections.controller';
 import { OrgSsoConnectionResponseDtoMapper } from 'src/iam/sso/presenters/http/mappers/org-sso-connection-response-dto.mapper';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 const SUPER_ADMIN_ID = '33333333-3333-3333-3333-333333333333';
 

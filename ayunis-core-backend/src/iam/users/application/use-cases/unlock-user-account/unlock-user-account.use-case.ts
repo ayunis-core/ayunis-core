@@ -14,7 +14,7 @@ import {
 } from 'src/iam/users/application/users.errors';
 import { UnlockUserAccountCommand } from 'src/iam/users/application/use-cases/unlock-user-account/unlock-user-account.command';
 import type { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 @Injectable()
 export class UnlockUserAccountUseCase {

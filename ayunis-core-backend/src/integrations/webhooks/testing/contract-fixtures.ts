@@ -3,7 +3,7 @@ import { MonthlyCreditsSnapshotWebhookEvent } from 'src/integrations/webhooks/do
 import { MonthlyCreditsSnapshotEvent } from 'src/domain/usage/application/events/monthly-credits-snapshot.event';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { Usage } from 'src/domain/usage/domain/usage.entity';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';

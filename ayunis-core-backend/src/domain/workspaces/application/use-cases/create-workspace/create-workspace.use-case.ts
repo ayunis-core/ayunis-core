@@ -13,7 +13,7 @@ import { WorkspacesRepository } from 'src/domain/workspaces/application/ports/wo
 import { WorkspaceMembersRepository } from 'src/domain/workspaces/application/ports/workspace-members-repository.port';
 import { UnexpectedWorkspaceError } from 'src/domain/workspaces/application/workspaces.errors';
 import { assertValidWorkspaceFields } from 'src/domain/workspaces/application/util/workspace-fields.util';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { CreateWorkspaceCommand } from './create-workspace.command';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 

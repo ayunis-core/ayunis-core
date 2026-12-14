@@ -5,7 +5,7 @@ import { UpdateUserRoleCommand } from './update-user-role.command';
 import { UserUpdatedEvent } from 'src/iam/users/application/events/user-updated.event';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import type { UUID } from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {

@@ -1,5 +1,5 @@
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 /** The permissions a team role can change anything for within its team. */
 export const TEAM_SCOPED_PERMISSIONS: ReadonlyArray<Permission> = [

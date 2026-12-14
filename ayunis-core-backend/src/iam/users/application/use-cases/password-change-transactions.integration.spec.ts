@@ -22,8 +22,8 @@ import { ResetPasswordUseCase } from 'src/iam/users/application/use-cases/reset-
 import { UpdatePasswordCommand } from 'src/iam/users/application/use-cases/update-password/update-password.command';
 import { UpdatePasswordUseCase } from 'src/iam/users/application/use-cases/update-password/update-password.use-case';
 import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { LocalPasswordSetTokensRepository } from 'src/iam/users/infrastructure/persistence/local/local-password-set-tokens.repository';
 import { LocalUsersRepository } from 'src/iam/users/infrastructure/persistence/local/local-users.repository';
 import { PasswordSetTokenRecord } from 'src/iam/users/infrastructure/persistence/local/schema/password-set-token.record';

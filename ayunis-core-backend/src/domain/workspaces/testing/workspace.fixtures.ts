@@ -14,7 +14,7 @@ import { GetMyPermissionsUseCase } from 'src/iam/permissions/application/use-cas
 import { DEFAULT_ROLE_PERMISSIONS } from 'src/iam/permissions/domain/default-role-permissions.constants';
 import { RolePermission } from 'src/iam/permissions/domain/role-permission.entity';
 import type { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 
 export const TEST_USER_ID = '11111111-1111-4111-8111-111111111111' as UUID;
 export const TEST_ORG_ID = '22222222-2222-4222-8222-222222222222' as UUID;

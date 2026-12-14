@@ -4,8 +4,8 @@ import type {
   MyClsStore,
 } from 'src/common/context/services/context.service';
 import type { UserContext } from 'src/common/context/required-context';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 
 /** The named CLS keys without the `ClsStore` symbol index signature. */
 type ContextStore = Pick<

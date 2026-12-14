@@ -24,7 +24,7 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetManageableModelsByTypeQuery } from 'src/domain/models/application/use-cases/get-manageable-models-by-type/get-manageable-models-by-type.query';
 import { GetManageableModelsByTypeUseCase } from 'src/domain/models/application/use-cases/get-manageable-models-by-type/get-manageable-models-by-type.use-case';
 import { CreatePermittedModelCommand } from 'src/domain/models/application/use-cases/create-permitted-model/create-permitted-model.command';
@@ -44,14 +44,14 @@ import { UpdatePermittedModelUseCase } from 'src/domain/models/application/use-c
 import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
-import { CreatePermittedModelDto } from './dto/create-permitted-model.dto';
-import { EmbeddingModelEnabledResponseDto } from './dto/embedding-model-enabled-response.dto';
-import { ModelProviderInfoResponseDto } from './dto/model-provider-info-response.dto';
-import { ModelWithConfigResponseDto } from './dto/model-with-config-response.dto';
-import { PermittedEmbeddingModelResponseDto } from './dto/permitted-embedding-model-response.dto';
-import { PermittedImageGenerationModelResponseDto } from './dto/permitted-image-generation-model-response.dto';
-import { PermittedLanguageModelResponseDto } from './dto/permitted-language-model-response.dto';
-import { UpdatePermittedModelDto } from './dto/update-permitted-model.dto';
+import { CreatePermittedModelDto } from 'src/domain/models/presenters/http/dtos/create-permitted-model.dto';
+import { EmbeddingModelEnabledResponseDto } from 'src/domain/models/presenters/http/dtos/embedding-model-enabled-response.dto';
+import { ModelProviderInfoResponseDto } from 'src/domain/models/presenters/http/dtos/model-provider-info-response.dto';
+import { ModelWithConfigResponseDto } from 'src/domain/models/presenters/http/dtos/model-with-config-response.dto';
+import { PermittedEmbeddingModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-embedding-model-response.dto';
+import { PermittedImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-image-generation-model-response.dto';
+import { PermittedLanguageModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-language-model-response.dto';
+import { UpdatePermittedModelDto } from 'src/domain/models/presenters/http/dtos/update-permitted-model.dto';
 import { ModelProviderInfoResponseDtoMapper } from './mappers/model-provider-info-response-dto.mapper';
 import { ModelResponseDtoMapper } from './mappers/model-response-dto.mapper';
 import { ModelWithConfigResponseDtoMapper } from './mappers/model-with-config-response-dto.mapper';

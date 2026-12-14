@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { toThreadOriginDto } from './thread-origin.mapper';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
-import { GetThreadsResponseDtoItem } from 'src/domain/threads/presenters/http/dto/get-threads-response-item.dto';
-import { GetThreadsResponseDto } from 'src/domain/threads/presenters/http/dto/get-threads-response.dto';
+import { GetThreadsResponseDtoItem } from 'src/domain/threads/presenters/http/dtos/get-threads-response-item.dto';
+import { GetThreadsResponseDto } from 'src/domain/threads/presenters/http/dtos/get-threads-response.dto';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 
 @Injectable()

@@ -3,9 +3,9 @@ import {
   RunUserInput,
   RunToolResultInput,
 } from 'src/domain/runs/domain/run-input.entity';
-import type { SendMessageDto } from 'src/domain/runs/presenters/http/dto/send-message.dto';
+import type { SendMessageDto } from 'src/domain/runs/presenters/http/dtos/send-message.dto';
 import { randomUUID } from 'crypto';
-import { UploadBytes } from 'src/domain/runs/presenters/http/upload-bytes';
+import { UploadBytes } from 'src/domain/runs/presenters/http/image-upload/upload-bytes';
 
 it('takes upload bytes out of the storage holder without copying them', () => {
   const buffer = Buffer.from('phone photo');

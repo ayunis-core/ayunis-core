@@ -5,12 +5,12 @@ import {
   isUsageBased,
 } from 'src/iam/subscriptions/domain/subscription-type-guards';
 import type { ListOrgSubscriptionsResult } from 'src/iam/subscriptions/application/use-cases/list-org-subscriptions/list-org-subscriptions.use-case';
-import { SubscriptionResponseDto } from 'src/iam/subscriptions/presenters/http/dto/subscription-response.dto';
+import { SubscriptionResponseDto } from 'src/iam/subscriptions/presenters/http/dtos/subscription-response.dto';
 import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
 import {
   OrgSubscriptionHistoryItemDto,
   OrgSubscriptionsResponseDto,
-} from 'src/iam/subscriptions/presenters/http/dto/org-subscriptions-response.dto';
+} from 'src/iam/subscriptions/presenters/http/dtos/org-subscriptions-response.dto';
 
 @Injectable()
 export class SubscriptionResponseMapper {

@@ -7,7 +7,7 @@ import type { SourceAssignment } from './thread-source-assignment.entity';
 import type { KnowledgeBaseAssignment } from './thread-knowledge-base-assignment.entity';
 import type { KnowledgeBaseSummary } from 'src/domain/knowledge-bases/domain/knowledge-base-summary';
 import { CHAT_ORIGIN, type ThreadOrigin } from './thread-origin';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 import type { ThreadCompaction } from './thread-compaction.entity';
 
 export class Thread {

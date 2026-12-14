@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { GetThreadAiContextQuery } from 'src/domain/runs/application/use-cases/get-thread-ai-context/get-thread-ai-context.query';
 import { GetThreadAiContextUseCase } from 'src/domain/runs/application/use-cases/get-thread-ai-context/get-thread-ai-context.use-case';
-import { ThreadAiContextResponseDto } from 'src/domain/runs/presenters/http/dto/thread-ai-context-response.dto';
+import { ThreadAiContextResponseDto } from 'src/domain/runs/presenters/http/dtos/thread-ai-context-response.dto';
 import { ThreadAiContextResponseMapper } from 'src/domain/runs/presenters/http/mappers/thread-ai-context-response.mapper';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 

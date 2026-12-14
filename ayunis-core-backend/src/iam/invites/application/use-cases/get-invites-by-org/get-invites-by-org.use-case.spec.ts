@@ -14,8 +14,8 @@ import { UnauthorizedInviteAccessError } from 'src/iam/invites/application/invit
 import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { GetInvitesByOrgQuery } from 'src/iam/invites/application/use-cases/get-invites-by-org/get-invites-by-org.query';
 import { GetInvitesByOrgUseCase } from 'src/iam/invites/application/use-cases/get-invites-by-org/get-invites-by-org.use-case';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
 
 const OTHER_ORG_ID = '33333333-3333-4333-8333-333333333333' as UUID;
 const API_KEY_ID = '44444444-4444-4444-8444-444444444444' as UUID;

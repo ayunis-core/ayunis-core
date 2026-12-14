@@ -3,7 +3,7 @@ import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.ent
 import {
   OrgSsoConnectionResourceDto,
   OrgSsoConnectionResponseDto,
-} from 'src/iam/sso/presenters/http/dto/org-sso-connection.response-dto';
+} from 'src/iam/sso/presenters/http/dtos/org-sso-connection-response.dto';
 
 @Injectable()
 export class OrgSsoConnectionResponseDtoMapper {

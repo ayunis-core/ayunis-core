@@ -14,7 +14,7 @@ import type { UUID } from 'crypto';
 import { RequireAcademyCertificate } from 'src/iam/academy-access/application/decorators/academy-certificate.decorator';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { McpIntegrationResponseDto } from 'src/domain/mcp/presenters/http/dto/mcp-integration-response.dto';
+import { McpIntegrationResponseDto } from 'src/domain/mcp/presenters/http/dtos/mcp-integration-response.dto';
 import { McpIntegrationDtoMapper } from 'src/domain/mcp/presenters/http/mappers/mcp-integration-dto.mapper';
 import { AddMcpIntegrationToRoutineUseCase } from 'src/domain/routines/application/use-cases/add-mcp-integration-to-routine/add-mcp-integration-to-routine.use-case';
 import { AddMcpIntegrationToRoutineCommand } from 'src/domain/routines/application/use-cases/add-mcp-integration-to-routine/add-mcp-integration-to-routine.command';

@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import { InviteCreatedEvent } from 'src/iam/invites/application/events/invite-created.event';
 import { InviteCreatedEventPublisher } from 'src/iam/invites/application/services/invite-created-event-publisher.service';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 const INVITE_ID = 'f532bbf9-1f0a-4a8d-b08b-4f2e8da09a7e' as UUID;
 const ORG_ID = 'f4fcdc42-176e-4d32-bd5b-6dad8d2426b4' as UUID;

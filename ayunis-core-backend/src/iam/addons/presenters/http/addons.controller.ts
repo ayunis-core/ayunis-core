@@ -13,7 +13,7 @@ import {
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { ListOrgAddonsUseCase } from 'src/iam/addons/application/use-cases/list-org-addons/list-org-addons.use-case';
 import { ListOrgAddonsQuery } from 'src/iam/addons/application/use-cases/list-org-addons/list-org-addons.query';
-import { AddonStatusResponseDto } from './dto/addon-status-response.dto';
+import { AddonStatusResponseDto } from 'src/iam/addons/presenters/http/dtos/addon-status-response.dto';
 
 @ApiTags('Addons')
 @Controller('addons')

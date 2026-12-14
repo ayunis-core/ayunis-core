@@ -13,13 +13,13 @@ import {
   ApiQuery,
   ApiParam,
 } from '@nestjs/swagger';
-import { ProviderUsageResponseDto } from './dto/provider-usage-response.dto';
-import { ProviderUsageChartResponseDto } from './dto/provider-usage-chart-response.dto';
-import { UserUsageResponseDto } from './dto/user-usage-response.dto';
+import { ProviderUsageResponseDto } from 'src/domain/usage/presenters/http/dtos/provider-usage-response.dto';
+import { ProviderUsageChartResponseDto } from 'src/domain/usage/presenters/http/dtos/provider-usage-chart-response.dto';
+import { UserUsageResponseDto } from 'src/domain/usage/presenters/http/dtos/user-usage-response.dto';
 import { ProviderUsageResponseDtoMapper } from './mappers/provider-usage-response-dto.mapper';
 import { ProviderUsageChartResponseDtoMapper } from './mappers/provider-usage-chart-response-dto.mapper';
 import { UserUsageResponseDtoMapper } from './mappers/user-usage-response-dto.mapper';
-import { ApiKeyUsageResponseDto } from './dto/api-key-usage-response.dto';
+import { ApiKeyUsageResponseDto } from 'src/domain/usage/presenters/http/dtos/api-key-usage-response.dto';
 import { ApiKeyUsageResponseDtoMapper } from './mappers/api-key-usage-response-dto.mapper';
 import { GetApiKeyUsageUseCase } from 'src/domain/usage/application/use-cases/get-api-key-usage/get-api-key-usage.use-case';
 import { GetApiKeyUsageQuery } from 'src/domain/usage/application/use-cases/get-api-key-usage/get-api-key-usage.query';
@@ -36,7 +36,7 @@ import {
 } from 'src/domain/usage/application/use-cases/get-user-usage/get-user-usage.query';
 import { UsageConstants } from 'src/domain/usage/domain/value-objects/usage.constants';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 @ApiTags('Super Admin Usage')
 @Controller('super-admin/usage')

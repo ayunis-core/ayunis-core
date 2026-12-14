@@ -18,9 +18,9 @@ import { AttachToThreadRunUseCase } from 'src/domain/runs/application/use-cases/
 import { AttachToThreadRunQuery } from 'src/domain/runs/application/use-cases/attach-to-thread-run/attach-to-thread-run.query';
 import { CancelThreadRunUseCase } from 'src/domain/runs/application/use-cases/cancel-thread-run/cancel-thread-run.use-case';
 import { CancelThreadRunCommand } from 'src/domain/runs/application/use-cases/cancel-thread-run/cancel-thread-run.command';
-import { ActiveThreadRunResponseDto } from 'src/domain/runs/presenters/http/dto/active-thread-run-response.dto';
+import { ActiveThreadRunResponseDto } from 'src/domain/runs/presenters/http/dtos/active-thread-run-response.dto';
 import { RunSsePresenter } from 'src/domain/runs/presenters/http/sse/run-sse.presenter';
-import { SEND_MESSAGE_SSE_RESPONSE } from 'src/domain/runs/presenters/http/send-message.swagger';
+import { SEND_MESSAGE_SSE_RESPONSE } from 'src/domain/runs/presenters/http/swagger/send-message.swagger';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { RequireSurfaceScope } from 'src/iam/authorization/application/decorators/surface-scope.decorator';
 

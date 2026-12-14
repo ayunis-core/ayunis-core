@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { RefreshToken } from 'src/iam/sessions/domain/refresh-token.entity';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import type { SessionClient } from 'src/iam/sessions/domain/value-objects/session-client';
+import type { SessionClient } from 'src/common/context/session-client';
 import type { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository.port';
 
 export const TEST_USER_ID = '22222222-2222-2222-2222-222222222222' as UUID;

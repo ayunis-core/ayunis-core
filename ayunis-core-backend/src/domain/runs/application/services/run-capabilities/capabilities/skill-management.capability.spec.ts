@@ -9,8 +9,8 @@ import {
 } from 'src/domain/runs/testing/run-capability.fixture';
 import type { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SkillManagementCapability } from './skill-management.capability';
 
 const catalog: SkillCatalog = {

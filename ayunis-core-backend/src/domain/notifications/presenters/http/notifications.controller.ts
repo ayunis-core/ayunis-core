@@ -30,12 +30,12 @@ import { MarkNotificationUnreadUseCase } from 'src/domain/notifications/applicat
 import {
   DEFAULT_NOTIFICATIONS_PAGE_SIZE,
   FindNotificationsQueryParamsDto,
-} from './dto/find-notifications-query-params.dto';
+} from 'src/domain/notifications/presenters/http/dtos/find-notifications-query-params.dto';
 import {
   NotificationResponseDto,
   PaginatedNotificationsResponseDto,
   UnreadNotificationCountResponseDto,
-} from './dto/notification-response.dto';
+} from 'src/domain/notifications/presenters/http/dtos/notification-response.dto';
 import { NotificationDtoMapper } from './mappers/notification-dto.mapper';
 
 const NOTIFICATION_ID_PARAM = {

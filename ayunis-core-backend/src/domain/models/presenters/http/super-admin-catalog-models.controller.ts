@@ -24,16 +24,16 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { DeleteModelCommand } from 'src/domain/models/application/use-cases/delete-model/delete-model.command';
 import { DeleteModelUseCase } from 'src/domain/models/application/use-cases/delete-model/delete-model.use-case';
 import { GetAllModelsUseCase } from 'src/domain/models/application/use-cases/get-all-models/get-all-models.use-case';
 import { GetModelByIdQuery } from 'src/domain/models/application/use-cases/get-model-by-id/get-model-by-id.query';
 import { GetModelByIdUseCase } from 'src/domain/models/application/use-cases/get-model-by-id/get-model-by-id.use-case';
-import { EmbeddingModelResponseDto } from './dto/embedding-model-response.dto';
-import { ImageGenerationModelResponseDto } from './dto/image-generation-model-response.dto';
-import { LanguageModelResponseDto } from './dto/language-model-response.dto';
-import { ModelResponseDto } from './dto/model-response.dto';
+import { EmbeddingModelResponseDto } from 'src/domain/models/presenters/http/dtos/embedding-model-response.dto';
+import { ImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dtos/image-generation-model-response.dto';
+import { LanguageModelResponseDto } from 'src/domain/models/presenters/http/dtos/language-model-response.dto';
+import { ModelResponseDto } from 'src/domain/models/presenters/http/dtos/model-response.dto';
 import { CatalogModelResponseDtoMapper } from './mappers/catalog-model-response-dto.mapper';
 
 @ApiTags('Super Admin Models')

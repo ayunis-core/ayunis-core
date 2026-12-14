@@ -26,14 +26,14 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CreateImageGenerationModelCommand } from 'src/domain/models/application/use-cases/create-image-generation-model/create-image-generation-model.command';
 import { CreateImageGenerationModelUseCase } from 'src/domain/models/application/use-cases/create-image-generation-model/create-image-generation-model.use-case';
 import { UpdateImageGenerationModelCommand } from 'src/domain/models/application/use-cases/update-image-generation-model/update-image-generation-model.command';
 import { UpdateImageGenerationModelUseCase } from 'src/domain/models/application/use-cases/update-image-generation-model/update-image-generation-model.use-case';
-import { CreateImageGenerationModelRequestDto } from './dto/create-image-generation-model-request.dto';
-import { ImageGenerationModelResponseDto } from './dto/image-generation-model-response.dto';
-import { UpdateImageGenerationModelRequestDto } from './dto/update-image-generation-model-request.dto';
+import { CreateImageGenerationModelRequestDto } from 'src/domain/models/presenters/http/dtos/create-image-generation-model-request.dto';
+import { ImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dtos/image-generation-model-response.dto';
+import { UpdateImageGenerationModelRequestDto } from 'src/domain/models/presenters/http/dtos/update-image-generation-model-request.dto';
 import { CatalogModelResponseDtoMapper } from './mappers/catalog-model-response-dto.mapper';
 
 @ApiTags('Super Admin Models')

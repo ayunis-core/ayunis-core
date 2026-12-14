@@ -10,12 +10,12 @@ import {
   DefaultModelSelectionRecord,
 } from 'src/domain/models/infrastructure/persistence/local-default-model-selections/schema/default-model-selection.record';
 import { RolePermissionRecord } from 'src/iam/permissions/infrastructure/persistence/local/schema/role-permission.record';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import {
   CONFIGURABLE_ROLES,
   DEFAULT_ROLE_PERMISSIONS,
 } from 'src/iam/permissions/domain/default-role-permissions.constants';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { OrgSeeder } from './base-seeder';
 import { log } from 'src/db/scripts/utils/seed-log';
 import type { SeedState } from 'src/db/scripts/seed-minimal/seed-state';

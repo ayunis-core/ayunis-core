@@ -6,10 +6,10 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { GetApiKeyUsageQuery } from 'src/domain/usage/application/use-cases/get-api-key-usage/get-api-key-usage.query';
 import { GetApiKeyUsageUseCase } from 'src/domain/usage/application/use-cases/get-api-key-usage/get-api-key-usage.use-case';
-import { ApiKeyUsageResponseDto } from './dto/api-key-usage-response.dto';
+import { ApiKeyUsageResponseDto } from 'src/domain/usage/presenters/http/dtos/api-key-usage-response.dto';
 import { ApiKeyUsageResponseDtoMapper } from './mappers/api-key-usage-response-dto.mapper';
 import { parseDate } from './utils/parse-date.util';
 

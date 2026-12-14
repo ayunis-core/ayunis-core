@@ -1,6 +1,6 @@
-import { ThreadType } from 'src/domain/threads/presenters/http/dto/thread-type.enum';
-import type { CreateThreadOriginDto } from 'src/domain/threads/presenters/http/dto/create-thread-origin.dto';
-import type { ThreadOriginResponseDto } from 'src/domain/threads/presenters/http/dto/thread-origin-response.dto';
+import { ThreadType } from 'src/domain/threads/presenters/http/dtos/thread-type.dto';
+import type { CreateThreadOriginDto } from 'src/domain/threads/presenters/http/dtos/create-thread-origin.dto';
+import type { ThreadOriginResponseDto } from 'src/domain/threads/presenters/http/dtos/thread-origin-response.dto';
 import {
   ThreadOriginKind,
   type ThreadOrigin,

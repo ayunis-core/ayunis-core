@@ -1,4 +1,4 @@
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Permission } from './value-objects/permission.enum';
 
 /**

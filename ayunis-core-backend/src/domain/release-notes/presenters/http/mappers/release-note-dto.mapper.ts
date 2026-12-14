@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { isNotificationVideo } from 'src/domain/notifications/domain/notification-media';
 import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note.model';
-import type { ReleaseNoteResponseDto } from 'src/domain/release-notes/presenters/http/dto/release-note-response.dto';
+import type { ReleaseNoteResponseDto } from 'src/domain/release-notes/presenters/http/dtos/release-note-response.dto';
 
 @Injectable()
 export class ReleaseNoteDtoMapper {

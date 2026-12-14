@@ -4,7 +4,7 @@ import { IsNull, type FindOperator, type Repository } from 'typeorm';
 import { LocalInvitesRepository } from './local-invites.repository';
 import { InviteRecord } from './schema/invite.record';
 import { InviteMapper } from './mappers/invite.mapper';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { SortOrder } from 'src/common/sorting/sort';
 import { InvitesSortField } from 'src/iam/invites/domain/invites-sort-field.enum';
 

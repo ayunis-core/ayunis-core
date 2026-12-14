@@ -2,7 +2,7 @@ import { GetRolePermissionsUseCase } from './get-role-permissions.use-case';
 import { GetRolePermissionsQuery } from './get-role-permissions.query';
 import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { RolePermission } from 'src/iam/permissions/domain/role-permission.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import type { UUID } from 'crypto';
 

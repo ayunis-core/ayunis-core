@@ -3,7 +3,7 @@ import { BulkInviteTeamResolverService } from './bulk-invite-team-resolver.servi
 import { CreateBulkInvitesCommand } from 'src/iam/invites/application/use-cases/create-bulk-invites/create-bulk-invites.command';
 import type { FindTeamsByOrgIdUseCase } from 'src/iam/teams/application/use-cases/find-teams-by-org-id/find-teams-by-org-id.use-case';
 import { Team } from 'src/iam/teams/domain/team.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 describe(BulkInviteTeamResolverService.name, () => {
   const orgId = '11111111-1111-1111-1111-111111111111' as UUID;

@@ -15,7 +15,7 @@ import {
 } from 'src/domain/workspaces/application/workspaces.errors';
 import type { FindUsersByIdsUseCase } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { AddWorkspaceMembersCommand } from './add-workspace-members.command';
 import { AddWorkspaceMembersUseCase } from './add-workspace-members.use-case';
 

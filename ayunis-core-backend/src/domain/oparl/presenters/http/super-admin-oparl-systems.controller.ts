@@ -24,14 +24,14 @@ import {
 } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { AddOparlSystemCommand } from 'src/domain/oparl/application/use-cases/add-oparl-system/add-oparl-system.command';
 import { AddOparlSystemUseCase } from 'src/domain/oparl/application/use-cases/add-oparl-system/add-oparl-system.use-case';
 import { ListOparlSystemsUseCase } from 'src/domain/oparl/application/use-cases/list-oparl-systems/list-oparl-systems.use-case';
 import { SyncOparlSystemNowCommand } from 'src/domain/oparl/application/use-cases/sync-oparl-system-now/sync-oparl-system-now.command';
 import { SyncOparlSystemNowUseCase } from 'src/domain/oparl/application/use-cases/sync-oparl-system-now/sync-oparl-system-now.use-case';
-import { AddOparlSystemDto } from './dto/add-oparl-system.dto';
-import { OparlSystemResponseDto } from './dto/oparl-system-response.dto';
+import { AddOparlSystemDto } from 'src/domain/oparl/presenters/http/dtos/add-oparl-system.dto';
+import { OparlSystemResponseDto } from 'src/domain/oparl/presenters/http/dtos/oparl-system-response.dto';
 import { toOparlSystemResponseDto } from './mappers/oparl-system-dto.mapper';
 
 @ApiTags('Super Admin OParl')

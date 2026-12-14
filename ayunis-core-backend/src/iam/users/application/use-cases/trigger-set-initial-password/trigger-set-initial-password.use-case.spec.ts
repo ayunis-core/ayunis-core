@@ -5,7 +5,7 @@ import type { SendSetInitialPasswordEmailUseCase } from 'src/iam/users/applicati
 import { TriggerSetInitialPasswordCommand } from 'src/iam/users/application/use-cases/trigger-set-initial-password/trigger-set-initial-password.command';
 import { TriggerSetInitialPasswordUseCase } from 'src/iam/users/application/use-cases/trigger-set-initial-password/trigger-set-initial-password.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 describe(TriggerSetInitialPasswordUseCase.name, () => {
   const orgId = '11111111-1111-1111-1111-111111111111';

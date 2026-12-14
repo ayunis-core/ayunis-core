@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { WorkspaceMember } from 'src/domain/workspaces/domain/workspace-member.entity';
-import type { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import type { UserRole } from 'src/common/context/role.object';
 
 export abstract class WorkspaceMembersRepository {
   abstract create(member: WorkspaceMember): Promise<WorkspaceMember>;

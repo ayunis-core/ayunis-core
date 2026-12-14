@@ -1,7 +1,7 @@
 import { InviteMapper } from './invite.mapper';
 import { InviteRecord } from 'src/iam/invites/infrastructure/persistence/local/schema/invite.record';
 import { InviteTeamRecord } from 'src/iam/invites/infrastructure/persistence/local/schema/invite-team.record';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 describe(InviteMapper.name, () => {
   it('maps persisted invite teams into the invite', () => {

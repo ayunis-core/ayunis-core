@@ -37,14 +37,14 @@ import { InstallRoutineFromMarketplaceUseCase } from 'src/domain/routines/applic
 import { InstallRoutineFromMarketplaceCommand } from 'src/domain/routines/application/use-cases/install-routine-from-marketplace/install-routine-from-marketplace.command';
 import { ImproveRoutinePromptUseCase } from 'src/domain/routines/application/use-cases/improve-routine-prompt/improve-routine-prompt.use-case';
 import { ImproveRoutinePromptCommand } from 'src/domain/routines/application/use-cases/improve-routine-prompt/improve-routine-prompt.command';
-import { CreateRoutineDto } from './dto/create-routine.dto';
+import { CreateRoutineDto } from 'src/domain/routines/presenters/http/dtos/create-routine.dto';
 import {
   ImproveRoutinePromptDto,
   ImprovedRoutinePromptResponseDto,
-} from './dto/improve-routine-prompt.dto';
-import { InstallRoutineFromMarketplaceDto } from './dto/install-routine-from-marketplace.dto';
-import { UpdateRoutineDto } from './dto/update-routine.dto';
-import { RoutineResponseDto } from './dto/routine-response.dto';
+} from 'src/domain/routines/presenters/http/dtos/improve-routine-prompt.dto';
+import { InstallRoutineFromMarketplaceDto } from 'src/domain/routines/presenters/http/dtos/install-routine-from-marketplace.dto';
+import { UpdateRoutineDto } from 'src/domain/routines/presenters/http/dtos/update-routine.dto';
+import { RoutineResponseDto } from 'src/domain/routines/presenters/http/dtos/routine-response.dto';
 import { RoutineDtoMapper } from './mappers/routine-dto.mapper';
 
 const ROUTINE_ID_PARAM = {

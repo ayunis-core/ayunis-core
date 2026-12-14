@@ -23,7 +23,7 @@ import {
 } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CreateCourseModuleUseCase } from 'src/domain/academy/application/use-cases/create-course-module/create-course-module.use-case';
 import { CreateCourseModuleCommand } from 'src/domain/academy/application/use-cases/create-course-module/create-course-module.command';
 import { UpdateCourseModuleUseCase } from 'src/domain/academy/application/use-cases/update-course-module/update-course-module.use-case';
@@ -32,10 +32,10 @@ import { DeleteCourseModuleUseCase } from 'src/domain/academy/application/use-ca
 import { DeleteCourseModuleCommand } from 'src/domain/academy/application/use-cases/delete-course-module/delete-course-module.command';
 import { ReorderCourseModulesUseCase } from 'src/domain/academy/application/use-cases/reorder-course-modules/reorder-course-modules.use-case';
 import { ReorderCourseModulesCommand } from 'src/domain/academy/application/use-cases/reorder-course-modules/reorder-course-modules.command';
-import { CreateCourseModuleRequestDto } from './dto/create-course-module-request.dto';
-import { UpdateCourseModuleRequestDto } from './dto/update-course-module-request.dto';
-import { ReorderCourseModulesRequestDto } from './dto/reorder-course-modules-request.dto';
-import { CourseModuleResponseDto } from './dto/course-module-response.dto';
+import { CreateCourseModuleRequestDto } from 'src/domain/academy/presenters/http/dtos/create-course-module-request.dto';
+import { UpdateCourseModuleRequestDto } from 'src/domain/academy/presenters/http/dtos/update-course-module-request.dto';
+import { ReorderCourseModulesRequestDto } from 'src/domain/academy/presenters/http/dtos/reorder-course-modules-request.dto';
+import { CourseModuleResponseDto } from 'src/domain/academy/presenters/http/dtos/course-module-response.dto';
 import { AcademyResponseDtoMapper } from './mappers/academy-response-dto.mapper';
 
 @ApiTags('Super Admin Academy')

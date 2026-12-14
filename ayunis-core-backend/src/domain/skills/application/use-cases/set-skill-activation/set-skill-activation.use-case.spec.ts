@@ -12,8 +12,8 @@ import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { WorkspaceSkill } from 'src/domain/skills/domain/workspace-skill.entity';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { UserRole } from 'src/common/context/role.object';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SetSkillActivationUseCase } from './set-skill-activation.use-case';
 
 function setup() {

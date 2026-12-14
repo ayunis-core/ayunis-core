@@ -7,7 +7,7 @@ import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/
 import { SubscriptionRecord } from 'src/iam/subscriptions/infrastructure/persistence/local/schema/subscription.record';
 import { TeamMemberRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team-member.record';
 import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { LocalUsersExportRepository } from './local-users-export.repository';
 

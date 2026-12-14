@@ -27,8 +27,8 @@ import { ConfirmChapterCommand } from 'src/domain/academy/application/use-cases/
 import { ConfirmChapterUseCase } from 'src/domain/academy/application/use-cases/confirm-chapter/confirm-chapter.use-case';
 import { GetAcademyContentQuery } from 'src/domain/academy/application/use-cases/get-academy-content/get-academy-content.query';
 import { GetAcademyContentUseCase } from 'src/domain/academy/application/use-cases/get-academy-content/get-academy-content.use-case';
-import { AcademyChapterResponseDto } from './dto/academy-chapter-response.dto';
-import { ChapterConfirmationResponseDto } from './dto/chapter-confirmation-response.dto';
+import { AcademyChapterResponseDto } from 'src/domain/academy/presenters/http/dtos/academy-chapter-response.dto';
+import { ChapterConfirmationResponseDto } from 'src/domain/academy/presenters/http/dtos/chapter-confirmation-response.dto';
 import { AcademyResponseDtoMapper } from './mappers/academy-response-dto.mapper';
 
 @ApiTags('Academy')

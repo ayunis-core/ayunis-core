@@ -6,7 +6,7 @@ import type {
   OparlDocumentStatsDto,
   OparlObjectCountsDto,
   OparlSystemResponseDto,
-} from 'src/domain/oparl/presenters/http/dto/oparl-system-response.dto';
+} from 'src/domain/oparl/presenters/http/dtos/oparl-system-response.dto';
 
 function toCountsDto(counts: OparlTypeCounts): OparlObjectCountsDto {
   const count = (type: OparlEntityType) => counts[type] ?? 0;

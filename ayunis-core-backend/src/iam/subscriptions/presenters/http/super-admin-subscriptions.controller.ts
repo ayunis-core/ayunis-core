@@ -1,4 +1,4 @@
-import { RequireManualSubscriptionEditing } from 'src/common/guards/manual-subscription-edit.guard';
+import { RequireManualSubscriptionEditing } from 'src/iam/subscriptions/application/guards/manual-subscription-edit.guard';
 import {
   Controller,
   Get,
@@ -38,37 +38,37 @@ import { UncancelSubscriptionCommand } from 'src/iam/subscriptions/application/u
 import {
   SubscriptionResponseDto,
   SubscriptionResponseDtoNullable,
-} from './dto/subscription-response.dto';
-import { CreateSubscriptionRequestDto } from './dto/create-subscription-request.dto';
-import { ChangeSubscriptionRequestDto } from './dto/change-subscription-request.dto';
-import { ActiveSubscriptionResponseDto } from './dto/active-subscription-response.dto';
+} from 'src/iam/subscriptions/presenters/http/dtos/subscription-response.dto';
+import { CreateSubscriptionRequestDto } from 'src/iam/subscriptions/presenters/http/dtos/create-subscription-request.dto';
+import { ChangeSubscriptionRequestDto } from 'src/iam/subscriptions/presenters/http/dtos/change-subscription-request.dto';
+import { ActiveSubscriptionResponseDto } from 'src/iam/subscriptions/presenters/http/dtos/active-subscription-response.dto';
 import { SubscriptionResponseMapper } from './mappers/subscription-response.mapper';
-import { OrgIdParam } from './super-admin-subscriptions.decorators';
+import { OrgIdParam } from 'src/iam/subscriptions/presenters/http/decorators/super-admin-subscriptions.decorators';
 import {
   toCreateCommand,
   toChangeCommand,
   toBillingInfoParams,
-} from './super-admin-subscription.mappers';
+} from 'src/iam/subscriptions/presenters/http/mappers/super-admin-subscription.mapper';
 
 import { UpdateSeatsCommand } from 'src/iam/subscriptions/application/use-cases/update-seats/update-seats.command';
-import { UpdateSeatsDto } from './dto/update-seats.dto';
+import { UpdateSeatsDto } from 'src/iam/subscriptions/presenters/http/dtos/update-seats.dto';
 import { UpdateSeatsWithAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/update-seats-with-allocation-lock/update-seats-with-allocation-lock.use-case';
-import { UpdateBillingInfoDto } from './dto/update-billing-info.dto';
+import { UpdateBillingInfoDto } from 'src/iam/subscriptions/presenters/http/dtos/update-billing-info.dto';
 import { UpdateBillingInfoUseCase } from 'src/iam/subscriptions/application/use-cases/update-billing-info/update-billing-info.use-case';
 import { UpdateBillingInfoCommand } from 'src/iam/subscriptions/application/use-cases/update-billing-info/update-billing-info.command';
 import { UpdateStartDateUseCase } from 'src/iam/subscriptions/application/use-cases/update-start-date/update-start-date.use-case';
 import { UpdateStartDateCommand } from 'src/iam/subscriptions/application/use-cases/update-start-date/update-start-date.command';
 import { UpdateMonthlyCreditsUseCase } from 'src/iam/subscriptions/application/use-cases/update-monthly-credits/update-monthly-credits.use-case';
 import { UpdateMonthlyCreditsCommand } from 'src/iam/subscriptions/application/use-cases/update-monthly-credits/update-monthly-credits.command';
-import { UpdateMonthlyCreditsDto } from './dto/update-monthly-credits.dto';
+import { UpdateMonthlyCreditsDto } from 'src/iam/subscriptions/presenters/http/dtos/update-monthly-credits.dto';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { SubscriptionNotFoundError } from 'src/iam/subscriptions/application/subscription.errors';
-import { UpdateStartDateDto } from './dto/update-start-date.dto';
+import { UpdateStartDateDto } from 'src/iam/subscriptions/presenters/http/dtos/update-start-date.dto';
 import {
   OrgSubscriptionHistoryItemDto,
   OrgSubscriptionsResponseDto,
-} from './dto/org-subscriptions-response.dto';
+} from 'src/iam/subscriptions/presenters/http/dtos/org-subscriptions-response.dto';
 
 const UNAUTHORIZED_DESCRIPTION =
   'User not authenticated or not authorized as super admin';

@@ -3,7 +3,7 @@ import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import {
   SESSION_CLIENTS,
   type SessionClient,
-} from 'src/iam/sessions/domain/value-objects/session-client';
+} from 'src/common/context/session-client';
 
 export class SessionHandoffRequestDto {
   @ApiProperty({

@@ -6,7 +6,7 @@ import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import { UserNotInSameOrgError } from 'src/iam/teams/application/team-members.errors';
 

@@ -16,12 +16,12 @@ import { CompleteRecordingUploadCommand } from 'src/domain/recordings/applicatio
 import { CompleteRecordingUploadUseCase } from 'src/domain/recordings/application/use-cases/complete-recording-upload/complete-recording-upload.use-case';
 import { CreateRecordingUploadCommand } from 'src/domain/recordings/application/use-cases/create-recording-upload/create-recording-upload.command';
 import { CreateRecordingUploadUseCase } from 'src/domain/recordings/application/use-cases/create-recording-upload/create-recording-upload.use-case';
-import { CreateSourceUploadDto } from 'src/domain/sources/presenters/http/dto/create-source-upload.dto';
-import { SourceUploadSessionResponseDto } from 'src/domain/sources/presenters/http/dto/source-upload-session-response.dto';
+import { CreateSourceUploadDto } from 'src/domain/sources/presenters/http/dtos/create-source-upload.dto';
+import { SourceUploadSessionResponseDto } from 'src/domain/sources/presenters/http/dtos/source-upload-session-response.dto';
 import { toSourceUploadSessionDto } from 'src/domain/sources/presenters/http/mappers/source-upload.mapper';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
-import { RecordingResponseDto } from './dto/recording-response.dto';
+import { RecordingResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-response.dto';
 import { RecordingDtoMapper } from './mappers/recording-dto.mapper';
 
 const RECORDING_ID_PARAM = {

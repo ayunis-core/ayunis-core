@@ -31,7 +31,7 @@ import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/
 import { GetFeatureTogglesUseCase } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.use-case';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 describe(HandOffSessionUseCase.name, () => {
   const userId = 'user-id-123' as UUID;

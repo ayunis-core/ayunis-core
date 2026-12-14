@@ -2,7 +2,7 @@ import { UserCreatedWebhookEvent } from 'src/integrations/webhooks/domain/webhoo
 import { UserUpdatedWebhookEvent } from 'src/integrations/webhooks/domain/webhook-events/user-updated.webhook-event';
 import { OrgCreatedWebhookEvent } from 'src/integrations/webhooks/domain/webhook-events/org-created.webhook-event';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

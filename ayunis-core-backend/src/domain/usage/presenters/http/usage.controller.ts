@@ -1,13 +1,13 @@
 import { Controller, Get, Query, ParseEnumPipe } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
-import { UserUsageResponseDto } from './dto/user-usage-response.dto';
-import { UsageConfigResponseDto } from './dto/usage-config-response.dto';
-import { CreditUsageResponseDto } from './dto/credit-usage-response.dto';
-import { UsageStatsResponseDto } from './dto/usage-stats-response.dto';
-import { ModelDistributionResponseDto } from './dto/model-distribution-response.dto';
-import { ProviderUsageChartResponseDto } from './dto/provider-usage-chart-response.dto';
+import { UserUsageResponseDto } from 'src/domain/usage/presenters/http/dtos/user-usage-response.dto';
+import { UsageConfigResponseDto } from 'src/domain/usage/presenters/http/dtos/usage-config-response.dto';
+import { CreditUsageResponseDto } from 'src/domain/usage/presenters/http/dtos/credit-usage-response.dto';
+import { UsageStatsResponseDto } from 'src/domain/usage/presenters/http/dtos/usage-stats-response.dto';
+import { ModelDistributionResponseDto } from 'src/domain/usage/presenters/http/dtos/model-distribution-response.dto';
+import { ProviderUsageChartResponseDto } from 'src/domain/usage/presenters/http/dtos/provider-usage-chart-response.dto';
 import { UsageResponseMapper } from './mappers/usage-response.mapper';
-import { UsageUseCasesFacade } from './usage-use-cases.facade';
+import { UsageUseCasesFacade } from 'src/domain/usage/presenters/http/facades/usage-use-cases.facade';
 import { GetUsageConfigUseCase } from 'src/domain/usage/application/use-cases/get-usage-config/get-usage-config.use-case';
 import { parseDate } from './utils/parse-date.util';
 import { UUID } from 'crypto';
@@ -26,7 +26,7 @@ import { GetProviderUsageQuery } from 'src/domain/usage/application/use-cases/ge
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { UsageConstants } from 'src/domain/usage/domain/value-objects/usage.constants';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 const USER_USAGE_QUERIES = {
   startDate: {

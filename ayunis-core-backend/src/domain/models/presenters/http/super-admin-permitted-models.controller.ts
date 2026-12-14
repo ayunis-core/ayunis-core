@@ -29,7 +29,7 @@ import {
   UserProperty,
 } from 'src/iam/authentication/application/decorators/current-user.decorator';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 import { CreatePermittedModelCommand } from 'src/domain/models/application/use-cases/create-permitted-model/create-permitted-model.command';
 import { CreatePermittedModelUseCase } from 'src/domain/models/application/use-cases/create-permitted-model/create-permitted-model.use-case';
 import { DeletePermittedModelCommand } from 'src/domain/models/application/use-cases/delete-permitted-model/delete-permitted-model.command';
@@ -43,13 +43,13 @@ import { GetPermittedModelsQuery } from 'src/domain/models/application/use-cases
 import { GetPermittedModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-models/get-permitted-models.use-case';
 import { UpdatePermittedModelCommand } from 'src/domain/models/application/use-cases/update-permitted-model/update-permitted-model.command';
 import { UpdatePermittedModelUseCase } from 'src/domain/models/application/use-cases/update-permitted-model/update-permitted-model.use-case';
-import { CreatePermittedModelDto } from './dto/create-permitted-model.dto';
-import { ModelWithConfigResponseDto } from './dto/model-with-config-response.dto';
-import { PermittedEmbeddingModelResponseDto } from './dto/permitted-embedding-model-response.dto';
-import { PermittedImageGenerationModelResponseDto } from './dto/permitted-image-generation-model-response.dto';
-import { PermittedLanguageModelResponseDto } from './dto/permitted-language-model-response.dto';
-import { SetOrgDefaultModelDto } from './dto/set-org-default-model.dto';
-import { UpdatePermittedModelDto } from './dto/update-permitted-model.dto';
+import { CreatePermittedModelDto } from 'src/domain/models/presenters/http/dtos/create-permitted-model.dto';
+import { ModelWithConfigResponseDto } from 'src/domain/models/presenters/http/dtos/model-with-config-response.dto';
+import { PermittedEmbeddingModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-embedding-model-response.dto';
+import { PermittedImageGenerationModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-image-generation-model-response.dto';
+import { PermittedLanguageModelResponseDto } from 'src/domain/models/presenters/http/dtos/permitted-language-model-response.dto';
+import { SetOrgDefaultModelDto } from 'src/domain/models/presenters/http/dtos/set-org-default-model.dto';
+import { UpdatePermittedModelDto } from 'src/domain/models/presenters/http/dtos/update-permitted-model.dto';
 import { ModelResponseDtoMapper } from './mappers/model-response-dto.mapper';
 import { ModelWithConfigResponseDtoMapper } from './mappers/model-with-config-response-dto.mapper';
 

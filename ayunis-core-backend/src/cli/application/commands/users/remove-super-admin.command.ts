@@ -1,7 +1,7 @@
 import { UUID } from 'crypto';
 import { Command, CommandRunner, Option } from 'nest-commander';
 import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
-import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
+import { SystemRole } from 'src/common/context/system-role.enum';
 
 type Options = { userId: UUID };
 

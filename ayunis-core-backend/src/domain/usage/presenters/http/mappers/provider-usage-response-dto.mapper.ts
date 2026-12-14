@@ -5,7 +5,7 @@ import {
   ProviderUsageResponseDto,
   ProviderUsageDto,
   TimeSeriesPointDto,
-} from '../dto/provider-usage-response.dto';
+} from 'src/domain/usage/presenters/http/dtos/provider-usage-response.dto';
 
 @Injectable()
 export class ProviderUsageResponseDtoMapper {

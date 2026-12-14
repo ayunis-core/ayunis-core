@@ -7,7 +7,7 @@ import {
   UpdateDocumentDefaultsDto,
 } from './dtos/document-typography.dto';
 import { Roles } from 'src/iam/authorization/application/decorators/roles.decorator';
-import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
+import { UserRole } from 'src/common/context/role.object';
 
 @ApiTags('document-defaults')
 @Controller('document-defaults')
