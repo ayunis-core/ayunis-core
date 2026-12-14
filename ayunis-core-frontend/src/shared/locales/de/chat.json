@@ -108,7 +108,7 @@
     "stopReadingAloud": "Vorlesen beenden",
     "readAloudError": "Die Nachricht konnte nicht vorgelesen werden.",
     "timeline": {
-      "working": "Arbeite…",
+      "working": "Denke nach…",
       "thoughtProcess": "Gedankengang",
       "preparingToolCall": "Werkzeugaufruf wird vorbereitet…",
       "invalidToolCall": "Werkzeugaufruf fehlgeschlagen",

@@ -47,3 +47,29 @@
     );
   }
 }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .chat-progress-shimmer {
+    background: linear-gradient(
+        105deg,
+        var(--muted-foreground) 36%,
+        var(--brand) 50%,
+        var(--muted-foreground) 64%
+      )
+      100% 0 / 260% 100% no-repeat;
+    background-clip: text;
+    color: transparent;
+    animation: chat-progress-sweep 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes chat-progress-sweep {
+  0%,
+  12% {
+    background-position: 100% 0;
+  }
+  88%,
+  100% {
+    background-position: 0 0;
+  }
+}

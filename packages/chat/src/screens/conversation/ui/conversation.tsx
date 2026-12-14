@@ -233,7 +233,7 @@ function ConversationView<Context, Outcome>(
           timeline={view.timeline}
           pendingSubmission={submission.pendingSubmission}
           processing={activity.unit}
-          showOrb={!activity.processing}
+          showPendingIndicator={!activity.processing}
           canEdit={
             !run.isStreaming &&
             !run.isCheckingForRun &&

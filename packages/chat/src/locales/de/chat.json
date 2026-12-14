@@ -1,7 +1,7 @@
 {
   "chat": {
     "timeline": {
-      "working": "Arbeite…",
+      "working": "Denke nach…",
       "thoughtProcess": "Gedankengang",
       "preparingToolCall": "Werkzeugaufruf wird vorbereitet…",
       "invalidToolCall": "Werkzeugaufruf fehlgeschlagen",

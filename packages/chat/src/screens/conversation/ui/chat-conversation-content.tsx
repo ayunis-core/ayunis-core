@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type {
   GetThreadResponseDto,
   ToolCallDecisionDto,
@@ -20,14 +21,12 @@ import {
 import {
   AssistantMessageFrame,
   ChatMessageList,
-  CompactionStatus,
   CopyMessageButton,
   copyableMessageContent,
   EditMessageButton,
   RegenerateAnswerButton,
   UserMessage,
   ConversationMessageImage,
-  ResponseStartOrb,
   RoutineNudgeNotice,
   ReadAloudAction,
 } from '#/widgets/message-list/index.ts';
@@ -59,10 +58,18 @@ type Message = GetThreadResponseDto['messages'][number];
 const CompactingContext = createContext(false);
 
 function ResponsePendingIndicator() {
-  return useContext(CompactingContext) ? (
-    <CompactionStatus />
-  ) : (
-    <ResponseStartOrb />
+  const { t } = useTranslation('chat');
+  const compacting = useContext(CompactingContext);
+  return (
+    <div
+      role="status"
+      data-testid={compacting ? 'chat-compaction-status' : undefined}
+      className="text-sm leading-6 text-muted-foreground"
+    >
+      <span className="chat-progress-shimmer">
+        {compacting ? t('chat.compacting') : t('chat.timeline.working')}
+      </span>
+    </div>
   );
 }
 
@@ -87,8 +94,8 @@ interface ContentProps {
   readonly pendingSubmission: string | null;
   /** The files a waiting message is held for, as a running activity. */
   readonly processing?: AgentRunUnit;
-  /** False while files are processing: their activity shows instead of the orb. */
-  readonly showOrb: boolean;
+  /** False while files are processing: their activity shows instead of the pending indicator. */
+  readonly showPendingIndicator: boolean;
   /** False while a run would overwrite what the chat shows. */
   readonly canEdit: boolean;
   /** False while an answer runs or files are processing. */
@@ -240,7 +247,7 @@ function ConversationMessages({
         waiting && <WaitingRunTimeline unit={waiting} content={content} />
       }
       loading={
-        showLoading && !waiting && content.showOrb ? (
+        showLoading && !waiting && content.showPendingIndicator ? (
           <div className="mt-4">{RESPONSE_PENDING}</div>
         ) : undefined
       }

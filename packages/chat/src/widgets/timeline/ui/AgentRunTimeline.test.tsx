@@ -56,14 +56,14 @@ function AgentRunTimeline(
   return <SharedAgentRunTimeline {...props} presentation={presentation} />;
 }
 
-/** The timeline as the conversation presents it, with its response-start orb. */
-function OrbTimeline({ unit }: Readonly<{ unit: AgentRunUnit }>) {
+/** The timeline as the conversation presents it, with its pending indicator. */
+function PendingTimeline({ unit }: Readonly<{ unit: AgentRunUnit }>) {
   return (
     <SharedAgentRunTimeline
       unit={unit}
       presentation={{
         toolCards: chatToolCards,
-        pendingIndicator: <div data-testid="response-start-orb" />,
+        pendingIndicator: <div data-testid="response-pending" />,
       }}
     />
   );
@@ -341,10 +341,10 @@ describe('AgentRunTimeline', () => {
     expect(screen.queryByTestId('agent-run-tool-step')).toBeNull();
   });
 
-  it('does not render the response-start orb after timeline content exists', () => {
-    render(<OrbTimeline unit={{ ...unit, isStreaming: true }} />);
+  it('does not render the pending indicator after timeline content exists', () => {
+    render(<PendingTimeline unit={{ ...unit, isStreaming: true }} />);
 
-    expect(screen.queryByTestId('response-start-orb')).toBeNull();
+    expect(screen.queryByTestId('response-pending')).toBeNull();
     expect(renderCard).toHaveBeenLastCalledWith(
       expect.objectContaining({ isStreaming: false }),
     );
@@ -353,14 +353,14 @@ describe('AgentRunTimeline', () => {
   it('renders a continuation indicator after a completed tool while streaming', () => {
     const blocksThroughRichTool = unit.blocks.slice(0, 3);
     render(
-      <OrbTimeline
+      <PendingTimeline
         unit={{ ...unit, blocks: blocksThroughRichTool, isStreaming: true }}
       />,
     );
 
     const card = screen.getByTestId('rich-card');
-    const orb = screen.getByTestId('response-start-orb');
-    expect(card.compareDocumentPosition(orb)).toBe(
+    const indicator = screen.getByTestId('response-pending');
+    expect(card.compareDocumentPosition(indicator)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(renderCard).toHaveBeenLastCalledWith(
@@ -393,8 +393,8 @@ describe('AgentRunTimeline', () => {
       ],
     };
 
-    render(<OrbTimeline unit={activeToolUnit} />);
+    render(<PendingTimeline unit={activeToolUnit} />);
 
-    expect(screen.queryByTestId('response-start-orb')).toBeNull();
+    expect(screen.queryByTestId('response-pending')).toBeNull();
   });
 });

@@ -1,18 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ChevronRight,
-  CheckCircle2,
+  Globe,
+  Search,
+  FileSearch,
+  Wrench,
+  Check,
   Loader2,
   AlertCircle,
   Sparkles,
 } from 'lucide-react';
 import { cn } from '@ayunis/ui/lib/cn';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@ayunis/ui/components/collapsible';
+import { TraceCollapsible, TraceLine } from './Trace';
 import { PiiText } from '#/shared/ui/markdown/index.ts';
 import type {
   TimelineStep,
@@ -37,15 +36,9 @@ export default function AgentRunTimelineRow({
   const open =
     userOpen ?? (step.kind === 'thinking' && step.status === 'in_progress');
   const { toolCards } = useTimelinePresentation();
-  const { label, hasDetails, details, expandable } = getStepView(
-    step,
-    t,
-    toolCards,
-  );
+  const { label, hasDetails, details } = getStepView(step, t, toolCards);
 
-  const header = (
-    <StepHeader step={step} label={label} open={open} expandable={expandable} />
-  );
+  const header = <StepHeader step={step} label={label} />;
   const hint = step.kind === 'tool' && step.status === 'error' && (
     <p className="ml-6 mb-1 text-xs text-muted-foreground">
       {t('chat.timeline.invalidToolCallHint')}
@@ -61,38 +54,27 @@ export default function AgentRunTimelineRow({
     );
 
   return (
-    <Collapsible open={open} onOpenChange={setUserOpen}>
-      <CollapsibleTrigger asChild>
-        <button
-          type="button"
-          className="w-full text-left hover:text-foreground transition-colors"
-        >
-          {header}
-        </button>
-      </CollapsibleTrigger>
-      {hint}
-      <CollapsibleContent>
-        <div className="ml-6 mb-1 flex flex-col gap-2">{details}</div>
-      </CollapsibleContent>
-    </Collapsible>
+    <TraceCollapsible
+      open={open}
+      onOpenChange={setUserOpen}
+      line={header}
+      hint={hint}
+    >
+      {details}
+    </TraceCollapsible>
   );
 }
 
 function StepHeader({
   step,
   label,
-  open,
-  expandable,
-}: Readonly<{
-  step: TimelineStep;
-  label: string;
-  open: boolean;
-  expandable: boolean;
-}>) {
+}: Readonly<{ step: TimelineStep; label: string }>) {
   const toolUse = step.kind === 'tool' ? step.toolUse : undefined;
   return (
-    <div
-      className="flex items-center gap-2 py-1 text-sm text-muted-foreground"
+    <TraceLine
+      icon={<StepIcon step={step} />}
+      label={label}
+      status={step.status}
       data-testid={
         step.kind === 'source_processing'
           ? 'attachment-progress'
@@ -100,23 +82,17 @@ function StepHeader({
       }
       data-stage={step.kind === 'source_processing' ? step.stage : undefined}
       data-tool-name={toolUse?.name}
-      data-status={step.status}
-    >
-      <StepIcon step={step} />
-      <span className={cn(step.status === 'in_progress' && 'animate-pulse')}>
-        {label}
-      </span>
-      {expandable && (
-        <ChevronRight
-          className={cn(
-            'h-3.5 w-3.5 flex-shrink-0 transition-transform',
-            open && 'rotate-90',
-          )}
-        />
-      )}
-    </div>
+    />
   );
 }
+
+const actionIcons = new Map([
+  ['internet_search', Search],
+  ['website_content', Globe],
+  ['source_query', FileSearch],
+  ['knowledge_query', FileSearch],
+  ['load_tools', Wrench],
+]);
 
 function StepIcon({ step }: Readonly<{ step: TimelineStep }>) {
   if (step.kind === 'skill_instruction') {
@@ -127,6 +103,7 @@ function StepIcon({ step }: Readonly<{ step: TimelineStep }>) {
   return (
     <StatusIcon
       status={step.status}
+      toolName={step.kind === 'tool' ? step.toolUse.name : undefined}
       logoUrl={integration?.logoUrl ?? undefined}
       logoAlt={integration?.name}
     />
@@ -135,14 +112,20 @@ function StepIcon({ step }: Readonly<{ step: TimelineStep }>) {
 
 interface StatusIconProps {
   status: StepStatus;
+  toolName?: string;
   logoUrl?: string;
   logoAlt?: string;
 }
 
-function StatusIcon({ status, logoUrl, logoAlt }: Readonly<StatusIconProps>) {
+function StatusIcon({
+  status,
+  toolName,
+  logoUrl,
+  logoAlt,
+}: Readonly<StatusIconProps>) {
   if (status === 'in_progress') {
     return (
-      <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin text-muted-foreground" />
+      <Loader2 className="h-4 w-4 flex-shrink-0 motion-safe:animate-spin text-muted-foreground" />
     );
   }
   if (status === 'error') {
@@ -157,13 +140,13 @@ function StatusIcon({ status, logoUrl, logoAlt }: Readonly<StatusIconProps>) {
       />
     );
   }
-  return <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-primary" />;
+  const Icon = actionIcons.get(toolName ?? '') ?? Check;
+  return <Icon className="size-4" />;
 }
 
 interface StepView {
   label: string;
   hasDetails: boolean;
-  expandable: boolean;
   details: React.ReactNode;
 }
 
@@ -178,7 +161,6 @@ function getStepView(
     return {
       label: t('chat.timeline.thoughtProcess'),
       hasDetails: step.transcript.length > 0,
-      expandable: true,
       details: (
         <ThinkingTranscript
           transcript={step.transcript}
@@ -192,7 +174,6 @@ function getStepView(
     return {
       label: t('chat.skillInstructions'),
       hasDetails: step.text.length > 0,
-      expandable: true,
       details: (
         <div className="max-h-40 overflow-y-auto">
           <div className="text-xs text-muted-foreground whitespace-pre-wrap">
@@ -234,7 +215,6 @@ function toolStepView(
   return {
     label: toolStepLabel(step, t, toolCards),
     hasDetails,
-    expandable: hasDetails,
     details: <ToolStepDetails input={input} result={result} />,
   };
 }
@@ -301,5 +281,5 @@ function sourceProcessingView(
     const count = t(`attachments.${step.unit}`, { count: step.completed });
     label += ` · ${count}`;
   }
-  return { label, hasDetails: false, expandable: false, details: null };
+  return { label, hasDetails: false, details: null };
 }

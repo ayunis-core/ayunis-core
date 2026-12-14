@@ -1,20 +1,21 @@
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, CircleCheck } from 'lucide-react';
-import { cn } from '@ayunis/ui/lib/cn';
+import { CircleCheck } from 'lucide-react';
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@ayunis/ui/components/collapsible';
+  Accordion,
+  AccordionItem,
+  AccordionContent,
+  AccordionTrigger,
+} from '@ayunis/ui/components/accordion';
 import type {
-  ActivityRunBlock,
+  TimelineStep,
   AgentRunBlock,
   AgentRunUnit,
   InlineToolRunBlock,
   ToolTimelineStep,
 } from '#/widgets/timeline/model/types.ts';
 import { Markdown } from '#/shared/ui/markdown/index.ts';
+import { Trace } from './Trace';
 import AgentRunTimelineRow from './AgentRunTimelineRow';
 import { renderRichToolCard } from './render-rich-tool-card';
 import { getArtifactToolTarget } from '#/widgets/timeline/lib/artifact-tool-target.ts';
@@ -101,7 +102,9 @@ const RunBlock = memo(function RunBlock({
   onOpenArtifact,
 }: Readonly<RunBlockProps>) {
   if (block.kind === 'activity') {
-    return <ActivityBlock block={block} hasFollowingText={hasFollowingText} />;
+    return (
+      <ActivityBlock steps={block.steps} hasFollowingText={hasFollowingText} />
+    );
   }
   if (block.kind === 'routine-finished') {
     return <RoutineFinishedMarker />;
@@ -111,6 +114,7 @@ const RunBlock = memo(function RunBlock({
       <InlineToolBlock
         block={block}
         index={index}
+        hasFollowingText={hasFollowingText}
         threadId={threadId}
         onOpenArtifact={onOpenArtifact}
       />
@@ -153,11 +157,11 @@ function RoutineFinishedMarker() {
 }
 
 function ActivityBlock({
-  block,
+  steps,
   hasFollowingText,
-}: Readonly<{ block: ActivityRunBlock; hasFollowingText: boolean }>) {
+}: Readonly<{ steps: TimelineStep[]; hasFollowingText: boolean }>) {
   const { t } = useTranslation('chat');
-  const isActive = block.steps.some((step) => step.status === 'in_progress');
+  const isActive = steps.some((step) => step.status === 'in_progress');
   const [userOpen, setUserOpen] = useState<boolean | null>(null);
   const [previousHasFollowingText, setPreviousHasFollowingText] =
     useState(hasFollowingText);
@@ -168,52 +172,38 @@ function ActivityBlock({
   const open = userOpen ?? !hasFollowingText;
   const headerLabel = isActive
     ? t('chat.timeline.working')
-    : t('chat.timeline.summary', { count: block.steps.length });
+    : t('chat.timeline.summary', { count: steps.length });
 
   return (
-    <Collapsible open={open} onOpenChange={setUserOpen}>
-      <div className="rounded-lg border border-border bg-muted/30">
-        <CollapsibleTrigger asChild>
-          <button
-            type="button"
-            className="flex items-center justify-between gap-2 w-full px-3 py-2 text-left"
-          >
-            <span
-              className={cn(
-                'text-sm text-muted-foreground',
-                isActive && 'animate-pulse',
-              )}
-            >
-              {headerLabel}
-            </span>
-            <ActivityChevron open={open} />
-          </button>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <div className="px-3 pb-3 pt-1">
-            {block.steps.map((step) => (
-              <AgentRunTimelineRow key={step.key} step={step} />
-            ))}
+    <Accordion
+      type="single"
+      collapsible
+      value={open ? 'steps' : ''}
+      onValueChange={(value) => setUserOpen(value === 'steps')}
+    >
+      <AccordionItem value="steps">
+        <AccordionTrigger className="flex-none items-center gap-1.5 py-1 font-normal text-muted-foreground hover:text-foreground hover:no-underline [&>svg]:size-3.5 [&>svg]:translate-y-0 [&>svg]:-rotate-90 [&[data-state=open]>svg]:rotate-0">
+          <span className={isActive ? 'chat-progress-shimmer' : undefined}>
+            {headerLabel}
+          </span>
+        </AccordionTrigger>
+        <AccordionContent className="pb-0 pt-1">
+          <div className="ml-2 border-l border-border pl-4">
+            <Trace>
+              {steps.map((step) => (
+                <AgentRunTimelineRow key={step.key} step={step} />
+              ))}
+            </Trace>
           </div>
-        </CollapsibleContent>
-      </div>
-    </Collapsible>
-  );
-}
-
-function ActivityChevron({ open }: Readonly<{ open: boolean }>) {
-  return (
-    <ChevronDown
-      className={cn(
-        'h-4 w-4 text-muted-foreground flex-shrink-0 transition-transform',
-        open && 'rotate-180',
-      )}
-    />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 
 interface InlineToolBlockProps {
   block: InlineToolRunBlock;
+  hasFollowingText: boolean;
   index: number;
   threadId?: string;
   onOpenArtifact?: (artifactId: string) => void;
@@ -221,6 +211,7 @@ interface InlineToolBlockProps {
 
 function InlineToolBlock({
   block,
+  hasFollowingText,
   index,
   threadId,
   onOpenArtifact,
@@ -254,12 +245,12 @@ function InlineToolBlock({
   );
   return (
     <div className="flex flex-col gap-2">
-      {rowSteps.length > 0 && (
-        <div className="rounded-lg border border-border bg-muted/30 px-3 py-1">
-          {rowSteps.map((step) => (
-            <AgentRunTimelineRow key={step.key} step={step} />
-          ))}
-        </div>
+      {rowSteps.length > 1 ? (
+        <ActivityBlock steps={rowSteps} hasFollowingText={hasFollowingText} />
+      ) : (
+        rowSteps.map((step) => (
+          <AgentRunTimelineRow key={step.key} step={step} />
+        ))
       )}
       {card}
     </div>
