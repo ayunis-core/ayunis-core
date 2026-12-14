@@ -51,3 +51,11 @@ export async function promoteToAdmin(
     { api },
   );
 }
+
+// Raw response so specs can assert the denied status; the generated client
+// throws on non-2xx.
+export function requestOrgMembersExport(
+  api: APIRequestContext,
+): Promise<APIResponse> {
+  return api.get(`${config.apiURL}/api/users/export.csv`);
+}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import SettingsLayout from '@/pages/admin-settings/admin-settings-layout';
 import { HelpLink } from '@/shared/ui/help-link/HelpLink';
 import { OnboardingTourTarget, TOUR_TARGET } from '@/widgets/onboarding';
+import ExportMembersButton from './ExportMembersButton';
 import InviteMenuButton from './InviteMenuButton';
 import InvitesSection from './InvitesSection';
 import InvitesSearch from './InvitesSearch';
@@ -59,6 +60,7 @@ export default function UsersSettingsPage({
       action={
         <div className="flex gap-2">
           <HelpLink path="settings/admin/users/" />
+          <ExportMembersButton />
           <OnboardingTourTarget name={TOUR_TARGET.inviteUsers}>
             <InviteMenuButton />
           </OnboardingTourTarget>

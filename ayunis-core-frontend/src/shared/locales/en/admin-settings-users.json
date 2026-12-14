@@ -5,6 +5,13 @@
   "invitesSearch": {
     "placeholder": "Search invites by email..."
   },
+  "export": {
+    "fileName": "User_list_Ayunis_Core.csv",
+    "button": "Export as CSV",
+    "loading": "Exporting...",
+    "error": "The export could not be created. Please try again.",
+    "rateLimited": "Too many exports. Please try again in a few minutes."
+  },
   "inviteMenu": {
     "inviteOne": "Invite One User",
     "inviteMany": "Invite Multiple Users"

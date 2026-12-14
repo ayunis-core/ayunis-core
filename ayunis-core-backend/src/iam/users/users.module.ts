@@ -4,6 +4,8 @@ import { UsersRepository } from 'src/iam/users/application/ports/users.repositor
 import { UsersExportRepository } from 'src/iam/users/application/ports/users-export.repository.port';
 import { LocalUsersRepository } from 'src/iam/users/infrastructure/persistence/local/local-users.repository';
 import { LocalUsersExportRepository } from 'src/iam/users/infrastructure/persistence/local/local-users-export.repository';
+import { OrgMembersExportRepository } from 'src/iam/users/application/ports/org-members-export.repository.port';
+import { LocalOrgMembersExportRepository } from 'src/iam/users/infrastructure/persistence/local/local-org-members-export.repository';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { PasswordSetTokenRecord } from 'src/iam/users/infrastructure/persistence/local/schema/password-set-token.record';
@@ -66,6 +68,8 @@ import { GetOrgAdminsUseCase } from './application/use-cases/get-org-admins/get-
 import { PromoteToSuperAdminUseCase } from './application/use-cases/promote-to-super-admin/promote-to-super-admin.use-case';
 import { DemoteFromSuperAdminUseCase } from './application/use-cases/demote-from-super-admin/demote-from-super-admin.use-case';
 import { ExportUsersUseCase } from './application/use-cases/export-users/export-users.use-case';
+import { ExportOrgMembersUseCase } from 'src/iam/users/application/use-cases/export-org-members/export-org-members.use-case';
+import { AdminUserExportsController } from 'src/iam/users/presenters/http/admin-user-exports.controller';
 import { SuperAdminFindAllUsersUseCase } from './application/use-cases/super-admin-find-all-users/super-admin-find-all-users.use-case';
 import { SuperAdminUserListItemResponseDtoMapper } from './presenters/http/mappers/super-admin-user-list-item-response-dto.mapper';
 import { SuperAdminUserListController } from './presenters/http/super-admin-user-list.controller';
@@ -104,6 +108,7 @@ import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/applica
     UserController,
     UserPasswordResetController,
     AdminUserController,
+    AdminUserExportsController,
     SuperAdminUsersController,
     SuperAdminUserListController,
     SuperAdminUserExportsController,
@@ -122,6 +127,10 @@ import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/applica
     {
       provide: UsersExportRepository,
       useClass: LocalUsersExportRepository,
+    },
+    {
+      provide: OrgMembersExportRepository,
+      useClass: LocalOrgMembersExportRepository,
     },
     {
       provide: UserCountsRepository,
@@ -173,6 +182,7 @@ import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/applica
     PromoteToSuperAdminUseCase,
     DemoteFromSuperAdminUseCase,
     ExportUsersUseCase,
+    ExportOrgMembersUseCase,
     SuperAdminFindAllUsersUseCase,
     AuthorizeUserLoginUseCase,
     UnlockUserAccountUseCase,

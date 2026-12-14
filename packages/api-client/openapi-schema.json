@@ -17897,6 +17897,34 @@
         "summary": "List the organizations that have a credit rate, ordered by name",
         "tags": ["Super Admin Credit Rates"]
       }
+    },
+    "/users/export.csv": {
+      "get": {
+        "description": "Every member and every invitation that hasn't been accepted of the admin's organization, one row per email address, with name, email, role, teams and status. Semicolon-delimited.",
+        "operationId": "AdminUserExportsController_exportOrgMembers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The CSV file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an org admin"
+          },
+          "429": {
+            "description": "The administrator has exceeded ten exports per 15 minutes"
+          }
+        },
+        "summary": "Export members and open invitations as CSV",
+        "tags": ["Users"]
+      }
     }
   },
   "info": {
