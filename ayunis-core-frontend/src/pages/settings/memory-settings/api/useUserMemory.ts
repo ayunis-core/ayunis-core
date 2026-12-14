@@ -47,7 +47,11 @@ export function useUserMemory() {
   const queryKey = getMemoryControllerFindAllQueryKey();
   const [clearCount, setClearCount] = useState(0);
 
-  const { data, error, isLoading, refetch } = useMemoryControllerFindAll();
+  // The chat and the background memory agent change memory without the
+  // frontend knowing, so a cached list may be outdated.
+  const { data, error, isLoading, refetch } = useMemoryControllerFindAll({
+    query: { staleTime: 0 },
+  });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey });
   // Applies a successful write right away, so the page does not depend on the
