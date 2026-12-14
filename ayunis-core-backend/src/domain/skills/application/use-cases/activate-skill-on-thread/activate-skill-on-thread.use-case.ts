@@ -19,15 +19,14 @@ import type { UUID } from 'crypto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SkillUsedEvent } from 'src/domain/skills/application/events/skill-used.event';
-
-export interface SkillActivationResult {
-  instructions: string;
-  skillName: string;
-}
+import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
+import { UnexpectedSkillError } from 'src/domain/skills/application/skills.errors';
+import type { ActivateSkillOnThreadCommand } from './activate-skill-on-thread.command';
+import type { ActivateSkillOnThreadResult } from './activate-skill-on-thread.result';
 
 @Injectable()
-export class SkillActivationService {
-  private readonly logger = new Logger(SkillActivationService.name);
+export class ActivateSkillOnThreadUseCase {
+  private readonly logger = new Logger(ActivateSkillOnThreadUseCase.name);
 
   constructor(
     private readonly findActivatableSkill: FindActivatableSkillUseCase,
@@ -44,10 +43,11 @@ export class SkillActivationService {
    * and knowledge bases, then returns the skill's instructions for inclusion
    * in the user message.
    */
-  async activateOnThread(
-    skillId: UUID,
-    thread: Thread,
-  ): Promise<SkillActivationResult> {
+  @HandleUnexpectedErrors(UnexpectedSkillError)
+  async execute(
+    command: ActivateSkillOnThreadCommand,
+  ): Promise<ActivateSkillOnThreadResult> {
+    const { skillId, thread } = command;
     this.logger.log(
       {
         skillId,

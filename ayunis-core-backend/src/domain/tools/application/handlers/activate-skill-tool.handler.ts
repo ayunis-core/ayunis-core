@@ -11,7 +11,8 @@ import { FindSkillByNameUseCase } from 'src/domain/skills/application/use-cases/
 import { FindSkillByNameQuery } from 'src/domain/skills/application/use-cases/find-skill-by-name/find-skill-by-name.query';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
-import { SkillActivationService } from 'src/domain/skills/application/services/skill-activation.service';
+import { ActivateSkillOnThreadUseCase } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.use-case';
+import { ActivateSkillOnThreadCommand } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.command';
 import { FindAlwaysOnTemplateByNameUseCase } from 'src/domain/skill-templates/application/use-cases/find-always-on-template-by-name/find-always-on-template-by-name.use-case';
 import { FindAlwaysOnTemplateByNameQuery } from 'src/domain/skill-templates/application/use-cases/find-always-on-template-by-name/find-always-on-template-by-name.query';
 import {
@@ -33,7 +34,7 @@ export class ActivateSkillToolHandler extends ToolExecutionHandler {
   constructor(
     private readonly findSkillByNameUseCase: FindSkillByNameUseCase,
     private readonly findThreadUseCase: FindThreadUseCase,
-    private readonly skillActivationService: SkillActivationService,
+    private readonly activateSkillOnThreadUseCase: ActivateSkillOnThreadUseCase,
     private readonly findAlwaysOnTemplateByNameUseCase: FindAlwaysOnTemplateByNameUseCase,
     private readonly activateWorkspaceSkillByName: ActivateWorkspaceSkillByNameUseCase,
     private readonly findActiveCollectiveSkillByName: FindActiveCollectiveSkillByNameUseCase,
@@ -164,9 +165,8 @@ export class ActivateSkillToolHandler extends ToolExecutionHandler {
     const threadResult = await this.findThreadUseCase.execute(
       new FindThreadQuery(threadId),
     );
-    const { instructions } = await this.skillActivationService.activateOnThread(
-      skillId,
-      threadResult.thread,
+    const { instructions } = await this.activateSkillOnThreadUseCase.execute(
+      new ActivateSkillOnThreadCommand(skillId, threadResult.thread),
     );
     return instructions;
   }

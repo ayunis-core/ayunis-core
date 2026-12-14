@@ -1,7 +1,8 @@
 import { randomUUID } from 'crypto';
 import type { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
-import type { SkillActivationService } from 'src/domain/skills/application/services/skill-activation.service';
+import type { ActivateSkillOnThreadUseCase } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.use-case';
+import { ActivateSkillOnThreadCommand } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.command';
 import {
   SkillNotFoundError,
   UnexpectedSkillError,
@@ -28,7 +29,7 @@ function fixture() {
     findByNameAndWorkspace: jest.fn().mockResolvedValue(skill),
   };
   const activation = {
-    activateOnThread: jest.fn().mockResolvedValue({
+    execute: jest.fn().mockResolvedValue({
       instructions: skill.instructions,
       skillName: skill.name,
     }),
@@ -36,7 +37,7 @@ function fixture() {
   const useCase = new ActivateWorkspaceSkillByNameUseCase(
     findThread as unknown as FindThreadUseCase,
     repository as unknown as SkillRepository,
-    activation as unknown as SkillActivationService,
+    activation as unknown as ActivateSkillOnThreadUseCase,
   );
   return {
     useCase,
@@ -60,7 +61,9 @@ describe('ActivateWorkspaceSkillByNameUseCase', () => {
       skill.name,
       thread.workspaceId,
     );
-    expect(activation.activateOnThread).toHaveBeenCalledWith(skill.id, thread);
+    expect(activation.execute).toHaveBeenCalledWith(
+      new ActivateSkillOnThreadCommand(skill.id, thread),
+    );
   });
 
   it('rejects a thread without a workspace', async () => {
@@ -70,7 +73,7 @@ describe('ActivateWorkspaceSkillByNameUseCase', () => {
       SkillNotFoundError,
     );
     expect(repository.findByNameAndWorkspace).not.toHaveBeenCalled();
-    expect(activation.activateOnThread).not.toHaveBeenCalled();
+    expect(activation.execute).not.toHaveBeenCalled();
   });
 
   it('does not fall back to another workspace or a personal skill when the name is missing', async () => {
@@ -79,7 +82,7 @@ describe('ActivateWorkspaceSkillByNameUseCase', () => {
     await expect(useCase.execute(query)).rejects.toBeInstanceOf(
       SkillNotFoundError,
     );
-    expect(activation.activateOnThread).not.toHaveBeenCalled();
+    expect(activation.execute).not.toHaveBeenCalled();
   });
 
   it('preserves thread authorization failures without reading the skill', async () => {
@@ -93,9 +96,7 @@ describe('ActivateWorkspaceSkillByNameUseCase', () => {
 
   it('preserves disabled-skill errors from activation', async () => {
     const { useCase, query, activation } = fixture();
-    activation.activateOnThread.mockRejectedValue(
-      new SkillNotFoundError(query.name),
-    );
+    activation.execute.mockRejectedValue(new SkillNotFoundError(query.name));
     await expect(useCase.execute(query)).rejects.toBeInstanceOf(
       SkillNotFoundError,
     );

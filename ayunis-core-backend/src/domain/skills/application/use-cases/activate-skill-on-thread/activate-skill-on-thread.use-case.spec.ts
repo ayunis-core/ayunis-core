@@ -8,14 +8,18 @@ import {
   createLoggerMock,
   type LoggerMock,
 } from 'src/common/testing/logger.mock';
-import { SkillActivationService } from './skill-activation.service';
+import { ActivateSkillOnThreadUseCase } from './activate-skill-on-thread.use-case';
+import { ActivateSkillOnThreadCommand } from './activate-skill-on-thread.command';
 import { FindActivatableSkillUseCase } from 'src/domain/skills/application/use-cases/find-activatable-skill/find-activatable-skill.use-case';
 import { AddSourceToThreadUseCase } from 'src/domain/threads/application/use-cases/add-source-to-thread/add-source-to-thread.use-case';
 import { AddMcpIntegrationToThreadUseCase } from 'src/domain/threads/application/use-cases/add-mcp-integration-to-thread/add-mcp-integration-to-thread.use-case';
 import { AddKnowledgeBaseToThreadUseCase } from 'src/domain/threads/application/use-cases/add-knowledge-base-to-thread/add-knowledge-base-to-thread.use-case';
 import { GetSourcesByIdsUseCase } from 'src/domain/sources/application/use-cases/get-sources-by-ids/get-sources-by-ids.use-case';
 import { SourceAlreadyAssignedError } from 'src/domain/threads/application/threads.errors';
-import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
+import {
+  SkillNotFoundError,
+  UnexpectedSkillError,
+} from 'src/domain/skills/application/skills.errors';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { McpIntegrationNotFoundError } from 'src/domain/mcp/application/mcp.errors';
 
@@ -28,8 +32,8 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SkillUsedEvent } from 'src/domain/skills/application/events/skill-used.event';
 
-describe(SkillActivationService.name, () => {
-  let service: SkillActivationService;
+describe(ActivateSkillOnThreadUseCase.name, () => {
+  let useCase: ActivateSkillOnThreadUseCase;
   let findActivatableSkill: jest.Mocked<FindActivatableSkillUseCase>;
   let addSourceToThreadUseCase: jest.Mocked<AddSourceToThreadUseCase>;
   let addMcpIntegrationToThreadUseCase: jest.Mocked<AddMcpIntegrationToThreadUseCase>;
@@ -82,7 +86,7 @@ describe(SkillActivationService.name, () => {
     logger = createLoggerMock();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        SkillActivationService,
+        ActivateSkillOnThreadUseCase,
         {
           provide: FindActivatableSkillUseCase,
           useValue: { execute: jest.fn() },
@@ -114,7 +118,7 @@ describe(SkillActivationService.name, () => {
       ],
     }).compile();
 
-    service = module.get(SkillActivationService);
+    useCase = module.get(ActivateSkillOnThreadUseCase);
     findActivatableSkill = module.get(FindActivatableSkillUseCase);
     addSourceToThreadUseCase = module.get(AddSourceToThreadUseCase);
     addMcpIntegrationToThreadUseCase = module.get(
@@ -129,7 +133,7 @@ describe(SkillActivationService.name, () => {
 
   afterEach(() => jest.clearAllMocks());
 
-  describe('activateOnThread', () => {
+  describe('execute', () => {
     it('should add sources, MCP integrations, and knowledge bases from the skill to the thread', async () => {
       const thread = makeThread();
       const skill = makeSkill();
@@ -138,7 +142,9 @@ describe(SkillActivationService.name, () => {
       findActivatableSkill.execute.mockResolvedValue(skill);
       getSourcesByIdsUseCase.execute.mockResolvedValue(sources);
 
-      const result = await service.activateOnThread(skillId, thread);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
 
       expect(findActivatableSkill.execute).toHaveBeenCalledWith({
         skillId,
@@ -166,7 +172,9 @@ describe(SkillActivationService.name, () => {
       expect(addSourceToThreadUseCase.execute).not.toHaveBeenCalled();
       expect(addMcpIntegrationToThreadUseCase.execute).not.toHaveBeenCalled();
       expect(addKnowledgeBaseToThreadUseCase.execute).not.toHaveBeenCalled();
-      const result = await service.activateOnThread(skillId, thread);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
 
       expect(findActivatableSkill.execute).toHaveBeenCalledWith({
         skillId,
@@ -198,7 +206,7 @@ describe(SkillActivationService.name, () => {
       findActivatableSkill.execute.mockResolvedValue(skill);
       getSourcesByIdsUseCase.execute.mockResolvedValue([]);
 
-      await service.activateOnThread(skillId, thread);
+      await useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread));
 
       expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
         SkillUsedEvent.EVENT_NAME,
@@ -221,7 +229,9 @@ describe(SkillActivationService.name, () => {
       findActivatableSkill.execute.mockResolvedValue(skill);
       getSourcesByIdsUseCase.execute.mockResolvedValue([]);
 
-      const result = await service.activateOnThread(skillId, thread);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
 
       expect(result.instructions).toBe(instructions);
       expect(result.skillName).toBe('Budget Analysis');
@@ -233,9 +243,9 @@ describe(SkillActivationService.name, () => {
         new SkillNotFoundError(skillId),
       );
 
-      await expect(service.activateOnThread(skillId, thread)).rejects.toThrow(
-        SkillNotFoundError,
-      );
+      await expect(
+        useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread)),
+      ).rejects.toThrow(SkillNotFoundError);
 
       expect(addSourceToThreadUseCase.execute).not.toHaveBeenCalled();
       expect(addMcpIntegrationToThreadUseCase.execute).not.toHaveBeenCalled();
@@ -253,7 +263,9 @@ describe(SkillActivationService.name, () => {
         .mockRejectedValueOnce(new SourceAlreadyAssignedError(sourceId1))
         .mockResolvedValueOnce(undefined);
 
-      const result = await service.activateOnThread(skillId, thread);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
 
       expect(addSourceToThreadUseCase.execute).toHaveBeenCalledTimes(2);
       expect(result.instructions).toBe(
@@ -272,14 +284,16 @@ describe(SkillActivationService.name, () => {
         new SourceAlreadyAssignedError(sourceId1),
       );
 
-      const result = await service.activateOnThread(skillId, thread);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
 
       expect(result.instructions).toBe(
         'Analyze the legal question thoroughly.',
       );
     });
 
-    it('should rethrow unexpected errors from addSourceToThread', async () => {
+    it('should fail with UnexpectedSkillError on unexpected errors from addSourceToThread', async () => {
       const thread = makeThread();
       const skill = makeSkill({ mcpIntegrationIds: [] });
       const sources = [makeSource(sourceId1)];
@@ -290,9 +304,9 @@ describe(SkillActivationService.name, () => {
         new Error('Database connection lost'),
       );
 
-      await expect(service.activateOnThread(skillId, thread)).rejects.toThrow(
-        'Database connection lost',
-      );
+      await expect(
+        useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread)),
+      ).rejects.toThrow(UnexpectedSkillError);
     });
 
     it('should copy knowledge bases to the thread with originSkillId', async () => {
@@ -306,7 +320,7 @@ describe(SkillActivationService.name, () => {
       findActivatableSkill.execute.mockResolvedValue(skill);
       getSourcesByIdsUseCase.execute.mockResolvedValue([]);
 
-      await service.activateOnThread(skillId, thread);
+      await useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread));
 
       expect(addKnowledgeBaseToThreadUseCase.execute).toHaveBeenCalledTimes(2);
       expect(addKnowledgeBaseToThreadUseCase.execute).toHaveBeenCalledWith(
@@ -336,7 +350,9 @@ describe(SkillActivationService.name, () => {
       findActivatableSkill.execute.mockResolvedValue(skill);
       getSourcesByIdsUseCase.execute.mockResolvedValue([]);
 
-      const result = await service.activateOnThread(skillId, thread);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
 
       expect(addKnowledgeBaseToThreadUseCase.execute).not.toHaveBeenCalled();
       expect(result.instructions).toBe(
@@ -358,7 +374,9 @@ describe(SkillActivationService.name, () => {
         .mockRejectedValueOnce(new KnowledgeBaseNotFoundError(knowledgeBaseId1))
         .mockResolvedValueOnce(undefined);
 
-      const result = await service.activateOnThread(skillId, thread);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
 
       expect(addKnowledgeBaseToThreadUseCase.execute).toHaveBeenCalledTimes(2);
       expect(logger.warn).toHaveBeenCalledWith(
@@ -386,7 +404,9 @@ describe(SkillActivationService.name, () => {
         )
         .mockResolvedValueOnce(undefined);
 
-      const result = await service.activateOnThread(skillId, thread);
+      const result = await useCase.execute(
+        new ActivateSkillOnThreadCommand(skillId, thread),
+      );
 
       expect(addMcpIntegrationToThreadUseCase.execute).toHaveBeenCalledTimes(2);
       expect(logger.warn).toHaveBeenCalledWith(
@@ -398,7 +418,7 @@ describe(SkillActivationService.name, () => {
       );
     });
 
-    it('should rethrow unexpected errors from addMcpIntegrationToThread', async () => {
+    it('should fail with UnexpectedSkillError on unexpected errors from addMcpIntegrationToThread', async () => {
       const thread = makeThread();
       const skill = makeSkill({
         sourceIds: [],
@@ -412,12 +432,12 @@ describe(SkillActivationService.name, () => {
         new Error('Database connection lost'),
       );
 
-      await expect(service.activateOnThread(skillId, thread)).rejects.toThrow(
-        'Database connection lost',
-      );
+      await expect(
+        useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread)),
+      ).rejects.toThrow(UnexpectedSkillError);
     });
 
-    it('should rethrow unexpected errors from addKnowledgeBaseToThread', async () => {
+    it('should fail with UnexpectedSkillError on unexpected errors from addKnowledgeBaseToThread', async () => {
       const thread = makeThread();
       const skill = makeSkill({
         sourceIds: [],
@@ -431,9 +451,9 @@ describe(SkillActivationService.name, () => {
         new Error('Database connection lost'),
       );
 
-      await expect(service.activateOnThread(skillId, thread)).rejects.toThrow(
-        'Database connection lost',
-      );
+      await expect(
+        useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread)),
+      ).rejects.toThrow(UnexpectedSkillError);
     });
 
     it('should handle repeated activation with knowledge bases (idempotent)', async () => {
@@ -448,9 +468,9 @@ describe(SkillActivationService.name, () => {
       getSourcesByIdsUseCase.execute.mockResolvedValue([]);
 
       // First activation
-      await service.activateOnThread(skillId, thread);
+      await useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread));
       // Second activation (AddKnowledgeBaseToThreadUseCase is idempotent — returns early)
-      await service.activateOnThread(skillId, thread);
+      await useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread));
 
       expect(addKnowledgeBaseToThreadUseCase.execute).toHaveBeenCalledTimes(2);
     });
@@ -470,7 +490,7 @@ describe(SkillActivationService.name, () => {
         failedSource,
       ]);
 
-      await service.activateOnThread(skillId, thread);
+      await useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread));
 
       expect(addSourceToThreadUseCase.execute).toHaveBeenCalledTimes(1);
       expect(addSourceToThreadUseCase.execute).toHaveBeenCalledWith(
@@ -489,7 +509,7 @@ describe(SkillActivationService.name, () => {
       findActivatableSkill.execute.mockResolvedValue(skill);
       getSourcesByIdsUseCase.execute.mockResolvedValue([reindexingSource]);
 
-      await service.activateOnThread(skillId, thread);
+      await useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread));
 
       expect(addSourceToThreadUseCase.execute).toHaveBeenCalledWith(
         expect.objectContaining({ source: reindexingSource }),
@@ -507,7 +527,7 @@ describe(SkillActivationService.name, () => {
       findActivatableSkill.execute.mockResolvedValue(skill);
       getSourcesByIdsUseCase.execute.mockResolvedValue([processingSource]);
 
-      await service.activateOnThread(skillId, thread);
+      await useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread));
 
       expect(addSourceToThreadUseCase.execute).not.toHaveBeenCalled();
     });
@@ -523,7 +543,7 @@ describe(SkillActivationService.name, () => {
       findActivatableSkill.execute.mockResolvedValue(skill);
       getSourcesByIdsUseCase.execute.mockResolvedValue([failedSource]);
 
-      await service.activateOnThread(skillId, thread);
+      await useCase.execute(new ActivateSkillOnThreadCommand(skillId, thread));
 
       expect(logger.warn).toHaveBeenCalledWith(
         expect.objectContaining({

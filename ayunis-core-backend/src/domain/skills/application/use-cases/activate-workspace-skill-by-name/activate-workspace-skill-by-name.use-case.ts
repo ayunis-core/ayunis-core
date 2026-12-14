@@ -4,7 +4,8 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
-import { SkillActivationService } from 'src/domain/skills/application/services/skill-activation.service';
+import { ActivateSkillOnThreadUseCase } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.use-case';
+import { ActivateSkillOnThreadCommand } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.command';
 import {
   SkillNotFoundError,
   UnexpectedSkillError,
@@ -19,7 +20,7 @@ export class ActivateWorkspaceSkillByNameUseCase {
   constructor(
     private readonly findThread: FindThreadUseCase,
     private readonly repository: SkillRepository,
-    private readonly activation: SkillActivationService,
+    private readonly activateSkillOnThread: ActivateSkillOnThreadUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedSkillError)
@@ -34,6 +35,8 @@ export class ActivateWorkspaceSkillByNameUseCase {
       thread.workspaceId,
     );
     if (!skill) throw new SkillNotFoundError(query.name);
-    return this.activation.activateOnThread(skill.id, thread);
+    return this.activateSkillOnThread.execute(
+      new ActivateSkillOnThreadCommand(skill.id, thread),
+    );
   }
 }
