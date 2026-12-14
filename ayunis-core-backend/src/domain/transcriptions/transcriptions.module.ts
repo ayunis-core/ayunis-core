@@ -31,6 +31,6 @@ import { BilledTranscriptionCaller } from './application/services/billed-transcr
       useClass: MistralTranscriptionService,
     },
   ],
-  exports: [TranscriptionPort, TranscribeUseCase, TranscribeRecordingUseCase],
+  exports: [TranscribeUseCase, TranscribeRecordingUseCase],
 })
 export class TranscriptionsModule {}

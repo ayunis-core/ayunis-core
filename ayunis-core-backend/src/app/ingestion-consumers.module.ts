@@ -32,6 +32,7 @@ import { SourceReindexScheduler } from 'src/domain/sources/application/services/
 import { SourceReindexer } from 'src/domain/sources/application/services/source-reindexer.service';
 import { ModelsModule } from 'src/domain/models/models.module';
 import { KnowledgeBaseSyncModule } from 'src/domain/knowledge-base-sync/knowledge-base-sync.module';
+import { KnowledgeBaseSyncQueueModule } from 'src/domain/knowledge-base-sync/infrastructure/queue/knowledge-base-sync-queue.module';
 import { SyncedFileProcessingConsumer } from 'src/domain/knowledge-base-sync/infrastructure/queue/synced-file-processing.consumer';
 import { SyncRunner } from 'src/domain/knowledge-base-sync/infrastructure/queue/sync-runner';
 import { KNOWLEDGE_BASE_SYNC_QUEUE } from 'src/domain/knowledge-base-sync/infrastructure/queue/knowledge-base-sync.constants';
@@ -83,6 +84,7 @@ export const INGESTION_QUEUES = [
     ModelsModule,
     // Synced files are read through connectors and settled by the sync engine.
     KnowledgeBaseSyncModule,
+    KnowledgeBaseSyncQueueModule,
     // OParl systems are mirrored by their own runs and schedule.
     OparlModule,
     // Embeddings of uploads are billed at their catalog model's token cost.

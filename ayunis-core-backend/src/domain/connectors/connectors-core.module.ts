@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConnectorsInternalModule } from './connectors-internal.module';
+import { ConnectorsInternalModule } from 'src/domain/connectors/infrastructure/adapters/connectors-internal.module';
 import { ListConnectorsUseCase } from './application/use-cases/list-connectors/list-connectors.use-case';
 import { RemoveConnectionUseCase } from './application/use-cases/remove-connection/remove-connection.use-case';
 import { ConnectorsController } from './presenters/http/connectors.controller';

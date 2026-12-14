@@ -55,7 +55,6 @@ import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-mas
     OrphanedImagesCleanupTask,
   ],
   exports: [
-    MESSAGES_REPOSITORY,
     // Use Cases
     CreateUserMessageUseCase,
     CreateSystemMessageUseCase,
@@ -66,8 +65,6 @@ import { ThreadPiiMasksModule } from 'src/domain/thread-pii-masks/thread-pii-mas
     EditUserMessageUseCase,
     CleanupOrphanedImagesUseCase,
     MapMessagesToInferenceUseCase,
-    // Services
-    ImageContentService,
   ],
 })
 export class MessagesModule {}

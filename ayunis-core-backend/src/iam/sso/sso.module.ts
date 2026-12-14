@@ -45,6 +45,7 @@ import { PostgresSsoBrokerSessionsRepository } from 'src/iam/sso/infrastructure/
 import { SsoBrokerSessionRecord } from 'src/iam/sso/infrastructure/persistence/postgres/schema/sso-broker-session.record';
 import { SsoBrokerSessionCleanupTask } from 'src/iam/sso/infrastructure/tasks/sso-broker-session-cleanup.task';
 import { SsoConnectionPolicyModule } from 'src/iam/sso/sso-connection-policy.module';
+import { OrgSsoConnectionsRepositoryModule } from 'src/iam/sso/infrastructure/persistence/postgres/org-sso-connections-repository.module';
 import { SetOrgLocalPasswordLoginEnabledUseCase } from 'src/iam/sso/application/use-cases/set-org-local-password-login-enabled/set-org-local-password-login-enabled.use-case';
 import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
 import { SsoAccountLinkPolicyService } from 'src/iam/sso/application/services/sso-account-link-policy.service';
@@ -72,6 +73,7 @@ import { UnlinkedBrokerIdentitySweepTask } from 'src/iam/sso/infrastructure/task
     UsersModule,
     SessionsModule,
     SsoConnectionPolicyModule,
+    OrgSsoConnectionsRepositoryModule,
   ],
   controllers: [
     SuperAdminSsoConnectionsController,

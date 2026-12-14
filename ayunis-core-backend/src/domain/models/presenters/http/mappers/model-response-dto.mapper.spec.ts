@@ -10,13 +10,7 @@ import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enu
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 
 describe('ModelResponseDtoMapper', () => {
-  const modelProviderInfoRegistry = {
-    getModelProviderInfo: jest.fn().mockReturnValue({
-      displayName: 'Azure OpenAI',
-    }),
-  };
-
-  const mapper = new ModelResponseDtoMapper(modelProviderInfoRegistry as never);
+  const mapper = new ModelResponseDtoMapper();
 
   it('maps permitted image-generation models to DTOs', () => {
     const model = new ImageGenerationModel({
@@ -40,7 +34,7 @@ describe('ModelResponseDtoMapper', () => {
       modelId: model.id,
       name: 'gpt-image-1',
       provider: ModelProvider.AZURE,
-      providerDisplayName: 'Azure OpenAI',
+      providerDisplayName: 'MS Azure',
       displayName: 'GPT Image 1',
       type: ModelType.IMAGE_GENERATION,
       anonymousOnly: true,

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { JwtConfigModule } from 'src/iam/authentication/jwt.module';
+import { JwtSecretModule } from 'src/iam/authentication/infrastructure/adapters/tokens/jwt-secret.module';
 import { JwtStrategy } from 'src/iam/authentication/infrastructure/adapters/strategies/jwt.strategy';
 import { LocalStrategy } from 'src/iam/authentication/infrastructure/adapters/strategies/local.strategy';
 import { ApiKeyStrategy } from 'src/iam/authentication/infrastructure/adapters/strategies/api-key.strategy';
@@ -64,6 +65,8 @@ const AUTHENTICATION_IMPORTS = [
   MfaModule,
   SessionsModule,
   JwtConfigModule,
+  // JwtStrategy verifies tokens with the JWT_SECRET value.
+  JwtSecretModule,
   ClsModule.forFeature(),
   SsoConnectionPolicyModule,
   FeatureFlagsModule,

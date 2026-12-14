@@ -13,6 +13,7 @@ import { ModelsModule } from 'src/domain/models/models.module';
 import { SourceDtoMapper } from './presenters/http/mappers/source.mapper';
 import { GetThreadDtoMapper } from './presenters/http/mappers/get-thread.mapper';
 import { MessageDtoMapper } from './presenters/http/mappers/message.mapper';
+import { PiiMaskDtoMapper } from 'src/domain/thread-pii-masks/presenters/http/mappers/pii-mask.mapper';
 
 // Import all use cases
 import { CreateThreadUseCase } from './application/use-cases/create-thread/create-thread.use-case';
@@ -180,6 +181,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     GetThreadDtoMapper,
     GetThreadsDtoMapper,
     MessageDtoMapper,
+    PiiMaskDtoMapper,
   ],
   exports: [
     // Export use cases
@@ -216,10 +218,6 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     FindExpiredThreadRefsByOrgUseCase,
     AppendThreadCompactionUseCase,
     UpdateThreadContextTokensUseCase,
-    // Export mappers
-    GetThreadDtoMapper,
-    GetThreadsDtoMapper,
-    MessageDtoMapper,
   ],
 })
 export class ThreadsModule {}

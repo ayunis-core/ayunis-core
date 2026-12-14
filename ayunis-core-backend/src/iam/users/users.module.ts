@@ -202,7 +202,6 @@ import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/applica
     SearchOrgUsersUseCase,
     FindUsersByOrgIdUseCase,
     IsValidPasswordUseCase,
-    EmailConfirmationJwtService,
     FindUserByEmailUseCase,
     FindAllUserIdsByOrgIdUseCase,
     GetOrgAdminsUseCase,
@@ -210,7 +209,6 @@ import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/applica
     VerifyUserEmailUseCase,
     HasPasswordlessUsersByOrgIdUseCase,
     HasUsersOutsideOrgWithEmailDomainsUseCase,
-    UsersRepository, // Export repository for seeding
   ],
 })
 export class UsersModule {}

@@ -16,10 +16,6 @@ import { HashingHandler } from 'src/iam/hashing/application/ports/hashing.handle
     HashTextUseCase,
     CompareHashUseCase,
   ],
-  exports: [
-    HashTextUseCase,
-    CompareHashUseCase,
-    HashingHandler, // Export handler for seeding
-  ],
+  exports: [HashTextUseCase, CompareHashUseCase],
 })
 export class HashingModule {}

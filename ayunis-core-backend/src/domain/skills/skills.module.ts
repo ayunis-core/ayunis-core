@@ -173,7 +173,6 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     UnlinkKnowledgeBaseFromOtherOwnersUseCase,
     ActivateWorkspaceSkillByNameUseCase,
     GetWorkspaceSkillsUseCase,
-    SkillRepository,
     FindActiveSkillsUseCase,
     FindOneSkillUseCase,
     FindSkillByNameUseCase,

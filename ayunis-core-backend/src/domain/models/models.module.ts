@@ -307,7 +307,6 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     IsModelPermittedUseCase,
     GetDefaultModelUseCase,
     GetEffectiveLanguageModelsUseCase,
-    EffectiveModelScopeResolverService,
     // Use Cases
     GetInferenceUseCase,
     GenerateImageUseCase,
@@ -334,10 +333,6 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     GetModelByIdUseCase,
     GetAllModelsUseCase,
     DeleteModelUseCase,
-    // eslint-disable-next-line sonarjs/todo-tag -- pre-existing architectural note
-    // TODO: These modules should be part of this module and not separate
-    LocalModelsRepositoryModule, // Export repository for seeding
-    LocalPermittedModelsRepositoryModule, // Export repository for seeding
   ],
 })
 export class ModelsModule {}

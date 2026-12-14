@@ -41,7 +41,7 @@ import { IsEmbeddingModelEnabledQuery } from 'src/domain/models/application/use-
 import { IsEmbeddingModelEnabledUseCase } from 'src/domain/models/application/use-cases/is-embedding-model-enabled/is-embedding-model-enabled.use-case';
 import { UpdatePermittedModelCommand } from 'src/domain/models/application/use-cases/update-permitted-model/update-permitted-model.command';
 import { UpdatePermittedModelUseCase } from 'src/domain/models/application/use-cases/update-permitted-model/update-permitted-model.use-case';
-import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
+import { MODEL_PROVIDER_INFOS } from 'src/domain/models/domain/model-provider-infos';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
 import { CreatePermittedModelDto } from 'src/domain/models/presenters/http/dtos/create-permitted-model.dto';
@@ -69,7 +69,6 @@ export class ModelsController {
     private readonly deletePermittedModelUseCase: DeletePermittedModelUseCase,
     private readonly updatePermittedModelUseCase: UpdatePermittedModelUseCase,
     private readonly getModelProviderInfoUseCase: GetModelProviderInfoUseCase,
-    private readonly modelProviderInfoRegistry: ModelProviderInfoRegistry,
     private readonly modelResponseDtoMapper: ModelResponseDtoMapper,
     private readonly modelWithConfigResponseDtoMapper: ModelWithConfigResponseDtoMapper,
     private readonly modelProviderInfoResponseDtoMapper: ModelProviderInfoResponseDtoMapper,
@@ -164,9 +163,9 @@ export class ModelsController {
   @ApiExtraModels(ModelProviderInfoResponseDto)
   getProviders(): ModelProviderInfoResponseDto[] {
     this.logger.log('getProviders');
-    return this.modelProviderInfoRegistry
-      .getAllProviderInfos()
-      .map((info) => this.modelProviderInfoResponseDtoMapper.toDto(info));
+    return Object.values(MODEL_PROVIDER_INFOS).map((info) =>
+      this.modelProviderInfoResponseDtoMapper.toDto(info),
+    );
   }
 
   @Post('permitted')

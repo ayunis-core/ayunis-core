@@ -4,8 +4,8 @@ import { InstallMarketplaceIntegrationCommand } from './install-marketplace-inte
 import { GetMarketplaceIntegrationUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-integration/get-marketplace-integration.use-case';
 import { GetMarketplaceIntegrationQuery } from 'src/domain/marketplace/application/use-cases/get-marketplace-integration/get-marketplace-integration.query';
 import { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/ports/mcp-integrations.repository.port';
-import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-integration.factory';
-import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
+import { McpIntegrationFactory } from 'src/domain/mcp/domain/mcp-integration.factory';
+import { McpIntegrationAuthFactory } from 'src/domain/mcp/domain/auth/mcp-integration-auth.factory';
 import { McpConfigService } from 'src/domain/mcp/application/services/mcp-config.service';
 import { ConnectionValidationService } from 'src/domain/mcp/application/services/connection-validation.service';
 import { ContextService } from 'src/common/context/services/context.service';

@@ -57,14 +57,16 @@ Every domain module ships a `SUMMARY.md`. Read it first when editing an existing
 ├── domain/              # Pure entities, no decorators
 ├── application/
 │   ├── use-cases/       # Business operations
-│   ├── ports/           # Abstract classes (DI tokens, not interfaces)
-│   └── dtos/            # Validation decorators
+│   ├── services/        # Reusable application services, registries, factories, mappers
+│   └── ports/           # Abstract classes (DI tokens, not interfaces)
 ├── infrastructure/
 │   └── persistence/postgres/
 │       ├── schema/      # TypeORM records
 │       ├── mappers/     # Domain ↔ Record conversion
 │       └── *.repository.ts
 ├── presenters/http/     # Controllers (thin)
+│   ├── dtos/            # Request/response DTOs with validation decorators
+│   └── mappers/         # Domain → response DTO conversion
 └── [module].module.ts   # NestJS wiring
 ```
 
@@ -96,7 +98,7 @@ Suffixes carry structural meaning — the wrong one silently breaks the layer co
 - **`*.repository.ts`** — port-backed persistence adapter. **Must `extends` an abstract port** (every `*Repository` does). No port → it is not a repository.
 - **`*.query.ts`** — query-input DTO in the application layer: the parameter object for a query use case (`GetXQuery`). Not a persistence read class.
 - **`*.command.ts`** — command-input DTO in the application layer: the parameter object for a write use case.
-- **`*.mapper.ts`** — object conversion, always in a `mappers/` dir. Two roles: domain ↔ record in `infrastructure/persistence/*/mappers/`, and domain → response DTO in `presenters/http/mappers/` (some modules also keep application-layer mappers in `application/mappers/`).
+- **`*.mapper.ts`** — object conversion. Domain ↔ record in `infrastructure/persistence/*/mappers/`, domain → response DTO in `presenters/http/mappers/`, and application-layer conversion as a service in `application/services/`.
 
 **Ports are abstract classes, not interfaces** — NestJS DI needs a runtime token. Impls `extends` the port; the module wires `{ provide: Port, useClass: Impl }`; consumers inject the abstract class directly (no `@Inject('TOKEN')`).
 

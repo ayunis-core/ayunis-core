@@ -1,15 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
+import type { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
 import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-integration-kind.enum';
 import { CustomMcpIntegration } from 'src/domain/mcp/domain/integrations/custom-mcp-integration.entity';
 import { PredefinedMcpIntegration } from 'src/domain/mcp/domain/integrations/predefined-mcp-integration.entity';
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
-import { PredefinedMcpIntegrationSlug } from 'src/domain/mcp/domain/value-objects/predefined-mcp-integration-slug.enum';
-import { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
-import { McpIntegrationAuth } from 'src/domain/mcp/domain/auth/mcp-integration-auth.entity';
-import { UUID } from 'crypto';
+import type { PredefinedMcpIntegrationSlug } from 'src/domain/mcp/domain/value-objects/predefined-mcp-integration-slug.enum';
+import type { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
+import type { McpIntegrationAuth } from 'src/domain/mcp/domain/auth/mcp-integration-auth.entity';
+import type { UUID } from 'crypto';
 
-@Injectable()
 export class McpIntegrationFactory {
   createIntegration(params: {
     kind: McpIntegrationKind.CUSTOM;

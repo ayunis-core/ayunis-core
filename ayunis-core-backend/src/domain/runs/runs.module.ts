@@ -19,6 +19,7 @@ import { ExecuteRunAndSetTitleUseCase } from './application/use-cases/execute-ru
 import { SendMessageUseCase } from './application/use-cases/send-message/send-message.use-case';
 import { GetThreadAiContextUseCase } from './application/use-cases/get-thread-ai-context/get-thread-ai-context.use-case';
 import { RunEventResponseMapper } from './presenters/http/mappers/run-event-response.mapper';
+import { MessageDtoMapper } from 'src/domain/threads/presenters/http/mappers/message.mapper';
 import { ThreadAiContextResponseMapper } from './presenters/http/mappers/thread-ai-context-response.mapper';
 import { SourceCitationResponseMapper } from './presenters/http/mappers/source-citation-response.mapper';
 import { RunSsePresenter } from './presenters/http/sse/run-sse.presenter';
@@ -171,6 +172,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     ExecuteRunAndSetTitleUseCase,
     SendMessageUseCase,
     RunEventResponseMapper,
+    MessageDtoMapper,
     ThreadAiContextResponseMapper,
     SourceCitationResponseMapper,
     RunSsePresenter,

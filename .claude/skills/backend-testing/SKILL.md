@@ -101,8 +101,8 @@ rule being protected.
 
 When three or more specs in a module repeat the same port mock, entity
 construction, or UUIDs, extract them into
-`<module>/application/testing/<name>.fixtures.ts`. Canonical example:
-`src/iam/credit-limits/application/testing/credit-limit.fixtures.ts`.
+`<module>/testing/<name>.fixtures.ts`. Canonical example:
+`src/iam/credit-limits/testing/credit-limit.fixtures.ts`.
 
 - `testing/` is excluded from the build (`tsconfig.build.json`) and coverage.
   Never name a fixtures file `*.fixtures.ts` outside a `testing/` folder, and
@@ -117,7 +117,7 @@ Do not create a fixtures file for a single spec.
 ## Writing integration specs
 
 Copy the closest existing `*.integration.spec.ts` (for example
-`src/iam/orgs/infrastructure/repositories/local/local-orgs.repository.integration.spec.ts`):
+`src/iam/orgs/infrastructure/persistence/local/local-orgs.repository.integration.spec.ts`):
 a `DataSource` on a random schema, `synchronize()`, the real repository, and
 `dropSchema` in `afterAll`. Assert on rows returned or written, not on SQL
 strings. They need a reachable Postgres from the backend env (`./dev up`

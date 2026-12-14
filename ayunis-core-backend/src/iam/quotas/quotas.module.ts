@@ -54,8 +54,6 @@ import { RecordPaidCallUseCase } from './application/use-cases/record-paid-call/
     EnsureCreditsAvailableUseCase,
     AdmitPaidCallUseCase,
     RecordPaidCallUseCase,
-    InferenceAdmissionGuard,
-    PaidCallBilling,
   ],
 })
 export class QuotasModule {}

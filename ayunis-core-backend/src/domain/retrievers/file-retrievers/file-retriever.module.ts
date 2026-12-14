@@ -78,10 +78,6 @@ import { BilledOcrCaller } from './application/services/billed-ocr-caller.servic
       inject: [NpmPdfParseFileRetrieverHandler, BatchedPdfOcrHandler],
     },
   ],
-  exports: [
-    RetrieveFileContentUseCase,
-    PreflightCheckUseCase,
-    FileRetrieverRegistry,
-  ],
+  exports: [RetrieveFileContentUseCase, PreflightCheckUseCase],
 })
 export class FileRetrieverModule {}

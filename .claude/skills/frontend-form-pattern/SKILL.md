@@ -71,7 +71,7 @@ form.setError(field, { message: t("validation.field.constraint") })
 Validation rules live on the DTO. These are the source of truth — they also feed the OpenAPI spec and generated frontend client.
 
 ```typescript
-// presenters/http/dto/create-thing.dto.ts
+// presenters/http/dtos/create-thing.dto.ts
 import { IsString, IsNotEmpty, MaxLength } from 'class-validator';
 
 export class CreateThingDto {
@@ -257,7 +257,7 @@ Constraint keys match the class-validator decorator names in camelCase: `isNotEm
 
 See the skill templates feature for a complete example:
 
-- Backend DTO: `ayunis-core-backend/src/domain/skill-templates/presenters/http/dto/create-skill-template.dto.ts`
+- Backend DTO: `ayunis-core-backend/src/domain/skill-templates/presenters/http/dtos/create-skill-template.dto.ts`
 - Frontend hook: `ayunis-core-frontend/src/pages/super-admin-settings/skill-templates/api/useCreateSkillTemplate.ts`
 - Frontend dialog: `ayunis-core-frontend/src/pages/super-admin-settings/skill-templates/ui/CreateSkillTemplateDialog.tsx`
 - Translations: `ayunis-core-frontend/src/shared/locales/en/super-admin-settings-skills.json`

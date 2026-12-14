@@ -82,7 +82,6 @@ import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-t
     DeleteOrgUseCase,
     FindAllOrgIdsUseCase,
     SuperAdminGetAllOrgsUseCase,
-    OrgsRepository, // Export repository for seeding
   ],
 })
 export class OrgsModule {}
