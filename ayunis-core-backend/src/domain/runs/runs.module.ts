@@ -80,6 +80,7 @@ import { NotificationContextCapability } from 'src/domain/runs/application/servi
 import { ReleaseNoteContextCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/release-note-context.capability';
 import { RecordingContextCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/recording-context.capability';
 import { OnboardingCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/onboarding.capability';
+import { AskUserCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/ask-user.capability';
 import { FeatureGuideCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/feature-guide.capability';
 import { OutlookAddInCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/outlook-add-in.capability';
 import { ExcelAddInCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/excel-add-in.capability';
@@ -231,6 +232,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     NotificationContextCapability,
     ReleaseNoteContextCapability,
     RecordingContextCapability,
+    AskUserCapability,
     OnboardingCapability,
     FeatureGuideCapability,
     MemoryCapability,

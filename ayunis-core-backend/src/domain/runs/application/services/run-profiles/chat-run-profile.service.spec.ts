@@ -13,6 +13,7 @@ import { McpToolAssemblerService } from 'src/domain/runs/application/services/mc
 import { RunCapabilityContextFactory } from 'src/domain/runs/application/services/run-capabilities/run-capability-context.factory';
 import { AnonymizationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization.capability';
 import { ArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/artifacts.capability';
+import { AskUserCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/ask-user.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
 import { CustomInstructionsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/custom-instructions.capability';
@@ -137,6 +138,7 @@ function buildChatProfile(
       resolved({ systemPrompt: 'Antworten Sie stets auf Deutsch.' }) as never,
       resolved(null) as never,
     ),
+    new AskUserCapability(assembleTool),
     new CodeExecutionCapability(assembleTool),
     new EmailCalendarCapability(assembleTool),
     new FilesChartsMapCapability(assembleTool),
@@ -253,6 +255,7 @@ describe('ChatRunProfile', () => {
     const { tools, capabilityCatalog } = await assembleChat();
 
     expect(tools.map((tool) => tool.name)).toEqual([
+      ToolType.ASK_USER,
       ToolType.WEBSITE_CONTENT,
       ToolType.INTERNET_SEARCH,
       ToolType.KNOWLEDGE_QUERY,
@@ -402,6 +405,20 @@ describe('ChatRunProfile', () => {
       /<onboarding>[\s\S]*set_memory[\s\S]*create_skill[\s\S]*create_skill is in the tool group skill_management[\s\S]*<\/onboarding>/,
     );
   });
+
+  it.each([OnboardingStage.WELCOME, OnboardingStage.FIRST_SKILL])(
+    'offers ask_user once in a %s onboarding chat, since providers reject duplicate tool names',
+    async (stage) => {
+      const { tools } = await assembleChat({
+        thread: aThread({
+          origin: { kind: ThreadOriginKind.ONBOARDING, stage },
+        }),
+      });
+
+      const names = tools.map((tool) => tool.name);
+      expect(names.filter((name) => name === 'ask_user')).toHaveLength(1);
+    },
+  );
 
   it('gives a first-skill onboarding chat its instructions while skill management is unloaded', async () => {
     const { instructions } = await assembleChat({

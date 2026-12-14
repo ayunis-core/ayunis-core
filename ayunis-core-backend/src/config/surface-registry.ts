@@ -62,6 +62,7 @@ export const SURFACE_REGISTRY = {
         'behavior',
         'legalReferences',
         'customInstructions',
+        'askUser',
         'codeExecution',
         'emailCalendar',
         'filesChartsMap',
