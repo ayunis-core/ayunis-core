@@ -26,11 +26,11 @@ import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { SourceReindexScheduler } from 'src/domain/sources/application/services/source-reindex-scheduler.service';
 import {
-  classifyJobFailure,
+  classifySourceJobFailure,
   documentRetryDelayMs,
-} from 'src/domain/sources/infrastructure/queue/bullmq-job.helpers';
+} from 'src/domain/sources/application/models/document-job-retry.model';
 import { DocumentProcessingPipeline } from 'src/domain/sources/infrastructure/queue/document-processing.pipeline';
-import { observeJob } from 'src/domain/sources/infrastructure/queue/job-telemetry';
+import { observeJob } from 'src/common/queue/job-telemetry';
 import { AdmitOrgProcessingQuery } from 'src/iam/orgs/application/use-cases/admit-org-processing/admit-org-processing.query';
 import { AdmitOrgProcessingUseCase } from 'src/iam/orgs/application/use-cases/admit-org-processing/admit-org-processing.use-case';
 import { KNOWLEDGE_BASE_SYNC_QUEUE } from './knowledge-base-sync.constants';
@@ -131,7 +131,7 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
         { jobId: job.id, err: error as Error },
         'Reading the synced file failed',
       );
-      const { final, rethrow } = classifyJobFailure(job, error);
+      const { final, rethrow } = classifySourceJobFailure(job, error);
       if (final)
         await this.failProcessing.execute(
           new FailSyncedFileProcessingCommand(job.data, error),

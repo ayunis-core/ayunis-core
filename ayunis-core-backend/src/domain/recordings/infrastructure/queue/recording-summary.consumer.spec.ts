@@ -10,14 +10,14 @@ import type { FailRecordingSummaryCommand } from 'src/domain/recordings/applicat
 import type { FailRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/fail-recording-summary/fail-recording-summary.use-case';
 import type { GenerateRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/generate-recording-summary/generate-recording-summary.use-case';
 import { RecordingSummaryGenerationFailedError } from 'src/domain/recordings/application/recordings.errors';
-import { JobRetryScheduledError } from 'src/domain/sources/infrastructure/queue/bullmq-job.helpers';
+import { JobRetryScheduledError } from 'src/common/queue/bullmq-job.helpers';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { FeatureFlag } from 'src/config/features.config';
 import type { ServerAllowsFeatureUseCase } from 'src/iam/feature-flags/application/use-cases/server-allows-feature/server-allows-feature.use-case';
 import type { SettableFeatureFlag } from 'src/iam/feature-flags/domain/settable-feature-flag';
 import { RecordingSummaryConsumer } from './recording-summary.consumer';
 
-jest.mock('src/domain/sources/infrastructure/queue/job-telemetry', () => ({
+jest.mock('src/common/queue/job-telemetry', () => ({
   observeJob: (_job: unknown, run: () => Promise<unknown>) => run(),
   recordJobFailure: jest.fn(),
   isFinalAttempt: (job: Job) =>

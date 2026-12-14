@@ -8,7 +8,7 @@ import {
   type DataSourceProcessingJobData,
 } from 'src/domain/sources/application/ports/data-source-processing.port';
 import { DATA_SOURCE_PROCESSING_QUEUE } from './data-source-processing.constants';
-import { STANDARD_JOB_OPTIONS } from './bullmq-job.helpers';
+import { STANDARD_JOB_OPTIONS } from 'src/common/queue/bullmq-job.helpers';
 
 @Injectable()
 export class DataSourceProcessingProducer extends DataSourceProcessingPort {

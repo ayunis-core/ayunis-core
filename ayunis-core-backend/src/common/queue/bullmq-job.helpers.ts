@@ -4,20 +4,15 @@ import type { UUID } from 'crypto';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { ProviderRequestRejectedError } from 'src/common/errors/provider.errors';
 import { reportProviderUnavailableMetric } from 'src/common/errors/report-provider-unavailable-metric.helper';
-import {
-  DocumentConversionTimeoutError,
-  DocumentConverterBusyError,
-} from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
-import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { isFinalAttempt, recordJobFailure } from './job-telemetry';
 
 /**
- * Standard retry/retention options shared by the source processing queues:
+ * Standard retry/retention options shared by the processing queues:
  * 3 attempts with exponential backoff, bounded completed/failed retention.
  * Failed jobs also expire after 7 days; a count cap alone keeps rare
  * failures in Bull Board indefinitely.
  */
-const STANDARD_RETRY_DELAY_MS = 5000;
+export const STANDARD_RETRY_DELAY_MS = 5000;
 
 export const STANDARD_JOB_OPTIONS: JobsOptions = {
   attempts: 3,
@@ -28,39 +23,6 @@ export const STANDARD_JOB_OPTIONS: JobsOptions = {
   removeOnComplete: 100,
   removeOnFail: { age: 7 * 24 * 60 * 60, count: 200 },
 };
-
-const CONVERTER_BUSY_RETRY_DELAY_MS = 60_000;
-const CONVERSION_TIMEOUT_RETRY_DELAY_MS = 30_000;
-
-/**
- * BullMQ consults a worker's backoffStrategy only for a backoff type that is
- * not built in, so document jobs carry their own type and
- * {@link documentRetryDelayMs} reproduces the standard spacing for them.
- */
-export const DOCUMENT_JOB_OPTIONS: JobsOptions = {
-  ...STANDARD_JOB_OPTIONS,
-  backoff: { type: 'document-processing' },
-};
-
-/**
- * Every converter replica was occupied, which lasts as long as the documents
- * ahead take: up to the converter's time limit each. The standard 5 s and
- * 10 s would spend both retries inside that same busy period (AYC-1741).
- */
-export function documentRetryDelayMs(
-  attemptsMade: number,
-  error?: Error,
-): number {
-  const cause = error instanceof JobRetryScheduledError ? error.cause : error;
-  if (cause instanceof DocumentConversionTimeoutError) {
-    return CONVERSION_TIMEOUT_RETRY_DELAY_MS;
-  }
-  const firstDelayMs =
-    cause instanceof DocumentConverterBusyError
-      ? CONVERTER_BUSY_RETRY_DELAY_MS
-      : STANDARD_RETRY_DELAY_MS;
-  return firstDelayMs * 2 ** (attemptsMade - 1);
-}
 
 /**
  * Failure of a job attempt that BullMQ will retry. The AppSignal agent is
@@ -147,19 +109,6 @@ class JobUnrecoverableError extends Error {
   }
 }
 
-/**
- * A conversion can also run out of time because the converter was loaded or
- * slow to start, which the queue cannot see, so one timeout is not yet held
- * against the document. BullMQ carries the previous attempt's message in
- * failedReason; a second timeout in a row settles the document (AYC-1741).
- */
-function isFirstConversionTimeout(job: Job, error: unknown): boolean {
-  return (
-    error instanceof DocumentConversionTimeoutError &&
-    job.failedReason !== error.message
-  );
-}
-
 export interface JobFailureOutcome {
   /** No further attempt will run, so the source must be settled as FAILED. */
   final: boolean;
@@ -171,6 +120,18 @@ export interface JobFailureOutcome {
   rethrow: Error | null;
 }
 
+/** What a queue knows about its failures beyond their status. */
+export interface JobFailurePolicy {
+  /**
+   * Failures a retry within seconds would only meet again, such as used-up
+   * credits, which stay used up until a new period, a raised budget or
+   * allowance, or a subscription.
+   */
+  isPermanent: (error: unknown) => boolean;
+  /** Expected failures that still get their retries. */
+  retriesExpected?: (job: Job, error: unknown) => boolean;
+}
+
 /**
  * Decides how a consumer should end a failed attempt. Expected failures never
  * reach AppSignal — permanent ones settle immediately instead of burning two
@@ -180,10 +141,11 @@ export interface JobFailureOutcome {
 export function classifyJobFailure(
   job: Job,
   error: unknown,
+  policy: JobFailurePolicy,
 ): JobFailureOutcome {
   const expected = isExpectedFailure(error);
 
-  if (shouldScheduleRetry(job, error, expected)) {
+  if (shouldScheduleRetry(job, error, expected, policy)) {
     recordJobFailure(job, false);
     return { final: false, rethrow: new JobRetryScheduledError(error) };
   }
@@ -206,6 +168,7 @@ function shouldScheduleRetry(
   job: Job,
   error: unknown,
   expected: boolean,
+  policy: JobFailurePolicy,
 ): boolean {
   if (isFinalAttempt(job)) return false;
   if (error instanceof Error && error.name === 'UnrecoverableError') {
@@ -214,14 +177,11 @@ function shouldScheduleRetry(
   const retryIsPointless =
     expected &&
     !RETRYABLE_EXPECTED_STATUSES.has((error as ApplicationError).statusCode) &&
-    !isFirstConversionTimeout(job, error);
-  // Used-up credits stay used up until a new period, a raised budget or
-  // allowance, or a subscription, so a retry within seconds would only be
-  // refused again.
+    !policy.retriesExpected?.(job, error);
   return (
     !retryIsPointless &&
     !isDeterministicProviderRejection(error) &&
-    !isCreditExhaustion(error)
+    !policy.isPermanent(error)
   );
 }
 

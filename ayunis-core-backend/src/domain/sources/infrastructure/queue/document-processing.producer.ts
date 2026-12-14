@@ -9,7 +9,8 @@ import {
   type DocumentProcessingJobData,
 } from 'src/domain/sources/application/ports/document-processing.port';
 import { DOCUMENT_PROCESSING_QUEUE } from './document-processing.constants';
-import { DOCUMENT_JOB_OPTIONS, cancelQueueJob } from './bullmq-job.helpers';
+import { cancelQueueJob } from 'src/common/queue/bullmq-job.helpers';
+import { DOCUMENT_JOB_OPTIONS } from 'src/domain/sources/application/models/document-job-retry.model';
 
 @Injectable()
 export class DocumentProcessingProducer extends DocumentProcessingPort {

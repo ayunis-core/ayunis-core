@@ -9,7 +9,7 @@ import { ProcessOparlDocumentsUseCase } from 'src/domain/oparl/application/use-c
 import { RunOparlSyncCommand } from 'src/domain/oparl/application/use-cases/run-oparl-sync/run-oparl-sync.command';
 import { RunOparlSyncUseCase } from 'src/domain/oparl/application/use-cases/run-oparl-sync/run-oparl-sync.use-case';
 import { SyncDueOparlSystemsUseCase } from 'src/domain/oparl/application/use-cases/sync-due-oparl-systems/sync-due-oparl-systems.use-case';
-import { observeJob } from 'src/domain/sources/infrastructure/queue/job-telemetry';
+import { observeJob } from 'src/common/queue/job-telemetry';
 import {
   OPARL_DOCUMENTS_JOB,
   OPARL_SYNC_DUE_SYSTEMS_JOB,

@@ -4,7 +4,7 @@ import { Job, Queue } from 'bullmq';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SweepDueRoutinesUseCase } from 'src/domain/routines/application/use-cases/sweep-due-routines/sweep-due-routines.use-case';
 import { SweepDueRoutinesCommand } from 'src/domain/routines/application/use-cases/sweep-due-routines/sweep-due-routines.command';
-import { observeJob } from 'src/domain/sources/infrastructure/queue/job-telemetry';
+import { observeJob } from 'src/common/queue/job-telemetry';
 import {
   ROUTINE_SWEEP_INTERVAL_MS,
   ROUTINE_SWEEP_JOB,

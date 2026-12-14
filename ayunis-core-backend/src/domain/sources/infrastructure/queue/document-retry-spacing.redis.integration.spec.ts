@@ -4,11 +4,11 @@ import {
   DocumentConversionTimeoutError,
   DocumentConverterBusyError,
 } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
+import type { JobFailureOutcome } from 'src/common/queue/bullmq-job.helpers';
 import {
-  classifyJobFailure,
+  classifySourceJobFailure,
   DOCUMENT_JOB_OPTIONS,
-  type JobFailureOutcome,
-} from './bullmq-job.helpers';
+} from 'src/domain/sources/application/models/document-job-retry.model';
 import { DocumentProcessingConsumer } from './document-processing.consumer';
 import { DOCUMENT_PROCESSING_QUEUE } from './document-processing.constants';
 
@@ -53,7 +53,7 @@ describeRedis('document retry spacing against real Redis', () => {
       (job: Job) => {
         const failure = failures.shift();
         if (!failure) return Promise.resolve();
-        const outcome = classifyJobFailure(job, failure);
+        const outcome = classifySourceJobFailure(job, failure);
         outcomes.push(outcome);
         return outcome.rethrow
           ? Promise.reject(outcome.rethrow)

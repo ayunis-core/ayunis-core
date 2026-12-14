@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { Job, Queue } from 'bullmq';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SyncReleaseNotesUseCase } from 'src/domain/release-notes/application/use-cases/sync-release-notes/sync-release-notes.use-case';
-import { observeJob } from 'src/domain/sources/infrastructure/queue/job-telemetry';
+import { observeJob } from 'src/common/queue/job-telemetry';
 import {
   RELEASE_NOTE_SYNC_INTERVAL_MS,
   RELEASE_NOTE_SYNC_JOB,

@@ -6,7 +6,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import type { RoutineExecutionJobData } from 'src/domain/routines/application/ports/routine-execution-queue.port';
 import { ExecuteRoutineUseCase } from 'src/domain/routines/application/use-cases/execute-routine/execute-routine.use-case';
 import { ExecuteRoutineCommand } from 'src/domain/routines/application/use-cases/execute-routine/execute-routine.command';
-import { observeJob } from 'src/domain/sources/infrastructure/queue/job-telemetry';
+import { observeJob } from 'src/common/queue/job-telemetry';
 import { ROUTINE_EXECUTION_QUEUE } from './routine-execution.constants';
 
 const DEFAULT_CONCURRENCY = 2;

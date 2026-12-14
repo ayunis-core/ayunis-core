@@ -20,10 +20,7 @@ import { SyncLocationCommand } from 'src/domain/knowledge-base-sync/application/
 import { SyncLocationOutcome } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.result';
 import { SyncLocationUseCase } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.use-case';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
-import {
-  isFinalAttempt,
-  observeJob,
-} from 'src/domain/sources/infrastructure/queue/job-telemetry';
+import { isFinalAttempt, observeJob } from 'src/common/queue/job-telemetry';
 import {
   KNOWLEDGE_BASE_SYNC_QUEUE,
   SYNC_DUE_LOCATIONS_INTERVAL_MS,

@@ -26,8 +26,8 @@ import { AdmitOrgProcessingUseCase } from 'src/iam/orgs/application/use-cases/ad
 import { AdmitOrgProcessingQuery } from 'src/iam/orgs/application/use-cases/admit-org-processing/admit-org-processing.query';
 import { setJobContext } from './job-context';
 import { DATA_SOURCE_PROCESSING_QUEUE } from './data-source-processing.constants';
-import { classifyJobFailure } from './bullmq-job.helpers';
-import { observeJob, processingStage } from './job-telemetry';
+import { classifySourceJobFailure } from 'src/domain/sources/application/models/document-job-retry.model';
+import { observeJob, processingStage } from 'src/common/queue/job-telemetry';
 import { cleanupMinioProcessingFile } from 'src/domain/sources/application/util/minio-processing-file.helpers';
 
 @Processor(DATA_SOURCE_PROCESSING_QUEUE, {
@@ -107,7 +107,7 @@ export class DataSourceProcessingConsumer extends WorkerHost {
         { err: error as Error, fileName },
         'Data source processing failed',
       );
-      const { final, rethrow } = classifyJobFailure(job, error);
+      const { final, rethrow } = classifySourceJobFailure(job, error);
       if (final) {
         await this.markPendingTargetsFailed(targets, error);
         await this.cleanupMinioFile(cleanupPath);

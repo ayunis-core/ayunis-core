@@ -5,7 +5,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import type { SweepDueRoutinesUseCase } from 'src/domain/routines/application/use-cases/sweep-due-routines/sweep-due-routines.use-case';
 import { RoutineSweepConsumer } from './routine-sweep.consumer';
 
-jest.mock('src/domain/sources/infrastructure/queue/job-telemetry', () => ({
+jest.mock('src/common/queue/job-telemetry', () => ({
   observeJob: (_job: unknown, run: () => Promise<unknown>) => run(),
 }));
 

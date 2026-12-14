@@ -8,8 +8,8 @@ import { AdmitOrgProcessingUseCase } from 'src/iam/orgs/application/use-cases/ad
 import { AdmitOrgProcessingQuery } from 'src/iam/orgs/application/use-cases/admit-org-processing/admit-org-processing.query';
 import { setJobContext } from './job-context';
 import { DOCUMENT_PROCESSING_QUEUE } from './document-processing.constants';
-import { documentRetryDelayMs } from './bullmq-job.helpers';
-import { observeJob } from './job-telemetry';
+import { documentRetryDelayMs } from 'src/domain/sources/application/models/document-job-retry.model';
+import { observeJob } from 'src/common/queue/job-telemetry';
 import { DocumentProcessingPipeline } from './document-processing.pipeline';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 
