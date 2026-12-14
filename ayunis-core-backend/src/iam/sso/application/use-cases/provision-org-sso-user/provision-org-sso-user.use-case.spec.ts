@@ -47,8 +47,8 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
   const acceptInvite = { execute: jest.fn() };
   const assignUserToTeams = { execute: jest.fn() };
   const assertSeat = { execute: jest.fn() };
-  const publishUserCreated = { publish: jest.fn() };
-  const publishUserUpdated = { publish: jest.fn() };
+  const publishUserCreated = { execute: jest.fn() };
+  const publishUserUpdated = { execute: jest.fn() };
   const acquireAllocationLock = { execute: jest.fn() };
 
   beforeEach(() => {
@@ -83,7 +83,7 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
 
     expect(assertSeat.execute).not.toHaveBeenCalled();
     expect(createFederatedUser.execute).not.toHaveBeenCalled();
-    expect(publishUserCreated.publish).not.toHaveBeenCalled();
+    expect(publishUserCreated.execute).not.toHaveBeenCalled();
   });
 
   it.each([UserRole.USER, UserRole.MANAGER, UserRole.ADMIN])(
@@ -101,8 +101,10 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
         expect.objectContaining({ inviteId: invite.id }),
       );
       expect(assertSeat.execute).not.toHaveBeenCalled();
-      expect(publishUserCreated.publish).toHaveBeenCalledWith(
-        expect.objectContaining({ id: USER_ID }),
+      expect(publishUserCreated.execute).toHaveBeenCalledWith(
+        expect.objectContaining({
+          user: expect.objectContaining({ id: USER_ID }),
+        }),
       );
     },
   );
@@ -142,7 +144,7 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
     });
     expect(createFederatedUser.execute).not.toHaveBeenCalled();
     expect(identities.create).not.toHaveBeenCalled();
-    expect(publishUserCreated.publish).not.toHaveBeenCalled();
+    expect(publishUserCreated.execute).not.toHaveBeenCalled();
   });
 
   it('provisions a JIT user as USER after seat admission', async () => {
@@ -303,7 +305,7 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
     );
     expect(acquireAllocationLock.execute).not.toHaveBeenCalled();
     expect(createFederatedUser.execute).not.toHaveBeenCalled();
-    expect(publishUserCreated.publish).not.toHaveBeenCalled();
+    expect(publishUserCreated.execute).not.toHaveBeenCalled();
   });
 
   it('returns the broker-verified state when auto-linking an unverified account', async () => {
@@ -321,8 +323,10 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
       id: USER_ID,
       emailVerified: true,
     });
-    expect(publishUserUpdated.publish).toHaveBeenCalledWith(
-      expect.objectContaining({ id: USER_ID, emailVerified: true }),
+    expect(publishUserUpdated.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user: expect.objectContaining({ id: USER_ID, emailVerified: true }),
+      }),
     );
   });
 
@@ -339,7 +343,7 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
 
     await useCase().execute(command());
 
-    expect(publishUserUpdated.publish).not.toHaveBeenCalled();
+    expect(publishUserUpdated.execute).not.toHaveBeenCalled();
   });
 
   it('does not link an account whose email changed during verification', async () => {
@@ -438,7 +442,7 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
       code: 'SSO_ACCOUNT_LINK_REQUIRED',
     });
     expect(identities.create).not.toHaveBeenCalled();
-    expect(publishUserCreated.publish).not.toHaveBeenCalled();
+    expect(publishUserCreated.execute).not.toHaveBeenCalled();
   });
 
   it('auto-links after concurrent user creation wins under SSO-only', async () => {
@@ -459,7 +463,7 @@ describe(ProvisionOrgSsoUserUseCase.name, () => {
     expect(identities.create).toHaveBeenCalledWith(
       expect.objectContaining({ userId: USER_ID }),
     );
-    expect(publishUserCreated.publish).not.toHaveBeenCalled();
+    expect(publishUserCreated.execute).not.toHaveBeenCalled();
   });
 
   it('never moves an existing user from another organization', async () => {

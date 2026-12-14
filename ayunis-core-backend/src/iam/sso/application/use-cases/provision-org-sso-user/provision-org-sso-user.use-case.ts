@@ -31,8 +31,10 @@ import { VerifyUserEmailCommand } from 'src/iam/users/application/use-cases/veri
 import { VerifyUserEmailUseCase } from 'src/iam/users/application/use-cases/verify-user-email/verify-user-email.use-case';
 import { FindUserByIdQuery } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.query';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
-import { UserCreatedEventPublisher } from 'src/iam/users/application/services/user-created-event-publisher.service';
-import { UserUpdatedEventPublisher } from 'src/iam/users/application/services/user-updated-event-publisher.service';
+import { PublishUserCreatedCommand } from 'src/iam/users/application/use-cases/publish-user-created/publish-user-created.command';
+import { PublishUserCreatedUseCase } from 'src/iam/users/application/use-cases/publish-user-created/publish-user-created.use-case';
+import { PublishUserUpdatedCommand } from 'src/iam/users/application/use-cases/publish-user-updated/publish-user-updated.command';
+import { PublishUserUpdatedUseCase } from 'src/iam/users/application/use-cases/publish-user-updated/publish-user-updated.use-case';
 import type { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { UserAlreadyExistsError } from 'src/iam/users/application/users.errors';
@@ -64,8 +66,8 @@ export class ProvisionOrgSsoUserUseCase {
     private readonly acceptInvite: AcceptPendingInviteUseCase,
     private readonly assignUserToTeams: AssignUserToTeamsUseCase,
     private readonly assertSeatAvailable: AssertSeatAvailableUseCase,
-    private readonly publishUserCreated: UserCreatedEventPublisher,
-    private readonly publishUserUpdated: UserUpdatedEventPublisher,
+    private readonly publishUserCreated: PublishUserCreatedUseCase,
+    private readonly publishUserUpdated: PublishUserUpdatedUseCase,
     private readonly acquireAllocationLock: AcquireSeatAllocationLockUseCase,
   ) {}
 
@@ -73,9 +75,13 @@ export class ProvisionOrgSsoUserUseCase {
   async execute(command: ProvisionOrgSsoUserCommand): Promise<User> {
     const result = await this.provisionWithUserRaceRetry(command);
     if (result.created) {
-      this.publishUserCreated.publish(result.user);
+      await this.publishUserCreated.execute(
+        new PublishUserCreatedCommand(result.user),
+      );
     } else if (result.emailVerifiedChanged) {
-      this.publishUserUpdated.publish(result.user);
+      await this.publishUserUpdated.execute(
+        new PublishUserUpdatedCommand(result.user),
+      );
     }
     return result.user;
   }

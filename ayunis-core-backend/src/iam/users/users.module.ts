@@ -82,6 +82,8 @@ import { SsoConnectionPolicyModule } from 'src/iam/sso/sso-connection-policy.mod
 import { VerifyUserEmailUseCase } from 'src/iam/users/application/use-cases/verify-user-email/verify-user-email.use-case';
 import { HasPasswordlessUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/has-passwordless-users-by-org-id/has-passwordless-users-by-org-id.use-case';
 import { UserUpdatedEventPublisher } from 'src/iam/users/application/services/user-updated-event-publisher.service';
+import { PublishUserCreatedUseCase } from 'src/iam/users/application/use-cases/publish-user-created/publish-user-created.use-case';
+import { PublishUserUpdatedUseCase } from 'src/iam/users/application/use-cases/publish-user-updated/publish-user-updated.use-case';
 import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/application/use-cases/has-users-outside-org-with-email-domains/has-users-outside-org-with-email-domains.use-case';
 
 @Module({
@@ -140,6 +142,8 @@ import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/applica
     FindUsersByEmailsUseCase,
     UserCreatedEventPublisher,
     UserUpdatedEventPublisher,
+    PublishUserCreatedUseCase,
+    PublishUserUpdatedUseCase,
     ValidateUserUseCase,
     IsValidPasswordUseCase,
     UpdateUserNameUseCase,
@@ -189,8 +193,8 @@ import { HasUsersOutsideOrgWithEmailDomainsUseCase } from 'src/iam/users/applica
     CreateFederatedUserUseCase,
     CountUsersByOrgIdUseCase,
     FindUsersByEmailsUseCase,
-    UserCreatedEventPublisher,
-    UserUpdatedEventPublisher,
+    PublishUserCreatedUseCase,
+    PublishUserUpdatedUseCase,
     SendConfirmationEmailUseCase,
     ValidateUserUseCase,
     FindUserByIdUseCase,
