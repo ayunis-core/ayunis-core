@@ -363,7 +363,6 @@ function NewChatSession(props: NewChatProps) {
         }
         extras={<NewChatPinnedSkills config={config} busy={chat.busy} />}
         privacyHint={t('newChat.privacyHint')}
-        disclaimer={t('chat.inputDisclaimer')}
         isSettling={chat.busy}
         backdropPhase={backdrop.phase}
         onBackdropExitComplete={backdrop.hide}

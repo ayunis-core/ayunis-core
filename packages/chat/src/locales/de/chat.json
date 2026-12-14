@@ -113,7 +113,8 @@
       "error": "Die Nachricht konnte nicht gespeichert werden."
     },
     "skillInstructions": "Fähigkeits-Anweisungen",
-    "inputDisclaimer": "Eingaben werden nicht für Training verwendet. KI kann Fehler machen—Antworten prüfen.",
+    "inputDisclaimer": "Eingaben werden nicht für Training verwendet. KI kann Fehler machen — Antworten prüfen.",
+    "inputDisclaimerCompact": "Ihre Eingaben werden nicht zum Training verwendet. KI kann Fehler machen — Antworten prüfen.",
     "chats": "Chats",
     "untitled": "Ohne Titel",
     "anonymousMode": "Anonym",

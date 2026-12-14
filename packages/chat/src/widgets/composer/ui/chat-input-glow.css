@@ -82,12 +82,14 @@
   pointer-events: none;
 }
 
-/* Absolutely positioned — opacity/transform only, no layout shift on the input */
 .new-chat-disclaimer {
+  grid-template-rows: 0fr;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, 0.4rem, 0);
   transition:
+    grid-template-rows var(--new-chat-settle-duration)
+      var(--new-chat-settle-ease),
     opacity var(--new-chat-disclaimer-fade-duration)
       var(--new-chat-disclaimer-fade-ease),
     transform var(--new-chat-disclaimer-fade-duration)
@@ -95,10 +97,12 @@
 }
 
 .new-chat-disclaimer--visible {
+  grid-template-rows: 1fr;
   opacity: 1;
   pointer-events: auto;
   transform: translate3d(0, 0, 0);
-  transition-delay: var(--new-chat-settle-duration);
+  transition-delay:
+    0ms, var(--new-chat-settle-duration), var(--new-chat-settle-duration);
 }
 
 .new-chat-dock-extras {

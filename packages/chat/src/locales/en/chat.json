@@ -114,6 +114,7 @@
     },
     "skillInstructions": "Skill instructions",
     "inputDisclaimer": "Input not used for training. AI can make mistakes—verify answers.",
+    "inputDisclaimerCompact": "Inputs excluded from training. Check AI answers.",
     "chats": "Chats",
     "untitled": "Untitled",
     "anonymousMode": "Anonymous",

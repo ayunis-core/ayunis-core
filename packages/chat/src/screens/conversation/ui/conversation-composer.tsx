@@ -1,4 +1,5 @@
 import { useMemo, type ComponentProps, type RefObject } from 'react';
+import { InputDisclaimer } from '#/shared/ui/input-disclaimer.tsx';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import { sentPrompts } from '#/screens/conversation/lib/sent-prompts.ts';
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
@@ -55,6 +56,7 @@ export function ConversationComposer(props: ConversationComposerProps) {
         onSend={conversationSend(props)}
         onStop={conversationStop(props)}
       />
+      <InputDisclaimer />
     </>
   );
 }

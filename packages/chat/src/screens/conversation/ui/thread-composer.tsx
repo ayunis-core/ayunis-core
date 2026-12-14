@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import type { PermittedLanguageModelResponseDto } from '@ayunis/api-client/schemas';
 import {
   AcademyGateNotice,
@@ -79,13 +78,9 @@ export function ThreadComposerNotices({
   academyGated: boolean;
   events: ChatEvents;
 }>) {
-  const { t } = useTranslation('chat');
   const { onNavigate } = events;
   return (
     <>
-      <p className="mb-2 text-center text-xs text-muted-foreground">
-        {t('chat.inputDisclaimer')}
-      </p>
       {academyGated && (
         <AcademyGateNotice
           className="mb-2"

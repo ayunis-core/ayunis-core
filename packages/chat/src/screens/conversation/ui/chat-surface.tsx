@@ -22,7 +22,7 @@ export function ChatSurface({
   );
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl pb-2 sm:pb-4">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl pb-1 sm:pb-3">
       <div className="content-scroll-region relative flex min-h-0 flex-1 flex-col">
         <div
           className="content-scroll-viewport min-h-0 flex-1 overflow-x-hidden overflow-y-auto w-full"
@@ -38,6 +38,10 @@ export function ChatSurface({
         >
           {header}
         </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-b from-transparent to-background"
+        />
       </div>
       <div className="sticky bottom-0 z-10 mx-auto w-full min-w-0 max-w-[800px] flex-shrink-0 bg-background">
         {composer}

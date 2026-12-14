@@ -2,6 +2,7 @@ import { Button } from '@ayunis/ui/components/button';
 import { cn } from '@ayunis/ui/lib/cn';
 import { Lock } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { InputDisclaimer } from '#/shared/ui/input-disclaimer.tsx';
 import NewChatBackdrop, { type NewChatBackdropPhase } from './NewChatBackdrop';
 import { useComposeLift } from '#/screens/new-chat/lib/use-compose-lift.ts';
 
@@ -26,7 +27,6 @@ export interface NewChatLayoutProps {
   /** In the dock under the composer, collapsed while settling. */
   readonly extras: ReactNode;
   readonly privacyHint: string;
-  readonly disclaimer: string;
   readonly isSettling: boolean;
   readonly backdropPhase: NewChatPhase;
   readonly onBackdropExitComplete: () => void;
@@ -90,17 +90,19 @@ function ComposerStack({ props }: Readonly<{ props: NewChatLayoutProps }>) {
     <div
       className={cn('new-chat-input-stack relative w-full', !narrow && 'z-20')}
     >
-      <p
+      {props.leading}
+      {props.composer}
+      <div
         className={cn(
-          'new-chat-disclaimer absolute bottom-full left-0 right-0 mb-2 text-center text-xs text-muted-foreground',
+          'new-chat-disclaimer grid',
           settling && 'new-chat-disclaimer--visible',
         )}
         aria-hidden={!settling}
       >
-        {props.disclaimer}
-      </p>
-      {props.leading}
-      {props.composer}
+        <div className="overflow-hidden">
+          <InputDisclaimer />
+        </div>
+      </div>
     </div>
   );
 }

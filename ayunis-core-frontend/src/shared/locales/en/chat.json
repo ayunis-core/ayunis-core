@@ -364,6 +364,7 @@
     "modelProviderFaultWarning": "The model ‘{{modelName}}’ currently has a known provider issue. You can continue this conversation, but responses may fail.",
     "compacting": "Compacting our conversation so we can keep chatting …",
     "inputDisclaimer": "Input not used for training. AI can make mistakes—verify answers.",
+    "inputDisclaimerCompact": "Inputs excluded from training. Check AI answers.",
     "sourceCitation": {
       "title": "Source citation",
       "loading": "Loading source…",
