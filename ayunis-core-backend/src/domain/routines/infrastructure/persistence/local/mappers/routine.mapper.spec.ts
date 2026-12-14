@@ -1,5 +1,5 @@
 import { RoutineMapper } from './routine.mapper';
-import { aRoutine } from 'src/domain/routines/application/testing/routine.fixtures';
+import { aRoutine } from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineRunStatus } from 'src/domain/routines/domain/routine-run-status.enum';
 import {
   RoutineFrequency,

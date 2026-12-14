@@ -27,7 +27,7 @@ import {
 } from 'src/domain/sources/application/sources.errors';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
-import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity';
+import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity.util';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
 import { AddSourceToThreadUseCase } from 'src/domain/threads/application/use-cases/add-source-to-thread/add-source-to-thread.use-case';

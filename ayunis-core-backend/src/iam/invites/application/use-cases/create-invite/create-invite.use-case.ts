@@ -25,7 +25,7 @@ import {
   InsufficientSeatsError,
   SubscriptionNotFoundError,
 } from 'src/iam/subscriptions/application/subscription.errors';
-import { getInviteExpiresAt } from 'src/iam/invites/application/services/invite-expiration.util';
+import { getInviteExpiresAt } from 'src/iam/invites/application/util/invite-expiration.util';
 
 interface CreateInviteResult {
   token: string;

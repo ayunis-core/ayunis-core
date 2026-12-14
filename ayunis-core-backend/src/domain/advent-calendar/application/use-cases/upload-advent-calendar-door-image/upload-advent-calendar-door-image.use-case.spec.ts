@@ -12,7 +12,7 @@ import {
   anImage,
   mockDoorsRepository,
   mockImageService,
-} from 'src/domain/advent-calendar/application/testing/advent-calendar.fixtures';
+} from 'src/domain/advent-calendar/testing/advent-calendar.fixtures';
 import { UploadAdventCalendarDoorImageCommand } from './upload-advent-calendar-door-image.command';
 import { UploadAdventCalendarDoorImageUseCase } from './upload-advent-calendar-door-image.use-case';
 

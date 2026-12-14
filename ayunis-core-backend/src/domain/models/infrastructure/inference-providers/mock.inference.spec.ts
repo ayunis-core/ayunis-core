@@ -5,7 +5,7 @@ import {
   InferenceCallService,
   type InferenceCall,
 } from 'src/domain/models/application/services/inference-call.service';
-import type { InferenceProviderRegistry } from 'src/domain/models/application/registry/inference-provider.registry';
+import type { InferenceProviderRegistry } from 'src/domain/models/application/services/inference-provider.registry';
 import { MockInferenceProviderFactory } from './mock.inference-provider';
 
 function callService(): InferenceCallService {

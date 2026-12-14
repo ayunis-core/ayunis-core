@@ -13,7 +13,7 @@ import {
   DOCX,
   FakeSharePoint,
   HOST,
-} from 'src/domain/connectors/providers/microsoft-365/application/testing/fake-sharepoint.fixtures';
+} from 'src/domain/connectors/providers/microsoft-365/testing/fake-sharepoint.fixtures';
 import { Connector } from 'src/domain/connectors/domain/connector.entity';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
 import { ConnectorItemUnprocessableReason } from 'src/domain/connectors/domain/sync/connector-item';

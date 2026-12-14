@@ -19,7 +19,7 @@ import type {
   ThreadAiContextSkill,
 } from 'src/domain/runs/application/models/thread-ai-context';
 import { UnexpectedRunError } from 'src/domain/runs/application/runs.errors';
-import { mergeKnowledgeBases } from 'src/domain/runs/application/services/merge-knowledge-bases';
+import { mergeKnowledgeBases } from 'src/domain/runs/application/util/merge-knowledge-bases.util';
 import { GetThreadAiContextQuery } from 'src/domain/runs/application/use-cases/get-thread-ai-context/get-thread-ai-context.query';
 
 @Injectable()

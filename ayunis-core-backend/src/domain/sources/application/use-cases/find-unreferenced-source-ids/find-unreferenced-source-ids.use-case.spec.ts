@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import { FindUnreferencedSourceIdsUseCase } from './find-unreferenced-source-ids.use-case';
 import { FindUnreferencedSourceIdsQuery } from './find-unreferenced-source-ids.query';
 import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
-import { createMockSourceRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceRepository } from 'src/domain/sources/testing/source.fixtures';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 
 describe('FindUnreferencedSourceIdsUseCase', () => {

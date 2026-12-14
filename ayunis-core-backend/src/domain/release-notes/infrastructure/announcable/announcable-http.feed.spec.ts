@@ -9,7 +9,7 @@ import {
 import {
   TEST_ANNOUNCABLE_ORG_ID,
   TEST_IMAGE_SRC,
-} from 'src/domain/release-notes/application/testing/release-note.fixtures';
+} from 'src/domain/release-notes/testing/release-note.fixtures';
 import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/release-note-attention-mechanism';
 import type { ConfigService } from '@nestjs/config';
 import { AnnouncableHttpFeed } from './announcable-http.feed';

@@ -6,7 +6,7 @@ import {
   InvalidPaginationError,
   UnexpectedUsageError,
 } from 'src/domain/usage/application/usage.errors';
-import { validateOptionalDateRange } from 'src/domain/usage/application/usage.utils';
+import { validateOptionalDateRange } from 'src/domain/usage/application/util/usage.util';
 import { UsageConstants } from 'src/domain/usage/domain/value-objects/usage.constants';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';

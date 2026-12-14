@@ -1,4 +1,4 @@
-import type { SnapshotClock } from 'src/domain/runs/application/agent-runtime/snapshot-throttle';
+import type { SnapshotClock } from 'src/domain/runs/application/util/agent-runtime/snapshot-throttle.util';
 
 interface ScheduledTimer {
   at: number;

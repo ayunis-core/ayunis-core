@@ -5,7 +5,7 @@ import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
 import { RunNoModelFoundError } from 'src/domain/runs/application/runs.errors';
-import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
+import type { RunProfileInput } from 'src/domain/runs/application/models/run-profiles/run-profile-input.model';
 import { EffectiveRunModelResolverService } from './effective-run-model-resolver.service';
 import {
   PersonalContextAccessService,

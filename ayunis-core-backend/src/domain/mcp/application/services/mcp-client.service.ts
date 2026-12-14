@@ -1,5 +1,5 @@
 import { McpConnectionHealthService } from './mcp-connection-health.service';
-import { mcpConnectionRevision } from './mcp-connection-revision';
+import { mcpConnectionRevision } from 'src/domain/mcp/application/util/mcp-connection-revision.util';
 import type { McpIntegrationUserConfig } from 'src/domain/mcp/domain/mcp-integration-user-config.entity';
 import type { McpOAuthUserToken } from 'src/domain/mcp/domain/mcp-oauth-user-token.entity';
 import type { DiscoveredCapabilities } from './mcp-capability-cache.service';
@@ -32,7 +32,7 @@ import {
 } from 'src/domain/mcp/application/mcp.errors';
 import { McpOAuthUserTokenRepositoryPort } from 'src/domain/mcp/application/ports/mcp-oauth-user-token.repository.port';
 import { McpCapabilityCacheService } from './mcp-capability-cache.service';
-import { handleMcpOperationError } from './mcp-operation-error';
+import { handleMcpOperationError } from 'src/domain/mcp/application/util/mcp-operation-error.util';
 
 @Injectable()
 export class McpClientService {

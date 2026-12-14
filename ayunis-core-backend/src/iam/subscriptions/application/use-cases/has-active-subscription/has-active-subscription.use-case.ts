@@ -3,7 +3,7 @@ import { HasActiveSubscriptionQuery } from './has-active-subscription.query';
 import { HasActiveSubscriptionResult } from './has-active-subscription.result';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
 import { ConfigService } from '@nestjs/config';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { ApplicationError } from 'src/common/errors/base.error';
 
 @Injectable()

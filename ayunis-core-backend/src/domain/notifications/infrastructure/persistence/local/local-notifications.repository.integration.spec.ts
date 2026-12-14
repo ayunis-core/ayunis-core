@@ -6,7 +6,7 @@ import type { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { aNotification } from 'src/domain/notifications/application/testing/notification.fixtures';
+import { aNotification } from 'src/domain/notifications/testing/notification.fixtures';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { LocalNotificationsRepository } from './local-notifications.repository';

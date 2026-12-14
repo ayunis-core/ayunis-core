@@ -10,7 +10,7 @@ import {
   TeamAccessService,
   type TeamPrincipal,
 } from 'src/iam/teams/application/services/team-access.service';
-import type { TeamWithMemberCount } from 'src/iam/teams/application/use-cases/list-teams/team-with-member-count.view';
+import type { TeamWithMemberCount } from 'src/iam/teams/application/use-cases/list-teams/team-with-member-count.result';
 import type { Team } from 'src/iam/teams/domain/team.entity';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 

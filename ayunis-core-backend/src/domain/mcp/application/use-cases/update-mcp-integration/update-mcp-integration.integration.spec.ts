@@ -6,15 +6,15 @@ import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/Postgres
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import type { ContextService } from 'src/common/context/services/context.service';
-import { McpIntegrationFactory } from 'src/domain/mcp/application/factories/mcp-integration.factory';
-import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/factories/mcp-integration-auth.factory';
+import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-integration.factory';
+import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
 import type { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mcp-credential-encryption.port';
 import { McpConfigService } from 'src/domain/mcp/application/services/mcp-config.service';
 import type { ConnectionValidationService } from 'src/domain/mcp/application/services/connection-validation.service';
 import { McpCapabilityCacheService } from 'src/domain/mcp/application/services/mcp-capability-cache.service';
 import type { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
 import type { McpClientService } from 'src/domain/mcp/application/services/mcp-client.service';
-import { aCustomMcpIntegration } from 'src/domain/mcp/application/testing/mcp-integration.fixtures';
+import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
 import type { ConfigField } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 import { McpIntegrationUserConfig } from 'src/domain/mcp/domain/mcp-integration-user-config.entity';
 import { McpIntegrationMapper } from 'src/domain/mcp/infrastructure/persistence/postgres/mappers/mcp-integration.mapper';

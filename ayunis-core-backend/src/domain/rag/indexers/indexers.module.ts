@@ -5,7 +5,7 @@ import { PrepareContentEmbeddingsUseCase } from './application/use-cases/prepare
 import { SearchContentUseCase } from './application/use-cases/search-content/search-content.use-case';
 import { DeleteContentUseCase } from './application/use-cases/delete-content/delete-content.use-case';
 import { DeleteContentsUseCase } from './application/use-cases/delete-contents/delete-contents.use-case';
-import { IndexRegistry } from './application/indexer.registry';
+import { IndexRegistry } from 'src/domain/rag/indexers/application/services/indexer.registry';
 import { ParentChildIndexerAdapter } from './infrastructure/adapters/parent-child-index/application/parent-child-indexer.adapter';
 import { IndexType } from './domain/value-objects/index-type.enum';
 

@@ -8,7 +8,7 @@ import {
   createMockNotificationsRepository,
   TEST_NOTIFICATION_ID,
   TEST_USER_ID,
-} from 'src/domain/notifications/application/testing/notification.fixtures';
+} from 'src/domain/notifications/testing/notification.fixtures';
 import {
   NotificationImageNotFoundError,
   NotificationNotFoundError,

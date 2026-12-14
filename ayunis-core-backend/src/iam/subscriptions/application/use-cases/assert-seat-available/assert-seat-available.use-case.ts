@@ -14,7 +14,7 @@ import { AssertSeatAvailableCommand } from 'src/iam/subscriptions/application/us
 import { isSeatBased } from 'src/iam/subscriptions/domain/subscription-type-guards';
 import { CountUsersByOrgIdQuery } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.query';
 import { CountUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.use-case';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 
 @Injectable()

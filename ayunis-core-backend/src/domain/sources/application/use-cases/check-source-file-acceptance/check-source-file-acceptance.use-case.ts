@@ -9,7 +9,7 @@ import { SourceFileRejection } from 'src/domain/sources/application/models/sourc
 import {
   isDocumentPipelineFile,
   maxSourceFileBytes,
-} from 'src/domain/sources/application/util/source-file-limits.helper';
+} from 'src/domain/sources/application/util/source-file-limits.util';
 import { CheckSourceFileAcceptanceQuery } from './check-source-file-acceptance.query';
 
 /**

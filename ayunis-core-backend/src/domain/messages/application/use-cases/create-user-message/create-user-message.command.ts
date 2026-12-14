@@ -3,7 +3,7 @@ import { MessageContentInvalidError } from 'src/domain/messages/application/mess
 import {
   MAX_TOTAL_UPLOAD_IMAGE_SIZE_BYTES,
   MAX_UPLOAD_IMAGE_SIZE_BYTES,
-} from 'src/domain/messages/application/utils/image-upload.policy';
+} from 'src/domain/messages/application/util/image-upload-policy.util';
 import {
   sniffAllowedImageContentType,
   isAllowedImageContentType,

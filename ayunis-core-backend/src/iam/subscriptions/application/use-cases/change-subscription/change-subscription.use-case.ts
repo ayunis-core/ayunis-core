@@ -12,14 +12,14 @@ import {
 import { ApplicationError } from 'src/common/errors/base.error';
 import { SubscriptionCreatedEvent } from 'src/iam/subscriptions/application/events/subscription-created.event';
 import { SubscriptionCancelledEvent } from 'src/iam/subscriptions/application/events/subscription-cancelled.event';
-import { toSubscriptionEventData } from 'src/iam/subscriptions/application/mappers/to-subscription-event-data.mapper';
+import { toSubscriptionEventData } from 'src/iam/subscriptions/application/services/to-subscription-event-data.mapper';
 import { ContextService } from 'src/common/context/services/context.service';
-import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access';
+import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
 import { SubscriptionFactory } from 'src/iam/subscriptions/application/services/subscription-factory.service';
-import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end';
-import { selectManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap.util';
+import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
+import { selectManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 
 @Injectable()

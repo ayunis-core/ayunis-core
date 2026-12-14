@@ -2,7 +2,7 @@ import {
   TEST_ORG_ID,
   anOrgSsoConnection,
   createMockOrgSsoConnectionsRepository,
-} from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+} from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import { GetOrgSsoConnectionQuery } from 'src/iam/sso/application/use-cases/get-org-sso-connection/get-org-sso-connection.query';
 import { GetOrgSsoConnectionUseCase } from 'src/iam/sso/application/use-cases/get-org-sso-connection/get-org-sso-connection.use-case';
 

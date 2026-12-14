@@ -10,7 +10,7 @@ import {
   anImage,
   mockDoorsRepository,
   mockImageService,
-} from 'src/domain/advent-calendar/application/testing/advent-calendar.fixtures';
+} from 'src/domain/advent-calendar/testing/advent-calendar.fixtures';
 import { RemoveAdventCalendarDoorImageCommand } from './remove-advent-calendar-door-image.command';
 import { RemoveAdventCalendarDoorImageUseCase } from './remove-advent-calendar-door-image.use-case';
 

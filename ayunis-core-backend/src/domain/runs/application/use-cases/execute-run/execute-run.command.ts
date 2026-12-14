@@ -1,5 +1,5 @@
 import type { RunInput } from 'src/domain/runs/domain/run-input.entity';
-import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
+import type { RunProfileInput } from 'src/domain/runs/application/models/run-profiles/run-profile-input.model';
 import type { UUID } from 'crypto';
 
 export class ExecuteRunCommand {

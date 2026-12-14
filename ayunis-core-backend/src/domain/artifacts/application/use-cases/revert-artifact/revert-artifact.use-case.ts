@@ -9,10 +9,10 @@ import {
 } from 'src/domain/artifacts/application/artifacts.errors';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
-import { prepareContentForWrite } from 'src/domain/artifacts/application/helpers/prepare-content-for-write';
+import { prepareContentForWrite } from 'src/domain/artifacts/application/util/prepare-content-for-write.util';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { addVersionWithRetry } from 'src/domain/artifacts/application/helpers/add-version-with-retry';
+import { addVersionWithRetry } from 'src/domain/artifacts/application/util/add-version-with-retry.util';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 
 @Injectable()

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import type { UUID } from 'crypto';
 import { SubscriptionCancelledEvent } from 'src/iam/subscriptions/application/events/subscription-cancelled.event';
-import type { SubscriptionEventData } from 'src/iam/subscriptions/application/events/subscription-event-data.types';
+import type { SubscriptionEventData } from 'src/iam/subscriptions/application/models/subscription-event-data.model';
 import { SubscriptionExpiredEvent } from 'src/iam/subscriptions/application/events/subscription-expired.event';
 import { IsUsageBasedSubscriptionQuery } from 'src/iam/subscriptions/application/use-cases/is-usage-based-subscription/is-usage-based-subscription.query';
 import { IsUsageBasedSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/is-usage-based-subscription/is-usage-based-subscription.use-case';

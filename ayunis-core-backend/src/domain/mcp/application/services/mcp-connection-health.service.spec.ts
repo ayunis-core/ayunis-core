@@ -1,8 +1,8 @@
 import { Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { McpConnectionHealthService } from './mcp-connection-health.service';
-import { mcpConnectionRevision } from './mcp-connection-revision';
-import { aCustomMcpIntegration } from 'src/domain/mcp/application/testing/mcp-integration.fixtures';
+import { mcpConnectionRevision } from 'src/domain/mcp/application/util/mcp-connection-revision.util';
+import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
 import { McpIntegrationUserConfig } from 'src/domain/mcp/domain/mcp-integration-user-config.entity';
 import {
   McpToolTimeoutError,

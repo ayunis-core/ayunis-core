@@ -3,7 +3,7 @@ import type { EntityManager, Repository } from 'typeorm';
 import type { UUID } from 'crypto';
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
-import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity';
+import { assertSkillHasSourceCapacity } from 'src/domain/skills/application/util/skill-source-capacity.util';
 import { SkillRecord } from './schema/skill.record';
 import type { SkillMapper } from './mappers/skill.mapper';
 import {

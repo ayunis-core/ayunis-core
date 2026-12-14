@@ -4,11 +4,11 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
 import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
-import { resolveModelMode } from 'src/domain/models/application/helpers/resolve-model-mode.helper';
+import { resolveModelMode } from 'src/domain/models/application/util/resolve-model-mode.util';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
-import type { ModelModeResolution } from './model-mode-resolution';
+import type { ModelModeResolution } from './model-mode-resolution.result';
 
 @Injectable()
 export class ResolveModelModesUseCase {

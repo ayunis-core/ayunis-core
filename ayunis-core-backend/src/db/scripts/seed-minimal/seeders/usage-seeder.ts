@@ -11,7 +11,7 @@ import {
 } from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
 import { AttributionType } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { getEffectiveMonthStart } from 'src/domain/usage/application/util/get-effective-month-start';
+import { getEffectiveMonthStart } from 'src/domain/usage/application/util/get-effective-month-start.util';
 import type { LanguageModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { OrgSeeder } from './base-seeder';

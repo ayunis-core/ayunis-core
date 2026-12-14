@@ -11,7 +11,7 @@ import {
   aRoutine,
   createMockRoutineExecutionQueue,
   createMockRoutinesRepository,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineRunStatus } from 'src/domain/routines/domain/routine-run-status.enum';
 import { RunRoutineNowCommand } from './run-routine-now.command';
 import { RunRoutineNowUseCase } from './run-routine-now.use-case';

@@ -12,7 +12,7 @@ import {
   TEST_ORG_ID,
   TEST_TEAM_ID,
   TEST_USER_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { ResolveCreditLimitsForUserUseCase } from './resolve-credit-limits-for-user.use-case';
 import { ResolveCreditLimitsForUserQuery } from './resolve-credit-limits-for-user.query';
 

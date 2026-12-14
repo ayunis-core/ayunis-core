@@ -6,7 +6,7 @@ import { AcademyCompletionRepository } from 'src/domain/academy/application/port
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
-import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay';
+import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay.util';
 import { GetAcademyProgressQuery } from './get-academy-progress.query';
 
 export interface ChapterProgressView {

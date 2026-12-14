@@ -13,7 +13,7 @@ import { McpClientPoolService } from './infrastructure/clients/mcp-client-pool.s
 import { McpClientService } from './application/services/mcp-client.service';
 import { McpConfigService } from './application/services/mcp-config.service';
 import { ConnectionValidationService } from './application/services/connection-validation.service';
-import { PredefinedMcpIntegrationRegistry } from './application/registries/predefined-mcp-integration-registry.service';
+import { PredefinedMcpIntegrationRegistry } from 'src/domain/mcp/application/services/predefined-mcp-integration-registry.service';
 import { McpIntegrationsRepositoryPort } from './application/ports/mcp-integrations.repository.port';
 import { McpIntegrationsRepository } from './infrastructure/persistence/postgres/mcp-integrations.repository';
 import { McpIntegrationUserConfigRepositoryPort } from './application/ports/mcp-integration-user-config.repository.port';
@@ -31,8 +31,8 @@ import {
   PredefinedMcpIntegrationRecord,
 } from './infrastructure/persistence/postgres/schema';
 import { McpIntegrationMapper } from './infrastructure/persistence/postgres/mappers/mcp-integration.mapper';
-import { McpIntegrationFactory } from './application/factories/mcp-integration.factory';
-import { McpIntegrationAuthFactory } from './application/factories/mcp-integration-auth.factory';
+import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-integration.factory';
+import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 

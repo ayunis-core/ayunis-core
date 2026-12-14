@@ -3,7 +3,7 @@ import type { Job } from 'bullmq';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { SourceReindexJobData } from 'src/domain/sources/application/ports/source-reindex-processing.port';
 import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
-import { classifySourceProcessingError } from 'src/domain/sources/application/services/classify-source-processing-error';
+import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { SourceProcessingHelper } from 'src/domain/sources/application/services/source-processing-helper.service';
 import { SourceReindexer } from 'src/domain/sources/application/services/source-reindexer.service';

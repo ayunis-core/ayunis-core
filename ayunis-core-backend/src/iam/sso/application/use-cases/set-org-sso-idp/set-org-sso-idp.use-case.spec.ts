@@ -2,7 +2,7 @@ import {
   TEST_ORG_ID,
   anOrgSsoConnection,
   createMockOrgSsoConnectionsRepository,
-} from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+} from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import { InvalidSsoConfigurationError } from 'src/iam/sso/application/sso.errors';
 import { SetOrgSsoIdpCommand } from 'src/iam/sso/application/use-cases/set-org-sso-idp/set-org-sso-idp.command';
 import { SetOrgSsoIdpUseCase } from 'src/iam/sso/application/use-cases/set-org-sso-idp/set-org-sso-idp.use-case';

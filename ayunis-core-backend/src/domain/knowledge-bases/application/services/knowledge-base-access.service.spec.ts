@@ -18,7 +18,7 @@ import {
   createMockContextService,
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import type { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import type { GetCollectiveOwnerAccessUseCase } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.use-case';

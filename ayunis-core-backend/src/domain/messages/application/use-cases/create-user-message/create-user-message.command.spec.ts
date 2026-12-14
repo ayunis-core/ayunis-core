@@ -4,7 +4,7 @@ import {
   MAX_IMAGE_SIZE_BYTES,
   MAX_TOTAL_UPLOAD_IMAGE_SIZE_BYTES,
   MAX_UPLOAD_IMAGE_SIZE_BYTES,
-} from 'src/domain/messages/application/utils/image-upload.policy';
+} from 'src/domain/messages/application/util/image-upload-policy.util';
 import { CreateUserMessageCommand } from './create-user-message.command';
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];

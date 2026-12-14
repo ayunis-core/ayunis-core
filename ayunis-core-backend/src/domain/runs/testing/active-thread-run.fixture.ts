@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { RunEvent } from 'src/domain/runs/application/run-events';
+import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 

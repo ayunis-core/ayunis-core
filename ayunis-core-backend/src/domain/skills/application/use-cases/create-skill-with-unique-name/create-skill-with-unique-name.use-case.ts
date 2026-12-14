@@ -8,11 +8,11 @@ import { SkillRepository } from 'src/domain/skills/application/ports/skill.repos
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner';
+import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner.util';
 import {
   activateCreatedSkill,
   buildSkillForOwner,
-} from 'src/domain/skills/application/util/skill-for-owner';
+} from 'src/domain/skills/application/util/skill-for-owner.util';
 import { CreateSkillWithUniqueNameCommand } from './create-skill-with-unique-name.command';
 
 import { SkillNameResolutionError } from 'src/domain/skills/application/skills.errors';

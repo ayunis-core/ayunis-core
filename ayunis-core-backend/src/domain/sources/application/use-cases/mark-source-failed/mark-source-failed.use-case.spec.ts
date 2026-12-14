@@ -8,7 +8,7 @@ import type { UUID } from 'crypto';
 import { MarkSourceFailedUseCase } from './mark-source-failed.use-case';
 import { MarkSourceFailedCommand } from './mark-source-failed.command';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
-import { createMockSourceRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceRepository } from 'src/domain/sources/testing/source.fixtures';
 import { SourceNotFoundError } from 'src/domain/sources/application/sources.errors';
 import { SourceProcessingErrorCode as Code } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';

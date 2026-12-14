@@ -1,7 +1,7 @@
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { SearchContentUseCase } from './search-content.use-case';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import { IndexRegistry } from 'src/domain/rag/indexers/application/services/indexer.registry';
 import { SearchMultiContentQuery } from './search-content.query';
 import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-type.enum';
 import { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';

@@ -1,6 +1,6 @@
 import { AddonActivatedEvent } from 'src/iam/addons/application/events/addon-activated.event';
 import { AddonDeactivatedEvent } from 'src/iam/addons/application/events/addon-deactivated.event';
-import { readAddonEvent } from 'src/iam/addons/application/events/addon-event.validation';
+import { readAddonEvent } from 'src/iam/addons/application/util/addon-event-validation.util';
 import { SubscriptionBillingInfoUpdatedEvent } from 'src/iam/subscriptions/application/events/subscription-billing-info-updated.event';
 import { SubscriptionCancelledEvent } from 'src/iam/subscriptions/application/events/subscription-cancelled.event';
 import { SubscriptionCreatedEvent } from 'src/iam/subscriptions/application/events/subscription-created.event';
@@ -10,7 +10,7 @@ import { SubscriptionUncancelledEvent } from 'src/iam/subscriptions/application/
 import {
   readBillingInfoEvent,
   readSubscriptionEvent,
-} from 'src/iam/subscriptions/application/events/subscription-event.validation';
+} from 'src/iam/subscriptions/application/util/subscription-event-validation.util';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
 import type {
   PendingBillingEvent,

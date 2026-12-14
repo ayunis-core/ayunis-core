@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';
-import { SSO_TEST_ORG_ID } from 'src/iam/sso/application/testing/sso-login.fixtures';
+import { SSO_TEST_ORG_ID } from 'src/iam/sso/testing/sso-login.fixtures';
 import type { CompleteSsoAuthenticationUseCase } from 'src/iam/sso/application/use-cases/complete-sso-authentication/complete-sso-authentication.use-case';
 import type { DiscoverOrgSsoUseCase } from 'src/iam/sso/application/use-cases/discover-org-sso/discover-org-sso.use-case';
 import type { StartOrgSsoLoginUseCase } from 'src/iam/sso/application/use-cases/start-org-sso-login/start-org-sso-login.use-case';

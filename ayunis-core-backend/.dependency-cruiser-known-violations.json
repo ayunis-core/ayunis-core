@@ -1,23 +1,6 @@
 [
   {
     "type": "dependency",
-    "from": "src/domain/mcp/application/services/mcp-oauth-authorization.service.ts",
-    "to": "src/domain/mcp/infrastructure/clients/mcp-oauth-provider.factory.ts",
-    "unresolvedTo": "src/domain/mcp/infrastructure/clients/mcp-oauth-provider.factory",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "application-no-infrastructure"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/common/context/required-context.ts",
     "to": "src/iam/users/domain/value-objects/role.object.ts",
     "unresolvedTo": "src/iam/users/domain/value-objects/role.object",
@@ -246,40 +229,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/artifacts/application/helpers/prepare-content-for-write.ts",
-    "to": "src/domain/documents/application/helpers/sanitize-html-content.ts",
-    "unresolvedTo": "src/domain/documents/application/helpers/sanitize-html-content",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/artifacts/infrastructure/persistence/local/local-artifacts.repository.ts",
-    "to": "src/domain/threads/infrastructure/persistence/local/queries/personal-or-member-workspace.ts",
-    "unresolvedTo": "src/domain/threads/infrastructure/persistence/local/queries/personal-or-member-workspace",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/artifacts/infrastructure/persistence/local/schema/artifact.record.ts",
     "to": "src/iam/users/infrastructure/repositories/local/schema/user.record.ts",
     "unresolvedTo": "src/iam/users/infrastructure/repositories/local/schema/user.record",
@@ -416,213 +365,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/application/services/synced-location-credit-pause.service.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/application/use-cases/add-synced-location/add-synced-location.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/application/use-cases/add-web-synced-location/add-web-synced-location.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/application/use-cases/fail-synced-file-processing/fail-synced-file-processing.use-case.ts",
-    "to": "src/domain/sources/application/services/classify-source-processing-error.ts",
-    "unresolvedTo": "src/domain/sources/application/services/classify-source-processing-error",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/application/use-cases/pause-synced-location/pause-synced-location.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/application/use-cases/sync-location-now/sync-location-now.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/knowledge-base-sync/infrastructure/persistence/local/schema/synced-location.record.ts",
     "to": "src/iam/orgs/infrastructure/repositories/local/schema/org.record.ts",
     "unresolvedTo": "src/iam/orgs/infrastructure/repositories/local/schema/org.record",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/infrastructure/queue/sync-runner.ts",
-    "to": "src/domain/sources/infrastructure/queue/job-telemetry.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/job-telemetry",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/infrastructure/queue/synced-file-jobs.producer.ts",
-    "to": "src/domain/sources/infrastructure/queue/bullmq-job.helpers.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/bullmq-job.helpers",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/infrastructure/queue/synced-file-processing.consumer.ts",
-    "to": "src/domain/sources/application/services/source-reindex-scheduler.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/source-reindex-scheduler.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/infrastructure/queue/synced-file-processing.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/bullmq-job.helpers.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/bullmq-job.helpers",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/infrastructure/queue/synced-file-processing.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/document-processing.pipeline",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/infrastructure/queue/synced-file-processing.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/job-telemetry.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/job-telemetry",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -892,23 +637,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/messages/application/use-cases/cleanup-orphaned-images/cleanup-orphaned-images.use-case.ts",
-    "to": "src/domain/storage/application/ports/object-storage.port.ts",
-    "unresolvedTo": "src/domain/storage/application/ports/object-storage.port",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/models/infrastructure/persistence/local-default-model-selections/schema/default-model-selection.record.ts",
     "to": "src/iam/orgs/infrastructure/repositories/local/schema/org.record.ts",
     "unresolvedTo": "src/iam/orgs/infrastructure/repositories/local/schema/org.record",
@@ -1079,109 +807,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/oparl/infrastructure/queue/oparl-sync.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/job-telemetry.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/job-telemetry",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/openai-compat/application/use-cases/execute-openai-chat-completion/execute-openai-chat-completion.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/openai-compat/application/use-cases/execute-openai-chat-completion/execute-openai-chat-completion.use-case.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/recordings/application/models/recording-search.ts",
-    "to": "src/domain/sources/application/util/transcript-chunks.ts",
-    "unresolvedTo": "src/domain/sources/application/util/transcript-chunks",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/recordings/application/services/recording-model-caller.service.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/recordings/application/use-cases/search-recordings/search-recordings.use-case.ts",
-    "to": "src/domain/sources/application/util/transcript-chunks.ts",
-    "unresolvedTo": "src/domain/sources/application/util/transcript-chunks",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/recordings/infrastructure/persistence/local/schema/recording-summary.record.ts",
     "to": "src/iam/users/infrastructure/repositories/local/schema/user.record.ts",
     "unresolvedTo": "src/iam/users/infrastructure/repositories/local/schema/user.record",
@@ -1236,57 +861,6 @@
     "from": "src/domain/recordings/infrastructure/persistence/local/schema/recording.record.ts",
     "to": "src/iam/users/infrastructure/repositories/local/schema/user.record.ts",
     "unresolvedTo": "src/iam/users/infrastructure/repositories/local/schema/user.record",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/recordings/infrastructure/queue/recording-summary.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/bullmq-job.helpers.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/bullmq-job.helpers",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/recordings/infrastructure/queue/recording-summary.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/job-telemetry.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/job-telemetry",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/recordings/infrastructure/queue/recording-summary.producer.ts",
-    "to": "src/domain/sources/infrastructure/queue/bullmq-job.helpers.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/bullmq-job.helpers",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -1369,94 +943,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/release-notes/infrastructure/queue/release-note-sync.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/job-telemetry.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/job-telemetry",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/retention-policies/infrastructure/persistence/postgres/schema/org-retention-policy.record.ts",
     "to": "src/iam/orgs/infrastructure/repositories/local/schema/org.record.ts",
     "unresolvedTo": "src/iam/orgs/infrastructure/repositories/local/schema/org.record",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/retrievers/file-retrievers/application/services/billed-ocr-caller.service.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/routines/application/use-cases/improve-routine-prompt/improve-routine-prompt.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/routines/application/use-cases/improve-routine-prompt/improve-routine-prompt.use-case.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -1505,40 +994,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/routines/infrastructure/queue/routine-execution.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/job-telemetry.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/job-telemetry",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/routines/infrastructure/queue/routine-sweep.consumer.ts",
-    "to": "src/domain/sources/infrastructure/queue/job-telemetry.ts",
-    "unresolvedTo": "src/domain/sources/infrastructure/queue/job-telemetry",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/routines/presenters/http/routine-knowledge-bases.controller.ts",
     "to": "src/domain/knowledge-bases/presenters/http/dto/knowledge-base-response.dto.ts",
     "unresolvedTo": "src/domain/knowledge-bases/presenters/http/dto/knowledge-base-response.dto",
@@ -1573,159 +1028,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/runs/application/agent-runtime/backend-tool.adapter.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/runs/application/agent-runtime/hooks/credit-gate-hook.factory.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/runs/application/agent-runtime/hooks/usage-hook.factory.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/runs/application/agent-runtime/runtime-history-materializer.ts",
-    "to": "src/domain/messages/application/utils/message-parts.util.ts",
-    "unresolvedTo": "src/domain/messages/application/utils/message-parts.util",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/runs/application/services/answer-regeneration.service.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/runs/application/services/conversation-summarizer.service.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/runs/application/services/run-model-admission.service.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/runs/application/use-cases/execute-run-and-set-title/execute-run-and-set-title.use-case.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/runs/application/use-cases/get-thread-source-citation/get-thread-source-citation.use-case.ts",
-    "to": "src/domain/sources/application/util/transcript-chunks.ts",
-    "unresolvedTo": "src/domain/sources/application/util/transcript-chunks",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/runs/presenters/http/dto/run-response.dto.ts",
     "to": "src/domain/threads/presenters/http/dto/get-thread-response.dto/message-response.dto.ts",
     "unresolvedTo": "src/domain/threads/presenters/http/dto/get-thread-response.dto/message-response.dto",
@@ -1746,74 +1048,6 @@
     "from": "src/domain/runs/presenters/http/runs.controller.ts",
     "to": "src/domain/threads/presenters/http/dto/get-thread-response.dto/message-response.dto.ts",
     "unresolvedTo": "src/domain/threads/presenters/http/dto/get-thread-response.dto/message-response.dto",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/skills/application/services/marketplace-skill-installation.service.ts",
-    "to": "src/domain/marketplace/application/ports/marketplace-client.port.ts",
-    "unresolvedTo": "src/domain/marketplace/application/ports/marketplace-client.port",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/skills/application/use-cases/assign-mcp-integration-to-skill/assign-mcp-integration-to-skill.use-case.ts",
-    "to": "src/domain/mcp/application/ports/mcp-integrations.repository.port.ts",
-    "unresolvedTo": "src/domain/mcp/application/ports/mcp-integrations.repository.port",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/skills/application/use-cases/improve-skill-text/improve-skill-text.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/skills/application/use-cases/improve-skill-text/improve-skill-text.use-case.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -1964,74 +1198,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/sources/application/services/processing-embedding-billing.service.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/application/use-cases/create-source-upload-session/create-source-upload-session.use-case.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/application/use-cases/delete-failed-knowledge-base-sources/delete-failed-knowledge-base-sources.use-case.ts",
-    "to": "src/domain/rag/indexers/application/indexer.registry.ts",
-    "unresolvedTo": "src/domain/rag/indexers/application/indexer.registry",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case.ts",
-    "to": "src/domain/rag/indexers/application/indexer.registry.ts",
-    "unresolvedTo": "src/domain/rag/indexers/application/indexer.registry",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/sources/infrastructure/persistence/local/schema/source-upload-session.record.ts",
     "to": "src/iam/orgs/infrastructure/repositories/local/schema/org.record.ts",
     "unresolvedTo": "src/iam/orgs/infrastructure/repositories/local/schema/org.record",
@@ -2052,74 +1218,6 @@
     "from": "src/domain/sources/infrastructure/persistence/local/schema/source-upload-session.record.ts",
     "to": "src/iam/users/infrastructure/repositories/local/schema/user.record.ts",
     "unresolvedTo": "src/iam/users/infrastructure/repositories/local/schema/user.record",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/bullmq-job.helpers.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/org-deletion-requested.listener.ts",
-    "to": "src/domain/knowledge-base-sync/infrastructure/queue/knowledge-base-sync.constants.ts",
-    "unresolvedTo": "src/domain/knowledge-base-sync/infrastructure/queue/knowledge-base-sync.constants",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/source-reindex.consumer.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -2219,94 +1317,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/tools/application/handlers/create-spreadsheet-tool.handler.ts",
-    "to": "src/domain/artifacts/application/helpers/spreadsheet-content-format.ts",
-    "unresolvedTo": "src/domain/artifacts/application/helpers/spreadsheet-content-format",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/tools/application/handlers/generate-image-tool.handler.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/tools/application/handlers/generate-image-tool.handler.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/tools/application/handlers/update-spreadsheet-tool.handler.ts",
-    "to": "src/domain/artifacts/application/helpers/spreadsheet-content-format.ts",
-    "unresolvedTo": "src/domain/artifacts/application/helpers/spreadsheet-content-format",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domain/tools/infrastructure/persistence/local/schema/tool-config.record.ts",
     "to": "src/iam/users/infrastructure/repositories/local/schema/user.record.ts",
     "unresolvedTo": "src/iam/users/infrastructure/repositories/local/schema/user.record",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/transcriptions/application/services/billed-transcription-caller.service.ts",
-    "to": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/paid-call-billing.service",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -2476,41 +1489,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/iam/academy-access/application/guards/academy-certificate.guard.ts",
-    "to": "src/iam/authentication/application/strategies/api-key.strategy.ts",
-    "unresolvedTo": "src/iam/authentication/application/strategies/api-key.strategy",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/iam/academy-access/application/util/org-certificate-statuses-criteria.ts",
-    "to": "src/domain/academy/application/util/certificate-validity.ts",
-    "unresolvedTo": "src/domain/academy/application/util/certificate-validity",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/iam/academy-access/infrastructure/persistence/postgres/schema/academy-certificate-member-view.record.ts",
     "to": "src/iam/users/infrastructure/repositories/local/schema/user.record.ts",
     "unresolvedTo": "src/iam/users/infrastructure/repositories/local/schema/user.record",
@@ -2587,60 +1565,6 @@
       "aliased-tsconfig",
       "aliased-tsconfig-paths",
       "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/iam/authorization/application/guards/addon.guard.ts",
-    "to": "src/iam/authentication/application/strategies/api-key.strategy.ts",
-    "unresolvedTo": "src/iam/authentication/application/strategies/api-key.strategy",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/iam/authorization/application/guards/subscription.guard.ts",
-    "to": "src/iam/authentication/application/strategies/api-key.strategy.ts",
-    "unresolvedTo": "src/iam/authentication/application/strategies/api-key.strategy",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/iam/authorization/application/guards/usage-based-subscription.guard.ts",
-    "to": "src/iam/authentication/application/strategies/api-key.strategy.ts",
-    "unresolvedTo": "src/iam/authentication/application/strategies/api-key.strategy",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
       "import"
     ],
     "rule": {
@@ -3075,40 +1999,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/iam/quotas/application/models/call-pricing.ts",
-    "to": "src/domain/usage/application/util/token-consumption-of.ts",
-    "unresolvedTo": "src/domain/usage/application/util/token-consumption-of",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/iam/quotas/application/services/paid-call-billing.service.ts",
-    "to": "src/domain/usage/application/services/collect-usage-async.service.ts",
-    "unresolvedTo": "src/domain/usage/application/services/collect-usage-async.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/iam/quotas/infrastructure/persistence/postgres/schema/usage-quota.record.ts",
     "to": "src/iam/users/infrastructure/repositories/local/schema/user.record.ts",
     "unresolvedTo": "src/iam/users/infrastructure/repositories/local/schema/user.record",
@@ -3296,24 +2186,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/iam/teams/application/guards/team-permissions.guard.ts",
-    "to": "src/iam/authentication/application/strategies/api-key.strategy.ts",
-    "unresolvedTo": "src/iam/authentication/application/strategies/api-key.strategy",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "cross-module-internals"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/iam/teams/infrastructure/repositories/local/mappers/team-member.mapper.ts",
     "to": "src/iam/users/infrastructure/repositories/local/mappers/user.mapper.ts",
     "unresolvedTo": "src/iam/users/infrastructure/repositories/local/mappers/user.mapper",
@@ -3433,26 +2305,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/tools/domain/tools/generate-image-tool.entity.ts",
-    "to": "src/domain/tools/application/tools.errors.ts",
-    "unresolvedTo": "src/domain/tools/application/tools.errors",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "domain-no-outer-layers"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/knowledge-base-sync/infrastructure/queue/synced-file-processing.consumer.ts",
-    "to": "src/domain/sources/application/services/source-reindex-scheduler.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/source-reindex-scheduler.service",
+    "from": "src/domain/mcp/infrastructure/persistence/postgres/mappers/mcp-integration.mapper.ts",
+    "to": "src/domain/mcp/application/services/mcp-integration-auth.factory.ts",
+    "unresolvedTo": "src/domain/mcp/application/services/mcp-integration-auth.factory",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -3467,9 +2322,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/bullmq-job.helpers.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
+    "from": "src/domain/mcp/infrastructure/persistence/postgres/mappers/mcp-integration.mapper.ts",
+    "to": "src/domain/mcp/application/services/mcp-integration.factory.ts",
+    "unresolvedTo": "src/domain/mcp/application/services/mcp-integration.factory",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -3484,9 +2339,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/data-source-processing.consumer.ts",
-    "to": "src/domain/sources/application/services/classify-source-processing-error.ts",
-    "unresolvedTo": "src/domain/sources/application/services/classify-source-processing-error",
+    "from": "src/iam/budget-alerts/infrastructure/tasks/budget-alert-evaluation.task.ts",
+    "to": "src/iam/budget-alerts/application/services/budget-alert-evaluator.service.ts",
+    "unresolvedTo": "src/iam/budget-alerts/application/services/budget-alert-evaluator.service",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -3501,318 +2356,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/data-source-processing.consumer.ts",
-    "to": "src/domain/sources/application/services/stored-source-file.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/stored-source-file.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "to": "src/domain/sources/application/services/early-embedding.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/early-embedding.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "to": "src/domain/sources/application/services/processing-checkpoint.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/processing-checkpoint.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "to": "src/domain/sources/application/services/processing-embedding-billing.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/processing-embedding-billing.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "to": "src/domain/sources/application/services/source-processing-heartbeat.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/source-processing-heartbeat.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "to": "src/domain/sources/application/services/source-processing-helper.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/source-processing-helper.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "to": "src/domain/sources/application/services/source-transcript-content.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/source-transcript-content.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-processing.pipeline.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/document-text.extractor.ts",
-    "to": "src/domain/sources/application/services/stored-source-file.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/stored-source-file.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/recording-transcript.extractor.ts",
-    "to": "src/domain/sources/application/services/stored-source-file.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/stored-source-file.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/source-reindex.consumer.ts",
-    "to": "src/domain/sources/application/services/classify-source-processing-error.ts",
-    "unresolvedTo": "src/domain/sources/application/services/classify-source-processing-error",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/source-reindex.consumer.ts",
-    "to": "src/domain/sources/application/services/source-processing-helper.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/source-processing-helper.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/source-reindex.consumer.ts",
-    "to": "src/domain/sources/application/services/source-reindex-scheduler.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/source-reindex-scheduler.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/source-reindex.consumer.ts",
-    "to": "src/domain/sources/application/services/source-reindexer.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/source-reindexer.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/source-reindex.consumer.ts",
-    "to": "src/iam/quotas/application/services/inference-admission-guard.service.ts",
-    "unresolvedTo": "src/iam/quotas/application/services/inference-admission-guard.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/sources/infrastructure/queue/staged-job-file.ts",
-    "to": "src/domain/sources/application/services/stored-source-file.service.ts",
-    "unresolvedTo": "src/domain/sources/application/services/stored-source-file.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "infrastructure-no-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/retrievers/url-retrievers/application/ports/url-retrieval-cache.port.ts",
-    "to": "src/domain/retrievers/url-retrievers/application/use-cases/retrieve-url/retrieve-url.command.ts",
-    "unresolvedTo": "src/domain/retrievers/url-retrievers/application/use-cases/retrieve-url/retrieve-url.command",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "ports-no-use-cases-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/advent-calendar/presenters/http/advent-calendar-image-response.ts",
-    "to": "src/domain/advent-calendar/application/services/advent-calendar-image.service.ts",
-    "unresolvedTo": "src/domain/advent-calendar/application/services/advent-calendar-image.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/mcp/presenters/http/mappers/mcp-integration-response.mapper.ts",
-    "to": "src/domain/mcp/application/services/mcp-oauth-client-configuration.service.ts",
-    "unresolvedTo": "src/domain/mcp/application/services/mcp-oauth-client-configuration.service",
+    "from": "src/domain/models/presenters/http/mappers/model-response-dto.mapper.ts",
+    "to": "src/domain/models/application/services/model-provider-info.registry.ts",
+    "unresolvedTo": "src/domain/models/application/services/model-provider-info.registry",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -3827,9 +2373,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/mcp/presenters/http/mcp-integrations.controller.ts",
-    "to": "src/domain/mcp/application/services/mcp-oauth-authorization.service.ts",
-    "unresolvedTo": "src/domain/mcp/application/services/mcp-oauth-authorization.service",
+    "from": "src/domain/models/presenters/http/models.controller.ts",
+    "to": "src/domain/models/application/services/model-provider-info.registry.ts",
+    "unresolvedTo": "src/domain/models/application/services/model-provider-info.registry",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",
@@ -3844,149 +2390,9 @@
   },
   {
     "type": "dependency",
-    "from": "src/domain/models/presenters/http/dto/base-image-generation-model-request.dto.ts",
-    "to": "src/domain/models/application/services/model-policy.service.ts",
-    "unresolvedTo": "src/domain/models/application/services/model-policy.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/models/presenters/http/dto/image-generation-model-response.dto.ts",
-    "to": "src/domain/models/application/services/model-policy.service.ts",
-    "unresolvedTo": "src/domain/models/application/services/model-policy.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/usage/presenters/http/mappers/usage-response.mapper.ts",
-    "to": "src/domain/usage/application/ports/usage.repository.ts",
-    "unresolvedTo": "src/domain/usage/application/ports/usage.repository",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/usage/presenters/http/mappers/user-usage-response-dto.mapper.ts",
-    "to": "src/domain/usage/application/ports/usage.repository.ts",
-    "unresolvedTo": "src/domain/usage/application/ports/usage.repository",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/usage/presenters/http/usage-use-cases.facade.ts",
-    "to": "src/domain/usage/application/ports/usage.repository.ts",
-    "unresolvedTo": "src/domain/usage/application/ports/usage.repository",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domain/workspaces/presenters/http/dtos/find-all-workspaces-query-params.dto.ts",
-    "to": "src/domain/workspaces/application/ports/workspaces-repository.port.ts",
-    "unresolvedTo": "src/domain/workspaces/application/ports/workspaces-repository.port",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/iam/authentication/presenters/http/authentication.controller.ts",
-    "to": "src/iam/authentication/application/services/refresh-token-single-flight.service.ts",
-    "unresolvedTo": "src/iam/authentication/application/services/refresh-token-single-flight.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/iam/authentication/presenters/http/mfa-login.controller.ts",
-    "to": "src/iam/authentication/application/services/local-password-login-policy.service.ts",
-    "unresolvedTo": "src/iam/authentication/application/services/local-password-login-policy.service",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "presenters-no-ports-or-services"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/iam/authentication/presenters/http/mfa-login.controller.ts",
-    "to": "src/iam/authentication/application/services/mfa-pending-jwt.service.ts",
-    "unresolvedTo": "src/iam/authentication/application/services/mfa-pending-jwt.service",
+    "from": "src/domain/openai-compat/presenters/http/filters/openai-exception.filter.ts",
+    "to": "src/domain/openai-compat/application/services/openai-error.mapper.ts",
+    "unresolvedTo": "src/domain/openai-compat/application/services/openai-error.mapper",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",

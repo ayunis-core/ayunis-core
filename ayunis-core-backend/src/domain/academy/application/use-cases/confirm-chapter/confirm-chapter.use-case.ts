@@ -17,7 +17,7 @@ import { AcademyChapterRepository } from 'src/domain/academy/application/ports/a
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
-import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay';
+import { isConfirmationReplayable } from 'src/domain/academy/application/util/confirmation-replay.util';
 import { ConfirmChapterCommand } from './confirm-chapter.command';
 
 export interface ChapterConfirmationResult {
@@ -35,7 +35,6 @@ interface AcademyCompletionState {
 export class ConfirmChapterUseCase {
   private readonly logger = new Logger(ConfirmChapterUseCase.name);
 
-  // eslint-disable-next-line max-params -- NestJS injects the confirmation repositories, policy, and event bus.
   constructor(
     private readonly chapterRepository: AcademyChapterRepository,
     private readonly confirmationRepository: AcademyChapterConfirmationRepository,

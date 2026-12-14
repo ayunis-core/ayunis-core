@@ -17,7 +17,7 @@ import {
   TEST_LOOM_URL,
   TEST_SUPERCUT_URL,
   TEST_VIMEO_URL,
-} from 'src/domain/release-notes/application/testing/release-note.fixtures';
+} from 'src/domain/release-notes/testing/release-note.fixtures';
 import { ReleaseNoteMediaService } from './release-note-media.service';
 
 const WEBP = Buffer.concat([

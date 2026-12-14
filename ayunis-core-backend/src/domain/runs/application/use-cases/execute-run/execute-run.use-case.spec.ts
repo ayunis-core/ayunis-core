@@ -1,5 +1,5 @@
 import { createAssembleToolUseCase } from 'src/domain/runs/testing/run-capability.fixture';
-import { ToolLoaderCapability } from 'src/domain/runs/application/run-capabilities/capabilities/tool-loader.capability';
+import { ToolLoaderCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/tool-loader.capability';
 import type { PersonalSkill as BackendSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
 import {
@@ -43,9 +43,9 @@ import { FinishRoutineTool } from 'src/domain/tools/domain/tools/finish-routine-
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
 import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-draft-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
-import { findOpenToolCalls } from 'src/domain/runs/application/helpers/open-tool-calls.helper';
+import { findOpenToolCalls } from 'src/domain/runs/application/util/open-tool-calls.util';
 import { MapMessagesToInferenceUseCase } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
-import { RuntimeHistoryMaterializer as RealRuntimeHistoryMaterializer } from 'src/domain/runs/application/agent-runtime/runtime-history-materializer';
+import { RuntimeHistoryMaterializer as RealRuntimeHistoryMaterializer } from 'src/domain/runs/application/services/agent-runtime/runtime-history-materializer.service';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { MAX_ANONYMOUS_TOOL_RESULT_LENGTH } from 'src/common/util/tool-result-limits';
 import { McpTool } from 'src/domain/mcp/domain/mcp-tool.entity';
@@ -79,18 +79,18 @@ import { PersonalContextAccessService } from 'src/domain/runs/application/servic
 import { RunModelAdmissionService } from 'src/domain/runs/application/services/run-model-admission.service';
 import { AnswerRegenerationService } from 'src/domain/runs/application/services/answer-regeneration.service';
 import { FeatureFlag } from 'src/config/feature-flag';
-import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 import type { AllowMcpToolUseCase } from 'src/domain/mcp/application/use-cases/allow-mcp-tool/allow-mcp-tool.use-case';
 import type { EffectiveRunModelResolverService } from 'src/domain/runs/application/services/effective-run-model-resolver.service';
 import type { UnmaskedTermsService } from 'src/domain/runs/application/services/unmasked-terms.service';
-import { BackendToolAdapter } from 'src/domain/runs/application/agent-runtime/backend-tool.adapter';
+import { BackendToolAdapter } from 'src/domain/runs/application/services/agent-runtime/backend-tool.adapter';
 import type { ActivateSkillOnThreadUseCase } from 'src/domain/skills/application/use-cases/activate-skill-on-thread/activate-skill-on-thread.use-case';
 import type { BuildWorkspaceRunContextUseCase } from 'src/domain/workspaces/application/use-cases/build-workspace-run-context/build-workspace-run-context.use-case';
 import type { WorkspaceRunContext } from 'src/domain/workspaces/domain/workspace-run-context.entity';
-import { PersistenceHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/persistence-hook.factory';
-import { UsageHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/usage-hook.factory';
-import { CreditGateHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/credit-gate-hook.factory';
-import { ToolUsageHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/tool-usage-hook.factory';
+import { PersistenceHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/persistence-hook.factory';
+import { UsageHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/usage-hook.factory';
+import { CreditGateHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/credit-gate-hook.factory';
+import { ToolUsageHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/tool-usage-hook.factory';
 import { ToolUsedEvent } from 'src/domain/runs/application/events/tool-used.event';
 import {
   RunAnonymizationUnavailableError,
@@ -98,23 +98,23 @@ import {
   RunMaxIterationsReachedError,
   RunNoModelFoundError,
 } from 'src/domain/runs/application/runs.errors';
-import { RunCapabilityContextFactory } from 'src/domain/runs/application/run-capabilities/run-capability-context.factory';
-import { createSkillActivationHook } from 'src/domain/runs/application/run-capabilities/capabilities/skill-use.capability';
-import { RunProfileAssembler } from 'src/domain/runs/application/run-profiles/run-profile-assembler.service';
+import { RunCapabilityContextFactory } from 'src/domain/runs/application/services/run-capabilities/run-capability-context.factory';
+import { createSkillActivationHook } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
+import { RunProfileAssembler } from 'src/domain/runs/application/services/run-profiles/run-profile-assembler.service';
 import {
   DONE_WHEN_MODEL_STOPS,
   eager,
   type RunProfile,
-} from 'src/domain/runs/application/run-profiles/run-profile';
-import type { RunProfileRegistry } from 'src/domain/runs/application/run-profiles/run-profile.registry';
-import { ContextBudgetHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-budget-hook.factory';
-import { ContextSizeHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-size-hook.factory';
-import { ContextCompactionHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/context-compaction-hook.factory';
+} from 'src/domain/runs/application/models/run-profiles/run-profile.model';
+import type { RunProfileRegistry } from 'src/domain/runs/application/services/run-profiles/run-profile.registry';
+import { ContextBudgetHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/context-budget-hook.factory';
+import { ContextSizeHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/context-size-hook.factory';
+import { ContextCompactionHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/context-compaction-hook.factory';
 import { ConversationSummarizer } from 'src/domain/runs/application/services/conversation-summarizer.service';
-import type { RuntimeHistoryMaterializer } from 'src/domain/runs/application/agent-runtime/runtime-history-materializer';
-import { ModelCallObservabilityHookFactory } from 'src/domain/runs/application/agent-runtime/hooks/model-call-observability-hook.factory';
+import type { RuntimeHistoryMaterializer } from 'src/domain/runs/application/services/agent-runtime/runtime-history-materializer.service';
+import { ModelCallObservabilityHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/model-call-observability-hook.factory';
 import { InferenceCompletedEvent } from 'src/domain/runs/application/events/inference-completed.event';
-import { RuntimeModelRegistry } from 'src/domain/runs/application/agent-runtime/runtime-model.registry';
+import { RuntimeModelRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-model.registry';
 import {
   RunPiiMasksUpdate,
   type RunStreamItem,
@@ -136,7 +136,7 @@ import { RunAssemblyService } from 'src/domain/runs/application/services/run-ass
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
-import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/messages/application/utils/pair-tool-results.util';
+import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/messages/application/util/pair-tool-results.util';
 
 const threadId = '123e4567-e89b-12d3-a456-426614174000' as UUID;
 const userId = '223e4567-e89b-12d3-a456-426614174000' as UUID;

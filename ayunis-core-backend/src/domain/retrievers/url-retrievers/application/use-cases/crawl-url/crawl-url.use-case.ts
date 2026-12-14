@@ -24,7 +24,7 @@ import {
 import type { UrlCrawlPdf } from 'src/domain/retrievers/url-retrievers/domain/url-crawl-result.entity';
 import { UrlCrawlConstants } from 'src/domain/retrievers/url-retrievers/domain/url-crawl.constants';
 import { CrawlUrlCommand } from './crawl-url.command';
-import { crawlFailureKindOf } from './crawl-failure-kind';
+import { crawlFailureKindOf } from 'src/domain/retrievers/url-retrievers/application/util/crawl-failure-kind.util';
 import { ApplicationError } from 'src/common/errors/base.error';
 
 type SkippedSubject = 'page' | 'PDF';

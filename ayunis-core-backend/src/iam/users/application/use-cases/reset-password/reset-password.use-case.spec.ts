@@ -25,7 +25,7 @@ import {
   aPasswordSetToken,
   createMockPasswordSetTokensRepository,
   TEST_USER_ID,
-} from 'src/iam/users/application/testing/password-set-token.fixtures';
+} from 'src/iam/users/testing/password-set-token.fixtures';
 import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
 import { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 

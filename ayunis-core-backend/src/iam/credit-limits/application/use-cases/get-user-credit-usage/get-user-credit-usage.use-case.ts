@@ -10,7 +10,7 @@ import { GetMonthlyCreditUsageForUsersUseCase } from 'src/domain/usage/applicati
 import { GetMonthlyCreditUsageForUsersQuery } from 'src/domain/usage/application/use-cases/get-monthly-credit-usage-for-users/get-monthly-credit-usage-for-users.query';
 import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { GetUserCreditUsageQuery } from './get-user-credit-usage.query';
-import type { UserCreditUsageItem } from './user-credit-usage.view';
+import type { UserCreditUsageItem } from './user-credit-usage.result';
 
 @Injectable()
 export class GetUserCreditUsageUseCase {

@@ -1,11 +1,11 @@
 import { GetModelProviderInfoQuery } from './get-model-provider-info.query';
-import { ModelProviderInfoRegistry } from '../../registry/model-provider-info.registry';
+import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
 import { ModelProviderInfoEntity } from 'src/domain/models/domain/model-provider-info.entity';
 import { Injectable } from '@nestjs/common';
 import {
   ModelProviderInfoNotFoundError,
   UnexpectedModelError,
-} from '../../models.errors';
+} from 'src/domain/models/application/models.errors';
 
 @Injectable()
 export class GetModelProviderInfoUseCase {

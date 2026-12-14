@@ -9,7 +9,7 @@ import { ModelProvider } from 'src/domain/models/domain/value-objects/model-prov
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { OpenAIUnexpectedError } from 'src/domain/openai-compat/application/openai-compat.errors';
-import { OpenAIModelMapper } from 'src/domain/openai-compat/application/mappers/openai-model.mapper';
+import { OpenAIModelMapper } from 'src/domain/openai-compat/application/services/openai-model.mapper';
 
 describe('ListOpenAIModelsUseCase', () => {
   let useCase: ListOpenAIModelsUseCase;

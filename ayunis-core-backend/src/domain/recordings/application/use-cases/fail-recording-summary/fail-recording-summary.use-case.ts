@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { FailRecordingSummaryCommand } from './fail-recording-summary.command';
-import { recordingSummaryFailureOf } from './recording-summary-failure-of';
+import { recordingSummaryFailureOf } from 'src/domain/recordings/application/util/recording-summary-failure-of.util';
 
 /**
  * Ends a run that will not be attempted again with the reason of its last

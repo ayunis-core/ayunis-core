@@ -9,7 +9,7 @@ import { RefreshTokenReuseError } from 'src/iam/sessions/application/sessions.er
 import {
   aRefreshToken,
   createMockRefreshTokensRepository,
-} from 'src/iam/sessions/application/testing/refresh-token.fixtures';
+} from 'src/iam/sessions/testing/refresh-token.fixtures';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 
 describe('RotateSessionUseCase', () => {

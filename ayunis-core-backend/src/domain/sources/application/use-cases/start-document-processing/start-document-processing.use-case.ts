@@ -2,7 +2,7 @@ import type { UUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { buildMinioProcessingPath } from 'src/domain/sources/application/util/minio-processing-file.helpers';
+import { buildMinioProcessingPath } from 'src/domain/sources/application/util/minio-processing-file.util';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { CreateProcessingSourceUseCase } from 'src/domain/sources/application/use-cases/create-processing-source/create-processing-source.use-case';
@@ -19,7 +19,7 @@ import { EmbeddingReadinessService } from 'src/domain/sources/application/servic
 import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.use-case';
 import { PreflightCheckCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.command';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
-import { classifySourceProcessingError } from 'src/domain/sources/application/services/classify-source-processing-error';
+import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
 import { StartDocumentProcessingCommand } from './start-document-processing.command';
 
 @Injectable()

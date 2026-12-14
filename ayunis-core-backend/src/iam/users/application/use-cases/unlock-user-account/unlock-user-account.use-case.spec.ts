@@ -4,10 +4,7 @@ import {
   UserNotFoundError,
   UserUnauthorizedError,
 } from 'src/iam/users/application/users.errors';
-import {
-  aUser,
-  TEST_USER_ID,
-} from 'src/iam/users/application/testing/user.fixtures';
+import { aUser, TEST_USER_ID } from 'src/iam/users/testing/user.fixtures';
 import { UnlockUserAccountCommand } from 'src/iam/users/application/use-cases/unlock-user-account/unlock-user-account.command';
 import { UnlockUserAccountUseCase } from 'src/iam/users/application/use-cases/unlock-user-account/unlock-user-account.use-case';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';

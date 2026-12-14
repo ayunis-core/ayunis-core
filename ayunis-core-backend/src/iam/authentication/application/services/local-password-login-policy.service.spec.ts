@@ -2,7 +2,7 @@ import { LocalPasswordLoginDisabledError } from 'src/iam/authentication/applicat
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import type { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import { aUser } from 'src/iam/users/application/testing/user.fixtures';
+import { aUser } from 'src/iam/users/testing/user.fixtures';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import type { UUID } from 'crypto';
 

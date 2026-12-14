@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/ports/mcp-integrations.repository.port';
-import { aCustomMcpIntegration } from 'src/domain/mcp/application/testing/mcp-integration.fixtures';
+import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
 import { GetMcpIntegrationsByIdsQuery } from './get-mcp-integrations-by-ids.query';
 import { GetMcpIntegrationsByIdsUseCase } from './get-mcp-integrations-by-ids.use-case';
 

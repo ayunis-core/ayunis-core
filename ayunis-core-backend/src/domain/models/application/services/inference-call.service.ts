@@ -8,21 +8,21 @@ import {
   StreamIdleWatchdog,
   STREAM_IDLE_TIMEOUT_MS,
 } from 'src/common/streaming/stream-idle-watchdog';
-import { accumulateResponse } from 'src/domain/models/application/helpers/accumulate-response.helper';
+import { accumulateResponse } from 'src/domain/models/application/util/accumulate-response.util';
 import {
   failedCallOutcome,
   InferenceCallTracker,
-} from 'src/domain/models/application/helpers/inference-call-tracker.helper';
+} from 'src/domain/models/application/util/inference-call-tracker.util';
 import {
   toProviderRequest,
   type ProviderRequestInput,
-} from 'src/domain/models/application/mappers/provider-request.mapper';
-import { toStreamChunk } from 'src/domain/models/application/mappers/stream-chunk.mapper';
+} from 'src/domain/models/application/services/provider-request.mapper';
+import { toStreamChunk } from 'src/domain/models/application/services/stream-chunk.mapper';
 import { InferenceStreamStalledError } from 'src/domain/models/application/models.errors';
 import type { InferenceCallTerminalHandler } from 'src/domain/models/application/models/inference-call-terminal';
 import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
 import type { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk';
-import { InferenceProviderRegistry } from 'src/domain/models/application/registry/inference-provider.registry';
+import { InferenceProviderRegistry } from 'src/domain/models/application/services/inference-provider.registry';
 import type { Model } from 'src/domain/models/domain/model.entity';
 
 export interface InferenceCall extends ProviderRequestInput {

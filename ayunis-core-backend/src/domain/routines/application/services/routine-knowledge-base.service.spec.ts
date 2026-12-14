@@ -4,7 +4,7 @@ import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowle
 import {
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { RoutineKnowledgeBaseService } from './routine-knowledge-base.service';
 
 const statutes = new PersonalKnowledgeBase({

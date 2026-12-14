@@ -9,11 +9,11 @@ import { isFormulaCell } from 'src/domain/artifacts/domain/value-objects/spreads
 import type {
   EvaluatedCell,
   SpreadsheetEvaluation,
-} from 'src/domain/artifacts/application/helpers/evaluate-spreadsheet';
+} from 'src/domain/artifacts/application/util/evaluate-spreadsheet.util';
 import {
   isSpreadsheetErrorValue,
   SpreadsheetEvaluator,
-} from 'src/domain/artifacts/application/helpers/evaluate-spreadsheet';
+} from 'src/domain/artifacts/application/util/evaluate-spreadsheet.util';
 
 /**
  * Functions introduced after Excel 2007 are stored in the file format with an

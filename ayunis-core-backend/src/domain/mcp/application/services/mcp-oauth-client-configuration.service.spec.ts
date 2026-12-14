@@ -4,7 +4,7 @@ import type { McpCredentialEncryptionPort } from 'src/domain/mcp/application/por
 import type { McpOAuthClientRegistrationRepositoryPort } from 'src/domain/mcp/application/ports/mcp-oauth-client-registration.repository.port';
 import type { McpOAuthPendingSessionRepositoryPort } from 'src/domain/mcp/application/ports/mcp-oauth-pending-session.repository.port';
 import type { McpOAuthUserTokenRepositoryPort } from 'src/domain/mcp/application/ports/mcp-oauth-user-token.repository.port';
-import { aCustomMcpIntegration } from 'src/domain/mcp/application/testing/mcp-integration.fixtures';
+import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
 import { McpValidationFailedError } from 'src/domain/mcp/application/mcp.errors';
 
 describe('McpOAuthClientConfigurationService', () => {

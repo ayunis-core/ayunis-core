@@ -45,7 +45,7 @@ import type { UsageCollectedWebhookPayload } from 'src/integrations/webhooks/dom
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import type { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import type { ConfigService } from '@nestjs/config';
-import type { SeatBasedSubscriptionEventData } from 'src/iam/subscriptions/application/events/subscription-event-data.types';
+import type { SeatBasedSubscriptionEventData } from 'src/iam/subscriptions/application/models/subscription-event-data.model';
 import { SkillUsedEvent } from 'src/domain/skills/application/events/skill-used.event';
 import { ToolUsedEvent } from 'src/domain/runs/application/events/tool-used.event';
 import { MarketplaceSkillInstalledEvent } from 'src/domain/skills/application/events/marketplace-skill-installed.event';

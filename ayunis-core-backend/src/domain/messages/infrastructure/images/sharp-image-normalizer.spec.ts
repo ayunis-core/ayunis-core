@@ -5,7 +5,7 @@ import { MessageContentInvalidError } from 'src/domain/messages/application/mess
 import {
   MAX_IMAGE_LONG_EDGE_PX,
   MAX_IMAGE_SIZE_BYTES,
-} from 'src/domain/messages/application/utils/image-upload.policy';
+} from 'src/domain/messages/application/util/image-upload-policy.util';
 import {
   SharpImageNormalizer,
   normalizationLimit,

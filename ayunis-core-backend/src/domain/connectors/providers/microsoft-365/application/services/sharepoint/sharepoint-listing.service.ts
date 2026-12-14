@@ -21,7 +21,7 @@ import {
   GraphStopReason,
   listAll,
   okOrStop,
-} from './sharepoint-graph.helpers';
+} from 'src/domain/connectors/providers/microsoft-365/application/util/sharepoint/sharepoint-graph.util';
 
 /** A drive to list: whole, or one folder of it. */
 export interface SharePointDriveScope {

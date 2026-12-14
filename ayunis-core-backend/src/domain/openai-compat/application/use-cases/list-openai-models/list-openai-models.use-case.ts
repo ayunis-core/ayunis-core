@@ -4,8 +4,8 @@ import { GetPermittedLanguageModelsUseCase } from 'src/domain/models/application
 import { GetPermittedLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.query';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { OpenAIUnexpectedError } from 'src/domain/openai-compat/application/openai-compat.errors';
-import { OpenAIModelMapper } from 'src/domain/openai-compat/application/mappers/openai-model.mapper';
-import type { OpenAIModelListResponse } from 'src/domain/openai-compat/application/types/openai-model.types';
+import { OpenAIModelMapper } from 'src/domain/openai-compat/application/services/openai-model.mapper';
+import type { OpenAIModelListResponse } from 'src/domain/openai-compat/application/models/openai-model.model';
 import { ListOpenAIModelsQuery } from './list-openai-models.query';
 
 @Injectable()

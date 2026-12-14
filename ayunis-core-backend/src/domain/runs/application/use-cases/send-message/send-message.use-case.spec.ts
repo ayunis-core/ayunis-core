@@ -3,7 +3,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
 import type { ExecuteRunAndSetTitleUseCase } from 'src/domain/runs/application/use-cases/execute-run-and-set-title/execute-run-and-set-title.use-case';
 import { ExecuteRunAndSetTitleCommand } from 'src/domain/runs/application/use-cases/execute-run-and-set-title/execute-run-and-set-title.command';
-import type { RunEvent } from 'src/domain/runs/application/run-events';
+import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';

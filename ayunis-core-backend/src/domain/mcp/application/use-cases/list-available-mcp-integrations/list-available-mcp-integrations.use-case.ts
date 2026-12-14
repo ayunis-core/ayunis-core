@@ -5,7 +5,7 @@ import type {
   McpConnectionFailure,
 } from 'src/domain/mcp/domain/mcp-connection-observation';
 import type { McpIntegrationUserConfig } from 'src/domain/mcp/domain/mcp-integration-user-config.entity';
-import { mcpConnectionRevision } from 'src/domain/mcp/application/services/mcp-connection-revision';
+import { mcpConnectionRevision } from 'src/domain/mcp/application/util/mcp-connection-revision.util';
 import { Injectable, Optional, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
 import { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/ports/mcp-integrations.repository.port';

@@ -7,7 +7,7 @@ import {
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import { RetrieveFileContentCommand } from './retrieve-file-content.command';
-import { FileRetrieverRegistry } from 'src/domain/retrievers/file-retrievers/application/file-retriever-handler.registry';
+import { FileRetrieverRegistry } from 'src/domain/retrievers/file-retrievers/application/services/file-retriever-handler.registry';
 import {
   File,
   type LocalFile,
@@ -46,7 +46,10 @@ import { TranscribeRecordingUseCase } from 'src/domain/transcriptions/applicatio
 import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.command';
 import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.use-case';
 import { PreflightCheckCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.command';
-import { readTextLayerFirst, type PdfProcessOptions } from './text-layer';
+import {
+  readTextLayerFirst,
+  type PdfProcessOptions,
+} from 'src/domain/retrievers/file-retrievers/application/util/text-layer.util';
 import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 

@@ -15,7 +15,7 @@ import {
 } from 'src/domain/notifications/domain/notification-media';
 import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
 import { AnnouncableFeed } from 'src/domain/release-notes/application/ports/announcable-feed.port';
-import { imageSourcePath } from 'src/domain/release-notes/application/util/release-note-content.helper';
+import { imageSourcePath } from 'src/domain/release-notes/application/util/release-note-content.util';
 import type { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
 import { RELEASE_NOTE_IMAGE_PREFIX } from 'src/domain/release-notes/domain/release-notes.constants';
 import { ObjectNotFoundError } from 'src/domain/storage/application/storage.errors';

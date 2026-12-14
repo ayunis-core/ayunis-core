@@ -6,7 +6,7 @@ import {
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import { EMPTY, firstValueFrom, throwError } from 'rxjs';
 import { StreamInferenceUseCase } from './stream-inference.use-case';
-import { StreamInferenceInput } from './stream-inference.input';
+import { StreamInferenceInput } from './stream-inference.command';
 import type { InferenceCall } from 'src/domain/models/application/services/inference-call.service';
 import {
   InferenceAbortedError,

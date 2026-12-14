@@ -1,9 +1,9 @@
 import { CreditLimitScope } from 'src/iam/credit-limits/domain/value-objects/credit-limit-scope.enum';
 import { Injectable } from '@nestjs/common';
-import type { ApiKeyCreditLimitOverviewItem } from 'src/iam/credit-limits/application/use-cases/get-api-key-credit-limits-overview/api-key-credit-limit.view';
-import type { AdminTeamCreditLimitOverviewItem } from 'src/iam/credit-limits/application/use-cases/get-admin-team-credit-limits-overview/admin-team-credit-limit.view';
-import type { AdminUserCreditLimitOverviewItem } from 'src/iam/credit-limits/application/use-cases/get-admin-user-credit-limits-overview/admin-user-credit-limit.view';
-import type { UserCreditUsageItem } from 'src/iam/credit-limits/application/use-cases/get-user-credit-usage/user-credit-usage.view';
+import type { ApiKeyCreditLimitOverviewItem } from 'src/iam/credit-limits/application/use-cases/get-api-key-credit-limits-overview/api-key-credit-limit.result';
+import type { AdminTeamCreditLimitOverviewItem } from 'src/iam/credit-limits/application/use-cases/get-admin-team-credit-limits-overview/admin-team-credit-limit.result';
+import type { AdminUserCreditLimitOverviewItem } from 'src/iam/credit-limits/application/use-cases/get-admin-user-credit-limits-overview/admin-user-credit-limit.result';
+import type { UserCreditUsageItem } from 'src/iam/credit-limits/application/use-cases/get-user-credit-usage/user-credit-usage.result';
 import type { DefaultUserCreditLimit } from 'src/iam/credit-limits/domain/default-user-credit-limit.entity';
 import type { ApiKeyCreditLimit } from 'src/iam/credit-limits/domain/api-key-credit-limit.entity';
 import type { TeamCreditLimit } from 'src/iam/credit-limits/domain/team-credit-limit.entity';

@@ -9,7 +9,7 @@ import {
   createMockWorkspacesRepository,
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import { UserDeletionRequestedEvent } from 'src/iam/users/application/events/user-deletion-requested.event';
 import { WorkspacesUserDeletionRequestedListener } from './user-deletion-requested.listener';
 

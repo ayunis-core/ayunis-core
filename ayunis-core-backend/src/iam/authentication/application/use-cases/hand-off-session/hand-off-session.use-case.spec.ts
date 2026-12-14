@@ -14,20 +14,20 @@ import {
   LocalPasswordLoginDisabledError,
 } from 'src/iam/authentication/application/authentication.errors';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
-import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/tokens/authentication-repository.token';
+import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/ports/authentication.repository';
 import { HandOffSessionCommand } from 'src/iam/authentication/application/use-cases/hand-off-session/hand-off-session.command';
 import { HandOffSessionUseCase } from 'src/iam/authentication/application/use-cases/hand-off-session/hand-off-session.use-case';
 import {
   RefreshTokenNotFoundError,
   RefreshTokenReuseError,
 } from 'src/iam/sessions/application/sessions.errors';
-import { aRefreshToken } from 'src/iam/sessions/application/testing/refresh-token.fixtures';
+import { aRefreshToken } from 'src/iam/sessions/testing/refresh-token.fixtures';
 import { ForkSessionUseCase } from 'src/iam/sessions/application/use-cases/fork-session/fork-session.use-case';
 import { PrepareSessionRotationUseCase } from 'src/iam/sessions/application/use-cases/prepare-session-rotation/prepare-session-rotation.use-case';
 import { RevokeSessionFamilyCommand } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.command';
 import { RevokeSessionFamilyUseCase } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.use-case';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 import { GetFeatureTogglesUseCase } from 'src/iam/feature-flags/application/use-cases/get-feature-toggles/get-feature-toggles.use-case';
 import { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { User } from 'src/iam/users/domain/user.entity';

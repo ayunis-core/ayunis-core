@@ -1,4 +1,4 @@
-import type { BillingInfoEventData } from 'src/iam/subscriptions/application/events/subscription-event-data.types';
+import type { BillingInfoEventData } from 'src/iam/subscriptions/application/models/subscription-event-data.model';
 import type { BillingInfoPayload } from 'src/integrations/webhooks/domain/subscription-webhook-payload.types';
 
 /**

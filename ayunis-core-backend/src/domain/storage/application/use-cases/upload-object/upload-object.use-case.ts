@@ -9,7 +9,7 @@ import {
   InvalidObjectNameError,
   StoragePermissionDeniedError,
 } from 'src/domain/storage/application/storage.errors';
-import { wrapUploadFailure } from 'src/domain/storage/application/util/wrap-upload-failure.helper';
+import { wrapUploadFailure } from 'src/domain/storage/application/util/wrap-upload-failure.util';
 import { StorageObjectUpload } from 'src/domain/storage/domain/storage-object-upload.entity';
 
 @Injectable()

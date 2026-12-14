@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import type { RunEvent } from 'src/domain/runs/application/run-events';
+import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import {
   ActiveThreadRun,
   type ActiveThreadRunOwner,
-} from './active-thread-run';
+} from 'src/domain/runs/application/util/active-thread-run.util';
 
 export const UNWATCHED_RUN_TIMEOUT_MS = 15 * 60_000;
 

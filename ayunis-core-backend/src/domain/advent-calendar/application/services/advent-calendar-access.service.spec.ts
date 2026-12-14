@@ -4,7 +4,7 @@ import {
   aDoor,
   A_QUIZ,
   anImage,
-} from 'src/domain/advent-calendar/application/testing/advent-calendar.fixtures';
+} from 'src/domain/advent-calendar/testing/advent-calendar.fixtures';
 import { AdventCalendarDoorState } from 'src/domain/advent-calendar/domain/advent-calendar-season';
 import type { GetAdventCalendarEnabledUseCase } from 'src/iam/platform-config/application/use-cases/get-advent-calendar-enabled/get-advent-calendar-enabled.use-case';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';

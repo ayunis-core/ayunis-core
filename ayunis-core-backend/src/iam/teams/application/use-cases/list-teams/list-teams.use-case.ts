@@ -5,7 +5,7 @@ import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repositor
 import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
 import { UnexpectedTeamError } from 'src/iam/teams/application/teams.errors';
 import { ContextService } from 'src/common/context/services/context.service';
-import { TeamWithMemberCount } from './team-with-member-count.view';
+import { TeamWithMemberCount } from './team-with-member-count.result';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 
 @Injectable()

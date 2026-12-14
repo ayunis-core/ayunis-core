@@ -13,7 +13,7 @@ import {
   KNOWLEDGE_BASE_ID,
   ORG_ID,
   syncedLocationLocks,
-} from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
 import { RemoveSyncedLocationUseCase } from './remove-synced-location.use-case';
 
 describe('RemoveSyncedLocationUseCase', () => {

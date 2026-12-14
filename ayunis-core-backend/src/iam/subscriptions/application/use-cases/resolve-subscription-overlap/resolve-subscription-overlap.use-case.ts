@@ -11,7 +11,7 @@ import {
   UnexpectedSubscriptionError,
 } from 'src/iam/subscriptions/application/subscription.errors';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { ResolveSubscriptionOverlapCommand } from './resolve-subscription-overlap.command';
 

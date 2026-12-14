@@ -4,7 +4,7 @@ import {
   anImage,
   mockDoorsRepository,
   mockImageService,
-} from 'src/domain/advent-calendar/application/testing/advent-calendar.fixtures';
+} from 'src/domain/advent-calendar/testing/advent-calendar.fixtures';
 import { ClearAdventCalendarDoorCommand } from './clear-advent-calendar-door.command';
 import { ClearAdventCalendarDoorUseCase } from './clear-advent-calendar-door.use-case';
 

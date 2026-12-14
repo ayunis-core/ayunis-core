@@ -7,13 +7,13 @@ import {
   SubscriptionNotFoundError,
   MultipleActiveSubscriptionsError,
 } from 'src/iam/subscriptions/application/subscription.errors';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { FindUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/find-users-by-org-id/find-users-by-org-id.use-case';
 import { ContextService } from 'src/common/context/services/context.service';
-import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access';
-import { computeAvailableSeats } from 'src/iam/subscriptions/application/util/compute-available-seats';
-import { getNextRenewalDate } from 'src/iam/subscriptions/application/util/get-next-renewal-date';
+import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
+import { computeAvailableSeats } from 'src/iam/subscriptions/application/util/compute-available-seats.util';
+import { getNextRenewalDate } from 'src/iam/subscriptions/application/util/get-next-renewal-date.util';
 
 @Injectable()
 export class GetActiveSubscriptionUseCase {

@@ -8,7 +8,7 @@ import { UnexpectedModelError } from 'src/domain/models/application/models.error
 import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
 import { EffectiveModelScopeResolverService } from 'src/domain/models/application/services/effective-model-scope-resolver.service';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
-import type { EffectiveLanguageModelsResult } from './effective-language-models-result';
+import type { EffectiveLanguageModelsResult } from './effective-language-models.result';
 import { GetEffectiveLanguageModelsQuery } from './get-effective-language-models.query';
 
 @Injectable()

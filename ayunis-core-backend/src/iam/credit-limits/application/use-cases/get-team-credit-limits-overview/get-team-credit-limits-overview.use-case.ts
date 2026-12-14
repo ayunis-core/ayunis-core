@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { TeamCreditLimitOverviewItem } from './team-credit-limit.view';
+import type { TeamCreditLimitOverviewItem } from './team-credit-limit.result';
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
@@ -8,7 +8,7 @@ import { GetMonthlyCreditUsageForTeamsUseCase } from 'src/domain/usage/applicati
 import { GetMonthlyCreditUsageForTeamsQuery } from 'src/domain/usage/application/use-cases/get-monthly-credit-usage-for-teams/get-monthly-credit-usage-for-teams.query';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
 import type { TeamCreditLimit } from 'src/iam/credit-limits/domain/team-credit-limit.entity';
-import { selectTeamCreditLimits } from 'src/iam/credit-limits/application/utils/select-team-credit-limits';
+import { selectTeamCreditLimits } from 'src/iam/credit-limits/application/util/select-team-credit-limits.util';
 import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { GetTeamCreditLimitsOverviewQuery } from './get-team-credit-limits-overview.query';
 import { getRequiredOrgId } from 'src/common/context/required-context';

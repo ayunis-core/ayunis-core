@@ -5,7 +5,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
 import { UnexpectedTeamError } from 'src/iam/teams/application/teams.errors';
 import { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';
-import type { TeamWithAccess } from './team-with-access.view';
+import type { TeamWithAccess } from './team-with-access.result';
 
 @Injectable()
 export class ListMyTeamAccessUseCase {

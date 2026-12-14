@@ -3,7 +3,7 @@ import { PermittedEmbeddingModelNotFoundForOrgError } from 'src/domain/models/ap
 import type { DeleteContentUseCase } from 'src/domain/rag/indexers/application/use-cases/delete-content/delete-content.use-case';
 import type { IngestBulkContentUseCase } from 'src/domain/rag/indexers/application/use-cases/ingest-bulk-content/ingest-bulk-content.use-case';
 import type { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
-import { createMockSourceReindexRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceReindexRepository } from 'src/domain/sources/testing/source.fixtures';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import type { SourceReindexScheduler } from './source-reindex-scheduler.service';
 import { SourceProcessingHelper } from './source-processing-helper.service';

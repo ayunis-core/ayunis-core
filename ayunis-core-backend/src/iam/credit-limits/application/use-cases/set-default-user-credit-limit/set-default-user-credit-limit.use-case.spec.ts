@@ -9,7 +9,7 @@ import {
   aDefaultUserCreditLimit,
   createMockCreditLimitRepository,
   TEST_ORG_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { SetDefaultUserCreditLimitUseCase } from './set-default-user-credit-limit.use-case';
 import { SetDefaultUserCreditLimitCommand } from './set-default-user-credit-limit.command';
 

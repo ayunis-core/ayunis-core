@@ -11,7 +11,7 @@ import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-pr
 import type { DeleteContentUseCase } from 'src/domain/rag/indexers/application/use-cases/delete-content/delete-content.use-case';
 import type { IngestBulkContentUseCase } from 'src/domain/rag/indexers/application/use-cases/ingest-bulk-content/ingest-bulk-content.use-case';
 import type { PrepareContentEmbeddingsUseCase } from 'src/domain/rag/indexers/application/use-cases/prepare-content-embeddings/prepare-content-embeddings.use-case';
-import { createMockSourceReindexRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceReindexRepository } from 'src/domain/sources/testing/source.fixtures';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';

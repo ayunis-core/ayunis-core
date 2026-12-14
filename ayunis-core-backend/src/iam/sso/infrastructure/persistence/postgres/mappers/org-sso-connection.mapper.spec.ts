@@ -1,4 +1,4 @@
-import { anOrgSsoConnection } from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+import { anOrgSsoConnection } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import { OrgSsoConnectionMapper } from 'src/iam/sso/infrastructure/persistence/postgres/mappers/org-sso-connection.mapper';
 
 describe(OrgSsoConnectionMapper.name, () => {

@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { PrepareContentEmbeddingsUseCase } from './prepare-content-embeddings.use-case';
 import { PrepareContentEmbeddingsCommand } from './prepare-content-embeddings.command';
-import type { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import type { IndexRegistry } from 'src/domain/rag/indexers/application/services/indexer.registry';
 import { UnexpectedIndexError } from 'src/domain/rag/indexers/application/indexer.errors';
 import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-type.enum';
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';

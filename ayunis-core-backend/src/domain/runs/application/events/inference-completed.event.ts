@@ -1,6 +1,6 @@
 import type { ModelCallOutcome, ModelCallTrigger } from '@ayunis/agent-runtime';
 import type { UUID } from 'crypto';
-import type { RunExecutionPath } from 'src/domain/runs/application/run-execution-path';
+import type { RunExecutionPath } from 'src/domain/runs/application/models/run-execution-path.model';
 
 export interface InferenceErrorInfo {
   message: string;

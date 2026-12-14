@@ -8,7 +8,7 @@ import {
   anEnabledSsoConnection,
   SSO_TEST_ORG_ID,
   SSO_TEST_ZITADEL_ORG_ID,
-} from 'src/iam/sso/application/testing/sso-login.fixtures';
+} from 'src/iam/sso/testing/sso-login.fixtures';
 
 const TEST_STATE = 'oauth-state';
 const TEST_BROWSER_BINDING = 'browser-binding';

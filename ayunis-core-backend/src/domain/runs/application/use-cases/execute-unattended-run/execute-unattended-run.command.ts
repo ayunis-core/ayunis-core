@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
-import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
+import type { RunProfileInput } from 'src/domain/runs/application/models/run-profiles/run-profile-input.model';
 
 export class ExecuteUnattendedRunCommand {
   readonly threadId: UUID;

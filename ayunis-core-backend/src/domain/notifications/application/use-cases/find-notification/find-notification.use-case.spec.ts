@@ -5,7 +5,7 @@ import {
   createMockNotificationsRepository,
   TEST_NOTIFICATION_ID,
   TEST_USER_ID,
-} from 'src/domain/notifications/application/testing/notification.fixtures';
+} from 'src/domain/notifications/testing/notification.fixtures';
 import { NotificationNotFoundError } from 'src/domain/notifications/application/notifications.errors';
 import { FindNotificationQuery } from './find-notification.query';
 import { FindNotificationUseCase } from './find-notification.use-case';

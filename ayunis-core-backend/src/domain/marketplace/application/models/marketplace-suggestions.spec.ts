@@ -1,4 +1,4 @@
-import { aMarketplaceSkillListEntry } from 'src/domain/marketplace/application/testing/marketplace.fixtures';
+import { aMarketplaceSkillListEntry } from 'src/domain/marketplace/testing/marketplace.fixtures';
 import {
   MAX_MARKETPLACE_SUGGESTIONS,
   selectMarketplaceSuggestions,

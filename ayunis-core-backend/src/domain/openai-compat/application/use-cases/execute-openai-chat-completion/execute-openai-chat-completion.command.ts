@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { OpenAIChatCompletionRequest } from 'src/domain/openai-compat/application/types/openai-request.types';
+import type { OpenAIChatCompletionRequest } from 'src/domain/openai-compat/application/models/openai-request.model';
 
 /** The OpenAI-compatible endpoint authenticates API keys only. */
 export interface ChatCompletionPrincipal {

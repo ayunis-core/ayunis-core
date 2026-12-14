@@ -1,4 +1,4 @@
-import { ToolFactory } from 'src/domain/tools/application/tool.factory';
+import { ToolFactory } from 'src/domain/tools/application/services/tool.factory';
 import type { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 

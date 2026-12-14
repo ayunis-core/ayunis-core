@@ -2,7 +2,7 @@ import { CertificateValidityStatus } from 'src/iam/academy-access/domain/value-o
 import {
   EXPIRING_SOON_DAYS,
   CERTIFICATE_STATUS_URGENCY,
-} from 'src/iam/academy-access/application/util/certificate-validity-status';
+} from 'src/iam/academy-access/application/util/certificate-validity-status.util';
 import { resolveCertificateValidityStatus } from './certificate-validity-status-reference';
 
 describe('resolveCertificateValidityStatus', () => {

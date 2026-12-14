@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
 import { UnexpectedUsageError } from 'src/domain/usage/application/usage.errors';
-import { getEffectiveMonthStart } from 'src/domain/usage/application/util/get-effective-month-start';
+import { getEffectiveMonthStart } from 'src/domain/usage/application/util/get-effective-month-start.util';
 import { GetMonthlyCreditUsageForApiKeyQuery } from './get-monthly-credit-usage-for-api-key.query';
 
 @Injectable()

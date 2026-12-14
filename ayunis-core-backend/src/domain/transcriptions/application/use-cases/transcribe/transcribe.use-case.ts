@@ -1,4 +1,4 @@
-import { validateAudio } from 'src/domain/transcriptions/application/util/validate-audio';
+import { validateAudio } from 'src/domain/transcriptions/application/util/validate-audio.util';
 import { Injectable, Logger } from '@nestjs/common';
 import { TranscriptionPort } from 'src/domain/transcriptions/application/ports/transcription.port';
 import { TranscribeCommand } from './transcribe.command';

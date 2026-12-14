@@ -1,18 +1,18 @@
 import type { UUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
-import { ToolFactory } from 'src/domain/tools/application/tool.factory';
+import { ToolFactory } from 'src/domain/tools/application/services/tool.factory';
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
 import type { Tool } from 'src/domain/tools/domain/tool.entity';
 import type {
   RunCapabilityContext,
   SkillCatalog,
-} from 'src/domain/runs/application/run-capabilities/run-capability-context';
+} from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
 import type {
   CapabilityAssemblyState,
   CapabilityContribution,
   PromptSlot,
-} from 'src/domain/runs/application/run-capabilities/run-capability';
+} from 'src/domain/runs/application/models/run-capabilities/run-capability.model';
 
 export const TEST_ORG_ID = '11111111-1111-4111-8111-111111111111' as UUID;
 export const TEST_USER_ID = '22222222-2222-4222-8222-222222222222' as UUID;

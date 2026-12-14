@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { PendingSubscriptionEvent } from 'src/iam/subscriptions/application/events/pending-subscription-event';
+import type { PendingSubscriptionEvent } from 'src/iam/subscriptions/application/models/pending-subscription-event.model';
 import type {
   SubscriptionSyncState,
   SubscriptionSyncData,
@@ -15,20 +15,20 @@ import {
   hasUnendedAccessPeriod,
   selectSyncSubscription,
   endSynchronizedAccess,
-} from 'src/iam/subscriptions/application/util/subscription-sync-data.helper';
+} from 'src/iam/subscriptions/application/util/subscription-sync-data.util';
 import {
   subscriptionSyncEvents,
   subscriptionBillingSyncEvent,
-} from 'src/iam/subscriptions/application/util/subscription-sync-events.helper';
+} from 'src/iam/subscriptions/application/util/subscription-sync-events.util';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import {
   SubscriptionAccessOverlapError,
   MultipleActiveSubscriptionsError,
   UnexpectedSubscriptionError,
 } from 'src/iam/subscriptions/application/subscription.errors';
-import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end';
-import { isActive } from 'src/iam/subscriptions/application/util/is-active';
-import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap';
+import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
+import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
+import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap.util';
 import { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { OldSubscriptionDisposition } from 'src/iam/subscriptions/domain/value-objects/old-subscription-disposition.enum';
 import { isSeatBased } from 'src/iam/subscriptions/domain/subscription-type-guards';

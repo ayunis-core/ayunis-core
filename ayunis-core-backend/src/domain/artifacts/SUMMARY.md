@@ -29,23 +29,25 @@ artifacts/
 │       └── spreadsheet-content.ts
 ├── application/
 │   ├── artifacts.errors.ts
-│   ├── helpers/
-│   │   ├── add-version-with-retry.ts
-│   │   ├── evaluate-spreadsheet.ts
-│   │   └── prepare-content-for-write.ts
 │   ├── ports/
 │   │   ├── artifacts-repository.port.ts
 │   │   └── spreadsheet-export.port.ts
-│   └── use-cases/
-│       ├── apply-edits-to-artifact/
-│       ├── create-artifact/
-│       ├── update-artifact/
-│       ├── find-artifacts-by-thread/
-│       ├── find-artifacts-by-workspace/
-│       ├── find-artifact-with-versions/
-│       ├── revert-artifact/
-│       └── export-artifact/
+│   ├── use-cases/
+│   │   ├── apply-edits-to-artifact/
+│   │   ├── create-artifact/
+│   │   ├── update-artifact/
+│   │   ├── find-artifacts-by-thread/
+│   │   ├── find-artifacts-by-workspace/
+│   │   ├── find-artifact-with-versions/
+│   │   ├── revert-artifact/
+│   │   └── export-artifact/
+│   └── util/
+│       ├── add-version-with-retry.util.ts
+│       ├── evaluate-spreadsheet.util.ts
+│       └── prepare-content-for-write.util.ts
 ├── infrastructure/
+│   ├── adapters/
+│   │   └── fast-formula-parser.d.ts
 │   ├── persistence/local/
 │   │   ├── schema/
 │   │   ├── mappers/

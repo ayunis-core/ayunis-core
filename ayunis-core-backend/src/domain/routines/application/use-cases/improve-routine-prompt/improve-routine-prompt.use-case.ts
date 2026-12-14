@@ -28,7 +28,7 @@ import {
 } from 'src/domain/routines/application/routines.errors';
 import { RoutineModelService } from 'src/domain/routines/application/services/routine-model.service';
 import { ImproveRoutinePromptCommand } from './improve-routine-prompt.command';
-import { buildImproveRoutinePromptPrompt } from './improve-routine-prompt.prompt';
+import { buildImproveRoutinePromptPrompt } from 'src/domain/routines/application/util/improve-routine-prompt.util';
 
 /**
  * Rewrites a draft routine task without saving it, as one paid call admitted

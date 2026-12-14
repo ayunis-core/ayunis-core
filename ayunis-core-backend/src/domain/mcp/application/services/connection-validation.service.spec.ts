@@ -1,9 +1,9 @@
 import { ConnectionValidationService } from './connection-validation.service';
-import type { ValidateMcpIntegrationUseCase } from '../use-cases/validate-mcp-integration/validate-mcp-integration.use-case';
-import type { McpIntegrationsRepositoryPort } from '../ports/mcp-integrations.repository.port';
-import type { CustomMcpIntegration } from '../../domain/integrations/custom-mcp-integration.entity';
-import { aCustomMcpIntegration } from '../testing/mcp-integration.fixtures';
-import { NoAuthMcpIntegrationAuth } from '../../domain/auth/no-auth-mcp-integration-auth.entity';
+import type { ValidateMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/validate-mcp-integration/validate-mcp-integration.use-case';
+import type { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/ports/mcp-integrations.repository.port';
+import type { CustomMcpIntegration } from 'src/domain/mcp/domain/integrations/custom-mcp-integration.entity';
+import { aCustomMcpIntegration } from 'src/domain/mcp/testing/mcp-integration.fixtures';
+import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';
 import { randomUUID } from 'crypto';
 
 describe('ConnectionValidationService', () => {

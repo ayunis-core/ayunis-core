@@ -8,7 +8,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { GetUserCreditLimitsOverviewUseCase } from 'src/iam/credit-limits/application/use-cases/get-user-credit-limits-overview/get-user-credit-limits-overview.use-case';
-import type { AdminUserCreditLimitOverviewItem } from './admin-user-credit-limit.view';
+import type { AdminUserCreditLimitOverviewItem } from './admin-user-credit-limit.result';
 
 @Injectable()
 export class GetAdminUserCreditLimitsOverviewUseCase {

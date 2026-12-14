@@ -1,15 +1,15 @@
 import { ConfigService } from '@nestjs/config';
 import { SsoAccountLinkPolicyService } from './sso-account-link-policy.service';
-import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import {
   anEnabledSsoConnection,
   SSO_TEST_ORG_ID,
-} from 'src/iam/sso/application/testing/sso-login.fixtures';
+} from 'src/iam/sso/testing/sso-login.fixtures';
 import {
   SSO_TEST_ISSUER,
   SSO_TEST_USER_ID,
-} from 'src/iam/sso/application/testing/sso-provisioning.fixtures';
-import { aUser } from 'src/iam/users/application/testing/user.fixtures';
+} from 'src/iam/sso/testing/sso-provisioning.fixtures';
+import { aUser } from 'src/iam/users/testing/user.fixtures';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 
 describe('SSO account linking eligibility', () => {

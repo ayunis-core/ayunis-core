@@ -8,7 +8,7 @@ import {
   createRoleMatrix,
   TEST_ORG_ID,
   TEST_WORKSPACE_ID,
-} from 'src/domain/workspaces/application/testing/workspace.fixtures';
+} from 'src/domain/workspaces/testing/workspace.fixtures';
 import {
   WorkspaceMemberNotInOrgError,
   WorkspaceNotFoundError,

@@ -5,7 +5,7 @@ import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import {
   validateOptionalDateRange,
   calculateProviderPercentages,
-} from 'src/domain/usage/application/usage.utils';
+} from 'src/domain/usage/application/util/usage.util';
 import { UnexpectedUsageError } from 'src/domain/usage/application/usage.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 

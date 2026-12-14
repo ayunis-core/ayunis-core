@@ -2,11 +2,11 @@ import { createHash } from 'crypto';
 import { StartOrgSsoLoginCommand } from 'src/iam/sso/application/use-cases/start-org-sso-login/start-org-sso-login.command';
 import { StartOrgSsoLoginUseCase } from 'src/iam/sso/application/use-cases/start-org-sso-login/start-org-sso-login.use-case';
 import { SsoAuthorizationTransactionService } from 'src/iam/sso/application/services/sso-authorization-transaction.service';
-import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import {
   anEnabledSsoConnection,
   SSO_TEST_ORG_ID,
-} from 'src/iam/sso/application/testing/sso-login.fixtures';
+} from 'src/iam/sso/testing/sso-login.fixtures';
 import { SsoLoginPurpose } from 'src/iam/sso/domain/sso-login-purpose.enum';
 
 describe(StartOrgSsoLoginUseCase.name, () => {

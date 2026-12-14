@@ -6,7 +6,7 @@ import {
   ChapterNotFoundError,
   UnexpectedAcademyError,
 } from 'src/domain/academy/application/academy.errors';
-import { assertSameIdSet } from 'src/domain/academy/application/util/reorder-validation';
+import { assertSameIdSet } from 'src/domain/academy/application/util/reorder-validation.util';
 import { ReorderCourseModulesCommand } from './reorder-course-modules.command';
 
 @Injectable()

@@ -20,7 +20,7 @@ import {
   InvalidAudioFileError,
   UnexpectedTranscriptionError,
 } from 'src/domain/transcriptions/application/transcription.errors';
-import { validateAudio } from 'src/domain/transcriptions/application/util/validate-audio';
+import { validateAudio } from 'src/domain/transcriptions/application/util/validate-audio.util';
 import type {
   RecordingTranscript,
   TranscriptSegment,
@@ -30,7 +30,7 @@ import {
   restoreTranscript,
   formatTranscript,
   toRecordingSegments,
-} from './recording-transcript.helpers';
+} from 'src/domain/transcriptions/application/util/recording-transcript.util';
 
 @Injectable()
 export class TranscribeRecordingUseCase {

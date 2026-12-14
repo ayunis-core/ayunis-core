@@ -11,7 +11,7 @@ import {
   enabledProviders,
   KNOWLEDGE_BASE_ID,
   ORG_ID,
-} from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+} from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { ListSyncedLocationsQuery } from './list-synced-locations.query';
 import { ListSyncedLocationsUseCase } from './list-synced-locations.use-case';

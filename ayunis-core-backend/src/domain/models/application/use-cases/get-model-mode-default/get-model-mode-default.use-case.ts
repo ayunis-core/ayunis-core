@@ -4,7 +4,7 @@ import { UnexpectedModelError } from 'src/domain/models/application/models.error
 import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
 import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
 import { ModelModeDefaultScopeService } from 'src/domain/models/application/services/model-mode-default-scope.service';
-import { resolveModelMode } from 'src/domain/models/application/helpers/resolve-model-mode.helper';
+import { resolveModelMode } from 'src/domain/models/application/util/resolve-model-mode.util';
 import type { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { GetModelModeDefaultQuery } from './get-model-mode-default.query';

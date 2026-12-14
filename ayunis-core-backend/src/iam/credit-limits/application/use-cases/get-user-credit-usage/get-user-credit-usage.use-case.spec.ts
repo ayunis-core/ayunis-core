@@ -8,7 +8,7 @@ import { GetMonthlyCreditUsageForUsersUseCase } from 'src/domain/usage/applicati
 import {
   TEST_ORG_ID,
   TEST_USER_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { GetUserCreditUsageUseCase } from './get-user-credit-usage.use-case';
 import { GetUserCreditUsageQuery } from './get-user-credit-usage.query';
 

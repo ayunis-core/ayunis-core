@@ -25,7 +25,7 @@ import {
 import {
   ObservedOAuthResponse,
   observeOAuthResponses,
-} from 'src/domain/mcp/application/util/mcp-oauth-response-observer.helper';
+} from 'src/domain/mcp/application/util/mcp-oauth-response-observer.util';
 import { McpClientService } from './mcp-client.service';
 
 export interface CompleteMcpOAuthInput {

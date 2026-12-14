@@ -6,7 +6,7 @@ import {
   createMockCreditLimitRepository,
   TEST_API_KEY_ID,
   TEST_ORG_ID,
-} from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+} from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { RemoveApiKeyCreditLimitCommand } from './remove-api-key-credit-limit.command';
 import { RemoveApiKeyCreditLimitUseCase } from './remove-api-key-credit-limit.use-case';
 

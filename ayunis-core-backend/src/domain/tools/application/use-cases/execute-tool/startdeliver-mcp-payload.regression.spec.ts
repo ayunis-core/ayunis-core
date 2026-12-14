@@ -1,12 +1,12 @@
 import { randomUUID } from 'crypto';
 import { McpTool } from 'src/domain/mcp/domain/mcp-tool.entity';
 import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
-import { McpIntegrationToolHandler } from 'src/domain/tools/application/handlers/mcp-integration-tool.handler';
+import { McpIntegrationToolHandler } from 'src/domain/tools/application/services/handlers/mcp-integration-tool.handler';
 import type { ExecuteMcpToolUseCase } from 'src/domain/mcp/application/use-cases/execute-mcp-tool/execute-mcp-tool.use-case';
 import type { ExecuteMcpToolCommand } from 'src/domain/mcp/application/use-cases/execute-mcp-tool/execute-mcp-tool.command';
 import { ExecuteToolUseCase } from './execute-tool.use-case';
 import { ExecuteToolCommand } from './execute-tool.command';
-import type { ToolHandlerRegistry } from 'src/domain/tools/application/tool-handler.registry';
+import type { ToolHandlerRegistry } from 'src/domain/tools/application/services/tool-handler.registry';
 import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler';
 import { McpFileHandoverService } from 'src/domain/tools/application/services/mcp-file-handover.service';
 import type { ResolveThreadFileUseCase } from 'src/domain/threads/application/use-cases/resolve-thread-file/resolve-thread-file.use-case';

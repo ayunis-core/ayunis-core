@@ -5,7 +5,7 @@ import type { UUID } from 'crypto';
 import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository';
 import { SourceUploadQueueingService } from 'src/domain/sources/application/services/source-upload-queueing.service';
 import { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
-import { recordSourceUploadOutcome } from 'src/domain/sources/application/util/source-upload-telemetry.helper';
+import { recordSourceUploadOutcome } from 'src/domain/sources/application/util/source-upload-telemetry.util';
 import { SourceUploadSession } from 'src/domain/sources/domain/upload/source-upload-session.entity';
 import { SourceUploadSessionStatus } from 'src/domain/sources/domain/upload/source-upload-session-status.enum';
 import { SOURCE_UPLOAD_SESSION_RETENTION_MS } from 'src/domain/sources/domain/upload/source-upload.constants';

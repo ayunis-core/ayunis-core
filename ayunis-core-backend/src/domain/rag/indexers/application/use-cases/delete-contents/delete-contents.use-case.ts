@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import { IndexRegistry } from 'src/domain/rag/indexers/application/services/indexer.registry';
 import { UnexpectedIndexError } from 'src/domain/rag/indexers/application/indexer.errors';
 import { DeleteContentsCommand } from './delete-contents.command';
 

@@ -1,6 +1,6 @@
 import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { RunUsageCollectionEvent } from 'src/domain/usage/application/events/run-usage-collection.event';
-import { buildTokenUsage } from 'src/domain/usage/application/testing/usage.fixtures';
+import { buildTokenUsage } from 'src/domain/usage/testing/usage.fixtures';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import type { CollectUsageUseCase } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.use-case';
 import type { Usage } from 'src/domain/usage/domain/usage.entity';

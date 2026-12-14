@@ -4,7 +4,7 @@ import type { Repository } from 'typeorm';
 import {
   TEST_ORG_ID,
   anOrgSsoConnection,
-} from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+} from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import { SsoConnectionUniqueConstraintError } from 'src/iam/sso/application/ports/org-sso-connections.repository';
 import { OrgSsoConnectionMapper } from 'src/iam/sso/infrastructure/persistence/postgres/mappers/org-sso-connection.mapper';
 import { PostgresOrgSsoConnectionsRepository } from 'src/iam/sso/infrastructure/persistence/postgres/org-sso-connections.repository';

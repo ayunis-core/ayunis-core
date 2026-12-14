@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import type {
   PreparedRun,
   PreparedTools,
-} from 'src/domain/runs/application/services/run-assembly.types';
+} from 'src/domain/runs/application/models/run-assembly.model';
 import { Injectable, Logger } from '@nestjs/common';
 import { AnonymizationInputTooLongError } from 'src/common/anonymization/application/anonymization.errors';
 import { ProviderUnavailableError } from 'src/common/errors/provider.errors';
@@ -56,20 +56,23 @@ import type { ToolResultMessageContent } from 'src/domain/messages/domain/messag
 import type { ToolResultMessage } from 'src/domain/messages/domain/messages/tool-result-message.entity';
 import { RunModelAdmissionService } from 'src/domain/runs/application/services/run-model-admission.service';
 import { AnswerRegenerationService } from 'src/domain/runs/application/services/answer-regeneration.service';
-import { BackendToolAdapter } from 'src/domain/runs/application/agent-runtime/backend-tool.adapter';
-import { adaptRunEventsToStream } from 'src/domain/runs/application/agent-runtime/run-event-stream.adapter';
-import { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/agent-runtime/runtime-tool-integration.registry';
-import type { RunExecutionOutcome } from 'src/domain/runs/application/run-execution-outcome';
+import { BackendToolAdapter } from 'src/domain/runs/application/services/agent-runtime/backend-tool.adapter';
+import { adaptRunEventsToStream } from 'src/domain/runs/application/services/agent-runtime/run-event-stream.adapter';
+import { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-tool-integration.registry';
+import type { RunExecutionOutcome } from 'src/domain/runs/application/models/run-execution-outcome.model';
 import type { ExecuteRunCommand } from 'src/domain/runs/application/use-cases/execute-run/execute-run.command';
-import type { OwnMessage, SeededInput } from './execute-run.types';
+import type {
+  OwnMessage,
+  SeededInput,
+} from 'src/domain/runs/application/models/execute-run.model';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { shouldPreserveTranscript } from './rejected-transcript-policy';
-import { toRunError } from './to-run-error';
-import { openThreadRun } from './open-thread-run';
-import { prepareToolResultInput } from './prepare-tool-result-input';
+import { shouldPreserveTranscript } from 'src/domain/runs/application/util/rejected-transcript-policy.util';
+import { toRunError } from 'src/domain/runs/application/util/to-run-error.util';
+import { openThreadRun } from 'src/domain/runs/application/util/open-thread-run.util';
+import { prepareToolResultInput } from 'src/domain/runs/application/util/prepare-tool-result-input.util';
 import { RunAssemblyService } from 'src/domain/runs/application/services/run-assembly.service';
-import { RunProfileRegistry } from 'src/domain/runs/application/run-profiles/run-profile.registry';
-import { RunProfileAssembler } from 'src/domain/runs/application/run-profiles/run-profile-assembler.service';
+import { RunProfileRegistry } from 'src/domain/runs/application/services/run-profiles/run-profile.registry';
+import { RunProfileAssembler } from 'src/domain/runs/application/services/run-profiles/run-profile-assembler.service';
 
 @Injectable()
 export class ExecuteRunUseCase {

@@ -4,7 +4,7 @@ import {
   buildUploadSession,
   createMockSourceUploadSessionRepository,
   UPLOAD_SESSION_ID,
-} from 'src/domain/sources/application/testing/source-upload.fixtures';
+} from 'src/domain/sources/testing/source-upload.fixtures';
 import { SourceUploadSessionStatus } from 'src/domain/sources/domain/upload/source-upload-session-status.enum';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
 

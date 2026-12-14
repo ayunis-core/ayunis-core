@@ -3,7 +3,7 @@ import { ConnectorNotSetUpError } from 'src/domain/connectors/application/connec
 import { EntraResource } from 'src/domain/connectors/providers/microsoft-365/application/ports/entra-app-token.port';
 import type { Connector } from 'src/domain/connectors/domain/connector.entity';
 import { Microsoft365AppTokenService } from './microsoft-365-app-token.service';
-import { GraphRequestRejectedError } from './sharepoint/sharepoint-graph.helpers';
+import { GraphRequestRejectedError } from 'src/domain/connectors/providers/microsoft-365/application/util/sharepoint/sharepoint-graph.util';
 
 /** A token is renewed this long before it expires. */
 const EXPIRY_MARGIN_MS = 5 * 60_000;

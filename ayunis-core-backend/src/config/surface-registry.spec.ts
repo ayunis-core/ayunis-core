@@ -7,7 +7,7 @@ import {
 } from 'src/config/surface-registry';
 import { SurfaceScope } from 'src/config/surface-scope';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
-import { settableFeatureFlagStates } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import { settableFeatureFlagStates } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 
 const excel = 'excel' as TokenSurfaceId;
 

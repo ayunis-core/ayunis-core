@@ -1,5 +1,5 @@
 import { McpConnectionHealthService } from 'src/domain/mcp/application/services/mcp-connection-health.service';
-import { mcpConnectionRevision } from 'src/domain/mcp/application/services/mcp-connection-revision';
+import { mcpConnectionRevision } from 'src/domain/mcp/application/util/mcp-connection-revision.util';
 import { McpOAuthPendingSession } from 'src/domain/mcp/domain/mcp-oauth-pending-session.entity';
 import { createHash, randomUUID } from 'crypto';
 import {

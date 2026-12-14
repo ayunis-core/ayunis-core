@@ -5,7 +5,7 @@ import {
 import {
   aMarketplaceSkillCategory,
   createMockMarketplaceClient,
-} from 'src/domain/marketplace/application/testing/marketplace.fixtures';
+} from 'src/domain/marketplace/testing/marketplace.fixtures';
 import { ListMarketplaceSkillCategoriesUseCase } from './list-marketplace-skill-categories.use-case';
 
 describe('ListMarketplaceSkillCategoriesUseCase', () => {

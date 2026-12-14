@@ -5,7 +5,7 @@ import {
   ModelNotFoundByIdError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
-import { resolveTokenCosts } from 'src/domain/models/application/helpers/resolve-token-costs.helper';
+import { resolveTokenCosts } from 'src/domain/models/application/util/resolve-token-costs.util';
 import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import { UpdateImageGenerationModelCommand } from './update-image-generation-model.command';

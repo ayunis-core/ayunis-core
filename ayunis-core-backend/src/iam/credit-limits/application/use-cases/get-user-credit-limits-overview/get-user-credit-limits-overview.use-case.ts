@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import type { User } from 'src/iam/users/domain/user.entity';
-import type { UserCreditLimitOverviewItem } from './user-credit-limit.view';
+import type { UserCreditLimitOverviewItem } from './user-credit-limit.result';
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
@@ -12,8 +12,8 @@ import { GetMonthlyCreditUsageForUsersUseCase } from 'src/domain/usage/applicati
 import { GetMonthlyCreditUsageForUsersQuery } from 'src/domain/usage/application/use-cases/get-monthly-credit-usage-for-users/get-monthly-credit-usage-for-users.query';
 import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
 import type { UserCreditLimit } from 'src/iam/credit-limits/domain/user-credit-limit.entity';
-import { selectUserCreditLimits } from 'src/iam/credit-limits/application/utils/select-user-credit-limits';
-import type { UserCreditAllowance } from 'src/iam/credit-limits/application/utils/select-user-credit-limits';
+import { selectUserCreditLimits } from 'src/iam/credit-limits/application/util/select-user-credit-limits.util';
+import type { UserCreditAllowance } from 'src/iam/credit-limits/application/util/select-user-credit-limits.util';
 import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { GetUserCreditLimitsOverviewQuery } from './get-user-credit-limits-overview.query';
 import { getRequiredOrgId } from 'src/common/context/required-context';

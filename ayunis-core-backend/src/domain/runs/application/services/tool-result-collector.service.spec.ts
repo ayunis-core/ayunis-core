@@ -23,12 +23,12 @@ import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outl
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
 import { ToolUsedEvent } from 'src/domain/runs/application/events/tool-used.event';
 import { RunToolCompletedEvent } from 'src/domain/runs/application/events/run-tool-completed.event';
-import type { RunExecutionPath } from 'src/domain/runs/application/run-execution-path';
+import type { RunExecutionPath } from 'src/domain/runs/application/models/run-execution-path.model';
 import { ToolResultCollectorService } from './tool-result-collector.service';
 import { McpTool } from 'src/domain/mcp/domain/mcp-tool.entity';
 import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
 import { ThreadPiiMaskThreadMissingError } from 'src/domain/thread-pii-masks/application/thread-pii-masks.errors';
-import { MAX_ANONYMOUS_TOOL_RESULT_LENGTH } from 'src/domain/runs/application/helpers/limit-tool-result.helper';
+import { MAX_ANONYMOUS_TOOL_RESULT_LENGTH } from 'src/domain/runs/application/util/limit-tool-result.util';
 
 const orgId = randomUUID();
 const userId = randomUUID();

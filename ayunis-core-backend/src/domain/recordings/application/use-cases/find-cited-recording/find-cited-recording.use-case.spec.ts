@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { FeatureFlag } from 'src/config/feature-flag';
-import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';

@@ -6,7 +6,7 @@ import {
   TEST_USER_ID,
 } from 'src/common/context/testing/context.fixtures';
 import { FeatureFlag } from 'src/config/feature-flag';
-import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/application/testing/feature-flags.fixtures';
+import { createResolveFeatureFlagsUseCase } from 'src/iam/feature-flags/testing/feature-flags.fixtures';
 import type { FindUserMemoryUseCase } from 'src/domain/memory/application/use-cases/find-user-memory/find-user-memory.use-case';
 import { MemoryEntry } from 'src/domain/memory/domain/memory-entry.entity';
 import type { GetDefaultModelUseCase } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.use-case';

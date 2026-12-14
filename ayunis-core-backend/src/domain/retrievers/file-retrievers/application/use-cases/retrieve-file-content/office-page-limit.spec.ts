@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { PDFDocument } from 'pdf-lib';
 import { ContextService } from 'src/common/context/services/context.service';
 import retrievalConfig from 'src/config/retrieval.config';
-import { FileRetrieverRegistry } from 'src/domain/retrievers/file-retrievers/application/file-retriever-handler.registry';
+import { FileRetrieverRegistry } from 'src/domain/retrievers/file-retrievers/application/services/file-retriever-handler.registry';
 import { TooManyPagesError } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
 import { DocumentConverterPort } from 'src/domain/retrievers/file-retrievers/application/ports/document-converter.port';
 import { MsgParserPort } from 'src/domain/retrievers/file-retrievers/application/ports/msg-parser.port';

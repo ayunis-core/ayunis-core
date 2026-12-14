@@ -5,7 +5,7 @@ import {
   aRoutine,
   createMockRoutinesRepository,
   TEST_ORG_ID,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { FindManageableRoutinesUseCase } from './find-manageable-routines.use-case';
 
 describe('FindManageableRoutinesUseCase', () => {

@@ -8,7 +8,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { FindKnowledgeBasesByIdsUseCase } from 'src/domain/knowledge-bases/application/use-cases/find-knowledge-bases-by-ids/find-knowledge-bases-by-ids.use-case';
 import type { SkillTransferOwner } from 'src/domain/skills/application/models/skill-owner';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
-import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner';
+import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner.util';
 import {
   AbstractCollectiveSkill,
   type CollectiveSkillState,

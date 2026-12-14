@@ -4,7 +4,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedCreditLimitError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { GetTeamCreditLimitsOverviewUseCase } from 'src/iam/credit-limits/application/use-cases/get-team-credit-limits-overview/get-team-credit-limits-overview.use-case';
-import type { AdminTeamCreditLimitOverviewItem } from './admin-team-credit-limit.view';
+import type { AdminTeamCreditLimitOverviewItem } from './admin-team-credit-limit.result';
 
 @Injectable()
 export class GetAdminTeamCreditLimitsOverviewUseCase {

@@ -1,7 +1,7 @@
 import type {
   UsageBasedSubscriptionEventData,
   SubscriptionEventData,
-} from 'src/iam/subscriptions/application/events/subscription-event-data.types';
+} from 'src/iam/subscriptions/application/models/subscription-event-data.model';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
 import type {
   SubscriptionWebhookPayload,

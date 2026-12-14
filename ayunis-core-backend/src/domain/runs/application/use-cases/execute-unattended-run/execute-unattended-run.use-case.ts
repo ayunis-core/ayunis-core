@@ -6,22 +6,22 @@ import {
   type RunUserInput,
 } from 'src/domain/runs/domain/run-input.entity';
 import { UnexpectedRunError } from 'src/domain/runs/application/runs.errors';
-import type { RunExecutionOutcome } from 'src/domain/runs/application/run-execution-outcome';
-import { RunProfileRegistry } from 'src/domain/runs/application/run-profiles/run-profile.registry';
+import type { RunExecutionOutcome } from 'src/domain/runs/application/models/run-execution-outcome.model';
+import { RunProfileRegistry } from 'src/domain/runs/application/services/run-profiles/run-profile.registry';
 import { ExecuteRunCommand } from 'src/domain/runs/application/use-cases/execute-run/execute-run.command';
 import { ExecuteRunUseCase } from 'src/domain/runs/application/use-cases/execute-run/execute-run.use-case';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
-import type { ActiveThreadRun } from 'src/domain/runs/application/services/active-thread-run';
-import type { RunCompletionPolicy } from 'src/domain/runs/application/run-profiles/run-profile';
+import type { ActiveThreadRun } from 'src/domain/runs/application/util/active-thread-run.util';
+import type { RunCompletionPolicy } from 'src/domain/runs/application/models/run-profiles/run-profile.model';
 import {
   runErrorEvent,
   runSessionEvent,
   runStreamItemEvent,
-} from 'src/domain/runs/application/helpers/run-event.helper';
+} from 'src/domain/runs/application/util/run-event.util';
 import type { ExecuteUnattendedRunCommand } from './execute-unattended-run.command';
-import type { UnattendedRunResult } from './unattended-run-result';
+import type { UnattendedRunResult } from './unattended-run.result';
 
 interface FinishedRun {
   outcome: RunExecutionOutcome;

@@ -5,7 +5,7 @@ import {
   InferenceTokenLimitError,
 } from 'src/domain/models/application/models.errors';
 import type { InferenceCallTerminalHandler } from 'src/domain/models/application/models/inference-call-terminal';
-import type { InferenceProviderRegistry } from 'src/domain/models/application/registry/inference-provider.registry';
+import type { InferenceProviderRegistry } from 'src/domain/models/application/services/inference-provider.registry';
 import {
   InferenceCallService,
   type InferenceCall,

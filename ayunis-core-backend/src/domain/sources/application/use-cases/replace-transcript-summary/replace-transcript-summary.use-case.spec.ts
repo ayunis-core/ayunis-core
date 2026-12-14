@@ -11,7 +11,7 @@ import {
   TextChunk,
 } from 'src/domain/rag/splitters/domain/split-result.entity';
 import { TranscriptSummaryIndexer } from 'src/domain/sources/application/services/transcript-summary-indexer.service';
-import { createMockSourceReindexRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceReindexRepository } from 'src/domain/sources/testing/source.fixtures';
 import { IndexTranscriptSummaryCommand } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.command';
 import { ReplaceTranscriptSummaryUseCase } from './replace-transcript-summary.use-case';
 

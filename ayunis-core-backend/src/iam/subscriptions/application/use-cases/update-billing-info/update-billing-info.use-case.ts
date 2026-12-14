@@ -1,15 +1,15 @@
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';
 import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
-import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription';
+import { findManageableSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
 import { UpdateBillingInfoCommand } from './update-billing-info.command';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SubscriptionBillingInfoUpdatedEvent } from 'src/iam/subscriptions/application/events/subscription-billing-info-updated.event';
-import type { BillingInfoEventData } from 'src/iam/subscriptions/application/events/subscription-event-data.types';
+import type { BillingInfoEventData } from 'src/iam/subscriptions/application/models/subscription-event-data.model';
 import { ContextService } from 'src/common/context/services/context.service';
-import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access';
+import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
 
 @Injectable()
 export class UpdateBillingInfoUseCase {

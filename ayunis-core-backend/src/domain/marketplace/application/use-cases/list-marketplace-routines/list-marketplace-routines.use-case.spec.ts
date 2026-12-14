@@ -1,7 +1,7 @@
 import {
   aMarketplaceRoutineListEntry,
   createMockMarketplaceClient,
-} from 'src/domain/marketplace/application/testing/marketplace.fixtures';
+} from 'src/domain/marketplace/testing/marketplace.fixtures';
 import { ListMarketplaceRoutinesUseCase } from './list-marketplace-routines.use-case';
 
 describe('ListMarketplaceRoutinesUseCase', () => {

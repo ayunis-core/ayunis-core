@@ -13,17 +13,17 @@ import {
   RunUserInput,
 } from 'src/domain/runs/domain/run-input.entity';
 import { RunMaxIterationsReachedError } from 'src/domain/runs/application/runs.errors';
-import type { RunExecutionOutcome } from 'src/domain/runs/application/run-execution-outcome';
-import type { RunProfile } from 'src/domain/runs/application/run-profiles/run-profile';
-import type { RunProfileRegistry } from 'src/domain/runs/application/run-profiles/run-profile.registry';
+import type { RunExecutionOutcome } from 'src/domain/runs/application/models/run-execution-outcome.model';
+import type { RunProfile } from 'src/domain/runs/application/models/run-profiles/run-profile.model';
+import type { RunProfileRegistry } from 'src/domain/runs/application/services/run-profiles/run-profile.registry';
 import {
   ROUTINE_NUDGE_MESSAGE,
   routineCompletionPolicy,
-} from 'src/domain/runs/application/run-profiles/routine-completion.policy';
+} from 'src/domain/runs/application/services/run-profiles/routine-completion.policy';
 import type { ExecuteRunCommand } from 'src/domain/runs/application/use-cases/execute-run/execute-run.command';
 import type { ExecuteRunUseCase } from 'src/domain/runs/application/use-cases/execute-run/execute-run.use-case';
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { RunEvent } from 'src/domain/runs/application/run-events';
+import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';

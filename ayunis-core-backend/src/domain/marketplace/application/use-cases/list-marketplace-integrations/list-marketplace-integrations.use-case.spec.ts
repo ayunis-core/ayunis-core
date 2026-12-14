@@ -5,7 +5,7 @@ import {
 import {
   aMarketplaceIntegrationListEntry,
   createMockMarketplaceClient,
-} from 'src/domain/marketplace/application/testing/marketplace.fixtures';
+} from 'src/domain/marketplace/testing/marketplace.fixtures';
 import { ListMarketplaceIntegrationsUseCase } from './list-marketplace-integrations.use-case';
 
 describe('ListMarketplaceIntegrationsUseCase', () => {

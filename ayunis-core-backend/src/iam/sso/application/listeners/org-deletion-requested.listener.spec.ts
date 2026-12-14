@@ -8,13 +8,13 @@ import {
   LINKED_SUBJECT,
   createMockBrokerIdentityAdminClient,
   createMockFederatedIdentitiesRepository,
-} from 'src/iam/sso/application/testing/broker-identity-cleanup.fixtures';
+} from 'src/iam/sso/testing/broker-identity-cleanup.fixtures';
 import {
   TEST_ORG_ID,
   anOrgSsoConnection,
   createMockOrgSsoConnectionsRepository,
-} from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
-import { SSO_TEST_ISSUER } from 'src/iam/sso/application/testing/sso-provisioning.fixtures';
+} from 'src/iam/sso/testing/org-sso-connection.fixtures';
+import { SSO_TEST_ISSUER } from 'src/iam/sso/testing/sso-provisioning.fixtures';
 
 describe(SsoOrgDeletionRequestedListener.name, () => {
   let connections: ReturnType<typeof createMockOrgSsoConnectionsRepository>;

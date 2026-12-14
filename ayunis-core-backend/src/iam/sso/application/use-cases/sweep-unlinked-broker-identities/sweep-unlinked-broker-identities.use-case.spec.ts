@@ -7,7 +7,7 @@ import {
   SsoBrokerIdentityCleanupNotConfiguredError,
   SsoBrokerRequestFailedError,
 } from 'src/iam/sso/application/sso.errors';
-import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/application/testing/org-sso-connection.fixtures';
+import { createMockOrgSsoConnectionsRepository } from 'src/iam/sso/testing/org-sso-connection.fixtures';
 import {
   BROKER_ORG_ID,
   LINKED_SUBJECT,
@@ -15,11 +15,11 @@ import {
   aBrokerUser,
   createMockBrokerIdentityAdminClient,
   createMockFederatedIdentitiesRepository,
-} from 'src/iam/sso/application/testing/broker-identity-cleanup.fixtures';
+} from 'src/iam/sso/testing/broker-identity-cleanup.fixtures';
 import {
   SSO_TEST_ISSUER,
   aFederatedIdentity,
-} from 'src/iam/sso/application/testing/sso-provisioning.fixtures';
+} from 'src/iam/sso/testing/sso-provisioning.fixtures';
 
 const NOW = new Date('2026-11-11T01:00:00.000Z');
 const EXPIRED = new Date(NOW.getTime() - UNLINKED_BROKER_IDENTITY_GRACE_MS - 1);

@@ -3,7 +3,7 @@ import type { SubscriptionCancelledEvent } from 'src/iam/subscriptions/applicati
 import type { SubscriptionExpiredEvent } from 'src/iam/subscriptions/application/events/subscription-expired.event';
 import type { IsUsageBasedSubscriptionUseCase } from 'src/iam/subscriptions/application/use-cases/is-usage-based-subscription/is-usage-based-subscription.use-case';
 import type { RemoveOrgCreditLimitsUseCase } from 'src/iam/credit-limits/application/use-cases/remove-org-credit-limits/remove-org-credit-limits.use-case';
-import { TEST_ORG_ID } from 'src/iam/credit-limits/application/testing/credit-limit.fixtures';
+import { TEST_ORG_ID } from 'src/iam/credit-limits/testing/credit-limit.fixtures';
 import { SubscriptionEndedListener } from './subscription-ended.listener';
 
 describe('SubscriptionEndedListener', () => {

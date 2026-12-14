@@ -1,11 +1,11 @@
 import { ConnectorSyncOutcome } from 'src/domain/connectors/application/models/connector-sync-results';
 import { ConnectorItemUnprocessableReason } from 'src/domain/connectors/domain/sync/connector-item';
-import { createSyncHarness } from 'src/domain/knowledge-base-sync/application/testing/knowledge-base-sync.fixtures';
+import { createSyncHarness } from 'src/domain/knowledge-base-sync/testing/knowledge-base-sync.fixtures';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
-import { withChanges } from 'src/domain/knowledge-base-sync/application/testing/in-memory-synced-locations.fixtures';
+import { withChanges } from 'src/domain/knowledge-base-sync/testing/in-memory-synced-locations.fixtures';
 import { NoActiveSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 import { SyncLocationOutcome } from './sync-location.result';

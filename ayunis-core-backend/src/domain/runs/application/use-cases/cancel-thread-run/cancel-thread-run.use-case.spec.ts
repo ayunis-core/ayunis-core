@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { RunEvent } from 'src/domain/runs/application/run-events';
+import type { RunEvent } from 'src/domain/runs/application/models/run-events.model';
 import { ActiveThreadRuns } from 'src/domain/runs/application/services/active-thread-runs.service';
 import {
   OTHER_USER_ID,

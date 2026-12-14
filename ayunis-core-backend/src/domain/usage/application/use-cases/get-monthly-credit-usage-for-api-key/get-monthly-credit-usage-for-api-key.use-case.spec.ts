@@ -5,7 +5,7 @@ import {
   createMockUsageRepository,
   TEST_API_KEY_ID,
   TEST_ORGANIZATION_ID,
-} from 'src/domain/usage/application/testing/usage.fixtures';
+} from 'src/domain/usage/testing/usage.fixtures';
 import { GetMonthlyCreditUsageForApiKeyQuery } from './get-monthly-credit-usage-for-api-key.query';
 import { GetMonthlyCreditUsageForApiKeyUseCase } from './get-monthly-credit-usage-for-api-key.use-case';
 

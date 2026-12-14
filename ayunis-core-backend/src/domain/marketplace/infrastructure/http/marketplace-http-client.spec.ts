@@ -9,7 +9,7 @@ import {
   aMarketplaceRoutineListEntry,
   aMarketplaceSkillCategory,
   aMarketplaceSkillListEntry,
-} from 'src/domain/marketplace/application/testing/marketplace.fixtures';
+} from 'src/domain/marketplace/testing/marketplace.fixtures';
 import { MarketplaceHttpClient } from './marketplace-http-client';
 
 jest.mock(

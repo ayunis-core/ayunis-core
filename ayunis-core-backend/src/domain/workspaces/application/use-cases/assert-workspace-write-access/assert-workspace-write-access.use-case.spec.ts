@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { createMockWorkspaceAccessService } from 'src/domain/workspaces/application/testing/workspace.fixtures';
+import { createMockWorkspaceAccessService } from 'src/domain/workspaces/testing/workspace.fixtures';
 import {
   UnexpectedWorkspaceError,
   WorkspaceNotFoundError,

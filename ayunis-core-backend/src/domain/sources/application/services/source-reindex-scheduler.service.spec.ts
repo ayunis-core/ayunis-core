@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { PermittedEmbeddingModelNotFoundForOrgError } from 'src/domain/models/application/models.errors';
 import type { GetPermittedEmbeddingModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.use-case';
-import { createMockSourceReindexRepository } from 'src/domain/sources/application/testing/source.fixtures';
+import { createMockSourceReindexRepository } from 'src/domain/sources/testing/source.fixtures';
 import { SourceReindexScheduler } from './source-reindex-scheduler.service';
 
 const SOURCE_ID = '11111111-1111-1111-1111-111111111111' as UUID;

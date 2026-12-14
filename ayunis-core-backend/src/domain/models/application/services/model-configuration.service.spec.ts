@@ -4,7 +4,7 @@ import {
   ModelArchivedError,
   ModelNotConfiguredError,
 } from 'src/domain/models/application/models.errors';
-import { ModelProviderInfoRegistry } from 'src/domain/models/application/registry/model-provider-info.registry';
+import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
 import { ModelConfigurationService } from 'src/domain/models/application/services/model-configuration.service';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';

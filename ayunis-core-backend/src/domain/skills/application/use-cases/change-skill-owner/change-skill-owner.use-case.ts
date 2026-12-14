@@ -13,7 +13,7 @@ import {
   SkillOwnerChangeNotAllowedError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner';
+import { findSkillByNameForOwner } from 'src/domain/skills/application/util/find-skill-by-name-for-owner.util';
 import { AbstractCollectiveSkill } from 'src/domain/skills/domain/collective-skill.entity';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';

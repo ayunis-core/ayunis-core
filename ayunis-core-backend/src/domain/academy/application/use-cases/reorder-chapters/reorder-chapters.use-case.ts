@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
-import { assertSameIdSet } from 'src/domain/academy/application/util/reorder-validation';
+import { assertSameIdSet } from 'src/domain/academy/application/util/reorder-validation.util';
 import { ReorderChaptersCommand } from './reorder-chapters.command';
 
 @Injectable()

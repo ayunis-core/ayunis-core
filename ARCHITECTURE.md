@@ -237,7 +237,8 @@ sub-hexagons under `infrastructure/adapters/<name>/application/` are exempt.
    `presenters/`; `application/ports/` imports no use cases or services.
    `presenters/` imports no `infrastructure/`, ports or services.
    `infrastructure/` imports no `presenters/` or services, and only inbound
-   adapters (`queue/`, `tasks/`) call use cases. `src/common` imports nothing
+   adapters (`queue/`, `tasks/`, passport strategies in
+   `adapters/strategies/`) call use cases. `src/common` imports nothing
    from `src/domain` or `src/iam`.
 3. **Folder names.** A module root holds only `application/`, `domain/`,
    `infrastructure/`, `presenters/`, `testing/`, `SUMMARY.md` and

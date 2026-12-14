@@ -3,7 +3,7 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
 import { UnexpectedSkillError } from 'src/domain/skills/application/skills.errors';
-import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner';
+import { isSameOwner } from 'src/domain/skills/application/util/is-same-owner.util';
 import { RemoveKnowledgeBaseAssignmentsByOriginSkillCommand } from 'src/domain/threads/application/use-cases/remove-knowledge-base-assignments-by-origin-skill/remove-knowledge-base-assignments-by-origin-skill.command';
 import { RemoveKnowledgeBaseAssignmentsByOriginSkillUseCase } from 'src/domain/threads/application/use-cases/remove-knowledge-base-assignments-by-origin-skill/remove-knowledge-base-assignments-by-origin-skill.use-case';
 import { UnlinkKnowledgeBaseFromOtherOwnersCommand } from './unlink-knowledge-base-from-other-owners.command';

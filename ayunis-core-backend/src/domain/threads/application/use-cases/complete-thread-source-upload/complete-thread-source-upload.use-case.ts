@@ -9,7 +9,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
 import { ThreadsConstants } from 'src/domain/threads/domain/threads.constants';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
-import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity';
+import { assertThreadHasSourceCapacity } from 'src/domain/threads/application/util/thread-source-capacity.util';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
 import { CompleteThreadSourceUploadCommand } from './complete-thread-source-upload.command';

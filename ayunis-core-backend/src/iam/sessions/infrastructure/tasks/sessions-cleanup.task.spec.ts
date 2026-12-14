@@ -1,7 +1,7 @@
 import { checkIn } from '@appsignal/nodejs';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import { SessionsCleanupTask } from './sessions-cleanup.task';
-import { createMockRefreshTokensRepository } from 'src/iam/sessions/application/testing/refresh-token.fixtures';
+import { createMockRefreshTokensRepository } from 'src/iam/sessions/testing/refresh-token.fixtures';
 
 jest.mock('@appsignal/nodejs', () => ({
   checkIn: {

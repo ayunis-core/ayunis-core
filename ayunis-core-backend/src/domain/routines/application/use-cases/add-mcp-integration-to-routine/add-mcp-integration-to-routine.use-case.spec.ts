@@ -13,7 +13,7 @@ import {
   TEST_ROUTINE_ID,
   aRoutine,
   createMockRoutinesRepository,
-} from 'src/domain/routines/application/testing/routine.fixtures';
+} from 'src/domain/routines/testing/routine.fixtures';
 import { AddMcpIntegrationToRoutineCommand } from './add-mcp-integration-to-routine.command';
 import { AddMcpIntegrationToRoutineUseCase } from './add-mcp-integration-to-routine.use-case';
 

@@ -10,13 +10,13 @@ import { GenerateAndSetThreadTitleCommand } from 'src/domain/threads/application
 import {
   RunEvent,
   RunThreadEvent,
-} from 'src/domain/runs/application/run-events';
+} from 'src/domain/runs/application/models/run-events.model';
 import type { RunStreamItem } from 'src/domain/runs/domain/run-pii-masks-update.entity';
 import {
   runErrorEvent,
   runSessionEvent,
   runStreamItemEvent,
-} from 'src/domain/runs/application/helpers/run-event.helper';
+} from 'src/domain/runs/application/util/run-event.util';
 import {
   RunInput,
   RunUserInput,
@@ -28,9 +28,9 @@ import { AnonymizeTextForOrgCommand } from 'src/domain/anonymization-settings/ap
 import { reportUnexpectedError } from 'src/common/errors/report-unexpected-error.helper';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SURFACE_REGISTRY } from 'src/config/surface-registry';
-import type { RunProfileInput } from 'src/domain/runs/application/run-profiles/run-profile-input';
+import type { RunProfileInput } from 'src/domain/runs/application/models/run-profiles/run-profile-input.model';
 import { RunAnonymizationUnavailableError } from 'src/domain/runs/application/runs.errors';
-import type { RunExecutionOutcome } from 'src/domain/runs/application/run-execution-outcome';
+import type { RunExecutionOutcome } from 'src/domain/runs/application/models/run-execution-outcome.model';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
@@ -41,7 +41,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import {
   startThreadTitle,
   type PendingThreadTitle,
-} from './pending-thread-title';
+} from 'src/domain/runs/application/util/pending-thread-title.util';
 
 @Injectable()
 export class ExecuteRunAndSetTitleUseCase {

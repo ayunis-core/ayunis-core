@@ -11,7 +11,7 @@ import {
   createMockSourceUploadSessionRepository,
   createOwnerContext,
   UPLOAD_SESSION_ID,
-} from 'src/domain/sources/application/testing/source-upload.fixtures';
+} from 'src/domain/sources/testing/source-upload.fixtures';
 
 describe('SourceUploadSessionAccessService', () => {
   const sessions = createMockSourceUploadSessionRepository();

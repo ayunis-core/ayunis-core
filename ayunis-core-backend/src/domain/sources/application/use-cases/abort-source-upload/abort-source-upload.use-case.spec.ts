@@ -6,7 +6,7 @@ import {
   createMockSourceUploadSessionRepository,
   createOwnerContext,
   UPLOAD_SESSION_ID,
-} from 'src/domain/sources/application/testing/source-upload.fixtures';
+} from 'src/domain/sources/testing/source-upload.fixtures';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
 import { AbortSourceUploadCommand } from './abort-source-upload.command';
 import { AbortSourceUploadUseCase } from './abort-source-upload.use-case';

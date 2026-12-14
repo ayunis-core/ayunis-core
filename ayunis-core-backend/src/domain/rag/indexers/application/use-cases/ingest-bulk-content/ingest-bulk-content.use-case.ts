@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
+import { IndexRegistry } from 'src/domain/rag/indexers/application/services/indexer.registry';
 import { IngestBulkContentCommand } from './ingest-bulk-content.command';
 import { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';
 import { UnexpectedIndexError } from 'src/domain/rag/indexers/application/indexer.errors';

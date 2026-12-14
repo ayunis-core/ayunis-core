@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.helper';
-import { ImageGenerationHandlerRegistry } from 'src/domain/models/application/registry/image-generation-handler.registry';
+import { ImageGenerationHandlerRegistry } from 'src/domain/models/application/services/image-generation-handler.registry';
 import {
   ImageGenerationInput,
   ImageGenerationResult,

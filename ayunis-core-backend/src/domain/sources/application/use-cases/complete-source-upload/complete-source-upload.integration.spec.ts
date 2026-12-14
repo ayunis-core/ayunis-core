@@ -9,7 +9,7 @@ import {
   createOwnerContext,
   buildUploadSession,
   UPLOAD_USER_ID,
-} from 'src/domain/sources/application/testing/source-upload.fixtures';
+} from 'src/domain/sources/testing/source-upload.fixtures';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { SourceUploadSessionAccessService } from 'src/domain/sources/application/services/source-upload-session-access.service';
 import { CreateProcessingSourceUseCase } from 'src/domain/sources/application/use-cases/create-processing-source/create-processing-source.use-case';

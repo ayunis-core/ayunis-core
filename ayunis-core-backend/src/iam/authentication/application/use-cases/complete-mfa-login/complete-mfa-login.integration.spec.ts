@@ -18,7 +18,7 @@ import {
 } from 'src/iam/mfa/application/mfa.errors';
 import { MAX_FAILED_ATTEMPTS } from 'src/iam/mfa/domain/mfa.constants';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import { aUser } from 'src/iam/users/application/testing/user.fixtures';
+import { aUser } from 'src/iam/users/testing/user.fixtures';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import type { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import type { LoginUseCase } from 'src/iam/authentication/application/use-cases/login/login.use-case';
