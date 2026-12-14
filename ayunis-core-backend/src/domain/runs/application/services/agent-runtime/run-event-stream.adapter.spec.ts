@@ -671,16 +671,21 @@ describe('adaptRunEventsToStream', () => {
             phase: 'afterModelCall',
             underlyingError: {
               code: 'PROVIDER_FAILED',
-              message: `Model provider stream was idle for ${DEFAULT_MODEL_CALL_IDLE_TIMEOUT_MS}ms`,
+              message: 'Model stream went quiet',
               details: {
                 providerFailure: {
                   kind: 'timeout',
                   stage: 'stream_consumption',
+                  idleTimeoutMs: 90_000,
                 },
               },
             },
           },
-          providerFailure: { kind: 'timeout', stage: 'stream_consumption' },
+          providerFailure: {
+            kind: 'timeout',
+            stage: 'stream_consumption',
+            idleTimeoutMs: 90_000,
+          },
           modelCall: {
             modelCallId: 'call-3',
             runId: 'run-1',
@@ -702,6 +707,7 @@ describe('adaptRunEventsToStream', () => {
     await expect(result).rejects.toMatchObject({
       code: 'INFERENCE_TIMEOUT',
       statusCode: 504,
+      message: 'Provider stream produced no data for 90000ms',
       metadata: expect.objectContaining({
         provider: 'mistral',
         modelId: 'mistral-large-4',
@@ -792,26 +798,21 @@ describe('adaptRunEventsToStream', () => {
   });
 
   it.each([
-    [
-      'Model provider returned an empty response',
-      'model returned an empty response',
-    ],
-    ['Model provider returned no answer', 'model returned no answer'],
-    ['Model provider refused the response', 'model refused the response'],
-    [
-      'Model provider paused the response; continuation is not supported',
-      'model paused the response; continuation is not supported',
-    ],
-  ])(
-    'maps a terminal "%s" to a classified inference failure with model metadata',
-    async (runtimeMessage, reason) => {
+    ['empty', 'model returned an empty response'],
+    ['no_final_answer', 'model returned no answer'],
+    ['refusal', 'model refused the response'],
+    ['pause_turn', 'model paused the response; continuation is not supported'],
+  ] as const)(
+    'maps a terminal %s rejection to a classified inference failure regardless of its wording',
+    async (modelCallRejection, reason) => {
       const logger = createLoggerMock();
       const result = collect(
         eventsFrom([
           {
             type: 'error',
             code: 'PROVIDER_FAILED',
-            message: runtimeMessage,
+            message: 'The model call was rejected.',
+            modelCallRejection,
             modelCall: {
               modelCallId: 'call-4',
               runId: 'run-1',
@@ -849,14 +850,15 @@ describe('adaptRunEventsToStream', () => {
     },
   );
 
-  it('maps an exhausted output limit to an expected client error', async () => {
+  it('maps an exhausted output limit to an expected client error regardless of its wording', async () => {
     const result = collect(
       eventsFrom([
         {
           type: 'error',
           code: 'PROVIDER_FAILED',
           message:
-            'Model provider exhausted the output token limit without an answer',
+            'Model provider exhausted the output token limit without an answer.',
+          modelCallRejection: 'output_limit',
           modelCall: {
             modelCallId: 'call-1',
             runId: 'run-1',
@@ -1370,13 +1372,13 @@ describe('adaptRunEventsToStream', () => {
     });
   });
 
-  it('preserves a runtime-owned idle stall as InferenceStreamStalledError', async () => {
+  it('preserves a runtime-owned idle stall as InferenceStreamStalledError regardless of its wording', async () => {
     const result = collect(
       eventsFrom([
         {
           type: 'error',
           code: 'PROVIDER_FAILED',
-          message: `Model provider stream was idle for ${DEFAULT_MODEL_CALL_IDLE_TIMEOUT_MS}ms`,
+          message: 'Model stream went quiet',
           modelCall: {
             modelCallId: 'call-stalled',
             runId: 'run-1',
@@ -1388,6 +1390,7 @@ describe('adaptRunEventsToStream', () => {
           providerFailure: {
             kind: 'timeout',
             stage: 'stream_consumption',
+            idleTimeoutMs: DEFAULT_MODEL_CALL_IDLE_TIMEOUT_MS,
           },
         },
         { type: 'run_end', status: 'error', usage: {} },
@@ -1399,6 +1402,8 @@ describe('adaptRunEventsToStream', () => {
     await expect(result).rejects.toMatchObject({
       code: 'INFERENCE_TIMEOUT',
       statusCode: 504,
+      message: `Provider stream produced no data for ${DEFAULT_MODEL_CALL_IDLE_TIMEOUT_MS}ms`,
+      constructor: InferenceStreamStalledError,
     });
   });
 

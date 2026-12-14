@@ -50,6 +50,15 @@ export type ModelCallTrigger =
   | 'malformed_recovery'
   | 'fallback';
 
+export type ModelCallRejectedReason =
+  | 'empty'
+  | 'no_final_answer'
+  | 'malformed'
+  | 'invalid_fallback'
+  | 'output_limit'
+  | 'refusal'
+  | 'pause_turn';
+
 export interface TerminalModelCallInfo {
   readonly modelCallId: string;
   readonly runId: string;
@@ -83,6 +92,8 @@ export type RunEventPayload =
       details?: Readonly<Record<string, unknown>>;
       modelCall?: TerminalModelCallInfo;
       providerFailure?: ProviderFailureFacts;
+      /** Why the runtime rejected the terminal call's completion. */
+      modelCallRejection?: ModelCallRejectedReason;
     }
   | {
       type: 'finalization_error';

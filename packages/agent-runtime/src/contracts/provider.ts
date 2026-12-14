@@ -39,4 +39,6 @@ export interface ProviderFailureFacts {
   readonly timeoutSource?: ProviderTimeoutSource;
   readonly transportCode?: string;
   readonly host?: string;
+  /** Set only when the runtime's model-call idle deadline expired. */
+  readonly idleTimeoutMs?: number;
 }

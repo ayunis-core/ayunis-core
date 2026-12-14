@@ -211,8 +211,12 @@ is combined into child-run cancellation.
 Portable provider kind, stage, upstream status, safe request ID, retry timing,
 and transport facts are retained in `afterModelCall`. If the call is terminal,
 the existing `error` event also includes `modelCall` identity and
-`providerFailure`; recovered calls do not add consumer lifecycle events. Raw
-provider causes are never serialized into events.
+`providerFailure`, or `modelCallRejection` with the rejected outcome's reason;
+recovered calls do not add consumer lifecycle events. These facts come from the
+terminal call, so they remain when a critical hook failure replaces its error.
+An expired per-call idle timer is the `timeout` failure that carries
+`idleTimeoutMs`. Hosts classify failures from these facts, never from error
+messages. Raw provider causes are never serialized into events.
 
 Call outcomes and `run_end.usage` preserve all four provider-reported token
 dimensions exactly once:
