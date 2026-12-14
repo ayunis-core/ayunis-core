@@ -520,7 +520,11 @@ describe('shared chat composition', () => {
       pending.push(answer(first.id, 'a2', 'Partial answer'));
     });
 
-    expect(await screen.findByText('Partial answer')).toBeTruthy();
+    await waitFor(() =>
+      expect(
+        screen.getAllByTestId('assistant-message').at(-1)?.textContent,
+      ).toContain('Partial answer'),
+    );
     expect(renders.get('run-a1')).toBe(completedRenders);
     await act(async () => pending.close());
   });
@@ -537,19 +541,29 @@ describe('shared chat composition', () => {
     await act(async () =>
       pending.push(answer(first.id, 'a1', 'Partial answer')),
     );
-    expect(await screen.findByText('Partial answer')).toBeTruthy();
+    expect(
+      (await screen.findByTestId('assistant-message')).textContent,
+    ).toContain('Partial answer');
     fireEvent.click(screen.getByRole('button', { name: second.title }));
-    expect(screen.queryByText('Partial answer')).toBeNull();
+    expect(
+      screen.queryByTestId('assistant-message')?.textContent ?? '',
+    ).not.toContain('Partial answer');
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'Second draft' },
     });
     fireEvent.click(screen.getByRole('button', { name: first.title }));
-    expect(screen.getByText('Partial answer')).toBeTruthy();
+    expect(screen.getByTestId('assistant-message').textContent).toContain(
+      'Partial answer',
+    );
     await act(async () => {
       pending.push(answer(first.id, 'a1', 'Final answer'));
       pending.close();
     });
-    expect(await screen.findByText('Final answer')).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByTestId('assistant-message').textContent).toContain(
+        'Final answer',
+      ),
+    );
     fireEvent.click(screen.getByRole('button', { name: second.title }));
     expect(screen.getByDisplayValue('Second draft')).toBeTruthy();
   });
@@ -1077,7 +1091,9 @@ describe('shared chat composition', () => {
     await act(async () =>
       pending.push(answer(first.id, 'a1', 'Joined answer')),
     );
-    expect(await screen.findByText('Joined answer')).toBeTruthy();
+    expect(
+      (await screen.findByTestId('assistant-message')).textContent,
+    ).toContain('Joined answer');
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(cancel).toHaveBeenCalledWith(first.id);
     expect(follow.mock.calls).toHaveLength(1);

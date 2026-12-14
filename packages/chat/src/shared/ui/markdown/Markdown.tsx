@@ -1,4 +1,12 @@
-import { createContext, memo, useContext } from 'react';
+import {
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
@@ -20,6 +28,7 @@ import { rehypeLegalMarkers } from '#/shared/lib/markdown/rehype-legal-markers.t
 import { rehypeSourceCitations } from '#/shared/lib/markdown/rehype-source-citations.ts';
 import { protectSourceCitationPipes } from '#/shared/lib/markdown/protect-source-citation-pipes.ts';
 import { remarkOpenCodeFences } from '#/shared/lib/markdown/remark-open-code-fences.ts';
+import { rehypeRevealWords } from '#/shared/lib/markdown/rehype-reveal-words.ts';
 
 // Module constants so react-markdown doesn't re-parse on every render.
 const REMARK_PLUGINS = [remarkGfm];
@@ -49,6 +58,7 @@ interface SpanComponentProps {
   'data-source-citation'?: string;
   'data-source-chunk-id'?: string;
   'data-source-label'?: string;
+  'data-reveal-word'?: string;
 }
 
 interface CodeComponentProps {
@@ -100,7 +110,9 @@ function MarkdownSpan(props: Readonly<SpanComponentProps>) {
   ) {
     return <SourceCitationInline citation={{ chunkId, label }} />;
   }
-  return <span>{props.children}</span>;
+  return (
+    <span data-reveal-word={props['data-reveal-word']}>{props.children}</span>
+  );
 }
 
 function MarkdownCode({
@@ -175,9 +187,12 @@ function MarkdownImage({ src, alt, title }: Readonly<ImageComponentProps>) {
   return <img src={src} alt={alt ?? ''} title={title} />;
 }
 
-function MarkdownPre({ children }: Readonly<TableComponentProps>) {
+function MarkdownPre({
+  children,
+  'data-reveal-part': part,
+}: Readonly<TableComponentProps & { 'data-reveal-part'?: string }>) {
   return (
-    <div className="my-4" data-speech-text="">
+    <div className="my-4" data-speech-text="" data-reveal-part={part}>
       {children}
     </div>
   );
@@ -261,8 +276,16 @@ function Markdown({
     renderUrlReferences,
     renderSourceCitations,
   );
+  const { revealWords, rootProps } = useStreamingWordReveal(isStreaming);
+  const rehypePlugins = resolveRehypePlugins(
+    renderLegalReferences,
+    renderSourceCitations,
+    prepared.separator,
+    references,
+  );
   return (
     <div
+      {...rootProps}
       className={`text leading-relaxed prose prose-sm max-w-none dark:prose-invert ${className}`}
     >
       <RenderImagesContext.Provider value={renderImages}>
@@ -272,12 +295,11 @@ function Markdown({
               remarkPlugins={
                 isStreaming ? STREAMING_REMARK_PLUGINS : REMARK_PLUGINS
               }
-              rehypePlugins={resolveRehypePlugins(
-                renderLegalReferences,
-                renderSourceCitations,
-                prepared.separator,
-                references,
-              )}
+              rehypePlugins={
+                revealWords
+                  ? [...rehypePlugins, rehypeRevealWords]
+                  : rehypePlugins
+              }
               components={COMPONENTS}
             >
               {prepared.markdown}
@@ -287,6 +309,68 @@ function Markdown({
       </RenderImagesContext.Provider>
     </div>
   );
+}
+
+const MAX_DELAY_MS = 480;
+const FADE_MS = 780;
+
+function useStreamingWordReveal(isStreaming: boolean) {
+  const root = useRef<HTMLDivElement>(null);
+  const nextStart = useRef(0);
+  const [revealWords, setRevealWords] = useState(isStreaming);
+  useLayoutEffect(() => {
+    if (!root.current || !revealWords) return;
+    const nodes = root.current.querySelectorAll<HTMLElement>(
+      '[data-reveal-word]:not([style]), [data-reveal-part]:not([style])',
+    );
+    if (!nodes.length) return;
+
+    nextStart.current = scheduleReveal(nodes, nextStart.current);
+  });
+
+  useEffect(() => {
+    if (isStreaming) {
+      setRevealWords(true);
+      return;
+    }
+    if (!revealWords) return;
+
+    // Let newly inserted words finish the CSS animation before unwrapping them.
+    const timer = window.setTimeout(
+      () => {
+        // Block nodes survive the transition back to plain Markdown.
+        root.current?.querySelectorAll('[data-reveal-part]').forEach((part) => {
+          part.removeAttribute('style');
+        });
+        setRevealWords(false);
+      },
+      MAX_DELAY_MS + FADE_MS + 50,
+    );
+    return () => window.clearTimeout(timer);
+  }, [isStreaming, revealWords]);
+  const active = isStreaming || revealWords;
+  return {
+    rootProps: { ref: root, 'data-revealing': active || undefined },
+    revealWords: active,
+  };
+}
+
+function scheduleReveal(nodes: NodeListOf<HTMLElement>, nextStart: number) {
+  // Markers share the next word's slot without slowing down the text.
+  let wordCount = 0;
+  nodes.forEach((node) => {
+    if (node.dataset.revealPart !== 'marker') wordCount++;
+  });
+  const now = performance.now();
+  const delay = Math.max(0, nextStart - now);
+  const spacing = Math.min(42, (MAX_DELAY_MS - delay) / (wordCount + 4));
+  let index = 0;
+  nodes.forEach((node) => {
+    node.style.animationDelay = `${delay + index * spacing}ms`;
+    node.style.animationDuration = `${FADE_MS}ms`;
+    if (node.dataset.revealPart !== 'marker') index++;
+  });
+  return now + delay + wordCount * spacing;
 }
 
 function prepareMarkdown(

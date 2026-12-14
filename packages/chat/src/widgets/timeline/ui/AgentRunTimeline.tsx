@@ -18,6 +18,7 @@ import { Markdown } from '#/shared/ui/markdown/index.ts';
 import AgentRunTimelineRow from './AgentRunTimelineRow';
 import { renderRichToolCard } from './render-rich-tool-card';
 import { getArtifactToolTarget } from '#/widgets/timeline/lib/artifact-tool-target.ts';
+import { useStreamedAnswerText } from '#/widgets/timeline/lib/use-streamed-answer-text.ts';
 import {
   type ToolCallConfirmation,
   useToolCallConfirmation,
@@ -124,6 +125,7 @@ function AnswerText({
   isStreaming,
 }: Readonly<{ text: string; isStreaming: boolean }>) {
   const { onCodeCopied } = useTimelinePresentation();
+  const visibleText = useStreamedAnswerText(text, isStreaming);
   return (
     <div data-copyable="true">
       <Markdown
@@ -133,7 +135,7 @@ function AnswerText({
         renderSourceCitations
         renderUrlReferences
       >
-        {text}
+        {visibleText}
       </Markdown>
     </div>
   );

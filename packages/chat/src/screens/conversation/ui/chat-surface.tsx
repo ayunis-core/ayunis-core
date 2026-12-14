@@ -16,7 +16,7 @@ export function ChatSurface({
   composer,
   resetKey,
 }: ChatSurfaceProps) {
-  const { setScrollRef, onScroll, headerScrolled } = useChatScroll(
+  const { contentRef, setScrollRef, onScroll, headerScrolled } = useChatScroll(
     content,
     resetKey,
   );
@@ -25,12 +25,14 @@ export function ChatSurface({
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl pb-2 sm:pb-4">
       <div className="content-scroll-region relative flex min-h-0 flex-1 flex-col">
         <div
-          className="content-scroll-viewport min-h-0 flex-1 overflow-x-hidden overflow-y-auto w-full"
+          className="content-scroll-viewport min-h-0 flex-1 overflow-x-hidden overflow-y-auto [overflow-anchor:none] w-full"
           ref={setScrollRef}
           onScroll={onScroll}
         >
           <div className="content-scroll-header-offset" aria-hidden />
-          <div className="mx-auto w-full max-w-[800px]">{content}</div>
+          <div ref={contentRef} className="mx-auto w-full max-w-[800px]">
+            {content}
+          </div>
         </div>
         <div
           className="content-scroll-header"
@@ -47,10 +49,11 @@ export function ChatSurface({
 }
 
 function useChatScroll(content: ReactNode, resetKey: unknown) {
-  const { scrollRef: autoScrollRef, handleScroll } = useAutoScroll(
-    content,
-    resetKey,
-  );
+  const {
+    scrollRef: autoScrollRef,
+    contentRef,
+    handleScroll,
+  } = useAutoScroll(content, resetKey);
   const {
     scrollRef: headerScrollRef,
     headerScrolled,
@@ -72,5 +75,5 @@ function useChatScroll(content: ReactNode, resetKey: unknown) {
     },
     [handleScroll, onHeaderScroll],
   );
-  return { setScrollRef, onScroll, headerScrolled };
+  return { contentRef, setScrollRef, onScroll, headerScrolled };
 }

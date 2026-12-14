@@ -9,6 +9,60 @@ code {
   max-width: none;
 }
 
+.prose[data-revealing] li:empty::before {
+  content: none;
+}
+
+.prose[data-revealing] blockquote:empty {
+  border-left-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prose li[data-reveal-part]::before,
+  .prose [data-reveal-part='block'],
+  .prose input[data-reveal-part],
+  .prose blockquote[data-reveal-part],
+  .prose [data-reveal-word] {
+    animation: chat-word-appear cubic-bezier(0.37, 0, 0.4, 1) backwards;
+  }
+
+  /* Collapsed table borders can paint independently of row opacity. */
+  .prose :is(thead, tr)[data-reveal-part] {
+    animation-name: chat-row-appear;
+  }
+
+  .prose blockquote[data-reveal-part] {
+    animation-name: chat-quote-border-appear;
+  }
+
+  .prose li[data-reveal-part]::before {
+    animation-delay: inherit;
+    animation-duration: inherit;
+  }
+}
+
+@keyframes chat-row-appear {
+  from {
+    opacity: 0;
+    border-bottom-color: transparent;
+  }
+}
+
+@keyframes chat-quote-border-appear {
+  from {
+    border-left-color: transparent;
+  }
+}
+
+@keyframes chat-word-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .prose h1 {
   color: hsl(var(--foreground));
   font-weight: 800;

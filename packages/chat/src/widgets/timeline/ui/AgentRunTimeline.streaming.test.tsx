@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type * as Timeline from '#/widgets/timeline/index.ts';
 import { AgentRunTimeline, useRenderUnits } from '#/widgets/timeline/index.ts';
@@ -99,12 +99,93 @@ const history = [
 ];
 
 describe('shared timeline while an answer streams', () => {
+  const burst = 'Ein Absatz mit vielen einzelnen Wörtern. '.repeat(12);
+
   beforeEach(() => {
     vi.mocked(AgentRunTimeline).mockClear();
     markdownRenders.byText.clear();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('reveals a burst in steps and promptly catches up', () => {
+    vi.useFakeTimers();
+    const messages = [...history, message('a3', 'assistant', burst)];
+    const { container } = render(<Thread isStreaming messages={messages} />);
+    const visible = () =>
+      container.querySelectorAll('[data-copyable]').item(2).textContent ?? '';
+
+    const first = visible();
+    expect(first.length).toBeGreaterThan(0);
+    expect(first.length).toBeLessThan(burst.length);
+    act(() => {
+      vi.advanceTimersByTime(110);
+    });
+    expect(visible().length).toBeGreaterThan(first.length);
+    expect(visible().length).toBeLessThan(burst.length);
+    act(() => {
+      vi.advanceTimersByTime(450);
+    });
+    expect(visible().length).toBeLessThan(burst.length);
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(visible()).toBe(burst);
+  });
+
+  it('keeps rapid snapshots from forcing an early reveal or delaying the next step', () => {
+    vi.useFakeTimers();
+    const thread = (text: string) => (
+      <Thread
+        isStreaming
+        messages={[...history, message('a3', 'assistant', text)]}
+      />
+    );
+    const { container, rerender } = render(thread(burst));
+    const first = container.textContent;
+    act(() => {
+      vi.advanceTimersByTime(60);
+    });
+    rerender(thread(burst + 'Noch mehr Text'));
+    expect(container.textContent).toBe(first);
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    expect(container.textContent?.length).toBeGreaterThan(first?.length ?? 0);
+  });
+
+  it('shows the full answer immediately when the run stops', () => {
+    vi.useFakeTimers();
+    const messages = [...history, message('a3', 'assistant', burst)];
+    const { container, rerender } = render(
+      <Thread isStreaming messages={messages} />,
+    );
+
+    expect(container.textContent).not.toContain(burst);
+    rerender(<Thread isStreaming={false} messages={messages} />);
+    expect(container.textContent).toContain(burst);
+  });
+
+  it('shows incoming text without pacing when reduced motion is requested', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    const messages = [...history, message('a3', 'assistant', burst)];
+    const { container } = render(<Thread isStreaming messages={messages} />);
+
+    expect(container.textContent).toContain(burst);
+  });
+
   it('reuses completed text while the streaming run changes', () => {
+    vi.useFakeTimers();
     const { rerender } = render(
       <Thread
         isStreaming
@@ -119,6 +200,9 @@ describe('shared timeline while an answer streams', () => {
       />,
     );
 
+    act(() => {
+      vi.advanceTimersByTime(110);
+    });
     expect(markdownRenders.byText.get('Zwischenstand')).toBe(1);
     expect(markdownRenders.byText.get('Hallo')).toBe(1);
   });

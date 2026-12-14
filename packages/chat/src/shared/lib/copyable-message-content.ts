@@ -12,6 +12,14 @@ export function copyableMessageContent(element: Element): {
   clone.querySelectorAll(LINE_NUMBER_SELECTOR).forEach((node) => {
     node.remove();
   });
+  clone.querySelectorAll('[data-reveal-word]').forEach((node) => {
+    node.replaceWith(...node.childNodes);
+  });
+
+  clone.querySelectorAll('[data-reveal-part]').forEach((item) => {
+    item.removeAttribute('data-reveal-part');
+    item.removeAttribute('style');
+  });
 
   const host = document.createElement('div');
   host.append(clone);
