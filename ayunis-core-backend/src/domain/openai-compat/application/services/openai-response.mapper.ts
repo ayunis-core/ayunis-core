@@ -63,8 +63,8 @@ export class OpenAIResponseMapper {
         textContent += block.text;
       } else if (block.type === 'tool_use') {
         // The consumer executes this tool call against their own schema —
-        // remove the nulls our strict-mode normalization invited, which the
-        // consumer's tools never opted into. Only possible here: the
+        // remove nulls the model emitted for fields it meant to omit, which
+        // the consumer's tools never opted into. Only possible here: the
         // streaming path emits arguments as raw text deltas and cannot strip
         // without buffering whole tool calls.
         const schema = tools.find((tool) => tool.name === block.name);

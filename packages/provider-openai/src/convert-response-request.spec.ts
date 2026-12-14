@@ -10,55 +10,36 @@ import {
 
 const passthrough = new ToolNameCodec([]);
 
+// Linear's `save_issue` shape: every field is optional and a null clears it.
+const saveIssueParameters = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' },
+    labels: { type: 'array', items: { type: 'string' } },
+    parentId: { type: ['string', 'null'], description: 'Null to remove' },
+    cycle: { type: ['string', 'null'], description: 'Null to remove' },
+    duplicateOf: { type: ['string', 'null'], description: 'Null to remove' },
+  },
+};
+
 describe('convertResponseTool', () => {
-  it('maps function tools to the Responses API shape', () => {
+  it('keeps optional fields omittable so a label-only update cannot clear them', () => {
     expect(
       convertResponseTool(
         {
-          name: 'search',
-          description: 'Search municipal documents',
-          parameters: {
-            type: 'object',
-            properties: { query: { type: 'string' } },
-          },
+          name: 'save_issue',
+          description: 'Updates an issue',
+          parameters: saveIssueParameters,
         },
         passthrough,
       ),
     ).toEqual({
       type: 'function',
-      name: 'search',
-      description: 'Search municipal documents',
-      parameters: {
-        type: 'object',
-        properties: { query: { type: ['string', 'null'] } },
-        additionalProperties: false,
-        required: ['query'],
-      },
-      strict: true,
+      name: 'save_issue',
+      description: 'Updates an issue',
+      parameters: saveIssueParameters,
+      strict: false,
     });
-  });
-
-  it('uses non-strict mode for free-form object maps', () => {
-    const parameters = {
-      type: 'object',
-      properties: {
-        filters: {
-          type: 'object',
-          additionalProperties: { type: 'string' },
-        },
-      },
-    };
-
-    expect(
-      convertResponseTool(
-        {
-          name: 'search-with-filters',
-          description: 'Search with arbitrary filters',
-          parameters,
-        },
-        passthrough,
-      ),
-    ).toMatchObject({ parameters, strict: false });
   });
 });
 

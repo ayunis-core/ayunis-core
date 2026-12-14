@@ -16,29 +16,20 @@ import type {
   ToolNameCodec,
 } from '@ayunis/inference';
 
-import {
-  canNormalizeSchemaForOpenAIStrictMode,
-  normalizeSchemaForOpenAI,
-  normalizeSchemaForOpenAINonStrictMode,
-} from './normalize-schema';
+import { normalizeSchemaForOpenAI } from './normalize-schema';
 
 export const convertTool = (
   tool: ToolSchema,
   codec: ToolNameCodec,
-): ChatCompletionFunctionTool => {
-  const strict = canNormalizeSchemaForOpenAIStrictMode(tool.parameters);
-  return {
-    type: 'function',
-    function: {
-      name: codec.encode(tool.name),
-      description: tool.description,
-      parameters: strict
-        ? normalizeSchemaForOpenAI(tool.parameters)
-        : normalizeSchemaForOpenAINonStrictMode(tool.parameters),
-      strict,
-    },
-  };
-};
+): ChatCompletionFunctionTool => ({
+  type: 'function',
+  function: {
+    name: codec.encode(tool.name),
+    description: tool.description,
+    parameters: normalizeSchemaForOpenAI(tool.parameters),
+    strict: false,
+  },
+});
 
 // OpenAI's tool_choice is inherently a string ('auto'/'required') or a named
 // tool object, so this function's return type is necessarily mixed.
