@@ -235,6 +235,21 @@ describe('LocalCreditRateRepository', () => {
     ]);
   });
 
+  it('reads one credit rate by id with the number of orgs that have it', async () => {
+    await create('Discount', 800);
+    const standard = await create('Standard', 1000);
+    await orgCreditRates.assign(await createOrg(), standard.id);
+
+    expect(await repository.findById(standard.id)).toEqual({
+      creditRate: expect.objectContaining({
+        id: standard.id,
+        name: 'Standard',
+      }),
+      orgCount: 1,
+    });
+    expect(await repository.findById(randomUUID())).toBeNull();
+  });
+
   it('keeps a credit rate an org has and deletes it once the org has none', async () => {
     const standard = await create('Standard', 1000);
     const orgId = await createOrg();

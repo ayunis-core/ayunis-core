@@ -3,11 +3,14 @@ import { ValidationPipe } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import type { Request } from 'express';
+import { Paginated } from 'src/common/pagination';
 import { SystemRolesGuard } from 'src/iam/authorization/application/guards/system-roles.guard';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { CreditRate } from 'src/iam/credit-rates/domain/credit-rate.entity';
 import { GetOrgCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/get-org-credit-rate/get-org-credit-rate.use-case';
+import { GetCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/get-credit-rate/get-credit-rate.use-case';
+import { ListCreditRateOrgsUseCase } from 'src/iam/credit-rates/application/use-cases/list-credit-rate-orgs/list-credit-rate-orgs.use-case';
 import { ListCreditRatesUseCase } from 'src/iam/credit-rates/application/use-cases/list-credit-rates/list-credit-rates.use-case';
 import { SetOrgCreditRateUseCase } from 'src/iam/credit-rates/application/use-cases/set-org-credit-rate/set-org-credit-rate.use-case';
 import { CreditRateDtoMapper } from './mappers/credit-rate-dto.mapper';
@@ -44,6 +47,12 @@ type Principal = keyof typeof principals;
 // the row has as one waiting for `done`.
 const endpoints: [string, string, unknown][] = [
   ['GET', '/super-admin/credit-rates', undefined],
+  ['GET', `/super-admin/credit-rates/${CREDIT_RATE_ID}`, undefined],
+  [
+    'GET',
+    `/super-admin/credit-rates/${CREDIT_RATE_ID}/orgs?limit=25&offset=25`,
+    undefined,
+  ],
   [
     'POST',
     '/super-admin/credit-rates',
@@ -76,6 +85,15 @@ const endpoints: [string, string, unknown][] = [
 ];
 const resultOf = (token: Type<unknown>): unknown => {
   if (token === ListCreditRatesUseCase) return [];
+  if (token === GetCreditRateUseCase) return { creditRate, orgCount: 1 };
+  if (token === ListCreditRateOrgsUseCase) {
+    return new Paginated({
+      data: [{ id: OTHER_ORG_ID, name: 'Gemeinde' }],
+      limit: 25,
+      offset: 25,
+      total: 26,
+    });
+  }
   if (token === GetOrgCreditRateUseCase || token === SetOrgCreditRateUseCase) {
     return { orgId: OTHER_ORG_ID, creditRate };
   }

@@ -12,6 +12,9 @@ import {
   CreditRateNotFoundError,
   CreditRateOrgNotFoundError,
 } from 'src/iam/credit-rates/application/credit-rates.errors';
+import { Paginated } from 'src/common/pagination';
+import type { PaginatedQueryParams } from 'src/common/pagination/paginated.query';
+import type { CreditRateOrg } from 'src/iam/credit-rates/application/models/credit-rate-org';
 import type { OrgCreditRate } from 'src/iam/credit-rates/application/models/org-credit-rate';
 import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
@@ -92,6 +95,29 @@ export class LocalOrgCreditRateRepository extends OrgCreditRateRepository {
     return (result.affected ?? 0) > 0 || (await this.orgExists(orgId));
   }
 
+  async findOrgsByCreditRateId(
+    creditRateId: UUID,
+    { limit, offset }: PaginatedQueryParams,
+  ): Promise<Paginated<CreditRateOrg> | null> {
+    const orgs = this.repository
+      .createQueryBuilder('link')
+      .innerJoin('link.org', 'org')
+      .where('link.creditRateId = :creditRateId', { creditRateId });
+    const total = await orgs.getCount();
+    if (total === 0 && !(await this.creditRateExists(creditRateId))) {
+      return null;
+    }
+    const data = await orgs
+      .select('org.id', 'id')
+      .addSelect('org.name', 'name')
+      .orderBy('org.name', 'ASC')
+      .addOrderBy('org.id', 'ASC')
+      .limit(limit)
+      .offset(offset)
+      .getRawMany<CreditRateOrg>();
+    return new Paginated({ data, limit, offset, total });
+  }
+
   async countOrgsByCreditRateId(creditRateId: UUID): Promise<number> {
     return await this.repository.count({ where: { creditRateId } });
   }
@@ -100,6 +126,12 @@ export class LocalOrgCreditRateRepository extends OrgCreditRateRepository {
     return await this.txHost.tx
       .getRepository(OrgRecord)
       .exists({ where: { id: orgId } });
+  }
+
+  private async creditRateExists(creditRateId: UUID): Promise<boolean> {
+    return await this.txHost.tx
+      .getRepository(CreditRateRecord)
+      .exists({ where: { id: creditRateId } });
   }
 
   private violatesForeignKeyOf(

@@ -17509,6 +17509,36 @@
       }
     },
     "/super-admin/credit-rates/{id}": {
+      "get": {
+        "operationId": "SuperAdminCreditRatesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditRateOverviewResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No credit rate has this ID (CREDIT_RATE_NOT_FOUND)"
+          }
+        },
+        "summary": "Get a credit rate with the number of organizations that have it",
+        "tags": ["Super Admin Credit Rates"]
+      },
       "patch": {
         "operationId": "SuperAdminCreditRatesController_update",
         "parameters": [
@@ -17812,6 +17842,60 @@
         },
         "summary": "Set the org setting of a feature flag",
         "tags": ["Super Admin Feature Flags"]
+      }
+    },
+    "/super-admin/credit-rates/{id}/orgs": {
+      "get": {
+        "operationId": "SuperAdminCreditRatesController_findOrgs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of organizations to return",
+            "schema": {
+              "default": 50,
+              "example": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Number of organizations to skip",
+            "schema": {
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditRateOrgsResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No credit rate has this ID (CREDIT_RATE_NOT_FOUND)"
+          }
+        },
+        "summary": "List the organizations that have a credit rate, ordered by name",
+        "tags": ["Super Admin Credit Rates"]
       }
     }
   },
@@ -31743,6 +31827,36 @@
           "enabled",
           "source"
         ]
+      },
+      "CreditRateOrgResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Gemeinde Musterstadt"
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "CreditRateOrgsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Organizations with the credit rate, ordered by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreditRateOrgResponseDto"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationDto"
+          }
+        },
+        "required": ["data", "pagination"]
       }
     }
   }

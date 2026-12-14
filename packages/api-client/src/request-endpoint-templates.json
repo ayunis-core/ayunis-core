@@ -230,6 +230,7 @@
   "/super-admin/crawl-domains/{orgId}/{grantId}",
   "/super-admin/credit-rates",
   "/super-admin/credit-rates/{id}",
+  "/super-admin/credit-rates/{id}/orgs",
   "/super-admin/feature-flags",
   "/super-admin/feature-flags/{flag}",
   "/super-admin/model-modes/{mode}",

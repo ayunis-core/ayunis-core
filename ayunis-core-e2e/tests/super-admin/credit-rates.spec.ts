@@ -15,6 +15,8 @@ import { loginAsSeededSuperAdmin } from '../../src/flows/super-admin.flow';
 
 const DENIED = {
   list: 403,
+  get: 403,
+  listOrgs: 403,
   create: 403,
   update: 403,
   delete: 403,
@@ -122,7 +124,7 @@ test.describe('as the seeded super admin', () => {
     await expect(items.filter({ hasText: newName })).toHaveCount(0);
   });
 
-  test('assigns a credit rate to an org and sets it back to "None"; an assigned credit rate cannot be deleted', async ({
+  test('assigns a credit rate to an org, which its detail page lists until the org is set back to "None"; an assigned credit rate cannot be deleted', async ({
     page,
     publicApi,
   }) => {
@@ -141,6 +143,7 @@ test.describe('as the seeded super admin', () => {
     const picker = page.getByTestId('org-credit-rate-select');
     const items = page.getByTestId('credit-rate-item');
     const item = items.filter({ hasText: creditRate.name });
+    const orgsWithCreditRate = page.getByTestId('credit-rate-org');
 
     const pick = async (option: ReturnType<typeof page.getByTestId>) => {
       const saved = page.waitForResponse(
@@ -168,6 +171,24 @@ test.describe('as the seeded super admin', () => {
 
     await page.goto('/super-admin-settings/credit-rates');
     await expect(item.getByTestId('credit-rate-org-count')).toContainText('1');
+    await item.getByTestId('credit-rate-link').click();
+    await expect(page).toHaveURL(
+      new RegExp(`/super-admin-settings/credit-rates/${creditRate.id}$`),
+    );
+    await expect(orgsWithCreditRate).toHaveCount(1);
+    await page.goto(
+      `/super-admin-settings/credit-rates/${creditRate.id}?page=2`,
+    );
+    await expect(page).toHaveURL(
+      new RegExp(`/super-admin-settings/credit-rates/${creditRate.id}$`),
+    );
+    await expect(orgsWithCreditRate).toHaveCount(1);
+    await orgsWithCreditRate.filter({ hasText: orgName }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/super-admin-settings/orgs/${org.id}`),
+    );
+
+    await page.goto('/super-admin-settings/credit-rates');
     await item.getByTestId('credit-rate-delete').click();
     await page.getByTestId('confirmation-confirm').click();
     await expect(item).toHaveCount(1);
@@ -179,6 +200,10 @@ test.describe('as the seeded super admin', () => {
     expect(await getOrgCreditRate(publicApi, org.id)).toEqual({
       creditRate: null,
     });
+
+    await page.goto(`/super-admin-settings/credit-rates/${creditRate.id}`);
+    await expect(page.getByTestId('credit-rate-orgs-empty')).toBeVisible();
+    await expect(orgsWithCreditRate).toHaveCount(0);
 
     await page.goto('/super-admin-settings/credit-rates');
     await expect(item.getByTestId('credit-rate-org-count')).toContainText('0');

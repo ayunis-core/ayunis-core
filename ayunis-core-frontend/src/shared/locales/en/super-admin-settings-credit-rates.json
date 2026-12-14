@@ -60,5 +60,9 @@
     "description": "Delete \"{{name}}\"? This can't be undone.",
     "confirm": "Delete",
     "cancel": "Cancel"
+  },
+  "detail": {
+    "orgsTitle": "Organizations",
+    "empty": "No organization has this credit rate"
   }
 }

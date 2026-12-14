@@ -8452,6 +8452,17 @@ export interface OrgFeatureFlagResponseDto {
   source: FeatureFlagSource;
 }
 
+export interface CreditRateOrgResponseDto {
+  id: string;
+  name: string;
+}
+
+export interface CreditRateOrgsResponseDto {
+  /** Organizations with the credit rate, ordered by name */
+  data: CreditRateOrgResponseDto[];
+  pagination: PaginationDto;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan
@@ -9089,5 +9100,16 @@ format: RecordingSummaryExportFormat;
 export type SuperAdminUsageControllerGetCategoryUsageParams = {
 startDate?: string;
 endDate?: string;
+};
+
+export type SuperAdminCreditRatesControllerFindOrgsParams = {
+/**
+ * Maximum number of organizations to return
+ */
+limit?: number;
+/**
+ * Number of organizations to skip
+ */
+offset?: number;
 };
 
