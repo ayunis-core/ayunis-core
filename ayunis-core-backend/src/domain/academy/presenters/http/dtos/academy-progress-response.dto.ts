@@ -70,6 +70,39 @@ export class AcademyProgressResponseDto {
   academyCompletionExpiresAt: Date | null;
 
   @ApiProperty({
+    type: 'string',
+    format: 'date',
+    nullable: true,
+    example: '2026-03-15',
+    description:
+      'The day an org admin recorded for a training the user completed outside the Academy, or null. It stands beside the Academy completion and never marks a chapter as done.',
+  })
+  externalTrainingCompletedOn: string | null;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    nullable: true,
+    description:
+      'The newer of the Academy completion and the external training, which is what chat access follows; null with neither',
+  })
+  trainingCompletedAt: Date | null;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    nullable: true,
+    description: 'When `trainingCompletedAt` stops being valid, or null',
+  })
+  trainingExpiresAt: Date | null;
+
+  @ApiProperty({
+    description:
+      'True when `trainingCompletedAt` is the recorded external training, not the Academy completion',
+  })
+  trainingIsExternal: boolean;
+
+  @ApiProperty({
     type: [CourseModuleProgressResponseDto],
     description:
       'Recorded page time per course module; modules never opened are omitted',

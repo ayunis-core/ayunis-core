@@ -7412,6 +7412,23 @@ export interface AcademyProgressResponseDto {
      * @nullable
      */
   academyCompletionExpiresAt: string | null;
+  /**
+     * The day an org admin recorded for a training the user completed outside the Academy, or null. It stands beside the Academy completion and never marks a chapter as done.
+     * @nullable
+     */
+  externalTrainingCompletedOn: string | null;
+  /**
+     * The newer of the Academy completion and the external training, which is what chat access follows; null with neither
+     * @nullable
+     */
+  trainingCompletedAt: string | null;
+  /**
+     * When `trainingCompletedAt` stops being valid, or null
+     * @nullable
+     */
+  trainingExpiresAt: string | null;
+  /** True when `trainingCompletedAt` is the recorded external training, not the Academy completion */
+  trainingIsExternal: boolean;
   /** Recorded page time per course module; modules never opened are omitted */
   courseModules: CourseModuleProgressResponseDto[];
   /** Seconds every video page of a chapter must reach before the chapter can be confirmed */

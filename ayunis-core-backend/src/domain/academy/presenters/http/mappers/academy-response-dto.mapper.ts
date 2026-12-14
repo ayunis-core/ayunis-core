@@ -55,6 +55,11 @@ export class AcademyResponseDtoMapper {
     });
     dto.academyCompletedAt = view.academyCompletedAt;
     dto.academyCompletionExpiresAt = view.academyCompletionExpiresAt;
+    dto.externalTrainingCompletedOn =
+      view.externalTrainingCompletedOn?.toString() ?? null;
+    dto.trainingCompletedAt = view.trainingCompletedAt;
+    dto.trainingExpiresAt = view.trainingExpiresAt;
+    dto.trainingIsExternal = view.trainingIsExternal;
     dto.courseModules = view.courseModules.map((courseModule) => {
       const courseModuleDto = new CourseModuleProgressResponseDto();
       courseModuleDto.courseModuleId = courseModule.courseModuleId;

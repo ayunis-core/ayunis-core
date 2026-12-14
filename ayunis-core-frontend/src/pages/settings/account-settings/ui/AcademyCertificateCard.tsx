@@ -44,12 +44,16 @@ export function AcademyCertificateCard() {
     return null;
   }
 
-  const lastPassedAt = progress?.academyCompletedAt ?? null;
+  // The same training the chat gate follows: the newer of the member's own
+  // Academy completion and a recorded external training.
+  const lastPassedAt = progress?.trainingCompletedAt ?? null;
+  // An external training is stored as midnight UTC of its day.
+  const dateTimeZone = progress?.trainingIsExternal ? 'UTC' : undefined;
   // Expiry only means something where the org actually requires renewal;
   // showing it elsewhere would imply a deadline that mode does not have.
   const renewalRequired = status?.mode === AcademyAccessMode.required_annually;
   const nextRenewalAt = renewalRequired
-    ? (progress?.academyCompletionExpiresAt ?? null)
+    ? (progress?.trainingExpiresAt ?? null)
     : null;
   // In annual mode `allowed` is precisely "holds a non-expired certificate", so
   // lean on the server's verdict instead of racing the client clock.
@@ -91,7 +95,9 @@ export function AcademyCertificateCard() {
                   <dt className="text-muted-foreground">
                     {t('account.lastPassed')}
                   </dt>
-                  <dd className="font-medium">{formatDate(lastPassedAt)}</dd>
+                  <dd className="font-medium">
+                    {formatDate(lastPassedAt, dateTimeZone)}
+                  </dd>
                 </div>
                 {nextRenewalAt !== null && (
                   <div className="flex gap-2">
@@ -100,7 +106,9 @@ export function AcademyCertificateCard() {
                         ? t('account.expiredOn')
                         : t('account.nextRenewal')}
                     </dt>
-                    <dd className="font-medium">{formatDate(nextRenewalAt)}</dd>
+                    <dd className="font-medium">
+                      {formatDate(nextRenewalAt, dateTimeZone)}
+                    </dd>
                   </div>
                 )}
               </dl>

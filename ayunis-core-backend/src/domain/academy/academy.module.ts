@@ -5,12 +5,14 @@ import { PlatformConfigModule } from 'src/iam/platform-config/platform-config.mo
 import { AcademyChapterRecord } from './infrastructure/persistence/local/schema/academy-chapter.record';
 import { AcademyChapterConfirmationRecord } from './infrastructure/persistence/local/schema/academy-chapter-confirmation.record';
 import { AcademyCompletionRecord } from './infrastructure/persistence/local/schema/academy-completion.record';
+import { AcademyExternalTrainingRecord } from './infrastructure/persistence/local/schema/academy-external-training.record';
 import { AcademyCourseModuleRecord } from './infrastructure/persistence/local/schema/academy-course-module.record';
 import { AcademyModuleViewTimeRecord } from './infrastructure/persistence/local/schema/academy-module-view-time.record';
 import { AcademyMapper } from './infrastructure/persistence/local/mappers/academy.mapper';
 import { LocalAcademyChapterRepository } from './infrastructure/persistence/local/local-academy-chapter.repository';
 import { LocalAcademyChapterConfirmationRepository } from './infrastructure/persistence/local/local-academy-chapter-confirmation.repository';
 import { LocalAcademyCompletionRepository } from './infrastructure/persistence/local/local-academy-completion.repository';
+import { LocalAcademyExternalTrainingRepository } from './infrastructure/persistence/local/local-academy-external-training.repository';
 import { LocalAcademyCourseModuleRepository } from './infrastructure/persistence/local/local-academy-course-module.repository';
 import { LocalAcademyModuleViewTimeRepository } from './infrastructure/persistence/local/local-academy-module-view-time.repository';
 import { PuppeteerCertificateRendererService } from 'src/domain/academy/infrastructure/adapters/certificate/puppeteer-certificate-renderer.service';
@@ -18,6 +20,7 @@ import { CertificateRendererPort } from './application/ports/certificate-rendere
 import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
 import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository.port';
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
+import { AcademyExternalTrainingRepository } from 'src/domain/academy/application/ports/academy-external-training.repository.port';
 import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import { GetAcademyContentUseCase } from './application/use-cases/get-academy-content/get-academy-content.use-case';
@@ -35,6 +38,8 @@ import { RecordModuleHeartbeatUseCase } from './application/use-cases/record-mod
 import { GetAcademyProgressUseCase } from './application/use-cases/get-academy-progress/get-academy-progress.use-case';
 import { GetAcademyCompletionUseCase } from './application/use-cases/get-academy-completion/get-academy-completion.use-case';
 import { GetAcademyCertificateUseCase } from './application/use-cases/get-academy-certificate/get-academy-certificate.use-case';
+import { SetExternalTrainingUseCase } from './application/use-cases/set-external-training/set-external-training.use-case';
+import { RemoveExternalTrainingUseCase } from './application/use-cases/remove-external-training/remove-external-training.use-case';
 import { SuperAdminAcademyChaptersController } from './presenters/http/super-admin-academy-chapters.controller';
 import { SuperAdminAcademyCourseModulesController } from './presenters/http/super-admin-academy-course-modules.controller';
 import { AcademyChaptersController } from './presenters/http/academy-chapters.controller';
@@ -49,6 +54,7 @@ import { AcademyResponseDtoMapper } from './presenters/http/mappers/academy-resp
       AcademyCourseModuleRecord,
       AcademyChapterConfirmationRecord,
       AcademyCompletionRecord,
+      AcademyExternalTrainingRecord,
       AcademyModuleViewTimeRecord,
     ]),
     UsersModule,
@@ -68,6 +74,7 @@ import { AcademyResponseDtoMapper } from './presenters/http/mappers/academy-resp
     LocalAcademyCourseModuleRepository,
     LocalAcademyChapterConfirmationRepository,
     LocalAcademyCompletionRepository,
+    LocalAcademyExternalTrainingRepository,
     LocalAcademyModuleViewTimeRepository,
     {
       provide: AcademyChapterRepository,
@@ -84,6 +91,10 @@ import { AcademyResponseDtoMapper } from './presenters/http/mappers/academy-resp
     {
       provide: AcademyCompletionRepository,
       useExisting: LocalAcademyCompletionRepository,
+    },
+    {
+      provide: AcademyExternalTrainingRepository,
+      useExisting: LocalAcademyExternalTrainingRepository,
     },
     {
       provide: AcademyModuleViewTimeRepository,
@@ -109,6 +120,8 @@ import { AcademyResponseDtoMapper } from './presenters/http/mappers/academy-resp
     GetAcademyProgressUseCase,
     GetAcademyCompletionUseCase,
     GetAcademyCertificateUseCase,
+    SetExternalTrainingUseCase,
+    RemoveExternalTrainingUseCase,
   ],
   exports: [
     GetAcademyContentUseCase,
@@ -116,6 +129,8 @@ import { AcademyResponseDtoMapper } from './presenters/http/mappers/academy-resp
     GetAcademyCompletionUseCase,
     ConfirmChapterUseCase,
     GetAcademyCertificateUseCase,
+    SetExternalTrainingUseCase,
+    RemoveExternalTrainingUseCase,
   ],
 })
 export class AcademyModule {}

@@ -44,6 +44,10 @@
     "downloadError": "Die Teilnahmebestätigung konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.",
     "download": "Teilnahmebestätigung herunterladen"
   },
+  "externalTraining": {
+    "title": "Externe KI-Schulung hinterlegt",
+    "description": "Für Sie ist eine externe KI-Schulung vom {{date}} hinterlegt. Die Academy steht Ihnen weiterhin offen."
+  },
   "expiry": {
     "title_one": "Ihre KI-Schulung nach EU AI Act muss in {{count}} Tag erneuert werden",
     "title_other": "Ihre KI-Schulung nach EU AI Act muss in {{count}} Tagen erneuert werden",

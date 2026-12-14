@@ -30,7 +30,12 @@ describe('GetAcademyProgressUseCase', () => {
         },
         {
           provide: AcademyCompletionRepository,
-          useValue: { findByUser: jest.fn() },
+          useValue: {
+            findTrainingDatesByUser: jest.fn().mockResolvedValue({
+              academyCompletedAt: null,
+              externalTrainingCompletedAt: null,
+            }),
+          },
         },
         {
           provide: AcademyModuleViewTimeRepository,
@@ -60,9 +65,10 @@ describe('GetAcademyProgressUseCase', () => {
     confirmationRepository.findAllByUser.mockResolvedValue([
       new AcademyChapterConfirmation({ userId, chapterId, confirmedAt }),
     ]);
-    completionRepository.findByUser.mockResolvedValue(
-      new AcademyCompletion({ userId, completedAt }),
-    );
+    completionRepository.findTrainingDatesByUser.mockResolvedValue({
+      academyCompletedAt: completedAt,
+      externalTrainingCompletedAt: null,
+    });
 
     const result = await useCase.execute(
       new GetAcademyProgressQuery({ userId }),
@@ -80,6 +86,10 @@ describe('GetAcademyProgressUseCase', () => {
       ],
       academyCompletedAt: completedAt,
       academyCompletionExpiresAt: AcademyCompletion.expiryOf(completedAt),
+      externalTrainingCompletedOn: null,
+      trainingCompletedAt: completedAt,
+      trainingExpiresAt: AcademyCompletion.expiryOf(completedAt),
+      trainingIsExternal: false,
       courseModules: [],
       minimumModuleSeconds: 60,
     });
@@ -88,7 +98,6 @@ describe('GetAcademyProgressUseCase', () => {
   it('reports visible seconds per course module and the minimum', async () => {
     const courseModuleId = randomUUID();
     confirmationRepository.findAllByUser.mockResolvedValue([]);
-    completionRepository.findByUser.mockResolvedValue(null);
     viewTimeRepository.findAllByUser.mockResolvedValue([
       new AcademyModuleViewTime({ userId, courseModuleId, visibleSeconds: 42 }),
     ]);
@@ -111,7 +120,6 @@ describe('GetAcademyProgressUseCase', () => {
         confirmedAt: new Date(Date.now() - 60 * 1000),
       }),
     ]);
-    completionRepository.findByUser.mockResolvedValue(null);
 
     const result = await useCase.execute(
       new GetAcademyProgressQuery({ userId }),
@@ -125,7 +133,6 @@ describe('GetAcademyProgressUseCase', () => {
     confirmationRepository.findAllByUser.mockResolvedValue([
       new AcademyChapterConfirmation({ userId, chapterId, confirmedAt }),
     ]);
-    completionRepository.findByUser.mockResolvedValue(null);
 
     const result = await useCase.execute(
       new GetAcademyProgressQuery({ userId }),
@@ -140,7 +147,6 @@ describe('GetAcademyProgressUseCase', () => {
 
   it('returns empty progress when no chapter has been confirmed', async () => {
     confirmationRepository.findAllByUser.mockResolvedValue([]);
-    completionRepository.findByUser.mockResolvedValue(null);
 
     const result = await useCase.execute(
       new GetAcademyProgressQuery({ userId }),
@@ -149,5 +155,66 @@ describe('GetAcademyProgressUseCase', () => {
     expect(result.chapters).toEqual([]);
     expect(result.academyCompletedAt).toBeNull();
     expect(result.academyCompletionExpiresAt).toBeNull();
+  });
+
+  it('reports no external training by default', async () => {
+    confirmationRepository.findAllByUser.mockResolvedValue([]);
+
+    const progress = await useCase.execute(
+      new GetAcademyProgressQuery({ userId }),
+    );
+
+    expect(progress.externalTrainingCompletedOn).toBeNull();
+  });
+
+  it('reports a recorded external training as its day, apart from chapters and the academy completion', async () => {
+    confirmationRepository.findAllByUser.mockResolvedValue([]);
+    completionRepository.findTrainingDatesByUser.mockResolvedValue({
+      academyCompletedAt: null,
+      externalTrainingCompletedAt: new Date('2026-11-20T00:00:00.000Z'),
+    });
+
+    const progress = await useCase.execute(
+      new GetAcademyProgressQuery({ userId }),
+    );
+
+    expect(progress.externalTrainingCompletedOn?.toString()).toBe('2026-11-20');
+    expect(progress.chapters).toEqual([]);
+    expect(progress.academyCompletedAt).toBeNull();
+  });
+
+  it('reports the training chat access follows as the newer of the two', async () => {
+    const academyCompletedAt = new Date('2025-03-01T09:00:00.000Z');
+    const externalTrainingCompletedAt = new Date('2026-11-20T00:00:00.000Z');
+    confirmationRepository.findAllByUser.mockResolvedValue([]);
+    completionRepository.findTrainingDatesByUser.mockResolvedValue({
+      academyCompletedAt,
+      externalTrainingCompletedAt,
+    });
+
+    const progress = await useCase.execute(
+      new GetAcademyProgressQuery({ userId }),
+    );
+
+    expect(progress).toMatchObject({
+      academyCompletedAt,
+      trainingCompletedAt: externalTrainingCompletedAt,
+      trainingExpiresAt: new Date('2027-11-20T00:00:00.000Z'),
+      trainingIsExternal: true,
+    });
+  });
+
+  it('reports no training for a member with neither', async () => {
+    confirmationRepository.findAllByUser.mockResolvedValue([]);
+
+    const progress = await useCase.execute(
+      new GetAcademyProgressQuery({ userId }),
+    );
+
+    expect(progress).toMatchObject({
+      trainingCompletedAt: null,
+      trainingExpiresAt: null,
+      trainingIsExternal: false,
+    });
   });
 });

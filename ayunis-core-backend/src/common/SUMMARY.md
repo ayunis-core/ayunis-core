@@ -15,6 +15,8 @@ Anonymization also supports the optional AYC-1434 reuse study: bounded, expiring
 
 `util/undici-fetch.util.ts` is the only way to fetch through a dispatcher created from the `undici` dependency. Node's built-in fetch runs on its embedded undici and must not receive these dispatchers; the helper also returns a global `Response` for consumers that check `instanceof Response`.
 
+`types/calendar-day.ts` holds `CalendarDay`, a day without a time or time zone (a date typed into a form). It is created only through `parse` (`YYYY-MM-DD`, null for a day that does not exist) or `ofInstant(instant, timeZone)`, and `startIn(timeZone)` gives the first instant of that day in a zone. The time zone is always the caller's business rule. It wraps the runtime's built-in `Temporal.PlainDate` (Node 26 or later), so the calendar and time zone arithmetic is not ours.
+
 The `IsFiniteDate` class-validator decorator lives in `validators/`; billing event catalogs, their runtime shape readers and the webhook delivery context belong to their owning IAM and webhook application modules.
 
 `http/Http2TransportDiagnostics`, owned by `LoggingModule`, passively observes Node HTTP2 provider streams. It emits privacy-safe reset/session/runtime facts only for failed streams to known/configured provider hosts, with originating trace correlation; it changes no transport or retry policy. Session listeners are cleaned on connection close and module shutdown. See `docs/runbooks/http2-provider-diagnostics.md` for scope, fields, and deployment verification.
