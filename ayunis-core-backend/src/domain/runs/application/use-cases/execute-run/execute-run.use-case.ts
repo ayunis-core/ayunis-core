@@ -144,12 +144,7 @@ export class ExecuteRunUseCase {
       found.thread,
     );
     // Saved before assembly, so the continuing run already allows the tool.
-    if (command.input instanceof RunToolDecisionsInput) {
-      await this.toolCallConfirmationService.saveAlwaysAllowedTools(
-        activated.thread,
-        command.input,
-      );
-    }
+    await this.saveAlwaysAllowedTools(command.input, activated.thread);
     const profile = this.runProfileRegistry.get(command.profile.id);
     const assembled = await this.runProfileAssembler.assemble(profile, {
       ...admitted,
@@ -174,9 +169,23 @@ export class ExecuteRunUseCase {
       integrationWarnings: assembled.warnings,
       maxIterations: profile.maxIterations,
       ...preparedTools,
-      profileHooks: assembled.createHooks(preparedTools.toolIntegrations),
+      profileHooks: assembled.createHooks(
+        preparedTools.toolIntegrations,
+        command.signal,
+      ),
       skillInstructions: activated.skillInstructions,
     };
+  }
+
+  private async saveAlwaysAllowedTools(
+    input: RunInput,
+    thread: Thread,
+  ): Promise<void> {
+    if (!(input instanceof RunToolDecisionsInput)) return;
+    await this.toolCallConfirmationService.saveAlwaysAllowedTools(
+      thread,
+      input,
+    );
   }
 
   private validateInput(thread: Thread, input: RunInput): void {

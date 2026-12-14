@@ -15,12 +15,19 @@ import { RoutineInternetCapability } from 'src/domain/runs/application/services/
 import { NotificationsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/notifications.capability';
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
 import { KnowledgeBasesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/knowledge-bases.capability';
+import { ThreadSourcesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/thread-sources.capability';
 import { KnowledgeBaseAssignment } from 'src/domain/threads/domain/thread-knowledge-base-assignment.entity';
+import { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
+import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
+import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
+import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
+import type { Source } from 'src/domain/sources/domain/source.entity';
 import { McpToolAssemblerService } from 'src/domain/runs/application/services/mcp-tool-assembler.service';
 import {
   aCapabilityContext,
   aThread,
   createAssembleToolUseCase,
+  createSourceImportHookFactory,
   TEST_ORG_ID,
   TEST_USER_ID,
 } from 'src/domain/runs/testing/run-capability.fixture';
@@ -79,6 +86,7 @@ function buildRoutineProfile(orgAllowsInternet = true): RoutineRunProfile {
       ),
     ),
     new KnowledgeBasesCapability(assembleTool),
+    new ThreadSourcesCapability(assembleTool, createSourceImportHookFactory()),
   );
 }
 
@@ -91,6 +99,7 @@ function assembleRoutine(
     extraTools?: Tool[];
     mcpIntegrationIds?: UUID[];
     knowledgeBases?: { id: UUID; name: string }[];
+    sources?: Source[];
   } = {},
 ) {
   const assembler = new RunProfileAssembler(
@@ -132,6 +141,9 @@ function assembleRoutine(
         mcpIntegrationIds: options.mcpIntegrationIds ?? [],
         knowledgeBaseAssignments: (options.knowledgeBases ?? []).map(
           (knowledgeBase) => new KnowledgeBaseAssignment({ knowledgeBase }),
+        ),
+        sourceAssignments: (options.sources ?? []).map(
+          (source) => new SourceAssignment({ source }),
         ),
       }),
       model: aCapabilityContext({ canUseTools: options.canUseTools ?? true })
@@ -216,6 +228,24 @@ describe('RoutineRunProfile', () => {
     expect(tools.map((tool) => tool.name)).not.toContain(
       ToolType.KNOWLEDGE_QUERY,
     );
+  });
+
+  it('lets a routine read a file an MCP tool imported into its thread', async () => {
+    const imported = new FileSource({
+      fileType: FileType.PDF,
+      name: 'Bekanntmachung.pdf',
+      type: TextType.FILE,
+      createdBy: SourceCreator.SYSTEM,
+    });
+
+    const { tools, instructions } = await assembleRoutine({
+      sources: [imported],
+    });
+
+    expect(tools.map((tool) => tool.name)).toEqual(
+      expect.arrayContaining([ToolType.SOURCE_QUERY, ToolType.SOURCE_GET_TEXT]),
+    );
+    expect(instructions).toContain(imported.id);
   });
 
   it('tells the model to notify only about something important and otherwise finish silently', async () => {

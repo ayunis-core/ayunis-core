@@ -27,6 +27,7 @@ export type {
 export { findCallsAwaitingConfirmation } from '#/widgets/timeline/lib/calls-awaiting-confirmation.ts';
 export { useToolCallDecisions } from '#/widgets/timeline/model/useToolCallDecisions.ts';
 export {
+  sourceImportSteps,
   sourceProcessingRun,
   sourceProcessingSteps,
 } from '#/widgets/timeline/lib/source-processing-steps.ts';

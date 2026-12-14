@@ -8,6 +8,7 @@ import { RoutineInternetCapability } from 'src/domain/runs/application/services/
 import { NotificationsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/notifications.capability';
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
 import { KnowledgeBasesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/knowledge-bases.capability';
+import { ThreadSourcesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/thread-sources.capability';
 import {
   eager,
   type ProfileCapability,
@@ -50,6 +51,7 @@ export class RoutineRunProfile implements RunProfile {
     finishRoutine: FinishRoutineCapability,
     mcp: McpCapability,
     knowledgeBases: KnowledgeBasesCapability,
+    threadSources: ThreadSourcesCapability,
   ) {
     this.capabilities = eager(
       routineContext,
@@ -60,6 +62,7 @@ export class RoutineRunProfile implements RunProfile {
       finishRoutine,
       mcp,
       knowledgeBases,
+      threadSources,
     );
   }
 }

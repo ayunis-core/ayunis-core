@@ -13576,6 +13576,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/RunCompactionResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunSourceImportResponseDto"
                     }
                   ],
                   "discriminator": {
@@ -13587,7 +13590,8 @@
                       "thread": "#/components/schemas/RunThreadResponseDto",
                       "masks": "#/components/schemas/RunMasksResponseDto",
                       "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto",
-                      "compaction": "#/components/schemas/RunCompactionResponseDto"
+                      "compaction": "#/components/schemas/RunCompactionResponseDto",
+                      "source_import": "#/components/schemas/RunSourceImportResponseDto"
                     }
                   }
                 }
@@ -13699,6 +13703,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/RunCompactionResponseDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunSourceImportResponseDto"
                     }
                   ],
                   "discriminator": {
@@ -13710,7 +13717,8 @@
                       "thread": "#/components/schemas/RunThreadResponseDto",
                       "masks": "#/components/schemas/RunMasksResponseDto",
                       "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto",
-                      "compaction": "#/components/schemas/RunCompactionResponseDto"
+                      "compaction": "#/components/schemas/RunCompactionResponseDto",
+                      "source_import": "#/components/schemas/RunSourceImportResponseDto"
                     }
                   }
                 }
@@ -31857,6 +31865,52 @@
           }
         },
         "required": ["data", "pagination"]
+      },
+      "ImportedSourceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "fileType": {
+            "type": "string",
+            "description": "Only for file sources",
+            "enum": ["pdf", "docx", "pptx", "odt", "odp", "txt", "eml", "audio"]
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "RunSourceImportResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["source_import"]
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Started while the run waits for the files an MCP tool imported before its next model call; ended once none is processing, after 15 minutes or when the run was stopped",
+            "enum": ["started", "ended"]
+          },
+          "sources": {
+            "description": "The files the run waits for; empty once the import ended",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportedSourceResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": ["type", "threadId", "status", "sources", "timestamp"]
       }
     }
   }

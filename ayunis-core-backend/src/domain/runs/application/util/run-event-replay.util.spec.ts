@@ -1,3 +1,4 @@
+import { FileType } from 'src/domain/sources/domain/source-type.enum';
 import { RunEventReplay } from './run-event-replay.util';
 
 describe('RunEventReplay integration warnings', () => {
@@ -51,6 +52,43 @@ describe('RunEventReplay compaction', () => {
     const replay = new RunEventReplay();
     replay.record(compaction('started'));
     replay.record(compaction('ended'));
+
+    expect(replay.events()).toEqual([]);
+  });
+});
+
+describe('RunEventReplay source import', () => {
+  const sources = [
+    { id: 'source-1', name: 'Bauantrag.pdf', fileType: FileType.PDF },
+  ];
+  const message = {
+    type: 'message' as const,
+    threadId: 'thread',
+    message: { id: 'tool-result' } as never,
+    timestamp: 'tool-result',
+  };
+  function sourceImport(status: 'started' | 'ended') {
+    return {
+      type: 'source_import' as const,
+      threadId: 'thread',
+      status,
+      sources: status === 'started' ? sources : [],
+      timestamp: status,
+    };
+  }
+
+  it('shows a listener joining while the run waits the tool result, then the files it waits for', () => {
+    const replay = new RunEventReplay();
+    replay.record(message);
+    replay.record(sourceImport('started'));
+
+    expect(replay.events()).toEqual([message, sourceImport('started')]);
+  });
+
+  it('shows a listener joining after the wait ended no files being waited for', () => {
+    const replay = new RunEventReplay();
+    replay.record(sourceImport('started'));
+    replay.record(sourceImport('ended'));
 
     expect(replay.events()).toEqual([]);
   });

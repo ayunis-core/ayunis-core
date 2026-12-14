@@ -99,8 +99,8 @@ export class McpFileImportService {
     const ids = sources.map((source) => source.id).join(', ');
     const as = sources.length === 1 ? `source ${ids}` : `sources ${ids}`;
     return isCSVFile(file.type) || isSpreadsheetFile(file.type)
-      ? `File "${file.name}" is being imported as ${as} and will be usable with code execution shortly.`
-      : `File "${file.name}" is being imported as ${as} and will be readable with the source tools shortly.`;
+      ? `File "${file.name}" imported as ${as}. Analyse it with code execution.`
+      : `File "${file.name}" imported as ${as}. Use the source tools to read or search it.`;
   }
 
   private failureLine(file: McpFile, error: unknown): string {

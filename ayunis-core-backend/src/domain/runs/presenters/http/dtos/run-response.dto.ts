@@ -10,6 +10,7 @@ import {
   SystemMessageResponseDto,
 } from 'src/domain/threads/presenters/http/dtos/get-thread-response/message-response.dto';
 import { PiiMaskResponseDto } from 'src/domain/thread-pii-masks/presenters/http/dtos/pii-mask-response.dto';
+import { FileType } from 'src/domain/sources/domain/source-type.enum';
 
 export class RunSessionResponseDto {
   @ApiProperty({
@@ -239,6 +240,7 @@ export class RunMasksResponseDto {
 // Union type for TypeScript usage
 export type RunResponse =
   | RunCompactionResponseDto
+  | RunSourceImportResponseDto
   | RunIntegrationWarningResponseDto
   | RunSessionResponseDto
   | RunMessageResponseDto
@@ -273,6 +275,44 @@ export class RunCompactionResponseDto {
     enum: ['started', 'ended'],
   })
   status: 'started' | 'ended';
+
+  @ApiProperty()
+  timestamp: string;
+}
+
+export class ImportedSourceResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiPropertyOptional({
+    description: 'Only for file sources',
+    enum: FileType,
+  })
+  fileType?: FileType;
+}
+
+export class RunSourceImportResponseDto {
+  @ApiProperty({ enum: ['source_import'] })
+  type: 'source_import';
+
+  @ApiProperty()
+  threadId: string;
+
+  @ApiProperty({
+    description:
+      'Started while the run waits for the files an MCP tool imported before its next model call; ended once none is processing, after 15 minutes or when the run was stopped',
+    enum: ['started', 'ended'],
+  })
+  status: 'started' | 'ended';
+
+  @ApiProperty({
+    description: 'The files the run waits for; empty once the import ended',
+    type: [ImportedSourceResponseDto],
+  })
+  sources: ImportedSourceResponseDto[];
 
   @ApiProperty()
   timestamp: string;

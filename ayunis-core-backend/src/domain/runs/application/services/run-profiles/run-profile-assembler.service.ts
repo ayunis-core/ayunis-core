@@ -42,7 +42,10 @@ export interface AssembledRunProfile {
   /** On-demand capabilities this run could load; their tools are not offered. */
   readonly capabilityCatalog: readonly CapabilityCatalogEntry[];
   /** The integrations registry is the run's; a refresh replaces its tools. */
-  createHooks(integrations: RuntimeToolIntegrationRegistry): Hook[];
+  createHooks(
+    integrations: RuntimeToolIntegrationRegistry,
+    signal?: AbortSignal,
+  ): Hook[];
 }
 
 interface ProfileBuild {
@@ -83,8 +86,13 @@ export class RunProfileAssembler {
       toolsNeedingApproval,
       instructions,
       capabilityCatalog: catalog,
-      createHooks: (integrations) => {
-        const handle = this.createHandle(profile, input, integrations, catalog);
+      createHooks: (integrations, signal) => {
+        const handle = this.createHandle(
+          profile,
+          input,
+          { integrations, signal },
+          catalog,
+        );
         return hooks.map((createHook) => createHook(handle));
       },
     };
@@ -93,11 +101,15 @@ export class RunProfileAssembler {
   private createHandle(
     profile: RunProfile,
     input: RunCapabilityInput,
-    integrations: RuntimeToolIntegrationRegistry,
+    {
+      integrations,
+      signal,
+    }: { integrations: RuntimeToolIntegrationRegistry; signal?: AbortSignal },
     initialCatalog: readonly CapabilityCatalogEntry[],
   ): RunProfileHandle {
     let catalog = initialCatalog;
     return {
+      signal,
       capabilityCatalog: () => catalog,
       refresh: async (target) => {
         const { thread } = await this.findThreadUseCase.execute(

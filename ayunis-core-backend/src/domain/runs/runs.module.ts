@@ -29,6 +29,7 @@ import { PersistenceHookFactory } from 'src/domain/runs/application/services/age
 import { UsageHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/usage-hook.factory';
 import { ContextSizeHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/context-size-hook.factory';
 import { ContextCompactionHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/context-compaction-hook.factory';
+import { SourceImportHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/source-import-hook.factory';
 import { ConversationSummarizer } from 'src/domain/runs/application/services/conversation-summarizer.service';
 import { ThreadCompactionRecorder } from 'src/domain/runs/application/services/thread-compaction-recorder.service';
 import { CreditGateHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/credit-gate-hook.factory';
@@ -162,6 +163,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     UsageHookFactory,
     ContextSizeHookFactory,
     ContextCompactionHookFactory,
+    SourceImportHookFactory,
     ConversationSummarizer,
     ThreadCompactionRecorder,
     ToolUsageHookFactory,

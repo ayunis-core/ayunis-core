@@ -1,6 +1,10 @@
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import type { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
 import type { CompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
+import type {
+  ImportedSource,
+  SourceImportStatus,
+} from 'src/domain/runs/domain/run-source-import';
 
 export interface RunSessionEvent {
   type: 'session';
@@ -51,6 +55,7 @@ export interface RunMasksEvent {
 
 export type RunEvent =
   | RunCompactionEvent
+  | RunSourceImportEvent
   | RunIntegrationWarningEvent
   | RunSessionEvent
   | RunMessageEvent
@@ -70,5 +75,14 @@ export interface RunCompactionEvent {
   type: 'compaction';
   threadId: string;
   status: CompactionStatus;
+  timestamp: string;
+}
+
+export interface RunSourceImportEvent {
+  type: 'source_import';
+  threadId: string;
+  status: SourceImportStatus;
+  /** Empty once the import ended. */
+  sources: ImportedSource[];
   timestamp: string;
 }

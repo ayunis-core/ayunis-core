@@ -13,6 +13,7 @@ import { mockFinishRoutineResponse } from './mock-finish-routine-response';
 import { mockRoutineWidgetResponse } from './mock-routine-widget-response';
 import { mockAnonymizationExceptionResponse } from './mock-anonymization-exception-response';
 import { mockMcpToolResponse } from './mock-mcp-tool-response';
+import { mockMcpFileResponse } from './mock-mcp-file-response';
 import { mockOutlookToolResponse } from './mock-outlook-tool-response';
 import { mockExcelToolResponse } from './mock-excel-tool-response';
 import { mockSlowResponse } from './mock-slow-response';
@@ -44,7 +45,7 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * slow tool preparation, paginated research, source citations,
  * inline-document echo, the headline of the notification a chat is
  * about, routine widget proposals, an anonymization exception, a call to
- * the E2E MCP server's tool,
+ * the E2E MCP server's tool, reading a file that tool returned,
  * the Outlook and Excel panes' quick actions, a slow answer or compaction
  * summary, a recording search, list or turn listing, a recording's speaker
  * name suggestion (recognized by its instructions),
@@ -156,6 +157,7 @@ function mockExternalToolResponse(
   return (
     mockAnonymizationExceptionResponse(request, userText) ??
     mockMcpToolResponse(request, userText) ??
+    mockMcpFileResponse(request, userText) ??
     mockOutlookToolResponse(request, userText) ??
     mockExcelToolResponse(request, userText) ??
     mockMemoryResponse(request, userText) ??

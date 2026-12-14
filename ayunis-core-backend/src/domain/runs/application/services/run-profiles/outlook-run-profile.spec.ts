@@ -31,6 +31,7 @@ import {
   aCapabilityContext,
   aThread,
   createAssembleToolUseCase,
+  createSourceImportHookFactory,
   TEST_ORG_ID,
   TEST_USER_ID,
 } from 'src/domain/runs/testing/run-capability.fixture';
@@ -103,7 +104,10 @@ function buildOutlookProfile(): OfficeRunProfile {
       { get: () => true } as never,
       assembleTool,
     ),
-    threadSources: new ThreadSourcesCapability(assembleTool),
+    threadSources: new ThreadSourcesCapability(
+      assembleTool,
+      createSourceImportHookFactory(),
+    ),
     knowledgeBases: new KnowledgeBasesCapability(assembleTool),
     recordings: new RecordingsCapability(assembleTool, featureFlags),
     oparl: new OparlCapability(

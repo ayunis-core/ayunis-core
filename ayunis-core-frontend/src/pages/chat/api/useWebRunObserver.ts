@@ -152,6 +152,7 @@ export function useWebRunObserver() {
             case 'error':
             case 'masks':
             case 'compaction':
+            case 'source_import':
               break;
           }
         },

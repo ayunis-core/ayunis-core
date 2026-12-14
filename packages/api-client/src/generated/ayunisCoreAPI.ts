@@ -257,6 +257,7 @@ import type {
   RunMasksResponseDto,
   RunMessageResponseDto,
   RunSessionResponseDto,
+  RunSourceImportResponseDto,
   RunThreadResponseDto,
   RunsControllerSendMessageBody,
   SaveAdventCalendarDoorRequestDto,
@@ -28542,7 +28543,7 @@ if(runsControllerSendMessageBody.streaming !== undefined) {
  formData.append(`streaming`, runsControllerSendMessageBody.streaming.toString())
  }
 
-      return customAxiosInstance<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto>(
+      return customAxiosInstance<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto | RunSourceImportResponseDto>(
       {url: `/runs/send-message`, method: 'POST',
       headers: {'Content-Type': 'multipart/form-data', },
        data: formData, signal
@@ -28704,7 +28705,7 @@ export const activeRunsControllerAttach = (
 ) => {
 
 
-      return customAxiosInstance<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto | void>(
+      return customAxiosInstance<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto | RunSourceImportResponseDto | void>(
       {url: `/runs/threads/${threadId}/events`, method: 'GET', signal
     },
       );

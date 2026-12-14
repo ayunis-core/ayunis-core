@@ -63,7 +63,7 @@ describe('McpFileImportService', () => {
     );
 
     expect(line).toBe(
-      `File "Antrag 123.pdf" is being imported as source ${sourceId} and will be readable with the source tools shortly.`,
+      `File "Antrag 123.pdf" imported as source ${sourceId}. Use the source tools to read or search it.`,
     );
     const command = addFileSource.mock.calls[0][0];
     expect(command.threadId).toBe(threadId);
@@ -115,7 +115,7 @@ describe('McpFileImportService', () => {
     );
 
     expect(line).toBe(
-      `File "Haushalt_2026.xlsx" is being imported as sources ${first}, ${second} and will be usable with code execution shortly.`,
+      `File "Haushalt_2026.xlsx" imported as sources ${first}, ${second}. Analyse it with code execution.`,
     );
   });
 

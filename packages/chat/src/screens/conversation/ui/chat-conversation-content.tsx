@@ -35,10 +35,12 @@ import { resolvedPromptText } from '#/screens/conversation/lib/sent-prompts.ts';
 import { useEditMessage } from '#/screens/conversation/api/use-edit-message.ts';
 import {
   AgentRunTimeline,
+  sourceProcessingRun,
   ToolCallConfirmationContext,
   useRenderUnits,
   useToolCallDecisions,
   type AgentRunUnit,
+  type SourceProcessingTimelineStep,
   type TimelinePresentation,
 } from '#/widgets/timeline/index.ts';
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
@@ -57,13 +59,19 @@ import {
 type Message = GetThreadResponseDto['messages'][number];
 
 const CompactingContext = createContext(false);
+const SourceImportContext = createContext<
+  SourceProcessingTimelineStep[] | undefined
+>(undefined);
 
 function ResponsePendingIndicator() {
-  return useContext(CompactingContext) ? (
-    <CompactionStatus />
-  ) : (
-    <ResponseStartOrb />
-  );
+  const isCompacting = useContext(CompactingContext);
+  const sourceImport = useContext(SourceImportContext);
+  if (isCompacting) return <CompactionStatus />;
+  // Without the conversation's presentation, so it never nests this indicator.
+  if (sourceImport) {
+    return <AgentRunTimeline unit={sourceProcessingRun(sourceImport)} />;
+  }
+  return <ResponseStartOrb />;
 }
 
 // One element for every render: the timeline presentation is memoized on it.
@@ -76,6 +84,8 @@ interface ContentProps {
   readonly masks: GetThreadResponseDto['piiMasks'];
   readonly isStreaming: boolean;
   readonly isCompacting: boolean;
+  /** The files the run waits for before its next model call. */
+  readonly sourceImport?: SourceProcessingTimelineStep[];
   readonly canDecide: boolean;
   readonly decide: (decisions: ToolCallDecisionDto[]) => Promise<void>;
   /** Posts a tool card's result, resuming the run that ended on its call. */
@@ -161,11 +171,13 @@ export function ChatConversationContent(props: ContentProps) {
         <ToolCallConfirmationContext.Provider value={confirmation}>
           <ToolCallResultContext.Provider value={toolResults}>
             <CompactingContext.Provider value={props.isCompacting}>
-              <ConversationMessages
-                content={props}
-                units={units}
-                showLoading={showLoading}
-              />
+              <SourceImportContext.Provider value={props.sourceImport}>
+                <ConversationMessages
+                  content={props}
+                  units={units}
+                  showLoading={showLoading}
+                />
+              </SourceImportContext.Provider>
             </CompactingContext.Provider>
           </ToolCallResultContext.Provider>
         </ToolCallConfirmationContext.Provider>

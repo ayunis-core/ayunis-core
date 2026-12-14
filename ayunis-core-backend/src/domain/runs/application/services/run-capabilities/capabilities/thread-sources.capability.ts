@@ -17,6 +17,7 @@ import { assembleTools } from 'src/domain/runs/application/util/run-capabilities
 import type { Tool } from 'src/domain/tools/domain/tool.entity';
 import { escapeXml } from 'src/domain/runs/application/util/xml-escape.util';
 import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
+import { SourceImportHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/source-import-hook.factory';
 import {
   PromptSlot,
   type CapabilityContribution,
@@ -27,13 +28,20 @@ import {
  * Thread-attached files: the source query tools for text sources and the
  * prompt listing of every attached source by status. Data sources are listed
  * for `code_execution` (see `CodeExecutionCapability`).
+ *
+ * Its hook makes the run wait for the files MCP calls import. It exists even
+ * while the thread has no sources, because hooks are created only once per
+ * run.
  */
 @Injectable()
 export class ThreadSourcesCapability implements RunCapability {
   readonly id = 'thread_sources';
   readonly description = 'Search and read the files attached to this chat.';
 
-  constructor(private readonly assembleToolUseCase: AssembleToolUseCase) {}
+  constructor(
+    private readonly assembleToolUseCase: AssembleToolUseCase,
+    private readonly sourceImportHookFactory: SourceImportHookFactory,
+  ) {}
 
   async contribute(
     context: RunCapabilityContext,
@@ -46,6 +54,12 @@ export class ThreadSourcesCapability implements RunCapability {
       sections: filesSection
         ? [{ slot: PromptSlot.RESOURCES, content: filesSection }]
         : [],
+      hooks: [
+        this.sourceImportHookFactory.create({
+          threadId: context.thread.id,
+          knownSources: context.threadSources,
+        }),
+      ],
     };
   }
 
