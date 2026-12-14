@@ -9,8 +9,8 @@ import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/coll
 import { CollectUsageUseCase } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.use-case';
 
 /**
- * Collects usage fire-and-forget by default. Critical callers may await
- * persistence while event delivery remains best-effort.
+ * Persists usage for callers that await it, while the run-usage telemetry
+ * event stays best-effort.
  */
 @Injectable()
 export class CollectUsageAsyncService {
@@ -20,13 +20,6 @@ export class CollectUsageAsyncService {
     private readonly collectUsageUseCase: CollectUsageUseCase,
     private readonly eventEmitter: EventEmitter2,
   ) {}
-
-  collect(
-    command: CollectUsageCommand,
-    executionPath?: RunUsageExecutionPath,
-  ): void {
-    void this.persist(command, executionPath).catch(() => undefined);
-  }
 
   collectCritical(
     command: CollectUsageCommand,

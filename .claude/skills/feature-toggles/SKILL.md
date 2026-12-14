@@ -10,7 +10,7 @@ description: Add, modify, remove, or review feature toggles. Use when gating a f
 - Config: `ayunis-core-backend/src/config/features.config.ts` — `FeaturesConfig` interface + `registerAs('features', ...)`
 - Guard: `ayunis-core-backend/src/common/guards/feature.guard.ts` — `@RequireFeature(FeatureFlag.Xxx)` decorator (composes `UseGuards` internally)
 - Endpoint: `ayunis-core-backend/src/app/presenters/http/app.controller.ts` — `GET /feature-toggles`
-- Response DTO: `ayunis-core-backend/src/app/presenters/http/dto/feature-toggles-response.dto.ts`
+- Response DTO: `ayunis-core-backend/src/app/presenters/http/dtos/feature-toggles-response.dto.ts`
 - Frontend hooks: `ayunis-core-frontend/src/features/feature-toggles/`
 
 ## Define both contracts first

@@ -11,8 +11,8 @@ import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp
 import { BearerMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/bearer-mcp-integration-auth.entity';
 import { CustomHeaderMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/custom-header-mcp-integration-auth.entity';
 import { OAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/oauth-mcp-integration-auth.entity';
-import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-integration.factory';
-import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
+import { McpIntegrationFactory } from 'src/domain/mcp/domain/mcp-integration.factory';
+import { McpIntegrationAuthFactory } from 'src/domain/mcp/domain/auth/mcp-integration-auth.factory';
 import { BearerMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/bearer-mcp-integration-auth.record';
 import { CustomHeaderMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-header-mcp-integration-auth.record';
 import { CustomMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-mcp-integration.record';

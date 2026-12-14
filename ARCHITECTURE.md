@@ -261,13 +261,11 @@ sub-hexagons under `infrastructure/adapters/<name>/application/` are exempt.
 
 `pnpm run deps:check` in `ayunis-core-backend` enforces them in pre-commit and
 CI: dependency-cruiser (`.dependency-cruiser.cjs`) checks rules 1 and 2, and
-`scripts/check-architecture.ts` checks the export rule and rules 3 and 4. Each
-fails only on violations missing from its baseline
-(`.dependency-cruiser-known-violations.json`,
-`.architecture-known-violations.json`), so fixing a known violation never
-needs a baseline edit. A change that moves or renames files with known
-violations regenerates both baselines with `pnpm run deps:baseline`; its
-baseline diff should only rename or drop entries, never add a new violation.
+`scripts/check-architecture.ts` checks the export rule and rules 3 and 4. Both
+baselines of known violations (`.dependency-cruiser-known-violations.json`,
+`.architecture-known-violations.json`) are empty, so every violation fails the
+check. Never add an entry to get a change through; the baselines exist only so
+a new rule can land before the code that violates it is fixed.
 
 ### Feature-Sliced Design (Frontend)
 

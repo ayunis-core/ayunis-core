@@ -4,8 +4,8 @@ import { CreateCustomMcpIntegrationCommand } from './create-custom-mcp-integrati
 import { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/ports/mcp-integrations.repository.port';
 import { PredefinedMcpIntegrationRegistry } from 'src/domain/mcp/application/services/predefined-mcp-integration-registry.service';
 import { ContextService } from 'src/common/context/services/context.service';
-import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-integration.factory';
-import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
+import { McpIntegrationFactory } from 'src/domain/mcp/domain/mcp-integration.factory';
+import { McpIntegrationAuthFactory } from 'src/domain/mcp/domain/auth/mcp-integration-auth.factory';
 import { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mcp-credential-encryption.port';
 import { ConnectionValidationService } from 'src/domain/mcp/application/services/connection-validation.service';
 import { McpConfigService } from 'src/domain/mcp/application/services/mcp-config.service';

@@ -4,8 +4,8 @@ import type { GetMarketplaceIntegrationUseCase } from 'src/domain/marketplace/ap
 import type { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/ports/mcp-integrations.repository.port';
 import type { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mcp-credential-encryption.port';
 import { McpConfigService } from 'src/domain/mcp/application/services/mcp-config.service';
-import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-integration.factory';
-import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
+import { McpIntegrationFactory } from 'src/domain/mcp/domain/mcp-integration.factory';
+import { McpIntegrationAuthFactory } from 'src/domain/mcp/domain/auth/mcp-integration-auth.factory';
 import type { ValidateMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/validate-mcp-integration/validate-mcp-integration.use-case';
 import { ConnectionValidationService } from 'src/domain/mcp/application/services/connection-validation.service';
 import type { ContextService } from 'src/common/context/services/context.service';

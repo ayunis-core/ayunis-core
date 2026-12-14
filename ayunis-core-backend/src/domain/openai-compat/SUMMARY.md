@@ -25,7 +25,7 @@ The module consumes `ModelsModule` for `GetPermittedLanguageModelsUseCase`, `Get
 - **OpenAIRequestMapper** (`application/services/openai-request.mapper.ts`): Maps the expanded OpenAI request DTO to provider-agnostic `@ayunis/inference` messages, `ToolSchema[]`, system prompt, and `ModelToolChoice`. Rebuilds the `tool_call_id → name` map per assistant turn (AYC-78 finding I6). Forwards named `tool_choice` as the function name string — provider converters interpret a non-enum string as a named-tool choice.
 - **OpenAIResponseMapper** (`application/services/openai-response.mapper.ts`): Converts an `InferenceResponse` into the OpenAI `chat.completion` shape, preserving token-limit termination as `finish_reason: "length"`.
 - **OpenAIStreamMapper** (`application/services/openai-stream.mapper.ts`): Converts a domain stream chunk into an OpenAI `chat.completion.chunk`. After the first frame, empty/thinking-only/usage-only chunks are dropped (returns `null`, filtered upstream); an invisible first chunk becomes a role-only opener so the SSE response commits as soon as the provider has produced anything (AYC-1050).
-- **OpenAIErrorMapper** (`application/services/openai-error.mapper.ts`): Converts domain errors to OpenAI-style error response bodies.
+- **OpenAIErrorMapper** (`presenters/http/mappers/openai-error.mapper.ts`): Converts domain errors to OpenAI-style error response bodies.
 - **OpenAIModelMapper** (`application/services/openai-model.mapper.ts`): Converts a `LanguageModel` into one OpenAI model object per alias (`id` = alias, `owned_by` = provider, `created` = unix seconds from `createdAt`) and wraps lists in the OpenAI list envelope.
 
 ## Filters

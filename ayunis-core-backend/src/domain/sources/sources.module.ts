@@ -187,9 +187,6 @@ const SOURCE_UPLOAD_USE_CASES = [
   ],
   exports: [
     GetSourceProcessingProgressUseCase,
-    LocalSourceRepositoryModule,
-    DocumentProcessingModule,
-    DataSourceProcessingModule,
     GetTextSourceByIdUseCase,
     GetSourceByIdUseCase,
     DeleteSourceUseCase,

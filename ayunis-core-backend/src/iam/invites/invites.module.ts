@@ -111,7 +111,6 @@ import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
     SuperAdminInvitesController,
   ],
   exports: [
-    InvitesRepository, // Export repository for CLI user management
     CreateInviteUseCase,
     CreateBulkInvitesUseCase,
     AcceptInviteUseCase,
@@ -119,7 +118,6 @@ import { TeamsApplicationModule } from 'src/iam/teams/teams-application.module';
     GetInvitesByOrgUseCase,
     GetInviteByTokenUseCase,
     SendInvitationEmailUseCase,
-    InviteJwtService,
     DeleteInviteByEmailUseCase,
     CountPendingInvitesByOrgIdUseCase,
     FindPendingInviteByEmailAndOrgUseCase,

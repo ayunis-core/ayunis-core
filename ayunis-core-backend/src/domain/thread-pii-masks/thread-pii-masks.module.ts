@@ -34,7 +34,6 @@ import { ThreadMaskAllocationLock } from './application/services/thread-mask-all
     GetThreadPiiMasksUseCase,
     AnonymizeTextForThreadUseCase,
     UnmaskThreadPiiMaskUseCase,
-    PiiMaskDtoMapper,
   ],
 })
 export class ThreadPiiMasksModule {}

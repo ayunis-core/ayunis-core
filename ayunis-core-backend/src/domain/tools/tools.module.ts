@@ -83,12 +83,6 @@ import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/a
     // Export use cases
     AssembleToolUseCase,
     ExecuteToolUseCase,
-    // Export core services
-    ToolHandlerRegistry,
-    ToolFactory,
-
-    // Export mappers
-    ToolConfigMapper,
   ],
   controllers: [],
 })

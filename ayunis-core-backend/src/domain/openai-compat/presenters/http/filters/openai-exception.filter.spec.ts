@@ -1,7 +1,7 @@
 import type { ArgumentsHost } from '@nestjs/common';
 import type { ApplicationErrorFilter } from 'src/common/filters/application-error.filter';
 import { ProviderRequestRejectedError } from 'src/common/errors/provider.errors';
-import { OpenAIErrorMapper } from 'src/domain/openai-compat/application/services/openai-error.mapper';
+import { OpenAIErrorMapper } from 'src/domain/openai-compat/presenters/http/mappers/openai-error.mapper';
 import { OpenAIExceptionFilter } from './openai-exception.filter';
 
 jest.mock('src/common/errors/report-unexpected-error.helper', () => ({

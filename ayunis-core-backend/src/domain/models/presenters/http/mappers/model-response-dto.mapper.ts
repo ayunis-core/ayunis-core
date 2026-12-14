@@ -9,20 +9,14 @@ import {
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,
 } from 'src/domain/models/domain/permitted-model.entity';
-import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
+import { MODEL_PROVIDER_INFOS } from 'src/domain/models/domain/model-provider-infos';
 
 @Injectable()
 export class ModelResponseDtoMapper {
-  constructor(
-    private readonly modelProviderInfoRegistry: ModelProviderInfoRegistry,
-  ) {}
-
   toLanguageModelDto(
     permittedModel: PermittedLanguageModel,
   ): PermittedLanguageModelResponseDto {
-    const providerInfo = this.modelProviderInfoRegistry.getModelProviderInfo(
-      permittedModel.model.provider,
-    );
+    const providerInfo = MODEL_PROVIDER_INFOS[permittedModel.model.provider];
 
     return {
       id: permittedModel.id,
@@ -52,9 +46,7 @@ export class ModelResponseDtoMapper {
   toEmbeddingModelDto(
     permittedModel: PermittedEmbeddingModel,
   ): PermittedEmbeddingModelResponseDto {
-    const providerInfo = this.modelProviderInfoRegistry.getModelProviderInfo(
-      permittedModel.model.provider,
-    );
+    const providerInfo = MODEL_PROVIDER_INFOS[permittedModel.model.provider];
 
     return {
       id: permittedModel.id,
@@ -75,9 +67,7 @@ export class ModelResponseDtoMapper {
   toImageGenerationModelDto(
     permittedModel: PermittedImageGenerationModel,
   ): PermittedImageGenerationModelResponseDto {
-    const providerInfo = this.modelProviderInfoRegistry.getModelProviderInfo(
-      permittedModel.model.provider,
-    );
+    const providerInfo = MODEL_PROVIDER_INFOS[permittedModel.model.provider];
 
     return {
       id: permittedModel.id,

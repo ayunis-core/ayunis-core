@@ -14,10 +14,6 @@ const command = new CollectUsageCommand({
   consumption: usage.consumption,
 });
 
-async function settleAsyncCollection(): Promise<void> {
-  await new Promise((resolve) => setImmediate(resolve));
-}
-
 describe('CollectUsageAsyncService', () => {
   let collectUsageUseCase: jest.Mocked<CollectUsageUseCase>;
   let eventEmitter: jest.Mocked<EventEmitter2>;
@@ -31,27 +27,6 @@ describe('CollectUsageAsyncService', () => {
       emitAsync: jest.fn().mockResolvedValue([]),
     } as unknown as jest.Mocked<EventEmitter2>;
     service = new CollectUsageAsyncService(collectUsageUseCase, eventEmitter);
-  });
-
-  it('keeps ordinary collection fire-and-forget', async () => {
-    let resolvePersistence: ((value: Usage) => void) | undefined;
-    collectUsageUseCase.execute.mockReturnValue(
-      new Promise((resolve) => {
-        resolvePersistence = resolve;
-      }),
-    );
-
-    const result = service.collect(command, 'agent_runtime');
-
-    expect(result).toBeUndefined();
-    expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
-
-    resolvePersistence?.(usage);
-    await settleAsyncCollection();
-    expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
-      RunUsageCollectionEvent.EVENT_NAME,
-      new RunUsageCollectionEvent('agent_runtime', 'success'),
-    );
   });
 
   it('awaits critical persistence before resolving', async () => {
@@ -112,19 +87,5 @@ describe('CollectUsageAsyncService', () => {
     await expect(
       service.collectCritical(command, 'agent_runtime'),
     ).resolves.toBeUndefined();
-  });
-
-  it('swallows persistence failures for ordinary collection', async () => {
-    collectUsageUseCase.execute.mockRejectedValue(
-      new Error('Usage database unavailable'),
-    );
-
-    service.collect(command, 'agent_runtime');
-    await settleAsyncCollection();
-
-    expect(eventEmitter.emitAsync).toHaveBeenCalledWith(
-      RunUsageCollectionEvent.EVENT_NAME,
-      new RunUsageCollectionEvent('agent_runtime', 'error'),
-    );
   });
 });

@@ -12,7 +12,7 @@ import { OpenAIModelMapper } from 'src/domain/openai-compat/application/services
 import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/services/openai-request.mapper';
 import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/services/openai-response.mapper';
 import { OpenAIStreamMapper } from 'src/domain/openai-compat/application/services/openai-stream.mapper';
-import { OpenAIErrorMapper } from 'src/domain/openai-compat/application/services/openai-error.mapper';
+import { OpenAIErrorMapper } from 'src/domain/openai-compat/presenters/http/mappers/openai-error.mapper';
 import { OpenAIExceptionFilter } from './presenters/http/filters/openai-exception.filter';
 import { ApplicationErrorFilter } from 'src/common/filters/application-error.filter';
 import { FileRetrieverModule } from 'src/domain/retrievers/file-retrievers/file-retriever.module';
@@ -20,8 +20,7 @@ import { OpenAIFileContentService } from './application/services/openai-file-con
 
 @Module({
   imports: [
-    // Required to consume GetInferenceUseCase, StreamInferenceUseCase,
-    // and PermittedModelsRepository.
+    // Required to consume the inference and permitted-model use cases.
     ModelsModule,
     // Required to consume the fair-use and paid-call billing use cases.
     QuotasModule,

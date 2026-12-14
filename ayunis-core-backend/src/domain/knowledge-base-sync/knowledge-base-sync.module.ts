@@ -82,8 +82,6 @@ import { OrgSyncDeletionListener } from './infrastructure/queue/org-deletion-req
     FailSyncedFileProcessingUseCase,
   ],
   exports: [
-    // The queue, for the consumer in IngestionConsumersModule.
-    KnowledgeBaseSyncQueueModule,
     AddSyncedLocationUseCase,
     AddWebSyncedLocationUseCase,
     RemoveSyncedLocationUseCase,

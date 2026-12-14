@@ -32,7 +32,6 @@ import { LetterheadDtoMapper } from './presenters/http/mappers/letterhead-dto.ma
     LetterheadDtoMapper,
   ],
   exports: [
-    LetterheadsRepository,
     CreateLetterheadUseCase,
     FindAllLetterheadsUseCase,
     FindLetterheadUseCase,

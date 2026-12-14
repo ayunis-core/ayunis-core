@@ -3,10 +3,16 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ClsModule } from 'nestjs-cls';
-import { ClsPluginTransactional } from '@nestjs-cls/transactional';
+import {
+  ClsPluginTransactional,
+  TransactionHost,
+} from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import { UsersModule } from 'src/iam/users/users.module';
-import { InvitesModule } from 'src/iam/invites/invites.module';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
+import { LocalUsersRepository } from 'src/iam/users/infrastructure/persistence/local/local-users.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
+import { LocalInvitesRepository } from 'src/iam/invites/infrastructure/persistence/local/local-invites.repository';
+import { InviteMapper } from 'src/iam/invites/infrastructure/persistence/local/mappers/invite.mapper';
 import { ContextModule } from 'src/common/context/context.module';
 import { DeleteUserCommand } from 'src/cli/application/commands/users/delete-user.command';
 import { GetUserCommand } from 'src/cli/application/commands/users/get-user.command';
@@ -26,10 +32,8 @@ import { LoggingModule } from 'src/common/logger/logging.module';
  */
 @Module({
   imports: [
-    // Load the shared root config list, not a hand-picked subset: the CLI's
-    // transitive module graph reads namespaced config (e.g. UsersModule's
-    // JwtModule getOrThrows 'auth.jwt.secret'), so a partial list fails at
-    // bootstrap when any imported module needs an unloaded namespace.
+    // Load the shared root config list, not a hand-picked subset, so the
+    // CLI validates and reads the environment exactly like the API.
     ConfigModule.forRoot({
       isGlobal: true,
       load: rootConfigs,
@@ -58,10 +62,19 @@ import { LoggingModule } from 'src/common/logger/logging.module';
     }),
     EventEmitterModule.forRoot(),
     ContextModule,
-    UsersModule,
-    InvitesModule,
   ],
   providers: [
+    // The commands work on the users and invites tables directly; the users
+    // and invites modules export only use cases, so the CLI binds the
+    // repositories itself.
+    {
+      provide: UsersRepository,
+      useFactory: (txHost: TransactionHost<TransactionalAdapterTypeOrm>) =>
+        new LocalUsersRepository(txHost),
+      inject: [TransactionHost],
+    },
+    { provide: InvitesRepository, useClass: LocalInvitesRepository },
+    InviteMapper,
     DeleteUserCommand,
     GetUserCommand,
     MakeSuperAdminCommand,

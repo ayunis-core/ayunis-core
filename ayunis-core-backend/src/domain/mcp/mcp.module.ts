@@ -29,8 +29,8 @@ import { NoAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/pe
 import { OAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/oauth-mcp-integration-auth.record';
 import { PredefinedMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/predefined-mcp-integration.record';
 import { McpIntegrationMapper } from './infrastructure/persistence/postgres/mappers/mcp-integration.mapper';
-import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-integration.factory';
-import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
+import { McpIntegrationFactory } from 'src/domain/mcp/domain/mcp-integration.factory';
+import { McpIntegrationAuthFactory } from 'src/domain/mcp/domain/auth/mcp-integration-auth.factory';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 
@@ -214,10 +214,6 @@ import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-to
     McpToolAllowanceResponseMapper,
   ],
   exports: [
-    McpCredentialEncryptionPort,
-    McpClientPort,
-    McpIntegrationUserConfigRepositoryPort,
-    PredefinedMcpIntegrationRegistry,
     RetrieveMcpResourceUseCase,
     DiscoverMcpCapabilitiesUseCase,
     ListAvailableMcpIntegrationsUseCase,
