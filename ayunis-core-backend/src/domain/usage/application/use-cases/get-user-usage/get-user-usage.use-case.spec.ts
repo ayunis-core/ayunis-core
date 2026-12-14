@@ -19,7 +19,7 @@ import {
 } from 'src/domain/usage/application/usage.errors';
 import { Paginated } from 'src/common/pagination';
 import { UserUsageItem } from 'src/domain/usage/domain/user-usage-item.entity';
-import type { UserUsageResult } from 'src/domain/usage/application/ports/usage.repository';
+import type { UserUsageResult } from 'src/domain/usage/application/models/user-usage-result.model';
 import type { UUID } from 'crypto';
 import { UsageConstants } from 'src/domain/usage/domain/value-objects/usage.constants';
 

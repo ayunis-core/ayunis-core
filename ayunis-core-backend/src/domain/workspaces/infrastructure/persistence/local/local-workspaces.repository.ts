@@ -19,10 +19,8 @@ import { SkillRecord } from 'src/domain/skills/infrastructure/persistence/local/
 import { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
 import { KnowledgeBaseActivationRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base-activation.record';
 import { Paginated } from 'src/common/pagination/paginated.entity';
-import type {
-  WorkspaceListOptions,
-  WorkspaceSortKey,
-} from 'src/domain/workspaces/application/ports/workspaces-repository.port';
+import type { WorkspaceListOptions } from 'src/domain/workspaces/application/ports/workspaces-repository.port';
+import type { WorkspaceSortKey } from 'src/domain/workspaces/application/models/workspace-sort-key.model';
 
 @Injectable()
 export class LocalWorkspacesRepository extends WorkspacesRepository {

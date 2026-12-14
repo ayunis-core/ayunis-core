@@ -8,6 +8,7 @@ import {
   AdventCalendarDoorImageNotFoundError,
   AdventCalendarImageUnsupportedError,
 } from 'src/domain/advent-calendar/application/advent-calendar.errors';
+import type { AdventCalendarImageDownload } from 'src/domain/advent-calendar/application/models/advent-calendar-image-download.model';
 import { ADVENT_CALENDAR_IMAGE_PREFIX } from 'src/domain/advent-calendar/domain/advent-calendar.constants';
 import type { AdventCalendarImage } from 'src/domain/advent-calendar/domain/advent-calendar-media';
 import { AdventCalendarMediaType } from 'src/domain/advent-calendar/domain/advent-calendar-media';
@@ -18,12 +19,6 @@ import { DownloadObjectCommand } from 'src/domain/storage/application/use-cases/
 import { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';
 import { UploadSystemObjectCommand } from 'src/domain/storage/application/use-cases/upload-system-object/upload-system-object.command';
 import { UploadSystemObjectUseCase } from 'src/domain/storage/application/use-cases/upload-system-object/upload-system-object.use-case';
-
-export interface AdventCalendarImageDownload {
-  stream: NodeJS.ReadableStream;
-  contentType: string;
-  filename: string;
-}
 
 /** The stored door images, under `advent-calendar/<day>/`. */
 @Injectable()

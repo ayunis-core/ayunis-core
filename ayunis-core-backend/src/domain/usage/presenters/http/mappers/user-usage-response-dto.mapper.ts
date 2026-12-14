@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { UserUsageItem } from 'src/domain/usage/domain/user-usage-item.entity';
-import type { UserUsageResult } from 'src/domain/usage/application/ports/usage.repository';
+import type { UserUsageResult } from 'src/domain/usage/application/models/user-usage-result.model';
 import {
   UserUsageResponseDto,
   UserUsageDto,
-} from '../dto/user-usage-response.dto';
+} from 'src/domain/usage/presenters/http/dto/user-usage-response.dto';
 
 @Injectable()
 export class UserUsageResponseDtoMapper {

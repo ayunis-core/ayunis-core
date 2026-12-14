@@ -16,7 +16,7 @@ import {
   getAccessTokenCookieName,
   setCookies,
 } from 'src/common/util/cookie.util';
-import { RefreshTokenSingleFlightService } from 'src/iam/authentication/application/services/refresh-token-single-flight.service';
+import { RefreshTokenUseCase } from 'src/iam/authentication/application/use-cases/refresh-token/refresh-token.use-case';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -24,7 +24,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
   constructor(
     private reflector: Reflector,
-    private refreshTokens: RefreshTokenSingleFlightService,
+    private refreshTokenUseCase: RefreshTokenUseCase,
     private configService: ConfigService,
   ) {
     super();
@@ -75,7 +75,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     refreshToken: string,
   ): Promise<boolean> {
     try {
-      const newTokens = await this.refreshTokens.execute(
+      const newTokens = await this.refreshTokenUseCase.execute(
         new RefreshTokenCommand(refreshToken),
       );
 

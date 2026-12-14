@@ -16,7 +16,7 @@ import { Strategy } from 'passport-jwt';
 import type { Request } from 'express';
 import { CoreConnectAuthModule } from 'src/integrations/core-connect/auth/core-connect-auth.module';
 import { JwtAuthGuard } from 'src/iam/authentication/application/guards/jwt-auth.guard';
-import { RefreshTokenSingleFlightService } from 'src/iam/authentication/application/services/refresh-token-single-flight.service';
+import { RefreshTokenUseCase } from 'src/iam/authentication/application/use-cases/refresh-token/refresh-token.use-case';
 
 const TOKEN = 'a'.repeat(64);
 const JWT_SECRET = 'independent-browser-session-secret';
@@ -69,7 +69,7 @@ describe('Core Connect authentication over HTTP', () => {
       providers: [
         BrowserSessionStrategy,
         {
-          provide: RefreshTokenSingleFlightService,
+          provide: RefreshTokenUseCase,
           useValue: { execute: jest.fn() },
         },
         { provide: APP_GUARD, useClass: JwtAuthGuard },

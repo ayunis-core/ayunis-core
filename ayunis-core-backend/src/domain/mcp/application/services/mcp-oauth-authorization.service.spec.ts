@@ -69,7 +69,7 @@ describe('McpOAuthAuthorizationService', () => {
     service = new McpOAuthAuthorizationService(
       access as never,
       context as never,
-      providerFactory as never,
+      providerFactory,
       pendingSessions as never,
       tokens as never,
       registrations as never,

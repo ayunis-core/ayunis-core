@@ -1,8 +1,10 @@
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import { McpOAuthAuthorizationService } from 'src/domain/mcp/application/services/mcp-oauth-authorization.service';
-import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
+import { AuthorizeMcpOAuthUseCase } from 'src/domain/mcp/application/use-cases/authorize-mcp-oauth/authorize-mcp-oauth.use-case';
+import { CompleteMcpOAuthUseCase } from 'src/domain/mcp/application/use-cases/complete-mcp-oauth/complete-mcp-oauth.use-case';
+import { DisconnectMcpOAuthUseCase } from 'src/domain/mcp/application/use-cases/disconnect-mcp-oauth/disconnect-mcp-oauth.use-case';
+import { IsMcpOAuthClientConfiguredUseCase } from 'src/domain/mcp/application/use-cases/is-mcp-oauth-client-configured/is-mcp-oauth-client-configured.use-case';
 import { McpIntegrationsController } from './mcp-integrations.controller';
 import { McpIntegrationDtoMapper } from './mappers/mcp-integration-dto.mapper';
 import { McpIntegrationResponseMapper } from './mappers/mcp-integration-response.mapper';
@@ -44,7 +46,7 @@ describe('McpIntegrationsController', () => {
   let disableUseCase: jest.Mocked<DisableMcpIntegrationUseCase>;
   let validateUseCase: jest.Mocked<ValidateMcpIntegrationUseCase>;
   let listConfigsUseCase: jest.Mocked<ListPredefinedMcpIntegrationConfigsUseCase>;
-  let oauthClientConfiguration: jest.Mocked<McpOAuthClientConfigurationService>;
+  let isOAuthClientConfiguredUseCase: jest.Mocked<IsMcpOAuthClientConfiguredUseCase>;
   let configService: jest.Mocked<Pick<ConfigService, 'get'>>;
   beforeEach(async () => {
     const mockCreateUseCase = {
@@ -156,18 +158,20 @@ describe('McpIntegrationsController', () => {
           },
         },
         {
-          provide: McpOAuthAuthorizationService,
-          useValue: {
-            authorize: jest.fn(),
-            complete: jest.fn(),
-            disconnect: jest.fn(),
-          },
+          provide: AuthorizeMcpOAuthUseCase,
+          useValue: { execute: jest.fn() },
         },
         {
-          provide: McpOAuthClientConfigurationService,
-          useValue: {
-            isStaticClientConfigured: jest.fn(),
-          },
+          provide: CompleteMcpOAuthUseCase,
+          useValue: { execute: jest.fn() },
+        },
+        {
+          provide: DisconnectMcpOAuthUseCase,
+          useValue: { execute: jest.fn() },
+        },
+        {
+          provide: IsMcpOAuthClientConfiguredUseCase,
+          useValue: { execute: jest.fn() },
         },
       ],
     }).compile();
@@ -184,7 +188,9 @@ describe('McpIntegrationsController', () => {
     disableUseCase = module.get(DisableMcpIntegrationUseCase);
     validateUseCase = module.get(ValidateMcpIntegrationUseCase);
     listConfigsUseCase = module.get(ListPredefinedMcpIntegrationConfigsUseCase);
-    oauthClientConfiguration = module.get(McpOAuthClientConfigurationService);
+    isOAuthClientConfiguredUseCase = module.get(
+      IsMcpOAuthClientConfiguredUseCase,
+    );
     configService = module.get(ConfigService);
   });
 
@@ -385,7 +391,7 @@ describe('McpIntegrationsController', () => {
         }),
       );
 
-      oauthClientConfiguration.isStaticClientConfigured.mockResolvedValue(true);
+      isOAuthClientConfiguredUseCase.execute.mockResolvedValue(true);
 
       const result = await controller.createCustom(dto);
 

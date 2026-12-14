@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import type { Usage } from 'src/domain/usage/domain/usage.entity';
 import type { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { Paginated } from 'src/common/pagination';
+import type { UserUsageResult } from 'src/domain/usage/application/models/user-usage-result.model';
 import { UsageStats } from 'src/domain/usage/domain/usage-stats.entity';
 import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import { TimeSeriesPoint } from 'src/domain/usage/domain/time-series-point.entity';
@@ -53,11 +53,6 @@ export type UsageStatsParams = UsageDateRangeParams;
 export type CategoryUsageParams = UsageDateRangeParams;
 
 export type ApiKeyUsageParams = UsageDateRangeParams;
-
-export interface UserUsageResult {
-  users: Paginated<UserUsageItem>;
-  totalCredits: number;
-}
 
 export interface OrganizationCreditTotal {
   organizationId: UUID;

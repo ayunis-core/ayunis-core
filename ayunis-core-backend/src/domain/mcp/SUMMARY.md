@@ -29,6 +29,8 @@ The MCP module manages connections to external Model Context Protocol servers at
 - `FindMcpToolAllowancesUseCase` — Loads the current user's allowances for a set of integrations in one query (exported)
 - `ListMcpToolAllowancesUseCase` — Lists the current user's allowances with integration name and logo
 - `RemoveMcpToolAllowanceUseCase` — Removes one of the current user's allowances; another user's or an unknown entry is `MCP_TOOL_ALLOWANCE_NOT_FOUND` (404)
+- `AuthorizeMcpOAuthUseCase`, `CompleteMcpOAuthUseCase`, `DisconnectMcpOAuthUseCase` — Per-user OAuth endpoints; delegate to `McpOAuthAuthorizationService`
+- `IsMcpOAuthClientConfiguredUseCase` — Whether a schema-configured integration has a static OAuth client registered; fills `oauthClientConfigured` in integration responses
 
 **Services:**
 
@@ -41,7 +43,7 @@ The MCP module manages connections to external Model Context Protocol servers at
 - `ConnectionValidationService` — Validates MCP server connectivity, used by `ValidateMcpIntegrationUseCase`
 - `McpOAuthAuthorizationService` — Starts and completes per-user OAuth authorization and disconnects grants; transport failures during discovery, authorization, or token exchange surface as `McpOAuthServerUnreachableError` (502) with a privacy-safe `{ integrationId, stage, code }` log line; non-JSON responses (HTML login/error pages, malformed JSON), including HTTP error bodies consumed by the SDK, surface as `McpOAuthInvalidResponseError` (502) naming the failing request stage, with a `{ integrationId, stage, status, contentType }` log line; a 404 for the protected-resource metadata document surfaces as `McpOAuthMetadataMissingError` (400, not reported to AppSignal); valid JSON OAuth errors and metadata discovery fallbacks remain SDK-owned, and classified errors do not retain body-bearing SDK causes
 - `McpOAuthClientConfigurationService` — Validates static client configuration and invalidates issuer-bound OAuth state when it changes; `resetAuthorization` drops all grants, pending sessions, and client registrations of an integration
-- `McpOAuthProviderFactory` — Implements the SDK OAuth provider with durable discovery, registration, PKCE, tokens, and locked refresh
+- `McpOAuthProviderFactory` — Implements `McpOAuthProviderFactoryPort` and the SDK OAuth provider with durable discovery, registration, PKCE, tokens, and locked refresh
 - `McpOAuthFetchService` — Applies HTTPS, private-address, DNS-pinning, and same-origin redirect protections to every server-side OAuth request and all MCP transport requests on cloud deployments
 
 **Ports:**
@@ -56,6 +58,7 @@ The MCP module manages connections to external Model Context Protocol servers at
 - `McpOAuthUserTokenRepositoryPort` — Encrypted per-user tokens with a pessimistic-lock transaction seam for refresh
 - `McpOAuthPendingSessionRepositoryPort` — Encrypted PKCE sessions with atomic single-use state consumption
 - `McpOAuthFetchPort` — Guarded outbound request boundary used by OAuth discovery, registration, token, transport, and revocation flows
+- `McpOAuthProviderFactoryPort` — Creates the SDK OAuth client provider that `McpOAuthAuthorizationService` passes to the SDK's `auth()` flow
 
 **Presenters:**
 

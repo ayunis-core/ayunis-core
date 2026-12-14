@@ -1,7 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model';
-import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
+import {
+  ImageGenerationModel,
+  SUPPORTED_IMAGE_GENERATION_PROVIDERS,
+} from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import type { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';
@@ -11,10 +14,6 @@ import {
   MultipleEmbeddingModelsNotAllowedError,
   MultipleImageGenerationModelsNotAllowedError,
 } from 'src/domain/models/application/models.errors';
-
-export const SUPPORTED_IMAGE_GENERATION_PROVIDERS: ModelProvider[] = [
-  ModelProvider.AZURE,
-];
 
 @Injectable()
 export class ModelPolicyService {

@@ -9,7 +9,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { mustValidateTokenCosts } from './token-cost-validation';
-import { SUPPORTED_IMAGE_GENERATION_PROVIDERS } from 'src/domain/models/application/services/model-policy.service';
+import { SUPPORTED_IMAGE_GENERATION_PROVIDERS } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 
 export abstract class BaseImageGenerationModelRequestDto {

@@ -1,7 +1,11 @@
 import type { UUID } from 'crypto';
-import type { ModelProvider } from '../value-objects/model-provider.enum';
-import { Model } from '../model.entity';
-import { ModelType } from '../value-objects/model-type.enum';
+import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
+import { Model } from 'src/domain/models/domain/model.entity';
+import { ModelType } from 'src/domain/models/domain/value-objects/model-type.enum';
+
+export const SUPPORTED_IMAGE_GENERATION_PROVIDERS: ModelProvider[] = [
+  ModelProvider.AZURE,
+];
 
 export class ImageGenerationModel extends Model {
   /** Cost per million input tokens in EUR */

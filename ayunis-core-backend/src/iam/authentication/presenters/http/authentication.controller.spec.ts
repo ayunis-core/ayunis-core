@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { AuthenticationController } from './authentication.controller';
 import { LoginUseCase } from 'src/iam/authentication/application/use-cases/login/login.use-case';
-import { RefreshTokenSingleFlightService } from 'src/iam/authentication/application/services/refresh-token-single-flight.service';
+import { RefreshTokenUseCase } from 'src/iam/authentication/application/use-cases/refresh-token/refresh-token.use-case';
 import { RegisterUserUseCase } from 'src/iam/authentication/application/use-cases/register-user/register-user.use-case';
 import { GetCurrentUserUseCase } from 'src/iam/authentication/application/use-cases/get-current-user/get-current-user.use-case';
 import { ConfigService } from '@nestjs/config';
@@ -27,7 +27,7 @@ import { StartAuthenticatedSessionUseCase } from 'src/iam/authentication/applica
 describe('AuthenticationController', () => {
   let controller: AuthenticationController;
   let mockLoginUseCase: Partial<LoginUseCase>;
-  let mockRefreshTokens: Partial<RefreshTokenSingleFlightService>;
+  let mockRefreshTokens: Partial<RefreshTokenUseCase>;
   let mockRegisterUserUseCase: Partial<RegisterUserUseCase>;
   let mockGetCurrentUserUseCase: Partial<GetCurrentUserUseCase>;
   let mockStartAuthenticatedSessionUseCase: { execute: jest.Mock };
@@ -62,7 +62,7 @@ describe('AuthenticationController', () => {
       providers: [
         { provide: LoginUseCase, useValue: mockLoginUseCase },
         {
-          provide: RefreshTokenSingleFlightService,
+          provide: RefreshTokenUseCase,
           useValue: mockRefreshTokens,
         },
         { provide: RegisterUserUseCase, useValue: mockRegisterUserUseCase },

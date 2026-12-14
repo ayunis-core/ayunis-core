@@ -1,9 +1,7 @@
-import { createAjv } from 'src/common/validators/ajv.factory';
-import { formatAjvErrors } from 'src/common/validators/tool-params.validator';
+import { validateToolParams } from 'src/common/validators/tool-params.validator';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
-import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 
 const generateImageToolParameters = {
   type: 'object' as const,
@@ -68,20 +66,11 @@ export class GenerateImageTool extends Tool {
     });
   }
 
-  // Throws ToolExecutionFailedError directly (not a plain Error like the
-  // other entities): the handler's error boundary would otherwise replace
-  // the validation detail with its generic image-generation message.
   validateParams(params: Record<string, unknown>): GenerateImageToolParameters {
-    const ajv = createAjv({ allErrors: true });
-    const validate = ajv.compile(this.parameters);
-    if (!validate(params)) {
-      throw new ToolExecutionFailedError({
-        toolName: this.name,
-        message: formatAjvErrors(validate.errors ?? []),
-        exposeToLLM: true,
-      });
-    }
-    return params as GenerateImageToolParameters;
+    return validateToolParams<GenerateImageToolParameters>(
+      this.parameters,
+      params,
+    );
   }
 
   get returnsPii(): boolean {

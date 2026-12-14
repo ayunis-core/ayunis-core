@@ -5,7 +5,6 @@ import {
   auth,
   type OAuthClientInformationContext,
   type OAuthClientMetadata,
-  type OAuthClientProvider,
   type OAuthDiscoveryState,
   type StoredOAuthClientInformation,
   type StoredOAuthTokens,
@@ -17,27 +16,16 @@ import { McpOAuthUserTokenRepositoryPort } from 'src/domain/mcp/application/port
 import { McpOAuthClientRegistration } from 'src/domain/mcp/domain/mcp-oauth-client-registration.entity';
 import { McpOAuthPendingSession } from 'src/domain/mcp/domain/mcp-oauth-pending-session.entity';
 import { McpOAuthUserToken } from 'src/domain/mcp/domain/mcp-oauth-user-token.entity';
-import type { SchemaConfiguredMcpIntegration } from 'src/domain/mcp/domain/integrations/schema-configured-mcp-integration.entity';
-import type {
-  DeleteLockedMcpOAuthUserToken,
-  SaveLockedMcpOAuthUserToken,
-} from 'src/domain/mcp/application/ports/mcp-oauth-user-token.repository.port';
 import { McpUserAuthorizationRequiredError } from 'src/domain/mcp/application/mcp.errors';
 import { McpOAuthFetchPort } from 'src/domain/mcp/application/ports/mcp-oauth-fetch.port';
-
-export interface McpOAuthProviderContext {
-  integration: SchemaConfiguredMcpIntegration;
-  userId: UUID;
-  orgId: UUID;
-  state?: string;
-  pendingSession?: McpOAuthPendingSession;
-  lockedToken?: McpOAuthUserToken | null;
-  saveLockedToken?: SaveLockedMcpOAuthUserToken;
-  deleteLockedToken?: DeleteLockedMcpOAuthUserToken;
-}
+import {
+  McpOAuthProviderFactoryPort,
+  type McpOAuthProvider,
+  type McpOAuthProviderContext,
+} from 'src/domain/mcp/application/ports/mcp-oauth-provider-factory.port';
 
 @Injectable()
-export class McpOAuthProviderFactory {
+export class McpOAuthProviderFactory extends McpOAuthProviderFactoryPort {
   constructor(
     private readonly config: ConfigService,
     private readonly encryption: McpCredentialEncryptionPort,
@@ -45,7 +33,9 @@ export class McpOAuthProviderFactory {
     private readonly tokens: McpOAuthUserTokenRepositoryPort,
     private readonly pendingSessions: McpOAuthPendingSessionRepositoryPort,
     private readonly oauthFetch: McpOAuthFetchPort,
-  ) {}
+  ) {
+    super();
+  }
 
   create(context: McpOAuthProviderContext): DurableMcpOAuthProvider {
     return new DurableMcpOAuthProvider(
@@ -128,7 +118,7 @@ export class McpOAuthProviderFactory {
   }
 }
 
-export class DurableMcpOAuthProvider implements OAuthClientProvider {
+export class DurableMcpOAuthProvider implements McpOAuthProvider {
   private authorizationUrl?: URL;
   private verifier?: string;
   private discovery?: OAuthDiscoveryState;

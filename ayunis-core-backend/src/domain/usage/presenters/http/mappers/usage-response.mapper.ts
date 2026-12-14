@@ -7,7 +7,7 @@ import { UserUsageResponseDtoMapper } from './user-usage-response-dto.mapper';
 import { UsageStats } from 'src/domain/usage/domain/usage-stats.entity';
 import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import { ModelDistribution } from 'src/domain/usage/domain/model-distribution.entity';
-import type { UserUsageResult } from 'src/domain/usage/application/ports/usage.repository';
+import type { UserUsageResult } from 'src/domain/usage/application/models/user-usage-result.model';
 import { UsageStatsResponseDto } from 'src/domain/usage/presenters/http/dto/usage-stats-response.dto';
 import { ProviderUsageResponseDto } from 'src/domain/usage/presenters/http/dto/provider-usage-response.dto';
 import { ProviderUsageChartResponseDto } from 'src/domain/usage/presenters/http/dto/provider-usage-chart-response.dto';

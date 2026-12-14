@@ -1,8 +1,7 @@
 import type { UUID } from 'crypto';
 import type { Workspace } from 'src/domain/workspaces/domain/workspace.entity';
 import type { Paginated } from 'src/common/pagination/paginated.entity';
-
-export type WorkspaceSortKey = 'updatedAt' | 'createdAt' | 'name';
+import type { WorkspaceSortKey } from 'src/domain/workspaces/application/models/workspace-sort-key.model';
 
 export interface WorkspaceListOptions {
   search?: string;

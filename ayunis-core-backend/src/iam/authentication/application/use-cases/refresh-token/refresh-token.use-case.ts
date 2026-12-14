@@ -20,6 +20,7 @@ import { CreateSessionUseCase } from 'src/iam/sessions/application/use-cases/cre
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
 import { CreateSessionCommand } from 'src/iam/sessions/application/use-cases/create-session/create-session.command';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
+import { RefreshTokenSingleFlightService } from 'src/iam/authentication/application/services/refresh-token-single-flight.service';
 import { Transactional } from '@nestjs-cls/transactional';
 import { PrepareSessionRotationCommand } from 'src/iam/sessions/application/use-cases/prepare-session-rotation/prepare-session-rotation.command';
 import { PrepareSessionRotationUseCase } from 'src/iam/sessions/application/use-cases/prepare-session-rotation/prepare-session-rotation.use-case';
@@ -48,12 +49,19 @@ export class RefreshTokenUseCase {
     private readonly createSessionUseCase: CreateSessionUseCase,
     private readonly revokeSessionFamilyUseCase: RevokeSessionFamilyUseCase,
     private readonly localPasswordLoginPolicy: LocalPasswordLoginPolicyService,
+    private readonly singleFlight: RefreshTokenSingleFlightService,
   ) {}
 
+  // Parallel requests with the same refresh token share one refresh instead
+  // of each occupying a database connection.
   @HandleUnexpectedErrors(UnexpectedAuthenticationError, {
     databaseUnavailable: 'includingExpectedErrors',
   })
   async execute(command: RefreshTokenCommand): Promise<AuthTokens> {
+    return this.singleFlight.run(command, () => this.refresh(command));
+  }
+
+  private async refresh(command: RefreshTokenCommand): Promise<AuthTokens> {
     this.logger.log('refreshToken');
     try {
       return await this.refreshTransactionally(command);

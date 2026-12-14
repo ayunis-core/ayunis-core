@@ -3,10 +3,8 @@ import {
   WORKSPACE_DEFAULT_LIST_LIMIT,
   WORKSPACE_MAX_LIST_LIMIT,
 } from 'src/domain/workspaces/domain/workspaces.constants';
-import type {
-  WorkspaceListOptions,
-  WorkspaceSortKey,
-} from 'src/domain/workspaces/application/ports/workspaces-repository.port';
+import type { WorkspaceListOptions } from 'src/domain/workspaces/application/ports/workspaces-repository.port';
+import type { WorkspaceSortKey } from 'src/domain/workspaces/application/models/workspace-sort-key.model';
 
 export class FindAllWorkspacesQuery
   extends PaginatedQuery

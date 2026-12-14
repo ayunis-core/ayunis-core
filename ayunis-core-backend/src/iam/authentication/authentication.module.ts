@@ -42,6 +42,8 @@ import { MfaPendingJwtService } from 'src/iam/authentication/application/service
 import { SsoConnectionPolicyModule } from 'src/iam/sso/sso-connection-policy.module';
 import { LocalPasswordLoginPolicyService } from 'src/iam/authentication/application/services/local-password-login-policy.service';
 import { CompleteMfaLoginUseCase } from 'src/iam/authentication/application/use-cases/complete-mfa-login/complete-mfa-login.use-case';
+import { VerifyMfaPendingTokenUseCase } from 'src/iam/authentication/application/use-cases/verify-mfa-pending-token/verify-mfa-pending-token.use-case';
+import { AuthorizeMfaPendingLoginUseCase } from 'src/iam/authentication/application/use-cases/authorize-mfa-pending-login/authorize-mfa-pending-login.use-case';
 import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 export interface AuthenticationConfig {
@@ -102,6 +104,8 @@ const AUTHENTICATION_PROVIDERS: Provider[] = [
   MfaPendingJwtService,
   LocalPasswordLoginPolicyService,
   CompleteMfaLoginUseCase,
+  VerifyMfaPendingTokenUseCase,
+  AuthorizeMfaPendingLoginUseCase,
   // Strategies and Guards
   LocalStrategy,
   JwtStrategy,
@@ -119,7 +123,7 @@ const AUTHENTICATION_PROVIDERS: Provider[] = [
 
 const AUTHENTICATION_EXPORTS = [
   LoginUseCase,
-  RefreshTokenSingleFlightService,
+  RefreshTokenUseCase,
   RegisterUserUseCase,
   GetCurrentUserUseCase,
   StartAuthenticatedSessionUseCase,
