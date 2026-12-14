@@ -14,9 +14,7 @@ import type { SourceContentChunkMapper } from 'src/domain/sources/infrastructure
 import { ParentChildIndexerRepository } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/parent-child-index.repository';
 import { ParentChunkRecord } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/infrastructure/persistence/schema/parent-chunk.record';
 import { ParentChildIndexerMapper } from 'src/domain/rag/indexers/infrastructure/adapters/parent-child-index/infrastructure/persistence/mappers/parent-child-indexer.mapper';
-import { IndexRegistry } from 'src/domain/rag/indexers/application/indexer.registry';
-import type { IndexerPort } from 'src/domain/rag/indexers/application/ports/indexer';
-import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-type.enum';
+import type { DeleteContentsUseCase } from 'src/domain/rag/indexers/application/use-cases/delete-contents/delete-contents.use-case';
 import type { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
 import { DeleteSourcesUseCase } from './delete-sources.use-case';
 import { DeleteSourcesCommand } from './delete-sources.command';
@@ -91,12 +89,11 @@ describe('DeleteSourcesUseCase database atomicity', () => {
       {} as SourceContentChunkMapper,
       txHost,
     );
-    const registry = new IndexRegistry();
-    registry.register(IndexType.PARENT_CHILD, {
-      deleteMany: (ids) => index.deleteMany(ids),
-    } as IndexerPort);
+    const deleteContents = {
+      execute: ({ documentIds }) => index.deleteMany(documentIds),
+    } as DeleteContentsUseCase;
     useCase = new DeleteSourcesUseCase(
-      registry,
+      deleteContents,
       sources,
       {} as CleanupSourceProcessingUseCase,
       txHost,
