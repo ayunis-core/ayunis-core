@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Custom hook for managing auto-scroll behavior in a scrollable container.
@@ -13,6 +13,7 @@ export function useAutoScroll(
   resetKey?: unknown,
 ) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [hasScrolledUp, setHasScrolledUp] = useState<boolean>(false);
 
   // Resume auto-scroll when the container is reused for a different thread
@@ -22,12 +23,30 @@ export function useAutoScroll(
     setHasScrolledUp(false);
   }
 
-  // Auto-scroll to bottom when content changes (if user hasn't scrolled up)
-  useEffect(() => {
+  const followContent = useCallback(() => {
     if (scrollRef.current && !hasScrolledUp) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [content, hasScrolledUp]);
+  }, [hasScrolledUp]);
+
+  useEffect(() => {
+    followContent();
+  }, [content, followContent]);
+
+  useEffect(() => {
+    if (
+      !contentRef.current ||
+      hasScrolledUp ||
+      typeof ResizeObserver === 'undefined'
+    ) {
+      return;
+    }
+
+    // Text can grow between stream updates without re-rendering the surface.
+    const observer = new ResizeObserver(followContent);
+    observer.observe(contentRef.current);
+    return () => observer.disconnect();
+  }, [followContent, hasScrolledUp]);
 
   // Handle scroll events to detect if user is at bottom or has scrolled up
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -39,6 +58,7 @@ export function useAutoScroll(
 
   return {
     scrollRef,
+    contentRef,
     handleScroll,
   };
 }
