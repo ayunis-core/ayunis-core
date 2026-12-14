@@ -28,22 +28,23 @@ export function parseCSV(csv: string, separator?: string): ParsedCSV {
 }
 
 /**
- * Serialize headers and rows back into a comma-delimited RFC 4180 CSV string.
- * Every field is quoted (`quotes: true`) so the output is unambiguous for
- * downstream parsers and consistent with the admin export format. Inverse of
- * {@link parseCSV}.
+ * Serialize headers and rows back into an RFC 4180 CSV string, comma-delimited
+ * unless `delimiter` says otherwise. Every field is quoted (`quotes: true`) so
+ * the output is unambiguous for downstream parsers and consistent with the
+ * admin export format. Inverse of {@link parseCSV}.
  */
 export function convertCSVToString(
   data: {
     headers: string[];
     rows: string[][];
   },
-  options: { escapeFormulae?: boolean } = {},
+  options: { escapeFormulae?: boolean; delimiter?: string } = {},
 ): string {
   return unparse(
     { fields: data.headers, data: data.rows },
     {
       quotes: true,
+      delimiter: options.delimiter ?? ',',
       newline: '\n',
       // PapaParse's default expression misses formula prefixes in multiline cells.
       escapeFormulae: options.escapeFormulae ? /^[=+\-@\t\r]/ : false,

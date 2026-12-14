@@ -350,6 +350,7 @@
   "/usage/users",
   "/users",
   "/users/confirm-email",
+  "/users/export.csv",
   "/users/forgot-password",
   "/users/name",
   "/users/password",

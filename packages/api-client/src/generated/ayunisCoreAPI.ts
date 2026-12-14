@@ -38615,3 +38615,98 @@ export function useSuperAdminCreditRatesControllerFindOrgs<TData = Awaited<Retur
 
 
 
+/**
+ * Every member and every invitation that hasn't been accepted of the admin's organization, one row per email address, with name, email, role, teams and status. Semicolon-delimited.
+ * @summary Export members and open invitations as CSV
+ */
+export const adminUserExportsControllerExportOrgMembers = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<Blob>(
+      {url: `/users/export.csv`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      );
+    }
+
+
+
+
+export const getAdminUserExportsControllerExportOrgMembersQueryKey = () => {
+    return [
+    `/users/export.csv`
+    ] as const;
+    }
+
+
+export const getAdminUserExportsControllerExportOrgMembersQueryOptions = <TData = Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminUserExportsControllerExportOrgMembersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>> = ({ signal }) => adminUserExportsControllerExportOrgMembers(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AdminUserExportsControllerExportOrgMembersQueryResult = NonNullable<Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>>
+export type AdminUserExportsControllerExportOrgMembersQueryError = void
+
+
+export function useAdminUserExportsControllerExportOrgMembers<TData = Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>,
+          TError,
+          Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminUserExportsControllerExportOrgMembers<TData = Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>,
+          TError,
+          Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAdminUserExportsControllerExportOrgMembers<TData = Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Export members and open invitations as CSV
+ */
+
+export function useAdminUserExportsControllerExportOrgMembers<TData = Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminUserExportsControllerExportOrgMembers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAdminUserExportsControllerExportOrgMembersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
