@@ -8,7 +8,7 @@ import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/Postgres
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { AcademyCompletionRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-completion.record';
-import { certificateExpiresAt } from 'src/domain/academy/application/util/certificate-validity';
+import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
 import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status';
 import { resolveCertificateValidityStatus } from 'src/iam/academy-access/testing/certificate-validity-status-reference';
 import type { OrgCertificateStatusesCriteria } from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository';
@@ -92,7 +92,7 @@ function expected(renewalRequired = true) {
       const completedAt = persistedDates.get(member.id) ?? null;
       const expiresAt =
         renewalRequired && completedAt
-          ? certificateExpiresAt(completedAt)
+          ? AcademyCompletion.expiryOf(completedAt)
           : null;
       return {
         userId: member.id,
@@ -240,7 +240,7 @@ describe('PostgresOrgCertificateStatusesRepository', () => {
     const expectedDates = new Map(
       completions.map((completion) => [
         completion.userId,
-        certificateExpiresAt(completion.completedAt),
+        AcademyCompletion.expiryOf(completion.completedAt),
       ]),
     );
     const rows = await repository.findAll(criteria({ orgId: calendarOrgId }));

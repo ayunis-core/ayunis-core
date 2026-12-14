@@ -2,7 +2,6 @@ import { AssertCachedOrgActiveUseCase } from 'src/iam/orgs/application/use-cases
 import { Injectable, Logger } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-custom';
-import type { UUID } from 'crypto';
 import type { Request } from 'express';
 import {
   ApiKeyExpiredError,
@@ -10,13 +9,7 @@ import {
 } from 'src/iam/api-keys/application/api-keys.errors';
 import { ValidateApiKeyUseCase } from 'src/iam/api-keys/application/use-cases/validate-api-key/validate-api-key.use-case';
 import { ValidateApiKeyCommand } from 'src/iam/api-keys/application/use-cases/validate-api-key/validate-api-key.command';
-
-// Internal shape only — intentionally not exported as a domain type so it
-// doesn't re-introduce ActivePrincipal-style abstractions.
-export interface ApiKeyPrincipal {
-  apiKeyId: UUID;
-  orgId: UUID;
-}
+import type { ApiKeyPrincipal } from 'src/iam/authentication/application/models/api-key-principal.model';
 
 const BEARER_HEADER = /^Bearer (\S+)$/i;
 

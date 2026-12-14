@@ -7,7 +7,7 @@ import { CreateSpreadsheetTool } from 'src/domain/tools/domain/tools/create-spre
 import { SpreadsheetArtifact } from 'src/domain/artifacts/domain/artifact.entity';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
-import { SPREADSHEET_CONTENT_FORMAT } from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
+import { SPREADSHEET_CONTENT_FORMAT } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { GetThreadSourcesUseCase } from 'src/domain/threads/application/use-cases/get-thread-sources/get-thread-sources.use-case';
 import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';

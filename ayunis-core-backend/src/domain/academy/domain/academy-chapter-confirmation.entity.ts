@@ -1,5 +1,6 @@
 import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
+import { AcademyCompletion } from './academy-completion.entity';
 
 export class AcademyChapterConfirmation {
   public readonly id: UUID;
@@ -17,5 +18,16 @@ export class AcademyChapterConfirmation {
     this.userId = params.userId;
     this.chapterId = params.chapterId;
     this.confirmedAt = params.confirmedAt;
+  }
+
+  /**
+   * Whether the confirmation still counts toward earning a completion.
+   * Renewal requires reconfirming the whole academy; an aged-out confirmation no
+   * longer contributes to a fresh completion.
+   */
+  isWithinValidity(now: Date): boolean {
+    return (
+      AcademyCompletion.expiryOf(this.confirmedAt).getTime() > now.getTime()
+    );
   }
 }

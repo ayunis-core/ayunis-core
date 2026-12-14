@@ -14,10 +14,10 @@ import { CreateArtifactCommand } from 'src/domain/artifacts/application/use-case
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import {
-  serializeSpreadsheetContent,
   SpreadsheetCell,
+  SpreadsheetContent,
   SpreadsheetGrid,
-} from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
+} from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 import { AuthorizedCsvSourceResolverService } from 'src/domain/tools/application/services/authorized-csv-source-resolver.service';
 
 // At most 15 integer digits and no leading zeros, so IDs, IBAN fragments and
@@ -77,7 +77,7 @@ export class CreateSpreadsheetToolHandler extends ToolExecutionHandler {
           threadId: context.threadId,
           type: ArtifactType.SPREADSHEET,
           title: validatedInput.title,
-          content: serializeSpreadsheetContent(grid),
+          content: SpreadsheetContent.fromGrid(grid).serialize(),
           authorType: AuthorType.ASSISTANT,
         }),
       );

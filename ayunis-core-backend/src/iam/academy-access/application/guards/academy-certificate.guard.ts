@@ -9,7 +9,7 @@ import { Request } from 'express';
 import type { UUID } from 'crypto';
 import { buildAccessDeniedAuditContext } from 'src/common/util/access-denied-audit.util';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import type { ApiKeyPrincipal } from 'src/iam/authentication/application/strategies/api-key.strategy';
+import type { ApiKeyPrincipal } from 'src/iam/authentication/application/models/api-key-principal.model';
 import { EvaluateAcademyAccessUseCase } from 'src/iam/academy-access/application/use-cases/evaluate-academy-access/evaluate-academy-access.use-case';
 import { EvaluateAcademyAccessQuery } from 'src/iam/academy-access/application/use-cases/evaluate-academy-access/evaluate-academy-access.query';
 import { AcademyCertificateRequiredError } from 'src/iam/academy-access/application/academy-access.errors';

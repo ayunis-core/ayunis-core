@@ -22,10 +22,8 @@ import {
 } from 'src/domain/artifacts/domain/artifact.entity';
 import {
   isFormulaCell,
-  mapSpreadsheetStrings,
-  parseSpreadsheetContent,
-  type SpreadsheetContentV1,
-} from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
+  SpreadsheetContent,
+} from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.use-case';
@@ -169,12 +167,10 @@ export class ExportArtifactUseCase {
     threadId: UUID,
     content: string,
   ): Promise<SpreadsheetExportInput> {
-    const storedData = parseSpreadsheetContent(content);
+    const storedData = SpreadsheetContent.parse(content);
     const tokenToValue = await this.resolveTokenMap(threadId);
-    const grid: SpreadsheetContentV1 = tokenToValue
-      ? mapSpreadsheetStrings(storedData, (value) =>
-          deanonymizeText(value, tokenToValue),
-        )
+    const grid = tokenToValue
+      ? storedData.mapStrings((value) => deanonymizeText(value, tokenToValue))
       : storedData;
 
     return {

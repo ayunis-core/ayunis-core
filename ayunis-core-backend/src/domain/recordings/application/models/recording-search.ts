@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { TranscriptChunkPosition } from 'src/domain/sources/application/util/transcript-chunks';
+import type { TranscriptChunkPosition } from 'src/domain/sources/domain/transcript-chunk-position';
 import type { ReadableCollectiveOwners } from 'src/iam/teams/application/models/collective-owner.model';
 
 /** A recording is uploaded when it is created, as its page shows. */

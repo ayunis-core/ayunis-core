@@ -4,7 +4,7 @@ import type { SpreadsheetExportInput } from 'src/domain/artifacts/application/po
 import {
   isFormulaCell,
   type SpreadsheetGrid,
-} from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
+} from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 import { XlsxSpreadsheetExportService } from './xlsx-spreadsheet-export.service';
 
 describe('XlsxSpreadsheetExportService', () => {

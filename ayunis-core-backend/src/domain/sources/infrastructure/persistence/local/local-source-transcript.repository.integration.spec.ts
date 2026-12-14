@@ -5,7 +5,7 @@ import { DataSource, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/application/util/transcript-chunks';
+import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/domain/transcript-chunk-position';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
 import { LocalSourceTranscriptRepository } from './local-source-transcript.repository';

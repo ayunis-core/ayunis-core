@@ -1,6 +1,5 @@
 import type { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
 import type { AcademyCompletionView } from 'src/domain/academy/domain/academy-completion-view';
-import { certificateExpiresAt } from './certificate-validity';
 
 /**
  * The one place a completion row becomes the published view.
@@ -17,6 +16,6 @@ export function toAcademyCompletionView(
 ): AcademyCompletionView {
   return {
     completedAt: completion.completedAt,
-    expiresAt: certificateExpiresAt(completion.completedAt),
+    expiresAt: completion.expiresAt(),
   };
 }

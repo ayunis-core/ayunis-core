@@ -9,7 +9,7 @@ import type { Request } from 'express';
 import { isUUID } from 'class-validator';
 import type { UUID } from 'crypto';
 import type { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import type { ApiKeyPrincipal } from 'src/iam/authentication/application/strategies/api-key.strategy';
+import type { ApiKeyPrincipal } from 'src/iam/authentication/application/models/api-key-principal.model';
 import { buildAccessDeniedAuditContext } from 'src/common/util/access-denied-audit.util';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { REQUIRE_TEAM_PERMISSION_KEY } from 'src/iam/teams/application/decorators/team-permissions.decorator';

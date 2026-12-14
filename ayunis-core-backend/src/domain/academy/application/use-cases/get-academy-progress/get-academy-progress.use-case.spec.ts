@@ -8,7 +8,6 @@ import { AcademyChapterConfirmationRepository } from 'src/domain/academy/applica
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
-import { certificateExpiresAt } from 'src/domain/academy/application/util/certificate-validity';
 import { GetAcademyProgressQuery } from './get-academy-progress.query';
 import { GetAcademyProgressUseCase } from './get-academy-progress.use-case';
 
@@ -80,7 +79,7 @@ describe('GetAcademyProgressUseCase', () => {
         },
       ],
       academyCompletedAt: completedAt,
-      academyCompletionExpiresAt: certificateExpiresAt(completedAt),
+      academyCompletionExpiresAt: AcademyCompletion.expiryOf(completedAt),
       courseModules: [],
       minimumModuleSeconds: 60,
     });

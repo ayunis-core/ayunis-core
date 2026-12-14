@@ -8,7 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import type { UUID } from 'crypto';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
-import type { ApiKeyPrincipal } from 'src/iam/authentication/application/strategies/api-key.strategy';
+import type { ApiKeyPrincipal } from 'src/iam/authentication/application/models/api-key-principal.model';
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { IsAddonActiveUseCase } from 'src/iam/addons/application/use-cases/is-addon-active/is-addon-active.use-case';
 import { IsAddonActiveQuery } from 'src/iam/addons/application/use-cases/is-addon-active/is-addon-active.query';

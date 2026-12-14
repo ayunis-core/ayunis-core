@@ -9,7 +9,7 @@ import { UpdateArtifactUseCase } from 'src/domain/artifacts/application/use-case
 import { UpdateArtifactCommand } from 'src/domain/artifacts/application/use-cases/update-artifact/update-artifact.command';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ArtifactExpectedVersionMismatchError } from 'src/domain/artifacts/application/artifacts.errors';
-import { serializeSpreadsheetContent } from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
+import { SpreadsheetContent } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 import { UUID } from 'crypto';
 
 @Injectable()
@@ -34,10 +34,10 @@ export class UpdateSpreadsheetToolHandler extends ToolExecutionHandler {
       const version = await this.updateArtifactUseCase.execute(
         new UpdateArtifactCommand({
           artifactId: validatedInput.artifact_id as UUID,
-          content: serializeSpreadsheetContent({
+          content: SpreadsheetContent.fromGrid({
             columns: [...validatedInput.columns],
             rows: validatedInput.rows.map((row) => [...row]),
-          }),
+          }).serialize(),
           authorType: AuthorType.ASSISTANT,
           expectedVersionNumber: validatedInput.expected_version,
         }),

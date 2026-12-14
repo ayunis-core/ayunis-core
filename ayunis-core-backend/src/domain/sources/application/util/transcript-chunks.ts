@@ -3,23 +3,12 @@ import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content
 import type { TranscriptSegment } from 'src/domain/transcriptions/domain/recording-transcript';
 import {
   formatTurn,
-  speakerNumbersIn,
   toTranscriptTurns,
   type TranscriptTurn,
 } from 'src/domain/transcriptions/domain/transcript-turns';
 
 /** Same size as the document splitter's chunks; a longer single turn stays whole. */
 const MAX_CHUNK_CHARACTERS = 2000;
-
-/**
- * Marks the chunks of a transcript's summary, which are indexed under the
- * same source as its transcript chunks; those carry a time range instead.
- */
-export const TRANSCRIPT_SUMMARY_CHUNK_KIND = 'summary';
-
-export type TranscriptSummaryChunkMeta = {
-  kind: typeof TRANSCRIPT_SUMMARY_CHUNK_KIND;
-};
 
 /** Where a transcript chunk lies in the recording, kept in the chunk's meta. */
 export interface TranscriptChunkMeta {
@@ -29,32 +18,6 @@ export interface TranscriptChunkMeta {
   end: number;
   /** The provider's speaker labels of the turns in the chunk. */
   speakers: string[];
-}
-
-/** Where a chunk of a transcript's source lies: in its summary or in a time range. */
-export type TranscriptChunkPosition =
-  | { kind: typeof TRANSCRIPT_SUMMARY_CHUNK_KIND }
-  | {
-      kind: 'transcript';
-      start: number;
-      end: number;
-      /** Numbered as in the transcript text, not the provider's labels. */
-      speakerNumbers: number[];
-    };
-
-export function transcriptChunkPosition(
-  chunk: TextSourceContentChunk,
-): TranscriptChunkPosition {
-  const { meta } = chunk;
-  if (meta.kind === TRANSCRIPT_SUMMARY_CHUNK_KIND) {
-    return { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND };
-  }
-  return {
-    kind: 'transcript',
-    start: typeof meta.start === 'number' ? meta.start : 0,
-    end: typeof meta.end === 'number' ? meta.end : 0,
-    speakerNumbers: speakerNumbersIn(chunk.content),
-  };
 }
 
 /**
@@ -104,7 +67,7 @@ export function chunkIdsOfTurns(
   chunks: TextSourceContentChunk[],
 ): (UUID | null)[] {
   const transcript = chunks.filter(
-    (chunk) => transcriptChunkPosition(chunk).kind === 'transcript',
+    (chunk) => chunk.transcriptPosition().kind === 'transcript',
   );
   const byLine = new Map<string, UUID>();
   for (const chunk of transcript) {
@@ -123,7 +86,7 @@ function chunkHoldingTime(
   chunks: TextSourceContentChunk[],
 ): UUID | null {
   const chunk = chunks.find((candidate) => {
-    const position = transcriptChunkPosition(candidate);
+    const position = candidate.transcriptPosition();
     return (
       position.kind === 'transcript' &&
       position.start <= turn.start &&

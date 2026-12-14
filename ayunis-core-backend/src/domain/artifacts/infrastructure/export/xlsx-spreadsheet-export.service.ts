@@ -4,8 +4,8 @@ import {
   SpreadsheetExportPort,
   type SpreadsheetExportInput,
 } from 'src/domain/artifacts/application/ports/spreadsheet-export.port';
-import type { SpreadsheetCell } from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
-import { isFormulaCell } from 'src/domain/artifacts/application/helpers/spreadsheet-content-format';
+import type { SpreadsheetCell } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
+import { isFormulaCell } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 import type {
   EvaluatedCell,
   SpreadsheetEvaluation,

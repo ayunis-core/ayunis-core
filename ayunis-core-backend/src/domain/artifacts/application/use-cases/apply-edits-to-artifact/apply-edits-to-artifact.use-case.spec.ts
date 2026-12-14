@@ -6,13 +6,13 @@ import { ApplyEditsToArtifactUseCase } from './apply-edits-to-artifact.use-case'
 import { ApplyEditsToArtifactCommand } from './apply-edits-to-artifact.command';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import {
-  ArtifactContentTooLargeError,
   ArtifactEditAmbiguousError,
   ArtifactEditNotFoundError,
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
-  ARTIFACT_MAX_CONTENT_LENGTH,
 } from 'src/domain/artifacts/application/artifacts.errors';
+import { ArtifactContentTooLargeError } from 'src/domain/artifacts/domain/artifact-content.errors';
+import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import { DocumentArtifact } from 'src/domain/artifacts/domain/artifact.entity';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';

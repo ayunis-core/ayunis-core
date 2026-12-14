@@ -22,7 +22,6 @@ import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-ty
 import { FindContentChunksByIdsQuery } from 'src/domain/sources/application/use-cases/find-content-chunks-by-ids/find-content-chunks-by-ids.query';
 import { FindContentChunksByIdsUseCase } from 'src/domain/sources/application/use-cases/find-content-chunks-by-ids/find-content-chunks-by-ids.use-case';
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
-import { transcriptChunkPosition } from 'src/domain/sources/application/util/transcript-chunks';
 import { SearchRecordingsQuery } from './search-recordings.query';
 
 const MAX_MATCHES_PER_QUERY = 10;
@@ -128,7 +127,7 @@ function toResult(
   speakers: RecordingSpeaker[],
   matchedQueries: string[],
 ): RecordingSearchResult {
-  const position = transcriptChunkPosition(chunk);
+  const position = chunk.transcriptPosition();
   return {
     chunkId: chunk.id,
     content: resolveSpeakerNames(chunk.content, speakers),

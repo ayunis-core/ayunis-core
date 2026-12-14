@@ -1,5 +1,5 @@
 import { SpreadsheetEvaluator } from './evaluate-spreadsheet';
-import type { SpreadsheetGrid } from './spreadsheet-content-format';
+import type { SpreadsheetGrid } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
 
 function evaluate(data: SpreadsheetGrid) {
   return new SpreadsheetEvaluator(data).evaluate();
