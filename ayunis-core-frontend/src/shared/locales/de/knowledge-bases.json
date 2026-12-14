@@ -273,7 +273,7 @@
           "url": {
             "isNotEmpty": "Geben Sie eine URL ein",
             "maxLength": "Die URL darf höchstens 2048 Zeichen lang sein",
-            "isUrl": "Geben Sie eine URL ein, die mit http:// oder https:// beginnt",
+            "isUrl": "Geben Sie eine gültige Website-Adresse ein, z. B. beispiel.de",
             "invalid": "Ungültige URL"
           },
           "invalid": "Ungültige Eingabe"

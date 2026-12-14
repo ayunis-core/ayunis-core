@@ -72,6 +72,7 @@ export function AddWebsiteDialog({
         <Form {...form}>
           <form
             className="grid min-w-0 gap-4"
+            noValidate
             onSubmit={(e) => void form.handleSubmit(addWebsite)(e)}
           >
             <DialogHeader>
