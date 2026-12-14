@@ -14,7 +14,8 @@ import { SyncedLocationRegistrar } from 'src/domain/knowledge-base-sync/applicat
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
 import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/connector-synced-location.entity';
 import { SyncedLocationProvider } from 'src/domain/knowledge-base-sync/domain/synced-location-provider.enum';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
+import { EnsureCreditsAvailableUseCase } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.use-case';
 import { AddSyncedLocationCommand } from './add-synced-location.command';
 
 /**
@@ -32,7 +33,7 @@ export class AddSyncedLocationUseCase {
     private readonly findConnector: FindSetUpConnectorUseCase,
     private readonly registrar: SyncedLocationRegistrar,
     private readonly providers: EnabledSyncProviders,
-    private readonly admission: InferenceAdmissionGuard,
+    private readonly ensureCreditsAvailable: EnsureCreditsAvailableUseCase,
     private readonly context: ContextService,
   ) {}
 
@@ -55,10 +56,9 @@ export class AddSyncedLocationUseCase {
     const connector = await this.findConnector.execute(
       new FindSetUpConnectorQuery(command.product),
     );
-    await this.admission.ensureCreditsAvailable({
-      orgId: knowledgeBase.orgId,
-      userId,
-    });
+    await this.ensureCreditsAvailable.execute(
+      new EnsureCreditsAvailableQuery({ orgId: knowledgeBase.orgId, userId }),
+    );
     return this.registrar.register(
       new ConnectorSyncedLocation({
         orgId: knowledgeBase.orgId,

@@ -10,7 +10,8 @@ import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cas
 import type { ContextService } from 'src/common/context/services/context.service';
 import { BilledTranscriptionCaller } from 'src/domain/transcriptions/application/services/billed-transcription-caller.service';
 import type { GetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
-import type { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import type { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import type { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 
 function recording(seconds: number): Buffer {
   const size = seconds * 32000;
@@ -113,7 +114,8 @@ describe('recording preparation and Mistral SDK contract', () => {
       // Unbilled: the commands carry no billing.
       new BilledTranscriptionCaller(
         {} as GetConsumptionPricesUseCase,
-        {} as PaidCallBilling,
+        {} as AdmitPaidCallUseCase,
+        {} as RecordPaidCallUseCase,
       ),
       { get: () => randomUUID() } as unknown as ContextService,
       config,

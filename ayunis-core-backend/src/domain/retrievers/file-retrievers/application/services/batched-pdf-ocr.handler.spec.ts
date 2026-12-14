@@ -15,6 +15,8 @@ import {
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import { BilledOcrCaller } from './billed-ocr-caller.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import type { UUID } from 'crypto';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
@@ -33,7 +35,7 @@ const BILLING = {
 };
 
 // Unbilled calls (no `billing` option) never touch prices, budget or usage.
-const UNBILLED = new BilledOcrCaller({} as never, {} as never);
+const UNBILLED = new BilledOcrCaller({} as never, {} as never, {} as never);
 
 function ocrResponse(result: FileRetrieverResult, pages: number | null) {
   return {
@@ -225,6 +227,19 @@ describe('batched PDF OCR', () => {
       admitted = 0;
       refuseFromAdmission = Infinity;
       recorded = [];
+      const paidCalls = new PaidCallBilling(
+        {
+          ensureCreditsAvailable: async () => {
+            if (++admitted >= refuseFromAdmission)
+              throw new CreditBudgetExceededError();
+          },
+        } as never,
+        {
+          execute: async (command: CollectUsageCommand) => {
+            recorded.push(command);
+          },
+        } as never,
+      );
       billedOcr = new BilledOcrCaller(
         {
           execute: async () => ({
@@ -232,19 +247,8 @@ describe('batched PDF OCR', () => {
             ocrEurPerPage: price,
           }),
         } as never,
-        new PaidCallBilling(
-          {
-            ensureCreditsAvailable: async () => {
-              if (++admitted >= refuseFromAdmission)
-                throw new CreditBudgetExceededError();
-            },
-          } as never,
-          {
-            execute: async (command: CollectUsageCommand) => {
-              recorded.push(command);
-            },
-          } as never,
-        ),
+        new AdmitPaidCallUseCase(paidCalls),
+        new RecordPaidCallUseCase(paidCalls),
       );
     });
 

@@ -5,7 +5,8 @@ import { creditPauseEnd } from 'src/domain/knowledge-base-sync/domain/sync-sched
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
+import { EnsureCreditsAvailableUseCase } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.use-case';
 import { NoActiveSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
@@ -22,13 +23,15 @@ export class SyncedLocationCreditPause {
 
   constructor(
     private readonly repository: SyncedLocationsRepository,
-    private readonly admission: InferenceAdmissionGuard,
+    private readonly ensureCreditsAvailable: EnsureCreditsAvailableUseCase,
   ) {}
 
   /** The end of the pause the location now waits in, `null` while credits are available. */
   async pauseIfExhausted(location: SyncedLocation): Promise<Date | null> {
     try {
-      await this.admission.ensureCreditsAvailable({ orgId: location.orgId });
+      await this.ensureCreditsAvailable.execute(
+        new EnsureCreditsAvailableQuery({ orgId: location.orgId }),
+      );
       return null;
     } catch (error) {
       if (!isCreditExhaustion(error)) throw error;

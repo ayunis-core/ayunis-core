@@ -21,6 +21,7 @@ import type { SyncRunRequest } from 'src/domain/knowledge-base-sync/application/
 import { SyncedLocationRegistrar } from 'src/domain/knowledge-base-sync/application/services/synced-location-registrar.service';
 import { TeamCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import type { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
 import { AddSyncedLocationCommand } from './add-synced-location.command';
 import { AddSyncedLocationUseCase } from './add-synced-location.use-case';
 
@@ -65,7 +66,7 @@ describe('AddSyncedLocationUseCase', () => {
       } as never),
       enabledProviders(options.connectorsEnabled ?? true),
       {
-        ensureCreditsAvailable: (principal: unknown) => {
+        execute: ({ principal }: EnsureCreditsAvailableQuery) => {
           admitted.push(principal);
           return options.creditDenial
             ? Promise.reject(options.creditDenial)

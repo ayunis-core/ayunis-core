@@ -12,7 +12,8 @@ import {
 import { SyncRunsPort } from 'src/domain/knowledge-base-sync/application/ports/sync-runs.port';
 import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository';
 import { EnabledSyncProviders } from 'src/domain/knowledge-base-sync/application/services/enabled-sync-providers.service';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
+import { EnsureCreditsAvailableUseCase } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.use-case';
 import { SyncLocationNowCommand } from './sync-location-now.command';
 
 /**
@@ -32,7 +33,7 @@ export class SyncLocationNowUseCase {
     private readonly runs: SyncRunsPort,
     private readonly contextService: ContextService,
     private readonly providers: EnabledSyncProviders,
-    private readonly admission: InferenceAdmissionGuard,
+    private readonly ensureCreditsAvailable: EnsureCreditsAvailableUseCase,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedKnowledgeBaseSyncError)
@@ -50,7 +51,9 @@ export class SyncLocationNowUseCase {
     await this.writeAccess.execute(
       new AssertKnowledgeBaseWriteAccessQuery(location.knowledgeBaseId),
     );
-    await this.admission.ensureCreditsAvailable({ orgId, userId });
+    await this.ensureCreditsAvailable.execute(
+      new EnsureCreditsAvailableQuery({ orgId, userId }),
+    );
     await this.runs.enqueue([{ orgId, locationId: location.id }]);
   }
 }

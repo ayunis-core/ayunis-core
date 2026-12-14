@@ -33,6 +33,8 @@ import {
   toTranscriptTurns,
 } from 'src/domain/transcriptions/domain/transcript-turns';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import { RecordingModelCaller } from './recording-model-caller.service';
 import { RecordingSpeakerSuggester } from './recording-speaker-suggester.service';
 import type { InferencePrincipal } from 'src/iam/quotas/application/models/inference-principal.model';
@@ -140,11 +142,13 @@ describe(RecordingSummaryWriter.name, () => {
     const collectUsage = {
       execute: jest.fn().mockResolvedValue(undefined),
     };
+    const paidCalls = new PaidCallBilling(
+      admission as unknown as InferenceAdmissionGuard,
+      collectUsage as unknown as CollectCriticalUsageUseCase,
+    );
     const modelCaller = new RecordingModelCaller(
-      new PaidCallBilling(
-        admission as unknown as InferenceAdmissionGuard,
-        collectUsage as unknown as CollectCriticalUsageUseCase,
-      ),
+      new AdmitPaidCallUseCase(paidCalls),
+      new RecordPaidCallUseCase(paidCalls),
       getInference as unknown as GetInferenceUseCase,
     );
     const writer = new RecordingSummaryWriter(

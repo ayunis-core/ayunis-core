@@ -24,6 +24,8 @@ import { PageConsumption } from 'src/domain/usage/domain/consumptions/page-consu
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import type { UUID } from 'crypto';
 
 const TOKEN = 'inference-token';
@@ -143,6 +145,14 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
       mistral: { apiKey: undefined },
       processingMaxPdfPages: 1000,
     };
+    const paidCalls = new PaidCallBilling(
+      { ensureCreditsAvailable: async () => undefined } as never,
+      {
+        execute: async (command: CollectUsageCommand) => {
+          recorded.push(command);
+        },
+      } as never,
+    );
     module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
@@ -171,14 +181,8 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
               ocrEurPerPage: 0.01,
             }),
           } as never,
-          new PaidCallBilling(
-            { ensureCreditsAvailable: async () => undefined } as never,
-            {
-              execute: async (command: CollectUsageCommand) => {
-                recorded.push(command);
-              },
-            } as never,
-          ),
+          new AdmitPaidCallUseCase(paidCalls),
+          new RecordPaidCallUseCase(paidCalls),
         ),
       )
       .overrideProvider(retrievalConfig.KEY)

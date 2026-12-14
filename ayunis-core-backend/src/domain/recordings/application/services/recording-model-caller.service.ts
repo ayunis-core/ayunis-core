@@ -16,7 +16,10 @@ import {
   reportedTokens,
   TokenPricing,
 } from 'src/iam/quotas/application/models/call-pricing';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 
 /**
  * Whom a summary run's calls are attributed to: its user, or the
@@ -33,14 +36,16 @@ export function summaryBillingOf(
 }
 
 /**
- * One paid model call of a summary run (see `PaidCallBilling`); fair-use
- * message quotas don't apply. A reply cut off at the token limit is
- * returned, not refused, because it is already billed.
+ * One paid model call of a summary run: admitted, made, and recorded before
+ * its reply is returned; fair-use message quotas don't apply. A reply cut
+ * off at the token limit is returned, not refused, because it is already
+ * billed.
  */
 @Injectable()
 export class RecordingModelCaller {
   constructor(
-    private readonly paidCalls: PaidCallBilling,
+    private readonly admitPaidCall: AdmitPaidCallUseCase,
+    private readonly recordPaidCall: RecordPaidCallUseCase,
     private readonly getInference: GetInferenceUseCase,
   ) {}
 
@@ -50,30 +55,32 @@ export class RecordingModelCaller {
     instructions: string,
     input: string,
   ): Promise<InferenceResponse> {
-    return this.paidCalls.call(
-      billing,
-      TokenPricing.of(model),
-      () =>
-        this.getInference.execute(
-          new GetInferenceCommand({
-            model,
-            instructions,
-            messages: [
-              { role: 'user', content: [{ type: 'text', text: input }] },
-            ],
-            tools: [],
-            toolChoice: ModelToolChoice.AUTO,
-            acceptTokenLimitCompletion: true,
-          }),
-        ),
-      (response) => reportedTokens(response.meta),
-      {
+    const pricing = TokenPricing.of(model);
+    await this.admitPaidCall.execute(
+      new AdmitPaidCallCommand(billing, pricing),
+    );
+    const response = await this.getInference.execute(
+      new GetInferenceCommand({
+        model,
+        instructions,
+        messages: [{ role: 'user', content: [{ type: 'text', text: input }] }],
+        tools: [],
+        toolChoice: ModelToolChoice.AUTO,
+        acceptTokenLimitCompletion: true,
+      }),
+    );
+    await this.recordPaidCall.execute(
+      new RecordPaidCallCommand({
+        billing,
+        pricing,
+        quantities: reportedTokens(response.meta),
         missingUsage: () =>
           new RecordingSummaryGenerationFailedError(
             'paid model call reported no usage',
           ),
-      },
+      }),
     );
+    return response;
   }
 }
 
