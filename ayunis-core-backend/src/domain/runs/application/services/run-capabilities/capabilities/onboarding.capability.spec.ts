@@ -73,7 +73,7 @@ describe('OnboardingCapability', () => {
       aCapabilityContext({ thread: profileChat, personalContext: withMemory }),
     );
 
-    expect(toolNames(contribution)).toEqual([ToolType.ASK_USER]);
+    expect(toolNames(contribution)).toEqual([]);
     const [section] = sectionsIn(contribution, PromptSlot.RESOURCES);
     expect(section).toMatch(/^<onboarding>\n[\s\S]*<\/onboarding>$/);
     expect(section).toMatch(/get to know/);
@@ -106,13 +106,12 @@ describe('OnboardingCapability', () => {
     ['profile', profileChat, withMemory],
     ['first-skill', firstSkillChat, withoutMemory],
   ])(
-    'lets the user answer by picking options in a %s chat',
+    'tells the model to let the user answer by picking options in a %s chat',
     async (_, thread, personalContext) => {
       const contribution = await capability().contribute(
         aCapabilityContext({ thread, personalContext }),
       );
 
-      expect(toolNames(contribution)).toEqual([ToolType.ASK_USER]);
       const [section] = sectionsIn(contribution, PromptSlot.RESOURCES);
       expect(section).toMatch(/Ask with ask_user/);
     },
@@ -172,10 +171,7 @@ describe('OnboardingCapability', () => {
         aCapabilityContext({ thread, personalContext: withoutMemory }),
       );
 
-      expect(toolNames(contribution)).toEqual([
-        ToolType.ASK_USER,
-        ToolType.SET_USER_INSTRUCTIONS,
-      ]);
+      expect(toolNames(contribution)).toEqual([ToolType.SET_USER_INSTRUCTIONS]);
       const [section] = sectionsIn(contribution, PromptSlot.RESOURCES);
       expect(section).toMatch(/with set_user_instructions/);
       expect(section).not.toMatch(/set_memory/);
@@ -214,7 +210,7 @@ describe('OnboardingCapability', () => {
       }),
     );
 
-    expect(toolNames(contribution)).toEqual([ToolType.ASK_USER]);
+    expect(toolNames(contribution)).toEqual([]);
     const [section] = sectionsIn(contribution, PromptSlot.RESOURCES);
     expect(section).toMatch(/^<onboarding>\n[\s\S]*<\/onboarding>$/);
     expect(section).toMatch(/create_skill/);

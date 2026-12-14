@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { SURFACE_REGISTRY } from 'src/config/surface-registry';
 import { AnonymizationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization.capability';
 import { ArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/artifacts.capability';
+import { AskUserCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/ask-user.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
 import { CustomInstructionsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/custom-instructions.capability';
@@ -73,6 +74,7 @@ export class ChatRunProfile implements RunProfile {
     private readonly behavior: BehaviorCapability,
     private readonly legalReferences: LegalReferencesCapability,
     private readonly customInstructions: CustomInstructionsCapability,
+    private readonly askUser: AskUserCapability,
     private readonly codeExecution: CodeExecutionCapability,
     private readonly emailCalendar: EmailCalendarCapability,
     private readonly filesChartsMap: FilesChartsMapCapability,

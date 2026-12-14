@@ -30,15 +30,15 @@ interface OnboardingPlan {
 }
 
 /**
- * What an onboarding chat is for, by its stage, and `ask_user` so the user can
- * answer by picking options. A welcome or profile chat keeps what it learns in
- * memory (written through `MemoryCapability`) when the run has memory, and
- * otherwise in the user's personal instructions with `set_user_instructions`,
- * so onboarding works for users whose models have no memory access. The
- * whole onboarding stays behind the memory feature flag. Skills are created and
- * suggested from the marketplace through `SkillManagementCapability`; the
- * capability reads the tools contributed before it, offered or loadable, so it
- * must come after it.
+ * What an onboarding chat is for, by its stage, telling the model to ask with
+ * `ask_user` (offered in every web chat by `AskUserCapability`). A welcome or
+ * profile chat keeps what it learns in memory (written through
+ * `MemoryCapability`) when the run has memory, and otherwise in the user's
+ * personal instructions with `set_user_instructions`, so onboarding works for
+ * users whose models have no memory access. The whole onboarding stays behind
+ * the memory feature flag. Skills are created and suggested from the
+ * marketplace through `SkillManagementCapability`; the capability reads the
+ * tools contributed before it, offered or loadable, so it must come after it.
  */
 @Injectable()
 export class OnboardingCapability implements RunCapability {
@@ -87,7 +87,7 @@ export class OnboardingCapability implements RunCapability {
               withMarketplace,
               loadHints,
             }),
-            tools: [ToolType.ASK_USER],
+            tools: [],
           }
         : null;
     }
@@ -105,10 +105,7 @@ export class OnboardingCapability implements RunCapability {
         withMarketplace,
         loadHints,
       }),
-      tools:
-        store === 'instructions'
-          ? [ToolType.ASK_USER, ToolType.SET_USER_INSTRUCTIONS]
-          : [ToolType.ASK_USER],
+      tools: store === 'instructions' ? [ToolType.SET_USER_INSTRUCTIONS] : [],
     };
   }
 
