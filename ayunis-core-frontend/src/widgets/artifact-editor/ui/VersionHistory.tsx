@@ -63,7 +63,7 @@ export function VersionHistory({
     <div className="border-t">
       <button
         type="button"
-        className="hover:bg-muted flex w-full items-center gap-2 px-3 py-2 text-sm font-medium"
+        className="hover:bg-muted flex w-full items-center gap-2 px-4 py-2 text-sm font-medium lg:px-5"
         onClick={() => setIsOpen(!isOpen)}
       >
         <History className="size-4" />
@@ -76,7 +76,7 @@ export function VersionHistory({
       </button>
 
       {isOpen && (
-        <div className="max-h-48 overflow-y-auto px-3 pb-2">
+        <div className="max-h-48 overflow-y-auto px-4 pb-2 lg:px-5">
           {sortedVersions.map((version) => {
             const isCurrent = version.versionNumber === currentVersionNumber;
             const isSelected =

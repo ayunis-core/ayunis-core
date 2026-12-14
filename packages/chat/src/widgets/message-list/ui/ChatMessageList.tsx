@@ -32,7 +32,7 @@ export function ChatMessageList<Run extends AssistantUnit>({
   const firstUser = units.findIndex((unit) => unit.kind === 'user');
 
   return (
-    <div className="p-4 pb-8">
+    <div className="p-4 pb-8 lg:px-5">
       {units.map((unit, index) => (
         <Fragment key={unit.key}>
           {unit.kind === 'user' ? (

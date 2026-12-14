@@ -2,6 +2,8 @@ import { useCallback, type ReactNode, type UIEvent } from 'react';
 import { useAutoScroll } from '#/screens/conversation/lib/use-auto-scroll.ts';
 import { useContentScrollHeader } from '#/shared/lib/use-content-scroll-header.ts';
 
+const horizontalPadding = 'px-4 lg:px-5';
+
 interface ChatSurfaceProps {
   readonly header: ReactNode;
   readonly content: ReactNode;
@@ -33,13 +35,15 @@ export function ChatSurface({
           <div className="mx-auto w-full max-w-[800px]">{content}</div>
         </div>
         <div
-          className="content-scroll-header"
+          className={`content-scroll-header ${horizontalPadding}`}
           data-scrolled={headerScrolled ? 'true' : 'false'}
         >
           {header}
         </div>
       </div>
-      <div className="sticky bottom-0 z-10 mx-auto w-full min-w-0 max-w-[800px] flex-shrink-0 bg-background">
+      <div
+        className={`chat-composer-aligned sticky bottom-0 z-10 mx-auto w-full min-w-0 max-w-[800px] flex-shrink-0 bg-background ${horizontalPadding}`}
+      >
         {composer}
       </div>
     </div>

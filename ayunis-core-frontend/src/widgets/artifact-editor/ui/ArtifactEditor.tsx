@@ -93,7 +93,7 @@ export const ArtifactEditor = forwardRef<
         // A table with no header row is a letter's address and contact block,
         // not tabular data — render it borderless, as PDF export does.
         class:
-          'prose prose-sm dark:prose-invert max-w-none p-4 outline-none min-h-[200px] [&_table:not(:has(th))_tr]:border-none [&_table:not(:has(th))_td]:border-none',
+          'prose prose-sm dark:prose-invert max-w-none p-4 lg:px-5 outline-none min-h-[200px] [&_table:not(:has(th))_tr]:border-none [&_table:not(:has(th))_td]:border-none',
       },
     },
   });
@@ -149,7 +149,7 @@ export const ArtifactEditor = forwardRef<
   );
 
   return (
-    <div className="flex h-full flex-col overflow-hidden border-l">
+    <div className="flex h-full flex-col overflow-hidden">
       <ArtifactPanelHeader
         title={
           <h3 className="truncate text-sm font-semibold" title={artifact.title}>

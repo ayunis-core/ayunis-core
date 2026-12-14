@@ -141,6 +141,11 @@
   --chat-input-brand-rgb: 96, 85, 166;
 }
 
+/* Let the card edge align with messages while retaining the outer glow. */
+.chat-composer-aligned .chat-input-shell {
+  margin-inline: calc(-1 * var(--chat-input-glow-ring));
+}
+
 /* Doubled class so these win over the shared defaults regardless of
    stylesheet order. The ring follows the card's rounded-xl corners. */
 .processing-glow.chat-input-shell {

@@ -200,7 +200,7 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
   if (!editor) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b p-1">
+    <div className="flex flex-wrap items-center gap-0.5 border-b px-4 py-1 lg:px-5">
       {groups.map((group, groupIndex) => (
         <span key={groupIndex} className="contents">
           {groupIndex > 0 && <ToolbarDivider />}

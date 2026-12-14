@@ -147,12 +147,12 @@ function ComposeStage({ props }: Readonly<{ props: NewChatLayoutProps }>) {
   return (
     <div
       ref={stageRef}
-      className="relative flex min-h-0 flex-1 flex-col justify-end px-2 pb-2 sm:px-4 sm:pb-4"
+      className="relative flex min-h-0 flex-1 flex-col justify-end pb-1 sm:pb-3"
     >
       <div
         ref={composeRef}
         className={cn(
-          'new-chat-compose mx-auto w-full max-w-[800px]',
+          'new-chat-compose chat-composer-aligned mx-auto w-full max-w-[800px] px-4 lg:px-5',
           settling ? 'new-chat-compose--settling' : 'new-chat-compose--idle',
         )}
         style={
