@@ -291,13 +291,21 @@ export default function UsersSection({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => setEditingUser(user)}
-                        disabled={isUserLoading(user.id)}
+                      <TooltipIf
+                        condition={user.id === currentUser?.id}
+                        tooltip={t('users.editSelfTooltip')}
                       >
-                        <Edit />
-                        {t('users.edit')}
-                      </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => setEditingUser(user)}
+                          disabled={
+                            isUserLoading(user.id) ||
+                            user.id === currentUser?.id
+                          }
+                        >
+                          <Edit />
+                          {t('users.edit')}
+                        </DropdownMenuItem>
+                      </TooltipIf>
                       <DropdownMenuSub>
                         <DropdownMenuSubTrigger
                           disabled={isUserLoading(user.id)}

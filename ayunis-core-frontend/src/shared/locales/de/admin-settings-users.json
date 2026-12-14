@@ -23,6 +23,7 @@
     "expired": "abgelaufen",
     "more": "Mehr",
     "edit": "Bearbeiten",
+    "editSelfTooltip": "Sie können Ihr eigenes Profil hier nicht bearbeiten – ändern Sie Ihren Namen in Ihren Kontoeinstellungen.",
     "delete": "Löschen",
     "deleteAll": "Alle löschen",
     "changeRoleLabel": "Rolle ändern",
