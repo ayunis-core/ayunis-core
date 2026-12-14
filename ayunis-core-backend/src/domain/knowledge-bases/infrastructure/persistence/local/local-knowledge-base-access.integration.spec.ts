@@ -10,7 +10,7 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { AddTeamAndOrgKnowledgeBaseOwnership1793979275771 } from 'src/db/migrations/1793979275771-AddTeamAndOrgKnowledgeBaseOwnership';
 import type { SourceMapper } from 'src/domain/sources/infrastructure/persistence/local/mappers/source.mapper';
-import { TeamMemberRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team-member.record';
+import { TeamMemberRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team-member.record';
 import { LocalKnowledgeBaseRepository } from './local-knowledge-base.repository';
 import { KnowledgeBaseMapper } from './mappers/knowledge-base.mapper';
 import { KnowledgeBaseActivationRecord } from './schema/knowledge-base-activation.record';

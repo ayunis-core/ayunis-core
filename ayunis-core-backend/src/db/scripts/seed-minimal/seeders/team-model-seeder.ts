@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
 import { PermittedModelRecord } from 'src/domain/models/infrastructure/persistence/local-permitted-models/schema/permitted-model.record';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';
 import { OrgSeeder } from './base-seeder';

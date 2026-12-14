@@ -102,7 +102,7 @@ timezones rather than assuming UTC.
 a German **Teilnahmebestätigung** for the “KI-Schulung nach EU AI Act” on demand
 from the whole-academy completion. The document states participation and contains
 no quiz or examination language. Rendering uses the owned HTML template and the
-lazy Puppeteer renderer under `infrastructure/certificate/`. The module exports
+lazy Puppeteer renderer under `infrastructure/adapters/certificate/`. The module exports
 it so `academy-access` can serve an org admin the same PDF for a member of their
 own organization; that caller performs the org-membership check.
 

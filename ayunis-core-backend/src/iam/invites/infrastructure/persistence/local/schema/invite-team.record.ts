@@ -2,7 +2,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import type { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { InviteRecord } from 'src/iam/invites/infrastructure/persistence/local/schema/invite.record';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
 
 @Entity({ name: 'invite_teams' })
 @Index(['inviteId'])

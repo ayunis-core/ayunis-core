@@ -14,7 +14,7 @@ import type { UserReleaseNote } from 'src/domain/release-notes/application/model
 import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository.port';
 import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/release-note-attention-mechanism';
 import type { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { ReleaseNoteMapper } from './mappers/release-note.mapper';
 import { ReleaseNoteReadRecord } from './schema/release-note-read.record';
 import { ReleaseNoteRecord } from './schema/release-note.record';

@@ -41,7 +41,7 @@ import { SetOparlEmbeddingModelUseCase } from './application/use-cases/set-oparl
 import { SyncDueOparlSystemsUseCase } from './application/use-cases/sync-due-oparl-systems/sync-due-oparl-systems.use-case';
 import { SyncOparlSystemNowUseCase } from './application/use-cases/sync-oparl-system-now/sync-oparl-system-now.use-case';
 import { UnlinkOparlBodyUseCase } from './application/use-cases/unlink-oparl-body/unlink-oparl-body.use-case';
-import { OparlHttpClient } from './infrastructure/http/oparl-http.client';
+import { OparlHttpClient } from 'src/domain/oparl/infrastructure/adapters/http/oparl-http.client';
 import { PostgresOparlBodyLinksRepository } from './infrastructure/persistence/postgres/postgres-oparl-body-links.repository';
 import { PostgresOparlDocumentsRepository } from './infrastructure/persistence/postgres/postgres-oparl-documents.repository';
 import { PostgresOparlMirrorRepository } from './infrastructure/persistence/postgres/postgres-oparl-mirror.repository';

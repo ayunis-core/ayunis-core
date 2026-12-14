@@ -17,7 +17,7 @@ import type { PaginatedQueryParams } from 'src/common/pagination/paginated.query
 import type { CreditRateOrg } from 'src/iam/credit-rates/application/models/credit-rate-org.model';
 import type { OrgCreditRate } from 'src/iam/credit-rates/application/models/org-credit-rate.model';
 import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository.port';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { CreditRateMapper } from './mappers/credit-rate.mapper';
 import { CreditRateRecord } from './schema/credit-rate.record';
 import { OrgCreditRateRecord } from './schema/org-credit-rate.record';

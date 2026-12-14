@@ -1,6 +1,6 @@
 import { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
 import {

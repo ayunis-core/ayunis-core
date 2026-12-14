@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MarketplaceClient } from './application/ports/marketplace-client.port';
-import { MarketplaceHttpClient } from './infrastructure/http/marketplace-http-client';
+import { MarketplaceHttpClient } from 'src/domain/marketplace/infrastructure/adapters/http/marketplace-http-client';
 import { GetMarketplaceSkillUseCase } from './application/use-cases/get-marketplace-skill/get-marketplace-skill.use-case';
 import { GetMarketplaceIntegrationUseCase } from './application/use-cases/get-marketplace-integration/get-marketplace-integration.use-case';
 import { GetMarketplaceRoutineUseCase } from './application/use-cases/get-marketplace-routine/get-marketplace-routine.use-case';

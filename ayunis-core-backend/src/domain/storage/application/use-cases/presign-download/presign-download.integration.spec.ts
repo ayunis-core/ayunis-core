@@ -2,7 +2,7 @@ import 'src/config/env';
 import { randomUUID } from 'crypto';
 import { create as contentDisposition } from 'content-disposition';
 import storageConfig from 'src/config/storage.config';
-import { MinioObjectStorageProvider } from 'src/domain/storage/infrastructure/providers/minio-object-storage.provider';
+import { MinioObjectStorageProvider } from 'src/domain/storage/infrastructure/adapters/providers/minio-object-storage.provider';
 import { StorageObjectUpload } from 'src/domain/storage/domain/storage-object-upload.entity';
 import { StorageUrl } from 'src/domain/storage/domain/storage-url.entity';
 import { PresignDownloadUseCase } from './presign-download.use-case';

@@ -7,9 +7,9 @@ import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/Postgres
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { ConsumptionKind } from 'src/domain/usage/domain/consumptions/consumption';
-import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/persistence/local/schema/api-key.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { LocalUsageRepository } from 'src/domain/usage/infrastructure/persistence/local-usage/local-usage.repository';
 import { UsageMapper } from 'src/domain/usage/infrastructure/persistence/local-usage/mappers/usage.mapper';
 import { UsageQueryMapper } from 'src/domain/usage/infrastructure/persistence/local-usage/mappers/usage-query.mapper';

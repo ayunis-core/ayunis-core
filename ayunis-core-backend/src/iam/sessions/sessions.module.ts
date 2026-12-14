@@ -1,8 +1,8 @@
 import { RevokeOrgSessionsUseCase } from 'src/iam/sessions/application/use-cases/revoke-org-sessions/revoke-org-sessions.use-case';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RefreshTokenRecord } from './infrastructure/repositories/local/schema/refresh-token.record';
-import { LocalRefreshTokensRepository } from './infrastructure/repositories/local/local-refresh-tokens.repository';
+import { RefreshTokenRecord } from 'src/iam/sessions/infrastructure/persistence/local/schema/refresh-token.record';
+import { LocalRefreshTokensRepository } from 'src/iam/sessions/infrastructure/persistence/local/local-refresh-tokens.repository';
 import { RefreshTokensRepository } from 'src/iam/sessions/application/ports/refresh-tokens.repository.port';
 import { RefreshTokenFactory } from './application/services/refresh-token.factory';
 import { CreateSessionUseCase } from './application/use-cases/create-session/create-session.use-case';

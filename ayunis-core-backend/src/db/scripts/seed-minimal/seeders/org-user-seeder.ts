@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { PermittedModelRecord } from 'src/domain/models/infrastructure/persistence/local-permitted-models/schema/permitted-model.record';
 import { LanguageModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import { PermittedModelScope } from 'src/domain/models/domain/value-objects/permitted-model-scope.enum';

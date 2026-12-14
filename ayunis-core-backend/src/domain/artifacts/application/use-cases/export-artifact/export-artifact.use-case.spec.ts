@@ -34,8 +34,8 @@ import { LetterheadNotFoundError } from 'src/domain/letterheads/application/lett
 import { GetThreadPiiMasksUseCase } from 'src/domain/thread-pii-masks/application/use-cases/get-thread-pii-masks/get-thread-pii-masks.use-case';
 import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
-import { HtmlDocumentExportService } from 'src/domain/documents/infrastructure/export/html-document-export.service';
-import { PdfLetterheadCompositor } from 'src/domain/documents/infrastructure/export/pdf-letterhead-compositor';
+import { HtmlDocumentExportService } from 'src/domain/documents/infrastructure/adapters/export/html-document-export.service';
+import { PdfLetterheadCompositor } from 'src/domain/documents/infrastructure/adapters/export/pdf-letterhead-compositor';
 
 function createBufferStream(buf: Buffer): NodeJS.ReadableStream {
   const readable = new Readable();

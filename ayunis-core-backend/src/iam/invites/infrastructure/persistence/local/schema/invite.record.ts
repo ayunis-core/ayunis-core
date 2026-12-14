@@ -2,8 +2,8 @@ import { Column, Entity, Index, ManyToOne, OneToMany } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import { UUID } from 'crypto';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { InviteTeamRecord } from 'src/iam/invites/infrastructure/persistence/local/schema/invite-team.record';
 
 @Entity({ name: 'invites' })

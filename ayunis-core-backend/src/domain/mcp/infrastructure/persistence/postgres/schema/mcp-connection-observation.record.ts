@@ -2,7 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import type { UUID } from 'crypto';
 import { McpIntegrationRecord } from './mcp-integration.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import type { McpConnectionFailure } from 'src/domain/mcp/domain/mcp-connection-observation';
 
 @Entity('mcp_connection_observations')

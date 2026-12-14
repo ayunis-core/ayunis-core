@@ -4,7 +4,7 @@ import { DataSource, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { UsageRecord } from 'src/domain/usage/infrastructure/persistence/local-usage/schema/usage.record';
 import { getUserUsageRows } from './get-user-usage-rows.db-query';
 import { countUsersForUserUsage } from './count-users-for-user-usage.db-query';

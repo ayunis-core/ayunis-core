@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { Column, Entity, JoinColumn, ManyToOne, Unique } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
 import type { ConnectorSetup } from 'src/domain/connectors/domain/connector.entity';
 

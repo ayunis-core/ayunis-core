@@ -9,9 +9,9 @@ import {
 } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import { UUID } from 'crypto';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
+import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/persistence/local/schema/api-key.record';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { AttributionType } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';

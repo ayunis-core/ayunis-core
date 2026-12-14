@@ -3,9 +3,9 @@ import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import { SingleOwnerCheck } from 'src/domain/ownership/infrastructure/persistence/single-owner-check.decorator';
 import { WorkspaceRecord } from 'src/domain/workspaces/infrastructure/persistence/local/schema/workspace.record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 
 @Entity('recordings')
 @SingleOwnerCheck('recordings')

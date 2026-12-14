@@ -1,19 +1,17 @@
 import { randomUUID } from 'crypto';
-import {
-  BearerMcpIntegrationAuthRecord,
-  CustomHeaderMcpIntegrationAuthRecord,
-  CustomMcpIntegrationRecord,
-  MarketplaceMcpIntegrationRecord,
-  McpIntegrationAuthRecord,
-  McpIntegrationRecord,
-  McpIntegrationUserConfigRecord,
-  McpOAuthClientRegistrationRecord,
-  McpOAuthPendingSessionRecord,
-  McpOAuthUserTokenRecord,
-  NoAuthMcpIntegrationAuthRecord,
-  OAuthMcpIntegrationAuthRecord,
-  PredefinedMcpIntegrationRecord,
-} from './index';
+import { BearerMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/bearer-mcp-integration-auth.record';
+import { CustomHeaderMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-header-mcp-integration-auth.record';
+import { CustomMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-mcp-integration.record';
+import { MarketplaceMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/marketplace-mcp-integration.record';
+import { McpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration-auth.record';
+import { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
+import { McpIntegrationUserConfigRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration-user-config.record';
+import { McpOAuthClientRegistrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-oauth-client-registration.record';
+import { McpOAuthPendingSessionRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-oauth-pending-session.record';
+import { McpOAuthUserTokenRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-oauth-user-token.record';
+import { NoAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/no-auth-mcp-integration-auth.record';
+import { OAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/oauth-mcp-integration-auth.record';
+import { PredefinedMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/predefined-mcp-integration.record';
 import { PredefinedMcpIntegrationSlug } from 'src/domain/mcp/domain/value-objects/predefined-mcp-integration-slug.enum';
 import type { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 

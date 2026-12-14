@@ -8,7 +8,7 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { InviteMapper } from 'src/iam/invites/infrastructure/persistence/local/mappers/invite.mapper';
 import { InviteTeamRecord } from 'src/iam/invites/infrastructure/persistence/local/schema/invite-team.record';
 import { InviteRecord } from 'src/iam/invites/infrastructure/persistence/local/schema/invite.record';
-import { TeamRecord } from 'src/iam/teams/infrastructure/repositories/local/schema/team.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { LocalInvitesRepository } from './local-invites.repository';
 

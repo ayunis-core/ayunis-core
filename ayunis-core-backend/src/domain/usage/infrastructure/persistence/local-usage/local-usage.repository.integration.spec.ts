@@ -13,9 +13,9 @@ import {
 import { Charge } from 'src/domain/usage/domain/value-objects/charge';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/repositories/local/schema/api-key.record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { ApiKeyRecord } from 'src/iam/api-keys/infrastructure/persistence/local/schema/api-key.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import type { LocalUsageRepository } from './local-usage.repository';
 import {
   createLocalUsageRepository,

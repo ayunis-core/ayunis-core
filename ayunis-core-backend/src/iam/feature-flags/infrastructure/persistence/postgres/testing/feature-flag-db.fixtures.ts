@@ -6,7 +6,7 @@ import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/Postgres
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { CreateFeatureFlagTables1797110378346 } from 'src/db/migrations/1797110378346-CreateFeatureFlagTables';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { OrgFeatureFlagRecord } from 'src/iam/feature-flags/infrastructure/persistence/postgres/schema/org-feature-flag.record';
 import { PlatformFeatureFlagRecord } from 'src/iam/feature-flags/infrastructure/persistence/postgres/schema/platform-feature-flag.record';
 

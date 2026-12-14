@@ -18,9 +18,9 @@ import {
   UrlRetrieverHandler,
   type UrlRetrieverInput,
 } from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler.port';
-import { RequestPdfExtractionCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/cache/request-pdf-extraction-cache.service';
+import { RequestPdfExtractionCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/adapters/cache/request-pdf-extraction-cache.service';
 import { UrlRetrievalCachePort } from 'src/domain/retrievers/url-retrievers/application/ports/url-retrieval-cache.port';
-import { RequestUrlRetrievalCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/cache/request-url-retrieval-cache.service';
+import { RequestUrlRetrievalCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/adapters/cache/request-url-retrieval-cache.service';
 import { UrlRetrieverHttpError } from 'src/domain/retrievers/url-retrievers/application/url-retriever.errors';
 import { RetrieveUrlUseCase } from './retrieve-url.use-case';
 import { RetrieveUrlCommand } from './retrieve-url.command';

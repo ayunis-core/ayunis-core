@@ -1,7 +1,7 @@
 import { UUID } from 'crypto';
 import { BaseRecord } from 'src/common/db/base-record';
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { AcademyAccessMode } from 'src/iam/academy-access/domain/value-objects/academy-access-mode.enum';
 
 @Entity({ name: 'org_academy_access_settings' })

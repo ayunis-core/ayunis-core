@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import storageConfig from 'src/config/storage.config';
-import { MinioObjectStorageProvider } from './infrastructure/providers/minio-object-storage.provider';
+import { MinioObjectStorageProvider } from 'src/domain/storage/infrastructure/adapters/providers/minio-object-storage.provider';
 import { ObjectStoragePort } from './application/ports/object-storage.port';
 import { UploadObjectUseCase } from './application/use-cases/upload-object/upload-object.use-case';
 import { UploadOrgObjectUseCase } from './application/use-cases/upload-org-object/upload-org-object.use-case';

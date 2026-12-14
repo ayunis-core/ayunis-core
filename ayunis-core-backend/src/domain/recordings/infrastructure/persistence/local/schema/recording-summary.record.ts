@@ -11,7 +11,7 @@ import { BaseRecord } from 'src/common/db/base-record';
 import { ModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { RecordingRecord } from './recording.record';
 
 @Entity('recording_summaries')

@@ -19,8 +19,8 @@ import type { CreateLegalAcceptanceUseCase } from 'src/iam/legal-acceptances/app
 import type { SendConfirmationEmailUseCase } from 'src/iam/users/application/use-cases/send-confirmation-email/send-confirmation-email.use-case';
 import type { CreateTrialUseCase } from 'src/iam/trials/application/use-cases/create-trial/create-trial.use-case';
 import type { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
-import { LocalOrgsRepository } from 'src/iam/orgs/infrastructure/repositories/local/local-orgs.repository';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { LocalOrgsRepository } from 'src/iam/orgs/infrastructure/persistence/local/local-orgs.repository';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { LocalRolePermissionsRepository } from 'src/iam/permissions/infrastructure/persistence/local/local-role-permissions.repository';
 import { RolePermissionRecord } from 'src/iam/permissions/infrastructure/persistence/local/schema/role-permission.record';

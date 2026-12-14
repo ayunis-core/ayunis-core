@@ -7,7 +7,7 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { CreditRateRecord } from 'src/iam/credit-rates/infrastructure/persistence/local/schema/credit-rate.record';
 import { OrgCreditRateRecord } from 'src/iam/credit-rates/infrastructure/persistence/local/schema/org-credit-rate.record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 
 // The real records extend BaseRecord, whose UUID-typed id has no design type
 // under ts-jest, so the tables are declared as entity schemas with the

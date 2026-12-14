@@ -13,7 +13,7 @@ import { LocalAcademyChapterConfirmationRepository } from './infrastructure/pers
 import { LocalAcademyCompletionRepository } from './infrastructure/persistence/local/local-academy-completion.repository';
 import { LocalAcademyCourseModuleRepository } from './infrastructure/persistence/local/local-academy-course-module.repository';
 import { LocalAcademyModuleViewTimeRepository } from './infrastructure/persistence/local/local-academy-module-view-time.repository';
-import { PuppeteerCertificateRendererService } from './infrastructure/certificate/puppeteer-certificate-renderer.service';
+import { PuppeteerCertificateRendererService } from 'src/domain/academy/infrastructure/adapters/certificate/puppeteer-certificate-renderer.service';
 import { CertificateRendererPort } from './application/ports/certificate-renderer.port';
 import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
 import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository.port';

@@ -1,7 +1,7 @@
 import { PdfExtractionCachePort } from 'src/domain/retrievers/url-retrievers/application/ports/pdf-extraction-cache.port';
-import { RequestPdfExtractionCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/cache/request-pdf-extraction-cache.service';
+import { RequestPdfExtractionCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/adapters/cache/request-pdf-extraction-cache.service';
 import { UrlRetrievalCachePort } from 'src/domain/retrievers/url-retrievers/application/ports/url-retrieval-cache.port';
-import { RequestUrlRetrievalCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/cache/request-url-retrieval-cache.service';
+import { RequestUrlRetrievalCacheService } from 'src/domain/retrievers/url-retrievers/infrastructure/adapters/cache/request-url-retrieval-cache.service';
 import { AsyncLocalStorage } from 'async_hooks';
 import { Test } from '@nestjs/testing';
 import {

@@ -6,7 +6,7 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { CreateOparlMirrorTables1795478677149 } from 'src/db/migrations/1795478677149-CreateOparlMirrorTables';
 import { CreateOparlBodyLinksTable1795492937316 } from 'src/db/migrations/1795492937316-CreateOparlBodyLinksTable';
 import { OparlBodyLink } from 'src/domain/oparl/domain/oparl-body-link.entity';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { PostgresOparlBodyLinksRepository } from './postgres-oparl-body-links.repository';
 import { OparlBodyLinkRecord } from './schema/oparl-body-link.record';
 import { OparlBodyRecord } from './schema/oparl-body.record';

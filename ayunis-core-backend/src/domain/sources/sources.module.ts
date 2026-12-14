@@ -32,7 +32,7 @@ import { ReleaseProcessedOriginalsUseCase } from './application/use-cases/releas
 import { ProcessedOriginalsReleaseTask } from './infrastructure/tasks/processed-originals-release.task';
 import { DocumentProcessingModule } from './infrastructure/queue/document-processing.module';
 import { DataSourceProcessingModule } from './infrastructure/queue/data-source-processing.module';
-import { SpreadsheetParsingModule } from './infrastructure/parsing/spreadsheet-parsing.module';
+import { SpreadsheetParsingModule } from 'src/domain/sources/infrastructure/adapters/parsing/spreadsheet-parsing.module';
 
 // Import all use cases
 import { GetTextSourceByIdUseCase } from './application/use-cases/get-text-source-by-id/get-text-source-by-id.use-case';

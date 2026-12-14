@@ -6,7 +6,7 @@ import type { UUID } from 'crypto';
 import { DataSource, EntitySchema, In } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { AcademyCompletionRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-completion.record';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
 import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status.util';

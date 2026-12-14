@@ -8,7 +8,7 @@ import { McpOAuthAuthorizationService } from './mcp-oauth-authorization.service'
 import { MarketplaceMcpIntegration } from 'src/domain/mcp/domain/integrations/marketplace-mcp-integration.entity';
 import { NoAuthMcpIntegrationAuth } from 'src/domain/mcp/domain/auth/no-auth-mcp-integration-auth.entity';
 import { McpOAuthPendingSession } from 'src/domain/mcp/domain/mcp-oauth-pending-session.entity';
-import { McpOAuthFetchService } from 'src/domain/mcp/infrastructure/clients/mcp-oauth-fetch.service';
+import { McpOAuthFetchService } from 'src/domain/mcp/infrastructure/adapters/clients/mcp-oauth-fetch.service';
 import { fetch, Response as UndiciResponse } from 'undici';
 import type * as Undici from 'undici';
 import { McpErrorCode } from 'src/domain/mcp/application/mcp.errors';

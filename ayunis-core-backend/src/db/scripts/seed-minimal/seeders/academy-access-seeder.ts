@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { OrgAddonRecord } from 'src/iam/addons/infrastructure/persistence/postgres/schema/org-addon.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { AcademyCompletionRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-completion.record';
 import { AcademyChapterConfirmationRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-chapter-confirmation.record';
 import { OrgSeeder } from './base-seeder';

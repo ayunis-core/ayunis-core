@@ -12,8 +12,8 @@ import type { HashTextUseCase } from 'src/iam/hashing/application/use-cases/hash
 import { RevokeAllSessionsForUserUseCase } from 'src/iam/sessions/application/use-cases/revoke-all-sessions-for-user/revoke-all-sessions-for-user.use-case';
 import { RevokeOtherSessionsForUserUseCase } from 'src/iam/sessions/application/use-cases/revoke-other-sessions-for-user/revoke-other-sessions-for-user.use-case';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import { LocalRefreshTokensRepository } from 'src/iam/sessions/infrastructure/repositories/local/local-refresh-tokens.repository';
-import { RefreshTokenRecord } from 'src/iam/sessions/infrastructure/repositories/local/schema/refresh-token.record';
+import { LocalRefreshTokensRepository } from 'src/iam/sessions/infrastructure/persistence/local/local-refresh-tokens.repository';
+import { RefreshTokenRecord } from 'src/iam/sessions/infrastructure/persistence/local/schema/refresh-token.record';
 import type { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 import { PasswordSetTokenService } from 'src/iam/users/application/services/password-set-token.service';
 import type { IsValidPasswordUseCase } from 'src/iam/users/application/use-cases/is-valid-password/is-valid-password.use-case';
@@ -24,10 +24,10 @@ import { UpdatePasswordUseCase } from 'src/iam/users/application/use-cases/updat
 import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
-import { LocalPasswordSetTokensRepository } from 'src/iam/users/infrastructure/repositories/local/local-password-set-tokens.repository';
-import { LocalUsersRepository } from 'src/iam/users/infrastructure/repositories/local/local-users.repository';
-import { PasswordSetTokenRecord } from 'src/iam/users/infrastructure/repositories/local/schema/password-set-token.record';
-import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
+import { LocalPasswordSetTokensRepository } from 'src/iam/users/infrastructure/persistence/local/local-password-set-tokens.repository';
+import { LocalUsersRepository } from 'src/iam/users/infrastructure/persistence/local/local-users.repository';
+import { PasswordSetTokenRecord } from 'src/iam/users/infrastructure/persistence/local/schema/password-set-token.record';
+import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import type { ContextService } from 'src/common/context/services/context.service';
 
 const userSchema = new EntitySchema<UserRecord>({

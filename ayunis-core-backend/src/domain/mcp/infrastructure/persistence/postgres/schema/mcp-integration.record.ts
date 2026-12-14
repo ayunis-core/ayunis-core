@@ -8,7 +8,7 @@ import {
 } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import { McpIntegrationAuthRecord } from './mcp-integration-auth.record';
-import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';
+import { OrgRecord } from 'src/iam/orgs/infrastructure/persistence/local/schema/org.record';
 import { UUID } from 'crypto';
 import { IntegrationConfigSchema } from 'src/domain/mcp/domain/value-objects/integration-config-schema';
 

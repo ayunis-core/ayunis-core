@@ -5,11 +5,11 @@ import { McpConnectionHealthService } from './application/services/mcp-connectio
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { McpCredentialEncryptionPort } from './application/ports/mcp-credential-encryption.port';
-import { McpCredentialEncryptionService } from './infrastructure/encryption/mcp-credential-encryption.service';
+import { McpCredentialEncryptionService } from 'src/domain/mcp/infrastructure/adapters/encryption/mcp-credential-encryption.service';
 import { McpClientPort } from './application/ports/mcp-client.port';
 import { McpCapabilityCacheService } from './application/services/mcp-capability-cache.service';
-import { McpSdkClientAdapter } from './infrastructure/clients/mcp-sdk-client.adapter';
-import { McpClientPoolService } from './infrastructure/clients/mcp-client-pool.service';
+import { McpSdkClientAdapter } from 'src/domain/mcp/infrastructure/adapters/clients/mcp-sdk-client.adapter';
+import { McpClientPoolService } from 'src/domain/mcp/infrastructure/adapters/clients/mcp-client-pool.service';
 import { McpClientService } from './application/services/mcp-client.service';
 import { McpConfigService } from './application/services/mcp-config.service';
 import { ConnectionValidationService } from './application/services/connection-validation.service';
@@ -18,18 +18,16 @@ import { McpIntegrationsRepositoryPort } from './application/ports/mcp-integrati
 import { McpIntegrationsRepository } from './infrastructure/persistence/postgres/mcp-integrations.repository';
 import { McpIntegrationUserConfigRepositoryPort } from './application/ports/mcp-integration-user-config.repository.port';
 import { McpIntegrationUserConfigRepository } from './infrastructure/persistence/postgres/mcp-integration-user-config.repository';
-import {
-  BearerMcpIntegrationAuthRecord,
-  CustomHeaderMcpIntegrationAuthRecord,
-  CustomMcpIntegrationRecord,
-  MarketplaceMcpIntegrationRecord,
-  McpIntegrationAuthRecord,
-  McpIntegrationRecord,
-  McpIntegrationUserConfigRecord,
-  NoAuthMcpIntegrationAuthRecord,
-  OAuthMcpIntegrationAuthRecord,
-  PredefinedMcpIntegrationRecord,
-} from './infrastructure/persistence/postgres/schema';
+import { BearerMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/bearer-mcp-integration-auth.record';
+import { CustomHeaderMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-header-mcp-integration-auth.record';
+import { CustomMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-mcp-integration.record';
+import { MarketplaceMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/marketplace-mcp-integration.record';
+import { McpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration-auth.record';
+import { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
+import { McpIntegrationUserConfigRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration-user-config.record';
+import { NoAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/no-auth-mcp-integration-auth.record';
+import { OAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/oauth-mcp-integration-auth.record';
+import { PredefinedMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/predefined-mcp-integration.record';
 import { McpIntegrationMapper } from './infrastructure/persistence/postgres/mappers/mcp-integration.mapper';
 import { McpIntegrationFactory } from 'src/domain/mcp/application/services/mcp-integration.factory';
 import { McpIntegrationAuthFactory } from 'src/domain/mcp/application/services/mcp-integration-auth.factory';
@@ -68,12 +66,10 @@ import { McpOAuthUserTokenRepositoryPort } from './application/ports/mcp-oauth-u
 import { McpOAuthClientRegistrationRepository } from './infrastructure/persistence/postgres/mcp-oauth-client-registration.repository';
 import { McpOAuthPendingSessionRepository } from './infrastructure/persistence/postgres/mcp-oauth-pending-session.repository';
 import { McpOAuthUserTokenRepository } from './infrastructure/persistence/postgres/mcp-oauth-user-token.repository';
-import {
-  McpOAuthClientRegistrationRecord,
-  McpOAuthPendingSessionRecord,
-  McpOAuthUserTokenRecord,
-  McpToolAllowanceRecord,
-} from './infrastructure/persistence/postgres/schema';
+import { McpOAuthClientRegistrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-oauth-client-registration.record';
+import { McpOAuthPendingSessionRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-oauth-pending-session.record';
+import { McpOAuthUserTokenRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-oauth-user-token.record';
+import { McpToolAllowanceRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-tool-allowance.record';
 import { McpToolAllowanceRepositoryPort } from './application/ports/mcp-tool-allowance.repository.port';
 import { McpToolAllowanceRepository } from './infrastructure/persistence/postgres/mcp-tool-allowance.repository';
 import { AllowMcpToolUseCase } from './application/use-cases/allow-mcp-tool/allow-mcp-tool.use-case';
@@ -87,11 +83,11 @@ import { McpIntegrationDtoMapper } from './presenters/http/mappers/mcp-integrati
 import { PredefinedConfigDtoMapper } from './presenters/http/mappers/predefined-config-dto.mapper';
 import { McpOAuthClientConfigurationService } from './application/services/mcp-oauth-client-configuration.service';
 import { McpOAuthMetadataController } from './presenters/http/mcp-oauth-metadata.controller';
-import { McpOAuthProviderFactory } from './infrastructure/clients/mcp-oauth-provider.factory';
+import { McpOAuthProviderFactory } from 'src/domain/mcp/infrastructure/adapters/clients/mcp-oauth-provider.factory';
 import { McpOAuthAuthorizationService } from './application/services/mcp-oauth-authorization.service';
 import { McpOAuthFetchPort } from './application/ports/mcp-oauth-fetch.port';
 import { McpOAuthProviderFactoryPort } from './application/ports/mcp-oauth-provider-factory.port';
-import { McpOAuthFetchService } from './infrastructure/clients/mcp-oauth-fetch.service';
+import { McpOAuthFetchService } from 'src/domain/mcp/infrastructure/adapters/clients/mcp-oauth-fetch.service';
 import { McpIntegrationResponseMapper } from './presenters/http/mappers/mcp-integration-response.mapper';
 import { McpToolAllowancesController } from './presenters/http/mcp-tool-allowances.controller';
 import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-tool-allowance-response.mapper';

@@ -20,13 +20,11 @@ import { McpIntegrationUserConfig } from 'src/domain/mcp/domain/mcp-integration-
 import { McpIntegrationMapper } from 'src/domain/mcp/infrastructure/persistence/postgres/mappers/mcp-integration.mapper';
 import { McpIntegrationsRepository } from 'src/domain/mcp/infrastructure/persistence/postgres/mcp-integrations.repository';
 import { McpIntegrationUserConfigRepository } from 'src/domain/mcp/infrastructure/persistence/postgres/mcp-integration-user-config.repository';
-import {
-  CustomMcpIntegrationRecord,
-  McpIntegrationAuthRecord,
-  McpIntegrationRecord,
-  McpIntegrationUserConfigRecord,
-  NoAuthMcpIntegrationAuthRecord,
-} from 'src/domain/mcp/infrastructure/persistence/postgres/schema';
+import { CustomMcpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/custom-mcp-integration.record';
+import { McpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration-auth.record';
+import { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
+import { McpIntegrationUserConfigRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration-user-config.record';
+import { NoAuthMcpIntegrationAuthRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/no-auth-mcp-integration-auth.record';
 import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-integration-kind.enum';
 import { McpAuthMethod } from 'src/domain/mcp/domain/value-objects/mcp-auth-method.enum';
 import { UpdateMcpIntegrationCommand } from './update-mcp-integration.command';
