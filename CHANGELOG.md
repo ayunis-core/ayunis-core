@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.99.0](https://github.com/ayunis-core/ayunis-core/compare/v2.98.0...v2.99.0) (2026-12-14)
+
+
+### Features
+
+* **chat:** regenerate the last answer (AYC-2520) ([#2869](https://github.com/ayunis-core/ayunis-core/issues/2869)) ([3f13fee](https://github.com/ayunis-core/ayunis-core/commit/3f13fee6c51f14e0c4f3cc6f340466e46fb91834))
+* **credit-rates:** list the orgs that have a credit rate on its own page (AYC-2556) ([#2897](https://github.com/ayunis-core/ayunis-core/issues/2897)) ([cf7188c](https://github.com/ayunis-core/ayunis-core/commit/cf7188c389da2e509c4ad4cfddeff3b005b51a03))
+
+
+### Documentation
+
+* **openai-compat:** point tool_choice comments at toInferenceToolChoice (AYC-2545) ([#2898](https://github.com/ayunis-core/ayunis-core/issues/2898)) ([509b6ec](https://github.com/ayunis-core/ayunis-core/commit/509b6ec6f1c10fb8de380e43d2f9c7935781b7c3))
+
 ## [2.98.0](https://github.com/ayunis-core/ayunis-core/compare/v2.97.0...v2.98.0) (2026-12-13)
 
 
