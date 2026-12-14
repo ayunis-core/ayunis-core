@@ -14,6 +14,9 @@ export abstract class CreditRateRepository {
   /** Ordered by name, each with the number of orgs that have it. */
   abstract findAll(): Promise<CreditRateOverview[]>;
 
+  /** With the number of orgs that have it; `null` when no credit rate has the id. */
+  abstract findById(id: UUID): Promise<CreditRateOverview | null>;
+
   /**
    * A default credit rate takes the mark from the previous default in the
    * same transaction.

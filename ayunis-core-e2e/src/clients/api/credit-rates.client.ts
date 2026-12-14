@@ -57,13 +57,23 @@ export async function creditRateEndpointStatuses(
   orgId: string,
 ): Promise<
   Record<
-    'list' | 'create' | 'update' | 'delete' | 'getOrg' | 'setOrg' | 'unsetOrg',
+    | 'list'
+    | 'get'
+    | 'listOrgs'
+    | 'create'
+    | 'update'
+    | 'delete'
+    | 'getOrg'
+    | 'setOrg'
+    | 'unsetOrg',
     number
   >
 > {
   const base = `${config.apiURL}/api/super-admin/credit-rates`;
   const orgCreditRate = `${config.apiURL}/api/super-admin/orgs/${orgId}/credit-rate`;
   const list = await api.get(base);
+  const get = await api.get(`${base}/${creditRateId}`);
+  const listOrgs = await api.get(`${base}/${creditRateId}/orgs`);
   const create = await api.post(base, {
     data: { name: `E2E denied ${creditRateId}`, creditsPerEuro: 1 },
   });
@@ -78,6 +88,8 @@ export async function creditRateEndpointStatuses(
   });
   return {
     list: list.status(),
+    get: get.status(),
+    listOrgs: listOrgs.status(),
     create: create.status(),
     update: update.status(),
     delete: remove.status(),

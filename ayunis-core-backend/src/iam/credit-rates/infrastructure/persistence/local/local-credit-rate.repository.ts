@@ -2,7 +2,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import type { Repository } from 'typeorm';
+import type { Repository, SelectQueryBuilder } from 'typeorm';
 import {
   CreditRateDefaultConflictError,
   CreditRateNotFoundError,
@@ -43,23 +43,16 @@ export class LocalCreditRateRepository extends CreditRateRepository {
   }
 
   async findAll(): Promise<CreditRateOverview[]> {
-    const { entities, raw } = await this.repository
-      .createQueryBuilder('creditRate')
-      .addSelect(
-        (orgs) =>
-          orgs
-            .select('COUNT(*)')
-            .from(OrgCreditRateRecord, 'link')
-            .where('link.creditRateId = creditRate.id'),
-        'orgCount',
-      )
-      .orderBy('creditRate.name', 'ASC')
-      .getRawAndEntities<{ orgCount: string }>();
-    // No join, so raw rows and entities are one row per credit rate, in order.
-    return entities.map((record, index) => ({
-      creditRate: this.mapper.toDomain(record),
-      orgCount: Number(raw[index].orgCount),
-    }));
+    return await this.findOverviews(
+      this.overviewQuery().orderBy('creditRate.name', 'ASC'),
+    );
+  }
+
+  async findById(id: UUID): Promise<CreditRateOverview | null> {
+    const overviews = await this.findOverviews(
+      this.overviewQuery().where('creditRate.id = :id', { id }),
+    );
+    return overviews.at(0) ?? null;
   }
 
   async create(creditRate: CreditRate): Promise<CreditRate> {
@@ -116,6 +109,32 @@ export class LocalCreditRateRepository extends CreditRateRepository {
       }
       throw error;
     }
+  }
+
+  private overviewQuery(): SelectQueryBuilder<CreditRateRecord> {
+    return this.repository
+      .createQueryBuilder('creditRate')
+      .addSelect(
+        (orgs) =>
+          orgs
+            .select('COUNT(*)')
+            .from(OrgCreditRateRecord, 'link')
+            .where('link.creditRateId = creditRate.id'),
+        'orgCount',
+      );
+  }
+
+  private async findOverviews(
+    query: SelectQueryBuilder<CreditRateRecord>,
+  ): Promise<CreditRateOverview[]> {
+    const { entities, raw } = await query.getRawAndEntities<{
+      orgCount: string;
+    }>();
+    // No join, so raw rows and entities are one row per credit rate, in order.
+    return entities.map((record, index) => ({
+      creditRate: this.mapper.toDomain(record),
+      orgCount: Number(raw[index].orgCount),
+    }));
   }
 
   /**

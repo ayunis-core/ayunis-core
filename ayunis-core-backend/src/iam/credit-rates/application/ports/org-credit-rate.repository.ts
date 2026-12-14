@@ -1,4 +1,7 @@
 import type { UUID } from 'crypto';
+import type { Paginated } from 'src/common/pagination';
+import type { PaginatedQueryParams } from 'src/common/pagination/paginated.query';
+import type { CreditRateOrg } from 'src/iam/credit-rates/application/models/credit-rate-org';
 import type { OrgCreditRate } from 'src/iam/credit-rates/application/models/org-credit-rate';
 
 export abstract class OrgCreditRateRepository {
@@ -24,6 +27,15 @@ export abstract class OrgCreditRateRepository {
 
   /** Returns `false` when no org has the id. */
   abstract unassign(orgId: UUID): Promise<boolean>;
+
+  /**
+   * The orgs that have the credit rate, ordered by name. Returns `null` when
+   * no credit rate has the id.
+   */
+  abstract findOrgsByCreditRateId(
+    creditRateId: UUID,
+    pagination: PaginatedQueryParams,
+  ): Promise<Paginated<CreditRateOrg> | null>;
 
   abstract countOrgsByCreditRateId(creditRateId: UUID): Promise<number>;
 }

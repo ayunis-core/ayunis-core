@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CreditRateOverviewResponseDto } from '@ayunis/api-client';
@@ -30,7 +31,14 @@ export function CreditRateItem({
     <Item data-testid="credit-rate-item">
       <ItemContent>
         <ItemTitle>
-          {creditRate.name}
+          <Link
+            to="/super-admin-settings/credit-rates/$id"
+            params={{ id: creditRate.id }}
+            className="hover:underline"
+            data-testid="credit-rate-link"
+          >
+            {creditRate.name}
+          </Link>
           {creditRate.isDefault && (
             <Badge
               variant="secondary"

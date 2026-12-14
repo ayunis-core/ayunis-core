@@ -60,5 +60,9 @@
     "description": "„{{name}}“ löschen? Dies kann nicht rückgängig gemacht werden.",
     "confirm": "Löschen",
     "cancel": "Abbrechen"
+  },
+  "detail": {
+    "orgsTitle": "Organisationen",
+    "empty": "Keine Organisation hat diese Credit-Rate"
   }
 }

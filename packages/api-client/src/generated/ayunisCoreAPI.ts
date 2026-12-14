@@ -105,6 +105,7 @@ import type {
   CreateUserDto,
   CreateWorkspaceDto,
   CreditLimitsControllerGetUserUsageParams,
+  CreditRateOrgsResponseDto,
   CreditRateOverviewResponseDto,
   CreditRateResponseDto,
   CreditUsageResponseDto,
@@ -313,6 +314,7 @@ import type {
   SuperAdminAdventCalendarControllerUploadDoorImageBody,
   SuperAdminAdventCalendarDoorResponseDto,
   SuperAdminAdventCalendarResponseDto,
+  SuperAdminCreditRatesControllerFindOrgsParams,
   SuperAdminInvitesControllerGetInvitesParams,
   SuperAdminOrgListResponseDto,
   SuperAdminOrgOverviewResponseDto,
@@ -37794,6 +37796,99 @@ export const useSuperAdminCreditRatesControllerCreate = <TError = void,
     }
 
 /**
+ * @summary Get a credit rate with the number of organizations that have it
+ */
+export const superAdminCreditRatesControllerFindOne = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<CreditRateOverviewResponseDto>(
+      {url: `/super-admin/credit-rates/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminCreditRatesControllerFindOneQueryKey = (id: string,) => {
+    return [
+    `/super-admin/credit-rates/${id}`
+    ] as const;
+    }
+
+
+export const getSuperAdminCreditRatesControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminCreditRatesControllerFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>> = ({ signal }) => superAdminCreditRatesControllerFindOne(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminCreditRatesControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>>
+export type SuperAdminCreditRatesControllerFindOneQueryError = void
+
+
+export function useSuperAdminCreditRatesControllerFindOne<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminCreditRatesControllerFindOne<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminCreditRatesControllerFindOne<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a credit rate with the number of organizations that have it
+ */
+
+export function useSuperAdminCreditRatesControllerFindOne<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOne>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminCreditRatesControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Rename a credit rate, change its value, or mark or unmark it as the default
  */
 export const superAdminCreditRatesControllerUpdate = (
@@ -38418,4 +38513,105 @@ export const useSuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlag = <TError =
       > => {
       return useMutation(getSuperAdminOrgFeatureFlagsControllerSetOrgFeatureFlagMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary List the organizations that have a credit rate, ordered by name
+ */
+export const superAdminCreditRatesControllerFindOrgs = (
+    id: string,
+    params?: SuperAdminCreditRatesControllerFindOrgsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<CreditRateOrgsResponseDto>(
+      {url: `/super-admin/credit-rates/${id}/orgs`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminCreditRatesControllerFindOrgsQueryKey = (id: string,
+    params?: SuperAdminCreditRatesControllerFindOrgsParams,) => {
+    return [
+    `/super-admin/credit-rates/${id}/orgs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSuperAdminCreditRatesControllerFindOrgsQueryOptions = <TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError = void>(id: string,
+    params?: SuperAdminCreditRatesControllerFindOrgsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminCreditRatesControllerFindOrgsQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>> = ({ signal }) => superAdminCreditRatesControllerFindOrgs(id,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminCreditRatesControllerFindOrgsQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>>
+export type SuperAdminCreditRatesControllerFindOrgsQueryError = void
+
+
+export function useSuperAdminCreditRatesControllerFindOrgs<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError = void>(
+ id: string,
+    params: undefined |  SuperAdminCreditRatesControllerFindOrgsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminCreditRatesControllerFindOrgs<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError = void>(
+ id: string,
+    params?: SuperAdminCreditRatesControllerFindOrgsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminCreditRatesControllerFindOrgs<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError = void>(
+ id: string,
+    params?: SuperAdminCreditRatesControllerFindOrgsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List the organizations that have a credit rate, ordered by name
+ */
+
+export function useSuperAdminCreditRatesControllerFindOrgs<TData = Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError = void>(
+ id: string,
+    params?: SuperAdminCreditRatesControllerFindOrgsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminCreditRatesControllerFindOrgs>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminCreditRatesControllerFindOrgsQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 

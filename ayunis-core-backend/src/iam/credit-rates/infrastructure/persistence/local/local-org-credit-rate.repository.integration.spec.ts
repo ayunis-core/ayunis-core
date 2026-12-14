@@ -39,11 +39,9 @@ describe('LocalOrgCreditRateRepository', () => {
     await db?.destroy();
   }, 30_000);
 
-  const createOrg = async (): Promise<UUID> => {
+  const createOrg = async (name = 'Gemeinde'): Promise<UUID> => {
     const id = randomUUID();
-    await db.dataSource
-      .getRepository(OrgRecord)
-      .insert({ id, name: 'Gemeinde' });
+    await db.dataSource.getRepository(OrgRecord).insert({ id, name });
     return id;
   };
 
@@ -186,5 +184,50 @@ describe('LocalOrgCreditRateRepository', () => {
     } finally {
       await deleter.release();
     }
+  });
+
+  it('lists only the orgs that have the credit rate, by name, a page at a time', async () => {
+    const standard = await createCreditRate('Standard', 1000);
+    const discount = await createCreditRate('Discount', 800);
+    for (const name of ['Musterstadt', 'Altdorf', 'Neustadt']) {
+      await repository.assign(await createOrg(name), standard.id);
+    }
+    await repository.assign(await createOrg('Beispielheim'), discount.id);
+    await createOrg('Ohnerate');
+
+    const firstPage = await repository.findOrgsByCreditRateId(standard.id, {
+      limit: 2,
+      offset: 0,
+    });
+    const secondPage = await repository.findOrgsByCreditRateId(standard.id, {
+      limit: 2,
+      offset: 2,
+    });
+
+    expect(firstPage?.data.map(({ name }) => name)).toEqual([
+      'Altdorf',
+      'Musterstadt',
+    ]);
+    expect(firstPage?.total).toBe(3);
+    expect(secondPage?.data.map(({ name }) => name)).toEqual(['Neustadt']);
+    expect(secondPage?.total).toBe(3);
+  });
+
+  it('lists no orgs for a credit rate no org has, and reports an unknown credit rate as missing', async () => {
+    const standard = await createCreditRate('Standard', 1000);
+    await createOrg();
+
+    expect(
+      await repository.findOrgsByCreditRateId(standard.id, {
+        limit: 50,
+        offset: 0,
+      }),
+    ).toEqual(expect.objectContaining({ data: [], total: 0 }));
+    expect(
+      await repository.findOrgsByCreditRateId(randomUUID(), {
+        limit: 50,
+        offset: 0,
+      }),
+    ).toBeNull();
   });
 });

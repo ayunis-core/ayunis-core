@@ -86,6 +86,7 @@ import { Route as AuthenticatedSuperAdminSettingsAdventCalendarIndexRouteImport 
 import { Route as AuthenticatedSuperAdminSettingsAnonymizationIndexRouteImport } from './routes/_authenticated/super-admin-settings.anonymization.index'
 import { Route as AuthenticatedSuperAdminSettingsAppAlertsIndexRouteImport } from './routes/_authenticated/super-admin-settings.app-alerts.index'
 import { Route as AuthenticatedSuperAdminSettingsCreditRatesIndexRouteImport } from './routes/_authenticated/super-admin-settings.credit-rates.index'
+import { Route as AuthenticatedSuperAdminSettingsCreditRatesIdRouteImport } from './routes/_authenticated/super-admin-settings.credit-rates.$id'
 import { Route as AuthenticatedSuperAdminSettingsFeatureFlagsIndexRouteImport } from './routes/_authenticated/super-admin-settings.feature-flags.index'
 import { Route as AuthenticatedSuperAdminSettingsModelsCatalogIndexRouteImport } from './routes/_authenticated/super-admin-settings.models-catalog.index'
 import { Route as AuthenticatedSuperAdminSettingsOparlIndexRouteImport } from './routes/_authenticated/super-admin-settings.oparl.index'
@@ -539,6 +540,12 @@ const AuthenticatedSuperAdminSettingsCreditRatesIndexRoute =
     path: '/credit-rates/',
     getParentRoute: () => AuthenticatedSuperAdminSettingsRoute,
   } as any)
+const AuthenticatedSuperAdminSettingsCreditRatesIdRoute =
+  AuthenticatedSuperAdminSettingsCreditRatesIdRouteImport.update({
+    id: '/credit-rates/$id',
+    path: '/credit-rates/$id',
+    getParentRoute: () => AuthenticatedSuperAdminSettingsRoute,
+  } as any)
 const AuthenticatedSuperAdminSettingsFeatureFlagsIndexRoute =
   AuthenticatedSuperAdminSettingsFeatureFlagsIndexRouteImport.update({
     id: '/feature-flags/',
@@ -693,6 +700,7 @@ export interface FileRoutesByFullPath {
   '/admin-settings/integrations/office-add-ins': typeof AuthenticatedAdminSettingsIntegrationsOfficeAddInsRoute
   '/admin-settings/letterheads/$id': typeof AuthenticatedAdminSettingsLetterheadsIdRoute
   '/admin-settings/teams/$id': typeof AuthenticatedAdminSettingsTeamsIdRoute
+  '/super-admin-settings/credit-rates/$id': typeof AuthenticatedSuperAdminSettingsCreditRatesIdRoute
   '/super-admin-settings/orgs/$id': typeof AuthenticatedSuperAdminSettingsOrgsIdRoute
   '/workspaces/$workspaceId/members': typeof AuthenticatedWorkspacesWorkspaceIdMembersRoute
   '/admin-settings/credit-limits/': typeof AuthenticatedAdminSettingsCreditLimitsIndexRoute
@@ -782,6 +790,7 @@ export interface FileRoutesByTo {
   '/admin-settings/integrations/office-add-ins': typeof AuthenticatedAdminSettingsIntegrationsOfficeAddInsRoute
   '/admin-settings/letterheads/$id': typeof AuthenticatedAdminSettingsLetterheadsIdRoute
   '/admin-settings/teams/$id': typeof AuthenticatedAdminSettingsTeamsIdRoute
+  '/super-admin-settings/credit-rates/$id': typeof AuthenticatedSuperAdminSettingsCreditRatesIdRoute
   '/super-admin-settings/orgs/$id': typeof AuthenticatedSuperAdminSettingsOrgsIdRoute
   '/workspaces/$workspaceId/members': typeof AuthenticatedWorkspacesWorkspaceIdMembersRoute
   '/admin-settings/credit-limits': typeof AuthenticatedAdminSettingsCreditLimitsIndexRoute
@@ -876,6 +885,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-settings/integrations/office-add-ins': typeof AuthenticatedAdminSettingsIntegrationsOfficeAddInsRoute
   '/_authenticated/admin-settings/letterheads/$id': typeof AuthenticatedAdminSettingsLetterheadsIdRoute
   '/_authenticated/admin-settings/teams/$id': typeof AuthenticatedAdminSettingsTeamsIdRoute
+  '/_authenticated/super-admin-settings/credit-rates/$id': typeof AuthenticatedSuperAdminSettingsCreditRatesIdRoute
   '/_authenticated/super-admin-settings/orgs/$id': typeof AuthenticatedSuperAdminSettingsOrgsIdRoute
   '/_authenticated/workspaces_/$workspaceId/members': typeof AuthenticatedWorkspacesWorkspaceIdMembersRoute
   '/_authenticated/admin-settings/credit-limits/': typeof AuthenticatedAdminSettingsCreditLimitsIndexRoute
@@ -970,6 +980,7 @@ export interface FileRouteTypes {
     | '/admin-settings/integrations/office-add-ins'
     | '/admin-settings/letterheads/$id'
     | '/admin-settings/teams/$id'
+    | '/super-admin-settings/credit-rates/$id'
     | '/super-admin-settings/orgs/$id'
     | '/workspaces/$workspaceId/members'
     | '/admin-settings/credit-limits/'
@@ -1059,6 +1070,7 @@ export interface FileRouteTypes {
     | '/admin-settings/integrations/office-add-ins'
     | '/admin-settings/letterheads/$id'
     | '/admin-settings/teams/$id'
+    | '/super-admin-settings/credit-rates/$id'
     | '/super-admin-settings/orgs/$id'
     | '/workspaces/$workspaceId/members'
     | '/admin-settings/credit-limits'
@@ -1152,6 +1164,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-settings/integrations/office-add-ins'
     | '/_authenticated/admin-settings/letterheads/$id'
     | '/_authenticated/admin-settings/teams/$id'
+    | '/_authenticated/super-admin-settings/credit-rates/$id'
     | '/_authenticated/super-admin-settings/orgs/$id'
     | '/_authenticated/workspaces_/$workspaceId/members'
     | '/_authenticated/admin-settings/credit-limits/'
@@ -1741,6 +1754,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuperAdminSettingsCreditRatesIndexRouteImport
       parentRoute: typeof AuthenticatedSuperAdminSettingsRoute
     }
+    '/_authenticated/super-admin-settings/credit-rates/$id': {
+      id: '/_authenticated/super-admin-settings/credit-rates/$id'
+      path: '/credit-rates/$id'
+      fullPath: '/super-admin-settings/credit-rates/$id'
+      preLoaderRoute: typeof AuthenticatedSuperAdminSettingsCreditRatesIdRouteImport
+      parentRoute: typeof AuthenticatedSuperAdminSettingsRoute
+    }
     '/_authenticated/super-admin-settings/feature-flags/': {
       id: '/_authenticated/super-admin-settings/feature-flags/'
       path: '/feature-flags'
@@ -1927,6 +1947,7 @@ const AuthenticatedInboxRouteWithChildren =
 
 interface AuthenticatedSuperAdminSettingsRouteChildren {
   AuthenticatedSuperAdminSettingsIndexRoute: typeof AuthenticatedSuperAdminSettingsIndexRoute
+  AuthenticatedSuperAdminSettingsCreditRatesIdRoute: typeof AuthenticatedSuperAdminSettingsCreditRatesIdRoute
   AuthenticatedSuperAdminSettingsOrgsIdRoute: typeof AuthenticatedSuperAdminSettingsOrgsIdRoute
   AuthenticatedSuperAdminSettingsAcademyIndexRoute: typeof AuthenticatedSuperAdminSettingsAcademyIndexRoute
   AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute: typeof AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute
@@ -1947,6 +1968,8 @@ const AuthenticatedSuperAdminSettingsRouteChildren: AuthenticatedSuperAdminSetti
   {
     AuthenticatedSuperAdminSettingsIndexRoute:
       AuthenticatedSuperAdminSettingsIndexRoute,
+    AuthenticatedSuperAdminSettingsCreditRatesIdRoute:
+      AuthenticatedSuperAdminSettingsCreditRatesIdRoute,
     AuthenticatedSuperAdminSettingsOrgsIdRoute:
       AuthenticatedSuperAdminSettingsOrgsIdRoute,
     AuthenticatedSuperAdminSettingsAcademyIndexRoute:

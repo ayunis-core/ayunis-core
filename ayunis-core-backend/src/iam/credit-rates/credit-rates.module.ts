@@ -5,8 +5,10 @@ import { OrgCreditRateRepository } from './application/ports/org-credit-rate.rep
 import { AssignDefaultCreditRateUseCase } from './application/use-cases/assign-default-credit-rate/assign-default-credit-rate.use-case';
 import { CreateCreditRateUseCase } from './application/use-cases/create-credit-rate/create-credit-rate.use-case';
 import { DeleteCreditRateUseCase } from './application/use-cases/delete-credit-rate/delete-credit-rate.use-case';
+import { GetCreditRateUseCase } from './application/use-cases/get-credit-rate/get-credit-rate.use-case';
 import { GetOrgCreditRateUseCase } from './application/use-cases/get-org-credit-rate/get-org-credit-rate.use-case';
 import { GetOrgCreditsPerEuroUseCase } from './application/use-cases/get-org-credits-per-euro/get-org-credits-per-euro.use-case';
+import { ListCreditRateOrgsUseCase } from './application/use-cases/list-credit-rate-orgs/list-credit-rate-orgs.use-case';
 import { ListCreditRatesUseCase } from './application/use-cases/list-credit-rates/list-credit-rates.use-case';
 import { SetOrgCreditRateUseCase } from './application/use-cases/set-org-credit-rate/set-org-credit-rate.use-case';
 import { UpdateCreditRateUseCase } from './application/use-cases/update-credit-rate/update-credit-rate.use-case';
@@ -32,6 +34,8 @@ import { SuperAdminOrgCreditRateController } from './presenters/http/super-admin
     CreditRateMapper,
     CreditRateDtoMapper,
     ListCreditRatesUseCase,
+    GetCreditRateUseCase,
+    ListCreditRateOrgsUseCase,
     CreateCreditRateUseCase,
     UpdateCreditRateUseCase,
     DeleteCreditRateUseCase,
