@@ -1,4 +1,5 @@
-import type { DataSourceFileKind } from '../../../domain/data-source-file-kind.type';
+import type { DataSourceFileKind } from 'src/domain/sources/domain/data-source-file-kind.type';
+import type { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 
 export class StartDataSourceProcessingCommand {
   readonly fileData: Buffer;
@@ -12,16 +13,19 @@ export class StartDataSourceProcessingCommand {
    * module's limit error.
    */
   readonly ensureCapacityFor?: (sourceCount: number) => void;
+  readonly createdBy?: SourceCreator;
 
   constructor(params: {
     fileData: Buffer;
     fileName: string;
     kind: DataSourceFileKind;
     ensureCapacityFor?: (sourceCount: number) => void;
+    createdBy?: SourceCreator;
   }) {
     this.fileData = params.fileData;
     this.fileName = params.fileName;
     this.kind = params.kind;
     this.ensureCapacityFor = params.ensureCapacityFor;
+    this.createdBy = params.createdBy;
   }
 }

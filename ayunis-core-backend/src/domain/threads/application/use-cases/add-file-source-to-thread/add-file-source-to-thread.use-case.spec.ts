@@ -23,6 +23,7 @@ import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 import type { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import type { ContextService } from 'src/common/context/services/context.service';
+import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 
 describe('AddFileSourceToThreadUseCase', () => {
   const threadId = randomUUID();
@@ -235,5 +236,51 @@ describe('AddFileSourceToThreadUseCase', () => {
     ).rejects.toThrow(UnsupportedFileTypeError);
     expect(addSourceToThread.execute).not.toHaveBeenCalled();
     expect(startDataSourceProcessing.execute).not.toHaveBeenCalled();
+  });
+
+  it('processes a file held in memory from its bytes, as the source creator the caller names', async () => {
+    const created = { id: randomUUID() } as FileSource;
+    startDocumentProcessing.execute.mockResolvedValue(created);
+    const data = Buffer.from('%PDF-1.7 Antrag');
+
+    const result = await useCase.execute(
+      new AddFileSourceToThreadCommand({
+        threadId,
+        file: {
+          originalname: 'antrag.pdf',
+          mimetype: 'application/pdf',
+          data,
+        },
+        createdBy: SourceCreator.SYSTEM,
+      }),
+    );
+
+    expect(result).toEqual([created]);
+    expect(readFile).not.toHaveBeenCalled();
+    const command = startDocumentProcessing.execute.mock.calls[0][0];
+    expect(command.fileData).toBe(data);
+    expect(command.createdBy).toBe(SourceCreator.SYSTEM);
+  });
+
+  it('creates the sheet sources of a workbook held in memory as the source creator the caller names', async () => {
+    startDataSourceProcessing.execute.mockResolvedValue([dataSource()]);
+    const data = Buffer.from('xlsx-bytes');
+
+    await useCase.execute(
+      new AddFileSourceToThreadCommand({
+        threadId,
+        file: {
+          originalname: 'haushalt.xlsx',
+          mimetype:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          data,
+        },
+        createdBy: SourceCreator.SYSTEM,
+      }),
+    );
+
+    const command = startDataSourceProcessing.execute.mock.calls[0][0];
+    expect(command.fileData).toBe(data);
+    expect(command.createdBy).toBe(SourceCreator.SYSTEM);
   });
 });

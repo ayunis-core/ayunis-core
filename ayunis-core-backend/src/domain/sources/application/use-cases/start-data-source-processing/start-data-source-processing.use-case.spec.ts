@@ -19,6 +19,7 @@ import type { DeleteObjectUseCase } from 'src/domain/storage/application/use-cas
 import type { ContextService } from 'src/common/context/services/context.service';
 import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { StorageUnavailableError } from 'src/domain/storage/application/storage.errors';
 import {
@@ -96,6 +97,24 @@ describe('StartDataSourceProcessingUseCase', () => {
       expect(source.processingStartedAt).toBeInstanceOf(Date);
       expect(source.data).toEqual({ headers: [], rows: [] });
     }
+  });
+
+  it('creates every sheet source as the creator the caller names', async () => {
+    parser.listDataSheets.mockResolvedValue(['Plan 2026', 'Plan 2027']);
+
+    const sources = await useCase.execute(
+      new StartDataSourceProcessingCommand({
+        fileData: Buffer.from('xlsx-bytes'),
+        fileName: 'haushalt.xlsx',
+        kind: 'spreadsheet',
+        createdBy: SourceCreator.SYSTEM,
+      }),
+    );
+
+    expect(sources.map((source) => source.createdBy)).toEqual([
+      SourceCreator.SYSTEM,
+      SourceCreator.SYSTEM,
+    ]);
   });
 
   it('names a single-sheet spreadsheet source after the file', async () => {

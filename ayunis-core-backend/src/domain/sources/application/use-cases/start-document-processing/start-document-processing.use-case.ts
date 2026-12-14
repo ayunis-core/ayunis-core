@@ -63,6 +63,7 @@ export class StartDocumentProcessingUseCase {
         new CreateProcessingSourceCommand({
           fileType: command.fileType,
           fileName: command.fileName,
+          createdBy: command.createdBy,
         }),
       );
 
