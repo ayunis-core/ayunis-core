@@ -39,3 +39,54 @@ export function requestMemberCertificate(
     `${config.apiURL}/api/academy-access/org-certificates/${userId}/certificate`,
   );
 }
+
+export async function requireAnnualAcademyCompletion(
+  api: APIRequestContext,
+): Promise<void> {
+  await generatedApi.academyAccessControllerUpsertOrgSettings(
+    { mode: "required_annually" },
+    { api },
+  );
+}
+
+const externalTrainingUrl = (userId: string) =>
+  `${config.apiURL}/api/academy-access/org-certificates/${userId}/external-training`;
+
+export function requestExternalTraining(
+  api: APIRequestContext,
+  userId: string,
+): Promise<APIResponse> {
+  return api.get(externalTrainingUrl(userId));
+}
+
+export function requestSetExternalTraining(
+  api: APIRequestContext,
+  userId: string,
+  body: unknown,
+): Promise<APIResponse> {
+  return api.put(externalTrainingUrl(userId), { data: body });
+}
+
+export function requestRemoveExternalTraining(
+  api: APIRequestContext,
+  userId: string,
+): Promise<APIResponse> {
+  return api.delete(externalTrainingUrl(userId));
+}
+
+export function getExternalTraining(api: APIRequestContext, userId: string) {
+  return generatedApi.orgMemberExternalTrainingControllerGetExternalTraining(
+    userId,
+    { api },
+  );
+}
+
+/** A chat start: the smallest request the Academy gate guards. */
+export function requestChatStart(
+  api: APIRequestContext,
+  modelId: string,
+): Promise<APIResponse> {
+  return api.post(`${config.apiURL}/api/threads`, {
+    data: { modelId, isAnonymous: false },
+  });
+}

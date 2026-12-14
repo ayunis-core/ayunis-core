@@ -23,7 +23,7 @@ describe('ExportOrgCertificateStatusesUseCase', () => {
 
   const orgId = randomUUID();
   const HEADER =
-    '\uFEFF"Name","E-Mail","Status","Zuletzt abgeschlossen","Erneuerung fällig"';
+    '\uFEFF"Name","E-Mail","Status","Zuletzt abgeschlossen","Erneuerung fällig","Herkunft"';
 
   function buildStatus(
     overrides: Partial<OrgCertificateStatus>,
@@ -33,6 +33,9 @@ describe('ExportOrgCertificateStatusesUseCase', () => {
       name: 'Anna Schmidt',
       email: 'anna@example.com',
       completedAt: null,
+      isExternal: false,
+      academyCompletedAt: null,
+      externalTrainingCompletedOn: null,
       expiresAt: null,
       status: CertificateValidityStatus.NOT_PASSED,
       ...overrides,
@@ -71,6 +74,7 @@ describe('ExportOrgCertificateStatusesUseCase', () => {
         name: 'Dan Becker',
         email: 'dan@example.com',
         completedAt: new Date('2025-06-30T22:30:00Z'),
+        isExternal: true,
         expiresAt: new Date('2026-06-30T22:30:00Z'),
         status: CertificateValidityStatus.EXPIRED,
       }),
@@ -78,6 +82,7 @@ describe('ExportOrgCertificateStatusesUseCase', () => {
         name: 'Anna Schmidt',
         email: 'anna@example.com',
         completedAt: new Date('2026-09-26T10:00:00Z'),
+        isExternal: false,
         expiresAt: new Date('2027-09-26T10:00:00Z'),
         status: CertificateValidityStatus.VALID,
       }),
@@ -94,9 +99,9 @@ describe('ExportOrgCertificateStatusesUseCase', () => {
     expect(csv).toBe(
       [
         HEADER,
-        '"Dan Becker","dan@example.com","Abgelaufen","01.07.2025","01.07.2026"',
-        '"Anna Schmidt","anna@example.com","Gültig","26.09.2026","26.09.2027"',
-        '"Ben Müller","ben@example.com","Noch nicht abgeschlossen","",""',
+        '"Dan Becker","dan@example.com","Abgelaufen","01.07.2025","01.07.2026","Extern"',
+        '"Anna Schmidt","anna@example.com","Gültig","26.09.2026","26.09.2027","Academy"',
+        '"Ben Müller","ben@example.com","Noch nicht abgeschlossen","","",""',
       ].join('\n'),
     );
   });
@@ -117,7 +122,7 @@ describe('ExportOrgCertificateStatusesUseCase', () => {
     );
 
     expect(csv.split('\n')[1]).toBe(
-      '"Anna Schmidt","anna@example.com","Gültig","15.01.2026",""',
+      '"Anna Schmidt","anna@example.com","Gültig","15.01.2026","","Academy"',
     );
   });
 
@@ -131,7 +136,7 @@ describe('ExportOrgCertificateStatusesUseCase', () => {
     );
 
     expect(csv.split('\n')[1]).toBe(
-      '"\'=HYPERLINK(""x"")","\'@attacker@example.com","Noch nicht abgeschlossen","",""',
+      '"\'=HYPERLINK(""x"")","\'@attacker@example.com","Noch nicht abgeschlossen","","",""',
     );
   });
 

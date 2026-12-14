@@ -92,6 +92,18 @@ Deliberately **not** gated:
   at 60 downloads per authenticated administrator per 15 minutes. The member's Teilnahmebestätigung PDF, see
   below.
 
+`OrgMemberExternalTrainingController`
+(`academy-access/org-certificates/:userId/external-training`,
+`@Roles(ADMIN)`):
+
+- `GET` — the day of the member's recorded external training (`YYYY-MM-DD`, a UTC
+  day) or null, beside every Academy chapter in Academy order with
+  its title and whether the member holds a valid confirmation of it.
+- `PUT` — records or changes that day and answers 204. One training per
+  member; two admins writing is last write wins.
+- `DELETE` — removes the training and answers 204, also when none is on
+  record. See "External training" below.
+
 ## Admin overview
 
 The list and export use cases resolve the authenticated organization from
@@ -118,8 +130,8 @@ including an empty or out-of-range page. Only page rows reach the application.
 to ordinary cross-module use-case composition, following the users-export read
 model: it queries the mapped `AcademyCertificateMemberView`. The ordinary
 PostgreSQL view `academy_certificate_members` joins `UserRecord` to
-`AcademyCompletionRecord`, exposing only member identity, org ID and completion
-date. The query applies org scoping before status filtering and pagination;
+`AcademyCompletionRecord` and `AcademyExternalTrainingRecord`, exposing only
+member identity, org ID, both dates, and the newer of them with `isExternal`. The query applies org scoping before status filtering and pagination;
 the view itself is not an authorization boundary. Completion changes appear
 immediately without refreshing the view. Users and Academy document the view's
 column dependencies in their summaries: migrations that drop or change a
@@ -174,9 +186,40 @@ the academy's exported `GetAcademyCertificateUseCase`, so the admin receives
 exactly the file the member would; a member without a completion surfaces the
 academy's own `AcademyCompletionNotFoundError` (404).
 
+## External training
+
+An admin records that a member completed the training with an external
+provider (AYC-1540). The three org-member use cases first resolve the member
+through `OrgMemberResolver`, the same org check the certificate download uses:
+an unknown id and a member of another org both answer `OrgMemberNotFoundError`
+(404). Only then do they call the academy's exported
+`SetExternalTrainingUseCase` and `RemoveExternalTrainingUseCase`, which own the
+date rules. The read composes the academy's content and progress use cases.
+This module adds no rule of its own.
+
+The training is one record per member beside their own Academy completion (see
+the academy's SUMMARY). It can be recorded for any member, with or without an
+Academy completion, and removing it leaves that completion as it was. The
+academy's errors pass through unchanged: a day in the future or one whose
+validity period has ended answers 400, which the admin dialog shows on its date
+field. The request DTO reads the day into a `CalendarDay` (`IsCalendarDay`), so
+text that is not a day that exists answers 400 `VALIDATION_ERROR` before any
+use case runs.
+
+Each overview row carries `completedAt` (the newer of the two records, which
+expiry and status follow), `isExternal` (true when that newer record is the
+external training), and both sources: `academyCompletedAt` and
+`externalTrainingCompletedOn`. The view computes the newer one in SQL with the
+same rule as the academy's `toAcademyCompletionView`; the repository's
+integration spec covers either order and the removal. The CSV export has a
+`Herkunft` column (`Academy` / `Extern`, empty with neither). The
+Teilnahmebestätigung is issued for the Academy completion only, so the member
+download answers the academy's 404 without one.
+
 ## Layout
 
 Standard hexagonal: `domain/` (settings entity + mode and validity-status
 enums), `application/` (port, errors, decorator, guard, use cases, the
-`OrgCertificateStatus` model, pure status and criteria utils), `infrastructure/persistence/postgres/` (records, mapped view, mapper and repository),
+`OrgCertificateStatus` model, the `OrgMemberResolver` service, pure status and
+criteria utils), `infrastructure/persistence/postgres/` (records, mapped view, mapper and repository),
 `presenters/http/`.

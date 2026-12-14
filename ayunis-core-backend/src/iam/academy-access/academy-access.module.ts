@@ -17,11 +17,18 @@ import { EvaluateAcademyAccessUseCase } from './application/use-cases/evaluate-a
 import { ListOrgCertificateStatusesUseCase } from './application/use-cases/list-org-certificate-statuses/list-org-certificate-statuses.use-case';
 import { ExportOrgCertificateStatusesUseCase } from './application/use-cases/export-org-certificate-statuses/export-org-certificate-statuses.use-case';
 import { GetOrgMemberCertificateUseCase } from './application/use-cases/get-org-member-certificate/get-org-member-certificate.use-case';
+import { GetOrgMemberExternalTrainingUseCase } from 'src/iam/academy-access/application/use-cases/get-org-member-external-training/get-org-member-external-training.use-case';
+import { RemoveOrgMemberExternalTrainingUseCase } from 'src/iam/academy-access/application/use-cases/remove-org-member-external-training/remove-org-member-external-training.use-case';
+import { SetOrgMemberExternalTrainingUseCase } from 'src/iam/academy-access/application/use-cases/set-org-member-external-training/set-org-member-external-training.use-case';
+import { CertificateStatusDtoMapper } from 'src/iam/academy-access/presenters/http/mappers/certificate-status-dto.mapper';
+import { ExternalTrainingDtoMapper } from 'src/iam/academy-access/presenters/http/mappers/external-training-dto.mapper';
+import { OrgMemberResolver } from 'src/iam/academy-access/application/services/org-member-resolver.service';
 import { OrgCertificateStatusesRepository } from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository.port';
 import { PostgresOrgCertificateStatusesRepository } from './infrastructure/persistence/postgres/org-certificate-statuses.repository';
 
 import { AcademyCertificateGuard } from './application/guards/academy-certificate.guard';
 import { AcademyAccessController } from './presenters/http/academy-access.controller';
+import { OrgMemberExternalTrainingController } from './presenters/http/org-member-external-training.controller';
 
 /**
  * Owns the guard as well as the setting, mirroring IpAllowlistModule: the
@@ -38,7 +45,7 @@ import { AcademyAccessController } from './presenters/http/academy-access.contro
     AcademyModule,
     UsersModule,
   ],
-  controllers: [AcademyAccessController],
+  controllers: [AcademyAccessController, OrgMemberExternalTrainingController],
   providers: [
     OrgAcademyAccessSettingsMapper,
     {
@@ -54,7 +61,13 @@ import { AcademyAccessController } from './presenters/http/academy-access.contro
     },
     ListOrgCertificateStatusesUseCase,
     ExportOrgCertificateStatusesUseCase,
+    OrgMemberResolver,
+    ExternalTrainingDtoMapper,
+    CertificateStatusDtoMapper,
     GetOrgMemberCertificateUseCase,
+    GetOrgMemberExternalTrainingUseCase,
+    SetOrgMemberExternalTrainingUseCase,
+    RemoveOrgMemberExternalTrainingUseCase,
     AcademyCertificateGuard,
   ],
   exports: [EvaluateAcademyAccessUseCase, AcademyCertificateGuard],

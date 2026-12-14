@@ -17925,6 +17925,102 @@
         "summary": "Export members and open invitations as CSV",
         "tags": ["Users"]
       }
+    },
+    "/academy-access/org-certificates/{userId}/external-training": {
+      "get": {
+        "operationId": "OrgMemberExternalTrainingController_getExternalTraining",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgMemberExternalTrainingResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
+          }
+        },
+        "summary": "A member's recorded external training, beside their Academy chapters",
+        "tags": ["Academy Access"]
+      },
+      "put": {
+        "description": "One external training per member; the last write wins. It stands beside the member's own Academy completion and changes neither that nor any chapter. A member with a valid external training may use chat immediately.",
+        "operationId": "OrgMemberExternalTrainingController_setExternalTraining",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOrgMemberExternalTrainingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "The day is not a calendar day (VALIDATION_ERROR), lies in the future (EXTERNAL_TRAINING_DATE_IN_FUTURE) or its validity period has already ended (EXTERNAL_TRAINING_DATE_OUTSIDE_VALIDITY)"
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
+          }
+        },
+        "summary": "Record or change the day of a member's external training",
+        "tags": ["Academy Access"]
+      },
+      "delete": {
+        "description": "Leaves what the member earned in the Academy exactly as it is. Answers 204 whether or not a training was on record.",
+        "operationId": "OrgMemberExternalTrainingController_removeExternalTraining",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "The user is not a member of the organization"
+          }
+        },
+        "summary": "Remove a member's external training",
+        "tags": ["Academy Access"]
+      }
     }
   },
   "info": {
@@ -29604,7 +29700,24 @@
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "description": "When the member last completed the academy, or null if they never have"
+            "description": "When the member last completed the training: the newer of their Academy completion and a recorded external training, or null with neither. Expiry and status follow this date."
+          },
+          "isExternal": {
+            "type": "boolean",
+            "description": "True when `completedAt` is the recorded external training, not the Academy completion"
+          },
+          "academyCompletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the member last completed the Academy itself, which is what the participation confirmation is issued for; null if never"
+          },
+          "externalTrainingCompletedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-03-15",
+            "description": "Calendar day (UTC) of a recorded external training, or null if none is recorded"
           },
           "expiresAt": {
             "type": "string",
@@ -29625,6 +29738,9 @@
           "name",
           "email",
           "completedAt",
+          "isExternal",
+          "academyCompletedAt",
+          "externalTrainingCompletedOn",
           "expiresAt",
           "status"
         ]
@@ -31912,6 +32028,55 @@
           }
         },
         "required": ["data", "pagination"]
+      },
+      "OrgMemberAcademyChapterResponseDto": {
+        "type": "object",
+        "properties": {
+          "chapterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "confirmedInAcademy": {
+            "type": "boolean",
+            "description": "The member holds a currently valid confirmation of this chapter, earned in the Academy"
+          }
+        },
+        "required": ["chapterId", "title", "confirmedInAcademy"]
+      },
+      "OrgMemberExternalTrainingResponseDto": {
+        "type": "object",
+        "properties": {
+          "completedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-03-15",
+            "description": "Calendar day (UTC) the member completed a training outside the Academy, or null if none is recorded"
+          },
+          "chapters": {
+            "description": "Every Academy chapter, in Academy order. An external training never marks a chapter; this is what the member did in the Academy itself.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrgMemberAcademyChapterResponseDto"
+            }
+          }
+        },
+        "required": ["completedOn", "chapters"]
+      },
+      "SetOrgMemberExternalTrainingDto": {
+        "type": "object",
+        "properties": {
+          "completedOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-03-15",
+            "description": "Calendar day (UTC) the member completed the external training"
+          }
+        },
+        "required": ["completedOn"]
       }
     }
   }

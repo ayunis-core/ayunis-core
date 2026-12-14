@@ -13,6 +13,14 @@ import {
   setAcademyMinimumModuleSeconds,
   stopRequiringAcademyCompletion,
 } from '../../src/clients/api/academy.client';
+import {
+  findOrgCertificateByEmail,
+  requestMemberCertificate,
+  requestRemoveExternalTraining,
+  requestSetExternalTraining,
+} from '../../src/clients/api/academy-access.client';
+import { login } from '../../src/clients/api/auth.client';
+import { createUser } from '../../src/factories/user.factory';
 
 // The minimum time per video page is one platform-wide setting; running these
 // serially keeps each test's value from leaking into the other. The blocked
@@ -154,6 +162,102 @@ test('confirms every academy chapter and unlocks gated chat', async ({
   await page.goto('/chat');
   await page.getByTestId('input').fill('Available after Academy completion');
   await expect(page.getByTestId('send')).toBeEnabled();
+});
+
+test('a member admitted on an external training can still complete the Academy, and keeps that completion when the training is removed', async ({
+  browser,
+  api,
+  mail,
+  org,
+}) => {
+  await enableAcademyForOrg(org.orgId);
+  await setAcademyMinimumModuleSeconds(0);
+  await requireAcademyCompletion(api);
+  const member = await createUser(api, mail, `redo-${Date.now()}`);
+  const recordedDay = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+  const externalInOverview = async () =>
+    (await findOrgCertificateByEmail(api, member.email)).isExternal;
+
+  const memberApi = await apiRequest.newContext({ baseURL: config.apiURL });
+  try {
+    await login(memberApi, member.email, member.password);
+    expect((await getAcademyAccessStatus(memberApi)).allowed).toBe(false);
+    expect(
+      (
+        await requestSetExternalTraining(api, member.id, {
+          completedOn: recordedDay,
+        })
+      ).status(),
+    ).toBe(204);
+    expect((await getAcademyAccessStatus(memberApi)).allowed).toBe(true);
+    const chapters = await getAcademyChapters(memberApi);
+
+    const memberContext = await browser.newContext({
+      storageState: await memberApi.storageState(),
+      baseURL: config.baseURL,
+    });
+    const memberPage = await memberContext.newPage();
+    const notice = memberPage.getByTestId('academy-external-training');
+    const completed = memberPage.getByTestId('academy-completed');
+
+    // Admitted externally: one notice, no chapter marked as done, the Academy
+    // open, and no participation confirmation from us.
+    await memberPage.goto('/academy');
+    await expect(notice).toBeVisible();
+    for (const { id } of chapters) {
+      await expect(
+        memberPage.getByTestId(`academy-chapter-${id}`),
+      ).toBeVisible();
+      await expect(
+        memberPage.getByTestId(`academy-chapter-confirmed-${id}`),
+      ).toHaveCount(0);
+    }
+    await expect(completed).toHaveCount(0);
+    expect((await requestMemberCertificate(api, member.id)).status()).toBe(
+      404,
+    );
+
+    // The overview follows the training until the member's own completion,
+    // which is newer, exists.
+    for (const [index, { id }] of chapters.entries()) {
+      await confirmAcademyChapter(memberApi, id);
+      expect(await externalInOverview()).toBe(index < chapters.length - 1);
+    }
+
+    await memberPage.reload();
+    for (const { id } of chapters) {
+      await expect(
+        memberPage.getByTestId(`academy-chapter-confirmed-${id}`),
+      ).toBeVisible();
+    }
+    await expect(notice).toBeVisible();
+    await expect(completed).toBeVisible();
+    expect((await requestMemberCertificate(api, member.id)).status()).toBe(
+      200,
+    );
+
+    // Removing the training leaves the completion the member earned.
+    expect(
+      (await requestRemoveExternalTraining(api, member.id)).status(),
+    ).toBe(204);
+    expect(await findOrgCertificateByEmail(api, member.email)).toMatchObject({
+      isExternal: false,
+      status: 'valid',
+      externalTrainingCompletedOn: null,
+    });
+    expect((await getAcademyAccessStatus(memberApi)).allowed).toBe(true);
+    expect((await requestMemberCertificate(api, member.id)).status()).toBe(
+      200,
+    );
+    await memberPage.reload();
+    await expect(notice).toHaveCount(0);
+    await expect(completed).toBeVisible();
+    await memberContext.close();
+  } finally {
+    await memberApi.dispose();
+  }
 });
 
 async function stayOnModulePage(

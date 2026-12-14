@@ -45,6 +45,7 @@ import { GetOrgMemberCertificateQuery } from 'src/iam/academy-access/application
 import { AcademyAccessStatusResponseDto } from 'src/iam/academy-access/presenters/http/dtos/academy-access-status-response.dto';
 import { OrgAcademyAccessSettingsResponseDto } from 'src/iam/academy-access/presenters/http/dtos/org-academy-access-settings-response.dto';
 import { UpsertOrgAcademyAccessSettingsDto } from 'src/iam/academy-access/presenters/http/dtos/upsert-org-academy-access-settings.dto';
+import { CertificateStatusDtoMapper } from 'src/iam/academy-access/presenters/http/mappers/certificate-status-dto.mapper';
 import { OrgCertificateStatusesQueryParamsDto } from 'src/iam/academy-access/presenters/http/dtos/org-certificate-statuses-query-params.dto';
 import { OrgCertificateStatusesExportQueryParamsDto } from 'src/iam/academy-access/presenters/http/dtos/org-certificate-statuses-export-query-params.dto';
 import { PaginatedOrgCertificateStatusesResponseDto } from 'src/iam/academy-access/presenters/http/dtos/org-certificate-status-response.dto';
@@ -63,6 +64,7 @@ export class AcademyAccessController {
     private readonly listOrgCertificateStatusesUseCase: ListOrgCertificateStatusesUseCase,
     private readonly exportOrgCertificateStatusesUseCase: ExportOrgCertificateStatusesUseCase,
     private readonly getOrgMemberCertificateUseCase: GetOrgMemberCertificateUseCase,
+    private readonly certificateStatusDtoMapper: CertificateStatusDtoMapper,
   ) {}
 
   /**
@@ -156,14 +158,7 @@ export class AcademyAccessController {
       }),
     );
 
-    return {
-      data: statuses.data.map((entry) => ({ ...entry })),
-      pagination: {
-        limit: statuses.limit,
-        offset: statuses.offset,
-        total: statuses.total,
-      },
-    };
+    return this.certificateStatusDtoMapper.pageToDto(statuses);
   }
 
   @Get('org-certificates/export.csv')

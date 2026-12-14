@@ -1,3 +1,4 @@
+import { AcademyExternalTraining } from 'src/domain/academy/domain/academy-external-training.entity';
 import { Injectable } from '@nestjs/common';
 import { DataSource, SelectQueryBuilder } from 'typeorm';
 import { Paginated } from 'src/common/pagination/paginated.entity';
@@ -13,7 +14,7 @@ import { CertificateValidityStatus } from 'src/iam/academy-access/domain/value-o
 import { certificateExpirySql } from './org-certificate-statuses-sql';
 import { AcademyCertificateMemberView } from './schema/academy-certificate-member-view.record';
 
-type CountedCertificate = (OrgCertificateStatus | { userId: null }) & {
+type CountedCertificate = (CertificateRow | { userId: null }) & {
   total: string;
 };
 
@@ -29,7 +30,7 @@ export class PostgresOrgCertificateStatusesRepository extends OrgCertificateStat
     const query = this.createQuery(criteria)
       .select('certificate.*')
       .from('filtered_certificates', 'certificate');
-    const rows = await this.order(query).getRawMany<OrgCertificateStatus>();
+    const rows = await this.order(query).getRawMany<CertificateRow>();
     return rows.map(toStatus);
   }
 
@@ -97,6 +98,12 @@ export class PostgresOrgCertificateStatusesRepository extends OrgCertificateStat
       .addSelect('member.name', 'name')
       .addSelect('member.email', 'email')
       .addSelect('member.completedAt', 'completedAt')
+      .addSelect('member.isExternal', 'isExternal')
+      .addSelect('member.academyCompletedAt', 'academyCompletedAt')
+      .addSelect(
+        'member.externalTrainingCompletedAt',
+        'externalTrainingCompletedAt',
+      )
       .addSelect(certificateExpirySql(timestampTimeZone), 'expiresAt')
       .where('member.orgId = :orgId', { orgId: criteria.orgId })
       .setParameters({
@@ -136,12 +143,22 @@ export class PostgresOrgCertificateStatusesRepository extends OrgCertificateStat
   }
 }
 
-function toStatus(row: OrgCertificateStatus): OrgCertificateStatus {
+type CertificateRow = Omit<
+  OrgCertificateStatus,
+  'externalTrainingCompletedOn'
+> & { externalTrainingCompletedAt: Date | null };
+
+function toStatus(row: CertificateRow): OrgCertificateStatus {
   return {
     userId: row.userId,
     name: row.name,
     email: row.email,
     completedAt: row.completedAt,
+    isExternal: row.isExternal,
+    academyCompletedAt: row.academyCompletedAt,
+    externalTrainingCompletedOn: row.externalTrainingCompletedAt
+      ? AcademyExternalTraining.dayOf(row.externalTrainingCompletedAt)
+      : null,
     expiresAt: row.expiresAt,
     status: row.status,
   };

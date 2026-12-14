@@ -1,14 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { FindUsersByIdsUseCase } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.use-case';
-import { FindUsersByIdsQuery } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.query';
 import { GetAcademyCertificateUseCase } from 'src/domain/academy/application/use-cases/get-academy-certificate/get-academy-certificate.use-case';
 import type { AcademyCertificateFile } from 'src/domain/academy/application/use-cases/get-academy-certificate/get-academy-certificate.use-case';
 import { GetAcademyCertificateQuery } from 'src/domain/academy/application/use-cases/get-academy-certificate/get-academy-certificate.query';
-import {
-  OrgMemberNotFoundError,
-  UnexpectedAcademyAccessError,
-} from 'src/iam/academy-access/application/academy-access.errors';
+import { UnexpectedAcademyAccessError } from 'src/iam/academy-access/application/academy-access.errors';
+import { OrgMemberResolver } from 'src/iam/academy-access/application/services/org-member-resolver.service';
 import { GetOrgMemberCertificateQuery } from './get-org-member-certificate.query';
 
 /**
@@ -21,7 +17,7 @@ export class GetOrgMemberCertificateUseCase {
   private readonly logger = new Logger(GetOrgMemberCertificateUseCase.name);
 
   constructor(
-    private readonly findUsersByIdsUseCase: FindUsersByIdsUseCase,
+    private readonly orgMemberResolver: OrgMemberResolver,
     private readonly getAcademyCertificateUseCase: GetAcademyCertificateUseCase,
   ) {}
 
@@ -34,15 +30,7 @@ export class GetOrgMemberCertificateUseCase {
       'Getting org member certificate',
     );
 
-    // The lookup uses the caller's org context; this check also verifies the
-    // explicit query org. Both missing and foreign members return the same 404.
-    const members = await this.findUsersByIdsUseCase.execute(
-      new FindUsersByIdsQuery([query.userId]),
-    );
-    const member = members.at(0);
-    if (member?.orgId !== query.orgId) {
-      throw new OrgMemberNotFoundError({ userId: query.userId });
-    }
+    const member = await this.orgMemberResolver.requireMember(query);
 
     return this.getAcademyCertificateUseCase.execute(
       new GetAcademyCertificateQuery({ userId: member.id }),

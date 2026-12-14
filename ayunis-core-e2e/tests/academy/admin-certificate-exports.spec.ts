@@ -22,7 +22,7 @@ const SEEDED_ADMIN = { email: "admin@usage.local", password: "admin" };
 const COMPLETED_MEMBER_EMAIL = "anna@usage.local";
 
 const CSV_HEADER =
-  '"Name","E-Mail","Status","Zuletzt abgeschlossen","Erneuerung fällig"';
+  '"Name","E-Mail","Status","Zuletzt abgeschlossen","Erneuerung fällig","Herkunft"';
 
 async function loginSeededAdminApi(): Promise<APIRequestContext> {
   const api = await apiRequest.newContext({ baseURL: config.apiURL });
@@ -71,7 +71,10 @@ test.describe("seeded org admin", () => {
 
       const pdfDownload = page.waitForEvent("download");
       await page
-        .getByTestId(`academy-certificate-download-${completedMember.userId}`)
+        .getByTestId(`academy-row-actions-${completedMember.userId}`)
+        .click();
+      await page
+        .getByTestId(`academy-row-download-${completedMember.userId}`)
         .click();
       const pdf = await pdfDownload;
       expect(pdf.suggestedFilename()).toBe(
@@ -95,9 +98,15 @@ test.describe("seeded org admin", () => {
           `academy-overview-row-${adminWithoutCompletion.userId}`,
         ),
       ).toBeVisible();
+      await page
+        .getByTestId(`academy-row-actions-${adminWithoutCompletion.userId}`)
+        .click();
+      await expect(
+        page.getByTestId(`academy-row-add-${adminWithoutCompletion.userId}`),
+      ).toBeVisible();
       await expect(
         page.getByTestId(
-          `academy-certificate-download-${adminWithoutCompletion.userId}`,
+          `academy-row-download-${adminWithoutCompletion.userId}`,
         ),
       ).toHaveCount(0);
     } finally {
@@ -166,7 +175,7 @@ test("exports every matching member from a later page and excludes other tenants
     page.getByTestId(`academy-overview-row-${members[25].id}`),
   ).toBeVisible();
   const pending = page.waitForEvent("download");
-  await page.getByTestId("academy-overview-export").click();
+      await page.getByTestId("academy-overview-export").click();
   const csv = (await readDownload(await pending)).toString("utf8");
   expect(csv.trim().split("\n").slice(1)).toHaveLength(26);
   for (const member of members) expect(csv).toContain(`"${member.email}"`);

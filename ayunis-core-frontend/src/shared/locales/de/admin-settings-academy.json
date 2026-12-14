@@ -50,11 +50,52 @@
       "rateLimited": "Zu viele Exporte. Bitte versuchen Sie es in einigen Minuten erneut."
     },
     "certificate": {
-      "download": "Teilnahmebestätigung für {{name}} herunterladen",
       "error": "Die Teilnahmebestätigung konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.",
       "notCompleted": "Dieser Benutzer hat die KI-Schulung noch nicht abgeschlossen.",
-      "rateLimited": "Zu viele Downloads in kurzer Zeit. Bitte versuchen Sie es in einigen Minuten erneut.",
-      "downloading": "Teilnahmebestätigung für {{name}} wird heruntergeladen"
+      "rateLimited": "Zu viele Downloads in kurzer Zeit. Bitte versuchen Sie es in einigen Minuten erneut."
+    },
+    "external": "Extern",
+    "actions": {
+      "menu": "Aktionen für {{name}}",
+      "download": "Academy-Bestätigung herunterladen",
+      "add": "Externe Schulung hinzufügen",
+      "edit": "Externe Schulung bearbeiten",
+      "remove": "Externe Schulung entfernen"
+    }
+  },
+  "externalTraining": {
+    "title": "Externe Schulung für {{name}}",
+    "description": "Tragen Sie den Tag ein, an dem das Mitglied eine KI-Schulung bei einem externen Anbieter abgeschlossen hat. Es kann den Chat sofort nutzen. Was es in der Academy erreicht hat, bleibt unverändert.",
+    "completedOn": "Extern abgeschlossen am",
+    "hint": "Nicht in der Zukunft und nicht älter als 12 Monate.",
+    "loading": "Kapitel werden geladen...",
+    "confirmedInAcademy": "In der Academy bestätigt",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert...",
+    "remove": {
+      "title": "Externe Schulung entfernen?",
+      "description": "{{name}} behält, was in der Academy abgeschlossen wurde. Ohne gültigen Academy-Abschluss muss die Academy absolviert werden, bevor der Chat wieder genutzt werden kann, sofern Ihre Organisation die Schulung verlangt.",
+      "confirm": "Entfernen",
+      "cancel": "Abbrechen",
+      "success": "Die externe Schulung wurde entfernt.",
+      "error": "Die externe Schulung konnte nicht entfernt werden. Bitte versuchen Sie es erneut.",
+      "notFound": "Dieser Benutzer gehört nicht zu Ihrer Organisation."
+    },
+    "saved": "Die externe Schulung wurde gespeichert.",
+    "validation": {
+      "required": "Bitte geben Sie ein Datum ein.",
+      "inFuture": "Das Datum darf nicht in der Zukunft liegen.",
+      "outsideValidity": "Das Datum liegt mehr als 12 Monate zurück und zählt nicht mehr."
+    },
+    "error": {
+      "load": "Die Kapitel konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "generic": "Die externe Schulung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "notFound": "Dieser Benutzer gehört nicht zu Ihrer Organisation."
+    },
+    "pickDate": "Datum auswählen",
+    "coverage": {
+      "count": "{{confirmed}} von {{total}} Kapiteln in der Academy bestätigt"
     }
   }
 }
