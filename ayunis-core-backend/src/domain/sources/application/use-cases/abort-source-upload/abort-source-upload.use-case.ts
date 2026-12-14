@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { SourceUploadSessionAccessService } from 'src/domain/sources/application/services/source-upload-session-access.service';
 import { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
-import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository';
+import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { recordSourceUploadOutcome } from 'src/domain/sources/application/util/source-upload-telemetry.util';
 import { SourceUploadSessionStatus } from 'src/domain/sources/domain/upload/source-upload-session-status.enum';

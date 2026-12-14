@@ -1,11 +1,11 @@
 import type { UUID } from 'crypto';
 import { Injectable } from '@nestjs/common';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
-import type { OparlTextObject } from 'src/domain/oparl/application/models/oparl-document';
+import type { OparlTextObject } from 'src/domain/oparl/application/models/oparl-document.model';
 import {
   OparlDocumentsRepository,
   type OparlObjectChunks,
-} from 'src/domain/oparl/application/ports/oparl-documents.repository';
+} from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
 import { OparlChunker } from './oparl-chunker.service';
 
 const BATCH = 500;

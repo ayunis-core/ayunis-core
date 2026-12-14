@@ -3,16 +3,16 @@ import type { LanguageModel } from 'src/domain/models/domain/models/language.mod
 import type {
   RecordingSpeaker,
   SuggestedSpeaker,
-} from 'src/domain/recordings/application/models/recording-speaker';
+} from 'src/domain/recordings/application/models/recording-speaker.model';
 import {
   parseSpeakerSuggestions,
   RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,
-} from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt';
+} from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt.model';
 import {
   RecordingModelCaller,
   replyTextOf,
 } from 'src/domain/recordings/application/services/recording-model-caller.service';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 
 /**
  * Suggests names for the speakers of a transcript in a call of its own,

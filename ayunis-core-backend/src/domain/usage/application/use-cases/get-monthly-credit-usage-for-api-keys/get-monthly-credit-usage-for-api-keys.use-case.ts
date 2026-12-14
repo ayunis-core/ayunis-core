@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import { UnexpectedUsageError } from 'src/domain/usage/application/usage.errors';
 import { getEffectiveMonthStart } from 'src/domain/usage/application/util/get-effective-month-start.util';
 import { GetMonthlyCreditUsageForApiKeysQuery } from './get-monthly-credit-usage-for-api-keys.query';

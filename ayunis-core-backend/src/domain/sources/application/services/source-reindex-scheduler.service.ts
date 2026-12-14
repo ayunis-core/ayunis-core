@@ -4,7 +4,7 @@ import { PermittedEmbeddingModelNotFoundForOrgError } from 'src/domain/models/ap
 import { GetPermittedEmbeddingModelQuery } from 'src/domain/models/application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.query';
 import { GetPermittedEmbeddingModelUseCase } from 'src/domain/models/application/use-cases/get-permitted-embedding-model/get-permitted-embedding-model.use-case';
 import { SourceReindexProcessingPort } from 'src/domain/sources/application/ports/source-reindex-processing.port';
-import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
+import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository.port';
 
 /**
  * Hands a source that just turned READY to re-indexing when the org's

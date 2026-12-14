@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { EditDocumentTool } from 'src/domain/tools/domain/tools/edit-document-tool.entity';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { ApplyEditsToArtifactUseCase } from 'src/domain/artifacts/application/use-cases/apply-edits-to-artifact/apply-edits-to-artifact.use-case';

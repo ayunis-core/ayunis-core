@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { SearchMultiInput } from 'src/domain/rag/indexers/application/ports/indexer';
+import type { SearchMultiInput } from 'src/domain/rag/indexers/application/ports/indexer.port';
 import { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';
 import { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
 import {

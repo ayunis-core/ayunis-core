@@ -3,7 +3,7 @@ import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { fileTypeFromMimeType } from 'src/domain/sources/application/util/source-file-type.util';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import {
   UnsupportedSourceFileTypeError,
   UnexpectedSourceError,

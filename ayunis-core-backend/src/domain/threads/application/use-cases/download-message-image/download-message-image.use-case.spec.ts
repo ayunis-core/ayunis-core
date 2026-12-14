@@ -7,7 +7,7 @@ import { ObjectNotFoundError } from 'src/domain/storage/application/storage.erro
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import { ImageMessageContent } from 'src/domain/messages/domain/message-contents/image-message-content.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import {
   MessageImageNotFoundError,
   ThreadNotFoundError,

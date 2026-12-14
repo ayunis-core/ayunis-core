@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedAdventCalendarError } from 'src/domain/advent-calendar/application/advent-calendar.errors';
-import type { AdventCalendarManagement } from 'src/domain/advent-calendar/application/models/advent-calendar-management';
-import { AdventCalendarDoorsRepository } from 'src/domain/advent-calendar/application/ports/advent-calendar-doors.repository';
+import type { AdventCalendarManagement } from 'src/domain/advent-calendar/application/models/advent-calendar-management.model';
+import { AdventCalendarDoorsRepository } from 'src/domain/advent-calendar/application/ports/advent-calendar-doors.repository.port';
 import { GetAdventCalendarEnabledUseCase } from 'src/iam/platform-config/application/use-cases/get-advent-calendar-enabled/get-advent-calendar-enabled.use-case';
 
 /** The switch and every door with its full content, for super admins. */

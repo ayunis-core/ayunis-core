@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UpdateSeatsCommand } from './update-seats.command';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import {
   InvalidSubscriptionDataError,
   TooManyUsedSeatsError,

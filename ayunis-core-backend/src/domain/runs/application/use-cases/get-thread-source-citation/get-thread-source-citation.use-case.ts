@@ -13,7 +13,7 @@ import {
   SourceCitationNotFoundError,
   UnexpectedRunError,
 } from 'src/domain/runs/application/runs.errors';
-import type { CitedRecording } from 'src/domain/recordings/application/models/recording-search';
+import type { CitedRecording } from 'src/domain/recordings/application/models/recording-search.model';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
 import { FindCitedRecordingContentQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording-content/find-cited-recording-content.query';
 import {
@@ -24,13 +24,13 @@ import {
 import { FindOneSkillQuery } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.query';
 import { FindOneSkillUseCase } from 'src/domain/skills/application/use-cases/find-one-skill/find-one-skill.use-case';
 import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
-import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target';
+import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target.model';
 import { FindSourceCitationTargetQuery } from 'src/domain/sources/application/use-cases/find-source-citation-target/find-source-citation-target.query';
 import { FindSourceCitationTargetUseCase } from 'src/domain/sources/application/use-cases/find-source-citation-target/find-source-citation-target.use-case';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { TranscriptChunkPosition } from 'src/domain/sources/domain/transcript-chunk-position';
-import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context';
+import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context.model';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
 import { FindThreadCitationContextQuery } from 'src/domain/threads/application/use-cases/find-thread-citation-context/find-thread-citation-context.query';
 import { FindThreadCitationContextUseCase } from 'src/domain/threads/application/use-cases/find-thread-citation-context/find-thread-citation-context.use-case';

@@ -15,7 +15,7 @@ import {
   UrlHeadResponse,
   UrlRetrieverHandler,
   UrlRetrieverInput,
-} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler';
+} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler.port';
 import { UrlRetrieverResult } from 'src/domain/retrievers/url-retrievers/domain/url-retriever-result.entity';
 import {
   UrlRetrieverRetrievalError,

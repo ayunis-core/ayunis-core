@@ -11,7 +11,7 @@ import { EmbedTextUseCase } from 'src/domain/rag/embeddings/application/use-case
 import { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
 import type { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';
 import { GetOparlEmbeddingModelIdUseCase } from 'src/iam/platform-config/application/use-cases/get-oparl-embedding-model-id/get-oparl-embedding-model-id.use-case';
-import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
+import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
 
 const BATCH = 64;
 

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { GetPermittedModelsQuery } from './get-permitted-models.query';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ContextService } from 'src/common/context/services/context.service';
 import { isSuperAdmin } from 'src/common/context/required-context';

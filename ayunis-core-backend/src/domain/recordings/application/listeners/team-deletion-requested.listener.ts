@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import { RecordingCleanupService } from 'src/domain/recordings/application/services/recording-cleanup.service';
 import { TeamDeletionRequestedEvent } from 'src/iam/teams/application/events/team-deletion-requested.event';
 

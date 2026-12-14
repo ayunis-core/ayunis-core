@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { PendingInviteCountsRepository } from 'src/iam/invites/application/ports/pending-invite-counts.repository';
+import { PendingInviteCountsRepository } from 'src/iam/invites/application/ports/pending-invite-counts.repository.port';
 import { UnexpectedInviteError } from 'src/iam/invites/application/invites.errors';
 import { CountPendingInvitesByOrgIdQuery } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.query';
 

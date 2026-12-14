@@ -11,7 +11,7 @@ import { NotificationType } from 'src/domain/notifications/domain/notification-t
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import {

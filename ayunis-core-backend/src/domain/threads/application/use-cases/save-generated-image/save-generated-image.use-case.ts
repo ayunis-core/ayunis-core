@@ -10,7 +10,7 @@ import {
   contentTypeToExtension,
   isAllowedImageContentType,
 } from 'src/common/util/content-type.util';
-import { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository';
+import { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository.port';
 import { GeneratedImage } from 'src/domain/threads/domain/generated-image.entity';
 import {
   GeneratedImageSaveFailedError,

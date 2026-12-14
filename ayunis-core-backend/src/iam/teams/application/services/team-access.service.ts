@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import { GetMyPermissionsUseCase } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.use-case';
 import { GetMyPermissionsQuery } from 'src/iam/permissions/application/use-cases/get-my-permissions/get-my-permissions.query';

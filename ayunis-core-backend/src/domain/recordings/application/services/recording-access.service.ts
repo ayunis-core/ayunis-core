@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ContextService } from 'src/common/context/services/context.service';
-import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner';
+import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner.model';
 import { ResourceAccessService } from 'src/domain/ownership/application/services/resource-access.service';
 import {
   RecordingNotFoundError,

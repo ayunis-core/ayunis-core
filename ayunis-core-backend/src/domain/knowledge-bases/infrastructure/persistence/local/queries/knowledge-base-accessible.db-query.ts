@@ -7,7 +7,7 @@ import { Brackets, type Repository, type SelectQueryBuilder } from 'typeorm';
 import type {
   AccessibleKnowledgeBaseScope,
   KnowledgeBaseListOptions,
-} from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+} from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { KnowledgeBaseActivationRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base-activation.record';
 import type { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
 

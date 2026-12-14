@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { GetAcademyCompletionUseCase } from './get-academy-completion.use-case';
 import { GetAcademyCompletionQuery } from './get-academy-completion.query';
-import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
+import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
 

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UserCountsRepository } from 'src/iam/users/application/ports/user-counts.repository';
+import { UserCountsRepository } from 'src/iam/users/application/ports/user-counts.repository.port';
 import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
 import { CountUsersByOrgIdQuery } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.query';
 

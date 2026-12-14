@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository';
+import { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { isConfigurableRole } from 'src/iam/permissions/domain/default-role-permissions.constants';
 import {
   RoleNotConfigurableError,

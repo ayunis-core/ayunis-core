@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { OparlDocumentsProgress } from 'src/domain/oparl/application/models/oparl-documents-progress';
+import type { OparlDocumentsProgress } from 'src/domain/oparl/application/models/oparl-documents-progress.model';
 
 export class ProcessOparlDocumentsCommand {
   constructor(

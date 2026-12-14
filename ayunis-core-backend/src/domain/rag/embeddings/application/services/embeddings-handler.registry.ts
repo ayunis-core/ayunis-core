@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { EmbeddingsHandler } from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+import { EmbeddingsHandler } from 'src/domain/rag/embeddings/application/ports/embeddings.handler.port';
 import { EmbeddingsProvider } from 'src/domain/rag/embeddings/domain/embeddings-provider.enum';
 import {
   NoEmbeddingsProviderAvailableError,

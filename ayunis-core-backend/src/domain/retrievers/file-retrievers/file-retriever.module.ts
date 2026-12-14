@@ -1,5 +1,5 @@
 import { BatchedPdfOcrHandler } from './application/services/batched-pdf-ocr.handler';
-import { PdfOcrRequestPort } from './application/ports/file-retriever.handler';
+import { PdfOcrRequestPort } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import { PdfBatcherPort } from './application/ports/pdf-batcher.port';
 import { QpdfPdfBatcherAdapter } from './infrastructure/adapters/qpdf-pdf-batcher.adapter';
 import { Module } from '@nestjs/common';

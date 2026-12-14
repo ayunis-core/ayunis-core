@@ -7,7 +7,7 @@ import { Repository, type EntityManager } from 'typeorm';
 import {
   SourceTranscriptRepository,
   type SummaryChunksOutcome,
-} from 'src/domain/sources/application/ports/source-transcript.repository';
+} from 'src/domain/sources/application/ports/source-transcript.repository.port';
 import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/domain/transcript-chunk-position';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';

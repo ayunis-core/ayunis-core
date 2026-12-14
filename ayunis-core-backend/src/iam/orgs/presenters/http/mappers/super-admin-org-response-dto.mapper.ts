@@ -5,8 +5,8 @@ import {
   SuperAdminOrgOverviewResponseDto,
   SuperAdminOrgResponseDto,
 } from 'src/iam/orgs/presenters/http/dtos/super-admin-org-response.dto';
-import type { SuperAdminOrgList } from 'src/iam/orgs/application/models/super-admin-org-list';
-import type { SuperAdminOrgOverview } from 'src/iam/orgs/application/models/super-admin-org-overview';
+import type { SuperAdminOrgList } from 'src/iam/orgs/application/models/super-admin-org-list.model';
+import type { SuperAdminOrgOverview } from 'src/iam/orgs/application/models/super-admin-org-overview.model';
 
 @Injectable()
 export class SuperAdminOrgResponseDtoMapper {

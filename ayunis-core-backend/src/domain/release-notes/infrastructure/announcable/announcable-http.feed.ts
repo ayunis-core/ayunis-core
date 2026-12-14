@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.helper';
-import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
+import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note.model';
 import {
   AnnouncableFeed,
   type AnnouncableImageDownload,

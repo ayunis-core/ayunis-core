@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { MemoryRepository } from 'src/domain/memory/application/ports/memory.repository';
+import { MemoryRepository } from 'src/domain/memory/application/ports/memory.repository.port';
 import { UnexpectedMemoryError } from 'src/domain/memory/application/memory.errors';
 
 @Injectable()

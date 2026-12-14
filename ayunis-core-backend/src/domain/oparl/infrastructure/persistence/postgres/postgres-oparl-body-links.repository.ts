@@ -13,8 +13,8 @@ import type {
   OparlCatalogBody,
   OparlLinkedBody,
   OparlLinkingOrg,
-} from 'src/domain/oparl/application/models/oparl-linked-body';
-import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository';
+} from 'src/domain/oparl/application/models/oparl-linked-body.model';
+import { OparlBodyLinksRepository } from 'src/domain/oparl/application/ports/oparl-body-links.repository.port';
 import type { OparlBodyLink } from 'src/domain/oparl/domain/oparl-body-link.entity';
 import { OparlBodyLinkRecord } from './schema/oparl-body-link.record';
 import { OparlBodyRecord } from './schema/oparl-body.record';

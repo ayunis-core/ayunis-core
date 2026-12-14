@@ -1,5 +1,5 @@
 import { randomUUID, type UUID } from 'crypto';
-import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context';
+import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context.model';
 import type { FindThreadCitationContextUseCase } from 'src/domain/threads/application/use-cases/find-thread-citation-context/find-thread-citation-context.use-case';
 import type { FindSourceCitationTargetUseCase } from 'src/domain/sources/application/use-cases/find-source-citation-target/find-source-citation-target.use-case';
 import type { BuildWorkspaceRunContextUseCase } from 'src/domain/workspaces/application/use-cases/build-workspace-run-context/build-workspace-run-context.use-case';
@@ -12,7 +12,7 @@ import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
-import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target';
+import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target.model';
 import type { WorkspaceRunContext } from 'src/domain/workspaces/domain/workspace-run-context.entity';
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';

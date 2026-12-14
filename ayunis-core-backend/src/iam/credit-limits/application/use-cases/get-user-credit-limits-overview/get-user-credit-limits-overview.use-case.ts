@@ -10,7 +10,7 @@ import { FindAllUserIdsByOrgIdUseCase } from 'src/iam/users/application/use-case
 import { FindAllUserIdsByOrgIdQuery } from 'src/iam/users/application/use-cases/find-all-user-ids-by-org-id/find-all-user-ids-by-org-id.query';
 import { GetMonthlyCreditUsageForUsersUseCase } from 'src/domain/usage/application/use-cases/get-monthly-credit-usage-for-users/get-monthly-credit-usage-for-users.use-case';
 import { GetMonthlyCreditUsageForUsersQuery } from 'src/domain/usage/application/use-cases/get-monthly-credit-usage-for-users/get-monthly-credit-usage-for-users.query';
-import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
+import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import type { UserCreditLimit } from 'src/iam/credit-limits/domain/user-credit-limit.entity';
 import { selectUserCreditLimits } from 'src/iam/credit-limits/application/util/select-user-credit-limits.util';
 import type { UserCreditAllowance } from 'src/iam/credit-limits/application/util/select-user-credit-limits.util';

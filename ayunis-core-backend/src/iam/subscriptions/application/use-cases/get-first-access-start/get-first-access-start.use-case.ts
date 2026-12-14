@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 import { wasEverActive } from 'src/iam/subscriptions/application/util/was-ever-active.util';
 import { GetFirstAccessStartQuery } from './get-first-access-start.query';

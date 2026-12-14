@@ -13,7 +13,7 @@ import { randomUUID } from 'crypto';
 import { DeleteSourcesUseCase } from './delete-sources.use-case';
 import { DeleteSourcesCommand } from './delete-sources.command';
 import { CleanupSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/cleanup-source-processing/cleanup-source-processing.use-case';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { DeleteContentsUseCase } from 'src/domain/rag/indexers/application/use-cases/delete-contents/delete-contents.use-case';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';

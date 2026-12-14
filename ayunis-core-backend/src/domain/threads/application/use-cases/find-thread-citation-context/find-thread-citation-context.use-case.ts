@@ -2,8 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadCitationContext } from 'src/domain/threads/application/models/thread-citation-context.model';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import {
   ThreadNotFoundError,
   UnexpecteThreadError,

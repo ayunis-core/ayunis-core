@@ -15,7 +15,7 @@ import {
 } from 'src/domain/threads/application/threads.errors';
 import type { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
 import type { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
-import type { StaleThreadSourceRef } from 'src/domain/threads/application/ports/threads.repository';
+import type { StaleThreadSourceRef } from 'src/domain/threads/application/ports/threads.repository.port';
 import { accessibleThread } from './queries/personal-or-member-workspace';
 
 // Resolves each directly-assigned thread's latest message once (top-1 probe on

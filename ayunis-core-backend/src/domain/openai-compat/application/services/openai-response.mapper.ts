@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import type { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
 import { stripDisallowedNulls } from 'src/common/util/strip-disallowed-nulls';
 import type {

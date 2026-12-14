@@ -6,7 +6,7 @@ import { randomUUID } from 'crypto';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import type { FindKnowledgeBaseUseCase } from 'src/domain/knowledge-bases/application/use-cases/find-knowledge-base/find-knowledge-base.use-case';
 import { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import {
   SkillKnowledgeBaseAlreadyAssignedError,

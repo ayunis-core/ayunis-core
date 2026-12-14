@@ -4,7 +4,7 @@ import { wrapProviderFailure } from 'src/common/errors/wrap-provider-failure.hel
 import {
   BrokerIdentityAdminClient,
   type BrokerUser,
-} from 'src/iam/sso/application/ports/broker-identity-admin.client';
+} from 'src/iam/sso/application/ports/broker-identity-admin.client.port';
 import {
   SsoBrokerIdentityCleanupNotConfiguredError,
   SsoBrokerRequestFailedError,

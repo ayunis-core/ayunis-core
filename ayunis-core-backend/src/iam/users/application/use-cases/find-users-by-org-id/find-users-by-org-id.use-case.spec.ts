@@ -3,7 +3,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { FindUsersByOrgIdUseCase } from './find-users-by-org-id.use-case';
 import { FindUsersByOrgIdQuery } from './find-users-by-org-id.query';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import type { UUID } from 'crypto';

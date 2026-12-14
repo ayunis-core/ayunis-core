@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ReplaceModelWithUserDefaultCommand } from './replace-model-with-user-default.command';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { GetDefaultModelQuery } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.query';
 import { GetDefaultModelUseCase } from 'src/domain/models/application/use-cases/get-default-model/get-default-model.use-case';
 import { ModelReplacementError } from 'src/domain/threads/application/threads.errors';

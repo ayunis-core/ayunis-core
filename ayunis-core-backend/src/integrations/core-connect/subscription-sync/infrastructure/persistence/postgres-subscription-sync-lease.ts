@@ -2,7 +2,7 @@ import { SubscriptionSyncLeaseRecord } from './schema/subscription-sync-lease.re
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type { UUID } from 'crypto';
-import { SubscriptionSyncLease } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-lease';
+import { SubscriptionSyncLease } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-lease.port';
 
 @Injectable()
 export class PostgresSubscriptionSyncLease extends SubscriptionSyncLease {

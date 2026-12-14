@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import {
   RecordingNotFoundError,
   UnexpectedRecordingError,

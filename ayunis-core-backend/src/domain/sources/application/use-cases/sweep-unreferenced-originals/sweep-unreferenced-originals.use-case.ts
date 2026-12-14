@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { chunk } from 'src/common/util/chunk';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { ListObjectSummariesCommand } from 'src/domain/storage/application/use-cases/list-object-summaries/list-object-summaries.command';

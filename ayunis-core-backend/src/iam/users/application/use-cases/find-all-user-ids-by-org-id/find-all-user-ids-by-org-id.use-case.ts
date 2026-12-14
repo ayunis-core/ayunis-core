@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { FindAllUserIdsByOrgIdQuery } from './find-all-user-ids-by-org-id.query';
 
 /**

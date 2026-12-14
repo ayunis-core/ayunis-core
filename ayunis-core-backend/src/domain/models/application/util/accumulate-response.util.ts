@@ -12,7 +12,7 @@ import {
   sanitizeObject,
   sanitizeUnicodeEscapes,
 } from 'src/common/util/unicode-sanitizer';
-import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import { InferenceTokenLimitError } from 'src/domain/models/application/models.errors';
 
 interface ToolCallAccumulator {

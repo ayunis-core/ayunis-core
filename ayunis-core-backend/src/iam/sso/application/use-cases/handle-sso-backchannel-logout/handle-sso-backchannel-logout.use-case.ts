@@ -4,8 +4,8 @@ import { RevokeSessionsByZitadelSessionCommand } from 'src/iam/sessions/applicat
 import { RevokeSessionsByZitadelSessionUseCase } from 'src/iam/sessions/application/use-cases/revoke-sessions-by-zitadel-session/revoke-sessions-by-zitadel-session.use-case';
 import { RevokeSsoSessionsForUserCommand } from 'src/iam/sessions/application/use-cases/revoke-sso-sessions-for-user/revoke-sso-sessions-for-user.command';
 import { RevokeSsoSessionsForUserUseCase } from 'src/iam/sessions/application/use-cases/revoke-sso-sessions-for-user/revoke-sso-sessions-for-user.use-case';
-import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository';
-import { OidcBrokerLogoutClient } from 'src/iam/sso/application/ports/oidc-broker-logout.client';
+import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository.port';
+import { OidcBrokerLogoutClient } from 'src/iam/sso/application/ports/oidc-broker-logout.client.port';
 import {
   InvalidSsoLogoutTokenError,
   UnexpectedSsoError,

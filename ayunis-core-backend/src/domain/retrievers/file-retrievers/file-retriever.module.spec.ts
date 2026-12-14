@@ -6,7 +6,7 @@ import { ClsModule } from 'nestjs-cls';
 import { PDFDocument } from 'pdf-lib';
 import { ContextService } from 'src/common/context/services/context.service';
 import { FileRetrieverModule } from './file-retriever.module';
-import { PdfOcrRequestPort } from './application/ports/file-retriever.handler';
+import { PdfOcrRequestPort } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import { DocumentConverterPort } from './application/ports/document-converter.port';
 import { RetrieveFileContentUseCase } from './application/use-cases/retrieve-file-content/retrieve-file-content.use-case';
 import { RetrieveFileContentCommand } from './application/use-cases/retrieve-file-content/retrieve-file-content.command';

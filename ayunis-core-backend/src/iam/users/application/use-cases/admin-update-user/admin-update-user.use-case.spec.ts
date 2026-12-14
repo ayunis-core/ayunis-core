@@ -5,7 +5,7 @@ import type { UUID } from 'crypto';
 import { AdminUpdateUserUseCase } from './admin-update-user.use-case';
 import { AdminUpdateUserCommand } from './admin-update-user.command';
 import { ContextService } from 'src/common/context/services/context.service';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { UserUpdatedEvent } from 'src/iam/users/application/events/user-updated.event';

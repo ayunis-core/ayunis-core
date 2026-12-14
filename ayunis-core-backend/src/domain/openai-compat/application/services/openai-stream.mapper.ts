@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk';
+import type { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk.model';
 import type {
   ChatCompletionChunk,
   ChatCompletionChunkToolCallDelta,

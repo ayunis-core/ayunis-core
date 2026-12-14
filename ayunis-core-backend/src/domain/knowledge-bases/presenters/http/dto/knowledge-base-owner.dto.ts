@@ -6,7 +6,7 @@ import type {
   KnowledgeBaseListScope,
   KnowledgeBaseOwner,
   KnowledgeBaseTransferOwner,
-} from 'src/domain/knowledge-bases/application/models/knowledge-base-owner';
+} from 'src/domain/knowledge-bases/application/models/knowledge-base-owner.model';
 
 export enum KnowledgeBaseOwnerType {
   PERSONAL = 'personal',

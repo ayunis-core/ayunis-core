@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { ExtractTextLinesQuery } from './extract-text-lines.query';
 

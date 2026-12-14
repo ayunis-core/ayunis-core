@@ -12,7 +12,7 @@ import { AssertSeatAvailableCommand } from 'src/iam/subscriptions/application/us
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';
 import { RenewalCycle } from 'src/iam/subscriptions/domain/value-objects/renewal-cycle.enum';
-import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import type { CountUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.use-case';
 import type { CountPendingInvitesByOrgIdUseCase } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.use-case';
 import { SubscriptionBillingInfo } from 'src/iam/subscriptions/domain/subscription-billing-info.entity';

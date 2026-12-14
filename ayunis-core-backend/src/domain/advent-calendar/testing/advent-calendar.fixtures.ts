@@ -1,4 +1,4 @@
-import type { AdventCalendarDoorsRepository } from 'src/domain/advent-calendar/application/ports/advent-calendar-doors.repository';
+import type { AdventCalendarDoorsRepository } from 'src/domain/advent-calendar/application/ports/advent-calendar-doors.repository.port';
 import type { AdventCalendarImageService } from 'src/domain/advent-calendar/application/services/advent-calendar-image.service';
 import { AdventCalendarButtonKind } from 'src/domain/advent-calendar/domain/advent-calendar-button';
 import type { AdventCalendarQuizButton } from 'src/domain/advent-calendar/domain/advent-calendar-button';

@@ -8,8 +8,8 @@ import { SplitTextUseCase } from 'src/domain/rag/splitters/application/use-cases
 import { SplitTextCommand } from 'src/domain/rag/splitters/application/use-cases/split-text/split-text.command';
 import { SplitterType } from 'src/domain/rag/splitters/domain/splitter-type.enum';
 import { SOURCE_CHUNKING } from 'src/domain/sources/application/util/source-chunking.util';
-import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
-import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
+import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter.model';
 
 export interface EarlyEmbeddingSession {
   appendPages(texts: readonly string[]): void;

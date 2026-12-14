@@ -2,8 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note';
-import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository';
+import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note.model';
+import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository.port';
 import {
   ReleaseNoteNotFoundError,
   UnexpectedReleaseNoteError,

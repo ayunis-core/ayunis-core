@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
+import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
 import { GetEffectiveLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.use-case';
 import { GetEffectiveLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-effective-language-models/get-effective-language-models.query';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';

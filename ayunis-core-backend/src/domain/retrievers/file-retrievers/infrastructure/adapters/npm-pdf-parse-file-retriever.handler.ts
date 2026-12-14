@@ -5,7 +5,7 @@ import { UnprocessableDocumentError } from 'src/domain/retrievers/file-retriever
 import {
   FileRetrieverHandler,
   type FileRetrieverProcessOptions,
-} from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+} from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import { FileRetrieverPage } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import { FileRetrieverResult } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import type { File } from 'src/domain/retrievers/file-retrievers/domain/file.entity';

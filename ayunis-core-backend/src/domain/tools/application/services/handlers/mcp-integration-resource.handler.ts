@@ -3,7 +3,7 @@ import { McpIntegrationResource } from 'src/domain/tools/domain/tools/mcp-integr
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { RetrieveMcpResourceCommand } from 'src/domain/mcp/application/use-cases/retrieve-mcp-resource/retrieve-mcp-resource.command';
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';

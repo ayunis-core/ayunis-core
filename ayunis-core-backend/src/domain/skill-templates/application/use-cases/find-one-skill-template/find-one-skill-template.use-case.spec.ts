@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { FindOneSkillTemplateUseCase } from './find-one-skill-template.use-case';
 import { FindOneSkillTemplateQuery } from './find-one-skill-template.query';
-import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository';
+import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository.port';
 import { AlwaysOnSkillTemplate } from 'src/domain/skill-templates/domain/always-on-skill-template.entity';
 import { SkillTemplateNotFoundError } from 'src/domain/skill-templates/application/skill-templates.errors';
 

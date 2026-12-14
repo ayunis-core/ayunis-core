@@ -1,4 +1,4 @@
-import type { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository';
+import type { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository.port';
 import type { TotpSecretEncryptionPort } from 'src/iam/mfa/application/ports/totp-secret-encryption.port';
 import type { TotpPort } from 'src/iam/mfa/application/ports/totp.port';
 import { SetupTotpCommand } from 'src/iam/mfa/application/use-cases/setup-totp/setup-totp.command';

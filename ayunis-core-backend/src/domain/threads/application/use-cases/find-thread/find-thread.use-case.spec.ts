@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
-import type { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
+import type { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository.port';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
 import { FindThreadQuery } from './find-thread.query';
 import { FindThreadUseCase } from './find-thread.use-case';

@@ -10,7 +10,7 @@ import {
   ThreadFileNotFoundError,
   ThreadFileNotStoredError,
 } from 'src/domain/threads/application/threads.errors';
-import type { ThreadFileObject } from 'src/domain/threads/application/models/thread-file-object';
+import type { ThreadFileObject } from 'src/domain/threads/application/models/thread-file-object.model';
 import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { McpFileHandoverService } from 'src/domain/tools/application/services/mcp-file-handover.service';

@@ -1,9 +1,9 @@
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { SetTeamDefaultModelUseCase } from './set-team-default-model.use-case';
 import { SetTeamDefaultModelCommand } from './set-team-default-model.command';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { GetTeamUseCase } from 'src/iam/teams/application/use-cases/get-team/get-team.use-case';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';

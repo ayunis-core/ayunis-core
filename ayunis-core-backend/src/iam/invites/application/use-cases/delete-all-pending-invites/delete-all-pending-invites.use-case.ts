@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { DeleteAllPendingInvitesCommand } from './delete-all-pending-invites.command';
 
 @Injectable()

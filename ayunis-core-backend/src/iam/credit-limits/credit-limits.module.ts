@@ -10,7 +10,7 @@ import { TeamsModule } from 'src/iam/teams/teams.module';
 import { UsersModule } from 'src/iam/users/users.module';
 import { SubscriptionEndedListener } from './application/listeners/subscription-ended.listener';
 import { SubscriptionsModule } from 'src/iam/subscriptions/subscriptions.module';
-import { CreditLimitRepository } from './application/ports/credit-limit.repository';
+import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import { GetDefaultUserCreditLimitUseCase } from './application/use-cases/get-default-user-credit-limit/get-default-user-credit-limit.use-case';
 import { RemoveDefaultUserCreditLimitUseCase } from './application/use-cases/remove-default-user-credit-limit/remove-default-user-credit-limit.use-case';
 import { SetDefaultUserCreditLimitUseCase } from './application/use-cases/set-default-user-credit-limit/set-default-user-credit-limit.use-case';

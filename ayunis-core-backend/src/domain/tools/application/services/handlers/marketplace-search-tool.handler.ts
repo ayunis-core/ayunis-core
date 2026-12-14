@@ -20,7 +20,7 @@ import { ListMarketplaceSkillsUseCase } from 'src/domain/marketplace/application
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { MarketplaceSearchTool } from 'src/domain/tools/domain/tools/marketplace-search-tool.entity';
 import { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';

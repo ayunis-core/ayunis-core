@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedOparlError } from 'src/domain/oparl/application/oparl.errors';
-import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository';
+import { OparlDocumentsRepository } from 'src/domain/oparl/application/ports/oparl-documents.repository.port';
 import { HasOparlVectorsOfModelQuery } from './has-oparl-vectors-of-model.query';
 
 /** Whether any chunk of any mirror holds a vector of the catalog embedding model. */

@@ -1,5 +1,5 @@
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import type { SubscriptionSyncData } from 'src/iam/subscriptions/application/models/subscription-sync-state';
+import type { SubscriptionSyncData } from 'src/iam/subscriptions/application/models/subscription-sync-state.model';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Transactional } from '@nestjs-cls/transactional';
@@ -8,15 +8,15 @@ import { assertSubscriptionSyncEnabled } from 'src/integrations/core-connect/sub
 import { ApplySubscriptionSyncUseCase } from 'src/iam/subscriptions/application/use-cases/apply-subscription-sync/apply-subscription-sync.use-case';
 import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
 import { SyncAcademyAddonUseCase } from 'src/iam/addons/application/use-cases/sync-academy-addon/sync-academy-addon.use-case';
-import { SubscriptionSyncLinkRepository } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-link.repository';
-import { SubscriptionSyncRevision } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-revision';
+import { SubscriptionSyncLinkRepository } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-link.repository.port';
+import { SubscriptionSyncRevision } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-revision.port';
 import { SubscriptionSyncEventsService } from 'src/integrations/core-connect/subscription-sync/application/services/subscription-sync-events.service';
 import {
   StaleSubscriptionSyncError,
   InvalidSubscriptionSyncError,
   UnexpectedSubscriptionSyncError,
 } from 'src/integrations/core-connect/subscription-sync/application/subscription-sync.errors';
-import type { SubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/application/models/subscription-sync-command';
+import type { SubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/application/models/subscription-sync-command.model';
 
 interface SubscriptionApplicationResult {
   changed: boolean;

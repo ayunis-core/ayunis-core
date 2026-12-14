@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnexpectedCreditRateError } from 'src/iam/credit-rates/application/credit-rates.errors';
-import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository';
-import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview';
+import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository.port';
+import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview.model';
 
 @Injectable()
 export class ListCreditRatesUseCase {

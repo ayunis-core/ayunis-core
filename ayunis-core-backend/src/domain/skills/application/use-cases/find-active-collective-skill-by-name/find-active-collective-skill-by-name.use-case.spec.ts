@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
 import { OrgSkill } from 'src/domain/skills/domain/org-skill.entity';

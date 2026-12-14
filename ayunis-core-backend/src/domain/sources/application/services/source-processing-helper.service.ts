@@ -9,10 +9,10 @@ import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-ty
 import { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
 import { MarkSourceFailedCommand } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.command';
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
-import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
-import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
+import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter.model';
 import { PermittedEmbeddingModelNotFoundForOrgError } from 'src/domain/models/application/models.errors';
-import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
+import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository.port';
 import { SourceReindexScheduler } from './source-reindex-scheduler.service';
 
 export interface IndexEmbedding {

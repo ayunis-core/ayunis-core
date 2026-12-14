@@ -6,7 +6,7 @@ import type { UUID } from 'crypto';
 import {
   FederatedIdentitiesRepository,
   FederatedIdentityAlreadyExistsError,
-} from 'src/iam/sso/application/ports/federated-identities.repository';
+} from 'src/iam/sso/application/ports/federated-identities.repository.port';
 import { FederatedIdentity } from 'src/iam/sso/domain/federated-identity.entity';
 import { FederatedIdentityMapper } from 'src/iam/sso/infrastructure/persistence/postgres/mappers/federated-identity.mapper';
 import { FederatedIdentityRecord } from 'src/iam/sso/infrastructure/persistence/postgres/schema/federated-identity.record';

@@ -8,8 +8,8 @@ import {
   ApiKeyAttribution,
   UserAttribution,
 } from 'src/domain/usage/domain/value-objects/attribution';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
-import type { CallPricing } from 'src/iam/quotas/application/models/call-pricing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
+import type { CallPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import type { InferencePrincipal } from 'src/iam/quotas/application/models/inference-principal.model';
 import { InferenceAdmissionGuard } from './inference-admission-guard.service';
 

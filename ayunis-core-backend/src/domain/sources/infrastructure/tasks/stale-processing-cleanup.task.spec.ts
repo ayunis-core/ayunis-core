@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import type { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
 import { StaleProcessingCleanupTask } from './stale-processing-cleanup.task';
 

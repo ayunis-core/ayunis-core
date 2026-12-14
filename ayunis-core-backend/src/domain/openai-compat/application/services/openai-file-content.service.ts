@@ -11,7 +11,7 @@ import type {
   OpenAIChatCompletionMessage,
   OpenAIChatCompletionRequest,
 } from 'src/domain/openai-compat/application/models/openai-request.model';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 
 export const OPENAI_COMPAT_MAX_FILE_BYTES = 3 * 1024 * 1024;
 export const OPENAI_COMPAT_MAX_FILES = 5;

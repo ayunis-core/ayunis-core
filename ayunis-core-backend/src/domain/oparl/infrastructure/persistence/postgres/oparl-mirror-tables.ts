@@ -2,7 +2,7 @@ import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum'
 import {
   OPARL_TYPE_SPECS,
   type OparlFieldKind,
-} from 'src/domain/oparl/application/models/oparl-type-specs';
+} from 'src/domain/oparl/application/models/oparl-type-specs.model';
 
 const T = OparlEntityType;
 

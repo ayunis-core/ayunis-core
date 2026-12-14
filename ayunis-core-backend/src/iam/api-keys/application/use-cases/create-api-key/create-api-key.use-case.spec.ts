@@ -5,7 +5,7 @@ import { QueryFailedError } from 'typeorm';
 import type { UUID } from 'crypto';
 import { CreateApiKeyUseCase } from './create-api-key.use-case';
 import { CreateApiKeyCommand } from './create-api-key.command';
-import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository';
+import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HashTextUseCase } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.use-case';
 import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';

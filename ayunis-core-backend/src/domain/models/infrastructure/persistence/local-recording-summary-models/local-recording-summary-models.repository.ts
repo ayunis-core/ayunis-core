@@ -6,7 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
 import { Repository } from 'typeorm';
-import { RecordingSummaryModelsRepository } from 'src/domain/models/application/ports/recording-summary-models.repository';
+import { RecordingSummaryModelsRepository } from 'src/domain/models/application/ports/recording-summary-models.repository.port';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { PermittedModelMapper } from 'src/domain/models/infrastructure/persistence/local-permitted-models/mappers/permitted-model.mapper';
 import { RecordingSummaryModelRecord } from './schema/recording-summary-model.record';

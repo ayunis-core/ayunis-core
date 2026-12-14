@@ -8,7 +8,7 @@ import {
   InvalidCreditLimitError,
   UnexpectedCreditLimitError,
 } from 'src/iam/credit-limits/application/credit-limits.errors';
-import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository';
+import { CreditLimitRepository } from 'src/iam/credit-limits/application/ports/credit-limit.repository.port';
 import { ApiKeyCreditLimit } from 'src/iam/credit-limits/domain/api-key-credit-limit.entity';
 import { SetApiKeyCreditLimitCommand } from './set-api-key-credit-limit.command';
 import { getRequiredOrgId } from 'src/common/context/required-context';

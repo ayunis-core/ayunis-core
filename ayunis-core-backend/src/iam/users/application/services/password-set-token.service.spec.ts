@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { PasswordSetTokenService } from './password-set-token.service';
-import { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository';
+import { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository.port';
 import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
 import { InvalidTokenError } from 'src/iam/authentication/application/authentication.errors';
 import { sha256Hex } from 'src/common/util/sha256.util';

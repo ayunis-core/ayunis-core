@@ -2,7 +2,7 @@ import type { Repository } from 'typeorm';
 import type {
   ExpiredThreadRef,
   FindExpiredThreadRefsParams,
-} from 'src/domain/threads/application/ports/threads.repository';
+} from 'src/domain/threads/application/ports/threads.repository.port';
 import type { ThreadRecord } from 'src/domain/threads/infrastructure/persistence/local/schema/thread.record';
 
 export async function findExpiredThreadRefs(

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PlatformConfigRecord } from './infrastructure/persistence/postgres/schema/platform-config.record';
-import { PlatformConfigRepositoryPort } from './application/ports/platform-config.repository';
+import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import { PlatformConfigRepository } from './infrastructure/persistence/postgres/platform-config.repository';
 import { GetCreditsPerEuroUseCase } from './application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
 import { SetCreditsPerEuroUseCase } from './application/use-cases/set-credits-per-euro/set-credits-per-euro.use-case';

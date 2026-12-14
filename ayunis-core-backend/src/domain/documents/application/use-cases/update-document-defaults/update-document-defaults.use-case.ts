@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
-import { DocumentDefaultsRepository } from 'src/domain/documents/application/ports/document-defaults.repository';
+import { DocumentDefaultsRepository } from 'src/domain/documents/application/ports/document-defaults.repository.port';
 import { GetDocumentDefaultsUseCase } from 'src/domain/documents/application/use-cases/get-document-defaults/get-document-defaults.use-case';
 import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
 

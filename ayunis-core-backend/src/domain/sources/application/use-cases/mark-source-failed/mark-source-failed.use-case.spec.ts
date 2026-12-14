@@ -7,7 +7,7 @@ import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { MarkSourceFailedUseCase } from './mark-source-failed.use-case';
 import { MarkSourceFailedCommand } from './mark-source-failed.command';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { createMockSourceRepository } from 'src/domain/sources/testing/source.fixtures';
 import { SourceNotFoundError } from 'src/domain/sources/application/sources.errors';
 import { SourceProcessingErrorCode as Code } from 'src/domain/sources/domain/source-processing-error-code.enum';

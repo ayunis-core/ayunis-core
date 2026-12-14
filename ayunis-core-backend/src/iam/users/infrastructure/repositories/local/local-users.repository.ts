@@ -5,7 +5,7 @@ import {
   UsersFilters,
   OrgUsersFilters,
   EmailVerificationResult,
-} from 'src/iam/users/application/ports/users.repository';
+} from 'src/iam/users/application/ports/users.repository.port';
 import { User } from 'src/iam/users/domain/user.entity';
 import type { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';

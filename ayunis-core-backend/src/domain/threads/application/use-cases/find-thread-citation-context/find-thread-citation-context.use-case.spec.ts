@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
 import { FindThreadCitationContextQuery } from './find-thread-citation-context.query';
 import { FindThreadCitationContextUseCase } from './find-thread-citation-context.use-case';

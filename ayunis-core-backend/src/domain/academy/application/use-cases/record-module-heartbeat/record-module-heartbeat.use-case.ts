@@ -4,8 +4,8 @@ import {
   CourseModuleNotFoundError,
   UnexpectedAcademyError,
 } from 'src/domain/academy/application/academy.errors';
-import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository';
-import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
+import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
+import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import { RecordModuleHeartbeatCommand } from './record-module-heartbeat.command';
 
 /** Must match the frontend heartbeat interval; a late heartbeat earns no more. */

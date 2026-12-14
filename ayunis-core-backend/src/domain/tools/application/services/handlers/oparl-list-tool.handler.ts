@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { OparlListType } from 'src/domain/oparl/application/models/oparl-read';
+import { OparlListType } from 'src/domain/oparl/application/models/oparl-read.model';
 import { ListOparlObjectsQuery } from 'src/domain/oparl/application/use-cases/list-oparl-objects/list-oparl-objects.query';
 import { ListOparlObjectsUseCase } from 'src/domain/oparl/application/use-cases/list-oparl-objects/list-oparl-objects.use-case';
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import {
   oparlListToolResult,
   validateOparlToolInput,

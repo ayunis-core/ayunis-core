@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { OnboardingRepository } from './application/ports/onboarding.repository';
+import { OnboardingRepository } from 'src/iam/onboarding/application/ports/onboarding.repository.port';
 import { LocalOnboardingRepository } from './infrastructure/persistence/local/local-onboarding.repository';
 import { OnboardingMapper } from './infrastructure/persistence/local/mappers/onboarding.mapper';
 import { OnboardingRecord } from './infrastructure/persistence/local/schema/onboarding.record';

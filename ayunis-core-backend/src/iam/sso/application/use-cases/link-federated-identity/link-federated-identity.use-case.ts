@@ -5,8 +5,8 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import {
   FederatedIdentitiesRepository,
   FederatedIdentityAlreadyExistsError,
-} from 'src/iam/sso/application/ports/federated-identities.repository';
-import { SsoProvisioningLock } from 'src/iam/sso/application/ports/sso-provisioning-lock';
+} from 'src/iam/sso/application/ports/federated-identities.repository.port';
+import { SsoProvisioningLock } from 'src/iam/sso/application/ports/sso-provisioning-lock.port';
 import {
   SsoAccountLinkConflictError,
   SsoAccountLinkMismatchError,

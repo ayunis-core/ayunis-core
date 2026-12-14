@@ -7,7 +7,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import type { FindMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/find-mcp-integration/find-mcp-integration.use-case';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import { SkillNotFoundError } from 'src/domain/skills/application/skills.errors';
 import { TeamSkill } from 'src/domain/skills/domain/team-skill.entity';

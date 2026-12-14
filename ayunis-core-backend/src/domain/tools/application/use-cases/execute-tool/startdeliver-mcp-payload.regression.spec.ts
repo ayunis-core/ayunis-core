@@ -7,7 +7,7 @@ import type { ExecuteMcpToolCommand } from 'src/domain/mcp/application/use-cases
 import { ExecuteToolUseCase } from './execute-tool.use-case';
 import { ExecuteToolCommand } from './execute-tool.command';
 import type { ToolHandlerRegistry } from 'src/domain/tools/application/services/tool-handler.registry';
-import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler';
+import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler.port';
 import { McpFileHandoverService } from 'src/domain/tools/application/services/mcp-file-handover.service';
 import type { ResolveThreadFileUseCase } from 'src/domain/threads/application/use-cases/resolve-thread-file/resolve-thread-file.use-case';
 

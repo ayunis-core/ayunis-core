@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { OrgAddon } from 'src/iam/addons/domain/org-addon.entity';
-import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository';
+import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository.port';
 import { AddonActivatedEvent } from 'src/iam/addons/application/events/addon-activated.event';
 import { UnexpectedAddonError } from 'src/iam/addons/application/addons.errors';
 import { ActivateAddonCommand } from './activate-addon.command';

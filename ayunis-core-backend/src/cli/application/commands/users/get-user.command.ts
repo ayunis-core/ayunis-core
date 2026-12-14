@@ -1,4 +1,4 @@
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { Command, CommandRunner, Option } from 'nest-commander';
 
 type Options = { email: string };

@@ -1,10 +1,10 @@
 import type { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { ApplySubscriptionSyncUseCase } from './apply-subscription-sync.use-case';
-import type { SubscriptionSyncState } from 'src/iam/subscriptions/application/models/subscription-sync-state';
+import type { SubscriptionSyncState } from 'src/iam/subscriptions/application/models/subscription-sync-state.model';
 import { SubscriptionFactory } from 'src/iam/subscriptions/application/services/subscription-factory.service';
-import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
-import type { ReplaceSubscriptionParams } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import type { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
+import type { ReplaceSubscriptionParams } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import type { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import type { CountPendingInvitesByOrgIdUseCase } from 'src/iam/invites/application/use-cases/count-pending-invites-by-org-id/count-pending-invites-by-org-id.use-case';
 import type { CountUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/count-users-by-org-id/count-users-by-org-id.use-case';

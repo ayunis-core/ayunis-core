@@ -10,7 +10,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { UncancelSubscriptionUseCase } from './uncancel-subscription.use-case';
 import { UncancelSubscriptionCommand } from './uncancel-subscription.command';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import {
   SubscriptionNotFoundError,
   SubscriptionNotCancelledError,

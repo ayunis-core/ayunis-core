@@ -1,6 +1,6 @@
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Injectable, Logger } from '@nestjs/common';
-import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { GetTeamQuery } from './get-team.query';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import {

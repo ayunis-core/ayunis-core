@@ -10,7 +10,7 @@ import {
 import { FindExpiredThreadRefsByOrgQuery } from 'src/domain/threads/application/use-cases/find-expired-thread-refs-by-org/find-expired-thread-refs-by-org.query';
 import { DeleteExpiredNotificationsUseCase } from 'src/domain/notifications/application/use-cases/delete-expired-notifications/delete-expired-notifications.use-case';
 import { DeleteExpiredNotificationsCommand } from 'src/domain/notifications/application/use-cases/delete-expired-notifications/delete-expired-notifications.command';
-import { RetentionPoliciesRepository } from 'src/domain/retention-policies/application/ports/retention-policies.repository';
+import { RetentionPoliciesRepository } from 'src/domain/retention-policies/application/ports/retention-policies.repository.port';
 import type { OrgRetentionPolicy } from 'src/domain/retention-policies/domain/org-retention-policy.entity';
 import type {
   EnforceRetentionResult,

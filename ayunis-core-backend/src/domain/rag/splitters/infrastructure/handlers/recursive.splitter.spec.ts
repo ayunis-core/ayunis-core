@@ -1,5 +1,5 @@
 import { RecursiveSplitterHandler } from './recursive.splitter';
-import type { SplitterInput } from 'src/domain/rag/splitters/application/ports/splitter.handler';
+import type { SplitterInput } from 'src/domain/rag/splitters/application/ports/splitter.handler.port';
 import type { TextChunk } from 'src/domain/rag/splitters/domain/split-result.entity';
 
 describe('RecursiveSplitterHandler', () => {

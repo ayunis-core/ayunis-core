@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import { SendInvitationEmailCommand } from 'src/iam/invites/application/use-cases/send-invitation-email/send-invitation-email.command';
 import { SendInvitationEmailUseCase } from 'src/iam/invites/application/use-cases/send-invitation-email/send-invitation-email.use-case';

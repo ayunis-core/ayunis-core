@@ -9,7 +9,7 @@ import {
   PermittedImageGenerationModelNotFoundForOrgError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { EffectiveModelScopeResolverService } from 'src/domain/models/application/services/effective-model-scope-resolver.service';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';

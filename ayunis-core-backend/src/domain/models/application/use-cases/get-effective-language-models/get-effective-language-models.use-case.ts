@@ -5,7 +5,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { isSuperAdmin } from 'src/common/context/required-context';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { EffectiveModelScopeResolverService } from 'src/domain/models/application/services/effective-model-scope-resolver.service';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import type { EffectiveLanguageModelsResult } from './effective-language-models.result';

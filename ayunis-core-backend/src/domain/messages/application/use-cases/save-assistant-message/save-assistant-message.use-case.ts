@@ -5,7 +5,7 @@ import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-
 import {
   MESSAGES_REPOSITORY,
   MessagesRepository,
-} from 'src/domain/messages/application/ports/messages.repository';
+} from 'src/domain/messages/application/ports/messages.repository.port';
 import { MessageRole } from 'src/domain/messages/domain/value-objects/message-role.object';
 import {
   MessageCreationError,

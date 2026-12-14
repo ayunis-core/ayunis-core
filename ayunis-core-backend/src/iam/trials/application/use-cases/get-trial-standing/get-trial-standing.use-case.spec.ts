@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import type { GetCreditsConsumedQuery } from 'src/domain/usage/application/use-cases/get-credits-consumed/get-credits-consumed.query';
 import type { GetCreditsConsumedUseCase } from 'src/domain/usage/application/use-cases/get-credits-consumed/get-credits-consumed.use-case';
 import type { GetFirstAccessStartUseCase } from 'src/iam/subscriptions/application/use-cases/get-first-access-start/get-first-access-start.use-case';
-import type { TrialRepository } from 'src/iam/trials/application/ports/trial.repository';
+import type { TrialRepository } from 'src/iam/trials/application/ports/trial.repository.port';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
 import { GetTrialStandingQuery } from './get-trial-standing.query';
 import { GetTrialStandingUseCase } from './get-trial-standing.use-case';

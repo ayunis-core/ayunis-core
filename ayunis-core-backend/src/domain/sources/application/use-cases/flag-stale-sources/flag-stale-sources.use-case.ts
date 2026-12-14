@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
+import { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { FlagStaleSourcesCommand } from './flag-stale-sources.command';
 

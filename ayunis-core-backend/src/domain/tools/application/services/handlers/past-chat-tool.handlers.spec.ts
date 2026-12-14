@@ -4,7 +4,7 @@ import { TextMessageContent } from 'src/domain/messages/domain/message-contents/
 import { AssistantMessage } from 'src/domain/messages/domain/messages/assistant-message.entity';
 import { UserMessage } from 'src/domain/messages/domain/messages/user-message.entity';
 import { MessageRole } from 'src/domain/messages/domain/value-objects/message-role.object';
-import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match';
+import type { PastMessageMatch } from 'src/domain/threads/application/models/past-message-match.model';
 import {
   InvalidPastMessagePatternError,
   PastMessageSearchTimeoutError,
@@ -18,7 +18,7 @@ import type { GrepPastMessagesQuery } from 'src/domain/threads/application/use-c
 import type { GrepPastMessagesUseCase } from 'src/domain/threads/application/use-cases/grep-past-messages/grep-past-messages.use-case';
 import { PastChatScope } from 'src/domain/threads/domain/past-chat-scope';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
-import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler';
+import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler.port';
 import { ChatGrepTool } from 'src/domain/tools/domain/tools/chat-grep-tool.entity';
 import { ChatListTool } from 'src/domain/tools/domain/tools/chat-list-tool.entity';
 import { ChatReadTool } from 'src/domain/tools/domain/tools/chat-read-tool.entity';

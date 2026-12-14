@@ -4,7 +4,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { reportUnexpectedError } from 'src/common/errors/report-unexpected-error.helper';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
+import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
 import { ConnectorCredentialEncryptionPort } from 'src/domain/connectors/application/ports/connector-credential-encryption.port';
 import {
   ConnectorCredentialsRequiredError,
@@ -13,8 +13,8 @@ import {
 import {
   type Microsoft365ConnectionTestResult,
   toMicrosoft365ConnectionTestResult,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connection-test-result';
-import { toMicrosoft365ConnectorOverview } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connector-overview';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connection-test-result.model';
+import { toMicrosoft365ConnectorOverview } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connector-overview.model';
 import { Microsoft365ConnectionTestService } from 'src/domain/connectors/providers/microsoft-365/application/services/microsoft-365-connection-test.service';
 import { Connector } from 'src/domain/connectors/domain/connector.entity';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';

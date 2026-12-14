@@ -10,8 +10,8 @@ import type { StreamInferenceUseCase } from 'src/domain/models/application/use-c
 import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/services/openai-request.mapper';
 import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/services/openai-response.mapper';
 import { OpenAIStreamMapper } from 'src/domain/openai-compat/application/services/openai-stream.mapper';
-import { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk';
-import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import { StreamInferenceResponseChunk } from 'src/domain/models/application/models/stream-inference-response-chunk.model';
+import { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';

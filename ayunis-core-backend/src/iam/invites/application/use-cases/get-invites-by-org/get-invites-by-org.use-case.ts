@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { GetInvitesByOrgQuery } from './get-invites-by-org.query';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { UnauthorizedInviteAccessError } from 'src/iam/invites/application/invites.errors';

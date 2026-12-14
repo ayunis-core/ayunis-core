@@ -1,7 +1,7 @@
 import { ExportUsersUseCase } from './export-users.use-case';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import type { UUID } from 'crypto';
-import type { UsersExportRepository } from 'src/iam/users/application/ports/users-export.repository';
+import type { UsersExportRepository } from 'src/iam/users/application/ports/users-export.repository.port';
 
 describe('ExportUsersUseCase', () => {
   it('should export all users of subscribed organizations as CSV', async () => {

@@ -12,7 +12,7 @@ import { LoginCommand } from './login.command';
 import {
   AUTHENTICATION_REPOSITORY,
   type AuthenticationRepository,
-} from 'src/iam/authentication/application/ports/authentication.repository';
+} from 'src/iam/authentication/application/ports/authentication.repository.port';
 import { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';

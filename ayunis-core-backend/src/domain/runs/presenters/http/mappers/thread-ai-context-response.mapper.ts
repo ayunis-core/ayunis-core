@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { ThreadAiContext } from 'src/domain/runs/application/models/thread-ai-context';
+import type { ThreadAiContext } from 'src/domain/runs/application/models/thread-ai-context.model';
 import type { ThreadAiContextResponseDto } from 'src/domain/runs/presenters/http/dto/thread-ai-context-response.dto';
 
 @Injectable()

@@ -6,12 +6,12 @@ import type {
   OparlFileReading,
   OparlListResult,
   OparlObjectDetail,
-} from 'src/domain/oparl/application/models/oparl-read';
+} from 'src/domain/oparl/application/models/oparl-read.model';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import type {
   OparlSearchOutcome,
   OparlSearchResult,
-} from 'src/domain/oparl/application/models/oparl-search';
+} from 'src/domain/oparl/application/models/oparl-search.model';
 
 /** Resolution texts beyond this are cut in `oparl_get`; the resolution file holds the full text. */
 export const OPARL_RESOLUTION_TEXT_LIMIT = 2_000;

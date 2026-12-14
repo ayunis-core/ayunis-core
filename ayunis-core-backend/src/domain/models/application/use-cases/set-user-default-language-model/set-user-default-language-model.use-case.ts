@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SetUserDefaultLanguageModelCommand } from './set-user-default-language-model.command';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import {
   ModelError,
   PermittedModelNotFoundError,

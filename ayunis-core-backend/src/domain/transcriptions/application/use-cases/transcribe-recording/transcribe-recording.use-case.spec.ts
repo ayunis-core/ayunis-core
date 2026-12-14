@@ -6,7 +6,7 @@ import { TranscribeRecordingUseCase } from './transcribe-recording.use-case';
 import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cases/transcribe/transcribe.command';
 import { BilledTranscriptionCaller } from 'src/domain/transcriptions/application/services/billed-transcription-caller.service';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';

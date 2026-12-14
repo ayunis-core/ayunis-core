@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
-import type { SubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/application/models/subscription-sync-command';
+import type { SubscriptionSyncCommand } from 'src/integrations/core-connect/subscription-sync/application/models/subscription-sync-command.model';
 import { InvalidSubscriptionSyncError } from 'src/integrations/core-connect/subscription-sync/application/subscription-sync.errors';
 import type {
   ApplyExternalSubscriptionDto,

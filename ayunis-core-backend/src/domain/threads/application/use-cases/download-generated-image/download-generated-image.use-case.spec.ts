@@ -2,8 +2,8 @@ import type { UUID } from 'crypto';
 import { Readable } from 'stream';
 import type { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';
 import { ObjectNotFoundError } from 'src/domain/storage/application/storage.errors';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
-import type { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
+import type { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository.port';
 import {
   ThreadNotFoundError,
   GeneratedImageNotFoundError,

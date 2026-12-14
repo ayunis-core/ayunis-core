@@ -2,7 +2,7 @@ import type { UUID } from 'crypto';
 import type {
   OparlListFilters,
   OparlListType,
-} from 'src/domain/oparl/application/models/oparl-read';
+} from 'src/domain/oparl/application/models/oparl-read.model';
 
 export class ListOparlObjectsQuery {
   constructor(

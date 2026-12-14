@@ -5,7 +5,7 @@ import { InputType } from 'src/common/clients/ayunis-inference/generated/ayunisI
 import {
   EmbeddingsHandler,
   type EmbeddingsResponse,
-} from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+} from 'src/domain/rag/embeddings/application/ports/embeddings.handler.port';
 import { NoEmbeddingsReturnedError } from 'src/domain/rag/embeddings/application/embeddings.errors';
 import { EmbeddingInputType } from 'src/domain/rag/embeddings/domain/embedding-input-type.enum';
 import { Embedding } from 'src/domain/rag/embeddings/domain/embedding.entity';

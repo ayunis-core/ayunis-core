@@ -9,7 +9,7 @@ import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/sub
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { RetrieveFileContentCommand } from './retrieve-file-content.command';
-import type { FileRetrieverHandler } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+import type { FileRetrieverHandler } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import { FileRetrieverRegistry } from 'src/domain/retrievers/file-retrievers/application/services/file-retriever-handler.registry';
 import {
   FileRetrieverResult,

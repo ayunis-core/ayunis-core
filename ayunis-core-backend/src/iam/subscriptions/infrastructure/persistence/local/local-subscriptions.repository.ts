@@ -7,7 +7,7 @@ import {
   ApplyAccessEndAdjustmentsParams,
   ReplaceSubscriptionParams,
   SubscriptionRepository,
-} from 'src/iam/subscriptions/application/ports/subscription.repository';
+} from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { OldSubscriptionDisposition } from 'src/iam/subscriptions/domain/value-objects/old-subscription-disposition.enum';
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';

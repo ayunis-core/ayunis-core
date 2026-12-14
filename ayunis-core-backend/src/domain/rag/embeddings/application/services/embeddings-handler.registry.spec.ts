@@ -1,6 +1,6 @@
 import type { ConfigService } from '@nestjs/config';
 import { EmbeddingsHandlerRegistry } from './embeddings-handler.registry';
-import type { EmbeddingsHandler } from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+import type { EmbeddingsHandler } from 'src/domain/rag/embeddings/application/ports/embeddings.handler.port';
 import { EmbeddingsProvider } from 'src/domain/rag/embeddings/domain/embeddings-provider.enum';
 
 function createHandler(available = true): EmbeddingsHandler {

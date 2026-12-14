@@ -14,10 +14,10 @@ import { AcademyChapterConfirmation } from 'src/domain/academy/domain/academy-ch
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
 import { AcademyCourseModule } from 'src/domain/academy/domain/academy-course-module.entity';
 import { AcademyModuleViewTime } from 'src/domain/academy/domain/academy-module-view-time.entity';
-import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
-import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository';
-import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository';
-import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
+import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
+import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository.port';
+import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
+import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import {
   ChapterModulesBelowMinimumTimeError,
   ChapterNotFoundError,

@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { assertSubscriptionSyncEnabled } from 'src/integrations/core-connect/subscription-sync/application/util/assert-subscription-sync-enabled.helper';
-import { SubscriptionSyncLease } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-lease';
+import { SubscriptionSyncLease } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-lease.port';
 import { UnexpectedSubscriptionSyncError } from 'src/integrations/core-connect/subscription-sync/application/subscription-sync.errors';
 
 type LeaseCommand = { ownerId: string; action: 'acquire' | 'release' };

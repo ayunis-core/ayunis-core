@@ -22,7 +22,7 @@ import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/
 import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import { ImageGenerationResult } from 'src/domain/models/application/ports/image-generation.handler';
+import { ImageGenerationResult } from 'src/domain/models/application/ports/image-generation.handler.port';
 import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';

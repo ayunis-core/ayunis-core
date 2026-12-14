@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { ListApiKeysByOrgUseCase } from './list-api-keys-by-org.use-case';
-import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository';
+import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import { UnexpectedApiKeyError } from 'src/iam/api-keys/application/api-keys.errors';

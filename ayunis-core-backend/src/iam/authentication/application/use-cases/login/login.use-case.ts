@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   AUTHENTICATION_REPOSITORY,
   AuthenticationRepository,
-} from 'src/iam/authentication/application/ports/authentication.repository';
+} from 'src/iam/authentication/application/ports/authentication.repository.port';
 import { LoginCommand } from 'src/iam/authentication/application/use-cases/login/login.command';
 import { AuthTokens } from 'src/iam/authentication/domain/auth-tokens.entity';
 import { UnexpectedAuthenticationError } from 'src/iam/authentication/application/authentication.errors';

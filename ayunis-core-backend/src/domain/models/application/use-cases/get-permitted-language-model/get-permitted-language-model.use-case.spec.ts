@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { GetPermittedLanguageModelUseCase } from './get-permitted-language-model.use-case';
 import { GetPermittedLanguageModelQuery } from './get-permitted-language-model.query';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { ModelNotFoundByIdError } from 'src/domain/models/application/models.errors';
 import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model.entity';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';

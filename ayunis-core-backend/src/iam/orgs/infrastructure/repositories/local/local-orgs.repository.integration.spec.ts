@@ -8,8 +8,8 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import {
   ORG_LIFECYCLE_STATUSES,
   type OrgLifecycleStatus,
-} from 'src/iam/orgs/application/models/org-lifecycle-status';
-import type { OrgsFilters } from 'src/iam/orgs/application/ports/orgs.repository';
+} from 'src/iam/orgs/application/models/org-lifecycle-status.model';
+import type { OrgsFilters } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { SortOrder } from 'src/common/sorting/sort';
 import { OrgsSortField } from 'src/iam/orgs/domain/orgs-sort-field.enum';
 import { OrgRecord } from 'src/iam/orgs/infrastructure/repositories/local/schema/org.record';

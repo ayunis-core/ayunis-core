@@ -9,7 +9,7 @@ import {
 import { ObjectNotFoundError } from 'src/domain/storage/application/storage.errors';
 import { DownloadObjectCommand } from 'src/domain/storage/application/use-cases/download-object/download-object.command';
 import { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';
-import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository';
+import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository.port';
 import {
   NotificationImageNotFoundError,
   NotificationNotFoundError,

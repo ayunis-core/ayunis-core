@@ -1,4 +1,4 @@
-import type { KnowledgeBaseListScope } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner';
+import type { KnowledgeBaseListScope } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner.model';
 
 export class ListKnowledgeBasesQuery {
   public readonly owner: KnowledgeBaseListScope;

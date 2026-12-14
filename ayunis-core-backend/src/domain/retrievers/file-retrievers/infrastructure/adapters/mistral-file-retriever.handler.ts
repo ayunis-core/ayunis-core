@@ -3,7 +3,7 @@ import {
   PdfOcrRequestPort,
   type PdfOcrRequestOptions,
   type PdfOcrResponse,
-} from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+} from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import {
   FileRetrieverResult,

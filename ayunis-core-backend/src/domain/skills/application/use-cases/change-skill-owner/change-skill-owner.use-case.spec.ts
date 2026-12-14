@@ -6,7 +6,7 @@ import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import type { SkillOwnerChangeService } from 'src/domain/skills/application/services/skill-owner-change.service';
 import { DuplicateSkillNameError } from 'src/domain/skills/application/skills.errors';

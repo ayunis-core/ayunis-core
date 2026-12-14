@@ -8,7 +8,7 @@ import { GetTextSourceByIdQuery } from 'src/domain/sources/application/use-cases
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { TextSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import toolsConfig from 'src/config/tools.config';
 import { paginateSourceText } from 'src/domain/tools/application/util/source-text-page.util';

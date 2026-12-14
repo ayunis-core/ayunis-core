@@ -5,7 +5,7 @@ import { AzureImageGenerationHandler } from './azure.image-generation';
 import {
   ImageGenerationInput,
   ImageGenerationResult,
-} from 'src/domain/models/application/ports/image-generation.handler';
+} from 'src/domain/models/application/ports/image-generation.handler.port';
 import { ImageGenerationFailedError } from 'src/domain/models/application/models.errors';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';

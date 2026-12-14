@@ -9,15 +9,15 @@ import type {
   OparlListPage,
   OparlListType,
   OparlObjectDetail,
-} from 'src/domain/oparl/application/models/oparl-read';
+} from 'src/domain/oparl/application/models/oparl-read.model';
 import type {
   OparlChunkMatch,
   OparlQueryVector,
   OparlReadScope,
   OparlSearchFilters,
   OparlSearchHit,
-} from 'src/domain/oparl/application/models/oparl-search';
-import { OparlReadRepository } from 'src/domain/oparl/application/ports/oparl-read.repository';
+} from 'src/domain/oparl/application/models/oparl-search.model';
+import { OparlReadRepository } from 'src/domain/oparl/application/ports/oparl-read.repository.port';
 import type { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
 import {
   MEETING_SQL,

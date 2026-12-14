@@ -6,7 +6,7 @@ import {
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
 import { resolveTokenCosts } from 'src/domain/models/application/util/resolve-token-costs.util';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
 import { UpdateImageGenerationModelCommand } from './update-image-generation-model.command';
 

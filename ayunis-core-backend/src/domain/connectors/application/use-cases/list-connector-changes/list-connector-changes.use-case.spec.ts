@@ -3,8 +3,8 @@ import { ConnectorSyncAdapterRegistry } from 'src/domain/connectors/application/
 import {
   ConnectorSyncOutcome,
   type ConnectorChangesResult,
-} from 'src/domain/connectors/application/models/connector-sync-results';
-import type { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
+} from 'src/domain/connectors/application/models/connector-sync-results.model';
+import type { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
 import type { ConnectorSyncAdapter } from 'src/domain/connectors/application/ports/connector-sync-adapter.port';
 import { ConnectorSyncAccessService } from 'src/domain/connectors/application/services/connector-sync-access.service';
 import { Connector } from 'src/domain/connectors/domain/connector.entity';

@@ -4,8 +4,8 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { randomUUID, type UUID } from 'crypto';
 import { Repository, type EntityManager } from 'typeorm';
-import type { SpeakerName } from 'src/domain/recordings/application/models/recording-speaker';
-import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
+import type { SpeakerName } from 'src/domain/recordings/application/models/recording-speaker.model';
+import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import { RecordingSpeakerNameRecord } from './schema/recording-speaker-name.record';
 
 @Injectable()

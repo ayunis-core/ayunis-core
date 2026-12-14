@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { RawUrlResponse } from './url-retriever.handler';
+import type { RawUrlResponse } from './url-retriever.handler.port';
 import type { UrlRetrieverResult } from 'src/domain/retrievers/url-retrievers/domain/url-retriever-result.entity';
 
 export abstract class PdfExtractionCachePort {

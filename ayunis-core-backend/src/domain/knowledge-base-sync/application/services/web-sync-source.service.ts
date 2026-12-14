@@ -34,7 +34,7 @@ import {
   type SyncChangesResult,
   type SyncItem,
   type SyncItemContentResult,
-} from 'src/domain/knowledge-base-sync/application/models/sync-source-results';
+} from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
 import { SyncSource } from 'src/domain/knowledge-base-sync/application/ports/sync-source.port';
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';

@@ -7,7 +7,7 @@ import {
   OrgSsoConnectionsRepository,
   SsoConnectionUniqueConstraintError,
   type OrgSsoConnectionDomainState,
-} from 'src/iam/sso/application/ports/org-sso-connections.repository';
+} from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import {
   InvalidSsoConfigurationError,
   SsoConnectionChangedError,

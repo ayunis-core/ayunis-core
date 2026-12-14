@@ -6,7 +6,7 @@ import { DataSource, EntitySchema } from 'typeorm';
 import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
-import type { StaleThreadSourceRef } from 'src/domain/threads/application/ports/threads.repository';
+import type { StaleThreadSourceRef } from 'src/domain/threads/application/ports/threads.repository.port';
 import { LocalThreadAssignmentsRepository } from './local-thread-assignments.repository';
 import { ThreadRecord } from './schema/thread.record';
 import { ThreadSourceAssignmentRecord } from './schema/thread-source-assignment.record';

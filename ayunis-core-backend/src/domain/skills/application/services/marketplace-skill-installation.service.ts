@@ -1,5 +1,5 @@
 import type { Skill } from 'src/domain/skills/domain/skill';
-import type { SkillOwner } from 'src/domain/skills/application/models/skill-owner';
+import type { SkillOwner } from 'src/domain/skills/application/models/skill-owner.model';
 import { Injectable, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
 import { GetMarketplaceSkillUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-skill/get-marketplace-skill.use-case';

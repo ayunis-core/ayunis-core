@@ -6,8 +6,8 @@ import { setError } from '@appsignal/nodejs';
 import { QueryFailedError } from 'typeorm';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { ApplicationErrorFilter } from 'src/common/filters/application-error.filter';
-import type { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
-import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import type { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository.port';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { FindThreadQuery } from './find-thread.query';
 import { FindThreadUseCase } from './find-thread.use-case';
 

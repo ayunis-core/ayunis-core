@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { PdfOcrResponse } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+import type { PdfOcrResponse } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import {
   FileRetrieverPage,
   FileRetrieverResult,

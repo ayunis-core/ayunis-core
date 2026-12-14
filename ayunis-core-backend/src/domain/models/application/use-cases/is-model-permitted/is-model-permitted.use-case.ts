@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { IsModelPermittedQuery } from './is-model-permitted.query';
 import { ContextService } from 'src/common/context/services/context.service';
 import { isSuperAdmin } from 'src/common/context/required-context';

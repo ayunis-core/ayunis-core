@@ -1,5 +1,5 @@
 import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
-import type { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository';
+import type { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
 import { OparlObjectExtractor } from './oparl-object-extractor.service';
 import { OparlPageWriter } from './oparl-page-writer.service';
 

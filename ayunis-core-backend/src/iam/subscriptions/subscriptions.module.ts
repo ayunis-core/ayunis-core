@@ -8,7 +8,7 @@ import { ListOrgSubscriptionsUseCase } from './application/use-cases/list-org-su
 import { CreateSubscriptionUseCase } from './application/use-cases/create-subscription/create-subscription.use-case';
 import { CancelSubscriptionUseCase } from './application/use-cases/cancel-subscription/cancel-subscription.use-case';
 import { UncancelSubscriptionUseCase } from './application/use-cases/uncancel-subscription/uncancel-subscription.use-case';
-import { SubscriptionRepository } from './application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { LocalSubscriptionsRepository } from './infrastructure/persistence/local/local-subscriptions.repository';
 import {
   SubscriptionRecord,
@@ -33,7 +33,7 @@ import { UpdateStartDateUseCase } from './application/use-cases/update-start-dat
 import { UpdateMonthlyCreditsUseCase } from './application/use-cases/update-monthly-credits/update-monthly-credits.use-case';
 import { ChangeSubscriptionUseCase } from './application/use-cases/change-subscription/change-subscription.use-case';
 import { SubscriptionFactory } from './application/services/subscription-factory.service';
-import { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock';
+import { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock.port';
 import { PostgresSeatAllocationLock } from 'src/iam/subscriptions/infrastructure/persistence/local/postgres-seat-allocation-lock';
 import { AssertSeatAvailableUseCase } from 'src/iam/subscriptions/application/use-cases/assert-seat-available/assert-seat-available.use-case';
 import { UpdateSeatsWithAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/update-seats-with-allocation-lock/update-seats-with-allocation-lock.use-case';

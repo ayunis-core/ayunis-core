@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SourceBatchWriteRepository } from 'src/domain/sources/application/ports/source-batch-write.repository';
+import { SourceBatchWriteRepository } from 'src/domain/sources/application/ports/source-batch-write.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { PauseSourceProcessingCommand } from './pause-source-processing.command';
 

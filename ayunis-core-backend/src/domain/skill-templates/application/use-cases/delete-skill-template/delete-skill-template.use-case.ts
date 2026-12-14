@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository';
+import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository.port';
 import { DeleteSkillTemplateCommand } from './delete-skill-template.command';
 import {
   SkillTemplateNotFoundError,

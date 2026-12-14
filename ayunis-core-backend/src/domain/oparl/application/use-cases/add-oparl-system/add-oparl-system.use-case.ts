@@ -7,10 +7,10 @@ import {
   systemMetadata,
 } from 'src/domain/oparl/domain/oparl-system-object';
 import { normalizeOparlSystemUrl } from 'src/domain/oparl/domain/oparl-system-url';
-import type { OparlSystemOverview } from 'src/domain/oparl/application/models/oparl-system-overview';
+import type { OparlSystemOverview } from 'src/domain/oparl/application/models/oparl-system-overview.model';
 import { OparlClientPort } from 'src/domain/oparl/application/ports/oparl-client.port';
 import { OparlSyncJobsPort } from 'src/domain/oparl/application/ports/oparl-sync-jobs.port';
-import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import {
   InvalidOparlSystemUrlError,
   NotAnOparlSystemError,

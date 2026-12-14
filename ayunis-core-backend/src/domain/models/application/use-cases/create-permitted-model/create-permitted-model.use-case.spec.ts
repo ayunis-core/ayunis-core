@@ -9,8 +9,8 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { CreatePermittedModelUseCase } from './create-permitted-model.use-case';
 import { CreatePermittedModelCommand } from './create-permitted-model.command';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import {
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,

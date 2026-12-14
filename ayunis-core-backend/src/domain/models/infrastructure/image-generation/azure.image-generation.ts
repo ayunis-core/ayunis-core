@@ -12,7 +12,7 @@ import {
   ImageGenerationInput,
   ImageGenerationResult,
   type ReferenceImage,
-} from 'src/domain/models/application/ports/image-generation.handler';
+} from 'src/domain/models/application/ports/image-generation.handler.port';
 import { ImageGenerationFailedError } from 'src/domain/models/application/models.errors';
 
 const MAX_REFERENCE_JPEG_PIXELS = 64_000_000;

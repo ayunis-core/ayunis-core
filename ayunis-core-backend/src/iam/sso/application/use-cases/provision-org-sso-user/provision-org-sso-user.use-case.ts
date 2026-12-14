@@ -10,9 +10,9 @@ import { FindPendingInviteByEmailAndOrgUseCase } from 'src/iam/invites/applicati
 import { AssertSeatAvailableCommand } from 'src/iam/subscriptions/application/use-cases/assert-seat-available/assert-seat-available.command';
 import { AssertSeatAvailableUseCase } from 'src/iam/subscriptions/application/use-cases/assert-seat-available/assert-seat-available.use-case';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
-import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository';
-import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository';
-import { SsoProvisioningLock } from 'src/iam/sso/application/ports/sso-provisioning-lock';
+import { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository.port';
+import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
+import { SsoProvisioningLock } from 'src/iam/sso/application/ports/sso-provisioning-lock.port';
 import {
   SsoAccountLinkRequiredError,
   SsoConnectionNotAvailableError,

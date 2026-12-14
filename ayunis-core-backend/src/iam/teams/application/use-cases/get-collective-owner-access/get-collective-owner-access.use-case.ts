@@ -14,7 +14,7 @@ import type {
   CollectiveOwnerAccess,
   CollectiveOwnerPermissions,
 } from 'src/iam/teams/application/models/collective-owner.model';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';
 import { UnexpectedTeamError } from 'src/iam/teams/application/teams.errors';
 import { GetCollectiveOwnerAccessQuery } from './get-collective-owner-access.query';

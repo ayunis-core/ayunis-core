@@ -1,5 +1,5 @@
 import type { Repository } from 'typeorm';
-import type { AddLoadedCapabilityIdsParams } from 'src/domain/threads/application/ports/threads.repository';
+import type { AddLoadedCapabilityIdsParams } from 'src/domain/threads/application/ports/threads.repository.port';
 import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
 import { ThreadRecord } from 'src/domain/threads/infrastructure/persistence/local/schema/thread.record';
 import { accessibleThread } from './personal-or-member-workspace';

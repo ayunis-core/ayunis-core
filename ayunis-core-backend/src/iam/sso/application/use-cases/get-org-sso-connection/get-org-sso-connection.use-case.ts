@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository';
+import { OrgSsoConnectionsRepository } from 'src/iam/sso/application/ports/org-sso-connections.repository.port';
 import { UnexpectedSsoError } from 'src/iam/sso/application/sso.errors';
 import { GetOrgSsoConnectionQuery } from 'src/iam/sso/application/use-cases/get-org-sso-connection/get-org-sso-connection.query';
 import type { OrgSsoConnection } from 'src/iam/sso/domain/org-sso-connection.entity';

@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';

@@ -3,8 +3,8 @@ import { FindTeamsByIdsAndOrgIdUseCase } from 'src/iam/teams/application/use-cas
 import { TeamMemberCreationService } from 'src/iam/teams/application/services/team-member-creation.service';
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
-import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
+import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { AssignUserToTeamsUseCase } from 'src/iam/teams/application/use-cases/assign-user-to-teams/assign-user-to-teams.use-case';
 import { AddTeamMemberUseCase } from 'src/iam/teams/application/use-cases/add-team-member/add-team-member.use-case';
 import { BulkAddTeamMembersUseCase } from 'src/iam/teams/application/use-cases/bulk-add-team-members/bulk-add-team-members.use-case';

@@ -13,7 +13,7 @@ import { AcademyAccessModule } from 'src/iam/academy-access/academy-access.modul
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
 import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 import { RoutineExecutionQueue } from './application/ports/routine-execution-queue.port';
-import { RoutinesRepository } from './application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import { RoutineModelService } from './application/services/routine-model.service';
 import { RoutineIntegrationService } from './application/services/routine-integration.service';
 import { RoutineKnowledgeBaseService } from './application/services/routine-knowledge-base.service';

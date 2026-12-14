@@ -5,7 +5,7 @@ import { findSkillWithMcpIntegrations } from 'src/domain/skills/application/util
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { AssignMcpIntegrationToSkillCommand } from './assign-mcp-integration-to-skill.command';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { FindMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/find-mcp-integration/find-mcp-integration.use-case';
 import { FindMcpIntegrationQuery } from 'src/domain/mcp/application/use-cases/find-mcp-integration/find-mcp-integration.query';
 import { ContextService } from 'src/common/context/services/context.service';

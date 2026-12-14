@@ -13,8 +13,8 @@ import {
   TeamNotFoundInOrgError,
   UnexpectedModelError,
 } from 'src/domain/models/application/models.errors';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { ModelProviderInfoRegistry } from 'src/domain/models/application/services/model-provider-info.registry';
 import { ModelConfigurationService } from 'src/domain/models/application/services/model-configuration.service';
 import { GetAvailableProvidersUseCase } from 'src/domain/rag/embeddings/application/use-cases/get-available-providers/get-available-providers.use-case';

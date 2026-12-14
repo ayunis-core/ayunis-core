@@ -1,6 +1,6 @@
 import { UpdateRolePermissionsUseCase } from './update-role-permissions.use-case';
 import { UpdateRolePermissionsCommand } from './update-role-permissions.command';
-import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository';
+import type { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { RoleNotConfigurableError } from 'src/iam/permissions/application/permissions.errors';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';

@@ -5,7 +5,7 @@ import { randomUUID, type UUID } from 'crypto';
 import {
   OrgChatSettingsRepository,
   type OrgChatSettingsUpdate,
-} from 'src/domain/chat-settings/application/ports/org-chat-settings.repository';
+} from 'src/domain/chat-settings/application/ports/org-chat-settings.repository.port';
 import { OrgChatSettings } from 'src/domain/chat-settings/domain/org-chat-settings.entity';
 import { OrgChatSettingsRecord } from './schema/org-chat-settings.record';
 import { OrgChatSettingsMapper } from './mappers/org-chat-settings.mapper';

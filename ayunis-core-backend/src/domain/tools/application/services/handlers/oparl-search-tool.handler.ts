@@ -4,7 +4,7 @@ import { SearchOparlUseCase } from 'src/domain/oparl/application/use-cases/searc
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import {
   oparlSearchToolResult,
   validateOparlToolInput,

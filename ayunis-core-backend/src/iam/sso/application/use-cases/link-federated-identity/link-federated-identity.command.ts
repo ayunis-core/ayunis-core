@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { ValidatedOrgOidcIdentity } from 'src/iam/sso/application/models/validated-org-oidc-identity';
+import type { ValidatedOrgOidcIdentity } from 'src/iam/sso/application/models/validated-org-oidc-identity.model';
 
 export class LinkFederatedIdentityCommand {
   constructor(

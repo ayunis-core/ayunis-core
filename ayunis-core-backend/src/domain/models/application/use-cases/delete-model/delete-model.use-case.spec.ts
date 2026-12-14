@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
-import type { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
-import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import type { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
+import type { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import {
   ModelErrorCode,
   ModelNotFoundByIdError,

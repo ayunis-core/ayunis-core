@@ -2,8 +2,8 @@ import { UnexpectedTeamMemberError } from 'src/iam/teams/application/team-member
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { RemoveTeamMemberCommand } from './remove-team-member.command';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import { TeamMemberNotFoundError } from 'src/iam/teams/application/team-members.errors';

@@ -7,7 +7,7 @@ import { EmbeddingModel } from 'src/domain/models/domain/models/embedding.model'
 import { SetOparlEmbeddingModelIdCommand } from 'src/iam/platform-config/application/use-cases/set-oparl-embedding-model-id/set-oparl-embedding-model-id.command';
 import { SetOparlEmbeddingModelIdUseCase } from 'src/iam/platform-config/application/use-cases/set-oparl-embedding-model-id/set-oparl-embedding-model-id.use-case';
 import { OparlSyncJobsPort } from 'src/domain/oparl/application/ports/oparl-sync-jobs.port';
-import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import {
   OparlEmbeddingModelNotFoundError,
   UnexpectedOparlError,

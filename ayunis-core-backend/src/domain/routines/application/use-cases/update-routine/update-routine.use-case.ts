@@ -6,7 +6,7 @@ import { getRequiredUserContext } from 'src/common/context/required-context';
 import {
   RoutinesRepository,
   type RoutineDefinitionChanges,
-} from 'src/domain/routines/application/ports/routines.repository';
+} from 'src/domain/routines/application/ports/routines.repository.port';
 import {
   RoutineInvalidAllowedDomainsError,
   RoutineInvalidScheduleError,

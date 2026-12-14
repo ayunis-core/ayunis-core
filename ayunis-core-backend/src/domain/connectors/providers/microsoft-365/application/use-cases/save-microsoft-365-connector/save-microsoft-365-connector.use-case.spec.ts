@@ -4,8 +4,8 @@ import {
 } from 'src/common/context/testing/context.fixtures';
 import { ConnectorCredentialsRequiredError } from 'src/domain/connectors/application/connectors.errors';
 import type { ConnectorCredentialEncryptionPort } from 'src/domain/connectors/application/ports/connector-credential-encryption.port';
-import type { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
-import type { Microsoft365ConnectionTestResult } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connection-test-result';
+import type { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
+import type { Microsoft365ConnectionTestResult } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connection-test-result.model';
 import type { Microsoft365ConnectionTestService } from 'src/domain/connectors/providers/microsoft-365/application/services/microsoft-365-connection-test.service';
 import { Connector } from 'src/domain/connectors/domain/connector.entity';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';

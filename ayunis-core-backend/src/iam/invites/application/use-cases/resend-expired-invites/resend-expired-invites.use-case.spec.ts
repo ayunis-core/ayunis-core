@@ -5,7 +5,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 }));
 import type { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
-import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import { BulkInviteDeliveryService } from 'src/iam/invites/application/services/bulk-invite-delivery.service';
 import type { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import type { SendInvitationEmailUseCase } from 'src/iam/invites/application/use-cases/send-invitation-email/send-invitation-email.use-case';

@@ -7,7 +7,7 @@ import { In, Repository, type EntityManager } from 'typeorm';
 import {
   RecordingSummaryRepository,
   type GeneratedRecordingSummary,
-} from 'src/domain/recordings/application/ports/recording-summary.repository';
+} from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import type { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';

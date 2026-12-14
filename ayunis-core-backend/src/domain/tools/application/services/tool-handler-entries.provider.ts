@@ -4,7 +4,7 @@ import {
   type ToolConstructor,
   type ToolHandlerEntry,
 } from './tool-handler.registry';
-import type { ToolExecutionHandler } from 'src/domain/tools/application/ports/execution.handler';
+import type { ToolExecutionHandler } from 'src/domain/tools/application/ports/execution.handler.port';
 import { HttpToolHandler } from 'src/domain/tools/application/services/handlers/http-tool.handler';
 import { SourceQueryToolHandler } from 'src/domain/tools/application/services/handlers/source-query-tool.handler';
 import { SourceGetTextToolHandler } from 'src/domain/tools/application/services/handlers/source-get-text-tool.handler';

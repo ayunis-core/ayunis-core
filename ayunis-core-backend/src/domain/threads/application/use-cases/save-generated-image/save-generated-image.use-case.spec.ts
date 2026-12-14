@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { SaveGeneratedImageUseCase } from './save-generated-image.use-case';
 import { SaveGeneratedImageCommand } from './save-generated-image.command';
-import type { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository';
+import type { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository.port';
 import type { UploadOrgObjectUseCase } from 'src/domain/storage/application/use-cases/upload-org-object/upload-org-object.use-case';
 import type { DeleteObjectUseCase } from 'src/domain/storage/application/use-cases/delete-object/delete-object.use-case';
 import {

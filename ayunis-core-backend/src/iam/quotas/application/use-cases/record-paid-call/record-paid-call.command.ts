@@ -1,8 +1,8 @@
 import type { UUID } from 'crypto';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { RunUsageExecutionPath } from 'src/domain/usage/application/events/run-usage-collection.event';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
-import type { CallPricing } from 'src/iam/quotas/application/models/call-pricing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
+import type { CallPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 
 export class RecordPaidCallCommand<Quantities> {
   public readonly billing: Billing;

@@ -7,7 +7,7 @@ import {
   UnexpectedWebhookError,
   InvalidPersistedBillingEventError,
 } from 'src/integrations/webhooks/application/errors/webhook.errors';
-import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler';
+import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler.port';
 import { mapBillingEvent } from 'src/integrations/webhooks/application/mappers/billing-event.mapper';
 
 @Injectable()

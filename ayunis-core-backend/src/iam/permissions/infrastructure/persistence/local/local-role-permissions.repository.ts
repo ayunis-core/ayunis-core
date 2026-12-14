@@ -5,7 +5,7 @@ import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import {
   RolePermissionsRepository,
   type RoleGrant,
-} from 'src/iam/permissions/application/ports/role-permissions.repository';
+} from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
 import { RolePermission } from 'src/iam/permissions/domain/role-permission.entity';
 import { RolePermissionRecord } from './schema/role-permission.record';

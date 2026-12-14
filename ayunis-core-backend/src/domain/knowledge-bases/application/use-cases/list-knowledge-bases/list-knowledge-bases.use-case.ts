@@ -6,12 +6,12 @@ import { Paginated } from 'src/common/pagination/paginated.entity';
 import type {
   KnowledgeBaseContext,
   KnowledgeBaseWithUserContext,
-} from 'src/domain/knowledge-bases/application/models/knowledge-base-context';
+} from 'src/domain/knowledge-bases/application/models/knowledge-base-context.model';
 import { UnexpectedKnowledgeBaseError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import {
   KnowledgeBaseRepository,
   type KnowledgeBaseListOptions,
-} from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository';
+} from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowledge-bases.constants';
 import type { WorkspaceKnowledgeBase } from 'src/domain/knowledge-bases/domain/workspace-knowledge-base.entity';
 import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import type { PendingAddonEvent } from 'src/iam/addons/application/models/pending-addon-event.model';
-import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository';
+import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository.port';
 import { OrgAddon } from 'src/iam/addons/domain/org-addon.entity';
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { AddonActivatedEvent } from 'src/iam/addons/application/events/addon-activated.event';

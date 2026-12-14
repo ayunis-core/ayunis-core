@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import type { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import type { InviteJwtService } from 'src/iam/invites/application/services/invite-jwt.service';
 import { GetInviteByTokenQuery } from 'src/iam/invites/application/use-cases/get-invite-by-token/get-invite-by-token.query';
 import { GetInviteByTokenUseCase } from 'src/iam/invites/application/use-cases/get-invite-by-token/get-invite-by-token.use-case';

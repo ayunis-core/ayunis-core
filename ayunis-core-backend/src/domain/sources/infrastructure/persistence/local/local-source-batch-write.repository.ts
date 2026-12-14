@@ -8,7 +8,7 @@ import {
   SourceBatchWriteRepository,
   type ReplacedSource,
   type SourceRename,
-} from 'src/domain/sources/application/ports/source-batch-write.repository';
+} from 'src/domain/sources/application/ports/source-batch-write.repository.port';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { insertCrawledFileSources } from './crawled-file-sources.helpers';

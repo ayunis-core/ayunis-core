@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { ExtractTextLinesUseCase } from './extract-text-lines.use-case';
 import { ExtractTextLinesQuery } from './extract-text-lines.query';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { randomUUID } from 'crypto';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 

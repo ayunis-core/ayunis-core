@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   SplitterHandler,
   SplitterInput,
-} from 'src/domain/rag/splitters/application/ports/splitter.handler';
+} from 'src/domain/rag/splitters/application/ports/splitter.handler.port';
 import {
   SplitResult,
   TextChunk,

@@ -3,7 +3,7 @@ import {
   OrgsRepository,
   OrgsPagination,
   OrgsFilters,
-} from 'src/iam/orgs/application/ports/orgs.repository';
+} from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { Org } from 'src/iam/orgs/domain/org.entity';
 import {
   Brackets,
@@ -17,7 +17,7 @@ import {
   ORG_LIFECYCLE_STATUSES,
   type OrgLifecycleCounts,
   type OrgLifecycleStatus,
-} from 'src/iam/orgs/application/models/org-lifecycle-status';
+} from 'src/iam/orgs/application/models/org-lifecycle-status.model';
 import { orgLifecycleStatusSql } from './org-lifecycle-sql';
 import { OrgMapper } from './mappers/org.mapper';
 import { isDatabaseUnavailableError } from 'src/common/errors/database-unavailable-error.classifier';

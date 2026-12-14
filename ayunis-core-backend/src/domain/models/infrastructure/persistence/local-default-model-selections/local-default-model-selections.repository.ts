@@ -6,7 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
 import type { UUID } from 'crypto';
 import { In, Repository } from 'typeorm';
-import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository';
+import { DefaultModelSelectionsRepository } from 'src/domain/models/application/ports/default-model-selections.repository.port';
 import type {
   DefaultModelSelection,
   DefaultModelSelectionOwner,

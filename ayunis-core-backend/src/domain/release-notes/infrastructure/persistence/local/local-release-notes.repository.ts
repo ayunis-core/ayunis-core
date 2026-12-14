@@ -10,8 +10,8 @@ import type {
   SelectQueryBuilder,
 } from 'typeorm';
 import { In, Repository } from 'typeorm';
-import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note';
-import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository';
+import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note.model';
+import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository.port';
 import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/release-note-attention-mechanism';
 import type { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { IpAllowlistRecord } from './infrastructure/persistence/postgres/schema/ip-allowlist.record';
-import { IpAllowlistRepository } from './application/ports/ip-allowlist.repository';
+import { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository.port';
 import { PostgresIpAllowlistRepository } from './infrastructure/persistence/postgres/ip-allowlist.repository';
 
 import { GetIpAllowlistUseCase } from './application/use-cases/get-ip-allowlist/get-ip-allowlist.use-case';

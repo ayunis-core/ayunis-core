@@ -1,7 +1,7 @@
 import { UnexpectedTeamError } from 'src/iam/teams/application/teams.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { Injectable, Logger } from '@nestjs/common';
-import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import { DeleteTeamCommand } from './delete-team.command';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
 import { ContextService } from 'src/common/context/services/context.service';

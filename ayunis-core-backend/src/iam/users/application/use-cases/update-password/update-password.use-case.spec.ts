@@ -9,7 +9,7 @@ import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { UpdatePasswordUseCase } from './update-password.use-case';
 import { UpdatePasswordCommand } from './update-password.command';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import {
   UserAuthenticationFailedError,
   UserInvalidInputError,

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { FindUserByEmailQuery } from './find-user-by-email.query';
 import { User } from 'src/iam/users/domain/user.entity';
-import { UsersRepository } from '../../ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 
 @Injectable()
 export class FindUserByEmailUseCase {

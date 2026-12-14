@@ -5,8 +5,8 @@ import {
   CreditRateNotFoundError,
   UnexpectedCreditRateError,
 } from 'src/iam/credit-rates/application/credit-rates.errors';
-import type { CreditRateOrg } from 'src/iam/credit-rates/application/models/credit-rate-org';
-import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository';
+import type { CreditRateOrg } from 'src/iam/credit-rates/application/models/credit-rate-org.model';
+import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository.port';
 import { ListCreditRateOrgsQuery } from './list-credit-rate-orgs.query';
 
 @Injectable()

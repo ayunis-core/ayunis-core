@@ -6,8 +6,8 @@ import type { PendingSubscriptionEvent } from 'src/iam/subscriptions/application
 import type {
   SubscriptionSyncState,
   SubscriptionSyncData,
-} from 'src/iam/subscriptions/application/models/subscription-sync-state';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+} from 'src/iam/subscriptions/application/models/subscription-sync-state.model';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { SubscriptionFactory } from 'src/iam/subscriptions/application/services/subscription-factory.service';
 import {
   subscriptionSyncSignature,

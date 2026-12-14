@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { BraveInternetSearchHandler } from './infrastructure/handlers/brave-internet-search.handler';
 import { StaanInternetSearchHandler } from './infrastructure/handlers/staan-internet-search.handler';
 import { SearchWebUseCase } from './application/use-cases/search-web/search-web.use-case';
-import { InternetSearchHandler } from './application/ports/internet-search.handler';
+import { InternetSearchHandler } from 'src/domain/retrievers/internet-search-retrievers/application/ports/internet-search.handler.port';
 
 @Module({
   providers: [

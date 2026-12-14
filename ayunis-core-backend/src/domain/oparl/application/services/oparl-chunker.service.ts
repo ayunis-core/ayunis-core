@@ -10,7 +10,7 @@ import type {
   OparlChunkText,
   OparlFilePage,
   OparlTextObject,
-} from 'src/domain/oparl/application/models/oparl-document';
+} from 'src/domain/oparl/application/models/oparl-document.model';
 
 // The size of the knowledge bases' child chunks: passages short enough to
 // match one topic, with an overlap so a sentence is not lost at a cut.

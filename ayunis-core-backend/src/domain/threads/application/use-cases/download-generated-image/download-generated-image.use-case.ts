@@ -6,8 +6,8 @@ import {
 } from 'src/common/util/content-type.util';
 import { DownloadObjectUseCase } from 'src/domain/storage/application/use-cases/download-object/download-object.use-case';
 import { DownloadObjectCommand } from 'src/domain/storage/application/use-cases/download-object/download-object.command';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
-import { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
+import { GeneratedImagesRepository } from 'src/domain/threads/application/ports/generated-images.repository.port';
 import {
   ThreadNotFoundError,
   GeneratedImageNotFoundError,

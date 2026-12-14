@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { GetUsageStatsUseCase } from './get-usage-stats.use-case';
 import { GetUsageStatsQuery } from './get-usage-stats.query';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import { InvalidDateRangeError } from 'src/domain/usage/application/usage.errors';
 import { UsageStats } from 'src/domain/usage/domain/usage-stats.entity';
 import type { UUID } from 'crypto';

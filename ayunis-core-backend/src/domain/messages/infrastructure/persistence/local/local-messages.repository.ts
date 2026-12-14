@@ -4,7 +4,7 @@ import { MessageRecord } from './schema/message.record';
 import { Message } from 'src/domain/messages/domain/message.entity';
 import { MessageMapper } from './mappers/message.mapper';
 import { UUID } from 'crypto';
-import { MessagesRepository } from 'src/domain/messages/application/ports/messages.repository';
+import { MessagesRepository } from 'src/domain/messages/application/ports/messages.repository.port';
 import { Injectable } from '@nestjs/common';
 import { MessageThreadMissingError } from 'src/domain/messages/application/messages.errors';
 

@@ -6,8 +6,8 @@ import {
 import type {
   CreditRateDeletion,
   CreditRateRepository,
-} from 'src/iam/credit-rates/application/ports/credit-rate.repository';
-import type { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository';
+} from 'src/iam/credit-rates/application/ports/credit-rate.repository.port';
+import type { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository.port';
 import { DeleteCreditRateCommand } from './delete-credit-rate.command';
 import { DeleteCreditRateUseCase } from './delete-credit-rate.use-case';
 

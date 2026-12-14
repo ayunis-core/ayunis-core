@@ -1,8 +1,8 @@
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import type { UUID } from 'crypto';
-import type { DueRoutine } from 'src/domain/routines/application/ports/routines.repository';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import type { DueRoutine } from 'src/domain/routines/application/ports/routines.repository.port';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import { RoutineExecutionQueue } from 'src/domain/routines/application/ports/routine-execution-queue.port';
 import { UnexpectedRoutineError } from 'src/domain/routines/application/routines.errors';
 import { RoutineFailureNotifier } from 'src/domain/routines/application/services/routine-failure-notifier.service';

@@ -7,7 +7,7 @@ import { QueryKnowledgeBaseQuery } from 'src/domain/knowledge-bases/application/
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import { KnowledgeBaseNotFoundError } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import { handleEmbeddingError } from 'src/domain/tools/application/util/embedding-error.util';

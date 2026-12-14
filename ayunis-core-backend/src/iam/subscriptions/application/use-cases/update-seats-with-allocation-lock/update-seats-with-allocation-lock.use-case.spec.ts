@@ -6,7 +6,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 }));
 
 import { randomUUID } from 'crypto';
-import type { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock';
+import type { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock.port';
 import { UpdateSeatsCommand } from 'src/iam/subscriptions/application/use-cases/update-seats/update-seats.command';
 import type { UpdateSeatsUseCase } from 'src/iam/subscriptions/application/use-cases/update-seats/update-seats.use-case';
 import { UpdateSeatsWithAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/update-seats-with-allocation-lock/update-seats-with-allocation-lock.use-case';

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { OrgsRepository } from '../../ports/orgs.repository';
+import { OrgsRepository } from 'src/iam/orgs/application/ports/orgs.repository.port';
 import { UUID } from 'crypto';
 
 @Injectable()

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import { UnexpectedUsageError } from 'src/domain/usage/application/usage.errors';
 import { validateOptionalDateRange } from 'src/domain/usage/application/util/usage.util';
 import type { ApiKeyUsageItem } from 'src/domain/usage/domain/api-key-usage-item.entity';

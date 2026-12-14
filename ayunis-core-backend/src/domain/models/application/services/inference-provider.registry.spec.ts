@@ -1,7 +1,7 @@
 import type { ModelProvider as InferenceProvider } from '@ayunis/inference';
 import type { ConfigService } from '@nestjs/config';
 import { ModelProviderNotSupportedError } from 'src/domain/models/application/models.errors';
-import type { InferenceProviderFactory } from 'src/domain/models/application/ports/inference-provider.factory';
+import type { InferenceProviderFactory } from 'src/domain/models/application/ports/inference-provider.factory.port';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { InferenceProviderRegistry } from './inference-provider.registry';

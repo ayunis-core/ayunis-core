@@ -24,7 +24,7 @@ import { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/d
 import { DeleteSourcesCommand } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.command';
 import { UnsupportedSourceFileTypeError } from 'src/domain/sources/application/sources.errors';
 
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import {
   SkillNotFoundError,
   UnsupportedFileTypeError,

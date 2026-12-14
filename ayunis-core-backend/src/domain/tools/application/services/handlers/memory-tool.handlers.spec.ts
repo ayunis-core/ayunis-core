@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler';
+import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { GetMemoryTool } from 'src/domain/tools/domain/tools/get-memory-tool.entity';
 import { SetMemoryTool } from 'src/domain/tools/domain/tools/set-memory-tool.entity';

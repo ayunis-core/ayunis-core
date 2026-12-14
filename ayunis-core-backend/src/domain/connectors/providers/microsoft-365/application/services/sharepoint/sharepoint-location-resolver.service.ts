@@ -3,12 +3,12 @@ import type {
   GraphDrive,
   GraphDriveItem,
   GraphSite,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-graph-resources';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-graph-resources.model';
 import {
   SharePointLocationKind,
   type SharePointResolution,
   SharePointResolutionOutcome as Outcome,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-location';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-location.model';
 import {
   MicrosoftGraphPort,
   type MicrosoftGraphResponse,

@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { UpdateImageGenerationModelUseCase } from './update-image-generation-model.use-case';
 import { UpdateImageGenerationModelCommand } from './update-image-generation-model.command';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import {
@@ -10,7 +10,7 @@ import {
   ModelNotFoundByIdError,
 } from 'src/domain/models/application/models.errors';
 import { ModelPolicyService } from 'src/domain/models/application/services/model-policy.service';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import type { UUID } from 'crypto';
 
 describe('UpdateImageGenerationModelUseCase', () => {

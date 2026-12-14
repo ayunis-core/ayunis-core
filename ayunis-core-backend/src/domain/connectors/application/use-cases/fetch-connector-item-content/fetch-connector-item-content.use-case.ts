@@ -4,7 +4,7 @@ import { UnexpectedConnectorError } from 'src/domain/connectors/application/conn
 import {
   ConnectorSyncOutcome,
   type ConnectorItemContentResult,
-} from 'src/domain/connectors/application/models/connector-sync-results';
+} from 'src/domain/connectors/application/models/connector-sync-results.model';
 import { ConnectorSyncAccessService } from 'src/domain/connectors/application/services/connector-sync-access.service';
 import { FetchConnectorItemContentCommand } from './fetch-connector-item-content.command';
 

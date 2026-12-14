@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ResendEmailConfirmationCommand } from './resend-email-confirmation.command';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { ApplicationError } from 'src/common/errors/base.error';
 import {
   UserEmailAlreadyVerifiedError,

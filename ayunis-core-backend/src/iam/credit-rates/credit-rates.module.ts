@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PlatformConfigModule } from 'src/iam/platform-config/platform-config.module';
-import { CreditRateRepository } from './application/ports/credit-rate.repository';
-import { OrgCreditRateRepository } from './application/ports/org-credit-rate.repository';
+import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository.port';
+import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository.port';
 import { AssignDefaultCreditRateUseCase } from './application/use-cases/assign-default-credit-rate/assign-default-credit-rate.use-case';
 import { CreateCreditRateUseCase } from './application/use-cases/create-credit-rate/create-credit-rate.use-case';
 import { DeleteCreditRateUseCase } from './application/use-cases/delete-credit-rate/delete-credit-rate.use-case';

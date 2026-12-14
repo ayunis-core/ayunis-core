@@ -1,8 +1,8 @@
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { ListTeamsUseCase } from './list-teams.use-case';
-import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { UnexpectedTeamError } from 'src/iam/teams/application/teams.errors';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';

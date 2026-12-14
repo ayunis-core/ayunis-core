@@ -11,8 +11,8 @@ import type { LanguageModel } from 'src/domain/models/domain/models/language.mod
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
-import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';

@@ -18,12 +18,12 @@ import { PreflightCheckCommand } from 'src/domain/retrievers/file-retrievers/app
 import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.use-case';
 import { RetrieveFileContentCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.command';
 import { RetrieveFileContentUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.use-case';
-import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process';
+import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process.model';
 import { SpreadsheetParserPort } from 'src/domain/sources/application/ports/spreadsheet-parser.port';
 import { StoredSourceFileService } from 'src/domain/sources/application/services/stored-source-file.service';
 import { EmptyFileDataError } from 'src/domain/sources/application/sources.errors';
 import { tableToText } from 'src/domain/sources/application/util/table-to-text.util';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import { processingStage } from 'src/common/queue/job-telemetry';
 import {
   audioStagingRoot,

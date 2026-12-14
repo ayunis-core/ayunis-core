@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import { DeleteAllPendingInvitesUseCase } from './delete-all-pending-invites.use-case';
 import { DeleteAllPendingInvitesCommand } from './delete-all-pending-invites.command';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 
 describe('DeleteAllPendingInvitesUseCase', () => {
   let useCase: DeleteAllPendingInvitesUseCase;

@@ -2,8 +2,8 @@ import { AgentRuntimeError, type Hook } from '@ayunis/agent-runtime';
 import { Injectable } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
 import type { RuntimeLanguageModelResolver } from 'src/domain/runs/application/services/agent-runtime/runtime-model.registry';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
-import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 

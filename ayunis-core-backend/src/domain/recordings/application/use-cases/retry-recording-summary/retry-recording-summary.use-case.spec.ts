@@ -1,9 +1,9 @@
 import { randomUUID, type UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import type { RecordingSummaryJobData } from 'src/domain/recordings/application/ports/recording-summary-queue.port';
-import type { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository';
+import type { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { RecordingSummaryNotRetryableError } from 'src/domain/recordings/application/recordings.errors';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSummaryScheduler } from 'src/domain/recordings/application/services/recording-summary-scheduler.service';

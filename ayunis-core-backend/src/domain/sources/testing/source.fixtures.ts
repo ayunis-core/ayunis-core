@@ -1,5 +1,5 @@
-import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
-import type { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository';
+import type { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
+import type { SourceReindexRepository } from 'src/domain/sources/application/ports/source-reindex.repository.port';
 import type { Source } from 'src/domain/sources/domain/source.entity';
 
 // Port mock factory — defaults model the "empty" state: finders resolve to

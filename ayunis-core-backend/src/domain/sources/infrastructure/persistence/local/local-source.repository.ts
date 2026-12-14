@@ -9,7 +9,7 @@ import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { TextSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { DataSource } from 'src/domain/sources/domain/sources/data-source.entity';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import { SourceMapper } from './mappers/source.mapper';
 import { TextSourceDetailsRecord } from './schema/text-source-details.record';
 import {
@@ -25,7 +25,7 @@ import { Source } from 'src/domain/sources/domain/source.entity';
 import { SourceContentChunkRecord } from './schema/source-content-chunk.record';
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { SourceContentChunkMapper } from './mappers/source-content-chunk.mapper';
-import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target';
+import type { SourceCitationTarget } from 'src/domain/sources/application/models/source-citation-target.model';
 import { chunk } from 'src/common/util/chunk';
 import {
   findOrphanedSourceIds,

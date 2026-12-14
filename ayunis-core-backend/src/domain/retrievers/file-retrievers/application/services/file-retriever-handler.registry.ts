@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FileRetrieverHandler } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+import { FileRetrieverHandler } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import { FileRetrieverProviderNotAvailableError } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
 import { FileRetrieverType } from 'src/domain/retrievers/file-retrievers/domain/value-objects/file-retriever-type.enum';
 

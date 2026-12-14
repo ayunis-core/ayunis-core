@@ -1,4 +1,4 @@
-import type { KnowledgeBaseOwner } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner';
+import type { KnowledgeBaseOwner } from 'src/domain/knowledge-bases/application/models/knowledge-base-owner.model';
 
 export class CreateKnowledgeBaseCommand {
   public readonly name: string;

@@ -13,7 +13,7 @@ import {
   notificationMediaViolation,
   videoFromEmbedUrl,
 } from 'src/domain/notifications/domain/notification-media';
-import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
+import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note.model';
 import { AnnouncableFeed } from 'src/domain/release-notes/application/ports/announcable-feed.port';
 import { imageSourcePath } from 'src/domain/release-notes/application/util/release-note-content.util';
 import type { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';

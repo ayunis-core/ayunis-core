@@ -1,6 +1,6 @@
 import type { GetOrgAuthenticationPolicyUseCase } from 'src/iam/sso/application/use-cases/get-org-authentication-policy/get-org-authentication-policy.use-case';
 import type { PasswordSetTokenService } from 'src/iam/users/application/services/password-set-token.service';
-import type { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import type { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import type { SendSetInitialPasswordEmailUseCase } from 'src/iam/users/application/use-cases/send-set-initial-password-email/send-set-initial-password-email.use-case';
 import { TriggerSetInitialPasswordCommand } from 'src/iam/users/application/use-cases/trigger-set-initial-password/trigger-set-initial-password.command';
 import { TriggerSetInitialPasswordUseCase } from 'src/iam/users/application/use-cases/trigger-set-initial-password/trigger-set-initial-password.use-case';

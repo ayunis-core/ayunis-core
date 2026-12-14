@@ -1,4 +1,4 @@
-import type { SkillListScope } from 'src/domain/skills/application/models/skill-owner';
+import type { SkillListScope } from 'src/domain/skills/application/models/skill-owner.model';
 
 export class ListAccessibleSkillsQuery {
   public readonly owner: SkillListScope;

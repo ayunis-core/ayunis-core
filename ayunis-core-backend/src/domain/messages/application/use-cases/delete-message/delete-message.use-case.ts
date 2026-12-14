@@ -3,7 +3,7 @@ import { DeleteMessageCommand } from './delete-message.command';
 import {
   MESSAGES_REPOSITORY,
   MessagesRepository,
-} from 'src/domain/messages/application/ports/messages.repository';
+} from 'src/domain/messages/application/ports/messages.repository.port';
 
 @Injectable()
 export class DeleteMessageUseCase {

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { GetTeamPermittedImageGenerationModelsQuery } from './get-team-permitted-image-generation-models.query';
 import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';

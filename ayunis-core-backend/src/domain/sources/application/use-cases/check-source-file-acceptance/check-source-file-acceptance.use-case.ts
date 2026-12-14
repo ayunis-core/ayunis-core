@@ -5,7 +5,7 @@ import transcriptionConfig from 'src/config/transcription.config';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { detectFileType } from 'src/common/util/file-type';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
-import { SourceFileRejection } from 'src/domain/sources/application/models/source-file-rejection';
+import { SourceFileRejection } from 'src/domain/sources/application/models/source-file-rejection.model';
 import {
   isDocumentPipelineFile,
   maxSourceFileBytes,

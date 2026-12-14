@@ -1,6 +1,6 @@
 import { UpsertOrgChatSettingsUseCase } from './upsert-org-chat-settings.use-case';
 import { UpsertOrgChatSettingsCommand } from './upsert-org-chat-settings.command';
-import type { OrgChatSettingsRepository } from 'src/domain/chat-settings/application/ports/org-chat-settings.repository';
+import type { OrgChatSettingsRepository } from 'src/domain/chat-settings/application/ports/org-chat-settings.repository.port';
 import { OrgChatSettings } from 'src/domain/chat-settings/domain/org-chat-settings.entity';
 import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';

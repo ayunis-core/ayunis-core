@@ -4,7 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AnonymizationModule } from 'src/common/anonymization/anonymization.module';
 import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/anonymization-settings.module';
 import { ThreadPiiMaskRecord } from './infrastructure/persistence/postgres/schema/thread-pii-mask.record';
-import { ThreadPiiMaskRepository } from './application/ports/thread-pii-mask.repository';
+import { ThreadPiiMaskRepository } from 'src/domain/thread-pii-masks/application/ports/thread-pii-mask.repository.port';
 import { PostgresThreadPiiMaskRepository } from './infrastructure/persistence/postgres/thread-pii-mask.repository';
 
 import { GetThreadPiiMasksUseCase } from './application/use-cases/get-thread-pii-masks/get-thread-pii-masks.use-case';

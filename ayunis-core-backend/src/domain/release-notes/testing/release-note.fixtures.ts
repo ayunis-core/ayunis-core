@@ -1,8 +1,8 @@
 import type { UUID } from 'crypto';
-import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note';
-import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
+import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note.model';
+import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note.model';
 import type { AnnouncableFeed } from 'src/domain/release-notes/application/ports/announcable-feed.port';
-import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository';
+import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository.port';
 import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/release-note-attention-mechanism';
 import { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
 

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnexpecteThreadError } from 'src/domain/threads/application/threads.errors';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { UpdateThreadTitleCommand } from './update-thread-title.command';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 

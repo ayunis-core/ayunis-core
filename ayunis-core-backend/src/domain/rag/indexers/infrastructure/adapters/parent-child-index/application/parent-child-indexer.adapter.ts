@@ -3,8 +3,8 @@ import type {
   IngestBulkInput,
   PrepareEmbeddingsInput,
   SearchMultiInput,
-} from 'src/domain/rag/indexers/application/ports/indexer';
-import { IndexerPort } from 'src/domain/rag/indexers/application/ports/indexer';
+} from 'src/domain/rag/indexers/application/ports/indexer.port';
+import { IndexerPort } from 'src/domain/rag/indexers/application/ports/indexer.port';
 import type { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
 import { IngestBulkContentUseCase } from './use-cases/ingest-bulk-content/ingest-bulk-content.use-case';
 import { IngestBulkContentCommand } from './use-cases/ingest-bulk-content/ingest-bulk-content.command';
@@ -16,7 +16,7 @@ import { DeleteContentUseCase } from './use-cases/delete-content/delete-content.
 import { DeleteContentCommand } from './use-cases/delete-content/delete-content.command';
 import { DeleteContentsUseCase } from './use-cases/delete-contents/delete-contents.use-case';
 import { DeleteContentsCommand } from './use-cases/delete-contents/delete-contents.command';
-import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 
 @Injectable()
 export class ParentChildIndexerAdapter extends IndexerPort {

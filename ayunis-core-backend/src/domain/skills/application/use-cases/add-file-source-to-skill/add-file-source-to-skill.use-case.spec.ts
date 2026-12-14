@@ -16,7 +16,7 @@ import type { StartDocumentProcessingUseCase } from 'src/domain/sources/applicat
 import type { StartDataSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/start-data-source-processing/start-data-source-processing.use-case';
 import type { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import {
   SkillSourceLimitExceededError,
   UnsupportedFileTypeError,

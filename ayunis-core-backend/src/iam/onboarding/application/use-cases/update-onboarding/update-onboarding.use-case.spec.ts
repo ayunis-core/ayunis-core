@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { UpdateOnboardingUseCase } from './update-onboarding.use-case';
 import { UpdateOnboardingCommand } from './update-onboarding.command';
-import { OnboardingRepository } from 'src/iam/onboarding/application/ports/onboarding.repository';
+import { OnboardingRepository } from 'src/iam/onboarding/application/ports/onboarding.repository.port';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Onboarding } from 'src/iam/onboarding/domain/onboarding.entity';
 import { OnboardingUpdatedEvent } from 'src/iam/onboarding/application/events/onboarding-updated.event';

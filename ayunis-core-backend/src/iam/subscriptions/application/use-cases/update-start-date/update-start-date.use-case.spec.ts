@@ -10,7 +10,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { UpdateStartDateUseCase } from './update-start-date.use-case';
 import { UpdateStartDateCommand } from './update-start-date.command';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import {
   SubscriptionAlreadyCancelledError,
   SubscriptionNotFoundError,

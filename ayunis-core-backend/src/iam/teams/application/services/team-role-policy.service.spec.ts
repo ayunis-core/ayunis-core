@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { TeamRolePolicyService } from './team-role-policy.service';
-import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import { TeamLastAdminError } from 'src/iam/teams/application/team-members.errors';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';

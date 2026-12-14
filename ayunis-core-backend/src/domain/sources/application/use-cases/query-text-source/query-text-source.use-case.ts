@@ -5,7 +5,7 @@ import { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-ca
 import { SearchMultiContentQuery } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.query';
 import { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-type.enum';
 import type { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import {
   SourceNotFoundError,
   UnexpectedSourceError,

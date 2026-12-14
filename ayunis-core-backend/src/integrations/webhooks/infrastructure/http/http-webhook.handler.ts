@@ -1,7 +1,7 @@
 import { createHmac } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler';
+import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler.port';
 import { AnyWebhookEvent } from 'src/integrations/webhooks/domain/webhook-event.entity';
 import {
   WebhookDeliveryFailedError,

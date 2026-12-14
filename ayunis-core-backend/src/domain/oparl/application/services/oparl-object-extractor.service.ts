@@ -4,12 +4,12 @@ import type {
   ExtractedObjects,
   MirrorObject,
   OparlScalar,
-} from 'src/domain/oparl/application/models/oparl-object';
+} from 'src/domain/oparl/application/models/oparl-object.model';
 import {
   OPARL_TYPE_SPECS,
   type OparlFieldKind,
   type OparlTypeSpec,
-} from 'src/domain/oparl/application/models/oparl-type-specs';
+} from 'src/domain/oparl/application/models/oparl-type-specs.model';
 
 /**
  * Removed wherever such an object appears: a person's contact data

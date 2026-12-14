@@ -1,7 +1,7 @@
 import type {
   OparlObject,
   OparlPage,
-} from 'src/domain/oparl/application/models/oparl-object';
+} from 'src/domain/oparl/application/models/oparl-object.model';
 
 export interface OparlRequestOptions {
   /** Retry transient failures (429, 5xx, timeouts) with back-off; default true. */

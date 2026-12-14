@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type {
   SyncChangesResult,
   SyncItemContentResult,
-} from 'src/domain/knowledge-base-sync/application/models/sync-source-results';
+} from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
 import { ConnectorSyncedLocation } from 'src/domain/knowledge-base-sync/domain/connector-synced-location.entity';
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';

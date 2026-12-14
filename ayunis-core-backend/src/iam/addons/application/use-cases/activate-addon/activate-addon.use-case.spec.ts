@@ -2,7 +2,7 @@ import type { UUID } from 'crypto';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
 import { ActivateAddonUseCase } from './activate-addon.use-case';
 import { ActivateAddonCommand } from './activate-addon.command';
-import type { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository';
+import type { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository.port';
 import { OrgAddon } from 'src/iam/addons/domain/org-addon.entity';
 import { AddonType } from 'src/iam/addons/domain/value-objects/addon-type.enum';
 import { AddonActivatedEvent } from 'src/iam/addons/application/events/addon-activated.event';

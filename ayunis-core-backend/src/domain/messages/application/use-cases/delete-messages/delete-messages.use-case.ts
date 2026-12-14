@@ -3,7 +3,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import {
   MESSAGES_REPOSITORY,
   MessagesRepository,
-} from 'src/domain/messages/application/ports/messages.repository';
+} from 'src/domain/messages/application/ports/messages.repository.port';
 import { UnexpectedMessageDeletionError } from 'src/domain/messages/application/messages.errors';
 import { DeleteMessagesCommand } from './delete-messages.command';
 

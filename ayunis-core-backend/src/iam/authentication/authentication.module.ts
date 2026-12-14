@@ -9,7 +9,7 @@ import { ApiKeyStrategy } from 'src/iam/authentication/infrastructure/adapters/s
 import { AuthenticationController } from 'src/iam/authentication/presenters/http/authentication.controller';
 import { AuthProvider } from 'src/config/authentication.config';
 import { LocalAuthenticationRepository } from 'src/iam/authentication/infrastructure/repositories/local/local-authentication.repository';
-import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/ports/authentication.repository';
+import { AUTHENTICATION_REPOSITORY } from 'src/iam/authentication/application/ports/authentication.repository.port';
 import { JwtAuthGuard } from 'src/iam/authentication/application/guards/jwt-auth.guard';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { UsersModule } from 'src/iam/users/users.module';

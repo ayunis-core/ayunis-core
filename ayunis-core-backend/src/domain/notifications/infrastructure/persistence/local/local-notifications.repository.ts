@@ -7,12 +7,12 @@ import type { EntityManager } from 'typeorm';
 import { IsNull, LessThan, Repository } from 'typeorm';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import type { PaginatedQueryParams } from 'src/common/pagination/paginated.query';
-import type { UnreadNotificationTypeCount } from 'src/domain/notifications/application/models/unread-notification-counts';
+import type { UnreadNotificationTypeCount } from 'src/domain/notifications/application/models/unread-notification-counts.model';
 import type {
   NotificationsFilter,
   NotificationsOrder,
-} from 'src/domain/notifications/application/ports/notifications.repository';
-import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository';
+} from 'src/domain/notifications/application/ports/notifications.repository.port';
+import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository.port';
 import type { Notification } from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { NotificationMapper } from './mappers/notification.mapper';

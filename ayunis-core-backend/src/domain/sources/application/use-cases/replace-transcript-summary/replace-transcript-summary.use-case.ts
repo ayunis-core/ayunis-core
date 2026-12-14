@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository';
+import { SourceTranscriptRepository } from 'src/domain/sources/application/ports/source-transcript.repository.port';
 import { TranscriptSummaryIndexer } from 'src/domain/sources/application/services/transcript-summary-indexer.service';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { IndexTranscriptSummaryCommand } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.command';

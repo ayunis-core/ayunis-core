@@ -4,7 +4,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 import { SkillNotActiveError } from 'src/domain/skills/application/skills.errors';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';

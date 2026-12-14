@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { UsersModule } from 'src/iam/users/users.module';
 import { OrgsModule } from 'src/iam/orgs/orgs.module';
 import { SendWebhookUseCase } from './application/use-cases/send-webhook/send-webhook.use-case';
-import { WebhookHandler } from './application/ports/webhook.handler';
+import { WebhookHandler } from 'src/integrations/webhooks/application/ports/webhook.handler.port';
 import { HttpWebhookHandler } from './infrastructure/http/http-webhook.handler';
 import { WebhookDispatchListener } from './listeners/webhook-dispatch.listener';
 import { WebhookDeliverySequencer } from './infrastructure/services/webhook-delivery-sequencer.service';

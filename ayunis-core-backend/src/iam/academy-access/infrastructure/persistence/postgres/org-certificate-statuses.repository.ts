@@ -5,8 +5,8 @@ import {
   OrgCertificateStatusesRepository,
   type OrgCertificateStatusesCriteria,
   type OrgCertificateStatusesPage,
-} from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository';
-import type { OrgCertificateStatus } from 'src/iam/academy-access/application/models/org-certificate-status';
+} from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository.port';
+import type { OrgCertificateStatus } from 'src/iam/academy-access/application/models/org-certificate-status.model';
 import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status.util';
 import { CertificateValidityStatus } from 'src/iam/academy-access/domain/value-objects/certificate-validity-status.enum';
 

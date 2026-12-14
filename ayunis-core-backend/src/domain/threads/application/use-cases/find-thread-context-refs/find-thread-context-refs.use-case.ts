@@ -4,7 +4,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import {
   ThreadsRepository,
   type ThreadContextRefs,
-} from 'src/domain/threads/application/ports/threads.repository';
+} from 'src/domain/threads/application/ports/threads.repository.port';
 import {
   ThreadNotFoundError,
   UnexpecteThreadError,

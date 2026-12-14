@@ -1,7 +1,7 @@
-import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter.model';
 import type { UUID } from 'crypto';
 import type { IndexType } from 'src/domain/rag/indexers/domain/value-objects/index-type.enum';
-import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import type { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 import type { EmbeddingPriority } from 'src/domain/rag/embeddings/domain/embedding-priority.enum';
 
 export interface IngestBulkContentEntry {

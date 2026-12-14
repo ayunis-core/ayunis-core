@@ -6,7 +6,7 @@ import {
 import { SyncLocationOutcome } from 'src/domain/knowledge-base-sync/application/use-cases/sync-location/sync-location.result';
 import { SyncedFileState } from 'src/domain/knowledge-base-sync/domain/synced-file-state.enum';
 import { SyncedLocationState } from 'src/domain/knowledge-base-sync/domain/synced-location-state.enum';
-import { SyncSourceOutcome } from 'src/domain/knowledge-base-sync/application/models/sync-source-results';
+import { SyncSourceOutcome } from 'src/domain/knowledge-base-sync/application/models/sync-source-results.model';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import { UrlCrawlFailureKind } from 'src/domain/retrievers/url-retrievers/domain/url-crawl-result.entity';
 import {

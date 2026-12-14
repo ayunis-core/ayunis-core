@@ -14,7 +14,7 @@ import {
   UnexpecteThreadError,
   UnsupportedImageContentTypeError,
 } from 'src/domain/threads/application/threads.errors';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
 import { DownloadMessageImageQuery } from './download-message-image.query';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 

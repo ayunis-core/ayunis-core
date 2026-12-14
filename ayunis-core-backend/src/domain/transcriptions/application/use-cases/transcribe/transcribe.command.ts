@@ -1,5 +1,5 @@
 import type { ProcessingContext } from 'src/common/types/processing-context';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 
 /** A recording streamed to local disk by the caller; `file` is then empty. */
 export interface RecordingFile {

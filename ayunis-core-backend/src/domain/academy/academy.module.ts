@@ -15,11 +15,11 @@ import { LocalAcademyCourseModuleRepository } from './infrastructure/persistence
 import { LocalAcademyModuleViewTimeRepository } from './infrastructure/persistence/local/local-academy-module-view-time.repository';
 import { PuppeteerCertificateRendererService } from './infrastructure/certificate/puppeteer-certificate-renderer.service';
 import { CertificateRendererPort } from './application/ports/certificate-renderer.port';
-import { AcademyChapterRepository } from './application/ports/academy-chapter.repository';
-import { AcademyChapterConfirmationRepository } from './application/ports/academy-chapter-confirmation.repository';
-import { AcademyCompletionRepository } from './application/ports/academy-completion.repository';
-import { AcademyCourseModuleRepository } from './application/ports/academy-course-module.repository';
-import { AcademyModuleViewTimeRepository } from './application/ports/academy-module-view-time.repository';
+import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
+import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository.port';
+import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
+import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
+import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import { GetAcademyContentUseCase } from './application/use-cases/get-academy-content/get-academy-content.use-case';
 import { GetAcademyManagementContentUseCase } from './application/use-cases/get-academy-management-content/get-academy-management-content.use-case';
 import { CreateChapterUseCase } from './application/use-cases/create-chapter/create-chapter.use-case';

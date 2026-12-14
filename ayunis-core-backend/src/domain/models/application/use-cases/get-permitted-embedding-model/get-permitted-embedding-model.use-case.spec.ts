@@ -5,7 +5,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import {
   PermittedEmbeddingModel,
   PermittedLanguageModel,

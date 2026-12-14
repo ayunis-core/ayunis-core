@@ -22,7 +22,7 @@ letterheads/
 ├── application/
 │   ├── letterheads.errors.ts
 │   ├── models/
-│   │   └── letterhead-sample.ts        # German/English sample letter for the preview
+│   │   └── letterhead-sample.model.ts        # German/English sample letter for the preview
 │   ├── ports/
 │   │   └── letterheads-repository.port.ts
 │   ├── services/

@@ -6,10 +6,10 @@ import {
   OparlSyncRun,
   OparlSyncRunStatus,
 } from 'src/domain/oparl/domain/oparl-sync-run.entity';
-import type { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository';
+import type { OparlMirrorRepository } from 'src/domain/oparl/application/ports/oparl-mirror.repository.port';
 import type { OparlSyncJobsPort } from 'src/domain/oparl/application/ports/oparl-sync-jobs.port';
-import type { OparlSyncRunsRepository } from 'src/domain/oparl/application/ports/oparl-sync-runs.repository';
-import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository';
+import type { OparlSyncRunsRepository } from 'src/domain/oparl/application/ports/oparl-sync-runs.repository.port';
+import type { OparlSystemsRepository } from 'src/domain/oparl/application/ports/oparl-systems.repository.port';
 import { OparlSyncInterruptedError } from 'src/domain/oparl/application/oparl.errors';
 import type {
   OparlSyncContext,

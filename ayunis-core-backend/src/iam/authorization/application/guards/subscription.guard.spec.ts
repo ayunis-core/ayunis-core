@@ -10,7 +10,7 @@ import type { GetTrialStandingUseCase } from 'src/iam/trials/application/use-cas
 import { SubscriptionType } from 'src/iam/subscriptions/domain/value-objects/subscription-type.enum';
 import { REQUIRE_SUBSCRIPTION_KEY } from 'src/iam/authorization/application/decorators/subscription.decorator';
 import { IS_PUBLIC_KEY } from 'src/common/guards/public.guard';
-import { TrialStanding } from 'src/iam/trials/application/models/trial-standing';
+import { TrialStanding } from 'src/iam/trials/application/models/trial-standing.model';
 import { Trial } from 'src/iam/trials/domain/trial.entity';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 

@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { OparlSearchFilters } from 'src/domain/oparl/application/models/oparl-search';
+import type { OparlSearchFilters } from 'src/domain/oparl/application/models/oparl-search.model';
 
 export class SearchOparlQuery {
   constructor(

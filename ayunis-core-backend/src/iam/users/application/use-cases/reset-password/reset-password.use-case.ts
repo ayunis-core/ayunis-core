@@ -1,12 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { ResetPasswordCommand } from './reset-password.command';
 import { InvalidTokenError } from 'src/iam/authentication/application/authentication.errors';
 import { HashTextCommand } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.command';
 import { HashTextUseCase } from 'src/iam/hashing/application/use-cases/hash-text/hash-text.use-case';
 import { PasswordSetTokenService } from 'src/iam/users/application/services/password-set-token.service';
-import { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository';
+import { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository.port';
 import { UserUnexpectedError } from 'src/iam/users/application/users.errors';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { IsValidPasswordUseCase } from 'src/iam/users/application/use-cases/is-valid-password/is-valid-password.use-case';

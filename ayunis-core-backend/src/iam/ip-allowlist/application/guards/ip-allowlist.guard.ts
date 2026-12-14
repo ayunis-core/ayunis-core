@@ -12,7 +12,7 @@ import { IS_PUBLIC_KEY } from 'src/common/guards/public.guard';
 import { getClientIp } from 'src/common/util/ip.util';
 import { buildAccessDeniedAuditContext } from 'src/common/util/access-denied-audit.util';
 import { isIpInCidrs } from 'src/iam/ip-allowlist/domain/cidr.util';
-import { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository';
+import { IpAllowlistRepository } from 'src/iam/ip-allowlist/application/ports/ip-allowlist.repository.port';
 import { IpNotAllowedError } from 'src/iam/ip-allowlist/application/ip-allowlist.errors';
 import { IpAllowlistCachePort } from 'src/iam/ip-allowlist/application/ports/ip-allowlist-cache.port';
 import type { ActiveUser } from 'src/iam/authentication/domain/active-user.entity';

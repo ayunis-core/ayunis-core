@@ -7,9 +7,9 @@ import {
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { UnexpectedModelError } from 'src/domain/models/application/models.errors';
-import type { ManageableModel } from 'src/domain/models/application/models/manageable-model';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
+import type { ManageableModel } from 'src/domain/models/application/models/manageable-model.model';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
 import { ModelConfigurationService } from 'src/domain/models/application/services/model-configuration.service';
 import type { Model } from 'src/domain/models/domain/model.entity';
 import type { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';

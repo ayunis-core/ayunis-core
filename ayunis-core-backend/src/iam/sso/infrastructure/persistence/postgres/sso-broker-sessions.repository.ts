@@ -4,7 +4,7 @@ import { LessThanOrEqual, MoreThan, type Repository } from 'typeorm';
 import {
   SsoBrokerSessionsRepository,
   type SsoBrokerSession,
-} from 'src/iam/sso/application/ports/sso-broker-sessions.repository';
+} from 'src/iam/sso/application/ports/sso-broker-sessions.repository.port';
 import { SsoBrokerSessionRecord } from 'src/iam/sso/infrastructure/persistence/postgres/schema/sso-broker-session.record';
 
 @Injectable()

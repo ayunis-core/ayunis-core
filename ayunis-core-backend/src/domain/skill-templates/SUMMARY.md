@@ -24,7 +24,7 @@ skill-templates/
 │   ├── pre-created-copy-skill-template.entity.ts    # PreCreatedCopySkillTemplate (PRE_CREATED_COPY mode)
 │   └── distribution-mode.enum.ts                    # ALWAYS_ON, PRE_CREATED_COPY
 ├── application/
-│   ├── ports/skill-template.repository.ts # Abstract repository interface
+│   ├── ports/skill-template.repository.port.ts # Abstract repository interface
 │   ├── skill-templates.errors.ts          # Domain errors
 │   ├── listeners/
 │   │   └── user-created.listener.ts       # Listens for UserCreatedEvent, installs pre-created templates

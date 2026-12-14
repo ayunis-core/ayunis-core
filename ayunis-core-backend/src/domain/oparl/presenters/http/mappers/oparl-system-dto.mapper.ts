@@ -1,7 +1,7 @@
 import { OparlEntityType } from 'src/domain/oparl/domain/oparl-entity-type.enum';
 import type { OparlTypeCounts } from 'src/domain/oparl/domain/oparl-sync-run.entity';
-import type { OparlSystemOverview } from 'src/domain/oparl/application/models/oparl-system-overview';
-import type { OparlDocumentStats } from 'src/domain/oparl/application/models/oparl-document';
+import type { OparlSystemOverview } from 'src/domain/oparl/application/models/oparl-system-overview.model';
+import type { OparlDocumentStats } from 'src/domain/oparl/application/models/oparl-document.model';
 import type {
   OparlDocumentStatsDto,
   OparlObjectCountsDto,

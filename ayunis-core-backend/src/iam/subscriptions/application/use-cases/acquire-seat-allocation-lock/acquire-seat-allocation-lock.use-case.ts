@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock';
+import { SeatAllocationLock } from 'src/iam/subscriptions/application/ports/seat-allocation-lock.port';
 
 @Injectable()
 export class AcquireSeatAllocationLockUseCase {

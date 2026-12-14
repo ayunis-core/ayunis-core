@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { SplitterHandler } from 'src/domain/rag/splitters/application/ports/splitter.handler';
+import { SplitterHandler } from 'src/domain/rag/splitters/application/ports/splitter.handler.port';
 import { SplitterType } from 'src/domain/rag/splitters/domain/splitter-type.enum';
 import {
   NoSplitterProviderAvailableError,

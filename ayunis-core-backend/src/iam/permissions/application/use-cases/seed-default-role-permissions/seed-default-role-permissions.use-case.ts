@@ -4,7 +4,7 @@ import {
   CONFIGURABLE_ROLES,
   DEFAULT_ROLE_PERMISSIONS,
 } from 'src/iam/permissions/domain/default-role-permissions.constants';
-import { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository';
+import { RolePermissionsRepository } from 'src/iam/permissions/application/ports/role-permissions.repository.port';
 import { UnexpectedPermissionError } from 'src/iam/permissions/application/permissions.errors';
 import { SeedDefaultRolePermissionsCommand } from './seed-default-role-permissions.command';
 

@@ -18,7 +18,7 @@ import {
   maxSourceFileBytes,
 } from 'src/domain/sources/application/util/source-file-limits.util';
 import { EmbeddingReadinessService } from 'src/domain/sources/application/services/embedding-readiness.service';
-import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository';
+import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository.port';
 import {
   EmptyFileDataError,
   FileTooLargeError,

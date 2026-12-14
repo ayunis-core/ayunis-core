@@ -7,7 +7,7 @@ import {
   UrlRetrieverHandler,
   type UrlHeadResponse,
   type UrlRetrieverInput,
-} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler';
+} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler.port';
 import {
   UnexpectedUrlRetrieverError,
   UrlRetrieverContentTooLargeError,

@@ -5,7 +5,7 @@ import { RoutineExecutionQueue } from 'src/domain/routines/application/ports/rou
 import {
   RoutinesRepository,
   type DueRoutine,
-} from 'src/domain/routines/application/ports/routines.repository';
+} from 'src/domain/routines/application/ports/routines.repository.port';
 import { UnexpectedRoutineError } from 'src/domain/routines/application/routines.errors';
 import { RoutineFailureNotifier } from 'src/domain/routines/application/services/routine-failure-notifier.service';
 import {

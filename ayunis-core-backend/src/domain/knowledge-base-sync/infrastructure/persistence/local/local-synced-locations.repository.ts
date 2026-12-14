@@ -7,8 +7,8 @@ import { EntityManager, In, IsNull, Not, Repository } from 'typeorm';
 import type {
   SkippedSyncedFile,
   SyncedFilesSummary,
-} from 'src/domain/knowledge-base-sync/application/models/synced-files-summary';
-import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository';
+} from 'src/domain/knowledge-base-sync/application/models/synced-files-summary.model';
+import { SyncedLocationsRepository } from 'src/domain/knowledge-base-sync/application/ports/synced-locations.repository.port';
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import type { NextSyncs } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
 import type { SyncedLocation } from 'src/domain/knowledge-base-sync/domain/synced-location.entity';

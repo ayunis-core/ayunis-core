@@ -7,7 +7,7 @@ import { UsageCollectionFailedError } from 'src/domain/usage/application/usage.e
 import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { RecordPaidCallCommand } from './record-paid-call.command';

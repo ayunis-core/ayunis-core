@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository';
+import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository.port';
 import { UnexpectedNotificationError } from 'src/domain/notifications/application/notifications.errors';
 import { DeleteExpiredNotificationsCommand } from './delete-expired-notifications.command';
 

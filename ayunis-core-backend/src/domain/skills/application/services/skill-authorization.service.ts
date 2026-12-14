@@ -2,7 +2,7 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
-import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner';
+import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner.model';
 import { ResourceAccessService } from 'src/domain/ownership/application/services/resource-access.service';
 import {
   SkillNotFoundError,

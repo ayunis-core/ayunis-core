@@ -1,5 +1,5 @@
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import type { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import {
   UserNotFoundError,
   UserUnauthorizedError,

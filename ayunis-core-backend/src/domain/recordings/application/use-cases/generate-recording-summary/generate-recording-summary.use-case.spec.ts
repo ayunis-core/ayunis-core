@@ -6,13 +6,13 @@ jest.mock('@nestjs-cls/transactional', () => ({
 }));
 
 import { randomUUID, type UUID } from 'crypto';
-import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio';
-import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
-import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
+import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio.model';
+import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import type {
   GeneratedRecordingSummary,
   RecordingSummaryRepository,
-} from 'src/domain/recordings/application/ports/recording-summary.repository';
+} from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import type { RecordingSummaryWriter } from 'src/domain/recordings/application/services/recording-summary-writer.service';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';

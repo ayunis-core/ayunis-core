@@ -7,7 +7,7 @@ import {
   InvitesRepository,
   InvitesPagination,
   InvitesFilters,
-} from 'src/iam/invites/application/ports/invites.repository';
+} from 'src/iam/invites/application/ports/invites.repository.port';
 import { Invite } from 'src/iam/invites/domain/invite.entity';
 import { InviteRecord } from 'src/iam/invites/infrastructure/persistence/local/schema/invite.record';
 import { InviteMapper } from 'src/iam/invites/infrastructure/persistence/local/mappers/invite.mapper';

@@ -34,7 +34,7 @@ import type { RunExecutionOutcome } from 'src/domain/runs/application/models/run
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
-import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { getRequiredUserContext } from 'src/common/context/required-context';

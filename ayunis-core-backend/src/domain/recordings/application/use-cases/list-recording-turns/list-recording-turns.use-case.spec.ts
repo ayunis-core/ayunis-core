@@ -1,6 +1,6 @@
 import { randomUUID, type UUID } from 'crypto';
-import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search';
-import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
+import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search.model';
+import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import type { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';
 import type { GetSourceTranscriptTurnsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-turns/get-source-transcript-turns.use-case';
 import { toTranscriptTurns } from 'src/domain/transcriptions/domain/transcript-turns';

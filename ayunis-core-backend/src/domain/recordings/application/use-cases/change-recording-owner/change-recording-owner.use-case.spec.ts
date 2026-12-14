@@ -7,7 +7,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 import { randomUUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity';
 import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';

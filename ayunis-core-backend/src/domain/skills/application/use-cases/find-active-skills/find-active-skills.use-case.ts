@@ -2,7 +2,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import { Injectable, Logger } from '@nestjs/common';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { FindActiveSkillsQuery } from './find-active-skills.query';
 
 import { ContextService } from 'src/common/context/services/context.service';

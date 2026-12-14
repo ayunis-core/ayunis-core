@@ -2,7 +2,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import type { ConfigType } from '@nestjs/config';
 import type transcriptionConfig from 'src/config/transcription.config';
-import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process';
+import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process.model';
 import type { StoredSourceFileService } from 'src/domain/sources/application/services/stored-source-file.service';
 import type { LocalFile } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
 import { processingStage } from 'src/common/queue/job-telemetry';

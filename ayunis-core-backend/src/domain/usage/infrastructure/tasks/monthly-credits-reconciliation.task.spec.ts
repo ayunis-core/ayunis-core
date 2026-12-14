@@ -1,7 +1,7 @@
 import { checkIn } from '@appsignal/nodejs';
 import type { EventEmitter2 } from '@nestjs/event-emitter';
 import type { UUID } from 'crypto';
-import type { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import type { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import type { CreditReconciliationLock } from 'src/domain/usage/application/ports/credit-reconciliation-lock.port';
 import { MonthlyCreditsSnapshotEvent } from 'src/domain/usage/application/events/monthly-credits-snapshot.event';
 import {

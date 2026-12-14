@@ -3,7 +3,7 @@ import { Readable } from 'stream';
 import type {
   GraphDriveItem,
   GraphPage,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-graph-resources';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-graph-resources.model';
 import {
   type MicrosoftGraphDownload,
   MicrosoftGraphPort,

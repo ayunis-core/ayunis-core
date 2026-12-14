@@ -1,4 +1,4 @@
-import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process';
+import type { DocumentToProcess } from 'src/domain/sources/application/models/document-to-process.model';
 
 export enum StartSyncedFileProcessingOutcome {
   /** The new version is stored as a replacement, ready for the pipeline. */

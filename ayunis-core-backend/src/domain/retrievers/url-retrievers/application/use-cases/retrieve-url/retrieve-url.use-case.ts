@@ -12,7 +12,7 @@ import { RetrieveUrlCommand } from './retrieve-url.command';
 import {
   RawUrlResponse,
   UrlRetrieverHandler,
-} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler';
+} from 'src/domain/retrievers/url-retrievers/application/ports/url-retriever.handler.port';
 import {
   UnexpectedUrlRetrieverError,
   UrlRetrieverProviderNotAvailableError,

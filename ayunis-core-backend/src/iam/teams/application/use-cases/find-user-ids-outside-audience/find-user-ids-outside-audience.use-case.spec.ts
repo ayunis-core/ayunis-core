@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import type { FindAllUserIdsByOrgIdUseCase } from 'src/iam/users/application/use-cases/find-all-user-ids-by-org-id/find-all-user-ids-by-org-id.use-case';
 import { FindUserIdsOutsideAudienceQuery } from './find-user-ids-outside-audience.query';
 import { FindUserIdsOutsideAudienceUseCase } from './find-user-ids-outside-audience.use-case';

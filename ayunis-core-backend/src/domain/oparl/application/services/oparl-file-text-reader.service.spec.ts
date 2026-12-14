@@ -15,7 +15,7 @@ import {
   OparlFileSkipReason,
   OparlFileTextStatus,
 } from 'src/domain/oparl/domain/oparl-file-text';
-import type { OparlPendingFile } from 'src/domain/oparl/application/models/oparl-document';
+import type { OparlPendingFile } from 'src/domain/oparl/application/models/oparl-document.model';
 import type { OparlClientPort } from 'src/domain/oparl/application/ports/oparl-client.port';
 import {
   OparlFileTooLargeError,

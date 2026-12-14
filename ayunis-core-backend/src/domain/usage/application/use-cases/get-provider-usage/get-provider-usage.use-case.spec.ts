@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { GetProviderUsageUseCase } from './get-provider-usage.use-case';
 import { GetProviderUsageQuery } from './get-provider-usage.query';
-import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import { InvalidDateRangeError } from 'src/domain/usage/application/usage.errors';
 import { ProviderUsage } from 'src/domain/usage/domain/provider-usage.entity';
 import { TimeSeriesPoint } from 'src/domain/usage/domain/time-series-point.entity';

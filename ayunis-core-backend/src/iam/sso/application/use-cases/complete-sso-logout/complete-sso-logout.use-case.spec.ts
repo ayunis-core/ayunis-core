@@ -1,7 +1,7 @@
 import { createLoggerMock } from 'src/common/testing/logger.mock';
 import type { RevokeSessionFamilyUseCase } from 'src/iam/sessions/application/use-cases/revoke-session-family/revoke-session-family.use-case';
 import { SessionAuthenticationMethod } from 'src/iam/sessions/domain/value-objects/session-authentication-method.enum';
-import type { OidcBrokerLogoutClient } from 'src/iam/sso/application/ports/oidc-broker-logout.client';
+import type { OidcBrokerLogoutClient } from 'src/iam/sso/application/ports/oidc-broker-logout.client.port';
 import { CompleteSsoLogoutCommand } from 'src/iam/sso/application/use-cases/complete-sso-logout/complete-sso-logout.command';
 import { CompleteSsoLogoutUseCase } from 'src/iam/sso/application/use-cases/complete-sso-logout/complete-sso-logout.use-case';
 import type { SsoBrokerSessionService } from 'src/iam/sso/application/services/sso-broker-session.service';

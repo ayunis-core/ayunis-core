@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import type { UUID } from 'crypto';
 
-import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository';
+import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository.port';
 import { SkillTemplate } from 'src/domain/skill-templates/domain/skill-template.entity';
 import { SkillTemplateRecord } from './schema/skill-template.record';
 import { AlwaysOnSkillTemplateRecord } from './schema/always-on-skill-template.record';

@@ -3,7 +3,7 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import { UpdateTeamUseCase } from './update-team.use-case';
 import { UpdateTeamCommand } from './update-team.command';
-import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
+import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
 import type { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { HasPermissionQuery } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.query';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { UUID } from 'crypto';
 import { Repository } from 'typeorm';
-import { DocumentDefaultsRepository } from 'src/domain/documents/application/ports/document-defaults.repository';
+import { DocumentDefaultsRepository } from 'src/domain/documents/application/ports/document-defaults.repository.port';
 import type { DocumentTypography } from 'src/domain/documents/domain/value-objects/document-typography';
 import { DocumentDefaultsRecord } from './schema/document-defaults.record';
 

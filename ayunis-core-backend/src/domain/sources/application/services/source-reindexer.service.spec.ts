@@ -14,7 +14,7 @@ import type { PrepareContentEmbeddingsUseCase } from 'src/domain/rag/indexers/ap
 import { createMockSourceReindexRepository } from 'src/domain/sources/testing/source.fixtures';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter';
+import type { EmbeddingMeter } from 'src/domain/rag/indexers/application/models/embedding-meter.model';
 import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { OrganizationAttribution } from 'src/domain/usage/domain/value-objects/attribution';

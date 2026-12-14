@@ -2,7 +2,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository';
+import { SourceUploadSessionRepository } from 'src/domain/sources/application/ports/source-upload-session.repository.port';
 import { SourceUploadQueueingService } from 'src/domain/sources/application/services/source-upload-queueing.service';
 import { SourceUploadStorageCleanupService } from 'src/domain/sources/application/services/source-upload-storage-cleanup.service';
 import { recordSourceUploadOutcome } from 'src/domain/sources/application/util/source-upload-telemetry.util';

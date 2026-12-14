@@ -4,7 +4,7 @@ import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import { ListOrgSubscriptionsUseCase } from './list-org-subscriptions.use-case';
 import { ListOrgSubscriptionsQuery } from './list-org-subscriptions.query';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SeatBasedSubscription } from 'src/iam/subscriptions/domain/seat-based-subscription.entity';
 import { UsageBasedSubscription } from 'src/iam/subscriptions/domain/usage-based-subscription.entity';

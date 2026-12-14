@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository';
+import { UserTotpsRepository } from 'src/iam/mfa/application/ports/user-totps.repository.port';
 import { TotpSecretEncryptionPort } from 'src/iam/mfa/application/ports/totp-secret-encryption.port';
 import { TotpPort } from 'src/iam/mfa/application/ports/totp.port';
 import { UserTotp } from 'src/iam/mfa/domain/user-totp.entity';

@@ -1,7 +1,7 @@
 import { randomUUID, type UUID } from 'crypto';
 import { In, type Repository } from 'typeorm';
 import { SkillNotActiveError } from 'src/domain/skills/application/skills.errors';
-import type { WorkspaceSkillState } from 'src/domain/skills/application/ports/skill.repository';
+import type { WorkspaceSkillState } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillActivationRecord } from './schema/skill-activation.record';
 
 export async function activateWorkspaceSkill(

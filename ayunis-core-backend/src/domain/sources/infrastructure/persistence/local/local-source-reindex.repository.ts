@@ -7,7 +7,7 @@ import { Repository, type EntityManager } from 'typeorm';
 import {
   SourceReindexRepository,
   type SourceReindexTarget,
-} from 'src/domain/sources/application/ports/source-reindex.repository';
+} from 'src/domain/sources/application/ports/source-reindex.repository.port';
 import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';

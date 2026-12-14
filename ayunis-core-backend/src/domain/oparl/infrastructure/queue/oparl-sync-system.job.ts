@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
-import type { OparlDocumentsProgress } from 'src/domain/oparl/application/models/oparl-documents-progress';
-import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress';
+import type { OparlDocumentsProgress } from 'src/domain/oparl/application/models/oparl-documents-progress.model';
+import type { OparlSyncProgress } from 'src/domain/oparl/application/models/oparl-sync-progress.model';
 
 export interface OparlSyncSystemJobData {
   systemId: UUID;

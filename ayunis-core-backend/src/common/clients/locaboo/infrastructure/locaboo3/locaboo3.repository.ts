@@ -6,7 +6,7 @@ import {
   GetBookingsParams,
   GetInvoiceRowsParams,
   LocabooDataRepository,
-} from 'src/common/clients/locaboo/application/ports/locaboo-data.repository';
+} from 'src/common/clients/locaboo/application/ports/locaboo-data.repository.port';
 import { Booking } from 'src/common/clients/locaboo/domain/booking.entity';
 import { GetBookingsResponse } from './schema/getBookingsResponse';
 import { GetBookingsResponseMapper } from './mappers/getBookingsResponse.mapper';

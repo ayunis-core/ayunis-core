@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler';
+import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import type { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
 import type { McpFileField } from 'src/domain/tools/domain/value-objects/mcp-file-fields';
 import { ResolveThreadFileUseCase } from 'src/domain/threads/application/use-cases/resolve-thread-file/resolve-thread-file.use-case';
 import { ResolveThreadFileQuery } from 'src/domain/threads/application/use-cases/resolve-thread-file/resolve-thread-file.query';
-import type { ThreadFileObject } from 'src/domain/threads/application/models/thread-file-object';
+import type { ThreadFileObject } from 'src/domain/threads/application/models/thread-file-object.model';
 import {
   ThreadFileAddedBySkillError,
   ThreadFileNotFoundError,

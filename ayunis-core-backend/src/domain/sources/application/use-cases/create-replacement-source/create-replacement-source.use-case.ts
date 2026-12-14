@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SourceBatchWriteRepository } from 'src/domain/sources/application/ports/source-batch-write.repository';
+import { SourceBatchWriteRepository } from 'src/domain/sources/application/ports/source-batch-write.repository.port';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { fileTypeFromName } from 'src/domain/sources/application/util/source-file-type.util';
 import { DeleteSourcesCommand } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.command';

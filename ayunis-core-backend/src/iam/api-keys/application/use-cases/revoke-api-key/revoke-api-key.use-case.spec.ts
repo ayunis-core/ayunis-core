@@ -4,7 +4,7 @@ import { createLoggerMock } from 'src/common/testing/logger.mock';
 import type { UUID } from 'crypto';
 import { RevokeApiKeyUseCase } from './revoke-api-key.use-case';
 import { RevokeApiKeyCommand } from './revoke-api-key.command';
-import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository';
+import { ApiKeysRepository } from 'src/iam/api-keys/application/ports/api-keys.repository.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import { ApiKey } from 'src/iam/api-keys/domain/api-key.entity';
 import { ApiKeyNotFoundError } from 'src/iam/api-keys/application/api-keys.errors';

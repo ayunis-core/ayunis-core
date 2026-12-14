@@ -7,7 +7,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import type {
   AdventCalendarDoorView,
   AdventCalendarView,
-} from 'src/domain/advent-calendar/application/models/advent-calendar-view';
+} from 'src/domain/advent-calendar/application/models/advent-calendar-view.model';
 import type { AdventCalendarDoor } from 'src/domain/advent-calendar/domain/advent-calendar-door.entity';
 import { ADVENT_CALENDAR_DOOR_COUNT } from 'src/domain/advent-calendar/domain/advent-calendar.constants';
 import {

@@ -6,7 +6,7 @@ import {
   FindOneParams,
   PermittedModelPolicyUpdate,
   PermittedModelsRepository,
-} from 'src/domain/models/application/ports/permitted-models.repository';
+} from 'src/domain/models/application/ports/permitted-models.repository.port';
 import {
   PermittedEmbeddingModel,
   PermittedImageGenerationModel,

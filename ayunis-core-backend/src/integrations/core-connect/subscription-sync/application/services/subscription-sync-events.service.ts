@@ -5,7 +5,7 @@ import type { UUID } from 'crypto';
 import type { PendingBillingEvent } from 'src/integrations/webhooks/application/events/pending-billing-event';
 import { runWithDeferredWebhookDelivery } from 'src/integrations/webhooks/application/context/webhook-delivery-context';
 import { InvalidPersistedBillingEventError } from 'src/integrations/webhooks/application/errors/webhook.errors';
-import { SubscriptionSyncOutbox } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-outbox';
+import { SubscriptionSyncOutbox } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-outbox.port';
 
 @Injectable()
 export class SubscriptionSyncEventsService {

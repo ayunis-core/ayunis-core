@@ -1,6 +1,6 @@
 import type { UUID } from 'crypto';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { FindAllUserIdsByTeamIdsQuery } from './find-all-user-ids-by-team-ids.query';
 import { FindAllUserIdsByTeamIdsUseCase } from './find-all-user-ids-by-team-ids.use-case';
 

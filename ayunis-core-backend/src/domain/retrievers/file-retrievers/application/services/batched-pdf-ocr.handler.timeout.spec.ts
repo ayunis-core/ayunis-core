@@ -5,7 +5,7 @@ import { BatchedPdfOcrHandler } from './batched-pdf-ocr.handler';
 import { QpdfPdfBatcherAdapter } from 'src/domain/retrievers/file-retrievers/infrastructure/adapters/qpdf-pdf-batcher.adapter';
 import { File } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
 import type { PdfBatcherPort } from 'src/domain/retrievers/file-retrievers/application/ports/pdf-batcher.port';
-import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
+import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler.port';
 import {
   ProviderServerError,
   ProviderTimeoutError,

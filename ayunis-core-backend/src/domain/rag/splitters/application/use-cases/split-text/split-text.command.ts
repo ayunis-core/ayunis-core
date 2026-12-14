@@ -1,5 +1,5 @@
 import type { SplitterType } from 'src/domain/rag/splitters/domain/splitter-type.enum';
-import type { SplitterMetadata } from '../../ports/splitter.handler';
+import type { SplitterMetadata } from 'src/domain/rag/splitters/application/ports/splitter.handler.port';
 
 export class SplitTextCommand {
   constructor(

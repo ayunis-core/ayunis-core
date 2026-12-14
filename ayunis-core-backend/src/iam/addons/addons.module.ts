@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { OrgAddonRecord } from './infrastructure/persistence/postgres/schema/org-addon.record';
-import { OrgAddonRepository } from './application/ports/org-addon.repository';
+import { OrgAddonRepository } from 'src/iam/addons/application/ports/org-addon.repository.port';
 import { PostgresOrgAddonRepository } from './infrastructure/persistence/postgres/org-addon.repository';
 
 import { ListOrgAddonsUseCase } from './application/use-cases/list-org-addons/list-org-addons.use-case';

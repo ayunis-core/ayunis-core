@@ -6,11 +6,11 @@ import {
   type ConnectorChangesResult,
   type ConnectorItemContentResult,
   type ConnectorThrottled,
-} from 'src/domain/connectors/application/models/connector-sync-results';
+} from 'src/domain/connectors/application/models/connector-sync-results.model';
 import {
   ConnectorLocationOutcome,
   type ConnectorLocationResolution,
-} from 'src/domain/connectors/application/models/connector-location-resolution';
+} from 'src/domain/connectors/application/models/connector-location-resolution.model';
 import {
   ConnectorConnectionFailedError,
   ConnectorNotSetUpError,
@@ -19,13 +19,13 @@ import { ProviderRequestRejectedError } from 'src/common/errors/provider.errors'
 import {
   parseSharePointCursor,
   parseSharePointItemId,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-cursor';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-cursor.model';
 import {
   SharePointLocationKind,
   SharePointResolutionOutcome,
   type SharePointResolution,
   type SharePointTarget,
-} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-location';
+} from 'src/domain/connectors/providers/microsoft-365/application/models/sharepoint-location.model';
 import { ConnectorSyncAdapter } from 'src/domain/connectors/application/ports/connector-sync-adapter.port';
 import {
   type MicrosoftGraphDownload,

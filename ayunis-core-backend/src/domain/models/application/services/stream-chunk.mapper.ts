@@ -2,7 +2,7 @@ import type { ProviderChunk, ToolCallDelta } from '@ayunis/inference';
 import {
   StreamInferenceResponseChunk,
   StreamInferenceResponseChunkToolCall,
-} from 'src/domain/models/application/models/stream-inference-response-chunk';
+} from 'src/domain/models/application/models/stream-inference-response-chunk.model';
 
 /**
  * Maps a provider-agnostic `ProviderChunk` (from a `@ayunis` ModelProvider

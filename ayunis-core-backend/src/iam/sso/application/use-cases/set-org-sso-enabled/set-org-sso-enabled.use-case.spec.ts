@@ -20,7 +20,7 @@ import {
 } from 'src/iam/sso/application/sso.errors';
 import { SetOrgSsoEnabledCommand } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.command';
 import { SetOrgSsoEnabledUseCase } from 'src/iam/sso/application/use-cases/set-org-sso-enabled/set-org-sso-enabled.use-case';
-import { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping';
+import { ReviewedSsoMapping } from 'src/iam/sso/application/models/reviewed-sso-mapping.model';
 
 describe(SetOrgSsoEnabledUseCase.name, () => {
   let repository: ReturnType<typeof createMockOrgSsoConnectionsRepository>;

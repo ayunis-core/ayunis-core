@@ -5,7 +5,7 @@ import {
 import {
   StreamInferenceResponseChunk,
   StreamInferenceResponseChunkToolCall,
-} from 'src/domain/models/application/models/stream-inference-response-chunk';
+} from 'src/domain/models/application/models/stream-inference-response-chunk.model';
 
 describe('OpenAIStreamMapper', () => {
   const mapper = new OpenAIStreamMapper();

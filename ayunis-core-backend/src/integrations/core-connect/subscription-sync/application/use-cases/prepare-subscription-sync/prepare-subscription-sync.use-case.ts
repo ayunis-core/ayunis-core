@@ -4,7 +4,7 @@ import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { assertSubscriptionSyncEnabled } from 'src/integrations/core-connect/subscription-sync/application/util/assert-subscription-sync-enabled.helper';
 import { FindOrgByIdUseCase } from 'src/iam/orgs/application/use-cases/find-org-by-id/find-org-by-id.use-case';
-import { SubscriptionSyncRevision } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-revision';
+import { SubscriptionSyncRevision } from 'src/integrations/core-connect/subscription-sync/application/ports/subscription-sync-revision.port';
 import { UnexpectedSubscriptionSyncError } from 'src/integrations/core-connect/subscription-sync/application/subscription-sync.errors';
 
 @Injectable()

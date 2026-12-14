@@ -11,16 +11,16 @@ import {
   type EntityManager,
   type SelectQueryBuilder,
 } from 'typeorm';
-import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio';
+import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio.model';
 import type {
   SearchableRecording,
   SearchableRecordingFilter,
   UploadTimeRange,
-} from 'src/domain/recordings/application/models/recording-search';
+} from 'src/domain/recordings/application/models/recording-search.model';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { SourceRecord } from 'src/domain/sources/infrastructure/persistence/local/schema/source.record';
 import { whereCollectiveOwner } from 'src/domain/ownership/infrastructure/persistence/collective-owner.db-query';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
 import type { ReadableCollectiveOwners } from 'src/iam/teams/application/models/collective-owner.model';

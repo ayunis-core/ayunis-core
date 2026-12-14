@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { CitedRecording } from 'src/domain/recordings/application/models/recording-search';
+import type { CitedRecording } from 'src/domain/recordings/application/models/recording-search.model';
 import {
   nameOfSpeaker,
   resolveSpeakerNames,
-} from 'src/domain/recordings/application/models/recording-speaker';
+} from 'src/domain/recordings/application/models/recording-speaker.model';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { FindCitedRecordingQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.query';

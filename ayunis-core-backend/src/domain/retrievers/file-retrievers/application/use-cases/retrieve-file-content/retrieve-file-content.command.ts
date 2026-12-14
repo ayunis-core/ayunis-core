@@ -1,6 +1,6 @@
 import type { ProcessingContext } from 'src/common/types/processing-context';
 import type { LocalFile } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 
 export class RetrieveFileContentCommand {
   public readonly fileData: Buffer;

@@ -4,7 +4,7 @@ import type { UUID } from 'crypto';
 import { randomUUID } from 'crypto';
 import { GetActiveSubscriptionUseCase } from './get-active-subscription.use-case';
 import { GetActiveSubscriptionQuery } from './get-active-subscription.query';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { GetInvitesByOrgUseCase } from 'src/iam/invites/application/use-cases/get-invites-by-org/get-invites-by-org.use-case';
 import { FindUsersByOrgIdUseCase } from 'src/iam/users/application/use-cases/find-users-by-org-id/find-users-by-org-id.use-case';
 import { ContextService } from 'src/common/context/services/context.service';

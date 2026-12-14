@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import { UnexpectedTeamMemberError } from 'src/iam/teams/application/team-members.errors';
 import { FindAllUserIdsByTeamIdsQuery } from './find-all-user-ids-by-team-ids.query';
 

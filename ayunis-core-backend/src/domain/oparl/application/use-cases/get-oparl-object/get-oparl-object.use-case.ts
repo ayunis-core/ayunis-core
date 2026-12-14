@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { OparlObjectDetail } from 'src/domain/oparl/application/models/oparl-read';
+import type { OparlObjectDetail } from 'src/domain/oparl/application/models/oparl-read.model';
 import { UnexpectedOparlError } from 'src/domain/oparl/application/oparl.errors';
-import { OparlReadRepository } from 'src/domain/oparl/application/ports/oparl-read.repository';
+import { OparlReadRepository } from 'src/domain/oparl/application/ports/oparl-read.repository.port';
 import { OparlReadScopeService } from 'src/domain/oparl/application/services/oparl-read-scope.service';
 import { GetOparlObjectQuery } from './get-oparl-object.query';
 

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository';
+import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository.port';
 import {
   NotificationInvalidError,
   NotificationLimitReachedError,

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { FindUserByIdQuery } from './find-user-by-id.query';
 import { User } from 'src/iam/users/domain/user.entity';
 import {

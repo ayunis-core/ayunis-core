@@ -1,4 +1,4 @@
-import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
+import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note.model';
 
 export type AnnouncableImageDownload =
   | { readonly status: 'downloaded'; readonly data: Buffer }

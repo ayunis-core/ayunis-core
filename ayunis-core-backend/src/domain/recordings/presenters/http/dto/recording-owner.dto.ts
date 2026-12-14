@@ -6,7 +6,7 @@ import type {
   RecordingListScope,
   RecordingOwner,
   RecordingTransferOwner,
-} from 'src/domain/recordings/application/models/recording-owner';
+} from 'src/domain/recordings/application/models/recording-owner.model';
 
 export enum RecordingOwnerType {
   PERSONAL = 'personal',

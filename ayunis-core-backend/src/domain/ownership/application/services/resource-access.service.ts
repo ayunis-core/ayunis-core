@@ -6,7 +6,7 @@ import {
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { ApplicationError } from 'src/common/errors/base.error';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner';
+import type { ResourceOwnerRef } from 'src/domain/ownership/application/models/resource-owner.model';
 import type { AssertWorkspaceExecutionAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-execution-access/assert-workspace-execution-access.use-case';
 import type { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-read-access/assert-workspace-read-access.use-case';
 import type { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';

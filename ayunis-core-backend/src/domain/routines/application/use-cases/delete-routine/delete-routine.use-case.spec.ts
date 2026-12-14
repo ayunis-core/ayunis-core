@@ -3,7 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ContextService } from 'src/common/context/services/context.service';
 import { createMockContextService } from 'src/common/context/testing/context.fixtures';
 import { RoutineDeletedEvent } from 'src/domain/routines/application/events/routine-deleted.event';
-import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository';
+import { RoutinesRepository } from 'src/domain/routines/application/ports/routines.repository.port';
 import { RoutineNotFoundError } from 'src/domain/routines/application/routines.errors';
 import {
   TEST_ROUTINE_ID,

@@ -8,7 +8,7 @@ import { ObjectNotFoundError } from 'src/domain/storage/application/storage.erro
 import {
   MessagesRepository,
   MESSAGES_REPOSITORY,
-} from 'src/domain/messages/application/ports/messages.repository';
+} from 'src/domain/messages/application/ports/messages.repository.port';
 
 /**
  * Image path format: <orgId>/<threadId>/<messageId>/<index>.<ext>

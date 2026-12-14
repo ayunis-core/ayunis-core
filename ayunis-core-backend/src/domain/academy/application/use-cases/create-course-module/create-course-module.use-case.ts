@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ApplicationError } from 'src/common/errors/base.error';
-import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
-import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository';
+import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
+import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
 import { AcademyCourseModule } from 'src/domain/academy/domain/academy-course-module.entity';
 import {
   ChapterNotFoundError,

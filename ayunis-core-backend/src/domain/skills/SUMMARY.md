@@ -81,7 +81,7 @@ When a team is deleted its skills cascade with it; `SkillsTeamDeletionRequestedL
 ## Main structure
 
 - `domain/`: `PersonalSkill`, `WorkspaceSkill`, `TeamSkill`, `OrgSkill` (the latter two extend `AbstractCollectiveSkill`, which carries the global state), shared `AbstractSkill`, and the `Skill` / `CollectiveSkill` unions.
-- `application/models/skill-owner.ts`: discriminated owner scope.
+- `application/models/skill-owner.model.ts`: discriminated owner scope.
 - `application/services/skill-authorization.service.ts`: owner-aware read/write/create/execution policy; delegates team and org skills to `collective-skill-access.service.ts`.
 - `application/use-cases/`: unified CRUD, state, knowledge-base, and source operations plus runtime orchestration.
 - `infrastructure/persistence/local/`: TypeORM repository, state helpers, records, and mappers.

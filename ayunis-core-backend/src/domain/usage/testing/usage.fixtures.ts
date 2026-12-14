@@ -1,5 +1,5 @@
 import type { UUID } from 'crypto';
-import type { UsageRepository } from 'src/domain/usage/application/ports/usage.repository';
+import type { UsageRepository } from 'src/domain/usage/application/ports/usage.repository.port';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import {
   TokenConsumption,

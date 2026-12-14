@@ -1,4 +1,4 @@
-import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings';
+import { PreparedContentEmbeddings } from 'src/domain/rag/indexers/application/models/prepared-content-embeddings.model';
 import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
@@ -21,7 +21,7 @@ import { PermittedEmbeddingModel } from 'src/domain/models/domain/permitted-mode
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
 import type { UUID } from 'crypto';
-import type { EmbeddingsResponse } from 'src/domain/rag/embeddings/application/ports/embeddings.handler';
+import type { EmbeddingsResponse } from 'src/domain/rag/embeddings/application/ports/embeddings.handler.port';
 
 const ORG_ID = '11111111-1111-1111-1111-111111111111' as UUID;
 const DOC_ID = '22222222-2222-2222-2222-222222222222' as UUID;

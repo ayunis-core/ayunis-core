@@ -10,7 +10,7 @@ import { UserMessage } from 'src/domain/messages/domain/messages/user-message.en
 import {
   MESSAGES_REPOSITORY,
   MessagesRepository,
-} from 'src/domain/messages/application/ports/messages.repository';
+} from 'src/domain/messages/application/ports/messages.repository.port';
 import { MessageRole } from 'src/domain/messages/domain/value-objects/message-role.object';
 import { MessageCreationError } from 'src/domain/messages/application/messages.errors';
 import { ContextService } from 'src/common/context/services/context.service';

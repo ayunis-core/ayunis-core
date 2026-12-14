@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository';
+import { SubscriptionRepository } from 'src/iam/subscriptions/application/ports/subscription.repository.port';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/subscription.errors';
 

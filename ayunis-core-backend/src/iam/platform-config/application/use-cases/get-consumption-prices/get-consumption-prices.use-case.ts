@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository';
+import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import {
   PlatformConfigInvalidValueError,
   UnexpectedPlatformConfigError,

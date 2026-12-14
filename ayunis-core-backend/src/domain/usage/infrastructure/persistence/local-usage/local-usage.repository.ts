@@ -20,7 +20,7 @@ import {
   ApiKeyUsageItem,
   CategoryUsage,
   type OrganizationCreditTotal,
-} from 'src/domain/usage/application/ports/usage.repository';
+} from 'src/domain/usage/application/ports/usage.repository.port';
 import { Paginated } from 'src/common/pagination';
 import { UsageStats } from 'src/domain/usage/domain/usage-stats.entity';
 import { UserUsageItem } from 'src/domain/usage/domain/user-usage-item.entity';

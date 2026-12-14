@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import {
   RecordingNotFoundError,
   UnexpectedRecordingError,
 } from 'src/domain/recordings/application/recordings.errors';
-import type { RecordingDetails } from 'src/domain/recordings/application/models/recording-details';
+import type { RecordingDetails } from 'src/domain/recordings/application/models/recording-details.model';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingDetailsService } from 'src/domain/recordings/application/services/recording-details.service';
 import { FindRecordingQuery } from './find-recording.query';

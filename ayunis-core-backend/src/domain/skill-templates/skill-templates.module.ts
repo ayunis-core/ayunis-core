@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { SkillsModule } from 'src/domain/skills/skills.module';
 import { LocalSkillTemplateRepositoryModule } from './infrastructure/persistence/local/local-skill-template-repository.module';
 import { LocalSkillTemplateRepository } from './infrastructure/persistence/local/local-skill-template.repository';
-import { SkillTemplateRepository } from './application/ports/skill-template.repository';
+import { SkillTemplateRepository } from 'src/domain/skill-templates/application/ports/skill-template.repository.port';
 import { CreateSkillTemplateUseCase } from './application/use-cases/create-skill-template/create-skill-template.use-case';
 import { UpdateSkillTemplateUseCase } from './application/use-cases/update-skill-template/update-skill-template.use-case';
 import { DeleteSkillTemplateUseCase } from './application/use-cases/delete-skill-template/delete-skill-template.use-case';

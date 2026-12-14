@@ -13,9 +13,9 @@ import type {
   OparlReadScope,
   OparlSearchHit,
   OparlSearchOutcome,
-} from 'src/domain/oparl/application/models/oparl-search';
+} from 'src/domain/oparl/application/models/oparl-search.model';
 import { UnexpectedOparlError } from 'src/domain/oparl/application/oparl.errors';
-import { OparlReadRepository } from 'src/domain/oparl/application/ports/oparl-read.repository';
+import { OparlReadRepository } from 'src/domain/oparl/application/ports/oparl-read.repository.port';
 import { OparlChunkEmbedder } from 'src/domain/oparl/application/services/oparl-chunk-embedder.service';
 import { OparlReadScopeService } from 'src/domain/oparl/application/services/oparl-read-scope.service';
 import {

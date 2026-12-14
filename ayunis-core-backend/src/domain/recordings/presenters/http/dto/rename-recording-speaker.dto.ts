@@ -7,7 +7,7 @@ import {
   MaxLength,
   ValidateIf,
 } from 'class-validator';
-import { RECORDING_SPEAKER_NAME_MAX_LENGTH } from 'src/domain/recordings/application/models/recording-speaker';
+import { RECORDING_SPEAKER_NAME_MAX_LENGTH } from 'src/domain/recordings/application/models/recording-speaker.model';
 
 export class RenameRecordingSpeakerDto {
   @ApiProperty({

@@ -9,7 +9,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { AcceptInviteUseCase } from './accept-invite.use-case';
 import { AcceptInviteCommand } from './accept-invite.command';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import {
   InviteJwtService,
   INVITE_TOKEN_TYPE,

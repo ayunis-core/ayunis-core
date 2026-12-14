@@ -7,7 +7,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { randomUUID } from 'crypto';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { SpeakerName } from 'src/domain/recordings/application/models/recording-speaker';
+import type { SpeakerName } from 'src/domain/recordings/application/models/recording-speaker.model';
 import {
   RecordingNotFoundError,
   RecordingSpeakerNotFoundError,

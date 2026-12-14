@@ -5,8 +5,8 @@ import {
   CreditRateNotFoundError,
   UnexpectedCreditRateError,
 } from 'src/iam/credit-rates/application/credit-rates.errors';
-import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository';
-import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository';
+import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository.port';
+import { OrgCreditRateRepository } from 'src/iam/credit-rates/application/ports/org-credit-rate.repository.port';
 import { DeleteCreditRateCommand } from './delete-credit-rate.command';
 
 @Injectable()

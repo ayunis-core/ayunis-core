@@ -2,7 +2,7 @@ import type { UUID } from 'crypto';
 import { aUserContext } from 'src/common/context/testing/context.fixtures';
 import type { ContextService } from 'src/common/context/services/context.service';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
 import { FindInstalledMarketplaceSkillQuery } from './find-installed-marketplace-skill.query';
 import { FindInstalledMarketplaceSkillUseCase } from './find-installed-marketplace-skill.use-case';

@@ -11,7 +11,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { PromoteToSuperAdminUseCase } from './promote-to-super-admin.use-case';
 import { PromoteToSuperAdminCommand } from './promote-to-super-admin.command';
-import { UsersRepository } from 'src/iam/users/application/ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 import { User } from 'src/iam/users/domain/user.entity';
 import { UserRole } from 'src/iam/users/domain/value-objects/role.object';
 import { SystemRole } from 'src/iam/users/domain/value-objects/system-role.enum';

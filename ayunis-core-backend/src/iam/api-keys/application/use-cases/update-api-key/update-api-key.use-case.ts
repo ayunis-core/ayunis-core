@@ -5,7 +5,7 @@ import { getRequiredOrgId } from 'src/common/context/required-context';
 import {
   ApiKeysRepository,
   type ApiKeyMetadataChanges,
-} from 'src/iam/api-keys/application/ports/api-keys.repository';
+} from 'src/iam/api-keys/application/ports/api-keys.repository.port';
 import {
   ApiKeyInvalidInputError,
   ApiKeyNotEditableError,

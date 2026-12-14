@@ -7,7 +7,7 @@ import {
   BATCH_SIZE,
   MAX_BATCHES_PER_ORG,
 } from './enforce-retention.use-case';
-import { RetentionPoliciesRepository } from 'src/domain/retention-policies/application/ports/retention-policies.repository';
+import { RetentionPoliciesRepository } from 'src/domain/retention-policies/application/ports/retention-policies.repository.port';
 import { OrgRetentionPolicy } from 'src/domain/retention-policies/domain/org-retention-policy.entity';
 import { DeleteExpiredThreadUseCase } from 'src/domain/threads/application/use-cases/delete-expired-thread/delete-expired-thread.use-case';
 import {

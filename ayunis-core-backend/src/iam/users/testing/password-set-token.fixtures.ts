@@ -1,7 +1,7 @@
 import type { UUID } from 'crypto';
 import { PasswordSetToken } from 'src/iam/users/domain/password-set-token.entity';
 import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
-import type { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository';
+import type { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository.port';
 
 // Shared identifiers — one source of truth for password-set-token test IDs.
 export const TEST_USER_ID = '22222222-2222-2222-2222-222222222222' as UUID;

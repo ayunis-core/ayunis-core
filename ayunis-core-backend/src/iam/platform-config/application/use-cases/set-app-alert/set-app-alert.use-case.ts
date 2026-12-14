@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PlatformConfigRepositoryPort } from '../../ports/platform-config.repository';
+import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
-import { PlatformConfigInvalidValueError } from '../../platform-config.errors';
+import { PlatformConfigInvalidValueError } from 'src/iam/platform-config/application/platform-config.errors';
 import { APP_ALERT_MESSAGE_MAX_LENGTH } from 'src/iam/platform-config/domain/app-alert';
 import { SetAppAlertCommand } from './set-app-alert.command';
 

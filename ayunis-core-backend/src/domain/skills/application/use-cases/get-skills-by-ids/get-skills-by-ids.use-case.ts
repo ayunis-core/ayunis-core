@@ -1,7 +1,7 @@
 import type { Skill } from 'src/domain/skills/domain/skill';
 import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { UnexpectedSkillError } from 'src/domain/skills/application/skills.errors';
 
 import { GetSkillsByIdsQuery } from './get-skills-by-ids.query';

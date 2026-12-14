@@ -2,8 +2,8 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { AcademyCourseModule } from 'src/domain/academy/domain/academy-course-module.entity';
-import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository';
-import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository';
+import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
+import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import { CourseModuleNotFoundError } from 'src/domain/academy/application/academy.errors';
 import { RecordModuleHeartbeatCommand } from './record-module-heartbeat.command';
 import {

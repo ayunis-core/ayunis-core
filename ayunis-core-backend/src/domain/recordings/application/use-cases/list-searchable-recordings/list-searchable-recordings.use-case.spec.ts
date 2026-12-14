@@ -1,10 +1,10 @@
 import { randomUUID, type UUID } from 'crypto';
-import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search';
+import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search.model';
 import type {
   RecordingSpeaker,
   SpeakerName,
-} from 'src/domain/recordings/application/models/recording-speaker';
-import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository';
+} from 'src/domain/recordings/application/models/recording-speaker.model';
+import type { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
 import type { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import type { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';
 import { ListSearchableRecordingsQuery } from './list-searchable-recordings.query';

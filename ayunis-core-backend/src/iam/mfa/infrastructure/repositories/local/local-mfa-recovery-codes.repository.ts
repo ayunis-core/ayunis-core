@@ -3,7 +3,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { IsNull, Repository } from 'typeorm';
 import type { UUID } from 'crypto';
-import { MfaRecoveryCodesRepository } from 'src/iam/mfa/application/ports/mfa-recovery-codes.repository';
+import { MfaRecoveryCodesRepository } from 'src/iam/mfa/application/ports/mfa-recovery-codes.repository.port';
 import { MfaRecoveryCode } from 'src/iam/mfa/domain/mfa-recovery-code.entity';
 import { MfaRecoveryCodeRecord } from './schema/mfa-recovery-code.record';
 import { MfaRecoveryCodeMapper } from './mappers/mfa-recovery-code.mapper';

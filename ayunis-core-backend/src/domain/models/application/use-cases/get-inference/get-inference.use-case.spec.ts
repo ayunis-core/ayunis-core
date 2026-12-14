@@ -20,7 +20,7 @@ import {
   ProviderServerError,
   ProviderTimeoutError,
 } from 'src/common/errors/provider.errors';
-import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import type { InferenceCall } from 'src/domain/models/application/services/inference-call.service';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';

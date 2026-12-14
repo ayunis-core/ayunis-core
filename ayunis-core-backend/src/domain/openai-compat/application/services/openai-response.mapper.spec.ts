@@ -1,5 +1,5 @@
 import { OpenAIResponseMapper } from './openai-response.mapper';
-import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import type { ToolSchema } from 'src/domain/models/domain/value-objects/tool-schema';
 
 const searchTool: ToolSchema = {

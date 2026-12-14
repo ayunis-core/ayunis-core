@@ -1,5 +1,5 @@
 import { randomUUID, type UUID } from 'crypto';
-import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio';
+import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio.model';
 import { OrgRecording } from 'src/domain/recordings/domain/org-recording.entity';
 import { PersonalRecording } from 'src/domain/recordings/domain/personal-recording.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';

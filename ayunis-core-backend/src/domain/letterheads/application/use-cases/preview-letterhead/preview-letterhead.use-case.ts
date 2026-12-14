@@ -8,7 +8,7 @@ import { LetterheadInvalidPdfError } from 'src/domain/letterheads/application/le
 import {
   letterheadSampleHtml,
   type LetterheadSampleLanguage,
-} from 'src/domain/letterheads/application/models/letterhead-sample';
+} from 'src/domain/letterheads/application/models/letterhead-sample.model';
 import { LetterheadPdfService } from 'src/domain/letterheads/application/services/letterhead-pdf.service';
 import { FindLetterheadQuery } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.query';
 import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.use-case';

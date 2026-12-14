@@ -3,8 +3,8 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'crypto';
 import { ReorderCourseModulesUseCase } from './reorder-course-modules.use-case';
 import { ReorderCourseModulesCommand } from './reorder-course-modules.command';
-import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository';
-import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository';
+import { AcademyChapterRepository } from 'src/domain/academy/application/ports/academy-chapter.repository.port';
+import { AcademyCourseModuleRepository } from 'src/domain/academy/application/ports/academy-course-module.repository.port';
 import { AcademyChapter } from 'src/domain/academy/domain/academy-chapter.entity';
 import {
   ChapterNotFoundError,

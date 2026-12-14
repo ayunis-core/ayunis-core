@@ -5,7 +5,7 @@ import { SourceProcessingProgressPort } from 'src/domain/sources/application/por
 import {
   SourceProcessingStage,
   type SourceProcessingProgress,
-} from 'src/domain/sources/application/models/source-processing-progress';
+} from 'src/domain/sources/application/models/source-processing-progress.model';
 import type { Source } from 'src/domain/sources/domain/source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { DOCUMENT_PROCESSING_QUEUE } from './document-processing.constants';

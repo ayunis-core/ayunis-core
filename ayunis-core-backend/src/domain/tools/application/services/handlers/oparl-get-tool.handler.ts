@@ -5,7 +5,7 @@ import { GetOparlObjectUseCase } from 'src/domain/oparl/application/use-cases/ge
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import {
   oparlObjectToolResult,
   validateOparlToolInput,

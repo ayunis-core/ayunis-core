@@ -1,8 +1,8 @@
 import type {
   BrokerIdentityAdminClient,
   BrokerUser,
-} from 'src/iam/sso/application/ports/broker-identity-admin.client';
-import type { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository';
+} from 'src/iam/sso/application/ports/broker-identity-admin.client.port';
+import type { FederatedIdentitiesRepository } from 'src/iam/sso/application/ports/federated-identities.repository.port';
 
 export const BROKER_ORG_ID = '385820595704562000';
 export const LINKED_SUBJECT = '385820595704562041';

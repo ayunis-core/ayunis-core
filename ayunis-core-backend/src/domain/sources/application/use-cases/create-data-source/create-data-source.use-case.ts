@@ -2,7 +2,7 @@ import {
   CSVDataSource,
   DataSource,
 } from 'src/domain/sources/domain/sources/data-source.entity';
-import { SourceRepository } from 'src/domain/sources/application/ports/source.repository';
+import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
 import {
   CreateDataSourceCommand,
   CreateCSVDataSourceCommand,

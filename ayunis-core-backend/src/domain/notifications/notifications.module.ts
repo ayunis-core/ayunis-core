@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { StorageModule } from 'src/domain/storage/storage.module';
-import { NotificationsRepository } from './application/ports/notifications.repository';
+import { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository.port';
 import { CountUnreadNotificationsUseCase } from './application/use-cases/count-unread-notifications/count-unread-notifications.use-case';
 import { CreateNotificationUseCase } from './application/use-cases/create-notification/create-notification.use-case';
 import { DownloadNotificationImageUseCase } from './application/use-cases/download-notification-image/download-notification-image.use-case';

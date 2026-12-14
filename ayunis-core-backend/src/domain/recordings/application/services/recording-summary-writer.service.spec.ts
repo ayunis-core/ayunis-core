@@ -2,7 +2,7 @@ import type { TextContent } from '@ayunis/inference';
 import { randomUUID } from 'crypto';
 import type { CountTokensCommand } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.command';
 import type { CountTokensUseCase } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.use-case';
-import { InferenceResponse } from 'src/domain/models/application/models/inference-response';
+import { InferenceResponse } from 'src/domain/models/application/models/inference-response.model';
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import type { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
 import type { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
@@ -23,11 +23,11 @@ import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { ProviderServerError } from 'src/common/errors/provider.errors';
-import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt';
+import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt.model';
 import {
   RECORDING_SUMMARY_INSTRUCTIONS,
   recordingSummaryInput,
-} from 'src/domain/recordings/application/models/recording-summary-prompt';
+} from 'src/domain/recordings/application/models/recording-summary-prompt.model';
 import {
   formatTurn,
   toTranscriptTurns,

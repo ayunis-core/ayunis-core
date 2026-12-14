@@ -24,7 +24,7 @@ import {
 import type {
   OparlFileText,
   OparlPendingFile,
-} from 'src/domain/oparl/application/models/oparl-document';
+} from 'src/domain/oparl/application/models/oparl-document.model';
 import {
   OparlClientPort,
   type OparlDownload,

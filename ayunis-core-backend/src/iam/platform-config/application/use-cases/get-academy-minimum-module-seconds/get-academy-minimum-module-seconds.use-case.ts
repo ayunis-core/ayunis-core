@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository';
+import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 import {
   DEFAULT_ACADEMY_MINIMUM_MODULE_SECONDS,

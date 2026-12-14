@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
-import { ToolExecutionHandler } from 'src/domain/tools/application/ports/execution.handler';
+import { ToolExecutionHandler } from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolHandlerNotFoundError } from 'src/domain/tools/application/tools.errors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- constructor types vary; used only for instanceof matching

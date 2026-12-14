@@ -3,13 +3,13 @@ import { MAX_ANONYMOUS_TOOL_RESULT_LENGTH } from 'src/common/util/tool-result-li
 import type {
   RecordingTurn,
   RecordingTurns,
-} from 'src/domain/recordings/application/models/recording-search';
+} from 'src/domain/recordings/application/models/recording-search.model';
 import { ListRecordingTurnsQuery } from 'src/domain/recordings/application/use-cases/list-recording-turns/list-recording-turns.query';
 import { ListRecordingTurnsUseCase } from 'src/domain/recordings/application/use-cases/list-recording-turns/list-recording-turns.use-case';
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { pageOfTurns } from 'src/domain/tools/application/util/recording-turns-page.util';
 import {

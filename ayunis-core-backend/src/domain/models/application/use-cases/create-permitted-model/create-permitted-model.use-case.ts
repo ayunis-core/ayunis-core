@@ -1,6 +1,6 @@
 import { PermittedModel } from 'src/domain/models/domain/permitted-model.entity';
-import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository';
-import { ModelsRepository } from 'src/domain/models/application/ports/models.repository';
+import { PermittedModelsRepository } from 'src/domain/models/application/ports/permitted-models.repository.port';
+import { ModelsRepository } from 'src/domain/models/application/ports/models.repository.port';
 import { CreatePermittedModelCommand } from './create-permitted-model.command';
 import { Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';

@@ -1,5 +1,5 @@
 import { EmbeddingDimensions } from 'src/domain/models/domain/value-objects/embedding-dimensions.enum';
-import type { OparlTextObject } from 'src/domain/oparl/application/models/oparl-document';
+import type { OparlTextObject } from 'src/domain/oparl/application/models/oparl-document.model';
 import { OparlChunkSource } from 'src/domain/oparl/domain/oparl-chunk-source.enum';
 
 // Council information systems are German; a meeting's day is its local one.

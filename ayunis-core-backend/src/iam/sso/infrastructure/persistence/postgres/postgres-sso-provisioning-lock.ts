@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
-import { SsoProvisioningLock } from 'src/iam/sso/application/ports/sso-provisioning-lock';
+import { SsoProvisioningLock } from 'src/iam/sso/application/ports/sso-provisioning-lock.port';
 
 @Injectable()
 export class PostgresSsoProvisioningLock extends SsoProvisioningLock {

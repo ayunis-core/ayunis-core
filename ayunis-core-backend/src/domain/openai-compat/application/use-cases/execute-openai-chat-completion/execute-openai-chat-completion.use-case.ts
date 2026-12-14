@@ -12,7 +12,7 @@ import { StreamInferenceInput } from 'src/domain/models/application/use-cases/st
 import type {
   InferenceCallTerminal,
   InferenceCallTerminalHandler,
-} from 'src/domain/models/application/models/inference-call-terminal';
+} from 'src/domain/models/application/models/inference-call-terminal.model';
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { GetPermittedLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.use-case';
 import { GetPermittedLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.query';
@@ -24,8 +24,8 @@ import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/reco
 import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { Billing } from 'src/iam/quotas/application/models/billing';
-import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import { OpenAIRequestMapper } from 'src/domain/openai-compat/application/services/openai-request.mapper';
 import { OpenAIResponseMapper } from 'src/domain/openai-compat/application/services/openai-response.mapper';
 import {

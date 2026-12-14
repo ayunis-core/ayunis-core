@@ -3,9 +3,9 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import type {
   OparlFileContent,
   OparlFileReading,
-} from 'src/domain/oparl/application/models/oparl-read';
+} from 'src/domain/oparl/application/models/oparl-read.model';
 import { UnexpectedOparlError } from 'src/domain/oparl/application/oparl.errors';
-import { OparlReadRepository } from 'src/domain/oparl/application/ports/oparl-read.repository';
+import { OparlReadRepository } from 'src/domain/oparl/application/ports/oparl-read.repository.port';
 import { OparlReadScopeService } from 'src/domain/oparl/application/services/oparl-read-scope.service';
 import { ReadOparlFileQuery } from './read-oparl-file.query';
 

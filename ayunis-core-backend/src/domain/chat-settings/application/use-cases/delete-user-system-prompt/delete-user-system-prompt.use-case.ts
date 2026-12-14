@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { UserSystemPromptsRepository } from 'src/domain/chat-settings/application/ports/user-system-prompts.repository';
+import { UserSystemPromptsRepository } from 'src/domain/chat-settings/application/ports/user-system-prompts.repository.port';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnexpectedChatSettingsError } from 'src/domain/chat-settings/application/chat-settings.errors';
 import { ApplicationError } from 'src/common/errors/base.error';

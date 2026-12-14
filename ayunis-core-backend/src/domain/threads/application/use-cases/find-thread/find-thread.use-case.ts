@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository';
-import { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository';
+import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
+import { ThreadCompactionsRepository } from 'src/domain/threads/application/ports/thread-compactions.repository.port';
 import { FindThreadQuery } from './find-thread.query';
 import {
   ThreadNotFoundError,

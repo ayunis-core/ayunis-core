@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { AdventCalendarManagement } from 'src/domain/advent-calendar/application/models/advent-calendar-management';
-import type { AdventCalendarView } from 'src/domain/advent-calendar/application/models/advent-calendar-view';
+import type { AdventCalendarManagement } from 'src/domain/advent-calendar/application/models/advent-calendar-management.model';
+import type { AdventCalendarView } from 'src/domain/advent-calendar/application/models/advent-calendar-view.model';
 import type { AdventCalendarButton } from 'src/domain/advent-calendar/domain/advent-calendar-button';
 import { AdventCalendarButtonKind } from 'src/domain/advent-calendar/domain/advent-calendar-button';
 import type { AdventCalendarDoor } from 'src/domain/advent-calendar/domain/advent-calendar-door.entity';

@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
+import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
 import {
   ConnectorNotSetUpError,
   UnexpectedConnectorError,

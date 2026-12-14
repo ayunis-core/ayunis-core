@@ -6,7 +6,7 @@ import { McpModule } from 'src/domain/mcp/mcp.module';
 import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 import { LocalSkillRepositoryModule } from './infrastructure/persistence/local/local-skill-repository.module';
 import { LocalSkillRepository } from './infrastructure/persistence/local/local-skill.repository';
-import { SkillRepository } from './application/ports/skill.repository';
+import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillRecord } from './infrastructure/persistence/local/schema/skill.record';
 import { SkillActivationRecord } from './infrastructure/persistence/local/schema/skill-activation.record';
 import { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';

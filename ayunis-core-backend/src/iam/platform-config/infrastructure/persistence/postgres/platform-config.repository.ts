@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
-import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository';
+import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
 import type { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 import { PlatformConfig } from 'src/iam/platform-config/domain/platform-config.entity';
 import { PlatformConfigRecord } from './schema/platform-config.record';

@@ -4,7 +4,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository';
+import { ModelModeEntriesRepository } from 'src/domain/models/application/ports/model-mode-entries.repository.port';
 import { ModelModeEntry } from 'src/domain/models/domain/model-mode-entry.entity';
 import { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import { ModelModeEntryRecord } from './schema/model-mode-entry.record';

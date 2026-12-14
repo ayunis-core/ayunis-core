@@ -1,8 +1,8 @@
 import type { UUID } from 'crypto';
 import { AssignUserToTeamsCommand } from './assign-user-to-teams.command';
 import { AssignUserToTeamsUseCase } from './assign-user-to-teams.use-case';
-import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository';
-import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository';
+import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repository.port';
+import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import type { FindUserByIdUseCase } from 'src/iam/users/application/use-cases/find-user-by-id/find-user-by-id.use-case';
 import { Team } from 'src/iam/teams/domain/team.entity';
 import { User } from 'src/iam/users/domain/user.entity';

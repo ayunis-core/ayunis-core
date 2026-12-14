@@ -6,7 +6,7 @@ import { sha256Hex } from 'src/common/util/sha256.util';
 import { getMillisecondsFromJwtExpiry } from 'src/common/util/jwt.util';
 import { PasswordSetToken } from 'src/iam/users/domain/password-set-token.entity';
 import { PasswordSetTokenPurpose } from 'src/iam/users/domain/value-objects/password-set-token-purpose.enum';
-import { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository';
+import { PasswordSetTokensRepository } from 'src/iam/users/application/ports/password-set-tokens.repository.port';
 
 /**
  * Issues and validates opaque, single-use password-set tokens. The plaintext

@@ -2,12 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredUserContext } from 'src/common/context/required-context';
-import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository';
+import { ConnectorsRepository } from 'src/domain/connectors/application/ports/connectors.repository.port';
 import {
   ConnectorNotSetUpError,
   UnexpectedConnectorError,
 } from 'src/domain/connectors/application/connectors.errors';
-import type { Microsoft365ConnectionTestResult } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connection-test-result';
+import type { Microsoft365ConnectionTestResult } from 'src/domain/connectors/providers/microsoft-365/application/models/microsoft-365-connection-test-result.model';
 import { Microsoft365ConnectionTestService } from 'src/domain/connectors/providers/microsoft-365/application/services/microsoft-365-connection-test.service';
 import { ConnectorProduct } from 'src/domain/connectors/domain/connector-product.enum';
 import { ConnectorStatus } from 'src/domain/connectors/domain/connector-status.enum';

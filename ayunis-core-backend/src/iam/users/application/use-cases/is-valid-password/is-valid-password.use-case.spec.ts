@@ -2,7 +2,7 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { IsValidPasswordUseCase } from './is-valid-password.use-case';
 import { IsValidPasswordQuery } from './is-valid-password.query';
-import { UsersRepository } from '../../ports/users.repository';
+import { UsersRepository } from 'src/iam/users/application/ports/users.repository.port';
 
 describe('IsValidPasswordUseCase', () => {
   let useCase: IsValidPasswordUseCase;

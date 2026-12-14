@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import type { GlobalAnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/global-anonymization-whitelist.repository';
+import type { GlobalAnonymizationWhitelistRepository } from 'src/domain/anonymization-settings/application/ports/global-anonymization-whitelist.repository.port';
 import { GlobalWhitelistWordNotFoundError } from 'src/domain/anonymization-settings/application/anonymization-settings.errors';
 import { DeleteGlobalPiiWhitelistWordCommand } from './delete-global-pii-whitelist-word.command';
 import { DeleteGlobalPiiWhitelistWordUseCase } from './delete-global-pii-whitelist-word.use-case';

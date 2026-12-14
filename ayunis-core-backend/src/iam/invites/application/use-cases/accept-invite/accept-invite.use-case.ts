@@ -12,7 +12,7 @@ import {
   UserAlreadyExistsError,
 } from 'src/iam/invites/application/invites.errors';
 import { LocalPasswordLoginDisabledError } from 'src/iam/authentication/application/authentication.errors';
-import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository';
+import { InvitesRepository } from 'src/iam/invites/application/ports/invites.repository.port';
 import {
   InviteJwtService,
   type InviteJwtPayload,

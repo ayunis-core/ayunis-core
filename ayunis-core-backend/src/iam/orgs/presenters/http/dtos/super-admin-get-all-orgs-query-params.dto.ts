@@ -4,7 +4,7 @@ import { IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import {
   ORG_LIFECYCLE_STATUSES,
   type OrgLifecycleStatus,
-} from 'src/iam/orgs/application/models/org-lifecycle-status';
+} from 'src/iam/orgs/application/models/org-lifecycle-status.model';
 import type { SortOrder } from 'src/common/sorting/sort';
 import {
   SortByQueryParam,

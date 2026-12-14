@@ -4,8 +4,8 @@ import {
   CreditRateNotFoundError,
   UnexpectedCreditRateError,
 } from 'src/iam/credit-rates/application/credit-rates.errors';
-import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview';
-import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository';
+import type { CreditRateOverview } from 'src/iam/credit-rates/application/models/credit-rate-overview.model';
+import { CreditRateRepository } from 'src/iam/credit-rates/application/ports/credit-rate.repository.port';
 import { GetCreditRateQuery } from './get-credit-rate.query';
 
 @Injectable()

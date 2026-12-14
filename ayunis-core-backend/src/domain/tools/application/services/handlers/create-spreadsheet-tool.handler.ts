@@ -3,7 +3,7 @@ import type { UUID } from 'crypto';
 import {
   ToolExecutionContext,
   ToolExecutionHandler,
-} from 'src/domain/tools/application/ports/execution.handler';
+} from 'src/domain/tools/application/ports/execution.handler.port';
 import {
   CreateSpreadsheetTool,
   CreateSpreadsheetToolParameters,

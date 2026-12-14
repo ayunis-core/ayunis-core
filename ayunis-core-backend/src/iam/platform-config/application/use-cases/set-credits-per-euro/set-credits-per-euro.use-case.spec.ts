@@ -1,7 +1,7 @@
 import { SetCreditsPerEuroUseCase } from './set-credits-per-euro.use-case';
 import { SetCreditsPerEuroCommand } from './set-credits-per-euro.command';
-import type { PlatformConfigRepositoryPort } from '../../ports/platform-config.repository';
-import { PlatformConfigInvalidValueError } from '../../platform-config.errors';
+import type { PlatformConfigRepositoryPort } from 'src/iam/platform-config/application/ports/platform-config.repository.port';
+import { PlatformConfigInvalidValueError } from 'src/iam/platform-config/application/platform-config.errors';
 import { PlatformConfigKey } from 'src/iam/platform-config/domain/platform-config-keys.enum';
 
 describe('SetCreditsPerEuroUseCase', () => {
