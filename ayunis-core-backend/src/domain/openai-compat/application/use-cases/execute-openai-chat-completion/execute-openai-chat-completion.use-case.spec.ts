@@ -743,9 +743,8 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         }),
       );
 
-      // Downstream the runtime request mapper interprets a non-enum string as
-      // a named tool — see infrastructure/runtime/request.mapper.ts
-      // `toInferenceToolChoice`.
+      // Downstream the models module's provider request mapper interprets a
+      // non-enum string as a named tool — see `toInferenceToolChoice`.
       expect(capturedToolChoice).toBe('get_weather');
     });
   });
