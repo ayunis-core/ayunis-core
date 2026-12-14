@@ -9,9 +9,10 @@ import type { RetrieveFileContentCommand } from 'src/domain/retrievers/file-retr
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { TextType, FileType } from 'src/domain/sources/domain/source-type.enum';
-import { DocumentProcessingConsumer } from './document-processing.consumer';
-import { DocumentProcessingPipeline } from './document-processing.pipeline';
-import { DocumentTextExtractor } from './document-text.extractor';
+import { DocumentTextExtractor } from 'src/domain/sources/application/services/document-text-extractor.service';
+import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
+import { ProcessDocumentCommand } from './process-document.command';
+import { ProcessDocumentUseCase } from './process-document.use-case';
 
 const sourceId = '00000000-0000-0000-0000-000000000001';
 const orgId = '00000000-0000-0000-0000-000000000010';
@@ -60,54 +61,47 @@ async function interruptedDelivery(
     { recordEmbeddingModel: async () => undefined } as never,
     { reindexIfModelChanged: async () => undefined } as never,
   );
-  const consumer = new DocumentProcessingConsumer(
-    {
-      run: async (fn: () => Promise<void>) => fn(),
-      set: () => undefined,
-    } as never,
-    { execute: async () => true } as never,
-    new DocumentProcessingPipeline(
-      new DocumentTextExtractor(
-        {
-          execute: async (command: RetrieveFileContentCommand) => {
-            current = status === null ? null : source(status);
-            await command.processingContext!.read('a'.repeat(64));
-            return { pages: [] };
-          },
-        } as never,
-        { execute: async () => undefined } as never,
-        {
-          read: async () => Buffer.from('PDF fixture'),
-          readRetained: async () => Buffer.from('PDF fixture'),
-          readToFile: async () => ({ size: 11, sha256: 'fixture' }),
-          readRetainedToFile: async () => ({ size: 11, sha256: 'fixture' }),
-        } as never,
-        {} as never,
-        { tempDirectory: undefined } as never,
-      ),
-      {} as never,
+  const useCase = new ProcessDocumentUseCase(
+    new DocumentTextExtractor(
       {
-        execute: async () => {
-          filePresent = false;
+        execute: async (command: RetrieveFileContentCommand) => {
+          current = status === null ? null : source(status);
+          await command.processingContext!.read('a'.repeat(64));
+          return { pages: [] };
         },
       } as never,
-      repository,
-      helper,
-      new SourceProcessingHeartbeatService(repository),
-      checkpoints,
+      { execute: async () => undefined } as never,
       {
-        start: () => ({
-          appendPages: () => undefined,
-          finish: async () => undefined,
-        }),
+        read: async () => Buffer.from('PDF fixture'),
+        readRetained: async () => Buffer.from('PDF fixture'),
+        readToFile: async () => ({ size: 11, sha256: 'fixture' }),
+        readRetainedToFile: async () => ({ size: 11, sha256: 'fixture' }),
       } as never,
       {} as never,
-      {} as never,
-      { start: () => undefined } as never,
-      {} as never,
+      { tempDirectory: undefined } as never,
     ),
+    {} as never,
+    {
+      execute: async () => {
+        filePresent = false;
+      },
+    } as never,
+    repository,
+    helper,
+    new SourceProcessingHeartbeatService(repository),
+    checkpoints,
+    {
+      start: () => ({
+        appendPages: () => undefined,
+        finish: async () => undefined,
+      }),
+    } as never,
+    {} as never,
+    {} as never,
+    { start: () => undefined } as never,
+    {} as never,
   );
-  await consumer.process({
+  const job = {
     id: 'overlapping-delivery',
     attemptsMade: 0,
     opts: { attempts: 3 },
@@ -121,7 +115,15 @@ async function interruptedDelivery(
       fileType: 'application/pdf',
       retainFile,
     },
-  } as unknown as Job<DocumentProcessingJobData>);
+  } as unknown as Job<DocumentProcessingJobData>;
+  const { failure } = await useCase.execute(
+    new ProcessDocumentCommand({
+      job,
+      document: job.data,
+      attribution: Attribution.user(job.data.userId),
+    }),
+  );
+  expect(failure).toBeNull();
   return {
     status: current?.status ?? null,
     vectorPresent,

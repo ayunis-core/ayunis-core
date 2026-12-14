@@ -16,7 +16,7 @@ import { SourceProcessingHelper } from 'src/domain/sources/application/services/
 import { EarlyEmbeddingService } from 'src/domain/sources/application/services/early-embedding.service';
 import { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
 import { SourceTranscriptContentService } from 'src/domain/sources/application/services/source-transcript-content.service';
-import { RecordingTranscriptExtractor } from 'src/domain/sources/infrastructure/queue/recording-transcript.extractor';
+import { RecordingTranscriptExtractor } from 'src/domain/sources/application/services/recording-transcript-extractor.service';
 import { TranscriptionsModule } from 'src/domain/transcriptions/transcriptions.module';
 import { RecordingSummaryTriggerModule } from 'src/domain/recordings/recording-summary-trigger.module';
 import { DocumentProcessingModule } from 'src/domain/sources/infrastructure/queue/document-processing.module';
@@ -40,7 +40,10 @@ import { OparlModule } from 'src/domain/oparl/oparl.module';
 import { OparlSyncConsumer } from 'src/domain/oparl/infrastructure/queue/oparl-sync.consumer';
 import { OparlSyncScheduler } from 'src/domain/oparl/infrastructure/queue/oparl-sync.scheduler';
 import { OPARL_SYNC_QUEUE } from 'src/domain/oparl/infrastructure/queue/oparl-sync.constants';
-import { DocumentTextExtractor } from 'src/domain/sources/infrastructure/queue/document-text.extractor';
+import { DocumentTextExtractor } from 'src/domain/sources/application/services/document-text-extractor.service';
+import { ProcessDocumentUseCase } from 'src/domain/sources/application/use-cases/process-document/process-document.use-case';
+import { ProcessDataSourceUseCase } from 'src/domain/sources/application/use-cases/process-data-source/process-data-source.use-case';
+import { ReindexSourceUseCase } from 'src/domain/sources/application/use-cases/reindex-source/reindex-source.use-case';
 import { ProcessingEmbeddingBilling } from 'src/domain/sources/application/services/processing-embedding-billing.service';
 import { QuotasModule } from 'src/iam/quotas/quotas.module';
 
@@ -96,11 +99,14 @@ export const INGESTION_QUEUES = [
     RecordingTranscriptExtractor,
     DocumentTextExtractor,
     ProcessingEmbeddingBilling,
+    ProcessDocumentUseCase,
     DocumentProcessingPipeline,
     DocumentProcessingConsumer,
+    ProcessDataSourceUseCase,
     DataSourceProcessingConsumer,
     SourceReindexScheduler,
     SourceReindexer,
+    ReindexSourceUseCase,
     SourceReindexConsumer,
     SyncedFileProcessingConsumer,
     SyncRunner,
