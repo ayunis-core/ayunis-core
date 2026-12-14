@@ -38615,3 +38615,69 @@ export function useSuperAdminCreditRatesControllerFindOrgs<TData = Awaited<Retur
 
 
 
+/**
+ * @summary Record that a release note was opened right away for the current user, without marking it read
+ */
+export const releaseNotesControllerMarkInstantOpened = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/release-notes/${id}/instant-opened`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getReleaseNotesControllerMarkInstantOpenedMutationKey = () => ['releaseNotesControllerMarkInstantOpened'] as const;
+
+export const getReleaseNotesControllerMarkInstantOpenedMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof releaseNotesControllerMarkInstantOpened>>, TError,ReleaseNotesControllerMarkInstantOpenedMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof releaseNotesControllerMarkInstantOpened>>, TError,ReleaseNotesControllerMarkInstantOpenedMutationVariables, TContext> => {
+
+const mutationKey = getReleaseNotesControllerMarkInstantOpenedMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof releaseNotesControllerMarkInstantOpened>>, ReleaseNotesControllerMarkInstantOpenedMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  releaseNotesControllerMarkInstantOpened(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReleaseNotesControllerMarkInstantOpenedMutationResult = NonNullable<Awaited<ReturnType<typeof releaseNotesControllerMarkInstantOpened>>>
+
+    export type ReleaseNotesControllerMarkInstantOpenedMutationError = unknown
+    export type ReleaseNotesControllerMarkInstantOpenedMutationVariables = {id: string}
+
+    /**
+ * @summary Record that a release note was opened right away for the current user, without marking it read
+ */
+export const useReleaseNotesControllerMarkInstantOpened = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof releaseNotesControllerMarkInstantOpened>>, TError,ReleaseNotesControllerMarkInstantOpenedMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof releaseNotesControllerMarkInstantOpened>>,
+        TError,
+        ReleaseNotesControllerMarkInstantOpenedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReleaseNotesControllerMarkInstantOpenedMutationOptions(options), queryClient);
+    }
+

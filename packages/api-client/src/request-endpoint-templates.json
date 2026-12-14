@@ -172,6 +172,7 @@
   "/release-notes/unread-count",
   "/release-notes/{id}",
   "/release-notes/{id}/image",
+  "/release-notes/{id}/instant-opened",
   "/release-notes/{id}/read",
   "/retention-policies/org",
   "/role-permissions",

@@ -15,6 +15,7 @@ import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/r
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { LocalReleaseNotesRepository } from './local-release-notes.repository';
 import { ReleaseNoteMapper } from './mappers/release-note.mapper';
+import { ReleaseNoteInstantOpenRecord } from './schema/release-note-instant-open.record';
 import { ReleaseNoteReadRecord } from './schema/release-note-read.record';
 import { ReleaseNoteRecord } from './schema/release-note.record';
 
@@ -75,6 +76,28 @@ const readSchema = new EntitySchema<ReleaseNoteReadRecord>({
   },
 });
 
+const instantOpenSchema = new EntitySchema<ReleaseNoteInstantOpenRecord>({
+  name: 'ReleaseNoteInstantOpenRecord',
+  target: ReleaseNoteInstantOpenRecord,
+  tableName: 'release_note_instant_opens',
+  columns: {
+    id: { type: 'uuid', primary: true },
+    createdAt: { type: 'timestamp', createDate: true },
+    updatedAt: { type: 'timestamp', updateDate: true },
+    userId: { type: 'uuid' },
+    releaseNoteId: { type: 'uuid' },
+  },
+  uniques: [{ columns: ['userId', 'releaseNoteId'] }],
+  relations: {
+    releaseNote: {
+      type: 'many-to-one',
+      target: 'ReleaseNoteRecord',
+      joinColumn: { name: 'releaseNoteId' },
+      onDelete: 'CASCADE',
+    },
+  },
+});
+
 describe('LocalReleaseNotesRepository (PostgreSQL)', () => {
   let db: DataSource;
   let repository: LocalReleaseNotesRepository;
@@ -93,7 +116,7 @@ describe('LocalReleaseNotesRepository (PostgreSQL)', () => {
     db = new DataSource({
       ...(typeormConfigRaw as PostgresConnectionOptions),
       schema,
-      entities: [releaseNoteSchema, userSchema, readSchema],
+      entities: [releaseNoteSchema, userSchema, readSchema, instantOpenSchema],
       migrations: [],
       migrationsRun: false,
       logging: false,
@@ -111,6 +134,7 @@ describe('LocalReleaseNotesRepository (PostgreSQL)', () => {
   beforeEach(async () => {
     txHost.tx = undefined;
     await db.getRepository(ReleaseNoteReadRecord).clear();
+    await db.getRepository(ReleaseNoteInstantOpenRecord).clear();
     await db
       .getRepository(ReleaseNoteRecord)
       .createQueryBuilder()
@@ -330,6 +354,7 @@ describe('LocalReleaseNotesRepository (PostgreSQL)', () => {
         repository.findNewestInstantOpenForUser(reader),
       ).resolves.toMatchObject({
         unread: true,
+        instantOpened: false,
         note: { id: newestInstantOpen },
       });
 
@@ -341,6 +366,53 @@ describe('LocalReleaseNotesRepository (PostgreSQL)', () => {
         unread: false,
         note: { id: newestInstantOpen },
       });
+    });
+
+    it('records a note opened right away for the reader only, once, and leaves it unread', async () => {
+      const reader = await aUser('2026-01-01');
+      const colleague = await aUser('2026-01-01');
+      const note = await aStoredNote('2026-11-05', {
+        announced: true,
+        attentionMechanism: ReleaseNoteAttentionMechanism.INSTANT_OPEN,
+      });
+
+      await repository.markInstantOpened(reader, note);
+      await repository.markInstantOpened(reader, note);
+
+      await expect(
+        repository.findNewestInstantOpenForUser(reader),
+      ).resolves.toMatchObject({
+        unread: true,
+        instantOpened: true,
+        note: { id: note },
+      });
+      await expect(repository.countUnread(reader, 100)).resolves.toBe(1);
+      await expect(
+        repository.findNewestInstantOpenForUser(colleague),
+      ).resolves.toMatchObject({ unread: true, instantOpened: false });
+      await expect(
+        db.getRepository(ReleaseNoteInstantOpenRecord).count(),
+      ).resolves.toBe(1);
+    });
+
+    it('records nothing for a note that does not exist, and forgets a deleted note was opened right away', async () => {
+      const reader = await aUser('2026-01-01');
+      const note = await aStoredNote('2026-11-05', {
+        announced: true,
+        attentionMechanism: ReleaseNoteAttentionMechanism.INSTANT_OPEN,
+      });
+
+      await repository.markInstantOpened(reader, randomUUID());
+      await expect(
+        db.getRepository(ReleaseNoteInstantOpenRecord).count(),
+      ).resolves.toBe(0);
+
+      await repository.markInstantOpened(reader, note);
+      await repository.deleteByIds([note]);
+
+      await expect(
+        db.getRepository(ReleaseNoteInstantOpenRecord).count(),
+      ).resolves.toBe(0);
     });
 
     it('finds no instant-open note while every note only shows the indicator', async () => {

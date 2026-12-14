@@ -10,6 +10,7 @@ import { FindInstantOpenReleaseNoteUseCase } from './application/use-cases/find-
 import { FindMyReleaseNotesUseCase } from './application/use-cases/find-my-release-notes/find-my-release-notes.use-case';
 import { FindReleaseNoteUseCase } from './application/use-cases/find-release-note/find-release-note.use-case';
 import { MarkAllReleaseNotesReadUseCase } from './application/use-cases/mark-all-release-notes-read/mark-all-release-notes-read.use-case';
+import { MarkReleaseNoteInstantOpenedUseCase } from './application/use-cases/mark-release-note-instant-opened/mark-release-note-instant-opened.use-case';
 import { MarkReleaseNoteReadUseCase } from './application/use-cases/mark-release-note-read/mark-release-note-read.use-case';
 import { SyncReleaseNotesUseCase } from './application/use-cases/sync-release-notes/sync-release-notes.use-case';
 import { AnnouncableHttpFeed } from './infrastructure/announcable/announcable-http.feed';
@@ -44,6 +45,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     FindInstantOpenReleaseNoteUseCase,
     MarkReleaseNoteReadUseCase,
     MarkAllReleaseNotesReadUseCase,
+    MarkReleaseNoteInstantOpenedUseCase,
     DownloadReleaseNoteImageUseCase,
     ReleaseNoteDtoMapper,
   ],

@@ -10,12 +10,16 @@ import type {
   SelectQueryBuilder,
 } from 'typeorm';
 import { In, Repository } from 'typeorm';
-import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note';
+import type {
+  UserInstantOpenReleaseNote,
+  UserReleaseNote,
+} from 'src/domain/release-notes/application/models/user-release-note';
 import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository';
 import { ReleaseNoteAttentionMechanism } from 'src/domain/release-notes/domain/release-note-attention-mechanism';
 import type { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
 import { UserRecord } from 'src/iam/users/infrastructure/repositories/local/schema/user.record';
 import { ReleaseNoteMapper } from './mappers/release-note.mapper';
+import { ReleaseNoteInstantOpenRecord } from './schema/release-note-instant-open.record';
 import { ReleaseNoteReadRecord } from './schema/release-note-read.record';
 import { ReleaseNoteRecord } from './schema/release-note.record';
 
@@ -76,14 +80,30 @@ export class LocalReleaseNotesRepository extends ReleaseNotesRepository {
 
   async findNewestInstantOpenForUser(
     userId: UUID,
-  ): Promise<UserReleaseNote | null> {
+  ): Promise<UserInstantOpenReleaseNote | null> {
     const query = newestFirst(
-      this.forUser(userId).andWhere('note.attentionMechanism = :mechanism', {
-        mechanism: ReleaseNoteAttentionMechanism.INSTANT_OPEN,
-      }),
+      this.forUser(userId)
+        .leftJoin(
+          ReleaseNoteInstantOpenRecord,
+          'instantOpen',
+          'instantOpen.releaseNoteId = note.id AND instantOpen.userId = reader.id',
+        )
+        .addSelect('instantOpen.id IS NOT NULL', 'instantOpened')
+        .andWhere('note.attentionMechanism = :mechanism', {
+          mechanism: ReleaseNoteAttentionMechanism.INSTANT_OPEN,
+        }),
       'note',
     ).limit(1);
-    return (await this.toUserReleaseNotes(query)).at(0) ?? null;
+    const { entities, raw } = await query.getRawAndEntities<{
+      unread: boolean;
+      instantOpened: boolean;
+    }>();
+    if (entities.length === 0) return null;
+    return {
+      note: this.mapper.toDomain(entities[0]),
+      unread: raw[0].unread,
+      instantOpened: raw[0].instantOpened,
+    };
   }
 
   countUnread(userId: UUID, limit: number): Promise<number> {
@@ -123,6 +143,19 @@ export class LocalReleaseNotesRepository extends ReleaseNotesRepository {
        WHERE note."announced" AND note."createdAt" > reader."createdAt"
        ON CONFLICT ("userId", "releaseNoteId") DO NOTHING`,
       [userId],
+    );
+  }
+
+  async markInstantOpened(userId: UUID, id: UUID): Promise<void> {
+    const manager = this.repo.manager;
+    await manager.query(
+      `INSERT INTO ${tablePath(manager, ReleaseNoteInstantOpenRecord)}
+         ("id", "userId", "releaseNoteId")
+       SELECT gen_random_uuid(), $1, note."id"
+       FROM ${tablePath(manager, ReleaseNoteRecord)} note
+       WHERE note."id" = $2
+       ON CONFLICT ("userId", "releaseNoteId") DO NOTHING`,
+      [userId, id],
     );
   }
 

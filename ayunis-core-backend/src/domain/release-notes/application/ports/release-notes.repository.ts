@@ -1,5 +1,8 @@
 import type { UUID } from 'crypto';
-import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note';
+import type {
+  UserInstantOpenReleaseNote,
+  UserReleaseNote,
+} from 'src/domain/release-notes/application/models/user-release-note';
 import type { ReleaseNote } from 'src/domain/release-notes/domain/release-note.entity';
 
 export abstract class ReleaseNotesRepository {
@@ -24,10 +27,13 @@ export abstract class ReleaseNotesRepository {
     id: UUID,
   ): Promise<UserReleaseNote | null>;
 
-  /** The newest note Announcable wants opened right away, read or not. */
+  /**
+   * The newest note Announcable wants opened right away, read or not and
+   * opened right away before or not.
+   */
   abstract findNewestInstantOpenForUser(
     userId: UUID,
-  ): Promise<UserReleaseNote | null>;
+  ): Promise<UserInstantOpenReleaseNote | null>;
 
   /** Unread notes among the newest `limit`, the ones the list shows. */
   abstract countUnread(userId: UUID, limit: number): Promise<number>;
@@ -37,4 +43,10 @@ export abstract class ReleaseNotesRepository {
 
   /** Marks every note that is unread for the user read. */
   abstract markAllRead(userId: UUID): Promise<void>;
+
+  /**
+   * Records that the note was opened for the user right away. Does nothing
+   * when that was recorded before or the note is gone.
+   */
+  abstract markInstantOpened(userId: UUID, id: UUID): Promise<void>;
 }

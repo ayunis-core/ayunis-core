@@ -17897,6 +17897,30 @@
         "summary": "List the organizations that have a credit rate, ordered by name",
         "tags": ["Super Admin Credit Rates"]
       }
+    },
+    "/release-notes/{id}/instant-opened": {
+      "post": {
+        "operationId": "ReleaseNotesController_markInstantOpened",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the release note",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Record that a release note was opened right away for the current user, without marking it read",
+        "tags": ["release-notes"]
+      }
     }
   },
   "info": {

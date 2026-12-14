@@ -22,6 +22,8 @@ import { FindInstantOpenReleaseNoteUseCase } from './find-instant-open-release-n
 import { FindMyReleaseNotesUseCase } from './find-my-release-notes/find-my-release-notes.use-case';
 import { FindReleaseNoteQuery } from './find-release-note/find-release-note.query';
 import { FindReleaseNoteUseCase } from './find-release-note/find-release-note.use-case';
+import { MarkReleaseNoteInstantOpenedCommand } from './mark-release-note-instant-opened/mark-release-note-instant-opened.command';
+import { MarkReleaseNoteInstantOpenedUseCase } from './mark-release-note-instant-opened/mark-release-note-instant-opened.use-case';
 import { MarkReleaseNoteReadCommand } from './mark-release-note-read/mark-release-note-read.command';
 import { MarkReleaseNoteReadUseCase } from './mark-release-note-read/mark-release-note-read.use-case';
 
@@ -63,6 +65,10 @@ async function setup(contextService = createMockContextService()) {
     ),
     countUnread: new CountUnreadReleaseNotesUseCase(repository, contextService),
     markRead: new MarkReleaseNoteReadUseCase(repository, contextService),
+    markInstantOpened: new MarkReleaseNoteInstantOpenedUseCase(
+      repository,
+      contextService,
+    ),
     downloadImage: new DownloadReleaseNoteImageUseCase(
       repository,
       downloadObject,
@@ -132,6 +138,36 @@ describe('reading release notes', () => {
     await expect(findInstantOpen.execute()).resolves.toBeNull();
   });
 
+  it('opens an instant-open note only once, and keeps it unread so the chat still shows it', async () => {
+    const {
+      repository,
+      findInstantOpen,
+      findOne,
+      countUnread,
+      markInstantOpened,
+    } = await setup();
+    const colleague = '22222222-2222-4222-8222-222222222222';
+    await repository.update(
+      aReleaseNote({
+        announced: true,
+        attentionMechanism: ReleaseNoteAttentionMechanism.INSTANT_OPEN,
+      }),
+    );
+
+    await markInstantOpened.execute(
+      new MarkReleaseNoteInstantOpenedCommand(TEST_RELEASE_NOTE_ID),
+    );
+
+    await expect(findInstantOpen.execute()).resolves.toBeNull();
+    await expect(
+      findOne.execute(new FindReleaseNoteQuery(TEST_RELEASE_NOTE_ID)),
+    ).resolves.toMatchObject({ unread: true });
+    await expect(countUnread.execute()).resolves.toBe(1);
+    await expect(
+      repository.findNewestInstantOpenForUser(colleague),
+    ).resolves.toMatchObject({ unread: true, instantOpened: false });
+  });
+
   it('answers a note that does not exist with not found', async () => {
     const { findOne, markRead, downloadImage } = await setup();
     const missing = '88888888-8888-4888-8888-888888888888';
@@ -191,6 +227,7 @@ describe('reading release notes', () => {
       findInstantOpen,
       countUnread,
       markRead,
+      markInstantOpened,
       downloadImage,
     } = await setup(createMockContextService({}));
 
@@ -206,6 +243,11 @@ describe('reading release notes', () => {
     ).rejects.toThrow(UnauthorizedAccessError);
     await expect(
       markRead.execute(new MarkReleaseNoteReadCommand(TEST_RELEASE_NOTE_ID)),
+    ).rejects.toThrow(UnauthorizedAccessError);
+    await expect(
+      markInstantOpened.execute(
+        new MarkReleaseNoteInstantOpenedCommand(TEST_RELEASE_NOTE_ID),
+      ),
     ).rejects.toThrow(UnauthorizedAccessError);
     await expect(
       downloadImage.execute(

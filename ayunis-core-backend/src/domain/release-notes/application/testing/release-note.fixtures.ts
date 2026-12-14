@@ -1,5 +1,8 @@
 import type { UUID } from 'crypto';
-import type { UserReleaseNote } from 'src/domain/release-notes/application/models/user-release-note';
+import type {
+  UserInstantOpenReleaseNote,
+  UserReleaseNote,
+} from 'src/domain/release-notes/application/models/user-release-note';
 import type { AnnouncableReleaseNote } from 'src/domain/release-notes/application/models/announcable-release-note';
 import type { AnnouncableFeed } from 'src/domain/release-notes/application/ports/announcable-feed.port';
 import { ReleaseNotesRepository } from 'src/domain/release-notes/application/ports/release-notes.repository';
@@ -56,6 +59,7 @@ export function aReleaseNote(
 export class InMemoryReleaseNotesRepository extends ReleaseNotesRepository {
   readonly notes = new Map<UUID, ReleaseNote>();
   private readonly reads = new Set<string>();
+  private readonly instantOpens = new Set<string>();
 
   findAll(): Promise<ReleaseNote[]> {
     return Promise.resolve([...this.notes.values()]);
@@ -71,12 +75,14 @@ export class InMemoryReleaseNotesRepository extends ReleaseNotesRepository {
     return Promise.resolve();
   }
 
-  /** Deleting a note deletes its read marks, as the foreign key does. */
+  /** Deleting a note deletes its marks, as the foreign keys do. */
   deleteByIds(ids: UUID[]): Promise<void> {
     for (const id of ids) {
       this.notes.delete(id);
-      for (const read of this.reads) {
-        if (read.endsWith(`:${id}`)) this.reads.delete(read);
+      for (const marks of [this.reads, this.instantOpens]) {
+        for (const mark of marks) {
+          if (mark.endsWith(`:${id}`)) marks.delete(mark);
+        }
       }
     }
     return Promise.resolve();
@@ -98,15 +104,17 @@ export class InMemoryReleaseNotesRepository extends ReleaseNotesRepository {
 
   async findNewestInstantOpenForUser(
     userId: UUID,
-  ): Promise<UserReleaseNote | null> {
+  ): Promise<UserInstantOpenReleaseNote | null> {
     const notes = await this.findNewestForUser(userId, this.notes.size);
-    return (
-      notes.find(
-        ({ note }) =>
-          note.attentionMechanism ===
-          ReleaseNoteAttentionMechanism.INSTANT_OPEN,
-      ) ?? null
+    const newest = notes.find(
+      ({ note }) =>
+        note.attentionMechanism === ReleaseNoteAttentionMechanism.INSTANT_OPEN,
     );
+    if (!newest) return null;
+    return {
+      ...newest,
+      instantOpened: this.instantOpens.has(`${userId}:${newest.note.id}`),
+    };
   }
 
   async countUnread(userId: UUID, limit = this.notes.size): Promise<number> {
@@ -123,6 +131,11 @@ export class InMemoryReleaseNotesRepository extends ReleaseNotesRepository {
     for (const note of this.notes.values()) {
       if (note.announced) this.reads.add(`${userId}:${note.id}`);
     }
+    return Promise.resolve();
+  }
+
+  markInstantOpened(userId: UUID, id: UUID): Promise<void> {
+    if (this.notes.has(id)) this.instantOpens.add(`${userId}:${id}`);
     return Promise.resolve();
   }
 

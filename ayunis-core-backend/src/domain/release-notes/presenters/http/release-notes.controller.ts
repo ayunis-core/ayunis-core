@@ -22,6 +22,8 @@ import { FindMyReleaseNotesUseCase } from 'src/domain/release-notes/application/
 import { MarkAllReleaseNotesReadUseCase } from 'src/domain/release-notes/application/use-cases/mark-all-release-notes-read/mark-all-release-notes-read.use-case';
 import { FindReleaseNoteQuery } from 'src/domain/release-notes/application/use-cases/find-release-note/find-release-note.query';
 import { FindReleaseNoteUseCase } from 'src/domain/release-notes/application/use-cases/find-release-note/find-release-note.use-case';
+import { MarkReleaseNoteInstantOpenedCommand } from 'src/domain/release-notes/application/use-cases/mark-release-note-instant-opened/mark-release-note-instant-opened.command';
+import { MarkReleaseNoteInstantOpenedUseCase } from 'src/domain/release-notes/application/use-cases/mark-release-note-instant-opened/mark-release-note-instant-opened.use-case';
 import { MarkReleaseNoteReadCommand } from 'src/domain/release-notes/application/use-cases/mark-release-note-read/mark-release-note-read.command';
 import { MarkReleaseNoteReadUseCase } from 'src/domain/release-notes/application/use-cases/mark-release-note-read/mark-release-note-read.use-case';
 import { ReleaseNoteParamsDto } from './dto/release-note-params.dto';
@@ -49,6 +51,7 @@ export class ReleaseNotesController {
     private readonly findReleaseNoteUseCase: FindReleaseNoteUseCase,
     private readonly markReleaseNoteReadUseCase: MarkReleaseNoteReadUseCase,
     private readonly markAllReleaseNotesReadUseCase: MarkAllReleaseNotesReadUseCase,
+    private readonly markReleaseNoteInstantOpenedUseCase: MarkReleaseNoteInstantOpenedUseCase,
     private readonly downloadReleaseNoteImageUseCase: DownloadReleaseNoteImageUseCase,
     private readonly releaseNoteDtoMapper: ReleaseNoteDtoMapper,
   ) {}
@@ -137,5 +140,21 @@ export class ReleaseNotesController {
       new MarkReleaseNoteReadCommand(id),
     );
     return this.releaseNoteDtoMapper.toDto(releaseNote);
+  }
+
+  @Post(':id/instant-opened')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary:
+      'Record that a release note was opened right away for the current user, without marking it read',
+  })
+  @ApiResponse({ status: 204 })
+  async markInstantOpened(
+    @Param() { id }: ReleaseNoteParamsDto,
+  ): Promise<void> {
+    this.logger.log({ id }, 'markInstantOpened');
+    await this.markReleaseNoteInstantOpenedUseCase.execute(
+      new MarkReleaseNoteInstantOpenedCommand(id),
+    );
   }
 }

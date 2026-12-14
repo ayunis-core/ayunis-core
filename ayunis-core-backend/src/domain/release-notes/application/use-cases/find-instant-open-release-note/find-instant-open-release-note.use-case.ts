@@ -7,9 +7,9 @@ import { ReleaseNotesRepository } from 'src/domain/release-notes/application/por
 import { UnexpectedReleaseNoteError } from 'src/domain/release-notes/application/release-notes.errors';
 
 /**
- * The note to open for the current user right away. Only the newest
- * instant-open note counts: once it is read, older unread ones stay in the
- * list instead of opening one after another.
+ * The note to open for the current user right away, once. Only the newest
+ * instant-open note counts: once it is read or was opened, older unread ones
+ * stay in the list instead of opening one after another.
  */
 @Injectable()
 export class FindInstantOpenReleaseNoteUseCase {
@@ -26,6 +26,6 @@ export class FindInstantOpenReleaseNoteUseCase {
     const { userId } = getRequiredUserContext(this.contextService);
     const newest =
       await this.releaseNotesRepository.findNewestInstantOpenForUser(userId);
-    return newest?.unread ? newest : null;
+    return newest?.unread && !newest.instantOpened ? newest : null;
   }
 }

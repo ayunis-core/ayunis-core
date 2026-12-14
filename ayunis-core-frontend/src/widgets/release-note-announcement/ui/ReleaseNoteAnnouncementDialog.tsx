@@ -8,7 +8,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@ayunis/ui/components/dialog';
-import { useMarkReleaseNoteRead } from '@/features/release-notes';
 import {
   ReleaseNoteChatStarter,
   ReleaseNoteContent,
@@ -18,10 +17,12 @@ import {
   useReleaseNoteAnnouncement,
   type ReleaseNoteAnnouncement,
 } from '@/widgets/release-note-announcement/api/useReleaseNoteAnnouncement';
+import { useMarkReleaseNoteInstantOpened } from '@/widgets/release-note-announcement/api/useMarkReleaseNoteInstantOpened';
 
 /**
- * Opens the product update Announcable wants seen right away, once. It is
- * read as soon as it is shown, so it never opens again, on no device.
+ * Opens the product update Announcable wants seen right away, once: it is
+ * recorded as opened as soon as it is shown, so it never opens again, on no
+ * device. It stays unread until it is opened from the chat or the list.
  */
 export function ReleaseNoteAnnouncementDialog() {
   const { t } = useTranslation('release-notes');
@@ -32,7 +33,7 @@ export function ReleaseNoteAnnouncementDialog() {
     pathname: string;
   } | null>(null);
   const [open, setOpen] = useState(false);
-  const { mutate: markRead } = useMarkReleaseNoteRead();
+  const { mutate: markInstantOpened } = useMarkReleaseNoteInstantOpened();
 
   if (announcement && !shown) {
     setShown({ announcement, pathname });
@@ -43,8 +44,8 @@ export function ReleaseNoteAnnouncementDialog() {
 
   const shownId = shown?.announcement.releaseNote.id;
   useEffect(() => {
-    if (shownId) markRead(shownId);
-  }, [shownId, markRead]);
+    if (shownId) markInstantOpened(shownId);
+  }, [shownId, markInstantOpened]);
 
   if (!shown) return null;
   const { releaseNote, chatStarterDefaults } = shown.announcement;
