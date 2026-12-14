@@ -23,6 +23,7 @@
     "expired": "expired",
     "more": "More",
     "edit": "Edit",
+    "editSelfTooltip": "You cannot edit your own profile here — change your name in your account settings.",
     "delete": "Delete",
     "deleteAll": "Delete All",
     "changeRoleLabel": "Change role",
