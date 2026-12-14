@@ -54,6 +54,10 @@ describe('terminal provider completions', () => {
           finishReason: 'length',
         },
       ]);
+      expect(events.find((event) => event.type === 'error')).toMatchObject({
+        code: 'PROVIDER_FAILED',
+        modelCallRejection: 'output_limit',
+      });
       expect(events.at(-1)).toMatchObject({
         type: 'run_end',
         status: 'error',
@@ -96,6 +100,10 @@ describe('terminal provider completions', () => {
       expect(outcomes).toMatchObject([
         { type: 'rejected', reason: finishReason, finishReason, usage },
       ]);
+      expect(events.find((event) => event.type === 'error')).toMatchObject({
+        code: 'PROVIDER_FAILED',
+        modelCallRejection: finishReason,
+      });
       expect(events.at(-1)).toMatchObject({
         type: 'run_end',
         status: 'error',
@@ -150,6 +158,27 @@ describe('terminal provider completions', () => {
       code: 'PROVIDER_FAILED',
       message:
         'Model provider exhausted the output token limit without an answer',
+    });
+  });
+
+  it('keeps the rejection reason when a critical call hook fails on it', async () => {
+    const model = new MockProvider([[{ finishReason: 'refusal', usage }]]);
+    const events = await collectEvents(
+      baseInput(model, {
+        hooks: [
+          {
+            name: 'account',
+            afterModelCall: () => {
+              throw new Error('usage store unavailable');
+            },
+          },
+        ],
+      }),
+    );
+    expect(events.find((event) => event.type === 'error')).toMatchObject({
+      code: 'HOOK_FAILED',
+      modelCall: { turn: 1, callSequence: 1, trigger: 'initial' },
+      modelCallRejection: 'refusal',
     });
   });
 

@@ -2,6 +2,7 @@ import type { RunContext } from '../context/run-context';
 import type { AgentRuntimeError } from './errors';
 import type {
   CustomEventInput,
+  ModelCallRejectedReason,
   ModelCallTrigger,
   RunStatus,
   ToolCallSummary,
@@ -58,7 +59,7 @@ export interface BeforeModelTurnContext extends HookApi {
   readonly tools: readonly Tool[];
 }
 
-export type { ModelCallTrigger } from './event';
+export type { ModelCallRejectedReason, ModelCallTrigger } from './event';
 
 export interface ModelCallIdentity {
   readonly modelCallId: string;
@@ -88,15 +89,6 @@ interface ModelCallOutcomeBase<
   readonly visibleOutput: boolean;
   readonly durationMs: number;
 }
-
-export type ModelCallRejectedReason =
-  | 'empty'
-  | 'no_final_answer'
-  | 'malformed'
-  | 'invalid_fallback'
-  | 'output_limit'
-  | 'refusal'
-  | 'pause_turn';
 
 type ModelCallOutcomeOf<MessageType, UsageType, ErrorType, FailureType> =
   | (ModelCallOutcomeBase<MessageType, UsageType> & {

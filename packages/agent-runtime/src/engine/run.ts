@@ -287,29 +287,36 @@ const errorPayload = (outcome: RunOutcome): RunEventPayload => {
   const error = outcome.error;
   if (!error)
     throw new Error('Cannot create an error payload without an error');
-  const call = outcome.terminalCall;
   return {
     type: 'error',
     code: error.code,
     message: error.message,
     ...(error.details ? { details: error.details } : {}),
-    ...(call
-      ? {
-          modelCall: {
-            modelCallId: call.modelCallId,
-            runId: call.runId,
-            turn: call.turn,
-            callSequence: call.callSequence,
-            trigger: call.trigger,
-            provider: call.model.name,
-          },
-        }
-      : {}),
-    ...(call?.type === 'provider_failure'
-      ? { providerFailure: call.providerFailure }
-      : {}),
+    ...(outcome.terminalCall ? terminalCallFacts(outcome.terminalCall) : {}),
   };
 };
+
+// Taken from the call rather than the error so they survive a critical hook
+// failure that replaces the call's error.
+const terminalCallFacts = (
+  call: ModelCallOutcome,
+): Pick<
+  Extract<RunEventPayload, { type: 'error' }>,
+  'modelCall' | 'providerFailure' | 'modelCallRejection'
+> => ({
+  modelCall: {
+    modelCallId: call.modelCallId,
+    runId: call.runId,
+    turn: call.turn,
+    callSequence: call.callSequence,
+    trigger: call.trigger,
+    provider: call.model.name,
+  },
+  ...(call.type === 'provider_failure'
+    ? { providerFailure: call.providerFailure }
+    : {}),
+  ...(call.type === 'rejected' ? { modelCallRejection: call.reason } : {}),
+});
 
 const fireRunEnd = (
   state: RunState,

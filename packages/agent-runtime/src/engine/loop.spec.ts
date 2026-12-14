@@ -978,6 +978,7 @@ describe('the agent loop', () => {
     expect(events.find((event) => event.type === 'error')).toMatchObject({
       code: 'PROVIDER_FAILED',
       message: 'Model provider returned no answer',
+      modelCallRejection: 'no_final_answer',
     });
     expect(events.at(-1)).toMatchObject({
       type: 'run_end',
@@ -1083,6 +1084,7 @@ describe('the agent loop', () => {
     expect(events.find((event) => event.type === 'error')).toMatchObject({
       code: 'PROVIDER_FAILED',
       message: 'Model provider returned an empty response',
+      modelCallRejection: 'empty',
     });
     expect(events.at(-1)).toMatchObject({ type: 'run_end', status: 'error' });
   });

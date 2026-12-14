@@ -445,7 +445,11 @@ describe('per-call cancellation and idle timeout', () => {
       code: 'PROVIDER_FAILED',
       message: `Model provider stream was idle for ${DEFAULT_MODEL_CALL_IDLE_TIMEOUT_MS}ms`,
       modelCall: { callSequence: 4, trigger: 'provider_retry' },
-      providerFailure: { kind: 'timeout', stage: 'stream_establishment' },
+      providerFailure: {
+        kind: 'timeout',
+        stage: 'stream_establishment',
+        idleTimeoutMs: DEFAULT_MODEL_CALL_IDLE_TIMEOUT_MS,
+      },
     });
     expect(events.at(-1)).toMatchObject({ type: 'run_end', status: 'error' });
   });
@@ -591,7 +595,51 @@ describe('per-call cancellation and idle timeout', () => {
     expect(events).toContainEqual(
       expect.objectContaining({ type: 'text_delta', delta: 'Partial' }),
     );
+    expect(events.find((event) => event.type === 'error')).toMatchObject({
+      code: 'PROVIDER_FAILED',
+      providerFailure: {
+        kind: 'timeout',
+        stage: 'stream_consumption',
+        idleTimeoutMs: 1_000,
+      },
+    });
     expect(events.at(-1)).toMatchObject({ type: 'run_end', status: 'error' });
+  });
+
+  it('keeps the idle duration when a critical call hook fails on an idle call', async () => {
+    vi.useFakeTimers();
+    const model: ModelProvider = {
+      name: 'idle-accounted',
+      async *stream(request) {
+        yield { usage: { inputTokens: 40, outputTokens: 0 } };
+        await rejectOnAbort(request.signal);
+      },
+    };
+    const pending = collectEvents(
+      baseInput(model, {
+        modelCallIdleTimeoutMs: 1_000,
+        hooks: [
+          {
+            name: 'account',
+            afterModelCall: () => {
+              throw new Error('usage store unavailable');
+            },
+          },
+        ],
+      }),
+    );
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    const events = await pending;
+
+    expect(events.find((event) => event.type === 'error')).toMatchObject({
+      code: 'HOOK_FAILED',
+      providerFailure: {
+        kind: 'timeout',
+        stage: 'stream_consumption',
+        idleTimeoutMs: 1_000,
+      },
+    });
   });
 
   it('closes the provider and awaits terminal hooks after host cancellation', async () => {

@@ -1,4 +1,5 @@
 import type {
+  ModelCallRejectedReason,
   ProviderFailureFacts,
   RunEvent,
   TerminalModelCallInfo,
@@ -33,7 +34,6 @@ import type { RuntimeModelRegistry } from './runtime-model.registry';
 type RunErrorEvent = Extract<RunEvent, { type: 'error' }>;
 
 interface ProviderFailureSource {
-  readonly message: string;
   readonly modelCall: TerminalModelCallInfo;
   readonly providerFailure: ProviderFailureFacts;
 }
@@ -46,14 +46,14 @@ export function mapPortableProviderError(
     return undefined;
   }
   if (!event.providerFailure) {
-    return mapModelResponseFailure(event.message, event.modelCall, models);
+    return mapModelResponseFailure(
+      event.modelCallRejection,
+      event.modelCall,
+      models,
+    );
   }
   return mapClassifiedProviderFailure(
-    {
-      message: event.message,
-      modelCall: event.modelCall,
-      providerFailure: event.providerFailure,
-    },
+    { modelCall: event.modelCall, providerFailure: event.providerFailure },
     models,
   );
 }
@@ -74,20 +74,9 @@ export function mapProviderFailureBehindHook(
     return undefined;
   }
   return mapClassifiedProviderFailure(
-    {
-      message: underlyingErrorMessage(event) ?? event.message,
-      modelCall: event.modelCall,
-      providerFailure: event.providerFailure,
-    },
+    { modelCall: event.modelCall, providerFailure: event.providerFailure },
     models,
   );
-}
-
-function underlyingErrorMessage(event: RunErrorEvent): string | undefined {
-  const underlying = event.details?.underlyingError;
-  if (typeof underlying !== 'object' || underlying === null) return undefined;
-  const message = (underlying as { message?: unknown }).message;
-  return typeof message === 'string' ? message : undefined;
 }
 
 function mapClassifiedProviderFailure(
@@ -98,7 +87,6 @@ function mapClassifiedProviderFailure(
   const model = resolveModel(models, source.modelCall.provider);
   if (!model) return undefined;
   return mapResolvedProviderError(
-    source.message,
     models,
     model,
     source.providerFailure,
@@ -123,32 +111,30 @@ interface ModelResponseFailure {
 }
 
 const MODEL_RESPONSE_FAILURES: Readonly<
-  Record<string, ModelResponseFailure | undefined>
+  Partial<Record<ModelCallRejectedReason, ModelResponseFailure>>
 > = {
-  'Model provider returned an empty response': {
-    reason: 'model returned an empty response',
-  },
-  'Model provider returned no answer': { reason: 'model returned no answer' },
-  'Model provider exhausted the output token limit without an answer': {
+  empty: { reason: 'model returned an empty response' },
+  no_final_answer: { reason: 'model returned no answer' },
+  output_limit: {
     reason: 'model exhausted the output token limit without an answer',
     completionRejection: 'output_limit',
   },
-  'Model provider refused the response': {
+  refusal: {
     reason: 'model refused the response',
     completionRejection: 'refusal',
   },
-  'Model provider paused the response; continuation is not supported': {
+  pause_turn: {
     reason: 'model paused the response; continuation is not supported',
     completionRejection: 'pause_turn',
   },
 };
 
 function mapModelResponseFailure(
-  message: string,
+  rejection: ModelCallRejectedReason | undefined,
   modelCall: TerminalModelCallInfo,
   models: RuntimeModelRegistry | undefined,
 ): ApplicationError | undefined {
-  const failure = MODEL_RESPONSE_FAILURES[message];
+  const failure = rejection && MODEL_RESPONSE_FAILURES[rejection];
   if (!failure) return undefined;
   const model = models && resolveModel(models, modelCall.provider);
   const metadata = {
@@ -171,7 +157,6 @@ function mapModelResponseFailure(
 }
 
 function mapResolvedProviderError(
-  message: string,
   models: RuntimeModelRegistry,
   model: LanguageModel,
   providerFailure: ProviderFailureFacts,
@@ -191,9 +176,9 @@ function mapResolvedProviderError(
     failure,
     diagnostics,
   );
-  if (isRuntimeIdleStall(message, failure)) {
+  if (failure.kind === 'timeout' && failure.idleTimeoutMs !== undefined) {
     return new InferenceStreamStalledError(
-      readIdleMs(message),
+      failure.idleTimeoutMs,
       providerFailureMetadata(failure, context),
     );
   }
@@ -361,27 +346,4 @@ function providerFailureMetadata(
     }),
     ...(failure.host && { host: failure.host }),
   };
-}
-
-const RUNTIME_IDLE_PREFIX = 'Model provider stream was idle for ';
-const MILLISECONDS_SUFFIX = 'ms';
-
-function isRuntimeIdleStall(
-  message: string,
-  failure: ProviderFailureFacts,
-): boolean {
-  const idleMs = readIdleMs(message);
-  return (
-    failure.kind === 'timeout' &&
-    message.startsWith(RUNTIME_IDLE_PREFIX) &&
-    message.endsWith(MILLISECONDS_SUFFIX) &&
-    Number.isFinite(idleMs) &&
-    idleMs > 0
-  );
-}
-
-function readIdleMs(message: string): number {
-  return Number(
-    message.slice(RUNTIME_IDLE_PREFIX.length, -MILLISECONDS_SUFFIX.length),
-  );
 }

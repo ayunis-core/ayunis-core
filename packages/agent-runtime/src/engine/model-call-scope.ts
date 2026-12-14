@@ -18,7 +18,7 @@ export class ModelCallScope {
     externalSignal: AbortSignal | undefined,
     hookSignal: AbortSignal,
     consumerSignal: AbortSignal,
-    private readonly idleTimeoutMs: number,
+    readonly idleTimeoutMs: number,
   ) {
     this.relay(externalSignal, 'external');
     this.relay(hookSignal, 'hook');
