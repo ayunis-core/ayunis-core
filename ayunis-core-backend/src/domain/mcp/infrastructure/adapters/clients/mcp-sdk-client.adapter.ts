@@ -15,6 +15,7 @@ import {
   McpToolCall,
   McpToolResult,
   McpRequestOptions,
+  McpResourceReadResult,
 } from 'src/domain/mcp/application/ports/mcp-client.port';
 import { McpOAuthProviderFactory } from './mcp-oauth-provider.factory';
 import { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/ports/mcp-integrations.repository.port';
@@ -243,7 +244,7 @@ export class McpSdkClientAdapter extends McpClientPort {
     config: McpConnectionConfig,
     uri: string,
     parameters?: Record<string, unknown>,
-  ): Promise<{ content: unknown; mimeType: string }> {
+  ): Promise<McpResourceReadResult> {
     return this.withClient(
       config,
       async (client) => {
@@ -258,13 +259,12 @@ export class McpSdkClientAdapter extends McpClientPort {
             );
           });
 
-        const firstContent = result.contents[0];
-        const content =
-          'text' in firstContent ? firstContent.text : firstContent.blob;
-
         return {
-          content: content,
-          mimeType: firstContent.mimeType || 'text/plain',
+          contents: result.contents.map((item) =>
+            'text' in item
+              ? { uri: item.uri, mimeType: item.mimeType, text: item.text }
+              : { uri: item.uri, mimeType: item.mimeType, blob: item.blob },
+          ),
         };
       },
       this.requestOptions,

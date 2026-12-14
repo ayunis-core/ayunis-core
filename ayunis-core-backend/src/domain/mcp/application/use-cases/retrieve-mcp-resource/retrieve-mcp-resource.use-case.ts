@@ -4,6 +4,7 @@ import { McpClientService } from 'src/domain/mcp/application/services/mcp-client
 import { ContextService } from 'src/common/context/services/context.service';
 import { UnexpectedMcpError } from 'src/domain/mcp/application/mcp.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
+import type { McpResourceReadResult } from 'src/domain/mcp/application/ports/mcp-client.port';
 import { ValidateIntegrationAccessService } from 'src/domain/mcp/application/services/validate-integration-access.service';
 
 @Injectable()
@@ -18,7 +19,7 @@ export class RetrieveMcpResourceUseCase {
 
   async execute(
     command: RetrieveMcpResourceCommand,
-  ): Promise<{ content: unknown; mimeType: string }> {
+  ): Promise<McpResourceReadResult> {
     this.logger.log(
       {
         integrationId: command.integrationId,
@@ -34,15 +35,13 @@ export class RetrieveMcpResourceUseCase {
 
       // Retrieve resource content with parameters (for URI template substitution)
       const userId = this.contextService.get('userId');
-      const { content, mimeType } = await this.mcpClientService.readResource(
+      return await this.mcpClientService.readResource(
         integration,
         command.resourceUri,
         command.parameters,
         userId,
         command.signal,
       );
-
-      return { content, mimeType };
     } catch (error) {
       command.signal?.throwIfAborted();
       if (error instanceof ApplicationError) {

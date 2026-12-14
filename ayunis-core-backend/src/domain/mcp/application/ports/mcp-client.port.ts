@@ -79,6 +79,15 @@ export interface McpToolResult {
   isError: boolean;
 }
 
+/** One content item of a resource read: either text or a base64 blob. */
+export type McpResourceContent =
+  | { uri: string; mimeType?: string; text: string }
+  | { uri: string; mimeType?: string; blob: string };
+
+export interface McpResourceReadResult {
+  contents: McpResourceContent[];
+}
+
 export interface McpRequestOptions {
   timeout: number;
 }
@@ -140,7 +149,7 @@ export abstract class McpClientPort {
     config: McpConnectionConfig,
     uri: string,
     parameters?: Record<string, unknown>,
-  ): Promise<{ content: unknown; mimeType: string }>;
+  ): Promise<McpResourceReadResult>;
 
   /**
    * Get a prompt template from the MCP server

@@ -29,7 +29,7 @@ function getDescription(
 /**
  * Ephemeral tool entity representing an MCP resource retrieval tool.
  * This tool allows LLMs to retrieve resources from MCP integrations.
- * CSV resources are automatically imported as data sources.
+ * CSV resources are imported as data sources, files as thread sources.
  */
 export class McpIntegrationResource extends Tool {
   public readonly integrationId: UUID;

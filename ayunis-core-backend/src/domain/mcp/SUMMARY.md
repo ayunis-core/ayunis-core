@@ -20,7 +20,7 @@ The MCP module manages connections to external Model Context Protocol servers at
 - `ListPredefinedMcpIntegrationConfigsUseCase` — Lists available predefined integration configurations
 - `DiscoverMcpCapabilitiesUseCase` — Discovers tools (including their declared file fields), resources, and prompts with a 10-second request and connection budget so an unavailable integration cannot delay run preparation for the full 30-second validation/runtime-operation timeout
 - `ExecuteMcpToolUseCase` — Executes a tool on a remote MCP server. An optional cancel signal is passed to the SDK request (not to the pooled connection); a cancelled call rejects with the signal's reason instead of a soft failure, timeout, or outage error
-- `RetrieveMcpResourceUseCase` — Retrieves a resource from a remote MCP server
+- `RetrieveMcpResourceUseCase` — Retrieves a resource from a remote MCP server: every content item with its URI, MIME type (as the server sent it, possibly absent) and either `text` or a base64 `blob`
 - `GetMcpPromptUseCase` — Fetches a prompt from a remote MCP server
 - `SetUserMcpConfigUseCase` — Saves per-user config values for a schema-configured integration
 - `DeleteUserMcpConfigUseCase` — Removes only the current user’s saved config and invalidates their connection/cache without contacting the provider

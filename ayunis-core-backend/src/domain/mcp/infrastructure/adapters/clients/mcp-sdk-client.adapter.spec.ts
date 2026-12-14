@@ -233,6 +233,39 @@ describe('McpSdkClientAdapter', () => {
     });
   });
 
+  describe('readResource', () => {
+    it('returns every content item, text as text and blobs as base64 blobs', async () => {
+      clientMock.readResource.mockResolvedValue({
+        contents: [
+          { uri: 'files://akte/index.txt', text: 'Akte 12' },
+          {
+            uri: 'files://akte/antrag.pdf',
+            mimeType: 'application/pdf',
+            blob: 'JVBERi0xLjc=',
+            _meta: { size: 8 },
+          },
+        ],
+      });
+
+      const result = await adapter.readResource(config, 'files://akte');
+
+      expect(result).toEqual({
+        contents: [
+          {
+            uri: 'files://akte/index.txt',
+            mimeType: undefined,
+            text: 'Akte 12',
+          },
+          {
+            uri: 'files://akte/antrag.pdf',
+            mimeType: 'application/pdf',
+            blob: 'JVBERi0xLjc=',
+          },
+        ],
+      });
+    });
+  });
+
   describe('request timeout forwarding', () => {
     it('passes the timeout to listResources', async () => {
       await adapter.listResources(config, CAPABILITY_DISCOVERY_TIMEOUT);

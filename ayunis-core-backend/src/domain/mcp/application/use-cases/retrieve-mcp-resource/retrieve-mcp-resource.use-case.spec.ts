@@ -92,9 +92,22 @@ describe('RetrieveMcpResourceUseCase', () => {
   });
 
   describe('execute', () => {
-    it('retrieves resource content and returns mime type', async () => {
+    it('returns every content item of the resource', async () => {
       const integration = buildIntegration();
-      const mockResponse = { content: 'file-content', mimeType: 'text/plain' };
+      const mockResponse = {
+        contents: [
+          {
+            uri: mockResourceUri,
+            mimeType: 'text/plain',
+            text: 'file-content',
+          },
+          {
+            uri: 'dataset://report.pdf',
+            mimeType: 'application/pdf',
+            blob: 'JVBERi0=',
+          },
+        ],
+      };
 
       contextService.get.mockImplementation((key?: string | symbol) => {
         if (key === 'orgId') return mockOrgId;
@@ -137,8 +150,9 @@ describe('RetrieveMcpResourceUseCase', () => {
       });
       repository.findById.mockResolvedValue(integration);
       mcpClientService.readResource.mockResolvedValue({
-        content: { data: true },
-        mimeType: 'application/json',
+        contents: [
+          { uri: mockResourceUri, mimeType: 'application/json', text: '{}' },
+        ],
       });
 
       await useCase.execute(
