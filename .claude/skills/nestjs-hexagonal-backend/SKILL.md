@@ -35,7 +35,7 @@ High-Risk changes and changes to shared test infrastructure or broad behavior al
 
 > ⚠ **`pnpm run lint` is wired with `--fix`** in `ayunis-core-backend/package.json` — running it as a verification step will auto-rewrite unrelated files (migrations, fixtures, entities) and leave them in the working tree. Prefer `pnpm exec eslint <paths>` for verification. If you do run `pnpm run lint`, immediately check `git status --short` and `git restore` any files outside your change set.
 
-When module boundaries or imports change, run dep-cruiser as an architecture cross-check (it catches the no-cross-module-port-imports / no-domain-imports-presenters rules that the pre-commit hook enforces):
+When module boundaries or imports change, run dep-cruiser as an architecture cross-check (it catches the cross-module and layer import rules that the pre-commit hook enforces):
 
 ```bash
 pnpm exec depcruise src        # or whatever the project's depcheck script is

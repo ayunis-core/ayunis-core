@@ -213,6 +213,61 @@ the app. The same transport handles streaming and generated requests.
 - **Adapters**: Concrete implementations in `infrastructure/`
 - **Records**: TypeORM entities in `infrastructure/persistence/postgres/schema/`
 
+#### Backend architecture rules
+
+A **module** is `src/domain/<m>` or `src/iam/<m>`; the submodules under
+`src/domain/rag/*` and `src/domain/retrievers/*` are modules of their own.
+Connector providers (`src/domain/connectors/providers/*`) belong to connectors
+for rule 1 and are modules of their own for rules 2–4. `testing/` fixture
+folders, `*.module.ts` wiring (covered by the export rule) and nested
+sub-hexagons under `infrastructure/adapters/<name>/application/` are exempt.
+
+1. **Modules talk through use cases.** From another module, code may import
+   only its `application/use-cases/**` (with commands, queries and results),
+   `domain/**`, error files at the root of `application/`,
+   `application/events|models|guards|decorators/**`,
+   `infrastructure/persistence/**/schema/*.record.ts`,
+   `infrastructure/persistence/**/mappers/**`, `presenters/http/**/dtos/**`,
+   `presenters/http/**/mappers/**`, and anything under `src/domain/ownership/`.
+   A module's root Nest module (a `*.module.ts` at the module root) exports
+   only its own use cases and guards, root modules (its own or another
+   module's), third-party Nest modules and providers from `src/common`.
+2. **Layers.** `domain/` imports no `application/`, `infrastructure/` or
+   `presenters/`. `application/` imports no `infrastructure/` or
+   `presenters/`; `application/ports/` imports no use cases or services.
+   `presenters/` imports no `infrastructure/`, ports or services.
+   `infrastructure/` imports no `presenters/` or services, and only inbound
+   adapters (`queue/`, `tasks/`) call use cases. `src/common` imports nothing
+   from `src/domain` or `src/iam`.
+3. **Folder names.** A module root holds only `application/`, `domain/`,
+   `infrastructure/`, `presenters/`, `testing/`, `SUMMARY.md` and
+   `*.module.ts`. The first level below each layer is fixed: `application/`
+   holds `use-cases`, `services`, `ports`, `models`, `events`, `listeners`,
+   `guards`, `decorators`, `util` and, directly, only `*.errors.ts` /
+   `*.error.ts`; `infrastructure/` holds `persistence`, `queue`, `tasks`,
+   `adapters`; `presenters/` holds `http`. `domain/` is free-form.
+4. **File suffixes**, at any depth below the folder: `use-cases/<name>/` →
+   `<name>.use-case.ts`, `.command.ts`, `.query.ts`, `.result.ts`;
+   `services/` → `.service`, `.registry`, `.factory`, `.handler`, `.policy`,
+   `.capability`, `.adapter`, `.provider` or `.mapper.ts`; `ports/` →
+   `.port.ts`; `models/` → `.model.ts`; `events/` → `.event.ts`;
+   `listeners/` → `.listener.ts`; `guards/` → `.guard.ts`; `decorators/` →
+   `.decorator.ts`; `util/` → `.util.ts`; `persistence/**/schema/` →
+   `.record.ts`; `persistence/**/mappers/` and `presenters/http/**/mappers/`
+   → `.mapper.ts`; `infrastructure/tasks/` → `.task.ts`; files directly in
+   `presenters/http/` → `.controller.ts`; `presenters/http/**/dtos/` →
+   `.dto.ts`.
+
+`pnpm run deps:check` in `ayunis-core-backend` enforces them in pre-commit and
+CI: dependency-cruiser (`.dependency-cruiser.cjs`) checks rules 1 and 2, and
+`scripts/check-architecture.ts` checks the export rule and rules 3 and 4. Each
+fails only on violations missing from its baseline
+(`.dependency-cruiser-known-violations.json`,
+`.architecture-known-violations.json`), so fixing a known violation never
+needs a baseline edit. A change that moves or renames files with known
+violations regenerates both baselines with `pnpm run deps:baseline`; its
+baseline diff should only rename or drop entries, never add a new violation.
+
 ### Feature-Sliced Design (Frontend)
 
 ```text
