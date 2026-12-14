@@ -115,6 +115,35 @@ describe('useUserMemory', () => {
     );
   });
 
+  it('shows memory the chat changed since the page was last opened', async () => {
+    // Mirrors the app-wide staleTime, under which a cached list is not refetched.
+    const appClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 5 * 60 * 1000 } },
+    });
+    const appWrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={appClient}>{children}</QueryClientProvider>
+    );
+    const changed = {
+      ...personal,
+      content: 'Heads the building authority',
+      updatedAt: '2026-11-02T10:00:00.000Z',
+    };
+    request.mockResolvedValueOnce({ entries: [personal] });
+    const first = renderHook(() => useUserMemory(), { wrapper: appWrapper });
+    await waitFor(() =>
+      expect(first.result.current.entries).toEqual([personal]),
+    );
+    first.unmount();
+
+    request.mockResolvedValueOnce({ entries: [changed] });
+    const { result } = renderHook(() => useUserMemory(), {
+      wrapper: appWrapper,
+    });
+
+    await waitFor(() => expect(result.current.entries).toEqual([changed]));
+    appClient.clear();
+  });
+
   it('reports a failed first load', async () => {
     request.mockRejectedValueOnce(new Error('network down'));
     const { result } = renderHook(() => useUserMemory(), { wrapper });
