@@ -6,7 +6,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { AssignMcpIntegrationToSkillCommand } from './assign-mcp-integration-to-skill.command';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository';
-import { McpIntegrationsRepositoryPort } from 'src/domain/mcp/application/ports/mcp-integrations.repository.port';
+import { FindMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/find-mcp-integration/find-mcp-integration.use-case';
+import { FindMcpIntegrationQuery } from 'src/domain/mcp/application/use-cases/find-mcp-integration/find-mcp-integration.query';
 import { ContextService } from 'src/common/context/services/context.service';
 
 import {
@@ -26,8 +27,7 @@ export class AssignMcpIntegrationToSkillUseCase {
   constructor(
     @Inject(SkillRepository)
     private readonly skillRepository: SkillRepository,
-    @Inject(McpIntegrationsRepositoryPort)
-    private readonly mcpIntegrationsRepository: McpIntegrationsRepositoryPort,
+    private readonly findMcpIntegrationUseCase: FindMcpIntegrationUseCase,
     private readonly contextService: ContextService,
     private readonly authorization: SkillAuthorizationService,
   ) {}
@@ -68,8 +68,9 @@ export class AssignMcpIntegrationToSkillUseCase {
     integrationId: UUID,
     orgId: UUID,
   ): Promise<void> {
-    const integration =
-      await this.mcpIntegrationsRepository.findById(integrationId);
+    const integration = await this.findMcpIntegrationUseCase.execute(
+      new FindMcpIntegrationQuery(integrationId),
+    );
     if (!integration) {
       throw new SkillMcpIntegrationNotFoundError(integrationId);
     }

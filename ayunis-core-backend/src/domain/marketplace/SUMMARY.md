@@ -13,6 +13,7 @@ The marketplace module provides integration with the external Ayunis Marketplace
 - `ListMarketplaceSkillCategoriesUseCase` — The skill categories as `SkillCategoryResponseDto[]`, used by the tool to resolve category IDs to names
 - `ListMarketplaceRoutinesUseCase` — Every published routine as `RoutineListItemResponseDto[]` (with schedule and internet access, without the prompt), same ordering, same consumer
 - `ListMarketplaceRoutineCategoriesUseCase` — The routine categories as `RoutineCategoryResponseDto[]`, used by the tool to resolve routine category IDs to names
+- `ListPreInstalledMarketplaceSkillsUseCase` — The skills the marketplace marks pre-installed, as `SkillListResponseDto[]`. The skills module installs them for every new user
 - `ListSuggestedMarketplaceSkillsUseCase` / `ListSuggestedMarketplaceRoutinesUseCase` — The published entries the marketplace marks `suggested`, at most six, featured first, then by name (`selectMarketplaceSuggestions` in `application/models/`). The empty skills and routines pages show them
 
 **Ports:**
@@ -21,7 +22,7 @@ The marketplace module provides integration with the external Ayunis Marketplace
 
 **Infrastructure:**
 
-- `MarketplaceHttpClient` — HTTP client implementation using the generated marketplace API client. `getIntegrationByIdentifier` and `getRoutineByIdentifier` return null for a 404 and throw `MarketplaceUnavailableError` for any other failure
+- `MarketplaceHttpClient` — HTTP client implementation using the generated marketplace API client. `getIntegrationByIdentifier` and `getRoutineByIdentifier` return null for a 404 and throw `MarketplaceUnavailableError` for any other failure; `getPreInstalledSkills` throws `MarketplaceUnavailableError` for every failure
 
 **Marketplace API contract:**
 
@@ -59,6 +60,6 @@ The marketplace module provides integration with the external Ayunis Marketplace
 
 **Dependent Modules:**
 
-- **skills** — Uses `GetMarketplaceSkillUseCase` for installing marketplace skills via `InstallSkillFromMarketplaceUseCase`; `MarketplaceSkillInstallationService` consumes `MarketplaceClient.getPreInstalledSkills()` for pre-installed skill provisioning
+- **skills** — Uses `GetMarketplaceSkillUseCase` for installing marketplace skills via `InstallSkillFromMarketplaceUseCase`; `MarketplaceSkillInstallationService` uses `ListPreInstalledMarketplaceSkillsUseCase` for pre-installed skill provisioning
 - **mcp** — Uses `GetMarketplaceIntegrationUseCase` for installing marketplace MCP integrations via `InstallMarketplaceIntegrationUseCase`
 - **routines** — Uses `GetMarketplaceRoutineUseCase` for installing marketplace routines via `InstallRoutineFromMarketplaceUseCase`

@@ -64,7 +64,7 @@ export class MarketplaceHttpClient extends MarketplaceClient {
         },
         'Failed to fetch pre-installed marketplace skills',
       );
-      throw error;
+      throw new MarketplaceUnavailableError();
     }
   }
 

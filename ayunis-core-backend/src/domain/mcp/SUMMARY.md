@@ -10,6 +10,7 @@ The MCP module manages connections to external Model Context Protocol servers at
 - `CreateMcpIntegrationUseCase` — Creates predefined integrations or schema-configured custom integrations
 - `InstallMarketplaceIntegrationUseCase` — Installs a marketplace integration by identifier, persisting org-level config values and config schema. Entries marked `customerProvidesServerUrl` require an http(s) `serverUrl` from the organization (stored with the flag and `serverUrlHint`); entries with a fixed URL reject one
 - `GetMcpIntegrationUseCase` — Fetches a single integration by ID
+- `FindMcpIntegrationUseCase` — Loads an integration by ID, or `null`, without checking its organization; the skills module uses it to tell a missing, disabled or foreign integration apart before assigning one to a skill (exported)
 - `ListOrgMcpIntegrationsUseCase` — Lists all integrations for the current org
 - `ListAvailableMcpIntegrationsUseCase` — Lists enabled integrations for the current org
 - `UpdateMcpIntegrationUseCase` — Updates integration settings (name, credentials, org config values, instructions, etc.). Omitted `instructions` keep the stored text; `null` or a blank string removes it. The server URL is editable for custom integrations and customer-provided marketplace integrations; changing it clears every user's saved secret fields (non-secret values are kept) in the same transaction, signs every user out of an OAuth integration, and requires a static OAuth client to be replaced in the same request

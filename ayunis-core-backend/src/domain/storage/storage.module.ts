@@ -52,7 +52,6 @@ const DIRECT_UPLOAD_USE_CASES = [
     ...DIRECT_UPLOAD_USE_CASES,
   ],
   exports: [
-    ObjectStoragePort,
     UploadOrgObjectUseCase,
     UploadSystemObjectUseCase,
     DownloadObjectUseCase,

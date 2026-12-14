@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
-import { ObjectStoragePort } from 'src/domain/storage/application/ports/object-storage.port';
+import { ListObjectsUseCase } from 'src/domain/storage/application/use-cases/list-objects/list-objects.use-case';
+import { ListObjectsCommand } from 'src/domain/storage/application/use-cases/list-objects/list-objects.command';
 import { DeleteObjectUseCase } from 'src/domain/storage/application/use-cases/delete-object/delete-object.use-case';
 import { DeleteObjectCommand } from 'src/domain/storage/application/use-cases/delete-object/delete-object.command';
 import { ObjectNotFoundError } from 'src/domain/storage/application/storage.errors';
@@ -19,7 +20,7 @@ export class CleanupOrphanedImagesUseCase {
   private readonly logger = new Logger(CleanupOrphanedImagesUseCase.name);
 
   constructor(
-    private readonly objectStoragePort: ObjectStoragePort,
+    private readonly listObjectsUseCase: ListObjectsUseCase,
     private readonly deleteObjectUseCase: DeleteObjectUseCase,
     @Inject(MESSAGES_REPOSITORY)
     private readonly messagesRepository: MessagesRepository,
@@ -38,7 +39,9 @@ export class CleanupOrphanedImagesUseCase {
 
     try {
       // List all objects in storage
-      const allObjects = await this.objectStoragePort.listObjects();
+      const allObjects = await this.listObjectsUseCase.execute(
+        new ListObjectsCommand(''),
+      );
       result.scannedCount = allObjects.length;
 
       this.logger.log(

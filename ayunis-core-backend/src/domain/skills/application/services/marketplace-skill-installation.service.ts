@@ -4,7 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { UUID } from 'crypto';
 import { GetMarketplaceSkillUseCase } from 'src/domain/marketplace/application/use-cases/get-marketplace-skill/get-marketplace-skill.use-case';
 import { GetMarketplaceSkillQuery } from 'src/domain/marketplace/application/use-cases/get-marketplace-skill/get-marketplace-skill.query';
-import { MarketplaceClient } from 'src/domain/marketplace/application/ports/marketplace-client.port';
+import { ListPreInstalledMarketplaceSkillsUseCase } from 'src/domain/marketplace/application/use-cases/list-pre-installed-marketplace-skills/list-pre-installed-marketplace-skills.use-case';
 import { CreateSkillWithUniqueNameUseCase } from 'src/domain/skills/application/use-cases/create-skill-with-unique-name/create-skill-with-unique-name.use-case';
 import { CreateSkillWithUniqueNameCommand } from 'src/domain/skills/application/use-cases/create-skill-with-unique-name/create-skill-with-unique-name.command';
 
@@ -17,7 +17,7 @@ export class MarketplaceSkillInstallationService {
   constructor(
     private readonly getMarketplaceSkillUseCase: GetMarketplaceSkillUseCase,
     private readonly createSkillWithUniqueNameUseCase: CreateSkillWithUniqueNameUseCase,
-    private readonly marketplaceClient: MarketplaceClient,
+    private readonly listPreInstalledMarketplaceSkillsUseCase: ListPreInstalledMarketplaceSkillsUseCase,
   ) {}
 
   async installAllPreInstalled(userId: UUID): Promise<number> {
@@ -56,10 +56,10 @@ export class MarketplaceSkillInstallationService {
   }
 
   private async fetchPreInstalledSkills(): ReturnType<
-    MarketplaceClient['getPreInstalledSkills']
+    ListPreInstalledMarketplaceSkillsUseCase['execute']
   > {
     try {
-      return await this.marketplaceClient.getPreInstalledSkills();
+      return await this.listPreInstalledMarketplaceSkillsUseCase.execute();
     } catch (error) {
       this.logger.warn(
         { err: error as Error },
