@@ -3,11 +3,11 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@ayunis/ui/lib/cn';
 
-const cardVariants = cva('bg-card text-card-foreground flex flex-col gap-6', {
+const cardVariants = cva('text-card-foreground flex flex-col gap-6', {
   variants: {
     variant: {
       default:
-        'overflow-hidden rounded-xl border py-6 shadow-sm has-[>[data-slot=card-image]:first-child]:pt-0',
+        'overflow-hidden rounded-[14px] bg-surface py-6 shadow-sm has-[>[data-slot=card-image]:first-child]:pt-0',
       plain: '',
     },
   },
@@ -110,7 +110,10 @@ function CardTitle({
   return (
     <div
       data-slot="card-title"
-      className={cn('leading-none font-semibold', className)}
+      className={cn(
+        'leading-none font-semibold tracking-[-0.015em]',
+        className,
+      )}
       {...props}
     />
   );

@@ -164,6 +164,12 @@
   }
 }
 
+/* The primary button's hover gradient is a background-image and would cover
+   the send button's own state colours. */
+.chat-input-send-button {
+  background-image: none;
+}
+
 .chat-input-send-button--stop {
   border: 1px solid rgba(var(--chat-input-brand-rgb), 0.35) !important;
   background-color: var(--chat-input-brand) !important;

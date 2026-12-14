@@ -92,6 +92,21 @@
   animation: max-mode-stream 2.2s linear infinite;
 }
 
+/* The Max row keeps its soft highlight under the pixel stream instead of the
+   menu's solid accent, which would swallow its brand-coloured label. */
+.max-mode-item[data-highlighted] {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.max-mode-item[data-highlighted] > svg {
+  color: var(--accent-foreground);
+}
+
+.max-mode-item[data-highlighted] .max-mode-item__icon > svg {
+  color: inherit;
+}
+
 .max-mode-item[data-highlighted] .max-mode-item__pixels {
   clip-path: inset(0 0 0 0);
 }

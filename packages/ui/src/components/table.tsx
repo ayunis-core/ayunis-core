@@ -12,7 +12,7 @@ function Table({
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className="relative w-full overflow-x-auto rounded-[14px] bg-surface shadow-sm"
     >
       <table
         data-slot="table"
@@ -44,7 +44,7 @@ function TableBody({
     <tbody
       data-slot="table-body"
       className={cn(
-        '[&_tr:last-child]:border-0 [&>tr]:hover:bg-muted/50',
+        '[&_tr:last-child]:border-0 [&>tr:where(:hover)]:bg-accent',
         className,
       )}
       {...props}
@@ -94,7 +94,7 @@ function TableRow({
     <tr
       data-slot="table-row"
       className={cn(
-        'data-[state=selected]:bg-muted border-b transition-colors',
+        'data-[state=selected]:bg-muted border-b border-border transition-colors',
         isClickable &&
           'cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-none',
         className,
@@ -125,7 +125,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        'text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        'text-muted-foreground h-10 px-2 text-left align-middle text-xs font-medium whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         align === 'right' && 'text-right',
         align === 'center' && 'text-center',
         className,
@@ -137,7 +137,7 @@ function TableHead({
           type="button"
           onClick={onSort}
           className={cn(
-            'hover:bg-accent flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 -ml-2 text-sm font-medium transition-colors',
+            'hover:bg-accent flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 -ml-2 text-xs font-medium transition-colors',
             align === 'right' && 'ml-auto -mr-2',
             align === 'center' && 'mx-auto',
           )}

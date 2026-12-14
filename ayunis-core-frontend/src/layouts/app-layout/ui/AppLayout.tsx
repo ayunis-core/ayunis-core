@@ -22,7 +22,7 @@ export default function AppLayout({
   return (
     <SidebarProvider pathname={location.pathname}>
       {sidebar ?? <AppSidebar />}
-      <SidebarInset className="md:peer-data-[variant=inset]:[box-shadow:var(--shadow-sidebar-inset)]">
+      <SidebarInset>
         <div className="flex flex-1 flex-col min-h-0">
           <AppAlertBanner />
           <CertificateExpiryBanner />
