@@ -12,11 +12,16 @@ describe('SubscriptionEndedListener', () => {
   let isUsageBasedSubscription: { execute: jest.Mock };
   let listener: SubscriptionEndedListener;
 
-  const eventWith = (type: SubscriptionType) =>
-    ({ orgId, payload: { type } }) as unknown as SubscriptionCancelledEvent &
-      SubscriptionExpiredEvent;
+  const NOW = new Date('2026-06-15T12:00:00.000Z');
+
+  const eventWith = (type: SubscriptionType, endsAt: Date | null = NOW) =>
+    ({
+      orgId,
+      payload: { type, endsAt },
+    }) as unknown as SubscriptionCancelledEvent & SubscriptionExpiredEvent;
 
   beforeEach(() => {
+    jest.useFakeTimers({ now: NOW });
     removeOrgCreditLimits = { execute: jest.fn() };
     isUsageBasedSubscription = { execute: jest.fn().mockResolvedValue(false) };
     listener = new SubscriptionEndedListener(
@@ -25,12 +30,36 @@ describe('SubscriptionEndedListener', () => {
     );
   });
 
-  it('clears credit limits when a usage-based subscription is cancelled', async () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('clears credit limits when a cancellation ends usage-based access at once', async () => {
     await listener.handleSubscriptionCancelled(
       eventWith(SubscriptionType.USAGE_BASED),
     );
 
     expect(removeOrgCreditLimits.execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps credit limits while a cancelled usage-based subscription still serves', async () => {
+    await listener.handleSubscriptionCancelled(
+      eventWith(
+        SubscriptionType.USAGE_BASED,
+        new Date('2026-07-01T00:00:00.000Z'),
+      ),
+    );
+
+    expect(removeOrgCreditLimits.execute).not.toHaveBeenCalled();
+    expect(isUsageBasedSubscription.execute).not.toHaveBeenCalled();
+  });
+
+  it('keeps credit limits for a cancellation without a stored end, which serves until the month ends', async () => {
+    await listener.handleSubscriptionCancelled(
+      eventWith(SubscriptionType.USAGE_BASED, null),
+    );
+
+    expect(removeOrgCreditLimits.execute).not.toHaveBeenCalled();
   });
 
   it('clears credit limits when a usage-based fixed term runs out', async () => {

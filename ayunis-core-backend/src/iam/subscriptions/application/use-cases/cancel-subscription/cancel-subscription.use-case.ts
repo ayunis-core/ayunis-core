@@ -80,8 +80,6 @@ export class CancelSubscriptionUseCase {
       );
       throw new SubscriptionAlreadyCancelledError(command.orgId);
     }
-    // Captured before the write, because cancelling flips isActive for a
-    // usage-based subscription.
     const wasServing = isActive(subscription);
     subscription.cancelledAt = new Date();
     const cancellationAccessEnd = getCancellationAccessEnd(

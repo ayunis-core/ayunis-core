@@ -23,7 +23,11 @@ export function getCancellationAccessEnd(
   }
 
   if (isUsageBased(subscription)) {
-    return cancelledAt;
+    // Usage is billed per calendar month in UTC, so the month that was
+    // started is served in full.
+    return new Date(
+      Date.UTC(cancelledAt.getUTCFullYear(), cancelledAt.getUTCMonth() + 1, 1),
+    );
   }
 
   return assertNever(subscription as never);

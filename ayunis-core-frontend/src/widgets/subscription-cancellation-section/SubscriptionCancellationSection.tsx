@@ -28,6 +28,8 @@ interface SubscriptionCancellationSectionProps {
   readonly renderActiveActions?: (cancelButton: ReactNode) => ReactNode;
   readonly activeContent?: ReactNode;
   readonly cancelledContent?: ReactNode;
+  readonly cancelDescription?: string;
+  readonly canReactivate?: boolean;
 }
 
 function DefaultStatusBadge({
@@ -53,6 +55,8 @@ export default function SubscriptionCancellationSection({
   renderActiveActions,
   activeContent,
   cancelledContent,
+  cancelDescription,
+  canReactivate = true,
 }: Readonly<SubscriptionCancellationSectionProps>) {
   const { cancelSubscription, uncancelSubscription } = actions;
   const { confirm: confirmUncancel } = useConfirmation();
@@ -89,7 +93,9 @@ export default function SubscriptionCancellationSection({
       onClick={() => {
         confirmCancel({
           title: t('subscription.cancelSubscription'),
-          description: t('subscription.cancelSubscriptionDescription'),
+          description:
+            cancelDescription ??
+            t('subscription.cancelSubscriptionDescription'),
           confirmText: t('subscription.confirmCancel'),
           cancelText: t('subscription.cancelCancel'),
           variant: 'destructive',
@@ -111,7 +117,7 @@ export default function SubscriptionCancellationSection({
             {t('subscription.title')}
             {statusBadge}
           </CardTitle>
-          {!readOnly && (
+          {!readOnly && canReactivate && (
             <CardAction>
               <Button
                 size="sm"

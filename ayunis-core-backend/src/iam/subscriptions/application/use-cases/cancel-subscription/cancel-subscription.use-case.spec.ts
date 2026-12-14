@@ -158,7 +158,7 @@ describe('CancelSubscriptionUseCase', () => {
     );
   });
 
-  it('ends usage-based access when cancellation is requested', async () => {
+  it('ends usage-based access at the start of the next month', async () => {
     const subscription = createUsageBased();
     subscriptionRepository.findByOrgId.mockResolvedValue([subscription]);
 
@@ -167,7 +167,22 @@ describe('CancelSubscriptionUseCase', () => {
     expect(subscriptionRepository.update).toHaveBeenCalledWith(
       expect.objectContaining({
         id: subscription.id,
-        endsAt: new Date('2026-06-15T12:00:00.000Z'),
+        endsAt: new Date('2026-07-01T00:00:00.000Z'),
+      }),
+    );
+  });
+
+  it('keeps a fixed usage-based end that falls before the end of the month', async () => {
+    const subscription = createUsageBased();
+    subscription.endsAt = new Date('2026-06-20T00:00:00.000Z');
+    subscriptionRepository.findByOrgId.mockResolvedValue([subscription]);
+
+    await useCase.execute(command);
+
+    expect(subscriptionRepository.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: subscription.id,
+        endsAt: new Date('2026-06-20T00:00:00.000Z'),
       }),
     );
   });

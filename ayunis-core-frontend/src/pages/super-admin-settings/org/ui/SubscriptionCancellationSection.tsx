@@ -2,10 +2,17 @@ import type { SubscriptionResponseDto } from '@ayunis/api-client';
 import { Badge } from '@ayunis/ui/components/badge';
 import { Button } from '@ayunis/ui/components/button';
 import { ClockIcon } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { SubscriptionCancellationSection as SharedSubscriptionCancellationSection } from '@/widgets/subscription-cancellation-section';
 import useSuperAdminSubscriptionCancel from '@/pages/super-admin-settings/org/api/useSuperAdminSubscriptionCancel';
 import useSuperAdminSubscriptionUncancel from '@/pages/super-admin-settings/org/api/useSuperAdminSubscriptionUncancel';
+import {
+  cancellationAccessEnd,
+  cancelledSubscriptionState,
+  lastAccessDay,
+  type CancelledSubscriptionState,
+} from '@/pages/super-admin-settings/org/lib/subscription-cancellation';
 import {
   toCalendarDateKey,
   utcDateToLocal,
@@ -22,6 +29,31 @@ function formatDate(value: string): string {
   return utcDateToLocal(value).toLocaleDateString();
 }
 
+function cancelDescription(
+  t: TFunction,
+  isScheduled: boolean,
+  accessEnd: Date | null,
+): string | undefined {
+  if (isScheduled) return t('subscription.cancelDescriptionScheduled');
+  if (!accessEnd) return undefined;
+  return t('subscription.cancelDescriptionRunning', {
+    date: lastAccessDay(accessEnd).toLocaleDateString(),
+  });
+}
+
+function cancelledStatus(
+  t: TFunction,
+  state: CancelledSubscriptionState,
+  lastDay: string | null,
+): string {
+  if (state === 'scheduled') return t('subscription.cancelledWillNotStart');
+  if (state === 'never-started') return t('subscription.cancelledNeverStarted');
+  if (!lastDay) return t('subscription.reactivateAnytime');
+  return state === 'ended'
+    ? t('subscription.cancelledEndedOn', { date: lastDay })
+    : t('subscription.cancelledRunsUntil', { date: lastDay });
+}
+
 export default function SubscriptionCancellationSection({
   subscription,
   orgId,
@@ -31,7 +63,13 @@ export default function SubscriptionCancellationSection({
   const { cancelSubscription } = useSuperAdminSubscriptionCancel(orgId);
   const { uncancelSubscription } = useSuperAdminSubscriptionUncancel(orgId);
 
-  const isScheduled = new Date(subscription.startsAt) > new Date();
+  const now = new Date();
+  const isScheduled = new Date(subscription.startsAt) > now;
+  const accessEndAfterCancel = cancellationAccessEnd(subscription, now);
+  const cancelledState = cancelledSubscriptionState(subscription, now);
+  const storedLastAccessDay = subscription.endsAt
+    ? lastAccessDay(subscription.endsAt).toLocaleDateString()
+    : null;
   const startsAtFormatted = formatDate(subscription.startsAt);
   const nextRenewalDateFormatted = subscription.nextRenewalDate
     ? formatDate(subscription.nextRenewalDate)
@@ -48,6 +86,22 @@ export default function SubscriptionCancellationSection({
       subscription={subscription}
       actions={{ cancelSubscription, uncancelSubscription }}
       t={t}
+      cancelDescription={cancelDescription(
+        t,
+        isScheduled,
+        accessEndAfterCancel,
+      )}
+      canReactivate={
+        cancelledState === 'scheduled' || cancelledState === 'running'
+      }
+      cancelledContent={
+        <p
+          data-testid="subscription-cancelled-status"
+          className="text-sm text-muted-foreground"
+        >
+          {cancelledStatus(t, cancelledState, storedLastAccessDay)}
+        </p>
+      }
       renderStatusBadge={(currentSubscription) => {
         // eslint-disable-next-line eqeqeq -- intentional loose equality to catch both null and undefined from the API
         if (currentSubscription.cancelledAt != null) {

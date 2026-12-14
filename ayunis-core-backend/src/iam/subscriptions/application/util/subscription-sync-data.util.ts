@@ -1,4 +1,5 @@
 import type { SubscriptionSyncData } from 'src/iam/subscriptions/application/models/subscription-sync-state.model';
+import { getCancellationAccessEnd } from 'src/iam/subscriptions/application/util/get-cancellation-access-end.util';
 import { getEffectiveAccessEnd } from 'src/iam/subscriptions/application/util/get-effective-access-end.util';
 import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
 import { selectCurrentSubscription } from 'src/iam/subscriptions/application/util/find-manageable-subscription.util';
@@ -75,4 +76,21 @@ export function endSynchronizedAccess(
   ended.endsAt = new Date();
   ended.updatedAt = new Date();
   return ended;
+}
+
+// A cancellation synced without an end date gets Core's own cutoff, stored
+// once. A cancellation Core already holds keeps the end it was stored with,
+// including none: deriving it again could extend or restore access.
+export function storeSyncedCancellationEnd(
+  candidate: Subscription,
+  current: Subscription | null,
+): void {
+  if (!candidate.cancelledAt || candidate.endsAt) return;
+  const alreadyStored =
+    current !== null &&
+    current.id === candidate.id &&
+    current.cancelledAt?.getTime() === candidate.cancelledAt.getTime();
+  candidate.endsAt = alreadyStored
+    ? current.endsAt
+    : getCancellationAccessEnd(candidate, candidate.cancelledAt);
 }

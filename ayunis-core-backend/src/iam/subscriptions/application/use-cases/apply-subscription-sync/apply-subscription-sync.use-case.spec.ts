@@ -146,6 +146,40 @@ describe('Applying a complete external subscription state', () => {
     expect(isActive(stored[0])).toBe(true);
   });
 
+  it('stores the month-end cutoff once for a cancellation synced without an end date', async () => {
+    stored.push(existing());
+    state.subscription!.cancelledAt = new Date('2026-10-19T12:00:00Z');
+    await useCase.execute(state);
+    expect(stored[0].endsAt).toEqual(new Date('2026-11-01T00:00:00Z'));
+    expect(isActive(stored[0])).toBe(true);
+    expect((await useCase.execute(state)).changed).toBe(false);
+  });
+
+  it('does not revive a cancellation that was stored without an end date', async () => {
+    const current = existing();
+    current.monthlyCredits = 20_750_000;
+    current.cancelledAt = new Date('2026-10-19T12:00:00Z');
+    stored.push(current);
+    state.subscription!.cancelledAt = new Date('2026-10-19T12:00:00Z');
+    const result = await useCase.execute(state);
+    expect(result.changed).toBe(false);
+    expect(stored[0].endsAt).toBeNull();
+    expect(isActive(stored[0])).toBe(false);
+  });
+
+  it('keeps a stored end when the same cancellation is synced again without one', async () => {
+    const current = existing();
+    current.monthlyCredits = 20_750_000;
+    current.cancelledAt = new Date('2026-10-10T12:00:00Z');
+    current.endsAt = new Date('2026-10-15T00:00:00Z');
+    stored.push(current);
+    state.subscription!.cancelledAt = new Date('2026-10-10T12:00:00Z');
+    const result = await useCase.execute(state);
+    expect(result.changed).toBe(false);
+    expect(stored[0].endsAt).toEqual(new Date('2026-10-15T00:00:00Z'));
+    expect(isActive(stored[0])).toBe(false);
+  });
+
   it('terminates access immediately and keeps the historical record', async () => {
     const current = existing();
     stored.push(current);

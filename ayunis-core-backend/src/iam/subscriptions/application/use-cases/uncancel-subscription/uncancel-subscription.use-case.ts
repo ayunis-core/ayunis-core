@@ -15,7 +15,6 @@ import { toSubscriptionEventData } from 'src/iam/subscriptions/application/servi
 import { ContextService } from 'src/common/context/services/context.service';
 import { validateSubscriptionAccess } from 'src/iam/subscriptions/application/util/validate-subscription-access.util';
 import { isActive } from 'src/iam/subscriptions/application/util/is-active.util';
-import { isUsageBased } from 'src/iam/subscriptions/domain/subscription-type-guards';
 import type { Subscription } from 'src/iam/subscriptions/domain/subscription.entity';
 import { AcquireSeatAllocationLockUseCase } from 'src/iam/subscriptions/application/use-cases/acquire-seat-allocation-lock/acquire-seat-allocation-lock.use-case';
 import { accessPeriodsOverlap } from 'src/iam/subscriptions/application/util/access-periods-overlap.util';
@@ -125,13 +124,9 @@ export class UncancelSubscriptionUseCase {
       });
   }
 
-  /**
-   * Seat-based: can uncancel while still within the billing period (isActive).
-   * Usage-based: can uncancel if cancelled in the current calendar month.
-   */
   private canUncancel(subscription: Subscription): boolean {
     // Nothing has elapsed for a subscription that has not started, so it cannot
-    // have expired. Both checks below answer "is it still serving", which is a
+    // have expired. isActive answers "is it still serving", which is a
     // different question and is false for a scheduled subscription.
     if (
       subscription.originalEndsAt &&
@@ -141,15 +136,6 @@ export class UncancelSubscriptionUseCase {
     }
     if (new Date() < subscription.startsAt) {
       return true;
-    }
-
-    if (isUsageBased(subscription)) {
-      const now = new Date();
-      const cancelledAt = subscription.cancelledAt!;
-      return (
-        cancelledAt.getUTCFullYear() === now.getUTCFullYear() &&
-        cancelledAt.getUTCMonth() === now.getUTCMonth()
-      );
     }
 
     return isActive(subscription);
