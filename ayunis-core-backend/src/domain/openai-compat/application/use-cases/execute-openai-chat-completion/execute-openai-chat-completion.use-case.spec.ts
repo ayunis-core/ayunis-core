@@ -17,13 +17,14 @@ import { PermittedLanguageModel } from 'src/domain/models/domain/permitted-model
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ModelTier } from 'src/domain/models/domain/value-objects/model-tier.enum';
 import { OpenAIModelNotFoundError } from 'src/domain/openai-compat/application/openai-compat.errors';
-import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import {
+  aPaidCallFixture,
+  type PaidCallFixture,
+} from 'src/iam/quotas/testing/paid-call.fixtures';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import {
@@ -38,8 +39,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
   let getPermittedLanguageModelsUseCase: jest.Mocked<GetPermittedLanguageModelsUseCase>;
   let getInferenceUseCase: jest.Mocked<GetInferenceUseCase>;
   let streamInferenceUseCase: jest.Mocked<StreamInferenceUseCase>;
-  let inferenceAdmissionGuard: jest.Mocked<InferenceAdmissionGuard>;
-  let collectCriticalUsage: jest.Mocked<CollectCriticalUsageUseCase>;
+  let paidCalls: PaidCallFixture;
   let fileContentService: jest.Mocked<OpenAIFileContentService>;
 
   const orgId = randomUUID();
@@ -108,13 +108,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       execute: jest.fn(),
     } as unknown as jest.Mocked<StreamInferenceUseCase>;
 
-    inferenceAdmissionGuard = {
-      preflight: jest.fn().mockResolvedValue(undefined),
-      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<InferenceAdmissionGuard>;
-    collectCriticalUsage = {
-      execute: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<CollectCriticalUsageUseCase>;
+    paidCalls = aPaidCallFixture();
 
     fileContentService = {
       expand: jest.fn().mockImplementation(async (request) => request),
@@ -124,8 +118,9 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       getPermittedLanguageModelsUseCase,
       getInferenceUseCase,
       streamInferenceUseCase,
-      inferenceAdmissionGuard,
-      new PaidCallBilling(inferenceAdmissionGuard, collectCriticalUsage),
+      paidCalls.checkFairUse,
+      paidCalls.admitPaidCall,
+      paidCalls.recordPaidCall,
       fileContentService,
       new OpenAIRequestMapper(),
       new OpenAIResponseMapper(),
@@ -157,15 +152,11 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         completion_tokens: 5,
         total_tokens: 15,
       });
-      expect(inferenceAdmissionGuard.preflight).toHaveBeenCalledTimes(1);
-      expect(
-        inferenceAdmissionGuard.ensureCreditsAvailable,
-      ).toHaveBeenCalledTimes(1);
-      expect(
-        inferenceAdmissionGuard.ensureCreditsAvailable,
-      ).toHaveBeenCalledWith(principal);
-      expect(collectCriticalUsage.execute).toHaveBeenCalledTimes(1);
-      expect(collectCriticalUsage.execute).toHaveBeenCalledWith(
+      expect(paidCalls.fairUse).toHaveBeenCalledTimes(1);
+      expect(paidCalls.credits).toHaveBeenCalledTimes(1);
+      expect(paidCalls.credits).toHaveBeenCalledWith(principal);
+      expect(paidCalls.usage).toHaveBeenCalledTimes(1);
+      expect(paidCalls.usage).toHaveBeenCalledWith(
         apiUsage(10, 5, expect.any(String)),
       );
     });
@@ -181,13 +172,11 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       ).rejects.toMatchObject({
         code: 'OPENAI_COMPAT_USAGE_ACCOUNTING_FAILED',
       });
-      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
+      expect(paidCalls.usage).not.toHaveBeenCalled();
     });
 
     it('reports a failed critical usage write as an accounting failure', async () => {
-      collectCriticalUsage.execute.mockRejectedValue(
-        new Error('connection terminated'),
-      );
+      paidCalls.usage.mockRejectedValue(new Error('connection terminated'));
       getInferenceUseCase.execute.mockImplementation(async (command) => {
         await command.onCallTerminal?.({
           outcome: 'completed',
@@ -203,24 +192,26 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       });
     });
 
-    it('gates immediately before the direct inference call', async () => {
-      const order: string[] = [];
-      inferenceAdmissionGuard.preflight.mockImplementation(async () => {
-        order.push('preflight');
-      });
-      inferenceAdmissionGuard.ensureCreditsAvailable.mockImplementation(
-        async () => {
-          order.push('gate');
-        },
-      );
-      getInferenceUseCase.execute.mockImplementation(async () => {
-        order.push('inference');
+    it('admits the call before inference and records it before returning the response', async () => {
+      getInferenceUseCase.execute.mockImplementation(async (command) => {
+        paidCalls.steps.push('inference');
+        await command.onCallTerminal?.({
+          outcome: 'completed',
+          usage: { inputTokens: 10, outputTokens: 5 },
+        });
         return new InferenceResponse([{ type: 'text', text: 'answer' }], {});
       });
 
       await useCase.executeNonStreaming(baseCommand());
+      paidCalls.steps.push('returned');
 
-      expect(order).toEqual(['preflight', 'gate', 'inference']);
+      expect(paidCalls.steps).toEqual([
+        'fair-use',
+        'admit',
+        'inference',
+        'record',
+        'returned',
+      ]);
     });
 
     it('does not call inference when the call-boundary gate rejects', async () => {
@@ -230,15 +221,13 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         3600_000,
         60,
       );
-      inferenceAdmissionGuard.ensureCreditsAvailable.mockRejectedValue(
-        rejected,
-      );
+      paidCalls.credits.mockRejectedValue(rejected);
 
       await expect(useCase.executeNonStreaming(baseCommand())).rejects.toBe(
         rejected,
       );
       expect(getInferenceUseCase.execute).not.toHaveBeenCalled();
-      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
+      expect(paidCalls.usage).not.toHaveBeenCalled();
     });
 
     it('passes extracted inline file text to inference', async () => {
@@ -316,7 +305,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         code: 'OPENAI_COMPAT_TOKEN_LIMIT',
         statusCode: 422,
       });
-      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
+      expect(paidCalls.usage).not.toHaveBeenCalled();
     });
 
     it('classifies a provider context-length rejection as an invalid OpenAI request', async () => {
@@ -354,8 +343,8 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       await expect(useCase.executeNonStreaming(baseCommand())).rejects.toThrow(
         OpenAIModelNotFoundError,
       );
-      expect(inferenceAdmissionGuard.preflight).not.toHaveBeenCalled();
-      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
+      expect(paidCalls.fairUse).not.toHaveBeenCalled();
+      expect(paidCalls.usage).not.toHaveBeenCalled();
     });
 
     it('rejects the provider name so a provider model swap cannot break clients that rely on it', async () => {
@@ -396,7 +385,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
     });
 
     it('propagates preflight failure and does not record usage', async () => {
-      inferenceAdmissionGuard.preflight.mockRejectedValue(
+      paidCalls.fairUse.mockRejectedValue(
         new QuotaExceededError(
           QuotaType.FAIR_USE_MESSAGES_MEDIUM,
           100,
@@ -409,7 +398,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         QuotaExceededError,
       );
       expect(getInferenceUseCase.execute).not.toHaveBeenCalled();
-      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
+      expect(paidCalls.usage).not.toHaveBeenCalled();
     });
   });
 
@@ -500,11 +489,9 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
 
     it('gates once before dispatching the single provider call', async () => {
       const order: string[] = [];
-      inferenceAdmissionGuard.ensureCreditsAvailable.mockImplementation(
-        async () => {
-          order.push('gate');
-        },
-      );
+      paidCalls.credits.mockImplementation(async () => {
+        order.push('gate');
+      });
       streamInferenceUseCase.execute.mockImplementation(() => {
         order.push('dispatch');
         return new Subject<StreamInferenceResponseChunk>().asObservable();
@@ -513,9 +500,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       await useCase.executeStreaming(baseCommand({ stream: true }));
 
       expect(order).toEqual(['gate', 'dispatch']);
-      expect(
-        inferenceAdmissionGuard.ensureCreditsAvailable,
-      ).toHaveBeenCalledWith(principal);
+      expect(paidCalls.credits).toHaveBeenCalledWith(principal);
     });
 
     it('rejects the initial streaming gate before dispatching the SSE source', async () => {
@@ -525,9 +510,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         3600_000,
         60,
       );
-      inferenceAdmissionGuard.ensureCreditsAvailable.mockRejectedValue(
-        rejected,
-      );
+      paidCalls.credits.mockRejectedValue(rejected);
 
       await expect(
         useCase.executeStreaming(baseCommand({ stream: true })),
@@ -549,7 +532,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
           usage: { inputTokens: 15, outputTokens: 8 },
         });
 
-        expect(collectCriticalUsage.execute).toHaveBeenCalledWith(
+        expect(paidCalls.usage).toHaveBeenCalledWith(
           apiUsage(15, 8, expect.stringMatching(/^[0-9a-f-]{36}$/)),
         );
         subject.complete();
@@ -561,7 +544,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       streamInferenceUseCase.execute.mockReturnValue(subject.asObservable());
       let release!: () => void;
       const persistence = new Promise<void>((resolve) => (release = resolve));
-      collectCriticalUsage.execute.mockReturnValue(persistence);
+      paidCalls.usage.mockReturnValue(persistence);
 
       await useCase.executeStreaming(baseCommand({ stream: true }));
       const onCallTerminal =
@@ -596,7 +579,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         await expect(onCallTerminal?.({ outcome })).rejects.toMatchObject({
           code: 'OPENAI_COMPAT_USAGE_ACCOUNTING_FAILED',
         });
-        expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
+        expect(paidCalls.usage).not.toHaveBeenCalled();
         expect(logger.error).toHaveBeenCalledTimes(1);
         expect(logger.error).toHaveBeenCalledWith(
           {
@@ -643,7 +626,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       await expect(
         onCallTerminal?.({ outcome: 'completed' }),
       ).resolves.toBeUndefined();
-      expect(collectCriticalUsage.execute).not.toHaveBeenCalled();
+      expect(paidCalls.usage).not.toHaveBeenCalled();
       expect(logger.error).not.toHaveBeenCalled();
       subject.complete();
     });

@@ -6,8 +6,10 @@ import type { FindThreadUseCase } from 'src/domain/threads/application/use-cases
 import type { GenerateAndSetThreadTitleUseCase } from 'src/domain/threads/application/use-cases/generate-and-set-thread-title/generate-and-set-thread-title.use-case';
 import type { AnonymizeTextForOrgUseCase } from 'src/domain/anonymization-settings/application/use-cases/anonymize-text-for-org/anonymize-text-for-org.use-case';
 import type { ContextService } from 'src/common/context/services/context.service';
-import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import {
+  aPaidCallFixture,
+  type PaidCallFixture,
+} from 'src/iam/quotas/testing/paid-call.fixtures';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
@@ -40,7 +42,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
   let generateAndSetThreadTitleUseCase: jest.Mocked<GenerateAndSetThreadTitleUseCase>;
   let anonymizeTextForOrgUseCase: jest.Mocked<AnonymizeTextForOrgUseCase>;
   let contextService: jest.Mocked<ContextService>;
-  let inferenceAdmissionGuard: jest.Mocked<InferenceAdmissionGuard>;
+  let paidCalls: PaidCallFixture;
 
   let threadId: UUID;
 
@@ -89,9 +91,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       ),
     } as unknown as jest.Mocked<ContextService>;
 
-    inferenceAdmissionGuard = {
-      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
-    } as unknown as jest.Mocked<InferenceAdmissionGuard>;
+    paidCalls = aPaidCallFixture();
 
     useCase = new ExecuteRunAndSetTitleUseCase(
       executeRunUseCase,
@@ -99,7 +99,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       generateAndSetThreadTitleUseCase,
       anonymizeTextForOrgUseCase,
       contextService,
-      new PaidCallBilling(inferenceAdmissionGuard, {} as never),
+      paidCalls.admitPaidCall,
     );
   });
 
@@ -351,9 +351,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
     // The run's own credit gate runs lazily before its first model call, so
     // it has not admitted anything yet when the title starts.
     it('does not generate a title the credit gate rejects', async () => {
-      inferenceAdmissionGuard.ensureCreditsAvailable.mockRejectedValue(
-        new CreditBudgetExceededError(),
-      );
+      paidCalls.credits.mockRejectedValue(new CreditBudgetExceededError());
       executeRunUseCase.execute.mockResolvedValue(
         (async function* () {
           yield { id: randomUUID() } as unknown as Message;
@@ -364,9 +362,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       const events = await drain(useCase.execute(firstRunCommand()));
       await new Promise((resolve) => setImmediate(resolve));
 
-      expect(
-        inferenceAdmissionGuard.ensureCreditsAvailable,
-      ).toHaveBeenCalledWith(
+      expect(paidCalls.credits).toHaveBeenCalledWith(
         expect.objectContaining({ userId: expect.any(String) }),
       );
       expect(generateAndSetThreadTitleUseCase.execute).not.toHaveBeenCalled();

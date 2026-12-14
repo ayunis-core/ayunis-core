@@ -7,6 +7,7 @@ import type { InferenceResponse } from 'src/domain/models/application/models/inf
 import { InferenceFailedError } from 'src/domain/models/application/models.errors';
 import { GetInferenceCommand } from 'src/domain/models/application/use-cases/get-inference/get-inference.command';
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
+import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelToolChoice } from 'src/domain/models/domain/value-objects/model-tool-choice.enum';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
@@ -14,8 +15,13 @@ import {
   reportedTokens,
   TokenPricing,
 } from 'src/iam/quotas/application/models/call-pricing';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import type { Billing } from 'src/iam/quotas/application/models/billing';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import {
   RoutinePromptImprovementFailedError,
   UnexpectedRoutineError,
@@ -34,8 +40,9 @@ export class ImproveRoutinePromptUseCase {
 
   constructor(
     private readonly routineModelService: RoutineModelService,
-    private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
-    private readonly paidCalls: PaidCallBilling,
+    private readonly checkFairUseUseCase: CheckFairUseUseCase,
+    private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
+    private readonly recordPaidCallUseCase: RecordPaidCallUseCase,
     private readonly getInferenceUseCase: GetInferenceUseCase,
     private readonly contextService: ContextService,
   ) {}
@@ -46,33 +53,16 @@ export class ImproveRoutinePromptUseCase {
 
     const { userId, orgId } = getRequiredUserContext(this.contextService);
     const model = await this.routineModelService.forPromptImprovement();
-    await this.inferenceAdmissionGuard.preflight({ userId, orgId }, model);
-    const text = buildImproveRoutinePromptPrompt(command);
-    const response = await this.paidCalls.call(
+    await this.checkFairUseUseCase.execute(
+      new CheckFairUseQuery({ userId, orgId }, model),
+    );
+    const response = await this.callBilled(
+      buildImproveRoutinePromptPrompt(command),
+      model,
       {
         organizationId: orgId,
         attribution: Attribution.user(userId),
         category: UsageCategory.CHAT,
-      },
-      TokenPricing.of(model),
-      // A reply cut off at the token limit is accepted so that its tokens
-      // are billed; the rewrite itself is refused below.
-      () =>
-        this.getInferenceUseCase.execute(
-          new GetInferenceCommand({
-            model,
-            messages: [{ role: 'user', content: [{ type: 'text', text }] }],
-            tools: [],
-            toolChoice: ModelToolChoice.AUTO,
-            acceptTokenLimitCompletion: true,
-          }),
-        ),
-      (reply) => reportedTokens(reply.meta),
-      {
-        missingUsage: () =>
-          new RoutinePromptImprovementFailedError({
-            reason: 'paid model call reported no usage',
-          }),
       },
     );
     const improved = stripWrappingQuotes(textOf(response));
@@ -80,6 +70,40 @@ export class ImproveRoutinePromptUseCase {
       throw new RoutinePromptImprovementFailedError();
     }
     return improved;
+  }
+
+  // A reply cut off at the token limit is accepted so that its tokens are
+  // billed; `execute` refuses the rewrite itself.
+  private async callBilled(
+    text: string,
+    model: LanguageModel,
+    billing: Billing,
+  ): Promise<InferenceResponse> {
+    const pricing = TokenPricing.of(model);
+    await this.admitPaidCallUseCase.execute(
+      new AdmitPaidCallCommand(billing, pricing),
+    );
+    const response = await this.getInferenceUseCase.execute(
+      new GetInferenceCommand({
+        model,
+        messages: [{ role: 'user', content: [{ type: 'text', text }] }],
+        tools: [],
+        toolChoice: ModelToolChoice.AUTO,
+        acceptTokenLimitCompletion: true,
+      }),
+    );
+    await this.recordPaidCallUseCase.execute(
+      new RecordPaidCallCommand({
+        billing,
+        pricing,
+        quantities: reportedTokens(response.meta),
+        missingUsage: () =>
+          new RoutinePromptImprovementFailedError({
+            reason: 'paid model call reported no usage',
+          }),
+      }),
+    );
+    return response;
   }
 }
 

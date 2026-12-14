@@ -11,7 +11,8 @@ import { UpdateThreadContextTokensCommand } from 'src/domain/threads/application
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RunInvalidInputError } from 'src/domain/runs/application/runs.errors';
 import type { PreparedRun } from './run-assembly.types';
 
@@ -22,7 +23,7 @@ import type { PreparedRun } from './run-assembly.types';
 @Injectable()
 export class AnswerRegenerationService {
   constructor(
-    private readonly paidCalls: PaidCallBilling,
+    private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
     private readonly deleteMessagesUseCase: DeleteMessagesUseCase,
     private readonly updateThreadContextTokensUseCase: UpdateThreadContextTokensUseCase,
   ) {}
@@ -42,13 +43,15 @@ export class AnswerRegenerationService {
     prepared: Pick<PreparedRun, 'thread' | 'model' | 'userId' | 'orgId'>,
   ): Promise<void> {
     const { thread } = prepared;
-    await this.paidCalls.admit(
-      {
-        organizationId: prepared.orgId,
-        attribution: Attribution.user(prepared.userId),
-        category: UsageCategory.CHAT,
-      },
-      TokenPricing.of(prepared.model),
+    await this.admitPaidCallUseCase.execute(
+      new AdmitPaidCallCommand(
+        {
+          organizationId: prepared.orgId,
+          attribution: Attribution.user(prepared.userId),
+          category: UsageCategory.CHAT,
+        },
+        TokenPricing.of(prepared.model),
+      ),
     );
     // The measured context size still counts the answer. Cleared first, so a
     // failed delete leaves only an estimate behind.

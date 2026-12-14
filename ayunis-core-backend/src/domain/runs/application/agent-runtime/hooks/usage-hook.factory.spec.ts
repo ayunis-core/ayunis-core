@@ -11,12 +11,11 @@ import { createLoggerMock } from 'src/common/testing/logger.mock';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { UUID } from 'crypto';
 import { ModelProvider as CatalogProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import type { CollectCriticalUsageCommand } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.command';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { aPaidCallFixture } from 'src/iam/quotas/testing/paid-call.fixtures';
 import { UsageHookFactory } from './usage-hook.factory';
 
 async function collectEvents(
@@ -100,12 +99,9 @@ function rateLimitedOnOpenStream(): ModelProviderError {
 }
 
 function usageHookFactory(collectCritical: jest.Mock): UsageHookFactory {
-  return new UsageHookFactory(
-    new PaidCallBilling(
-      {} as never,
-      { execute: collectCritical } as unknown as CollectCriticalUsageUseCase,
-    ),
-  );
+  const paidCalls = aPaidCallFixture();
+  paidCalls.usage.mockImplementation(collectCritical);
+  return new UsageHookFactory(paidCalls.recordPaidCall);
 }
 
 describe('UsageHookFactory', () => {
@@ -171,6 +167,55 @@ describe('UsageHookFactory', () => {
         (call) => (call[0] as CollectCriticalUsageCommand).requestId,
       ),
     ).toEqual(modelCallIds);
+  });
+
+  it('lets the run continue only once the model call is recorded', async () => {
+    const paidCalls = aPaidCallFixture();
+    paidCalls.usage.mockImplementation(async () => {
+      await new Promise((resolve) => setImmediate(resolve));
+      paidCalls.steps.push('record');
+    });
+    const calls = [
+      [{ usage: { inputTokens: 7 }, finishReason: 'stop' as const }],
+      [
+        {
+          textDelta: 'The office opens at 8.',
+          usage: { inputTokens: 12, outputTokens: 6 },
+          finishReason: 'stop' as const,
+        },
+      ],
+    ];
+    const provider: ModelProvider = {
+      name: 'runtime-resolved-provider',
+      async *stream() {
+        paidCalls.steps.push('provider');
+        for (const chunk of calls.shift() ?? []) yield chunk;
+      },
+    };
+
+    for await (const event of run({
+      instructions: 'Answer municipal service questions.',
+      model: provider,
+      messages,
+      hooks: [
+        new UsageHookFactory(paidCalls.recordPaidCall).create({
+          billing,
+          mode: null,
+          resolveModel: () => catalogModel,
+        }),
+      ],
+      retry: { maxRetries: 1 },
+    })) {
+      if (event.type === 'run_end') paidCalls.steps.push(event.status);
+    }
+
+    expect(paidCalls.steps).toEqual([
+      'provider',
+      'record',
+      'provider',
+      'record',
+      'completed',
+    ]);
   });
 
   it('records a reported zero-token dimension', async () => {

@@ -16,8 +16,12 @@ import type {
 import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { GetPermittedLanguageModelsUseCase } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.use-case';
 import { GetPermittedLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.query';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
@@ -47,7 +51,7 @@ import { ProviderErrorReason } from 'src/common/errors/extract-provider-error-di
 
 /**
  * Sole orchestrator on the OpenAI-compat path. Wraps `Get/StreamInference`
- * and is the only caller of `InferenceAdmissionGuard` and `PaidCallBilling` on this surface.
+ * and is the only caller of the quotas billing use cases on this surface.
  * The controller stays purely DTO↔command + SSE framing + HTTP filter.
  *
  * Each request makes exactly one provider call: the monetary gate runs once
@@ -62,8 +66,9 @@ export class ExecuteOpenAIChatCompletionUseCase {
     private readonly getPermittedLanguageModelsUseCase: GetPermittedLanguageModelsUseCase,
     private readonly getInferenceUseCase: GetInferenceUseCase,
     private readonly streamInferenceUseCase: StreamInferenceUseCase,
-    private readonly inferenceAdmissionGuard: InferenceAdmissionGuard,
-    private readonly paidCalls: PaidCallBilling,
+    private readonly checkFairUseUseCase: CheckFairUseUseCase,
+    private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
+    private readonly recordPaidCallUseCase: RecordPaidCallUseCase,
     private readonly fileContentService: OpenAIFileContentService,
     private readonly requestMapper: OpenAIRequestMapper,
     private readonly responseMapper: OpenAIResponseMapper,
@@ -93,9 +98,11 @@ export class ExecuteOpenAIChatCompletionUseCase {
       acceptTokenLimitCompletion: true,
       onCallTerminal: this.accountCall(model, command.principal),
     });
-    await this.paidCalls.admit(
-      apiBilling(command.principal),
-      TokenPricing.of(model),
+    await this.admitPaidCallUseCase.execute(
+      new AdmitPaidCallCommand(
+        apiBilling(command.principal),
+        TokenPricing.of(model),
+      ),
     );
     const response = await this.executeNonStreamingInference(inferenceCommand);
 
@@ -133,9 +140,11 @@ export class ExecuteOpenAIChatCompletionUseCase {
       this.requestMapper.toInferenceMessages(request);
 
     const completionId = this.completionId();
-    await this.paidCalls.admit(
-      apiBilling(command.principal),
-      TokenPricing.of(model),
+    await this.admitPaidCallUseCase.execute(
+      new AdmitPaidCallCommand(
+        apiBilling(command.principal),
+        TokenPricing.of(model),
+      ),
     );
 
     const source$ = this.streamInferenceUseCase.execute(
@@ -178,14 +187,14 @@ export class ExecuteOpenAIChatCompletionUseCase {
     return async ({ outcome, usage }) => {
       const requestId = this.requestMapper.newRequestId();
       try {
-        await this.paidCalls.record(
-          apiBilling(principal),
-          TokenPricing.of(model),
-          usage ?? null,
-          {
+        await this.recordPaidCallUseCase.execute(
+          new RecordPaidCallCommand({
+            billing: apiBilling(principal),
+            pricing: TokenPricing.of(model),
+            quantities: usage ?? null,
             requestId,
             missingUsage: () => this.usageMissing(model, requestId, outcome),
-          },
+          }),
         );
       } catch (error) {
         if (error instanceof OpenAIUsageAccountingFailedError) throw error;
@@ -232,7 +241,9 @@ export class ExecuteOpenAIChatCompletionUseCase {
       command.principal.orgId,
       command.request.model,
     );
-    await this.inferenceAdmissionGuard.preflight(command.principal, model);
+    await this.checkFairUseUseCase.execute(
+      new CheckFairUseQuery(command.principal, model),
+    );
     return model;
   }
 

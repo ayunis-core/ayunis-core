@@ -65,10 +65,8 @@ import {
   AnonymizationInputTooLongError,
 } from 'src/common/anonymization/application/anonymization.errors';
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
-import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { aPaidCallFixture } from 'src/iam/quotas/testing/paid-call.fixtures';
 import type { CollectCriticalUsageCommand } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.command';
-import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
@@ -136,6 +134,8 @@ import { RunContextBudgetExceededError } from 'src/domain/runs/application/runs.
 import { ExecuteRunUseCase } from './execute-run.use-case';
 import { RunAssemblyService } from 'src/domain/runs/application/services/run-assembly.service';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
+import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/messages/application/utils/pair-tool-results.util';
 
 const threadId = '123e4567-e89b-12d3-a456-426614174000' as UUID;
@@ -180,6 +180,7 @@ interface Harness {
   findThread: jest.Mock;
   save: jest.Mock;
   collectUsage: jest.Mock;
+  fairUse: jest.Mock;
   ensureCreditsAvailable: jest.Mock;
   cleanup: jest.Mock;
   createToolResult: jest.Mock;
@@ -297,13 +298,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
   const effectiveRunModelResolver = {
     resolve: resolveModelAccess,
   } as unknown as EffectiveRunModelResolverService;
-  const inferenceAdmissionGuard = {
-    preflight: jest.fn().mockResolvedValue(undefined),
-    ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
-  } as unknown as jest.Mocked<InferenceAdmissionGuard>;
-  const collectCriticalUsage = {
-    execute: jest.fn().mockResolvedValue(undefined),
-  } as unknown as jest.Mocked<CollectCriticalUsageUseCase>;
+  const paidCalls = aPaidCallFixture();
   const profileContribute = jest.fn().mockResolvedValue({
     tools: overrides.backendTools ?? [],
     hooks: [createSkillActivationHook],
@@ -472,13 +467,10 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     { execute: flushToolResult } as never,
     addMessageToThreadUseCase,
   );
-  const collectUsage = collectCriticalUsage.execute as jest.Mock;
-  const paidCalls = new PaidCallBilling(
-    inferenceAdmissionGuard,
-    collectCriticalUsage,
+  const usageHookFactory = new UsageHookFactory(paidCalls.recordPaidCall);
+  const creditGateHookFactory = new CreditGateHookFactory(
+    paidCalls.admitPaidCall,
   );
-  const usageHookFactory = new UsageHookFactory(paidCalls);
-  const creditGateHookFactory = new CreditGateHookFactory(paidCalls);
   const toolUsageHookFactory = new ToolUsageHookFactory(eventEmitter);
   const toolResultCollector = overrides.toolResultCollector ?? {
     collectToolResults: jest
@@ -505,7 +497,12 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     modelCallObservabilityHookFactory,
     persistenceHookFactory,
     toolUsageHookFactory,
-    new ContextCompactionHookFactory(new ConversationSummarizer(paidCalls)),
+    new ContextCompactionHookFactory(
+      new ConversationSummarizer(
+        paidCalls.admitPaidCall,
+        paidCalls.recordPaidCall,
+      ),
+    ),
     contextBudgetHookFactory,
   );
   const useCase = new ExecuteRunUseCase(
@@ -513,7 +510,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     findThreadUseCase,
     new RunModelAdmissionService(
       effectiveRunModelResolver,
-      inferenceAdmissionGuard,
+      paidCalls.checkFairUse,
       new PersonalContextAccessService(
         createResolveFeatureFlagsUseCase({ [orgId]: [FeatureFlag.Memory] }),
       ),
@@ -536,7 +533,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     } as unknown as AllowMcpToolUseCase),
     { record: jest.fn().mockResolvedValue(undefined) } as never,
     new AnswerRegenerationService(
-      paidCalls,
+      paidCalls.admitPaidCall,
       { execute: deleteMessages } as never,
       { execute: jest.fn().mockResolvedValue(undefined) } as never,
     ),
@@ -546,9 +543,9 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     useCase,
     findThread,
     save,
-    collectUsage,
-    ensureCreditsAvailable:
-      inferenceAdmissionGuard.ensureCreditsAvailable as jest.Mock,
+    collectUsage: paidCalls.usage,
+    fairUse: paidCalls.fairUse,
+    ensureCreditsAvailable: paidCalls.credits,
     cleanup,
     createToolResult: flushToolResult,
     createSeedToolResult: createToolResult,
@@ -875,6 +872,26 @@ describe('ExecuteRunUseCase', () => {
     expect(emitAsync.mock.invocationCallOrder[completionIndex]).toBeLessThan(
       save.mock.invocationCallOrder[0],
     );
+  });
+
+  it('makes no model call and seeds nothing when the fair-use quota is used up', async () => {
+    const { useCase, fairUse, provider, createUser } = buildHarness();
+    fairUse.mockRejectedValue(
+      new QuotaExceededError(
+        QuotaType.FAIR_USE_MESSAGES_MEDIUM,
+        10,
+        3_600_000,
+        60,
+      ),
+    );
+
+    await expect(
+      (async () => drain(await useCase.execute(userCommand())))(),
+    ).rejects.toBeInstanceOf(QuotaExceededError);
+
+    expect(fairUse).toHaveBeenCalledWith({ userId, orgId }, expect.anything());
+    expect(createUser).not.toHaveBeenCalled();
+    expect(provider.requests).toHaveLength(0);
   });
 
   it('removes the seeded message when the first paid call is rejected', async () => {

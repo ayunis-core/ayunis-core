@@ -39,11 +39,9 @@ import type { GetThreadPiiMasksUseCase } from 'src/domain/thread-pii-masks/appli
 import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { ThreadCompaction } from 'src/domain/threads/domain/thread-compaction.entity';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
-import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { aPaidCallFixture } from 'src/iam/quotas/testing/paid-call.fixtures';
 import { ContextCompactionHookFactory } from './context-compaction-hook.factory';
 
 const userId = randomUUID();
@@ -108,9 +106,9 @@ interface Harness {
 async function runThread(harness: Harness) {
   const provider = harness.provider ?? new MockProvider(harness.providerTurns);
   Object.assign(provider, { tokenEstimator: estimator });
-  const ensureCreditsAvailable =
-    harness.admission ?? jest.fn().mockResolvedValue(undefined);
-  const collectCritical = jest.fn().mockResolvedValue(undefined);
+  const paidCalls = aPaidCallFixture();
+  if (harness.admission)
+    paidCalls.credits.mockImplementation(harness.admission);
   const stub = { create: () => ({ name: 'stub' }) } as never;
   const service = new RunAssemblyService(
     new UnmaskedTermsService({
@@ -130,12 +128,8 @@ async function runThread(harness: Harness) {
     stub,
     new ContextCompactionHookFactory(
       new ConversationSummarizer(
-        new PaidCallBilling(
-          { ensureCreditsAvailable } as unknown as InferenceAdmissionGuard,
-          {
-            execute: collectCritical,
-          } as unknown as CollectCriticalUsageUseCase,
-        ),
+        paidCalls.admitPaidCall,
+        paidCalls.recordPaidCall,
       ),
     ),
     new ContextBudgetHookFactory(),
@@ -167,8 +161,7 @@ async function runThread(harness: Harness) {
     customEvents: events.flatMap((event) =>
       event.type === 'custom' ? [event] : [],
     ),
-    collectCritical,
-    ensureCreditsAvailable,
+    collectCritical: paidCalls.usage,
   };
 }
 

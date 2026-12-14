@@ -8,14 +8,15 @@ import { GetPermittedImageGenerationModelUseCase } from 'src/domain/models/appli
 import { GenerateImageUseCase } from 'src/domain/models/application/use-cases/generate-image/generate-image.use-case';
 import { SaveGeneratedImageUseCase } from 'src/domain/threads/application/use-cases/save-generated-image/save-generated-image.use-case';
 import { DownloadReferenceImagesUseCase } from 'src/domain/threads/application/use-cases/download-reference-images/download-reference-images.use-case';
-import { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { ContextService } from 'src/common/context/services/context.service';
-import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import {
+  aPaidCallFixture,
+  type PaidCallFixture,
+} from 'src/iam/quotas/testing/paid-call.fixtures';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitted-model.entity';
@@ -39,8 +40,7 @@ describe('GenerateImageToolHandler', () => {
   let mockGenerateImage: jest.Mocked<GenerateImageUseCase>;
   let mockSaveGeneratedImage: jest.Mocked<SaveGeneratedImageUseCase>;
   let mockDownloadReferenceImages: jest.Mocked<DownloadReferenceImagesUseCase>;
-  let mockCollectUsage: jest.Mocked<CollectCriticalUsageUseCase>;
-  let mockAdmission: jest.Mocked<InferenceAdmissionGuard>;
+  let paidCalls: PaidCallFixture;
   let mockContextService: jest.Mocked<ContextService>;
   let mockCheckQuota: jest.Mocked<CheckQuotaUseCase>;
 
@@ -56,20 +56,14 @@ describe('GenerateImageToolHandler', () => {
     mockDownloadReferenceImages = {
       execute: jest.fn().mockResolvedValue([]),
     } as any;
-    mockCollectUsage = {
-      execute: jest.fn().mockResolvedValue(undefined),
-    } as any;
-    mockAdmission = {
-      ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
-    } as any;
+    paidCalls = aPaidCallFixture();
     mockContextService = { get: jest.fn() } as any;
     mockCheckQuota = { execute: jest.fn().mockResolvedValue(undefined) } as any;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GenerateImageToolHandler,
-        PaidCallBilling,
-        { provide: InferenceAdmissionGuard, useValue: mockAdmission },
+        ...paidCalls.providers,
         {
           provide: GetPermittedImageGenerationModelUseCase,
           useValue: mockGetPermittedModel,
@@ -85,10 +79,6 @@ describe('GenerateImageToolHandler', () => {
         {
           provide: DownloadReferenceImagesUseCase,
           useValue: mockDownloadReferenceImages,
-        },
-        {
-          provide: CollectCriticalUsageUseCase,
-          useValue: mockCollectUsage,
         },
         {
           provide: ContextService,
@@ -451,7 +441,7 @@ describe('GenerateImageToolHandler', () => {
       context: { orgId: mockOrgId, threadId: mockThreadId },
     });
 
-    expect(mockCollectUsage.execute).toHaveBeenCalledWith(
+    expect(paidCalls.usage).toHaveBeenCalledWith(
       new CollectUsageCommand({
         organizationId: mockOrgId,
         attribution: Attribution.user(mockUserId),
@@ -461,11 +451,43 @@ describe('GenerateImageToolHandler', () => {
     );
   });
 
+  it('admits a priced generation before the quota and the provider call, and records it before storing the image', async () => {
+    setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
+    mockCheckQuota.execute.mockImplementation(async () => {
+      paidCalls.steps.push('quota');
+    });
+    mockGenerateImage.execute.mockImplementation(async () => {
+      paidCalls.steps.push('generate');
+      return new ImageGenerationResult(
+        Buffer.from('fake-image-data'),
+        'image/png',
+        undefined,
+        { inputTokens: 120, outputTokens: 4096 },
+      );
+    });
+    mockSaveGeneratedImage.execute.mockImplementation(async () => {
+      paidCalls.steps.push('store');
+      return { id: mockImageId };
+    });
+
+    await handler.execute({
+      tool: new GenerateImageTool(),
+      input: { prompt: 'A cyberpunk skyline' },
+      context: { orgId: mockOrgId, threadId: mockThreadId },
+    });
+
+    expect(paidCalls.steps).toEqual([
+      'admit',
+      'quota',
+      'generate',
+      'record',
+      'store',
+    ]);
+  });
+
   it('does not deliver a priced image whose usage cannot be recorded', async () => {
     setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
-    mockCollectUsage.execute.mockRejectedValue(
-      new Error('usage table unavailable'),
-    );
+    paidCalls.usage.mockRejectedValue(new Error('usage table unavailable'));
 
     await expect(
       handler.execute({
@@ -490,7 +512,7 @@ describe('GenerateImageToolHandler', () => {
     ).rejects.toThrow(ToolExecutionFailedError);
 
     expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();
-    expect(mockCollectUsage.execute).not.toHaveBeenCalled();
+    expect(paidCalls.usage).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -500,7 +522,7 @@ describe('GenerateImageToolHandler', () => {
     'refuses a priced image generation with the credit error before the provider call when the %s is exhausted',
     async (_, creditError) => {
       setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
-      mockAdmission.ensureCreditsAvailable.mockRejectedValue(creditError);
+      paidCalls.credits.mockRejectedValue(creditError);
 
       await expect(
         handler.execute({
@@ -510,7 +532,7 @@ describe('GenerateImageToolHandler', () => {
         }),
       ).rejects.toBe(creditError);
 
-      expect(mockAdmission.ensureCreditsAvailable).toHaveBeenCalledWith({
+      expect(paidCalls.credits).toHaveBeenCalledWith({
         orgId: mockOrgId,
         userId: mockUserId,
       });
@@ -917,7 +939,7 @@ describe('GenerateImageToolHandler', () => {
 
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
     expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();
-    expect(mockCollectUsage.execute).not.toHaveBeenCalled();
+    expect(paidCalls.usage).not.toHaveBeenCalled();
   });
 
   it('should resolve the permitted model before checking the quota', async () => {

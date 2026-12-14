@@ -35,7 +35,8 @@ import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import {
   startThreadTitle,
@@ -52,7 +53,7 @@ export class ExecuteRunAndSetTitleUseCase {
     private readonly generateAndSetThreadTitleUseCase: GenerateAndSetThreadTitleUseCase,
     private readonly anonymizeTextForOrgUseCase: AnonymizeTextForOrgUseCase,
     private readonly contextService: ContextService,
-    private readonly paidCalls: PaidCallBilling,
+    private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
   ) {}
 
   async *execute(
@@ -212,13 +213,15 @@ export class ExecuteRunAndSetTitleUseCase {
   // may come after the title started.
   private async admitTitleCall(model: LanguageModel): Promise<void> {
     const { userId, orgId } = getRequiredUserContext(this.contextService);
-    await this.paidCalls.admit(
-      {
-        organizationId: orgId,
-        attribution: Attribution.user(userId),
-        category: UsageCategory.CHAT,
-      },
-      TokenPricing.of(model),
+    await this.admitPaidCallUseCase.execute(
+      new AdmitPaidCallCommand(
+        {
+          organizationId: orgId,
+          attribution: Attribution.user(userId),
+          category: UsageCategory.CHAT,
+        },
+        TokenPricing.of(model),
+      ),
     );
   }
 

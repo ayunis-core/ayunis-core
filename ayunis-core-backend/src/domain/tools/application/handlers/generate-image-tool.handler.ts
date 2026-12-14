@@ -27,7 +27,10 @@ import {
   TokenPricing,
 } from 'src/iam/quotas/application/models/call-pricing';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CheckQuotaQuery } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.query';
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
@@ -65,7 +68,8 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     private readonly generateImageUseCase: GenerateImageUseCase,
     private readonly saveGeneratedImageUseCase: SaveGeneratedImageUseCase,
     private readonly downloadReferenceImagesUseCase: DownloadReferenceImagesUseCase,
-    private readonly paidCalls: PaidCallBilling,
+    private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
+    private readonly recordPaidCallUseCase: RecordPaidCallUseCase,
     private readonly contextService: ContextService,
     private readonly checkQuotaUseCase: CheckQuotaUseCase,
   ) {
@@ -135,23 +139,31 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     }
   }
 
-  private generateBilled(
+  // Recorded before the image is stored, so an image whose usage could not
+  // be recorded is never handed out.
+  private async generateBilled(
     request: GenerationRequest,
   ): Promise<GenerateImageResult> {
-    return this.paidCalls.call(
-      {
-        organizationId: request.orgId,
-        attribution: Attribution.user(request.userId),
-        category: UsageCategory.CHAT,
-      },
-      TokenPricing.of(request.model),
-      () => this.checkQuotaAndGenerate(request),
-      (result) => reportedTokens(result.usage ?? {}),
-      {
+    const billing = {
+      organizationId: request.orgId,
+      attribution: Attribution.user(request.userId),
+      category: UsageCategory.CHAT,
+    };
+    const pricing = TokenPricing.of(request.model);
+    await this.admitPaidCallUseCase.execute(
+      new AdmitPaidCallCommand(billing, pricing),
+    );
+    const result = await this.checkQuotaAndGenerate(request);
+    await this.recordPaidCallUseCase.execute(
+      new RecordPaidCallCommand({
+        billing,
+        pricing,
+        quantities: reportedTokens(result.usage ?? {}),
         missingUsage: () =>
           new ImageGenerationFailedError('the image model reported no usage'),
-      },
+      }),
     );
+    return result;
   }
 
   // After model and reference resolution (their errors trump quota and

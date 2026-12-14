@@ -13,7 +13,10 @@ import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing';
-import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
+import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
+import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
+import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 
 /** Ends a summary call that never finishes, so the run can trim instead. */
 const SUMMARY_TIMEOUT_MS = 600_000;
@@ -43,10 +46,15 @@ interface SummaryResponse {
  */
 @Injectable()
 export class ConversationSummarizer {
-  constructor(private readonly paidCalls: PaidCallBilling) {}
+  constructor(
+    private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
+    private readonly recordPaidCallUseCase: RecordPaidCallUseCase,
+  ) {}
 
   async summarize(call: ConversationSummaryCall): Promise<string> {
-    await this.paidCalls.admit(billingOf(call), TokenPricing.of(call.model));
+    await this.admitPaidCallUseCase.execute(
+      new AdmitPaidCallCommand(billingOf(call), TokenPricing.of(call.model)),
+    );
     const response: SummaryResponse = {
       text: '',
       usage: {},
@@ -69,23 +77,23 @@ export class ConversationSummarizer {
     usage: Usage,
   ): Promise<void> {
     if (!hasReportedUsage(usage)) return;
-    await this.paidCalls.record(
-      billingOf(call),
-      TokenPricing.of(call.model),
-      {
-        inputTokens:
-          (usage.inputTokens ?? 0) +
-          (usage.cacheReadInputTokens ?? 0) +
-          (usage.cacheWriteInputTokens ?? 0),
-        outputTokens: usage.outputTokens ?? 0,
-      },
-      {
+    await this.recordPaidCallUseCase.execute(
+      new RecordPaidCallCommand({
+        billing: billingOf(call),
+        pricing: TokenPricing.of(call.model),
+        quantities: {
+          inputTokens:
+            (usage.inputTokens ?? 0) +
+            (usage.cacheReadInputTokens ?? 0) +
+            (usage.cacheWriteInputTokens ?? 0),
+          outputTokens: usage.outputTokens ?? 0,
+        },
         missingUsage: () =>
           new Error('The paid summary call reported no usage'),
         requestId: randomUUID(),
         mode: call.mode,
         executionPath: 'agent_runtime',
-      },
+      }),
     );
   }
 }
