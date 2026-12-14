@@ -33,7 +33,7 @@ import {
   type ExtractedContent,
 } from './recording-transcript.extractor';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
-import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import type { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { processingBillingOf } from 'src/domain/sources/application/util/processing-billing';
 import {

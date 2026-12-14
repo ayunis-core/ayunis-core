@@ -13,7 +13,7 @@ import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases
 import type { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { SkillTextModelResolver } from 'src/domain/skills/application/services/skill-text-model-resolver.service';
@@ -39,7 +39,7 @@ describe('ImproveSkillTextUseCase', () => {
     preflight: jest.Mock;
     ensureCreditsAvailable: jest.Mock;
   };
-  let collectUsage: { collectCritical: jest.Mock };
+  let collectUsage: { execute: jest.Mock };
   let authorization: { requireTextImprovement: jest.Mock };
   const permittedModel = {
     model: {
@@ -70,7 +70,7 @@ describe('ImproveSkillTextUseCase', () => {
       preflight: jest.fn().mockResolvedValue(undefined),
       ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
     };
-    collectUsage = { collectCritical: jest.fn().mockResolvedValue(undefined) };
+    collectUsage = { execute: jest.fn().mockResolvedValue(undefined) };
     authorization = {
       requireTextImprovement: jest.fn().mockResolvedValue(undefined),
     };
@@ -87,7 +87,7 @@ describe('ImproveSkillTextUseCase', () => {
         },
         { provide: SkillTextModelResolver, useValue: modelResolver },
         { provide: InferenceAdmissionGuard, useValue: admissionGuard },
-        { provide: CollectUsageAsyncService, useValue: collectUsage },
+        { provide: CollectCriticalUsageUseCase, useValue: collectUsage },
         {
           provide: ContextService,
           useValue: { get: (key: string) => values[key] },
@@ -190,7 +190,7 @@ describe('ImproveSkillTextUseCase', () => {
   it('counts the tokens the rewrite used', async () => {
     await useCase.execute(aCommand());
 
-    expect(collectUsage.collectCritical).toHaveBeenCalledWith(
+    expect(collectUsage.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: orgId,
         attribution: Attribution.user(userId),
@@ -200,7 +200,6 @@ describe('ImproveSkillTextUseCase', () => {
           outputTokens: 30,
         }) as unknown,
       }),
-      undefined,
     );
   });
 
@@ -277,7 +276,7 @@ describe('ImproveSkillTextUseCase', () => {
     await expect(useCase.execute(aCommand())).rejects.toThrow(
       SkillTextImprovementFailedError,
     );
-    expect(collectUsage.collectCritical).not.toHaveBeenCalled();
+    expect(collectUsage.execute).not.toHaveBeenCalled();
   });
 
   it('returns the rewrite of a free model that reports no usage', async () => {
@@ -292,11 +291,11 @@ describe('ImproveSkillTextUseCase', () => {
     await expect(useCase.execute(aCommand())).resolves.toBe(
       'Wenn Fristen genannt werden.',
     );
-    expect(collectUsage.collectCritical).not.toHaveBeenCalled();
+    expect(collectUsage.execute).not.toHaveBeenCalled();
   });
 
   it('does not hand out the rewrite when usage persistence fails', async () => {
-    collectUsage.collectCritical.mockRejectedValue(
+    collectUsage.execute.mockRejectedValue(
       new Error('usage database unavailable'),
     );
 
@@ -343,9 +342,9 @@ describe('ImproveSkillTextUseCase with real inference accounting', () => {
           },
         },
         {
-          provide: CollectUsageAsyncService,
+          provide: CollectCriticalUsageUseCase,
           useValue: {
-            collectCritical: async ({ consumption }: CollectUsageCommand) => {
+            execute: async ({ consumption }: CollectUsageCommand) => {
               const { inputTokens, outputTokens } =
                 consumption as TokenConsumption;
               charges.push({ inputTokens, outputTokens });

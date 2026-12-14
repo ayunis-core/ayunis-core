@@ -2,18 +2,16 @@ import { Injectable } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type { ModelMode } from 'src/domain/models/domain/value-objects/model-mode.enum';
 import type { RunUsageExecutionPath } from 'src/domain/usage/application/events/run-usage-collection.event';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import { CollectCriticalUsageCommand } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.command';
+import { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import {
   ApiKeyAttribution,
   UserAttribution,
 } from 'src/domain/usage/domain/value-objects/attribution';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
 import type { CallPricing } from 'src/iam/quotas/application/models/call-pricing';
-import {
-  InferenceAdmissionGuard,
-  type InferencePrincipal,
-} from './inference-admission-guard.service';
+import type { InferencePrincipal } from 'src/iam/quotas/application/models/inference-principal.model';
+import { InferenceAdmissionGuard } from './inference-admission-guard.service';
 
 export interface RecordOptions {
   /** The error a paid call that reported no usage fails with. */
@@ -41,7 +39,7 @@ export interface CallOptions<Result> {
 export class PaidCallBilling {
   constructor(
     private readonly admission: InferenceAdmissionGuard,
-    private readonly collectUsage: CollectUsageAsyncService,
+    private readonly collectCriticalUsage: CollectCriticalUsageUseCase,
   ) {}
 
   async admit(billing: Billing, pricing: CallPricing<unknown>): Promise<void> {
@@ -60,16 +58,16 @@ export class PaidCallBilling {
       if (pricing.isPaid) throw options.missingUsage();
       return;
     }
-    await this.collectUsage.collectCritical(
-      new CollectUsageCommand({
+    await this.collectCriticalUsage.execute(
+      new CollectCriticalUsageCommand({
         organizationId: billing.organizationId,
         attribution: billing.attribution,
         category: billing.category,
         consumption: pricing.consumptionOf(quantities),
         requestId: options.requestId,
         mode: options.mode,
+        executionPath: options.executionPath,
       }),
-      options.executionPath,
     );
   }
 

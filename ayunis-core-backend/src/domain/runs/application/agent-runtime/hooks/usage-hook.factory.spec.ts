@@ -11,8 +11,8 @@ import { createLoggerMock } from 'src/common/testing/logger.mock';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { UUID } from 'crypto';
 import { ModelProvider as CatalogProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
+import type { CollectCriticalUsageCommand } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.command';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
@@ -67,7 +67,7 @@ const billing = {
 function recordedChatUsage(
   inputTokens: number,
   outputTokens: number,
-): CollectUsageCommand {
+): CollectCriticalUsageCommand {
   return expect.objectContaining({
     organizationId: principal.orgId,
     attribution: Attribution.user(principal.userId),
@@ -82,7 +82,8 @@ function recordedChatUsage(
     }) as unknown,
     requestId: expect.any(String) as unknown,
     mode: null,
-  }) as CollectUsageCommand;
+    executionPath: 'agent_runtime',
+  }) as CollectCriticalUsageCommand;
 }
 const freeCatalogModel = {
   name: 'Open Municipal Assistant',
@@ -102,7 +103,7 @@ function usageHookFactory(collectCritical: jest.Mock): UsageHookFactory {
   return new UsageHookFactory(
     new PaidCallBilling(
       {} as never,
-      { collectCritical } as unknown as CollectUsageAsyncService,
+      { execute: collectCritical } as unknown as CollectCriticalUsageUseCase,
     ),
   );
 }
@@ -160,19 +161,14 @@ describe('UsageHookFactory', () => {
     expect(resolveModel).toHaveBeenCalledTimes(2);
     expect(resolveModel).toHaveBeenNthCalledWith(1, provider);
     expect(resolveModel).toHaveBeenNthCalledWith(2, provider);
-    expect(collectCritical).toHaveBeenNthCalledWith(
-      1,
-      recordedChatUsage(7, 0),
-      'agent_runtime',
-    );
+    expect(collectCritical).toHaveBeenNthCalledWith(1, recordedChatUsage(7, 0));
     expect(collectCritical).toHaveBeenNthCalledWith(
       2,
       recordedChatUsage(17, 6),
-      'agent_runtime',
     );
     expect(
       collectCritical.mock.calls.map(
-        (call) => (call[0] as CollectUsageCommand).requestId,
+        (call) => (call[0] as CollectCriticalUsageCommand).requestId,
       ),
     ).toEqual(modelCallIds);
   });
@@ -199,10 +195,7 @@ describe('UsageHookFactory', () => {
       }),
     );
 
-    expect(collectCritical).toHaveBeenCalledWith(
-      recordedChatUsage(0, 0),
-      'agent_runtime',
-    );
+    expect(collectCritical).toHaveBeenCalledWith(recordedChatUsage(0, 0));
   });
 
   it('fails closed after a paid call emits output without usage', async () => {
@@ -418,10 +411,7 @@ describe('UsageHookFactory', () => {
       if (event.type === 'text_delta') break;
     }
 
-    expect(collectCritical).toHaveBeenCalledWith(
-      recordedChatUsage(12, 0),
-      'agent_runtime',
-    );
+    expect(collectCritical).toHaveBeenCalledWith(recordedChatUsage(12, 0));
   });
 
   it('blocks retries after hidden paid output arrives without usage', async () => {
@@ -512,10 +502,7 @@ describe('UsageHookFactory', () => {
       status: 'completed',
     });
     expect(collectCritical).toHaveBeenCalledTimes(1);
-    expect(collectCritical).toHaveBeenCalledWith(
-      recordedChatUsage(12, 6),
-      'agent_runtime',
-    );
+    expect(collectCritical).toHaveBeenCalledWith(recordedChatUsage(12, 6));
   });
 
   it('surfaces an exhausted rate limit as a provider failure, not an accounting failure', async () => {

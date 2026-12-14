@@ -39,7 +39,7 @@ import type { GetThreadPiiMasksUseCase } from 'src/domain/thread-pii-masks/appli
 import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { ThreadCompaction } from 'src/domain/threads/domain/thread-compaction.entity';
 import { Thread } from 'src/domain/threads/domain/thread.entity';
-import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
@@ -132,7 +132,9 @@ async function runThread(harness: Harness) {
       new ConversationSummarizer(
         new PaidCallBilling(
           { ensureCreditsAvailable } as unknown as InferenceAdmissionGuard,
-          { collectCritical } as unknown as CollectUsageAsyncService,
+          {
+            execute: collectCritical,
+          } as unknown as CollectCriticalUsageUseCase,
         ),
       ),
     ),
@@ -272,8 +274,8 @@ describe('ContextCompactionHookFactory', () => {
           outputTokens: 60,
         }),
         mode: null,
+        executionPath: 'agent_runtime',
       }),
-      'agent_runtime',
     );
   });
 
@@ -668,8 +670,8 @@ describe('ContextCompactionHookFactory', () => {
           outputTokens: 0,
         }),
         mode: null,
+        executionPath: 'agent_runtime',
       }),
-      'agent_runtime',
     );
   });
 

@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
-import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import {
@@ -64,7 +64,7 @@ describe('PaidCallBilling.admit', () => {
         } as unknown as ApiKeyCreditLimitGuardService,
         {} as TrialCreditGuardService,
       ),
-      {} as CollectUsageAsyncService,
+      {} as CollectCriticalUsageUseCase,
     );
   });
 

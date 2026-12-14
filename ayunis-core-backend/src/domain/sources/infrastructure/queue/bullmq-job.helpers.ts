@@ -8,7 +8,7 @@ import {
   DocumentConversionTimeoutError,
   DocumentConverterBusyError,
 } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
-import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { isFinalAttempt, recordJobFailure } from './job-telemetry';
 
 /**

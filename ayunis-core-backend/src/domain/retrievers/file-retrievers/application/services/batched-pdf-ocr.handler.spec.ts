@@ -240,7 +240,7 @@ describe('batched PDF OCR', () => {
             },
           } as never,
           {
-            collectCritical: async (command: CollectUsageCommand) => {
+            execute: async (command: CollectUsageCommand) => {
               recorded.push(command);
             },
           } as never,

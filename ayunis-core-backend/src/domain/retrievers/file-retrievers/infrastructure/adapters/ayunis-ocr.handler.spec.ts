@@ -174,7 +174,7 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
           new PaidCallBilling(
             { ensureCreditsAvailable: async () => undefined } as never,
             {
-              collectCritical: async (command: CollectUsageCommand) => {
+              execute: async (command: CollectUsageCommand) => {
                 recorded.push(command);
               },
             } as never,

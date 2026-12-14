@@ -8,7 +8,7 @@ import { GetPermittedImageGenerationModelUseCase } from 'src/domain/models/appli
 import { GenerateImageUseCase } from 'src/domain/models/application/use-cases/generate-image/generate-image.use-case';
 import { SaveGeneratedImageUseCase } from 'src/domain/threads/application/use-cases/save-generated-image/save-generated-image.use-case';
 import { DownloadReferenceImagesUseCase } from 'src/domain/threads/application/use-cases/download-reference-images/download-reference-images.use-case';
-import { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { tokenConsumptionOf } from 'src/domain/usage/application/util/token-consumption-of';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
@@ -39,7 +39,7 @@ describe('GenerateImageToolHandler', () => {
   let mockGenerateImage: jest.Mocked<GenerateImageUseCase>;
   let mockSaveGeneratedImage: jest.Mocked<SaveGeneratedImageUseCase>;
   let mockDownloadReferenceImages: jest.Mocked<DownloadReferenceImagesUseCase>;
-  let mockCollectUsage: jest.Mocked<CollectUsageAsyncService>;
+  let mockCollectUsage: jest.Mocked<CollectCriticalUsageUseCase>;
   let mockAdmission: jest.Mocked<InferenceAdmissionGuard>;
   let mockContextService: jest.Mocked<ContextService>;
   let mockCheckQuota: jest.Mocked<CheckQuotaUseCase>;
@@ -57,7 +57,7 @@ describe('GenerateImageToolHandler', () => {
       execute: jest.fn().mockResolvedValue([]),
     } as any;
     mockCollectUsage = {
-      collectCritical: jest.fn().mockResolvedValue(undefined),
+      execute: jest.fn().mockResolvedValue(undefined),
     } as any;
     mockAdmission = {
       ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
@@ -87,7 +87,7 @@ describe('GenerateImageToolHandler', () => {
           useValue: mockDownloadReferenceImages,
         },
         {
-          provide: CollectUsageAsyncService,
+          provide: CollectCriticalUsageUseCase,
           useValue: mockCollectUsage,
         },
         {
@@ -451,20 +451,19 @@ describe('GenerateImageToolHandler', () => {
       context: { orgId: mockOrgId, threadId: mockThreadId },
     });
 
-    expect(mockCollectUsage.collectCritical).toHaveBeenCalledWith(
+    expect(mockCollectUsage.execute).toHaveBeenCalledWith(
       new CollectUsageCommand({
         organizationId: mockOrgId,
         attribution: Attribution.user(mockUserId),
         category: UsageCategory.CHAT,
         consumption: tokenConsumptionOf(model, 120, 4096),
       }),
-      undefined,
     );
   });
 
   it('does not deliver a priced image whose usage cannot be recorded', async () => {
     setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
-    mockCollectUsage.collectCritical.mockRejectedValue(
+    mockCollectUsage.execute.mockRejectedValue(
       new Error('usage table unavailable'),
     );
 
@@ -491,7 +490,7 @@ describe('GenerateImageToolHandler', () => {
     ).rejects.toThrow(ToolExecutionFailedError);
 
     expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();
-    expect(mockCollectUsage.collectCritical).not.toHaveBeenCalled();
+    expect(mockCollectUsage.execute).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -918,7 +917,7 @@ describe('GenerateImageToolHandler', () => {
 
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
     expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();
-    expect(mockCollectUsage.collectCritical).not.toHaveBeenCalled();
+    expect(mockCollectUsage.execute).not.toHaveBeenCalled();
   });
 
   it('should resolve the permitted model before checking the quota', async () => {

@@ -67,8 +67,8 @@ import {
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
 import type { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inference-admission-guard.service';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
-import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
-import type { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
+import type { CollectCriticalUsageCommand } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.command';
+import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { ProviderModel } from 'src/domain/usage/domain/value-objects/provider-model';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
@@ -147,7 +147,7 @@ function chatUsage(expected: {
   inputTokens?: number;
   outputTokens?: number;
   mode: ModelMode | null;
-}): CollectUsageCommand {
+}): CollectCriticalUsageCommand {
   return expect.objectContaining({
     organizationId: orgId,
     attribution: Attribution.user(userId),
@@ -170,7 +170,8 @@ function chatUsage(expected: {
     }) as unknown,
     requestId: expect.any(String) as unknown,
     mode: expected.mode,
-  }) as CollectUsageCommand;
+    executionPath: 'agent_runtime',
+  }) as CollectCriticalUsageCommand;
 }
 const integrationId = '423e4567-e89b-12d3-a456-426614174000' as UUID;
 const CONFIGURED_CONTEXT_WINDOW_SIZE = 750_000;
@@ -300,10 +301,9 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     preflight: jest.fn().mockResolvedValue(undefined),
     ensureCreditsAvailable: jest.fn().mockResolvedValue(undefined),
   } as unknown as jest.Mocked<InferenceAdmissionGuard>;
-  const collectUsageAsyncService = {
-    collect: jest.fn(),
-    collectCritical: jest.fn().mockResolvedValue(undefined),
-  } as unknown as jest.Mocked<CollectUsageAsyncService>;
+  const collectCriticalUsage = {
+    execute: jest.fn().mockResolvedValue(undefined),
+  } as unknown as jest.Mocked<CollectCriticalUsageUseCase>;
   const profileContribute = jest.fn().mockResolvedValue({
     tools: overrides.backendTools ?? [],
     hooks: [createSkillActivationHook],
@@ -472,10 +472,10 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     { execute: flushToolResult } as never,
     addMessageToThreadUseCase,
   );
-  const collectUsage = collectUsageAsyncService.collectCritical as jest.Mock;
+  const collectUsage = collectCriticalUsage.execute as jest.Mock;
   const paidCalls = new PaidCallBilling(
     inferenceAdmissionGuard,
-    collectUsageAsyncService,
+    collectCriticalUsage,
   );
   const usageHookFactory = new UsageHookFactory(paidCalls);
   const creditGateHookFactory = new CreditGateHookFactory(paidCalls);
@@ -838,10 +838,7 @@ describe('ExecuteRunUseCase', () => {
     expect((savedMessage.content[0] as TextMessageContent).text).toBe('Hello');
     // streamed and persisted assistant copies share the deterministic id
     expect(savedMessage.id).toBe(assistant!.id);
-    expect(collectUsage).toHaveBeenCalledWith(
-      chatUsage({ mode: null }),
-      'agent_runtime',
-    );
+    expect(collectUsage).toHaveBeenCalledWith(chatUsage({ mode: null }));
     expect(collectUsage).toHaveBeenCalledTimes(1);
   });
 
@@ -852,10 +849,7 @@ describe('ExecuteRunUseCase', () => {
 
       await drain(await useCase.execute(userCommand()));
 
-      expect(collectUsage).toHaveBeenCalledWith(
-        chatUsage({ mode: mode }),
-        'agent_runtime',
-      );
+      expect(collectUsage).toHaveBeenCalledWith(chatUsage({ mode: mode }));
     },
   );
 
@@ -1465,7 +1459,6 @@ describe('ExecuteRunUseCase', () => {
         outputTokens: 2,
         mode: null,
       }),
-      'agent_runtime',
     );
     expect(ensureCreditsAvailable).toHaveBeenCalledWith({ userId, orgId });
     const completions = emitAsync.mock.calls
@@ -1488,9 +1481,9 @@ describe('ExecuteRunUseCase', () => {
       (
         collectUsage.mock.calls.find(
           ([command]) =>
-            (command as CollectUsageCommand).consumption.providerModel
+            (command as CollectCriticalUsageCommand).consumption.providerModel
               .modelName === childModel.name,
-        )?.[0] as CollectUsageCommand | undefined
+        )?.[0] as CollectCriticalUsageCommand | undefined
       )?.requestId,
     ).toBe(childCompletion?.modelCallId);
     expect(new Set(completions.map((event) => event.modelCallId)).size).toBe(
@@ -1584,7 +1577,6 @@ describe('ExecuteRunUseCase', () => {
         outputTokens: 0,
         mode: null,
       }),
-      'agent_runtime',
     );
     expect(cleanup).toHaveBeenCalledWith(threadId, expect.any(Set));
   });
@@ -1608,7 +1600,6 @@ describe('ExecuteRunUseCase', () => {
         outputTokens: 5,
         mode: null,
       }),
-      'agent_runtime',
     );
   });
 

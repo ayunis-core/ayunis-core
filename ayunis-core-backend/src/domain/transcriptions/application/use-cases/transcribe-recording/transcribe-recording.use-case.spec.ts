@@ -7,7 +7,7 @@ import { TranscribeCommand } from 'src/domain/transcriptions/application/use-cas
 import { BilledTranscriptionCaller } from 'src/domain/transcriptions/application/services/billed-transcription-caller.service';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import type { Billing } from 'src/iam/quotas/application/models/billing';
-import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/collect-usage/collect-usage.command';
 import { AudioConsumption } from 'src/domain/usage/domain/consumptions/audio-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
@@ -117,10 +117,10 @@ describe('uploaded recording transcription', () => {
         }),
       } as unknown as GetConsumptionPricesUseCase,
       new PaidCallBilling(admission, {
-        collectCritical: async (usage: CollectUsageCommand) => {
+        execute: async (usage: CollectUsageCommand) => {
           collected.push(usage);
         },
-      } as unknown as CollectUsageAsyncService),
+      } as unknown as CollectCriticalUsageUseCase),
     );
   }
 

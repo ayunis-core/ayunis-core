@@ -26,7 +26,7 @@ import {
   reportedTokens,
   TokenPricing,
 } from 'src/iam/quotas/application/models/call-pricing';
-import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CheckQuotaQuery } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.query';

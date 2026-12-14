@@ -64,7 +64,7 @@ describe('SourceReindexer', () => {
     };
     const credits = { exhausted: false };
     const collectUsage = {
-      collectCritical: jest.fn<Promise<void>, [CollectUsageCommand]>(() =>
+      execute: jest.fn<Promise<void>, [CollectUsageCommand]>(() =>
         Promise.resolve(),
       ),
     };
@@ -111,9 +111,7 @@ describe('SourceReindexer', () => {
     await reindexer.reindex(SOURCE_ID, ORG_ID);
     await reindexer.reindex(SOURCE_ID, ORG_ID);
 
-    const entries = collectUsage.collectCritical.mock.calls.map(
-      ([command]) => command,
-    );
+    const entries = collectUsage.execute.mock.calls.map(([command]) => command);
     expect(entries).toHaveLength(2);
     expect(entries[0]).toMatchObject({
       organizationId: ORG_ID,
@@ -123,9 +121,9 @@ describe('SourceReindexer', () => {
     expect(entries[0].consumption).toBeInstanceOf(TokenConsumption);
     expect(entries[0].consumption).toMatchObject({ inputTokens: 1500 });
     expect(entries[0].consumption.cost()).toBeCloseTo(0.00015);
-    expect(
-      collectUsage.collectCritical.mock.invocationCallOrder[0],
-    ).toBeLessThan(repository.completeReindex.mock.invocationCallOrder[0]);
+    expect(collectUsage.execute.mock.invocationCallOrder[0]).toBeLessThan(
+      repository.completeReindex.mock.invocationCallOrder[0],
+    );
   });
 
   it('neither embeds nor bills a source while the organization credits are used up', async () => {
@@ -140,13 +138,13 @@ describe('SourceReindexer', () => {
 
     expect(ingest.execute).not.toHaveBeenCalled();
     expect(repository.completeReindex).not.toHaveBeenCalled();
-    expect(collectUsage.collectCritical).not.toHaveBeenCalled();
+    expect(collectUsage.execute).not.toHaveBeenCalled();
   });
 
   it('does not turn a source READY whose usage could not be recorded', async () => {
     const { repository, prepare, collectUsage, reindexer } = setup();
     prepare.execute.mockImplementation(embedding(1200));
-    collectUsage.collectCritical.mockRejectedValueOnce(
+    collectUsage.execute.mockRejectedValueOnce(
       new Error('usage table unavailable'),
     );
 

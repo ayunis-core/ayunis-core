@@ -48,7 +48,7 @@ import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/app
 import { PreflightCheckCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.command';
 import { readTextLayerFirst, type PdfProcessOptions } from './text-layer';
 import type { FileRetrieverProcessOptions } from 'src/domain/retrievers/file-retrievers/application/ports/file-retriever.handler';
-import { isCreditExhaustion } from 'src/iam/quotas/application/services/inference-admission-guard.service';
+import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 
 // Only these are processed from disk; everything else is small and read whole.
 function readsFromDisk(fileType: DetectedFileType): boolean {

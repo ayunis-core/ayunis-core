@@ -55,7 +55,7 @@ import { RunCompactionStatus } from 'src/domain/runs/domain/run-compaction-statu
 import { RuntimeModelRegistry } from './runtime-model.registry';
 import { ModelCallObservabilityHookFactory } from './hooks/model-call-observability-hook.factory';
 import { UsageHookFactory } from './hooks/usage-hook.factory';
-import type { CollectUsageAsyncService } from 'src/domain/usage/application/services/collect-usage-async.service';
+import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/use-cases/collect-critical-usage/collect-critical-usage.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
@@ -186,8 +186,8 @@ function usageHook(models: RuntimeModelRegistry): Hook {
     new PaidCallBilling(
       {} as never,
       {
-        collectCritical: jest.fn().mockResolvedValue(undefined),
-      } as unknown as CollectUsageAsyncService,
+        execute: jest.fn().mockResolvedValue(undefined),
+      } as unknown as CollectCriticalUsageUseCase,
     ),
   ).create({
     billing: usageBilling,
@@ -955,8 +955,8 @@ describe('adaptRunEventsToStream', () => {
               new PaidCallBilling(
                 {} as never,
                 {
-                  collectCritical,
-                } as unknown as CollectUsageAsyncService,
+                  execute: collectCritical,
+                } as unknown as CollectCriticalUsageUseCase,
               ),
             ).create({
               billing: usageBilling,
@@ -980,8 +980,8 @@ describe('adaptRunEventsToStream', () => {
             inputTokens: 39917,
             outputTokens: 32000,
           }) as unknown,
+          executionPath: 'agent_runtime',
         }),
-        'agent_runtime',
       );
     },
   );
