@@ -12,6 +12,9 @@ import {
   type DocumentToProcess,
 } from 'src/domain/sources/application/models/document-to-process';
 import { FailedSourcesDeletedEvent } from 'src/domain/sources/application/events/failed-sources-deleted.event';
+import type { ProcessingJobOutcome } from 'src/domain/sources/application/models/processing-job-outcome.model';
+import { ClassifySourceProcessingErrorUseCase } from 'src/domain/sources/application/use-cases/classify-source-processing-error/classify-source-processing-error.use-case';
+import type { ProcessDocumentCommand } from 'src/domain/sources/application/use-cases/process-document/process-document.command';
 import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { StorageUnavailableError } from 'src/domain/storage/application/storage.errors';
@@ -52,7 +55,8 @@ const INDEXED = new Set([
 /**
  * The document pipeline on the fake knowledge base: a PROCESSING document
  * gets the stored original's text and turns READY, or FAILED while `failing`.
- * `hold()` keeps the next run waiting until released.
+ * `hold()` keeps the next run waiting until released. A run hands back what
+ * it fails with, as `ProcessDocumentUseCase` does.
  */
 class FakePipeline {
   failing = false;
@@ -87,8 +91,19 @@ class FakePipeline {
     });
   }
 
-  async process(
-    _job: Job,
+  async execute({
+    document,
+    attribution,
+  }: ProcessDocumentCommand): Promise<ProcessingJobOutcome> {
+    try {
+      await this.process(document, attribution);
+      return { failure: null };
+    } catch (failure) {
+      return { failure: failure as Error };
+    }
+  }
+
+  private async process(
     document: DocumentToProcess,
     attribution: Attribution | null,
   ): Promise<void> {
@@ -316,10 +331,13 @@ function processingHarnessFor<H extends ReturnType<typeof harnessFor>>(
       replacements.get as never,
       documents,
     ),
-    new FailSyncedFileProcessingUseCase(documents),
+    new FailSyncedFileProcessingUseCase(
+      documents,
+      new ClassifySourceProcessingErrorUseCase(),
+    ),
     pipeline as never,
     {
-      reindexIfModelChanged: (sourceId: UUID) => {
+      execute: ({ sourceId }: { sourceId: UUID }) => {
         reindexed.push(sourceId);
         return Promise.resolve();
       },

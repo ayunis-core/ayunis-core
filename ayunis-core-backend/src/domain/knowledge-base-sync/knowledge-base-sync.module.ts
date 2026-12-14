@@ -36,6 +36,7 @@ import { KnowledgeBaseSyncedLocationsController } from './presenters/http/knowle
 import { SyncDueLocationsUseCase } from './application/use-cases/sync-due-locations/sync-due-locations.use-case';
 import { LocalSyncedLocationsRepositoryModule } from './infrastructure/persistence/local/local-synced-locations-repository.module';
 import { KnowledgeBaseSyncQueueModule } from './infrastructure/queue/knowledge-base-sync-queue.module';
+import { OrgSyncDeletionListener } from './infrastructure/queue/org-deletion-requested.listener';
 
 @Module({
   imports: [
@@ -65,6 +66,7 @@ import { KnowledgeBaseSyncQueueModule } from './infrastructure/queue/knowledge-b
     EnabledSyncProviders,
     SyncedLocationCreditPause,
     FailedSourcesDeletedListener,
+    OrgSyncDeletionListener,
     AddSyncedLocationUseCase,
     AddWebSyncedLocationUseCase,
     RemoveSyncedLocationUseCase,

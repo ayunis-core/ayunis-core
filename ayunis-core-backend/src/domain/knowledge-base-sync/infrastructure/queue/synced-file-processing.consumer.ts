@@ -24,12 +24,14 @@ import { PauseSyncedLocationUseCase } from 'src/domain/knowledge-base-sync/appli
 import { mayPauseForOutage } from 'src/domain/knowledge-base-sync/domain/sync-schedule';
 import { SyncedLocationPauseReason } from 'src/domain/knowledge-base-sync/domain/synced-location-pause-reason.enum';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
-import { SourceReindexScheduler } from 'src/domain/sources/application/services/source-reindex-scheduler.service';
 import {
   classifySourceJobFailure,
   documentRetryDelayMs,
 } from 'src/domain/sources/application/models/document-job-retry.model';
-import { DocumentProcessingPipeline } from 'src/domain/sources/infrastructure/queue/document-processing.pipeline';
+import { ProcessDocumentCommand } from 'src/domain/sources/application/use-cases/process-document/process-document.command';
+import { ProcessDocumentUseCase } from 'src/domain/sources/application/use-cases/process-document/process-document.use-case';
+import { ReindexSourceIfModelChangedCommand } from 'src/domain/sources/application/use-cases/reindex-source-if-model-changed/reindex-source-if-model-changed.command';
+import { ReindexSourceIfModelChangedUseCase } from 'src/domain/sources/application/use-cases/reindex-source-if-model-changed/reindex-source-if-model-changed.use-case';
 import { observeJob } from 'src/common/queue/job-telemetry';
 import { AdmitOrgProcessingQuery } from 'src/iam/orgs/application/use-cases/admit-org-processing/admit-org-processing.query';
 import { AdmitOrgProcessingUseCase } from 'src/iam/orgs/application/use-cases/admit-org-processing/admit-org-processing.use-case';
@@ -64,8 +66,8 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
     private readonly startProcessing: StartSyncedFileProcessingUseCase,
     private readonly completeProcessing: CompleteSyncedFileProcessingUseCase,
     private readonly failProcessing: FailSyncedFileProcessingUseCase,
-    private readonly pipeline: DocumentProcessingPipeline,
-    private readonly reindexScheduler: SourceReindexScheduler,
+    private readonly processDocument: ProcessDocumentUseCase,
+    private readonly reindexIfModelChanged: ReindexSourceIfModelChangedUseCase,
     private readonly pauseLocation: PauseSyncedLocationUseCase,
     private readonly runner: SyncRunner,
   ) {
@@ -141,7 +143,7 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
     }
   }
 
-  // The version is settled also when the pipeline rethrows its final
+  // The version is settled also when the pipeline hands back its final
   // failure; a replacement still PROCESSING waits for the retry or the end
   // of the pause.
   private async runPipeline(
@@ -151,15 +153,18 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
     try {
       // A sync runs without a user: its paid calls are the organization's,
       // and used-up credits pause the location instead of failing the file.
-      await this.pipeline.process(
-        job,
-        {
-          ...document,
-          deferProviderOutages: mayPauseForOutage(job.data.pauses ?? 0),
-          deferCreditExhaustion: true,
-        },
-        Attribution.organization(),
+      const { failure } = await this.processDocument.execute(
+        new ProcessDocumentCommand({
+          job,
+          document: {
+            ...document,
+            deferProviderOutages: mayPauseForOutage(job.data.pauses ?? 0),
+            deferCreditExhaustion: true,
+          },
+          attribution: Attribution.organization(),
+        }),
       );
+      if (failure) throw failure;
       return null;
     } catch (error) {
       if (!(error instanceof ProcessingDeferredError)) throw error;
@@ -176,9 +181,11 @@ export class SyncedFileProcessingConsumer extends WorkerHost {
         new CompleteSyncedFileProcessingCommand(job.data, document.sourceId),
       );
       if (indexed)
-        await this.reindexScheduler.reindexIfModelChanged(
-          document.sourceId,
-          job.data.orgId,
+        await this.reindexIfModelChanged.execute(
+          new ReindexSourceIfModelChangedCommand({
+            sourceId: document.sourceId,
+            orgId: job.data.orgId,
+          }),
         );
     }
   }
