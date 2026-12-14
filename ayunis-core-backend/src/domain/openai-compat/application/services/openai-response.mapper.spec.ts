@@ -33,9 +33,9 @@ function responseWithToolCall(
 describe('OpenAIResponseMapper', () => {
   const mapper = new OpenAIResponseMapper();
 
-  // The gateway's strict-mode normalization invites the model to emit nulls
-  // for optional params; the external consumer executing the tool never
-  // opted into that convention, so the nulls must not leave the gateway.
+  // Models can emit nulls for optional params they mean to omit; the
+  // external consumer executing the tool never opted into that convention,
+  // so the nulls must not leave the gateway.
   it('strips schema-disallowed nulls from outbound tool-call arguments', () => {
     const result = mapper.toResponse({
       id: 'cmpl-1',

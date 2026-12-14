@@ -19,27 +19,20 @@ import type {
 } from '@ayunis/inference';
 import { isRecord } from '@ayunis/inference';
 
-import {
-  canNormalizeSchemaForOpenAIStrictMode,
-  normalizeSchemaForOpenAI,
-  normalizeSchemaForOpenAINonStrictMode,
-} from './normalize-schema';
+import { normalizeSchemaForOpenAI } from './normalize-schema';
 
+// `strict` must be an explicit false: Responses strict-normalizes tools that
+// omit it.
 export const convertResponseTool = (
   tool: ToolSchema,
   codec: ToolNameCodec,
-): FunctionTool => {
-  const strict = canNormalizeSchemaForOpenAIStrictMode(tool.parameters);
-  return {
-    type: 'function',
-    name: codec.encode(tool.name),
-    description: tool.description,
-    parameters: strict
-      ? normalizeSchemaForOpenAI(tool.parameters)
-      : normalizeSchemaForOpenAINonStrictMode(tool.parameters),
-    strict,
-  };
-};
+): FunctionTool => ({
+  type: 'function',
+  name: codec.encode(tool.name),
+  description: tool.description,
+  parameters: normalizeSchemaForOpenAI(tool.parameters),
+  strict: false,
+});
 
 /* eslint-disable sonarjs/function-return-type */
 export const convertResponseToolChoice = (

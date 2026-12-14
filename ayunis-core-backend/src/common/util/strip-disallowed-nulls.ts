@@ -2,10 +2,10 @@ import { isRecord, schemaAllowsNull } from '@ayunis/inference';
 
 /**
  * Removes null-valued params that the tool's schema does not allow to be
- * null. Strict-mode providers (OpenAI-compatible) force every property into
- * `required` and give optional ones a null escape hatch, so the model emits
- * explicit nulls for fields it wants to omit — forwarding those to the tool
- * (e.g. an external MCP server) would fail validation or corrupt the query.
+ * null. Models can emit explicit nulls for fields they mean to omit (threads
+ * recorded under the former OpenAI strict mode carry them, and later turns
+ * imitate them) — forwarding those to the tool (e.g. an external MCP server)
+ * would fail validation or corrupt the query.
  * Local `$ref` pointers and combinator wrappers (`anyOf`/`oneOf`/`allOf`,
  * Pydantic's `Optional[Model]` shape) are resolved so nulls inside nested
  * definitions are stripped too. Nulls the schema legitimately permits are

@@ -7,7 +7,7 @@ const COMBINATOR_KEYS = ['oneOf', 'anyOf', 'allOf'] as const;
 type DefsKey = (typeof DEFS_KEYS)[number];
 
 // Merges top-level `oneOf`/`anyOf`/`allOf` branches into the root, for
-// providers that reject combinators there (Anthropic, OpenAI strict mode).
+// providers that reject combinators there (Anthropic, OpenAI).
 // Only `allOf` keeps `required` (its branches all apply); `oneOf`/`anyOf`
 // requirements are alternatives and are dropped.
 export class CombinatorFlattener {
