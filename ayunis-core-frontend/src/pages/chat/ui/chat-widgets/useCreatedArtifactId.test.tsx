@@ -24,6 +24,7 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 beforeEach(() => {
+  request.mockClear();
   client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: 5 * 60 * 1000 } },
   });
@@ -39,6 +40,27 @@ afterEach(() => {
 });
 
 describe('useCreatedArtifactId', () => {
+  it('resolves a new document before the run ends even when an older title matches', async () => {
+    artifacts = [ARTIFACT];
+    const { result, rerender } = renderHook(
+      (toolResult: string | undefined) =>
+        useCreatedArtifactId({
+          threadId: THREAD_ID,
+          title: ARTIFACT.title,
+          type: 'document',
+          result: toolResult,
+        }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current).toBe(ARTIFACT.id));
+    artifacts = [
+      ARTIFACT,
+      { ...ARTIFACT, id: 'new-id', createdAt: '2026-02-01T00:00:00.000Z' },
+    ];
+    rerender('Tool has been displayed successfully');
+    await waitFor(() => expect(result.current).toBe('new-id'));
+  });
+
   it('resolves the artifact as soon as the create tool result arrives, before the run ends', async () => {
     const { result, rerender } = renderHook(
       ({ toolResult }: { toolResult?: string }) =>

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { useTranslation } from 'react-i18next';
@@ -49,12 +49,21 @@ export default function CreateDocumentWidget({
     content?: string;
   };
 
-  const artifactId = useCreatedArtifactId({
+  const matchedId = useCreatedArtifactId({
     threadId,
     title: params.title,
     type: 'document',
     result,
   });
+
+  useOpenNewDocument({
+    content,
+    isStreaming,
+    result,
+    onOpenArtifact,
+    matchedId,
+  });
+  const artifactId = isStreaming ? null : matchedId;
 
   const handleOpen = () => {
     if (artifactId && onOpenArtifact) {
@@ -76,4 +85,33 @@ export default function CreateDocumentWidget({
       onOpen={handleOpen}
     />
   );
+}
+
+function useOpenNewDocument({
+  content,
+  isStreaming,
+  result,
+  onOpenArtifact,
+  matchedId,
+}: Omit<CreateDocumentWidgetProps, 'threadId'> & { matchedId: string | null }) {
+  const pending = useRef<{ callId: string; previousId: string | null } | null>(
+    null,
+  );
+  useEffect(() => {
+    // Persisted cards mount with a result. Only follow a creation seen in progress.
+    if (isStreaming && result === undefined) {
+      pending.current = { callId: content.id, previousId: matchedId };
+      return;
+    }
+    const call = pending.current;
+    if (
+      !result ||
+      !matchedId ||
+      call?.callId !== content.id ||
+      matchedId === call.previousId
+    )
+      return;
+    pending.current = null;
+    onOpenArtifact?.(matchedId);
+  }, [content.id, isStreaming, matchedId, result, onOpenArtifact]);
 }

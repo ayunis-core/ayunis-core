@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getArtifactsControllerFindByThreadQueryKey,
@@ -24,17 +24,21 @@ export function useCreatedArtifactId({
   const { artifacts } = useThreadArtifacts(threadId);
   const artifactId = findLatestArtifactId(artifacts, title, type);
   const hasResult = result !== undefined;
+  const hadResult = useRef(hasResult);
   const isMissing = artifactId === null;
 
   // The backend has created the artifact by the time the tool result arrives,
   // but the thread's artifact list is otherwise only refreshed after the run.
   useEffect(() => {
-    if (!threadId || !hasResult || !isMissing) return;
+    // A cached title match can still belong to an earlier document.
+    const justCreated = type === 'document' && !hadResult.current;
+    hadResult.current = hasResult;
+    if (!threadId || !hasResult || (!isMissing && !justCreated)) return;
     void queryClient.invalidateQueries({
       queryKey: getArtifactsControllerFindByThreadQueryKey(threadId),
       exact: true,
     });
-  }, [queryClient, threadId, hasResult, isMissing]);
+  }, [queryClient, threadId, type, hasResult, isMissing]);
 
   return artifactId;
 }
