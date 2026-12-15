@@ -18,7 +18,7 @@ const createSpreadsheetToolParameters = {
     data_source_id: {
       type: 'string' as const,
       description:
-        'UUID of a CSV data source in this conversation to import as the complete spreadsheet. The CSV header becomes the columns and every row is copied server-side. Cell values are kept as text, except that empty cells become null and plain numbers (including German amounts like 1.234,56) become numbers; zero-padded values and values with more than 15 significant digits stay text. Omit columns and rows when using this.',
+        'UUID of a CSV data source in this conversation to import as the complete spreadsheet. The CSV header becomes the columns and every row is copied server-side. Cell values are kept as text, except that empty cells become null and plain numbers (including German amounts like 1.234,56) become numbers; zero-padded values and values with more than 15 significant digits stay text. Values starting with "=" become formulas and must use the same English formula syntax as rows. Omit columns and rows when using this.',
     },
     source_snapshot_id: {
       type: 'string' as const,
@@ -50,7 +50,7 @@ const createSpreadsheetToolParameters = {
         },
       },
       description:
-        'Required unless data_source_id is given. Each row is an array of cells in column order. Use numbers for numeric values, true or false for logical constants, strings for text, and null for empty cells. A string starting with "=" is an Excel formula. With source_snapshot_id, formulas use the actual worksheet coordinates. Otherwise headers are row 1 and the first data row is row 2.',
+        'Required unless data_source_id is given. Each row is an array of cells in column order. Use numbers for numeric values, true or false for logical constants, strings for text, and null for empty cells. A string starting with "=" is an Excel formula in English syntax: English function names and commas between arguments, e.g. "=IFERROR(ROUND(B2/C2,2),0)", also when the conversation is in another language. With source_snapshot_id, formulas use the actual worksheet coordinates. Otherwise headers are row 1 and the first data row is row 2.',
     },
   },
   required: ['title'],

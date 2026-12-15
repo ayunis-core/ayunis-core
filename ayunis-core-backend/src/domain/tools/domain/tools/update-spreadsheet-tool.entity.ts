@@ -37,7 +37,7 @@ const updateSpreadsheetToolParameters = {
         },
       },
       description:
-        'The complete data rows. Each row is an array of cells in column order. Use numbers for numeric values, true or false for logical constants, and null for empty cells. A string starting with "=" is an Excel formula, e.g. "=SUM(B2:B10)"; headers are row 1, so the first data row is row 2.',
+        'The complete data rows. Each row is an array of cells in column order. Use numbers for numeric values, true or false for logical constants, and null for empty cells. A string starting with "=" is an Excel formula in English syntax (English function names, commas between arguments), e.g. "=SUM(B2:B10)" or "=ROUND(B2/C2,2)"; headers are row 1, so the first data row is row 2.',
     },
     expected_version: {
       type: 'integer' as const,

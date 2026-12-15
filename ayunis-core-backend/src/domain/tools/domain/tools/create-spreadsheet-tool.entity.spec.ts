@@ -67,9 +67,27 @@ describe('CreateSpreadsheetTool', () => {
     },
   );
 
+  it.each(['=IFERROR(ROUND(A2/5*20;2);"")', '=SUM(A2;A3)'])(
+    'rejects a localized formula with semicolon argument separators, which Excel would show as text: %s',
+    (formula) => {
+      const tool = new CreateSpreadsheetTool();
+
+      expect(() =>
+        tool.validateParams({
+          title: 'Bewertung',
+          columns: ['Value', 'Points'],
+          rows: [[1, formula]],
+        }),
+      ).toThrow(/commas between arguments/);
+    },
+  );
+
   it('keeps accepting worksheet formulas', () => {
     const tool = new CreateSpreadsheetTool();
-    const rows = [[1, '=SUM($A$2:A2)*2']];
+    const rows = [
+      [1, '=SUM($A$2:A2)*2'],
+      [2, '=IF(A3>1,"a;b",SUM({1,2;3,4}))'],
+    ];
 
     expect(
       tool.validateParams({
