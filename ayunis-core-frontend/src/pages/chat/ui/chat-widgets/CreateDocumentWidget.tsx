@@ -63,7 +63,10 @@ export default function CreateDocumentWidget({
     onOpenArtifact,
     matchedId,
   });
-  const artifactId = isStreaming ? null : matchedId;
+  const artifactId =
+    isStreaming || (result !== undefined && !creationSucceeded(result))
+      ? null
+      : matchedId;
 
   const handleOpen = () => {
     if (artifactId && onOpenArtifact) {
@@ -87,6 +90,15 @@ export default function CreateDocumentWidget({
   );
 }
 
+// Hybrid tools return a display acknowledgement on success and a nonempty error on failure.
+function creationSucceeded(result: string) {
+  return (
+    result === 'Tool has been displayed successfully' ||
+    result === 'Document created successfully.' ||
+    result.startsWith('Document created successfully. Artifact ID: ')
+  );
+}
+
 function useOpenNewDocument({
   content,
   isStreaming,
@@ -100,12 +112,18 @@ function useOpenNewDocument({
   useEffect(() => {
     // Persisted cards mount with a result. Only follow a creation seen in progress.
     if (isStreaming && result === undefined) {
-      pending.current = { callId: content.id, previousId: matchedId };
+      // The artifact query can finish before the tool acknowledgement.
+      if (pending.current?.callId !== content.id) {
+        pending.current = { callId: content.id, previousId: matchedId };
+      }
+      return;
+    }
+    if (result === undefined || !creationSucceeded(result)) {
+      pending.current = null;
       return;
     }
     const call = pending.current;
     if (
-      !result ||
       !matchedId ||
       call?.callId !== content.id ||
       matchedId === call.previousId

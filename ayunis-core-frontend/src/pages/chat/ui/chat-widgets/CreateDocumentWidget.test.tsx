@@ -48,3 +48,23 @@ it('does not open a saved document when revisiting a conversation', () => {
   );
   expect(open).not.toHaveBeenCalled();
 });
+it('opens an ID that arrived before the result', () => {
+  const open = vi.fn(),
+    props = { content, threadId: 'thread', onOpenArtifact: open };
+  lookup.mockReturnValue(null);
+  const { rerender } = render(<CreateDocumentWidget {...props} isStreaming />);
+  lookup.mockReturnValue(id);
+  rerender(<CreateDocumentWidget {...props} isStreaming />);
+  rerender(<CreateDocumentWidget {...props} result={success} />);
+  expect(open).toHaveBeenCalledWith(id);
+});
+it('does not open a late title match after failure', () => {
+  const open = vi.fn(),
+    props = { content, threadId: 'thread', onOpenArtifact: open };
+  lookup.mockReturnValue(null);
+  const { rerender } = render(<CreateDocumentWidget {...props} isStreaming />);
+  rerender(<CreateDocumentWidget {...props} result="Error: creation failed" />);
+  lookup.mockReturnValue('old');
+  rerender(<CreateDocumentWidget {...props} result="Error: creation failed" />);
+  expect(open).not.toHaveBeenCalled();
+});
