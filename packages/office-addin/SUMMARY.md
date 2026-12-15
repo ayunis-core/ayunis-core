@@ -18,7 +18,10 @@ Word, and PowerPoint task panes:
 - Microphone-only Office consent in supported web hosts and new Outlook on
   Windows, with a reload action after the first grant. Outlook uses the callback
   API, and Excel on the web uses the promise API. Other desktop hosts use their
-  webview’s capture API. The caller supplies localized copy and handles recording.
+  webview’s capture API. When the host itself fails the consent call
+  (`GeneralException`, as Excel on the web currently does), the pane explains
+  that dictation is unavailable instead of reporting a denial. The caller
+  supplies localized copy and handles recording.
 
 Consumers provide their surface client, login path, refresh-token key,
 localized copy, i18n factory, and signed-in application. Workbook, mail,

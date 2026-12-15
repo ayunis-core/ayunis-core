@@ -99,6 +99,7 @@ function MailChat({ user, session, sessionKey }: PaneProps) {
         acquireOfficeMicrophone(signal, {
           message: tCommon('chatInput.microphoneReloadHint'),
           label: tCommon('chatInput.microphoneReload'),
+          unavailable: tCommon('chatInput.microphoneUnavailable'),
         })
       }
       initialDraftKey={newChatDraftKey(null)}
