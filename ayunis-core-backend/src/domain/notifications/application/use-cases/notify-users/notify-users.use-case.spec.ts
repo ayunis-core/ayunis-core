@@ -20,6 +20,7 @@ import { NotifyUsersUseCase } from './notify-users.use-case';
 const anna = randomUUID();
 const ben = randomUUID();
 const workspaceId = randomUUID();
+const linkId = randomUUID();
 
 describe(NotifyUsersUseCase.name, () => {
   function setup() {
@@ -82,6 +83,36 @@ describe(NotifyUsersUseCase.name, () => {
       });
     }
   });
+
+  it.each([
+    [{ kind: NotificationSubject.SKILL, skillId: linkId }, 'skillId'],
+    [{ kind: NotificationSubject.TEAM, teamId: linkId }, 'teamId'],
+    [
+      {
+        kind: NotificationSubject.INTEGRATION,
+        mcpIntegrationId: linkId,
+      },
+      'mcpIntegrationId',
+    ],
+  ] as const)(
+    'writes a %o subject as an organization notification of every recipient in a single insert',
+    async (subject, link) => {
+      const { repository, useCase } = setup();
+
+      await useCase.execute(aCommand({ subject }));
+
+      expect(repository.createMany).toHaveBeenCalledTimes(1);
+      const written = repository.createMany.mock.calls[0][0];
+      expect(written.map(({ userId }) => userId)).toEqual([anna, ben]);
+      for (const notification of written) {
+        expect(notification).toMatchObject({
+          subject: subject.kind,
+          type: NotificationType.ORGANIZATION,
+          [link]: linkId,
+        });
+      }
+    },
+  );
 
   it('writes nothing without recipients', async () => {
     const { repository, useCase } = setup();

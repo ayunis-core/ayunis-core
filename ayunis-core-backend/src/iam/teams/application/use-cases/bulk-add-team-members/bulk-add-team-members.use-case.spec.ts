@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { BulkAddTeamMembersUseCase } from './bulk-add-team-members.use-case';
 import { BulkAddTeamMembersCommand } from './bulk-add-team-members.command';
 import { TeamMemberCreationService } from 'src/iam/teams/application/services/team-member-creation.service';
+import { TeamMembersAddedNotifier } from 'src/iam/teams/application/services/team-members-added-notifier.service';
 import { ContextService } from 'src/common/context/services/context.service';
 import { TeamMember } from 'src/iam/teams/domain/team-member.entity';
 import { TeamNotFoundError } from 'src/iam/teams/application/teams.errors';
@@ -16,6 +17,7 @@ import type { UUID } from 'crypto';
 describe('BulkAddTeamMembersUseCase', () => {
   let useCase: BulkAddTeamMembersUseCase;
   let mockCreateMember: { add: jest.Mock };
+  let mockNotifier: { notify: jest.Mock };
 
   const teamId = 'team-1' as UUID;
   const userA = 'user-a' as UUID;
@@ -25,6 +27,7 @@ describe('BulkAddTeamMembersUseCase', () => {
 
   beforeAll(async () => {
     mockCreateMember = { add: jest.fn() };
+    mockNotifier = { notify: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -34,6 +37,7 @@ describe('BulkAddTeamMembersUseCase', () => {
           useValue: { get: () => '11111111-1111-4111-8111-111111111111' },
         },
         { provide: TeamMemberCreationService, useValue: mockCreateMember },
+        { provide: TeamMembersAddedNotifier, useValue: mockNotifier },
       ],
     }).compile();
 
@@ -76,6 +80,19 @@ describe('BulkAddTeamMembersUseCase', () => {
 
     expect(result).toHaveLength(1);
     expect(result[0].userId).toBe(userB);
+  });
+
+  it('notifies only the users it added, all at once', async () => {
+    mockCreateMember.add
+      .mockRejectedValueOnce(new UserAlreadyTeamMemberError(teamId, userA))
+      .mockResolvedValueOnce(member(userB));
+
+    await useCase.execute(
+      new BulkAddTeamMembersCommand({ teamId, userIds: [userA, userB] }),
+    );
+
+    expect(mockNotifier.notify).toHaveBeenCalledTimes(1);
+    expect(mockNotifier.notify).toHaveBeenCalledWith(teamId, [userB]);
   });
 
   it('fails the whole request when the team is not found', async () => {

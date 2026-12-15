@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { TeamMemberCreationService } from 'src/iam/teams/application/services/team-member-creation.service';
+import { TeamMembersAddedNotifier } from 'src/iam/teams/application/services/team-members-added-notifier.service';
 import { ContextService } from 'src/common/context/services/context.service';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 import type { UUID } from 'crypto';
@@ -21,6 +22,7 @@ export class BulkAddTeamMembersUseCase {
   constructor(
     private readonly createMember: TeamMemberCreationService,
     private readonly context: ContextService,
+    private readonly addedNotifier: TeamMembersAddedNotifier,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedTeamMemberError)
@@ -33,6 +35,10 @@ export class BulkAddTeamMembersUseCase {
     );
 
     const added = await this.addMembers(command, uniqueUserIds, orgId);
+    await this.addedNotifier.notify(
+      command.teamId,
+      added.map((member) => member.userId),
+    );
     this.logger.debug(
       {
         teamId: command.teamId,

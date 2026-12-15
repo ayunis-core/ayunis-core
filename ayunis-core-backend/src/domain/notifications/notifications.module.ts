@@ -5,6 +5,8 @@ import { CountUnreadNotificationsUseCase } from './application/use-cases/count-u
 import { DownloadNotificationImageUseCase } from './application/use-cases/download-notification-image/download-notification-image.use-case';
 import { DeleteExpiredNotificationsUseCase } from './application/use-cases/delete-expired-notifications/delete-expired-notifications.use-case';
 import { DeleteWorkspaceNotificationsUseCase } from './application/use-cases/delete-workspace-notifications/delete-workspace-notifications.use-case';
+import { DeleteTeamNotificationsUseCase } from './application/use-cases/delete-team-notifications/delete-team-notifications.use-case';
+import { DeleteSkillNotificationsUseCase } from './application/use-cases/delete-skill-notifications/delete-skill-notifications.use-case';
 import { FindMyNotificationsUseCase } from './application/use-cases/find-my-notifications/find-my-notifications.use-case';
 import { FindNotificationUseCase } from './application/use-cases/find-notification/find-notification.use-case';
 import { MarkAllNotificationsReadUseCase } from './application/use-cases/mark-all-notifications-read/mark-all-notifications-read.use-case';
@@ -35,6 +37,8 @@ import { NotificationsController } from './presenters/http/notifications.control
     MarkAllNotificationsReadUseCase,
     DeleteExpiredNotificationsUseCase,
     DeleteWorkspaceNotificationsUseCase,
+    DeleteTeamNotificationsUseCase,
+    DeleteSkillNotificationsUseCase,
     DownloadNotificationImageUseCase,
     NotificationDtoMapper,
   ],
@@ -44,6 +48,8 @@ import { NotificationsController } from './presenters/http/notifications.control
     FindNotificationUseCase,
     DeleteExpiredNotificationsUseCase,
     DeleteWorkspaceNotificationsUseCase,
+    DeleteTeamNotificationsUseCase,
+    DeleteSkillNotificationsUseCase,
   ],
 })
 export class NotificationsModule {}

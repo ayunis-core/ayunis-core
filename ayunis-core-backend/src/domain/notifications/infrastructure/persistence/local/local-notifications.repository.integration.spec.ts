@@ -8,26 +8,36 @@ import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import {
   aNotification,
+  anIntegrationNotification,
+  aSkillNotification,
+  aTeamNotification,
   aWorkspaceNotification,
 } from 'src/domain/notifications/testing/notification.fixtures';
 import {
+  IntegrationNotification,
   type Notification,
   RoutineNotification,
+  SkillNotification,
+  TeamNotification,
   WorkspaceNotification,
 } from 'src/domain/notifications/domain/notification.entity';
+import { SkillRecord } from 'src/domain/skills/infrastructure/persistence/local/schema/skill.record';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
 import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { LocalNotificationsRepository } from './local-notifications.repository';
 import { NotificationMapper } from './mappers/notification.mapper';
 import {
+  IntegrationNotificationRecord,
   NotificationRecord,
   RoutineNotificationRecord,
+  SkillNotificationRecord,
+  TeamNotificationRecord,
   WorkspaceNotificationRecord,
 } from './schema/notification.record';
 
 // The tables without their foreign keys, so the test needs no users, orgs,
-// routines, threads or workspaces.
+// routines, threads, workspaces, skills, teams or integrations.
 const notificationSchema = new EntitySchema<NotificationRecord>({
   name: 'NotificationRecord',
   target: NotificationRecord,
@@ -74,6 +84,44 @@ const workspaceNotificationSchema =
     },
   });
 
+const skillNotificationSchema = new EntitySchema<SkillNotificationRecord>({
+  name: 'SkillNotificationRecord',
+  target: SkillNotificationRecord,
+  type: 'entity-child',
+  discriminatorValue: NotificationSubject.SKILL,
+  columns: { skillId: { type: 'uuid', nullable: true } },
+});
+
+const teamNotificationSchema = new EntitySchema<TeamNotificationRecord>({
+  name: 'TeamNotificationRecord',
+  target: TeamNotificationRecord,
+  type: 'entity-child',
+  discriminatorValue: NotificationSubject.TEAM,
+  columns: { teamId: { type: 'uuid', nullable: true } },
+});
+
+const integrationNotificationSchema =
+  new EntitySchema<IntegrationNotificationRecord>({
+    name: 'IntegrationNotificationRecord',
+    target: IntegrationNotificationRecord,
+    type: 'entity-child',
+    discriminatorValue: NotificationSubject.INTEGRATION,
+    columns: { mcpIntegrationId: { type: 'uuid', nullable: true } },
+  });
+
+// Only what the team cleanup reads: which team owns a skill.
+const skillSchema = new EntitySchema<Pick<SkillRecord, 'id' | 'teamId'>>({
+  name: 'SkillRecord',
+  target: SkillRecord,
+  tableName: 'skills',
+  columns: {
+    id: { type: 'uuid', primary: true },
+    teamId: { type: 'uuid', nullable: true },
+  },
+});
+
+const byId = (a: string, b: string) => a.localeCompare(b);
+
 describe('LocalNotificationsRepository (PostgreSQL)', () => {
   let db: DataSource;
   let repository: LocalNotificationsRepository;
@@ -91,6 +139,10 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
         notificationSchema,
         routineNotificationSchema,
         workspaceNotificationSchema,
+        skillNotificationSchema,
+        teamNotificationSchema,
+        integrationNotificationSchema,
+        skillSchema,
       ],
       migrations: [],
       migrationsRun: false,
@@ -110,6 +162,7 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
 
   beforeEach(async () => {
     await db.getRepository(NotificationRecord).clear();
+    await db.getRepository(SkillRecord).clear();
   });
 
   afterAll(async () => {
@@ -199,6 +252,54 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
         routineId: aNotification().routineId,
         routineThreadId: aNotification().routineThreadId,
       });
+    });
+
+    it('reads back skill, team and integration notifications with their link, also after reading them', async () => {
+      const skill = await stored(
+        aSkillNotification({ id: randomUUID(), userId: owner, orgId: org }),
+      );
+      const team = await stored(
+        aTeamNotification({ id: randomUUID(), userId: owner, orgId: org }),
+      );
+      const integration = await stored(
+        anIntegrationNotification({
+          id: randomUUID(),
+          userId: owner,
+          orgId: org,
+        }),
+      );
+
+      const { data } = await repository.findPageByUserId(owner, {
+        limit: 10,
+        offset: 0,
+      });
+      const read = await Promise.all(
+        [skill, team, integration].map(({ id }) =>
+          repository.markRead(owner, id, new Date()),
+        ),
+      );
+
+      for (const notifications of [data, read]) {
+        expect(notifications).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              constructor: SkillNotification,
+              type: NotificationType.ORGANIZATION,
+              skillId: skill.skillId,
+            }),
+            expect.objectContaining({
+              constructor: TeamNotification,
+              type: NotificationType.ORGANIZATION,
+              teamId: team.teamId,
+            }),
+            expect.objectContaining({
+              constructor: IntegrationNotification,
+              type: NotificationType.ORGANIZATION,
+              mcpIntegrationId: integration.mcpIntegrationId,
+            }),
+          ]),
+        );
+      }
     });
 
     it('keeps the workspace link when a workspace notification is read or unread again', async () => {
@@ -599,6 +700,93 @@ describe('LocalNotificationsRepository (PostgreSQL)', () => {
       );
       expect(remaining).toHaveLength(3);
       expect(remaining.map((n) => n.id)).not.toContain(removed.id);
+    });
+  });
+
+  describe('deleteByUserIdAboutTeam', () => {
+    it("deletes only the user's notifications about the team and the skills it owns now", async () => {
+      const teamId = randomUUID();
+      const otherTeamId = randomUUID();
+      const teamSkillId = randomUUID();
+      const otherTeamSkillId = randomUUID();
+      const orgSkillId = randomUUID();
+      await db.getRepository(SkillRecord).insert([
+        { id: teamSkillId, teamId },
+        { id: otherTeamSkillId, teamId: otherTeamId },
+        { id: orgSkillId, teamId: null },
+      ]);
+      const about = (
+        notification: Notification & { id: UUID },
+      ): Promise<Notification> => stored(notification);
+      const ids = (overrides: { userId?: UUID } = {}) => ({
+        id: randomUUID(),
+        userId: owner,
+        orgId: org,
+        ...overrides,
+      });
+      const removed = [
+        await about(aTeamNotification({ ...ids(), teamId })),
+        await about(aSkillNotification({ ...ids(), skillId: teamSkillId })),
+      ];
+      const kept = [
+        await about(aTeamNotification({ ...ids(), teamId: otherTeamId })),
+        await about(
+          aSkillNotification({ ...ids(), skillId: otherTeamSkillId }),
+        ),
+        await about(aSkillNotification({ ...ids(), skillId: orgSkillId })),
+        await about(
+          aTeamNotification({ ...ids({ userId: otherUser }), teamId }),
+        ),
+        await about(
+          aSkillNotification({
+            ...ids({ userId: otherUser }),
+            skillId: teamSkillId,
+          }),
+        ),
+        await storedRoutineNotification(),
+      ];
+
+      await expect(
+        repository.deleteByUserIdAboutTeam(owner, teamId),
+      ).resolves.toBe(removed.length);
+
+      const remaining = await db.getRepository(NotificationRecord).find();
+      expect(remaining.map(({ id }) => id).sort(byId)).toEqual(
+        kept.map(({ id }) => id).sort(byId),
+      );
+    });
+  });
+
+  describe('deleteBySkillIdAndUserIds', () => {
+    it("deletes the given users' notifications about the skill and no others", async () => {
+      const skillId = randomUUID();
+      const third = randomUUID();
+      const about = (userId: UUID, overrides = {}) =>
+        stored(
+          aSkillNotification({
+            id: randomUUID(),
+            userId,
+            orgId: org,
+            skillId,
+            ...overrides,
+          }),
+        );
+      await about(owner);
+      await about(otherUser);
+      const stillAllowed = await about(third);
+      const otherSkill = await about(owner, { skillId: randomUUID() });
+
+      await expect(
+        repository.deleteBySkillIdAndUserIds(skillId, [owner, otherUser]),
+      ).resolves.toBe(2);
+      await expect(
+        repository.deleteBySkillIdAndUserIds(skillId, []),
+      ).resolves.toBe(0);
+
+      const remaining = await db.getRepository(NotificationRecord).find();
+      expect(remaining.map(({ id }) => id).sort(byId)).toEqual(
+        [stillAllowed.id, otherSkill.id].sort(byId),
+      );
     });
   });
 

@@ -2,6 +2,10 @@ import { MeResponseDtoRole } from '@ayunis/api-client';
 import type { AppPermission, Authorization } from './authorization';
 
 const ALL_SETTINGS = '/admin-settings';
+const TEAM_SETTINGS_PERMISSIONS: AppPermission[] = [
+  'manage_teams',
+  'assign_users_to_teams',
+];
 
 /**
  * Settings sections a non-admin may reach if they hold one of the listed
@@ -16,7 +20,7 @@ export const MANAGER_SETTINGS_SECTIONS: ReadonlyArray<{
 }> = [
   {
     path: '/admin-settings/teams',
-    anyOf: ['manage_teams', 'assign_users_to_teams'],
+    anyOf: TEAM_SETTINGS_PERMISSIONS,
     teamScoped: true,
   },
 ];
@@ -38,4 +42,15 @@ export function allowedSettingsSections(
       ? authorization.canAnyInSomeTeam(...section.anyOf)
       : authorization.canAny(...section.anyOf),
   ).map((section) => section.path);
+}
+
+/** Whether the user may open one team's settings page. */
+export function canOpenTeamSettings(
+  authorization: Authorization,
+  teamId: string,
+): boolean {
+  return (
+    authorization.hasRole(MeResponseDtoRole.admin) ||
+    authorization.canAnyInTeam(teamId, ...TEAM_SETTINGS_PERMISSIONS)
+  );
 }

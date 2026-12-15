@@ -33,6 +33,7 @@ import {
 import { ApplicationError } from 'src/common/errors/base.error';
 import type { UUID } from 'crypto';
 import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
+import { McpIntegrationAddedNotifier } from 'src/domain/mcp/application/services/mcp-integration-added-notifier.service';
 
 @Injectable()
 export class InstallMarketplaceIntegrationUseCase {
@@ -50,6 +51,7 @@ export class InstallMarketplaceIntegrationUseCase {
     private readonly contextService: ContextService,
     private readonly eventEmitter: EventEmitter2,
     private readonly oauthClientConfiguration: McpOAuthClientConfigurationService,
+    private readonly addedNotifier: McpIntegrationAddedNotifier,
   ) {}
 
   async execute(
@@ -102,6 +104,7 @@ export class InstallMarketplaceIntegrationUseCase {
     const saved = await this.repository.save(integration);
     const validated = await this.initializeOrValidate(saved, command);
     this.emitInstalled(userId, orgId, marketplaceIntegration.identifier);
+    await this.addedNotifier.notify(validated);
     return validated;
   }
 

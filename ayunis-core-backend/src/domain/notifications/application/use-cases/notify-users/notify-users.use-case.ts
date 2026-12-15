@@ -9,15 +9,20 @@ import {
 } from 'src/domain/notifications/application/notifications.errors';
 import type { NotificationText } from 'src/domain/notifications/application/util/valid-notification-text.util';
 import { validNotificationText } from 'src/domain/notifications/application/util/valid-notification-text.util';
+import { assertNever } from 'src/common/util/assert-never';
 import {
+  IntegrationNotification,
   type Notification,
   RoutineNotification,
+  SkillNotification,
+  TeamNotification,
   WorkspaceNotification,
 } from 'src/domain/notifications/domain/notification.entity';
 import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import type {
   NotifyUsersCommand,
+  OrganizationNotificationSubject,
   RoutineNotificationSubject,
 } from './notify-users.command';
 
@@ -61,12 +66,8 @@ export class NotifyUsersUseCase {
     if (subject.kind === NotificationSubject.ROUTINE) {
       return this.notifyAboutRoutine(subject, params);
     }
-    const notifications = params.map(
-      (recipient) =>
-        new WorkspaceNotification({
-          ...recipient,
-          workspaceId: subject.workspaceId,
-        }),
+    const notifications = params.map((recipient) =>
+      organizationNotification(subject, recipient),
     );
     await this.notificationsRepository.createMany(notifications);
     return notifications;
@@ -107,5 +108,29 @@ export class NotifyUsersUseCase {
       throw new NotificationLimitReachedError(limitPerRun, { routineThreadId });
     }
     return notifications;
+  }
+}
+
+function organizationNotification(
+  subject: OrganizationNotificationSubject,
+  recipient: NotificationParams,
+): Notification {
+  switch (subject.kind) {
+    case NotificationSubject.WORKSPACE:
+      return new WorkspaceNotification({
+        ...recipient,
+        workspaceId: subject.workspaceId,
+      });
+    case NotificationSubject.SKILL:
+      return new SkillNotification({ ...recipient, skillId: subject.skillId });
+    case NotificationSubject.TEAM:
+      return new TeamNotification({ ...recipient, teamId: subject.teamId });
+    case NotificationSubject.INTEGRATION:
+      return new IntegrationNotification({
+        ...recipient,
+        mcpIntegrationId: subject.mcpIntegrationId,
+      });
+    default:
+      return assertNever(subject);
   }
 }

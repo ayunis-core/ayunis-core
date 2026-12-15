@@ -25559,6 +25559,24 @@
             "nullable": true,
             "description": "The workspace it is about; the notification is deleted with it"
           },
+          "skillId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The skill made available to the user; the notification is deleted with it"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The team the user was added to; the notification is deleted with it"
+          },
+          "mcpIntegrationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The integration the user has to set up; the notification is deleted with it"
+          },
           "readAt": {
             "format": "date-time",
             "type": "string",
@@ -25579,6 +25597,9 @@
           "routineId",
           "routineThreadId",
           "workspaceId",
+          "skillId",
+          "teamId",
+          "mcpIntegrationId",
           "readAt",
           "createdAt"
         ]

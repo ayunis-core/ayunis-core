@@ -10,6 +10,7 @@ import type { TeamsRepository } from 'src/iam/teams/application/ports/teams.repo
 import type { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
 import type { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';
 import type { TeamRolePolicyService } from 'src/iam/teams/application/services/team-role-policy.service';
+import type { DeleteTeamNotificationsUseCase } from 'src/domain/notifications/application/use-cases/delete-team-notifications/delete-team-notifications.use-case';
 import { TeamAccess } from 'src/iam/teams/application/models/team-access.model';
 import { TeamLastAdminError } from 'src/iam/teams/application/team-members.errors';
 import { Team } from 'src/iam/teams/domain/team.entity';
@@ -43,6 +44,7 @@ function createUseCase(systemRole: SystemRole) {
   };
   const teamAccessService = { forTeam: jest.fn().mockResolvedValue(access) };
   const policy = { assertMayRemove: jest.fn().mockResolvedValue(undefined) };
+  const deleteNotifications = { execute: jest.fn().mockResolvedValue(0) };
   const useCase = new RemoveTeamMemberUseCase(
     {
       findById: jest.fn().mockResolvedValue(team),
@@ -53,8 +55,15 @@ function createUseCase(systemRole: SystemRole) {
     } as unknown as ContextService,
     teamAccessService as unknown as TeamAccessService,
     policy as unknown as TeamRolePolicyService,
+    deleteNotifications as unknown as DeleteTeamNotificationsUseCase,
   );
-  return { useCase, teamMembersRepository, policy, access };
+  return {
+    useCase,
+    teamMembersRepository,
+    policy,
+    access,
+    deleteNotifications,
+  };
 }
 
 describe(RemoveTeamMemberUseCase.name, () => {
@@ -72,9 +81,8 @@ describe(RemoveTeamMemberUseCase.name, () => {
   });
 
   it('keeps the member when the policy denies the removal', async () => {
-    const { useCase, teamMembersRepository, policy } = createUseCase(
-      SystemRole.CUSTOMER,
-    );
+    const { useCase, teamMembersRepository, policy, deleteNotifications } =
+      createUseCase(SystemRole.CUSTOMER);
     policy.assertMayRemove.mockRejectedValue(new TeamLastAdminError(team.id));
 
     await expect(
@@ -85,6 +93,32 @@ describe(RemoveTeamMemberUseCase.name, () => {
     expect(
       teamMembersRepository.deleteByTeamIdAndUserId,
     ).not.toHaveBeenCalled();
+    expect(deleteNotifications.execute).not.toHaveBeenCalled();
+  });
+
+  it("deletes the former member's notifications about the team and its skills", async () => {
+    const { useCase, deleteNotifications } = createUseCase(SystemRole.CUSTOMER);
+
+    await useCase.execute(
+      new RemoveTeamMemberCommand({ teamId: team.id, userId: member.userId }),
+    );
+
+    expect(deleteNotifications.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ teamId: team.id, userId: member.userId }),
+    );
+  });
+
+  it('keeps the removal when the notifications cannot be deleted', async () => {
+    const { useCase, teamMembersRepository, deleteNotifications } =
+      createUseCase(SystemRole.CUSTOMER);
+    deleteNotifications.execute.mockRejectedValue(new Error('db down'));
+
+    await expect(
+      useCase.execute(
+        new RemoveTeamMemberCommand({ teamId: team.id, userId: member.userId }),
+      ),
+    ).resolves.toBeUndefined();
+    expect(teamMembersRepository.deleteByTeamIdAndUserId).toHaveBeenCalled();
   });
 
   it('skips the team policy on the super-admin route', async () => {

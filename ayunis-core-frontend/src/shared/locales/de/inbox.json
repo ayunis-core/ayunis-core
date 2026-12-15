@@ -32,6 +32,9 @@
     "openRoutineExecution": "Routine-Ausführung öffnen",
     "openRoutine": "Routine öffnen",
     "openWorkspace": "Arbeitsbereich öffnen",
+    "openSkill": "Fähigkeit öffnen",
+    "openTeam": "Team öffnen",
+    "openIntegrations": "Integrationen öffnen",
     "noSelection": "Wählen Sie eine Benachrichtigung aus.",
     "back": "Posteingang"
   },

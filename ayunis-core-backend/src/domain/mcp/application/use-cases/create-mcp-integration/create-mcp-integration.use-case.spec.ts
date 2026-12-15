@@ -14,6 +14,7 @@ import { McpCredentialEncryptionPort } from 'src/domain/mcp/application/ports/mc
 import type { ValidateMcpIntegrationUseCase } from 'src/domain/mcp/application/use-cases/validate-mcp-integration/validate-mcp-integration.use-case';
 import { ConnectionValidationService } from 'src/domain/mcp/application/services/connection-validation.service';
 import { McpConfigService } from 'src/domain/mcp/application/services/mcp-config.service';
+import { McpIntegrationAddedNotifier } from 'src/domain/mcp/application/services/mcp-integration-added-notifier.service';
 import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
 import { McpAuthMethod } from 'src/domain/mcp/domain/value-objects/mcp-auth-method.enum';
 import { McpIntegrationKind } from 'src/domain/mcp/domain/value-objects/mcp-integration-kind.enum';
@@ -158,6 +159,10 @@ describe('CreateMcpIntegrationUseCase', () => {
         {
           provide: McpOAuthClientConfigurationService,
           useValue: oauthClientConfiguration,
+        },
+        {
+          provide: McpIntegrationAddedNotifier,
+          useValue: { notify: jest.fn() },
         },
       ],
     }).compile();

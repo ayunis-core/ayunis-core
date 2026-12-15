@@ -97,3 +97,57 @@ export class WorkspaceNotification extends Notification {
     this.workspaceId = params.workspaceId;
   }
 }
+
+/**
+ * Tells a user that a skill was made available to them. Deleting the skill
+ * deletes the notification.
+ */
+export class SkillNotification extends Notification {
+  declare readonly type: NotificationType.ORGANIZATION;
+  readonly skillId: UUID;
+
+  constructor(params: NotificationParams & { skillId: UUID }) {
+    super({
+      ...params,
+      subject: NotificationSubject.SKILL,
+      type: NotificationType.ORGANIZATION,
+    });
+    this.skillId = params.skillId;
+  }
+}
+
+/**
+ * Tells a user that they were added to a team. Deleting the team deletes the
+ * notification.
+ */
+export class TeamNotification extends Notification {
+  declare readonly type: NotificationType.ORGANIZATION;
+  readonly teamId: UUID;
+
+  constructor(params: NotificationParams & { teamId: UUID }) {
+    super({
+      ...params,
+      subject: NotificationSubject.TEAM,
+      type: NotificationType.ORGANIZATION,
+    });
+    this.teamId = params.teamId;
+  }
+}
+
+/**
+ * Tells a user that an integration they have to set up themselves was added.
+ * Deleting the integration deletes the notification.
+ */
+export class IntegrationNotification extends Notification {
+  declare readonly type: NotificationType.ORGANIZATION;
+  readonly mcpIntegrationId: UUID;
+
+  constructor(params: NotificationParams & { mcpIntegrationId: UUID }) {
+    super({
+      ...params,
+      subject: NotificationSubject.INTEGRATION,
+      type: NotificationType.ORGANIZATION,
+    });
+    this.mcpIntegrationId = params.mcpIntegrationId;
+  }
+}

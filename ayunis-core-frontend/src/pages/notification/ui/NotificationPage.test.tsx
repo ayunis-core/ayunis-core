@@ -5,7 +5,10 @@ import type { ChatStartOrigin } from '@ayunis/chat/surface';
 import type { NotificationResponseDto } from '@ayunis/api-client/schemas';
 import NotificationPage from './NotificationPage';
 
-const mocks = vi.hoisted(() => ({ canManageRoutines: true }));
+const mocks = vi.hoisted(() => ({
+  canManageRoutines: true,
+  canOpenTeam: true,
+}));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -41,6 +44,8 @@ vi.mock('@/features/permissions', () => ({
     can: (permission: string) =>
       permission === 'manage_routines' && mocks.canManageRoutines,
   }),
+  useAuthorization: () => ({}),
+  canOpenTeamSettings: () => mocks.canOpenTeam,
 }));
 vi.mock('@/widgets/chat-starter', () => ({
   ChatStarter: (props: {
@@ -68,6 +73,9 @@ function notification(
     routineId: '0b7d9c3e-2f4a-4c8e-b1d6-5a9e8f7c6b5a',
     routineThreadId: null,
     workspaceId: null,
+    skillId: null,
+    teamId: null,
+    mcpIntegrationId: null,
     readAt: '2026-11-07T08:00:00.000Z',
     createdAt: '2026-11-07T06:35:00.000Z',
     ...overrides,
@@ -113,6 +121,24 @@ describe('NotificationPage', () => {
     mocks.canManageRoutines = false;
     renderPage();
     expect(screen.queryByTestId('notification-open-routine')).toBeNull();
+  });
+
+  it('offers to open the team to those who may open the team page', () => {
+    mocks.canOpenTeam = true;
+    renderPage({
+      routineId: null,
+      teamId: 'c1d2e3f4-0000-4000-8000-000000000001',
+    });
+    expect(screen.getByTestId('notification-open-team')).toBeTruthy();
+  });
+
+  it('hides Open team from members the team page would turn away', () => {
+    mocks.canOpenTeam = false;
+    renderPage({
+      routineId: null,
+      teamId: 'c1d2e3f4-0000-4000-8000-000000000001',
+    });
+    expect(screen.queryByTestId('notification-open-team')).toBeNull();
   });
 
   describe('media', () => {

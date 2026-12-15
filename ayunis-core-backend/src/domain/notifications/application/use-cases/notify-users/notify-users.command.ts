@@ -17,9 +17,34 @@ export interface WorkspaceNotificationSubject {
   workspaceId: UUID;
 }
 
+export interface SkillNotificationSubject {
+  kind: NotificationSubject.SKILL;
+  skillId: UUID;
+}
+
+export interface TeamNotificationSubject {
+  kind: NotificationSubject.TEAM;
+  teamId: UUID;
+}
+
+export interface IntegrationNotificationSubject {
+  kind: NotificationSubject.INTEGRATION;
+  mcpIntegrationId: UUID;
+}
+
 /** What every recipient's notification links to; it decides the type. */
 export type NotifyUsersSubject =
-  RoutineNotificationSubject | WorkspaceNotificationSubject;
+  | RoutineNotificationSubject
+  | WorkspaceNotificationSubject
+  | SkillNotificationSubject
+  | TeamNotificationSubject
+  | IntegrationNotificationSubject;
+
+/** The subjects of changes in the organization, all of type `organization`. */
+export type OrganizationNotificationSubject = Exclude<
+  NotifyUsersSubject,
+  RoutineNotificationSubject
+>;
 
 /** The same notification for every recipient, all of the given organization. */
 export class NotifyUsersCommand {

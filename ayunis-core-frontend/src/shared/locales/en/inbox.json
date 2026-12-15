@@ -32,6 +32,9 @@
     "openRoutineExecution": "Open routine execution",
     "openRoutine": "Open routine",
     "openWorkspace": "Open workspace",
+    "openSkill": "Open skill",
+    "openTeam": "Open team",
+    "openIntegrations": "Open integrations",
     "noSelection": "Select a notification to read it.",
     "back": "Inbox"
   },

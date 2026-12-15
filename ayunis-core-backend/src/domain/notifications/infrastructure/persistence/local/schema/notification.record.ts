@@ -15,6 +15,9 @@ import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schem
 import { RoutineRecord } from 'src/domain/routines/infrastructure/persistence/local/schema/routine.record';
 import { ThreadRecord } from 'src/domain/threads/infrastructure/persistence/local/schema/thread.record';
 import { WorkspaceRecord } from 'src/domain/workspaces/infrastructure/persistence/local/schema/workspace.record';
+import { SkillRecord } from 'src/domain/skills/infrastructure/persistence/local/schema/skill.record';
+import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
+import { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
 import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
@@ -32,6 +35,9 @@ import {
   `("mediaType" IS NULL AND "mediaUrl" IS NULL AND "mediaStorageKey" IS NULL AND "mediaContentType" IS NULL) OR ("mediaType" IN ('loom', 'vimeo', 'supercut') AND "mediaUrl" IS NOT NULL AND "mediaStorageKey" IS NULL AND "mediaContentType" IS NULL) OR ("mediaType" = 'image' AND "mediaUrl" IS NULL AND "mediaStorageKey" IS NOT NULL AND "mediaContentType" IS NOT NULL)`,
 )
 @Check(`"subject" <> 'workspace' OR "workspaceId" IS NOT NULL`)
+@Check(`"subject" <> 'skill' OR "skillId" IS NOT NULL`)
+@Check(`"subject" <> 'team' OR "teamId" IS NOT NULL`)
+@Check(`"subject" <> 'integration' OR "mcpIntegrationId" IS NOT NULL`)
 export abstract class NotificationRecord extends BaseRecord {
   /** Deleting the user deletes their notifications. */
   @Column()
@@ -124,4 +130,40 @@ export class WorkspaceNotificationRecord extends NotificationRecord {
   @ManyToOne(() => WorkspaceRecord, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'workspaceId' })
   workspace?: WorkspaceRecord;
+}
+
+@ChildEntity(NotificationSubject.SKILL)
+export class SkillNotificationRecord extends NotificationRecord {
+  /** Required like `workspaceId`; deleting the skill deletes it. */
+  @Column({ type: 'varchar', nullable: true })
+  @Index()
+  skillId: UUID;
+
+  @ManyToOne(() => SkillRecord, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'skillId' })
+  skill?: SkillRecord;
+}
+
+@ChildEntity(NotificationSubject.TEAM)
+export class TeamNotificationRecord extends NotificationRecord {
+  /** Required like `workspaceId`; deleting the team deletes it. */
+  @Column({ type: 'varchar', nullable: true })
+  @Index()
+  teamId: UUID;
+
+  @ManyToOne(() => TeamRecord, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'teamId' })
+  team?: TeamRecord;
+}
+
+@ChildEntity(NotificationSubject.INTEGRATION)
+export class IntegrationNotificationRecord extends NotificationRecord {
+  /** Required like `workspaceId`; deleting the integration deletes it. */
+  @Column({ type: 'varchar', nullable: true })
+  @Index()
+  mcpIntegrationId: UUID;
+
+  @ManyToOne(() => McpIntegrationRecord, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'mcpIntegrationId' })
+  mcpIntegration?: McpIntegrationRecord;
 }

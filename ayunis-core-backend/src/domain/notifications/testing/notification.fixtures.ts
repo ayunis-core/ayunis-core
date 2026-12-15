@@ -6,8 +6,11 @@ import {
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import type { NotificationsRepository } from 'src/domain/notifications/application/ports/notifications.repository.port';
 import {
+  IntegrationNotification,
   type Notification,
   RoutineNotification,
+  SkillNotification,
+  TeamNotification,
   WorkspaceNotification,
 } from 'src/domain/notifications/domain/notification.entity';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
@@ -19,6 +22,10 @@ export const TEST_ROUTINE_ID = '44444444-4444-4444-8444-444444444444' as UUID;
 export const TEST_ROUTINE_THREAD_ID =
   '77777777-7777-4777-8777-777777777777' as UUID;
 export const TEST_WORKSPACE_ID = '88888888-8888-4888-8888-888888888888' as UUID;
+export const TEST_SKILL_ID = '99999999-9999-4999-8999-999999999999' as UUID;
+export const TEST_TEAM_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' as UUID;
+export const TEST_MCP_INTEGRATION_ID =
+  'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' as UUID;
 
 /** A routine's finding, the most common notification. */
 export function aNotification(
@@ -57,6 +64,56 @@ export function aWorkspaceNotification(
   });
 }
 
+export function aSkillNotification(
+  overrides: Partial<ConstructorParameters<typeof SkillNotification>[0]> = {},
+): SkillNotification {
+  return new SkillNotification({
+    id: TEST_NOTIFICATION_ID,
+    userId: TEST_USER_ID,
+    orgId: TEST_ORG_ID,
+    headline: 'Neue Fähigkeit für Sie verfügbar',
+    subheadline: 'Bürgerbriefe',
+    body: 'Ihre Organisation hat die Fähigkeit „Bürgerbriefe“ für Sie hinzugefügt.',
+    skillId: TEST_SKILL_ID,
+    createdAt: new Date('2026-11-07T06:35:00.000Z'),
+    ...overrides,
+  });
+}
+
+export function aTeamNotification(
+  overrides: Partial<ConstructorParameters<typeof TeamNotification>[0]> = {},
+): TeamNotification {
+  return new TeamNotification({
+    id: TEST_NOTIFICATION_ID,
+    userId: TEST_USER_ID,
+    orgId: TEST_ORG_ID,
+    headline: 'Sie wurden zu einem Team hinzugefügt',
+    subheadline: 'Bauamt',
+    body: 'Sie wurden zum Team „Bauamt“ hinzugefügt.',
+    teamId: TEST_TEAM_ID,
+    createdAt: new Date('2026-11-07T06:35:00.000Z'),
+    ...overrides,
+  });
+}
+
+export function anIntegrationNotification(
+  overrides: Partial<
+    ConstructorParameters<typeof IntegrationNotification>[0]
+  > = {},
+): IntegrationNotification {
+  return new IntegrationNotification({
+    id: TEST_NOTIFICATION_ID,
+    userId: TEST_USER_ID,
+    orgId: TEST_ORG_ID,
+    headline: 'Neue Integration für Sie verfügbar',
+    subheadline: 'Ratsinformationssystem',
+    body: 'Ihre Organisation hat die Integration „Ratsinformationssystem“ hinzugefügt. Aktivieren Sie sie in Ihren Kontoeinstellungen.',
+    mcpIntegrationId: TEST_MCP_INTEGRATION_ID,
+    createdAt: new Date('2026-11-07T06:35:00.000Z'),
+    ...overrides,
+  });
+}
+
 export function createMockNotificationsRepository(): jest.Mocked<NotificationsRepository> {
   return {
     createMany: jest.fn().mockResolvedValue(undefined),
@@ -77,5 +134,7 @@ export function createMockNotificationsRepository(): jest.Mocked<NotificationsRe
     countByOrgCreatedBefore: jest.fn().mockResolvedValue(0),
     deleteByOrgCreatedBefore: jest.fn().mockResolvedValue(0),
     deleteByUserIdAndWorkspaceId: jest.fn().mockResolvedValue(0),
+    deleteByUserIdAboutTeam: jest.fn().mockResolvedValue(0),
+    deleteBySkillIdAndUserIds: jest.fn().mockResolvedValue(0),
   };
 }

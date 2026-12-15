@@ -33,6 +33,9 @@ import { McpIntegrationFactory } from 'src/domain/mcp/domain/mcp-integration.fac
 import { McpIntegrationAuthFactory } from 'src/domain/mcp/domain/auth/mcp-integration-auth.factory';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
+import { NotificationsModule } from 'src/domain/notifications/notifications.module';
+import { UsersModule } from 'src/iam/users/users.module';
+import { McpIntegrationAddedNotifier } from './application/services/mcp-integration-added-notifier.service';
 
 // Use Cases
 import { CreateMcpIntegrationUseCase } from './application/use-cases/create-mcp-integration/create-mcp-integration.use-case';
@@ -113,6 +116,8 @@ import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-to
     ]),
     SourcesModule, // Import sources module for CreateDataSourceUseCase
     MarketplaceModule,
+    NotificationsModule,
+    UsersModule,
   ],
   controllers: [
     McpIntegrationsController,
@@ -121,6 +126,7 @@ import { McpToolAllowanceResponseMapper } from './presenters/http/mappers/mcp-to
   ],
   providers: [
     McpConnectionHealthService,
+    McpIntegrationAddedNotifier,
     {
       provide: McpConnectionObservationRepositoryPort,
       useClass: McpConnectionObservationRepository,

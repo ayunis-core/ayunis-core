@@ -64,4 +64,14 @@ export abstract class NotificationsRepository {
     userId: UUID,
     workspaceId: UUID,
   ): Promise<number>;
+  /**
+   * Deletes a user's notifications about the team and about the skills the
+   * team owns now. Returns how many were deleted.
+   */
+  abstract deleteByUserIdAboutTeam(userId: UUID, teamId: UUID): Promise<number>;
+  /** Returns how many were deleted. */
+  abstract deleteBySkillIdAndUserIds(
+    skillId: UUID,
+    userIds: UUID[],
+  ): Promise<number>;
 }

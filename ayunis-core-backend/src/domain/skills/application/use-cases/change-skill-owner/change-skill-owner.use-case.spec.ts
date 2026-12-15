@@ -7,7 +7,9 @@ import type { ContextService } from 'src/common/context/services/context.service
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
 import type { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
+import type { DeleteSkillNotificationsUseCase } from 'src/domain/notifications/application/use-cases/delete-skill-notifications/delete-skill-notifications.use-case';
 import type { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
+import type { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
 import type { SkillOwnerChangeService } from 'src/domain/skills/application/services/skill-owner-change.service';
 import { DuplicateSkillNameError } from 'src/domain/skills/application/skills.errors';
 import { PersonalSkill } from 'src/domain/skills/domain/personal-skill.entity';
@@ -70,6 +72,8 @@ describe(ChangeSkillOwnerUseCase.name, () => {
     const findUsersOutside = {
       execute: jest.fn().mockResolvedValue([formerMemberId]),
     };
+    const availableNotifier = { notify: jest.fn() };
+    const deleteSkillNotifications = { execute: jest.fn() };
     const useCase = new ChangeSkillOwnerUseCase(
       repository as unknown as SkillRepository,
       authorization as unknown as SkillAuthorizationService,
@@ -80,6 +84,8 @@ describe(ChangeSkillOwnerUseCase.name, () => {
       {
         get: jest.fn(getFromUserContext({ userId, orgId })),
       } as unknown as ContextService,
+      availableNotifier as unknown as SkillMadeAvailableNotifier,
+      deleteSkillNotifications as unknown as DeleteSkillNotificationsUseCase,
     );
     return {
       repository,
@@ -88,6 +94,8 @@ describe(ChangeSkillOwnerUseCase.name, () => {
       removeThreadAssignments,
       removeThreadSources,
       findUsersOutside,
+      availableNotifier,
+      deleteSkillNotifications,
       useCase,
     };
   }
@@ -158,6 +166,37 @@ describe(ChangeSkillOwnerUseCase.name, () => {
     );
   });
 
+  it('deletes the skill notifications of users who lost it and notifies those who gained it', async () => {
+    const { useCase, availableNotifier, deleteSkillNotifications } = setup(
+      team,
+      personal,
+    );
+
+    await useCase.execute(
+      new ChangeSkillOwnerCommand(team.id, { type: 'personal' }),
+    );
+
+    expect(deleteSkillNotifications.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ skillId: team.id, userIds: [formerMemberId] }),
+    );
+    expect(availableNotifier.notify).toHaveBeenCalledWith(personal, team);
+  });
+
+  it('keeps the move when the notifications of users who lost the skill cannot be deleted', async () => {
+    const { useCase, availableNotifier, deleteSkillNotifications } = setup(
+      team,
+      personal,
+    );
+    deleteSkillNotifications.execute.mockRejectedValue(new Error('db down'));
+
+    await expect(
+      useCase.execute(
+        new ChangeSkillOwnerCommand(team.id, { type: 'personal' }),
+      ),
+    ).resolves.toBe(personal);
+    expect(availableNotifier.notify).toHaveBeenCalled();
+  });
+
   it('switches it off for the mover when a switched-off team skill becomes personal', async () => {
     const inactive = new TeamSkill({ ...params, id: personal.id, teamId });
     const { useCase, repository } = setup(inactive, personal);
@@ -211,11 +250,14 @@ describe(ChangeSkillOwnerUseCase.name, () => {
   });
 
   it('changes nothing when the owner stays the same', async () => {
-    const { useCase, repository, authorization, removeThreadSources } = setup(
-      team,
-      team,
-      false,
-    );
+    const {
+      useCase,
+      repository,
+      authorization,
+      removeThreadSources,
+      availableNotifier,
+      deleteSkillNotifications,
+    } = setup(team, team, false);
 
     await expect(
       useCase.execute(
@@ -225,6 +267,8 @@ describe(ChangeSkillOwnerUseCase.name, () => {
     expect(authorization.requireCreate).not.toHaveBeenCalled();
     expect(repository.update).not.toHaveBeenCalled();
     expect(removeThreadSources.execute).not.toHaveBeenCalled();
+    expect(availableNotifier.notify).not.toHaveBeenCalled();
+    expect(deleteSkillNotifications.execute).not.toHaveBeenCalled();
   });
 
   it('does not move the skill when the caller cannot manage the target', async () => {
