@@ -10,6 +10,10 @@ import {
   NotificationMediaType,
   type ReleaseNoteResponseDto,
 } from '@ayunis/api-client/schemas';
+import {
+  noteReleaseNoteEntryPoint,
+  opensInThisTab,
+} from '@/shared/lib/openpanel-opens';
 
 interface ReleaseNoteListItemProps {
   releaseNote: ReleaseNoteResponseDto;
@@ -36,6 +40,11 @@ export function ReleaseNoteListItem({
         <Link
           to="/news/$releaseNoteId"
           params={{ releaseNoteId: releaseNote.id }}
+          onClick={(event) => {
+            if (opensInThisTab(event)) {
+              noteReleaseNoteEntryPoint(releaseNote.id, 'news');
+            }
+          }}
           className="font-medium outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
           data-testid="release-note-item-headline"
         >

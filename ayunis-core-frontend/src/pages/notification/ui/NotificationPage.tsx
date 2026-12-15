@@ -17,6 +17,7 @@ import {
   type NotificationResponseDto,
 } from '@ayunis/api-client/schemas';
 import config from '@/shared/config';
+import { trackNotificationOpened } from '@/shared/lib/openpanel-opens';
 import { useNotification } from '@/pages/notification/api/useNotification';
 
 interface NotificationProps {
@@ -42,8 +43,9 @@ export default function NotificationPage(
   useEffect(() => {
     if (openedId.current === notification.id) return;
     openedId.current = notification.id;
+    trackNotificationOpened(notification);
     if (isUnread) markRead(notification.id);
-  }, [isUnread, markRead, notification.id]);
+  }, [isUnread, markRead, notification]);
 
   return (
     <article

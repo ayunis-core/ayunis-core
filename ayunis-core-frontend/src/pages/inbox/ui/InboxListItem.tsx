@@ -16,6 +16,10 @@ import {
 import { NotificationTypeIcon } from '@ayunis/chat/notifications';
 import { formatRelativeDate } from '@/shared/lib/format-relative-date';
 import {
+  noteNotificationEntryPoint,
+  opensInThisTab,
+} from '@/shared/lib/openpanel-opens';
+import {
   NotificationType,
   type NotificationResponseDto,
 } from '@ayunis/api-client/schemas';
@@ -55,6 +59,12 @@ export function InboxListItem({
             to="/inbox/$notificationId"
             params={{ notificationId: notification.id }}
             search={true}
+            onClick={(event) => {
+              // The open notification's link navigates nowhere.
+              if (!isSelected && opensInThisTab(event)) {
+                noteNotificationEntryPoint(notification.id, 'inbox');
+              }
+            }}
             className="outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
           >
             <span
