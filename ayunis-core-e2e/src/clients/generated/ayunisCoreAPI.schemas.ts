@@ -8514,6 +8514,41 @@ export interface SetOrgMemberExternalTrainingDto {
   completedOn: string;
 }
 
+export type ExternalTrainingImportOutcome = typeof ExternalTrainingImportOutcome[keyof typeof ExternalTrainingImportOutcome];
+
+
+export const ExternalTrainingImportOutcome = {
+  imported: 'imported',
+  unchanged: 'unchanged',
+  not_found: 'not_found',
+  invalid_date: 'invalid_date',
+  date_in_future: 'date_in_future',
+  date_outside_validity: 'date_outside_validity',
+  duplicate: 'duplicate',
+} as const;
+
+export interface ExternalTrainingImportResultDto {
+  /** The email as given in the row */
+  email: string;
+  outcome: ExternalTrainingImportOutcome;
+}
+
+export interface ExternalTrainingImportRowDto {
+  /** The member's email address. Text that belongs to no member is reported for that row, not for the request. */
+  email: string;
+  /** Calendar day (UTC, `YYYY-MM-DD`) the member completed the external training. Text that is not such a day is reported for that row, not for the request. */
+  completedOn: string;
+}
+
+export interface ImportOrgExternalTrainingDto {
+  rows: ExternalTrainingImportRowDto[];
+}
+
+export interface ImportOrgExternalTrainingResponseDto {
+  /** One result per row, in the order of the request */
+  results: ExternalTrainingImportResultDto[];
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

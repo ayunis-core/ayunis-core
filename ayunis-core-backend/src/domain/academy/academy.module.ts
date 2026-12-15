@@ -40,6 +40,7 @@ import { GetAcademyCompletionUseCase } from './application/use-cases/get-academy
 import { GetAcademyCertificateUseCase } from './application/use-cases/get-academy-certificate/get-academy-certificate.use-case';
 import { SetExternalTrainingUseCase } from './application/use-cases/set-external-training/set-external-training.use-case';
 import { RemoveExternalTrainingUseCase } from './application/use-cases/remove-external-training/remove-external-training.use-case';
+import { SetExternalTrainingsUseCase } from './application/use-cases/set-external-trainings/set-external-trainings.use-case';
 import { SuperAdminAcademyChaptersController } from './presenters/http/super-admin-academy-chapters.controller';
 import { SuperAdminAcademyCourseModulesController } from './presenters/http/super-admin-academy-course-modules.controller';
 import { AcademyChaptersController } from './presenters/http/academy-chapters.controller';
@@ -122,6 +123,7 @@ import { AcademyResponseDtoMapper } from './presenters/http/mappers/academy-resp
     GetAcademyCertificateUseCase,
     SetExternalTrainingUseCase,
     RemoveExternalTrainingUseCase,
+    SetExternalTrainingsUseCase,
   ],
   exports: [
     GetAcademyContentUseCase,
@@ -131,6 +133,7 @@ import { AcademyResponseDtoMapper } from './presenters/http/mappers/academy-resp
     GetAcademyCertificateUseCase,
     SetExternalTrainingUseCase,
     RemoveExternalTrainingUseCase,
+    SetExternalTrainingsUseCase,
   ],
 })
 export class AcademyModule {}

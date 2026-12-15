@@ -6,6 +6,10 @@ import {
   UnexpectedAcademyError,
 } from 'src/domain/academy/application/academy.errors';
 import { AcademyExternalTrainingRepository } from 'src/domain/academy/application/ports/academy-external-training.repository.port';
+import {
+  ExternalTrainingDayRejection,
+  externalTrainingDayRejection,
+} from 'src/domain/academy/application/util/external-training-day.util';
 import { AcademyExternalTraining } from 'src/domain/academy/domain/academy-external-training.entity';
 import { SetExternalTrainingCommand } from './set-external-training.command';
 
@@ -43,10 +47,11 @@ export class SetExternalTrainingUseCase {
       completedAt: AcademyExternalTraining.startOf(completedOn),
       recordedByUserId,
     });
-    if (training.completedAt.getTime() > now.getTime()) {
+    const rejection = externalTrainingDayRejection(training.completedAt, now);
+    if (rejection === ExternalTrainingDayRejection.IN_FUTURE) {
       throw new ExternalTrainingDateInFutureError();
     }
-    if (training.expiresAt().getTime() <= now.getTime()) {
+    if (rejection === ExternalTrainingDayRejection.OUTSIDE_VALIDITY) {
       throw new ExternalTrainingDateOutsideValidityError();
     }
 

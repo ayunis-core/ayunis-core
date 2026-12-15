@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import type { CertificateValidityStatus } from '@ayunis/api-client/schemas';
+import { ExternalTrainingImport } from './ExternalTrainingImport';
 import { useExportCertificateOverview } from '@/pages/admin-settings/academy-settings/api/useExportCertificateOverview';
 
 interface CertificateOverviewActionsProps {
@@ -24,6 +25,7 @@ export function CertificateOverviewActions({
 
   return (
     <div className="flex gap-2">
+      <ExternalTrainingImport />
       <Button
         size="sm"
         variant="outline"

@@ -144,6 +144,9 @@ when the same day is already on record. The write is one conditional upsert
 (`upsertWhenDayDiffers`), not a read followed by a write, so two admins saving
 the same day cannot replace each other as the recording admin.
 `RemoveExternalTrainingUseCase` deletes the row and is a no-op without one.
+`SetExternalTrainingsUseCase` records trainings for several members with the
+same conditional upsert in bulk and reports, per entry, what that statement
+wrote; both share the day rules in `external-training-day.util.ts`.
 Neither checks who is asking or for whom; the caller (academy-access) does.
 
 ## HTTP

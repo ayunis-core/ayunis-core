@@ -18021,6 +18021,40 @@
         "summary": "Remove a member's external training",
         "tags": ["Academy Access"]
       }
+    },
+    "/academy-access/external-training-imports": {
+      "post": {
+        "description": "Records each row's day as that member's external training, replacing a day already on record. A row that cannot be applied is reported with its reason and does not stop the others. An email that belongs to no member of the caller's organization is reported as not found.",
+        "operationId": "OrgExternalTrainingImportController_importExternalTraining",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportOrgExternalTrainingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOrgExternalTrainingResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No rows, more than 1,000 rows, or a malformed row (VALIDATION_ERROR)"
+          }
+        },
+        "summary": "Record one external completion day for many members",
+        "tags": ["Academy Access"]
+      }
     }
   },
   "info": {
@@ -32077,6 +32111,74 @@
           }
         },
         "required": ["completedOn"]
+      },
+      "ExternalTrainingImportOutcome": {
+        "type": "string",
+        "enum": [
+          "imported",
+          "unchanged",
+          "not_found",
+          "invalid_date",
+          "date_in_future",
+          "date_outside_validity",
+          "duplicate"
+        ]
+      },
+      "ExternalTrainingImportResultDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email as given in the row"
+          },
+          "outcome": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalTrainingImportOutcome"
+              }
+            ]
+          }
+        },
+        "required": ["email", "outcome"]
+      },
+      "ExternalTrainingImportRowDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The member's email address. Text that belongs to no member is reported for that row, not for the request."
+          },
+          "completedOn": {
+            "type": "string",
+            "description": "Calendar day (UTC, `YYYY-MM-DD`) the member completed the external training. Text that is not such a day is reported for that row, not for the request."
+          }
+        },
+        "required": ["email", "completedOn"]
+      },
+      "ImportOrgExternalTrainingDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalTrainingImportRowDto"
+            }
+          }
+        },
+        "required": ["rows"]
+      },
+      "ImportOrgExternalTrainingResponseDto": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "description": "One result per row, in the order of the request",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalTrainingImportResultDto"
+            }
+          }
+        },
+        "required": ["results"]
       }
     }
   }

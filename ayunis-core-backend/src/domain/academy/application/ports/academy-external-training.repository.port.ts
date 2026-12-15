@@ -10,5 +10,12 @@ export abstract class AcademyExternalTrainingRepository {
   abstract upsertWhenDayDiffers(
     training: AcademyExternalTraining,
   ): Promise<boolean>;
+  /**
+   * The same for many members in one statement, all or nothing; needs distinct
+   * users. Returns the users whose training was written.
+   */
+  abstract upsertManyWhenDayDiffers(
+    trainings: AcademyExternalTraining[],
+  ): Promise<Set<UUID>>;
   abstract deleteByUser(userId: UUID): Promise<void>;
 }

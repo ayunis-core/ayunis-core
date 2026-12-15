@@ -97,5 +97,34 @@
     "coverage": {
       "count": "{{confirmed}} von {{total}} Kapiteln in der Academy bestätigt"
     }
+  },
+  "import": {
+    "button": "Schulungen importieren",
+    "loading": "Wird importiert...",
+    "hint": "CSV-Datei mit den Spalten email und completed_on (JJJJ-MM-TT), eine Zeile pro Benutzer.",
+    "error": {
+      "malformed": "Die Datei konnte nicht gelesen werden: Ein Anführungszeichen ist nicht geschlossen. Bitte prüfen Sie die Datei.",
+      "missingColumns": "Die Datei benötigt die Spalten email und completed_on.",
+      "empty": "Die Datei enthält keine Zeilen.",
+      "tooManyRows": "Die Datei hat mehr als 1.000 Zeilen. Bitte teilen Sie sie auf.",
+      "invalidFile": "Die Datei konnte nicht gelesen werden. Bitte prüfen Sie den Inhalt.",
+      "generic": "Der Import ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+    },
+    "result": {
+      "title": "Import abgeschlossen",
+      "counts": "{{imported}} erfasst, {{unchanged}} unverändert, {{skipped}} übersprungen.",
+      "skipped": "Übersprungene Zeilen",
+      "noEmail": "(keine E-Mail-Adresse)",
+      "close": "Schließen"
+    },
+    "outcome": {
+      "imported": "Erfasst",
+      "unchanged": "Unverändert",
+      "not_found": "Kein Benutzer Ihrer Organisation hat diese E-Mail-Adresse.",
+      "invalid_date": "Das Datum fehlt oder hat nicht die Form JJJJ-MM-TT.",
+      "date_in_future": "Das Datum liegt in der Zukunft.",
+      "date_outside_validity": "Das Datum liegt mehr als 12 Monate zurück und zählt nicht mehr.",
+      "duplicate": "Diese E-Mail-Adresse kommt in der Datei bereits vor."
+    }
   }
 }

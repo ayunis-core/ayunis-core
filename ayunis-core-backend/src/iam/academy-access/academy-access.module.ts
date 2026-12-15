@@ -22,6 +22,7 @@ import { RemoveOrgMemberExternalTrainingUseCase } from 'src/iam/academy-access/a
 import { SetOrgMemberExternalTrainingUseCase } from 'src/iam/academy-access/application/use-cases/set-org-member-external-training/set-org-member-external-training.use-case';
 import { CertificateStatusDtoMapper } from 'src/iam/academy-access/presenters/http/mappers/certificate-status-dto.mapper';
 import { ExternalTrainingDtoMapper } from 'src/iam/academy-access/presenters/http/mappers/external-training-dto.mapper';
+import { ImportOrgExternalTrainingUseCase } from 'src/iam/academy-access/application/use-cases/import-org-external-training/import-org-external-training.use-case';
 import { OrgMemberResolver } from 'src/iam/academy-access/application/services/org-member-resolver.service';
 import { OrgCertificateStatusesRepository } from 'src/iam/academy-access/application/ports/org-certificate-statuses.repository.port';
 import { PostgresOrgCertificateStatusesRepository } from './infrastructure/persistence/postgres/org-certificate-statuses.repository';
@@ -29,6 +30,7 @@ import { PostgresOrgCertificateStatusesRepository } from './infrastructure/persi
 import { AcademyCertificateGuard } from './application/guards/academy-certificate.guard';
 import { AcademyAccessController } from './presenters/http/academy-access.controller';
 import { OrgMemberExternalTrainingController } from './presenters/http/org-member-external-training.controller';
+import { OrgExternalTrainingImportController } from 'src/iam/academy-access/presenters/http/org-external-training-import.controller';
 
 /**
  * Owns the guard as well as the setting, mirroring IpAllowlistModule: the
@@ -45,7 +47,11 @@ import { OrgMemberExternalTrainingController } from './presenters/http/org-membe
     AcademyModule,
     UsersModule,
   ],
-  controllers: [AcademyAccessController, OrgMemberExternalTrainingController],
+  controllers: [
+    AcademyAccessController,
+    OrgMemberExternalTrainingController,
+    OrgExternalTrainingImportController,
+  ],
   providers: [
     OrgAcademyAccessSettingsMapper,
     {
@@ -68,6 +74,7 @@ import { OrgMemberExternalTrainingController } from './presenters/http/org-membe
     GetOrgMemberExternalTrainingUseCase,
     SetOrgMemberExternalTrainingUseCase,
     RemoveOrgMemberExternalTrainingUseCase,
+    ImportOrgExternalTrainingUseCase,
     AcademyCertificateGuard,
   ],
   exports: [EvaluateAcademyAccessUseCase, AcademyCertificateGuard],

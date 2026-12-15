@@ -216,6 +216,34 @@ integration spec covers either order and the removal. The CSV export has a
 Teilnahmebestätigung is issued for the Academy completion only, so the member
 download answers the academy's 404 without one.
 
+### CSV import (AYC-2579)
+
+`OrgExternalTrainingImportController`
+(`POST academy-access/external-training-imports`, admin only) takes up to
+1,000 rows of `{ email, completedOn }` and answers with one outcome per row.
+`ImportOrgExternalTrainingUseCase` looks the members up once and hands every
+applicable row to the academy's `SetExternalTrainingsUseCase`, which applies
+the dialog's day rules in one conditional bulk upsert. The import adds no
+date or access rule of its own and costs two statements, whatever the row
+count.
+
+- A row that cannot be applied is reported (`invalid_date`, `date_in_future`,
+  `date_outside_validity`, `duplicate`) and the others are still written. A
+  member who already holds that day is `unchanged`: that statement skips the
+  row, so a second import of the same day never replaces who recorded it, also
+  when two imports run at once. The write is one statement, so any other
+  failure fails the request and records nothing.
+- A row's email and date have no length limit of their own. Overlong text is
+  reported for its row (`not_found`, `invalid_date`); the HTTP body limit
+  bounds the file as a whole.
+- `FindUsersByEmailsUseCase` looks across every org, so the use case keeps only
+  users of the caller's org. An email of another org's member answers
+  `not_found`, the same as an unknown email, and that member is never read or
+  written.
+- The date arrives as text and is parsed per row, so one bad date does not
+  reject the file. The frontend reads the CSV (`email`, `completed_on`) and
+  sends rows; the backend never sees the file.
+
 ## Layout
 
 Standard hexagonal: `domain/` (settings entity + mode and validity-status
