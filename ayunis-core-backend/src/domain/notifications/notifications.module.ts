@@ -5,11 +5,13 @@ import { CountUnreadNotificationsUseCase } from './application/use-cases/count-u
 import { CreateNotificationUseCase } from './application/use-cases/create-notification/create-notification.use-case';
 import { DownloadNotificationImageUseCase } from './application/use-cases/download-notification-image/download-notification-image.use-case';
 import { DeleteExpiredNotificationsUseCase } from './application/use-cases/delete-expired-notifications/delete-expired-notifications.use-case';
+import { DeleteWorkspaceNotificationsUseCase } from './application/use-cases/delete-workspace-notifications/delete-workspace-notifications.use-case';
 import { FindMyNotificationsUseCase } from './application/use-cases/find-my-notifications/find-my-notifications.use-case';
 import { FindNotificationUseCase } from './application/use-cases/find-notification/find-notification.use-case';
 import { MarkAllNotificationsReadUseCase } from './application/use-cases/mark-all-notifications-read/mark-all-notifications-read.use-case';
 import { MarkNotificationReadUseCase } from './application/use-cases/mark-notification-read/mark-notification-read.use-case';
 import { MarkNotificationUnreadUseCase } from './application/use-cases/mark-notification-unread/mark-notification-unread.use-case';
+import { NotifyUsersUseCase } from './application/use-cases/notify-users/notify-users.use-case';
 import { LocalNotificationsRepositoryModule } from './infrastructure/persistence/local/local-notifications-repository.module';
 import { LocalNotificationsRepository } from './infrastructure/persistence/local/local-notifications.repository';
 import { NotificationDtoMapper } from './presenters/http/mappers/notification-dto.mapper';
@@ -24,6 +26,7 @@ import { NotificationsController } from './presenters/http/notifications.control
       useExisting: LocalNotificationsRepository,
     },
     CreateNotificationUseCase,
+    NotifyUsersUseCase,
     FindNotificationUseCase,
     FindMyNotificationsUseCase,
     CountUnreadNotificationsUseCase,
@@ -31,13 +34,16 @@ import { NotificationsController } from './presenters/http/notifications.control
     MarkNotificationUnreadUseCase,
     MarkAllNotificationsReadUseCase,
     DeleteExpiredNotificationsUseCase,
+    DeleteWorkspaceNotificationsUseCase,
     DownloadNotificationImageUseCase,
     NotificationDtoMapper,
   ],
   exports: [
     CreateNotificationUseCase,
+    NotifyUsersUseCase,
     FindNotificationUseCase,
     DeleteExpiredNotificationsUseCase,
+    DeleteWorkspaceNotificationsUseCase,
   ],
 })
 export class NotificationsModule {}

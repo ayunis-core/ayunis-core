@@ -106,6 +106,7 @@ describe('Workspace member changes', () => {
       ),
       { emitAsync: () => Promise.resolve([]) } as unknown as EventEmitter2,
       context,
+      { execute: () => Promise.resolve(0) } as never,
     );
   }
 
