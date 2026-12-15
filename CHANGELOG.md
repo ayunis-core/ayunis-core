@@ -1,5 +1,40 @@
 # Changelog
 
+## [2.100.0](https://github.com/ayunis-core/ayunis-core/compare/v2.99.0...v2.100.0) (2026-12-15)
+
+
+### Features
+
+* **academy:** import external training evidence from a csv file (AYC-2579) ([#2918](https://github.com/ayunis-core/ayunis-core/issues/2918)) ([0913208](https://github.com/ayunis-core/ayunis-core/commit/0913208bc5e9e96f0f762bbb6e9ed0614e1cf713))
+* **academy:** let org admins record external training evidence (AYC-1708) ([#2896](https://github.com/ayunis-core/ayunis-core/issues/2896)) ([6921527](https://github.com/ayunis-core/ayunis-core/commit/6921527dd90b7597186e5b4e70579576cccff41e))
+* **analytics:** track notification and release note opens in openpanel (AYC-1933) ([#2922](https://github.com/ayunis-core/ayunis-core/issues/2922)) ([af4d06f](https://github.com/ayunis-core/ayunis-core/commit/af4d06fcd34bfcada556138ed4e42a16a544eb45))
+* **artifacts:** format spreadsheet xlsx exports (AYC-2100) ([#2905](https://github.com/ayunis-core/ayunis-core/issues/2905)) ([038ed52](https://github.com/ayunis-core/ayunis-core/commit/038ed525698fc7467e39e5b618f57b5fa639acd1))
+* **chat:** offer the ask_user question card in every web chat (AYC-2565) ([#2902](https://github.com/ayunis-core/ayunis-core/issues/2902)) ([ffd6a95](https://github.com/ayunis-core/ayunis-core/commit/ffd6a95ac3e93f2a48048c5342c65480be58f2e6))
+* **users:** let org admins export members and invitations as csv (AYC-2370) ([#2904](https://github.com/ayunis-core/ayunis-core/issues/2904)) ([2bda73b](https://github.com/ayunis-core/ayunis-core/commit/2bda73bea9a2efff2ac092c0c0e5ecbb567424bb))
+* **workspaces:** notify users added to a workspace (AYC-1913) ([#2573](https://github.com/ayunis-core/ayunis-core/issues/2573)) ([d90f03d](https://github.com/ayunis-core/ayunis-core/commit/d90f03de89c91ceabe1593b0558e6674604e8bce))
+
+
+### Bug Fixes
+
+* **admin-users:** disable editing own profile from admin user list (AYC-2051) ([#2910](https://github.com/ayunis-core/ayunis-core/issues/2910)) ([03d9ccc](https://github.com/ayunis-core/ayunis-core/commit/03d9ccce0b24473d9138ab13b4be0ef483496230))
+* **inference:** send openai tools without strict mode (AYC-2427) ([#2908](https://github.com/ayunis-core/ayunis-core/issues/2908)) ([354b134](https://github.com/ayunis-core/ayunis-core/commit/354b1344b3b7a4e642b2ec7ec92e80e1b9adc833))
+* **knowledge-bases:** accept bare domains in the add website dialog (AYC-2257) ([#2911](https://github.com/ayunis-core/ayunis-core/issues/2911)) ([7cccd89](https://github.com/ayunis-core/ayunis-core/commit/7cccd8936a7aef456ee45fb1dbf2f962c8b15faa))
+* **memory:** refetch memory settings when the page opens (AYC-2258) ([#2907](https://github.com/ayunis-core/ayunis-core/issues/2907)) ([c35b789](https://github.com/ayunis-core/ayunis-core/commit/c35b789474bb67a08a7cf543d8325ea867c3f1e5))
+* **rag:** wrap and log failed single-index content deletes (AYC-2544) ([#2899](https://github.com/ayunis-core/ayunis-core/issues/2899)) ([d3a57cc](https://github.com/ayunis-core/ayunis-core/commit/d3a57ccd5d7ae031b66d12901c9b3d91d17e98a5))
+* **spreadsheets:** require English formula syntax in spreadsheet tools (AYC-2098) ([#2919](https://github.com/ayunis-core/ayunis-core/issues/2919)) ([3a6fddf](https://github.com/ayunis-core/ayunis-core/commit/3a6fddff8bec34f852544f3ab2a28136f81ccfd0))
+
+
+### Code Refactoring
+
+* **backend:** remove non-use-case exports and empty the architecture baselines (AYC-2539) ([#2889](https://github.com/ayunis-core/ayunis-core/issues/2889)) ([c961717](https://github.com/ayunis-core/ayunis-core/commit/c9617173ee95d7244cd9e5cca29b4711a8a47de6))
+* **notifications:** model notifications by what they link to (AYC-1913) ([#2608](https://github.com/ayunis-core/ayunis-core/issues/2608)) ([ab78fa4](https://github.com/ayunis-core/ayunis-core/commit/ab78fa4fefe682c1b5daa4f2753c4b6ff24a2c95))
+* **runs:** classify runtime failures from typed terminal facts (AYC-1691) ([#2901](https://github.com/ayunis-core/ayunis-core/issues/2901)) ([a9aae69](https://github.com/ayunis-core/ayunis-core/commit/a9aae697c5fcc6a347960d6d00c0ad6b37a149b5))
+
+
+### Documentation
+
+* **skills:** sync feature-toggles from agentfiles (AYC-000) ([#2906](https://github.com/ayunis-core/ayunis-core/issues/2906)) ([846fbb0](https://github.com/ayunis-core/ayunis-core/commit/846fbb0672a0ed5ae1ee5bdc81816e412f3e96ab))
+
 ## [2.99.0](https://github.com/ayunis-core/ayunis-core/compare/v2.98.0...v2.99.0) (2026-12-14)
 
 
