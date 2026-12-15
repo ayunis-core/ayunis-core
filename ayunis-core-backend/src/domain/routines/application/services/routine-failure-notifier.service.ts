@@ -2,9 +2,9 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import type { UUID } from 'crypto';
 import { appConfig } from 'src/config/app.config';
-import { CreateNotificationCommand } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.command';
-import { CreateNotificationUseCase } from 'src/domain/notifications/application/use-cases/create-notification/create-notification.use-case';
-import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import { NotifyUserCommand } from 'src/domain/notifications/application/use-cases/notify-user/notify-user.command';
+import { NotifyUserUseCase } from 'src/domain/notifications/application/use-cases/notify-user/notify-user.use-case';
+import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import type { Routine } from 'src/domain/routines/domain/routine.entity';
 import { routineFailureNotification } from 'src/domain/routines/domain/routine-failure-notification';
 
@@ -23,7 +23,7 @@ export class RoutineFailureNotifier {
   private readonly logger = new Logger(RoutineFailureNotifier.name);
 
   constructor(
-    private readonly createNotificationUseCase: CreateNotificationUseCase,
+    private readonly notifyUserUseCase: NotifyUserUseCase,
     @Inject(appConfig.KEY)
     private readonly app: ConfigType<typeof appConfig>,
   ) {}
@@ -42,14 +42,17 @@ export class RoutineFailureNotifier {
       routinesUrl: `${this.app.frontend.baseUrl}/routines`,
     });
     try {
-      await this.createNotificationUseCase.execute(
-        new CreateNotificationCommand({
+      await this.notifyUserUseCase.execute(
+        new NotifyUserCommand({
           userId: routine.userId,
           orgId: routine.orgId,
-          type: NotificationType.ROUTINE_ERROR,
+          subject: {
+            kind: NotificationSubject.ROUTINE,
+            routineId: routine.id,
+            routineThreadId: failure.routineThreadId,
+            failed: true,
+          },
           ...text,
-          routineId: routine.id,
-          routineThreadId: failure.routineThreadId,
         }),
       );
     } catch (error) {
