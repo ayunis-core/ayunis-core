@@ -24,6 +24,7 @@ import { StoredSourceFileService } from 'src/domain/sources/application/services
 import { EmptyFileDataError } from 'src/domain/sources/application/sources.errors';
 import { tableToText } from 'src/domain/sources/application/util/table-to-text.util';
 import type { Billing } from 'src/iam/quotas/application/models/billing.model';
+import type { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 import { processingStage } from 'src/common/queue/job-telemetry';
 import {
   audioStagingRoot,
@@ -97,8 +98,14 @@ export class DocumentTextExtractor {
     context: ProcessingContext,
     billing: Billing | undefined,
   ): Promise<string> {
-    const { minioPath, fileName, fileType, expectedSize, expectedETag } =
-      document;
+    const {
+      minioPath,
+      fileName,
+      fileType,
+      expectedSize,
+      expectedETag,
+      priority,
+    } = document;
     const fileBuffer = await processingStage('document.download', () =>
       document.retainFile
         ? this.storedFiles.readRetained(minioPath, expectedSize, expectedETag)
@@ -106,7 +113,11 @@ export class DocumentTextExtractor {
     );
     await job.updateProgress({ stage: 'extracting' });
     return processingStage('document.extraction', () =>
-      this.extractText({ fileBuffer, fileName, fileType }, context, billing),
+      this.extractText(
+        { fileBuffer, fileName, fileType, priority },
+        context,
+        billing,
+      ),
     );
   }
 
@@ -147,17 +158,23 @@ export class DocumentTextExtractor {
         fileType: document.fileType,
         processingContext,
         billing,
+        ocrPriority: document.priority,
       }),
     );
     return result.pages.map((page) => page.text).join('\n');
   }
 
   private async extractText(
-    file: { fileBuffer: Buffer; fileName: string; fileType: string },
+    file: {
+      fileBuffer: Buffer;
+      fileName: string;
+      fileType: string;
+      priority?: OcrPriority;
+    },
     processingContext: ProcessingContext,
     billing: Billing | undefined,
   ): Promise<string> {
-    const { fileBuffer, fileName, fileType } = file;
+    const { fileBuffer, fileName, fileType, priority } = file;
     const detected = detectFileType(fileType, fileName);
     if (isCSVFile(detected)) {
       const csv = await this.spreadsheetParser.parseCsv(
@@ -179,6 +196,7 @@ export class DocumentTextExtractor {
         fileType,
         processingContext,
         billing,
+        ocrPriority: priority,
       }),
     );
     return result.pages.map((page) => page.text).join('\n');

@@ -39,6 +39,7 @@ import { SyncSource } from 'src/domain/knowledge-base-sync/application/ports/syn
 import type { SyncedFile } from 'src/domain/knowledge-base-sync/domain/synced-file.entity';
 import { SyncedFileSkipReason } from 'src/domain/knowledge-base-sync/domain/synced-file-skip-reason.enum';
 import type { WebSyncedLocation } from 'src/domain/knowledge-base-sync/domain/web-synced-location.entity';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 const GONE_STATUSES = new Set([404, 410]);
 const PDF_EXTENSION = '.pdf';
@@ -113,7 +114,14 @@ export class WebSyncSource extends SyncSource<WebSyncedLocation> {
         : Buffer.from(
             (
               await this.retrieveUrl.execute(
-                new RetrieveUrlCommand(url, location.orgId),
+                new RetrieveUrlCommand(
+                  url,
+                  location.orgId,
+                  undefined,
+                  'existing',
+                  undefined,
+                  OcrPriority.BACKGROUND,
+                ),
               )
             ).content,
           );

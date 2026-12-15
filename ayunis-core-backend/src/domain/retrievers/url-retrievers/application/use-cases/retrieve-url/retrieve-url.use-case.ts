@@ -1,5 +1,4 @@
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { UUID } from 'crypto';
 import { PdfExtractionCachePort } from 'src/domain/retrievers/url-retrievers/application/ports/pdf-extraction-cache.port';
 import { UrlRetrievalCachePort } from 'src/domain/retrievers/url-retrievers/application/ports/url-retrieval-cache.port';
 import { Injectable, Logger } from '@nestjs/common';
@@ -28,6 +27,7 @@ import { RetrieveFileContentUseCase } from 'src/domain/retrievers/file-retriever
 import { RetrieveFileContentCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/retrieve-file-content/retrieve-file-content.command';
 import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.use-case';
 import { PreflightCheckCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.command';
+import type { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 @Injectable()
 export class RetrieveUrlUseCase {
@@ -104,7 +104,7 @@ export class RetrieveUrlUseCase {
         assertContentType: (contentType, finalUrl) =>
           this.assertContentTypeAcceptable(contentType, finalUrl, command.url),
       });
-      return await this.parseByContentType(raw, command.url, command.orgId);
+      return await this.parseByContentType(raw, command);
     } catch (error) {
       return this.mapError(error, command.url);
     }
@@ -126,12 +126,11 @@ export class RetrieveUrlUseCase {
    */
   private async parseByContentType(
     raw: RawUrlResponse,
-    requestedUrl: string,
-    orgId: UUID,
+    { url: requestedUrl, orgId, ocrPriority }: RetrieveUrlCommand,
   ): Promise<UrlRetrieverResult> {
     if (isPdfResponse(raw.contentType, raw.finalUrl, requestedUrl)) {
       return this.pdfExtractionCache.getOrLoad(orgId, raw, () =>
-        this.parsePdf(raw),
+        this.parsePdf(raw, ocrPriority),
       );
     }
 
@@ -197,7 +196,10 @@ export class RetrieveUrlUseCase {
    * OCR job. The guard throws TooManyPagesError (422), which propagates for a
    * single fetch and is skipped per-page by the crawler.
    */
-  private async parsePdf(raw: RawUrlResponse): Promise<UrlRetrieverResult> {
+  private async parsePdf(
+    raw: RawUrlResponse,
+    ocrPriority: OcrPriority,
+  ): Promise<UrlRetrieverResult> {
     const fileName = this.fileNameFromUrl(raw.finalUrl);
     try {
       await this.preflightCheckUseCase.execute(
@@ -212,6 +214,7 @@ export class RetrieveUrlUseCase {
           fileData: raw.body,
           fileName,
           fileType: PDF_MIME_TYPE,
+          ocrPriority,
         }),
       );
       const content = result.pages

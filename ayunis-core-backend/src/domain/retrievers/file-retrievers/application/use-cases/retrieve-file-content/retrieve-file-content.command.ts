@@ -1,6 +1,7 @@
 import type { ProcessingContext } from 'src/common/types/processing-context';
 import type { LocalFile } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
 import type { Billing } from 'src/iam/quotas/application/models/billing.model';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 export class RetrieveFileContentCommand {
   public readonly fileData: Buffer;
@@ -18,6 +19,8 @@ export class RetrieveFileContentCommand {
   public readonly onBehalfOfPlatform: boolean;
   /** Whom the paid provider calls of a processed upload are billed to; unbilled without it. */
   public readonly billing?: Billing;
+  /** Who waits for the OCR; interactive unless a background caller says so. */
+  public readonly ocrPriority: OcrPriority;
 
   constructor(params: {
     fileData: Buffer;
@@ -31,6 +34,7 @@ export class RetrieveFileContentCommand {
     pdfTextLayerFirst?: boolean;
     onBehalfOfPlatform?: boolean;
     billing?: Billing;
+    ocrPriority?: OcrPriority;
   }) {
     this.fileData = params.fileData;
     this.localFile = params.localFile;
@@ -43,5 +47,6 @@ export class RetrieveFileContentCommand {
     this.pdfTextLayerFirst = params.pdfTextLayerFirst ?? false;
     this.onBehalfOfPlatform = params.onBehalfOfPlatform ?? false;
     this.billing = params.billing;
+    this.ocrPriority = params.ocrPriority ?? OcrPriority.INTERACTIVE;
   }
 }

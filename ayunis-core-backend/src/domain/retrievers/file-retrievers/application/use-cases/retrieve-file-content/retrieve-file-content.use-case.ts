@@ -173,6 +173,7 @@ export class RetrieveFileContentUseCase {
           context: command.processingContext,
           cacheIdentity: command.cacheIdentity,
           billing: command.billing,
+          priority: command.ocrPriority,
         },
       );
     }
@@ -282,6 +283,7 @@ export class RetrieveFileContentUseCase {
           pdfPageLimit: command.pdfPageLimit,
           processingContext: command.processingContext,
           billing: command.billing,
+          ocrPriority: command.ocrPriority,
         }),
         emlDepth + 1,
       );
@@ -357,18 +359,18 @@ export class RetrieveFileContentUseCase {
 
   private processWithOcr(
     file: File,
-    { pageLimit, context, cacheIdentity, billing }: FileRetrieverProcessOptions,
+    options: FileRetrieverProcessOptions,
   ): Promise<FileRetrieverResult> {
+    const { pageLimit, context, cacheIdentity, billing, priority } = options;
     const handler = this.fileRetrieverRegistry.getHandler(
       FileRetrieverType.OCR,
     );
-    if (pageLimit === undefined && !context && !cacheIdentity && !billing)
-      return handler.processFile(file);
     return handler.processFile(file, {
       pageLimit,
       context,
       cacheIdentity,
       billing,
+      priority,
     });
   }
 
@@ -404,12 +406,13 @@ export class RetrieveFileContentUseCase {
   ): Promise<FileRetrieverResult> {
     const { fileData, fileName, processingContext: context } = command;
     const textLayerFirst = command.pdfTextLayerFirst;
-    const { billing } = command;
+    const { billing, ocrPriority: priority } = command;
     if (command.localFile) {
       return this.processOfficeFile(command.localFile, fileName, {
         context,
         textLayerFirst,
         billing,
+        priority,
       });
     }
     const pdfBuffer = await this.documentConverter.convertToPdf(
@@ -429,6 +432,7 @@ export class RetrieveFileContentUseCase {
         context,
         textLayerFirst,
         billing,
+        priority,
         cacheIdentity: context
           ? createHash('sha256').update(fileData).digest('hex')
           : undefined,
@@ -442,7 +446,7 @@ export class RetrieveFileContentUseCase {
   private async processOfficeFile(
     original: LocalFile,
     fileName: string,
-    { context, textLayerFirst, billing }: PdfProcessOptions,
+    { context, textLayerFirst, billing, priority }: PdfProcessOptions,
   ): Promise<FileRetrieverResult> {
     const path = `${original.path}.pdf`;
     const { size } = await this.documentConverter.convertFileToPdf(
@@ -465,6 +469,7 @@ export class RetrieveFileContentUseCase {
         context,
         textLayerFirst,
         billing,
+        priority,
         cacheIdentity: context ? original.sha256 : undefined,
       },
     );

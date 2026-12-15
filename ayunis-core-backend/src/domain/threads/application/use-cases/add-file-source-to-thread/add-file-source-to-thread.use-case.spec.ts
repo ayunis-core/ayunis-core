@@ -13,6 +13,7 @@ import { AddFileSourceToThreadCommand } from './add-file-source-to-thread.comman
 import type { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
 import type { AddSourceToThreadUseCase } from 'src/domain/threads/application/use-cases/add-source-to-thread/add-source-to-thread.use-case';
 import type { StartDocumentProcessingUseCase } from 'src/domain/sources/application/use-cases/start-document-processing/start-document-processing.use-case';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 import type { StartDataSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/start-data-source-processing/start-data-source-processing.use-case';
 import type { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
 import { UnsupportedFileTypeError } from 'src/domain/sources/application/sources.errors';
@@ -180,7 +181,7 @@ describe('AddFileSourceToThreadUseCase', () => {
     expect(addSourceToThread.execute).toHaveBeenCalledTimes(2);
   });
 
-  it('starts document processing for a PDF and attaches the source', async () => {
+  it('starts document processing for a PDF ahead of background uploads and attaches the source', async () => {
     const created = { id: randomUUID() } as FileSource;
     startDocumentProcessing.execute.mockResolvedValue(created);
     const file = {
@@ -194,6 +195,9 @@ describe('AddFileSourceToThreadUseCase', () => {
     );
 
     expect(result).toEqual([created]);
+    expect(startDocumentProcessing.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ priority: OcrPriority.INTERACTIVE }),
+    );
     expect(addSourceToThread.execute).toHaveBeenCalledWith(
       expect.objectContaining({ thread, source: created }),
     );

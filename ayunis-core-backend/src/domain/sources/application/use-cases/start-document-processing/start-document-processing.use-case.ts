@@ -128,6 +128,7 @@ export class StartDocumentProcessingUseCase {
           minioPath,
           fileName: command.fileName,
           fileType: command.fileType,
+          priority: command.priority,
         }),
       );
     } catch (error) {

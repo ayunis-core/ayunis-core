@@ -7,6 +7,7 @@ import {
 } from 'src/domain/sources/testing/source-upload.fixtures';
 import { SourceUploadSessionStatus } from 'src/domain/sources/domain/upload/source-upload-session-status.enum';
 import { SourceUploadTargetType } from 'src/domain/sources/domain/upload/source-upload-target-type.enum';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 describe('SourceUploadQueueingService', () => {
   const sessions = createMockSourceUploadSessionRepository();
@@ -70,6 +71,25 @@ describe('SourceUploadQueueingService', () => {
       [expect.objectContaining({ keepTranscriptSegments: true })],
       [expect.objectContaining({ keepTranscriptSegments: false })],
     ]);
+  });
+
+  it.each([
+    [SourceUploadTargetType.THREAD, OcrPriority.INTERACTIVE],
+    [SourceUploadTargetType.KNOWLEDGE_BASE, OcrPriority.BACKGROUND],
+    [SourceUploadTargetType.SKILL, OcrPriority.BACKGROUND],
+    [SourceUploadTargetType.RECORDING, OcrPriority.BACKGROUND],
+  ])('queues a %s upload as %s', async (targetType, priority) => {
+    await service.tryQueue(
+      buildUploadSession({
+        targetType,
+        status: SourceUploadSessionStatus.SOURCES_CREATED,
+        sources: [{ sourceId, sheetName: null }],
+      }),
+    );
+
+    expect(enqueueDocument.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ priority }),
+    );
   });
 
   it('queues one data-source batch for a thread workbook', async () => {

@@ -16,6 +16,8 @@ function createQueue(
       requested.push(key);
       return timestamps[key] ?? null;
     },
+    zcard: async () => 0,
+    zrange: async () => [],
   };
   return {
     queue: {

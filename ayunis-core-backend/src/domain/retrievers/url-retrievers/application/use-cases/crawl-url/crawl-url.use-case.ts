@@ -26,8 +26,21 @@ import { UrlCrawlConstants } from 'src/domain/retrievers/url-retrievers/domain/u
 import { CrawlUrlCommand } from './crawl-url.command';
 import { crawlFailureKindOf } from 'src/domain/retrievers/url-retrievers/application/util/crawl-failure-kind.util';
 import { ApplicationError } from 'src/common/errors/base.error';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 type SkippedSubject = 'page' | 'PDF';
+
+// A crawl reads a website for a knowledge base; nobody waits for it in a chat.
+function backgroundRetrieval(url: string, orgId: UUID): RetrieveUrlCommand {
+  return new RetrieveUrlCommand(
+    url,
+    orgId,
+    undefined,
+    'existing',
+    undefined,
+    OcrPriority.BACKGROUND,
+  );
+}
 
 /** What the crawl keeps of a fetched page until its wave is collected. */
 interface FetchedPage {
@@ -76,7 +89,7 @@ export class CrawlUrlUseCase {
 
     // Root failure aborts the whole crawl (error propagates to caller).
     const rootResult = await this.retrieveUrlUseCase.execute(
-      new RetrieveUrlCommand(command.url, command.orgId),
+      backgroundRetrieval(command.url, command.orgId),
     );
 
     const state = this.initialState(command, rootResult.url);
@@ -219,7 +232,7 @@ export class CrawlUrlUseCase {
     let result: UrlRetrieverResult;
     try {
       result = await this.retrieveUrlUseCase.execute(
-        new RetrieveUrlCommand(url, state.orgId),
+        backgroundRetrieval(url, state.orgId),
       );
     } catch (error) {
       this.recordFailure(url, error, state, 'page');

@@ -380,7 +380,7 @@ describe('RetrieveFileContentUseCase', () => {
       );
       expect(mockMistralHandler.processFile).toHaveBeenCalledWith(
         expect.objectContaining({ filename: 'protokoll.pdf' }),
-        { pageLimit: 7 },
+        expect.objectContaining({ pageLimit: 7 }),
       );
     });
 
@@ -592,6 +592,7 @@ describe('RetrieveFileContentUseCase', () => {
           filename: 'bericht.pdf',
           fileType: 'application/pdf',
         }),
+        expect.anything(),
       );
       expect(mockPreflightCheck.execute).toHaveBeenCalledWith(
         expect.objectContaining({ fileType: 'application/pdf' }),
@@ -731,6 +732,7 @@ describe('RetrieveFileContentUseCase', () => {
         filename: command.fileName,
         fileType: command.fileType,
       }),
+      expect.anything(),
     );
   });
 
@@ -777,7 +779,7 @@ describe('RetrieveFileContentUseCase', () => {
 
     expect(mockMistralHandler.processFile).toHaveBeenCalledWith(
       expect.objectContaining({ filename: command.fileName }),
-      { pageLimit: 51 },
+      expect.objectContaining({ pageLimit: 51 }),
     );
   });
 
@@ -1032,6 +1034,7 @@ describe('RetrieveFileContentUseCase', () => {
         filename: 'report.pdf',
         fileType: 'application/pdf',
       }),
+      expect.anything(),
     );
     expect(result).toBe(expectedResult);
   });
@@ -1072,6 +1075,7 @@ describe('RetrieveFileContentUseCase', () => {
           filename: fileName.replace(/\.od[tp]$/, '.pdf'),
           fileType: 'application/pdf',
         }),
+        expect.anything(),
       );
       expect(result).toBe(expectedResult);
     },
@@ -1108,6 +1112,7 @@ describe('RetrieveFileContentUseCase', () => {
           local: localFile,
           fileData: Buffer.alloc(0),
         }),
+        expect.anything(),
       );
     });
 

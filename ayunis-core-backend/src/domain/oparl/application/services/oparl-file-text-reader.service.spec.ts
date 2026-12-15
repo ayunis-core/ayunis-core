@@ -22,6 +22,7 @@ import {
   OparlRequestFailedError,
 } from 'src/domain/oparl/application/oparl.errors';
 import { OparlFileTextReader } from './oparl-file-text-reader.service';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 const URL =
   'https://rim.ekom21.de/aarbergen/webservice/oparl/v1.1/body/1/files/abc/Beschlussvorlage_VL-90-2019.pdf';
@@ -73,7 +74,7 @@ function setup() {
 const signal = new AbortController().signal;
 
 describe('OparlFileTextReader', () => {
-  it('extracts a file page by page with its content hash, on behalf of the platform', async () => {
+  it('extracts a file page by page with its content hash, on behalf of the platform and in the background', async () => {
     const { reader, retrieve } = setup();
 
     await expect(reader.read(pendingFile(), signal)).resolves.toEqual({
@@ -85,6 +86,7 @@ describe('OparlFileTextReader', () => {
       fileName: 'Beschlussvorlage_VL-90-2019.pdf',
       pdfTextLayerFirst: true,
       onBehalfOfPlatform: true,
+      ocrPriority: OcrPriority.BACKGROUND,
     });
   });
 

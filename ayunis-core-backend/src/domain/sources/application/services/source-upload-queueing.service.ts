@@ -10,6 +10,7 @@ import { EnqueueDocumentProcessingUseCase } from 'src/domain/sources/application
 import { EnqueueDocumentProcessingCommand } from 'src/domain/sources/application/use-cases/enqueue-document-processing/enqueue-document-processing.command';
 import { EnqueueDataSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/enqueue-data-source-processing/enqueue-data-source-processing.use-case';
 import { EnqueueDataSourceProcessingCommand } from 'src/domain/sources/application/use-cases/enqueue-data-source-processing/enqueue-data-source-processing.command';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 /**
  * Queues the processing job(s) of a session whose sources already exist and
@@ -89,6 +90,10 @@ export class SourceUploadQueueingService {
         minioPath: session.storageKey,
         fileName: session.fileName,
         fileType: session.fileType,
+        priority:
+          session.targetType === SourceUploadTargetType.THREAD
+            ? OcrPriority.INTERACTIVE
+            : OcrPriority.BACKGROUND,
         retainFile: true,
         expectedSize: session.fileSize,
         expectedETag: session.expectedETag ?? undefined,

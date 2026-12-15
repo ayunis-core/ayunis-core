@@ -27,6 +27,8 @@ import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-b
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import type { UUID } from 'crypto';
+import * as generatedClient from 'src/common/clients/ayunis-inference/generated/ayunisInference';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 const TOKEN = 'inference-token';
 const BILLING = {
@@ -38,6 +40,7 @@ const BILLING = {
 interface OcrCall {
   authorization: string | undefined;
   model: string;
+  priority: string | undefined;
   firstPage: number;
   pageCount: number;
 }
@@ -118,13 +121,18 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
       req.on('data', (chunk: Buffer) => (raw += chunk.toString()));
       req.on('end', () => {
         void (async () => {
-          const body = JSON.parse(raw) as { model: string; document: string };
+          const body = JSON.parse(raw) as {
+            model: string;
+            document: string;
+            priority?: string;
+          };
           const pdf = await PDFDocument.load(
             Buffer.from(body.document, 'base64'),
           );
           const call = {
             authorization: req.headers.authorization,
             model: body.model,
+            priority: body.priority,
             firstPage: pdf.getPage(0).getWidth() - 1000,
             pageCount: pdf.getPageCount(),
           };
@@ -211,6 +219,8 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
     recorded = [];
   });
 
+  afterEach(() => jest.restoreAllMocks());
+
   const retrieve = (
     fileData: Buffer,
     options: Partial<RetrieveFileContentCommand> = {},
@@ -247,6 +257,84 @@ describe('OCR through ayunis-inference (OCR_PROVIDER=ayunis)', () => {
       Array.from({ length: 45 }, (_, index) => `# Seite ${index + 1}`),
     );
   });
+
+  it.each([
+    ['a chat upload', 'interactive', OcrPriority.INTERACTIVE],
+    ['a background caller', 'background', OcrPriority.BACKGROUND],
+    ['a caller that names no priority', 'interactive', undefined],
+  ])(
+    'sends every /ocr request of %s with priority %s',
+    async (_caller, sent, ocrPriority) => {
+      await retrieve(await scannedPdf(45), { ocrPriority });
+
+      expect(calls.map((call) => call.priority)).toEqual([sent, sent, sent]);
+    },
+  );
+
+  // The service cuts an interactive request at 300 s and a background one,
+  // which waits behind interactive pages, at 900 s. A client deadline below
+  // that would cut a waiting background batch and read its pages one by one.
+  it.each([
+    [OcrPriority.INTERACTIVE, 300_000],
+    [OcrPriority.BACKGROUND, 900_000],
+  ])(
+    'waits for a whole %s batch until after the service gave up on it (%d ms)',
+    async (ocrPriority, serviceTimeoutMs) => {
+      const deadlines: Array<number | undefined> = [];
+      const client = generatedClient.getAyunisInference();
+      jest.spyOn(generatedClient, 'getAyunisInference').mockReturnValue({
+        ...client,
+        ocr: (request, options) => {
+          deadlines.push(options?.timeout);
+          return client.ocr(request, options);
+        },
+      });
+
+      await retrieve(await scannedPdf(3), { ocrPriority });
+
+      expect(deadlines).toHaveLength(1);
+      expect(deadlines[0]).toBeGreaterThan(serviceTimeoutMs);
+      expect(deadlines[0]).toBeLessThanOrEqual(serviceTimeoutMs + 10_000);
+    },
+  );
+
+  it.each([
+    [OcrPriority.INTERACTIVE, 30_000],
+    [OcrPriority.BACKGROUND, 910_000],
+  ])(
+    'reads the pages of a %s batch the service gave up on one by one, each with a deadline of %d ms',
+    async (ocrPriority, pageDeadlineMs) => {
+      const deadlines: Array<number | undefined> = [];
+      const client = generatedClient.getAyunisInference();
+      jest.spyOn(generatedClient, 'getAyunisInference').mockReturnValue({
+        ...client,
+        ocr: (request, options) => {
+          deadlines.push(options?.timeout);
+          return client.ocr(request, options);
+        },
+      });
+      respond = (call) =>
+        call.pageCount > 1
+          ? { status: 504, body: { detail: 'Backend timed out' } }
+          : pagesAnswer(call);
+
+      const result = await retrieve(await scannedPdf(3), { ocrPriority });
+
+      expect(result.pages.map((page) => page.text)).toEqual([
+        '# Seite 1',
+        '# Seite 2',
+        '# Seite 3',
+      ]);
+      expect(calls.map((call) => call.priority)).toEqual(
+        Array(4).fill(ocrPriority),
+      );
+      expect(deadlines.slice(1)).toEqual([
+        pageDeadlineMs,
+        pageDeadlineMs,
+        pageDeadlineMs,
+      ]);
+    },
+  );
 
   it('reports an ayunis-inference server error as a provider outage, and a retry only sends the batches that were not saved', async () => {
     const pdf = await scannedPdf(45);

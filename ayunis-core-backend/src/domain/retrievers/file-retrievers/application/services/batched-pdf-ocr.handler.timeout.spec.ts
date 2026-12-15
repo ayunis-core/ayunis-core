@@ -16,6 +16,7 @@ import {
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { BilledOcrCaller } from './billed-ocr-caller.service';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 const PROVIDER = { provider: 'mistral' };
 
@@ -59,7 +60,11 @@ describe('batched PDF OCR when a request times out', () => {
     isActive: async () => true,
     progress: () => Promise.resolve(),
   };
-  let requests: Array<{ widths: number[]; timeoutMs?: number }>;
+  let requests: Array<{
+    widths: number[];
+    timeoutMs?: number;
+    priority?: OcrPriority;
+  }>;
   let fails: (widths: number[], attempt: number) => Error | undefined;
 
   function handler() {
@@ -73,7 +78,11 @@ describe('batched PDF OCR when a request times out', () => {
         const attempt = requests.filter(
           (request) => request.widths.join() === widths.join(),
         ).length;
-        requests.push({ widths, timeoutMs: options?.timeoutMs });
+        requests.push({
+          widths,
+          timeoutMs: options?.timeoutMs,
+          priority: options?.priority,
+        });
         const failure = fails(widths, attempt);
         if (failure) throw failure;
         return ocrResponse(
@@ -105,24 +114,31 @@ describe('batched PDF OCR when a request times out', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('reads the pages of a timed-out batch one by one instead of failing the document', async () => {
-    fails = (widths) =>
-      isWholeBatch(widths) ? new ProviderTimeoutError(PROVIDER) : undefined;
+  it.each([OcrPriority.INTERACTIVE, OcrPriority.BACKGROUND])(
+    'reads the pages of a timed-out %s batch one by one, with its priority, instead of failing the document',
+    async (priority) => {
+      fails = (widths) =>
+        isWholeBatch(widths) ? new ProviderTimeoutError(PROVIDER) : undefined;
 
-    const result = await handler().processFile(await pdfWithPages(4), {
-      context,
-    });
+      const result = await handler().processFile(await pdfWithPages(4), {
+        context,
+        priority,
+      });
 
-    expect(result.pages.map((page) => [page.number, page.text])).toEqual([
-      [1, 'Page width 300'],
-      [2, 'Page width 301'],
-      [3, 'Page width 302'],
-      [4, 'Page width 303'],
-    ]);
-    expect(requests.filter(({ widths }) => isWholeBatch(widths))).toHaveLength(
-      1,
-    );
-  });
+      expect(result.pages.map((page) => [page.number, page.text])).toEqual([
+        [1, 'Page width 300'],
+        [2, 'Page width 301'],
+        [3, 'Page width 302'],
+        [4, 'Page width 303'],
+      ]);
+      expect(
+        requests.filter(({ widths }) => isWholeBatch(widths)),
+      ).toHaveLength(1);
+      expect(requests.map((request) => request.priority)).toEqual(
+        Array(5).fill(priority),
+      );
+    },
+  );
 
   it('gives single pages a shorter deadline than a whole batch', async () => {
     fails = (widths) =>

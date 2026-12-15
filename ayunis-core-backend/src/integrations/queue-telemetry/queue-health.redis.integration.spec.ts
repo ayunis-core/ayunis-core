@@ -49,6 +49,37 @@ describeRedis('queue health against real Redis', () => {
     }
   }, 30_000);
 
+  it('counts a job queued with a priority as waiting, with its age', async () => {
+    const queue = new Queue('document-processing', {
+      connection,
+      prefix: `telemetry-test-${randomUUID()}`,
+    });
+    const gauges: Record<string, number> = {};
+    const metrics = {
+      setGauge: (key: string, value: number) => {
+        gauges[key] = value;
+      },
+    };
+    const now = Date.now();
+    const jobs = [
+      await queue.add('chat-upload', {}, { timestamp: now - 1000 }),
+      await queue.add(
+        'knowledge-base-upload',
+        {},
+        { priority: 1, timestamp: now - 900_000 },
+      ),
+    ];
+    try {
+      await sampleQueueHealth(queue, metrics, now);
+
+      expect(gauges.bullmq_jobs_waiting).toBe(2);
+      expect(gauges.bullmq_oldest_waiting_age_seconds).toBe(900);
+    } finally {
+      for (const job of jobs) await job.remove();
+      await queue.close();
+    }
+  }, 30_000);
+
   it.each([
     'document-processing',
     'data-source-processing',

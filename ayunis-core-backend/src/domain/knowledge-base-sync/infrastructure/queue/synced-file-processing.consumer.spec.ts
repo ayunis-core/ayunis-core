@@ -45,6 +45,7 @@ import {
   WEBSITE,
 } from 'src/domain/knowledge-base-sync/testing/web-sync.fixtures';
 import { SyncedFileProcessingConsumer } from './synced-file-processing.consumer';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 const INDEXED = new Set([
   undefined,
@@ -470,6 +471,17 @@ describe('SyncedFileProcessingConsumer', () => {
 
     expect(harness.pipeline.attributions).toEqual([
       expect.any(OrganizationAttribution),
+    ]);
+  });
+
+  it('processes a synced file behind chat uploads, since nobody waits for it', async () => {
+    const harness = createProcessingHarness();
+    harness.system.add('Satzungen/Hundesteuer.pdf');
+
+    await syncAndProcess(harness);
+
+    expect(harness.pipeline.documents).toEqual([
+      expect.objectContaining({ priority: OcrPriority.BACKGROUND }),
     ]);
   });
 
