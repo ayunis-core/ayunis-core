@@ -1,5 +1,3 @@
-/* Brand: #6055A6 — send/stop button matching the shared processing glow */
-
 :root {
   /* Where the composer's text starts, from its outer edge: the processing
      glow ring, the card's 1px border and the content padding. Content that
@@ -136,9 +134,12 @@
   }
 }
 
-.chat-input-shell {
-  --chat-input-brand: #6055a6;
-  --chat-input-brand-rgb: 96, 85, 166;
+.dark .chat-input-shell:not(.processing-glow--active) .chat-input-shell__card {
+  outline: 1px solid var(--ui-surface-stroke);
+}
+
+.dark .chat-input-shell__textarea::placeholder {
+  color: color-mix(in srgb, currentColor 60%, transparent);
 }
 
 /* Doubled class so these win over the shared defaults regardless of
@@ -171,12 +172,8 @@
 }
 
 .chat-input-send-button--stop {
-  border: 1px solid rgba(var(--chat-input-brand-rgb), 0.35) !important;
-  background-color: var(--chat-input-brand) !important;
-  color: #fff !important;
-  box-shadow:
-    0 0 0 1px rgba(var(--chat-input-brand-rgb), 0.2),
-    0 0 14px rgba(var(--chat-input-brand-rgb), 0.28);
+  border: 1px solid
+    color-mix(in srgb, var(--ui-action-primary) 35%, transparent);
   transition:
     background-color 0.25s cubic-bezier(0.45, 0.05, 0.55, 0.95),
     box-shadow 0.25s cubic-bezier(0.45, 0.05, 0.55, 0.95);
@@ -184,31 +181,43 @@
     infinite;
 }
 
-.chat-input-send-button--stop:hover {
-  background-color: #524997 !important;
+.chat-input-send-button--stop:not(:focus-visible) {
   box-shadow:
-    0 0 0 1px rgba(var(--chat-input-brand-rgb), 0.28),
-    0 0 18px rgba(var(--chat-input-brand-rgb), 0.34);
+    0 0 0 1px color-mix(in srgb, var(--ui-action-primary) 20%, transparent),
+    0 0 14px color-mix(in srgb, var(--ui-action-primary) 28%, transparent);
+}
+
+.chat-input-send-button--stop:hover:not(:focus-visible) {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ui-action-primary) 28%, transparent),
+    0 0 18px color-mix(in srgb, var(--ui-action-primary) 34%, transparent);
 }
 
 .chat-input-send-button--disabled:disabled {
-  border: 1px solid rgba(var(--chat-input-brand-rgb), 0.16) !important;
-  background-color: rgba(var(--chat-input-brand-rgb), 0.08) !important;
-  color: rgba(var(--chat-input-brand-rgb), 0.38) !important;
-  opacity: 1 !important;
+  border: 1px solid
+    color-mix(in srgb, var(--ui-action-primary) 16%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--ui-action-primary) 8%,
+    transparent
+  );
+  color: color-mix(in srgb, var(--ui-action-primary) 38%, transparent);
+  opacity: 1;
   box-shadow: none;
   cursor: not-allowed;
 }
 
 .chat-input-send-button--ready:not(:disabled) {
-  background-color: var(--chat-input-brand) !important;
-  color: #fff !important;
-  border: 1px solid transparent !important;
-  box-shadow: 0 1px 2px rgba(var(--chat-input-brand-rgb), 0.2);
+  border: 1px solid transparent;
 }
 
-.chat-input-send-button--ready:not(:disabled):hover {
-  background-color: #524997 !important;
+.chat-input-send-button--ready:not(:focus-visible) {
+  box-shadow: 0 1px 2px
+    color-mix(in srgb, var(--ui-action-primary) 20%, transparent);
+}
+
+.chat-input-send-button:enabled:hover {
+  background-color: var(--ui-action-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {

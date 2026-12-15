@@ -28,7 +28,8 @@
 }
 
 :is(.dark, .theme-core.dark) .new-chat-backdrop {
-  --backdrop-blob-color: var(--brand);
+  --backdrop-blob-color: var(--ui-accent-top);
+  opacity: 0.75;
   --backdrop-blob-opacity-1: 0.35;
   --backdrop-blob-opacity-2: 0.55;
   --backdrop-blob-opacity-3: 0.65;
