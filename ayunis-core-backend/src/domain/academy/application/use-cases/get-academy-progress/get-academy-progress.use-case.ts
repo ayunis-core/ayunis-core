@@ -3,6 +3,10 @@ import type { UUID } from 'crypto';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { AcademyChapterConfirmationRepository } from 'src/domain/academy/application/ports/academy-chapter-confirmation.repository.port';
 import { AcademyCompletionRepository } from 'src/domain/academy/application/ports/academy-completion.repository.port';
+import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
+import { toAcademyCompletionView } from 'src/domain/academy/application/util/academy-completion-view.util';
+import { AcademyExternalTraining } from 'src/domain/academy/domain/academy-external-training.entity';
+import type { CalendarDay } from 'src/common/types/calendar-day';
 import { AcademyModuleViewTimeRepository } from 'src/domain/academy/application/ports/academy-module-view-time.repository.port';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
 import { UnexpectedAcademyError } from 'src/domain/academy/application/academy.errors';
@@ -26,6 +30,12 @@ export interface AcademyProgressView {
   readonly chapters: ChapterProgressView[];
   readonly academyCompletedAt: Date | null;
   readonly academyCompletionExpiresAt: Date | null;
+  /** The day of a recorded external training, which stands beside the Academy's own completion. */
+  readonly externalTrainingCompletedOn: CalendarDay | null;
+  /** The newer of the two above: what chat access and its expiry follow. */
+  readonly trainingCompletedAt: Date | null;
+  readonly trainingExpiresAt: Date | null;
+  readonly trainingIsExternal: boolean;
   readonly courseModules: CourseModuleProgressView[];
   readonly minimumModuleSeconds: number;
 }
@@ -44,13 +54,15 @@ export class GetAcademyProgressUseCase {
   @HandleUnexpectedErrors(UnexpectedAcademyError)
   async execute(query: GetAcademyProgressQuery): Promise<AcademyProgressView> {
     this.logger.log({ userId: query.userId }, 'Getting academy progress');
-    const [confirmations, completion, viewTimes, minimumModuleSeconds] =
+    const [confirmations, trainingDates, viewTimes, minimumModuleSeconds] =
       await Promise.all([
         this.confirmationRepository.findAllByUser(query.userId),
-        this.completionRepository.findByUser(query.userId),
+        this.completionRepository.findTrainingDatesByUser(query.userId),
         this.viewTimeRepository.findAllByUser(query.userId),
         this.getMinimumModuleSeconds.execute(),
       ]);
+    const { academyCompletedAt, externalTrainingCompletedAt } = trainingDates;
+    const training = toAcademyCompletionView(trainingDates);
     const now = new Date();
     return {
       chapters: confirmations.map((confirmation) => ({
@@ -60,8 +72,16 @@ export class GetAcademyProgressUseCase {
         confirmedAt: confirmation.confirmedAt,
         replayable: isConfirmationReplayable(confirmation.confirmedAt, now),
       })),
-      academyCompletedAt: completion?.completedAt ?? null,
-      academyCompletionExpiresAt: completion?.expiresAt() ?? null,
+      academyCompletedAt,
+      academyCompletionExpiresAt: academyCompletedAt
+        ? AcademyCompletion.expiryOf(academyCompletedAt)
+        : null,
+      externalTrainingCompletedOn: externalTrainingCompletedAt
+        ? AcademyExternalTraining.dayOf(externalTrainingCompletedAt)
+        : null,
+      trainingCompletedAt: training.completedAt,
+      trainingExpiresAt: training.expiresAt,
+      trainingIsExternal: training.isExternal,
       courseModules: viewTimes.map((viewTime) => ({
         courseModuleId: viewTime.courseModuleId,
         visibleSeconds: viewTime.visibleSeconds,

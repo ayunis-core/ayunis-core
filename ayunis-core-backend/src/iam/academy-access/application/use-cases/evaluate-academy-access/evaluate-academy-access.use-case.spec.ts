@@ -56,6 +56,7 @@ describe('EvaluateAcademyAccessUseCase', () => {
     getAcademyCompletionUseCase.execute.mockResolvedValue({
       completedAt,
       expiresAt,
+      isExternal: false,
     });
   }
 

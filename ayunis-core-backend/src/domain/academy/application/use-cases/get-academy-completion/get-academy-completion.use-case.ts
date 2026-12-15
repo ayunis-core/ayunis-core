@@ -7,9 +7,10 @@ import { toAcademyCompletionView } from 'src/domain/academy/application/util/aca
 import { GetAcademyCompletionQuery } from './get-academy-completion.query';
 
 /**
- * Whether — and when — a user completed the KI-Schulung nach EU AI Act, with
- * the validity period already applied. This is the academy's read surface for
- * consumers that gate on Academy completion; they never see the validity period itself.
+ * Whether — and when — a user completed the KI-Schulung nach EU AI Act, in the
+ * Academy or in a recorded external training, with the validity period already
+ * applied. This is the academy's read surface for consumers that gate on the
+ * training; they never see the validity period itself.
  */
 @Injectable()
 export class GetAcademyCompletionUseCase {
@@ -25,11 +26,9 @@ export class GetAcademyCompletionUseCase {
   ): Promise<AcademyCompletionView> {
     this.logger.debug({ userId: query.userId }, 'Getting academy completion');
 
-    const completion = await this.completionRepository.findByUser(query.userId);
-    if (!completion) {
-      return { completedAt: null, expiresAt: null };
-    }
-
-    return toAcademyCompletionView(completion);
+    // Runs on every gated request: one round trip for both records.
+    return toAcademyCompletionView(
+      await this.completionRepository.findTrainingDatesByUser(query.userId),
+    );
   }
 }

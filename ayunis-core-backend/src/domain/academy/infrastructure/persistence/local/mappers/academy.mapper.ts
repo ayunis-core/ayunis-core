@@ -2,11 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { AcademyChapter } from 'src/domain/academy/domain/academy-chapter.entity';
 import { AcademyChapterConfirmation } from 'src/domain/academy/domain/academy-chapter-confirmation.entity';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
+import { AcademyExternalTraining } from 'src/domain/academy/domain/academy-external-training.entity';
 import { AcademyCourseModule } from 'src/domain/academy/domain/academy-course-module.entity';
 import { AcademyModuleViewTime } from 'src/domain/academy/domain/academy-module-view-time.entity';
 import { AcademyChapterRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-chapter.record';
 import { AcademyChapterConfirmationRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-chapter-confirmation.record';
 import { AcademyCompletionRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-completion.record';
+import { AcademyExternalTrainingRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-external-training.record';
 import { AcademyCourseModuleRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-course-module.record';
 import { AcademyModuleViewTimeRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-module-view-time.record';
 
@@ -96,6 +98,17 @@ export class AcademyMapper {
     record.id = domain.id;
     record.userId = domain.userId;
     record.completedAt = domain.completedAt;
+    return record;
+  }
+
+  externalTrainingToRecord(
+    domain: AcademyExternalTraining,
+  ): AcademyExternalTrainingRecord {
+    const record = new AcademyExternalTrainingRecord();
+    record.id = domain.id;
+    record.userId = domain.userId;
+    record.completedAt = domain.completedAt;
+    record.recordedByUserId = domain.recordedByUserId;
     return record;
   }
 

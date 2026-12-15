@@ -35,6 +35,7 @@ describe('GetAcademyCertificateUseCase', () => {
   beforeEach(async () => {
     completionRepository = {
       findByUser: jest.fn(),
+      findTrainingDatesByUser: jest.fn(),
       upsert: jest.fn(),
     };
     findUserByIdUseCase = {

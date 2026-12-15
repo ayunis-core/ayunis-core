@@ -44,6 +44,10 @@
     "downloadError": "The confirmation of participation could not be downloaded. Please try again.",
     "download": "Download confirmation of participation"
   },
+  "externalTraining": {
+    "title": "External AI training on record",
+    "description": "An external AI training completed on {{date}} is on record for you. The Academy remains open to you."
+  },
   "expiry": {
     "title_one": "Your EU AI Act training must be renewed in {{count}} day",
     "title_other": "Your EU AI Act training must be renewed in {{count}} days",

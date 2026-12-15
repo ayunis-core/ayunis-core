@@ -12,7 +12,7 @@ import {
   ItemTitle,
 } from '@ayunis/ui/components/item';
 import { Button } from '@ayunis/ui/components/button';
-import { Download, Trophy } from 'lucide-react';
+import { BadgeCheck, Download, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   getChapterModuleProgress,
@@ -23,6 +23,8 @@ import {
 import { AcademyGateNotice } from '@/widgets/academy-gate-notice';
 import type { AcademyChapterResponseDto } from '@ayunis/api-client/schemas';
 import { AcademyAccessMode } from '@ayunis/api-client/schemas';
+import { calendarDateOfDay } from '@/shared/lib/calendar-day';
+import { isAcademyCompletionCurrent } from '@/pages/academy/lib/isAcademyCompletionCurrent';
 import { AcademyChapterItem } from './AcademyChapterItem';
 
 interface AcademyPageProps {
@@ -30,7 +32,7 @@ interface AcademyPageProps {
 }
 
 export default function AcademyPage({ chapters }: Readonly<AcademyPageProps>) {
-  const { t } = useTranslation('academy');
+  const { t, i18n } = useTranslation('academy');
   const { progress } = useAcademyProgress();
   const { downloadParticipationConfirmation, isDownloading } =
     useDownloadParticipationConfirmation();
@@ -60,12 +62,11 @@ export default function AcademyPage({ chapters }: Readonly<AcademyPageProps>) {
   );
 
   // A lapsed completion in an annual org must not still read as "Academy
-  // complete!" right below the notice telling them chat is locked. In that mode
-  // `allowed` is precisely "holds a valid completion", so lean on the
-  // server's answer rather than re-deriving expiry against the client clock.
+  // complete!" right below the notice telling them chat is locked.
   const showCompletion =
     Boolean(progress?.academyCompletedAt) &&
-    (!renewalRequired || status.allowed);
+    (!renewalRequired || isAcademyCompletionCurrent(progress, status.allowed));
+  const externalTrainingDay = progress?.externalTrainingCompletedOn ?? null;
 
   const sortedChapters = [...chapters].sort((a, b) => a.position - b.position);
   const chapterRows = sortedChapters.map((chapter) => ({
@@ -120,6 +121,25 @@ export default function AcademyPage({ chapters }: Readonly<AcademyPageProps>) {
                     {t('participationConfirmation.download')}
                   </Button>
                 </ItemActions>
+              </Item>
+            )}
+            {externalTrainingDay && (
+              <Item variant="muted" data-testid="academy-external-training">
+                <ItemMedia variant="icon">
+                  <BadgeCheck />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>{t('externalTraining.title')}</ItemTitle>
+                  <ItemDescription>
+                    {t('externalTraining.description', {
+                      date: calendarDateOfDay(
+                        externalTrainingDay,
+                      ).toLocaleDateString(i18n.language, {
+                        dateStyle: 'long',
+                      }),
+                    })}
+                  </ItemDescription>
+                </ItemContent>
               </Item>
             )}
             {chapterRows.map(({ chapter, moduleProgress, confirmed }) => (

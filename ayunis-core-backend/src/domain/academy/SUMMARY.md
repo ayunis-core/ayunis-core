@@ -72,7 +72,7 @@ The `AcademyCompletion` entity owns the 12-month period
 (`ACADEMY_COMPLETION_VALIDITY_MONTHS`) and derives `expiresAt()` with month-end
 clamping through `AcademyCompletion.expiryOf`; a chapter confirmation's
 `isWithinValidity` uses the same period. `AcademyCompletionView`
-publishes `{ completedAt, expiresAt }` to consumers. For its database reporting
+publishes `{ completedAt, expiresAt, isExternal }` to consumers. For its database reporting
 query, academy-access directly imports `ACADEMY_COMPLETION_VALIDITY_MONTHS`
 from the entity's file. This shared policy constant is a deliberate exception
 to cross-module use-case composition. Reporting reads only whole-academy
@@ -113,6 +113,39 @@ Creates append at the current maximum. Reorder operations require exact set
 equality and persist `0..n-1` in a transaction. Concurrent super-admin reorders
 are last-write-wins.
 
+## External training
+
+An org admin can record that a member completed the training outside the
+Academy. `AcademyExternalTraining` is one row per user in
+`academy_external_trainings`: midnight UTC of the recorded day and the admin
+who recorded it (null once that account is gone). The day is a UTC day on
+purpose: no customer time zone is involved, so it reads back the same for
+everyone, and "today" and the end of validity turn over an hour or two after
+midnight in Germany. It is a record of its own, not a chapter state:
+
+- It stands beside the member's `AcademyCompletion` and never changes it or any
+  chapter confirmation. Removing it leaves what the member earned in the
+  Academy exactly as it was, and the member can still work through the Academy.
+- `GetAcademyCompletionUseCase` publishes the newer of the two records, with
+  `isExternal` saying which one, so consumers that gate on the training need not
+  know there are two. Expiry uses the same `AcademyCompletion.expiryOf`.
+  It runs on every gated request, so it reads both dates in one statement
+  (`AcademyCompletionRepository.findTrainingDatesByUser`).
+- The participation confirmation PDF and `academyCompletedAt` in the learner
+  progress stay about the Academy completion only. The progress carries the
+  recorded day separately as `externalTrainingCompletedOn`, and the newer of
+  the two as `trainingCompletedAt`, `trainingExpiresAt` and
+  `trainingIsExternal`, so a learner-facing status can show what the chat gate
+  follows.
+
+`SetExternalTrainingUseCase` refuses a day that has not begun in UTC and a
+day whose validity period has already ended, and reports `changed: false`
+when the same day is already on record. The write is one conditional upsert
+(`upsertWhenDayDiffers`), not a read followed by a write, so two admins saving
+the same day cannot replace each other as the recording admin.
+`RemoveExternalTrainingUseCase` deletes the row and is a no-op without one.
+Neither checks who is asking or for whom; the caller (academy-access) does.
+
 ## HTTP
 
 Learner routes are authenticated and add-on gated:
@@ -120,8 +153,8 @@ Learner routes are authenticated and add-on gated:
 - `GET /academy/chapters` — ordered chapters with ordered course modules.
 - `POST /academy/chapters/:chapterId/confirm` — idempotently confirm or
   reconfirm a chapter.
-- `GET /academy/progress` — chapter confirmation, module page time, and
-  academy completion state.
+- `GET /academy/progress` — chapter confirmation, module page time,
+  academy completion state, and the day of a recorded external training.
 - `POST /academy/course-modules/:courseModuleId/heartbeat` — record page time
   for a course module.
 - `GET /academy/certificate` — download the participation confirmation PDF;

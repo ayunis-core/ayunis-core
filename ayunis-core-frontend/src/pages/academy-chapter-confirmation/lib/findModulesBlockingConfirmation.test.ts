@@ -26,6 +26,10 @@ function progress(
     chapters: [],
     academyCompletedAt: null,
     academyCompletionExpiresAt: null,
+    externalTrainingCompletedOn: null,
+    trainingCompletedAt: null,
+    trainingExpiresAt: null,
+    trainingIsExternal: false,
     courseModules: Object.entries(visible).map(
       ([courseModuleId, visibleSeconds]) => ({
         courseModuleId,

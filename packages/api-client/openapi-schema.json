@@ -29861,6 +29861,29 @@
             "nullable": true,
             "description": "When the completion stops being valid, or null if never completed"
           },
+          "externalTrainingCompletedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-03-15",
+            "description": "The day an org admin recorded for a training the user completed outside the Academy, or null. It stands beside the Academy completion and never marks a chapter as done."
+          },
+          "trainingCompletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The newer of the Academy completion and the external training, which is what chat access follows; null with neither"
+          },
+          "trainingExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When `trainingCompletedAt` stops being valid, or null"
+          },
+          "trainingIsExternal": {
+            "type": "boolean",
+            "description": "True when `trainingCompletedAt` is the recorded external training, not the Academy completion"
+          },
           "courseModules": {
             "description": "Recorded page time per course module; modules never opened are omitted",
             "type": "array",
@@ -29877,6 +29900,10 @@
           "chapters",
           "academyCompletedAt",
           "academyCompletionExpiresAt",
+          "externalTrainingCompletedOn",
+          "trainingCompletedAt",
+          "trainingExpiresAt",
+          "trainingIsExternal",
           "courseModules",
           "minimumModuleSeconds"
         ]

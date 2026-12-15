@@ -56,6 +56,10 @@ function progressWith(visibleSeconds: number): AcademyProgressResponseDto {
     chapters: [],
     academyCompletedAt: null,
     academyCompletionExpiresAt: null,
+    externalTrainingCompletedOn: null,
+    trainingCompletedAt: null,
+    trainingExpiresAt: null,
+    trainingIsExternal: false,
     courseModules: [{ courseModuleId: 'module', visibleSeconds }],
     minimumModuleSeconds: 60,
   };

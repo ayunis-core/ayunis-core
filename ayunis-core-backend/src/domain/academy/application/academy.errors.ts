@@ -8,6 +8,8 @@ export enum AcademyErrorCode {
   INVALID_REORDER = 'INVALID_REORDER',
   COMPLETION_NOT_FOUND = 'COMPLETION_NOT_FOUND',
   MODULES_BELOW_MINIMUM_TIME = 'MODULES_BELOW_MINIMUM_TIME',
+  EXTERNAL_TRAINING_DATE_IN_FUTURE = 'EXTERNAL_TRAINING_DATE_IN_FUTURE',
+  EXTERNAL_TRAINING_DATE_OUTSIDE_VALIDITY = 'EXTERNAL_TRAINING_DATE_OUTSIDE_VALIDITY',
   UNEXPECTED_ACADEMY_ERROR = 'UNEXPECTED_ACADEMY_ERROR',
 }
 
@@ -73,6 +75,26 @@ export class ChapterModulesBelowMinimumTimeError extends AcademyError {
       AcademyErrorCode.MODULES_BELOW_MINIMUM_TIME,
       409,
       { courseModuleIds, minimumSeconds },
+    );
+  }
+}
+
+export class ExternalTrainingDateInFutureError extends AcademyError {
+  constructor() {
+    super(
+      'An external training cannot be completed on a future day',
+      AcademyErrorCode.EXTERNAL_TRAINING_DATE_IN_FUTURE,
+      400,
+    );
+  }
+}
+
+export class ExternalTrainingDateOutsideValidityError extends AcademyError {
+  constructor() {
+    super(
+      'The validity period of an external training completed on this day has already ended',
+      AcademyErrorCode.EXTERNAL_TRAINING_DATE_OUTSIDE_VALIDITY,
+      400,
     );
   }
 }
