@@ -18,6 +18,7 @@ const CSV_HEADERS = [
   'Status',
   'Zuletzt abgeschlossen',
   'Erneuerung fällig',
+  'Herkunft',
 ];
 
 /**
@@ -94,7 +95,13 @@ function toCsvRow(entry: OrgCertificateStatus): string[] {
     STATUS_LABELS[entry.status],
     formatDate(entry.completedAt),
     formatDate(entry.expiresAt),
+    trainingSourceLabel(entry),
   ];
+}
+
+function trainingSourceLabel(entry: OrgCertificateStatus): string {
+  if (entry.completedAt === null) return '';
+  return entry.isExternal ? 'Extern' : 'Academy';
 }
 
 function formatDate(date: Date | null): string {

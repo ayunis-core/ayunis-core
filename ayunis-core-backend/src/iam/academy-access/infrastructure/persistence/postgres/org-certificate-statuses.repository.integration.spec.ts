@@ -8,6 +8,8 @@ import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/Postgres
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schema/user.record';
 import { AcademyCompletionRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-completion.record';
+import { AcademyExternalTrainingRecord } from 'src/domain/academy/infrastructure/persistence/local/schema/academy-external-training.record';
+import { CalendarDay } from 'src/common/types/calendar-day';
 import { AcademyCompletion } from 'src/domain/academy/domain/academy-completion.entity';
 import { CERTIFICATE_STATUS_URGENCY } from 'src/iam/academy-access/application/util/certificate-validity-status.util';
 import { resolveCertificateValidityStatus } from 'src/iam/academy-access/testing/certificate-validity-status-reference';
@@ -32,6 +34,16 @@ const completionSchema = new EntitySchema<AcademyCompletionRecord>({
   name: 'AcademyCompletionRecord',
   target: AcademyCompletionRecord,
   tableName: 'academy_completion',
+  columns: {
+    id: { type: String, primary: true },
+    userId: { type: String, unique: true },
+    completedAt: { type: 'timestamp' },
+  },
+});
+const externalTrainingSchema = new EntitySchema<AcademyExternalTrainingRecord>({
+  name: 'AcademyExternalTrainingRecord',
+  target: AcademyExternalTrainingRecord,
+  tableName: 'academy_external_trainings',
   columns: {
     id: { type: String, primary: true },
     userId: { type: String, unique: true },
@@ -99,6 +111,9 @@ function expected(renewalRequired = true) {
         name: member.name,
         email: `${member.id}@example.com`,
         completedAt,
+        isExternal: false,
+        academyCompletedAt: completedAt,
+        externalTrainingCompletedOn: null,
         expiresAt,
         status: resolveCertificateValidityStatus({
           completedAt,
@@ -125,7 +140,12 @@ describe('PostgresOrgCertificateStatusesRepository', () => {
     db = new DataSource({
       ...(typeormConfigRaw as PostgresConnectionOptions),
       schema,
-      entities: [userSchema, completionSchema, AcademyCertificateMemberView],
+      entities: [
+        userSchema,
+        completionSchema,
+        externalTrainingSchema,
+        AcademyCertificateMemberView,
+      ],
       migrations: [],
       migrationsRun: false,
       logging: false,
@@ -186,6 +206,9 @@ describe('PostgresOrgCertificateStatusesRepository', () => {
       name: member.name,
       email: member.email,
       completedAt: null,
+      isExternal: false,
+      academyCompletedAt: null,
+      externalTrainingCompletedAt: null,
     });
     const completedAt = new Date('2025-01-15T12:00:00Z');
     await db.getRepository(AcademyCompletionRecord).insert({
@@ -194,7 +217,12 @@ describe('PostgresOrgCertificateStatusesRepository', () => {
       completedAt,
     });
     expect(await view.findOneByOrFail({ userId: member.id })).toEqual(
-      expect.objectContaining({ completedAt }),
+      expect.objectContaining({
+        completedAt,
+        isExternal: false,
+        academyCompletedAt: completedAt,
+        externalTrainingCompletedAt: null,
+      }),
     );
     const report = await repository.findAll(criteria({ orgId: member.orgId }));
     expect(report).toHaveLength(1);
@@ -202,9 +230,121 @@ describe('PostgresOrgCertificateStatusesRepository', () => {
       expect.objectContaining({
         userId: member.id,
         completedAt,
+        isExternal: false,
         status: CertificateValidityStatus.VALID,
       }),
     );
+  });
+
+  describe('a recorded external training beside the academy completion', () => {
+    const trainingOrgId = randomUUID();
+    const academyCompletedAt = new Date('2024-01-10T09:00:00Z');
+    const lapsed = { ...criteria({ orgId: trainingOrgId }) };
+
+    async function memberWith(dates: {
+      academy?: Date;
+      external?: Date;
+    }): Promise<UUID> {
+      const id = randomUUID();
+      await db.getRepository(UserRecord).insert({
+        id,
+        orgId: trainingOrgId,
+        name: `Training ${id}`,
+        email: `${id}@example.com`,
+      });
+      if (dates.academy)
+        await db.getRepository(AcademyCompletionRecord).insert({
+          id: randomUUID(),
+          userId: id,
+          completedAt: dates.academy,
+        });
+      if (dates.external)
+        await db.getRepository(AcademyExternalTrainingRecord).insert({
+          id: randomUUID(),
+          userId: id,
+          completedAt: dates.external,
+        });
+      return id;
+    }
+
+    async function rowOf(userId: UUID) {
+      const rows = await repository.findAll(lapsed);
+      const row = rows.find((candidate) => candidate.userId === userId);
+      if (!row) throw new Error('member missing from the report');
+      return row;
+    }
+
+    it('counts an external training alone as the completion, with its day', async () => {
+      const external = new Date('2025-04-20T00:00:00Z');
+      const row = await rowOf(await memberWith({ external }));
+
+      expect(row).toEqual(
+        expect.objectContaining({
+          completedAt: external,
+          isExternal: true,
+          academyCompletedAt: null,
+          expiresAt: AcademyCompletion.expiryOf(external),
+          status: CertificateValidityStatus.VALID,
+        }),
+      );
+      expect(row.externalTrainingCompletedOn).toEqual(
+        CalendarDay.parse('2025-04-20'),
+      );
+    });
+
+    it('follows a newer external training and keeps the academy completion visible', async () => {
+      const external = new Date('2025-04-20T00:00:00Z');
+      const row = await rowOf(
+        await memberWith({ academy: academyCompletedAt, external }),
+      );
+
+      expect(row).toEqual(
+        expect.objectContaining({
+          completedAt: external,
+          isExternal: true,
+          academyCompletedAt,
+          status: CertificateValidityStatus.VALID,
+        }),
+      );
+    });
+
+    it('follows the academy completion when the external training is older', async () => {
+      const academy = new Date('2025-04-01T09:00:00Z');
+      const row = await rowOf(
+        await memberWith({
+          academy,
+          external: new Date('2025-01-01T00:00:00Z'),
+        }),
+      );
+
+      expect(row).toEqual(
+        expect.objectContaining({
+          completedAt: academy,
+          isExternal: false,
+          academyCompletedAt: academy,
+        }),
+      );
+      expect(row.externalTrainingCompletedOn).toEqual(
+        CalendarDay.parse('2025-01-01'),
+      );
+    });
+
+    it('is back to the lapsed academy completion once the training is removed', async () => {
+      const userId = await memberWith({
+        academy: academyCompletedAt,
+        external: new Date('2025-04-20T00:00:00Z'),
+      });
+      await db.getRepository(AcademyExternalTrainingRecord).delete({ userId });
+
+      expect(await rowOf(userId)).toEqual(
+        expect.objectContaining({
+          completedAt: academyCompletedAt,
+          isExternal: false,
+          externalTrainingCompletedOn: null,
+          status: CertificateValidityStatus.EXPIRED,
+        }),
+      );
+    });
   });
 
   it('matches TypeScript validity, UTC month clamping, urgency and name ordering', async () => {

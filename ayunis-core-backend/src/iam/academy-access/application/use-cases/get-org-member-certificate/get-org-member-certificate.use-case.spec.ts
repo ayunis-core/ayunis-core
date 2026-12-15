@@ -10,6 +10,7 @@ import {
   OrgMemberNotFoundError,
   UnexpectedAcademyAccessError,
 } from 'src/iam/academy-access/application/academy-access.errors';
+import { OrgMemberResolver } from 'src/iam/academy-access/application/services/org-member-resolver.service';
 import { GetOrgMemberCertificateUseCase } from './get-org-member-certificate.use-case';
 import { GetOrgMemberCertificateQuery } from './get-org-member-certificate.query';
 
@@ -40,6 +41,7 @@ describe('GetOrgMemberCertificateUseCase', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GetOrgMemberCertificateUseCase,
+        OrgMemberResolver,
         { provide: FindUsersByIdsUseCase, useValue: { execute: jest.fn() } },
         {
           provide: GetAcademyCertificateUseCase,

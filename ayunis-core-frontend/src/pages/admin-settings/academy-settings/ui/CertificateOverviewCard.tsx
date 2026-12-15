@@ -1,6 +1,5 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download } from 'lucide-react';
-import { Button } from '@ayunis/ui/components/button';
 import {
   Card,
   CardContent,
@@ -16,9 +15,11 @@ import type {
 } from '@ayunis/api-client/schemas';
 import { AcademyAccessMode } from '@ayunis/api-client/schemas';
 import { useDownloadMemberCertificate } from '@/pages/admin-settings/academy-settings/api/useDownloadMemberCertificate';
-import { useExportCertificateOverview } from '@/pages/admin-settings/academy-settings/api/useExportCertificateOverview';
+import { useRemoveMemberExternalTraining } from '@/pages/admin-settings/academy-settings/api/useRemoveMemberExternalTraining';
 import { CertificateOverviewFilters } from './CertificateOverviewFilters';
 import { CertificateOverviewTable } from './CertificateOverviewTable';
+import { ExternalTrainingDialog } from './ExternalTrainingDialog';
+import type { ExternalTrainingMember } from './ExternalTrainingDialog';
 
 interface CertificateOverviewCardProps {
   entries: OrgCertificateStatusResponseDto[];
@@ -39,12 +40,11 @@ export function CertificateOverviewCard({
 }: Readonly<CertificateOverviewCardProps>) {
   const { t } = useTranslation('admin-settings-academy');
   const totalPages = Math.ceil((pagination.total ?? 0) / pagination.limit);
-  const { exportOverview, isExporting } = useExportCertificateOverview({
-    search,
-    status,
-  });
   const { downloadCertificate, downloadingUserId } =
     useDownloadMemberCertificate();
+  const { removeTraining } = useRemoveMemberExternalTraining();
+  const [trainingMember, setTrainingMember] =
+    useState<ExternalTrainingMember | null>(null);
 
   return (
     <Card>
@@ -53,30 +53,22 @@ export function CertificateOverviewCard({
         <CardDescription>{t('overview.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <CertificateOverviewFilters
-            search={search}
-            status={status}
-            mode={mode}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void exportOverview()}
-            disabled={isExporting || (pagination.total ?? 0) === 0}
-            data-testid="academy-overview-export"
-          >
-            <Download />
-            {isExporting
-              ? t('overview.export.loading')
-              : t('overview.export.button')}
-          </Button>
-        </div>
+        <CertificateOverviewFilters
+          search={search}
+          status={status}
+          mode={mode}
+        />
         <CertificateOverviewTable
           entries={entries}
           showRenewalColumn={mode === AcademyAccessMode.required_annually}
           onDownloadCertificate={(userId) => void downloadCertificate(userId)}
           downloadingUserId={downloadingUserId}
+          onAddExternalTraining={setTrainingMember}
+          onRemoveExternalTraining={removeTraining}
+        />
+        <ExternalTrainingDialog
+          member={trainingMember}
+          onClose={() => setTrainingMember(null)}
         />
         {totalPages > 1 && (
           <SearchPagination

@@ -14,22 +14,18 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@ayunis/ui/components/empty';
-import { Button } from '@ayunis/ui/components/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@ayunis/ui/components/tooltip';
-import { FileDown, Loader2, Users } from 'lucide-react';
+import { Badge } from '@ayunis/ui/components/badge';
+import { Users } from 'lucide-react';
 import type { OrgCertificateStatusResponseDto } from '@ayunis/api-client/schemas';
 import { formatDate } from '@/shared/lib/format-date';
+import { CertificateRowActions } from './CertificateRowActions';
+import type { CertificateRowHandlers } from './CertificateRowActions';
 import { CertificateStatusBadge } from './CertificateStatusBadge';
 
-interface CertificateOverviewTableProps {
+interface CertificateOverviewTableProps extends CertificateRowHandlers {
   entries: OrgCertificateStatusResponseDto[];
   /** Only annual orgs have a renewal date, so the column is dropped otherwise. */
   showRenewalColumn: boolean;
-  onDownloadCertificate: (userId: string) => void;
   /** The member whose certificate is being rendered right now, if any. */
   downloadingUserId: string | null;
 }
@@ -37,8 +33,8 @@ interface CertificateOverviewTableProps {
 export function CertificateOverviewTable({
   entries,
   showRenewalColumn,
-  onDownloadCertificate,
   downloadingUserId,
+  ...handlers
 }: Readonly<CertificateOverviewTableProps>) {
   const { t } = useTranslation('admin-settings-academy');
 
@@ -85,26 +81,32 @@ export function CertificateOverviewTable({
               <div className="text-sm text-muted-foreground">{entry.email}</div>
             </TableCell>
             <TableCell>
-              <DateOrDash value={entry.completedAt} />
+              <DateOrDash value={entry.completedAt} utc={entry.isExternal} />
             </TableCell>
             {showRenewalColumn && (
               <TableCell>
-                <DateOrDash value={entry.expiresAt} />
+                <DateOrDash value={entry.expiresAt} utc={entry.isExternal} />
               </TableCell>
             )}
             <TableCell>
-              <CertificateStatusBadge status={entry.status} />
+              <div className="flex flex-wrap items-center gap-1">
+                <CertificateStatusBadge status={entry.status} />
+                {entry.isExternal && (
+                  <Badge
+                    variant="outline"
+                    data-testid={`academy-overview-external-${entry.userId}`}
+                  >
+                    {t('overview.external')}
+                  </Badge>
+                )}
+              </div>
             </TableCell>
             <TableCell className="text-right">
-              {entry.completedAt !== null && (
-                <CertificateDownloadButton
-                  userId={entry.userId}
-                  memberName={entry.name}
-                  onDownload={onDownloadCertificate}
-                  isDownloading={downloadingUserId === entry.userId}
-                  disabled={downloadingUserId !== null}
-                />
-              )}
+              <CertificateRowActions
+                entry={entry}
+                downloadingUserId={downloadingUserId}
+                {...handlers}
+              />
             </TableCell>
           </TableRow>
         ))}
@@ -113,59 +115,14 @@ export function CertificateOverviewTable({
   );
 }
 
-function DateOrDash({ value }: Readonly<{ value: string | null }>) {
+function DateOrDash({
+  value,
+  utc,
+}: Readonly<{ value: string | null; utc: boolean }>) {
   if (value === null) {
     return <span className="text-muted-foreground">—</span>;
   }
-  return <>{formatDate(value)}</>;
-}
-
-interface CertificateDownloadButtonProps {
-  userId: string;
-  memberName: string;
-  onDownload: (userId: string) => void;
-  isDownloading: boolean;
-  disabled: boolean;
-}
-
-function CertificateDownloadButton({
-  userId,
-  memberName,
-  onDownload,
-  isDownloading,
-  disabled,
-}: Readonly<CertificateDownloadButtonProps>) {
-  const { t } = useTranslation('admin-settings-academy');
-  const label = t(
-    isDownloading
-      ? 'overview.certificate.downloading'
-      : 'overview.certificate.download',
-    { name: memberName },
-  );
-
-  return (
-    <Tooltip>
-      {/* A disabled button swallows pointer events, so the tooltip hangs on a wrapper. */}
-      <TooltipTrigger asChild>
-        <span className="inline-flex">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => onDownload(userId)}
-            disabled={disabled}
-            aria-label={label}
-            aria-busy={isDownloading}
-            data-testid={`academy-certificate-download-${userId}`}
-          >
-            {isDownloading ? (
-              <Loader2 className="animate-spin" />
-            ) : (
-              <FileDown />
-            )}
-          </Button>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
-  );
+  // An external training is midnight UTC of its day; a browser west of UTC
+  // would show the day before.
+  return <>{formatDate(value, utc ? 'UTC' : undefined)}</>;
 }

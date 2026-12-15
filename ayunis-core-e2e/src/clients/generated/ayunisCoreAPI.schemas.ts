@@ -7301,10 +7301,22 @@ export interface OrgCertificateStatusResponseDto {
   name: string;
   email: string;
   /**
-     * When the member last completed the academy, or null if they never have
+     * When the member last completed the training: the newer of their Academy completion and a recorded external training, or null with neither. Expiry and status follow this date.
      * @nullable
      */
   completedAt: string | null;
+  /** True when `completedAt` is the recorded external training, not the Academy completion */
+  isExternal: boolean;
+  /**
+     * When the member last completed the Academy itself, which is what the participation confirmation is issued for; null if never
+     * @nullable
+     */
+  academyCompletedAt: string | null;
+  /**
+     * Calendar day (UTC) of a recorded external training, or null if none is recorded
+     * @nullable
+     */
+  externalTrainingCompletedOn: string | null;
   /**
      * When the certificate stops being valid. Only populated when the org requires annual renewal.
      * @nullable
@@ -8478,6 +8490,28 @@ export interface CreditRateOrgsResponseDto {
   /** Organizations with the credit rate, ordered by name */
   data: CreditRateOrgResponseDto[];
   pagination: PaginationDto;
+}
+
+export interface OrgMemberAcademyChapterResponseDto {
+  chapterId: string;
+  title: string;
+  /** The member holds a currently valid confirmation of this chapter, earned in the Academy */
+  confirmedInAcademy: boolean;
+}
+
+export interface OrgMemberExternalTrainingResponseDto {
+  /**
+     * Calendar day (UTC) the member completed a training outside the Academy, or null if none is recorded
+     * @nullable
+     */
+  completedOn: string | null;
+  /** Every Academy chapter, in Academy order. An external training never marks a chapter; this is what the member did in the Academy itself. */
+  chapters: OrgMemberAcademyChapterResponseDto[];
+}
+
+export interface SetOrgMemberExternalTrainingDto {
+  /** Calendar day (UTC) the member completed the external training */
+  completedOn: string;
 }
 
 export type SuperAdminOrgsControllerGetAllOrgsParams = {

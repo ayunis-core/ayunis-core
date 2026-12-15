@@ -199,6 +199,7 @@ import type {
   OrgCreditRateResponseDto,
   OrgErrorResponseDto,
   OrgFeatureFlagResponseDto,
+  OrgMemberExternalTrainingResponseDto,
   OrgMfaRequirementResponseDto,
   OrgSsoConnectionResourceDto,
   OrgSubscriptionsResponseDto,
@@ -277,6 +278,7 @@ import type {
   SetOrgCreditRateDto,
   SetOrgDefaultModelDto,
   SetOrgLocalPasswordLoginEnabledRequestDto,
+  SetOrgMemberExternalTrainingDto,
   SetOrgSsoEnabledRequestDto,
   SetOrgSsoIdpRequestDto,
   SetOrgSsoStateRequestDto,
@@ -38709,4 +38711,234 @@ export function useAdminUserExportsControllerExportOrgMembers<TData = Awaited<Re
 
 
 
+
+/**
+ * @summary A member's recorded external training, beside their Academy chapters
+ */
+export const orgMemberExternalTrainingControllerGetExternalTraining = (
+    userId: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<OrgMemberExternalTrainingResponseDto>(
+      {url: `/academy-access/org-certificates/${userId}/external-training`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getOrgMemberExternalTrainingControllerGetExternalTrainingQueryKey = (userId: string,) => {
+    return [
+    `/academy-access/org-certificates/${userId}/external-training`
+    ] as const;
+    }
+
+
+export const getOrgMemberExternalTrainingControllerGetExternalTrainingQueryOptions = <TData = Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError = void>(userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOrgMemberExternalTrainingControllerGetExternalTrainingQueryKey(userId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>> = ({ signal }) => orgMemberExternalTrainingControllerGetExternalTraining(userId, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: userId !== null && userId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OrgMemberExternalTrainingControllerGetExternalTrainingQueryResult = NonNullable<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>>
+export type OrgMemberExternalTrainingControllerGetExternalTrainingQueryError = void
+
+
+export function useOrgMemberExternalTrainingControllerGetExternalTraining<TData = Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError = void>(
+ userId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>,
+          TError,
+          Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOrgMemberExternalTrainingControllerGetExternalTraining<TData = Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError = void>(
+ userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>,
+          TError,
+          Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOrgMemberExternalTrainingControllerGetExternalTraining<TData = Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError = void>(
+ userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary A member's recorded external training, beside their Academy chapters
+ */
+
+export function useOrgMemberExternalTrainingControllerGetExternalTraining<TData = Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError = void>(
+ userId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerGetExternalTraining>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOrgMemberExternalTrainingControllerGetExternalTrainingQueryOptions(userId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * One external training per member; the last write wins. It stands beside the member's own Academy completion and changes neither that nor any chapter. A member with a valid external training may use chat immediately.
+ * @summary Record or change the day of a member's external training
+ */
+export const orgMemberExternalTrainingControllerSetExternalTraining = (
+    userId: string,
+    setOrgMemberExternalTrainingDto: SetOrgMemberExternalTrainingDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/academy-access/org-certificates/${userId}/external-training`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setOrgMemberExternalTrainingDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getOrgMemberExternalTrainingControllerSetExternalTrainingMutationKey = () => ['orgMemberExternalTrainingControllerSetExternalTraining'] as const;
+
+export const getOrgMemberExternalTrainingControllerSetExternalTrainingMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerSetExternalTraining>>, TError,OrgMemberExternalTrainingControllerSetExternalTrainingMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerSetExternalTraining>>, TError,OrgMemberExternalTrainingControllerSetExternalTrainingMutationVariables, TContext> => {
+
+const mutationKey = getOrgMemberExternalTrainingControllerSetExternalTrainingMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerSetExternalTraining>>, OrgMemberExternalTrainingControllerSetExternalTrainingMutationVariables> = (props) => {
+          const {userId,data} = props ?? {};
+
+          return  orgMemberExternalTrainingControllerSetExternalTraining(userId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrgMemberExternalTrainingControllerSetExternalTrainingMutationResult = NonNullable<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerSetExternalTraining>>>
+    export type OrgMemberExternalTrainingControllerSetExternalTrainingMutationBody = SetOrgMemberExternalTrainingDto
+    export type OrgMemberExternalTrainingControllerSetExternalTrainingMutationError = void
+    export type OrgMemberExternalTrainingControllerSetExternalTrainingMutationVariables = {userId: string;data: SetOrgMemberExternalTrainingDto}
+
+    /**
+ * @summary Record or change the day of a member's external training
+ */
+export const useOrgMemberExternalTrainingControllerSetExternalTraining = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerSetExternalTraining>>, TError,OrgMemberExternalTrainingControllerSetExternalTrainingMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof orgMemberExternalTrainingControllerSetExternalTraining>>,
+        TError,
+        OrgMemberExternalTrainingControllerSetExternalTrainingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOrgMemberExternalTrainingControllerSetExternalTrainingMutationOptions(options), queryClient);
+    }
+
+/**
+ * Leaves what the member earned in the Academy exactly as it is. Answers 204 whether or not a training was on record.
+ * @summary Remove a member's external training
+ */
+export const orgMemberExternalTrainingControllerRemoveExternalTraining = (
+    userId: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/academy-access/org-certificates/${userId}/external-training`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getOrgMemberExternalTrainingControllerRemoveExternalTrainingMutationKey = () => ['orgMemberExternalTrainingControllerRemoveExternalTraining'] as const;
+
+export const getOrgMemberExternalTrainingControllerRemoveExternalTrainingMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerRemoveExternalTraining>>, TError,OrgMemberExternalTrainingControllerRemoveExternalTrainingMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerRemoveExternalTraining>>, TError,OrgMemberExternalTrainingControllerRemoveExternalTrainingMutationVariables, TContext> => {
+
+const mutationKey = getOrgMemberExternalTrainingControllerRemoveExternalTrainingMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerRemoveExternalTraining>>, OrgMemberExternalTrainingControllerRemoveExternalTrainingMutationVariables> = (props) => {
+          const {userId} = props ?? {};
+
+          return  orgMemberExternalTrainingControllerRemoveExternalTraining(userId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrgMemberExternalTrainingControllerRemoveExternalTrainingMutationResult = NonNullable<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerRemoveExternalTraining>>>
+
+    export type OrgMemberExternalTrainingControllerRemoveExternalTrainingMutationError = void
+    export type OrgMemberExternalTrainingControllerRemoveExternalTrainingMutationVariables = {userId: string}
+
+    /**
+ * @summary Remove a member's external training
+ */
+export const useOrgMemberExternalTrainingControllerRemoveExternalTraining = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orgMemberExternalTrainingControllerRemoveExternalTraining>>, TError,OrgMemberExternalTrainingControllerRemoveExternalTrainingMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof orgMemberExternalTrainingControllerRemoveExternalTraining>>,
+        TError,
+        OrgMemberExternalTrainingControllerRemoveExternalTrainingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOrgMemberExternalTrainingControllerRemoveExternalTrainingMutationOptions(options), queryClient);
+    }
 

@@ -50,11 +50,52 @@
       "rateLimited": "Too many exports. Please try again in a few minutes."
     },
     "certificate": {
-      "download": "Download participation confirmation for {{name}}",
       "error": "The participation confirmation could not be downloaded. Please try again.",
       "notCompleted": "This member has not completed the training yet.",
-      "rateLimited": "Too many downloads in a short time. Please try again in a few minutes.",
-      "downloading": "Downloading participation confirmation for {{name}}"
+      "rateLimited": "Too many downloads in a short time. Please try again in a few minutes."
+    },
+    "external": "External",
+    "actions": {
+      "menu": "Actions for {{name}}",
+      "download": "Download Academy confirmation",
+      "add": "Add external training",
+      "edit": "Edit external training",
+      "remove": "Remove external training"
+    }
+  },
+  "externalTraining": {
+    "title": "External training for {{name}}",
+    "description": "Enter the day the member completed an AI training with an external provider. They can use chat immediately. What they did in the Academy stays as it is.",
+    "completedOn": "Completed externally on",
+    "hint": "Not in the future and not older than 12 months.",
+    "loading": "Loading chapters...",
+    "confirmedInAcademy": "Confirmed in the Academy",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "remove": {
+      "title": "Remove external training?",
+      "description": "{{name}} keeps what they completed in the Academy. Without a valid Academy completion they will have to complete the Academy before using chat again, if your organization requires the training.",
+      "confirm": "Remove",
+      "cancel": "Cancel",
+      "success": "The external training was removed.",
+      "error": "The external training could not be removed. Please try again.",
+      "notFound": "This member does not belong to your organization."
+    },
+    "saved": "The external training was saved.",
+    "validation": {
+      "required": "Please enter a date.",
+      "inFuture": "The date must not be in the future.",
+      "outsideValidity": "The date is more than 12 months ago and no longer counts."
+    },
+    "error": {
+      "load": "The chapters could not be loaded. Please try again.",
+      "generic": "The external training could not be saved. Please try again.",
+      "notFound": "This member does not belong to your organization."
+    },
+    "pickDate": "Pick a date",
+    "coverage": {
+      "count": "{{confirmed}} of {{total}} chapters confirmed in the Academy"
     }
   }
 }

@@ -7,6 +7,7 @@ import type {
 } from '@ayunis/api-client/schemas';
 import SettingsLayout from '@/pages/admin-settings/admin-settings-layout';
 import { AcademyRequirementCard } from './AcademyRequirementCard';
+import { CertificateOverviewActions } from './CertificateOverviewActions';
 import { CertificateOverviewCard } from './CertificateOverviewCard';
 
 interface AcademySettingsPageProps {
@@ -30,7 +31,16 @@ export function AcademySettingsPage({
   const { t: tLayout } = useTranslation('admin-settings-layout');
 
   return (
-    <SettingsLayout title={tLayout('layout.academy')}>
+    <SettingsLayout
+      title={tLayout('layout.academy')}
+      action={
+        <CertificateOverviewActions
+          total={pagination.total ?? 0}
+          search={search}
+          status={status}
+        />
+      }
+    >
       <div className="space-y-4">
         <AcademyRequirementCard />
         <CertificateOverviewCard
