@@ -153,6 +153,31 @@
         "empty": "Die Zusammenfassung konnte nicht erstellt werden: Das Audio enthält keine Sprache.",
         "unavailable": "Die Zusammenfassung konnte nicht erstellt werden: Der Modellanbieter ist nicht erreichbar.",
         "failed": "Die Zusammenfassung konnte nicht erstellt werden."
+      },
+      "builtInTemplate": "Standardprotokoll",
+      "empty": "Diese Besprechung hat keine Zusammenfassung.",
+      "status": {
+        "summarizing": "Wird erstellt",
+        "failed": "Fehlgeschlagen"
+      },
+      "add": {
+        "action": "Zusammenfassung hinzufügen",
+        "error": "Die Zusammenfassung konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut.",
+        "notFound": "Die Besprechung existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
+        "alreadyExists": "Die Besprechung hat bereits eine Zusammenfassung aus dieser Vorlage.",
+        "transcriptNotReady": "Eine Zusammenfassung kann erst hinzugefügt werden, wenn das Transkript fertig ist.",
+        "noPermission": "Sie dürfen diese Besprechung nicht verwalten."
+      },
+      "delete": {
+        "action": "Löschen",
+        "title": "Zusammenfassung löschen?",
+        "description": "„{{name}}“ wird gelöscht und in Suche und Chats nicht mehr gefunden. Sie können die Zusammenfassung danach erneut hinzufügen.",
+        "confirm": "Löschen",
+        "cancel": "Abbrechen",
+        "success": "Die Zusammenfassung wurde gelöscht.",
+        "error": "Die Zusammenfassung konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+        "notFound": "Die Zusammenfassung existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
+        "noPermission": "Sie dürfen diese Besprechung nicht verwalten."
       }
     },
     "transcript": {

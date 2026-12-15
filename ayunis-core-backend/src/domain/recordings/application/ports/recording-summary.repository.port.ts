@@ -26,10 +26,14 @@ export interface RecordingSummaryRun {
  * nothing.
  */
 export abstract class RecordingSummaryRepository {
-  /** The recording's set of minutes with this id. */
+  /**
+   * The recording's set of minutes with this id; with `lock`, locked until
+   * the ambient transaction ends.
+   */
   abstract findOfRecording(
     recordingId: UUID,
     summaryId: UUID,
+    options?: { lock?: boolean },
   ): Promise<RecordingSummary | null>;
   /** The recording's sets of minutes, the one created with it first, then in creation order. */
   abstract findByRecordingId(recordingId: UUID): Promise<RecordingSummary[]>;
@@ -50,6 +54,17 @@ export abstract class RecordingSummaryRepository {
     runId: UUID,
     triggeredByUserId: UUID,
   ): Promise<void>;
+  /**
+   * Queues the first run of built-in minutes added to a recording after its
+   * transcript is ready, within the ambient transaction. Null when the
+   * recording has built-in minutes already.
+   */
+  abstract createAdded(
+    recordingId: UUID,
+    runId: UUID,
+    triggeredByUserId: UUID,
+  ): Promise<RecordingSummary | null>;
+  abstract delete(summaryId: UUID): Promise<void>;
   /** The queued runs of the recording whose audio is the given source. */
   abstract findPendingForAudio(
     audioSourceId: UUID,

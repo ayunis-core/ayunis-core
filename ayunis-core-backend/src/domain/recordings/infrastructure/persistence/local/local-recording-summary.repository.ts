@@ -53,9 +53,13 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
   async findOfRecording(
     recordingId: UUID,
     summaryId: UUID,
+    options?: { lock?: boolean },
   ): Promise<RecordingSummary | null> {
     const record = await this.repository.findOne({
       where: { id: summaryId, recordingId },
+      ...(options?.lock
+        ? { lock: { mode: 'pessimistic_write' as const } }
+        : {}),
     });
     return record ? this.mapper.toDomain(record) : null;
   }
@@ -119,6 +123,35 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
       })
       .orIgnore()
       .execute();
+  }
+
+  async createAdded(
+    recordingId: UUID,
+    runId: UUID,
+    triggeredByUserId: UUID,
+  ): Promise<RecordingSummary | null> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .insert()
+      .into(RecordingSummaryRecord)
+      .values({
+        id: randomUUID(),
+        recordingId,
+        builtInTemplate: true,
+        createdWithRecording: false,
+        runId,
+        status: RecordingSummaryStatus.PENDING,
+        triggeredByUserId,
+      })
+      .orIgnore()
+      .returning('*')
+      .execute();
+    const rows = result.raw as RecordingSummaryRecord[];
+    return rows.length > 0 ? this.mapper.toDomain(rows[0]) : null;
+  }
+
+  async delete(summaryId: UUID): Promise<void> {
+    await this.repository.delete({ id: summaryId });
   }
 
   async findPendingForAudio(audioSourceId: UUID): Promise<RecordingSummary[]> {

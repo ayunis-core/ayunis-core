@@ -239,6 +239,25 @@ export function requestRecordingSummaryRetry(
   );
 }
 
+export function requestRecordingSummaryAddition(
+  api: APIRequestContext,
+  recordingId: string,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.post(`${apiURL}/api/recordings/${recordingId}/summaries`);
+}
+
+export function requestRecordingSummaryDeletion(
+  api: APIRequestContext,
+  recordingId: string,
+  summaryId: string,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.delete(
+    `${apiURL}/api/recordings/${recordingId}/summaries/${summaryId}`,
+  );
+}
+
 /** The speakers as the transcript and the minutes created with the audio report them. */
 export async function getRecordingSpeakers(
   api: APIRequestContext,

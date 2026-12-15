@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Tabs,
@@ -21,8 +21,10 @@ export function RecordingTabs({
   configuration: ReactNode;
 }>) {
   const { t } = useTranslation('recordings');
-  // Held above the tabs, so an upload's progress survives a tab switch.
+  // Held above the tabs, so an upload's progress and the set of minutes
+  // shown survive a tab switch.
   const audioUpload = useUploadRecordingAudio(recording.id);
+  const [selectedSummaryId, setSelectedSummaryId] = useState<string>();
 
   return (
     <Tabs defaultValue="summary" className="min-h-0 w-full flex-1">
@@ -45,6 +47,8 @@ export function RecordingTabs({
           recording={recording}
           canManage={canManage}
           audioUpload={audioUpload}
+          selectedSummaryId={selectedSummaryId}
+          onSelectSummary={setSelectedSummaryId}
         />
       </TabsContent>
       <TabsContent value="transcript" className="flex min-h-0 flex-col">

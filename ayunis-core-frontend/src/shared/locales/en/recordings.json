@@ -132,7 +132,7 @@
         "saving": "Saving...",
         "success": "The summary was saved.",
         "error": "The summary could not be saved. Please try again.",
-        "notFound": "The meeting no longer exists or you no longer have access to it.",
+        "notFound": "The meeting no longer exists or you have lost access.to it.",
         "notEditable": "The summary cannot be edited right now.",
         "noPermission": "You are not allowed to manage this meeting.",
         "validation": {
@@ -153,6 +153,31 @@
         "empty": "The summary could not be generated: the audio contains no speech.",
         "unavailable": "The summary could not be generated: the model provider is not available.",
         "failed": "The summary could not be generated."
+      },
+      "builtInTemplate": "Standard minutes",
+      "empty": "This meeting has no summary.",
+      "status": {
+        "summarizing": "Being written",
+        "failed": "Failed"
+      },
+      "add": {
+        "action": "Add summary",
+        "error": "The summary could not be added. Please try again.",
+        "notFound": "The meeting no longer exists or you have lost access.",
+        "alreadyExists": "The meeting already has a summary from this template.",
+        "transcriptNotReady": "A summary can only be added once the transcript is ready.",
+        "noPermission": "You are not allowed to manage this meeting."
+      },
+      "delete": {
+        "action": "Delete",
+        "title": "Delete summary?",
+        "description": "“{{name}}” will be deleted and no longer found in search and chats. You can add the summary again afterwards.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "success": "The summary was deleted.",
+        "error": "The summary could not be deleted. Please try again.",
+        "notFound": "The summary no longer exists or you have lost access.",
+        "noPermission": "You are not allowed to manage this meeting."
       }
     },
     "transcript": {

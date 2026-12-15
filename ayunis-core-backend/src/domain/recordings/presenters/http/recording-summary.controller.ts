@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -18,6 +19,10 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UUID } from 'crypto';
 import { RequireFeature } from 'src/iam/feature-flags/application/guards/feature.guard';
 import { FeatureFlag } from 'src/config/features.config';
+import { AddRecordingSummaryCommand } from 'src/domain/recordings/application/use-cases/add-recording-summary/add-recording-summary.command';
+import { AddRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/add-recording-summary/add-recording-summary.use-case';
+import { DeleteRecordingSummaryCommand } from 'src/domain/recordings/application/use-cases/delete-recording-summary/delete-recording-summary.command';
+import { DeleteRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/delete-recording-summary/delete-recording-summary.use-case';
 import { EditRecordingSummaryCommand } from 'src/domain/recordings/application/use-cases/edit-recording-summary/edit-recording-summary.command';
 import { EditRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/edit-recording-summary/edit-recording-summary.use-case';
 import { ExportRecordingSummaryQuery } from 'src/domain/recordings/application/use-cases/export-recording-summary/export-recording-summary.query';
@@ -33,7 +38,10 @@ import { Permission } from 'src/iam/permissions/domain/value-objects/permission.
 import { EditRecordingSummaryDto } from 'src/domain/recordings/presenters/http/dtos/edit-recording-summary.dto';
 import { ExportRecordingSummaryQueryDto } from 'src/domain/recordings/presenters/http/dtos/export-recording-summary.dto';
 import { RecordingResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-response.dto';
-import { RecordingSummaryResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-summary-response.dto';
+import {
+  RecordingSummaryResponseDto,
+  RecordingSummaryStateDto,
+} from 'src/domain/recordings/presenters/http/dtos/recording-summary-response.dto';
 import { RecordingDtoMapper } from './mappers/recording-dto.mapper';
 
 const RECORDING_ID_PARAM = {
@@ -62,9 +70,36 @@ export class RecordingSummaryController {
     private readonly retrySummary: RetryRecordingSummaryUseCase,
     private readonly editSummary: EditRecordingSummaryUseCase,
     private readonly exportSummary: ExportRecordingSummaryUseCase,
+    private readonly addSummary: AddRecordingSummaryUseCase,
+    private readonly deleteSummary: DeleteRecordingSummaryUseCase,
     private readonly findRecording: FindRecordingUseCase,
     private readonly mapper: RecordingDtoMapper,
   ) {}
+
+  @RequirePermission(Permission.MANAGE_RECORDINGS)
+  @Post(':id/summaries')
+  @ApiOperation({
+    summary: 'Add minutes from the built-in template',
+    description:
+      'Queues minutes from the built-in template for a recording whose transcript is ready, billed to the caller. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.',
+  })
+  @ApiParam(RECORDING_ID_PARAM)
+  @ApiResponse({ status: 201, type: RecordingSummaryStateDto })
+  @ApiResponse({ status: 403, description: 'The recording is read-only' })
+  @ApiResponse({ status: 404, description: 'Recording not found' })
+  @ApiResponse({
+    status: 409,
+    description:
+      'The transcript is not ready, or the recording has minutes from the built-in template',
+  })
+  async add(
+    @Param('id', ParseUUIDPipe) id: UUID,
+  ): Promise<RecordingSummaryStateDto> {
+    this.logger.log({ recordingId: id }, 'add');
+    return this.mapper.toSummaryState(
+      await this.addSummary.execute(new AddRecordingSummaryCommand(id)),
+    );
+  }
 
   @Get(':id/summaries/:summaryId')
   @ApiOperation({ summary: "Get one set of a recording's generated minutes" })
@@ -183,6 +218,29 @@ export class RecordingSummaryController {
     );
     return this.mapper.toDto(
       await this.findRecording.execute(new FindRecordingQuery(id)),
+    );
+  }
+
+  @RequirePermission(Permission.MANAGE_RECORDINGS)
+  @Delete(':id/summaries/:summaryId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: "Delete one set of a recording's minutes",
+    description:
+      'Deletes these minutes in any state, with their search index entries. The recording and its transcript stay.',
+  })
+  @ApiParam(RECORDING_ID_PARAM)
+  @ApiParam(SUMMARY_ID_PARAM)
+  @ApiResponse({ status: 204, description: 'The minutes are deleted' })
+  @ApiResponse({ status: 403, description: 'The recording is read-only' })
+  @ApiResponse({ status: 404, description: 'Recording or minutes not found' })
+  async delete(
+    @Param('id', ParseUUIDPipe) id: UUID,
+    @Param('summaryId', ParseUUIDPipe) summaryId: UUID,
+  ): Promise<void> {
+    this.logger.log({ recordingId: id, summaryId }, 'delete');
+    await this.deleteSummary.execute(
+      new DeleteRecordingSummaryCommand(id, summaryId),
     );
   }
 }
