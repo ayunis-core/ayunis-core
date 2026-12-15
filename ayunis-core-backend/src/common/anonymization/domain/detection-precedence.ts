@@ -1,5 +1,6 @@
 import type { PiiDetection } from './pii-detection';
 import { PiiCategory } from './pii-category.enum';
+import { findPiiTokenSpans } from './pii-mask';
 
 /**
  * Categories whose spans come from a language model and routinely swallow
@@ -68,9 +69,27 @@ function collapse(
   return kept;
 }
 
+/**
+ * Cuts every `{{pii:...}}` placeholder out of the detections. Tool results and
+ * quoted model output carry the thread's own tokens, and the engine flags
+ * parts of them (e.g. "ORGANIZATION_12" as a URL); masking those nests one
+ * token inside another, which no longer resolves to the original value.
+ */
+export function excludePiiTokens(
+  detections: readonly PiiDetection[],
+  text: string,
+): PiiDetection[] {
+  const tokens = findPiiTokenSpans(text);
+  if (tokens.length === 0) return [...detections];
+  return detections
+    .flatMap((d) => carve(d, tokens, text))
+    .map((d) => trimWhitespace(d, text))
+    .filter((d) => d.start < d.end);
+}
+
 function carve(
   detection: PiiDetection,
-  blockers: readonly PiiDetection[],
+  blockers: readonly Pick<PiiDetection, 'start' | 'end'>[],
   text: string,
 ): PiiDetection[] {
   const pieces: PiiDetection[] = [];

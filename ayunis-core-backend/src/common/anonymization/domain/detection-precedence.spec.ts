@@ -1,6 +1,9 @@
 import { PiiCategory } from './pii-category.enum';
 import type { PiiDetection } from './pii-detection';
-import { resolveDetectionOverlaps } from './detection-precedence';
+import {
+  excludePiiTokens,
+  resolveDetectionOverlaps,
+} from './detection-precedence';
 
 const detection = (
   text: string,
@@ -169,5 +172,31 @@ describe('resolveDetectionOverlaps', () => {
       phone,
       place,
     ]);
+  });
+});
+
+describe('excludePiiTokens', () => {
+  it('drops a detection inside a placeholder so no token is nested in another', () => {
+    const text = 'Was ist {{pii:ORGANIZATION_233}}?';
+    const url = detection(text, 'URL', PiiCategory.URL_OR_IP, 14, 30, 0.41);
+    const name = detection(text, 'PERSON', PiiCategory.PERSON_NAME, 8, 32);
+
+    expect(excludePiiTokens([url, name], text)).toEqual([]);
+  });
+
+  it('keeps the part of a detection outside a placeholder', () => {
+    const text = 'Gruß an Max {{pii:PERSON_NAME_1}} und Team';
+    const name = detection(text, 'PERSON', PiiCategory.PERSON_NAME, 8, 33);
+
+    expect(excludePiiTokens([name], text)).toEqual([
+      { ...name, start: 8, end: 11, text: 'Max' },
+    ]);
+  });
+
+  it('still masks a token-shaped value whose category does not exist', () => {
+    const text = 'Kennung {{pii:MUELLER_1}}';
+    const name = detection(text, 'PERSON', PiiCategory.PERSON_NAME, 14, 23);
+
+    expect(excludePiiTokens([name], text)).toEqual([name]);
   });
 });
