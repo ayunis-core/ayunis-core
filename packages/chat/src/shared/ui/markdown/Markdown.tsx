@@ -42,6 +42,7 @@ export interface MarkdownProps {
   className?: string;
   /** Defers highlighting of a trailing code block until its fence closes. */
   isStreaming?: boolean;
+  animateText?: boolean;
   renderLegalReferences?: boolean;
   renderSourceCitations?: boolean;
   renderUrlReferences?: boolean;
@@ -260,11 +261,16 @@ const COMPONENTS: Components = {
   a: MarkdownAnchor,
 };
 
+function remarkPluginsFor(isStreaming: boolean) {
+  return isStreaming ? STREAMING_REMARK_PLUGINS : REMARK_PLUGINS;
+}
+
 function Markdown({
   children,
   codeBlock = DefaultCodeBlock,
   className = '',
   isStreaming = false,
+  animateText = isStreaming,
   renderLegalReferences = false,
   renderSourceCitations = false,
   renderUrlReferences = false,
@@ -276,7 +282,7 @@ function Markdown({
     renderUrlReferences,
     renderSourceCitations,
   );
-  const { revealWords, rootProps } = useStreamingWordReveal(isStreaming);
+  const { revealWords, rootProps } = useStreamingWordReveal(animateText);
   const rehypePlugins = resolveRehypePlugins(
     renderLegalReferences,
     renderSourceCitations,
@@ -292,9 +298,7 @@ function Markdown({
         <CodeBlockContext.Provider value={codeBlock}>
           <CodeCopiedContext.Provider value={onCodeCopied}>
             <ReactMarkdown
-              remarkPlugins={
-                isStreaming ? STREAMING_REMARK_PLUGINS : REMARK_PLUGINS
-              }
+              remarkPlugins={remarkPluginsFor(isStreaming)}
               rehypePlugins={
                 revealWords
                   ? [...rehypePlugins, rehypeRevealWords]

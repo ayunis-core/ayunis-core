@@ -125,11 +125,12 @@ function AnswerText({
   isStreaming,
 }: Readonly<{ text: string; isStreaming: boolean }>) {
   const { onCodeCopied } = useTimelinePresentation();
-  const visibleText = useStreamedAnswerText(text, isStreaming);
+  const { visibleText, animate } = useStreamedAnswerText(text, isStreaming);
   return (
     <div data-copyable="true">
       <Markdown
         isStreaming={isStreaming}
+        animateText={animate}
         onCodeCopied={onCodeCopied}
         renderLegalReferences
         renderSourceCitations

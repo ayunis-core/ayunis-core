@@ -14,8 +14,8 @@ interface Reveal {
 
 export function useStreamedAnswerText(text: string, isStreaming: boolean) {
   const reducedMotion = useSyncExternalStore(
-    subscribeToReducedMotion,
-    prefersReducedMotion,
+    isStreaming ? subscribeToReducedMotion : skipSubscription,
+    isStreaming ? prefersReducedMotion : () => true,
     () => true,
   );
   const enabled = isStreaming && !reducedMotion;
@@ -38,7 +38,10 @@ export function useStreamedAnswerText(text: string, isStreaming: boolean) {
     return () => window.clearInterval(timer);
   }, [pending]);
 
-  return enabled ? text.slice(0, reveal.end) : text;
+  return {
+    visibleText: enabled ? text.slice(0, reveal.end) : text,
+    animate: enabled,
+  };
 }
 
 function startReveal(target: string, from: number, enabled: boolean): Reveal {
@@ -60,6 +63,10 @@ function wordEnd(text: string, offset: number) {
   // Keep contiguous Markdown tokens and Unicode characters together.
   const restOfWord = /^\S*/u.exec(text.slice(end))?.[0].length ?? 0;
   return end + restOfWord;
+}
+
+function skipSubscription() {
+  return () => undefined;
 }
 
 function prefersReducedMotion() {

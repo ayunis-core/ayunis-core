@@ -116,7 +116,8 @@ function glideToBottom(view: HTMLDivElement, motion: ScrollMotion) {
       motion.frame = null;
       return;
     }
-    view.scrollTop = position;
+    // A downward gesture may have overtaken the spring between frames.
+    if (position > view.scrollTop) view.scrollTop = position;
     motion.frame = requestAnimationFrame(tick);
   }
   motion.frame = requestAnimationFrame(tick);
