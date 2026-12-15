@@ -4,6 +4,7 @@ import { Thread } from 'src/domain/threads/domain/thread.entity';
 import { ToolFactory } from 'src/domain/tools/application/services/tool.factory';
 import { AssembleToolUseCase } from 'src/domain/tools/application/use-cases/assemble-tool/assemble-tool.use-case';
 import type { Tool } from 'src/domain/tools/domain/tool.entity';
+import { SourceImportHookFactory } from 'src/domain/runs/application/services/agent-runtime/hooks/source-import-hook.factory';
 import type {
   RunCapabilityContext,
   SkillCatalog,
@@ -78,6 +79,12 @@ export function createAssembleToolUseCase(): AssembleToolUseCase {
       get: () => TEST_USER_ID,
     } as never,
   );
+}
+
+/** Its hooks never wait: the thread they look up has no sources. */
+export function createSourceImportHookFactory(): SourceImportHookFactory {
+  const noSources = { execute: () => Promise.resolve([]) } as never;
+  return new SourceImportHookFactory(noSources, noSources);
 }
 
 export function toolNames(contribution: CapabilityContribution): string[] {

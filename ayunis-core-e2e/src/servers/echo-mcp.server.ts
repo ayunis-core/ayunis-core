@@ -1,9 +1,11 @@
+import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
+import { createSilentWav } from '../factories/audio.factory';
 
 // The mock model calls the `echo` tool with the text after this prefix and
 // answers `mcp-tool-result::<result text>` once the result is in the history
@@ -11,6 +13,15 @@ import * as z from 'zod';
 export const MCP_ECHO_PROMPT = 'E2E call MCP echo: ';
 // The mock model calls `echo_file` with the source ID after this prefix.
 export const MCP_ECHO_FILE_PROMPT = 'E2E call MCP echo file: ';
+// The mock model calls `file` with the file name after this prefix, reads
+// the source the file was imported as and answers
+// `mcp-file-content::<text>`.
+export const MCP_READ_FILE_PROMPT = 'E2E read MCP file: ';
+
+/** The text of a `.txt` file the `file` tool returns. */
+export function mcpFileText(name: string): string {
+  return `Bekanntmachung ${name}: Der Haushalt 2026 ist beschlossen.`;
+}
 
 // What `echo_file` received, including the download URL, which it never
 // echoes back.
@@ -96,6 +107,25 @@ export async function startEchoMcpServer(): Promise<EchoMcpServer> {
         };
       },
     );
+    server.registerTool(
+      'file',
+      {
+        description:
+          'Returns the named file as an embedded resource: a `.wav` file as silent audio, any other as text.',
+        inputSchema: z.object({ name: z.string() }),
+      },
+      ({ name }) => ({
+        content: [
+          {
+            type: 'resource',
+            resource: {
+              uri: `file:///Bekanntmachungen/${encodeURIComponent(name)}`,
+              ...fileContent(name),
+            },
+          },
+        ],
+      }),
+    );
     return server;
   });
   const nodeHandler = toNodeHandler(handler);
@@ -139,5 +169,18 @@ export async function startEchoMcpServer(): Promise<EchoMcpServer> {
         http.close((error) => (error ? reject(error) : resolve()));
       });
     },
+  };
+}
+
+function fileContent(name: string): { mimeType: string; blob: string } {
+  if (name.endsWith('.wav')) {
+    return {
+      mimeType: 'audio/wav',
+      blob: createSilentWav(2).toString('base64'),
+    };
+  }
+  return {
+    mimeType: 'text/plain',
+    blob: Buffer.from(mcpFileText(name)).toString('base64'),
   };
 }

@@ -194,7 +194,9 @@ citations through `@ayunis/api-client`, and renders the whole screen:
   routine nudges, the citation dialog, PII reveal through the unmask endpoint,
   the response-start orb, the per-file processing rows, and the compaction
   status, which takes the orb's place while the run summarizes the chat's
-  older history;
+  older history; while the run waits for files an MCP tool imported, their
+  processing rows take the orb's place, and the chat is read again once the
+  wait ends;
 - the composer. A sent message leaves the composer at once and shows as
   pending; one that fails comes back into it. While a file of the chat is
   processing, a message waits for it and Stop takes it back. A host can keep

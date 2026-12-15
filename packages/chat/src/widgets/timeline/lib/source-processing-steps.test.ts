@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
-import { sourceProcessingSteps } from './source-processing-steps';
+import {
+  sourceImportSteps,
+  sourceProcessingSteps,
+} from './source-processing-steps';
 
 const source = (update: object) =>
   ({
@@ -45,3 +48,28 @@ it.each(['ready', 'failed', 'reindexing'])(
     expect(sourceProcessingSteps([source({ status })])).toEqual([]);
   },
 );
+
+it('keeps a file a run waits for listed once it is processed, with how it ended', () => {
+  const steps = sourceImportSteps(
+    [
+      { id: 'source-1', name: 'Bauantrag.pdf', fileType: 'pdf' },
+      { id: 'source-2', name: 'Sitzung.wav', fileType: 'audio' },
+      { id: 'source-3', name: 'Haushalt.xlsx' },
+    ],
+    [
+      { sourceId: 'source-1', stage: 'ready' },
+      { sourceId: 'source-2', stage: 'failed' },
+    ],
+  );
+
+  expect(steps).toMatchObject([
+    { sourceName: 'Bauantrag.pdf', stage: 'ready', status: 'done' },
+    {
+      sourceName: 'Sitzung.wav',
+      stage: 'failed',
+      status: 'error',
+      isAudio: true,
+    },
+    { sourceName: 'Haushalt.xlsx', stage: 'queued', status: 'in_progress' },
+  ]);
+});

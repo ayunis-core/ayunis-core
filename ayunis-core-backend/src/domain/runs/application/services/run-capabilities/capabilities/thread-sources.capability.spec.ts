@@ -10,6 +10,7 @@ import { PromptSlot } from 'src/domain/runs/application/models/run-capabilities/
 import {
   aCapabilityContext,
   createAssembleToolUseCase,
+  createSourceImportHookFactory,
   sectionsIn,
   toolNames,
 } from 'src/domain/runs/testing/run-capability.fixture';
@@ -44,7 +45,10 @@ function aCsvSource(name = 'sales-data.csv'): Source {
 }
 
 describe('ThreadSourcesCapability', () => {
-  const capability = new ThreadSourcesCapability(createAssembleToolUseCase());
+  const capability = new ThreadSourcesCapability(
+    createAssembleToolUseCase(),
+    createSourceImportHookFactory(),
+  );
   const filesPrompt = async (
     threadSources: Source[],
     canUseTools = true,
@@ -161,10 +165,11 @@ describe('ThreadSourcesCapability', () => {
     );
   });
 
-  it('contributes nothing for a thread without sources', async () => {
-    expect(await capability.contribute(aCapabilityContext())).toEqual({
-      tools: [],
-      sections: [],
-    });
+  it('offers no tools or prompt sections to a thread without sources, but still waits for files an MCP call imports', async () => {
+    const contribution = await capability.contribute(aCapabilityContext());
+
+    expect(contribution.tools).toEqual([]);
+    expect(contribution.sections).toEqual([]);
+    expect(contribution.hooks).toHaveLength(1);
   });
 });

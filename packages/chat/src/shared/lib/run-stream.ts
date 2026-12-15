@@ -5,6 +5,7 @@ import type {
   RunMasksResponseDto,
   RunMessageResponseDto,
   RunSessionResponseDto,
+  RunSourceImportResponseDto,
   RunThreadResponseDto,
 } from '@ayunis/api-client/schemas';
 
@@ -15,25 +16,29 @@ export type RunEvent =
   | RunMasksResponseDto
   | RunMessageResponseDto
   | RunSessionResponseDto
+  | RunSourceImportResponseDto
   | RunThreadResponseDto;
+
+const RUN_EVENT_TYPES: ReadonlySet<string> = new Set<RunEvent['type']>([
+  'message',
+  'session',
+  'thread',
+  'masks',
+  'integration_warning',
+  'compaction',
+  'source_import',
+  'error',
+]);
 
 function dispatchLine(line: string, onEvent: (event: RunEvent) => void): void {
   if (!line.startsWith('data: ')) return;
   try {
     const event = JSON.parse(line.slice(6)) as RunEvent;
-    const type = event.type;
-    switch (type) {
-      case 'message':
-      case 'session':
-      case 'thread':
-      case 'masks':
-      case 'integration_warning':
-      case 'compaction':
-      case 'error':
-        onEvent(event);
-        return;
+    if (RUN_EVENT_TYPES.has(event.type)) {
+      onEvent(event);
+      return;
     }
-    console.warn('Unknown SSE event type:', type);
+    console.warn('Unknown SSE event type:', event.type);
   } catch (parseError) {
     console.warn('Failed to parse SSE data:', line, parseError);
   }

@@ -1,5 +1,6 @@
 import { RunIntegrationWarning } from 'src/domain/runs/domain/run-integration-warning';
 import { RunCompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
+import { RunSourceImport } from 'src/domain/runs/domain/run-source-import';
 import type { UUID } from 'crypto';
 import {
   ApplicationError,
@@ -12,6 +13,7 @@ import type {
   RunMasksEvent,
   RunMessageEvent,
   RunSessionEvent,
+  RunSourceImportEvent,
 } from 'src/domain/runs/application/models/run-events.model';
 import {
   RunPiiMasksUpdate,
@@ -37,7 +39,16 @@ export function runStreamItemEvent(
   | RunMasksEvent
   | RunMessageEvent
   | RunIntegrationWarningEvent
-  | RunCompactionEvent {
+  | RunCompactionEvent
+  | RunSourceImportEvent {
+  if (item instanceof RunSourceImport)
+    return {
+      type: 'source_import',
+      threadId,
+      status: item.status,
+      sources: [...item.sources],
+      timestamp: new Date().toISOString(),
+    };
   if (item instanceof RunCompactionStatus)
     return {
       type: 'compaction',
@@ -52,24 +63,26 @@ export function runStreamItemEvent(
       timestamp: new Date().toISOString(),
       ...item.integration,
     };
-  if (item instanceof RunPiiMasksUpdate) {
-    return {
-      type: 'masks',
-      threadId,
-      masks: item.masks.map((mask) => ({
-        id: mask.id,
-        token: mask.token,
-        value: mask.value,
-        category: mask.category,
-        unmasked: mask.unmasked,
-      })),
-      timestamp: new Date().toISOString(),
-    };
-  }
+  if (item instanceof RunPiiMasksUpdate) return runMasksEvent(item, threadId);
   return {
     type: 'message',
     message: item,
     threadId,
+    timestamp: new Date().toISOString(),
+  };
+}
+
+function runMasksEvent(item: RunPiiMasksUpdate, threadId: UUID): RunMasksEvent {
+  return {
+    type: 'masks',
+    threadId,
+    masks: item.masks.map((mask) => ({
+      id: mask.id,
+      token: mask.token,
+      value: mask.value,
+      category: mask.category,
+      unmasked: mask.unmasked,
+    })),
     timestamp: new Date().toISOString(),
   };
 }

@@ -127,7 +127,7 @@ describe('McpIntegrationResourceHandler', () => {
       ]);
 
       expect(result).toBe(
-        `File "${fileName}" is being imported as source ${sourceId} and will be readable with the source tools shortly.`,
+        `File "${fileName}" imported as source ${sourceId}. Use the source tools to read or search it.`,
       );
       expect(addFileSource.mock.calls[0][0].threadId).toBe(threadId);
     },
@@ -186,7 +186,7 @@ describe('McpIntegrationResourceHandler', () => {
 
       expect(result.split('\n')).toEqual([
         `File "antrag.pdf" was not imported: ${reason}.`,
-        `File "bescheid.docx" is being imported as source ${sourceId} and will be readable with the source tools shortly.`,
+        `File "bescheid.docx" imported as source ${sourceId}. Use the source tools to read or search it.`,
       ]);
     },
   );
@@ -200,8 +200,8 @@ describe('McpIntegrationResourceHandler', () => {
 
     const lines = result.split('\n');
     expect(lines[0]).toBe(JSON.stringify('Akte'));
-    expect(lines[1]).toMatch(/^File "MCP file 1\.pdf" is being imported/);
-    expect(lines[2]).toMatch(/^File "MCP file 2\.docx" is being imported/);
+    expect(lines[1]).toMatch(/^File "MCP file 1\.pdf" imported as source/);
+    expect(lines[2]).toMatch(/^File "MCP file 2\.docx" imported as source/);
     expect(result).not.toContain(PDF_BLOB);
     expect(result).not.toContain(DOCX_BLOB);
   });

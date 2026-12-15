@@ -232,6 +232,63 @@ describe('compacting status', () => {
   });
 });
 
+describe('source import status', () => {
+  const sources = [{ id: 'source-1', name: 'Bauantrag.pdf', fileType: 'pdf' }];
+  const started = { type: 'source_import', status: 'started', sources };
+  const ended = { type: 'source_import', status: 'ended', sources: [] };
+
+  function importingRun() {
+    const stream = controlledStream();
+    const seen = vi.fn();
+    const runtime = createChatRunLifecycle({
+      send: async () => stream.response,
+      cancel: async () => undefined,
+    });
+    const run = runtime.run(
+      { threadId: 'thread', text: 'Prompt' },
+      { onEvent: seen },
+    );
+    const waitedFor = () => runtime.getSourceImports().get('thread');
+    return { stream, seen, runtime, run, waitedFor };
+  }
+
+  it('shows the files a run waits for from the started until the ended event', async () => {
+    const { stream, seen, run, waitedFor } = importingRun();
+
+    stream.emit(started);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledTimes(1));
+    expect(waitedFor()).toEqual(sources);
+    stream.emit(ended);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledTimes(2));
+    expect(waitedFor()).toBeUndefined();
+    stream.finish();
+    await run;
+  });
+
+  it('stops showing the files when the user stops the run during the wait', async () => {
+    const { stream, seen, runtime, run, waitedFor } = importingRun();
+
+    stream.emit(started);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledOnce());
+    runtime.stopThreadRun('thread');
+
+    expect(waitedFor()).toBeUndefined();
+    stream.finish();
+    await run;
+  });
+
+  it('stops showing files the run never ended its wait for once the run ends', async () => {
+    const { stream, seen, run, waitedFor } = importingRun();
+
+    stream.emit(started);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledOnce());
+    stream.finish();
+    await run;
+
+    expect(waitedFor()).toBeUndefined();
+  });
+});
+
 describe('a host using the public chat package hooks', () => {
   const threadId = 'thread';
 

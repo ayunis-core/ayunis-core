@@ -7,6 +7,7 @@ import {
   RunMasksResponseDto,
   RunIntegrationWarningResponseDto,
   RunCompactionResponseDto,
+  RunSourceImportResponseDto,
 } from 'src/domain/runs/presenters/http/dtos/run-response.dto';
 
 export const SEND_MESSAGE_API_OPERATION = {
@@ -73,6 +74,7 @@ export const SEND_MESSAGE_SSE_RESPONSE = {
           { $ref: getSchemaPath(RunMasksResponseDto) },
           { $ref: getSchemaPath(RunIntegrationWarningResponseDto) },
           { $ref: getSchemaPath(RunCompactionResponseDto) },
+          { $ref: getSchemaPath(RunSourceImportResponseDto) },
         ],
         discriminator: {
           propertyName: 'type',
@@ -86,6 +88,7 @@ export const SEND_MESSAGE_SSE_RESPONSE = {
               RunIntegrationWarningResponseDto,
             ),
             compaction: getSchemaPath(RunCompactionResponseDto),
+            source_import: getSchemaPath(RunSourceImportResponseDto),
           },
         },
       },

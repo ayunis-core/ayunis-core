@@ -3,10 +3,12 @@ import { MessageDtoMapper } from 'src/domain/threads/presenters/http/mappers/mes
 import type {
   RunErrorEvent,
   RunEvent,
+  RunSourceImportEvent,
 } from 'src/domain/runs/application/models/run-events.model';
 import type {
   RunErrorResponseDto,
   RunResponse,
+  RunSourceImportResponseDto,
 } from 'src/domain/runs/presenters/http/dtos/run-response.dto';
 
 // The application layer attaches stack traces and raw error strings to
@@ -30,6 +32,8 @@ export class RunEventResponseMapper {
           status: event.status,
           timestamp: event.timestamp,
         };
+      case 'source_import':
+        return this.toSourceImportDto(event);
       case 'message':
         return {
           type: 'message',
@@ -70,6 +74,8 @@ export class RunEventResponseMapper {
         return `integration-warning-${event.integrationId}`;
       case 'compaction':
         return `compaction-${event.timestamp}`;
+      case 'source_import':
+        return `source-import-${event.timestamp}`;
       case 'message':
         return `message-${event.timestamp}`;
       case 'thread':
@@ -81,6 +87,18 @@ export class RunEventResponseMapper {
       case 'masks':
         return `masks-${event.timestamp}`;
     }
+  }
+
+  private toSourceImportDto(
+    event: RunSourceImportEvent,
+  ): RunSourceImportResponseDto {
+    return {
+      type: 'source_import',
+      threadId: event.threadId,
+      status: event.status,
+      sources: event.sources.map((source) => ({ ...source })),
+      timestamp: event.timestamp,
+    };
   }
 
   private toErrorDto(event: RunErrorEvent): RunErrorResponseDto {

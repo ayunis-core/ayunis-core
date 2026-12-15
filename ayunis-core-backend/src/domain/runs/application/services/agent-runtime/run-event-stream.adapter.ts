@@ -39,6 +39,14 @@ import {
   type FinishedCompaction,
 } from 'src/domain/runs/application/util/agent-runtime/compaction-events.util';
 import { RunCompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
+import {
+  SOURCE_IMPORT_ENDED_EVENT,
+  SOURCE_IMPORT_STARTED_EVENT,
+} from 'src/domain/runs/application/util/agent-runtime/source-import-events.util';
+import {
+  RunSourceImport,
+  type ImportedSource,
+} from 'src/domain/runs/domain/run-source-import';
 import type { RuntimeToolIntegrationRegistry } from './runtime-tool-integration.registry';
 import { awaitsClientResult } from './runtime-tool.policy';
 import type { RuntimeModelRegistry } from './runtime-model.registry';
@@ -313,6 +321,10 @@ function toCustomStreamItem(
     case COMPACTION_FINISHED_EVENT:
     case COMPACTION_FAILED_EVENT:
       return new RunCompactionStatus('ended');
+    case SOURCE_IMPORT_STARTED_EVENT:
+      return new RunSourceImport('started', event.data as ImportedSource[]);
+    case SOURCE_IMPORT_ENDED_EVENT:
+      return new RunSourceImport('ended');
     default:
       return null;
   }

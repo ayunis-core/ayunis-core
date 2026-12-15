@@ -38,6 +38,7 @@ import {
 } from '#/widgets/timeline/index.ts';
 import { useConversationRun } from '#/screens/conversation/model/use-conversation-run.ts';
 import { useConversationSubmission } from '#/screens/conversation/model/use-conversation-submission.ts';
+import { useSourceImport } from '#/screens/conversation/model/use-source-import.ts';
 import {
   hasProcessingSource,
   useActiveRun,
@@ -199,7 +200,16 @@ function useConversationView<Context, Outcome>(
     config.clientTools?.registry,
   );
   const draft = useChatDraft(thread.id, drafts);
-  return { run, draft, composerRef, activity, submission, timeline };
+  const sourceImport = useSourceImport(lifecycle, thread.id);
+  return {
+    run,
+    draft,
+    composerRef,
+    activity,
+    submission,
+    timeline,
+    sourceImport,
+  };
 }
 
 function ConversationView<Context, Outcome>(
@@ -208,6 +218,8 @@ function ConversationView<Context, Outcome>(
   const { thread, lifecycle, config } = props;
   const view = useConversationView(props);
   const { run, submission, activity } = view;
+  const idle = !run.isStreaming && !run.isCheckingForRun;
+  const canEdit = idle && submission.pendingSubmission === null;
   return (
     <ChatSurface
       resetKey={thread.id}
@@ -227,24 +239,16 @@ function ConversationView<Context, Outcome>(
           masks={run.piiMasks}
           isStreaming={run.isStreaming}
           isCompacting={run.isCompacting}
-          canDecide={!run.isStreaming && !run.isCheckingForRun}
+          sourceImport={view.sourceImport}
+          canDecide={idle}
           decide={run.sendToolCallDecisions}
           submitToolResult={run.submitToolResult}
           timeline={view.timeline}
           pendingSubmission={submission.pendingSubmission}
           processing={activity.unit}
           showOrb={!activity.processing}
-          canEdit={
-            !run.isStreaming &&
-            !run.isCheckingForRun &&
-            submission.pendingSubmission === null
-          }
-          canRegenerate={
-            !run.isStreaming &&
-            !run.isCheckingForRun &&
-            submission.pendingSubmission === null &&
-            !activity.processing
-          }
+          canEdit={canEdit}
+          canRegenerate={canEdit && !activity.processing}
           regenerate={run.regenerate}
         />
       }

@@ -39,6 +39,8 @@ export interface RunProfileHandle {
   refresh(target: RunInstructionsTarget): Promise<void>;
   /** The catalog of the run's latest assembly, initial or refreshed. */
   capabilityCatalog(): readonly CapabilityCatalogEntry[];
+  /** Aborts when the run is stopped, timed out or left unwatched. */
+  readonly signal?: AbortSignal;
 }
 
 export type CapabilityHookFactory = (run: RunProfileHandle) => Hook;

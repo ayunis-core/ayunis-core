@@ -8480,6 +8480,58 @@ export interface CreditRateOrgsResponseDto {
   pagination: PaginationDto;
 }
 
+/**
+ * Only for file sources
+ */
+export type ImportedSourceResponseDtoFileType = typeof ImportedSourceResponseDtoFileType[keyof typeof ImportedSourceResponseDtoFileType];
+
+
+export const ImportedSourceResponseDtoFileType = {
+  pdf: 'pdf',
+  docx: 'docx',
+  pptx: 'pptx',
+  odt: 'odt',
+  odp: 'odp',
+  txt: 'txt',
+  eml: 'eml',
+  audio: 'audio',
+} as const;
+
+export interface ImportedSourceResponseDto {
+  id: string;
+  name: string;
+  /** Only for file sources */
+  fileType?: ImportedSourceResponseDtoFileType;
+}
+
+export type RunSourceImportResponseDtoType = typeof RunSourceImportResponseDtoType[keyof typeof RunSourceImportResponseDtoType];
+
+
+export const RunSourceImportResponseDtoType = {
+  source_import: 'source_import',
+} as const;
+
+/**
+ * Started while the run waits for the files an MCP tool imported before its next model call; ended once none is processing, after 15 minutes or when the run was stopped
+ */
+export type RunSourceImportResponseDtoStatus = typeof RunSourceImportResponseDtoStatus[keyof typeof RunSourceImportResponseDtoStatus];
+
+
+export const RunSourceImportResponseDtoStatus = {
+  started: 'started',
+  ended: 'ended',
+} as const;
+
+export interface RunSourceImportResponseDto {
+  type: RunSourceImportResponseDtoType;
+  threadId: string;
+  /** Started while the run waits for the files an MCP tool imported before its next model call; ended once none is processing, after 15 minutes or when the run was stopped */
+  status: RunSourceImportResponseDtoStatus;
+  /** The files the run waits for; empty once the import ended */
+  sources: ImportedSourceResponseDto[];
+  timestamp: string;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

@@ -48,6 +48,7 @@ import {
   aCapabilityContext,
   aThread,
   createAssembleToolUseCase,
+  createSourceImportHookFactory,
   TEST_ORG_ID,
   TEST_USER_ID,
 } from 'src/domain/runs/testing/run-capability.fixture';
@@ -161,7 +162,7 @@ function buildChatProfile(
       assembleTool,
     ),
     new ImageGenerationCapability(resolved({}) as never, assembleTool),
-    new ThreadSourcesCapability(assembleTool),
+    new ThreadSourcesCapability(assembleTool, createSourceImportHookFactory()),
     new KnowledgeBasesCapability(assembleTool),
     new RecordingsCapability(assembleTool, featureFlags),
     new OparlCapability(assembleTool, featureFlags, resolved([]) as never),
