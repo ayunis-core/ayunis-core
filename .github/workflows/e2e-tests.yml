@@ -752,6 +752,96 @@ jobs:
             [ "${SHARDS_RESULT}" = success ] || exit 1
           fi
 
+  # A queued pull request shows only "Queued to merge": the run above belongs
+  # to the queue's temporary branch, not to the pull request. These two jobs
+  # put a `Merge queue` status with a link to this run on the pull request's
+  # head commit. The status is not a required check, and neither job is needed
+  # by `Browser e2e`, so they cannot hold back or remove a queue entry; every
+  # API error is downgraded to a warning for the same reason.
+  queue-status-start:
+    name: Report queue run on the pull request
+    if: github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+      statuses: write
+    outputs:
+      sha: ${{ steps.report.outputs.sha }}
+    steps:
+      - name: Set pending status on the pull request head
+        id: report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The queue builds one group, and so one run, per entry; the
+          # branch name carries that entry's pull request number.
+          HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [[ ! "$HEAD_REF" =~ /pr-([0-9]+)-[0-9a-f]+$ ]]; then
+            echo "::warning::No pull request number in ${HEAD_REF}"
+            exit 0
+          fi
+          pr="${BASH_REMATCH[1]}"
+          if ! sha="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr}" --jq .head.sha)"; then
+            echo "::warning::Could not read the head commit of pull request #${pr}"
+            exit 0
+          fi
+          if ! gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${sha}" \
+            -f state=pending \
+            -f context='Merge queue' \
+            -f description='Tests are running in the merge queue' \
+            -f target_url="$RUN_URL" > /dev/null; then
+            echo "::warning::Could not set the status on ${sha}"
+            exit 0
+          fi
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "Set pending status on pull request #${pr} (${sha})"
+
+  queue-status-finish:
+    name: Report queue result on the pull request
+    needs:
+      - queue-status-start
+      - e2e
+    if: ${{ always() && github.event_name == 'merge_group' && needs.queue-status-start.outputs.sha != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Set final status on the pull request head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.queue-status-start.outputs.sha }}
+          RESULT: ${{ needs.e2e.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # A cancelled run can finish after the next run for the same pull
+          # request has started; leave the status alone once it points there.
+          if ! current="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/statuses?per_page=100" \
+            --jq 'map(select(.context == "Merge queue")) | first | .target_url // ""')"; then
+            echo "::warning::Could not read the status on ${SHA}"
+            exit 0
+          fi
+          if [ "$current" != "$RUN_URL" ]; then
+            echo "Status on ${SHA} belongs to another run (${current:-none}); leaving it."
+            exit 0
+          fi
+          case "$RESULT" in
+            success) state=success; description='Tests passed in the merge queue' ;;
+            failure) state=failure; description='Tests failed in the merge queue' ;;
+            *) state=error; description='Merge queue run was cancelled' ;;
+          esac
+          if ! gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            -f state="$state" \
+            -f context='Merge queue' \
+            -f description="$description" \
+            -f target_url="$RUN_URL" > /dev/null; then
+            echo "::warning::Could not set the status on ${SHA}"
+            exit 0
+          fi
+          echo "Set ${state} status on ${SHA}"
+
   publish-pr-media:
     name: Publish PR media
     needs:
