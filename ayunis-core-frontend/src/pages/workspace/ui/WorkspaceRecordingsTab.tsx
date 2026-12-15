@@ -4,6 +4,7 @@ import { NotebookPen, Trash2 } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { ItemGroup } from '@ayunis/ui/components/item';
 import { useMyPermissions } from '@/features/permissions';
+import { ManageRecordingTemplatesButton } from '@/features/recording-templates';
 import { RecordingListItem } from '@/shared/ui/recording-list-item';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { RecordingCreateDialog } from '@/widgets/resource-create-dialog';
@@ -32,8 +33,9 @@ export function WorkspaceRecordingsTab({
 
   return (
     <section className="space-y-3">
-      {canManage ? (
-        <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <ManageRecordingTemplatesButton workspaceId={workspaceId} />
+        {canManage ? (
           <RecordingCreateDialog
             buttonText={t('context.recordings.create')}
             buttonTestId="workspace-recording-create"
@@ -42,8 +44,8 @@ export function WorkspaceRecordingsTab({
               open(recording.id);
             }}
           />
-        </div>
-      ) : null}
+        ) : null}
+      </div>
       {isLoading ? <p>{t('context.addDialog.loading')}</p> : null}
       {!isLoading && recordings.length === 0 ? (
         <WorkspaceContextEmpty

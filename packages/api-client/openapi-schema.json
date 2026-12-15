@@ -18175,6 +18175,178 @@
         "summary": "Add minutes from the built-in template",
         "tags": ["recordings"]
       }
+    },
+    "/recording-templates": {
+      "post": {
+        "operationId": "RecordingTemplatesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRecordingTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingTemplateResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The owner is not manageable"
+          }
+        },
+        "summary": "Create a minutes template",
+        "tags": ["recording-templates"]
+      },
+      "get": {
+        "operationId": "RecordingTemplatesController_findAll",
+        "parameters": [
+          {
+            "name": "ownerType",
+            "required": true,
+            "in": "query",
+            "description": "personal lists the built-in template, the own templates and those of the user’s teams and organization",
+            "schema": {
+              "type": "string",
+              "enum": ["personal", "workspace"]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingTemplateListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the built-in template and the templates of the user, their teams and organization, or the templates of a workspace",
+        "tags": ["recording-templates"]
+      }
+    },
+    "/recording-templates/{id}": {
+      "get": {
+        "operationId": "RecordingTemplatesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingTemplateResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Template not found"
+          }
+        },
+        "summary": "Get a minutes template, or the built-in one",
+        "tags": ["recording-templates"]
+      },
+      "put": {
+        "operationId": "RecordingTemplatesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRecordingTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingTemplateResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The template is read-only, or the built-in one"
+          },
+          "404": {
+            "description": "Template not found"
+          }
+        },
+        "summary": "Change the name and instructions of a template",
+        "tags": ["recording-templates"]
+      },
+      "delete": {
+        "operationId": "RecordingTemplatesController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "The template is read-only, or the built-in one"
+          },
+          "404": {
+            "description": "Template not found"
+          }
+        },
+        "summary": "Delete a template; existing minutes stay",
+        "tags": ["recording-templates"]
+      }
     }
   },
   "info": {
@@ -32315,6 +32487,114 @@
           }
         },
         "required": ["results"]
+      },
+      "CreateRecordingTemplateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "No leading/trailing whitespace, no consecutive spaces, no control characters. Max 100 characters.",
+            "example": "Ratsprotokoll",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "instructions": {
+            "type": "string",
+            "description": "What the minutes contain and how they are written: sections, tone, length",
+            "example": "Write the minutes with the sections Agenda, Decisions and Votes, in formal language."
+          },
+          "ownerType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordingTemplateOwnerType"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": ["name", "instructions", "ownerType"]
+      },
+      "RecordingTemplateListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordingTemplateResponseDto"
+            }
+          }
+        },
+        "required": ["data"]
+      },
+      "RecordingTemplateOwnerType": {
+        "type": "string",
+        "enum": ["personal", "workspace", "team", "org"]
+      },
+      "RecordingTemplateResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The built-in template has the reserved id 00000000-0000-0000-0000-000000000000"
+          },
+          "ownerType": {
+            "description": "builtIn for the read-only template everyone can read, whose name and instructions are English",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordingTemplateResponseOwnerType"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The owning workspace of workspace templates"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The owning team of team templates"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ratsprotokoll"
+          },
+          "instructions": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "ownerType", "name", "instructions"]
+      },
+      "RecordingTemplateResponseOwnerType": {
+        "type": "string",
+        "enum": ["builtIn", "personal", "workspace", "team", "org"],
+        "description": "builtIn for the read-only template everyone can read, whose name and instructions are English"
+      },
+      "UpdateRecordingTemplateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "No leading/trailing whitespace, no consecutive spaces, no control characters. Max 100 characters.",
+            "example": "Ratsprotokoll",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "instructions": {
+            "type": "string",
+            "description": "What the minutes contain and how they are written: sections, tone, length",
+            "example": "Write the minutes with the sections Agenda, Decisions and Votes, in formal language."
+          }
+        },
+        "required": ["name", "instructions"]
       }
     }
   }

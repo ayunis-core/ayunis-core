@@ -1,0 +1,82 @@
+{
+  "manage": "Vorlagen verwalten",
+  "page": {
+    "title": "Vorlagen",
+    "workspaceEmpty": "Dieser Arbeitsbereich hat noch keine Vorlagen."
+  },
+  "builtIn": {
+    "badge": "Vordefiniert",
+    "section": "Vordefiniert",
+    "readOnly": "Die vordefinierte Vorlage lässt sich nicht ändern. Kopieren Sie sie, um sie anzupassen.",
+    "name": "Standardprotokoll",
+    "instructions": "Schreibe das Protokoll in Markdown mit genau diesen Abschnitten in dieser Reihenfolge, jeweils als Überschrift der Ebene 2:\n1. Gegenstand: der Zweck der Besprechung in ein bis zwei Sätzen.\n2. Teilnehmende: alle Sprechenden, jeweils mit der Rolle, die das Transkript ihnen gibt, falls vorhanden.\n3. Besprochene Themen: die Themen in der Reihenfolge, in der sie aufkamen, jeweils mit den wesentlichen Punkten.\n4. Beschlüsse: jeder gefasste Beschluss, mit dem Abstimmungsergebnis, wenn es genannt wird.\n5. Aufgaben: jede Aufgabe, mit der verantwortlichen Person, wenn genannt, und dem Termin, wenn erwähnt.\n6. Offene Punkte: ungeklärte oder vertagte Fragen.\n\nHat ein Abschnitt keinen Inhalt, sage das in einem kurzen Satz, statt ihn wegzulassen."
+  },
+  "createDialog": {
+    "buttonText": "Vorlage erstellen",
+    "title": "Vorlage erstellen",
+    "description": "Beschreiben Sie, was das Protokoll enthält und wie es geschrieben ist: Abschnitte, Ton, Länge. Protokolle entstehen immer nur aus dem Transkript und in der Sprache der Besprechung.",
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Ratsprotokoll",
+      "instructionsLabel": "Anweisungen",
+      "instructionsPlaceholder": "z. B. Abschnitte: Tagesordnungspunkte, Beschlüsse mit Abstimmungsergebnis, Aufgaben. Förmliche Sprache, höchstens eine Seite."
+    },
+    "buttons": {
+      "cancel": "Abbrechen",
+      "create": "Erstellen",
+      "creating": "Wird erstellt..."
+    }
+  },
+  "copyDialog": {
+    "title": "Vorlage kopieren",
+    "description": "Erstellt aus dieser Vorlage eine neue, die Sie anschließend ändern können.",
+    "name": "{{name}} (Kopie)"
+  },
+  "validation": {
+    "nameRequired": "Der Name ist erforderlich",
+    "nameTooLong": "Der Name darf höchstens 100 Zeichen lang sein",
+    "nameSpaces": "Der Name darf nicht mit einem Leerzeichen beginnen oder enden und keine zwei Leerzeichen hintereinander enthalten",
+    "instructionsRequired": "Die Anweisungen sind erforderlich"
+  },
+  "create": {
+    "success": "Vorlage erstellt",
+    "error": "Die Vorlage konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "validationError": "Bitte prüfen Sie Name und Anweisungen und versuchen Sie es erneut.",
+    "noPermission": "Sie dürfen für diesen Besitzer keine Vorlage erstellen."
+  },
+  "detail": {
+    "copy": "Kopieren",
+    "delete": "Löschen"
+  },
+  "properties": {
+    "title": "Vorlage",
+    "description": "Der Name und die Anweisungen, nach denen Protokolle geschrieben werden.",
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "z. B. Ratsprotokoll",
+      "instructionsLabel": "Anweisungen",
+      "instructionsPlaceholder": "z. B. Abschnitte: Tagesordnungspunkte, Beschlüsse mit Abstimmungsergebnis, Aufgaben. Förmliche Sprache, höchstens eine Seite."
+    },
+    "buttons": {
+      "save": "Speichern",
+      "saving": "Wird gespeichert..."
+    }
+  },
+  "update": {
+    "success": "Vorlage gespeichert",
+    "error": "Die Vorlage konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "validationError": "Bitte prüfen Sie Name und Anweisungen und versuchen Sie es erneut.",
+    "notFound": "Die Vorlage existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
+    "noPermission": "Sie dürfen diese Vorlage nicht ändern."
+  },
+  "delete": {
+    "confirmTitle": "Vorlage löschen",
+    "confirmDescription": "„{{name}}“ löschen? Bereits damit geschriebene Protokolle bleiben unverändert.",
+    "confirmText": "Löschen",
+    "cancelText": "Abbrechen",
+    "success": "Vorlage gelöscht",
+    "error": "Die Vorlage konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+    "notFound": "Die Vorlage existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
+    "noPermission": "Sie dürfen diese Vorlage nicht löschen."
+  }
+}
