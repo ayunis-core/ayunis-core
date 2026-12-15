@@ -413,7 +413,7 @@ export class McpClientService {
     parameters?: Record<string, unknown>,
     userId?: UUID,
     signal?: AbortSignal,
-  ): Promise<{ content: unknown; mimeType: string }> {
+  ) {
     return this.request(
       integration,
       userId,
