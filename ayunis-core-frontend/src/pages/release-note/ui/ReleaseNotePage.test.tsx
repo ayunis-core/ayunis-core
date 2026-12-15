@@ -5,7 +5,10 @@ import type { ReleaseNoteResponseDto } from '@ayunis/api-client/schemas';
 import type * as ReleaseNotes from '@/features/release-notes';
 import ReleaseNotePage from './ReleaseNotePage';
 
-const mocks = vi.hoisted(() => ({ markRead: vi.fn() }));
+const mocks = vi.hoisted(() => ({ markRead: vi.fn(), track: vi.fn() }));
+vi.mock('@/shared/lib/openpanel', () => ({
+  openPanel: { track: mocks.track },
+}));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, values?: { date?: string }) =>
@@ -49,24 +52,27 @@ vi.mock('@/pages/release-note/api/useReleaseNote', () => ({
 afterEach(() => {
   cleanup();
   mocks.markRead.mockClear();
+  mocks.track.mockClear();
 });
 
 const ID = '55555555-5555-4555-8555-555555555555';
 
+function releaseNote(
+  overrides: Partial<ReleaseNoteResponseDto> = {},
+): ReleaseNoteResponseDto {
+  return {
+    id: ID,
+    headline: 'Auto und Max Modus',
+    body: 'Neue Chats lassen sich jetzt noch einfacher starten.',
+    media: { type: 'image', url: null },
+    unread: true,
+    date: '2026-11-05',
+    ...overrides,
+  };
+}
+
 function renderPage(overrides: Partial<ReleaseNoteResponseDto> = {}) {
-  render(
-    <ReleaseNotePage
-      releaseNote={{
-        id: ID,
-        headline: 'Auto und Max Modus',
-        body: 'Neue Chats lassen sich jetzt noch einfacher starten.',
-        media: { type: 'image', url: null },
-        unread: true,
-        date: '2026-11-05',
-        ...overrides,
-      }}
-    />,
-  );
+  return render(<ReleaseNotePage releaseNote={releaseNote(overrides)} />);
 }
 
 describe('ReleaseNotePage', () => {
@@ -111,6 +117,18 @@ describe('ReleaseNotePage', () => {
     mocks.markRead.mockClear();
     renderPage({ unread: false });
     expect(mocks.markRead).not.toHaveBeenCalled();
+  });
+
+  it('reports the open once, as unread, after the update it read updates the page', () => {
+    const { rerender } = renderPage();
+    rerender(<ReleaseNotePage releaseNote={releaseNote({ unread: false })} />);
+
+    expect(mocks.track.mock.calls).toEqual([
+      [
+        'release_note_opened',
+        { entry_point: 'direct', was_unread: true, release_note_id: ID },
+      ],
+    ]);
   });
 
   it('starts chats about the update', () => {

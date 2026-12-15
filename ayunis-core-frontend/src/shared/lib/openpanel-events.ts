@@ -3,6 +3,7 @@ import type {
   MeResponseDtoRole,
   MeResponseDtoSystemRole,
   ModelMode,
+  NotificationType,
   OnboardingStage,
   ToggleFavoriteDtoReferenceType,
 } from '@ayunis/api-client/schemas';
@@ -12,7 +13,7 @@ import { openPanel } from './openpanel';
 /**
  * Tracking plan v1 (AYC-1723). Properties are enums, booleans or known
  * catalogue IDs only: never content, titles, filenames, URLs, free text,
- * names, emails or entity IDs.
+ * names, emails or entity IDs (with one exception, see `ReleaseNoteId`).
  */
 export type OpenPanelGlobalProperties = {
   role: MeResponseDtoRole;
@@ -76,9 +77,29 @@ type ProductiveOutcome =
       format: 'ics';
     };
 
+/**
+ * `release_note_id` is the one entity ID besides identity (AYC-1933): a release
+ * note is Ayunis' own content, the same for every user, so its ID identifies
+ * no person and no customer data. Notification IDs are never sent.
+ */
+type ReleaseNoteId = { release_note_id: string };
+
+/** `direct`: opened without a tracked link, e.g. a deep link, a reload or browser history. */
+export type NotificationEntryPoint = 'inbox' | 'notification_island' | 'direct';
+export type ReleaseNoteEntryPoint = 'news' | 'notification_island' | 'direct';
+
+/**
+ * Omitted for a chat not started from a notification or release note page;
+ * `notification_type` is omitted when the notification isn't loaded.
+ */
+type ChatStartSource =
+  | { started_from?: never }
+  | { started_from: 'notification'; notification_type?: NotificationType }
+  | ({ started_from: 'release_note' } & ReleaseNoteId);
+
 /** `undefined` marks an event without properties. */
 type OpenPanelEvents = {
-  chat_started: InteractionContext & { has_skill: boolean };
+  chat_started: InteractionContext & { has_skill: boolean } & ChatStartSource;
   run_started: InteractionContext & {
     thread_turn: ThreadTurn;
     voice_input: boolean;
@@ -102,6 +123,15 @@ type OpenPanelEvents = {
   /** `step_id` is a step `id` from `widgets/onboarding/config`. */
   onboarding_step_toggled: { step_id: string; checked: boolean };
   onboarding_hidden_changed: { hidden: boolean };
+  notification_opened: {
+    notification_type: NotificationType;
+    entry_point: NotificationEntryPoint;
+    was_unread: boolean;
+  };
+  release_note_opened: {
+    entry_point: ReleaseNoteEntryPoint;
+    was_unread: boolean;
+  } & ReleaseNoteId;
 };
 
 type OpenPanelEventName = keyof OpenPanelEvents;

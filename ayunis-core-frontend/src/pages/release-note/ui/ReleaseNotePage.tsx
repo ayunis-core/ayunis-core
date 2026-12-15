@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
@@ -10,6 +10,7 @@ import {
 } from '@/widgets/release-note-content';
 import { useMarkReleaseNoteRead } from '@/features/release-notes';
 import type { ReleaseNoteResponseDto } from '@ayunis/api-client/schemas';
+import { trackReleaseNoteOpened } from '@/shared/lib/openpanel-opens';
 import { useReleaseNote } from '@/pages/release-note/api/useReleaseNote';
 
 interface ReleaseNotePageProps {
@@ -21,6 +22,13 @@ export default function ReleaseNotePage(props: Readonly<ReleaseNotePageProps>) {
   const { t } = useTranslation('release-notes');
   const { releaseNote } = useReleaseNote(props.releaseNote);
   const { mutate: markRead } = useMarkReleaseNoteRead();
+  const isTracked = useRef(false);
+
+  useEffect(() => {
+    if (isTracked.current) return;
+    isTracked.current = true;
+    trackReleaseNoteOpened(releaseNote);
+  }, [releaseNote]);
 
   // Opening an update reads it.
   useEffect(() => {

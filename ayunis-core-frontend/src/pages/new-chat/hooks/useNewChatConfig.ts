@@ -20,6 +20,10 @@ import type {
   KnowledgeBaseSummary,
 } from '@/shared/contexts/chat/chatContext';
 import { getHelpCenterUrl } from '@/shared/lib/help-center';
+import {
+  noteNotificationEntryPoint,
+  noteReleaseNoteEntryPoint,
+} from '@/shared/lib/openpanel-opens';
 import { useOnboardingStage } from '@/features/onboarding-stage';
 import { useNewChatPinnedSkills } from '@/pages/new-chat/api/useNewChatPinnedSkills';
 import { useNewChatUpdates } from '@/pages/new-chat/api/useNewChatUpdates';
@@ -78,6 +82,28 @@ function useNewChatOnboarding(userName: string): ChatOnboarding {
   };
 }
 
+/**
+ * On the new chat, links to a single notification or release note come only
+ * from the notification island under the composer.
+ */
+function useNewChatEvents(): ReturnType<typeof useWebChatEvents> {
+  const events = useWebChatEvents();
+  return {
+    ...events,
+    onNavigate: (target) => {
+      if (target.kind === 'notification') {
+        noteNotificationEntryPoint(
+          target.notificationId,
+          'notification_island',
+        );
+      } else if (target.kind === 'releaseNote') {
+        noteReleaseNoteEntryPoint(target.releaseNoteId, 'notification_island');
+      }
+      events.onNavigate?.(target);
+    },
+  };
+}
+
 /** Everything the Web new chat shows, as data for the package `NewChat`. */
 export function useNewChatConfig({
   sessionKey,
@@ -106,7 +132,7 @@ export function useNewChatConfig({
     productUpdates: useNewChatUpdates(),
     onboarding: useNewChatOnboarding(userName),
     tourTargets: WEB_CHAT_TOUR_TARGETS,
-    events: { ...useWebChatEvents(), onThreadStarted },
+    events: { ...useNewChatEvents(), onThreadStarted },
   };
   return { config, selectWorkspace: selection.selectWorkspace };
 }
