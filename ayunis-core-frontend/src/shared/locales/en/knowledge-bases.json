@@ -273,7 +273,7 @@
           "url": {
             "isNotEmpty": "Enter a URL",
             "maxLength": "The URL must be 2048 characters or fewer",
-            "isUrl": "Enter a URL starting with http:// or https://",
+            "isUrl": "Enter a valid website address, e.g. example.com",
             "invalid": "Invalid URL"
           },
           "invalid": "Invalid input"

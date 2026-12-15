@@ -79,8 +79,12 @@ test('a workspace member who may only read sees a website and its pages but cann
     const owner = await ownerContext.newPage();
     await owner.goto(knowledgeBasePath);
     await openWebsiteDialog(owner);
-    await owner.getByTestId('website-url').fill(`https://${reservedHost}/`);
+    await owner.getByTestId('website-url').fill(reservedHost);
+    const refused = owner.waitForResponse((response) =>
+      response.url().endsWith(`/knowledge-bases/${knowledgeBaseId}/urls`),
+    );
     await owner.getByTestId('website-add').click();
+    expect((await refused).status()).toBe(404);
     await expect(owner.getByTestId('website-url-error')).toBeVisible();
     expect((await listSyncedLocations(ours.api, knowledgeBaseId)).data).toEqual(
       [],
