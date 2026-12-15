@@ -5,7 +5,10 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio.model';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import { RecordingSpeakerNameRepository } from 'src/domain/recordings/application/ports/recording-speaker-name.repository.port';
-import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
+import {
+  RecordingSummaryRepository,
+  type RecordingSummaryRun,
+} from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import {
   RecordingSummaryWriter,
@@ -42,19 +45,21 @@ export class GenerateRecordingSummaryUseCase {
 
   @HandleUnexpectedErrors(UnexpectedRecordingError)
   async execute(command: GenerateRecordingSummaryCommand): Promise<void> {
-    const { recordingId, runId } = command;
-    this.logger.log({ recordingId, runId }, 'Generating recording summary');
-    const summary = await this.summaries.claim(recordingId, runId);
+    const { summaryId, runId } = command;
+    this.logger.log({ summaryId, runId }, 'Generating recording summary');
+    const summary = await this.summaries.claim({ summaryId, runId });
     if (!summary) {
-      this.logger.log({ recordingId, runId }, 'Run superseded or finished');
+      this.logger.log({ summaryId, runId }, 'Run superseded or finished');
       return;
     }
+    const run = { summaryId: summary.id, runId };
+    const { recordingId } = summary;
     const recording = await this.recordings.findById(recordingId);
     const audio = recording
       ? (await this.recordings.findAudio([recordingId])).get(recordingId)
       : undefined;
     if (!recording || !audio) {
-      await this.fail(recordingId, runId);
+      await this.fail(run);
       return;
     }
     const content =
@@ -64,24 +69,24 @@ export class GenerateRecordingSummaryUseCase {
       new IndexTranscriptSummaryCommand(
         audio.sourceId,
         recording.orgId,
+        summary.id,
         content,
       ),
     );
-    if (indexed) await this.summaries.markReady(recordingId, runId);
-    else await this.fail(recordingId, runId);
+    if (indexed) await this.summaries.markReady(run);
+    else await this.fail(run);
   }
 
   // A claimed run must not stay running: the job succeeds, so nothing retries
   // it, and Try again waits for it. A recording deleted meanwhile takes the
   // run along by cascade, which makes this a no-op.
-  private async fail(recordingId: UUID, runId: UUID): Promise<void> {
+  private async fail(run: RecordingSummaryRun): Promise<void> {
     this.logger.warn(
-      { recordingId, runId },
+      run,
       'Recording or its audio is gone, failing the summary run',
     );
     await this.summaries.markFailed(
-      recordingId,
-      runId,
+      run,
       RecordingSummaryFailure.SUMMARY_FAILED,
     );
   }
@@ -93,7 +98,7 @@ export class GenerateRecordingSummaryUseCase {
   private async generate(
     recording: Recording,
     audio: RecordingAudio,
-    { runId, triggeredByUserId }: RecordingSummary,
+    { id, runId, triggeredByUserId }: RecordingSummary,
   ): Promise<string | null> {
     const written = await this.writer.write(
       recording,
@@ -102,7 +107,11 @@ export class GenerateRecordingSummaryUseCase {
         ? Attribution.user(triggeredByUserId)
         : Attribution.organization(),
     );
-    const saved = await this.store(recording.id, runId, written);
+    const saved = await this.store(
+      recording.id,
+      { summaryId: id, runId },
+      written,
+    );
     return saved ? written.summary.content : null;
   }
 
@@ -116,13 +125,13 @@ export class GenerateRecordingSummaryUseCase {
   @Transactional()
   private async store(
     recordingId: UUID,
-    runId: UUID,
+    run: RecordingSummaryRun,
     { summary, suggestedSpeakers }: WrittenRecordingSummary,
   ): Promise<boolean> {
     if (summary.title) {
       await this.recordings.findById(recordingId, { lock: true });
     }
-    const saved = await this.summaries.saveContent(recordingId, runId, summary);
+    const saved = await this.summaries.saveContent(run, summary);
     if (!saved) return false;
     await this.speakerNames.suggestNames(
       recordingId,

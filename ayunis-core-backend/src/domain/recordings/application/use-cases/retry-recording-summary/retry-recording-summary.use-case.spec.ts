@@ -4,9 +4,13 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import type { RecordingSummaryJobData } from 'src/domain/recordings/application/ports/recording-summary-queue.port';
 import type { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
-import { RecordingSummaryNotRetryableError } from 'src/domain/recordings/application/recordings.errors';
+import {
+  RecordingSummaryNotFoundError,
+  RecordingSummaryNotRetryableError,
+} from 'src/domain/recordings/application/recordings.errors';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSummaryScheduler } from 'src/domain/recordings/application/services/recording-summary-scheduler.service';
+import { recordingSummary } from 'src/domain/recordings/testing/recording-summary.fixtures';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
@@ -24,10 +28,12 @@ describe(RetryRecordingSummaryUseCase.name, () => {
     createdByUserId: uploaderId,
   });
 
+  const summaryId = randomUUID();
+
   function summary(status: RecordingSummaryStatus, triggeredByUserId: UUID) {
-    return new RecordingSummary({
+    return recordingSummary({
+      id: summaryId,
       recordingId: recording.id,
-      runId: randomUUID(),
       status,
       triggeredByUserId,
     });
@@ -40,7 +46,7 @@ describe(RetryRecordingSummaryUseCase.name, () => {
   }) {
     const summaries = {
       restartFailed: jest.fn(
-        (_recordingId: UUID, runId: UUID, triggeredByUserId: UUID) =>
+        (_summaryId: UUID, runId: UUID, triggeredByUserId: UUID) =>
           Promise.resolve(
             options.restarted
               ? new RecordingSummary({
@@ -51,7 +57,9 @@ describe(RetryRecordingSummaryUseCase.name, () => {
               : null,
           ),
       ),
-      findByRecordingId: jest.fn().mockResolvedValue(options.current ?? null),
+      findOfRecording: jest
+        .fn()
+        .mockResolvedValue(options.current ?? options.restarted ?? null),
       markFailed: jest.fn(),
     };
     const queued: RecordingSummaryJobData[] = [];
@@ -88,9 +96,9 @@ describe(RetryRecordingSummaryUseCase.name, () => {
     return { useCase, summaries, queued };
   }
 
-  const command = new RetryRecordingSummaryCommand(recording.id);
+  const command = new RetryRecordingSummaryCommand(recording.id, summaryId);
 
-  it('queues a new run of a failed summary, billed to the manager who asked', async () => {
+  it('queues a new run of failed minutes, billed to the manager who asked', async () => {
     const { useCase, queued } = setup({
       restarted: summary(RecordingSummaryStatus.PENDING, uploaderId),
     });
@@ -99,6 +107,7 @@ describe(RetryRecordingSummaryUseCase.name, () => {
 
     expect(queued).toEqual([
       expect.objectContaining({
+        summaryId,
         recordingId: recording.id,
         orgId,
         userId: managerId,
@@ -124,6 +133,16 @@ describe(RetryRecordingSummaryUseCase.name, () => {
     await expect(useCase.execute(command)).rejects.toBeInstanceOf(
       RecordingSummaryNotRetryableError,
     );
+    expect(queued).toEqual([]);
+  });
+
+  it('starts nothing for minutes the recording does not have', async () => {
+    const { useCase, summaries, queued } = setup({});
+
+    await expect(useCase.execute(command)).rejects.toBeInstanceOf(
+      RecordingSummaryNotFoundError,
+    );
+    expect(summaries.restartFailed).not.toHaveBeenCalled();
     expect(queued).toEqual([]);
   });
 

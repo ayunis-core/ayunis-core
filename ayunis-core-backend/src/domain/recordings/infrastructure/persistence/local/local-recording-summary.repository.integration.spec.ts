@@ -4,6 +4,8 @@ import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/Postgres
 import 'src/config/env';
 import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { AddRecordingSummaries1794455121468 } from 'src/db/migrations/1794455121468-AddRecordingSummaries';
+import { AllowSeveralRecordingSummaries1797372565054 } from 'src/db/migrations/1797372565054-AllowSeveralRecordingSummaries';
+import { BackfillRecordingSummarySets1797372565055 } from 'src/db/migrations/1797372565055-BackfillRecordingSummarySets';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { LocalRecordingSummaryRepository } from './local-recording-summary.repository';
@@ -21,6 +23,8 @@ const summarySchema = new EntitySchema<RecordingSummaryRecord>({
     createdAt: { type: 'timestamp', createDate: true },
     updatedAt: { type: 'timestamp', updateDate: true },
     recordingId: { type: String },
+    builtInTemplate: { type: Boolean },
+    createdWithRecording: { type: Boolean },
     runId: { type: 'uuid' },
     status: { type: String },
     triggeredByUserId: { type: String, nullable: true },
@@ -38,6 +42,7 @@ const PRE_MIGRATION_TABLES = [
   `CREATE TABLE "models" ("id" varchar PRIMARY KEY)`,
   `CREATE TABLE "recordings" ("id" varchar PRIMARY KEY)`,
   `CREATE TABLE "sources" ("id" varchar PRIMARY KEY, "recordingId" varchar UNIQUE REFERENCES "recordings"("id") ON DELETE CASCADE)`,
+  `CREATE TABLE "source_content_chunks" ("id" varchar PRIMARY KEY, "sourceId" varchar REFERENCES "sources"("id") ON DELETE CASCADE, "content" varchar NOT NULL, "meta" jsonb NOT NULL)`,
 ];
 
 /** Keeps the migration's public-qualified enum types inside the test schema. */
@@ -71,6 +76,17 @@ describe('Recording summary persistence', () => {
   };
   const generated = { ...stored, title: null };
 
+  /** Another set of the recording's minutes, as adding minutes later will create it. */
+  async function addSet(runId: UUID = randomUUID()): Promise<UUID> {
+    const id = randomUUID();
+    await runner.query(
+      `INSERT INTO "recording_summaries" ("id", "recordingId", "runId", "status", "triggeredByUserId", "createdAt")
+       VALUES ($1, $2, $3, 'pending', $4, now() + interval '1 minute')`,
+      [id, recordingId, runId, managerId],
+    );
+    return id;
+  }
+
   beforeAll(async () => {
     schema = `ayc1653_${randomUUID().replaceAll('-', '')}`;
     db = new DataSource({
@@ -86,7 +102,13 @@ describe('Recording summary persistence', () => {
     await setup.createSchema(schema, true);
     await setup.query(`SET search_path TO "${schema}"`);
     for (const statement of PRE_MIGRATION_TABLES) await setup.query(statement);
-    await new AddRecordingSummaries1794455121468().up(inSchema(setup, schema));
+    for (const migration of [
+      new AddRecordingSummaries1794455121468(),
+      new AllowSeveralRecordingSummaries1797372565054(),
+      new BackfillRecordingSummarySets1797372565055(),
+    ]) {
+      await migration.up(inSchema(setup, schema));
+    }
     await setup.query('SET search_path TO public');
     await setup.release();
   }, 30_000);
@@ -129,55 +151,68 @@ describe('Recording summary persistence', () => {
 
   async function start(runId: UUID = randomUUID()) {
     await repository.createPending(recordingId, runId, uploaderId);
-    const summary = await repository.findPendingForAudio(audioId);
+    const [summary] = await repository.findPendingForAudio(audioId);
     if (!summary) throw new Error('The summary did not start');
     return summary;
   }
 
-  it('queues one run per recording, billed to the uploader, that waits for the transcript of its audio', async () => {
+  it('queues one built-in run with the recording, billed to the uploader, that waits for the transcript of its audio', async () => {
     const first = await start();
     await repository.createPending(recordingId, randomUUID(), managerId);
 
     expect(first).toMatchObject({
       recordingId,
+      builtInTemplate: true,
+      createdWithRecording: true,
       status: RecordingSummaryStatus.PENDING,
       triggeredByUserId: uploaderId,
     });
-    await expect(repository.findByRecordingId(recordingId)).resolves.toEqual(
+    await expect(repository.findByRecordingId(recordingId)).resolves.toEqual([
       first,
+    ]);
+    await expect(repository.findPendingForAudio(randomUUID())).resolves.toEqual(
+      [],
     );
-    await expect(
-      repository.findPendingForAudio(randomUUID()),
-    ).resolves.toBeNull();
-    await repository.claim(recordingId, first.runId);
-    await expect(repository.findPendingForAudio(audioId)).resolves.toBeNull();
+    await repository.claim({ summaryId: first.id, runId: first.runId });
+    await expect(repository.findPendingForAudio(audioId)).resolves.toEqual([]);
+  });
+
+  it('keeps at most one built-in set and one set created with the recording per recording', async () => {
+    await start();
+
+    for (const column of ['builtInTemplate', 'createdWithRecording']) {
+      await runner.query('SAVEPOINT duplicate');
+      await expect(
+        runner.query(
+          `INSERT INTO "recording_summaries" ("id", "recordingId", "runId", "status", "${column}")
+           VALUES ($1, $2, $3, 'pending', true)`,
+          [randomUUID(), recordingId, randomUUID()],
+        ),
+      ).rejects.toThrow(/duplicate key/);
+      await runner.query('ROLLBACK TO SAVEPOINT duplicate');
+    }
   });
 
   it('lets only the current run write its result, and only once', async () => {
-    const { runId } = await start();
+    const { id: summaryId, runId } = await start();
+    const run = { summaryId, runId };
 
-    await expect(repository.claim(recordingId, randomUUID())).resolves.toBe(
-      null,
-    );
-    await expect(repository.claim(recordingId, runId)).resolves.toMatchObject({
+    await expect(
+      repository.claim({ summaryId, runId: randomUUID() }),
+    ).resolves.toBeNull();
+    await expect(repository.claim(run)).resolves.toMatchObject({
       status: RecordingSummaryStatus.RUNNING,
     });
-    await expect(repository.markReady(recordingId, runId)).resolves.toBe(false);
-    await expect(
-      repository.saveContent(recordingId, runId, generated),
-    ).resolves.toBe(true);
-    await expect(repository.markReady(recordingId, runId)).resolves.toBe(true);
+    await expect(repository.markReady(run)).resolves.toBe(false);
+    await expect(repository.saveContent(run, generated)).resolves.toBe(true);
+    await expect(repository.markReady(run)).resolves.toBe(true);
 
-    await expect(repository.claim(recordingId, runId)).resolves.toBeNull();
+    await expect(repository.claim(run)).resolves.toBeNull();
     await expect(
-      repository.markFailed(
-        recordingId,
-        runId,
-        RecordingSummaryFailure.PROVIDER_ERROR,
-      ),
+      repository.markFailed(run, RecordingSummaryFailure.PROVIDER_ERROR),
     ).resolves.toBe(false);
     await expect(
-      repository.findByRecordingId(recordingId),
+      repository.findOfRecording(recordingId, summaryId),
     ).resolves.toMatchObject({
       status: RecordingSummaryStatus.READY,
       ...stored,
@@ -185,54 +220,111 @@ describe('Recording summary persistence', () => {
     });
   });
 
+  it('claims a run by its run id alone, for jobs queued before a recording could have several sets', async () => {
+    const { id, runId } = await start();
+
+    await expect(repository.claim({ runId })).resolves.toMatchObject({
+      id,
+      status: RecordingSummaryStatus.RUNNING,
+    });
+    await expect(
+      repository.markFailed({ runId }, RecordingSummaryFailure.PROVIDER_ERROR),
+    ).resolves.toBe(true);
+  });
+
+  it("writes one set's run without touching the recording's other sets, and lists the set created with the recording first", async () => {
+    const created = await start();
+    const addedRunId = randomUUID();
+    const addedId = await addSet(addedRunId);
+    const run = { summaryId: created.id, runId: created.runId };
+
+    await expect(
+      repository.claim({ summaryId: addedId, runId: created.runId }),
+    ).resolves.toBeNull();
+    await repository.claim(run);
+    await repository.saveContent(run, generated);
+    await repository.markReady(run);
+    await expect(
+      repository.replaceContent(created.id, '## Bearbeitet'),
+    ).resolves.toBe(true);
+
+    const sets = await repository.findByRecordingId(recordingId);
+    expect(sets.map(({ id }) => id)).toEqual([created.id, addedId]);
+    expect(sets[1]).toMatchObject({
+      runId: addedRunId,
+      status: RecordingSummaryStatus.PENDING,
+      builtInTemplate: false,
+      createdWithRecording: false,
+      content: null,
+    });
+    const listed = await repository.findByRecordingIds([recordingId]);
+    expect(listed.get(recordingId)?.map(({ id }) => id)).toEqual([
+      created.id,
+      addedId,
+    ]);
+    await expect(repository.findPendingForAudio(audioId)).resolves.toEqual([
+      expect.objectContaining({ id: addedId }),
+    ]);
+  });
+
+  it("finds no set of another recording by the recording's id", async () => {
+    const { id } = await start();
+
+    await expect(
+      repository.findOfRecording(randomUUID(), id),
+    ).resolves.toBeNull();
+    await expect(
+      repository.findOfRecording(recordingId, randomUUID()),
+    ).resolves.toBeNull();
+  });
+
   it('restarts a failed summary once, as a new run billed to the caller that keeps an already generated text', async () => {
-    const { runId } = await start();
-    await repository.claim(recordingId, runId);
-    await repository.saveContent(recordingId, runId, generated);
-    await repository.markFailed(
-      recordingId,
-      runId,
-      RecordingSummaryFailure.SUMMARY_FAILED,
-    );
+    const { id: summaryId, runId } = await start();
+    const run = { summaryId, runId };
+    await repository.claim(run);
+    await repository.saveContent(run, generated);
+    await repository.markFailed(run, RecordingSummaryFailure.SUMMARY_FAILED);
     const retryRunId = randomUUID();
 
     const restarted = await repository.restartFailed(
-      recordingId,
+      summaryId,
       retryRunId,
       managerId,
     );
     await expect(
-      repository.restartFailed(recordingId, randomUUID(), managerId),
+      repository.restartFailed(summaryId, randomUUID(), managerId),
     ).resolves.toBeNull();
 
     expect(restarted).toMatchObject({
+      id: summaryId,
       runId: retryRunId,
       status: RecordingSummaryStatus.PENDING,
       triggeredByUserId: managerId,
       failure: null,
       content: generated.content,
     });
-    await expect(repository.claim(recordingId, runId)).resolves.toBeNull();
+    await expect(repository.claim(run)).resolves.toBeNull();
     await expect(
-      repository.claim(recordingId, retryRunId),
+      repository.claim({ summaryId, runId: retryRunId }),
     ).resolves.toMatchObject({ content: generated.content });
   });
 
   it('replaces only the text of a generated summary and keeps who and what generated it', async () => {
-    const { runId } = await start();
-    await repository.claim(recordingId, runId);
-    await repository.saveContent(recordingId, runId, generated);
+    const { id: summaryId, runId } = await start();
+    const run = { summaryId, runId };
+    await repository.claim(run);
+    await repository.saveContent(run, generated);
 
     await expect(
-      repository.replaceContent(recordingId, '## Bearbeitet'),
+      repository.replaceContent(summaryId, '## Bearbeitet'),
     ).resolves.toBe(false);
-    await repository.markReady(recordingId, runId);
+    await repository.markReady(run);
     await expect(
-      repository.replaceContent(recordingId, '## Bearbeitet'),
+      repository.replaceContent(summaryId, '## Bearbeitet'),
     ).resolves.toBe(true);
 
     await expect(
-      repository.findByRecordingId(recordingId),
+      repository.findOfRecording(recordingId, summaryId),
     ).resolves.toMatchObject({
       status: RecordingSummaryStatus.READY,
       runId,
@@ -243,22 +335,17 @@ describe('Recording summary persistence', () => {
   });
 
   it('writes nothing for a run whose recording was deleted meanwhile', async () => {
-    const { runId } = await start();
-    await repository.claim(recordingId, runId);
+    const { id: summaryId, runId } = await start();
+    const run = { summaryId, runId };
+    await repository.claim(run);
     await runner.query(`DELETE FROM "recordings" WHERE "id" = $1`, [
       recordingId,
     ]);
 
+    await expect(repository.saveContent(run, generated)).resolves.toBe(false);
+    await expect(repository.markReady(run)).resolves.toBe(false);
     await expect(
-      repository.saveContent(recordingId, runId, generated),
-    ).resolves.toBe(false);
-    await expect(repository.markReady(recordingId, runId)).resolves.toBe(false);
-    await expect(
-      repository.markFailed(
-        recordingId,
-        runId,
-        RecordingSummaryFailure.PROVIDER_ERROR,
-      ),
+      repository.markFailed(run, RecordingSummaryFailure.PROVIDER_ERROR),
     ).resolves.toBe(false);
     const [{ count }]: { count: string }[] = await runner.query(
       `SELECT COUNT(*) AS count FROM "recording_summaries"`,

@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import type { UUID } from 'crypto';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { RecordingSpeakerDto } from './recording-speaker-response.dto';
 
@@ -8,8 +9,15 @@ export enum RecordingSummaryState {
   FAILED = 'failed',
 }
 
-/** Where a recording's summary is; its text is read separately. */
+/** Where one set of a recording's minutes is; its text is read separately. */
 export class RecordingSummaryStateDto {
+  @ApiProperty({
+    type: 'string',
+    format: 'uuid',
+    description: 'Identifies the set of minutes in the summary routes',
+  })
+  id: UUID;
+
   @ApiProperty({
     enum: RecordingSummaryState,
     enumName: 'RecordingSummaryState',

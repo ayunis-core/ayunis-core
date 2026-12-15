@@ -79,7 +79,7 @@ async function openAs(browser: Browser, api: APIRequestContext) {
 }
 
 async function summaryOf(api: APIRequestContext, recordingId: string) {
-  return (await getRecording(api, recordingId)).summary;
+  return (await getRecording(api, recordingId)).summaries[0];
 }
 
 test('a summary is written by the org default model, or by the configured summary model, and billed to the uploader', async ({
@@ -147,7 +147,10 @@ test('a summary is written by the org default model, or by the configured summar
     expect(await summaryOf(uploader.api, second.id)).toMatchObject({
       modelName: candidate.displayName,
     });
-    expect(await getRecordingSummary(uploader.api, second.id)).toContain(
+    const secondSummaryId = (await summaryOf(uploader.api, second.id))!.id;
+    expect(
+      await getRecordingSummary(uploader.api, second.id, secondSummaryId),
+    ).toContain(
       `${candidate.provider}::${candidate.name}`,
     );
     const candidateModel = `${candidate.provider}::${candidate.name}`;
@@ -218,7 +221,7 @@ test('with the org budget used up the summary fails and the transcript stays; re
       .toBe('failed');
     expect(await getRecording(admin.api, recording.id)).toMatchObject({
       status: 'ready',
-      summary: { failureCode: 'CREDIT_BUDGET_EXCEEDED' },
+      summaries: [{ failureCode: 'CREDIT_BUDGET_EXCEEDED' }],
     });
     expect(await findRecordingUsageModels(member.id)).toEqual([]);
 
@@ -237,8 +240,11 @@ test('with the org budget used up the summary fails and the transcript stays; re
     await expect(
       reader.page.getByTestId('recording-transcript-turn'),
     ).toHaveCount(3);
+    const summaryId = (await summaryOf(admin.api, recording.id))!.id;
     expect(
-      (await requestRecordingSummaryRetry(member.api, recording.id)).status(),
+      (
+        await requestRecordingSummaryRetry(member.api, recording.id, summaryId)
+      ).status(),
     ).toBe(403);
 
     // Once the budget is raised, the manager tries again and is billed.

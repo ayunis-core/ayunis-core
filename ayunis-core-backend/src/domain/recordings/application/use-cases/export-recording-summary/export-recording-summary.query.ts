@@ -4,6 +4,7 @@ import type { DocumentFormat } from 'src/domain/documents/application/use-cases/
 export class ExportRecordingSummaryQuery {
   constructor(
     public readonly recordingId: UUID,
+    public readonly summaryId: UUID,
     public readonly format: DocumentFormat,
   ) {}
 }

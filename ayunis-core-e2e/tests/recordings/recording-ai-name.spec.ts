@@ -11,6 +11,7 @@ import {
 import {
   createRecording,
   getRecording,
+  getCreatedSummaryId,
   getRecordingSummary,
   requestRecordingRename,
   requestRecordingSummaryRetry,
@@ -77,7 +78,7 @@ async function untilSummary(
 ) {
   await expect
     .poll(
-      async () => (await getRecording(api, recordingId)).summary?.status,
+      async () => (await getRecording(api, recordingId)).summaries[0]?.status,
       SUMMARY_TIMEOUT,
     )
     .toBe(status);
@@ -118,7 +119,11 @@ test('a recording created in the dialog without a name is called after its date 
       `Bauausschuss ${key}`,
     );
     // The title line is not part of the stored summary.
-    const summary = await getRecordingSummary(uploader.api, unnamedId);
+    const summary = await getRecordingSummary(
+      uploader.api,
+      unnamedId,
+      await getCreatedSummaryId(uploader.api, unnamedId),
+    );
     const { provider, name } = uploader.defaultModel;
     expect(summary).toBe(`${provider}::${name}`);
 
@@ -196,14 +201,20 @@ test('a summary that fails leaves the placeholder name, and the summary of a suc
       await untilSummary(uploader.api, recording.id, 'failed'),
     ).toMatchObject({
       name: placeholderFor(recording.createdAt),
-      summary: { failureCode: 'CREDIT_BUDGET_EXCEEDED' },
+      summaries: [{ failureCode: 'CREDIT_BUDGET_EXCEEDED' }],
     });
 
     await updateSuperAdminMonthlyCredits(superAdmin, uploader.orgId, {
       monthlyCredits: 10_000,
     });
     expect(
-      (await requestRecordingSummaryRetry(uploader.api, recording.id)).status(),
+      (
+        await requestRecordingSummaryRetry(
+          uploader.api,
+          recording.id,
+          await getCreatedSummaryId(uploader.api, recording.id),
+        )
+      ).status(),
     ).toBe(200);
     expect((await untilSummary(uploader.api, recording.id, 'ready')).name).toBe(
       MOCK_TITLE,

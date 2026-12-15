@@ -23,6 +23,7 @@ export class RecordingSummaryScheduler {
   ): Promise<void> {
     try {
       await this.queue.enqueue({
+        summaryId: summary.id,
         recordingId: summary.recordingId,
         runId: summary.runId,
         orgId,
@@ -30,8 +31,7 @@ export class RecordingSummaryScheduler {
       });
     } catch (error) {
       await this.summaries.markFailed(
-        summary.recordingId,
-        summary.runId,
+        { summaryId: summary.id, runId: summary.runId },
         RecordingSummaryFailure.SUMMARY_FAILED,
       );
       throw error;

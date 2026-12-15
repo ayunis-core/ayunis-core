@@ -3,8 +3,8 @@ import {
   RecordingNotFoundError,
   RecordingSummaryNotFoundError,
 } from 'src/domain/recordings/application/recordings.errors';
+import { recordingSummary } from 'src/domain/recordings/testing/recording-summary.fixtures';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
-import { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
 import { ExportRecordingSummaryQuery } from './export-recording-summary.query';
 import { ExportRecordingSummaryUseCase } from './export-recording-summary.use-case';
@@ -16,6 +16,7 @@ describe(ExportRecordingSummaryUseCase.name, () => {
     teamId: randomUUID(),
     createdByUserId: randomUUID(),
   });
+  const summaryId = randomUUID();
 
   function setup({
     readable = true,
@@ -27,11 +28,11 @@ describe(ExportRecordingSummaryUseCase.name, () => {
     const useCase = new ExportRecordingSummaryUseCase(
       { findById: () => Promise.resolve(recording) } as never,
       {
-        findByRecordingId: () =>
+        findOfRecording: () =>
           Promise.resolve(
-            new RecordingSummary({
+            recordingSummary({
+              id: summaryId,
               recordingId: recording.id,
-              runId: randomUUID(),
               status,
               triggeredByUserId: null,
               content: '## Beschlüsse\n\n{{speaker:1}} eröffnet.',
@@ -56,7 +57,9 @@ describe(ExportRecordingSummaryUseCase.name, () => {
     const { useCase, exportDocument } = setup();
 
     await expect(
-      useCase.execute(new ExportRecordingSummaryQuery(recording.id, 'pdf')),
+      useCase.execute(
+        new ExportRecordingSummaryQuery(recording.id, summaryId, 'pdf'),
+      ),
     ).resolves.toMatchObject({
       name: 'Bauausschuss',
       mimeType: 'application/pdf',
@@ -75,7 +78,9 @@ describe(ExportRecordingSummaryUseCase.name, () => {
     const { useCase, exportDocument } = setup({ readable: false });
 
     await expect(
-      useCase.execute(new ExportRecordingSummaryQuery(recording.id, 'docx')),
+      useCase.execute(
+        new ExportRecordingSummaryQuery(recording.id, summaryId, 'docx'),
+      ),
     ).rejects.toThrow(RecordingNotFoundError);
     expect(exportDocument.execute).not.toHaveBeenCalled();
   });
@@ -84,7 +89,9 @@ describe(ExportRecordingSummaryUseCase.name, () => {
     const { useCase } = setup({ status: RecordingSummaryStatus.RUNNING });
 
     await expect(
-      useCase.execute(new ExportRecordingSummaryQuery(recording.id, 'docx')),
+      useCase.execute(
+        new ExportRecordingSummaryQuery(recording.id, summaryId, 'docx'),
+      ),
     ).rejects.toThrow(RecordingSummaryNotFoundError);
   });
 });

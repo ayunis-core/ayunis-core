@@ -28,7 +28,7 @@ const MIME_TYPES = {
 } as const;
 
 /**
- * A generated summary as a Word or PDF document in the organization's
+ * Generated minutes as a Word or PDF document in the organization's
  * document typography, for everyone who may read the recording.
  */
 @Injectable()
@@ -47,14 +47,20 @@ export class ExportRecordingSummaryUseCase {
   async execute(
     query: ExportRecordingSummaryQuery,
   ): Promise<RecordingSummaryFile> {
-    const { recordingId, format } = query;
-    this.logger.log({ recordingId, format }, 'Exporting recording summary');
+    const { recordingId, summaryId, format } = query;
+    this.logger.log(
+      { recordingId, summaryId, format },
+      'Exporting recording summary',
+    );
     const recording = await this.recordings.findById(recordingId);
     if (!recording) throw new RecordingNotFoundError(recordingId);
     await this.access.requireRead(recording);
-    const summary = await this.summaries.findByRecordingId(recordingId);
+    const summary = await this.summaries.findOfRecording(
+      recordingId,
+      summaryId,
+    );
     if (summary?.status !== RecordingSummaryStatus.READY || !summary.content) {
-      throw new RecordingSummaryNotFoundError(recordingId);
+      throw new RecordingSummaryNotFoundError(summaryId);
     }
     const buffer = await this.exportDocument.execute(
       new ExportDocumentCommand({

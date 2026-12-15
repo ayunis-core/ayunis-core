@@ -13,25 +13,29 @@ export abstract class SourceTranscriptRepository {
   ): Promise<void>;
   /** The segments in transcript order. */
   abstract findBySourceId(sourceId: UUID): Promise<TranscriptSegment[]>;
-  /** The chunks of the transcript, without those of its summary; unordered. */
+  /** The chunks of the transcript, without those of its summaries; unordered. */
   abstract findTranscriptChunks(
     sourceId: UUID,
   ): Promise<TextSourceContentChunk[]>;
   /**
-   * Adds the summary chunks to a READY or REINDEXING transcript source that
-   * has none yet, locking the source until the ambient transaction ends.
+   * Adds a summary's chunks to a READY or REINDEXING transcript source that
+   * has none of that summary yet, locking the source until the ambient
+   * transaction ends.
    */
   abstract addSummaryChunks(
     sourceId: UUID,
+    summaryId: UUID,
     chunks: TextSourceContentChunk[],
   ): Promise<SummaryChunksOutcome>;
   /**
-   * Replaces the summary chunks of a READY or REINDEXING transcript source,
-   * locking the source until the ambient transaction ends. Returns the ids of
-   * the removed chunks, or null when the source is gone or not indexed.
+   * Replaces a summary's chunks on a READY or REINDEXING transcript source,
+   * locking the source until the ambient transaction ends; the chunks of its
+   * other summaries stay. Returns the ids of the removed chunks, or null when
+   * the source is gone or not indexed.
    */
   abstract replaceSummaryChunks(
     sourceId: UUID,
+    summaryId: UUID,
     chunks: TextSourceContentChunk[],
   ): Promise<UUID[] | null>;
 }

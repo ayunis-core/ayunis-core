@@ -6,8 +6,9 @@ import { RecordingSummaryScheduler } from 'src/domain/recordings/application/ser
 import { StartRecordingSummaryCommand } from './start-recording-summary.command';
 
 /**
- * Queues the job of the run that waited for the transcript, billed to the
- * uploader, or to the organization when the uploader was deleted meanwhile.
+ * Queues the jobs of the runs that waited for the transcript, each billed to
+ * the user who requested it, or to the organization when that user was
+ * deleted meanwhile.
  */
 @Injectable()
 export class StartRecordingSummaryUseCase {
@@ -24,20 +25,22 @@ export class StartRecordingSummaryUseCase {
       { audioSourceId: command.audioSourceId },
       'Starting recording summary',
     );
-    const summary = await this.summaries.findPendingForAudio(
+    const summaries = await this.summaries.findPendingForAudio(
       command.audioSourceId,
     );
-    if (!summary) {
+    if (summaries.length === 0) {
       this.logger.log(
         { audioSourceId: command.audioSourceId },
         'No recording summary waits for this transcript, skipping',
       );
       return;
     }
-    await this.scheduler.schedule(
-      summary,
-      command.orgId,
-      summary.triggeredByUserId,
-    );
+    for (const summary of summaries) {
+      await this.scheduler.schedule(
+        summary,
+        command.orgId,
+        summary.triggeredByUserId,
+      );
+    }
   }
 }

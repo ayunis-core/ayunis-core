@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { permitEmbeddingModel } from '../../src/clients/api/models.client';
 import {
   createRecording,
+  getCreatedSummaryId,
   getRecording,
   getRecordingSpeakers,
   requestRecordingSummaryEdit,
@@ -82,7 +83,7 @@ test('a manager renames speakers from the summary and the transcript, which show
     await expect
       .poll(
         async () =>
-          (await getRecording(admin.api, recording.id)).summary?.status,
+          (await getRecording(admin.api, recording.id)).summaries[0]?.status,
         { timeout: 60_000 },
       )
       .toBe('ready');
@@ -92,6 +93,7 @@ test('a manager renames speakers from the summary and the transcript, which show
         await requestRecordingSummaryEdit(
           admin.api,
           recording.id,
+          await getCreatedSummaryId(admin.api, recording.id),
           SUMMARY_WITH_TOKENS,
         )
       ).status(),

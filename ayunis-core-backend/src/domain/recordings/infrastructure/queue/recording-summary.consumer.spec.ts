@@ -26,6 +26,7 @@ jest.mock('src/common/queue/job-telemetry', () => ({
 
 describe(RecordingSummaryConsumer.name, () => {
   const data: RecordingSummaryJobData = {
+    summaryId: randomUUID(),
     recordingId: randomUUID(),
     runId: randomUUID(),
     orgId: randomUUID(),
@@ -99,7 +100,7 @@ describe(RecordingSummaryConsumer.name, () => {
 
     expect(failed).toEqual([
       expect.objectContaining({
-        recordingId: data.recordingId,
+        summaryId: data.summaryId,
         runId: data.runId,
         error,
       }),

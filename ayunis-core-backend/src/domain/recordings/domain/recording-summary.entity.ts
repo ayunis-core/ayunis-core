@@ -3,7 +3,10 @@ import type { RecordingSummaryFailure } from './recording-summary-failure.enum';
 import { RecordingSummaryStatus } from './recording-summary-status.enum';
 
 export interface RecordingSummaryParams {
+  id: UUID;
   recordingId: UUID;
+  builtInTemplate: boolean;
+  createdWithRecording: boolean;
   runId: UUID;
   status: RecordingSummaryStatus;
   triggeredByUserId: UUID | null;
@@ -12,16 +15,25 @@ export interface RecordingSummaryParams {
   modelName?: string | null;
   generatedAt?: Date | null;
   failure?: RecordingSummaryFailure | null;
+  createdAt: Date;
 }
 
 /**
- * The summary ("Protokoll") of a recording's transcript, generated in the
- * background from the built-in template. Each run is identified by `runId`:
- * the automatic run after transcription and every "Try again" start a new
- * one, and only the current run may write its result.
+ * One set of minutes ("Protokoll") of a recording's transcript, generated in
+ * the background from a template; a recording may have several. Each run is
+ * identified by `runId`: the automatic run after transcription and every
+ * "Try again" start a new one, and only the current run may write its result.
  */
 export class RecordingSummary {
+  readonly id: UUID;
   readonly recordingId: UUID;
+  /** Generated from the built-in template; a recording has at most one such set. */
+  readonly builtInTemplate: boolean;
+  /**
+   * Requested with the recording's audio. Only this set suggests speaker
+   * names and names the recording; a recording has at most one.
+   */
+  readonly createdWithRecording: boolean;
   readonly runId: UUID;
   readonly status: RecordingSummaryStatus;
   /**
@@ -37,9 +49,13 @@ export class RecordingSummary {
   readonly generatedAt: Date | null;
   /** Only for a failed summary. */
   readonly failure: RecordingSummaryFailure | null;
+  readonly createdAt: Date;
 
   constructor(params: RecordingSummaryParams) {
+    this.id = params.id;
     this.recordingId = params.recordingId;
+    this.builtInTemplate = params.builtInTemplate;
+    this.createdWithRecording = params.createdWithRecording;
     this.runId = params.runId;
     this.status = params.status;
     this.triggeredByUserId = params.triggeredByUserId;
@@ -48,6 +64,7 @@ export class RecordingSummary {
     this.modelName = params.modelName ?? null;
     this.generatedAt = params.generatedAt ?? null;
     this.failure = params.failure ?? null;
+    this.createdAt = params.createdAt;
   }
 
   get isInProgress(): boolean {

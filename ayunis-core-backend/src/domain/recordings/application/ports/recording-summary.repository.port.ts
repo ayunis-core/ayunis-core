@@ -12,61 +12,71 @@ export interface GeneratedRecordingSummary {
 }
 
 /**
- * Every write is conditional on the run and its state, so a run that was
- * superseded, finished or deleted with its recording writes nothing.
+ * A run of a set of minutes. Jobs queued before a recording could have
+ * several sets carry only the run id, which no other set shares.
+ */
+export interface RecordingSummaryRun {
+  summaryId?: UUID;
+  runId: UUID;
+}
+
+/**
+ * Every write is conditional on the set of minutes, its run and its state, so
+ * a run that was superseded, finished or deleted with its recording writes
+ * nothing.
  */
 export abstract class RecordingSummaryRepository {
-  abstract findByRecordingId(
+  /** The recording's set of minutes with this id. */
+  abstract findOfRecording(
     recordingId: UUID,
+    summaryId: UUID,
   ): Promise<RecordingSummary | null>;
+  /** The recording's sets of minutes, the one created with it first, then in creation order. */
+  abstract findByRecordingId(recordingId: UUID): Promise<RecordingSummary[]>;
   /**
-   * The summaries of the given recordings that have one, by recording id,
-   * without their content.
+   * The sets of minutes of the given recordings that have any, by recording
+   * id and ordered like `findByRecordingId`, without their content.
    */
   abstract findByRecordingIds(
     recordingIds: UUID[],
-  ): Promise<Map<UUID, RecordingSummary>>;
+  ): Promise<Map<UUID, RecordingSummary[]>>;
   /**
-   * Queues the first run of the recording that just got its audio, within the
-   * ambient transaction; the run waits for the transcript.
+   * Queues the first run of the built-in minutes of the recording that just
+   * got its audio, within the ambient transaction; the run waits for the
+   * transcript.
    */
   abstract createPending(
     recordingId: UUID,
     runId: UUID,
     triggeredByUserId: UUID,
   ): Promise<void>;
-  /** The queued run of the recording whose audio is the given source. */
+  /** The queued runs of the recording whose audio is the given source. */
   abstract findPendingForAudio(
     audioSourceId: UUID,
-  ): Promise<RecordingSummary | null>;
-  /** Queues a new run of a failed summary; null when it has not failed. */
+  ): Promise<RecordingSummary[]>;
+  /** Queues a new run of failed minutes; null when they have not failed. */
   abstract restartFailed(
-    recordingId: UUID,
+    summaryId: UUID,
     runId: UUID,
     triggeredByUserId: UUID,
   ): Promise<RecordingSummary | null>;
   /**
    * Marks the run as running for its job. Null when it is no longer the
-   * recording's current run or has already finished.
+   * current run of its minutes or has already finished.
    */
-  abstract claim(
-    recordingId: UUID,
-    runId: UUID,
-  ): Promise<RecordingSummary | null>;
+  abstract claim(run: RecordingSummaryRun): Promise<RecordingSummary | null>;
   /** Stores what the running run generated, except its title. */
   abstract saveContent(
-    recordingId: UUID,
-    runId: UUID,
+    run: RecordingSummaryRun,
     generated: GeneratedRecordingSummary,
   ): Promise<boolean>;
-  /** Replaces the content of a generated summary; false when it is not ready. */
-  abstract replaceContent(recordingId: UUID, content: string): Promise<boolean>;
+  /** Replaces the content of generated minutes; false when they are not ready. */
+  abstract replaceContent(summaryId: UUID, content: string): Promise<boolean>;
   /** Completes a running run whose content is stored. */
-  abstract markReady(recordingId: UUID, runId: UUID): Promise<boolean>;
+  abstract markReady(run: RecordingSummaryRun): Promise<boolean>;
   /** Fails a queued or running run. */
   abstract markFailed(
-    recordingId: UUID,
-    runId: UUID,
+    run: RecordingSummaryRun,
     failure: RecordingSummaryFailure,
   ): Promise<boolean>;
 }

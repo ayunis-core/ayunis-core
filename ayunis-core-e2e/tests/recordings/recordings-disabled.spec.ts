@@ -85,12 +85,21 @@ test('with recordings disabled there are no recording endpoints or pages, and sk
   expect(
     (await requestRecordingTranscript(api, recording.id, disabledApiUrl)).status(),
   ).toBe(404);
+  // The recording has no minutes yet: the routes are gone before that matters.
+  const summaryId = randomUUID();
   expect(
-    (await requestRecordingSummary(api, recording.id, disabledApiUrl)).status(),
+    (
+      await requestRecordingSummary(api, recording.id, summaryId, disabledApiUrl)
+    ).status(),
   ).toBe(404);
   expect(
     (
-      await requestRecordingSummaryRetry(api, recording.id, disabledApiUrl)
+      await requestRecordingSummaryRetry(
+        api,
+        recording.id,
+        summaryId,
+        disabledApiUrl,
+      )
     ).status(),
   ).toBe(404);
   expect(

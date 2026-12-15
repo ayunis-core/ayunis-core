@@ -168,12 +168,24 @@ export function requestRecordingTranscript(
   return api.get(`${apiURL}/api/recordings/${recordingId}/transcript`);
 }
 
-export async function getRecordingSummary(
+/** The id of the minutes generated with the recording's audio, listed first. */
+export async function getCreatedSummaryId(
   api: APIRequestContext,
   recordingId: string,
 ): Promise<string> {
+  const [created] = (await getRecording(api, recordingId)).summaries;
+  if (!created) throw new Error(`Recording ${recordingId} has no minutes`);
+  return created.id;
+}
+
+export async function getRecordingSummary(
+  api: APIRequestContext,
+  recordingId: string,
+  summaryId: string,
+): Promise<string> {
   const { content } = await generatedApi.recordingSummaryControllerSummary(
     recordingId,
+    summaryId,
     { api },
   );
   return content;
@@ -182,42 +194,52 @@ export async function getRecordingSummary(
 export function requestRecordingSummary(
   api: APIRequestContext,
   recordingId: string,
+  summaryId: string,
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
-  return api.get(`${apiURL}/api/recordings/${recordingId}/summary`);
+  return api.get(
+    `${apiURL}/api/recordings/${recordingId}/summaries/${summaryId}`,
+  );
 }
 
 export function requestRecordingSummaryExport(
   api: APIRequestContext,
   recordingId: string,
+  summaryId: string,
   format: "docx" | "pdf",
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
-  return api.get(`${apiURL}/api/recordings/${recordingId}/summary/export`, {
-    params: { format },
-  });
+  return api.get(
+    `${apiURL}/api/recordings/${recordingId}/summaries/${summaryId}/export`,
+    { params: { format } },
+  );
 }
 
 export function requestRecordingSummaryEdit(
   api: APIRequestContext,
   recordingId: string,
+  summaryId: string,
   content: string,
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
-  return api.put(`${apiURL}/api/recordings/${recordingId}/summary`, {
-    data: { content },
-  });
+  return api.put(
+    `${apiURL}/api/recordings/${recordingId}/summaries/${summaryId}`,
+    { data: { content } },
+  );
 }
 
 export function requestRecordingSummaryRetry(
   api: APIRequestContext,
   recordingId: string,
+  summaryId: string,
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
-  return api.post(`${apiURL}/api/recordings/${recordingId}/summary/retry`);
+  return api.post(
+    `${apiURL}/api/recordings/${recordingId}/summaries/${summaryId}/retry`,
+  );
 }
 
-/** The speakers as the transcript and the summary report them. */
+/** The speakers as the transcript and the minutes created with the audio report them. */
 export async function getRecordingSpeakers(
   api: APIRequestContext,
   recordingId: string,
@@ -225,9 +247,12 @@ export async function getRecordingSpeakers(
   transcript: RecordingSpeakerDto[];
   summary: RecordingSpeakerDto[];
 }> {
+  const summaryId = await getCreatedSummaryId(api, recordingId);
   const [transcript, summary] = await Promise.all([
     generatedApi.recordingsControllerTranscript(recordingId, { api }),
-    generatedApi.recordingSummaryControllerSummary(recordingId, { api }),
+    generatedApi.recordingSummaryControllerSummary(recordingId, summaryId, {
+      api,
+    }),
   ]);
   return { transcript: transcript.speakers, summary: summary.speakers };
 }

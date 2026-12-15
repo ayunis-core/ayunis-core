@@ -66,20 +66,20 @@ export class RecordingSummaryConsumer
   }
 
   async process(job: Job<RecordingSummaryJobData>): Promise<void> {
-    const { recordingId, runId, orgId, userId } = job.data;
+    const { summaryId, runId, orgId, userId } = job.data;
     await observeJob(job, () =>
       this.contextService.run(async () => {
         this.contextService.set('orgId', orgId);
         if (userId) this.contextService.set('userId', userId);
         try {
           await this.generateSummary.execute(
-            new GenerateRecordingSummaryCommand(recordingId, runId),
+            new GenerateRecordingSummaryCommand(runId, summaryId),
           );
         } catch (error) {
           const { final, rethrow } = summaryJobFailure(job, error);
           if (final) {
             await this.failSummary.execute(
-              new FailRecordingSummaryCommand(recordingId, runId, error),
+              new FailRecordingSummaryCommand(runId, summaryId, error),
             );
           }
           if (rethrow) throw rethrow;

@@ -30,7 +30,10 @@ import { RecordingSpeakers } from './RecordingSpeakers';
 import { RecordingSummaryDownloadMenu } from './RecordingSummaryDownloadMenu';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
 
-/** The minutes generated from the transcript, or why they are missing. */
+/**
+ * The minutes generated from the transcript with the recording's audio, or
+ * why they are missing.
+ */
 export function RecordingSummaryCard({
   recording,
   canManage,
@@ -41,7 +44,7 @@ export function RecordingSummaryCard({
   audioUpload: RecordingAudioUpload;
 }>) {
   const { t } = useTranslation('recordings');
-  const { summary } = recording;
+  const summary = recording.summaries.at(0);
   const renderedRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -54,18 +57,22 @@ export function RecordingSummaryCard({
         <CardTitle>{t('detail.summary.title')}</CardTitle>
         {summary?.status === 'failed' && canManage ? (
           <CardAction>
-            <RetryButton recordingId={recording.id} />
+            <RetryButton recordingId={recording.id} summaryId={summary.id} />
           </CardAction>
         ) : null}
         {summary?.status === 'ready' ? (
           <CardAction className="flex gap-2">
-            {canManage ? <EditButton recordingId={recording.id} /> : null}
+            {canManage ? (
+              <EditButton recordingId={recording.id} summaryId={summary.id} />
+            ) : null}
             <RecordingSummaryCopyButton
               recordingId={recording.id}
+              summaryId={summary.id}
               renderedRef={renderedRef}
             />
             <RecordingSummaryDownloadMenu
               recordingId={recording.id}
+              summaryId={summary.id}
               recordingName={recording.name}
             />
           </CardAction>
@@ -107,6 +114,7 @@ function SummaryState({
   const { t } = useTranslation('recordings');
   const { content, speakers, isLoading } = useRecordingSummary(
     recordingId,
+    summary.id,
     summary.status === 'ready',
   );
 
@@ -155,9 +163,12 @@ function SummaryState({
   );
 }
 
-function RetryButton({ recordingId }: Readonly<{ recordingId: string }>) {
+function RetryButton({
+  recordingId,
+  summaryId,
+}: Readonly<{ recordingId: string; summaryId: string }>) {
   const { t } = useTranslation('recordings');
-  const retry = useRetryRecordingSummary(recordingId);
+  const retry = useRetryRecordingSummary(recordingId, summaryId);
   return (
     <Button
       variant="outline"
@@ -172,10 +183,13 @@ function RetryButton({ recordingId }: Readonly<{ recordingId: string }>) {
   );
 }
 
-function EditButton({ recordingId }: Readonly<{ recordingId: string }>) {
+function EditButton({
+  recordingId,
+  summaryId,
+}: Readonly<{ recordingId: string; summaryId: string }>) {
   const { t } = useTranslation('recordings');
   const [open, setOpen] = useState(false);
-  const { content } = useRecordingSummary(recordingId, true);
+  const { content } = useRecordingSummary(recordingId, summaryId, true);
   return (
     <>
       <Button
@@ -190,6 +204,7 @@ function EditButton({ recordingId }: Readonly<{ recordingId: string }>) {
       </Button>
       <EditRecordingSummaryDialog
         recordingId={recordingId}
+        summaryId={summaryId}
         content={content ?? ''}
         open={open}
         onOpenChange={setOpen}
