@@ -4,6 +4,8 @@ import { ApplicationError } from 'src/common/errors/base.error';
 export enum RecordingTemplateErrorCode {
   RECORDING_TEMPLATE_NOT_FOUND = 'RECORDING_TEMPLATE_NOT_FOUND',
   BUILT_IN_READ_ONLY = 'RECORDING_TEMPLATE_BUILT_IN_READ_ONLY',
+  NOT_ALLOWED_AS_DEFAULT = 'RECORDING_TEMPLATE_NOT_ALLOWED_AS_DEFAULT',
+  DEFAULT_OWNER_NOT_FOUND = 'RECORDING_TEMPLATE_DEFAULT_OWNER_NOT_FOUND',
   UNEXPECTED_RECORDING_TEMPLATE_ERROR = 'UNEXPECTED_RECORDING_TEMPLATE_ERROR',
 }
 
@@ -36,6 +38,29 @@ export class BuiltInRecordingTemplateReadOnlyError extends RecordingTemplateErro
       'The built-in template cannot be changed or deleted',
       RecordingTemplateErrorCode.BUILT_IN_READ_ONLY,
       403,
+    );
+  }
+}
+
+/** The template is readable but not one the owner may default to. */
+export class RecordingTemplateNotAllowedAsDefaultError extends RecordingTemplateError {
+  constructor(templateId: string, ownerType: string) {
+    super(
+      `Recording template '${templateId}' cannot be the default of this ${ownerType} owner`,
+      RecordingTemplateErrorCode.NOT_ALLOWED_AS_DEFAULT,
+      400,
+      { templateId, ownerType },
+    );
+  }
+}
+
+/** The team or workspace whose default was asked for is not visible to the user. */
+export class RecordingTemplateDefaultOwnerNotFoundError extends RecordingTemplateError {
+  constructor() {
+    super(
+      'The owner of this default was not found',
+      RecordingTemplateErrorCode.DEFAULT_OWNER_NOT_FOUND,
+      404,
     );
   }
 }

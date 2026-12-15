@@ -2,8 +2,11 @@ import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { config } from "../../config";
 import type {
   CreateRecordingTemplateDto,
+  RecordingTemplateDefaultResponseDto,
+  RecordingTemplateDefaultsControllerFindEffectiveParams,
   RecordingTemplateResponseDto,
   RecordingTemplatesControllerFindAllParams,
+  SetRecordingTemplateDefaultDto,
   UpdateRecordingTemplateDto,
 } from "../generated/ayunisCoreAPI.schemas";
 import { generatedApi } from "./generated-api";
@@ -79,4 +82,74 @@ export function requestRecordingTemplateDeletion(
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
   return api.delete(`${apiURL}/api/recording-templates/${templateId}`);
+}
+
+export type RecordingTemplateDefaultOwner =
+  RecordingTemplateDefaultsControllerFindEffectiveParams;
+
+export async function listRecordingTemplateDefaults(
+  api: APIRequestContext,
+  scope: RecordingTemplatesControllerFindAllParams = { ownerType: "personal" },
+): Promise<RecordingTemplateDefaultResponseDto[]> {
+  const { data } = await generatedApi.recordingTemplateDefaultsControllerFindAll(
+    scope,
+    { api },
+  );
+  return data;
+}
+
+export async function getEffectiveRecordingTemplateId(
+  api: APIRequestContext,
+  owner: RecordingTemplateDefaultOwner,
+): Promise<string> {
+  const template =
+    await generatedApi.recordingTemplateDefaultsControllerFindEffective(owner, {
+      api,
+    });
+  return template.id;
+}
+
+export function requestRecordingTemplateDefaults(
+  api: APIRequestContext,
+  scope: RecordingTemplatesControllerFindAllParams = { ownerType: "personal" },
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.get(`${apiURL}/api/recording-template-defaults`, {
+    params: scope,
+  });
+}
+
+export function requestEffectiveRecordingTemplate(
+  api: APIRequestContext,
+  owner: RecordingTemplateDefaultOwner,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.get(`${apiURL}/api/recording-template-defaults/effective`, {
+    params: owner,
+  });
+}
+
+export function requestRecordingTemplateDefaultChange(
+  api: APIRequestContext,
+  change: SetRecordingTemplateDefaultDto,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.put(`${apiURL}/api/recording-template-defaults`, { data: change });
+}
+
+export function requestRecordingTemplateDefaultClear(
+  api: APIRequestContext,
+  owner: RecordingTemplateDefaultOwner,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.delete(`${apiURL}/api/recording-template-defaults`, {
+    params: owner,
+  });
+}
+
+export function setRecordingTemplateDefault(
+  api: APIRequestContext,
+  change: SetRecordingTemplateDefaultDto,
+): Promise<void> {
+  return generatedApi.recordingTemplateDefaultsControllerSet(change, { api });
 }

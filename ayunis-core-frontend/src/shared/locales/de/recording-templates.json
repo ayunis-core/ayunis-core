@@ -78,5 +78,31 @@
     "error": "Die Vorlage konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
     "notFound": "Die Vorlage existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
     "noPermission": "Sie dürfen diese Vorlage nicht löschen."
+  },
+  "defaults": {
+    "badge": "Standard: {{owner}}",
+    "marker": "Standard: {{name}}",
+    "markerInherited": "Standard: {{name}} (Organisation)",
+    "menu": {
+      "trigger": "Als Standard festlegen",
+      "label": "Als Standard festlegen für",
+      "workspace": "Diesen Arbeitsbereich"
+    },
+    "workspaceSelect": {
+      "label": "Standard",
+      "orgDefault": "Organisationsstandard ({{name}})"
+    },
+    "set": {
+      "success": "Standard festgelegt",
+      "error": "Der Standard konnte nicht festgelegt werden. Bitte versuchen Sie es erneut.",
+      "notFound": "Die Vorlage existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
+      "noPermission": "Sie dürfen diesen Standard nicht festlegen.",
+      "notAllowed": "Diese Vorlage kann hier nicht Standard sein."
+    },
+    "clear": {
+      "success": "Standard zurückgesetzt",
+      "error": "Der Standard konnte nicht zurückgesetzt werden. Bitte versuchen Sie es erneut.",
+      "noPermission": "Sie dürfen diesen Standard nicht zurücksetzen."
+    }
   }
 }
