@@ -138,12 +138,13 @@ describe('AgentRunTimeline', () => {
     render(<AgentRunTimeline unit={unit} />);
 
     const before = screen.getByTestId('text-before');
-    const tool = screen.getByTestId('agent-run-tool-step');
+    const [search, tool] = screen.getAllByTestId('agent-run-tool-step');
     const card = screen.getByTestId('rich-card');
     const after = screen.getByTestId('text-after');
 
-    expect(screen.queryByText('chat.tools.internet_search')).toBeNull();
-    expect(before.compareDocumentPosition(tool)).toBe(
+    expect(search.getAttribute('data-tool-name')).toBe('internet_search');
+    expect(tool.getAttribute('data-tool-name')).toBe('bar_chart');
+    expect(before.compareDocumentPosition(search)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(tool.compareDocumentPosition(card)).toBe(
@@ -295,51 +296,54 @@ describe('AgentRunTimeline', () => {
     );
   });
 
-  it('keeps completed activity expanded until assistant text arrives', () => {
-    const activityBlock = {
-      kind: 'activity' as const,
-      key: 'completed-activity',
-      steps: [
-        {
+  it.each([1, 2])(
+    'keeps a single action visible and collapses groups after the answer (%i steps)',
+    (count) => {
+      const activityBlock = {
+        kind: 'activity' as const,
+        key: 'completed-activity',
+        steps: Array.from({ length: count }, (_, i) => ({
           kind: 'tool' as const,
-          key: 'completed-tool',
+          key: `completed-tool-${i}`,
           status: 'done' as const,
           toolUse: {
             type: 'tool_use' as const,
-            id: 'completed-tool',
+            id: `completed-tool-${i}`,
             name: 'internet_search',
             params: {},
           },
-        },
-      ],
-    };
-    const { rerender } = render(
-      <AgentRunTimeline
-        unit={{ ...unit, blocks: [activityBlock], isStreaming: true }}
-      />,
-    );
+        })),
+      };
+      const { rerender } = render(
+        <AgentRunTimeline
+          unit={{ ...unit, blocks: [activityBlock], isStreaming: true }}
+        />,
+      );
 
-    expect(screen.getByTestId('agent-run-tool-step')).toBeTruthy();
+      expect(screen.getAllByTestId('agent-run-tool-step')).toHaveLength(count);
 
-    rerender(
-      <AgentRunTimeline
-        unit={{
-          ...unit,
-          blocks: [
-            activityBlock,
-            {
-              kind: 'text',
-              key: 'assistant-answer',
-              content: { type: 'text', text: 'answer' },
-            },
-          ],
-          isStreaming: true,
-        }}
-      />,
-    );
+      rerender(
+        <AgentRunTimeline
+          unit={{
+            ...unit,
+            blocks: [
+              activityBlock,
+              {
+                kind: 'text',
+                key: 'assistant-answer',
+                content: { type: 'text', text: 'answer' },
+              },
+            ],
+            isStreaming: true,
+          }}
+        />,
+      );
 
-    expect(screen.queryByTestId('agent-run-tool-step')).toBeNull();
-  });
+      expect(screen.queryAllByTestId('agent-run-tool-step')).toHaveLength(
+        count === 1 ? 1 : 0,
+      );
+    },
+  );
 
   it('does not render the pending indicator after timeline content exists', () => {
     render(<PendingTimeline unit={{ ...unit, isStreaming: true }} />);

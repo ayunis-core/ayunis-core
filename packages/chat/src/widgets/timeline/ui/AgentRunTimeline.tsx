@@ -102,6 +102,10 @@ const RunBlock = memo(function RunBlock({
   onOpenArtifact,
 }: Readonly<RunBlockProps>) {
   if (block.kind === 'activity') {
+    const [step] = block.steps;
+    if (block.steps.length === 1 && step.kind === 'tool') {
+      return <AgentRunTimelineRow step={step} />;
+    }
     return (
       <ActivityBlock steps={block.steps} hasFollowingText={hasFollowingText} />
     );
