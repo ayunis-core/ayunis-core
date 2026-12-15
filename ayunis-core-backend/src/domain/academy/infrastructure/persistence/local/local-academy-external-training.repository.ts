@@ -13,6 +13,11 @@ const TABLE = 'academy_external_trainings';
 // Postgres returns no row for a conflicting insert whose update this skips.
 const DAY_DIFFERS = `"${TABLE}"."completedAt" IS DISTINCT FROM EXCLUDED."completedAt"`;
 
+function writtenUserIds(returned: unknown): UUID[] {
+  if (!Array.isArray(returned)) return [];
+  return (returned as { userId: UUID }[]).map(({ userId }) => userId);
+}
+
 @Injectable()
 export class LocalAcademyExternalTrainingRepository implements AcademyExternalTrainingRepository {
   private readonly logger = new Logger(
@@ -31,19 +36,30 @@ export class LocalAcademyExternalTrainingRepository implements AcademyExternalTr
   async upsertWhenDayDiffers(
     training: AcademyExternalTraining,
   ): Promise<boolean> {
-    this.logger.log({ userId: training.userId }, 'upsertWhenDayDiffers');
+    const written = await this.upsertManyWhenDayDiffers([training]);
+    return written.has(training.userId);
+  }
+
+  async upsertManyWhenDayDiffers(
+    trainings: AcademyExternalTraining[],
+  ): Promise<Set<UUID>> {
+    this.logger.log({ count: trainings.length }, 'upsertManyWhenDayDiffers');
+    if (trainings.length === 0) return new Set();
     const result = await this.repository
       .createQueryBuilder()
       .insert()
       .into(AcademyExternalTrainingRecord)
-      .values(this.mapper.externalTrainingToRecord(training))
+      .values(
+        trainings.map((training) =>
+          this.mapper.externalTrainingToRecord(training),
+        ),
+      )
       .orUpdate(['completedAt', 'recordedByUserId'], ['userId'], {
         overwriteCondition: { where: DAY_DIFFERS },
       })
       .returning(['userId'])
       .execute();
-    const written: unknown = result.raw;
-    return Array.isArray(written) && written.length > 0;
+    return new Set(writtenUserIds(result.raw));
   }
 
   async deleteByUser(userId: UUID): Promise<void> {

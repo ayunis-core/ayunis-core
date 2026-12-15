@@ -1,5 +1,6 @@
 [
   "/",
+  "/academy-access/external-training-imports",
   "/academy-access/org-certificates",
   "/academy-access/org-certificates/export.csv",
   "/academy-access/org-certificates/{userId}/certificate",

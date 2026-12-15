@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { CalendarDay } from 'src/common/types/calendar-day';
+import { ExternalTrainingImportOutcome } from 'src/iam/academy-access/application/use-cases/import-org-external-training/import-org-external-training.use-case';
 import { ExternalTrainingDtoMapper } from './external-training-dto.mapper';
 
 describe('ExternalTrainingDtoMapper', () => {
@@ -25,5 +26,20 @@ describe('ExternalTrainingDtoMapper', () => {
     expect(
       mapper.toDto({ completedOn: null, chapters }).completedOn,
     ).toBeNull();
+  });
+
+  it('answers one import result per row, in the order given', () => {
+    const results = [
+      {
+        email: 'b@example.com',
+        outcome: ExternalTrainingImportOutcome.IMPORTED,
+      },
+      {
+        email: 'a@example.com',
+        outcome: ExternalTrainingImportOutcome.NOT_FOUND,
+      },
+    ];
+
+    expect(mapper.importResultsToDto(results)).toEqual({ results });
   });
 });

@@ -130,6 +130,8 @@ import type {
   GlobalPiiWhitelistWordDto,
   GrantCrawlDomainRequestDto,
   ImageGenerationModelResponseDto,
+  ImportOrgExternalTrainingDto,
+  ImportOrgExternalTrainingResponseDto,
   ImproveRoutinePromptDto,
   ImproveSkillTextDto,
   ImprovedRoutinePromptResponseDto,
@@ -38940,5 +38942,74 @@ export const useOrgMemberExternalTrainingControllerRemoveExternalTraining = <TEr
         TContext
       > => {
       return useMutation(getOrgMemberExternalTrainingControllerRemoveExternalTrainingMutationOptions(options), queryClient);
+    }
+
+/**
+ * Records each row's day as that member's external training, replacing a day already on record. A row that cannot be applied is reported with its reason and does not stop the others. An email that belongs to no member of the caller's organization is reported as not found.
+ * @summary Record one external completion day for many members
+ */
+export const orgExternalTrainingImportControllerImportExternalTraining = (
+    importOrgExternalTrainingDto: ImportOrgExternalTrainingDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<ImportOrgExternalTrainingResponseDto>(
+      {url: `/academy-access/external-training-imports`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: importOrgExternalTrainingDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getOrgExternalTrainingImportControllerImportExternalTrainingMutationKey = () => ['orgExternalTrainingImportControllerImportExternalTraining'] as const;
+
+export const getOrgExternalTrainingImportControllerImportExternalTrainingMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orgExternalTrainingImportControllerImportExternalTraining>>, TError,OrgExternalTrainingImportControllerImportExternalTrainingMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof orgExternalTrainingImportControllerImportExternalTraining>>, TError,OrgExternalTrainingImportControllerImportExternalTrainingMutationVariables, TContext> => {
+
+const mutationKey = getOrgExternalTrainingImportControllerImportExternalTrainingMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof orgExternalTrainingImportControllerImportExternalTraining>>, OrgExternalTrainingImportControllerImportExternalTrainingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  orgExternalTrainingImportControllerImportExternalTraining(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OrgExternalTrainingImportControllerImportExternalTrainingMutationResult = NonNullable<Awaited<ReturnType<typeof orgExternalTrainingImportControllerImportExternalTraining>>>
+    export type OrgExternalTrainingImportControllerImportExternalTrainingMutationBody = ImportOrgExternalTrainingDto
+    export type OrgExternalTrainingImportControllerImportExternalTrainingMutationError = void
+    export type OrgExternalTrainingImportControllerImportExternalTrainingMutationVariables = {data: ImportOrgExternalTrainingDto}
+
+    /**
+ * @summary Record one external completion day for many members
+ */
+export const useOrgExternalTrainingImportControllerImportExternalTraining = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof orgExternalTrainingImportControllerImportExternalTraining>>, TError,OrgExternalTrainingImportControllerImportExternalTrainingMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof orgExternalTrainingImportControllerImportExternalTraining>>,
+        TError,
+        OrgExternalTrainingImportControllerImportExternalTrainingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOrgExternalTrainingImportControllerImportExternalTrainingMutationOptions(options), queryClient);
     }
 

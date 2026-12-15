@@ -97,5 +97,34 @@
     "coverage": {
       "count": "{{confirmed}} of {{total}} chapters confirmed in the Academy"
     }
+  },
+  "import": {
+    "button": "Import training",
+    "loading": "Importing...",
+    "hint": "CSV file with the columns email and completed_on (YYYY-MM-DD), one row per member.",
+    "error": {
+      "malformed": "The file could not be read: a quotation mark is not closed. Please check the file.",
+      "missingColumns": "The file needs the columns email and completed_on.",
+      "empty": "The file contains no rows.",
+      "tooManyRows": "The file has more than 1,000 rows. Please split it.",
+      "invalidFile": "The file could not be read. Please check its contents.",
+      "generic": "The import failed. Please try again."
+    },
+    "result": {
+      "title": "Import finished",
+      "counts": "{{imported}} recorded, {{unchanged}} unchanged, {{skipped}} skipped.",
+      "skipped": "Skipped rows",
+      "noEmail": "(no email)",
+      "close": "Close"
+    },
+    "outcome": {
+      "imported": "Recorded",
+      "unchanged": "Unchanged",
+      "not_found": "No member of your organization has this email address.",
+      "invalid_date": "The date is missing or not in the form YYYY-MM-DD.",
+      "date_in_future": "The date is in the future.",
+      "date_outside_validity": "The date is more than 12 months ago and no longer counts.",
+      "duplicate": "This email address appears earlier in the file."
+    }
   }
 }

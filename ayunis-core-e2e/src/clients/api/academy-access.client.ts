@@ -3,6 +3,7 @@ import { config } from "../../config";
 import type {
   OrgCertificateStatusResponseDto,
   AcademyAccessControllerExportOrgCertificatesParams,
+  ImportOrgExternalTrainingDto,
 } from "../generated/ayunisCoreAPI.schemas";
 import { generatedApi } from "./generated-api";
 
@@ -79,6 +80,15 @@ export function getExternalTraining(api: APIRequestContext, userId: string) {
     userId,
     { api },
   );
+}
+
+export function requestImportExternalTraining(
+  api: APIRequestContext,
+  rows: ImportOrgExternalTrainingDto["rows"],
+): Promise<APIResponse> {
+  return api.post(`${config.apiURL}/api/academy-access/external-training-imports`, {
+    data: { rows },
+  });
 }
 
 /** A chat start: the smallest request the Academy gate guards. */

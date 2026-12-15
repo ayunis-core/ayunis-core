@@ -14,6 +14,12 @@ vi.mock(
   () => ({ useExportCertificateOverview: () => exportState }),
 );
 
+vi.mock('./ExternalTrainingImport', () => ({
+  ExternalTrainingImport: () => (
+    <button data-testid="academy-training-import" />
+  ),
+}));
+
 const exportButton = () => screen.getByTestId('academy-overview-export');
 
 describe('CertificateOverviewActions', () => {
@@ -42,5 +48,10 @@ describe('CertificateOverviewActions', () => {
     render(<CertificateOverviewActions total={3} />);
     expect(exportButton().hasAttribute('disabled')).toBe(true);
     expect(exportButton().textContent).toContain('overview.export.loading');
+  });
+
+  it('offers the import next to the export, whatever the list holds', () => {
+    render(<CertificateOverviewActions total={0} />);
+    expect(screen.getByTestId('academy-training-import')).toBeTruthy();
   });
 });
