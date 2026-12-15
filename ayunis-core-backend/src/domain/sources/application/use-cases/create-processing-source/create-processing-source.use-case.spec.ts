@@ -7,6 +7,7 @@ import { createMockSourceRepository } from 'src/domain/sources/testing/source.fi
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { UnsupportedSourceFileTypeError } from 'src/domain/sources/application/sources.errors';
+import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 
 describe('CreateProcessingSourceUseCase', () => {
   let useCase: CreateProcessingSourceUseCase;
@@ -39,6 +40,18 @@ describe('CreateProcessingSourceUseCase', () => {
     expect(result.textType).toBe(TextType.FILE);
     expect(result.processingStartedAt).toBeNull();
     expect(mockSourceRepository.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('creates the source as the creator the caller names, so an imported file is not listed as an upload', async () => {
+    const result = await useCase.execute(
+      new CreateProcessingSourceCommand({
+        fileType: 'application/pdf',
+        fileName: 'antrag.pdf',
+        createdBy: SourceCreator.SYSTEM,
+      }),
+    );
+
+    expect(result.createdBy).toBe(SourceCreator.SYSTEM);
   });
 
   it('should create a FileSource with PROCESSING status for DOCX', async () => {

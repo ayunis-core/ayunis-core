@@ -27,6 +27,7 @@ import { MarketplaceModule } from 'src/domain/marketplace/marketplace.module';
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
 import { AuthorizedCsvSourceResolverService } from 'src/domain/tools/application/services/authorized-csv-source-resolver.service';
 import { McpFileHandoverService } from 'src/domain/tools/application/services/mcp-file-handover.service';
+import { McpFileImportService } from 'src/domain/tools/application/services/mcp-file-import.service';
 import { NotificationsModule } from 'src/domain/notifications/notifications.module';
 import { MemoryModule } from 'src/domain/memory/memory.module';
 import { ChatSettingsModule } from 'src/domain/chat-settings/chat-settings.module';
@@ -64,6 +65,7 @@ import { AnonymizationSettingsModule } from 'src/domain/anonymization-settings/a
     ToolHandlerRegistry,
     AuthorizedCsvSourceResolverService,
     McpFileHandoverService,
+    McpFileImportService,
     ...TOOL_HANDLER_PROVIDERS,
     TOOL_HANDLER_ENTRIES_PROVIDER,
     // Repositories and factories

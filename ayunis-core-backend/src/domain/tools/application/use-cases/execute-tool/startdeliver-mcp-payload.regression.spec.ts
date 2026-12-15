@@ -9,6 +9,7 @@ import { ExecuteToolCommand } from './execute-tool.command';
 import type { ToolHandlerRegistry } from 'src/domain/tools/application/services/tool-handler.registry';
 import type { ToolExecutionContext } from 'src/domain/tools/application/ports/execution.handler.port';
 import { McpFileHandoverService } from 'src/domain/tools/application/services/mcp-file-handover.service';
+import type { McpFileImportService } from 'src/domain/tools/application/services/mcp-file-import.service';
 import type { ResolveThreadFileUseCase } from 'src/domain/threads/application/use-cases/resolve-thread-file/resolve-thread-file.use-case';
 
 // Regression for the Startdeliver ticket (AYC-413): a plain customer name
@@ -59,6 +60,7 @@ describe('Startdeliver MCP payload regression (AYC-413)', () => {
     const handler = new McpIntegrationToolHandler(
       executeMcpTool,
       new McpFileHandoverService({} as ResolveThreadFileUseCase),
+      {} as McpFileImportService,
     );
     const registry = {
       getHandler: () => handler,

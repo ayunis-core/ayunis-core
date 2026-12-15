@@ -7,6 +7,7 @@ import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-
 import { buildMinioProcessingPath } from 'src/domain/sources/application/util/minio-processing-file.util';
 import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import type { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import type { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
 import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
 import { SourceRepository } from 'src/domain/sources/application/ports/source.repository.port';
@@ -74,7 +75,10 @@ export class StartDataSourceProcessingUseCase {
     // Rejecting an over-capacity workbook here costs nothing; after this
     // point sources exist, the file is uploaded, and a job is enqueued.
     command.ensureCapacityFor?.(plans.length);
-    const sources = await this.createProcessingSources(plans);
+    const sources = await this.createProcessingSources(
+      plans,
+      command.createdBy,
+    );
 
     // The job and its file are shared by every sheet source, so they are
     // keyed by a fresh upload id rather than any (deletable) source id.
@@ -97,6 +101,7 @@ export class StartDataSourceProcessingUseCase {
   @Transactional()
   private async createProcessingSources(
     plans: SourcePlan[],
+    createdBy: SourceCreator | undefined,
   ): Promise<CSVDataSource[]> {
     const sources: CSVDataSource[] = [];
     for (const plan of plans) {
@@ -105,6 +110,7 @@ export class StartDataSourceProcessingUseCase {
         data: { headers: [], rows: [] },
         status: SourceStatus.PROCESSING,
         processingStartedAt: new Date(),
+        createdBy,
       });
       sources.push((await this.sourceRepository.save(source)) as CSVDataSource);
     }

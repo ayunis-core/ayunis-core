@@ -15,6 +15,7 @@ import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/app
 import { TooManyPagesError } from 'src/domain/retrievers/file-retrievers/application/file-retriever.errors';
 import { ContextService } from 'src/common/context/services/context.service';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { SourceCreator } from 'src/domain/sources/domain/source-creator.enum';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { SourceProcessingErrorCode } from 'src/domain/sources/domain/source-processing-error-code.enum';
@@ -155,6 +156,21 @@ describe('StartDocumentProcessingUseCase', () => {
         fileType: 'application/pdf',
       }),
     );
+  });
+
+  it('creates the source as the creator the caller names', async () => {
+    await useCase.execute(
+      new StartDocumentProcessingCommand({
+        fileData: Buffer.from('fake pdf content'),
+        fileName: 'antrag.pdf',
+        fileType: 'application/pdf',
+        createdBy: SourceCreator.SYSTEM,
+      }),
+    );
+
+    expect(
+      mockCreateProcessingSourceUseCase.execute.mock.calls[0][0].createdBy,
+    ).toBe(SourceCreator.SYSTEM);
   });
 
   it('should mark source as FAILED when MinIO upload fails', async () => {

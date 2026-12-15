@@ -199,6 +199,7 @@ import { RecordingsModule } from 'src/domain/recordings/recordings.module';
     DeleteExpiredThreadUseCase,
     AddMessageToThreadUseCase,
     AddSourceToThreadUseCase,
+    AddFileSourceToThreadUseCase,
     RemoveSourceFromThreadUseCase,
     GetThreadSourcesUseCase,
     ResolveThreadFileUseCase,

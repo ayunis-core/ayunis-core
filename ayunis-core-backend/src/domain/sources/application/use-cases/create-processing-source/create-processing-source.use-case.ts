@@ -33,6 +33,7 @@ export class CreateProcessingSourceUseCase {
       type: TextType.FILE,
       status: SourceStatus.PROCESSING,
       storageKey: command.storageKey,
+      createdBy: command.createdBy,
     });
 
     return (await this.sourceRepository.save(source)) as FileSource;

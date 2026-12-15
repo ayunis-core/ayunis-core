@@ -32,7 +32,10 @@ import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find
 import { FindThreadQuery } from 'src/domain/threads/application/use-cases/find-thread/find-thread.query';
 import { AddSourceToThreadUseCase } from 'src/domain/threads/application/use-cases/add-source-to-thread/add-source-to-thread.use-case';
 import { AddSourceCommand } from 'src/domain/threads/application/use-cases/add-source-to-thread/add-source.command';
-import { AddFileSourceToThreadCommand } from './add-file-source-to-thread.command';
+import {
+  AddFileSourceToThreadCommand,
+  type InMemoryFile,
+} from './add-file-source-to-thread.command';
 import { getRequiredOrgId } from 'src/common/context/required-context';
 
 @Injectable()
@@ -74,12 +77,12 @@ export class AddFileSourceToThreadUseCase {
     assertThreadHasSourceCapacity(thread.sourceAssignments ?? []);
 
     if (isDocumentSourceFile(detectedType)) {
-      return this.addDocumentSource(thread, command.file, detectedType);
+      return this.addDocumentSource(thread, command, detectedType);
     }
     if (isCSVFile(detectedType) || isSpreadsheetFile(detectedType)) {
       return this.addDataSources(
         thread,
-        command.file,
+        command,
         isCSVFile(detectedType) ? 'csv' : 'spreadsheet',
       );
     }
@@ -91,7 +94,7 @@ export class AddFileSourceToThreadUseCase {
 
   private async addDocumentSource(
     thread: Thread,
-    file: UploadedFileRef,
+    command: AddFileSourceToThreadCommand,
     detectedType: DetectedFileType,
   ): Promise<Source[]> {
     const canonicalMimeType = getCanonicalMimeType(detectedType);
@@ -100,9 +103,10 @@ export class AddFileSourceToThreadUseCase {
     }
     const source = await this.startDocumentProcessingUseCase.execute(
       new StartDocumentProcessingCommand({
-        fileData: await fs.promises.readFile(file.path),
-        fileName: file.originalname,
+        fileData: await readFileData(command.file),
+        fileName: command.file.originalname,
         fileType: canonicalMimeType,
+        createdBy: command.createdBy,
       }),
     );
     await this.attachOrCompensate(thread, [source]);
@@ -111,14 +115,15 @@ export class AddFileSourceToThreadUseCase {
 
   private async addDataSources(
     thread: Thread,
-    file: UploadedFileRef,
+    command: AddFileSourceToThreadCommand,
     kind: DataSourceFileKind,
   ): Promise<Source[]> {
     const sources = await this.startDataSourceProcessingUseCase.execute(
       new StartDataSourceProcessingCommand({
-        fileData: await fs.promises.readFile(file.path),
-        fileName: file.originalname,
+        fileData: await readFileData(command.file),
+        fileName: command.file.originalname,
         kind,
+        createdBy: command.createdBy,
         // A workbook creates one source per data sheet; re-check the cap with
         // the real count so an oversized upload is rejected before any
         // sources, storage objects, or jobs exist.
@@ -174,4 +179,10 @@ export class AddFileSourceToThreadUseCase {
       );
     }
   }
+}
+
+function readFileData(file: UploadedFileRef | InMemoryFile): Promise<Buffer> {
+  return 'data' in file
+    ? Promise.resolve(file.data)
+    : fs.promises.readFile(file.path);
 }
