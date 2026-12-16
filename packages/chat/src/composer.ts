@@ -1,4 +1,8 @@
-export { ProcessingGlow } from '#/widgets/composer/index.ts';
+export {
+  ProcessingGlow,
+  StartComposer,
+  type StartComposerHandle,
+} from '#/widgets/composer/index.ts';
 export {
   createMemoryChatDraftStorage,
   type ChatDraftStorage,

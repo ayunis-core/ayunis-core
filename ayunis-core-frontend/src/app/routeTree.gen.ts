@@ -39,6 +39,7 @@ import { Route as AuthenticatedAdminSettingsIndexRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminSettingsAcademyRouteImport } from './routes/_authenticated/admin-settings.academy'
 import { Route as AuthenticatedAdminSettingsAnonymizationRouteImport } from './routes/_authenticated/admin-settings.anonymization'
 import { Route as AuthenticatedAdminSettingsApiKeysRouteImport } from './routes/_authenticated/admin-settings.api-keys'
+import { Route as AuthenticatedAdminSettingsChatbotsRouteImport } from './routes/_authenticated/admin-settings.chatbots'
 import { Route as AuthenticatedAdminSettingsInstructionsRouteImport } from './routes/_authenticated/admin-settings.instructions'
 import { Route as AuthenticatedAdminSettingsOparlRouteImport } from './routes/_authenticated/admin-settings.oparl'
 import { Route as AuthenticatedAdminSettingsRetentionRouteImport } from './routes/_authenticated/admin-settings.retention'
@@ -261,6 +262,12 @@ const AuthenticatedAdminSettingsApiKeysRoute =
   AuthenticatedAdminSettingsApiKeysRouteImport.update({
     id: '/api-keys',
     path: '/api-keys',
+    getParentRoute: () => AuthenticatedAdminSettingsRoute,
+  } as any)
+const AuthenticatedAdminSettingsChatbotsRoute =
+  AuthenticatedAdminSettingsChatbotsRouteImport.update({
+    id: '/chatbots',
+    path: '/chatbots',
     getParentRoute: () => AuthenticatedAdminSettingsRoute,
   } as any)
 const AuthenticatedAdminSettingsInstructionsRoute =
@@ -661,6 +668,7 @@ export interface FileRoutesByFullPath {
   '/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
   '/admin-settings/api-keys': typeof AuthenticatedAdminSettingsApiKeysRoute
+  '/admin-settings/chatbots': typeof AuthenticatedAdminSettingsChatbotsRoute
   '/admin-settings/instructions': typeof AuthenticatedAdminSettingsInstructionsRoute
   '/admin-settings/oparl': typeof AuthenticatedAdminSettingsOparlRoute
   '/admin-settings/retention': typeof AuthenticatedAdminSettingsRetentionRoute
@@ -751,6 +759,7 @@ export interface FileRoutesByTo {
   '/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
   '/admin-settings/api-keys': typeof AuthenticatedAdminSettingsApiKeysRoute
+  '/admin-settings/chatbots': typeof AuthenticatedAdminSettingsChatbotsRoute
   '/admin-settings/instructions': typeof AuthenticatedAdminSettingsInstructionsRoute
   '/admin-settings/oparl': typeof AuthenticatedAdminSettingsOparlRoute
   '/admin-settings/retention': typeof AuthenticatedAdminSettingsRetentionRoute
@@ -846,6 +855,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/_authenticated/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
   '/_authenticated/admin-settings/api-keys': typeof AuthenticatedAdminSettingsApiKeysRoute
+  '/_authenticated/admin-settings/chatbots': typeof AuthenticatedAdminSettingsChatbotsRoute
   '/_authenticated/admin-settings/instructions': typeof AuthenticatedAdminSettingsInstructionsRoute
   '/_authenticated/admin-settings/oparl': typeof AuthenticatedAdminSettingsOparlRoute
   '/_authenticated/admin-settings/retention': typeof AuthenticatedAdminSettingsRetentionRoute
@@ -941,6 +951,7 @@ export interface FileRouteTypes {
     | '/admin-settings/academy'
     | '/admin-settings/anonymization'
     | '/admin-settings/api-keys'
+    | '/admin-settings/chatbots'
     | '/admin-settings/instructions'
     | '/admin-settings/oparl'
     | '/admin-settings/retention'
@@ -1031,6 +1042,7 @@ export interface FileRouteTypes {
     | '/admin-settings/academy'
     | '/admin-settings/anonymization'
     | '/admin-settings/api-keys'
+    | '/admin-settings/chatbots'
     | '/admin-settings/instructions'
     | '/admin-settings/oparl'
     | '/admin-settings/retention'
@@ -1125,6 +1137,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-settings/academy'
     | '/_authenticated/admin-settings/anonymization'
     | '/_authenticated/admin-settings/api-keys'
+    | '/_authenticated/admin-settings/chatbots'
     | '/_authenticated/admin-settings/instructions'
     | '/_authenticated/admin-settings/oparl'
     | '/_authenticated/admin-settings/retention'
@@ -1423,6 +1436,13 @@ declare module '@tanstack/react-router' {
       path: '/api-keys'
       fullPath: '/admin-settings/api-keys'
       preLoaderRoute: typeof AuthenticatedAdminSettingsApiKeysRouteImport
+      parentRoute: typeof AuthenticatedAdminSettingsRoute
+    }
+    '/_authenticated/admin-settings/chatbots': {
+      id: '/_authenticated/admin-settings/chatbots'
+      path: '/chatbots'
+      fullPath: '/admin-settings/chatbots'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsChatbotsRouteImport
       parentRoute: typeof AuthenticatedAdminSettingsRoute
     }
     '/_authenticated/admin-settings/instructions': {
@@ -1866,6 +1886,7 @@ interface AuthenticatedAdminSettingsRouteChildren {
   AuthenticatedAdminSettingsAcademyRoute: typeof AuthenticatedAdminSettingsAcademyRoute
   AuthenticatedAdminSettingsAnonymizationRoute: typeof AuthenticatedAdminSettingsAnonymizationRoute
   AuthenticatedAdminSettingsApiKeysRoute: typeof AuthenticatedAdminSettingsApiKeysRoute
+  AuthenticatedAdminSettingsChatbotsRoute: typeof AuthenticatedAdminSettingsChatbotsRoute
   AuthenticatedAdminSettingsInstructionsRoute: typeof AuthenticatedAdminSettingsInstructionsRoute
   AuthenticatedAdminSettingsOparlRoute: typeof AuthenticatedAdminSettingsOparlRoute
   AuthenticatedAdminSettingsRetentionRoute: typeof AuthenticatedAdminSettingsRetentionRoute
@@ -1894,6 +1915,8 @@ const AuthenticatedAdminSettingsRouteChildren: AuthenticatedAdminSettingsRouteCh
       AuthenticatedAdminSettingsAnonymizationRoute,
     AuthenticatedAdminSettingsApiKeysRoute:
       AuthenticatedAdminSettingsApiKeysRoute,
+    AuthenticatedAdminSettingsChatbotsRoute:
+      AuthenticatedAdminSettingsChatbotsRoute,
     AuthenticatedAdminSettingsInstructionsRoute:
       AuthenticatedAdminSettingsInstructionsRoute,
     AuthenticatedAdminSettingsOparlRoute: AuthenticatedAdminSettingsOparlRoute,

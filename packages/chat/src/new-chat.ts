@@ -1,1 +1,1 @@
-export { NewChatBackdrop } from '#/screens/new-chat/index.ts';
+export { NewChatBackdrop, NewChatLayout } from '#/screens/new-chat/index.ts';

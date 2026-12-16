@@ -49,6 +49,7 @@ export interface ComposerFeatures {
 }
 
 export interface ConfiguredComposerRef {
+  readonly getImageNames: () => string[];
   readonly setMessage: (message: string) => void;
   readonly sendMessage: (message: string) => void;
   readonly restoreFailedSubmission: (text: string, files: File[]) => boolean;
@@ -61,6 +62,7 @@ export interface ConfiguredComposerProps {
   readonly isSubmitting?: boolean;
   readonly sentPrompts?: readonly string[];
   readonly placeholder?: string;
+  readonly autoFocus?: boolean;
   readonly draft: ReturnType<typeof useChatDraft>;
   readonly isStreaming: boolean;
   readonly isCheckingForRun: boolean;

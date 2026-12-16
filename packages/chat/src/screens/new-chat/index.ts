@@ -10,3 +10,4 @@ export {
   type NewChatPrefill,
   type NewChatProps,
 } from '#/screens/new-chat/ui/new-chat.tsx';
+export { NewChatLayout } from '#/screens/new-chat/ui/new-chat-layout.tsx';
