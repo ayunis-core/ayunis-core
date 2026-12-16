@@ -11,6 +11,7 @@ on:
       - 'packages/chat/**'
       - 'packages/office-addin/**'
       - 'packages/spreadsheet-format/**'
+      - 'packages/artifact-sandbox/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/frontend-build.yml'
       - '.github/actions/setup-node-pnpm/action.yml'
@@ -26,6 +27,7 @@ on:
       - 'packages/chat/**'
       - 'packages/office-addin/**'
       - 'packages/spreadsheet-format/**'
+      - 'packages/artifact-sandbox/**'
       - 'pnpm-lock.yaml'
 
 permissions:
@@ -89,6 +91,10 @@ jobs:
         working-directory: packages/office-addin
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
 
+      - name: Check artifact sandbox package
+        working-directory: packages/artifact-sandbox
+        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check
+
       - name: Run production build
         working-directory: ayunis-core-frontend
         run: pnpm run build
@@ -147,6 +153,10 @@ jobs:
 
       - name: Run spreadsheet format package tests
         working-directory: packages/spreadsheet-format
+        run: pnpm run test
+
+      - name: Run artifact sandbox package tests
+        working-directory: packages/artifact-sandbox
         run: pnpm run test
 
       - name: Run tests

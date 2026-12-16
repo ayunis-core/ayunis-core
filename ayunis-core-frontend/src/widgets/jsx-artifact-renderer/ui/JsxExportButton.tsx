@@ -1,3 +1,4 @@
+import { sandboxWindow } from '@ayunis/artifact-sandbox/srcdoc';
 import { Button } from '@ayunis/ui/components/button';
 import { Download } from 'lucide-react';
 import {
@@ -52,8 +53,7 @@ export function JsxExportButton({ iframeRef, fileName }: JsxExportButtonProps) {
       // The sandbox has no allow-same-origin, so its messages carry the
       // opaque origin "null"; the source check pins them to our iframe.
       if (event.origin !== 'null') return;
-      // eslint-disable-next-line sonarjs/different-types-comparison -- MessageEventSource and Window | null do overlap at runtime; TS narrowing gets confused
-      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (event.source !== sandboxWindow(iframeRef.current)) return;
       const data = event.data as { type?: string; dataUrl?: unknown };
       if (data.type === 'jsx-ready') {
         setIsReady(true);
@@ -79,8 +79,8 @@ export function JsxExportButton({ iframeRef, fileName }: JsxExportButtonProps) {
   }, []);
 
   const handleExport = useCallback(() => {
-    const iframe = iframeRef.current;
-    if (!iframe?.contentWindow) {
+    const target = sandboxWindow(iframeRef.current);
+    if (!target) {
       showError(t('jsx.export.failed'));
       return;
     }
@@ -94,7 +94,7 @@ export function JsxExportButton({ iframeRef, fileName }: JsxExportButtonProps) {
     }, EXPORT_TIMEOUT_MS);
     // Sandboxed srcdoc iframes have a null origin, so '*' is the only usable target.
     // eslint-disable-next-line sonarjs/post-message -- srcdoc sandbox has null origin; no specific target origin exists
-    iframe.contentWindow.postMessage({ type: 'export-png' }, '*');
+    target.postMessage({ type: 'export-png' }, '*');
   }, [iframeRef, t, clearPending]);
 
   return (
@@ -103,6 +103,7 @@ export function JsxExportButton({ iframeRef, fileName }: JsxExportButtonProps) {
       size="sm"
       disabled={!isReady}
       onClick={handleExport}
+      data-testid="jsx-artifact-export-png"
     >
       <Download className="mr-1 size-3.5" />
       {t('jsx.export.png')}

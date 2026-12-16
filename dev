@@ -419,8 +419,13 @@ EOF
       _kill_pid "$STATE_DIR/frontend.pid" "Frontend" "$FRONTEND_SESSION"
       _refuse_unmanaged_listener "$STATE_DIR/frontend.pid" "$FRONTEND_PORT" "Frontend"
     fi
-    info "Starting frontend on port $FRONTEND_PORT …"
+    # Vite serves some workspace packages from their built dist/ (e.g. the JSX
+    # sandbox runtime bundle), which a fresh or switched checkout lacks or has stale.
+    info "Building frontend workspace packages …"
     : > "$STATE_DIR/frontend.log"
+    (cd "$REPO_DIR/ayunis-core-frontend" && pnpm run build:deps >> "$STATE_DIR/frontend.log" 2>&1) \
+      || die "Frontend package build failed — see ./dev logs frontend"
+    info "Starting frontend on port $FRONTEND_PORT …"
     _start_detached \
       "$STATE_DIR/frontend.pid" \
       "$STATE_DIR/frontend.log" \

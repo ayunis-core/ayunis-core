@@ -17,7 +17,11 @@ import { settableFeatureFlagStates } from 'src/iam/feature-flags/testing/feature
 import { serveSurfaces } from './serve-surfaces';
 
 const WEB_SHELL = '<div id="app"></div>';
-const SELF = "frame-ancestors 'self'";
+const FRAME_SRC =
+  "frame-src 'self' https://www.loom.com https://loom.com https://player.vimeo.com https://supercut.ai";
+const shellPolicy = (...frameAncestors: string[]) =>
+  `frame-ancestors ${["'self'", ...frameAncestors].join(' ')}; ${FRAME_SRC}`;
+const SELF = shellPolicy();
 
 function writeFixture(rootPath: string): void {
   for (const dir of ['web/assets', 'outlook/assets', 'excel', 'website']) {
@@ -124,7 +128,7 @@ describe('serveSurfaces', () => {
       expect(response.status).toBe(200);
       expect(response.headers.get('cache-control')).toBe('no-store');
       expect(response.headers.get('content-security-policy')).toBe(
-        `${SELF} https://outlook.office.com https://mail.customer.de`,
+        shellPolicy('https://outlook.office.com', 'https://mail.customer.de'),
       );
     },
   );
@@ -152,7 +156,7 @@ describe('serveSurfaces', () => {
 
       expect(taskPane.status).toBe(200);
       expect(taskPane.headers.get('content-security-policy')).toBe(
-        `${SELF} https://excel.cloud.microsoft`,
+        shellPolicy('https://excel.cloud.microsoft'),
       );
       const login = await fetch(`${enabledUrl}/excel/login?client=excel`);
       expect(login.status).toBe(200);
@@ -193,10 +197,10 @@ describe('serveSurfaces', () => {
     expect(two.status).toBe(200);
     expect(one.headers.get('cache-control')).toBe('no-store');
     expect(one.headers.get('content-security-policy')).toBe(
-      `${SELF} https://one.example`,
+      shellPolicy('https://one.example'),
     );
     expect(two.headers.get('content-security-policy')).toBe(
-      `${SELF} https://two.example`,
+      shellPolicy('https://two.example'),
     );
   });
 });
