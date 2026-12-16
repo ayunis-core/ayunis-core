@@ -12,7 +12,7 @@ packages:
 # (a store, a React context, a class identity). peerDependencies stay explicit:
 # a package's peer range is a compatibility floor, not a pin.
 catalog:
-  '@tanstack/react-query': ^5.104.5
+  '@tanstack/react-query': ^5.108.7
   axios: ^1.20.0
   react: ^19.3.1
   react-dom: ^19.3.1
