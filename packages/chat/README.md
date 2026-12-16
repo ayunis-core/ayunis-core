@@ -220,7 +220,16 @@ through its Tailwind stylesheet.
 
 Client tools can register an executor, a custom card, or both by tool name.
 The shared lifecycle coordinates execution and routes results to the run.
-The host supplies the executor invocation and its context.
+The host supplies the executor invocation and its context. An invocation
+returns the result text, or the text with images (`ClientToolOutput`), which
+go with the result to the model for that continuation only. Web registers
+`check_artifact` this way.
+
+An action outside the chat, such as the Web artifact panel's "Have the
+assistant fix it", sends a message through the open conversation with
+`lifecycle.requestMessage(threadId, text)`. The conversation handles it like a
+typed message; it returns false when that chat is not open or cannot send
+right now (an answer running, files uploading).
 
 ## History
 

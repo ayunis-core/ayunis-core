@@ -20,7 +20,8 @@
       "type": {
         "document": "Dokument",
         "spreadsheet": "Tabelle",
-        "diagram": "Diagramm"
+        "diagram": "Diagramm",
+        "jsx": "Interaktive Ansicht"
       },
       "loadErrorTitle": "Inhalt konnte nicht geladen werden",
       "loadErrorDescription": "Der Inhalt konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
@@ -126,10 +127,10 @@
         "update_diagram": "Diagramm aktualisiert",
         "create_spreadsheet": "Tabelle erstellt",
         "update_spreadsheet": "Tabelle aktualisiert",
-        "create_jsx": "Vorschau erstellt",
-        "update_jsx": "Vorschau aktualisiert",
-        "edit_jsx": "Vorschau bearbeitet",
-        "read_jsx": "Vorschau gelesen",
+        "create_jsx": "Interaktive Ansicht erstellt",
+        "update_jsx": "Interaktive Ansicht aktualisiert",
+        "edit_jsx": "Interaktive Ansicht bearbeitet",
+        "read_jsx": "Interaktive Ansicht gelesen",
         "chart": "Diagramm erstellt",
         "map": "Karte erstellt",
         "generate_image": "Bild generiert",
@@ -163,6 +164,7 @@
         "oparl_list": "Ratsinformationen aufgelistet",
         "code_execution": "Berechnung ausgeführt",
         "inspect_data": "Daten angesehen",
+        "check_artifact": "Interaktive Ansicht geprüft",
         "http": "HTTP-Anfrage ausgeführt",
         "use_tool": "{{tool}} verwendet",
         "create_file": "Datei erstellt",
@@ -340,31 +342,31 @@
         "openInEditor": "Tabelle öffnen"
       },
       "create_jsx": {
-        "title": "Interaktive Vorschau",
-        "created": "Vorschau erstellt",
-        "creating": "Vorschau wird erstellt…",
-        "generating": "Vorschau wird generiert…",
-        "openInEditor": "Vorschau öffnen"
+        "title": "Interaktive Ansicht",
+        "created": "Interaktive Ansicht erstellt",
+        "creating": "Interaktive Ansicht wird erstellt…",
+        "generating": "Interaktive Ansicht wird generiert…",
+        "openInEditor": "Interaktive Ansicht öffnen"
       },
       "update_jsx": {
-        "title": "Vorschau aktualisiert",
-        "updated": "Vorschau aktualisiert",
-        "updating": "Vorschau wird aktualisiert…",
+        "title": "Interaktive Ansicht aktualisiert",
+        "updated": "Interaktive Ansicht aktualisiert",
+        "updating": "Interaktive Ansicht wird aktualisiert…",
         "generating": "Aktualisierung wird generiert…",
-        "openInEditor": "Vorschau öffnen"
+        "openInEditor": "Interaktive Ansicht öffnen"
       },
       "edit_jsx": {
-        "title": "Vorschau bearbeitet",
-        "updated": "Vorschau bearbeitet",
+        "title": "Interaktive Ansicht bearbeitet",
+        "updated": "Interaktive Ansicht bearbeitet",
         "generating": "Änderungen werden angewendet…",
-        "openInEditor": "Vorschau öffnen"
+        "openInEditor": "Interaktive Ansicht öffnen"
       },
       "read_jsx": {
-        "title": "Interaktive Vorschau",
-        "reading": "Vorschau wird gelesen…",
-        "available": "Vorschau verfügbar",
-        "unavailable": "Vorschau konnte nicht geöffnet werden",
-        "openInEditor": "Vorschau öffnen"
+        "title": "Interaktive Ansicht",
+        "reading": "Interaktive Ansicht wird gelesen…",
+        "available": "Interaktive Ansicht verfügbar",
+        "unavailable": "Interaktive Ansicht konnte nicht geöffnet werden",
+        "openInEditor": "Interaktive Ansicht öffnen"
       },
       "create_calendar_event": {
         "title": "Titel",

@@ -9,6 +9,7 @@ import {
   type WaitingMessageStorage,
 } from './deferred-thread-runs';
 import { createThreadSubmissions } from './thread-submissions';
+import { createMessageRequests } from './message-requests';
 import { createFrameCoalescer } from './frame-coalescer';
 import { createRunEventRouting } from './run-event-routing';
 import { stopRun } from './run-cancellation';
@@ -45,7 +46,10 @@ function createPendingMessages(
   options: ChatRunLifecycleOptions,
 ) {
   const handoffs = createStartedThreadRuns(activity.registerActiveThreadRun);
-  const submissions = createThreadSubmissions();
+  const submissions = {
+    ...createThreadSubmissions(),
+    ...createMessageRequests(),
+  };
   const deferred = createDeferredThreadRuns(
     (run) => handoffs.startRun(run, endpoints.send),
     options.waitingMessages,

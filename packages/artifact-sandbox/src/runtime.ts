@@ -52,7 +52,7 @@ async function start(channel: ParentChannel): Promise<void> {
     listenForRuntimeErrors(channel, datasetStore);
     mountComponent(container, component, {
       store: datasetStore,
-      onReady: channel.reportReady,
+      onReady: () => channel.reportReady(datasetStore.unavailableReads()),
     });
   } catch (error) {
     channel.reportError(describeError(error));

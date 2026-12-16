@@ -13,8 +13,9 @@ interface ScriptedToolCall {
 /**
  * "E2E call tool: {"name": …, "arguments": {…}}" calls that tool once with
  * those arguments, loading the tool groups first when it is not offered yet,
- * and then answers with its result: `tool-result::<result>`. Lets E2E specs
- * create state only a model's tool call can create.
+ * and then answers with its result: `tool-result::<result>`, followed by
+ * `[images:<n>]` when the result carried images. Lets E2E specs create state
+ * only a model's tool call can create, and see what a client tool posted.
  */
 export function mockScriptedToolCallResponse(
   request: ProviderRequest,
@@ -55,7 +56,9 @@ function scriptedCallResult(request: ProviderRequest): string | null {
         part.type === 'tool_result' &&
         part.toolCallId.startsWith(CALL_ID_PREFIX)
       ) {
-        return part.result;
+        return part.images?.length
+          ? `${part.result} [images:${part.images.length}]`
+          : part.result;
       }
     }
   }

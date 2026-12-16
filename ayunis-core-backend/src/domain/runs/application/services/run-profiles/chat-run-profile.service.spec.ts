@@ -443,7 +443,7 @@ describe('ChatRunProfile', () => {
     );
   });
 
-  it('keeps the JSX tools without loading in a chat that already has a JSX artifact, listing its current version', async () => {
+  it('keeps the JSX tools and check_artifact without loading in a chat that already has a JSX artifact, listing its current version', async () => {
     const thread = aThread();
     const dashboard = new JsxArtifact({
       threadId: thread.id,
@@ -464,6 +464,7 @@ describe('ChatRunProfile', () => {
         ToolType.UPDATE_JSX,
         ToolType.EDIT_JSX,
         ToolType.READ_JSX,
+        ToolType.CHECK_ARTIFACT,
       ]),
     );
     expect(instructions).toMatch(

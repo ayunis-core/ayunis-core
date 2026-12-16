@@ -109,10 +109,15 @@
     }
   },
   "jsx": {
-    "sandboxTitle": "JSX-Sandbox-Vorschau",
+    "sandboxTitle": "Interaktive Ansicht",
     "export": {
       "png": "PNG",
-      "failed": "Vorschau-Export fehlgeschlagen"
+      "failed": "Export der interaktiven Ansicht fehlgeschlagen"
+    },
+    "fix": {
+      "action": "Vom Assistenten beheben lassen",
+      "message": "Fehler in der interaktiven Ansicht „{{title}}“ (Version {{version}}, ID {{id}}) beheben:\n\n```\n{{error}}\n```",
+      "busy": "Der Assistent antwortet noch. Versuchen Sie es erneut, wenn die Antwort fertig ist."
     }
   }
 }

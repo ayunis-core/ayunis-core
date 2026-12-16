@@ -32,7 +32,7 @@ export const REFERENCE_EXAMPLES: Readonly<Record<string, ReferenceExample>> = {
 
 /** How to write a JSX artifact, for the model's system prompt. */
 export const JSX_ARTIFACT_REFERENCE = `<jsx_artifact_reference>
-A JSX artifact is one React module whose \`export default\` component fills the preview panel. The panel follows the app's light or dark mode.
+A JSX artifact is one React module whose \`export default\` component fills the artifact panel. The panel follows the app's light or dark mode.
 
 Only these imports exist (no other packages, CSS, fonts, images or network):
 - react

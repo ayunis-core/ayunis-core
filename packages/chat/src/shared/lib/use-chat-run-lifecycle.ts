@@ -7,7 +7,8 @@ import type {
   RunThreadResponseDto,
   ToolCallDecisionDto,
 } from '@ayunis/api-client/schemas';
-import type { RunEndpoints, RunMessagePayload } from './run-endpoints';
+import type { RunEndpoints } from './run-endpoints';
+import type { ClientToolResult } from './client-tool-dispatch';
 import type { RunExecutionRequest, StartedRunRequest } from './run-execution';
 import type { ChatRunLifecycle, RunRequestObserver } from './run-lifecycle';
 import { useRuntimeSession } from './use-runtime-session';
@@ -87,6 +88,23 @@ function observeView(
   };
 }
 
+/** A client tool's images go along as the request's image files. */
+function useToolResultSender(
+  threadId: string,
+  send: (request: RunExecutionRequest) => Promise<void>,
+) {
+  return useCallback(
+    ({ images, ...toolResult }: ClientToolResult) =>
+      send({
+        threadId,
+        toolResult,
+        ...(images?.length && { images: [...images] }),
+        streaming: true,
+      }),
+    [send, threadId],
+  );
+}
+
 export function useChatRunLifecycle(
   lifecycle: ChatRunLifecycle,
   params: ChatRunParams,
@@ -106,11 +124,7 @@ export function useChatRunLifecycle(
 
   const sendTextMessage = useTextMessageSender(threadId, send);
 
-  const sendToolResult = useCallback(
-    (toolResult: NonNullable<RunMessagePayload['toolResult']>) =>
-      send({ threadId, toolResult, streaming: true }),
-    [send, threadId],
-  );
+  const sendToolResult = useToolResultSender(threadId, send);
 
   const sendToolCallDecisions = useCallback(
     (decisions: ToolCallDecisionDto[]) =>

@@ -7,6 +7,7 @@ import { createChatRunLifecycle } from './run-lifecycle';
 import { useChatRunLifecycle } from './use-chat-run-lifecycle';
 import { useClientToolLifecycle } from './use-client-tool-lifecycle';
 import { type RunEndpoints } from './run-endpoints';
+import type { ClientToolOutput } from './client-tool-dispatch';
 
 type Message = GetThreadResponseDto['messages'][number];
 const threadId = 'thread';
@@ -46,7 +47,7 @@ function answered(toolId: string) {
 }
 
 function setup(
-  execute: (signal: AbortSignal) => Promise<string | undefined>,
+  execute: (signal: AbortSignal) => Promise<ClientToolOutput | undefined>,
   resumeOnOpen = false,
 ) {
   const send = vi.fn<RunEndpoints['send']>();
@@ -117,6 +118,37 @@ describe('shared client tool lifecycle', () => {
     await act(() => chat.result.current.attach());
     expect(execute).toHaveBeenCalledOnce();
     expect(chat.send).toHaveBeenCalledTimes(2);
+  });
+
+  it('posts the images a client tool returns with its result, so the model sees the screenshot', async () => {
+    const screenshot = new File(['png'], 'check.png', { type: 'image/png' });
+    const chat = setup(async () => ({
+      result: 'No problems found.',
+      images: [screenshot],
+    }));
+    chat.send
+      .mockResolvedValueOnce(stream(toolTurn(read)))
+      .mockResolvedValueOnce(stream(toolTurn(read), answered('read')));
+
+    await act(async () => {
+      chat.result.current.beginRun();
+      await chat.result.current.sendTextMessage({ text: 'check it' });
+    });
+
+    await waitFor(() => expect(chat.send).toHaveBeenCalledTimes(2));
+    expect(chat.send).toHaveBeenLastCalledWith(
+      {
+        threadId,
+        toolResult: {
+          toolId: 'read',
+          toolName: 'read_note',
+          result: 'No problems found.',
+        },
+        images: [screenshot],
+        streaming: true,
+      },
+      expect.any(AbortSignal),
+    );
   });
 
   it('keeps one executor active when a rejoin repeats the unanswered call', async () => {

@@ -11,6 +11,7 @@ import {
 import type { ArtifactResponseDto } from '@ayunis/api-client';
 import type { ArtifactsControllerExportFormat } from '@ayunis/api-client/schemas';
 import type { ArtifactPanelHandle } from '@/shared/model/artifact-panel';
+import type { JsxFixAction } from '@/widgets/jsx-artifact-renderer';
 import { ArtifactPanelHeader } from '@/widgets/artifact-panel-header';
 import ArtifactSidePanelSkeleton from './ArtifactSidePanelSkeleton';
 
@@ -55,6 +56,8 @@ interface ArtifactSidePanelProps {
   readonly onLetterheadChange: (letterheadId: string | null) => void;
   readonly isExporting?: boolean;
   readonly showClose?: boolean;
+  /** Offers to have the chat's assistant fix a JSX artifact's rendering error. */
+  readonly jsxFix?: JsxFixAction;
 }
 
 export const ArtifactSidePanel = forwardRef<
@@ -74,6 +77,7 @@ export const ArtifactSidePanel = forwardRef<
     onLetterheadChange,
     isExporting,
     showClose = true,
+    jsxFix,
   },
   ref,
 ) {
@@ -178,6 +182,7 @@ export const ArtifactSidePanel = forwardRef<
           <LazyJsxViewer
             key={artifact.id}
             artifact={artifact}
+            fix={jsxFix}
             onClose={onClose}
             onBack={onBack}
             showClose={showClose}

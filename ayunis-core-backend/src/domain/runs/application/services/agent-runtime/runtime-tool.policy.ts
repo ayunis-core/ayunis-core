@@ -22,6 +22,7 @@ import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outl
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
 import { AskUserTool } from 'src/domain/tools/domain/tools/ask-user-tool.entity';
+import { CheckArtifactTool } from 'src/domain/tools/domain/tools/check-artifact-tool.entity';
 import { CreateSkillTool } from 'src/domain/tools/domain/tools/create-skill-tool.entity';
 import { EditSkillTool } from 'src/domain/tools/domain/tools/edit-skill-tool.entity';
 import { InstallMarketplaceSkillTool } from 'src/domain/tools/domain/tools/install-marketplace-skill-tool.entity';
@@ -75,6 +76,7 @@ export function isAwaitingClientResultTool(tool: Tool): boolean {
     tool instanceof OutlookReadAttachmentTool ||
     tool instanceof ExcelReadRangeTool ||
     tool instanceof AskUserTool ||
+    tool instanceof CheckArtifactTool ||
     isConfirmedInCardTool(tool)
   );
 }

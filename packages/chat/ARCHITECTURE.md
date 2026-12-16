@@ -103,6 +103,7 @@ compose the screens through its router and query client.
 | New-chat start        | `events.onThreadStarted`, `stopChatStart`                    | Open the started chat (timing from `settled`); stop a draft's start on leaving   |
 | First-message handoff | One `ChatRunLifecycle` for `NewChat` and `Conversation`      | Share the session lifecycle; never start or stream the first message in the host |
 | Client tools          | `ClientToolDispatch` and the client-tool registry            | Execute host APIs; the package coordinates lifecycle and results                 |
+| Host-sent messages    | `ChatRunLifecycle.requestMessage`                            | Send a prefilled message through the open chat for an action outside it          |
 | Rich cards            | Tool-card registry (`ChatConfig.toolCards`)                  | Register domain cards and artifact opening behavior                              |
 | Drafts                | `ChatDraftStorage`                                           | Persist drafts under a principal-, client-, and context-safe key                 |
 

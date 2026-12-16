@@ -271,6 +271,33 @@ export function getEffectiveLanguageModels(
   return generatedApi.modelsControllerGetPermittedLanguageModels({ api });
 }
 
+/**
+ * The permitted ID of a language model that can view images, permitting the
+ * first available one when none is permitted yet.
+ */
+export async function permitVisionLanguageModel(
+  api: APIRequestContext,
+): Promise<string> {
+  const visionModels = async () =>
+    (await generatedApi.modelsControllerGetAvailableLanguageModels({ api })).filter(
+      (model) => model.canVision && model.isAvailable,
+    );
+  const candidates = await visionModels();
+  const permitted = candidates.find((model) => model.permittedModelId);
+  if (permitted?.permittedModelId) return permitted.permittedModelId;
+  const [first] = candidates;
+  if (!first) throw new Error('No language model that can view images');
+  await generatedApi.modelsControllerCreatePermittedModel(
+    { modelId: first.modelId },
+    { api },
+  );
+  const now = (await visionModels()).find((m) => m.modelId === first.modelId);
+  if (!now?.permittedModelId) {
+    throw new Error(`Model ${first.name} was permitted but has no permittedModelId`);
+  }
+  return now.permittedModelId;
+}
+
 export function getEffectiveDefaultModel(
   api: APIRequestContext,
 ): Promise<PermittedLanguageModelResponseDto | null> {

@@ -51,9 +51,13 @@ CDN.
   that policy, so they cannot run script with fresh WebRTC constructors.
 - The runtime talks to the app through `postMessage` addressed to the app's
   origin: `jsx-ready` after the first commit that has the data (so an export
-  or a check sees it), `jsx-error` with a message, `jsx-data-request`, and
-  `export-png-result` in answer to `export-png`. It accepts `export-png`,
-  `jsx-color-scheme` and `jsx-data` only from the app's origin.
+  or a check sees it) with `unavailableDatasets`, the names that render read
+  with `useData` and got no rows for, `jsx-error` with a message,
+  `jsx-data-request`, and `export-png-result` in answer to `export-png`. It
+  accepts `export-png`, `jsx-color-scheme` and `jsx-data` only from the app's
+  origin. `export-png` exports the page at `pixelRatio` (default 2); with
+  `maxHeight`, as the app's `check_artifact` asks, the image covers at least
+  the viewport, so a failed render shows its error, and at most `maxHeight`.
 - `./reference` is a dependency-free entry for the backend: the allowed
   modules and the model's reference text with a dashboard (reading a
   dataset with `useData`) and a diagram example (`tsup` builds it to `dist/reference.*`; the backend's `build:deps`

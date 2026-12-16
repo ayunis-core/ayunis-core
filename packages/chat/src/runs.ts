@@ -17,7 +17,10 @@ export type {
   StartedThreadRun,
 } from '#/shared/lib/started-thread-run.ts';
 export type { ChatRunParams } from '#/shared/lib/use-chat-run-lifecycle.ts';
-export type { ClientToolDispatch } from '#/shared/lib/client-tool-dispatch.ts';
+export type {
+  ClientToolDispatch,
+  ClientToolOutput,
+} from '#/shared/lib/client-tool-dispatch.ts';
 export {
   latestToolMessages,
   listClientToolCalls,

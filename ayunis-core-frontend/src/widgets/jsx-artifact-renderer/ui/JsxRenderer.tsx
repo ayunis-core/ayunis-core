@@ -9,11 +9,16 @@ import {
 } from '@ayunis/artifact-sandbox/srcdoc';
 import runtimeUrl from '@ayunis/artifact-sandbox/runtime?url';
 import { cn } from '@ayunis/ui/lib/cn';
+import { Button } from '@ayunis/ui/components/button';
+import { Wrench } from 'lucide-react';
 import { useTheme } from '@/features/theme';
 import { postToSandbox } from '@/widgets/jsx-artifact-renderer/lib/postToSandbox';
 
 interface JsxRendererProps {
   readonly source: string;
+  /** Offers to have the assistant fix a rendering error. */
+  readonly onRequestFix?: (error: string) => void;
+  readonly isFixDisabled?: boolean;
   /** The datasets of the shown version; undefined while they load. */
   readonly datasets: readonly SandboxDataset[] | undefined;
   readonly className?: string;
@@ -41,6 +46,8 @@ function postDatasets(
 
 export function JsxRenderer({
   source,
+  onRequestFix,
+  isFixDisabled = false,
   datasets,
   className,
   iframeRef: externalRef,
@@ -131,8 +138,25 @@ export function JsxRenderer({
         className="flex-1 w-full border-0 bg-background"
       />
       {error && (
-        <div className="border-t border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive max-h-40 overflow-auto whitespace-pre-wrap font-mono">
-          {error}
+        <div className="flex items-start gap-2 border-t border-destructive/30 bg-destructive/10 px-3 py-2">
+          <div
+            className="max-h-40 flex-1 overflow-auto whitespace-pre-wrap font-mono text-xs text-destructive"
+            data-testid="jsx-artifact-error"
+          >
+            {error}
+          </div>
+          {onRequestFix && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isFixDisabled}
+              onClick={() => onRequestFix(error)}
+              data-testid="jsx-artifact-fix"
+            >
+              <Wrench className="mr-1 size-3.5" />
+              {t('jsx.fix.action')}
+            </Button>
+          )}
         </div>
       )}
     </div>

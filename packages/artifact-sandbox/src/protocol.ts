@@ -15,8 +15,16 @@ export interface SandboxDataset {
 }
 
 export const SandboxMessageType = {
+  /**
+   * From the sandbox once the component rendered with its data:
+   * `{ unavailableDatasets: string[] }`, the names it read without rows.
+   */
   Ready: 'jsx-ready',
   Error: 'jsx-error',
+  /**
+   * From the app: `{ pixelRatio?: number; maxHeight?: number }`. With
+   * `maxHeight`, the image covers at least the viewport and at most that.
+   */
   ExportPng: 'export-png',
   ExportPngResult: 'export-png-result',
   /** From the app: `{ scheme: 'light' | 'dark' }`. */

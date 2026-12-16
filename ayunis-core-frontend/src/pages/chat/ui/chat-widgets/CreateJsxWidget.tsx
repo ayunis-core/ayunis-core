@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { useTranslation } from 'react-i18next';
-import { Check, Code } from 'lucide-react';
+import { Check, LayoutDashboard } from 'lucide-react';
 import { useCreatedArtifactId } from './useCreatedArtifactId';
 import { DocumentWidgetCard } from './DocumentWidgetCard';
 
@@ -56,7 +56,7 @@ export default function CreateJsxWidget({
       onOpen={() => {
         if (artifactId) onOpenArtifact?.(artifactId);
       }}
-      icon={Code}
+      icon={LayoutDashboard}
     />
   );
 }
