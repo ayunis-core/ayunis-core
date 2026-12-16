@@ -9,4 +9,13 @@ describe('createRequire', () => {
       'Cannot import "lodash". Only these modules are available: react.',
     );
   });
+
+  it("accepts a stylesheet import of an allowed library, as in React Flow's own examples", () => {
+    const require = createRequire({ '@xyflow/react': {} });
+
+    expect(() => require('@xyflow/react/dist/style.css')).not.toThrow();
+    expect(() => require('leaflet/dist/leaflet.css')).toThrow(
+      'Cannot import "leaflet/dist/leaflet.css".',
+    );
+  });
 });

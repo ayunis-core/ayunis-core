@@ -5,34 +5,49 @@
   "type": "module",
   "exports": {
     "./runtime": "./dist/artifact-sandbox.js",
-    "./srcdoc": "./src/srcdoc.ts"
+    "./srcdoc": "./src/srcdoc.ts",
+    "./reference": {
+      "types": "./dist/reference.d.ts",
+      "import": "./dist/reference.js",
+      "require": "./dist/reference.cjs"
+    }
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && pnpm run build:reference",
+    "build:reference": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "deps:check": "madge --circular --extensions ts src"
-  },
-  "dependencies": {
-    "@tailwindcss/browser": "^4.3.3",
-    "html-to-image": "^1.11.13",
-    "react": "catalog:",
-    "react-dom": "catalog:",
-    "sucrase": "^3.35.1"
+    "deps:check": "madge --circular --extensions ts,tsx src"
   },
   "devDependencies": {
+    "@ayunis/ui": "workspace:*",
     "@eslint/js": "^10.0.1",
+    "@tailwindcss/browser": "^4.3.3",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@xyflow/react": "^12.12.1",
     "eslint": "^10.9.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-sonarjs": "^4.2.1",
     "globals": "^16.5.0",
+    "html-to-image": "^1.11.13",
     "jsdom": "^29.1.1",
+    "lucide-react": "catalog:",
     "madge": "^8.0.0",
     "prettier": "^3.9.6",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "recharts": "catalog:",
+    "sucrase": "^3.35.1",
+    "tailwindcss": "catalog:",
+    "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.68.0",
     "vite": "^8.3.5",

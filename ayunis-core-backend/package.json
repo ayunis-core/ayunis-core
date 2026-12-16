@@ -9,7 +9,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "build:deps": "pnpm --filter @ayunis-core/connect-sdk --filter @ayunis/spreadsheet-format --filter @ayunis/inference --filter @ayunis/provider-anthropic --filter @ayunis/provider-openai --filter @ayunis/provider-mistral --filter @ayunis/provider-gemini --filter @ayunis/provider-ollama --filter @ayunis/agent-runtime run build",
+    "build:deps": "pnpm --filter @ayunis-core/connect-sdk --filter @ayunis/spreadsheet-format --filter @ayunis/inference --filter @ayunis/provider-anthropic --filter @ayunis/provider-openai --filter @ayunis/provider-mistral --filter @ayunis/provider-gemini --filter @ayunis/provider-ollama --filter @ayunis/agent-runtime run build && pnpm --filter @ayunis/artifact-sandbox run build:reference",
     "prebuild": "pnpm run build:deps",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\"",
@@ -62,6 +62,7 @@
   "dependencies": {
     "@appsignal/nodejs": "^3.8.1",
     "@ayunis/agent-runtime": "workspace:*",
+    "@ayunis/artifact-sandbox": "workspace:*",
     "@ayunis/inference": "workspace:*",
     "@ayunis/provider-anthropic": "workspace:*",
     "@ayunis/provider-gemini": "workspace:*",
