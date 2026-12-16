@@ -80,7 +80,14 @@ export function toBackendToolResultMessage(
   const content = message.content
     .filter((c) => c.type === 'tool_result')
     .map(
-      (c) => new ToolResultMessageContent(c.toolCallId, c.toolName, c.result),
+      (c) =>
+        new ToolResultMessageContent(
+          c.toolCallId,
+          c.toolName,
+          c.result,
+          undefined,
+          c.isError ? { code: c.errorCode } : undefined,
+        ),
     );
   return new ToolResultMessage({ id, threadId, content });
 }

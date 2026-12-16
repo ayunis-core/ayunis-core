@@ -160,6 +160,9 @@
         "use_tool": "Used {{tool}}",
         "create_file": "Created file",
         "ask_user": "Asked you"
+      },
+      "failedActions": {
+        "generate_image": "Image not generated"
       }
     },
     "routine": {
@@ -345,6 +348,11 @@
       "generate_image": {
         "generating": "Generating image…",
         "error": "Could not load generated image",
+        "generationFailed": "The image could not be generated",
+        "failureReasons": {
+          "quota": "You have reached the image generation limit. Please try again later.",
+          "contentPolicy": "The description was blocked by the content policy. Please rephrase it."
+        },
         "altFallback": "Generated image",
         "openPreview": "Open image preview",
         "download": "Download image",

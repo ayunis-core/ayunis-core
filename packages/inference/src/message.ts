@@ -33,6 +33,8 @@ export interface ToolResultContent {
   toolName: string;
   result: string;
   isError?: boolean;
+  /** Why the call failed, as a host error code; only set when `isError`. */
+  errorCode?: string;
 }
 
 /**

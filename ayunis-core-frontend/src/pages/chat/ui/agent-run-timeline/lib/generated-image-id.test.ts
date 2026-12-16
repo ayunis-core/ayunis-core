@@ -14,10 +14,12 @@ describe('generatedImageIdFromToolResult', () => {
     expect(generatedImageIdFromToolResult(result)).toBe(imageId);
   });
 
-  it('leaves a non-id result unchanged', () => {
+  it('never takes the error text of a failed generation for an image id', () => {
     expect(generatedImageIdFromToolResult(undefined)).toBeUndefined();
-    expect(generatedImageIdFromToolResult('generation failed')).toBe(
-      'generation failed',
-    );
+    expect(
+      generatedImageIdFromToolResult(
+        "The tool didn't provide any result due to the following error in tool usage: Fair use limit reached.",
+      ),
+    ).toBeUndefined();
   });
 });

@@ -241,6 +241,10 @@ function InlineToolBlock({
       ? renderRichToolCard(toolCards, {
           toolUse: cardStep.toolUse,
           result: cardStep.result,
+          failure:
+            cardStep.status === 'failed'
+              ? { errorCode: cardStep.errorCode }
+              : undefined,
           decision: cardStep.decision,
           isStreaming: latestStep.status === 'in_progress',
           threadId,

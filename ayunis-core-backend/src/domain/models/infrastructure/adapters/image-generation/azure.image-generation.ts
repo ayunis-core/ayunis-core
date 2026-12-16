@@ -13,7 +13,10 @@ import {
   ImageGenerationResult,
   type ReferenceImage,
 } from 'src/domain/models/application/ports/image-generation.handler.port';
-import { ImageGenerationFailedError } from 'src/domain/models/application/models.errors';
+import {
+  ImageContentPolicyViolationError,
+  ImageGenerationFailedError,
+} from 'src/domain/models/application/models.errors';
 
 const MAX_REFERENCE_JPEG_PIXELS = 64_000_000;
 const MAX_NORMALIZED_JPEG_BYTES = 10 * 1024 * 1024;
@@ -77,6 +80,12 @@ function resolveSize(value: string): ImageSize | undefined {
 function isValidQuality(value: string): value is ImageQuality {
   return (VALID_QUALITIES as readonly string[]).includes(value);
 }
+
+// DALL-E rejects with content_policy_violation, gpt-image models with moderation_blocked.
+const CONTENT_POLICY_ERROR_CODES = new Set([
+  'content_policy_violation',
+  'moderation_blocked',
+]);
 
 @Injectable()
 export class AzureImageGenerationHandler extends ImageGenerationHandler {
@@ -294,10 +303,8 @@ export class AzureImageGenerationHandler extends ImageGenerationHandler {
         'Azure OpenAI API error during image generation',
       );
 
-      if (errorCode === 'content_policy_violation') {
-        throw new ImageGenerationFailedError(
-          'The image could not be generated because the prompt was flagged by the content policy. Please revise your prompt and try again.',
-        );
+      if (CONTENT_POLICY_ERROR_CODES.has(errorCode)) {
+        throw new ImageContentPolicyViolationError();
       }
 
       throw new ImageGenerationFailedError(

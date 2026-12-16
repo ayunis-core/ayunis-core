@@ -241,7 +241,9 @@ or `aborted`, and `endsRun`, which is true when the run completes after this
 tool phase because the turn called an externally handled tool and every call
 passed input validation. The `tool_result_message` event carries the same
 `endsRun`. Executable tools may return a
-string or `{ result, isError }`. Tool output is capped at 200,000 characters.
+string or `{ result, isError, errorCode? }`. A failed result keeps the tool's
+`errorCode`, and a fatal tool error the code of its `AgentRuntimeError`, in
+`afterToolCall`, the `tool_result` event and the result content. Tool output is capped at 200,000 characters.
 Malformed tool arguments are never executed. After recovery consumes the last
 retry, the final call disables tools and asks for a direct answer.
 

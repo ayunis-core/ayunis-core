@@ -80,6 +80,8 @@ export class PersistenceHookFactory {
               ctx.toolCall.id,
               ctx.toolCall.name,
               ctx.result,
+              undefined,
+              ctx.isError ? { code: ctx.errorCode } : undefined,
             ),
           );
         }

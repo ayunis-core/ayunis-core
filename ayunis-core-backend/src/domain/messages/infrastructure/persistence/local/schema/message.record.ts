@@ -35,6 +35,8 @@ interface ToolResultMessageContentData {
   toolName: string;
   result: string;
   decision?: ToolCallDecision;
+  isError?: boolean;
+  errorCode?: string;
 }
 
 interface ThinkingMessageContentData {

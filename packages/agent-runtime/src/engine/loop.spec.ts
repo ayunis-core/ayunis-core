@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { RunEvent } from '../contracts/event';
 import { AgentRuntimeError } from '../contracts/errors';
+import type { Hook } from '../contracts/hook';
 import {
   MockProvider,
   textTurn,
@@ -767,6 +768,64 @@ describe('the agent loop', () => {
       eventTypes(events).indexOf('error'),
     );
     expect(model.requests).toHaveLength(1);
+  });
+
+  it('keeps the error code of a failed tool call for the host to show', async () => {
+    const model = new MockProvider([
+      [
+        {
+          toolCallDeltas: [
+            { index: 0, id: 'call-1', name: 'quota', argumentsDelta: '{}' },
+            { index: 1, id: 'call-2', name: 'credits', argumentsDelta: '{}' },
+          ],
+        },
+        { finishReason: 'tool_calls' },
+      ],
+    ]);
+    const hookCodes: (string | undefined)[] = [];
+    const recorder: Hook = {
+      name: 'recorder',
+      afterToolCall: (ctx) => {
+        hookCodes.push(ctx.errorCode);
+      },
+    };
+
+    const events = await collectEvents(
+      baseInput(model, {
+        tools: [
+          echoTool({
+            name: 'quota',
+            execute: () => ({
+              result: 'Fair use limit reached',
+              isError: true,
+              errorCode: 'QUOTA_EXCEEDED',
+            }),
+          }),
+          echoTool({
+            name: 'credits',
+            execute: () => {
+              throw new AgentRuntimeError(
+                'CREDIT_BUDGET_EXCEEDED',
+                'Credit budget exceeded',
+              );
+            },
+          }),
+        ],
+        hooks: [recorder],
+      }),
+    );
+
+    expect(hookCodes).toEqual(['QUOTA_EXCEEDED', 'CREDIT_BUDGET_EXCEEDED']);
+    expect(
+      events.find((event) => event.type === 'tool_result_message'),
+    ).toMatchObject({
+      message: {
+        content: [
+          { toolCallId: 'call-1', errorCode: 'QUOTA_EXCEEDED' },
+          { toolCallId: 'call-2', errorCode: 'CREDIT_BUDGET_EXCEEDED' },
+        ],
+      },
+    });
   });
 
   it('executes complete tool phases up to the iteration cap', async () => {

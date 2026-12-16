@@ -28,6 +28,8 @@ export interface ToolExecutionContext {
 export interface ToolExecutionResult {
   result: string;
   isError: boolean;
+  /** Why the call failed, for hosts that show failures to users. */
+  errorCode?: string;
 }
 
 export type ToolExecutionOutput = string | ToolExecutionResult;

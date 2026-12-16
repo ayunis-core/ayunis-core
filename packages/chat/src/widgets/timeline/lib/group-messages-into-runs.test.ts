@@ -20,6 +20,14 @@ const chatToolCards = createToolCardRegistry({
   update_spreadsheet: { render, artifactFamily: 'spreadsheet' },
   bar_chart: { render, createsArtifact: true },
   send_email: { render },
+  generate_image: {
+    render,
+    action: {
+      labelKey: 'chat.timeline.actions.generate_image',
+      failedLabelKey: 'chat.timeline.failedActions.generate_image',
+    },
+    isLegacyFailure: (result) => !result.startsWith('image-'),
+  },
 });
 
 function groupMessagesIntoRuns(
@@ -76,16 +84,64 @@ function assistantMessage(blocks: AssistantContentBlock[]): Message {
   } as unknown as Message;
 }
 
-function toolResultMessage(toolId: string, result: string): Message {
+function toolResultMessage(
+  toolId: string,
+  result: string,
+  failure?: { isError: boolean; errorCode?: string },
+): Message {
   return {
     id: nextId(),
     role: 'tool',
-    content: [{ type: 'tool_result', toolId, toolName: 'noop', result }],
+    content: [
+      { type: 'tool_result', toolId, toolName: 'noop', result, ...failure },
+    ],
     createdAt: new Date().toISOString(),
   } as unknown as Message;
 }
 
+function imageGenerationStep(result: Message) {
+  const units = groupMessagesIntoRuns(
+    [
+      userMessage('draw it'),
+      assistantMessage([
+        { type: 'tool_use', id: 'image-call', name: 'generate_image' },
+      ]),
+      result,
+    ],
+    { isStreaming: false },
+  );
+  const run = units[1];
+  if (run.kind !== 'agent-run') throw new Error('expected agent-run');
+  const block = run.blocks[0];
+  if (block.kind !== 'rich-tool') throw new Error('expected rich-tool');
+  return block.steps[0];
+}
+
 describe('groupMessagesIntoRuns', () => {
+  it('shows a failed image generation as failed with its error code, not as generated', () => {
+    const step = imageGenerationStep(
+      toolResultMessage('image-call', 'Fair use limit reached.', {
+        isError: true,
+        errorCode: 'QUOTA_EXCEEDED',
+      }),
+    );
+
+    expect(step).toMatchObject({
+      status: 'failed',
+      errorCode: 'QUOTA_EXCEEDED',
+    });
+  });
+
+  it('shows an image generation failed before failures were recorded as failed', () => {
+    const step = imageGenerationStep(
+      toolResultMessage('image-call', 'Fair use limit reached.', {
+        isError: false,
+      }),
+    );
+
+    expect(step.status).toBe('failed');
+  });
+
   it('preserves text, tool, and later text in chronological render order', () => {
     const messages = [
       userMessage('find it'),

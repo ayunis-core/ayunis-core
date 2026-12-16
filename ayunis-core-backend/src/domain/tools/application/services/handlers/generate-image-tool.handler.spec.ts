@@ -26,7 +26,7 @@ import { ImageGenerationResult } from 'src/domain/models/application/ports/image
 import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
-import { ImageGenerationFailedError } from 'src/domain/models/application/models.errors';
+import { ImageContentPolicyViolationError } from 'src/domain/models/application/models.errors';
 import {
   GeneratedImageNotFoundError,
   MessageImageNotFoundError,
@@ -326,14 +326,12 @@ describe('GenerateImageToolHandler', () => {
     ).rejects.toThrow(ToolExecutionFailedError);
   });
 
-  it('should expose ApplicationError messages to the LLM, preserving the message', async () => {
+  it('should expose ApplicationError messages to the LLM and keep their code for the chat', async () => {
     // Provider errors like content-policy rejections carry a user-appropriate
     // message; swallowing it left the model retrying blind until the
     // repeated-failure breaker aborted the run with a generic error (AYC-562).
     setupHappyPath();
-    const generationError = new ImageGenerationFailedError(
-      'The image could not be generated because the prompt was flagged by the content policy. Please revise your prompt and try again.',
-    );
+    const generationError = new ImageContentPolicyViolationError();
     mockGenerateImage.execute.mockRejectedValue(generationError);
 
     let caught: unknown;
@@ -351,6 +349,7 @@ describe('GenerateImageToolHandler', () => {
     const toolError = caught as ToolExecutionFailedError;
     expect(toolError.exposeToLLM).toBe(true);
     expect(toolError.message).toContain(generationError.message);
+    expect(toolError.reasonCode).toBe('IMAGE_CONTENT_POLICY_VIOLATION');
   });
 
   it('should throw ToolExecutionFailedError when save fails', async () => {
@@ -911,7 +910,7 @@ describe('GenerateImageToolHandler', () => {
     expect(query.quotaType).toBe(QuotaType.FAIR_USE_IMAGES);
   });
 
-  it('should wrap QuotaExceededError as a tool error exposed to the LLM, preserving the message', async () => {
+  it('should wrap QuotaExceededError as a tool error exposed to the LLM, preserving the message and code', async () => {
     setupHappyPath();
     const quotaError = new QuotaExceededError(
       QuotaType.FAIR_USE_IMAGES,
@@ -936,6 +935,7 @@ describe('GenerateImageToolHandler', () => {
     const toolError = caught as ToolExecutionFailedError;
     expect(toolError.exposeToLLM).toBe(true);
     expect(toolError.message).toContain(quotaError.message);
+    expect(toolError.reasonCode).toBe('QUOTA_EXCEEDED');
 
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
     expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();

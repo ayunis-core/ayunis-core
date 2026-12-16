@@ -114,28 +114,31 @@ describe('AzureImageGenerationHandler', () => {
       );
     });
 
-    it('should throw ImageGenerationFailedError with content policy message on content_policy_violation', async () => {
-      const apiError = APIError.generate(
-        400,
-        {
-          error: {
-            message: 'content policy violation',
-            code: 'content_policy_violation',
+    it.each(['content_policy_violation', 'moderation_blocked'])(
+      'reports a %s rejection with its own code, so the chat can tell the user to revise the prompt',
+      async (providerCode) => {
+        const apiError = APIError.generate(
+          400,
+          {
+            error: {
+              message: 'Your request was rejected by the safety system.',
+              code: providerCode,
+            },
           },
-        },
-        'content policy violation',
-        new Headers(),
-      );
+          'Your request was rejected by the safety system.',
+          new Headers(),
+        );
 
-      mockImagesGenerate.mockRejectedValue(apiError);
+        mockImagesGenerate.mockRejectedValue(apiError);
 
-      const input = createInput();
+        const input = createInput();
 
-      await expect(handler.generate(input)).rejects.toThrow(
-        ImageGenerationFailedError,
-      );
-      await expect(handler.generate(input)).rejects.toThrow('content policy');
-    });
+        await expect(handler.generate(input)).rejects.toMatchObject({
+          code: 'IMAGE_CONTENT_POLICY_VIOLATION',
+          message: expect.stringContaining('content policy') as unknown,
+        });
+      },
+    );
 
     it('should throw ImageGenerationFailedError with generic message on other API errors', async () => {
       const apiError = APIError.generate(

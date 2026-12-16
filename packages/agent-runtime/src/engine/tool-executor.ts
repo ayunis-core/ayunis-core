@@ -21,6 +21,7 @@ const APPROVAL_NOT_REQUESTED_RESULT =
 interface ToolOutcome {
   result: string;
   isError: boolean;
+  errorCode?: string;
   aborted?: true;
   /** Not run because it needs approval; says nothing about the tool failing. */
   deferred?: true;
@@ -211,6 +212,7 @@ async function finalizeToolCall(
     toolCall: params.toolCall,
     result: params.outcome.result,
     isError: params.outcome.isError,
+    ...(params.outcome.errorCode && { errorCode: params.outcome.errorCode }),
     outcome: params.hookOutcome,
     isLastToolCall: params.isLastToolCall,
     endsRun: params.endsRun,
@@ -227,6 +229,7 @@ const buildToolResult = (
   toolName: toolCall.name,
   result: outcome.result,
   isError: outcome.isError,
+  ...(outcome.errorCode && { errorCode: outcome.errorCode }),
 });
 
 const abortedOutcome = (): ToolOutcome => ({
@@ -309,7 +312,11 @@ const normalizeToolOutput = (output: ToolExecutionOutput): ToolOutcome => {
   if (typeof output === 'string') {
     return { result: clampResult(output), isError: false };
   }
-  return { result: clampResult(output.result), isError: output.isError };
+  return {
+    result: clampResult(output.result),
+    isError: output.isError,
+    ...(output.isError && output.errorCode && { errorCode: output.errorCode }),
+  };
 };
 
 const failedOutcome = (error: unknown, signal?: AbortSignal): ToolOutcome => {
@@ -319,7 +326,12 @@ const failedOutcome = (error: unknown, signal?: AbortSignal): ToolOutcome => {
     return { result: message, isError: true, aborted: true };
   }
   if (error instanceof AgentRuntimeError) {
-    return { result: error.message, isError: true, fatalError: error };
+    return {
+      result: error.message,
+      isError: true,
+      errorCode: error.code,
+      fatalError: error,
+    };
   }
   return { result: message, isError: true };
 };

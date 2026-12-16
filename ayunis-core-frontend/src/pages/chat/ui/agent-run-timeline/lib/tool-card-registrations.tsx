@@ -182,14 +182,18 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
   generate_image: {
     action: {
       labelKey: 'chat.timeline.actions.generate_image',
+      failedLabelKey: 'chat.timeline.failedActions.generate_image',
       targetParams: ['prompt'],
     },
     createsArtifact: true,
-    render: ({ toolUse, isStreaming, result, threadId }) => (
+    isLegacyFailure: (result) =>
+      generatedImageIdFromToolResult(result) === undefined,
+    render: ({ toolUse, isStreaming, result, failure, threadId }) => (
       <GenerateImageWidget
         content={toolUse}
         isStreaming={isStreaming}
         imageId={generatedImageIdFromToolResult(result)}
+        failure={failure}
         threadId={threadId}
       />
     ),

@@ -115,6 +115,24 @@ describe('GenerateImageWidget', () => {
     expect(thumbnail().getAttribute('src')).toBe(`${imageUrl}?attempt=3`);
   });
 
+  it('shows a failed generation as failed with its reason instead of loading an image', () => {
+    render(
+      <GenerateImageWidget
+        content={generatedImageCall()}
+        failure={{ errorCode: 'QUOTA_EXCEEDED' }}
+        threadId="thread-1"
+      />,
+    );
+
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(
+      screen.getByText('chat.tools.generate_image.generationFailed'),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('chat.tools.generate_image.failureReasons.quota'),
+    ).toBeTruthy();
+  });
+
   it('downloads the image from the app with the session cookie and sends visual_downloaded', async () => {
     const blob = new Blob(['png'], { type: 'image/png' });
     const fetchMock = vi.fn().mockResolvedValue(new Response(blob));

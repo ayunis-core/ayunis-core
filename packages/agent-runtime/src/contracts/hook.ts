@@ -209,6 +209,7 @@ export interface AfterToolCallContext extends HookApi {
   readonly toolCall: ToolCallSummary;
   readonly result: string;
   readonly isError: boolean;
+  readonly errorCode?: string;
   readonly outcome: ToolCallOutcome;
   readonly isLastToolCall: boolean;
   /**

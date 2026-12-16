@@ -82,6 +82,7 @@ export type RunEventPayload =
       toolName: string;
       result: string;
       isError: boolean;
+      errorCode?: string;
     }
   | { type: 'tool_result_message'; message: Message; endsRun: boolean }
   | { type: 'custom'; name: string; data: unknown }

@@ -14,6 +14,7 @@ import type {
   ToolTimelineStep,
   RichToolRunBlock,
 } from '#/widgets/timeline/model/types.ts';
+import type { ToolCardRegistration } from '#/shared/model/tool-cards.ts';
 import {
   getArtifactToolFamily,
   getArtifactToolTarget,
@@ -156,11 +157,21 @@ interface AppendOptions {
 
 function getToolStatus(
   toolUse: ToolUseMessageContent,
-  hasResult: boolean,
+  result: ToolResultMessageContent | undefined,
   isStreaming: boolean,
+  toolCards: ToolCards,
 ): StepStatus {
   if (toolUse.stream?.status === 'invalid') return 'error';
-  return hasResult || !isStreaming ? 'done' : 'in_progress';
+  if (result && hasFailed(result, toolCards.get(toolUse.name))) return 'failed';
+  return result !== undefined || !isStreaming ? 'done' : 'in_progress';
+}
+
+function hasFailed(
+  result: ToolResultMessageContent,
+  card: ToolCardRegistration | undefined,
+): boolean {
+  if (!card?.action?.failedLabelKey) return false;
+  return result.isError || (card.isLegacyFailure?.(result.result) ?? false);
 }
 
 function appendAssistantMessage(
@@ -248,8 +259,9 @@ function appendToolCall(
   const result = toolResultsByToolId.get(toolUse.id);
   const status = getToolStatus(
     toolUse,
-    result !== undefined,
+    result,
     isActiveAssistantMessage,
+    toolCards,
   );
   // The turn's other calls run only once its confirmations are decided.
   if (
@@ -265,6 +277,7 @@ function appendToolCall(
     toolUse,
     result: result?.result,
     decision: result?.decision,
+    errorCode: result?.errorCode,
     status,
   });
 }

@@ -78,10 +78,13 @@ export class ToolInvalidContextError extends ToolError {
 
 export class ToolExecutionFailedError extends ToolError {
   public readonly exposeToLLM: boolean;
+  /** Code of the error that made the tool fail, shown to the user in the chat. */
+  public readonly reasonCode?: string;
   constructor(params: {
     toolName: string;
     exposeToLLM: boolean;
     message: string;
+    reasonCode?: string;
     metadata?: ErrorMetadata;
   }) {
     super({
@@ -91,6 +94,7 @@ export class ToolExecutionFailedError extends ToolError {
     });
     this.name = 'ToolExecutionFailedError';
     this.exposeToLLM = params.exposeToLLM;
+    this.reasonCode = params.reasonCode;
   }
 }
 
