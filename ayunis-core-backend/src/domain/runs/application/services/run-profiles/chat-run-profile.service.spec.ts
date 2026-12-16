@@ -14,6 +14,7 @@ import { McpToolAssemblerService } from 'src/domain/runs/application/services/mc
 import { RunCapabilityContextFactory } from 'src/domain/runs/application/services/run-capabilities/run-capability-context.factory';
 import { AnonymizationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization.capability';
 import { ArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/artifacts.capability';
+import { InteractiveArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/interactive-artifacts.capability';
 import { AskUserCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/ask-user.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
@@ -61,7 +62,10 @@ import { OnboardingStage } from 'src/iam/onboarding/domain/value-objects/onboard
 import { GuideFeature } from 'src/domain/threads/domain/guide-feature.enum';
 import { UserRole } from 'src/common/context/role.object';
 import { SystemRole } from 'src/common/context/system-role.enum';
-import { DiagramArtifact } from 'src/domain/artifacts/domain/artifact.entity';
+import {
+  DiagramArtifact,
+  JsxArtifact,
+} from 'src/domain/artifacts/domain/artifact.entity';
 import type { Artifact } from 'src/domain/artifacts/domain/artifact.entity';
 import { CSVDataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 
@@ -146,6 +150,7 @@ function buildChatProfile(
     new EmailCalendarCapability(assembleTool),
     new FilesChartsMapCapability(assembleTool),
     new ArtifactsCapability(artifactTools),
+    new InteractiveArtifactsCapability(artifactTools),
     new SkillUseCapability(assembleTool),
     new SkillManagementCapability(
       { enabled: false } as never,
@@ -289,6 +294,7 @@ describe('ChatRunProfile', () => {
       'email_calendar',
       'files_charts_map',
       'artifacts',
+      'interactive_artifacts',
       'skill_management',
       'routine_management',
       'image_generation',
@@ -431,6 +437,45 @@ describe('ChatRunProfile', () => {
     expect(capabilityCatalog.map((entry) => entry.id)).not.toContain(
       'artifacts',
     );
+    expect(tools.map((tool) => tool.name)).not.toContain(ToolType.CREATE_JSX);
+    expect(capabilityCatalog.map((entry) => entry.id)).toContain(
+      'interactive_artifacts',
+    );
+  });
+
+  it('keeps the JSX tools without loading in a chat that already has a JSX artifact, listing its current version', async () => {
+    const thread = aThread();
+    const dashboard = new JsxArtifact({
+      threadId: thread.id,
+      userId: TEST_USER_ID,
+      title: 'Wartezeiten Bürgerbüro',
+      currentVersionNumber: 3,
+    });
+
+    const { tools, capabilityCatalog, instructions } = await assembleChat({
+      thread,
+      artifacts: [dashboard],
+    });
+
+    const names = tools.map((tool) => tool.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        ToolType.CREATE_JSX,
+        ToolType.UPDATE_JSX,
+        ToolType.EDIT_JSX,
+        ToolType.READ_JSX,
+      ]),
+    );
+    expect(instructions).toMatch(
+      new RegExp(
+        `<edit_jsx>[\\s\\S]*- ${dashboard.id}: "Wartezeiten Bürgerbüro" \\(current version 3\\)[\\s\\S]*</edit_jsx>`,
+      ),
+    );
+    expect(capabilityCatalog.map((entry) => entry.id)).not.toContain(
+      'interactive_artifacts',
+    );
+    expect(names).not.toContain(ToolType.CREATE_DOCUMENT);
+    expect(capabilityCatalog.map((entry) => entry.id)).toContain('artifacts');
   });
 
   it('offers the recording tools without loading in a chat started from a recording', async () => {

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Manages versioned artifacts (documents, diagrams, spreadsheets, and JSX components) attached to threads. Artifacts are created and updated by AI tools (`create_document`, `update_document`, `edit_document`, `create_jsx`, `update_jsx`, …) or by users via the WYSIWYG editor. Each modification creates a new version, enabling full version history with revert capability. Document artifacts can also be linked to an optional organization letterhead for DOCX and PDF exports.
+Manages versioned artifacts (documents, diagrams, spreadsheets, and JSX components) attached to threads. Artifacts are created and updated by AI tools (`create_document`, `update_document`, `edit_document`, `create_jsx`, `update_jsx`, `edit_jsx`, …) or by users via the WYSIWYG editor. Each modification creates a new version, enabling full version history with revert capability. Document artifacts can also be linked to an optional organization letterhead for DOCX and PDF exports.
 
 ## Domain Concepts
 
@@ -83,7 +83,7 @@ artifacts/
 - Creating an artifact can optionally attach a validated `letterheadId`
 - Updating an artifact adds a new version and increments `currentVersionNumber`
 - Updating can also change or clear the letterhead without creating a new version when only the letterhead assignment changes
-- Applying edits performs search-and-replace patches on the current content, creating a new version (errors on ambiguous or missing matches)
+- Applying edits performs search-and-replace patches on the current content, creating a new version (errors on ambiguous or missing matches). An optional `expectedType` refuses an artifact of another type (`ARTIFACT_TYPE_MISMATCH`), and the new version is written only on top of the version the edits were computed from, so a version saved in the meantime fails the edit instead of being overwritten
 - Reverting copies content from a target version into a new version (non-destructive)
 - Deleting a thread cascade-deletes all its artifacts and versions
 - DOCX and PDF export resolve the artifact's letterhead, download its PDFs from storage and pass them with the letterhead's font overrides to the documents module's `ExportDocumentUseCase` (rendering, compositing and typography defaults are described in the documents summary). If the letterhead cannot be resolved or downloaded, the document is exported without background; the letterhead's font overrides still apply when only the download fails

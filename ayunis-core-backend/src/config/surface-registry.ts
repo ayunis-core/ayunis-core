@@ -67,6 +67,7 @@ export const SURFACE_REGISTRY = {
         'emailCalendar',
         'filesChartsMap',
         'artifacts',
+        'interactiveArtifacts',
         'skillUse',
         'skillManagement',
         'routines',

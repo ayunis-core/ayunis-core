@@ -21,8 +21,9 @@ import type { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity
 import { buildLetterheadSuffix } from 'src/domain/runs/application/util/letterhead-suffix.util';
 
 /**
- * Assembles artifact-related tools (document + diagram + spreadsheet + jsx)
- * for a thread, used by `ArtifactsCapability`.
+ * Assembles the artifact tools for a thread: documents, diagrams and
+ * spreadsheets for `ArtifactsCapability`, JSX artifacts for
+ * `InteractiveArtifactsCapability`.
  */
 @Injectable()
 export class ArtifactToolAssemblerService {
@@ -35,19 +36,18 @@ export class ArtifactToolAssemblerService {
     private readonly findAllLetterheadsUseCase: FindAllLetterheadsUseCase,
   ) {}
 
-  async threadHasArtifacts(thread: Thread): Promise<boolean> {
-    const artifacts = await this.findArtifactsByThreadUseCase.execute(
-      new FindArtifactsByThreadQuery({ threadId: thread.id }),
-    );
-    return artifacts.length > 0;
+  async threadHasArtifacts(
+    thread: Thread,
+    matches: (artifact: Artifact) => boolean,
+  ): Promise<boolean> {
+    const artifacts = await this.findThreadArtifacts(thread);
+    return artifacts.some(matches);
   }
 
   async assembleArtifactTools(thread: Thread): Promise<Tool[]> {
     const letterheads = await this.fetchLetterheadsSafe();
     const letterheadSuffix = buildLetterheadSuffix(letterheads);
-    const threadArtifacts = await this.findArtifactsByThreadUseCase.execute(
-      new FindArtifactsByThreadQuery({ threadId: thread.id }),
-    );
+    const threadArtifacts = await this.findThreadArtifacts(thread);
 
     return [
       await this.assembleCreateDocumentTool(letterheadSuffix),
@@ -55,14 +55,14 @@ export class ArtifactToolAssemblerService {
         threadArtifacts,
         letterheadSuffix,
       )),
-      await this.assembleCreateTool(ToolType.CREATE_DIAGRAM),
+      await this.assembleTool(ToolType.CREATE_DIAGRAM),
       ...(await this.assembleUpdateToolForType(
         threadArtifacts.filter((a) => a instanceof DiagramArtifact),
         ToolType.UPDATE_DIAGRAM,
         'diagrams',
         (a) => `- ${a.id}: "${a.title}"`,
       )),
-      await this.assembleCreateTool(ToolType.CREATE_SPREADSHEET),
+      await this.assembleTool(ToolType.CREATE_SPREADSHEET),
       ...(await this.assembleUpdateToolForType(
         threadArtifacts.filter((a) => a instanceof SpreadsheetArtifact),
         ToolType.UPDATE_SPREADSHEET,
@@ -81,39 +81,57 @@ export class ArtifactToolAssemblerService {
           return `- ${a.id}: "${a.title}" (current version ${a.currentVersionNumber})${warning}`;
         },
       )),
-      await this.assembleCreateTool(ToolType.CREATE_JSX),
-      await this.assembleUpdateJsxTool(
-        threadArtifacts.filter((a) => a instanceof JsxArtifact),
-      ),
     ];
   }
 
   /**
-   * Offered before the thread has a JSX artifact, so the run that creates one
-   * can update it with the ID and version from the create_jsx result.
+   * The edit, update and read tools are offered before the thread has a JSX
+   * artifact, so the run that creates one can keep working on it with the ID
+   * and version from the create_jsx result.
    */
-  private async assembleUpdateJsxTool(artifacts: Artifact[]): Promise<Tool> {
-    const tool = await this.assembleToolsUseCase.execute(
-      new AssembleToolCommand({ type: ToolType.UPDATE_JSX }),
+  async assembleJsxTools(thread: Thread): Promise<Tool[]> {
+    const jsxArtifacts = (await this.findThreadArtifacts(thread)).filter(
+      (a) => a instanceof JsxArtifact,
     );
-    if (artifacts.length > 0) {
-      const lines = artifacts.map(
-        (a) =>
-          `- ${a.id}: "${a.title}" (current version ${a.currentVersionNumber})`,
-      );
-      tool.descriptionLong = `${tool.descriptionLong ?? tool.description}\n\nAvailable JSX artifacts in this conversation:\n${lines.join('\n')}`;
+    const listing =
+      jsxArtifacts.length > 0
+        ? `\n\nAvailable JSX artifacts in this conversation:\n${jsxArtifacts
+            .map(
+              (a) =>
+                `- ${a.id}: "${a.title}" (current version ${a.currentVersionNumber})`,
+            )
+            .join('\n')}`
+        : '';
+
+    const tools = [await this.assembleTool(ToolType.CREATE_JSX)];
+    for (const type of [
+      ToolType.UPDATE_JSX,
+      ToolType.EDIT_JSX,
+      ToolType.READ_JSX,
+    ]) {
+      const tool = await this.assembleTool(type);
+      if (listing) {
+        tool.descriptionLong = `${tool.descriptionLong ?? tool.description}${listing}`;
+      }
+      tools.push(tool);
     }
-    return tool;
+    return tools;
   }
 
-  private async assembleCreateTool(type: ToolType): Promise<Tool> {
+  private findThreadArtifacts(thread: Thread): Promise<Artifact[]> {
+    return this.findArtifactsByThreadUseCase.execute(
+      new FindArtifactsByThreadQuery({ threadId: thread.id }),
+    );
+  }
+
+  private async assembleTool(type: ToolType): Promise<Tool> {
     return this.assembleToolsUseCase.execute(new AssembleToolCommand({ type }));
   }
 
   private async assembleCreateDocumentTool(
     letterheadSuffix: string,
   ): Promise<Tool> {
-    const tool = await this.assembleCreateTool(ToolType.CREATE_DOCUMENT);
+    const tool = await this.assembleTool(ToolType.CREATE_DOCUMENT);
     if (letterheadSuffix) {
       tool.descriptionLong = `${tool.descriptionLong ?? tool.description}${letterheadSuffix}`;
     }

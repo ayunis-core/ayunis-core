@@ -128,6 +128,8 @@
         "update_spreadsheet": "Updated spreadsheet",
         "create_jsx": "Created preview",
         "update_jsx": "Updated preview",
+        "edit_jsx": "Edited preview",
+        "read_jsx": "Read preview",
         "chart": "Created chart",
         "map": "Created map",
         "generate_image": "Generated image",
@@ -348,6 +350,19 @@
         "updated": "Preview updated",
         "updating": "Updating preview…",
         "generating": "Generating update…",
+        "openInEditor": "Open preview"
+      },
+      "edit_jsx": {
+        "title": "Preview edited",
+        "updated": "Preview edited",
+        "generating": "Applying edits…",
+        "openInEditor": "Open preview"
+      },
+      "read_jsx": {
+        "title": "Interactive preview",
+        "reading": "Reading preview…",
+        "available": "Preview available",
+        "unavailable": "Preview could not be opened",
         "openInEditor": "Open preview"
       },
       "create_calendar_event": {

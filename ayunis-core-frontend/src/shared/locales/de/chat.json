@@ -128,6 +128,8 @@
         "update_spreadsheet": "Tabelle aktualisiert",
         "create_jsx": "Vorschau erstellt",
         "update_jsx": "Vorschau aktualisiert",
+        "edit_jsx": "Vorschau bearbeitet",
+        "read_jsx": "Vorschau gelesen",
         "chart": "Diagramm erstellt",
         "map": "Karte erstellt",
         "generate_image": "Bild generiert",
@@ -348,6 +350,19 @@
         "updated": "Vorschau aktualisiert",
         "updating": "Vorschau wird aktualisiert…",
         "generating": "Aktualisierung wird generiert…",
+        "openInEditor": "Vorschau öffnen"
+      },
+      "edit_jsx": {
+        "title": "Vorschau bearbeitet",
+        "updated": "Vorschau bearbeitet",
+        "generating": "Änderungen werden angewendet…",
+        "openInEditor": "Vorschau öffnen"
+      },
+      "read_jsx": {
+        "title": "Interaktive Vorschau",
+        "reading": "Vorschau wird gelesen…",
+        "available": "Vorschau verfügbar",
+        "unavailable": "Vorschau konnte nicht geöffnet werden",
         "openInEditor": "Vorschau öffnen"
       },
       "create_calendar_event": {

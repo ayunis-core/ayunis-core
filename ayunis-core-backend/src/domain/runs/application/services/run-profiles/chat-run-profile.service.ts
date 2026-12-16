@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { SURFACE_REGISTRY } from 'src/config/surface-registry';
 import { AnonymizationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization.capability';
 import { ArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/artifacts.capability';
+import { InteractiveArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/interactive-artifacts.capability';
 import { AskUserCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/ask-user.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
@@ -50,6 +51,7 @@ const ON_DEMAND: ReadonlySet<ChatCapabilityName> = new Set([
   'emailCalendar',
   'filesChartsMap',
   'artifacts',
+  'interactiveArtifacts',
   'skillManagement',
   'routines',
   'anonymizationException',
@@ -80,6 +82,7 @@ export class ChatRunProfile implements RunProfile {
     private readonly emailCalendar: EmailCalendarCapability,
     private readonly filesChartsMap: FilesChartsMapCapability,
     private readonly artifacts: ArtifactsCapability,
+    private readonly interactiveArtifacts: InteractiveArtifactsCapability,
     private readonly skillUse: SkillUseCapability,
     private readonly skillManagement: SkillManagementCapability,
     private readonly routines: RoutinesCapability,
