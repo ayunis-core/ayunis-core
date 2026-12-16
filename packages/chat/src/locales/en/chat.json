@@ -133,6 +133,7 @@
     "readAloud": "Read aloud",
     "stopReadingAloud": "Stop reading aloud",
     "readAloudError": "The message could not be read aloud.",
+    "scrollToBottom": "Jump to latest message",
     "sourceCitation": {
       "title": "Source citation",
       "loading": "Loading source…",
