@@ -15,8 +15,12 @@ import {
 } from 'src/domain/threads/application/threads.errors';
 import type { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
 import type { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
-import type { StaleThreadSourceRef } from 'src/domain/threads/application/ports/threads.repository.port';
+import type {
+  AddMcpIntegrationsParams,
+  StaleThreadSourceRef,
+} from 'src/domain/threads/application/ports/threads.repository.port';
 import { accessibleThread } from './queries/personal-or-member-workspace';
+import { addMcpIntegrations } from './queries/add-mcp-integrations';
 
 // Resolves each directly-assigned thread's latest message once (top-1 probe on
 // the messages (threadId, createdAt) index) instead of probing messages per
@@ -169,6 +173,17 @@ export class LocalThreadAssignmentsRepository {
         originSkillId: null,
       })),
     );
+  }
+
+  async addMcpIntegrations(params: AddMcpIntegrationsParams): Promise<void> {
+    this.logger.log(
+      {
+        threadId: params.threadId,
+        mcpIntegrationIds: params.mcpIntegrationIds,
+      },
+      'addMcpIntegrations',
+    );
+    await addMcpIntegrations(this.threadRepository.manager, params);
   }
 
   async updateMcpIntegrations(params: {

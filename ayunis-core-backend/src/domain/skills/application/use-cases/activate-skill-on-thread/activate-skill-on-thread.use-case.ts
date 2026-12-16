@@ -135,7 +135,10 @@ export class ActivateSkillOnThreadUseCase {
     }
   }
 
-  /** Copies the skill's MCP integrations to the thread (skips stale refs). */
+  /**
+   * Copies the skill's MCP integrations to the thread one by one, so a stale
+   * ref is skipped without dropping the others.
+   */
   private async copyMcpIntegrationsToThread(
     skill: Skill,
     thread: Thread,
@@ -143,7 +146,7 @@ export class ActivateSkillOnThreadUseCase {
     for (const mcpIntegrationId of skill.mcpIntegrationIds) {
       try {
         await this.addMcpIntegrationToThreadUseCase.execute(
-          new AddMcpIntegrationToThreadCommand(thread.id, mcpIntegrationId),
+          new AddMcpIntegrationToThreadCommand(thread.id, [mcpIntegrationId]),
         );
       } catch (error) {
         if (error instanceof McpIntegrationNotFoundError) {

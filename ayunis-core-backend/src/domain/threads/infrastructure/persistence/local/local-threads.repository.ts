@@ -5,6 +5,7 @@ import type { ThreadCitationContext } from 'src/domain/threads/application/model
 import { Thread } from 'src/domain/threads/domain/thread.entity';
 import {
   AddLoadedCapabilityIdsParams,
+  AddMcpIntegrationsParams,
   ExpiredThreadRef,
   FindExpiredThreadRefsParams,
   FindPastChatParams,
@@ -15,6 +16,7 @@ import {
   ThreadsPagination,
   ThreadsRepository,
   ThreadContextRefs,
+  UpdateMcpIntegrationsParams,
   type StaleThreadSourceRef,
 } from 'src/domain/threads/application/ports/threads.repository.port';
 import { Injectable, Logger } from '@nestjs/common';
@@ -362,11 +364,11 @@ export class LocalThreadsRepository extends ThreadsRepository {
     }
   }
 
-  async updateMcpIntegrations(params: {
-    threadId: UUID;
-    userId: UUID;
-    mcpIntegrationIds: UUID[];
-  }): Promise<void> {
+  addMcpIntegrations(params: AddMcpIntegrationsParams): Promise<void> {
+    return this.assignments.addMcpIntegrations(params);
+  }
+
+  updateMcpIntegrations(params: UpdateMcpIntegrationsParams): Promise<void> {
     return this.assignments.updateMcpIntegrations(params);
   }
 
