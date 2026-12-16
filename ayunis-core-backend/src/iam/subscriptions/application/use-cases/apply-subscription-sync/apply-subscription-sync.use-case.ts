@@ -15,6 +15,7 @@ import {
   hasUnendedAccessPeriod,
   selectSyncSubscription,
   endSynchronizedAccess,
+  storeSyncedCancellationEnd,
 } from 'src/iam/subscriptions/application/util/subscription-sync-data.util';
 import {
   subscriptionSyncEvents,
@@ -111,6 +112,7 @@ export class ApplySubscriptionSyncUseCase {
       replace,
     );
     if (current && !replace) this.keepIdentity(current, candidate);
+    storeSyncedCancellationEnd(candidate, current);
     this.assertNoOverlap(candidate, current, all);
     if (
       current &&

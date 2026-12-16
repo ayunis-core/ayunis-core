@@ -306,6 +306,9 @@ describe('UncancelSubscriptionUseCase', () => {
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
     );
     const subscription = createUsageBased({ cancelledAt });
+    subscription.endsAt = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
+    );
     subscriptionRepository.findByOrgId.mockResolvedValue([subscription]);
     subscriptionRepository.update.mockResolvedValue(subscription);
 
@@ -339,6 +342,32 @@ describe('UncancelSubscriptionUseCase', () => {
     );
     expect(eventEmitter.emitAsync).not.toHaveBeenCalled();
   });
+  it('uncancels a usage-based subscription cancelled in an earlier month while its stored end is ahead', async () => {
+    const subscription = createUsageBased({
+      cancelledAt: new Date('2025-04-10T00:00:00.000Z'),
+    });
+    subscription.endsAt = new Date('2025-09-01T00:00:00.000Z');
+    subscriptionRepository.findByOrgId.mockResolvedValue([subscription]);
+    subscriptionRepository.update.mockResolvedValue(subscription);
+
+    await useCase.execute(command);
+
+    expect(subscription.cancelledAt).toBeNull();
+    expect(subscription.endsAt).toBeNull();
+  });
+
+  it('rejects uncancelling a usage-based subscription whose stored end has passed within the cancellation month', async () => {
+    const subscription = createUsageBased({
+      cancelledAt: new Date('2025-06-02T00:00:00.000Z'),
+    });
+    subscription.endsAt = new Date('2025-06-10T00:00:00.000Z');
+    subscriptionRepository.findByOrgId.mockResolvedValue([subscription]);
+
+    await expect(useCase.execute(command)).rejects.toThrow(
+      SubscriptionExpiredError,
+    );
+  });
+
   // Cancelling a not-yet-started subscription only became reachable with
   // AYC-995; canUncancel asked isActive(), which is false for a scheduled
   // subscription, so restoring one was rejected as expired.

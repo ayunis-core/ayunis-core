@@ -28,6 +28,13 @@ export class SubscriptionEndedListener {
   async handleSubscriptionCancelled(
     event: SubscriptionCancelledEvent,
   ): Promise<void> {
+    // A cancelled subscription keeps serving until its access end, and its
+    // limits must hold for as long as it does. Only a cancellation that ends
+    // access at once (a replacement, a synced revocation) clears them here.
+    const { endsAt } = event.payload;
+    if (!endsAt || endsAt > new Date()) {
+      return;
+    }
     await this.clearUsageBasedLimits(event, 'cancellation');
   }
 
