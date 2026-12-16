@@ -8,12 +8,14 @@
 .theme-core {
   /* Accent: the Ayunis lavender palette
      #5f55a6 #8078c3 #b3aedc #cdc9e7 #e6e4f3 */
-  --ui-accent: #5f55a6;
-  --ui-accent-hover: #8078c3;
-  --ui-accent-top: #5f55a6;
+  --ui-action-primary: #5f55a6;
+  --ui-action-foreground: #fff;
+  --ui-accent: var(--ui-action-primary);
+  --ui-action-hover: #8078c3;
+  --ui-accent-top: var(--ui-action-primary);
   --ui-accent-soft: #cdc9e7;
   --ui-accent-softer: #e6e4f3;
-  --ui-accent-text: #5f55a6;
+  --ui-accent-text: var(--ui-action-primary);
   --ui-focus: 0 0 0 3.5px #b3aedc;
 
   /* Labels */
@@ -61,7 +63,8 @@
   --ui-sheen:
     inset 0 1px 1px rgb(255 255 255 / 0.25),
     inset 0 0 10px rgb(255 255 255 / 0.12);
-  --ui-drop: 0 6px 6px -6px rgb(95 85 166 / 0.45);
+  --ui-drop: 0 6px 6px -6px
+    color-mix(in srgb, var(--ui-action-primary) 45%, transparent);
 
   --ui-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
 
@@ -99,7 +102,7 @@
   --sidebar-foreground: var(--ui-label);
   --sidebar-primary: var(--ui-accent);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--ui-surface);
+  --sidebar-accent: color-mix(in srgb, var(--ui-accent) 10%, transparent);
   --sidebar-accent-foreground: var(--ui-label);
   --sidebar-border: var(--ui-hairline);
   --sidebar-ring: var(--ui-accent);
@@ -108,38 +111,41 @@
 
 .theme-core.dark,
 .dark {
-  --ui-accent: #8078c3;
-  --ui-accent-hover: #b3aedc;
+  --ui-action-hover: #6b62b1;
+  --ui-accent: #b3aedc;
+  --ui-accent-soft: rgb(153 134 255 / 24%);
+  --ui-accent-softer: rgb(153 134 255 / 14%);
+  --ui-accent-text: #e1dcff;
   --ui-accent-top: #8078c3;
-  --ui-accent-soft: rgb(128 120 195 / 0.28);
-  --ui-accent-softer: rgb(128 120 195 / 0.16);
-  --ui-accent-text: #cdc9e7;
-  --ui-focus: 0 0 0 3.5px #5f55a6;
+  --ui-focus: 0 0 0 3.5px var(--ui-action-primary);
 
-  --ui-label: #f5f5f7;
-  --ui-label-2: rgb(235 235 245 / 0.62);
-  --ui-label-3: rgb(235 235 245 / 0.4);
+  --ui-label: #f3f2fa;
+  --ui-label-2: #b6b5c9;
+  --ui-label-3: #9695ae;
 
-  --ui-canvas: #161618;
+  --ui-surface-stroke: rgb(255 255 255 / 9%);
+  --sidebar-accent: var(--ui-fill-2);
+  --ui-canvas: #0c0c13;
   --ui-ambient: radial-gradient(
-    1100px 700px at 0% 0%,
-    rgb(128 120 195 / 0.14),
-    transparent 62%
+    900px 760px at 0% 0%,
+    rgb(128 112 218 / 14%),
+    transparent 68%
   );
   --ui-canvas-tint: linear-gradient(
-    135deg,
-    rgb(128 120 195 / 0.12) 0%,
-    transparent 75%
+    155deg,
+    rgb(134 119 213 / 9%),
+    transparent 65%
   );
-  --ui-window: #1e1e20;
-  --ui-surface: #2a2a2d;
-  --ui-surface-hover: #303034;
-  --ui-fill: rgb(120 120 128 / 0.18);
-  --ui-fill-2: rgb(120 120 128 / 0.26);
-  --ui-fill-3: rgb(120 120 128 / 0.36);
-  --ui-hairline: rgb(255 255 255 / 0.08);
-  --ui-hairline-strong: rgb(255 255 255 / 0.14);
-  --ui-material: rgb(44 44 48 / 0.78);
+  --ui-window: #111119;
+  --ui-surface: #1e1e2a;
+  --ui-surface-muted: #181824;
+  --ui-surface-hover: #2b2b3c;
+  --ui-material: rgb(36 35 53 / 90%);
+  --ui-fill: rgb(193 187 237 / 9%);
+  --ui-fill-2: rgb(193 187 237 / 14%);
+  --ui-fill-3: rgb(193 187 237 / 22%);
+  --ui-hairline: rgb(207 201 255 / 11%);
+  --ui-hairline-strong: rgb(207 201 255 / 20%);
   --ui-tooltip: #57595b;
 
   --ui-shadow-xs:
@@ -170,8 +176,8 @@
   --chart-4: #5f55a6;
   --chart-5: #85878a;
 
-  --primary-foreground: #ffffff;
-  --brand-foreground: #ffffff;
+  --primary-foreground: var(--ui-canvas);
+  --brand-foreground: var(--ui-canvas);
   --destructive: #ff6369;
   --destructive-foreground: #ff6369;
 }
@@ -225,7 +231,9 @@
   --color-fill-stronger: var(--ui-fill-3);
   --color-material: var(--ui-material);
   --color-tooltip: var(--ui-tooltip);
-  --color-primary-hover: var(--ui-accent-hover);
+  --color-action-primary: var(--ui-action-primary);
+  --color-action-foreground: var(--ui-action-foreground);
+  --color-action-hover: var(--ui-action-hover);
   --color-primary-soft: var(--ui-accent-soft);
   --color-primary-soft-foreground: var(--ui-accent-text);
   --color-faint-foreground: var(--ui-label-3);
@@ -243,7 +251,9 @@
   --shadow-tooltip: 0 4px 16px rgb(0 0 0 / 0.2);
   /* Primary and destructive keys: a fine top light and a soft drop */
   --shadow-primary:
-    var(--ui-sheen), 0 0 0.5px rgb(95 85 166 / 0.5), var(--ui-drop);
+    var(--ui-sheen),
+    0 0 0.5px color-mix(in srgb, var(--ui-action-primary) 50%, transparent),
+    var(--ui-drop);
   --shadow-destructive:
     var(--ui-sheen), 0 0 0.5px rgb(120 20 24 / 0.5),
     0 6px 6px -6px rgb(120 20 24 / 0.45);

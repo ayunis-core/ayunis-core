@@ -100,9 +100,11 @@
 }
 
 .max-mode-item[data-highlighted] > svg {
-  color: var(--accent-foreground);
+  color: var(--muted-foreground);
 }
 
+/* The menu focus color also targets the paths inside each SVG. */
+.max-mode-item[data-highlighted] svg > *,
 .max-mode-item[data-highlighted] .max-mode-item__icon > svg {
   color: inherit;
 }
@@ -169,7 +171,6 @@
   color: var(--brand);
 }
 
-.dark .max-mode-item[data-highlighted] .max-mode-item__icon,
 .dark .max-mode-item[data-highlighted] .max-mode-item__label,
 .dark .max-mode-item[data-highlighted] .max-mode-item__hint {
   color: oklch(0.72 0.17 287);
