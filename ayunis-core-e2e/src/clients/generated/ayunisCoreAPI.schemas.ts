@@ -7031,6 +7031,13 @@ export interface SourceCitationRecordingSpeakerResponseDto {
   name: string | null;
 }
 
+export interface SourceCitationRecordingSummaryResponseDto {
+  /** Generated from the built-in template, which is shown under its name in the user’s language */
+  builtInTemplate: boolean;
+  /** The name the template had when the minutes were requested; absent for the built-in template */
+  templateName?: string;
+}
+
 export interface SourceCitationRecordingResponseDto {
   id: string;
   name: string;
@@ -7051,6 +7058,11 @@ export interface SourceCitationRecordingResponseDto {
   speakerNumbers: number[];
   /** Speakers of the transcript chunk with their names, as the chunk content names them */
   speakers: SourceCitationRecordingSpeakerResponseDto[];
+  /**
+     * The set of minutes a summary chunk is part of; null for a transcript chunk
+     * @nullable
+     */
+  summary: SourceCitationRecordingSummaryResponseDto | null;
 }
 
 export interface SourceCitationResponseDto {

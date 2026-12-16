@@ -2,10 +2,13 @@ import { randomUUID, type UUID } from 'crypto';
 import type { ContextService } from 'src/common/context/services/context.service';
 import type { SearchableRecording } from 'src/domain/recordings/application/models/recording-search.model';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import type { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import type { RecordingSpeaker } from 'src/domain/recordings/application/models/recording-speaker.model';
 import type { ListReadableCollectiveOwnersUseCase } from 'src/iam/teams/application/use-cases/list-readable-collective-owners/list-readable-collective-owners.use-case';
 import type { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';
+import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
+import { recordingSummary } from 'src/domain/recordings/testing/recording-summary.fixtures';
 import type { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.use-case';
 import { IndexEntry } from 'src/domain/rag/indexers/domain/index-entry.entity';
 import { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
@@ -43,16 +46,39 @@ describe(SearchRecordingsUseCase.name, () => {
     });
   }
 
+  const builtInMinutes = recordingSummary({ recordingId: council.id });
+  const councilMinutes = recordingSummary({
+    recordingId: council.id,
+    template: {
+      templateId: null,
+      name: 'Ratsprotokoll',
+      instructions: 'Gliedere nach Tagesordnungspunkten.',
+    },
+    createdWithRecording: false,
+  });
+
+  function summaryChunk(
+    summaryId: UUID,
+    content = '## Beschlüsse\n\nDer Haushalt ist beschlossen.',
+  ): TextSourceContentChunk {
+    return new TextSourceContentChunk({
+      content,
+      meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND, summaryId },
+    });
+  }
+
   function setup({
     recordings = [council],
     chunks = [transcriptChunk()],
     workspaceReadable = true,
     speakers = [],
+    summaries = [builtInMinutes, councilMinutes],
   }: {
     recordings?: SearchableRecording[];
     chunks?: TextSourceContentChunk[];
     workspaceReadable?: boolean;
     speakers?: RecordingSpeaker[];
+    summaries?: RecordingSummary[];
   } = {}) {
     const findSearchable = jest.fn().mockResolvedValue(recordings);
     const executeMulti = jest.fn().mockResolvedValue(
@@ -103,6 +129,17 @@ describe(SearchRecordingsUseCase.name, () => {
       {
         namedSpeakersOf: () => Promise.resolve(speakers),
       } as unknown as RecordingSpeakersService,
+      {
+        findByRecordingIds: (recordingIds: UUID[]) =>
+          Promise.resolve(
+            new Map(
+              recordingIds.map((id) => [
+                id,
+                summaries.filter((summary) => summary.recordingId === id),
+              ]),
+            ),
+          ),
+      } as unknown as RecordingSummaryRepository,
       context,
     );
     return { useCase, findSearchable, executeMulti };
@@ -129,12 +166,14 @@ describe(SearchRecordingsUseCase.name, () => {
   });
 
   it('names the speakers of transcript and summary matches as they are named now, without reindexing', async () => {
-    const summaryChunk = new TextSourceContentChunk({
-      content: '## Teilnehmende\n\n- {{speaker:1}}\n- {{speaker:2}}',
-      meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND, summaryId: randomUUID() },
-    });
     const { useCase } = setup({
-      chunks: [transcriptChunk(), summaryChunk],
+      chunks: [
+        transcriptChunk(),
+        summaryChunk(
+          builtInMinutes.id,
+          '## Teilnehmende\n\n- {{speaker:1}}\n- {{speaker:2}}',
+        ),
+      ],
       speakers: [
         {
           number: 1,
@@ -159,6 +198,44 @@ describe(SearchRecordingsUseCase.name, () => {
       content: '## Teilnehmende\n\n- Daniel Benner\n- Speaker 2',
       speakers: [],
     });
+  });
+
+  it('names the template of the minutes each summary match is part of, as it was named when they were requested', async () => {
+    const { useCase } = setup({
+      chunks: [
+        transcriptChunk(),
+        summaryChunk(builtInMinutes.id),
+        summaryChunk(councilMinutes.id),
+      ],
+    });
+
+    const results = await useCase.execute(
+      new SearchRecordingsQuery(['Haushalt'], null),
+    );
+
+    expect(results.map(({ summary }) => summary)).toEqual([
+      null,
+      { builtInTemplate: true, templateName: 'Standard minutes' },
+      { builtInTemplate: false, templateName: 'Ratsprotokoll' },
+    ]);
+  });
+
+  it('leaves out summary matches of minutes deleted since the index was searched', async () => {
+    const { useCase } = setup({
+      chunks: [
+        summaryChunk(builtInMinutes.id),
+        summaryChunk(councilMinutes.id),
+      ],
+      summaries: [councilMinutes],
+    });
+
+    const results = await useCase.execute(
+      new SearchRecordingsQuery(['Haushalt'], null),
+    );
+
+    expect(results.map(({ summary }) => summary?.templateName)).toEqual([
+      'Ratsprotokoll',
+    ]);
   });
 
   it('searches the workspace recordings of a workspace chat only while the user can read the workspace', async () => {

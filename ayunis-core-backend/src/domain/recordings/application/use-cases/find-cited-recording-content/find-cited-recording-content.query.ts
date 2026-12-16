@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import type { TranscriptChunkPosition } from 'src/domain/sources/domain/transcript-chunk-position';
 
 export class FindCitedRecordingContentQuery {
   constructor(
@@ -7,7 +8,7 @@ export class FindCitedRecordingContentQuery {
     public readonly workspaceId: UUID | null,
     /** The cited text of the recording's transcript or summary. */
     public readonly content: string,
-    /** The speakers of the cited transcript lines, by number. */
-    public readonly speakerNumbers: number[],
+    /** Where the cited text lies in the recording. */
+    public readonly position: TranscriptChunkPosition,
   ) {}
 }
