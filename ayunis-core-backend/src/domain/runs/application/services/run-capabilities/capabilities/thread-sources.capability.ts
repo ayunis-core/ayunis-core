@@ -150,6 +150,7 @@ function buildDataSourcesSection(sources: Source[]): string {
   return `<available_data_sources>
 The following data sources are available for analysis using the code_execution tool.
 These are structured data files (e.g., CSV) and cannot be searched with source_query.
+To build a dashboard or another interactive artifact on one of them, use inspect_data to see its columns and a few sample rows, and bind it to the artifact by its ID instead of copying its rows.
 
 ${sources.map(formatFile).join('\n')}
 </available_data_sources>`;

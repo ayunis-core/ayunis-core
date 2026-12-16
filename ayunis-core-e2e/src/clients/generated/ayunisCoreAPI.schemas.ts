@@ -8708,6 +8708,57 @@ export interface CreateRecordingUploadDto {
   templateId: string;
 }
 
+/**
+ * Where the data comes from: a copied upload, a live link to a spreadsheet artifact, or data written inline. Null when the dataset no longer exists.
+ */
+export type ArtifactDatasetOrigin = typeof ArtifactDatasetOrigin[keyof typeof ArtifactDatasetOrigin];
+
+
+export const ArtifactDatasetOrigin = {
+  upload: 'upload',
+  spreadsheet: 'spreadsheet',
+  inline: 'inline',
+} as const;
+
+/**
+ * unavailable when a linked spreadsheet was deleted or the viewer cannot open it, or the dataset no longer exists
+ */
+export type ArtifactDatasetStatus = typeof ArtifactDatasetStatus[keyof typeof ArtifactDatasetStatus];
+
+
+export const ArtifactDatasetStatus = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface ArtifactDatasetDataResponseDto {
+  /** The name the component reads the dataset by */
+  name: string;
+  /** Where the data comes from: a copied upload, a live link to a spreadsheet artifact, or data written inline. Null when the dataset no longer exists. */
+  origin: ArtifactDatasetOrigin | null;
+  /** unavailable when a linked spreadsheet was deleted or the viewer cannot open it, or the dataset no longer exists */
+  status: ArtifactDatasetStatus;
+  /**
+     * Column names; null when unavailable
+     * @nullable
+     */
+  columns: string[] | null;
+  /**
+     * Rows of cells in column order (formulas of linked spreadsheets evaluated); null when unavailable
+     * @nullable
+     */
+  rows: ((string | number | boolean | null)[])[] | null;
+}
+
+export interface ArtifactDataResponseDto {
+  /** The JSX artifact */
+  artifactId: string;
+  /** The version whose datasets are returned */
+  versionNumber: number;
+  /** The datasets the version reads, in binding order */
+  datasets: ArtifactDatasetDataResponseDto[];
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan
@@ -9401,5 +9452,12 @@ export type RecordingTemplateDefaultsControllerFindEffectiveParams = {
 ownerType: RecordingTemplateOwnerType;
 workspaceId?: string;
 teamId?: string;
+};
+
+export type ArtifactsControllerFindDataParams = {
+/**
+ * Version whose datasets to load; defaults to the current version
+ */
+version?: number;
 };
 

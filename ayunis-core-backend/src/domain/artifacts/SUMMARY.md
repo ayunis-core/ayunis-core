@@ -11,7 +11,8 @@ Manages versioned artifacts (documents, diagrams, spreadsheets, and JSX componen
 - **DiagramArtifact** — An artifact whose version content is stored without document HTML sanitization or spreadsheet normalization.
 - **SpreadsheetArtifact** — An artifact whose version content is validated and canonicalized `spreadsheet-v1` JSON.
 - **JsxArtifact** — An artifact whose version content is the JSX source of a self-contained React component, stored as-is; the frontend renders it in a sandboxed iframe.
-- **ArtifactVersion** — An immutable snapshot of an artifact's serialized content at a specific version number. The content representation depends on the artifact type, and each version tracks who authored it (user or assistant).
+- **ArtifactVersion** — An immutable snapshot of an artifact's serialized content at a specific version number. The content representation depends on the artifact type, and each version tracks who authored it (user or assistant). A JSX version also names the datasets it reads (`datasetNames`).
+- **ArtifactDataset** — Named data a JSX artifact reads (`artifact_datasets`, AYC-2600). Datasets belong to the artifact, not to a version, and are not copied per version; binding a name again replaces the dataset for every version that names it. Origins: `upload` (rows copied once from a chat's CSV data source, so the dataset outlives the chat and source cleanup), `inline` (small data the model writes) and `spreadsheet` (a live link to a spreadsheet artifact, read when the artifact is viewed). Rows reach JSX code keyed by column name, so every dataset's column names are made unique (`domain/unique-column-names.ts`: repeats get " 2", " 3", …, blank headers become "Column N"), in copied data, in the live read of a linked spreadsheet and in `inspect_data`.
 - **ArtifactType** — Enum distinguishing `DOCUMENT`, `DIAGRAM`, `SPREADSHEET`, and `JSX` artifacts.
 - **AuthorType** — Enum distinguishing whether a version was created by a `USER` or `ASSISTANT`.
 
@@ -45,7 +46,11 @@ artifacts/
 │   └── util/
 │       ├── add-version-with-retry.util.ts
 │       ├── evaluate-spreadsheet.util.ts
-│       └── prepare-content-for-write.util.ts
+│       ├── prepare-content-for-write.util.ts
+│       └── spreadsheet-values.util.ts
+│   ├── models/          # dataset bindings and the data read model
+│   └── services/
+│       └── artifact-dataset-binding.service.ts
 ├── infrastructure/
 │   ├── adapters/
 │   │   ├── fast-formula-parser.d.ts
@@ -74,7 +79,8 @@ artifacts/
 
 ## Ports
 
-- **ArtifactsRepository** — CRUD for artifacts and versions
+- **ArtifactsRepository** — CRUD for artifacts and versions; also resolves artifacts by id with only their current version (`findWithCurrentVersionByIds`, same access rule as `findById`)
+- **ArtifactDatasetsRepository** — Datasets of an artifact: summaries without rows for limit checks, lookup by names, and upserts/removals that join the ambient transaction
 - **SpreadsheetExportPort** — Converts validated spreadsheet content to XLSX or CSV buffers
 
 ## Key Behaviors
@@ -99,5 +105,8 @@ artifacts/
 - Token surfaces default-deny artifact routes. The read-only detail endpoint requires `artifacts:read`, granted to the feature-gated Excel surface so its proposal card can inspect the exact artifact ID returned by `create_spreadsheet`; Outlook is not granted this scope. Existing user and workspace ownership checks still apply after the surface check.
 - Workspace artifact listings ignore unsupported legacy discriminator values
 - Retry-on-conflict logic for version number uniqueness (unique constraint + up to 3 retries)
+- **Datasets (AYC-2600).** `create`, `update` and `apply edits` accept dataset bindings for JSX artifacts (`ArtifactDatasetBindingService`; other types refuse them with `ARTIFACT_DATASETS_NOT_SUPPORTED`). A binding replaces the dataset of its name; `removeDatasets` deletes datasets; names not mentioned stay bound, and the new version's `datasetNames` are the current version's names plus the bound ones minus the removed ones. Dataset writes commit in the transaction of the version they belong to, so a version conflict leaves them unchanged; a revert copies the target version's names. A spreadsheet link must point to a spreadsheet the writing user can open. Limits: a copied dataset holds at most 200,000 cells and 4 MB, inline data at most 1,000 cells and 32 KB, and an artifact at most 20 datasets and 8 MB of copied data; violations fail with errors that tell the model how to shrink the data
+- **`GET /artifacts/:id/data?version=`** (`FindArtifactDataUseCase`) returns the datasets a version reads, in binding order. Access to the JSX artifact is checked first (404 otherwise); linked spreadsheets are then resolved in one query with the viewer's own access, their current version evaluated with `evaluate-spreadsheet.util.ts`. A link whose spreadsheet was deleted (`ON DELETE SET NULL`), is not accessible to the viewer or cannot be evaluated, and a name whose dataset was removed later, come back `unavailable`; the other datasets are unaffected. Values are returned as stored, so spreadsheet content written in anonymous chats keeps its PII tokens, as in the artifact detail endpoint
+- `FindSpreadsheetValuesUseCase` (exported) returns the evaluated current values of a spreadsheet artifact the user can open, for the tools module's `inspect_data`
 
 Persistence adapters participating in synchronous `@Transactional()` paths resolve repositories through the ambient CLS transaction host at call time, with default-repository fallback for callers outside CLS. See [transaction enrollment](../../../TRANSACTIONS.md) for the convention and review checklist.

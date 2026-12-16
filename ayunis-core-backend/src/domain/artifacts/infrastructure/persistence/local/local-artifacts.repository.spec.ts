@@ -3,6 +3,7 @@ import type { TransactionHost } from '@nestjs-cls/transactional';
 import type { Repository, SelectQueryBuilder } from 'typeorm';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import { LocalArtifactsRepository } from './local-artifacts.repository';
+import type { LocalArtifactDatasetsRepository } from './local-artifact-datasets.repository';
 import type { ArtifactMapper } from './mappers/artifact.mapper';
 import type { ArtifactVersionMapper } from './mappers/artifact-version.mapper';
 import type { ArtifactRecord } from './schema/artifact.record';
@@ -39,6 +40,7 @@ describe('LocalArtifactsRepository', () => {
       {
         tx: undefined,
       } as unknown as TransactionHost<TransactionalAdapterTypeOrm>,
+      {} as LocalArtifactDatasetsRepository,
     );
 
     await repository.findByWorkspaceId(

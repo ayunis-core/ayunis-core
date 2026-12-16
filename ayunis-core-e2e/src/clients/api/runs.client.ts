@@ -57,3 +57,23 @@ export async function requestAnswerRegeneration(
   });
   return response.text();
 }
+
+/**
+ * Has the mock model call one tool with the given arguments (the backend's
+ * "E2E call tool" trigger) and waits for the run to finish.
+ */
+export async function callToolInThread(
+  api: APIRequestContext,
+  threadId: string,
+  name: string,
+  args: Record<string, unknown>,
+): Promise<string> {
+  const response = await api.post(`${config.apiURL}/api/runs/send-message`, {
+    multipart: {
+      threadId,
+      text: `E2E call tool: ${JSON.stringify({ name, arguments: args })}`,
+      streaming: 'true',
+    },
+  });
+  return response.text();
+}

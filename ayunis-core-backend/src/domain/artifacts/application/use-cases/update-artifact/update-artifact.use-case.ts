@@ -24,6 +24,7 @@ import { addVersionWithRetry } from 'src/domain/artifacts/application/util/add-v
 import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.use-case';
 import { FindLetterheadQuery } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.query';
 import { getRequiredUserContext } from 'src/common/context/required-context';
+import { ArtifactDatasetBindingService } from 'src/domain/artifacts/application/services/artifact-dataset-binding.service';
 
 @Injectable()
 export class UpdateArtifactUseCase {
@@ -33,6 +34,7 @@ export class UpdateArtifactUseCase {
     private readonly artifactsRepository: ArtifactsRepository,
     private readonly contextService: ContextService,
     private readonly findLetterheadUseCase: FindLetterheadUseCase,
+    private readonly datasetBinding: ArtifactDatasetBindingService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedArtifactError)
@@ -149,15 +151,23 @@ export class UpdateArtifactUseCase {
           );
         }
 
+        const datasets = await this.datasetBinding.prepareForNextVersion(
+          freshArtifact,
+          userId,
+          { bindings: command.datasets, removals: command.removeDatasets },
+        );
+
         return {
           expectedCurrentVersionNumber: freshArtifact.currentVersionNumber,
           letterheadId: command.letterheadId,
+          datasetChanges: datasets.changes,
           version: new ArtifactVersion({
             artifactId: freshArtifact.id,
             versionNumber: freshArtifact.currentVersionNumber + 1,
             content,
             authorType,
             authorId: authorType === AuthorType.USER ? userId : null,
+            datasetNames: datasets.datasetNames,
           }),
         };
       },

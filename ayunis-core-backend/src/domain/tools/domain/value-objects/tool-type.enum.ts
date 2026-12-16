@@ -48,6 +48,7 @@ export enum ToolType {
   UPDATE_JSX = 'update_jsx',
   EDIT_JSX = 'edit_jsx',
   READ_JSX = 'read_jsx',
+  INSPECT_DATA = 'inspect_data',
   MARKETPLACE_SEARCH = 'marketplace_search',
   INSTALL_MARKETPLACE_SKILL = 'install_marketplace_skill',
   FINISH_ROUTINE = 'finish_routine',

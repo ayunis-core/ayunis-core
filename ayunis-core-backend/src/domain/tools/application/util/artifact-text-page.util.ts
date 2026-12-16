@@ -18,6 +18,8 @@ interface ArtifactTextPage {
   truncated: boolean;
   truncationReasons: TextPaginationResult['truncationReasons'];
   content: string;
+  /** The datasets the current version reads (JSX artifacts). */
+  datasets?: string[];
   nextPage: {
     artifact_id: string;
     startLine: number;
@@ -36,6 +38,7 @@ export function serializeArtifactTextPage(params: {
   startLine: number;
   numLines: number;
   limits: ToolsConfig['sourceGetText'];
+  includeDatasets?: boolean;
 }): string {
   const { toolName, artifact, startLine, numLines } = params;
   const currentVersion = artifact.versions.find(
@@ -66,6 +69,7 @@ export function serializeArtifactTextPage(params: {
     truncated: page.truncated,
     truncationReasons: page.truncationReasons,
     content: page.extractedText,
+    ...(params.includeDatasets && { datasets: currentVersion.datasetNames }),
     nextPage: page.nextStartLine
       ? { artifact_id: artifact.id, startLine: page.nextStartLine, numLines }
       : null,

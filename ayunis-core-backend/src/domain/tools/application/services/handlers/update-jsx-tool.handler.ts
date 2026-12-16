@@ -14,13 +14,20 @@ import {
   ArtifactTypeMismatchError,
 } from 'src/domain/artifacts/application/artifacts.errors';
 import { jsxVersionConflictError } from 'src/domain/tools/application/util/jsx-tool-errors.util';
+import {
+  describeBindings,
+  JsxDatasetBindingsService,
+} from 'src/domain/tools/application/services/jsx-dataset-bindings.service';
 import { UUID } from 'crypto';
 
 @Injectable()
 export class UpdateJsxToolHandler extends ToolExecutionHandler {
   private readonly logger = new Logger(UpdateJsxToolHandler.name);
 
-  constructor(private readonly updateArtifactUseCase: UpdateArtifactUseCase) {
+  constructor(
+    private readonly updateArtifactUseCase: UpdateArtifactUseCase,
+    private readonly datasetBindings: JsxDatasetBindingsService,
+  ) {
     super();
   }
 
@@ -29,11 +36,16 @@ export class UpdateJsxToolHandler extends ToolExecutionHandler {
     input: Record<string, unknown>;
     context: ToolExecutionContext;
   }): Promise<string> {
-    const { tool, input } = params;
+    const { tool, input, context } = params;
     this.logger.log('Executing update_jsx tool');
 
     try {
       const validatedInput = tool.validateParams(input);
+      const datasets = await this.datasetBindings.resolve({
+        toolName: tool.name,
+        threadId: context.threadId,
+        datasets: validatedInput.datasets,
+      });
 
       const version = await this.updateArtifactUseCase.execute(
         new UpdateArtifactCommand({
@@ -42,10 +54,12 @@ export class UpdateJsxToolHandler extends ToolExecutionHandler {
           authorType: AuthorType.ASSISTANT,
           expectedVersionNumber: validatedInput.expected_version,
           expectedType: ArtifactType.JSX,
+          datasets,
+          removeDatasets: validatedInput.remove_datasets,
         }),
       );
 
-      return `JSX artifact updated successfully. Artifact ID: ${validatedInput.artifact_id}, version: ${version?.versionNumber}`;
+      return `JSX artifact updated successfully. Artifact ID: ${validatedInput.artifact_id}, version: ${version?.versionNumber}.${describeBindings(datasets, validatedInput.remove_datasets)}`;
     } catch (error) {
       if (error instanceof ToolExecutionFailedError) {
         throw error;

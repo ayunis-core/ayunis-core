@@ -75,6 +75,8 @@ export class ApplyEditsToArtifactUseCase {
       authorType: command.authorType,
       expectedVersionNumber: artifact.currentVersionNumber,
       expectedType: command.expectedType,
+      datasets: command.datasets,
+      removeDatasets: command.removeDatasets,
     });
 
     const result = await this.updateArtifactUseCase.execute(updateCommand);

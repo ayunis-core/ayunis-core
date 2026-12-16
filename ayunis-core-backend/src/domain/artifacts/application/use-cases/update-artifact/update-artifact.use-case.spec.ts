@@ -6,6 +6,8 @@ import type { UUID } from 'crypto';
 import { UpdateArtifactUseCase } from './update-artifact.use-case';
 import { UpdateArtifactCommand } from './update-artifact.command';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
+import { ArtifactDatasetBindingService } from 'src/domain/artifacts/application/services/artifact-dataset-binding.service';
+import { ArtifactDatasetsRepository } from 'src/domain/artifacts/application/ports/artifact-datasets-repository.port';
 import {
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
@@ -68,6 +70,15 @@ describe('UpdateArtifactUseCase', () => {
       providers: [
         UpdateArtifactUseCase,
         { provide: ArtifactsRepository, useValue: mockRepository },
+        ArtifactDatasetBindingService,
+        {
+          provide: ArtifactDatasetsRepository,
+          useValue: {
+            findSummaries: jest.fn().mockResolvedValue([]),
+            findByNames: jest.fn().mockResolvedValue([]),
+            applyChanges: jest.fn(),
+          },
+        },
         { provide: ContextService, useValue: mockContextService },
         {
           provide: FindLetterheadUseCase,
@@ -433,6 +444,15 @@ describe('UpdateArtifactUseCase', () => {
       providers: [
         UpdateArtifactUseCase,
         { provide: ArtifactsRepository, useValue: artifactsRepository },
+        ArtifactDatasetBindingService,
+        {
+          provide: ArtifactDatasetsRepository,
+          useValue: {
+            findSummaries: jest.fn().mockResolvedValue([]),
+            findByNames: jest.fn().mockResolvedValue([]),
+            applyChanges: jest.fn(),
+          },
+        },
         { provide: ContextService, useValue: mockContextService },
         {
           provide: FindLetterheadUseCase,

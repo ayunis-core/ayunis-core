@@ -16,6 +16,8 @@ import type { UUID } from 'crypto';
 import { CreateArtifactUseCase } from './create-artifact.use-case';
 import { CreateArtifactCommand } from './create-artifact.command';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
+import { ArtifactDatasetBindingService } from 'src/domain/artifacts/application/services/artifact-dataset-binding.service';
+import { ArtifactDatasetsRepository } from 'src/domain/artifacts/application/ports/artifact-datasets-repository.port';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import { ContextService } from 'src/common/context/services/context.service';
 import { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
@@ -76,6 +78,15 @@ describe('CreateArtifactUseCase', () => {
       providers: [
         CreateArtifactUseCase,
         { provide: ArtifactsRepository, useValue: mockRepository },
+        ArtifactDatasetBindingService,
+        {
+          provide: ArtifactDatasetsRepository,
+          useValue: {
+            findSummaries: jest.fn().mockResolvedValue([]),
+            findByNames: jest.fn().mockResolvedValue([]),
+            applyChanges: jest.fn(),
+          },
+        },
         { provide: ContextService, useValue: mockContextService },
         { provide: FindThreadUseCase, useValue: mockFindThreadUseCase },
         {
@@ -196,6 +207,15 @@ describe('CreateArtifactUseCase', () => {
       providers: [
         CreateArtifactUseCase,
         { provide: ArtifactsRepository, useValue: artifactsRepository },
+        ArtifactDatasetBindingService,
+        {
+          provide: ArtifactDatasetsRepository,
+          useValue: {
+            findSummaries: jest.fn().mockResolvedValue([]),
+            findByNames: jest.fn().mockResolvedValue([]),
+            applyChanges: jest.fn(),
+          },
+        },
         { provide: ContextService, useValue: mockContextService },
         { provide: FindThreadUseCase, useValue: findThreadUseCase },
         {

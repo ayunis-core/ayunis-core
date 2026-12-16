@@ -18537,6 +18537,50 @@
         "summary": "The template a new meeting of the owner starts with: the owner’s default, else the organization’s, else the built-in template",
         "tags": ["recording-templates"]
       }
+    },
+    "/artifacts/{id}/data": {
+      "get": {
+        "operationId": "ArtifactsController_findData",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the JSX artifact",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": false,
+            "in": "query",
+            "description": "Version whose datasets to load; defaults to the current version",
+            "schema": {
+              "example": 2,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The datasets of the version; linked spreadsheets the viewer cannot open are unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactDataResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artifact or version not found"
+          }
+        },
+        "summary": "Get the datasets a version of a JSX artifact reads",
+        "tags": ["artifacts"]
+      }
     }
   },
   "info": {
@@ -32965,6 +33009,97 @@
           }
         },
         "required": ["builtInTemplate"]
+      },
+      "ArtifactDataResponseDto": {
+        "type": "object",
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "description": "The JSX artifact",
+            "format": "uuid"
+          },
+          "versionNumber": {
+            "type": "number",
+            "description": "The version whose datasets are returned",
+            "example": 3
+          },
+          "datasets": {
+            "description": "The datasets the version reads, in binding order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtifactDatasetDataResponseDto"
+            }
+          }
+        },
+        "required": ["artifactId", "versionNumber", "datasets"]
+      },
+      "ArtifactDatasetDataResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name the component reads the dataset by",
+            "example": "waitingTimes"
+          },
+          "origin": {
+            "description": "Where the data comes from: a copied upload, a live link to a spreadsheet artifact, or data written inline. Null when the dataset no longer exists.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactDatasetOrigin"
+              }
+            ]
+          },
+          "status": {
+            "description": "unavailable when a linked spreadsheet was deleted or the viewer cannot open it, or the dataset no longer exists",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactDatasetStatus"
+              }
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "description": "Column names; null when unavailable",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "rows": {
+            "type": "array",
+            "description": "Rows of cells in column order (formulas of linked spreadsheets evaluated); null when unavailable",
+            "items": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ],
+                "nullable": true
+              }
+            },
+            "nullable": true
+          }
+        },
+        "required": ["name", "origin", "status", "columns", "rows"]
+      },
+      "ArtifactDatasetOrigin": {
+        "type": "string",
+        "enum": ["upload", "spreadsheet", "inline"],
+        "description": "Where the data comes from: a copied upload, a live link to a spreadsheet artifact, or data written inline. Null when the dataset no longer exists."
+      },
+      "ArtifactDatasetStatus": {
+        "type": "string",
+        "enum": ["available", "unavailable"],
+        "description": "unavailable when a linked spreadsheet was deleted or the viewer cannot open it, or the dataset no longer exists"
       }
     }
   }

@@ -11,6 +11,9 @@ export enum ArtifactErrorCode {
   ARTIFACT_LETTERHEAD_NOT_SUPPORTED = 'ARTIFACT_LETTERHEAD_NOT_SUPPORTED',
   ARTIFACT_TYPE_MISMATCH = 'ARTIFACT_TYPE_MISMATCH',
   ARTIFACT_NOT_EXPORTABLE = 'ARTIFACT_NOT_EXPORTABLE',
+  ARTIFACT_DATASETS_NOT_SUPPORTED = 'ARTIFACT_DATASETS_NOT_SUPPORTED',
+  ARTIFACT_DATASET_NOT_FOUND = 'ARTIFACT_DATASET_NOT_FOUND',
+  ARTIFACT_LINKED_SPREADSHEET_NOT_FOUND = 'ARTIFACT_LINKED_SPREADSHEET_NOT_FOUND',
   ARTIFACT_UNEXPECTED = 'ARTIFACT_UNEXPECTED',
 }
 
@@ -140,6 +143,46 @@ export class ArtifactNotExportableError extends ArtifactError {
       ArtifactErrorCode.ARTIFACT_NOT_EXPORTABLE,
       400,
       { artifactType, ...metadata },
+    );
+  }
+}
+
+export class ArtifactDatasetsNotSupportedError extends ArtifactError {
+  constructor(artifactType: string, metadata?: ErrorMetadata) {
+    super(
+      `Datasets can only be bound to JSX artifacts, not to ${artifactType} artifacts`,
+      ArtifactErrorCode.ARTIFACT_DATASETS_NOT_SUPPORTED,
+      400,
+      { artifactType, ...metadata },
+    );
+  }
+}
+
+export class ArtifactDatasetNotFoundError extends ArtifactError {
+  constructor(
+    artifactId: string,
+    name: string,
+    existingNames: readonly string[],
+    metadata?: ErrorMetadata,
+  ) {
+    const existing =
+      existingNames.length > 0 ? existingNames.join(', ') : 'none';
+    super(
+      `Artifact '${artifactId}' has no dataset named "${name}". Its datasets: ${existing}`,
+      ArtifactErrorCode.ARTIFACT_DATASET_NOT_FOUND,
+      400,
+      { artifactId, datasetName: name, ...metadata },
+    );
+  }
+}
+
+export class ArtifactLinkedSpreadsheetNotFoundError extends ArtifactError {
+  constructor(spreadsheetArtifactId: string, metadata?: ErrorMetadata) {
+    super(
+      `Spreadsheet artifact '${spreadsheetArtifactId}' not found. Only spreadsheet artifacts you can open can be linked.`,
+      ArtifactErrorCode.ARTIFACT_LINKED_SPREADSHEET_NOT_FOUND,
+      404,
+      { spreadsheetArtifactId, ...metadata },
     );
   }
 }

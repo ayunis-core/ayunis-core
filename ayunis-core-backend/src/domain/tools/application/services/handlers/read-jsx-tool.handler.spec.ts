@@ -26,6 +26,7 @@ describe('ReadJsxToolHandler', () => {
   function withCurrentVersion<T extends JsxArtifact | DocumentArtifact>(
     artifact: T,
     content: string,
+    datasetNames: string[] = [],
   ): T {
     artifact.versions.push(
       new ArtifactVersion({
@@ -34,12 +35,13 @@ describe('ReadJsxToolHandler', () => {
         content,
         authorType: AuthorType.ASSISTANT,
         authorId: null,
+        datasetNames,
       }),
     );
     return artifact;
   }
 
-  it('returns the current code and version of a JSX artifact', async () => {
+  it('returns the current code, version and dataset names of a JSX artifact', async () => {
     const dashboard = withCurrentVersion(
       new JsxArtifact({
         threadId,
@@ -49,6 +51,7 @@ describe('ReadJsxToolHandler', () => {
         versions: [],
       }),
       'function App() {\n  return <h1>Wartezeiten</h1>;\n}',
+      ['wartezeiten', 'standorte'],
     );
     findArtifact.execute.mockResolvedValue(dashboard);
 
@@ -58,9 +61,10 @@ describe('ReadJsxToolHandler', () => {
         input: { artifact_id: dashboard.id },
         context,
       }),
-    ) as { version: number; content: string };
+    ) as { version: number; content: string; datasets: string[] };
 
     expect(result.version).toBe(4);
+    expect(result.datasets).toEqual(['wartezeiten', 'standorte']);
     expect(result.content).toContain('return <h1>Wartezeiten</h1>;');
   });
 

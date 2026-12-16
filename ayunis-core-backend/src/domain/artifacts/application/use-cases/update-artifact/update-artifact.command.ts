@@ -1,5 +1,6 @@
 import type { UUID } from 'crypto';
 import type { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
+import type { ArtifactDatasetBinding } from 'src/domain/artifacts/application/models/artifact-dataset-binding.model';
 import type { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 
 export class UpdateArtifactCommand {
@@ -9,6 +10,9 @@ export class UpdateArtifactCommand {
   readonly expectedVersionNumber?: number;
   readonly letterheadId?: UUID | null;
   readonly expectedType?: ArtifactType;
+  readonly datasets?: readonly ArtifactDatasetBinding[];
+  /** Names of datasets to unbind and delete. */
+  readonly removeDatasets?: readonly string[];
 
   constructor(params: {
     artifactId: UUID;
@@ -17,6 +21,8 @@ export class UpdateArtifactCommand {
     expectedVersionNumber?: number;
     letterheadId?: UUID | null;
     expectedType?: ArtifactType;
+    datasets?: readonly ArtifactDatasetBinding[];
+    removeDatasets?: readonly string[];
   }) {
     this.artifactId = params.artifactId;
     this.content = params.content;
@@ -24,5 +30,7 @@ export class UpdateArtifactCommand {
     this.expectedVersionNumber = params.expectedVersionNumber;
     this.letterheadId = params.letterheadId;
     this.expectedType = params.expectedType;
+    this.datasets = params.datasets;
+    this.removeDatasets = params.removeDatasets;
   }
 }

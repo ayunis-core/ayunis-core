@@ -60,6 +60,7 @@ import { CreateJsxTool } from 'src/domain/tools/domain/tools/create-jsx-tool.ent
 import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
 import { EditJsxTool } from 'src/domain/tools/domain/tools/edit-jsx-tool.entity';
 import { ReadJsxTool } from 'src/domain/tools/domain/tools/read-jsx-tool.entity';
+import { InspectDataTool } from 'src/domain/tools/domain/tools/inspect-data-tool.entity';
 import { MapTool } from 'src/domain/tools/domain/tools/map-tool.entity';
 import { MarketplaceSearchTool } from 'src/domain/tools/domain/tools/marketplace-search-tool.entity';
 import { InstallMarketplaceSkillTool } from 'src/domain/tools/domain/tools/install-marketplace-skill-tool.entity';
@@ -113,6 +114,7 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
   [ToolType.UPDATE_JSX]: () => new UpdateJsxTool(),
   [ToolType.EDIT_JSX]: () => new EditJsxTool(),
   [ToolType.READ_JSX]: () => new ReadJsxTool(),
+  [ToolType.INSPECT_DATA]: () => new InspectDataTool(),
   [ToolType.MARKETPLACE_SEARCH]: () => new MarketplaceSearchTool(),
   [ToolType.INSTALL_MARKETPLACE_SKILL]: () => new InstallMarketplaceSkillTool(),
   [ToolType.GET_MEMORY]: () => new GetMemoryTool(),
