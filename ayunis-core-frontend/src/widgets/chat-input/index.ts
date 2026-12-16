@@ -9,3 +9,4 @@ export {
   useWebKnowledgeBases,
 } from './api/useWebResourceMenus';
 export { CHAT_INPUT_TEXT_INSET_CLASS } from './model/text-inset';
+export { queryStatus } from './lib/query-status';

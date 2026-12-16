@@ -26,8 +26,7 @@ export type ChatTourTarget =
   | 'send'
   | 'model'
   | 'anonymous'
-  | 'workspace'
-  | 'pinnedSkills';
+  | 'workspace';
 
 /** A place outside the chat; the host resolves it in `events.onNavigate`. */
 export type ChatNavigationTarget =
@@ -63,25 +62,24 @@ export interface ChatSelectedSkill {
   readonly name: string;
 }
 
-export interface ChatPinnedSkill extends ChatSelectedSkill {
-  /** Absent for a personal skill. */
+export interface ChatSkillItem extends ChatSelectedSkill {
+  /** Absent for a skill that isn't a workspace's. */
   readonly workspaceId?: string;
+  /** Pinned skills are listed first. */
+  readonly isPinned: boolean;
 }
 
-export interface ChatPinnedSkills {
-  readonly items: readonly ChatPinnedSkill[];
-  /** Whether the selected workspace's pins have loaded. */
+export interface ChatSkillMenu {
+  readonly items: readonly ChatSkillItem[];
   readonly status: ChatMenuStatus;
-  /** Where pinning skills is explained. */
-  readonly helpUrl: string;
-  readonly select: (skill: ChatPinnedSkill) => void;
+  readonly select: (skill: ChatSkillItem) => void;
 }
 
 export interface ChatSkills {
   readonly selected?: ChatSelectedSkill;
   readonly clear: () => void;
-  /** The new chat's quick picks. */
-  readonly pinned?: ChatPinnedSkills;
+  /** The skills the plus menu offers; without it the menu offers none. */
+  readonly menu?: ChatSkillMenu;
 }
 
 export interface ChatResourceSummary {

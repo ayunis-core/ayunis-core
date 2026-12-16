@@ -132,11 +132,11 @@
       "spotlightDescription": "Klicken Sie auf das Pin-Symbol, um eine Fähigkeit an neue Chats anzuheften."
     },
     "activateSkillInChat": {
-      "title": "Angeheftete Fähigkeit im Chat nutzen",
-      "description": "Ihre angehefteten Fähigkeiten erscheinen als Buttons unter dem Chat-Eingabefeld. Klicken Sie auf eine, um sie in diesem Chat gezielt einzusetzen — so wird sie garantiert verwendet.",
+      "title": "Fähigkeit im Chat nutzen",
+      "description": "Fügen Sie eine Fähigkeit über das Plus-Icon zu Ihrem Chat hinzu — so wird sie garantiert verwendet. Angeheftete Fähigkeiten stehen oben in der Liste.",
       "action": "Zum Chat",
-      "spotlightTitle": "Angeheftete Fähigkeiten",
-      "spotlightDescription": "Hier sehen Sie Ihre angehefteten Fähigkeiten. Klicken Sie auf eine, um sie gezielt für diesen Chat einzusetzen — so wird sie garantiert verwendet."
+      "spotlightTitle": "Fähigkeit hinzufügen",
+      "spotlightDescription": "Über das Plus-Icon können Sie eine Fähigkeit gezielt für diesen Chat einsetzen. Angeheftete Fähigkeiten stehen oben in der Liste."
     },
     "createKnowledgeBase": {
       "title": "Wissenssammlung erstellen",
