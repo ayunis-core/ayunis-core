@@ -30,6 +30,7 @@ import {
   type OparlDownload,
 } from 'src/domain/oparl/application/ports/oparl-client.port';
 import { OparlFileTooLargeError } from 'src/domain/oparl/application/oparl.errors';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 /** `unchanged`: the bytes are the ones read before, nothing to extract. */
 export type OparlFileReadResult = OparlFileText | 'unchanged';
@@ -188,6 +189,7 @@ export class OparlFileTextReader {
           fileType,
           pdfTextLayerFirst: true,
           onBehalfOfPlatform: true,
+          ocrPriority: OcrPriority.BACKGROUND,
         }),
       );
       const pages = result.pages.map(({ number, text }) => ({ number, text }));

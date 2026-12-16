@@ -13,10 +13,11 @@ export async function sampleQueueHealth(
   now = Date.now(),
 ): Promise<void> {
   const [counts, workers] = await Promise.all([
-    queue.getJobCounts(...STATES, 'paused'),
+    queue.getJobCounts(...STATES, 'paused', 'prioritized'),
     queue.getWorkersCount(),
   ]);
-  counts.waiting += counts.paused || 0;
+  // BullMQ counts jobs queued with a priority apart from the wait list.
+  counts.waiting += (counts.paused || 0) + (counts.prioritized || 0);
   const oldest =
     counts.waiting === 0 ? undefined : await oldestWaitingTimestamp(queue);
   const tags = { queue: queue.name };

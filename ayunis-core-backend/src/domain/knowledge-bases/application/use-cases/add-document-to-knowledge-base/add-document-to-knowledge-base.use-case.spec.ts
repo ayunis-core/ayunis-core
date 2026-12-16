@@ -17,6 +17,7 @@ import { KnowledgeBasesConstants } from 'src/domain/knowledge-bases/domain/knowl
 import { WorkspaceNotFoundError } from 'src/domain/workspaces/application/workspaces.errors';
 import type { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
 import type { StartDocumentProcessingUseCase } from 'src/domain/sources/application/use-cases/start-document-processing/start-document-processing.use-case';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 import type { DeleteSourceUseCase } from 'src/domain/sources/application/use-cases/delete-source/delete-source.use-case';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
@@ -110,7 +111,7 @@ function setup(scope: 'personal' | 'workspace' = 'personal') {
 
 describe(AddDocumentToKnowledgeBaseUseCase.name, () => {
   describe.each(['personal', 'workspace'] as const)('%s ownership', (scope) => {
-    it('authorizes, processes and assigns the supplied file', async () => {
+    it('authorizes, processes in the background and assigns the supplied file', async () => {
       const {
         useCase,
         command,
@@ -136,6 +137,7 @@ describe(AddDocumentToKnowledgeBaseUseCase.name, () => {
           fileData: command.file.data,
           fileName: command.file.name,
           fileType: command.file.type,
+          priority: OcrPriority.BACKGROUND,
         }),
       );
       expect(repository.assignSourceToKnowledgeBase).toHaveBeenCalledWith(

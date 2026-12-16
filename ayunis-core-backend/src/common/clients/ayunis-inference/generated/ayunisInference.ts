@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Ayunis Inference
  * Embeddings, anonymisation and OCR behind one contract.
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.1.0
  */
 import type {
   AnonymizeRequest,

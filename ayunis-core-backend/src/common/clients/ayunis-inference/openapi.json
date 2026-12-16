@@ -3,7 +3,7 @@
   "info": {
     "title": "Ayunis Inference",
     "description": "Embeddings, anonymisation and OCR behind one contract.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "paths": {
     "/health": {
@@ -517,6 +517,12 @@
         "required": ["page", "markdown"],
         "title": "OcrPage"
       },
+      "OcrPriority": {
+        "type": "string",
+        "enum": ["interactive", "background"],
+        "title": "OcrPriority",
+        "description": "Who waits for the pages; decides which of them get the model first."
+      },
       "OcrRequest": {
         "properties": {
           "model": {
@@ -531,6 +537,11 @@
             "contentMediaType": "application/pdf",
             "title": "Document",
             "description": "The PDF, standard base64 (RFC 4648, padded, no line breaks). Above the service's page or byte limit (by default 20 pages, 10 MiB decoded) it answers 413; an unreadable or password-protected PDF is 422."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/OcrPriority",
+            "description": "`interactive` when a user waits for the answer (a chat upload), `background` for bulk processing (knowledge bases, synced files). Interactive pages get the model first and part of its capacity is kept free for them; background pages wait behind them and get a longer total timeout.",
+            "default": "interactive"
           }
         },
         "additionalProperties": false,

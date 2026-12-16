@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Ayunis Inference
  * Embeddings, anonymisation and OCR behind one contract.
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.1.0
  */
 /**
  * Engine-independent kind of personal data. Unknown engine types map to `other`.
@@ -121,6 +121,16 @@ export interface OcrPage {
   markdown: string;
 }
 
+/**
+ * Who waits for the pages; decides which of them get the model first.
+ */
+export type OcrPriority = (typeof OcrPriority)[keyof typeof OcrPriority];
+
+export const OcrPriority = {
+  interactive: 'interactive',
+  background: 'background',
+} as const;
+
 export interface OcrRequest {
   /**
    * Served model name, e.g. `ayunis-ocr`.
@@ -129,6 +139,8 @@ export interface OcrRequest {
   model: string;
   /** The PDF, standard base64 (RFC 4648, padded, no line breaks). Above the service's page or byte limit (by default 20 pages, 10 MiB decoded) it answers 413; an unreadable or password-protected PDF is 422. */
   document: string;
+  /** `interactive` when a user waits for the answer (a chat upload), `background` for bulk processing (knowledge bases, synced files). Interactive pages get the model first and part of its capacity is kept free for them; background pages wait behind them and get a longer total timeout. */
+  priority?: OcrPriority;
 }
 
 export interface OcrUsage {

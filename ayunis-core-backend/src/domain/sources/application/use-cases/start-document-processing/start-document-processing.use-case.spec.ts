@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import type { UUID } from 'crypto';
 import { StartDocumentProcessingUseCase } from './start-document-processing.use-case';
 import { StartDocumentProcessingCommand } from './start-document-processing.command';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 import { CreateProcessingSourceUseCase } from 'src/domain/sources/application/use-cases/create-processing-source/create-processing-source.use-case';
 import { MarkSourceFailedUseCase } from 'src/domain/sources/application/use-cases/mark-source-failed/mark-source-failed.use-case';
 import { EnqueueDocumentProcessingUseCase } from 'src/domain/sources/application/use-cases/enqueue-document-processing/enqueue-document-processing.use-case';
@@ -127,6 +128,7 @@ describe('StartDocumentProcessingUseCase', () => {
       fileData: Buffer.from('fake pdf content'),
       fileName: 'Protokoll_März_2025.pdf',
       fileType: 'application/pdf',
+      priority: OcrPriority.INTERACTIVE,
     });
 
     const result = await useCase.execute(command);
@@ -153,6 +155,7 @@ describe('StartDocumentProcessingUseCase', () => {
         userId,
         fileName: 'Protokoll_März_2025.pdf',
         fileType: 'application/pdf',
+        priority: OcrPriority.INTERACTIVE,
       }),
     );
   });
@@ -164,6 +167,7 @@ describe('StartDocumentProcessingUseCase', () => {
       fileData: Buffer.from('fake pdf content'),
       fileName: 'Protokoll.pdf',
       fileType: 'application/pdf',
+      priority: OcrPriority.INTERACTIVE,
     });
 
     await expect(useCase.execute(command)).rejects.toThrow();
@@ -192,6 +196,7 @@ describe('StartDocumentProcessingUseCase', () => {
           fileData: Buffer.from('fake pdf content'),
           fileName: 'Protokoll.pdf',
           fileType: 'application/pdf',
+          priority: OcrPriority.INTERACTIVE,
         }),
       ),
     ).rejects.toBe(storageOutage);
@@ -212,6 +217,7 @@ describe('StartDocumentProcessingUseCase', () => {
       fileData: Buffer.from('fake pdf content'),
       fileName: 'Protokoll.pdf',
       fileType: 'application/pdf',
+      priority: OcrPriority.INTERACTIVE,
     });
 
     await expect(useCase.execute(command)).rejects.toThrow();
@@ -236,6 +242,7 @@ describe('StartDocumentProcessingUseCase', () => {
       fileData: Buffer.from('fake pdf content'),
       fileName: 'Haushaltsplan.pdf',
       fileType: 'application/pdf',
+      priority: OcrPriority.INTERACTIVE,
     });
 
     await expect(useCase.execute(command)).rejects.toThrow(TooManyPagesError);
@@ -254,6 +261,7 @@ describe('StartDocumentProcessingUseCase', () => {
       fileData: Buffer.from('fake pdf content'),
       fileName: 'Protokoll.pdf',
       fileType: 'application/pdf',
+      priority: OcrPriority.INTERACTIVE,
     });
 
     await expect(useCase.execute(command)).rejects.toThrow(
@@ -273,6 +281,7 @@ describe('StartDocumentProcessingUseCase', () => {
       fileData: Buffer.from('fake pdf content'),
       fileName: 'Protokoll.pdf',
       fileType: 'application/pdf',
+      priority: OcrPriority.INTERACTIVE,
     });
 
     await expect(useCase.execute(command)).rejects.toThrow();
@@ -291,6 +300,7 @@ describe('StartDocumentProcessingUseCase', () => {
       fileData: Buffer.from('fake pdf content'),
       fileName: 'Protokoll.pdf',
       fileType: 'application/pdf',
+      priority: OcrPriority.INTERACTIVE,
     });
 
     await expect(useCase.execute(command)).rejects.toThrow();

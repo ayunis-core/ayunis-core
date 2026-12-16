@@ -18,6 +18,7 @@ import { Source } from 'src/domain/sources/domain/source.entity';
 import type { DataSourceFileKind } from 'src/domain/sources/domain/data-source-file-kind.type';
 import { StartDocumentProcessingUseCase } from 'src/domain/sources/application/use-cases/start-document-processing/start-document-processing.use-case';
 import { StartDocumentProcessingCommand } from 'src/domain/sources/application/use-cases/start-document-processing/start-document-processing.command';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 import { StartDataSourceProcessingUseCase } from 'src/domain/sources/application/use-cases/start-data-source-processing/start-data-source-processing.use-case';
 import { StartDataSourceProcessingCommand } from 'src/domain/sources/application/use-cases/start-data-source-processing/start-data-source-processing.command';
 import { DeleteSourcesUseCase } from 'src/domain/sources/application/use-cases/delete-sources/delete-sources.use-case';
@@ -100,6 +101,7 @@ export class AddFileSourceToSkillUseCase {
         fileData: await fs.promises.readFile(file.path),
         fileName: file.originalname,
         fileType: canonicalMimeType,
+        priority: OcrPriority.BACKGROUND,
       }),
     );
     return this.attachOrCompensate(skill, [source]);

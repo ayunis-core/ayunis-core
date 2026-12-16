@@ -40,6 +40,7 @@ import {
   StartSyncedFileProcessingOutcome,
   type StartSyncedFileProcessingResult,
 } from './start-synced-file-processing.result';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 /**
  * Prepares a queued version of a synced file for the document pipeline: its
@@ -234,6 +235,7 @@ export class StartSyncedFileProcessingUseCase {
         fileName: file.typedFileName(),
         fileType:
           getCanonicalMimeType(detectFileType('', file.typedFileName())) ?? '',
+        priority: OcrPriority.BACKGROUND,
         retainFile: true,
         expectedSize: stored.size,
         expectedETag: stored.etag,

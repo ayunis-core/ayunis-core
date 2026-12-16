@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash } from 'crypto';
-import pLimit from 'p-limit';
+import PQueue from 'p-queue';
 import { assertProcessingActive } from 'src/common/types/processing-context';
 import type { ProcessingContext } from 'src/common/types/processing-context';
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
@@ -20,7 +20,15 @@ import {
   FileRetrieverPage,
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 import { BilledOcrCaller } from './billed-ocr-caller.service';
+
+// p-queue starts the waiting task with the highest number first, in the
+// order they were added within one number.
+const QUEUE_PRIORITY: Record<OcrPriority, number> = {
+  [OcrPriority.INTERACTIVE]: 1,
+  [OcrPriority.BACKGROUND]: 0,
+};
 
 @Injectable()
 export class BatchedPdfOcrHandler extends FileRetrieverHandler {
@@ -28,7 +36,8 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
   private readonly maxPages: number;
   private readonly maxBytes: number;
   private readonly concurrency: number;
-  private readonly limit: ReturnType<typeof pLimit>;
+  private readonly slots: PQueue;
+  private readonly backgroundShare: PQueue;
 
   constructor(
     private readonly batcher: PdfBatcherPort,
@@ -42,7 +51,13 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
       config.get('retrieval.ocrBatchBytes', 10 * 1024 * 1024),
     );
     this.concurrency = positive(config.get('retrieval.ocrConcurrency', 4));
-    this.limit = pLimit(this.concurrency);
+    this.slots = new PQueue({ concurrency: this.concurrency });
+    // Background work holds at most all slots but one, so a chat upload
+    // finds one free even behind a bulk load. With a single slot there is
+    // nothing to keep free.
+    this.backgroundShare = new PQueue({
+      concurrency: Math.max(1, this.concurrency - 1),
+    });
   }
 
   async processFile(
@@ -88,6 +103,8 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
   // batches waiting or running than there are slots: the next one is split
   // off only when one finishes. That bounds the batch bytes held per document
   // and lets another document's batch in after one of these, not after all.
+  // A freed slot goes to a waiting interactive batch or page before any
+  // background one.
   // After a failure nothing new starts; the batches already sent are awaited
   // so their results are saved for the retry.
   private async inParallel(
@@ -235,15 +252,24 @@ export class BatchedPdfOcrHandler extends FileRetrieverHandler {
     options: FileRetrieverProcessOptions,
     timeoutMs?: number,
   ): Promise<FileRetrieverResult> {
-    return this.limit(async () => {
-      await assertProcessingActive(options.context);
-      return this.billedOcr.call(options.billing, () =>
-        this.ocr.processFile(new File(data, file.filename, file.fileType), {
-          pageLimit: pageCount,
-          ...(timeoutMs === undefined ? {} : { timeoutMs }),
-        }),
+    const priority = options.priority ?? OcrPriority.INTERACTIVE;
+    const send = () =>
+      this.slots.add(
+        async () => {
+          await assertProcessingActive(options.context);
+          return this.billedOcr.call(options.billing, () =>
+            this.ocr.processFile(new File(data, file.filename, file.fileType), {
+              pageLimit: pageCount,
+              priority,
+              ...(timeoutMs === undefined ? {} : { timeoutMs }),
+            }),
+          );
+        },
+        { priority: QUEUE_PRIORITY[priority] },
       );
-    });
+    return priority === OcrPriority.BACKGROUND
+      ? this.backgroundShare.add(send)
+      : send();
   }
 
   private async readCheckpoint(

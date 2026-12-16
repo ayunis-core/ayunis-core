@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import type { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 export class EnqueueDocumentProcessingCommand {
   readonly sourceId: UUID;
@@ -7,6 +8,7 @@ export class EnqueueDocumentProcessingCommand {
   readonly minioPath: string;
   readonly fileName: string;
   readonly fileType: string;
+  readonly priority: OcrPriority;
   readonly retainFile: boolean;
   readonly expectedSize?: number;
   readonly expectedETag?: string;
@@ -19,6 +21,7 @@ export class EnqueueDocumentProcessingCommand {
     minioPath: string;
     fileName: string;
     fileType: string;
+    priority: OcrPriority;
     retainFile?: boolean;
     expectedSize?: number;
     expectedETag?: string;
@@ -30,6 +33,7 @@ export class EnqueueDocumentProcessingCommand {
     this.minioPath = params.minioPath;
     this.fileName = params.fileName;
     this.fileType = params.fileType;
+    this.priority = params.priority;
     this.retainFile = params.retainFile ?? false;
     this.expectedSize = params.expectedSize;
     this.expectedETag = params.expectedETag;

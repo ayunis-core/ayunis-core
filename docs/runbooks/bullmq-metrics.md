@@ -55,9 +55,10 @@ appsignal-cli dashboards show --app ayunis-core --environment staging --id 6acf4
 
 - `bullmq_jobs_{waiting,active,delayed,completed,failed}`: current Redis
   inventory. Completed/failed jobs have bounded retention (100/200); these are
-  not cumulative throughput/failure totals. Waiting includes paused jobs.
+  not cumulative throughput/failure totals. Waiting includes paused jobs and
+  jobs queued with a priority (background document uploads, AYC-2581).
 - `bullmq_oldest_waiting_age_seconds`: original enqueue age of the oldest
-  waiting/paused job, including previous processing attempts and retry backoff.
+  waiting/paused/prioritized job, including previous processing attempts and retry backoff.
   Empty queues emit zero. Normal Redis reads examine at most 100 IDs/timestamps
   per batch, without a full-backlog Lua script or transaction. Gauges never
   include payloads. Concurrent dequeues can make one sample miss an older job;

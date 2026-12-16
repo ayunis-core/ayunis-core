@@ -1,4 +1,5 @@
 import type { UUID } from 'crypto';
+import type { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 /** A stored file the document pipeline turns into its source's text and index. */
 export interface DocumentToProcess {
@@ -7,6 +8,12 @@ export interface DocumentToProcess {
   minioPath: string;
   fileName: string;
   fileType: string;
+  /**
+   * Interactive for a file a user waits for in a chat: its job and its OCR
+   * go ahead of background ones. Absent on jobs queued before priorities
+   * existed, which are OCR'd as interactive.
+   */
+  priority?: OcrPriority;
   /**
    * True for directly uploaded originals, which stay in storage while their
    * source exists; absent for legacy staged files the consumer removes.

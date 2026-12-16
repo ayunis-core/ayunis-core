@@ -29,6 +29,7 @@ export class EnqueueDocumentProcessingUseCase {
         minioPath: command.minioPath,
         fileName: command.fileName,
         fileType: command.fileType,
+        priority: command.priority,
         retainFile: command.retainFile,
         expectedSize: command.expectedSize,
         expectedETag: command.expectedETag,

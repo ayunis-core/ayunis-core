@@ -14,6 +14,7 @@ import {
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import { BilledOcrCaller } from './billed-ocr-caller.service';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
@@ -348,12 +349,13 @@ describe('batched PDF OCR across several batches', () => {
   const cache = new Map<string, string>();
   let active: boolean;
   let started: number[];
+  let startedFiles: string[];
   let running: number;
   let mostRunning: number;
   let produced: number;
   let finished: number;
   let mostHeld: number;
-  let secondsFor: (batch: number) => number;
+  let secondsFor: (batch: number, fileName: string) => number;
   let failing: Set<number>;
   let progress: number[];
   const context = {
@@ -369,12 +371,8 @@ describe('batched PDF OCR across several batches', () => {
 
   // The document's bytes name its number of batches; a batch's bytes name its
   // position, so the OCR double knows which batch it was handed.
-  function pdfOf(batches: number): File {
-    return new File(
-      Buffer.from(String(batches)),
-      'council-minutes.pdf',
-      'application/pdf',
-    );
+  function pdfOf(batches: number, name = 'council-minutes.pdf'): File {
+    return new File(Buffer.from(String(batches)), name, 'application/pdf');
   }
 
   const batcher: PdfBatcherPort = {
@@ -398,10 +396,11 @@ describe('batched PDF OCR across several batches', () => {
     processFile: async (file: File) => {
       const batch = Number(file.fileData.toString());
       started.push(batch);
+      startedFiles.push(file.filename);
       mostRunning = Math.max(mostRunning, ++running);
       try {
         await new Promise((resolve) =>
-          setTimeout(resolve, secondsFor(batch) * 1000),
+          setTimeout(resolve, secondsFor(batch, file.filename) * 1000),
         );
         if (failing.has(batch)) throw new Error('provider timeout');
         return ocrResponse(
@@ -448,6 +447,7 @@ describe('batched PDF OCR across several batches', () => {
     cache.clear();
     active = true;
     started = [];
+    startedFiles = [];
     running = 0;
     mostRunning = 0;
     produced = 0;
@@ -521,6 +521,70 @@ describe('batched PDF OCR across several batches', () => {
 
     expect((await short).seconds).toBeCloseTo(1.9);
     expect((await long).seconds).toBe(4);
+  });
+
+  it("starts a chat upload's waiting batch before a background batch queued ahead of it", async () => {
+    secondsFor = (_batch, name) => (name.startsWith('chat-lang') ? 10 : 1);
+    const shared = handler(3);
+    const chat = { priority: OcrPriority.INTERACTIVE };
+
+    // Two long chat uploads and one background batch fill the slots; the
+    // background document's next batch is the first to wait for one.
+    const work = [
+      shared.processFile(pdfOf(1, 'chat-lang-1.pdf'), chat),
+      shared.processFile(pdfOf(1, 'chat-lang-2.pdf'), chat),
+    ];
+    await jest.advanceTimersByTimeAsync(50);
+    work.push(
+      shared.processFile(pdfOf(4, 'haushaltsplan.pdf'), {
+        priority: OcrPriority.BACKGROUND,
+      }),
+    );
+    await jest.advanceTimersByTimeAsync(50);
+    work.push(shared.processFile(pdfOf(1, 'chat-antrag.pdf'), chat));
+    await jest.runAllTimersAsync();
+    await Promise.all(work);
+
+    expect(startedFiles.slice(0, 4)).toEqual([
+      'chat-lang-1.pdf',
+      'chat-lang-2.pdf',
+      'haushaltsplan.pdf',
+      'chat-antrag.pdf',
+    ]);
+  });
+
+  it('keeps an OCR slot free for a chat upload while background documents could fill them all', async () => {
+    secondsFor = (_batch, name) => (name === 'chat-antrag.pdf' ? 1 : 10);
+    const shared = handler(3);
+    const background = { priority: OcrPriority.BACKGROUND };
+
+    const work = [
+      shared.processFile(pdfOf(6, 'haushaltsplan.pdf'), background),
+      shared.processFile(pdfOf(6, 'hundesteuersatzung.pdf'), background),
+    ];
+    await jest.advanceTimersByTimeAsync(100);
+    const chat = timed(
+      shared.processFile(pdfOf(1, 'chat-antrag.pdf'), {
+        priority: OcrPriority.INTERACTIVE,
+      }),
+    );
+    await jest.runAllTimersAsync();
+    await Promise.all(work);
+
+    expect(mostRunning).toBe(3);
+    // Started at once and answered after its own second, not after a
+    // background batch's ten.
+    expect((await chat).seconds).toBe(1);
+  });
+
+  it('lets background work use the only OCR slot when there is just one', async () => {
+    const work = timed(
+      handler(1).processFile(pdfOf(3), { priority: OcrPriority.BACKGROUND }),
+    );
+    for (let second = 0; second < 3; second++)
+      await jest.advanceTimersByTimeAsync(1000);
+
+    expect((await work).seconds).toBe(3);
   });
 
   it('starts no further batch after one fails and keeps the ones still running for the retry', async () => {

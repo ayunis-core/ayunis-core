@@ -25,6 +25,7 @@ import { StaleProcessingCleanupTask } from 'src/domain/sources/infrastructure/ta
 import { SourceProcessingHeartbeatService } from 'src/domain/sources/application/services/source-processing-heartbeat.service';
 import { RecordingTranscriptExtractor } from 'src/domain/sources/application/services/recording-transcript-extractor.service';
 import { DocumentTextExtractor } from 'src/domain/sources/application/services/document-text-extractor.service';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
@@ -417,6 +418,34 @@ describe('ProcessDocumentUseCase', () => {
       expect.objectContaining({ localFile, fileData: Buffer.alloc(0) }),
     );
   });
+
+  it.each([
+    ['a PDF read from disk', 'ratsbeschluss.pdf', 'application/pdf'],
+    ['an email read whole', 'einladung.eml', 'message/rfc822'],
+  ])(
+    'OCRs %s with the priority its job was queued with',
+    async (_kind, fileName, fileType) => {
+      sourceRepository.findById.mockResolvedValue(makeSource());
+      sourceRepository.updateStatusConditionally.mockResolvedValue(true);
+      storedFiles.read.mockResolvedValueOnce(
+        Buffer.from('From: a@b.de\r\n\r\nBitte Anhang beachten.'),
+      );
+
+      await process(
+        makeJob({
+          data: makeJobData({
+            fileName,
+            fileType,
+            priority: OcrPriority.BACKGROUND,
+          }),
+        } as never),
+      );
+
+      expect(retrieveFileContentUseCase.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ ocrPriority: OcrPriority.BACKGROUND }),
+      );
+    },
+  );
 
   it('stages an office document on disk like a PDF', async () => {
     const source = makeSource(SourceStatus.PROCESSING);

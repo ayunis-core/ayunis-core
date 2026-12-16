@@ -20,6 +20,8 @@ describe('queue health', () => {
       lrange: async () => ['newer-upload', 'older-upload'],
       hget: async (key: string) =>
         key.endsWith('older-upload') ? '1000' : '9000',
+      zcard: async () => 0,
+      zrange: async () => [],
     }),
     toKey: (key: string) => `bull:document-processing:${key}`,
   };

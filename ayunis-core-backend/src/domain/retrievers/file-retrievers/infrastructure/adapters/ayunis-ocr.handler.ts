@@ -20,13 +20,18 @@ import {
   FileRetrieverResult,
 } from 'src/domain/retrievers/file-retrievers/domain/file-retriever-result.entity';
 import type { File } from 'src/domain/retrievers/file-retrievers/domain/file.entity';
+import { OcrPriority } from 'src/domain/retrievers/file-retrievers/domain/value-objects/ocr-priority.enum';
 
 const MODEL_NAME = 'ayunis-ocr';
 
-// The service gives one request OCR_TIMEOUT_SECONDS (300 s) and then answers
-// 504; the headroom lets that classified answer arrive before our own
-// deadline fires.
-const TIMEOUT_MS = 310_000;
+// The service gives an interactive request OCR_TIMEOUT_SECONDS (300 s) and a
+// background one, which waits behind interactive pages, OCR_BACKGROUND_
+// TIMEOUT_SECONDS (900 s), then answers 504; the headroom lets that
+// classified answer arrive before our own deadline fires.
+const TIMEOUT_MS: Record<OcrPriority, number> = {
+  [OcrPriority.INTERACTIVE]: 310_000,
+  [OcrPriority.BACKGROUND]: 910_000,
+};
 
 // The 422 error types that blame the PDF itself. Any other 422 type
 // (`missing`, `extra_forbidden`, ...) means our request broke the contract.
@@ -47,13 +52,21 @@ export class AyunisOcrHandler extends PdfOcrRequestPort {
 
   async processFile(
     file: File,
-    { pageLimit, timeoutMs }: PdfOcrRequestOptions = {},
+    {
+      pageLimit,
+      timeoutMs,
+      priority = OcrPriority.INTERACTIVE,
+    }: PdfOcrRequestOptions = {},
   ): Promise<PdfOcrResponse> {
     let response: OcrResponse;
     try {
       response = await getAyunisInference().ocr(
-        { model: MODEL_NAME, document: file.fileData.toString('base64') },
-        { timeout: Math.min(timeoutMs ?? TIMEOUT_MS, TIMEOUT_MS) },
+        {
+          model: MODEL_NAME,
+          document: file.fileData.toString('base64'),
+          priority,
+        },
+        { timeout: deadlineOf(priority, timeoutMs) },
       );
     } catch (error) {
       // The client's slim error carries status and 422 types, never the PDF.
@@ -82,6 +95,17 @@ export class AyunisOcrHandler extends PdfOcrRequestPort {
       },
     };
   }
+}
+
+// A shorter deadline (the batching handler's for single pages, tuned for
+// Mistral stalls) applies to interactive requests only: a background page
+// waits behind interactive ones at the service and would be cut while it
+// waits.
+function deadlineOf(priority: OcrPriority, timeoutMs?: number): number {
+  const deadline = TIMEOUT_MS[priority];
+  if (priority === OcrPriority.BACKGROUND || timeoutMs === undefined)
+    return deadline;
+  return Math.min(timeoutMs, deadline);
 }
 
 // Read defensively: an answer without usage must count as unreported
