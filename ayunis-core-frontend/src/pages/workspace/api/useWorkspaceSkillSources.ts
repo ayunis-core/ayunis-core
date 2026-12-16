@@ -16,7 +16,7 @@ import {
 } from '@/shared/lib/processing-poll';
 
 export function useWorkspaceSkillSources({ skillId }: { skillId: string }) {
-  const { t } = useTranslation('skill');
+  const { t, i18n } = useTranslation('skill');
   const queryClient = useQueryClient();
   const queryKey = getSkillSourcesControllerGetSkillSourcesQueryKey(skillId);
   const processingPollInterval = useProcessingPollInterval(skillId);
@@ -48,7 +48,7 @@ export function useWorkspaceSkillSources({ skillId }: { skillId: string }) {
         showSuccess(t('sources.addedSuccessfully'));
         await queryClient.invalidateQueries({ queryKey });
       },
-      onError: (error) => handleSourceUploadError(error, t),
+      onError: (error) => handleSourceUploadError(error, t, i18n),
     },
     { scope: skillId },
   );

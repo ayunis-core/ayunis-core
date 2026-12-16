@@ -17,6 +17,7 @@ import {
   type ChatStartRequest,
 } from './chat-start';
 import { showError } from '#/shared/lib/chat-toasts.ts';
+import { fairUseRefusalMessage } from '#/shared/lib/composer-errors.ts';
 import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
 
 /** The new chats being prepared in a session, by draft. */
@@ -137,11 +138,16 @@ function useAfterUnmount() {
 }
 
 function useStartFailure() {
-  const { t } = useTranslation('chat');
+  const { t, i18n } = useTranslation('chat');
   const { t: tCommon } = useTranslation('common');
   return (error: unknown) => {
     if (!(error instanceof ChatStartError)) {
       showError(t('chat.errorSendMessage'));
+      return;
+    }
+    const fairUse = fairUseRefusalMessage(error.cause, i18n);
+    if (fairUse) {
+      showError(fairUse);
       return;
     }
     const { ns, key } = error.messageKey;

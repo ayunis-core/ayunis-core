@@ -14,6 +14,7 @@ import {
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import type { ChatSourceAttachment } from '#/features/attachments/index.ts';
 import {
+  fairUseRefusalMessage,
   showComposerError,
   sourceRemoveErrorKey,
   sourceUploadErrorKey,
@@ -86,7 +87,7 @@ function useCreateThreadSource(
   threadId: string,
   pending: ReturnType<typeof usePendingUploads>,
 ) {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const queryClient = useQueryClient();
   const threadKey = getThreadsControllerFindOneQueryKey(threadId);
   const refreshThread = () =>
@@ -117,7 +118,10 @@ function useCreateThreadSource(
         pending.remove(id);
       }
     },
-    onError: (error) => showComposerError(t(sourceUploadErrorKey(error))),
+    onError: (error) =>
+      showComposerError(
+        fairUseRefusalMessage(error, i18n) ?? t(sourceUploadErrorKey(error)),
+      ),
     // A failed completion may still have committed; reconcile before another send.
     onSettled: (_result, error) => (error ? refreshThread() : undefined),
   });

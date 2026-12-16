@@ -25,6 +25,8 @@ import {
   type DataSourcePlan as SourcePlan,
   resolveDataSourcePlans,
 } from 'src/domain/sources/application/util/data-source-plans.util';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 import { StartDataSourceProcessingCommand } from './start-data-source-processing.command';
 
 /**
@@ -46,6 +48,7 @@ export class StartDataSourceProcessingUseCase {
     private readonly uploadOrgObjectUseCase: UploadOrgObjectUseCase,
     private readonly deleteObjectUseCase: DeleteObjectUseCase,
     private readonly enqueueDataSourceProcessingUseCase: EnqueueDataSourceProcessingUseCase,
+    private readonly checkFairUse: CheckFairUseUseCase,
     private readonly contextService: ContextService,
   ) {}
 
@@ -69,6 +72,11 @@ export class StartDataSourceProcessingUseCase {
     if (!userId) {
       throw new Error('userId is required');
     }
+    // The legacy multipart uploads' share of the upload session's check: no
+    // price, so refused at a window even when embedding or OCR is free.
+    await this.checkFairUse.execute(
+      new CheckFairUseQuery({ orgId, userId }, null),
+    );
 
     const plans = await resolveDataSourcePlans(this.spreadsheetParser, command);
     // Rejecting an over-capacity workbook here costs nothing; after this

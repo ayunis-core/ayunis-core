@@ -235,8 +235,6 @@
   },
   "audio": {
     "alreadyUploaded": "Diese Besprechung hat bereits ihr Audio. Erstellen Sie für eine weitere Datei eine neue Besprechung.",
-    "uploadLimitReached": "Upload-Limit für Besprechungen erreicht. Versuchen Sie es später erneut.",
-    "uploadLimitReachedWithTime": "Upload-Limit für Besprechungen erreicht. Versuchen Sie es in {{minutes}} Minuten erneut.",
     "fileNotAudio": "Wählen Sie eine MP3-, M4A-, WAV- oder WebM-Datei",
     "dropzoneLabel": "Audiodatei hierher ziehen oder klicken",
     "dropzoneFormats": "MP3, M4A, WAV oder WebM",

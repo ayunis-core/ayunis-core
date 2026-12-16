@@ -12,7 +12,7 @@ import { useDirectSourceUpload } from '@/shared/lib/source-upload';
 import { getSourceProcessingErrorReason } from '@ayunis/chat/source-errors';
 
 export function useUploadDocument(knowledgeBaseId: string) {
-  const { t } = useTranslation('knowledge-bases');
+  const { t, i18n } = useTranslation('knowledge-bases');
   const queryClient = useQueryClient();
 
   const { upload, uploads, isUploading } = useDirectSourceUpload(
@@ -51,7 +51,7 @@ export function useUploadDocument(knowledgeBaseId: string) {
             getKnowledgeBasesControllerListDocumentsQueryKey(knowledgeBaseId),
         });
       },
-      onError: (error) => handleSourceUploadError(error, t),
+      onError: (error) => handleSourceUploadError(error, t, i18n),
     },
     { scope: knowledgeBaseId },
   );

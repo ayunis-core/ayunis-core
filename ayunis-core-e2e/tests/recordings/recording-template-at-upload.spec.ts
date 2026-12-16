@@ -17,7 +17,6 @@ import {
   uploadRecordingAudio,
 } from '../../src/clients/api/recordings.client';
 import { addTeamMember } from '../../src/clients/api/teams.client';
-import { findRecordingUploadCount } from '../../src/clients/database.client';
 import { countRecordingUploadSessions } from '../../src/clients/recording-uploads.database.client';
 import { createSilentWav } from '../../src/factories/audio.factory';
 import { createRecordingAccessFixture } from '../../src/factories/recording-access.factory';
@@ -65,7 +64,7 @@ async function chooseTemplate(page: Page, templateId: string) {
     .click();
 }
 
-test('the template travels with the upload: refused before anything is reserved or charged unless the uploader may use it, and the first minutes come from it with an AI name and speaker suggestions', async ({
+test('the template travels with the upload: refused before anything is reserved unless the uploader may use it, and the first minutes come from it with an AI name and speaker suggestions', async ({
   mail,
 }) => {
   test.setTimeout(240_000);
@@ -118,7 +117,7 @@ test('the template travels with the upload: refused before anything is reserved 
     expect(await countRecordingUploadSessions(adminRecording.id)).toBe(0);
 
     // An organization member outside the team cannot use its template:
-    // nothing is reserved and the upload limit is not charged.
+    // nothing is reserved.
     const outsiderRecording = await createRecording(outsider.api, {
       ownerType: 'personal',
       name: `Sprechstunde ${key}`,
@@ -133,7 +132,6 @@ test('the template travels with the upload: refused before anything is reserved 
       code: 'RECORDING_TEMPLATE_NOT_FOUND',
     });
     expect(await countRecordingUploadSessions(outsiderRecording.id)).toBe(0);
-    expect(await findRecordingUploadCount(outsider.id)).toBeNull();
 
     // Once in the team, they can.
     await addTeamMember(admin.api, team.id, outsider.id);
@@ -144,7 +142,6 @@ test('the template travels with the upload: refused before anything is reserved 
     );
     expect(allowed.status()).toBe(201);
     expect(await countRecordingUploadSessions(outsiderRecording.id)).toBe(1);
-    expect(await findRecordingUploadCount(outsider.id)).toBe(1);
 
     // A team member's meeting gets its first minutes from the team template,
     // its name from them and the speaker names the transcript states.

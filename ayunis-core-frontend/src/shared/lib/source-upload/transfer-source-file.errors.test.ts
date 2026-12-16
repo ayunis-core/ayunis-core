@@ -1,5 +1,5 @@
 import { AxiosError, AxiosHeaders } from 'axios';
-import type { TFunction } from 'i18next';
+import { createInstance, type TFunction } from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { transferSourceFile } from '@ayunis/api-client/source-upload';
 import handleSourceUploadError from '@/shared/lib/handle-source-upload-error';
@@ -10,6 +10,7 @@ vi.mock('@ayunis/api-client/endpoints', () => ({
 }));
 vi.mock('@/shared/lib/toast', () => ({ showError: mocks.showError }));
 const t = ((key: string) => key) as TFunction;
+const i18n = createInstance();
 
 class StorageRequest {
   status = 200;
@@ -103,7 +104,7 @@ describe('real Uppy signing errors', () => {
       await vi.runAllTimersAsync();
       const error = await outcome;
       expect(error).toBe(original);
-      handleSourceUploadError(error, t);
+      handleSourceUploadError(error, t, i18n);
       expect(mocks.showError).toHaveBeenCalledWith(
         'sources.uploadInterruptedError',
       );
@@ -156,7 +157,7 @@ describe('real Uppy signing errors', () => {
         }),
         undefined,
       );
-      handleSourceUploadError(error, t);
+      handleSourceUploadError(error, t, i18n);
       expect(mocks.showError).toHaveBeenCalledWith(
         'sources.uploadInterruptedError',
       );

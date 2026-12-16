@@ -25,6 +25,9 @@ import {
   EmptyFileDataError,
   UnexpectedSourceError,
 } from 'src/domain/sources/application/sources.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import type { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import type { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 
 describe('StartDataSourceProcessingUseCase', () => {
   const orgId = randomUUID();
@@ -36,6 +39,7 @@ describe('StartDataSourceProcessingUseCase', () => {
   let uploadObject: jest.Mocked<UploadOrgObjectUseCase>;
   let deleteObject: jest.Mocked<DeleteObjectUseCase>;
   let enqueue: jest.Mocked<EnqueueDataSourceProcessingUseCase>;
+  let checkFairUse: { execute: jest.Mock };
   let useCase: StartDataSourceProcessingUseCase;
 
   beforeEach(() => {
@@ -55,6 +59,7 @@ describe('StartDataSourceProcessingUseCase', () => {
     enqueue = {
       execute: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<EnqueueDataSourceProcessingUseCase>;
+    checkFairUse = { execute: jest.fn().mockResolvedValue(undefined) };
     const contextService = {
       get: jest.fn((key: string) => (key === 'orgId' ? orgId : userId)),
     } as unknown as ContextService;
@@ -66,6 +71,7 @@ describe('StartDataSourceProcessingUseCase', () => {
       uploadObject,
       deleteObject,
       enqueue,
+      checkFairUse as unknown as CheckFairUseUseCase,
       contextService,
     );
   });
@@ -135,6 +141,25 @@ describe('StartDataSourceProcessingUseCase', () => {
     expect(uploadObject.execute).toHaveBeenCalledWith(
       expect.objectContaining({ orgId }),
     );
+  });
+
+  it('refuses a user at a fair-use window before parsing, creating sources or storing the file', async () => {
+    const refusal = new FairUseLimitReachedError({
+      availableAt: '2026-12-17T14:30:00.000Z',
+      window: 'long',
+    });
+    checkFairUse.execute.mockImplementation(
+      ({ principal, pricing }: CheckFairUseQuery) =>
+        principal.userId === userId && (!pricing || pricing.isPaid)
+          ? Promise.reject(refusal)
+          : Promise.resolve(),
+    );
+
+    await expect(useCase.execute(spreadsheetCommand())).rejects.toBe(refusal);
+    expect(parser.listDataSheets).not.toHaveBeenCalled();
+    expect(sourceRepository.save).not.toHaveBeenCalled();
+    expect(uploadObject.execute).not.toHaveBeenCalled();
+    expect(enqueue.execute).not.toHaveBeenCalled();
   });
 
   it('rejects an over-capacity workbook via the callback before creating anything', async () => {

@@ -37,6 +37,8 @@ import {
   SOURCE_UPLOAD_SESSION_TTL_MS,
 } from 'src/domain/sources/domain/upload/source-upload.constants';
 import { AssertOrgActiveUseCase } from 'src/iam/orgs/application/use-cases/assert-org-active/assert-org-active.use-case';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 import { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
 import { EnsureCreditsAvailableUseCase } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.use-case';
 import { CreateSourceUploadSessionCommand } from './create-source-upload-session.command';
@@ -48,9 +50,10 @@ export interface CreatedSourceUpload {
 
 /**
  * Reserves a server-chosen storage key for one file after the cheap checks
- * (type, size, organisation state, embedding model, credits) so a doomed
- * upload is rejected before any bytes move. The caller has already authorised
- * the target and checked its source capacity; a usage limit goes in `admit`.
+ * (type, size, organisation state, embedding model, credits, fair use) so a
+ * doomed upload is rejected before any bytes move. The caller has already
+ * authorised the target and checked its source capacity. Processing of a
+ * reserved upload is never checked against fair use again.
  */
 @Injectable()
 export class CreateSourceUploadSessionUseCase {
@@ -61,6 +64,7 @@ export class CreateSourceUploadSessionUseCase {
     private readonly assertOrgActive: AssertOrgActiveUseCase,
     private readonly embeddingReadiness: EmbeddingReadinessService,
     private readonly ensureCreditsAvailable: EnsureCreditsAvailableUseCase,
+    private readonly checkFairUse: CheckFairUseUseCase,
     private readonly contextService: ContextService,
     @Inject(transcriptionConfig.KEY)
     private readonly transcription: ConfigType<typeof transcriptionConfig>,
@@ -96,11 +100,14 @@ export class CreateSourceUploadSessionUseCase {
       await this.embeddingReadiness.assertOrgCanEmbed(orgId);
     }
 
-    // Before `admit`, so a refused recording is not charged to fair use.
     await this.ensureCreditsAvailable.execute(
       new EnsureCreditsAvailableQuery({ orgId, userId }),
     );
-    await command.admit?.();
+    // No pricing: an upload is refused at a window even when the org's
+    // embedding or OCR is free.
+    await this.checkFairUse.execute(
+      new CheckFairUseQuery({ orgId, userId }, null),
+    );
     await this.sessions.save(session);
     recordSourceUploadOutcome('created', session);
 

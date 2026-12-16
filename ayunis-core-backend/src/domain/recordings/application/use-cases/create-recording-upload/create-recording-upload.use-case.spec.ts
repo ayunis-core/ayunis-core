@@ -1,6 +1,5 @@
 import { randomUUID, type UUID } from 'crypto';
 import type { ConfigType } from '@nestjs/config';
-import type { ContextService } from 'src/common/context/services/context.service';
 import type transcriptionConfig from 'src/config/transcription.config';
 import type { RecordingAudio } from 'src/domain/recordings/application/models/recording-audio.model';
 import type { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
@@ -24,9 +23,6 @@ import { TeamRecordingTemplate } from 'src/domain/recording-templates/domain/tea
 import { WorkspaceRecordingTemplate } from 'src/domain/recording-templates/domain/workspace-recording-template.entity';
 import type { CreateSourceUploadSessionCommand } from 'src/domain/sources/application/use-cases/create-source-upload-session/create-source-upload-session.command';
 import type { CreateSourceUploadSessionUseCase } from 'src/domain/sources/application/use-cases/create-source-upload-session/create-source-upload-session.use-case';
-import type { CheckQuotaQuery } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.query';
-import type { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
-import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
 import { CreateRecordingUploadCommand } from './create-recording-upload.command';
 import { CreateRecordingUploadUseCase } from './create-recording-upload.use-case';
 
@@ -77,12 +73,11 @@ describe(CreateRecordingUploadUseCase.name, () => {
         ? jest.fn().mockRejectedValue(new UnauthorizedAccessError())
         : jest.fn().mockResolvedValue(undefined),
     };
-    const sessions: CreateSourceUploadSessionCommand[] = [];
+    const reserved: CreateSourceUploadSessionCommand[] = [];
     const createSession = {
-      execute: async (command: CreateSourceUploadSessionCommand) => {
-        await command.admit?.();
-        sessions.push(command);
-        return { session: {}, partSizeBytes: 1 };
+      execute: (command: CreateSourceUploadSessionCommand) => {
+        reserved.push(command);
+        return Promise.resolve({ session: {}, partSizeBytes: 1 });
       },
     };
     const templates = new RecordingSummaryTemplateService(
@@ -103,27 +98,14 @@ describe(CreateRecordingUploadUseCase.name, () => {
         } as unknown as RecordingTemplateAccessService,
       ),
     );
-    const charged: CheckQuotaQuery[] = [];
-    const checkQuota = {
-      execute: (query: CheckQuotaQuery) => {
-        charged.push(query);
-        return Promise.resolve();
-      },
-    };
-    const context = {
-      get: (key: string) =>
-        ({ userId, orgId, role: 'user', systemRole: 'user' })[key],
-    };
     const useCase = new CreateRecordingUploadUseCase(
       repository as unknown as RecordingRepository,
       access as unknown as RecordingAccessService,
       createSession as unknown as CreateSourceUploadSessionUseCase,
-      checkQuota as unknown as CheckQuotaUseCase,
-      context as unknown as ContextService,
       { maxUploadBytes: 1024 } as ConfigType<typeof transcriptionConfig>,
       templates,
     );
-    return { useCase, charged, sessions };
+    return { useCase, reserved };
   }
 
   function uploadOf(target: Recording, templateId: UUID) {
@@ -137,72 +119,55 @@ describe(CreateRecordingUploadUseCase.name, () => {
   }
   const upload = uploadOf(recording, BUILT_IN_RECORDING_TEMPLATE_ID);
 
-  it("charges an upload to the uploader's recording limit, not to a chat or image limit", async () => {
-    const { useCase, charged } = setup();
-
-    await useCase.execute(upload);
-
-    expect(charged).toEqual([
-      expect.objectContaining({
-        userId,
-        orgId,
-        quotaType: QuotaType.FAIR_USE_RECORDINGS,
-      }),
-    ]);
-  });
-
-  it('does not charge a user who may only read the recording', async () => {
-    const { useCase, charged } = setup({ readOnly: true });
+  it('reserves no upload for a user who may only read the recording', async () => {
+    const { useCase, reserved } = setup({ readOnly: true });
 
     await expect(useCase.execute(upload)).rejects.toBeInstanceOf(
       UnauthorizedAccessError,
     );
-    expect(charged).toEqual([]);
+    expect(reserved).toEqual([]);
   });
 
-  it('does not charge a second upload to a recording that has its audio', async () => {
-    const { useCase, charged } = setup({ audio: true });
+  it('reserves no second upload for a recording that has its audio', async () => {
+    const { useCase, reserved } = setup({ audio: true });
 
     await expect(useCase.execute(upload)).rejects.toBeInstanceOf(
       RecordingAudioAlreadyUploadedError,
     );
-    expect(charged).toEqual([]);
+    expect(reserved).toEqual([]);
   });
 
-  it('refuses a template the uploader cannot read before reserving or charging the upload', async () => {
-    const { useCase, charged, sessions } = setup();
+  it('refuses a template the uploader cannot read before reserving the upload', async () => {
+    const { useCase, reserved } = setup();
 
     await expect(
       useCase.execute(uploadOf(recording, councilTemplate.id)),
     ).rejects.toBeInstanceOf(RecordingTemplateNotFoundError);
-    expect(sessions).toEqual([]);
-    expect(charged).toEqual([]);
+    expect(reserved).toEqual([]);
   });
 
-  it("refuses a workspace's template for a recording outside that workspace before reserving or charging the upload", async () => {
-    const { useCase, charged, sessions } = setup();
+  it("refuses a workspace's template for a recording outside that workspace before reserving the upload", async () => {
+    const { useCase, reserved } = setup();
 
     await expect(
       useCase.execute(uploadOf(recording, budgetTemplate.id)),
     ).rejects.toBeInstanceOf(RecordingTemplateNotUsableError);
-    expect(sessions).toEqual([]);
-    expect(charged).toEqual([]);
+    expect(reserved).toEqual([]);
   });
 
-  it("reserves and charges an upload with a workspace's template for that workspace's recording", async () => {
+  it("reserves an upload with a workspace's template for that workspace's recording", async () => {
     const budgetRecording = new WorkspaceRecording({
       name: 'Haushaltsrunde März',
       orgId,
       workspaceId: budgetTemplate.workspaceId,
       createdByUserId: userId,
     });
-    const { useCase, charged, sessions } = setup({
+    const { useCase, reserved } = setup({
       recording: budgetRecording,
     });
 
     await useCase.execute(uploadOf(budgetRecording, budgetTemplate.id));
 
-    expect(sessions).toHaveLength(1);
-    expect(charged).toHaveLength(1);
+    expect(reserved).toHaveLength(1);
   });
 });

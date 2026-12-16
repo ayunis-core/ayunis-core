@@ -417,41 +417,29 @@ export async function findRecordingUsageModels(
   }
 }
 
-/** How many recording uploads the user has started in the current window. */
-export async function findRecordingUploadCount(
-  userId: string,
-): Promise<number | null> {
+/**
+ * Records `costEur` of the user's paid chat usage, `hoursAgo` in the past,
+ * so their fair-use windows see it. Free of credits, so neither a trial
+ * allowance nor a credit budget changes.
+ */
+export async function addUserCost(params: {
+  userId: string;
+  orgId: string;
+  costEur: number;
+  hoursAgo: number;
+}): Promise<void> {
   const client = createDatabaseClient();
   await client.connect();
   try {
-    const result = await client.query<{ count: number }>(
-      `SELECT count FROM usage_quotas
-       WHERE "userId" = $1 AND "quotaType" = 'FAIR_USE_RECORDINGS'`,
-      [userId],
+    await client.query(
+      `INSERT INTO usage (id, "createdAt", "updatedAt", "userId", "organizationId",
+         provider, model_name, attribution_type, category, consumption_kind,
+         "inputTokens", "outputTokens", "totalTokens", cost, "creditsConsumed", "requestId")
+       VALUES (gen_random_uuid(), now() - make_interval(hours => $4), now(), $1, $2,
+         'anthropic', 'e2e-fair-use', 'user', 'chat', 'tokens',
+         1000, 1000, 2000, $3, 0, gen_random_uuid())`,
+      [params.userId, params.orgId, params.costEur, params.hoursAgo],
     );
-    return result.rows[0]?.count ?? null;
-  } finally {
-    await client.end();
-  }
-}
-
-/** Moves the user's recording upload window into the past, as if it had passed. */
-export async function expireRecordingUploadWindow(
-  userId: string,
-): Promise<void> {
-  const client = createDatabaseClient();
-  await client.connect();
-  try {
-    const result = await client.query(
-      `UPDATE usage_quotas
-       SET "windowStartAt" = "windowStartAt"
-         - make_interval(secs => "windowDurationMs" / 1000.0 + 1)
-       WHERE "userId" = $1 AND "quotaType" = 'FAIR_USE_RECORDINGS'`,
-      [userId],
-    );
-    if (result.rowCount !== 1) {
-      throw new Error(`No recording upload window of user ${userId}`);
-    }
   } finally {
     await client.end();
   }

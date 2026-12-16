@@ -1,6 +1,7 @@
 import extractErrorData from '@/shared/api/extract-error-data';
+import { fairUseLimitOf, fairUseMessage } from '@ayunis/chat/fair-use';
 import { showError } from '@/shared/lib/toast';
-import type { TFunction } from 'i18next';
+import type { i18n as I18n, TFunction } from 'i18next';
 
 /**
  * Shared error handler for file-source upload mutations.
@@ -14,9 +15,10 @@ import type { TFunction } from 'i18next';
 export default function handleSourceUploadError(
   error: unknown,
   t: TFunction,
+  i18n: I18n,
 ): void {
   try {
-    const { code: responseCode, status } = extractErrorData(error);
+    const { code: responseCode, status, metadata } = extractErrorData(error);
     // A proxy or the body-size limit can reject with a bare 413 before the
     // backend's FILE_TOO_LARGE mapping runs.
     const code =
@@ -81,6 +83,9 @@ export default function handleSourceUploadError(
         break;
       case 'NO_ACTIVE_SUBSCRIPTION':
         showError(t('sources.noActiveSubscriptionError'));
+        break;
+      case 'FAIR_USE_LIMIT_REACHED':
+        showError(fairUseMessage(i18n, fairUseLimitOf(metadata)));
         break;
       case 'SERVICE_BUSY':
       case 'STORAGE_UNAVAILABLE':
