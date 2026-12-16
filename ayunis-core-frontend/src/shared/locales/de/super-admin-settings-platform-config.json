@@ -33,6 +33,29 @@
       "invalid": "Geben Sie eine Zahl ab 0 ein oder lassen Sie das Feld leer."
     }
   },
+  "fairUseWindows": {
+    "title": "Fair Use: Kostenfenster",
+    "description": "Begrenzt die Anbieterkosten der Nutzung jedes Nutzers in platzbasierten Organisationen und Testphasen. Beide Zeitfenster gleiten: Nutzung zählt, bis sie älter als das Zeitfenster ist. Nutzer sehen diese Beträge nie.",
+    "loading": "Wird geladen…",
+    "loadError": "Die Kostenfenster konnten nicht geladen werden.",
+    "short": {
+      "title": "Kurzes Zeitfenster",
+      "length": "Länge (Stunden)",
+      "amountEur": "Betrag (EUR)"
+    },
+    "long": {
+      "title": "Langes Zeitfenster",
+      "length": "Länge (Tage)",
+      "amountEur": "Betrag (EUR)"
+    },
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "updateSuccess": "Kostenfenster erfolgreich aktualisiert.",
+    "updateError": "Die Kostenfenster konnten nicht aktualisiert werden.",
+    "validation": {
+      "invalid": "Geben Sie eine Zahl größer als 0 ein."
+    }
+  },
   "fairUseLimits": {
     "title": "Fair-Use-Limits",
     "description": "Pro Stufe gleitende Zeitfenster-Kontingente für Chat-Nachrichten. Jede Stufe hat ihren eigenen Zähler, sodass Nutzer mehr Nachrichten in der günstigen Stufe senden können, ohne das Kontingent der teuren Stufe zu verbrauchen.",

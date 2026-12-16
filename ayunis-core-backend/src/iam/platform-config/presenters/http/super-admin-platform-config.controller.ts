@@ -37,6 +37,10 @@ import { SetAcademyMinimumModuleSecondsCommand } from 'src/iam/platform-config/a
 import { GetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
 import { SetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/set-consumption-prices/set-consumption-prices.use-case';
 import { SetConsumptionPricesCommand } from 'src/iam/platform-config/application/use-cases/set-consumption-prices/set-consumption-prices.command';
+import { GetFairUseWindowsUseCase } from 'src/iam/platform-config/application/use-cases/get-fair-use-windows/get-fair-use-windows.use-case';
+import { SetFairUseWindowsUseCase } from 'src/iam/platform-config/application/use-cases/set-fair-use-windows/set-fair-use-windows.use-case';
+import { SetFairUseWindowsCommand } from 'src/iam/platform-config/application/use-cases/set-fair-use-windows/set-fair-use-windows.command';
+import { FairUseWindowsDto } from 'src/iam/platform-config/presenters/http/dtos/fair-use-windows.dto';
 import { AcademyMinimumModuleSecondsDto } from 'src/iam/platform-config/presenters/http/dtos/academy-minimum-module-seconds.dto';
 import { ConsumptionPricesDto } from 'src/iam/platform-config/presenters/http/dtos/consumption-prices.dto';
 import { CreditsPerEuroResponseDto } from 'src/iam/platform-config/presenters/http/dtos/credits-per-euro-response.dto';
@@ -65,8 +69,68 @@ export class SuperAdminPlatformConfigController {
     private readonly setAcademyMinimumModuleSecondsUseCase: SetAcademyMinimumModuleSecondsUseCase,
     private readonly getConsumptionPricesUseCase: GetConsumptionPricesUseCase,
     private readonly setConsumptionPricesUseCase: SetConsumptionPricesUseCase,
+    private readonly getFairUseWindowsUseCase: GetFairUseWindowsUseCase,
+    private readonly setFairUseWindowsUseCase: SetFairUseWindowsUseCase,
     private readonly serverAllowsFeatureUseCase: ServerAllowsFeatureUseCase,
   ) {}
+
+  @Get('fair-use-windows')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get the fair-use cost windows',
+    description:
+      'Length and EUR amount of the short and the long sliding window that limit what the usage of a user in a seat-based or trial organization may cost. An unset or invalid value reads as its default. Super admin only.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Successfully retrieved the fair-use windows',
+    type: FairUseWindowsDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'User not authenticated or not authorized as super admin',
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  async getFairUseWindows(): Promise<FairUseWindowsDto> {
+    return this.getFairUseWindowsUseCase.execute();
+  }
+
+  @Put('fair-use-windows')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Set the fair-use cost windows',
+    description:
+      'Replaces both windows. Takes effect on the next request. Super admin only.',
+  })
+  @ApiResponse({
+    status: HttpStatus.NO_CONTENT,
+    description: 'Successfully updated the fair-use windows',
+  })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description:
+      'Invalid value provided (length must be a whole number of milliseconds above 0, amount a number above 0)',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'User not authenticated or not authorized as super admin',
+  })
+  @ApiInternalServerErrorResponse({
+    description: 'Internal server error',
+  })
+  async setFairUseWindows(@Body() dto: FairUseWindowsDto): Promise<void> {
+    await this.setFairUseWindowsUseCase.execute(
+      new SetFairUseWindowsCommand({
+        windows: {
+          short: {
+            lengthMs: dto.short.lengthMs,
+            amountEur: dto.short.amountEur,
+          },
+          long: { lengthMs: dto.long.lengthMs, amountEur: dto.long.amountEur },
+        },
+      }),
+    );
+  }
 
   @Get('consumption-prices')
   @HttpCode(HttpStatus.OK)

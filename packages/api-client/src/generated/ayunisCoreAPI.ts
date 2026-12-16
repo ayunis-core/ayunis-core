@@ -126,6 +126,7 @@ import type {
   EmbeddingModelResponseDto,
   ErrorResponseDto,
   FairUseLimitsResponseDto,
+  FairUseWindowsDto,
   FeatureTogglesResponseDto,
   FileSourceResponseDto,
   ForgotPasswordDto,
@@ -39896,4 +39897,167 @@ export function useRecordingTemplateDefaultsControllerFindEffective<TData = Awai
 
 
 
+
+/**
+ * Length and EUR amount of the short and the long sliding window that limit what the usage of a user in a seat-based or trial organization may cost. An unset or invalid value reads as its default. Super admin only.
+ * @summary Get the fair-use cost windows
+ */
+export const superAdminPlatformConfigControllerGetFairUseWindows = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<FairUseWindowsDto>(
+      {url: `/super-admin/platform-config/fair-use-windows`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminPlatformConfigControllerGetFairUseWindowsQueryKey = () => {
+    return [
+    `/super-admin/platform-config/fair-use-windows`
+    ] as const;
+    }
+
+
+export const getSuperAdminPlatformConfigControllerGetFairUseWindowsQueryOptions = <TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSuperAdminPlatformConfigControllerGetFairUseWindowsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>> = ({ signal }) => superAdminPlatformConfigControllerGetFairUseWindows(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SuperAdminPlatformConfigControllerGetFairUseWindowsQueryResult = NonNullable<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>>
+export type SuperAdminPlatformConfigControllerGetFairUseWindowsQueryError = void
+
+
+export function useSuperAdminPlatformConfigControllerGetFairUseWindows<TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminPlatformConfigControllerGetFairUseWindows<TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>,
+          TError,
+          Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSuperAdminPlatformConfigControllerGetFairUseWindows<TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the fair-use cost windows
+ */
+
+export function useSuperAdminPlatformConfigControllerGetFairUseWindows<TData = Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerGetFairUseWindows>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSuperAdminPlatformConfigControllerGetFairUseWindowsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Replaces both windows. Takes effect on the next request. Super admin only.
+ * @summary Set the fair-use cost windows
+ */
+export const superAdminPlatformConfigControllerSetFairUseWindows = (
+    fairUseWindowsDto: FairUseWindowsDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/super-admin/platform-config/fair-use-windows`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: fairUseWindowsDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getSuperAdminPlatformConfigControllerSetFairUseWindowsMutationKey = () => ['superAdminPlatformConfigControllerSetFairUseWindows'] as const;
+
+export const getSuperAdminPlatformConfigControllerSetFairUseWindowsMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetFairUseWindows>>, TError,SuperAdminPlatformConfigControllerSetFairUseWindowsMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetFairUseWindows>>, TError,SuperAdminPlatformConfigControllerSetFairUseWindowsMutationVariables, TContext> => {
+
+const mutationKey = getSuperAdminPlatformConfigControllerSetFairUseWindowsMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetFairUseWindows>>, SuperAdminPlatformConfigControllerSetFairUseWindowsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  superAdminPlatformConfigControllerSetFairUseWindows(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuperAdminPlatformConfigControllerSetFairUseWindowsMutationResult = NonNullable<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetFairUseWindows>>>
+    export type SuperAdminPlatformConfigControllerSetFairUseWindowsMutationBody = FairUseWindowsDto
+    export type SuperAdminPlatformConfigControllerSetFairUseWindowsMutationError = void
+    export type SuperAdminPlatformConfigControllerSetFairUseWindowsMutationVariables = {data: FairUseWindowsDto}
+
+    /**
+ * @summary Set the fair-use cost windows
+ */
+export const useSuperAdminPlatformConfigControllerSetFairUseWindows = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetFairUseWindows>>, TError,SuperAdminPlatformConfigControllerSetFairUseWindowsMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof superAdminPlatformConfigControllerSetFairUseWindows>>,
+        TError,
+        SuperAdminPlatformConfigControllerSetFairUseWindowsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuperAdminPlatformConfigControllerSetFairUseWindowsMutationOptions(options), queryClient);
+    }
 

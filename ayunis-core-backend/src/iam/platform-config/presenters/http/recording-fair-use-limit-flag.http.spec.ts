@@ -21,6 +21,7 @@ import {
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
 import { GetConsumptionPricesUseCase } from 'src/iam/platform-config/application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
 import { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
+import { GetFairUseWindowsUseCase } from 'src/iam/platform-config/application/use-cases/get-fair-use-windows/get-fair-use-windows.use-case';
 import { GetFairUseLimitsUseCase } from 'src/iam/platform-config/application/use-cases/get-fair-use-limits/get-fair-use-limits.use-case';
 import { SetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/set-academy-minimum-module-seconds/set-academy-minimum-module-seconds.use-case';
 import { SetAppAlertUseCase } from 'src/iam/platform-config/application/use-cases/set-app-alert/set-app-alert.use-case';
@@ -28,6 +29,7 @@ import { SetConsumptionPricesUseCase } from 'src/iam/platform-config/application
 import { SetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/set-credits-per-euro/set-credits-per-euro.use-case';
 import { SetFairUseLimitUseCase } from 'src/iam/platform-config/application/use-cases/set-fair-use-limit/set-fair-use-limit.use-case';
 import { SetImageFairUseLimitUseCase } from 'src/iam/platform-config/application/use-cases/set-image-fair-use-limit/set-image-fair-use-limit.use-case';
+import { SetFairUseWindowsUseCase } from 'src/iam/platform-config/application/use-cases/set-fair-use-windows/set-fair-use-windows.use-case';
 import { SetRecordingFairUseLimitUseCase } from 'src/iam/platform-config/application/use-cases/set-recording-fair-use-limit/set-recording-fair-use-limit.use-case';
 import type { FairUseLimitsByTier } from 'src/iam/platform-config/domain/fair-use-limits';
 import { UserRole } from 'src/common/context/role.object';
@@ -114,6 +116,8 @@ describe('recording fair-use limit and the recordings flag over HTTP', () => {
             SetAcademyMinimumModuleSecondsUseCase,
             GetConsumptionPricesUseCase,
             SetConsumptionPricesUseCase,
+            GetFairUseWindowsUseCase,
+            SetFairUseWindowsUseCase,
           ].map((useCase) => ({ provide: useCase, useValue: unused })),
         ],
       })
