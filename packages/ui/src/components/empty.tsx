@@ -40,7 +40,7 @@ const emptyMediaVariants = cva(
     variants: {
       variant: {
         default: 'bg-transparent',
-        icon: "bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-6",
+        icon: "bg-accent text-primary flex size-12 shrink-0 items-center justify-center rounded-[14px] [&_svg:not([class*='size-'])]:size-6",
       },
     },
     defaultVariants: {
@@ -72,7 +72,7 @@ function EmptyTitle({
   return (
     <div
       data-slot="empty-title"
-      className={cn('text-lg font-medium tracking-tight', className)}
+      className={cn('text-lg font-semibold tracking-[-0.015em]', className)}
       {...props}
     />
   );

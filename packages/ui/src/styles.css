@@ -6,88 +6,180 @@
 
 :root,
 .theme-core {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --brand: oklch(0.575 0.107 287);
-  --brand-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.55 0.18 25.8);
-  --destructive-foreground: oklch(0.55 0.18 25.8);
-  --warning: oklch(0.75 0.18 70);
-  --warning-foreground: oklch(0.75 0.18 70);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.871 0.006 286.286);
-  /* ayunis.com lavender and green, alternating dark and light so neighbouring
-     series stay apart */
+  /* Accent: the Ayunis lavender palette
+     #5f55a6 #8078c3 #b3aedc #cdc9e7 #e6e4f3 */
+  --ui-action-primary: #5f55a6;
+  --ui-action-foreground: #fff;
+  --ui-accent: var(--ui-action-primary);
+  --ui-action-hover: #8078c3;
+  --ui-accent-top: var(--ui-action-primary);
+  --ui-accent-soft: #cdc9e7;
+  --ui-accent-softer: #e6e4f3;
+  --ui-accent-text: var(--ui-action-primary);
+  --ui-focus: 0 0 0 3.5px #b3aedc;
+
+  /* Labels */
+  --ui-label: #1d1d1f;
+  --ui-label-2: #6e6e73;
+  --ui-label-3: #8e8e93;
+
+  /* Surfaces */
+  --ui-canvas: #f3f3f5;
+  --ui-ambient: radial-gradient(
+    1100px 700px at 0% 0%,
+    #e6e4f3,
+    transparent 62%
+  );
+  /* Across the whole canvas, top left to bottom right */
+  --ui-canvas-tint: linear-gradient(135deg, #e6e4f3 0%, transparent 75%);
+  --ui-window: #fafafb;
+  --ui-surface: #ffffff;
+  --ui-surface-hover: #ffffff;
+  --ui-fill: rgb(120 120 128 / 0.08);
+  --ui-fill-2: rgb(120 120 128 / 0.14);
+  --ui-fill-3: rgb(120 120 128 / 0.2);
+  --ui-hairline: rgb(0 0 0 / 0.08);
+  --ui-hairline-strong: rgb(0 0 0 / 0.13);
+  --ui-material: rgb(248 248 250 / 0.78);
+  --ui-tooltip: #404142;
+
+  /* Depth: soft, layered, no hard rings. A blurred 0.5px contact shadow
+     traces the edge; wide blurs with negative spread lift the surface. */
+  --ui-shadow-xs: 0 0 0.5px rgb(0 0 0 / 0.1), 0 0.5px 2px rgb(0 0 0 / 0.04);
+  --ui-shadow-sm:
+    0 0.5px 2px rgb(0 0 0 / 0.06), 0 2px 16px -4px rgb(0 0 0 / 0.08);
+  --ui-shadow-md:
+    0 0.5px 2px rgb(0 0 0 / 0.06), 0 8px 28px -8px rgb(0 0 0 / 0.14);
+  --ui-shadow-window:
+    0 0.25px 2px rgb(0 0 0 / 0.02), 0 0.75px 6px rgb(0 0 0 / 0.03),
+    0 2px 14px rgb(0 0 0 / 0.035), 0 6px 48px rgb(0 0 0 / 0.045);
+  --ui-shadow-pop:
+    0 0 0.5px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.04),
+    0 16px 48px -12px rgb(0 0 0 / 0.16);
+  --ui-shadow-control: 0 0 0.5px rgb(0 0 0 / 0.16), 0 1px 4px rgb(0 0 0 / 0.06);
+  --ui-shadow-control-hover:
+    0 0 0.5px rgb(0 0 0 / 0.16), 0 4px 12px -4px rgb(0 0 0 / 0.14);
+  --ui-shadow-knob: 0 0 0.5px rgb(0 0 0 / 0.18), 0 1px 4px rgb(0 0 0 / 0.16);
+  --ui-sheen:
+    inset 0 1px 1px rgb(255 255 255 / 0.25),
+    inset 0 0 10px rgb(255 255 255 / 0.12);
+  --ui-drop: 0 6px 6px -6px
+    color-mix(in srgb, var(--ui-action-primary) 45%, transparent);
+
+  --ui-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  /* Design tokens */
+  --background: var(--ui-window);
+  --foreground: var(--ui-label);
+  --card: var(--ui-surface);
+  --card-foreground: var(--ui-label);
+  --popover: var(--ui-surface);
+  --popover-foreground: var(--ui-label);
+  --primary: var(--ui-accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--ui-fill);
+  --secondary-foreground: var(--ui-label);
+  --muted: var(--ui-fill);
+  --muted-foreground: var(--ui-label-2);
+  --accent: var(--ui-accent-softer);
+  --accent-foreground: var(--ui-label);
+  --brand: var(--ui-accent);
+  --brand-foreground: #ffffff;
+  --destructive: #e5484d;
+  --destructive-foreground: #d93036;
+  --warning: #f5a524;
+  --warning-foreground: #9a5b00;
+  --border: var(--ui-hairline);
+  --input: var(--ui-hairline-strong);
+  --ring: var(--ui-accent);
   --chart-1: #5f55a6;
-  --chart-2: #9ed1be;
-  --chart-3: #b3aedb;
-  --chart-4: #38755d;
-  --chart-5: #7c8593;
-  --radius: 0.625rem;
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.21 0.006 285.885);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.871 0.006 286.286);
-  --scrollbar-thumb: oklch(0.78 0.01 286.32);
-  --shadow-sidebar-inset: 0 0 7px -2px rgba(0, 0, 0, 0.25);
+  --chart-2: #b3aedc;
+  --chart-3: #57595b;
+  --chart-4: #8078c3;
+  --chart-5: #85878a;
+  --radius: 0.75rem;
+  --sidebar: transparent;
+  --sidebar-foreground: var(--ui-label);
+  --sidebar-primary: var(--ui-accent);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: color-mix(in srgb, var(--ui-accent) 10%, transparent);
+  --sidebar-accent-foreground: var(--ui-label);
+  --sidebar-border: var(--ui-hairline);
+  --sidebar-ring: var(--ui-accent);
+  --scrollbar-thumb: var(--ui-fill-3);
 }
 
 .theme-core.dark,
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.141 0.005 285.823);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.141 0.005 285.823);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.21 0.006 285.885);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --brand: oklch(0.62 0.14 287);
-  --brand-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.55 0.18 25.8);
-  --destructive-foreground: oklch(0.55 0.18 25.8);
-  --warning: oklch(0.75 0.18 70);
-  --warning-foreground: oklch(0.75 0.18 70);
-  --border: oklch(0.274 0.006 286.033);
-  --input: oklch(0.274 0.006 286.033);
-  --ring: oklch(0.442 0.017 285.786);
-  --chart-1: #8178c3;
-  --chart-2: #9ed1be;
-  --chart-3: #cecae7;
-  --chart-4: #38755d;
-  --chart-5: #7c8593;
-  --sidebar: oklch(0.18 0.012 287);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.28 0.02 287);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.274 0.006 286.033);
-  --sidebar-ring: oklch(0.442 0.017 285.786);
-  --scrollbar-thumb: oklch(0.42 0.014 285.786);
+  --ui-action-hover: #6b62b1;
+  --ui-accent: #b3aedc;
+  --ui-accent-soft: rgb(153 134 255 / 24%);
+  --ui-accent-softer: rgb(153 134 255 / 14%);
+  --ui-accent-text: #e1dcff;
+  --ui-accent-top: #8078c3;
+  --ui-focus: 0 0 0 3.5px var(--ui-action-primary);
+
+  --ui-label: #f3f2fa;
+  --ui-label-2: #b6b5c9;
+  --ui-label-3: #9695ae;
+
+  --ui-surface-stroke: rgb(255 255 255 / 9%);
+  --sidebar-accent: var(--ui-fill-2);
+  --ui-canvas: #0c0c13;
+  --ui-ambient: radial-gradient(
+    900px 760px at 0% 0%,
+    rgb(128 112 218 / 14%),
+    transparent 68%
+  );
+  --ui-canvas-tint: linear-gradient(
+    155deg,
+    rgb(134 119 213 / 9%),
+    transparent 65%
+  );
+  --ui-window: #111119;
+  --ui-surface: #1e1e2a;
+  --ui-surface-muted: #181824;
+  --ui-surface-hover: #2b2b3c;
+  --ui-material: rgb(36 35 53 / 90%);
+  --ui-fill: rgb(193 187 237 / 9%);
+  --ui-fill-2: rgb(193 187 237 / 14%);
+  --ui-fill-3: rgb(193 187 237 / 22%);
+  --ui-hairline: rgb(207 201 255 / 11%);
+  --ui-hairline-strong: rgb(207 201 255 / 20%);
+  --ui-tooltip: #57595b;
+
+  --ui-shadow-xs:
+    0 0 0.5px rgb(255 255 255 / 0.12), 0 0.5px 2px rgb(0 0 0 / 0.3);
+  --ui-shadow-sm:
+    0 0 0.5px rgb(255 255 255 / 0.12), 0 2px 16px -4px rgb(0 0 0 / 0.45);
+  --ui-shadow-md:
+    0 0 0.5px rgb(255 255 255 / 0.14), 0 8px 28px -8px rgb(0 0 0 / 0.55);
+  --ui-shadow-window:
+    0 0 0.5px rgb(255 255 255 / 0.1), 0 2px 14px rgb(0 0 0 / 0.25),
+    0 6px 48px rgb(0 0 0 / 0.35);
+  --ui-shadow-pop:
+    0 0 0.5px rgb(255 255 255 / 0.16), 0 16px 48px -12px rgb(0 0 0 / 0.65);
+  --ui-shadow-control:
+    0 0 0.5px rgb(255 255 255 / 0.16), 0 1px 4px rgb(0 0 0 / 0.3);
+  --ui-shadow-control-hover:
+    0 0 0.5px rgb(255 255 255 / 0.18), 0 4px 12px -4px rgb(0 0 0 / 0.5);
+  --ui-shadow-knob: 0 0 0.5px rgb(0 0 0 / 0.3), 0 1px 4px rgb(0 0 0 / 0.35);
+  --ui-sheen:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    inset 0 0 10px rgb(255 255 255 / 0.1);
+  --ui-drop: 0 6px 6px -6px rgb(0 0 0 / 0.6);
+
+  /* Lighter steps of the same palette, readable on the dark surfaces */
+  --chart-1: #8078c3;
+  --chart-2: #cdc9e7;
+  --chart-3: #a1a3a6;
+  --chart-4: #5f55a6;
+  --chart-5: #85878a;
+
+  --primary-foreground: var(--ui-canvas);
+  --brand-foreground: var(--ui-canvas);
+  --destructive: #ff6369;
+  --destructive-foreground: #ff6369;
 }
 
 @theme inline {
@@ -131,6 +223,47 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-surface: var(--ui-surface);
+  --color-surface-hover: var(--ui-surface-hover);
+  --color-fill: var(--ui-fill);
+  --color-fill-strong: var(--ui-fill-2);
+  --color-fill-stronger: var(--ui-fill-3);
+  --color-material: var(--ui-material);
+  --color-tooltip: var(--ui-tooltip);
+  --color-action-primary: var(--ui-action-primary);
+  --color-action-foreground: var(--ui-action-foreground);
+  --color-action-hover: var(--ui-action-hover);
+  --color-primary-soft: var(--ui-accent-soft);
+  --color-primary-soft-foreground: var(--ui-accent-text);
+  --color-faint-foreground: var(--ui-label-3);
+
+  --shadow-2xs: var(--ui-shadow-xs);
+  --shadow-xs: var(--ui-shadow-control);
+  --shadow-sm: var(--ui-shadow-sm);
+  --shadow-md: var(--ui-shadow-md);
+  --shadow-lg: var(--ui-shadow-pop);
+  --shadow-xl: var(--ui-shadow-pop);
+  --shadow-2xl: var(--ui-shadow-pop);
+  --shadow-control-hover: var(--ui-shadow-control-hover);
+  --shadow-window: var(--ui-shadow-window);
+  --shadow-knob: var(--ui-shadow-knob);
+  --shadow-tooltip: 0 4px 16px rgb(0 0 0 / 0.2);
+  /* Primary and destructive keys: a fine top light and a soft drop */
+  --shadow-primary:
+    var(--ui-sheen),
+    0 0 0.5px color-mix(in srgb, var(--ui-action-primary) 50%, transparent),
+    var(--ui-drop);
+  --shadow-destructive:
+    var(--ui-sheen), 0 0 0.5px rgb(120 20 24 / 0.5),
+    0 6px 6px -6px rgb(120 20 24 / 0.45);
+
+  --ease-soft: var(--ui-ease);
+}
+
+/* The tinted canvas behind the navigation and the content window */
+@utility bg-canvas {
+  background: var(--ui-canvas-tint), var(--ui-ambient), var(--ui-canvas);
 }
 
 @layer base {
@@ -139,5 +272,12 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::selection {
+    @apply bg-primary-soft;
+  }
+  h1,
+  h2 {
+    @apply font-semibold tracking-[-0.015em];
   }
 }

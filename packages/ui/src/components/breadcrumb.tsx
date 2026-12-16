@@ -67,7 +67,7 @@ function BreadcrumbPage({
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn('text-foreground font-normal', className)}
+      className={cn('text-foreground text-sm font-medium', className)}
       {...props}
     />
   );

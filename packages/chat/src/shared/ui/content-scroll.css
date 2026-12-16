@@ -22,8 +22,7 @@
 
   .content-scroll-header {
     @apply absolute inset-x-0 top-0 z-10 overflow-hidden rounded-t-xl border-b border-transparent px-3 py-2;
-    @apply bg-background/80 backdrop-blur-md transition-[border-color] duration-200 ease-out;
-    @apply supports-[backdrop-filter]:bg-background/65;
+    @apply bg-background/72 backdrop-blur-[20px] backdrop-saturate-[1.8] transition-[border-color] duration-200 ease-out;
     pointer-events: none;
     min-height: calc(
       var(--content-scroll-header-row) + var(--content-scroll-header-pad-block)

@@ -34,13 +34,17 @@ function ItemSeparator({
 }
 
 const itemVariants = cva(
-  'group/item flex items-center border border-transparent text-sm rounded-md transition-colors [a]:hover:bg-accent/50 [a]:transition-colors duration-100 flex-wrap outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
+  [
+    'group/item flex items-center border border-transparent text-sm rounded-md transition-[color,background-color,border-color,box-shadow,translate] duration-[180ms] ease-soft flex-wrap outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
+    // :where() keeps the interactive hover at the specificity of a plain utility, so a per-usage hover:bg-* still wins
+    '[&:where(a:hover,.cursor-pointer:hover,:has(a:hover))]:bg-surface [&:where(a:hover,.cursor-pointer:hover,:has(a:hover))]:shadow-md [&:where(a:hover,.cursor-pointer:hover,:has(a:hover))]:-translate-y-px',
+  ],
   {
     variants: {
       variant: {
         default: 'bg-transparent',
-        outline: 'border-border',
-        muted: 'bg-muted/50',
+        outline: 'bg-surface rounded-lg shadow-2xs',
+        muted: 'bg-fill rounded-lg',
       },
       size: {
         default: 'p-4 gap-4 ',
@@ -82,7 +86,7 @@ const itemMediaVariants = cva(
     variants: {
       variant: {
         default: 'bg-transparent',
-        icon: "size-8 border rounded-sm bg-muted [&_svg:not([class*='size-'])]:size-4",
+        icon: "size-8 rounded-sm bg-accent text-primary [&_svg:not([class*='size-'])]:size-4",
         image:
           'size-10 rounded-sm overflow-hidden [&_img]:size-full [&_img]:object-cover',
       },

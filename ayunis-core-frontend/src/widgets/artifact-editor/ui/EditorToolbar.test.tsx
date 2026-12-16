@@ -83,7 +83,7 @@ describe('EditorToolbar', () => {
     render(<EditorToolbar editor={editor as unknown as Editor} />);
 
     expect(
-      screen.getByTitle('editor.toolbar.alignJustify').className,
-    ).toContain('bg-secondary');
+      screen.getByTitle('editor.toolbar.alignJustify').dataset.variant,
+    ).toBe('secondary');
   });
 });
