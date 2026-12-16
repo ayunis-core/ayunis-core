@@ -3,10 +3,15 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { compileModule } from './compile';
+import { datasetStore } from './data/store';
 import { resolveComponent } from './component';
 import { LIBRARIES } from './libraries';
 import { createRequire } from './modules';
-import { REFERENCE_EXAMPLES, type AllowedModule } from './reference';
+import {
+  REFERENCE_EXAMPLES,
+  type AllowedModule,
+  type ReferenceExample,
+} from './reference';
 
 const NAMED_IMPORT = /import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g;
 
@@ -55,11 +60,37 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+async function render(source: string) {
+  const errors: unknown[] = [];
+  const component = evaluate(source);
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container, {
+    onUncaughtError: (error) => errors.push(error),
+    onCaughtError: (error) => errors.push(error),
+  });
+  await act(async () => {
+    root.render(React.createElement(component));
+    await Promise.resolve();
+  });
+  return { errors, container, unmount: () => act(() => root.unmount()) };
+}
+
+function deliver({ datasets }: ReferenceExample, available: boolean): void {
+  datasetStore.receive(
+    datasets.map(({ name, columns, rows }) =>
+      available
+        ? { name, status: 'available', columns, rows }
+        : { name, status: 'unavailable', columns: null, rows: null },
+    ),
+  );
+}
+
 describe.each(Object.entries(REFERENCE_EXAMPLES))(
   'the %s example',
-  (_name, source) => {
+  (_name, example) => {
     it('imports only names the sandbox modules export', () => {
-      const missing = namedImports(source).filter(
+      const missing = namedImports(example.source).filter(
         ({ module, name }) =>
           !Object.hasOwn(LIBRARIES, module) ||
           !Object.hasOwn(LIBRARIES[module as AllowedModule], name),
@@ -68,24 +99,26 @@ describe.each(Object.entries(REFERENCE_EXAMPLES))(
       expect(missing).toEqual([]);
     });
 
-    it('compiles and renders without an error', async () => {
-      const errors: unknown[] = [];
-      const component = evaluate(source);
-      const container = document.createElement('div');
-      document.body.appendChild(container);
-      const root = createRoot(container, {
-        onUncaughtError: (error) => errors.push(error),
-        onCaughtError: (error) => errors.push(error),
-      });
-
-      await act(async () => {
-        root.render(React.createElement(component));
-        await Promise.resolve();
-      });
+    it('compiles and renders its data without an error', async () => {
+      deliver(example, true);
+      const { errors, container, unmount } = await render(example.source);
 
       expect(errors).toEqual([]);
       expect(container.textContent).not.toBe('');
-      act(() => root.unmount());
+      expect(container.querySelector('[data-testid^="jsx-data-"]')).toBeNull();
+      unmount();
+    });
+
+    it('shows placeholders instead of crashing when its datasets are unavailable', async () => {
+      deliver(example, false);
+      const { errors, container, unmount } = await render(example.source);
+
+      expect(errors).toEqual([]);
+      expect(container.textContent).not.toBe('');
+      expect(
+        container.querySelectorAll('[data-testid="jsx-data-unavailable"]'),
+      ).toHaveLength(example.datasets.length === 0 ? 0 : 3);
+      unmount();
     });
   },
 );

@@ -1,27 +1,39 @@
+/** The dataset the dashboard example reads; the tests render the example with it. */
+export const DASHBOARD_EXAMPLE_DATA = {
+  name: 'visits',
+  columns: ['month', 'site', 'visits', 'waitMinutes'],
+  rows: [
+    ['Jan', 'Mitte', 1240, 14],
+    ['Jan', 'Nord', 860, 9],
+    ['Feb', 'Mitte', 1310, 12],
+    ['Feb', 'Nord', 905, 11],
+  ],
+} as const;
+
 export const DASHBOARD_EXAMPLE = `import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 import { Clock, Users } from 'lucide-react';
 import {
   Card, CardContent, CardHeader, CardTitle, ChartContainer, ChartTooltip, ChartTooltipContent,
-  KpiCard, Progress, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-  Tabs, TabsContent, TabsList, TabsTrigger,
+  DataState, KpiCard, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Tabs, TabsContent, TabsList, TabsTrigger, useData,
 } from '@ayunis/ui';
 
-const months = [
-  { month: 'Jan', mitte: 1240, nord: 860 },
-  { month: 'Feb', mitte: 1310, nord: 905 },
-  { month: 'Mar', mitte: 1180, nord: 990 },
-];
-const config = {
-  mitte: { label: 'Mitte', color: 'var(--chart-1)' },
-  nord: { label: 'Nord', color: 'var(--chart-2)' },
-};
-const sum = (key) => months.reduce((total, m) => total + m[key], 0);
+// Bound dataset "visits" with the columns month, site, visits, waitMinutes.
+const config = { visits: { label: 'Visits', color: 'var(--chart-1)' } };
 
 export default function App() {
+  const visits = useData('visits');
   const [site, setSite] = useState('all');
-  const sites = site === 'all' ? ['mitte', 'nord'] : [site];
-  const total = sites.reduce((t, key) => t + sum(key), 0);
+  const sites = [...new Set(visits.rows.map((r) => r.site))];
+  const rows = visits.rows.filter((r) => site === 'all' || r.site === site);
+  const months = [...new Set(rows.map((r) => r.month))].map((month) => ({
+    month,
+    visits: rows.filter((r) => r.month === month).reduce((t, r) => t + r.visits, 0),
+  }));
+  const total = rows.reduce((t, r) => t + r.visits, 0);
+  const wait = rows.length ? rows.reduce((t, r) => t + r.waitMinutes, 0) / rows.length : 0;
   return (
     <div className="space-y-4 p-6">
       <div className="flex items-center justify-between gap-4">
@@ -30,43 +42,46 @@ export default function App() {
           <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All sites</SelectItem>
-            <SelectItem value="mitte">Mitte</SelectItem>
-            <SelectItem value="nord">Nord</SelectItem>
+            {sites.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <KpiCard title="Visits" value={total.toLocaleString()} change="+6 %" trend="up" icon={Users} />
-        <KpiCard title="Avg. wait" value="12 min" change="-4 min" trend="down" tone="positive" icon={Clock} />
+        <KpiCard data={visits} title="Visits" value={total.toLocaleString()} icon={Users} />
+        <KpiCard data={visits} title="Avg. wait" value={\`\${wait.toFixed(1)} min\`} icon={Clock} />
       </div>
       <Tabs defaultValue="months">
         <TabsList>
           <TabsTrigger value="months">Per month</TabsTrigger>
-          <TabsTrigger value="sites">Per site</TabsTrigger>
+          <TabsTrigger value="rows">Rows</TabsTrigger>
         </TabsList>
         <Card>
           <CardHeader><CardTitle>Visits</CardTitle></CardHeader>
           <CardContent>
-            <TabsContent value="months">
-              <ChartContainer config={config} className="h-64 w-full">
-                <BarChart data={months}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="month" tickLine={false} />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  {sites.map((key) => (
-                    <Bar key={key} dataKey={key} stackId="v" fill={\`var(--color-\${key})\`} />
-                  ))}
-                </BarChart>
-              </ChartContainer>
-            </TabsContent>
-            <TabsContent value="sites" className="space-y-3 text-sm">
-              {sites.map((key) => (
-                <div key={key}>
-                  {config[key].label}: {sum(key)}
-                  <Progress value={(sum(key) / total) * 100} />
-                </div>
-              ))}
-            </TabsContent>
+            <DataState data={visits} className="h-64">
+              <TabsContent value="months">
+                <ChartContainer config={config} className="h-64 w-full">
+                  <BarChart data={months}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis dataKey="month" tickLine={false} />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar dataKey="visits" fill="var(--color-visits)" />
+                  </BarChart>
+                </ChartContainer>
+              </TabsContent>
+              <TabsContent value="rows">
+                <Table>
+                  <TableHeader>
+                    <TableRow>{visits.columns.map((c) => <TableHead key={c}>{c}</TableHead>)}</TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((r, i) => (
+                      <TableRow key={i}>{visits.columns.map((c) => <TableCell key={c}>{r[c]}</TableCell>)}</TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TabsContent>
+            </DataState>
           </CardContent>
         </Card>
       </Tabs>

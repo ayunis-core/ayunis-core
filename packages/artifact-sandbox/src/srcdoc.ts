@@ -10,6 +10,8 @@ interface SandboxDocumentInput {
   readonly runtimeUrl: string;
   /** The app's mode when the preview starts; later changes arrive by message. */
   readonly colorScheme: ColorScheme;
+  /** The app's language, for the runtime's own texts such as data placeholders. */
+  readonly language: string;
 }
 
 /**
@@ -44,10 +46,11 @@ function sandboxDocument({
   source,
   runtimeUrl,
   colorScheme,
+  language,
 }: SandboxDocumentInput): string {
   const runtime = new URL(runtimeUrl);
   return `<!doctype html>
-<html class="${colorScheme === 'dark' ? 'dark' : 'light'}">
+<html lang="${escapeAttribute(language)}" class="${colorScheme === 'dark' ? 'dark' : 'light'}">
 <head>
 <meta charset="utf-8" />
 <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(runtime.origin)}" />
@@ -99,4 +102,8 @@ export function sandboxWindow(
   return wrapper.frames[0] ?? null;
 }
 
-export { SandboxMessageType, type ColorScheme } from './protocol';
+export {
+  SandboxMessageType,
+  type ColorScheme,
+  type SandboxDataset,
+} from './protocol';

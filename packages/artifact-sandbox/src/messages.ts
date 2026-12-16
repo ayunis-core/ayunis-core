@@ -7,6 +7,7 @@ export interface ParentChannel {
   readonly appOrigin: string;
   readonly reportError: (message: string) => void;
   readonly reportReady: () => void;
+  readonly requestData: () => void;
   readonly reportPng: (result: { dataUrl: string } | { error: string }) => void;
 }
 
@@ -39,6 +40,7 @@ export function createParentChannel(appOrigin: string): ParentChannel {
       post({ type: SandboxMessageType.Error, message });
     },
     reportReady: () => post({ type: SandboxMessageType.Ready }),
+    requestData: () => post({ type: SandboxMessageType.DataRequest }),
     reportPng: (result) =>
       post({ type: SandboxMessageType.ExportPngResult, ...result }),
   };

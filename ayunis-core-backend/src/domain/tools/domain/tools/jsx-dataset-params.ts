@@ -6,7 +6,7 @@ export const jsxDatasetsParameter = {
   type: 'array' as const,
   maxItems: ARTIFACT_DATASET_LIMITS.maxDatasets,
   description:
-    'Data the component reads by name. Each entry binds one dataset and replaces a dataset of the same name; datasets you do not mention stay bound. ' +
+    'Data the component reads by name with useData(name) from @ayunis/ui. Each entry binds one dataset and replaces a dataset of the same name; datasets you do not mention stay bound. ' +
     'Give exactly one source per entry: data_source_id copies a CSV data source of this conversation into the artifact, so it survives when the chat is deleted; spreadsheet_artifact_id links a spreadsheet artifact live, so the component always shows its current values; columns and rows write a small dataset inline. ' +
     `Never copy rows of an uploaded file or spreadsheet into columns and rows: bind it instead. Inline data is limited to ${ARTIFACT_DATASET_LIMITS.maxInlineCells} cells; a copied dataset to ${ARTIFACT_DATASET_LIMITS.maxCells} cells; an artifact to ${ARTIFACT_DATASET_LIMITS.maxDatasets} datasets.`,
   items: {

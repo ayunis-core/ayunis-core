@@ -5,13 +5,17 @@ import {
   SandboxMessageType,
   sandboxWindow,
   type ColorScheme,
+  type SandboxDataset,
 } from '@ayunis/artifact-sandbox/srcdoc';
 import runtimeUrl from '@ayunis/artifact-sandbox/runtime?url';
 import { cn } from '@ayunis/ui/lib/cn';
 import { useTheme } from '@/features/theme';
+import { postToSandbox } from '@/widgets/jsx-artifact-renderer/lib/postToSandbox';
 
 interface JsxRendererProps {
   readonly source: string;
+  /** The datasets of the shown version; undefined while they load. */
+  readonly datasets: readonly SandboxDataset[] | undefined;
   readonly className?: string;
   readonly iframeRef?: React.RefObject<HTMLIFrameElement | null>;
 }
@@ -20,20 +24,28 @@ function postColorScheme(
   preview: HTMLIFrameElement | null,
   scheme: ColorScheme,
 ): void {
-  // Sandboxed srcdoc iframes have a null origin, so '*' is the only usable target.
-  // eslint-disable-next-line sonarjs/post-message -- srcdoc sandbox has null origin; no specific target origin exists
-  sandboxWindow(preview)?.postMessage(
-    { type: SandboxMessageType.ColorScheme, scheme },
-    '*',
-  );
+  postToSandbox(preview, { type: SandboxMessageType.ColorScheme, scheme });
+}
+
+/**
+ * The data goes to whatever document is in the sandbox frame; the wrapper's
+ * `frame-src 'none'` keeps that the artifact's own document.
+ */
+function postDatasets(
+  preview: HTMLIFrameElement | null,
+  datasets: readonly SandboxDataset[] | undefined,
+): void {
+  if (!datasets) return;
+  postToSandbox(preview, { type: SandboxMessageType.Data, datasets });
 }
 
 export function JsxRenderer({
   source,
+  datasets,
   className,
   iframeRef: externalRef,
 }: JsxRendererProps) {
-  const { t } = useTranslation('artifacts');
+  const { t, i18n } = useTranslation('artifacts');
   const internalRef = useRef<HTMLIFrameElement>(null);
   const iframeRef = externalRef ?? internalRef;
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +55,16 @@ export function JsxRenderer({
   // later mode changes reach the running sandbox by message instead of
   // reloading it. Resetting the error here, during render, keeps the previous
   // version's error from flashing on the new iframe while it boots.
-  const [mounted, setMounted] = useState({ source, scheme: resolvedTheme });
+  // The language only labels the runtime's placeholders, so it is taken
+  // at mount like the mode, but not followed.
+  const language = i18n.resolvedLanguage ?? i18n.language;
+  const [mounted, setMounted] = useState({
+    source,
+    scheme: resolvedTheme,
+    language,
+  });
   if (mounted.source !== source) {
-    setMounted({ source, scheme: resolvedTheme });
+    setMounted({ source, scheme: resolvedTheme, language });
     setError(null);
   }
 
@@ -55,6 +74,7 @@ export function JsxRenderer({
         source: mounted.source,
         runtimeUrl: new URL(runtimeUrl, window.location.href).href,
         colorScheme: mounted.scheme,
+        language: mounted.language,
       }),
     [mounted],
   );
@@ -66,6 +86,13 @@ export function JsxRenderer({
     schemeRef.current = resolvedTheme;
     postColorScheme(iframeRef.current, resolvedTheme);
   }, [iframeRef, resolvedTheme]);
+
+  // Data that arrives before the sandbox listens is sent again when it asks.
+  const datasetsRef = useRef(datasets);
+  useEffect(() => {
+    datasetsRef.current = datasets;
+    postDatasets(iframeRef.current, datasets);
+  }, [iframeRef, datasets]);
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
@@ -79,6 +106,9 @@ export function JsxRenderer({
         typeof data.message === 'string'
       ) {
         setError(data.message);
+      }
+      if (data.type === SandboxMessageType.DataRequest) {
+        postDatasets(iframeRef.current, datasetsRef.current);
       }
       if (data.type === SandboxMessageType.Ready) {
         setError(null);

@@ -1,4 +1,8 @@
-import { DASHBOARD_EXAMPLE, DIAGRAM_EXAMPLE } from './examples';
+import {
+  DASHBOARD_EXAMPLE,
+  DASHBOARD_EXAMPLE_DATA,
+  DIAGRAM_EXAMPLE,
+} from './examples';
 
 /** The modules a JSX artifact may import; the runtime resolves exactly these. */
 export const ALLOWED_MODULES = [
@@ -11,9 +15,19 @@ export const ALLOWED_MODULES = [
 
 export type AllowedModule = (typeof ALLOWED_MODULES)[number];
 
-export const REFERENCE_EXAMPLES: Readonly<Record<string, string>> = {
-  dashboard: DASHBOARD_EXAMPLE,
-  diagram: DIAGRAM_EXAMPLE,
+export interface ReferenceExample {
+  readonly source: string;
+  /** The datasets the example reads, as the app would deliver them. */
+  readonly datasets: readonly {
+    readonly name: string;
+    readonly columns: readonly string[];
+    readonly rows: readonly (readonly (string | number)[])[];
+  }[];
+}
+
+export const REFERENCE_EXAMPLES: Readonly<Record<string, ReferenceExample>> = {
+  dashboard: { source: DASHBOARD_EXAMPLE, datasets: [DASHBOARD_EXAMPLE_DATA] },
+  diagram: { source: DIAGRAM_EXAMPLE, datasets: [] },
 };
 
 /** How to write a JSX artifact, for the model's system prompt. */
@@ -38,6 +52,8 @@ Kit:
 - Select value+onValueChange; SelectTrigger, SelectValue placeholder, SelectContent, SelectItem value
 - Table, TableHeader, TableBody, TableFooter, TableRow, TableHead align, TableCell, TableCaption
 - Progress value 0-100; Separator; Tooltip, TooltipTrigger asChild, TooltipContent
+- useData(name) reads a dataset bound with the datasets parameter: { status: 'loading' | 'ready' | 'unavailable', columns, rows }, each row an object keyed by column name, e.g. row['Wartezeit (min)']. columns and rows stay empty until status is 'ready'; a deleted or inaccessible dataset is 'unavailable'. Never hard-code bound values; derive KPIs, chart data and filter options from rows.
+- DataState data={dataset} (or data={[a, b]}) className="h-64": renders its children when the data is ready and a placeholder while it loads or is unavailable; wrap each part that uses a dataset, so the rest keeps working. KpiCard data={dataset} does the same for one tile.
 - ChartContainer config={{ key: { label, color: 'var(--chart-1)' } }} className="h-64 w-full" around one recharts chart; each series uses var(--color-<its config key>). ChartTooltip content={<ChartTooltipContent />}, ChartLegend content={<ChartLegendContent />}
 
 For a single chart, use bar_chart, line_chart or pie_chart instead; for a static flowchart, create_diagram (Mermaid).

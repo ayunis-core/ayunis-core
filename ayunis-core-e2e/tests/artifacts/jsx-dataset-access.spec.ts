@@ -1,45 +1,16 @@
 import type { APIRequestContext } from '@playwright/test';
 import { generatedApi } from '../../src/clients/api/generated-api';
-import {
-  getArtifactData,
-  listThreadArtifacts,
-} from '../../src/clients/api/artifacts.client';
-import { getEffectiveDefaultModel } from '../../src/clients/api/models.client';
-import { callToolInThread } from '../../src/clients/api/runs.client';
+import { getArtifactData } from '../../src/clients/api/artifacts.client';
 import { uploadThreadCsv } from '../../src/clients/api/threads.client';
 import type { ArtifactDataResponseDto } from '../../src/clients/generated/ayunisCoreAPI.schemas';
+import {
+  createArtifactWithTool,
+  createChat,
+} from '../../src/factories/artifact.factory';
 import { createMemberSession } from '../../src/factories/user.factory';
 import { test, expect } from '../../src/fixtures/test';
 
 const DASHBOARD_CODE = 'function App() { return <h1>Bürgerbüro</h1>; }';
-
-async function createChat(
-  api: APIRequestContext,
-  workspaceId?: string,
-): Promise<string> {
-  const model = await getEffectiveDefaultModel(api);
-  if (!model) throw new Error('The member has no default model');
-  const thread = await generatedApi.threadsControllerCreate(
-    { modelId: model.id, isAnonymous: false, workspaceId },
-    { api },
-  );
-  return thread.id;
-}
-
-/** Calls a tool through the mock model and returns the artifact it created. */
-async function createArtifact(
-  api: APIRequestContext,
-  threadId: string,
-  tool: string,
-  args: Record<string, unknown>,
-): Promise<string> {
-  const run = await callToolInThread(api, threadId, tool, args);
-  const artifacts = await listThreadArtifacts(api, threadId);
-  if (artifacts.length !== 1) {
-    throw new Error(`${tool} created no artifact: ${run.slice(-500)}`);
-  }
-  return artifacts[0].id;
-}
 
 async function uploadReadyCsv(
   api: APIRequestContext,
@@ -93,7 +64,7 @@ test('serves dashboard data to its owner only and resolves a linked spreadsheet 
     });
 
     const workspaceChat = await createChat(owner.api, workspace.id);
-    const spreadsheetId = await createArtifact(
+    const spreadsheetId = await createArtifactWithTool(
       owner.api,
       workspaceChat,
       'create_spreadsheet',
@@ -114,7 +85,7 @@ test('serves dashboard data to its owner only and resolves a linked spreadsheet 
       personalChat,
       'Standort,Minuten\nRathaus,12\nNord,18\n',
     );
-    const dashboardId = await createArtifact(
+    const dashboardId = await createArtifactWithTool(
       owner.api,
       personalChat,
       'create_jsx',

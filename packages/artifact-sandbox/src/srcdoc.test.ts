@@ -27,6 +27,7 @@ function build(source: string) {
       source,
       runtimeUrl: RUNTIME_URL,
       colorScheme: 'light',
+      language: 'de',
     }),
   );
   const frame = wrapper.querySelector(

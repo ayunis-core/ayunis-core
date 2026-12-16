@@ -24,7 +24,21 @@ CDN.
   the allowed modules. A stylesheet import of an allowed library resolves to
   nothing, because its CSS is already loaded.
 - `@ayunis/ui` here is the kit in `src/kit/`: a curated re-export of
-  `packages/ui` components plus `KpiCard`. `packages/ui` itself is unchanged.
+  `packages/ui` components plus `KpiCard`, `DataState` and `useData`.
+  `packages/ui` itself is unchanged.
+- Datasets (`src/data/`): the app fetches `GET /artifacts/:id/data` for the
+  shown version and posts it as `jsx-data`; the sandbox never fetches. The
+  runtime asks with `jsx-data-request` once it listens, so data the app had
+  earlier is not lost, and takes `jsx-data` only from the app's origin.
+  `useData(name)` returns `{ status, columns, rows }` with rows keyed by
+  column name; `loading` until the app answers, then `ready` or
+  `unavailable` (also for a name the app didn't send), with empty rows
+  unless ready. `DataState` and `KpiCard`'s `data` show a placeholder,
+  labelled in the app's language (`lang` on the inner `<html>`), instead.
+  Errors before the data arrives (render, effects, and uncaught errors
+  such as timers) don't count, and the component is mounted afresh with
+  the data, so code that assumes rows or initialises state from them still
+  works.
 - Styles: `src/styles/sandbox.css` is compiled at build time (Tailwind with
   the `packages/ui` theme, the kit's classes and React Flow's CSS in the Ayunis
   tokens) and inlined into the script. `@tailwindcss/browser` gets the same
@@ -36,12 +50,13 @@ CDN.
   only the artifact's own inline script run. Frames the code creates inherit
   that policy, so they cannot run script with fresh WebRTC constructors.
 - The runtime talks to the app through `postMessage` addressed to the app's
-  origin: `jsx-ready` after the first commit, `jsx-error` with a message, and
-  `export-png-result` in answer to `export-png`. It accepts `export-png` and
-  `jsx-color-scheme` only from the app's origin.
+  origin: `jsx-ready` after the first commit that has the data (so an export
+  or a check sees it), `jsx-error` with a message, `jsx-data-request`, and
+  `export-png-result` in answer to `export-png`. It accepts `export-png`,
+  `jsx-color-scheme` and `jsx-data` only from the app's origin.
 - `./reference` is a dependency-free entry for the backend: the allowed
-  modules and the model's reference text with a dashboard and a diagram
-  example (`tsup` builds it to `dist/reference.*`; the backend's `build:deps`
+  modules and the model's reference text with a dashboard (reading a
+  dataset with `useData`) and a diagram example (`tsup` builds it to `dist/reference.*`; the backend's `build:deps`
   runs only `build:reference`). `src/reference-examples.test.ts` compiles and
   renders every example and fails when one imports a name the kit or a
   library doesn't export.

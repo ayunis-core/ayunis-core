@@ -4,6 +4,16 @@ export const SANDBOX_FRAME_TEST_ID = 'jsx-artifact-sandbox';
 
 export type ColorScheme = 'light' | 'dark';
 
+export type DatasetCell = string | number | boolean | null;
+
+/** A dataset as the app hands it to the sandbox: one entry of `GET /artifacts/:id/data`. */
+export interface SandboxDataset {
+  readonly name: string;
+  readonly status: 'available' | 'unavailable';
+  readonly columns: readonly string[] | null;
+  readonly rows: readonly (readonly DatasetCell[])[] | null;
+}
+
 export const SandboxMessageType = {
   Ready: 'jsx-ready',
   Error: 'jsx-error',
@@ -11,4 +21,11 @@ export const SandboxMessageType = {
   ExportPngResult: 'export-png-result',
   /** From the app: `{ scheme: 'light' | 'dark' }`. */
   ColorScheme: 'jsx-color-scheme',
+  /** From the sandbox once it listens for data; the app answers with `jsx-data`. */
+  DataRequest: 'jsx-data-request',
+  /**
+   * From the app: `{ datasets: SandboxDataset[] }`, the datasets of the shown
+   * version, sent again whenever they change. A name not listed is unavailable.
+   */
+  Data: 'jsx-data',
 } as const;
