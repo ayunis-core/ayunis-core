@@ -20,6 +20,33 @@ export function createEchoMcpIntegration(
   });
 }
 
+// An integration that each user can use only after saving their own token
+// under Settings → Integrations (form field `user-config-personalToken`).
+export function createPersonalEchoMcpIntegration(
+  api: APIRequestContext,
+  server: EchoMcpServer,
+): Promise<McpIntegrationResponseDto> {
+  return createCustomIntegration(api, {
+    name: `E2E personal echo ${Date.now()}`,
+    serverUrl: server.url,
+    configSchema: {
+      authType: 'CUSTOM',
+      orgFields: [],
+      userFields: [
+        {
+          key: 'personalToken',
+          label: 'Personal token',
+          type: 'secret',
+          headerName: 'Authorization',
+          prefix: 'Bearer ',
+          required: true,
+        },
+      ],
+    },
+    orgConfigValues: {},
+  });
+}
+
 // Returns the ID of a new chat on the org's default model that offers the
 // integration's tools.
 export async function createThreadWithMcpIntegration(
