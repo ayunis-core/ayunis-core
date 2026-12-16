@@ -41,6 +41,13 @@
             typeof window.matchMedia === 'function' &&
             window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.add(dark ? 'dark' : 'light');
+        // Mirrors getAppTheme: a stored theme pack id adds its class.
+        try {
+          var pack = localStorage.getItem('ayunis-app-theme');
+          if (pack && pack !== 'core' && /^[a-z0-9-]+$/.test(pack)) {
+            document.documentElement.classList.add('theme-' + pack);
+          }
+        } catch (e) {}
       })();
     </script>
     <!-- Runtime environment served by the backend (dev: stub from
