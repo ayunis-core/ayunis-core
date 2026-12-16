@@ -141,7 +141,6 @@ describe('NewChat', () => {
     expect(screen.queryByTestId('new-chat-workspace-picker')).toBeNull();
     expect(screen.queryByTestId('new-chat-onboarding-hint')).toBeNull();
     expect(screen.queryByTestId('new-chat-unread-notifications')).toBeNull();
-    expect(screen.queryByRole('button', { name: /pinnedSkills/ })).toBeNull();
     const urls = mocks.request.mock.calls.map(([config]) => config.url);
     expect(
       urls.filter((url) =>

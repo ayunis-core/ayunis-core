@@ -87,7 +87,7 @@ Each surface describes itself with one `ChatConfig`:
   Hosts load the menu items themselves and keep the attached or selected items.
 - `workspaces` (the new chat's workspace picker, with the host keeping
   `selected`; Move to workspace in the header menu; `create` opens the host's
-  own creation), `skills.pinned` (the new chat's pinned skills),
+  own creation), `skills.menu` (the plus menu's skills, pinned ones first),
   `productUpdates` (the unread tabs under the new chat's composer: a tab per
   notification type with unread ones, plus product updates when
   `releaseNotes` is passed), `onboarding` (the new chat's onboarding hint for
@@ -115,8 +115,7 @@ Each surface describes itself with one `ChatConfig`:
   `onThreadDeleted`, `onRunError`, `onRunSettled`, `observeRun`,
   `onMessageCopied`, `onCodeCopied`, `onUnauthorized` and `onError`.
 - `tourTargets`: `data-tour` names the package puts on its composer, upload,
-  voice, send, model and anonymous controls, the workspace picker and the
-  pinned skills.
+  voice, send, model and anonymous controls and the workspace picker.
 
 The config carries no UI: no `ReactNode`, component or render function, in
 `ChatConfig` or in the props of the screens. The tool-card and client-tool
@@ -143,8 +142,8 @@ unsent message, and a start in progress, under a key (Outlook: per email);
 
 The package renders the greeting, the starters, the composer with its lift and
 backdrop, the academy notice (for a user without the certificate), the privacy
-hint and the disclaimer, plus the workspace picker, pinned skills, unread tabs
-and onboarding hint when their data is passed. In the `page` layout, the
+hint and the disclaimer, plus the workspace picker, unread tabs and onboarding
+hint when their data is passed. In the `page` layout, the
 `welcome` stage opens a full-screen curtain over the app (greeting, then the
 admin's org setup when the host passes `orgSetup`: the models to make
 available and whether they get memory, each step saved through the host's

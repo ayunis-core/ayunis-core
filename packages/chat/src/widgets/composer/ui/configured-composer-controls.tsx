@@ -14,6 +14,7 @@ import { ComposerToolbar, ToolbarSendButton } from './composer-toolbar';
 import {
   IntegrationsMenuAction,
   KnowledgeBasesMenuAction,
+  SkillsMenuAction,
 } from './composer-menu-actions';
 import { TourTarget } from '#/shared/ui/tour-target.tsx';
 
@@ -53,7 +54,9 @@ export function ComposerActions(props: ComposerControls) {
 
 function ComposerAttachmentControl(props: ComposerControls) {
   const { config, features } = props;
-  const hasMenuActions = Boolean(config.knowledgeBases || config.integrations);
+  const hasMenuActions = Boolean(
+    config.skills?.menu || config.knowledgeBases || config.integrations,
+  );
   return (
     <AttachmentFields
       disabled={Boolean(props.isSubmitting)}
@@ -69,10 +72,18 @@ function ComposerAttachmentControl(props: ComposerControls) {
 }
 
 function ComposerMenuActions({
-  config: { knowledgeBases, integrations },
+  config: { skills, knowledgeBases, integrations },
 }: Readonly<Pick<ConfiguredComposerProps, 'config'>>) {
   return (
     <>
+      {skills?.menu && (
+        <SkillsMenuAction
+          items={skills.menu.items}
+          status={skills.menu.status}
+          selectedId={skills.selected?.id}
+          onSelect={skills.menu.select}
+        />
+      )}
       {knowledgeBases && (
         <KnowledgeBasesMenuAction
           items={knowledgeBases.items}

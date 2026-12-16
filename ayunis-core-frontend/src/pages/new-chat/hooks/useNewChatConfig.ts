@@ -19,19 +19,15 @@ import type {
   IntegrationSummary,
   KnowledgeBaseSummary,
 } from '@/shared/contexts/chat/chatContext';
-import { getHelpCenterUrl } from '@/shared/lib/help-center';
 import {
   noteNotificationEntryPoint,
   noteReleaseNoteEntryPoint,
 } from '@/shared/lib/openpanel-opens';
 import { useOnboardingStage } from '@/features/onboarding-stage';
-import { useNewChatPinnedSkills } from '@/pages/new-chat/api/useNewChatPinnedSkills';
+import { useNewChatSkills } from '@/pages/new-chat/api/useNewChatSkills';
 import { useNewChatUpdates } from '@/pages/new-chat/api/useNewChatUpdates';
 import { useNewChatSelection } from '@/pages/new-chat/model/useNewChatSelection';
 import { useWelcomeOrgSetup } from '@/pages/new-chat/hooks/useWelcomeOrgSetup';
-
-const PIN_HELP_PATH =
-  'skills/name-and-description/#f%C3%A4higkeiten-anheften--manuelle-aktivierung';
 
 interface NewChatConfigOptions {
   readonly sessionKey: string;
@@ -112,7 +108,7 @@ export function useNewChatConfig({
   onCreateWorkspace,
 }: NewChatConfigOptions) {
   const selection = useNewChatSelection(initialWorkspaceId);
-  const pinned = useNewChatPinnedSkills(selection.workspaceId);
+  const skills = useNewChatSkills(selection.workspaceId);
   const onThreadStarted = useWebChatStarted();
   const config: ChatViewConfig = {
     sessionKey,
@@ -123,11 +119,7 @@ export function useNewChatConfig({
     skills: {
       selected: selection.skill,
       clear: selection.clearSkill,
-      pinned: {
-        ...pinned,
-        helpUrl: getHelpCenterUrl(PIN_HELP_PATH),
-        select: selection.toggleSkill,
-      },
+      menu: { ...skills, select: selection.toggleSkill },
     },
     productUpdates: useNewChatUpdates(),
     onboarding: useNewChatOnboarding(userName),

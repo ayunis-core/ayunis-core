@@ -2,11 +2,16 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useNewChatSelection } from './useNewChatSelection';
 
-const personalSkill = { id: 'reply', name: 'Bürgeranfrage' };
-const workspaceSkill = { id: 'permit', name: 'Bauantrag', workspaceId: 'a' };
+const personalSkill = { id: 'reply', name: 'Bürgeranfrage', isPinned: true };
+const workspaceSkill = {
+  id: 'permit',
+  name: 'Bauantrag',
+  workspaceId: 'a',
+  isPinned: false,
+};
 
 describe('useNewChatSelection', () => {
-  it('drops a skill pinned in the previous workspace when the workspace changes', () => {
+  it('drops a skill of the previous workspace when the workspace changes', () => {
     const { result } = renderHook(() => useNewChatSelection('a'));
     act(() => result.current.toggleSkill(workspaceSkill));
 
@@ -25,7 +30,7 @@ describe('useNewChatSelection', () => {
     expect(result.current.skill).toEqual(personalSkill);
   });
 
-  it('clears a pinned skill that is picked again', () => {
+  it('clears a skill that is picked again', () => {
     const { result } = renderHook(() => useNewChatSelection(undefined));
     act(() => result.current.toggleSkill(personalSkill));
 
