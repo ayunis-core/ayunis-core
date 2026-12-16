@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.101.0](https://github.com/ayunis-core/ayunis-core/compare/v2.100.0...v2.101.0) (2026-12-16)
+
+
+### Features
+
+* **notifications:** notify users about organization changes that affect them (AYC-1865) ([#2925](https://github.com/ayunis-core/ayunis-core/issues/2925)) ([bea54ae](https://github.com/ayunis-core/ayunis-core/commit/bea54ae5e8169eb6952445eec17fd4e74b662be5))
+* **retrievers:** ocr chat uploads ahead of background processing (AYC-2581) ([#2923](https://github.com/ayunis-core/ayunis-core/issues/2923)) ([955b106](https://github.com/ayunis-core/ayunis-core/commit/955b106744fcfaa014d6ec02460a9ec05bd6c766))
+* **subscriptions:** end cancelled usage-based subscriptions at month end (AYC-1169) ([#2895](https://github.com/ayunis-core/ayunis-core/issues/2895)) ([821967c](https://github.com/ayunis-core/ayunis-core/commit/821967c09862fdb4ec583b7901b029ad9ac8036e))
+* **ui:** refresh the default design with soft surfaces and lavender accent (AYC-2570) ([#2912](https://github.com/ayunis-core/ayunis-core/issues/2912)) ([af3309f](https://github.com/ayunis-core/ayunis-core/commit/af3309ff03bd72b7b82cda2d5e40a134be138196))
+
 ## [2.100.0](https://github.com/ayunis-core/ayunis-core/compare/v2.99.0...v2.100.0) (2026-12-15)
 
 
