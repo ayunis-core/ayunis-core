@@ -117,33 +117,25 @@ export class ExecuteRunUseCase {
     command: ExecuteRunCommand,
   ): Promise<AsyncGenerator<RunStreamItem, RunExecutionOutcome, void>> {
     // Read history under the lock to avoid a partially persisted prior turn.
-    return openThreadRun(this.threadRunLock, command, async () =>
-      this.streamRun(
-        await this.prepareRun(command),
-        command.input,
-        command.signal,
-      ),
-    );
+    return openThreadRun(this.threadRunLock, command, async () => {
+      const prepared = await this.prepareRun(command);
+      command.onModelAdmitted?.(prepared.model);
+      return this.streamRun(prepared, command.input, command.signal);
+    });
   }
 
   private async prepareRun(command: ExecuteRunCommand): Promise<PreparedRun> {
     const { userId, orgId } = getRequiredUserContext(this.contextService);
     this.runTelemetryService.recordAttempt(userId, orgId);
 
-    const found = await this.findThreadUseCase.execute(
-      new FindThreadQuery(command.threadId),
-    );
-    this.validateInput(found.thread, command.input);
+    const thread = await this.findThreadFor(command);
     const admitted = await this.runModelAdmission.admit(
-      found.thread,
+      thread,
       command.profile,
       command.input,
       { userId, orgId },
     );
-    const activated = await this.activateSkillIfRequested(
-      command,
-      found.thread,
-    );
+    const activated = await this.activateSkillIfRequested(command, thread);
     // Saved before assembly, so the continuing run already allows the tool.
     if (command.input instanceof RunToolDecisionsInput) {
       await this.toolCallConfirmationService.saveAlwaysAllowedTools(
@@ -173,11 +165,20 @@ export class ExecuteRunUseCase {
       isAnonymous: admitted.isAnonymous,
       instructions: assembled.instructions,
       integrationWarnings: assembled.warnings,
+      fairUseNotice: admitted.fairUseNotice,
       maxIterations: profile.maxIterations,
       ...preparedTools,
       profileHooks: assembled.createHooks(preparedTools.toolIntegrations),
       skillInstructions: activated.skillInstructions,
     };
+  }
+
+  private async findThreadFor(command: ExecuteRunCommand): Promise<Thread> {
+    const { thread } = await this.findThreadUseCase.execute(
+      new FindThreadQuery(command.threadId),
+    );
+    this.validateInput(thread, command.input);
+    return thread;
   }
 
   private validateInput(thread: Thread, input: RunInput): void {
@@ -258,8 +259,7 @@ export class ExecuteRunUseCase {
         yield new RunPiiMasksUpdate(seeded.masks);
       }
       yield* seeded.messages;
-      yield* integrationWarningItems(prepared.integrationWarnings);
-      yield* integrationWarningItems(seeded.integrationWarnings);
+      yield* runNotices(prepared, seeded);
       const outcome = yield* this.streamRuntime(prepared, own, signal);
       cleanupRequired = cleanupRequired && outcome === 'aborted';
       return outcome;
@@ -487,4 +487,13 @@ export class ExecuteRunUseCase {
     );
     return message;
   }
+}
+
+function* runNotices(
+  prepared: PreparedRun,
+  seeded: SeededInput,
+): Generator<RunStreamItem> {
+  if (prepared.fairUseNotice) yield prepared.fairUseNotice;
+  yield* integrationWarningItems(prepared.integrationWarnings);
+  yield* integrationWarningItems(seeded.integrationWarnings);
 }

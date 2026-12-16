@@ -1,6 +1,7 @@
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import type { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
 import type { CompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
+import type { FairUseNotice } from 'src/domain/runs/domain/run-fair-use-notice';
 
 export interface RunSessionEvent {
   type: 'session';
@@ -52,6 +53,7 @@ export interface RunMasksEvent {
 export type RunEvent =
   | RunCompactionEvent
   | RunIntegrationWarningEvent
+  | RunFairUseNoticeEvent
   | RunSessionEvent
   | RunMessageEvent
   | RunErrorEvent
@@ -64,6 +66,12 @@ export interface RunIntegrationWarningEvent {
   timestamp: string;
   integrationId: string;
   integrationName: string;
+}
+
+export interface RunFairUseNoticeEvent extends FairUseNotice {
+  type: 'fair_use_notice';
+  threadId: string;
+  timestamp: string;
 }
 
 export interface RunCompactionEvent {

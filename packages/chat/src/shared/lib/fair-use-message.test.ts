@@ -73,4 +73,18 @@ describe('fairUseLimitOf', () => {
       }),
     ).toEqual({ availableAt: '2026-12-16T13:30:00.000Z', window: 'long' });
   });
+
+  it('names the free model a refusal offers to continue with', () => {
+    expect(
+      fairUseLimitOf({
+        availableAt: '2026-12-16T13:30:00.000Z',
+        window: 'short',
+        fallbackModelName: 'Mistral Small',
+      }),
+    ).toEqual({
+      availableAt: '2026-12-16T13:30:00.000Z',
+      window: 'short',
+      modelName: 'Mistral Small',
+    });
+  });
 });

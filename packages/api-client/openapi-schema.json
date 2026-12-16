@@ -13461,6 +13461,9 @@
                       "$ref": "#/components/schemas/RunIntegrationWarningResponseDto"
                     },
                     {
+                      "$ref": "#/components/schemas/RunFairUseNoticeResponseDto"
+                    },
+                    {
                       "$ref": "#/components/schemas/RunCompactionResponseDto"
                     }
                   ],
@@ -13473,6 +13476,7 @@
                       "thread": "#/components/schemas/RunThreadResponseDto",
                       "masks": "#/components/schemas/RunMasksResponseDto",
                       "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto",
+                      "fair_use_notice": "#/components/schemas/RunFairUseNoticeResponseDto",
                       "compaction": "#/components/schemas/RunCompactionResponseDto"
                     }
                   }
@@ -13584,6 +13588,9 @@
                       "$ref": "#/components/schemas/RunIntegrationWarningResponseDto"
                     },
                     {
+                      "$ref": "#/components/schemas/RunFairUseNoticeResponseDto"
+                    },
+                    {
                       "$ref": "#/components/schemas/RunCompactionResponseDto"
                     }
                   ],
@@ -13596,6 +13603,7 @@
                       "thread": "#/components/schemas/RunThreadResponseDto",
                       "masks": "#/components/schemas/RunMasksResponseDto",
                       "integration_warning": "#/components/schemas/RunIntegrationWarningResponseDto",
+                      "fair_use_notice": "#/components/schemas/RunFairUseNoticeResponseDto",
                       "compaction": "#/components/schemas/RunCompactionResponseDto"
                     }
                   }
@@ -33064,6 +33072,36 @@
           }
         },
         "required": ["short", "long"]
+      },
+      "RunFairUseNoticeResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["fair_use_notice"]
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "availableAt": {
+            "type": "string",
+            "description": "ISO time from which premium models are available again",
+            "example": "2026-12-16T14:30:00.000Z"
+          },
+          "window": {
+            "type": "string",
+            "description": "The fair-use window that sets availableAt: short (hours) or long (days)",
+            "enum": ["short", "long"]
+          },
+          "fallbackModelName": {
+            "type": "string",
+            "description": "Display name of the free model the run continues with"
+          }
+        },
+        "required": ["type", "threadId", "timestamp", "availableAt", "window"]
       }
     }
   }

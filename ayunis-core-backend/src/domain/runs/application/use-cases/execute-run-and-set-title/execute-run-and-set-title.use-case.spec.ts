@@ -23,6 +23,7 @@ import { RunPiiMasksUpdate } from 'src/domain/runs/domain/run-pii-masks-update.e
 import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
 import type { Message } from 'src/domain/messages/domain/message.entity';
+import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
 import { setError } from '@appsignal/nodejs';
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
@@ -208,17 +209,28 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
   );
 
   describe('first-run title', () => {
+    const threadModel = {
+      name: 'claude-3-7-sonnet',
+      inputTokenCost: 3,
+      outputTokenCost: 15,
+    } as unknown as LanguageModel;
+
     function makeTitledThread(): Thread {
       return {
         ...makeThread(),
-        model: {
-          model: {
-            name: 'claude-3-7-sonnet',
-            inputTokenCost: 3,
-            outputTokenCost: 15,
-          },
-        },
+        model: { model: threadModel },
       } as unknown as Thread;
+    }
+
+    /** A run admitted on `model` that streams `run`. */
+    function admittedRun(
+      run: Awaited<ReturnType<ExecuteRunUseCase['execute']>>,
+      model = threadModel,
+    ): void {
+      executeRunUseCase.execute.mockImplementation((command) => {
+        command.onModelAdmitted?.(model);
+        return Promise.resolve(run);
+      });
     }
 
     function firstRunCommand(signal?: AbortSignal) {
@@ -253,7 +265,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       const snapshots = [randomUUID(), randomUUID(), randomUUID()].map(
         (id) => ({ id }) as unknown as Message,
       );
-      executeRunUseCase.execute.mockResolvedValue(
+      admittedRun(
         (async function* () {
           yield snapshots[0];
           resolveTitle('Budget amendment');
@@ -282,7 +294,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       generateAndSetThreadTitleUseCase.execute.mockReturnValue(
         new Promise(() => undefined),
       );
-      executeRunUseCase.execute.mockResolvedValue(
+      admittedRun(
         (async function* () {
           yield { id: randomUUID() } as unknown as Message;
           return 'completed' as const;
@@ -304,7 +316,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       generateAndSetThreadTitleUseCase.execute.mockReturnValue(
         new Promise(() => undefined),
       );
-      executeRunUseCase.execute.mockResolvedValue(
+      admittedRun(
         (async function* (): AsyncGenerator<Message, 'aborted', void> {
           controller.abort();
           for (const message of [] as Message[]) yield message;
@@ -321,7 +333,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       generateAndSetThreadTitleUseCase.execute.mockReturnValue(
         new Promise(() => undefined),
       );
-      executeRunUseCase.execute.mockResolvedValue(
+      admittedRun(
         (async function* (): AsyncGenerator<Message> {
           yield { id: randomUUID() } as unknown as Message;
           throw new ProviderTimeoutError({ provider: 'openai' });
@@ -351,7 +363,7 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
     // it has not admitted anything yet when the title starts.
     it('does not generate a title the credit gate rejects', async () => {
       paidCalls.credits.mockRejectedValue(new CreditBudgetExceededError());
-      executeRunUseCase.execute.mockResolvedValue(
+      admittedRun(
         (async function* () {
           yield { id: randomUUID() } as unknown as Message;
           return 'completed' as const;
@@ -372,12 +384,29 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       ]);
     });
 
+    it('generates the title on the free model a fair-use refusal switched the run to', async () => {
+      const freeModel = { name: 'mistral-small' } as unknown as LanguageModel;
+      admittedRun(
+        (async function* () {
+          yield { id: randomUUID() } as unknown as Message;
+          return 'completed' as const;
+        })(),
+        freeModel,
+      );
+
+      await drain(useCase.execute(firstRunCommand()));
+
+      expect(generateAndSetThreadTitleUseCase.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ model: freeModel }),
+      );
+    });
+
     it('keeps the run unaffected when title generation fails', async () => {
       generateAndSetThreadTitleUseCase.execute.mockRejectedValue(
         new Error('title model unavailable'),
       );
       const answer = { id: randomUUID() } as unknown as Message;
-      executeRunUseCase.execute.mockResolvedValue(
+      admittedRun(
         (async function* () {
           yield answer;
           return 'completed' as const;

@@ -23,6 +23,7 @@ import type {
   RunExecutionRequest,
   RunRequestObserver,
 } from '@ayunis/chat/runs';
+import { fairUseMessage } from '@ayunis/chat/fair-use';
 import { createRunFunnelTracker } from '@/pages/chat/lib/run-funnel-tracking';
 
 function runResultScope(threadId: string) {
@@ -98,7 +99,7 @@ function notifySendFailure(
 }
 
 export function useWebRunObserver() {
-  const { t } = useTranslation('chat');
+  const { t, i18n } = useTranslation('chat');
   const queryClient = useQueryClient();
   return useCallback(
     (
@@ -144,6 +145,15 @@ export function useWebRunObserver() {
                 queryKey: getMcpIntegrationsControllerListAvailableQueryKey(),
               });
               break;
+            case 'fair_use_notice':
+              showInfo(
+                fairUseMessage(i18n, {
+                  availableAt: event.availableAt,
+                  window: event.window,
+                  modelName: event.fallbackModelName,
+                }),
+              );
+              break;
             case 'thread':
               void queryClient.invalidateQueries({
                 queryKey: getThreadsControllerFindAllQueryKey(),
@@ -167,6 +177,6 @@ export function useWebRunObserver() {
         },
       };
     },
-    [t, queryClient],
+    [t, i18n, queryClient],
   );
 }

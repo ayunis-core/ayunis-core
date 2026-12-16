@@ -195,7 +195,11 @@ function routeSideEvent(
   event: Exclude<RunEvent, RunMessageResponseDto>,
 ): void {
   if (event.type === 'compaction') setCompacting(event.status === 'started');
-  else if (event.type !== 'integration_warning' && event.type !== 'error')
+  else if (
+    event.type !== 'integration_warning' &&
+    event.type !== 'fair_use_notice' &&
+    event.type !== 'error'
+  )
     events.publish(threadId, event);
 }
 

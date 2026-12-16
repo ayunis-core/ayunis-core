@@ -56,6 +56,8 @@ export interface FairUseLimitMetadata extends ErrorMetadata {
   availableAt: string;
   /** The window that sets `availableAt`. */
   window: FairUseWindowName;
+  /** Display name of the free model the user can continue with; absent when there is none. */
+  fallbackModelName?: string;
 }
 
 /**
@@ -65,6 +67,8 @@ export interface FairUseLimitMetadata extends ErrorMetadata {
  * learn when premium work is available again.
  */
 export class FairUseLimitReachedError extends QuotaError {
+  declare readonly metadata: FairUseLimitMetadata;
+
   constructor(metadata: FairUseLimitMetadata) {
     super(
       `Fair use limit reached. Available again at ${metadata.availableAt}.`,
@@ -72,6 +76,17 @@ export class FairUseLimitReachedError extends QuotaError {
       HttpStatus.TOO_MANY_REQUESTS,
       metadata,
     );
+  }
+
+  withFallbackModel(
+    fallbackModelName: string | undefined,
+  ): FairUseLimitReachedError {
+    const { availableAt, window } = this.metadata;
+    return new FairUseLimitReachedError({
+      availableAt,
+      window,
+      ...(fallbackModelName && { fallbackModelName }),
+    });
   }
 }
 

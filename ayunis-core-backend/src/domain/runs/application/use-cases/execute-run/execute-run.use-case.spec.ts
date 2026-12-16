@@ -136,6 +136,10 @@ import { RunAssemblyService } from 'src/domain/runs/application/services/run-ass
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
 import { FairUseCheckpoint } from 'src/iam/quotas/domain/fair-use-checkpoint';
+import type { GetFreeFallbackModelUseCase } from 'src/domain/models/application/use-cases/get-free-fallback-model/get-free-fallback-model.use-case';
+import type { GetFreeFallbackModelQuery } from 'src/domain/models/application/use-cases/get-free-fallback-model/get-free-fallback-model.query';
+import type { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { RunFairUseNotice } from 'src/domain/runs/domain/run-fair-use-notice';
 import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/messages/application/util/pair-tool-results.util';
 
 const threadId = '123e4567-e89b-12d3-a456-426614174000' as UUID;
@@ -181,6 +185,7 @@ interface Harness {
   save: jest.Mock;
   collectUsage: jest.Mock;
   fairUse: jest.Mock;
+  getFreeFallback: jest.Mock;
   ensureCreditsAvailable: jest.Mock;
   cleanup: jest.Mock;
   createToolResult: jest.Mock;
@@ -507,12 +512,14 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     ),
     contextBudgetHookFactory,
   );
+  const getFreeFallback = jest.fn().mockResolvedValue(null);
   const useCase = new ExecuteRunUseCase(
     contextService,
     findThreadUseCase,
     new RunModelAdmissionService(
       effectiveRunModelResolver,
       paidCalls.checkFairUse,
+      { execute: getFreeFallback } as unknown as GetFreeFallbackModelUseCase,
       new PersonalContextAccessService(
         createResolveFeatureFlagsUseCase({ [orgId]: [FeatureFlag.Memory] }),
       ),
@@ -547,6 +554,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
     save,
     collectUsage: paidCalls.usage,
     fairUse: paidCalls.fairUse,
+    getFreeFallback,
     ensureCreditsAvailable: paidCalls.credits,
     cleanup,
     createToolResult: flushToolResult,
@@ -942,6 +950,187 @@ describe('ExecuteRunUseCase', () => {
     await expect(
       (async () => drain(await useCase.execute(userCommand())))(),
     ).rejects.toBeInstanceOf(FairUseLimitReachedError);
+  });
+
+  describe('when fair use refuses the thread model', () => {
+    const availableAt = '2026-12-16T14:30:00.000Z';
+    const freeModel = {
+      id: '523e4567-e89b-12d3-a456-426614174000',
+      name: 'mistral-small',
+      displayName: 'Mistral Small',
+      provider: 'mistral',
+      canVision: false,
+      canUseTools: false,
+      consumesCredits: false,
+    } as unknown as LanguageModel;
+    const freePermit = (anonymousOnly = false) =>
+      ({
+        model: freeModel,
+        anonymousOnly,
+        memoryAccess: false,
+        chatHistoryAccess: false,
+      }) as unknown as PermittedLanguageModel;
+
+    function refusedHarness(
+      options: HarnessOptions,
+      fallback: PermittedLanguageModel | null = freePermit(),
+    ): Harness {
+      const harness = buildHarness({ ...options, modelConsumesCredits: true });
+      harness.fairUse.mockImplementation(({ pricing }: CheckFairUseQuery) =>
+        pricing?.isPaid
+          ? Promise.reject(
+              new FairUseLimitReachedError({ availableAt, window: 'short' }),
+            )
+          : Promise.resolve(),
+      );
+      harness.getFreeFallback.mockResolvedValue(fallback);
+      return harness;
+    }
+
+    it('answers an Auto chat on the free fallback model with a notice, billing the free model', async () => {
+      const { useCase, collectUsage, provider } = refusedHarness({
+        mode: ModelMode.AUTO,
+      });
+      let admitted: LanguageModel | undefined;
+
+      const items = await drain(
+        await useCase.execute(
+          new ExecuteRunCommand({
+            profile: { id: 'chat' },
+            threadId,
+            input: new RunUserInput('Hi there'),
+            onModelAdmitted: (model) => {
+              admitted = model;
+            },
+          }),
+        ),
+      );
+
+      expect(items).toContainEqual(
+        new RunFairUseNotice({
+          availableAt,
+          window: 'short',
+          fallbackModelName: 'Mistral Small',
+        }),
+      );
+      expect(admitted).toBe(freeModel);
+      expect(provider.requests).toHaveLength(1);
+      expect(collectUsage).toHaveBeenCalledWith(
+        chatUsage({ model: freeModel, mode: ModelMode.AUTO }),
+      );
+    });
+
+    it('continues an Auto chat on the free model when a tool result is refused above the in-run ceiling', async () => {
+      const lastMessage = {
+        content: [new ToolUseMessageContent('ask-1', 'ask_user', {})],
+      } as unknown as Message;
+      const toolResultCollector = {
+        collectToolResults: jest.fn().mockResolvedValue({
+          contents: [new ToolResultMessageContent('ask-1', 'ask_user', 'Ja')],
+          piiMasks: null,
+        }),
+      } as unknown as ToolResultCollectorService;
+      const { useCase, fairUse, collectUsage } = refusedHarness({
+        mode: ModelMode.AUTO,
+        lastMessage,
+        toolResultCollector,
+      });
+
+      const items = await drain(
+        await useCase.execute(
+          new ExecuteRunCommand({
+            profile: { id: 'chat' },
+            threadId,
+            input: new RunToolResultInput('ask-1', 'ask_user', 'Ja'),
+          }),
+        ),
+      );
+
+      expect(fairUse).toHaveBeenCalledWith(
+        expect.objectContaining({ checkpoint: FairUseCheckpoint.IN_RUN }),
+      );
+      expect(items).toContainEqual(
+        new RunFairUseNotice({
+          availableAt,
+          window: 'short',
+          fallbackModelName: 'Mistral Small',
+        }),
+      );
+      expect(collectUsage).toHaveBeenCalledWith(
+        chatUsage({ model: freeModel, mode: ModelMode.AUTO }),
+      );
+    });
+
+    it.each([
+      ['a picked model', null],
+      ['Max mode', ModelMode.MAX],
+    ])(
+      'refuses %s with the free model to switch to, without a model call',
+      async (_, mode) => {
+        const { useCase, provider, createUser } = refusedHarness({ mode });
+
+        const refusal = useCase.execute(userCommand());
+
+        await expect(refusal).rejects.toBeInstanceOf(FairUseLimitReachedError);
+        await expect(refusal).rejects.toMatchObject({
+          metadata: {
+            availableAt,
+            window: 'short',
+            fallbackModelName: 'Mistral Small',
+          },
+        });
+        expect(createUser).not.toHaveBeenCalled();
+        expect(provider.requests).toHaveLength(0);
+      },
+    );
+
+    it('refuses an Auto chat naming no model when the user has no free model', async () => {
+      const { useCase, provider } = refusedHarness(
+        { mode: ModelMode.AUTO },
+        null,
+      );
+
+      const refusal = useCase.execute(userCommand());
+
+      await expect(refusal).rejects.toMatchObject({
+        metadata: { availableAt, window: 'short' },
+      });
+      await expect(refusal).rejects.not.toHaveProperty(
+        'metadata.fallbackModelName',
+      );
+      expect(provider.requests).toHaveLength(0);
+    });
+
+    it('refuses an Auto chat whose message has images the free model cannot see, instead of failing on them', async () => {
+      const { useCase, getFreeFallback, provider } = refusedHarness({
+        mode: ModelMode.AUTO,
+        canVision: true,
+      });
+      getFreeFallback.mockImplementation(
+        ({ needsVision }: GetFreeFallbackModelQuery) =>
+          Promise.resolve(needsVision ? null : freePermit()),
+      );
+
+      await expect(
+        useCase.execute(userCommand(imageInput())),
+      ).rejects.toBeInstanceOf(FairUseLimitReachedError);
+      expect(provider.requests).toHaveLength(0);
+    });
+
+    it('never falls back to an anonymous-only model in a chat that is not anonymous', async () => {
+      const { useCase, getFreeFallback, provider } = refusedHarness({
+        mode: ModelMode.AUTO,
+      });
+      getFreeFallback.mockImplementation(
+        ({ isAnonymous }: GetFreeFallbackModelQuery) =>
+          Promise.resolve(isAnonymous ? freePermit(true) : null),
+      );
+
+      await expect(useCase.execute(userCommand())).rejects.toBeInstanceOf(
+        FairUseLimitReachedError,
+      );
+      expect(provider.requests).toHaveLength(0);
+    });
   });
 
   it('removes the seeded message when the first paid call is rejected', async () => {

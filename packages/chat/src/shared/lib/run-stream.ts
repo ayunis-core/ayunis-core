@@ -1,6 +1,7 @@
 import type {
   RunCompactionResponseDto,
   RunErrorResponseDto,
+  RunFairUseNoticeResponseDto,
   RunIntegrationWarningResponseDto,
   RunMasksResponseDto,
   RunMessageResponseDto,
@@ -11,29 +12,33 @@ import type {
 export type RunEvent =
   | RunCompactionResponseDto
   | RunErrorResponseDto
+  | RunFairUseNoticeResponseDto
   | RunIntegrationWarningResponseDto
   | RunMasksResponseDto
   | RunMessageResponseDto
   | RunSessionResponseDto
   | RunThreadResponseDto;
 
+const RUN_EVENT_TYPES: Readonly<Record<RunEvent['type'], true>> = {
+  message: true,
+  session: true,
+  thread: true,
+  masks: true,
+  integration_warning: true,
+  fair_use_notice: true,
+  compaction: true,
+  error: true,
+};
+
 function dispatchLine(line: string, onEvent: (event: RunEvent) => void): void {
   if (!line.startsWith('data: ')) return;
   try {
     const event = JSON.parse(line.slice(6)) as RunEvent;
-    const type = event.type;
-    switch (type) {
-      case 'message':
-      case 'session':
-      case 'thread':
-      case 'masks':
-      case 'integration_warning':
-      case 'compaction':
-      case 'error':
-        onEvent(event);
-        return;
+    if (Object.hasOwn(RUN_EVENT_TYPES, event.type)) {
+      onEvent(event);
+      return;
     }
-    console.warn('Unknown SSE event type:', type);
+    console.warn('Unknown SSE event type:', event.type);
   } catch (parseError) {
     console.warn('Failed to parse SSE data:', line, parseError);
   }

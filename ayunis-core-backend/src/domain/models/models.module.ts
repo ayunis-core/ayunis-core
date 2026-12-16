@@ -7,6 +7,7 @@ import { GetModelModeDefaultUseCase } from './application/use-cases/get-model-mo
 import { SetModelModeDefaultUseCase } from './application/use-cases/set-model-mode-default/set-model-mode-default.use-case';
 import { ModelModesController } from './presenters/http/model-modes.controller';
 import { ResolveModelModesUseCase } from './application/use-cases/resolve-model-modes/resolve-model-modes.use-case';
+import { GetFreeFallbackModelUseCase } from './application/use-cases/get-free-fallback-model/get-free-fallback-model.use-case';
 import { SuperAdminModelModesController } from './presenters/http/super-admin-model-modes.controller';
 import { LocalModelModeEntriesRepositoryModule } from './infrastructure/persistence/local-model-mode-entries/local-model-mode-entries-repository.module';
 import { GetModelModeEntriesUseCase } from './application/use-cases/get-model-mode-entries/get-model-mode-entries.use-case';
@@ -280,6 +281,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     GetModelModeEntriesUseCase,
     ReplaceModelModeEntriesUseCase,
     ResolveModelModesUseCase,
+    GetFreeFallbackModelUseCase,
     DefaultModelSelectionService,
     ModelModeDefaultScopeService,
     GetDefaultModelSelectionUseCase,
@@ -294,6 +296,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
   exports: [
     ResolveRecordingSummaryModelUseCase,
     ResolveModelModesUseCase,
+    GetFreeFallbackModelUseCase,
     CreatePermittedModelUseCase,
     DeletePermittedModelUseCase,
     UpdatePermittedModelUseCase,

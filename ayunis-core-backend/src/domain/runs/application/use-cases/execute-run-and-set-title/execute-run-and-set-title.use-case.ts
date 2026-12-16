@@ -84,6 +84,8 @@ export class ExecuteRunAndSetTitleUseCase {
       new FindThreadQuery(command.threadId),
     );
     const shouldGenerateTitle = thread.messages.length === 0;
+    // The run's model, not the thread's: fair use may have switched it to a free one.
+    let runModel: LanguageModel | undefined;
     const messages = await this.executeRunUseCase.execute(
       new ExecuteRunCommand({
         threadId: command.threadId,
@@ -91,10 +93,13 @@ export class ExecuteRunAndSetTitleUseCase {
         profile: this.runProfile(),
         streaming: command.streaming,
         signal: command.signal,
+        onModelAdmitted: (model) => {
+          runModel = model;
+        },
       }),
     );
     if (shouldGenerateTitle) {
-      yield* this.streamRunWithTitle(messages, command, thread);
+      yield* this.streamRunWithTitle(messages, command, thread, runModel);
     } else {
       yield* this.streamRunItems(messages, command.threadId);
     }
@@ -112,9 +117,10 @@ export class ExecuteRunAndSetTitleUseCase {
     messages: AsyncGenerator<RunStreamItem, RunExecutionOutcome | void, void>,
     command: ExecuteRunAndSetTitleCommand,
     thread: Thread,
+    model: LanguageModel | undefined,
   ): AsyncGenerator<RunEvent> {
     const title = startThreadTitle((signal) =>
-      this.generateTitle(command, thread, signal),
+      this.generateTitle(command, thread, model, signal),
     );
     let completed = false;
     try {
@@ -159,6 +165,7 @@ export class ExecuteRunAndSetTitleUseCase {
   private async generateTitle(
     command: ExecuteRunAndSetTitleCommand,
     thread: Thread,
+    model: LanguageModel | undefined,
     signal: AbortSignal,
   ): Promise<RunThreadEvent | null> {
     try {
@@ -179,18 +186,17 @@ export class ExecuteRunAndSetTitleUseCase {
         'Generating thread title',
       );
 
-      const model = thread.model;
       if (!model) {
         throw new RunNoModelFoundError({
           threadId: command.threadId,
         });
       }
-      await this.admitTitleCall(model.model);
+      await this.admitTitleCall(model);
 
       const title = await this.generateAndSetThreadTitleUseCase.execute(
         new GenerateAndSetThreadTitleCommand({
           thread,
-          model: model.model,
+          model,
           message: messageForTitle,
           signal,
         }),

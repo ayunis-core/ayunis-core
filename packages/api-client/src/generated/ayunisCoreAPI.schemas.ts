@@ -8727,6 +8727,36 @@ export interface FairUseWindowsDto {
   long: FairUseWindowDto;
 }
 
+export type RunFairUseNoticeResponseDtoType = typeof RunFairUseNoticeResponseDtoType[keyof typeof RunFairUseNoticeResponseDtoType];
+
+
+export const RunFairUseNoticeResponseDtoType = {
+  fair_use_notice: 'fair_use_notice',
+} as const;
+
+/**
+ * The fair-use window that sets availableAt: short (hours) or long (days)
+ */
+export type RunFairUseNoticeResponseDtoWindow = typeof RunFairUseNoticeResponseDtoWindow[keyof typeof RunFairUseNoticeResponseDtoWindow];
+
+
+export const RunFairUseNoticeResponseDtoWindow = {
+  short: 'short',
+  long: 'long',
+} as const;
+
+export interface RunFairUseNoticeResponseDto {
+  type: RunFairUseNoticeResponseDtoType;
+  threadId: string;
+  timestamp: string;
+  /** ISO time from which premium models are available again */
+  availableAt: string;
+  /** The fair-use window that sets availableAt: short (hours) or long (days) */
+  window: RunFairUseNoticeResponseDtoWindow;
+  /** Display name of the free model the run continues with */
+  fallbackModelName?: string;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

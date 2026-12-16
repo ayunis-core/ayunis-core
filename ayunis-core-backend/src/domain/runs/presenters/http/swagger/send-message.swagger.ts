@@ -6,6 +6,7 @@ import {
   RunThreadResponseDto,
   RunMasksResponseDto,
   RunIntegrationWarningResponseDto,
+  RunFairUseNoticeResponseDto,
   RunCompactionResponseDto,
 } from 'src/domain/runs/presenters/http/dtos/run-response.dto';
 
@@ -72,6 +73,7 @@ export const SEND_MESSAGE_SSE_RESPONSE = {
           { $ref: getSchemaPath(RunThreadResponseDto) },
           { $ref: getSchemaPath(RunMasksResponseDto) },
           { $ref: getSchemaPath(RunIntegrationWarningResponseDto) },
+          { $ref: getSchemaPath(RunFairUseNoticeResponseDto) },
           { $ref: getSchemaPath(RunCompactionResponseDto) },
         ],
         discriminator: {
@@ -85,6 +87,7 @@ export const SEND_MESSAGE_SSE_RESPONSE = {
             integration_warning: getSchemaPath(
               RunIntegrationWarningResponseDto,
             ),
+            fair_use_notice: getSchemaPath(RunFairUseNoticeResponseDto),
             compaction: getSchemaPath(RunCompactionResponseDto),
           },
         },
