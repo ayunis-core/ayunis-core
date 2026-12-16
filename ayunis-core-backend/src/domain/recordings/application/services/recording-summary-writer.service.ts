@@ -11,8 +11,8 @@ import {
 } from 'src/domain/recordings/application/models/recording-speaker.model';
 import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt.model';
 import {
-  RECORDING_SUMMARY_INSTRUCTIONS,
   recordingSummaryInput,
+  recordingSummaryInstructions,
   splitRecordingSummaryTitle,
 } from 'src/domain/recordings/application/models/recording-summary-prompt.model';
 import type { GeneratedRecordingSummary } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
@@ -29,6 +29,8 @@ import {
 } from 'src/domain/recordings/application/services/recording-model-caller.service';
 import { RecordingSpeakerSuggester } from 'src/domain/recordings/application/services/recording-speaker-suggester.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
+import type { CopiedRecordingTemplate } from 'src/domain/recordings/domain/recording-summary.entity';
+import { BUILT_IN_RECORDING_TEMPLATE } from 'src/domain/recording-templates/domain/built-in-recording-template';
 import { GetSourceTranscriptSegmentsQuery } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.query';
 import { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-segments/get-source-transcript-segments.use-case';
 import {
@@ -46,12 +48,27 @@ export interface WrittenRecordingSummary {
   suggestedSpeakers: SuggestedSpeaker[];
 }
 
+export interface RecordingSummaryWriteOptions {
+  suggestSpeakers: boolean;
+  /** The copied template the minutes are written from; null for the built-in one. */
+  template: CopiedRecordingTemplate | null;
+}
+
+function summaryInstructionsOf(
+  template: CopiedRecordingTemplate | null,
+): string {
+  return recordingSummaryInstructions(
+    template?.instructions ?? BUILT_IN_RECORDING_TEMPLATE.instructions,
+  );
+}
+
 /**
- * Writes a recording's summary with the org's summary model, after a call
- * that suggests names for its speakers when asked to. Both are paid calls
- * billed to the organization and attributed to `attribution` (see
- * `RecordingModelCaller`). A transcript beyond the model's context window is
- * refused before either call.
+ * Writes a recording's summary with the org's summary model, from the fixed
+ * rules plus the template's instructions, after a call that suggests names
+ * for its speakers when asked to. Both are paid calls billed to the
+ * organization and attributed to `attribution` (see `RecordingModelCaller`).
+ * A transcript beyond the model's context window is refused before either
+ * call.
  */
 @Injectable()
 export class RecordingSummaryWriter {
@@ -67,15 +84,16 @@ export class RecordingSummaryWriter {
     recording: Recording,
     audioSourceId: UUID,
     attribution: SummaryAttribution,
-    { suggestSpeakers }: { suggestSpeakers: boolean },
+    { suggestSpeakers, template }: RecordingSummaryWriteOptions,
   ): Promise<WrittenRecordingSummary> {
     const { model } = await this.resolveModel.execute();
+    const instructions = summaryInstructionsOf(template);
     const turns = await this.transcriptTurns(recording, audioSourceId);
     const lines = turns.map(formatTurn);
     const billing = summaryBillingOf(recording.orgId, attribution);
     const recordingName = recording.namePending ? null : recording.name;
     const transcriptInput = recordingSummaryInput(recordingName, lines);
-    this.ensureFits(model, transcriptInput);
+    this.ensureFits(model, instructions, transcriptInput);
     const suggested = suggestSpeakers
       ? await this.suggester.suggest(
           model,
@@ -88,13 +106,15 @@ export class RecordingSummaryWriter {
     // suggestion call: a summary input the named speakers would push beyond
     // the context window is written without them instead of being refused.
     const named = recordingSummaryInput(recordingName, lines, suggested);
-    const suggestedSpeakers = this.fits(model, named) ? suggested : [];
+    const suggestedSpeakers = this.fits(model, instructions, named)
+      ? suggested
+      : [];
     const input = suggestedSpeakers.length > 0 ? named : transcriptInput;
-    const transcriptTokens = this.inputTokens(input);
+    const transcriptTokens = this.inputTokens(instructions, input);
     const response = await this.modelCaller.call(
       model,
       billing,
-      RECORDING_SUMMARY_INSTRUCTIONS,
+      instructions,
       input,
     );
     // The cut-off call is already billed. Failing it as too long ends the run
@@ -129,31 +149,39 @@ export class RecordingSummaryWriter {
     return turns;
   }
 
-  private ensureFits(model: LanguageModel, input: string): void {
-    if (!this.fits(model, input)) {
+  private ensureFits(
+    model: LanguageModel,
+    summaryInstructions: string,
+    input: string,
+  ): void {
+    if (!this.fits(model, summaryInstructions, input)) {
       throw new RecordingTranscriptTooLongError({
-        transcriptTokens: this.inputTokens(input),
+        transcriptTokens: this.inputTokens(summaryInstructions, input),
         contextWindow: model.contextWindowSize,
       });
     }
   }
 
-  private fits(model: LanguageModel, input: string): boolean {
+  private fits(
+    model: LanguageModel,
+    summaryInstructions: string,
+    input: string,
+  ): boolean {
     return (
-      this.inputTokens(input) + SUMMARY_OUTPUT_TOKENS <= model.contextWindowSize
+      this.inputTokens(summaryInstructions, input) + SUMMARY_OUTPUT_TOKENS <=
+      model.contextWindowSize
     );
   }
 
-  // Counted with the longer instructions of the two calls, so a check before
-  // the suggestion call holds for both; the speaker suggestion needs far less
-  // room for its reply than the summary.
-  private inputTokens(input: string): number {
+  // Counted with the longer instructions of the two calls, the summary's
+  // including its template, so a check before the suggestion call holds for
+  // both; the speaker suggestion needs far less room for its reply than the
+  // summary.
+  private inputTokens(summaryInstructions: string, input: string): number {
     const instructionTokens = Math.max(
-      ...[
-        RECORDING_SUMMARY_INSTRUCTIONS,
-        RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,
-      ].map((instructions) =>
-        this.countTokens.execute(new CountTokensCommand(instructions)),
+      ...[summaryInstructions, RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS].map(
+        (instructions) =>
+          this.countTokens.execute(new CountTokensCommand(instructions)),
       ),
     );
     return (

@@ -25,9 +25,10 @@ import type { CollectCriticalUsageUseCase } from 'src/domain/usage/application/u
 import { ProviderServerError } from 'src/common/errors/provider.errors';
 import { RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS } from 'src/domain/recordings/application/models/recording-speaker-suggestion-prompt.model';
 import {
-  RECORDING_SUMMARY_INSTRUCTIONS,
   recordingSummaryInput,
+  recordingSummaryInstructions,
 } from 'src/domain/recordings/application/models/recording-summary-prompt.model';
+import { BUILT_IN_RECORDING_TEMPLATE } from 'src/domain/recording-templates/domain/built-in-recording-template';
 import {
   formatTurn,
   toTranscriptTurns,
@@ -44,6 +45,10 @@ import {
   RecordingSummaryWriter,
   SUMMARY_OUTPUT_TOKENS,
 } from './recording-summary-writer.service';
+
+const RECORDING_SUMMARY_INSTRUCTIONS = recordingSummaryInstructions(
+  BUILT_IN_RECORDING_TEMPLATE.instructions,
+);
 
 describe(RecordingSummaryWriter.name, () => {
   const orgId = randomUUID();
@@ -183,7 +188,13 @@ describe(RecordingSummaryWriter.name, () => {
     };
   }
 
-  const suggesting = { suggestSpeakers: true };
+  const suggesting = { suggestSpeakers: true, template: null };
+  const councilTemplate = {
+    templateId: randomUUID(),
+    name: 'Ratsprotokoll',
+    instructions:
+      'Gliedere die Niederschrift nach Tagesordnungspunkten und halte jeden Beschluss mit dem Abstimmungsergebnis fest.',
+  };
   const write = (writer: RecordingSummaryWriter) =>
     writer.write(
       recording,
@@ -237,7 +248,7 @@ describe(RecordingSummaryWriter.name, () => {
       recording,
       audioSourceId,
       Attribution.user(billedUserId),
-      { suggestSpeakers: false },
+      { suggestSpeakers: false, template: null },
     );
 
     expect(inferences.map(({ instructions }) => instructions)).toEqual([
@@ -390,6 +401,61 @@ describe(RecordingSummaryWriter.name, () => {
     expect(suggestedSpeakers).toEqual([]);
     expect(summary.content).toBe('## Subject\n\nBudget 2027');
     expect(inputOf(RECORDING_SUMMARY_INSTRUCTIONS)).toBe(transcriptInput);
+  });
+
+  it('writes minutes from a copied template with the fixed rules before its instructions', async () => {
+    const { writer, inferences } = setup();
+
+    await writer.write(
+      recording,
+      audioSourceId,
+      Attribution.user(billedUserId),
+      {
+        suggestSpeakers: false,
+        template: councilTemplate,
+      },
+    );
+
+    expect(inferences.map(({ instructions }) => instructions)).toEqual([
+      recordingSummaryInstructions(councilTemplate.instructions),
+    ]);
+  });
+
+  it('counts the instructions of a long template when refusing a transcript as too long, before either paid call', async () => {
+    const longTemplate = {
+      ...councilTemplate,
+      instructions: councilTemplate.instructions.repeat(200),
+    };
+    const transcriptInput = recordingSummaryInput(
+      recording.name,
+      toTranscriptTurns(segments).map(formatTurn),
+    );
+    // Room for the built-in template's instructions, not for the long one.
+    const contextWindowSize =
+      Math.max(
+        RECORDING_SUMMARY_INSTRUCTIONS.length,
+        RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS.length,
+      ) +
+      transcriptInput.length +
+      SUMMARY_OUTPUT_TOKENS;
+    await expect(
+      setup({ contextWindowSize }).writer.write(
+        recording,
+        audioSourceId,
+        Attribution.user(billedUserId),
+        { suggestSpeakers: false, template: null },
+      ),
+    ).resolves.toBeDefined();
+    const { writer, admitted, inferences } = setup({ contextWindowSize });
+
+    await expect(
+      writer.write(recording, audioSourceId, Attribution.user(billedUserId), {
+        suggestSpeakers: true,
+        template: longTemplate,
+      }),
+    ).rejects.toBeInstanceOf(RecordingTranscriptTooLongError);
+    expect(admitted).toEqual([]);
+    expect(inferences).toEqual([]);
   });
 
   it('refuses a transcript beyond the context window before either paid call', async () => {

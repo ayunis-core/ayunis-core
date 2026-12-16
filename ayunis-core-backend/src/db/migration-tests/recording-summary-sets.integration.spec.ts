@@ -6,6 +6,7 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { AddRecordingSummaries1794455121468 } from 'src/db/migrations/1794455121468-AddRecordingSummaries';
 import { AllowSeveralRecordingSummaries1797372565054 } from 'src/db/migrations/1797372565054-AllowSeveralRecordingSummaries';
 import { BackfillRecordingSummarySets1797372565055 } from 'src/db/migrations/1797372565055-BackfillRecordingSummarySets';
+import { AddTemplateToRecordingSummaries1797380364674 } from 'src/db/migrations/1797380364674-AddTemplateToRecordingSummaries';
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 import { TRANSCRIPT_SUMMARY_CHUNK_KIND } from 'src/domain/sources/domain/transcript-chunk-position';
 import { LocalSourceTranscriptRepository } from 'src/domain/sources/infrastructure/persistence/local/local-source-transcript.repository';
@@ -24,6 +25,7 @@ const PRE_MIGRATION_TABLES = [
   `CREATE TABLE "users" ("id" varchar PRIMARY KEY)`,
   `CREATE TABLE "models" ("id" varchar PRIMARY KEY)`,
   `CREATE TABLE "recordings" ("id" varchar PRIMARY KEY)`,
+  `CREATE TABLE "recording_templates" ("id" varchar PRIMARY KEY)`,
   `CREATE TABLE "sources" ("id" varchar PRIMARY KEY, "status" varchar NOT NULL, "recordingId" varchar UNIQUE REFERENCES "recordings"("id") ON DELETE CASCADE)`,
   `CREATE TABLE "source_content_chunks" ("id" varchar PRIMARY KEY, "sourceId" varchar REFERENCES "sources"("id") ON DELETE CASCADE, "content" varchar NOT NULL, "meta" jsonb NOT NULL)`,
 ];
@@ -90,6 +92,7 @@ describe('Several summaries per recording migration', () => {
       inSchema(runner, schema),
     );
     await new BackfillRecordingSummarySets1797372565055().up(runner);
+    await new AddTemplateToRecordingSummaries1797380364674().up(runner);
     await runner.commitTransaction();
   }
 
@@ -153,7 +156,7 @@ describe('Several summaries per recording migration', () => {
     );
   }
 
-  it('makes every existing summary the built-in set created with its recording and stamps its chunks with its id, leaving other chunks alone', async () => {
+  it('makes every existing summary the built-in set created with its recording, labelled as the built-in template, and stamps its chunks with its id, leaving other chunks alone', async () => {
     const council = await recordingWithSummary('Gemeinderat');
     const committee = await recordingWithSummary('Bauausschuss');
     const documentId = randomUUID();
@@ -166,13 +169,15 @@ describe('Several summaries per recording migration', () => {
     await migrate();
 
     const summaries: Record<string, unknown>[] = await runner.query(
-      `SELECT "id", "builtInTemplate", "createdWithRecording", "status", "content"
+      `SELECT "id", "builtInTemplate", "templateId", "templateName", "createdWithRecording", "status", "content"
        FROM "recording_summaries" ORDER BY "content"`,
     );
     expect(summaries).toEqual([
       {
         id: committee.summaryId,
         builtInTemplate: true,
+        templateId: null,
+        templateName: null,
         createdWithRecording: true,
         status: 'ready',
         content: '## Thema\n\nBauausschuss',
@@ -180,6 +185,8 @@ describe('Several summaries per recording migration', () => {
       {
         id: council.summaryId,
         builtInTemplate: true,
+        templateId: null,
+        templateName: null,
         createdWithRecording: true,
         status: 'ready',
         content: '## Thema\n\nGemeinderat',

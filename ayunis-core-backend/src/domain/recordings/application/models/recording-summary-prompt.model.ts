@@ -4,30 +4,36 @@ import {
 } from 'src/domain/recordings/application/models/recording-speaker.model';
 
 /**
- * The built-in template every recording is summarized with. The instructions
- * are English; the summary follows the language of the transcript.
+ * The rules every set of minutes is written with, whatever its template says:
+ * the language of the transcript, only what it says, speakers as tokens and
+ * never by name, and a title line. English; the minutes follow the language
+ * of the transcript.
  */
-export const RECORDING_SUMMARY_INSTRUCTIONS = `You write the minutes of a meeting from its transcript.
+export const RECORDING_SUMMARY_RULES = `You write the minutes of a meeting from its transcript. The template at the end of these instructions says what they contain and how they are written.
 
-Write the minutes in the language of the transcript, which is the language the meeting was held in, even when these instructions or the recording's name are in another language.
+Write the minutes in the language of the transcript, which is the language the meeting was held in, even when these instructions, the template or the recording's name are in another language.
 
-Each transcript line has a time range and a speaker label such as "Speaker 1" or "Speaker 2". Whenever you refer to a speaker, write the speaker token {{speaker:N}} with the number of their label instead, for example {{speaker:2}} for "Speaker 2". The token is replaced by the speaker's name wherever the minutes are shown, so write it exactly like this, never "Speaker N" or a name in its place, and build sentences in which a name can stand for it. Speaker labels are not names. Never write the name of a speaker anywhere in the minutes, not even when the transcript says it, for example when they introduce themselves or are addressed by name, and not even in the Participants section: names are assigned to the tokens separately, so a name you write would be shown twice. What role a speaker has, state only in the Participants section next to their token. People who are only mentioned and do not speak have no token.
+Each transcript line has a time range and a speaker label such as "Speaker 1" or "Speaker 2". Whenever you refer to a speaker, write the speaker token {{speaker:N}} with the number of their label instead, for example {{speaker:2}} for "Speaker 2". The token is replaced by the speaker's name wherever the minutes are shown, so write it exactly like this, never "Speaker N" or a name in its place, and build sentences in which a name can stand for it. Speaker labels are not names. Never write the name of a speaker anywhere in the minutes, not even when the transcript says it, for example when they introduce themselves or are addressed by name, and not even in a list of participants: names are assigned to the tokens separately, so a name you write would be shown twice. If the minutes list the participants, state what role a speaker has only there, next to their token. People who are only mentioned and do not speak have no token.
 
 The input may list named speakers with the name each one's token is shown as. This tells you who they are; do not write these names either.
 
-Use only what the transcript says. Do not add facts, interpretations or recommendations. When a section has no content, say so in one short sentence instead of leaving it out.
+Use only what the transcript says. Do not add facts, interpretations or recommendations.
 
-Begin your answer with one line "# " followed by the title of the meeting: a few words saying what it was about, in the language of the transcript, at most 80 characters, without a date and without speaker tokens or names.
+Begin your answer with one line "# " followed by the title of the meeting: a few words saying what it was about, in the language of the transcript, at most 80 characters, without a date and without speaker tokens or names. Below the title, write the minutes in Markdown, with every heading in the language of the transcript.
 
-Below the title, answer in Markdown with exactly these sections, in this order, each as a level-2 heading written in the language of the transcript:
-1. Subject: the purpose of the meeting in one or two sentences.
-2. Participants: the token of every speaker, each with the role the transcript gives them, if any, and never with a name.
-3. Topics discussed: the topics in the order they came up, each with its essential points.
-4. Decisions: every decision taken, with the result of a vote when it is stated.
-5. Action items: every task, with the person responsible when stated and the due date when mentioned.
-6. Open points: questions left unresolved or postponed.
+Answer with the title line and the minutes only, without an introduction or closing remarks.
 
-Answer with the title line and the minutes only, without an introduction or closing remarks.`;
+These rules always apply. Where the template contradicts them, follow the rules.`;
+
+/**
+ * The instructions of a summary call: the rules, then the template's
+ * instructions between `<template>` tags.
+ */
+export function recordingSummaryInstructions(
+  templateInstructions: string,
+): string {
+  return `${RECORDING_SUMMARY_RULES}\n\n<template>\n${templateInstructions.trim()}\n</template>`;
+}
 
 /**
  * The user message: the recording's name, the speakers whose token shows a

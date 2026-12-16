@@ -19,6 +19,7 @@ import type {
   AddGlobalPiiWhitelistWordsRequestDto,
   AddGlobalPiiWhitelistWordsResponseDto,
   AddOparlSystemDto,
+  AddRecordingSummaryDto,
   AddSyncedLocationDto,
   AddTeamMemberDto,
   AddWebsiteDto,
@@ -7116,14 +7117,17 @@ const recordingSummaryControllerRetry = (
     }
 
 /**
- * Queues minutes from the built-in template for a recording whose transcript is ready, billed to the caller. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.
- * @summary Add minutes from the built-in template
+ * Queues minutes from a template the caller can read for a recording whose transcript is ready, billed to the caller. The template’s name and instructions are copied onto them, so later changes to the template do not affect them. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.
+ * @summary Add minutes from a template
  */
 const recordingSummaryControllerAdd = (
     id: string,
+    addRecordingSummaryDto: AddRecordingSummaryDto,
  options?: SecondParameter<typeof playwrightApiClient<RecordingSummaryStateDto>>,) => {
       return playwrightApiClient<RecordingSummaryStateDto>(
-      {url: `/recordings/${id}/summaries`, method: 'POST'
+      {url: `/recordings/${id}/summaries`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: addRecordingSummaryDto
     },
       options);
     }

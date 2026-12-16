@@ -1,6 +1,9 @@
 import type { UUID } from 'crypto';
 import type { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
-import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
+import type {
+  CopiedRecordingTemplate,
+  RecordingSummary,
+} from 'src/domain/recordings/domain/recording-summary.entity';
 
 export interface GeneratedRecordingSummary {
   content: string;
@@ -55,14 +58,16 @@ export abstract class RecordingSummaryRepository {
     triggeredByUserId: UUID,
   ): Promise<void>;
   /**
-   * Queues the first run of built-in minutes added to a recording after its
-   * transcript is ready, within the ambient transaction. Null when the
-   * recording has built-in minutes already.
+   * Queues the first run of minutes added to a recording after its transcript
+   * is ready, from the copied template or, for null, the built-in one, within
+   * the ambient transaction. Null when the recording has minutes from that
+   * template already.
    */
   abstract createAdded(
     recordingId: UUID,
     runId: UUID,
     triggeredByUserId: UUID,
+    template: CopiedRecordingTemplate | null,
   ): Promise<RecordingSummary | null>;
   abstract delete(summaryId: UUID): Promise<void>;
   /** The queued runs of the recording whose audio is the given source. */

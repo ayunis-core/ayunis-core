@@ -242,9 +242,12 @@ export function requestRecordingSummaryRetry(
 export function requestRecordingSummaryAddition(
   api: APIRequestContext,
   recordingId: string,
+  templateId: string,
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
-  return api.post(`${apiURL}/api/recordings/${recordingId}/summaries`);
+  return api.post(`${apiURL}/api/recordings/${recordingId}/summaries`, {
+    data: { templateId },
+  });
 }
 
 export function requestRecordingSummaryDeletion(

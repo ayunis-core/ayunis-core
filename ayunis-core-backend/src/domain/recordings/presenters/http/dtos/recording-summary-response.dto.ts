@@ -19,9 +19,25 @@ export class RecordingSummaryStateDto {
   id: UUID;
 
   @ApiProperty({
-    description: 'Generated from the built-in template',
+    description:
+      'Generated from the built-in template, which is shown under its name in the user’s language',
   })
   builtInTemplate: boolean;
+
+  @ApiPropertyOptional({
+    type: 'string',
+    format: 'uuid',
+    description:
+      'The template the minutes were generated from; absent for the built-in template and once the template is deleted',
+  })
+  templateId?: UUID;
+
+  @ApiPropertyOptional({
+    description:
+      'The name the template had when the minutes were requested; absent for the built-in template',
+    example: 'Ratsprotokoll',
+  })
+  templateName?: string;
 
   @ApiProperty({
     enum: RecordingSummaryState,

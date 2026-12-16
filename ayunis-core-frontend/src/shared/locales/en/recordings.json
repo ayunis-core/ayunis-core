@@ -166,7 +166,9 @@
         "notFound": "The meeting no longer exists or you have lost access.",
         "alreadyExists": "The meeting already has a summary from this template.",
         "transcriptNotReady": "A summary can only be added once the transcript is ready.",
-        "noPermission": "You are not allowed to manage this meeting."
+        "noPermission": "You are not allowed to manage this meeting.",
+        "templateNotFound": "The template no longer exists or you have lost access to it.",
+        "templateNotUsable": "Templates of a workspace can only be used for meetings of that workspace."
       },
       "delete": {
         "action": "Delete",
