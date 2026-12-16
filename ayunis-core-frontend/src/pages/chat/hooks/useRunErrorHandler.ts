@@ -2,9 +2,10 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RunErrorResponseDto } from '@ayunis/api-client/schemas';
 import { showError } from '@/shared/lib/toast';
+import { fairUseLimitOf, fairUseMessage } from '@ayunis/chat/fair-use';
 
 export function useRunErrorHandler() {
-  const { t } = useTranslation('chat');
+  const { t, i18n } = useTranslation('chat');
 
   return useCallback(
     (error: RunErrorResponseDto) => {
@@ -74,6 +75,9 @@ export function useRunErrorHandler() {
           );
           break;
         }
+        case 'FAIR_USE_LIMIT_REACHED':
+          showError(fairUseMessage(i18n, fairUseLimitOf(error.details)));
+          break;
         case 'CREDIT_BUDGET_EXCEEDED':
           showError(t('chat.errorCreditBudgetExceeded'));
           break;
@@ -94,6 +98,6 @@ export function useRunErrorHandler() {
           showError(t('chat.errorUnexpected'));
       }
     },
-    [t],
+    [t, i18n],
   );
 }

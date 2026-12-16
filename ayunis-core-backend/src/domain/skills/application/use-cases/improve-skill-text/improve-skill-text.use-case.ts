@@ -53,7 +53,7 @@ export class ImproveSkillTextUseCase {
     await this.authorization.requireTextImprovement(command.workspaceId);
     const { model } = await this.modelResolver.resolve(orgId, userId);
     await this.checkFairUseUseCase.execute(
-      new CheckFairUseQuery({ userId, orgId }, model),
+      new CheckFairUseQuery({ userId, orgId }, TokenPricing.of(model)),
     );
     const response = await this.callBilled(command, model, {
       organizationId: orgId,

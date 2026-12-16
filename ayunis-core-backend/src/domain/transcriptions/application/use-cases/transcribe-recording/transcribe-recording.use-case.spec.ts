@@ -22,7 +22,6 @@ import { InferenceAdmissionGuard } from 'src/iam/quotas/application/services/inf
 import { PaidCallBilling } from 'src/iam/quotas/application/services/paid-call-billing.service';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
-import type { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 
 describe('uploaded recording transcription', () => {
@@ -98,7 +97,6 @@ describe('uploaded recording transcription', () => {
   // or not.
   function billedCaller() {
     const admission = new InferenceAdmissionGuard(
-      {} as CheckQuotaUseCase,
       {
         ensureBudgetAvailable: async () => {
           if (budgetExhausted) throw new CreditBudgetExceededError();

@@ -13,6 +13,8 @@ import {
   type PaidCallFixture,
 } from 'src/iam/quotas/testing/paid-call.fixtures';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import { FairUseCheckpoint } from 'src/iam/quotas/domain/fair-use-checkpoint';
 import { CreditGateHookFactory } from './credit-gate-hook.factory';
 
 const userId = '223e4567-e89b-12d3-a456-426614174000' as UUID;
@@ -49,7 +51,10 @@ describe('CreditGateHookFactory', () => {
 
   beforeEach(() => {
     paidCalls = aPaidCallFixture();
-    factory = new CreditGateHookFactory(paidCalls.admitPaidCall);
+    factory = new CreditGateHookFactory(
+      paidCalls.admitPaidCall,
+      paidCalls.checkFairUse,
+    );
   });
 
   it('checks monetary policy before every actual model call', async () => {
@@ -70,6 +75,7 @@ describe('CreditGateHookFactory', () => {
         hooks: [
           factory.create({
             billing,
+            principal: { userId, orgId },
             resolveModel: () => model,
           }),
         ],
@@ -101,6 +107,7 @@ describe('CreditGateHookFactory', () => {
         hooks: [
           factory.create({
             billing,
+            principal: { userId, orgId },
             resolveModel: () => model,
           }),
         ],
@@ -116,6 +123,53 @@ describe('CreditGateHookFactory', () => {
           orgId,
           creditsUsed: 105,
           monthlyCredits: 100,
+          modelTurn: 1,
+        },
+      }),
+    );
+  });
+
+  it('stops a run before its next model call once the user reaches the in-run fair-use ceiling', async () => {
+    const provider = new MockProvider([
+      [{ usage: { inputTokens: 4 }, finishReason: 'stop' }],
+      textTurn('Not called'),
+    ]);
+    paidCalls.fairUse.mockImplementation(async (query) => {
+      const ceilingReached =
+        query.checkpoint === FairUseCheckpoint.IN_RUN &&
+        provider.requests.length > 0;
+      if (ceilingReached) {
+        throw new FairUseLimitReachedError({
+          availableAt: '2026-12-16T14:30:00.000Z',
+          window: 'short',
+        });
+      }
+    });
+
+    const events = await collectEvents(
+      run({
+        instructions: 'Answer municipal service questions.',
+        model: provider,
+        messages,
+        hooks: [
+          factory.create({
+            billing,
+            principal: { userId, orgId },
+            resolveModel: () => model,
+          }),
+        ],
+        retry: { maxRetries: 1 },
+      }),
+    );
+
+    expect(provider.requests).toHaveLength(1);
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: 'error',
+        code: 'FAIR_USE_LIMIT_REACHED',
+        details: {
+          availableAt: '2026-12-16T14:30:00.000Z',
+          window: 'short',
           modelTurn: 1,
         },
       }),

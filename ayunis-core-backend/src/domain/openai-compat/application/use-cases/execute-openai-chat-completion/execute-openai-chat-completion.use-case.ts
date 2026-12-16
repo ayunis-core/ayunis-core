@@ -18,8 +18,6 @@ import { GetPermittedLanguageModelsUseCase } from 'src/domain/models/application
 import { GetPermittedLanguageModelsQuery } from 'src/domain/models/application/use-cases/get-permitted-language-models/get-permitted-language-models.query';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
-import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
-import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
 import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
@@ -66,7 +64,6 @@ export class ExecuteOpenAIChatCompletionUseCase {
     private readonly getPermittedLanguageModelsUseCase: GetPermittedLanguageModelsUseCase,
     private readonly getInferenceUseCase: GetInferenceUseCase,
     private readonly streamInferenceUseCase: StreamInferenceUseCase,
-    private readonly checkFairUseUseCase: CheckFairUseUseCase,
     private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
     private readonly recordPaidCallUseCase: RecordPaidCallUseCase,
     private readonly fileContentService: OpenAIFileContentService,
@@ -79,7 +76,10 @@ export class ExecuteOpenAIChatCompletionUseCase {
   async executeNonStreaming(
     command: ExecuteOpenAIChatCompletionCommand,
   ): Promise<ChatCompletionResponse> {
-    const model = await this.prepare(command);
+    const model = await this.resolveModel(
+      command.principal.orgId,
+      command.request.model,
+    );
     const request = await this.fileContentService.expand(
       command.request,
       apiBilling(command.principal),
@@ -131,7 +131,10 @@ export class ExecuteOpenAIChatCompletionUseCase {
   async executeStreaming(
     command: ExecuteOpenAIChatCompletionCommand,
   ): Promise<Observable<ChatCompletionChunk>> {
-    const model = await this.prepare(command);
+    const model = await this.resolveModel(
+      command.principal.orgId,
+      command.request.model,
+    );
     const request = await this.fileContentService.expand(
       command.request,
       apiBilling(command.principal),
@@ -232,19 +235,6 @@ export class ExecuteOpenAIChatCompletionUseCase {
       outcome,
       reason: 'usage_missing',
     });
-  }
-
-  private async prepare(
-    command: ExecuteOpenAIChatCompletionCommand,
-  ): Promise<LanguageModel> {
-    const model = await this.resolveModel(
-      command.principal.orgId,
-      command.request.model,
-    );
-    await this.checkFairUseUseCase.execute(
-      new CheckFairUseQuery(command.principal, model),
-    );
-    return model;
   }
 
   private async resolveModel(

@@ -54,7 +54,7 @@ export class ImproveRoutinePromptUseCase {
     const { userId, orgId } = getRequiredUserContext(this.contextService);
     const model = await this.routineModelService.forPromptImprovement();
     await this.checkFairUseUseCase.execute(
-      new CheckFairUseQuery({ userId, orgId }, model),
+      new CheckFairUseQuery({ userId, orgId }, TokenPricing.of(model)),
     );
     const response = await this.callBilled(
       buildImproveRoutinePromptPrompt(command),

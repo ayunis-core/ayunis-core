@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { routinesControllerImprovePrompt } from '@ayunis/api-client/endpoints';
 import { showError } from '@/shared/lib/toast';
-import { improveTextErrorKey } from '@/shared/ui/improve-text-button';
+import { improveTextErrorMessage } from '@/shared/ui/improve-text-button';
 
 interface ImproveRoutinePromptParams {
   name?: string;
@@ -10,7 +10,7 @@ interface ImproveRoutinePromptParams {
 }
 
 export function useImproveRoutinePrompt() {
-  const { t, i18n } = useTranslation('common');
+  const { i18n } = useTranslation('common');
 
   return useMutation({
     mutationFn: async (params: ImproveRoutinePromptParams) => {
@@ -22,11 +22,13 @@ export function useImproveRoutinePrompt() {
     },
     onError: (error) => {
       showError(
-        t(
-          improveTextErrorKey(error, {
+        improveTextErrorMessage(
+          error,
+          {
             emptyAnswer: 'ROUTINE_PROMPT_IMPROVEMENT_FAILED',
             anonymousOnly: 'ROUTINE_PROMPT_IMPROVEMENT_UNAVAILABLE',
-          }),
+          },
+          i18n,
         ),
       );
     },

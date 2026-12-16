@@ -18,6 +18,7 @@
     "./new-chat": "./src/new-chat.ts",
     "./notifications": "./src/notifications.ts",
     "./upload-policy": "./src/upload-policy.ts",
+    "./fair-use": "./src/fair-use.ts",
     "./source-errors": "./src/source-errors.ts",
     "./workspaces": "./src/workspaces.ts"
   },

@@ -1,3 +1,6 @@
+import type { i18n as I18n } from 'i18next';
+import { fairUseMessage } from '@ayunis/chat/fair-use';
+
 const CREDIT_REASONS = new Set([
   'CREDIT_BUDGET_EXCEEDED',
   'USER_CREDIT_LIMIT_EXCEEDED',
@@ -32,4 +35,11 @@ export function failureReasonKey(reason: string | null): string {
   if (CREDIT_REASONS.has(reason)) return 'failureReason.credits';
   if (MODEL_REASONS.has(reason)) return 'failureReason.model';
   return `failureReason.${KNOWN_REASONS[reason] ?? 'unknown'}`;
+}
+
+/** The explanation of a stored failure or skip reason code, in `i18n`'s current language. */
+export function failureReasonText(reason: string | null, i18n: I18n): string {
+  // A stored refusal keeps no time, so the message names none.
+  if (reason === 'FAIR_USE_LIMIT_REACHED') return fairUseMessage(i18n, {});
+  return i18n.t(failureReasonKey(reason), { ns: 'routines' });
 }

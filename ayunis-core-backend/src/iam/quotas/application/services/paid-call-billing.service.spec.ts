@@ -11,7 +11,6 @@ import {
   AudioPricing,
   TokenPricing,
 } from 'src/iam/quotas/application/models/call-pricing.model';
-import type { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import type { ApiKeyCreditLimitGuardService } from './api-key-credit-limit-guard.service';
 import type { CreditBudgetGuardService } from './credit-budget-guard.service';
@@ -45,7 +44,6 @@ describe('PaidCallBilling.admit', () => {
     apiKeyLimitReached = false;
     paidCalls = new PaidCallBilling(
       new InferenceAdmissionGuard(
-        {} as CheckQuotaUseCase,
         {
           ensureBudgetAvailable: async () => {
             if (budgetExhausted) throw new CreditBudgetExceededError();

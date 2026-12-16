@@ -173,5 +173,15 @@
       "next": "Next"
     },
     "loading": "Loading..."
+  },
+  "fairUse": {
+    "intensiveUse": {
+      "short": "You have used premium models very intensively in the last few hours.",
+      "long": "You have used premium models very intensively in the last few days.",
+      "recently": "You have recently used premium models very intensively."
+    },
+    "availableAgain": "Available again from {{time}}.",
+    "continueWith": "Until then, you can continue with {{model}}.",
+    "dateAndTime": "{{date}} at {{time}}"
   }
 }

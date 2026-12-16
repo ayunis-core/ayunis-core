@@ -6,7 +6,10 @@ import { InferenceFailedError } from 'src/domain/models/application/models.error
 import { GetInferenceUseCase } from 'src/domain/models/application/use-cases/get-inference/get-inference.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
 import {
   aPaidCallFixture,
   type PaidCallFixture,
@@ -107,11 +110,14 @@ describe('ImproveRoutinePromptUseCase', () => {
 
   it('does not call the model when the caller is over a limit', async () => {
     paidCalls.fairUse.mockRejectedValue(
-      new QuotaExceededError('FAIR_USE_MESSAGES_MEDIUM', 10, 3_600_000, 60),
+      new FairUseLimitReachedError({
+        availableAt: '2026-12-16T14:30:00.000Z',
+        window: 'short',
+      }),
     );
 
     await expect(useCase.execute(aCommand())).rejects.toThrow(
-      QuotaExceededError,
+      FairUseLimitReachedError,
     );
     expect(complete).not.toHaveBeenCalled();
   });
@@ -135,7 +141,12 @@ describe('ImproveRoutinePromptUseCase', () => {
     await useCase.execute(aCommand());
 
     const principal = { userId: TEST_USER_ID, orgId: TEST_ORG_ID };
-    expect(paidCalls.fairUse).toHaveBeenCalledWith(principal, PAID_MODEL);
+    expect(paidCalls.fairUse).toHaveBeenCalledWith(
+      new CheckFairUseQuery(
+        principal,
+        TokenPricing.of(PAID_MODEL as unknown as LanguageModel),
+      ),
+    );
     expect(paidCalls.credits).toHaveBeenCalledWith(principal);
     expect(complete.mock.calls[0][0].model).toBe(PAID_MODEL);
   });

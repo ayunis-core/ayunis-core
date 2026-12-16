@@ -19,6 +19,7 @@ import { RUN_RETRY_CONFIG } from 'src/domain/runs/application/util/agent-runtime
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
 import type { PreparedRun } from 'src/domain/runs/application/models/run-assembly.model';
+import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 
 export interface AssembledRun {
   events: ReturnType<typeof run>;
@@ -96,11 +97,7 @@ export class RunAssemblyService {
     onMessagePersisted: (messageId: UUID) => void,
     signal?: AbortSignal,
   ): Hook[] {
-    const billing = {
-      organizationId: prepared.orgId,
-      attribution: Attribution.user(prepared.userId),
-      category: UsageCategory.CHAT,
-    };
+    const billing = chatBilling(prepared);
     // Core hooks cannot be removed by a profile. Usage must persist before retry
     // evaluation; profile hooks (e.g. the skill refresh) run before compaction
     // and budgeting, then observe the final request after every
@@ -108,6 +105,7 @@ export class RunAssemblyService {
     return [
       this.creditGateHookFactory.create({
         billing,
+        principal: { userId: prepared.userId, orgId: prepared.orgId },
         resolveModel: models.resolve,
       }),
       this.usageHookFactory.create({
@@ -144,4 +142,12 @@ export class RunAssemblyService {
       }),
     ];
   }
+}
+
+function chatBilling(prepared: PreparedRun): Billing {
+  return {
+    organizationId: prepared.orgId,
+    attribution: Attribution.user(prepared.userId),
+    category: UsageCategory.CHAT,
+  };
 }

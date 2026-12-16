@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { skillsControllerImproveText } from '@ayunis/api-client/endpoints';
 import type { ImproveSkillTextDtoField } from '@ayunis/api-client/schemas';
 import { showError } from '@/shared/lib/toast';
-import { improveTextErrorKey } from '@/shared/ui/improve-text-button';
+import { improveTextErrorMessage } from '@/shared/ui/improve-text-button';
 
 interface ImproveSkillTextParams {
   field: ImproveSkillTextDtoField;
@@ -15,7 +15,7 @@ interface ImproveSkillTextParams {
 }
 
 export function useImproveSkillText() {
-  const { t, i18n } = useTranslation('common');
+  const { i18n } = useTranslation('common');
 
   return useMutation({
     mutationFn: async (params: ImproveSkillTextParams) => {
@@ -27,11 +27,13 @@ export function useImproveSkillText() {
     },
     onError: (error) => {
       showError(
-        t(
-          improveTextErrorKey(error, {
+        improveTextErrorMessage(
+          error,
+          {
             emptyAnswer: 'SKILL_TEXT_IMPROVEMENT_FAILED',
             anonymousOnly: 'SKILL_TEXT_IMPROVEMENT_UNAVAILABLE',
-          }),
+          },
+          i18n,
         ),
       );
     },

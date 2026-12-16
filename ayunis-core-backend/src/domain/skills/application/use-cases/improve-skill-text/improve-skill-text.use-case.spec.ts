@@ -23,7 +23,10 @@ import {
   SkillTextImprovementFailedError,
   UnexpectedSkillError,
 } from 'src/domain/skills/application/skills.errors';
-import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
+import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import {
   ImproveSkillTextCommand,
@@ -173,8 +176,10 @@ describe('ImproveSkillTextUseCase', () => {
     ]);
     const principal = { userId, orgId };
     expect(paidCalls.fairUse).toHaveBeenCalledWith(
-      principal,
-      permittedModel.model,
+      new CheckFairUseQuery(
+        principal,
+        TokenPricing.of(permittedModel.model as unknown as LanguageModel),
+      ),
     );
     expect(paidCalls.credits).toHaveBeenCalledWith(principal);
   });
@@ -196,11 +201,14 @@ describe('ImproveSkillTextUseCase', () => {
 
   it('does not call the model when the caller is over a limit', async () => {
     paidCalls.fairUse.mockRejectedValue(
-      new QuotaExceededError('FAIR_USE_MESSAGES_MEDIUM', 10, 3_600_000, 60),
+      new FairUseLimitReachedError({
+        availableAt: '2026-12-16T14:30:00.000Z',
+        window: 'short',
+      }),
     );
 
     await expect(useCase.execute(aCommand())).rejects.toThrow(
-      QuotaExceededError,
+      FairUseLimitReachedError,
     );
     expect(getInference.execute).not.toHaveBeenCalled();
   });

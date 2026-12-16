@@ -118,7 +118,6 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       getPermittedLanguageModelsUseCase,
       getInferenceUseCase,
       streamInferenceUseCase,
-      paidCalls.checkFairUse,
       paidCalls.admitPaidCall,
       paidCalls.recordPaidCall,
       fileContentService,
@@ -152,7 +151,6 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
         completion_tokens: 5,
         total_tokens: 15,
       });
-      expect(paidCalls.fairUse).toHaveBeenCalledTimes(1);
       expect(paidCalls.credits).toHaveBeenCalledTimes(1);
       expect(paidCalls.credits).toHaveBeenCalledWith(principal);
       expect(paidCalls.usage).toHaveBeenCalledTimes(1);
@@ -206,7 +204,6 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       paidCalls.steps.push('returned');
 
       expect(paidCalls.steps).toEqual([
-        'fair-use',
         'admit',
         'inference',
         'record',
@@ -343,7 +340,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
       await expect(useCase.executeNonStreaming(baseCommand())).rejects.toThrow(
         OpenAIModelNotFoundError,
       );
-      expect(paidCalls.fairUse).not.toHaveBeenCalled();
+      expect(paidCalls.credits).not.toHaveBeenCalled();
       expect(paidCalls.usage).not.toHaveBeenCalled();
     });
 
@@ -382,23 +379,6 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
           ([command]) => command.model,
         ),
       ).toEqual([renaming, renaming]);
-    });
-
-    it('propagates preflight failure and does not record usage', async () => {
-      paidCalls.fairUse.mockRejectedValue(
-        new QuotaExceededError(
-          QuotaType.FAIR_USE_MESSAGES_MEDIUM,
-          100,
-          3600_000,
-          60,
-        ),
-      );
-
-      await expect(useCase.executeNonStreaming(baseCommand())).rejects.toThrow(
-        QuotaExceededError,
-      );
-      expect(getInferenceUseCase.execute).not.toHaveBeenCalled();
-      expect(paidCalls.usage).not.toHaveBeenCalled();
     });
   });
 

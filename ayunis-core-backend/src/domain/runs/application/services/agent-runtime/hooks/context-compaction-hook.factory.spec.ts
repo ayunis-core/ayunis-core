@@ -130,6 +130,7 @@ async function runThread(harness: Harness) {
       new ConversationSummarizer(
         paidCalls.admitPaidCall,
         paidCalls.recordPaidCall,
+        paidCalls.checkFairUse,
       ),
     ),
     new ContextBudgetHookFactory(),
