@@ -28,6 +28,8 @@ import { ToolResultCollectorService } from './tool-result-collector.service';
 import { McpTool } from 'src/domain/mcp/domain/mcp-tool.entity';
 import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integration-tool.entity';
 import { ThreadPiiMaskThreadMissingError } from 'src/domain/thread-pii-masks/application/thread-pii-masks.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import { RunFairUseNotice } from 'src/domain/runs/domain/run-fair-use-notice';
 import { MAX_ANONYMOUS_TOOL_RESULT_LENGTH } from 'src/domain/runs/application/util/limit-tool-result.util';
 
 const orgId = randomUUID();
@@ -131,6 +133,33 @@ describe('ToolResultCollectorService', () => {
     expect(result.integrationWarnings).toEqual([
       { integrationId: tool.integrationId, integrationName: 'Fynn' },
     ]);
+  });
+
+  it('answers a call refused by fair use with the refusal as a tool error and keeps its notice', async () => {
+    const tool = new BackendTestTool('generate_image');
+    const refusal = new FairUseLimitReachedError({
+      availableAt: '2026-12-16T14:30:00.000Z',
+      window: 'long',
+    });
+    executeTool.mockRejectedValue(refusal);
+
+    const result = await collect(
+      service,
+      threadWith(toolUse('image-1', tool.name, { prompt: 'Rathaus' })),
+      [tool],
+    );
+
+    expect(result.contents[0]).toMatchObject({
+      result: `The tool didn't provide any result due to the following error in tool usage: ${refusal.message}`,
+      isError: true,
+      errorCode: 'FAIR_USE_LIMIT_REACHED',
+    });
+    expect(result.fairUseNotice).toEqual(
+      new RunFairUseNotice({
+        availableAt: '2026-12-16T14:30:00.000Z',
+        window: 'long',
+      }),
+    );
   });
 
   it('acknowledges a chart without backend execution', async () => {

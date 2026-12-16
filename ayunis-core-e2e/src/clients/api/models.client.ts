@@ -24,6 +24,7 @@ interface CreateLanguageCatalogModelInput {
   provider?: LanguageModelResponseDtoProvider;
   contextWindowSize?: number;
   canUseTools?: boolean;
+  canVision?: boolean;
   /** EUR per million tokens; without both the model is free. */
   inputTokenCost?: number;
   outputTokenCost?: number;
@@ -42,7 +43,7 @@ export async function createLanguageCatalogModel(
       canStream: true,
       canUseTools: input.canUseTools ?? false,
       isReasoning: false,
-      canVision: false,
+      canVision: input.canVision ?? false,
       isArchived: false,
       hasProviderFault: false,
     },

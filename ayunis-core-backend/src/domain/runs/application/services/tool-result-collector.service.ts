@@ -3,6 +3,7 @@ import {
   type ToolFailure,
 } from 'src/domain/runs/application/util/tool-failure.util';
 import type { IntegrationWarning } from 'src/domain/runs/domain/run-integration-warning';
+import type { RunFairUseNotice } from 'src/domain/runs/domain/run-fair-use-notice';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UUID } from 'crypto';
@@ -58,6 +59,7 @@ const MISSING_CLIENT_RESULT =
 
 interface ProcessedToolResult {
   integrationWarning?: IntegrationWarning;
+  fairUseNotice?: RunFairUseNotice;
   content: ToolResultMessageContent;
   succeeded: boolean;
   piiMasks: ThreadPiiMask[] | null;
@@ -71,6 +73,7 @@ interface ToolProcessingContext {
 
 interface CollectedToolResults {
   integrationWarnings?: IntegrationWarning[];
+  fairUseNotice?: RunFairUseNotice;
   contents: ToolResultMessageContent[];
   piiMasks: ThreadPiiMask[] | null;
 }
@@ -99,6 +102,7 @@ export class ToolResultCollectorService {
 
     const contents: ToolResultMessageContent[] = [];
     const integrationWarnings: IntegrationWarning[] = [];
+    let fairUseNotice: RunFairUseNotice | undefined;
     let piiMasks: ThreadPiiMask[] | null = null;
 
     for (const content of findOpenToolCalls(thread)) {
@@ -111,6 +115,7 @@ export class ToolResultCollectorService {
       contents.push(result.content);
       if (result.integrationWarning)
         integrationWarnings.push(result.integrationWarning);
+      fairUseNotice = result.fairUseNotice ?? fairUseNotice;
       // Each anonymization returns the full dictionary — the latest wins.
       piiMasks = result.piiMasks ?? piiMasks;
     }
@@ -119,6 +124,7 @@ export class ToolResultCollectorService {
       contents,
       piiMasks,
       ...(integrationWarnings.length > 0 && { integrationWarnings }),
+      ...(fairUseNotice && { fairUseNotice }),
     };
   }
 
@@ -446,6 +452,7 @@ export class ToolResultCollectorService {
       ...(outcome.integrationWarning && {
         integrationWarning: outcome.integrationWarning,
       }),
+      ...(outcome.fairUseNotice && { fairUseNotice: outcome.fairUseNotice }),
       piiMasks,
     };
   }

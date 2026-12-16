@@ -32,9 +32,11 @@ export function sidebarThreadItem(page: Page, threadId: string) {
     .filter({ has: page.locator(`a[href="/chats/${threadId}"]`) });
 }
 
+/** Asks for an edit of an uploaded photo in a new chat, or in the chat at `path`. */
 export async function editUploadedPhoto(
   page: Page,
   api: APIRequestContext,
+  path = '/chat',
 ): Promise<void> {
   const model = (await getConfiguredImageCandidates(api))[0];
   expect(model).toBeDefined();
@@ -42,7 +44,7 @@ export async function editUploadedPhoto(
     { modelId: model.modelId },
     { api },
   );
-  await page.goto('/chat');
+  await page.goto(path);
   await page.getByRole('button', { name: /^(Add|Hinzufügen)$/ }).click();
   const chooserEvent = page.waitForEvent('filechooser');
   await page

@@ -23,9 +23,8 @@ import { PermittedImageGenerationModel } from 'src/domain/models/domain/permitte
 import { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { ModelProvider } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { ImageGenerationResult } from 'src/domain/models/application/ports/image-generation.handler.port';
-import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
-import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
-import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import { FairUseCheckpoint } from 'src/iam/quotas/domain/fair-use-checkpoint';
 import { ImageContentPolicyViolationError } from 'src/domain/models/application/models.errors';
 import {
   GeneratedImageNotFoundError,
@@ -42,7 +41,6 @@ describe('GenerateImageToolHandler', () => {
   let mockDownloadReferenceImages: jest.Mocked<DownloadReferenceImagesUseCase>;
   let paidCalls: PaidCallFixture;
   let mockContextService: jest.Mocked<ContextService>;
-  let mockCheckQuota: jest.Mocked<CheckQuotaUseCase>;
 
   const mockOrgId = randomUUID();
   const mockThreadId = randomUUID();
@@ -58,7 +56,6 @@ describe('GenerateImageToolHandler', () => {
     } as any;
     paidCalls = aPaidCallFixture();
     mockContextService = { get: jest.fn() } as any;
-    mockCheckQuota = { execute: jest.fn().mockResolvedValue(undefined) } as any;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -83,10 +80,6 @@ describe('GenerateImageToolHandler', () => {
         {
           provide: ContextService,
           useValue: mockContextService,
-        },
-        {
-          provide: CheckQuotaUseCase,
-          useValue: mockCheckQuota,
         },
       ],
     }).compile();
@@ -450,11 +443,8 @@ describe('GenerateImageToolHandler', () => {
     );
   });
 
-  it('admits a priced generation before the quota and the provider call, and records it before storing the image', async () => {
+  it('admits a priced generation before the fair-use check and the provider call, and records it before storing the image', async () => {
     setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
-    mockCheckQuota.execute.mockImplementation(async () => {
-      paidCalls.steps.push('quota');
-    });
     mockGenerateImage.execute.mockImplementation(async () => {
       paidCalls.steps.push('generate');
       return new ImageGenerationResult(
@@ -477,7 +467,7 @@ describe('GenerateImageToolHandler', () => {
 
     expect(paidCalls.steps).toEqual([
       'admit',
-      'quota',
+      'fair-use',
       'generate',
       'record',
       'store',
@@ -535,7 +525,7 @@ describe('GenerateImageToolHandler', () => {
         orgId: mockOrgId,
         userId: mockUserId,
       });
-      expect(mockCheckQuota.execute).not.toHaveBeenCalled();
+      expect(paidCalls.fairUse).not.toHaveBeenCalled();
       expect(mockGenerateImage.execute).not.toHaveBeenCalled();
     },
   );
@@ -657,9 +647,9 @@ describe('GenerateImageToolHandler', () => {
     expect(toolError.exposeToLLM).toBe(true);
     expect(toolError.message).toContain(unknownId);
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
-    // The model is invited to retry with a corrected ID — that retry must
-    // not find its fair-use quota burned by the failed attempt.
-    expect(mockCheckQuota.execute).not.toHaveBeenCalled();
+    // The model is invited to retry with a corrected ID, so the reference
+    // error must reach it before any fair-use refusal.
+    expect(paidCalls.fairUse).not.toHaveBeenCalled();
   });
 
   it('should fail visibly when requested references yield no usable image', async () => {
@@ -687,7 +677,7 @@ describe('GenerateImageToolHandler', () => {
     expect(toolError.exposeToLLM).toBe(true);
     expect(toolError.message).toMatch(/reference/i);
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
-    expect(mockCheckQuota.execute).not.toHaveBeenCalled();
+    expect(paidCalls.fairUse).not.toHaveBeenCalled();
   });
 
   it('should expose reference-loading failures to the model without leaking internals', async () => {
@@ -715,10 +705,10 @@ describe('GenerateImageToolHandler', () => {
     expect(toolError.exposeToLLM).toBe(true);
     expect(toolError.message).toMatch(/reference/i);
     expect(toolError.message).not.toContain('S3 bucket unreachable');
-    expect(mockCheckQuota.execute).not.toHaveBeenCalled();
+    expect(paidCalls.fairUse).not.toHaveBeenCalled();
   });
 
-  it('should resolve reference images before consuming the quota', async () => {
+  it('should resolve reference images before the fair-use check', async () => {
     setupHappyPath();
     mockDownloadReferenceImages.execute.mockResolvedValue([
       { data: Buffer.from('uploaded-scan'), contentType: 'image/png' },
@@ -735,8 +725,8 @@ describe('GenerateImageToolHandler', () => {
 
     const referenceOrder =
       mockDownloadReferenceImages.execute.mock.invocationCallOrder[0];
-    const quotaOrder = mockCheckQuota.execute.mock.invocationCallOrder[0];
-    expect(referenceOrder).toBeLessThan(quotaOrder);
+    const fairUseOrder = paidCalls.fairUse.mock.invocationCallOrder[0];
+    expect(referenceOrder).toBeLessThan(fairUseOrder);
   });
 
   it('should reject a non-UUID generated image reference', async () => {
@@ -804,7 +794,7 @@ describe('GenerateImageToolHandler', () => {
     ).rejects.toThrow(ToolExecutionFailedError);
   });
 
-  it('should expose a combined reference count above 16 without downloading or consuming quota', async () => {
+  it('should expose a combined reference count above 16 without downloading or checking fair use', async () => {
     setupHappyPath();
 
     let caught: unknown;
@@ -832,7 +822,7 @@ describe('GenerateImageToolHandler', () => {
     expect(toolError.exposeToLLM).toBe(true);
     expect(toolError.message).toContain('16');
     expect(mockDownloadReferenceImages.execute).not.toHaveBeenCalled();
-    expect(mockCheckQuota.execute).not.toHaveBeenCalled();
+    expect(paidCalls.fairUse).not.toHaveBeenCalled();
   });
 
   it('should expose an unknown uploaded-image ref to the LLM so it can correct itself', async () => {
@@ -862,7 +852,7 @@ describe('GenerateImageToolHandler', () => {
     expect(toolError.message).toContain(messageId);
     expect(toolError.message).toContain('[image ref:');
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
-    expect(mockCheckQuota.execute).not.toHaveBeenCalled();
+    expect(paidCalls.fairUse).not.toHaveBeenCalled();
   });
 
   it('should expose an unsupported reference content type to the LLM', async () => {
@@ -891,58 +881,54 @@ describe('GenerateImageToolHandler', () => {
     expect(toolError.message).toContain('image/gif');
     expect(toolError.message).toMatch(/PNG, JPEG or WebP/);
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
-    expect(mockCheckQuota.execute).not.toHaveBeenCalled();
+    expect(paidCalls.fairUse).not.toHaveBeenCalled();
   });
 
-  it('should check the FAIR_USE_IMAGES quota for the current user', async () => {
-    setupHappyPath();
+  it.each([
+    ['a priced', true],
+    ['a free', false],
+  ])(
+    "checks the user's cost windows at the start with %s image model's price",
+    async (_, paid) => {
+      if (paid) setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
+      else setupHappyPath();
 
-    await handler.execute({
-      tool: new GenerateImageTool(),
-      input: { prompt: 'A castle' },
-      context: { orgId: mockOrgId, threadId: mockThreadId },
-    });
-
-    expect(mockCheckQuota.execute).toHaveBeenCalledTimes(1);
-    const query = mockCheckQuota.execute.mock.calls[0][0];
-    expect(query.userId).toBe(mockUserId);
-    expect(query.orgId).toBe(mockOrgId);
-    expect(query.quotaType).toBe(QuotaType.FAIR_USE_IMAGES);
-  });
-
-  it('should wrap QuotaExceededError as a tool error exposed to the LLM, preserving the message and code', async () => {
-    setupHappyPath();
-    const quotaError = new QuotaExceededError(
-      QuotaType.FAIR_USE_IMAGES,
-      50,
-      86_400_000,
-      3600,
-    );
-    mockCheckQuota.execute.mockRejectedValue(quotaError);
-
-    let caught: unknown;
-    try {
       await handler.execute({
         tool: new GenerateImageTool(),
         input: { prompt: 'A castle' },
         context: { orgId: mockOrgId, threadId: mockThreadId },
       });
-    } catch (error) {
-      caught = error;
-    }
 
-    expect(caught).toBeInstanceOf(ToolExecutionFailedError);
-    const toolError = caught as ToolExecutionFailedError;
-    expect(toolError.exposeToLLM).toBe(true);
-    expect(toolError.message).toContain(quotaError.message);
-    expect(toolError.reasonCode).toBe('QUOTA_EXCEEDED');
+      expect(paidCalls.fairUse).toHaveBeenCalledTimes(1);
+      const query = paidCalls.fairUse.mock.calls[0][0];
+      expect(query.principal).toEqual({ userId: mockUserId, orgId: mockOrgId });
+      expect(query.pricing?.isPaid).toBe(paid);
+      expect(query.checkpoint).toBe(FairUseCheckpoint.START);
+    },
+  );
+
+  it('refuses a generation at a fair-use window with the refusal itself, before the provider call and unbilled', async () => {
+    setupPricedModel({ inputTokens: 120, outputTokens: 4096 });
+    const refusal = new FairUseLimitReachedError({
+      availableAt: '2026-12-16T14:30:00.000Z',
+      window: 'short',
+    });
+    paidCalls.fairUse.mockRejectedValue(refusal);
+
+    await expect(
+      handler.execute({
+        tool: new GenerateImageTool(),
+        input: { prompt: 'A castle' },
+        context: { orgId: mockOrgId, threadId: mockThreadId },
+      }),
+    ).rejects.toBe(refusal);
 
     expect(mockGenerateImage.execute).not.toHaveBeenCalled();
     expect(mockSaveGeneratedImage.execute).not.toHaveBeenCalled();
     expect(paidCalls.usage).not.toHaveBeenCalled();
   });
 
-  it('should resolve the permitted model before checking the quota', async () => {
+  it('should resolve the permitted model before the fair-use check', async () => {
     setupHappyPath();
 
     await handler.execute({
@@ -953,10 +939,10 @@ describe('GenerateImageToolHandler', () => {
 
     const permittedOrder =
       mockGetPermittedModel.execute.mock.invocationCallOrder[0];
-    const quotaOrder = mockCheckQuota.execute.mock.invocationCallOrder[0];
+    const fairUseOrder = paidCalls.fairUse.mock.invocationCallOrder[0];
     const generateOrder = mockGenerateImage.execute.mock.invocationCallOrder[0];
 
-    expect(permittedOrder).toBeLessThan(quotaOrder);
-    expect(quotaOrder).toBeLessThan(generateOrder);
+    expect(permittedOrder).toBeLessThan(fairUseOrder);
+    expect(fairUseOrder).toBeLessThan(generateOrder);
   });
 });
