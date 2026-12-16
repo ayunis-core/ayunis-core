@@ -8654,6 +8654,28 @@ export interface AddRecordingSummaryDto {
   templateId: string;
 }
 
+export interface CompleteRecordingUploadDto {
+  /** The template the first minutes are generated from, as chosen when the upload was created; 00000000-0000-0000-0000-000000000000 for the built-in template */
+  templateId: string;
+}
+
+export interface CreateRecordingUploadDto {
+  /**
+     * Original file name, including its extension
+     * @maxLength 255
+     */
+  fileName: string;
+  /** MIME type reported by the browser; may be empty when unknown. The server derives the canonical type from it and the file name. */
+  mimeType: string;
+  /**
+     * Exact size of the file in bytes
+     * @minimum 1
+     */
+  fileSize: number;
+  /** The template the first minutes are generated from; 00000000-0000-0000-0000-000000000000 for the built-in template */
+  templateId: string;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

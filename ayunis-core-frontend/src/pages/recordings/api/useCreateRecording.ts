@@ -28,7 +28,7 @@ export function useCreateRecording() {
         ...(data.owner ?? { ownerType: 'personal' }),
         name: data.name,
       });
-      await uploadAudio(recording.id, data.file);
+      await uploadAudio(recording.id, data.file, data.templateId);
       return recording;
     },
     onSuccess: (recording) => {

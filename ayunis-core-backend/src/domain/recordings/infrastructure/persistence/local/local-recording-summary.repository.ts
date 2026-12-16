@@ -34,6 +34,20 @@ const SET_ORDER: FindOptionsOrder<RecordingSummaryRecord> = {
   id: 'ASC',
 };
 
+function templateColumns(
+  template: CopiedRecordingTemplate | null,
+): Pick<
+  RecordingSummaryRecord,
+  'builtInTemplate' | 'templateId' | 'templateName' | 'templateInstructions'
+> {
+  return {
+    builtInTemplate: template === null,
+    templateId: template?.templateId ?? null,
+    templateName: template?.name ?? null,
+    templateInstructions: template?.instructions ?? null,
+  };
+}
+
 @Injectable()
 export class LocalRecordingSummaryRepository extends RecordingSummaryRepository {
   constructor(
@@ -113,6 +127,7 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
     recordingId: UUID,
     runId: UUID,
     triggeredByUserId: UUID,
+    template: CopiedRecordingTemplate | null,
   ): Promise<void> {
     await this.repository
       .createQueryBuilder()
@@ -121,7 +136,7 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
       .values({
         id: randomUUID(),
         recordingId,
-        builtInTemplate: true,
+        ...templateColumns(template),
         createdWithRecording: true,
         runId,
         status: RecordingSummaryStatus.PENDING,
@@ -144,10 +159,7 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
       .values({
         id: randomUUID(),
         recordingId,
-        builtInTemplate: template === null,
-        templateId: template?.templateId ?? null,
-        templateName: template?.name ?? null,
-        templateInstructions: template?.instructions ?? null,
+        ...templateColumns(template),
         createdWithRecording: false,
         runId,
         status: RecordingSummaryStatus.PENDING,

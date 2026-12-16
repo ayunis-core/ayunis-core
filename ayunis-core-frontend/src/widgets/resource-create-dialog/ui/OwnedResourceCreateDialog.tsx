@@ -23,12 +23,18 @@ export interface OwnedResourceCreateDialogProps<TData> {
   showIcon?: boolean;
 }
 
-/** An uncontrolled create dialog whose form is followed by the owner choice. */
+/**
+ * An uncontrolled create dialog whose form is followed by the owner choice.
+ * Pass `ownerKey` and `onOwnerKeyChange` when the form depends on the owner.
+ */
 export function OwnedResourceCreateDialog<TData extends FieldValues>({
   form,
   namespace,
   ownerTestId,
   groupedOwners = false,
+  ownerKey: controlledOwnerKey,
+  onOwnerKeyChange,
+  isSubmitDisabled = false,
   children,
   onCreate,
   ownerOptions,
@@ -43,13 +49,18 @@ export function OwnedResourceCreateDialog<TData extends FieldValues>({
     namespace: string;
     ownerTestId: string;
     groupedOwners?: boolean;
+    ownerKey?: string;
+    onOwnerKeyChange?: (key: string) => void;
+    isSubmitDisabled?: boolean;
     children: ReactNode;
   }
 >) {
   const translations = useCreateDialogTranslations(namespace);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [ownerKey, setOwnerKey] = useState(PERSONAL_OWNER_KEY);
+  const [ownOwnerKey, setOwnOwnerKey] = useState(PERSONAL_OWNER_KEY);
+  const ownerKey = controlledOwnerKey ?? ownOwnerKey;
+  const setOwnerKey = onOwnerKeyChange ?? setOwnOwnerKey;
 
   const close = () => {
     setIsOpen(false);
@@ -88,7 +99,7 @@ export function OwnedResourceCreateDialog<TData extends FieldValues>({
       showIcon={showIcon}
       buttonClassName={buttonClassName}
       buttonTestId={buttonTestId}
-      isSubmitDisabled={isOwnerChoiceLoading}
+      isSubmitDisabled={isOwnerChoiceLoading || isSubmitDisabled}
     >
       <Form {...form}>
         <div className="space-y-6">

@@ -12348,7 +12348,7 @@
     },
     "/recordings/{id}/uploads": {
       "post": {
-        "description": "Checks access, that the recording has no audio yet, the audio type and AUDIO_MAX_UPLOAD_BYTES, then reserves an upload the browser transfers straight to object storage via the /source-uploads endpoints. Complete it with POST /recordings/{id}/uploads/{uploadId}/complete.",
+        "description": "Checks access, that the recording has no audio yet, that its first minutes may be generated from the template (any template the user can read, a workspace template only for that workspace's recordings), the audio type and AUDIO_MAX_UPLOAD_BYTES, then reserves an upload the browser transfers straight to object storage via the /source-uploads endpoints. Complete it with POST /recordings/{id}/uploads/{uploadId}/complete and the same template.",
         "operationId": "RecordingUploadsController_createUpload",
         "parameters": [
           {
@@ -12367,7 +12367,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateSourceUploadDto"
+                "$ref": "#/components/schemas/CreateRecordingUploadDto"
               }
             }
           }
@@ -12384,13 +12384,13 @@
             }
           },
           "400": {
-            "description": "Not an audio file"
+            "description": "Not an audio file, or a workspace template for a recording outside that workspace"
           },
           "403": {
             "description": "The recording is read-only"
           },
           "404": {
-            "description": "Recording not found"
+            "description": "Recording or template not found"
           },
           "409": {
             "description": "The recording has its audio"
@@ -12405,7 +12405,7 @@
     },
     "/recordings/{id}/uploads/{uploadId}/complete": {
       "post": {
-        "description": "Verifies the stored file, makes it the audio of the recording and queues its transcription. Safe to repeat.",
+        "description": "Verifies the stored file, makes it the audio of the recording, queues its transcription and requests its first minutes from the template, copying its name and instructions. Safe to repeat.",
         "operationId": "RecordingUploadsController_completeUpload",
         "parameters": [
           {
@@ -12429,6 +12429,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRecordingUploadDto"
+              }
+            }
+          }
+        },
         "responses": {
           "202": {
             "description": "",
@@ -12440,8 +12450,11 @@
               }
             }
           },
+          "400": {
+            "description": "A workspace template for a recording outside that workspace"
+          },
           "404": {
-            "description": "Recording or upload not found"
+            "description": "Recording, upload or template not found"
           },
           "409": {
             "description": "The file was not fully transferred, or the recording has its audio"
@@ -32856,6 +32869,45 @@
           }
         },
         "required": ["templateId"]
+      },
+      "CompleteRecordingUploadDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The template the first minutes are generated from, as chosen when the upload was created; 00000000-0000-0000-0000-000000000000 for the built-in template"
+          }
+        },
+        "required": ["templateId"]
+      },
+      "CreateRecordingUploadDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "Original file name, including its extension",
+            "example": "Protokoll_Stadtrat_2025-03.pdf",
+            "maxLength": 255
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "MIME type reported by the browser; may be empty when unknown. The server derives the canonical type from it and the file name.",
+            "example": "application/pdf"
+          },
+          "fileSize": {
+            "type": "number",
+            "description": "Exact size of the file in bytes",
+            "example": 1048576,
+            "minimum": 1
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The template the first minutes are generated from; 00000000-0000-0000-0000-000000000000 for the built-in template"
+          }
+        },
+        "required": ["fileName", "mimeType", "fileSize", "templateId"]
       }
     }
   }

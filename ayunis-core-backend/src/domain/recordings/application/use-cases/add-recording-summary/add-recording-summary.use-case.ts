@@ -4,10 +4,6 @@ import { randomUUID, type UUID } from 'crypto';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { ReadableRecordingTemplate } from 'src/domain/recording-templates/application/models/recording-template-owner.model';
-import { FindUsableRecordingTemplateQuery } from 'src/domain/recording-templates/application/use-cases/find-usable-recording-template/find-usable-recording-template.query';
-import { FindUsableRecordingTemplateUseCase } from 'src/domain/recording-templates/application/use-cases/find-usable-recording-template/find-usable-recording-template.use-case';
-import { BuiltInRecordingTemplate } from 'src/domain/recording-templates/domain/built-in-recording-template';
 import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import {
@@ -18,27 +14,13 @@ import {
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSummaryScheduler } from 'src/domain/recordings/application/services/recording-summary-scheduler.service';
+import { RecordingSummaryTemplateService } from 'src/domain/recordings/application/services/recording-summary-template.service';
 import type { Recording } from 'src/domain/recordings/domain/recording';
-import type {
-  CopiedRecordingTemplate,
-  RecordingSummary,
-} from 'src/domain/recordings/domain/recording-summary.entity';
-import { WorkspaceRecording } from 'src/domain/recordings/domain/workspace-recording.entity';
+import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { AddRecordingSummaryCommand } from './add-recording-summary.command';
 
 const TRANSCRIBED = [SourceStatus.READY, SourceStatus.REINDEXING];
-
-function copiedTemplateOf(
-  template: ReadableRecordingTemplate,
-): CopiedRecordingTemplate | null {
-  if (template instanceof BuiltInRecordingTemplate) return null;
-  return {
-    templateId: template.id,
-    name: template.name,
-    instructions: template.instructions,
-  };
-}
 
 /**
  * "Add minutes": minutes from a template the user can read for a recording
@@ -57,7 +39,7 @@ export class AddRecordingSummaryUseCase {
     private readonly access: RecordingAccessService,
     private readonly scheduler: RecordingSummaryScheduler,
     private readonly context: ContextService,
-    private readonly findUsableTemplate: FindUsableRecordingTemplateUseCase,
+    private readonly templates: RecordingSummaryTemplateService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRecordingError)
@@ -87,12 +69,9 @@ export class AddRecordingSummaryUseCase {
     if (!(await this.recordings.findById(recording.id, { lock: true }))) {
       throw new RecordingNotFoundError(recording.id);
     }
-    const template = await this.findUsableTemplate.execute(
-      new FindUsableRecordingTemplateQuery(
-        templateId,
-        recording instanceof WorkspaceRecording ? recording.workspaceId : null,
-      ),
-    );
+    const template = await this.templates.usableCopy(recording, templateId, {
+      lock: true,
+    });
     const audio = (await this.recordings.findAudio([recording.id])).get(
       recording.id,
     );
@@ -103,7 +82,7 @@ export class AddRecordingSummaryUseCase {
       recording.id,
       randomUUID(),
       userId,
-      copiedTemplateOf(template),
+      template,
     );
     if (!summary) throw new RecordingSummaryAlreadyExistsError(recording.id);
     return summary;

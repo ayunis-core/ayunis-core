@@ -12,11 +12,15 @@ export function useUploadNewRecordingAudio() {
   const { t } = useTranslation('recordings');
   const { t: tCommon } = useTranslation('common');
 
-  return async (recordingId: string, file: File): Promise<void> => {
+  return async (
+    recordingId: string,
+    file: File,
+    templateId: string,
+  ): Promise<void> => {
     try {
       await uploadSourceFile(
         file,
-        recordingAudioUploadTarget(recordingId),
+        recordingAudioUploadTarget(recordingId, templateId),
         new AbortController().signal,
       );
     } catch (error) {

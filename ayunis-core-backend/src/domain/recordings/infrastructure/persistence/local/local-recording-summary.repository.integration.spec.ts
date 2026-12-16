@@ -169,7 +169,7 @@ describe('Recording summary persistence', () => {
   });
 
   async function start(runId: UUID = randomUUID()) {
-    await repository.createPending(recordingId, runId, uploaderId);
+    await repository.createPending(recordingId, runId, uploaderId, null);
     const [summary] = await repository.findPendingForAudio(audioId);
     if (!summary) throw new Error('The summary did not start');
     return summary;
@@ -177,7 +177,7 @@ describe('Recording summary persistence', () => {
 
   it('queues one built-in run with the recording, billed to the uploader, that waits for the transcript of its audio', async () => {
     const first = await start();
-    await repository.createPending(recordingId, randomUUID(), managerId);
+    await repository.createPending(recordingId, randomUUID(), managerId, null);
 
     expect(first).toMatchObject({
       recordingId,

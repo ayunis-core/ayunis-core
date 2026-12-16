@@ -49,6 +49,7 @@ import type {
   ChatStartDefaultsResponseDto,
   CompleteMcpOAuthDto,
   CompleteOrgSetupDto,
+  CompleteRecordingUploadDto,
   ConfigureOrgSsoConnectionRequestDto,
   ConfirmEmailDto,
   ConnectorResponseDto,
@@ -76,6 +77,7 @@ import type {
   CreatePredefinedIntegrationDto,
   CreateRecordingDto,
   CreateRecordingTemplateDto,
+  CreateRecordingUploadDto,
   CreateRoutineDto,
   CreateSkillDto,
   CreateSkillTemplateDto,
@@ -4792,31 +4794,34 @@ const recordingsControllerChangeOwner = (
     }
 
 /**
- * Checks access, that the recording has no audio yet, the audio type and AUDIO_MAX_UPLOAD_BYTES, then reserves an upload the browser transfers straight to object storage via the /source-uploads endpoints. Complete it with POST /recordings/{id}/uploads/{uploadId}/complete.
+ * Checks access, that the recording has no audio yet, that its first minutes may be generated from the template (any template the user can read, a workspace template only for that workspace's recordings), the audio type and AUDIO_MAX_UPLOAD_BYTES, then reserves an upload the browser transfers straight to object storage via the /source-uploads endpoints. Complete it with POST /recordings/{id}/uploads/{uploadId}/complete and the same template.
  * @summary Create the direct upload of a recording's audio
  */
 const recordingUploadsControllerCreateUpload = (
     id: string,
-    createSourceUploadDto: CreateSourceUploadDto,
+    createRecordingUploadDto: CreateRecordingUploadDto,
  options?: SecondParameter<typeof playwrightApiClient<SourceUploadSessionResponseDto>>,) => {
       return playwrightApiClient<SourceUploadSessionResponseDto>(
       {url: `/recordings/${id}/uploads`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: createSourceUploadDto
+      data: createRecordingUploadDto
     },
       options);
     }
 
 /**
- * Verifies the stored file, makes it the audio of the recording and queues its transcription. Safe to repeat.
+ * Verifies the stored file, makes it the audio of the recording, queues its transcription and requests its first minutes from the template, copying its name and instructions. Safe to repeat.
  * @summary Complete the direct upload of a recording's audio
  */
 const recordingUploadsControllerCompleteUpload = (
     id: string,
     uploadId: string,
+    completeRecordingUploadDto: CompleteRecordingUploadDto,
  options?: SecondParameter<typeof playwrightApiClient<RecordingResponseDto>>,) => {
       return playwrightApiClient<RecordingResponseDto>(
-      {url: `/recordings/${id}/uploads/${uploadId}/complete`, method: 'POST'
+      {url: `/recordings/${id}/uploads/${uploadId}/complete`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: completeRecordingUploadDto
     },
       options);
     }

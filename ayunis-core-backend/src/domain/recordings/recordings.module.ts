@@ -24,6 +24,7 @@ import { RecordingSpeakerSuggester } from './application/services/recording-spea
 import { RecordingSpeakersService } from './application/services/recording-speakers.service';
 import { SearchableRecordingsService } from './application/services/searchable-recordings.service';
 import { RecordingSummaryScheduler } from './application/services/recording-summary-scheduler.service';
+import { RecordingSummaryTemplateService } from './application/services/recording-summary-template.service';
 import { RecordingSummaryWriter } from './application/services/recording-summary-writer.service';
 import { FailRecordingSummaryUseCase } from './application/use-cases/fail-recording-summary/fail-recording-summary.use-case';
 import { GenerateRecordingSummaryUseCase } from './application/use-cases/generate-recording-summary/generate-recording-summary.use-case';
@@ -96,6 +97,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     CompleteRecordingUploadUseCase,
     GetRecordingTranscriptUseCase,
     RecordingSummaryScheduler,
+    RecordingSummaryTemplateService,
     RecordingSummaryWriter,
     RecordingModelCaller,
     RecordingSpeakerSuggester,

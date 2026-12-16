@@ -18,6 +18,7 @@ import {
 } from 'src/domain/recordings/application/recordings.errors';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSummaryScheduler } from 'src/domain/recordings/application/services/recording-summary-scheduler.service';
+import { RecordingSummaryTemplateService } from 'src/domain/recordings/application/services/recording-summary-template.service';
 import type { CopiedRecordingTemplate } from 'src/domain/recordings/domain/recording-summary.entity';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
 import type { ReadableRecordingTemplate } from 'src/domain/recording-templates/application/models/recording-template-owner.model';
@@ -113,12 +114,12 @@ describe(AddRecordingSummaryUseCase.name, () => {
             systemRole: 'user',
           })[key],
       } as unknown as ContextService,
-      {
+      new RecordingSummaryTemplateService({
         execute: () =>
           options.template instanceof Error
             ? Promise.reject(options.template)
             : Promise.resolve(options.template ?? BUILT_IN_RECORDING_TEMPLATE),
-      } as unknown as FindUsableRecordingTemplateUseCase,
+      } as unknown as FindUsableRecordingTemplateUseCase),
     );
     return { useCase, summaries, queued };
   }

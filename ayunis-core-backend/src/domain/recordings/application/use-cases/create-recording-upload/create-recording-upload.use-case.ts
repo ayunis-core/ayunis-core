@@ -11,6 +11,7 @@ import {
   UnexpectedRecordingError,
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
+import { RecordingSummaryTemplateService } from 'src/domain/recordings/application/services/recording-summary-template.service';
 import {
   type CreatedSourceUpload,
   CreateSourceUploadSessionUseCase,
@@ -24,10 +25,11 @@ import { CreateRecordingUploadCommand } from './create-recording-upload.command'
 
 /**
  * Reserves the direct upload of a recording's audio. Only audio up to
- * AUDIO_MAX_UPLOAD_BYTES is accepted, and only while the recording has none,
- * so a doomed file is rejected before any bytes move. Every upload that
- * passes those checks counts against the uploader's recording fair-use
- * limit, even if it is never completed.
+ * AUDIO_MAX_UPLOAD_BYTES is accepted, only while the recording has none and
+ * only with a template its first minutes may be generated from, so a doomed
+ * upload is rejected before any bytes move. Every upload that passes those
+ * checks counts against the uploader's recording fair-use limit, even if it
+ * is never completed.
  */
 @Injectable()
 export class CreateRecordingUploadUseCase {
@@ -41,15 +43,16 @@ export class CreateRecordingUploadUseCase {
     private readonly contextService: ContextService,
     @Inject(transcriptionConfig.KEY)
     private readonly transcription: ConfigType<typeof transcriptionConfig>,
+    private readonly templates: RecordingSummaryTemplateService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedRecordingError)
   async execute(
     command: CreateRecordingUploadCommand,
   ): Promise<CreatedSourceUpload> {
-    const { recordingId } = command;
+    const { recordingId, templateId } = command;
     const { userId, orgId } = getRequiredUserContext(this.contextService);
-    this.logger.log({ recordingId }, 'Creating recording upload');
+    this.logger.log({ recordingId, templateId }, 'Creating recording upload');
     const recording = await this.repository.findById(recordingId);
     if (!recording) throw new RecordingNotFoundError(recordingId);
     await this.access.requireWrite(recording);
@@ -57,6 +60,8 @@ export class CreateRecordingUploadUseCase {
     if (audio.has(recordingId)) {
       throw new RecordingAudioAlreadyUploadedError(recordingId);
     }
+    // Checked again, and locked, when the upload is completed.
+    await this.templates.usableCopy(recording, templateId, { lock: false });
     return this.createSession.execute(
       new CreateSourceUploadSessionCommand({
         targetType: SourceUploadTargetType.RECORDING,
