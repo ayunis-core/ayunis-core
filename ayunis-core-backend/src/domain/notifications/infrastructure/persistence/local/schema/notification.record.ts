@@ -18,6 +18,7 @@ import { WorkspaceRecord } from 'src/domain/workspaces/infrastructure/persistenc
 import { SkillRecord } from 'src/domain/skills/infrastructure/persistence/local/schema/skill.record';
 import { TeamRecord } from 'src/iam/teams/infrastructure/persistence/local/schema/team.record';
 import { McpIntegrationRecord } from 'src/domain/mcp/infrastructure/persistence/postgres/schema/mcp-integration.record';
+import { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
 import { NotificationMediaType } from 'src/domain/notifications/domain/notification-media';
 import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
@@ -38,6 +39,7 @@ import {
 @Check(`"subject" <> 'skill' OR "skillId" IS NOT NULL`)
 @Check(`"subject" <> 'team' OR "teamId" IS NOT NULL`)
 @Check(`"subject" <> 'integration' OR "mcpIntegrationId" IS NOT NULL`)
+@Check(`"subject" <> 'knowledge_base' OR "knowledgeBaseId" IS NOT NULL`)
 export abstract class NotificationRecord extends BaseRecord {
   /** Deleting the user deletes their notifications. */
   @Column()
@@ -166,4 +168,16 @@ export class IntegrationNotificationRecord extends NotificationRecord {
   @ManyToOne(() => McpIntegrationRecord, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'mcpIntegrationId' })
   mcpIntegration?: McpIntegrationRecord;
+}
+
+@ChildEntity(NotificationSubject.KNOWLEDGE_BASE)
+export class KnowledgeBaseNotificationRecord extends NotificationRecord {
+  /** Required like `workspaceId`; deleting the knowledge base deletes it. */
+  @Column({ type: 'varchar', nullable: true })
+  @Index()
+  knowledgeBaseId: UUID;
+
+  @ManyToOne(() => KnowledgeBaseRecord, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'knowledgeBaseId' })
+  knowledgeBase?: KnowledgeBaseRecord;
 }

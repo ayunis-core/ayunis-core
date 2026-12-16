@@ -96,6 +96,15 @@ export class NotificationResponseDto {
   })
   mcpIntegrationId: string | null;
 
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'The knowledge base made available to the user; the notification is deleted with it',
+  })
+  knowledgeBaseId: string | null;
+
   @ApiProperty({ type: Date, nullable: true })
   readAt: Date | null;
 
