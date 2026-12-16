@@ -132,6 +132,8 @@
         "create_calendar_event": "Kalendereintrag erstellt",
         "create_skill": "Fähigkeit erstellt",
         "edit_skill": "Fähigkeit bearbeitet",
+        "create_recording_template": "Vorlage erstellt",
+        "edit_recording_template": "Vorlage bearbeitet",
         "install_marketplace_skill": "Fähigkeit zur Installation angeboten",
         "create_routine": "Routine erstellt",
         "edit_routine": "Routine bearbeitet",
@@ -233,6 +235,16 @@
         "error": "Fähigkeit konnte nicht aktualisiert werden",
         "errorDuplicate": "Eine Fähigkeit mit diesem Namen existiert bereits",
         "skillNotFound": "Fähigkeit konnte nicht gefunden werden. Sie wurde möglicherweise gelöscht."
+      },
+      "create_recording_template": {
+        "create": "Vorlage erstellen",
+        "created": "Vorlage erstellt"
+      },
+      "edit_recording_template": {
+        "changeSummary": "Änderungen",
+        "update": "Vorlage speichern",
+        "updated": "Vorlage gespeichert",
+        "templateNotFound": "Die Vorlage wurde nicht gefunden. Sie wurde möglicherweise gelöscht."
       },
       "install_marketplace_skill": {
         "title": "Fähigkeit aus dem Marketplace installieren",

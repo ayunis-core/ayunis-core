@@ -9,6 +9,7 @@ import { RecordingTemplateDefaultAccessService } from './application/services/re
 import { ClearRecordingTemplateDefaultUseCase } from './application/use-cases/clear-recording-template-default/clear-recording-template-default.use-case';
 import { CreateRecordingTemplateUseCase } from './application/use-cases/create-recording-template/create-recording-template.use-case';
 import { DeleteRecordingTemplateUseCase } from './application/use-cases/delete-recording-template/delete-recording-template.use-case';
+import { FindManageableRecordingTemplatesUseCase } from './application/use-cases/find-manageable-recording-templates/find-manageable-recording-templates.use-case';
 import { FindRecordingTemplateUseCase } from './application/use-cases/find-recording-template/find-recording-template.use-case';
 import { FindUsableRecordingTemplateUseCase } from './application/use-cases/find-usable-recording-template/find-usable-recording-template.use-case';
 import { GetEffectiveRecordingTemplateUseCase } from './application/use-cases/get-effective-recording-template/get-effective-recording-template.use-case';
@@ -37,6 +38,7 @@ import { RecordingTemplatesController } from './presenters/http/recording-templa
     ListRecordingTemplatesUseCase,
     FindRecordingTemplateUseCase,
     FindUsableRecordingTemplateUseCase,
+    FindManageableRecordingTemplatesUseCase,
     UpdateRecordingTemplateUseCase,
     DeleteRecordingTemplateUseCase,
     RecordingTemplateDefaultAccessService,
@@ -51,6 +53,9 @@ import { RecordingTemplatesController } from './presenters/http/recording-templa
     RecordingTemplatesController,
     RecordingTemplateDefaultsController,
   ],
-  exports: [FindUsableRecordingTemplateUseCase],
+  exports: [
+    FindUsableRecordingTemplateUseCase,
+    FindManageableRecordingTemplatesUseCase,
+  ],
 })
 export class RecordingTemplatesModule {}

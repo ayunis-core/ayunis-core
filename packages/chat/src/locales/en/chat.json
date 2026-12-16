@@ -25,6 +25,8 @@
         "create_calendar_event": "Created calendar event",
         "create_skill": "Created skill",
         "edit_skill": "Edited skill",
+        "create_recording_template": "Template created",
+        "edit_recording_template": "Template edited",
         "install_marketplace_skill": "Offered skill install",
         "create_routine": "Created routine",
         "edit_routine": "Edited routine",

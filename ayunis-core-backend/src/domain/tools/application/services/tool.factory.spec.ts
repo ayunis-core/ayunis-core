@@ -214,8 +214,10 @@ describe('ToolFactory', () => {
       expect(types).toContain(ToolType.SEND_NOTIFICATION);
       expect(types).toContain(ToolType.ADD_ANONYMIZATION_EXCEPTION);
       expect(types).toContain(ToolType.LOAD_TOOLS);
+      expect(types).toContain(ToolType.CREATE_RECORDING_TEMPLATE);
+      expect(types).toContain(ToolType.EDIT_RECORDING_TEMPLATE);
 
-      expect(types).toHaveLength(60);
+      expect(types).toHaveLength(62);
     });
   });
 });

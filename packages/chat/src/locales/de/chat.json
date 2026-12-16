@@ -25,6 +25,8 @@
         "create_calendar_event": "Kalendereintrag erstellt",
         "create_skill": "Fähigkeit erstellt",
         "edit_skill": "Fähigkeit bearbeitet",
+        "create_recording_template": "Vorlage erstellt",
+        "edit_recording_template": "Vorlage bearbeitet",
         "install_marketplace_skill": "Fähigkeit zur Installation angeboten",
         "create_routine": "Routine erstellt",
         "edit_routine": "Routine bearbeitet",

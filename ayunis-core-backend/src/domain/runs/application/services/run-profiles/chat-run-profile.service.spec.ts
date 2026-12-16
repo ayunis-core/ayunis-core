@@ -30,6 +30,7 @@ import { OparlCapability } from 'src/domain/runs/application/services/run-capabi
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
+import { RecordingTemplateManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/recording-template-management.capability';
 import { RoutinesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/routines.capability';
 import { AnonymizationExceptionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization-exception.capability';
 import { ThreadSourcesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/thread-sources.capability';
@@ -154,6 +155,10 @@ function buildChatProfile(
       assembleTool,
       resolved(mayManage ? [] : null) as never,
     ),
+    new RecordingTemplateManagementCapability(
+      assembleTool,
+      resolved(mayManage ? [] : null) as never,
+    ),
     new AnonymizationExceptionCapability(assembleTool, userContext as never),
     new InternetCapability(
       resolved({ internetSearchEnabled: true }) as never,
@@ -270,12 +275,13 @@ describe('ChatRunProfile', () => {
       'artifacts',
       'skill_management',
       'routine_management',
+      'recording_template_management',
       'image_generation',
       'recordings',
     ]);
   });
 
-  it('lists no management groups for a member who may not manage skills or routines, and anonymization exceptions only for admins', async () => {
+  it('lists no management groups for a member who may not manage skills, routines or minutes templates, and anonymization exceptions only for admins', async () => {
     const member = await assembleChat({ principal: { mayManage: false } });
     const admin = await assembleChat({ principal: { role: UserRole.ADMIN } });
     const ids = (run: typeof member) =>
@@ -283,11 +289,13 @@ describe('ChatRunProfile', () => {
 
     expect(ids(member)).not.toContain('skill_management');
     expect(ids(member)).not.toContain('routine_management');
+    expect(ids(member)).not.toContain('recording_template_management');
     expect(ids(member)).not.toContain('anonymization_exceptions');
     expect(ids(admin)).toEqual(
       expect.arrayContaining([
         'skill_management',
         'routine_management',
+        'recording_template_management',
         'anonymization_exceptions',
       ]),
     );

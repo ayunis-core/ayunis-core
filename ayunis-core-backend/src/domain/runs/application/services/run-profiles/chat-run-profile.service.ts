@@ -20,6 +20,7 @@ import { McpCapability } from 'src/domain/runs/application/services/run-capabili
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
 import { RoutinesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/routines.capability';
+import { RecordingTemplateManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/recording-template-management.capability';
 import { AnonymizationExceptionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization-exception.capability';
 import { ThreadSourcesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/thread-sources.capability';
 import { WorkspaceInstructionsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/workspace-instructions.capability';
@@ -51,6 +52,7 @@ const ON_DEMAND: ReadonlySet<ChatCapabilityName> = new Set([
   'artifacts',
   'skillManagement',
   'routines',
+  'recordingTemplateManagement',
   'anonymizationException',
   'imageGeneration',
   'recordings',
@@ -82,6 +84,7 @@ export class ChatRunProfile implements RunProfile {
     private readonly skillUse: SkillUseCapability,
     private readonly skillManagement: SkillManagementCapability,
     private readonly routines: RoutinesCapability,
+    private readonly recordingTemplateManagement: RecordingTemplateManagementCapability,
     private readonly anonymizationException: AnonymizationExceptionCapability,
     private readonly internet: InternetCapability,
     private readonly imageGeneration: ImageGenerationCapability,

@@ -16,6 +16,8 @@ import CreateSkillWidget from '@/pages/chat/ui/chat-widgets/CreateSkillWidget';
 import EditSkillWidget from '@/pages/chat/ui/chat-widgets/EditSkillWidget';
 import CreateRoutineWidget from '@/pages/chat/ui/chat-widgets/CreateRoutineWidget';
 import EditRoutineWidget from '@/pages/chat/ui/chat-widgets/EditRoutineWidget';
+import CreateRecordingTemplateWidget from '@/pages/chat/ui/chat-widgets/CreateRecordingTemplateWidget';
+import EditRecordingTemplateWidget from '@/pages/chat/ui/chat-widgets/EditRecordingTemplateWidget';
 import InstallMarketplaceSkillWidget from '@/pages/chat/ui/chat-widgets/InstallMarketplaceSkillWidget';
 import SendNotificationWidget from '@/pages/chat/ui/chat-widgets/SendNotificationWidget';
 import AddAnonymizationExceptionWidget from '@/pages/chat/ui/chat-widgets/AddAnonymizationExceptionWidget';
@@ -100,6 +102,32 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
     },
     render: ({ toolUse, isStreaming, result }) => (
       <EditRoutineWidget
+        content={toolUse}
+        isStreaming={isStreaming}
+        result={result}
+      />
+    ),
+  },
+  create_recording_template: {
+    action: {
+      labelKey: 'chat.timeline.actions.create_recording_template',
+      targetParams: ['name'],
+    },
+    render: ({ toolUse, isStreaming, result }) => (
+      <CreateRecordingTemplateWidget
+        content={toolUse}
+        isStreaming={isStreaming}
+        result={result}
+      />
+    ),
+  },
+  edit_recording_template: {
+    action: {
+      labelKey: 'chat.timeline.actions.edit_recording_template',
+      targetParams: ['name'],
+    },
+    render: ({ toolUse, isStreaming, result }) => (
+      <EditRecordingTemplateWidget
         content={toolUse}
         isStreaming={isStreaming}
         result={result}
