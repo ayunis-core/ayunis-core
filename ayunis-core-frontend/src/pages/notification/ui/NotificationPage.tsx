@@ -1,7 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, FolderOpen, MessagesSquare } from 'lucide-react';
+import {
+  CalendarClock,
+  FolderOpen,
+  MessagesSquare,
+  Plug,
+  Sparkles,
+  Users,
+} from 'lucide-react';
 import { Badge } from '@ayunis/ui/components/badge';
 import { Button } from '@ayunis/ui/components/button';
 import { Markdown } from '@/widgets/markdown';
@@ -11,7 +18,11 @@ import {
   NotificationMedia,
   useMarkNotificationRead,
 } from '@/features/notifications';
-import { useMyPermissions } from '@/features/permissions';
+import {
+  canOpenTeamSettings,
+  useAuthorization,
+  useMyPermissions,
+} from '@/features/permissions';
 import {
   NotificationType,
   type NotificationResponseDto,
@@ -109,19 +120,25 @@ function NotificationHeading({ notification }: Readonly<NotificationProps>) {
   );
 }
 
+// `empty:hidden` drops the row when the notification links to nothing.
 function NotificationActions({ notification }: Readonly<NotificationProps>) {
+  return (
+    <div className="flex flex-wrap gap-2 empty:hidden">
+      <RoutineActions notification={notification} />
+      <WorkspaceAction notification={notification} />
+      <SkillAction notification={notification} />
+      <TeamAction notification={notification} />
+      <IntegrationsAction notification={notification} />
+    </div>
+  );
+}
+
+function RoutineActions({ notification }: Readonly<NotificationProps>) {
   const { t } = useTranslation('inbox');
   const { can } = useMyPermissions();
   const canOpenRoutine = !!notification.routineId && can('manage_routines');
-  if (
-    !notification.routineThreadId &&
-    !canOpenRoutine &&
-    !notification.workspaceId
-  ) {
-    return null;
-  }
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       {notification.routineThreadId && (
         <Button
           asChild
@@ -152,21 +169,69 @@ function NotificationActions({ notification }: Readonly<NotificationProps>) {
           </Link>
         </Button>
       )}
-      {notification.workspaceId && (
-        <Button
-          asChild
-          variant="outline"
-          data-testid="notification-open-workspace"
-        >
-          <Link
-            to="/workspaces/$workspaceId"
-            params={{ workspaceId: notification.workspaceId }}
-          >
-            <FolderOpen />
-            {t('detail.openWorkspace')}
-          </Link>
-        </Button>
-      )}
-    </div>
+    </>
+  );
+}
+
+function WorkspaceAction({ notification }: Readonly<NotificationProps>) {
+  const { t } = useTranslation('inbox');
+  if (!notification.workspaceId) return null;
+  return (
+    <Button asChild variant="outline" data-testid="notification-open-workspace">
+      <Link
+        to="/workspaces/$workspaceId"
+        params={{ workspaceId: notification.workspaceId }}
+      >
+        <FolderOpen />
+        {t('detail.openWorkspace')}
+      </Link>
+    </Button>
+  );
+}
+
+function SkillAction({ notification }: Readonly<NotificationProps>) {
+  const { t } = useTranslation('inbox');
+  if (!notification.skillId) return null;
+  return (
+    <Button asChild variant="outline" data-testid="notification-open-skill">
+      <Link to="/skills/$id" params={{ id: notification.skillId }}>
+        <Sparkles />
+        {t('detail.openSkill')}
+      </Link>
+    </Button>
+  );
+}
+
+// Only for those the admin settings would let in; everyone else would be
+// redirected away from the team page.
+function TeamAction({ notification }: Readonly<NotificationProps>) {
+  const { t } = useTranslation('inbox');
+  const authorization = useAuthorization();
+  const { teamId } = notification;
+  if (!teamId || !canOpenTeamSettings(authorization, teamId)) return null;
+  return (
+    <Button asChild variant="outline" data-testid="notification-open-team">
+      <Link to="/admin-settings/teams/$id" params={{ id: teamId }}>
+        <Users />
+        {t('detail.openTeam')}
+      </Link>
+    </Button>
+  );
+}
+
+function IntegrationsAction({ notification }: Readonly<NotificationProps>) {
+  const { t } = useTranslation('inbox');
+  if (!notification.mcpIntegrationId) return null;
+  return (
+    <Button
+      asChild
+      variant="outline"
+      data-testid="notification-open-integrations"
+    >
+      <Link to="/settings/integrations">
+        <Plug />
+        {t('detail.openIntegrations')}
+      </Link>
+    </Button>
   );
 }

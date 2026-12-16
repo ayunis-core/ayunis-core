@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { UUID } from 'crypto';
 import type { EntityManager, EntityTarget } from 'typeorm';
-import { IsNull, LessThan, Repository } from 'typeorm';
+import { In, IsNull, LessThan, Repository } from 'typeorm';
 import { Paginated } from 'src/common/pagination/paginated.entity';
 import type { PaginatedQueryParams } from 'src/common/pagination/paginated.query';
 import type { UnreadNotificationTypeCount } from 'src/domain/notifications/application/models/unread-notification-counts.model';
@@ -18,10 +18,12 @@ import type {
   RoutineNotification,
 } from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
+import { SkillRecord } from 'src/domain/skills/infrastructure/persistence/local/schema/skill.record';
 import { NotificationMapper } from './mappers/notification.mapper';
 import {
   NotificationRecord,
   RoutineNotificationRecord,
+  SkillNotificationRecord,
   WorkspaceNotificationRecord,
 } from './schema/notification.record';
 
@@ -202,6 +204,38 @@ export class LocalNotificationsRepository extends NotificationsRepository {
     const result = await this.repo.manager
       .getRepository(WorkspaceNotificationRecord)
       .delete({ userId, workspaceId });
+    return result.affected ?? 0;
+  }
+
+  // The one read of another module's table: the skills module imports the
+  // teams module, so the team cannot ask it which skills it owns.
+  async deleteByUserIdAboutTeam(userId: UUID, teamId: UUID): Promise<number> {
+    const query = this.repo.createQueryBuilder();
+    const teamSkillIds = query
+      .subQuery()
+      .select('skill.id')
+      .from(SkillRecord, 'skill')
+      .where('skill.teamId = :teamId')
+      .getQuery();
+    const result = await query
+      .delete()
+      .from(NotificationRecord)
+      .where('"userId" = :userId', { userId })
+      .andWhere(`("teamId" = :teamId OR "skillId" IN ${teamSkillIds})`, {
+        teamId,
+      })
+      .execute();
+    return result.affected ?? 0;
+  }
+
+  async deleteBySkillIdAndUserIds(
+    skillId: UUID,
+    userIds: UUID[],
+  ): Promise<number> {
+    if (userIds.length === 0) return 0;
+    const result = await this.repo.manager
+      .getRepository(SkillNotificationRecord)
+      .delete({ skillId, userId: In(userIds) });
     return result.affected ?? 0;
   }
 }

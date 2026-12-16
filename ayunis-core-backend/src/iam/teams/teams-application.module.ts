@@ -1,6 +1,8 @@
 import { FindTeamsByUserIdsAndOrgIdUseCase } from 'src/iam/teams/application/use-cases/find-teams-by-user-ids-and-org-id/find-teams-by-user-ids-and-org-id.use-case';
 import { FindTeamsByIdsAndOrgIdUseCase } from 'src/iam/teams/application/use-cases/find-teams-by-ids-and-org-id/find-teams-by-ids-and-org-id.use-case';
 import { TeamMemberCreationService } from 'src/iam/teams/application/services/team-member-creation.service';
+import { TeamMembersAddedNotifier } from 'src/iam/teams/application/services/team-members-added-notifier.service';
+import { NotificationsModule } from 'src/domain/notifications/notifications.module';
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TeamMembersRepository } from 'src/iam/teams/application/ports/team-members.repository.port';
@@ -45,9 +47,11 @@ import { FindUserIdsOutsideAudienceUseCase } from 'src/iam/teams/application/use
     TypeOrmModule.forFeature([TeamRecord, TeamMemberRecord]),
     forwardRef(() => UsersModule),
     PermissionsModule,
+    NotificationsModule,
   ],
   providers: [
     TeamMemberCreationService,
+    TeamMembersAddedNotifier,
     TeamAccessService,
     TeamRolePolicyService,
     TeamPermissionsGuard,

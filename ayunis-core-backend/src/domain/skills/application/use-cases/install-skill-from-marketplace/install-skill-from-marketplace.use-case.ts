@@ -10,6 +10,7 @@ import { ApplicationError } from 'src/common/errors/base.error';
 import { MarketplaceInstallFailedError } from 'src/domain/skills/application/skills.errors';
 import { MarketplaceSkillInstallationService } from 'src/domain/skills/application/services/marketplace-skill-installation.service';
 import { MarketplaceSkillInstalledEvent } from 'src/domain/skills/application/events/marketplace-skill-installed.event';
+import { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
 
 @Injectable()
 export class InstallSkillFromMarketplaceUseCase {
@@ -19,6 +20,7 @@ export class InstallSkillFromMarketplaceUseCase {
     private readonly skillInstallationService: MarketplaceSkillInstallationService,
     private readonly contextService: ContextService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly availableNotifier: SkillMadeAvailableNotifier,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedSkillError)
@@ -57,6 +59,7 @@ export class InstallSkillFromMarketplaceUseCase {
             'Failed to emit MarketplaceSkillInstalledEvent',
           );
         });
+      await this.availableNotifier.notify(skill);
 
       return skill;
     } catch (error) {

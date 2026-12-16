@@ -77,6 +77,8 @@ import { FindActiveCollectiveSkillByNameUseCase } from 'src/domain/skills/applic
 import { SkillSourceCleanupService } from 'src/domain/skills/application/services/skill-source-cleanup.service';
 import { SkillsTeamDeletionRequestedListener } from 'src/domain/skills/application/listeners/team-deletion-requested.listener';
 import { SkillOwnerChangeService } from 'src/domain/skills/application/services/skill-owner-change.service';
+import { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
+import { NotificationsModule } from 'src/domain/notifications/notifications.module';
 import { ChangeSkillOwnerUseCase } from 'src/domain/skills/application/use-cases/change-skill-owner/change-skill-owner.use-case';
 import { PreviewSkillOwnerChangeUseCase } from 'src/domain/skills/application/use-cases/preview-skill-owner-change/preview-skill-owner-change.use-case';
 import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/application/use-cases/unlink-knowledge-base-from-other-owners/unlink-knowledge-base-from-other-owners.use-case';
@@ -100,6 +102,7 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     TeamsApplicationModule,
     forwardRef(() => ModelsModule),
     QuotasModule,
+    NotificationsModule,
   ],
   providers: [
     ActivateWorkspaceSkillByNameUseCase,
@@ -112,6 +115,7 @@ import { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/app
     SkillAuthorizationService,
     SkillSourceCleanupService,
     SkillOwnerChangeService,
+    SkillMadeAvailableNotifier,
     ChangeSkillOwnerUseCase,
     PreviewSkillOwnerChangeUseCase,
     UnlinkKnowledgeBaseFromOtherOwnersUseCase,

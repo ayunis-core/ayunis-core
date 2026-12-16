@@ -11,5 +11,6 @@ export type {
 } from './lib/authorization';
 export {
   allowedSettingsSections,
+  canOpenTeamSettings,
   MANAGER_SETTINGS_SECTIONS,
 } from './lib/settings-access';

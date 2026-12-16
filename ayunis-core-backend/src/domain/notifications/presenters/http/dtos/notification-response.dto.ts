@@ -69,6 +69,33 @@ export class NotificationResponseDto {
   })
   workspaceId: string | null;
 
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'The skill made available to the user; the notification is deleted with it',
+  })
+  skillId: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'The team the user was added to; the notification is deleted with it',
+  })
+  teamId: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'The integration the user has to set up; the notification is deleted with it',
+  })
+  mcpIntegrationId: string | null;
+
   @ApiProperty({ type: Date, nullable: true })
   readAt: Date | null;
 

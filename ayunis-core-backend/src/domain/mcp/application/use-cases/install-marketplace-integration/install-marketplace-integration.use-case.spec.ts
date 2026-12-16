@@ -192,6 +192,7 @@ describe('InstallMarketplaceIntegrationUseCase', () => {
       contextService,
       eventEmitter,
       oauthClientConfiguration as never,
+      { notify: jest.fn() } as never,
     );
   });
 

@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { assertNever } from 'src/common/util/assert-never';
 import {
+  IntegrationNotification,
   type Notification,
   RoutineNotification,
+  SkillNotification,
+  TeamNotification,
   WorkspaceNotification,
 } from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationMedia } from 'src/domain/notifications/domain/notification-media';
@@ -13,15 +16,21 @@ import {
 import { NotificationSubject } from 'src/domain/notifications/domain/notification-subject.enum';
 import type { RoutineNotificationType } from 'src/domain/notifications/domain/notification.entity';
 import {
+  IntegrationNotificationRecord,
   type NotificationRecord,
   RoutineNotificationRecord,
+  SkillNotificationRecord,
+  TeamNotificationRecord,
   WorkspaceNotificationRecord,
 } from 'src/domain/notifications/infrastructure/persistence/local/schema/notification.record';
 
 type NotificationRow = NotificationRecord &
   Partial<
     Pick<RoutineNotificationRecord, 'routineId' | 'routineThreadId'> &
-      Pick<WorkspaceNotificationRecord, 'workspaceId'>
+      Pick<WorkspaceNotificationRecord, 'workspaceId'> &
+      Pick<SkillNotificationRecord, 'skillId'> &
+      Pick<TeamNotificationRecord, 'teamId'> &
+      Pick<IntegrationNotificationRecord, 'mcpIntegrationId'>
   >;
 
 /**
@@ -51,14 +60,24 @@ export class NotificationMapper {
           routineThreadId: record.routineThreadId ?? null,
         });
       case NotificationSubject.WORKSPACE:
-        if (!record.workspaceId) {
-          throw new Error(
-            `Workspace notification ${record.id} has no workspace`,
-          );
-        }
         return new WorkspaceNotification({
           ...common,
-          workspaceId: record.workspaceId,
+          workspaceId: requiredLink(record, record.workspaceId),
+        });
+      case NotificationSubject.SKILL:
+        return new SkillNotification({
+          ...common,
+          skillId: requiredLink(record, record.skillId),
+        });
+      case NotificationSubject.TEAM:
+        return new TeamNotification({
+          ...common,
+          teamId: requiredLink(record, record.teamId),
+        });
+      case NotificationSubject.INTEGRATION:
+        return new IntegrationNotification({
+          ...common,
+          mcpIntegrationId: requiredLink(record, record.mcpIntegrationId),
         });
       default:
         return assertNever(record.subject);
@@ -89,12 +108,36 @@ export class NotificationMapper {
       return record;
     }
     if (domain instanceof WorkspaceNotification) {
-      const record = new WorkspaceNotificationRecord();
-      record.workspaceId = domain.workspaceId;
-      return record;
+      return Object.assign(new WorkspaceNotificationRecord(), {
+        workspaceId: domain.workspaceId,
+      });
+    }
+    if (domain instanceof SkillNotification) {
+      return Object.assign(new SkillNotificationRecord(), {
+        skillId: domain.skillId,
+      });
+    }
+    if (domain instanceof TeamNotification) {
+      return Object.assign(new TeamNotificationRecord(), {
+        teamId: domain.teamId,
+      });
+    }
+    if (domain instanceof IntegrationNotification) {
+      return Object.assign(new IntegrationNotificationRecord(), {
+        mcpIntegrationId: domain.mcpIntegrationId,
+      });
     }
     throw new Error(`Unknown notification subject: ${domain.subject}`);
   }
+}
+
+function requiredLink<T>(record: NotificationRecord, link: T | undefined): T {
+  if (!link) {
+    throw new Error(
+      `${record.subject} notification ${record.id} has no ${record.subject}`,
+    );
+  }
+  return link;
 }
 
 function mediaToRecord(

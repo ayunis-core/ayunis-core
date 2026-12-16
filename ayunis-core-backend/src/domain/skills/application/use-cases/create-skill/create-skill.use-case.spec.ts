@@ -16,6 +16,7 @@ jest.mock('@nestjs-cls/transactional', () => ({
 import { CreateSkillUseCase } from './create-skill.use-case';
 import { CreateSkillCommand } from './create-skill.command';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
+import { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
 
 import { ContextService } from 'src/common/context/services/context.service';
@@ -58,6 +59,10 @@ describe('CreateSkillUseCase', () => {
         {
           provide: SkillAuthorizationService,
           useValue: { requireCreate: jest.fn() },
+        },
+        {
+          provide: SkillMadeAvailableNotifier,
+          useValue: { notify: jest.fn() },
         },
       ],
     }).compile();

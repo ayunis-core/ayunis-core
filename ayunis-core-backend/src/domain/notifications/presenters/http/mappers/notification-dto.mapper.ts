@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { Paginated } from 'src/common/pagination/paginated.entity';
 import {
+  IntegrationNotification,
   type Notification,
   RoutineNotification,
+  SkillNotification,
+  TeamNotification,
   WorkspaceNotification,
 } from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationMedia } from 'src/domain/notifications/domain/notification-media';
@@ -34,7 +37,12 @@ export class NotificationDtoMapper {
     notification: Notification,
   ): Pick<
     NotificationResponseDto,
-    'routineId' | 'routineThreadId' | 'workspaceId'
+    | 'routineId'
+    | 'routineThreadId'
+    | 'workspaceId'
+    | 'skillId'
+    | 'teamId'
+    | 'mcpIntegrationId'
   > {
     const routine = notification instanceof RoutineNotification;
     return {
@@ -43,6 +51,14 @@ export class NotificationDtoMapper {
       workspaceId:
         notification instanceof WorkspaceNotification
           ? notification.workspaceId
+          : null,
+      skillId:
+        notification instanceof SkillNotification ? notification.skillId : null,
+      teamId:
+        notification instanceof TeamNotification ? notification.teamId : null,
+      mcpIntegrationId:
+        notification instanceof IntegrationNotification
+          ? notification.mcpIntegrationId
           : null,
     };
   }

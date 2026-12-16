@@ -5,4 +5,7 @@
 export enum NotificationSubject {
   ROUTINE = 'routine',
   WORKSPACE = 'workspace',
+  SKILL = 'skill',
+  TEAM = 'team',
+  INTEGRATION = 'integration',
 }

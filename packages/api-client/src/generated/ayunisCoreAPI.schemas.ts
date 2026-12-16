@@ -4947,6 +4947,21 @@ export interface NotificationResponseDto {
      * @nullable
      */
   workspaceId: string | null;
+  /**
+     * The skill made available to the user; the notification is deleted with it
+     * @nullable
+     */
+  skillId: string | null;
+  /**
+     * The team the user was added to; the notification is deleted with it
+     * @nullable
+     */
+  teamId: string | null;
+  /**
+     * The integration the user has to set up; the notification is deleted with it
+     * @nullable
+     */
+  mcpIntegrationId: string | null;
   /** @nullable */
   readAt: string | null;
   createdAt: string;

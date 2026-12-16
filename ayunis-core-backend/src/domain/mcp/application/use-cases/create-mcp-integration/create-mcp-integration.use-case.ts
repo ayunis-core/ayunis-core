@@ -29,6 +29,7 @@ import {
 import { McpIntegration, McpIntegrationAuth } from 'src/domain/mcp/domain';
 import { McpOAuthClientConfigurationService } from 'src/domain/mcp/application/services/mcp-oauth-client-configuration.service';
 import { isValidMcpServerUrl } from 'src/domain/mcp/domain/value-objects/mcp-server-url';
+import { McpIntegrationAddedNotifier } from 'src/domain/mcp/application/services/mcp-integration-added-notifier.service';
 
 @Injectable()
 export class CreateMcpIntegrationUseCase {
@@ -44,6 +45,7 @@ export class CreateMcpIntegrationUseCase {
     private readonly configService: McpConfigService,
     private readonly connectionValidationService: ConnectionValidationService,
     private readonly oauthClientConfiguration: McpOAuthClientConfigurationService,
+    private readonly addedNotifier: McpIntegrationAddedNotifier,
   ) {}
 
   // Overload signatures
@@ -65,12 +67,12 @@ export class CreateMcpIntegrationUseCase {
       throw new UnauthorizedException('User not authenticated');
     }
 
-    // Determine command type and delegate
-    if (command instanceof CreatePredefinedMcpIntegrationCommand) {
-      return this.createPredefinedIntegration(command, orgId);
-    } else {
-      return this.createCustomIntegration(command, orgId);
-    }
+    const integration =
+      command instanceof CreatePredefinedMcpIntegrationCommand
+        ? await this.createPredefinedIntegration(command, orgId)
+        : await this.createCustomIntegration(command, orgId);
+    await this.addedNotifier.notify(integration);
+    return integration;
   }
 
   private async createPredefinedIntegration(

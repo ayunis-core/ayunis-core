@@ -4,6 +4,7 @@ import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { SkillRepository } from 'src/domain/skills/application/ports/skill.repository.port';
 import { SkillAuthorizationService } from 'src/domain/skills/application/services/skill-authorization.service';
+import { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
 import {
   DuplicateSkillNameError,
   SkillInvalidInputError,
@@ -28,15 +29,24 @@ export class CreateSkillUseCase {
     private readonly repository: SkillRepository,
     private readonly authorization: SkillAuthorizationService,
     private readonly context: ContextService,
+    private readonly availableNotifier: SkillMadeAvailableNotifier,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedSkillError)
-  @Transactional()
   async execute(command: CreateSkillCommand): Promise<Skill> {
     this.logger.log(
       { name: command.name, ownerType: command.owner.type },
       'Creating skill',
     );
+    const created = await this.persist(command);
+    await this.availableNotifier.notify(created);
+    return created;
+  }
+
+  // Notifications are sent after the commit: a failed insert would abort the
+  // transaction and take the skill with it.
+  @Transactional()
+  private async persist(command: CreateSkillCommand): Promise<Skill> {
     const { userId, orgId } = getRequiredUserContext(this.context);
     const isActive = command.isActive ?? true;
     const skill = this.createEntity(command, { userId, orgId, isActive });

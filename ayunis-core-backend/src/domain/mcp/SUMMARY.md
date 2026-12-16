@@ -32,6 +32,8 @@ The MCP module manages connections to external Model Context Protocol servers at
 - `AuthorizeMcpOAuthUseCase`, `CompleteMcpOAuthUseCase`, `DisconnectMcpOAuthUseCase` — Per-user OAuth endpoints; delegate to `McpOAuthAuthorizationService`
 - `IsMcpOAuthClientConfiguredUseCase` — Whether a schema-configured integration has a static OAuth client registered; fills `oauthClientConfigured` in integration responses
 
+**Notifications:** `McpIntegrationAddedNotifier` tells every org member except the caller in their inbox (the notifications module's `NotifyUsersUseCase`, one insert) that `CreateMcpIntegrationUseCase` or `InstallMarketplaceIntegrationUseCase` added an integration they have to set up themselves (`SchemaConfiguredMcpIntegration.requiresUserAuthorization`: user fields that need input, or per-user OAuth). Predefined integrations and integrations without per-user setup notify nobody, and so do re-enabling (`EnableMcpIntegrationUseCase`) and later updates. Sending is best effort: a failure is logged and the integration stays. Deleting an integration deletes its notifications by cascade; disabling keeps them. The module imports the **users** module for the org's user IDs.
+
 **Services:**
 
 - `McpClientService` — Handles authenticated server communication through the MCP SDK adapter and forwards caller-selected capability-list timeout budgets; classified transport failures retain privacy-safe integration, organization, server host, operation, timeout, and underlying error diagnostics

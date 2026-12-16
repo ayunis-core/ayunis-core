@@ -11,6 +11,7 @@ import { MarketplaceInstallFailedError } from 'src/domain/skills/application/ski
 
 import type { UUID } from 'crypto';
 import type { MarketplaceSkillInstallationService } from 'src/domain/skills/application/services/marketplace-skill-installation.service';
+import type { SkillMadeAvailableNotifier } from 'src/domain/skills/application/services/skill-made-available-notifier.service';
 import { MarketplaceSkillInstalledEvent } from 'src/domain/skills/application/events/marketplace-skill-installed.event';
 
 describe('InstallSkillFromMarketplaceUseCase', () => {
@@ -56,6 +57,7 @@ describe('InstallSkillFromMarketplaceUseCase', () => {
       skillInstallationService,
       contextService,
       eventEmitter,
+      { notify: jest.fn() } as unknown as SkillMadeAvailableNotifier,
     );
   });
 

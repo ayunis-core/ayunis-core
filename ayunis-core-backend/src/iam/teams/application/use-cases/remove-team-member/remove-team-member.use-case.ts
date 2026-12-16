@@ -16,6 +16,8 @@ import {
 import { TeamAccessService } from 'src/iam/teams/application/services/team-access.service';
 import { TeamRolePolicyService } from 'src/iam/teams/application/services/team-role-policy.service';
 import type { TeamMember } from 'src/iam/teams/domain/team-member.entity';
+import { DeleteTeamNotificationsCommand } from 'src/domain/notifications/application/use-cases/delete-team-notifications/delete-team-notifications.command';
+import { DeleteTeamNotificationsUseCase } from 'src/domain/notifications/application/use-cases/delete-team-notifications/delete-team-notifications.use-case';
 
 @Injectable()
 export class RemoveTeamMemberUseCase {
@@ -27,9 +29,9 @@ export class RemoveTeamMemberUseCase {
     private readonly contextService: ContextService,
     private readonly teamAccessService: TeamAccessService,
     private readonly teamRolePolicy: TeamRolePolicyService,
+    private readonly deleteTeamNotifications: DeleteTeamNotificationsUseCase,
   ) {}
 
-  @Transactional()
   @HandleUnexpectedErrors(UnexpectedTeamMemberError)
   async execute(command: RemoveTeamMemberCommand): Promise<void> {
     const orgId = getRequiredOrgId(this.contextService, command.orgId);
@@ -44,8 +46,25 @@ export class RemoveTeamMemberUseCase {
     );
 
     await this.removeMember(command, orgId);
+    await this.deleteNotifications(command.teamId, command.userId);
   }
 
+  // Best effort and after the commit: the membership is already gone, and a
+  // notification that cannot be deleted must not fail or undo that.
+  private async deleteNotifications(teamId: UUID, userId: UUID): Promise<void> {
+    try {
+      await this.deleteTeamNotifications.execute(
+        new DeleteTeamNotificationsCommand({ userId, teamId }),
+      );
+    } catch (error) {
+      this.logger.error(
+        { teamId, userId, err: error as Error },
+        "Could not delete the former member's team notifications",
+      );
+    }
+  }
+
+  @Transactional()
   private async removeMember(
     command: RemoveTeamMemberCommand,
     orgId: UUID,
