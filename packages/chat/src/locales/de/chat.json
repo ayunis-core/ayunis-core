@@ -31,6 +31,7 @@
         "add_anonymization_exception": "Ausnahme von der Anonymisierung vorgeschlagen",
         "activate_skill": "Fähigkeit aktiviert",
         "load_tools": "Werkzeuge geladen",
+        "activate_mcp": "Integration aktiviert",
         "get_memory": "Gedächtnis gelesen",
         "set_memory": "Gedächtnis aktualisiert",
         "chat_list": "Frühere Chats aufgelistet",

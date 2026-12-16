@@ -31,6 +31,7 @@
         "add_anonymization_exception": "Proposed an anonymization exception",
         "activate_skill": "Activated skill",
         "load_tools": "Loaded tools",
+        "activate_mcp": "Activated integration",
         "get_memory": "Read memory",
         "set_memory": "Updated memory",
         "chat_list": "Listed past chats",

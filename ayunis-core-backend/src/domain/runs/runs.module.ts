@@ -66,6 +66,7 @@ import { RecordingsCapability } from 'src/domain/runs/application/services/run-c
 import { OparlCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/oparl.capability';
 import { LegalReferencesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/legal-references.capability';
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
+import { McpActivationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp-activation.capability';
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { ToolLoaderCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/tool-loader.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
@@ -222,6 +223,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     OparlCapability,
     LegalReferencesCapability,
     McpCapability,
+    McpActivationCapability,
     SkillUseCapability,
     ToolLoaderCapability,
     SkillManagementCapability,

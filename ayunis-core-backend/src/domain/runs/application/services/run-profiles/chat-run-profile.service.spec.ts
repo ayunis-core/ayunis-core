@@ -7,6 +7,7 @@ import { FileType, TextType } from 'src/domain/sources/domain/source-type.enum';
 import { FileSource } from 'src/domain/sources/domain/sources/text-source.entity';
 import { SourceAssignment } from 'src/domain/threads/domain/thread-source-assignment.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
+import type { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import { ArtifactToolAssemblerService } from 'src/domain/runs/application/services/artifact-tool-assembler.service';
 import { McpToolAssemblerService } from 'src/domain/runs/application/services/mcp-tool-assembler.service';
@@ -28,6 +29,8 @@ import { LegalReferencesCapability } from 'src/domain/runs/application/services/
 import { RecordingsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/recordings.capability';
 import { OparlCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/oparl.capability';
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
+import { McpActivationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp-activation.capability';
+import { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-tool-integration.registry';
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
 import { RoutinesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/routines.capability';
@@ -185,6 +188,16 @@ function buildChatProfile(
     new AdoptionCapability(),
     new MemoryCapability(resolved(memory) as never, assembleTool),
     new ChatHistoryCapability(assembleTool),
+    new McpActivationCapability(
+      assembleTool,
+      resolved([
+        {
+          integration: { id: integrationId, name: 'Stadtwerke' },
+          userAuthorized: true,
+        },
+      ]) as never,
+      userContext as never,
+    ),
     new McpCapability(mcpTools),
   );
 }
@@ -198,6 +211,8 @@ function assembleChat(
     memory?: MemoryEntry[];
     principal?: Principal;
     artifacts?: Artifact[];
+    /** The thread a refresh reads, after a tool changed it. */
+    threadAfterRefresh?: Thread;
   } = {},
 ) {
   const resolved = <T>(value: T) =>
@@ -211,8 +226,14 @@ function assembleChat(
       ]),
       resolved([]),
     ),
-    resolved({}),
-    { toRuntimeTools: jest.fn() } as never,
+    resolved({ thread: options.threadAfterRefresh }),
+    {
+      toRuntimeTools: (tools: Tool[], needingApproval: ReadonlySet<string>) =>
+        tools.map(({ name }) => ({
+          name,
+          needsApproval: needingApproval.has(name),
+        })),
+    } as never,
     resolved([]),
     new ToolLoaderCapability(createAssembleToolUseCase()),
   );
@@ -273,6 +294,81 @@ describe('ChatRunProfile', () => {
       'image_generation',
       'recordings',
     ]);
+  });
+
+  describe('activating integrations', () => {
+    const mcpToolName = `mcp__tool__code.execution__${integrationId.slice(0, 8)}`;
+    const newChat = () => aThread();
+    const activated = (thread: Thread) =>
+      aThread({ id: thread.id, mcpIntegrationIds: [integrationId] });
+
+    it('sends no MCP tools in the first request of a new chat with nothing attached, offering activate_mcp with the catalog instead', async () => {
+      const { tools, instructions } = await assembleChat({ thread: newChat() });
+
+      const names = tools.map((tool) => tool.name);
+      expect(names.filter((name) => name.startsWith('mcp__'))).toEqual([]);
+      expect(names).toContain(ToolType.ACTIVATE_MCP);
+      expect(instructions).toMatch(
+        /<available_integrations>[\s\S]*<integration>Stadtwerke<\/integration>\n<\/available_integrations>/,
+      );
+    });
+
+    it('offers the activated integration in the same run after activate_mcp, asking to confirm its tools', async () => {
+      const thread = newChat();
+      const assembled = await assembleChat({
+        thread,
+        threadAfterRefresh: activated(thread),
+      });
+      const hook = assembled
+        .createHooks(new RuntimeToolIntegrationRegistry(assembled.tools))
+        .find(({ name }) => name === 'ayunis-mcp-activation')!;
+      const ctx = {
+        isError: false,
+        toolCall: { id: 'call-1', name: ToolType.ACTIVATE_MCP, input: {} },
+        setTools: jest.fn(),
+        setInstructions: jest.fn(),
+        emit: jest.fn(),
+      };
+
+      await hook.afterToolCall!(ctx as never);
+
+      const offered = ctx.setTools.mock.calls[0][0] as {
+        name: string;
+        needsApproval: boolean;
+      }[];
+      expect(offered).toContainEqual({
+        name: mcpToolName,
+        needsApproval: true,
+      });
+      expect(offered.map(({ name }) => name)).not.toContain(
+        ToolType.ACTIVATE_MCP,
+      );
+      expect(ctx.setInstructions).toHaveBeenCalledWith(
+        expect.not.stringContaining('<available_integrations>'),
+      );
+    });
+
+    it('offers the activated integration in a later message without activating it again', async () => {
+      const { tools, instructions, toolsNeedingApproval } = await assembleChat({
+        thread: activated(newChat()),
+      });
+
+      const names = tools.map((tool) => tool.name);
+      expect(names).toContain(mcpToolName);
+      expect(names).not.toContain(ToolType.ACTIVATE_MCP);
+      expect(toolsNeedingApproval).toEqual(new Set([mcpToolName]));
+      expect(instructions).not.toContain('<available_integrations>');
+    });
+
+    it('offers neither the catalog nor activate_mcp when the model cannot use tools', async () => {
+      const { tools, instructions } = await assembleChat({
+        thread: newChat(),
+        canUseTools: false,
+      });
+
+      expect(tools).toEqual([]);
+      expect(instructions).not.toContain('<available_integrations>');
+    });
   });
 
   it('lists no management groups for a member who may not manage skills or routines, and anonymization exceptions only for admins', async () => {
