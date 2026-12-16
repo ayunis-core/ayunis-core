@@ -151,3 +151,21 @@ export class IntegrationNotification extends Notification {
     this.mcpIntegrationId = params.mcpIntegrationId;
   }
 }
+
+/**
+ * Tells a user that a knowledge base was made available to them. Deleting the
+ * knowledge base deletes the notification.
+ */
+export class KnowledgeBaseNotification extends Notification {
+  declare readonly type: NotificationType.ORGANIZATION;
+  readonly knowledgeBaseId: UUID;
+
+  constructor(params: NotificationParams & { knowledgeBaseId: UUID }) {
+    super({
+      ...params,
+      subject: NotificationSubject.KNOWLEDGE_BASE,
+      type: NotificationType.ORGANIZATION,
+    });
+    this.knowledgeBaseId = params.knowledgeBaseId;
+  }
+}

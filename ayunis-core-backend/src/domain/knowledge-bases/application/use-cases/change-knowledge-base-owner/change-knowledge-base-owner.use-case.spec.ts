@@ -10,9 +10,12 @@ import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.e
 import type { KnowledgeBaseRepository } from 'src/domain/knowledge-bases/application/ports/knowledge-base.repository.port';
 import type { KnowledgeBaseOwnerChangeService } from 'src/domain/knowledge-bases/application/services/knowledge-base-owner-change.service';
 import type { KnowledgeBaseAccessService } from 'src/domain/knowledge-bases/application/services/knowledge-base-access.service';
+import type { KnowledgeBaseMadeAvailableNotifier } from 'src/domain/knowledge-bases/application/services/knowledge-base-made-available-notifier.service';
+import type { DeleteKnowledgeBaseNotificationsUseCase } from 'src/domain/notifications/application/use-cases/delete-knowledge-base-notifications/delete-knowledge-base-notifications.use-case';
 import type { KnowledgeBase } from 'src/domain/knowledge-bases/domain/knowledge-base';
 import { OrgKnowledgeBase } from 'src/domain/knowledge-bases/domain/org-knowledge-base.entity';
 import { PersonalKnowledgeBase } from 'src/domain/knowledge-bases/domain/personal-knowledge-base.entity';
+import { TeamKnowledgeBase } from 'src/domain/knowledge-bases/domain/team-knowledge-base.entity';
 import type { UnlinkKnowledgeBaseFromOtherOwnersUseCase } from 'src/domain/skills/application/use-cases/unlink-knowledge-base-from-other-owners/unlink-knowledge-base-from-other-owners.use-case';
 import type { RemoveDirectKnowledgeBaseFromThreadsUseCase } from 'src/domain/threads/application/use-cases/remove-direct-knowledge-base-from-threads/remove-direct-knowledge-base-from-threads.use-case';
 import type { FindUserIdsOutsideAudienceUseCase } from 'src/iam/teams/application/use-cases/find-user-ids-outside-audience/find-user-ids-outside-audience.use-case';
@@ -58,6 +61,8 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
     const findUsersOutside = {
       execute: jest.fn().mockResolvedValue([formerMemberId]),
     };
+    const availableNotifier = { notify: jest.fn() };
+    const deleteNotifications = { execute: jest.fn() };
     const useCase = new ChangeKnowledgeBaseOwnerUseCase(
       repository as unknown as KnowledgeBaseRepository,
       writeAccess as unknown as KnowledgeBaseAccessService,
@@ -68,6 +73,8 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
       {
         get: jest.fn(getFromUserContext({ userId, orgId })),
       } as unknown as ContextService,
+      availableNotifier as unknown as KnowledgeBaseMadeAvailableNotifier,
+      deleteNotifications as unknown as DeleteKnowledgeBaseNotificationsUseCase,
     );
     return {
       repository,
@@ -76,6 +83,8 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
       unlinkSkills,
       removeFromThreads,
       findUsersOutside,
+      availableNotifier,
+      deleteNotifications,
       useCase,
     };
   }
@@ -143,6 +152,50 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
     );
   });
 
+  it('deletes the notifications of users who lost the knowledge base and notifies those who gained it', async () => {
+    const team = new TeamKnowledgeBase({
+      id: org.id,
+      name: 'Bauordnung',
+      orgId,
+      teamId: randomUUID(),
+      isActive: true,
+    });
+    const { useCase, availableNotifier, deleteNotifications } = setup(
+      org,
+      team,
+    );
+
+    await useCase.execute(
+      new ChangeKnowledgeBaseOwnerCommand(org.id, {
+        type: 'team',
+        teamId: team.teamId,
+      }),
+    );
+
+    expect(deleteNotifications.execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        knowledgeBaseId: org.id,
+        userIds: [formerMemberId],
+      }),
+    );
+    expect(availableNotifier.notify).toHaveBeenCalledWith(team, org);
+  });
+
+  it('keeps the move when the notifications of users who lost the knowledge base cannot be deleted', async () => {
+    const { useCase, availableNotifier, deleteNotifications } = setup(
+      org,
+      personal,
+    );
+    deleteNotifications.execute.mockRejectedValue(new Error('db down'));
+
+    await expect(
+      useCase.execute(
+        new ChangeKnowledgeBaseOwnerCommand(org.id, { type: 'personal' }),
+      ),
+    ).resolves.toBe(personal);
+    expect(availableNotifier.notify).toHaveBeenCalled();
+  });
+
   it('switches it off for the mover when a switched-off knowledge base becomes personal', async () => {
     const inactive = new OrgKnowledgeBase({
       id: personal.id,
@@ -160,11 +213,14 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
   });
 
   it('changes nothing when the owner stays the same', async () => {
-    const { useCase, repository, writeAccess, unlinkSkills } = setup(
-      org,
-      org,
-      false,
-    );
+    const {
+      useCase,
+      repository,
+      writeAccess,
+      unlinkSkills,
+      availableNotifier,
+      deleteNotifications,
+    } = setup(org, org, false);
 
     await useCase.execute(
       new ChangeKnowledgeBaseOwnerCommand(org.id, { type: 'org' }),
@@ -173,13 +229,18 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
     expect(writeAccess.requireCreate).not.toHaveBeenCalled();
     expect(repository.save).not.toHaveBeenCalled();
     expect(unlinkSkills.execute).not.toHaveBeenCalled();
+    expect(availableNotifier.notify).not.toHaveBeenCalled();
+    expect(deleteNotifications.execute).not.toHaveBeenCalled();
   });
 
   it('does not move it when the caller cannot manage the target', async () => {
-    const { useCase, repository, writeAccess, removeFromThreads } = setup(
-      personal,
-      org,
-    );
+    const {
+      useCase,
+      repository,
+      writeAccess,
+      removeFromThreads,
+      availableNotifier,
+    } = setup(personal, org);
     writeAccess.requireCreate.mockRejectedValue(new UnauthorizedAccessError());
 
     await expect(
@@ -189,5 +250,6 @@ describe(ChangeKnowledgeBaseOwnerUseCase.name, () => {
     ).rejects.toBeInstanceOf(UnauthorizedAccessError);
     expect(repository.save).not.toHaveBeenCalled();
     expect(removeFromThreads.execute).not.toHaveBeenCalled();
+    expect(availableNotifier.notify).not.toHaveBeenCalled();
   });
 });

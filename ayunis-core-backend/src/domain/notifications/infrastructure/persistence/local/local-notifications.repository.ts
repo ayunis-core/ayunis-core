@@ -19,8 +19,10 @@ import type {
 } from 'src/domain/notifications/domain/notification.entity';
 import type { NotificationType } from 'src/domain/notifications/domain/notification-type.enum';
 import { SkillRecord } from 'src/domain/skills/infrastructure/persistence/local/schema/skill.record';
+import { KnowledgeBaseRecord } from 'src/domain/knowledge-bases/infrastructure/persistence/local/schema/knowledge-base.record';
 import { NotificationMapper } from './mappers/notification.mapper';
 import {
+  KnowledgeBaseNotificationRecord,
   NotificationRecord,
   RoutineNotificationRecord,
   SkillNotificationRecord,
@@ -207,8 +209,8 @@ export class LocalNotificationsRepository extends NotificationsRepository {
     return result.affected ?? 0;
   }
 
-  // The one read of another module's table: the skills module imports the
-  // teams module, so the team cannot ask it which skills it owns.
+  // The only reads of other modules' tables: the skills and knowledge-bases
+  // modules import the teams module, so the team cannot ask them what it owns.
   async deleteByUserIdAboutTeam(userId: UUID, teamId: UUID): Promise<number> {
     const query = this.repo.createQueryBuilder();
     const teamSkillIds = query
@@ -217,13 +219,20 @@ export class LocalNotificationsRepository extends NotificationsRepository {
       .from(SkillRecord, 'skill')
       .where('skill.teamId = :teamId')
       .getQuery();
+    const teamKnowledgeBaseIds = query
+      .subQuery()
+      .select('knowledgeBase.id')
+      .from(KnowledgeBaseRecord, 'knowledgeBase')
+      .where('knowledgeBase.teamId = :teamId')
+      .getQuery();
     const result = await query
       .delete()
       .from(NotificationRecord)
       .where('"userId" = :userId', { userId })
-      .andWhere(`("teamId" = :teamId OR "skillId" IN ${teamSkillIds})`, {
-        teamId,
-      })
+      .andWhere(
+        `("teamId" = :teamId OR "skillId" IN ${teamSkillIds} OR "knowledgeBaseId" IN ${teamKnowledgeBaseIds})`,
+        { teamId },
+      )
       .execute();
     return result.affected ?? 0;
   }
@@ -236,6 +245,17 @@ export class LocalNotificationsRepository extends NotificationsRepository {
     const result = await this.repo.manager
       .getRepository(SkillNotificationRecord)
       .delete({ skillId, userId: In(userIds) });
+    return result.affected ?? 0;
+  }
+
+  async deleteByKnowledgeBaseIdAndUserIds(
+    knowledgeBaseId: UUID,
+    userIds: UUID[],
+  ): Promise<number> {
+    if (userIds.length === 0) return 0;
+    const result = await this.repo.manager
+      .getRepository(KnowledgeBaseNotificationRecord)
+      .delete({ knowledgeBaseId, userId: In(userIds) });
     return result.affected ?? 0;
   }
 }

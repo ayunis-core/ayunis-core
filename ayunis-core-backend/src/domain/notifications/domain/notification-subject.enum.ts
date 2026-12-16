@@ -8,4 +8,5 @@ export enum NotificationSubject {
   SKILL = 'skill',
   TEAM = 'team',
   INTEGRATION = 'integration',
+  KNOWLEDGE_BASE = 'knowledge_base',
 }
