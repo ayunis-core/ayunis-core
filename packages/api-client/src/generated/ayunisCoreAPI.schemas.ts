@@ -9287,7 +9287,7 @@ export type RunsControllerSendMessageBody = {
   threadId: string;
   /** Message text (optional if images provided) */
   text?: string;
-  /** Image files to attach (max 10, max 20 MiB each, 80 MiB total) */
+  /** Image files to attach (max 10, max 20 MiB each, 80 MiB total). With toolResult, they go to the model with that result in the continuing run only and are not stored; a model without vision and an anonymous chat get the text alone. */
   images?: (Blob | File)[];
   /** JSON array of alt texts matching image order */
   imageAltTexts?: string;

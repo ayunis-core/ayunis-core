@@ -12,6 +12,7 @@ import {
   MessageCreationError,
 } from 'src/domain/messages/application/messages.errors';
 import { ImageNormalizerPort } from 'src/domain/messages/application/ports/image-normalizer.port';
+import { ImageUploadNormalizer } from 'src/domain/messages/application/services/image-upload-normalizer.service';
 import { ImageMessageContent } from 'src/domain/messages/domain/message-contents/image-message-content.entity';
 import { MAX_IMAGE_SIZE_BYTES } from 'src/domain/messages/application/util/image-upload-policy.util';
 import type { UploadOrgObjectCommand } from 'src/domain/storage/application/use-cases/upload-org-object/upload-org-object.command';
@@ -68,6 +69,7 @@ describe('CreateUserMessageUseCase', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CreateUserMessageUseCase,
+        ImageUploadNormalizer,
         { provide: MESSAGES_REPOSITORY, useValue: mockMessagesRepository },
         { provide: UploadOrgObjectUseCase, useValue: mockUploadObjectUseCase },
         { provide: DeleteObjectUseCase, useValue: mockDeleteObjectUseCase },

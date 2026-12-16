@@ -11,6 +11,8 @@ export type {
   ToolUseContent,
 } from './message';
 export type { JsonSchema, ToolSchema } from './tool-schema';
+export { collectToolResultImages } from './tool-result-images';
+export type { ToolResultImages } from './tool-result-images';
 export { rawBytesWithinBase64 } from './image-limits';
 export type { ImageLimits } from './image-limits';
 export {

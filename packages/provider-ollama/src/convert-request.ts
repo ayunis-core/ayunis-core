@@ -10,6 +10,7 @@ import type {
   ToolSchema,
   ToolNameCodec,
 } from '@ayunis/inference';
+import { collectToolResultImages } from '@ayunis/inference';
 
 /**
  * Ollama tool functions accept a `strict` flag the SDK's `Tool` type does not
@@ -35,7 +36,9 @@ export const convertTool = (
  * a leading system message; in-thread `system` messages map to their own
  * system message; assistant turns carry text, native `thinking` and
  * `tool_calls`; each runtime tool_result becomes its own `tool` message.
- * Images arrive already resolved and are emitted as base64 strings.
+ * Images arrive already resolved and are emitted as base64 strings. Whether a
+ * model template shows images of a `tool` message varies, so images of tool
+ * results follow the tool messages in one user message.
  */
 export const convertMessages = (
   instructions: string,
@@ -51,6 +54,7 @@ export const convertMessages = (
       converted.push(convertAssistant(message.content, codec));
     } else if (message.role === 'tool_result') {
       converted.push(...convertToolResults(message.content));
+      converted.push(...convertToolResultImages(message.content));
     } else if (message.role === 'system') {
       converted.push({ role: 'system', content: joinText(message.content) });
     } else {
@@ -123,6 +127,20 @@ const convertToolResults = (
       return c.type === 'tool_result';
     })
     .map((c) => ({ role: 'tool', content: c.result }));
+
+const convertToolResultImages = (
+  content: readonly MessageContent[],
+): OllamaMessage[] => {
+  const results = collectToolResultImages(content);
+  if (results.length === 0) return [];
+  return [
+    {
+      role: 'user',
+      content: results.map(({ label }) => label).join('\n'),
+      images: results.flatMap(({ images }) => images.map((i) => i.data)),
+    },
+  ];
+};
 
 const joinText = (content: readonly MessageContent[]): string =>
   content

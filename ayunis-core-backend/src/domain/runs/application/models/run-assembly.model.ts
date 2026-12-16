@@ -4,6 +4,7 @@ import type { UUID } from 'crypto';
 import type { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
 import type { Tool as BackendTool } from 'src/domain/tools/domain/tool.entity';
+import type { ToolResultImages } from 'src/domain/runs/application/models/tool-result-images.model';
 import type { RuntimeToolIntegrationRegistry } from 'src/domain/runs/application/services/agent-runtime/runtime-tool-integration.registry';
 
 export interface PreparedTools {
@@ -25,4 +26,6 @@ export interface PreparedRun extends PreparedTools {
   /** Contributed by the run profile's capabilities. */
   profileHooks: Hook[];
   skillInstructions?: string;
+  /** Set once the input is seeded; never stored with the thread. */
+  toolResultImages?: ToolResultImages | null;
 }

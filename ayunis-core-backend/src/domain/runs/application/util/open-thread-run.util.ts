@@ -2,7 +2,7 @@ import type { ThreadRunLock } from 'src/domain/runs/application/services/thread-
 import type { RunExecutionOutcome } from 'src/domain/runs/application/models/run-execution-outcome.model';
 import type { RunStreamItem } from 'src/domain/runs/domain/run-pii-masks-update.entity';
 import type { ExecuteRunCommand } from 'src/domain/runs/application/use-cases/execute-run/execute-run.command';
-import { RunUserInput } from 'src/domain/runs/domain/run-input.entity';
+import { releaseInputImages } from 'src/domain/runs/domain/run-input.entity';
 
 type RunStream = AsyncGenerator<RunStreamItem, RunExecutionOutcome, void>;
 
@@ -14,7 +14,7 @@ export async function openThreadRun(
   try {
     return await lock.holdWhile(command.threadId, open, command.signal);
   } catch (error) {
-    if (command.input instanceof RunUserInput) command.input.releaseImages();
+    releaseInputImages(command.input);
     if (!isRunCancellation(error, command.signal)) throw error;
     return abortedRun();
   }

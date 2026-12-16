@@ -40,6 +40,7 @@ import { RunAssemblyService } from './application/services/run-assembly.service'
 import { ArtifactToolAssemblerService } from './application/services/artifact-tool-assembler.service';
 import { McpToolAssemblerService } from './application/services/mcp-tool-assembler.service';
 import { ToolResultCollectorService } from './application/services/tool-result-collector.service';
+import { ToolResultImagesService } from './application/services/tool-result-images.service';
 import { ToolCallConfirmationService } from './application/services/tool-call-confirmation.service';
 import { AnswerRegenerationService } from './application/services/answer-regeneration.service';
 import { MessageCleanupService } from './application/services/message-cleanup.service';
@@ -182,6 +183,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     ArtifactToolAssemblerService,
     McpToolAssemblerService,
     ToolResultCollectorService,
+    ToolResultImagesService,
     ToolCallConfirmationService,
     AnswerRegenerationService,
     MessageCleanupService,

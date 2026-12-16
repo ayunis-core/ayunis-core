@@ -35,6 +35,11 @@ export interface ToolResultContent {
   isError?: boolean;
   /** Why the call failed, as a host error code; only set when `isError`. */
   errorCode?: string;
+  /**
+   * Images the tool returned alongside its text. Providers whose API has no
+   * image slot in a tool result send them in a user turn right after it.
+   */
+  images?: readonly ImageContent[];
 }
 
 /**

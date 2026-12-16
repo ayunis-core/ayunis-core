@@ -23,14 +23,8 @@ import { ImageMessageContent } from 'src/domain/messages/domain/message-contents
 import { getImageStoragePath } from 'src/domain/messages/domain/image-storage-path.util';
 import { UserMessageCreatedEvent } from 'src/domain/messages/application/events/user-message-created.event';
 import type { UUID } from 'crypto';
-import {
-  ImageNormalizerPort,
-  type NormalizableImage,
-} from 'src/domain/messages/application/ports/image-normalizer.port';
-import { MessageContentInvalidError } from 'src/domain/messages/application/messages.errors';
-import { MAX_IMAGE_SIZE_BYTES } from 'src/domain/messages/application/util/image-upload-policy.util';
-import { sniffAllowedImageContentType } from 'src/common/util/content-type.util';
-import type { ImageUploadData } from './create-user-message.command';
+import type { NormalizableImage } from 'src/domain/messages/application/ports/image-normalizer.port';
+import { ImageUploadNormalizer } from 'src/domain/messages/application/services/image-upload-normalizer.service';
 
 interface StorableImage extends NormalizableImage {
   readonly altText?: string;
@@ -47,7 +41,7 @@ export class CreateUserMessageUseCase {
     private readonly deleteObjectUseCase: DeleteObjectUseCase,
     private readonly contextService: ContextService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly imageNormalizer: ImageNormalizerPort,
+    private readonly imageUploadNormalizer: ImageUploadNormalizer,
   ) {}
 
   async execute(command: CreateUserMessageCommand): Promise<UserMessage> {
@@ -65,7 +59,13 @@ export class CreateUserMessageUseCase {
       'Creating user message',
     );
 
-    const images = await this.normalizeImages(command.pendingImages);
+    const normalized = await this.imageUploadNormalizer.normalize(
+      command.pendingImages,
+    );
+    const images = normalized.map((image, index) => ({
+      ...image,
+      altText: command.pendingImages[index].altText,
+    }));
     return this.persistMessage(command, images, orgId);
   }
 
@@ -119,38 +119,6 @@ export class CreateUserMessageUseCase {
             new Error('Unknown error'),
           );
     }
-  }
-
-  private async normalizeImages(
-    pendingImages: readonly ImageUploadData[],
-  ): Promise<StorableImage[]> {
-    const images: StorableImage[] = [];
-    // Sequential, so one request decodes at most one image at a time.
-    for (const pending of pendingImages) {
-      const contentType = sniffAllowedImageContentType(pending.buffer);
-      if (!contentType) {
-        throw new MessageContentInvalidError('Unsupported image format');
-      }
-      const normalized = await this.imageNormalizer.normalize({
-        buffer: pending.buffer,
-        contentType,
-      });
-      if (normalized.buffer.length > MAX_IMAGE_SIZE_BYTES) {
-        throw new MessageContentInvalidError(
-          'Image is still too large after downscaling',
-        );
-      }
-      this.logger.debug(
-        {
-          uploadedBytes: pending.buffer.length,
-          storedBytes: normalized.buffer.length,
-          contentType: normalized.contentType,
-        },
-        'Normalized uploaded image',
-      );
-      images.push({ ...normalized, altText: pending.altText });
-    }
-    return images;
   }
 
   private buildUserMessage(

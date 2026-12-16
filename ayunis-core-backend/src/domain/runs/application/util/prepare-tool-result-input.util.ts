@@ -1,6 +1,6 @@
 import type { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import type { Thread } from 'src/domain/threads/domain/thread.entity';
-import { RunToolResultInput } from 'src/domain/runs/domain/run-input.entity';
+import type { RunToolResultInput } from 'src/domain/runs/domain/run-input.entity';
 import {
   addToolResultTruncationNotice,
   limitToolResult,
@@ -25,7 +25,7 @@ export async function prepareToolResultInput(
   const pending = findPendingToolCall(thread, input.toolId);
   if (!isAnonymous) {
     return {
-      input: new RunToolResultInput(
+      input: input.withResult(
         pending.id,
         pending.name,
         limitToolResult(input.result),
@@ -39,11 +39,7 @@ export async function prepareToolResultInput(
     ? addToolResultTruncationNotice(anonymized.anonymizedText)
     : anonymized.anonymizedText;
   return {
-    input: new RunToolResultInput(
-      pending.id,
-      pending.name,
-      limitToolResult(result),
-    ),
+    input: input.withResult(pending.id, pending.name, limitToolResult(result)),
     masks: anonymized.masks,
   };
 }

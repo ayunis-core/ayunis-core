@@ -1,6 +1,7 @@
 import type {
   ChatCompletionAssistantMessageParam,
   ChatCompletionContentPart,
+  ChatCompletionContentPartImage,
   ChatCompletionMessageParam,
   ChatCompletionMessageToolCall,
   ChatCompletionFunctionTool,
@@ -9,12 +10,14 @@ import type {
 } from 'openai/resources/chat/completions';
 
 import type {
+  ImageContent,
   Message,
   MessageContent,
   ToolChoice,
   ToolSchema,
   ToolNameCodec,
 } from '@ayunis/inference';
+import { collectToolResultImages } from '@ayunis/inference';
 
 import { normalizeSchemaForOpenAI } from './normalize-schema';
 
@@ -55,8 +58,9 @@ export const convertToolChoice = (
  * Converts the runtime request to OpenAI Chat Completions messages.
  * `instructions` becomes a leading system message; in-thread `system` messages
  * map to their own system message; assistant tool calls map to `tool_calls`;
- * each runtime tool_result becomes its own `tool` message. Thinking content is
- * dropped — Chat Completions has no replay slot for it.
+ * each runtime tool_result becomes its own `tool` message. Tool messages carry
+ * only text, so images of tool results follow them in one user message.
+ * Thinking content is dropped — Chat Completions has no replay slot for it.
  */
 export const convertMessages = (
   instructions: string,
@@ -78,6 +82,7 @@ export const convertMessages = (
       }
     } else if (message.role === 'tool_result') {
       converted.push(...convertToolResults(message.content));
+      converted.push(...convertToolResultImages(message.content));
     } else if (message.role === 'system') {
       converted.push({ role: 'system', content: joinText(message.content) });
     } else {
@@ -86,6 +91,26 @@ export const convertMessages = (
   }
   return converted;
 };
+
+const convertToolResultImages = (
+  content: readonly MessageContent[],
+): ChatCompletionUserMessageParam[] => {
+  const parts = collectToolResultImages(content).flatMap(
+    ({ label, images }): ChatCompletionContentPart[] => [
+      { type: 'text', text: label },
+      ...images.map(convertImage),
+    ],
+  );
+  return parts.length > 0 ? [{ role: 'user', content: parts }] : [];
+};
+
+const convertImage = (image: ImageContent): ChatCompletionContentPartImage => ({
+  type: 'image_url',
+  image_url: {
+    url: `data:${image.mediaType};base64,${image.data}`,
+    detail: 'high',
+  },
+});
 
 /**
  * A user turn is a plain string when it is text-only, or an array of content
@@ -108,13 +133,7 @@ const convertUser = (
         parts.push({ type: 'text', text: c.text });
       }
     } else if (c.type === 'image') {
-      parts.push({
-        type: 'image_url',
-        image_url: {
-          url: `data:${c.mediaType};base64,${c.data}`,
-          detail: 'high',
-        },
-      });
+      parts.push(convertImage(c));
     }
   }
   return { role: 'user', content: parts };

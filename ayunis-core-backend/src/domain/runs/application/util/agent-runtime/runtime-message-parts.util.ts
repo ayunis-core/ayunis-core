@@ -8,11 +8,18 @@ import type { MessagePart } from 'src/common/token-counter/application/util/cont
 export function toRuntimeBudgetParts(
   message: ReadonlySnapshot<Message>,
 ): MessagePart[] {
-  return message.content.map((content) =>
-    content.type === 'image'
-      ? { kind: 'image' }
-      : { kind: 'text', text: runtimeContentText(content) },
-  );
+  return message.content.flatMap((content): MessagePart[] => {
+    if (content.type === 'image') return [{ kind: 'image' }];
+    const text: MessagePart = {
+      kind: 'text',
+      text: runtimeContentText(content),
+    };
+    if (content.type !== 'tool_result') return [text];
+    return [
+      text,
+      ...(content.images ?? []).map(() => ({ kind: 'image' }) as const),
+    ];
+  });
 }
 
 function runtimeContentText(content: ReadonlySnapshot<MessageContent>): string {

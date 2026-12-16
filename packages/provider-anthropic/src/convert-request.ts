@@ -1,9 +1,11 @@
 import type Anthropic from '@anthropic-ai/sdk';
 
 import type {
+  ImageContent,
   Message,
   MessageContent,
   ToolChoice,
+  ToolResultContent,
   ToolSchema,
   ToolNameCodec,
 } from '@ayunis/inference';
@@ -130,19 +132,11 @@ const convertUserContent = (
       return {
         type: 'tool_result',
         tool_use_id: content.toolCallId,
-        content: content.result,
+        content: convertToolResultContent(content),
         ...(content.isError ? { is_error: true } : {}),
       };
     case 'image':
-      return {
-        type: 'image',
-        source: {
-          type: 'base64',
-          media_type:
-            content.mediaType as Anthropic.Base64ImageSource['media_type'],
-          data: content.data,
-        },
-      };
+      return convertImage(content);
     case 'text':
     case 'thinking':
     case 'tool_use':
@@ -152,3 +146,31 @@ const convertUserContent = (
       };
   }
 };
+
+// The wire field is a string or a block list, so the return type is
+// necessarily mixed. Anthropic rejects empty text blocks, so a result without
+// text sends only its images.
+/* eslint-disable sonarjs/function-return-type */
+const convertToolResultContent = (
+  content: ToolResultContent,
+): Anthropic.ToolResultBlockParam['content'] => {
+  if (!content.images?.length) {
+    return content.result;
+  }
+  return [
+    ...(content.result
+      ? [{ type: 'text' as const, text: content.result }]
+      : []),
+    ...content.images.map(convertImage),
+  ];
+};
+/* eslint-enable sonarjs/function-return-type */
+
+const convertImage = (image: ImageContent): Anthropic.ImageBlockParam => ({
+  type: 'image',
+  source: {
+    type: 'base64',
+    media_type: image.mediaType as Anthropic.Base64ImageSource['media_type'],
+    data: image.data,
+  },
+});

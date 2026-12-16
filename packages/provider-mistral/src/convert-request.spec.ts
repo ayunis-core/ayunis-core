@@ -171,6 +171,46 @@ describe('convertMessages', () => {
     ]);
   });
 
+  it('sends tool result images as image chunks of the tool message', () => {
+    const messages: Message[] = [
+      {
+        role: 'tool_result',
+        content: [
+          {
+            type: 'tool_result',
+            toolCallId: 'call_1',
+            toolName: 'check_artifact',
+            result: 'Rendered without errors',
+            images: [
+              { type: 'image', data: 'aGVsbG8=', mediaType: 'image/png' },
+            ],
+          },
+          {
+            type: 'tool_result',
+            toolCallId: 'call_2',
+            toolName: 'search',
+            result: 'ok',
+          },
+        ],
+      },
+    ];
+
+    expect(convertMessages('', messages)).toEqual([
+      {
+        role: 'tool',
+        toolCallId: 'call_1',
+        content: [
+          { type: 'text', text: 'Rendered without errors' },
+          {
+            type: 'image_url',
+            imageUrl: { url: 'data:image/png;base64,aGVsbG8=' },
+          },
+        ],
+      },
+      { role: 'tool', toolCallId: 'call_2', content: 'ok' },
+    ]);
+  });
+
   it('maps an in-thread system message', () => {
     const messages: Message[] = [
       { role: 'system', content: [{ type: 'text', text: 'Context' }] },

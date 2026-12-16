@@ -44,11 +44,12 @@ export class RunInputMapper {
       );
     }
     if (dto.toolResult) {
-      releaseUploads?.();
       return new RunToolResultInput(
         dto.toolResult.toolId,
         dto.toolResult.toolName,
         dto.toolResult.result,
+        pendingImages,
+        releaseUploads,
       );
     }
 

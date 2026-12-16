@@ -29,7 +29,7 @@ export const SEND_MESSAGE_API_BODY = {
         type: 'array',
         items: { type: 'string', format: 'binary' },
         description:
-          'Image files to attach (max 10, max 20 MiB each, 80 MiB total)',
+          'Image files to attach (max 10, max 20 MiB each, 80 MiB total). With toolResult, they go to the model with that result in the continuing run only and are not stored; a model without vision and an anonymous chat get the text alone.',
       },
       imageAltTexts: {
         type: 'string',

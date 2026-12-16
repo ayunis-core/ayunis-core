@@ -162,6 +162,71 @@ describe('convertMessages', () => {
     ]);
   });
 
+  it('sends tool result images inside the tool_result block', () => {
+    const messages: Message[] = [
+      {
+        role: 'tool_result',
+        content: [
+          {
+            type: 'tool_result',
+            toolCallId: 'toolu_1',
+            toolName: 'check_artifact',
+            result: 'Rendered without errors',
+            images: [
+              { type: 'image', data: 'aGVsbG8=', mediaType: 'image/png' },
+            ],
+          },
+          {
+            type: 'tool_result',
+            toolCallId: 'toolu_2',
+            toolName: 'check_artifact',
+            result: '',
+            images: [
+              { type: 'image', data: 'd29ybGQ=', mediaType: 'image/jpeg' },
+            ],
+          },
+        ],
+      },
+    ];
+
+    expect(convertMessages(messages)).toEqual([
+      {
+        role: 'user',
+        content: [
+          {
+            type: 'tool_result',
+            tool_use_id: 'toolu_1',
+            content: [
+              { type: 'text', text: 'Rendered without errors' },
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: 'image/png',
+                  data: 'aGVsbG8=',
+                },
+              },
+            ],
+          },
+          {
+            type: 'tool_result',
+            tool_use_id: 'toolu_2',
+            content: [
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: 'image/jpeg',
+                  data: 'd29ybGQ=',
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
   it('drops assistant turns whose content converts to nothing', () => {
     const messages: Message[] = [
       { role: 'user', content: [{ type: 'text', text: 'Hi' }] },
