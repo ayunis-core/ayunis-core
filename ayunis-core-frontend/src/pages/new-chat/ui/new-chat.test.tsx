@@ -24,9 +24,10 @@ interface ServedConfig {
 const mocks = vi.hoisted(() => ({
   request: vi.fn<(config: ServedConfig) => Promise<unknown>>(),
 }));
-vi.mock('@/shared/api/request', () => ({
-  customAxiosInstance: mocks.request,
-}));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(mocks.request) };
+});
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

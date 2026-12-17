@@ -6,7 +6,10 @@ import { useReleaseNoteAnnouncement } from './useReleaseNoteAnnouncement';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 vi.mock('@/features/feature-toggles', () => ({
   useIsFeatureEnabled: () => true,
 }));

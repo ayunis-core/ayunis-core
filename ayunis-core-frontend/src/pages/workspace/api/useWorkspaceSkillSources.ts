@@ -38,10 +38,10 @@ export function useWorkspaceSkillSources({ skillId }: { skillId: string }) {
         skillSourcesControllerCreateUpload(
           skillId,
           { fileName: file.name, mimeType: file.type, fileSize: file.size },
-          signal,
+          { signal },
         ),
       complete: (uploadId, signal) =>
-        skillSourcesControllerCompleteUpload(skillId, uploadId, signal),
+        skillSourcesControllerCompleteUpload(skillId, uploadId, { signal }),
     },
     {
       onSuccess: async () => {

@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import type { ReactNode } from 'react';
-import { AxiosError, AxiosHeaders } from 'axios';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -245,12 +245,9 @@ describe('InstallMarketplaceSkillWidget', () => {
 
   it('reports a removed catalogue entry and keeps the card actionable', async () => {
     installSkill.mockRejectedValue(
-      new AxiosError('gone', '404', undefined, undefined, {
-        status: 404,
-        statusText: 'Not Found',
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-        data: { code: 'MARKETPLACE_SKILL_NOT_FOUND', message: 'gone' },
+      new ApiError(404, {
+        code: 'MARKETPLACE_SKILL_NOT_FOUND',
+        message: 'gone',
       }),
     );
     renderWidget();

@@ -11,7 +11,7 @@ import {
 export function onboardingStageQueryOptions() {
   return queryOptions({
     queryKey: getOnboardingControllerGetOnboardingStageQueryKey(),
-    queryFn: ({ signal }) => onboardingControllerGetOnboardingStage(signal),
+    queryFn: ({ signal }) => onboardingControllerGetOnboardingStage({ signal }),
   });
 }
 

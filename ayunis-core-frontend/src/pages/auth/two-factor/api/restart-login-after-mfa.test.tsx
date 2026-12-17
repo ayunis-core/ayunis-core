@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook } from '@testing-library/react';
-import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMfaLoginEnroll } from '@/pages/auth/two-factor/api/useMfaLoginEnroll';
 import { useVerifyMfa } from '@/pages/auth/two-factor/api/useVerifyMfa';
@@ -38,20 +38,8 @@ vi.mock('@/shared/api/endpoints', () => ({
   },
 }));
 
-function apiError(code: string): AxiosError {
-  return new AxiosError(
-    'Request failed',
-    'ERR_BAD_REQUEST',
-    undefined,
-    {},
-    {
-      data: { code },
-      status: 401,
-      statusText: 'Unauthorized',
-      headers: {},
-      config: { headers: new AxiosHeaders() },
-    },
-  );
+function apiError(code: string): ApiError {
+  return new ApiError(401, { code });
 }
 
 // The Outlook sign-in dialog sends its handoff page as the redirect; losing it

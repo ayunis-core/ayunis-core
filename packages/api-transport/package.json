@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./axios": "./src/create-axios-client.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -28,8 +27,5 @@
     "vitest": "^4.1.11",
     "jiti": "^2.7.0",
     "jsdom": "^29.1.1"
-  },
-  "dependencies": {
-    "axios": "catalog:"
   }
 }

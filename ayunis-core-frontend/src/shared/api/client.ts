@@ -1,11 +1,7 @@
-import type {
-  AxiosError,
-  AxiosInstance,
-  InternalAxiosRequestConfig,
-} from 'axios';
 import {
   configureApiTransport,
   createApiTransport,
+  isApiError,
   type ApiTransport,
 } from '@/shared/api/transport';
 import config from '@/shared/config';
@@ -14,13 +10,9 @@ import config from '@/shared/config';
 // deploy (AYC-1186). Only reads are retried: a failed write may already have
 // reached the backend.
 const DEPLOY_GAP_STATUSES = new Set([502, 503, 504]);
-const RETRYABLE_METHODS = new Set(['get', 'head']);
+const RETRYABLE_METHODS = new Set(['GET', 'HEAD']);
 // ponytail: ~31s outlasts the ~18s app restart measured on staging; raise if that gap grows
 const DEPLOY_GAP_RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 8000, 8000];
-
-type RetryableConfig = InternalAxiosRequestConfig & {
-  deployGapRetries?: number;
-};
 
 let deployGapRetriesInFlight = 0;
 const deployGapListeners = new Set<() => void>();
@@ -41,46 +33,52 @@ export function subscribeToDeployGap(listener: () => void) {
   };
 }
 
-async function retryThroughDeployGap(client: AxiosInstance, error: AxiosError) {
-  const requestConfig = error.config as RetryableConfig | undefined;
-  const attempt = requestConfig?.deployGapRetries ?? 0;
-  if (
-    !requestConfig ||
-    !DEPLOY_GAP_STATUSES.has(error.response?.status ?? 0) ||
-    !RETRYABLE_METHODS.has(requestConfig.method ?? 'get') ||
-    attempt >= DEPLOY_GAP_RETRY_DELAYS_MS.length
-  ) {
-    return undefined;
-  }
-  // Later attempts re-enter this interceptor nested inside the first one's
-  // await, so only the first attempt counts the request as in flight.
-  if (attempt > 0) {
-    return retryAfterDelay(client, requestConfig, attempt);
-  }
-  setDeployGapRetriesInFlight(deployGapRetriesInFlight + 1);
-  try {
-    return await retryAfterDelay(client, requestConfig, attempt);
-  } finally {
-    setDeployGapRetriesInFlight(deployGapRetriesInFlight - 1);
-  }
+function isDeployGap(error: unknown): boolean {
+  return isApiError(error) && DEPLOY_GAP_STATUSES.has(error.status);
 }
 
-async function retryAfterDelay(
-  client: AxiosInstance,
-  requestConfig: RetryableConfig,
-  attempt: number,
-) {
-  await new Promise((resolve) =>
-    setTimeout(resolve, DEPLOY_GAP_RETRY_DELAYS_MS[attempt]),
-  );
-  if (requestConfig.signal?.aborted) {
-    return undefined;
+function isRead(init: RequestInit | undefined): boolean {
+  return RETRYABLE_METHODS.has((init?.method ?? 'GET').toUpperCase());
+}
+
+async function retryThroughDeployGap<T>(
+  send: () => Promise<T>,
+  signal: AbortSignal | null | undefined,
+  firstError: Error,
+): Promise<T> {
+  let lastError = firstError;
+  for (const delay of DEPLOY_GAP_RETRY_DELAYS_MS) {
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    if (signal?.aborted) break;
+    try {
+      return await send();
+    } catch (error) {
+      if (!isApiError(error) || !isDeployGap(error)) throw error;
+      lastError = error;
+    }
   }
-  const retryConfig: RetryableConfig = {
-    ...requestConfig,
-    deployGapRetries: attempt + 1,
+  throw lastError;
+}
+
+function withDeployGapRetry(transport: ApiTransport): ApiTransport {
+  return {
+    ...transport,
+    request: async <T>(path: string, init?: RequestInit) => {
+      const send = () => transport.request<T>(path, init);
+      try {
+        return await send();
+      } catch (error) {
+        if (!isApiError(error) || !isDeployGap(error) || !isRead(init))
+          throw error;
+        setDeployGapRetriesInFlight(deployGapRetriesInFlight + 1);
+        try {
+          return await retryThroughDeployGap(send, init?.signal, error);
+        } finally {
+          setDeployGapRetriesInFlight(deployGapRetriesInFlight - 1);
+        }
+      }
+    },
   };
-  return client(retryConfig);
 }
 
 // Gateway errors have already been retried by the client, so query-level
@@ -102,11 +100,5 @@ export function configureAppApi(
     credentials: 'include',
   }),
 ): void {
-  const client = transport.axios;
-  client.interceptors.response.use(undefined, async (error: AxiosError) => {
-    const retry = await retryThroughDeployGap(client, error);
-    if (retry) return retry;
-    throw error instanceof Error ? error : new Error(String(error));
-  });
-  configureApiTransport(transport);
+  configureApiTransport(withDeployGapRetry(transport));
 }

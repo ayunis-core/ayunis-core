@@ -1,3 +1,4 @@
+import { ApiNetworkError, type ApiRequestInfo } from './api-error';
 import { readResponse } from './read-response';
 
 export interface HttpAuthorization {
@@ -20,41 +21,71 @@ export interface ApiTransport {
   request<T>(this: void, path: string, init?: RequestInit): Promise<T>;
 }
 
-function createFetch({
-  baseUrl,
-  credentials,
-  authorization,
-}: ApiTransportOptions): ApiTransport['fetch'] {
-  if (!authorization) {
-    return (path, init) => fetch(`${baseUrl}${path}`, { ...init, credentials });
-  }
+export function createApiTransport(options: ApiTransportOptions): ApiTransport {
+  const { baseUrl, credentials } = options;
+  const send = createSender(options);
 
-  const send = (path: string, init: RequestInit, header?: string) => {
-    const headers = new Headers(init.headers);
-    if (header !== undefined) headers.set('Authorization', header);
-    return fetch(`${baseUrl}${path}`, { ...init, credentials, headers });
+  return {
+    baseUrl,
+    credentials,
+    fetch: (path, init = {}) =>
+      send(describeRequest(baseUrl, path, init), init),
+    request: async <T>(path: string, init: RequestInit = {}) => {
+      const request = describeRequest(baseUrl, path, init);
+      return readResponse<T>(await send(request, init), request);
+    },
   };
+}
 
-  return async (path, init = {}) => {
+function describeRequest(
+  baseUrl: string,
+  path: string,
+  init: RequestInit,
+): ApiRequestInfo {
+  return { method: (init.method ?? 'GET').toUpperCase(), baseUrl, path };
+}
+
+function createSender({ authorization, credentials }: ApiTransportOptions) {
+  return async (
+    request: ApiRequestInfo,
+    init: RequestInit,
+  ): Promise<Response> => {
+    if (!authorization) return sendFetch(request, init, credentials);
+
+    init.signal?.throwIfAborted();
     const header = await authorization.getHeader();
-    let response = await send(path, init, header);
+    let response = await sendFetch(request, init, credentials, header);
     if (response.status === 401 && authorization.refresh) {
+      init.signal?.throwIfAborted();
       await authorization.refresh(header);
-      response = await send(path, init, await authorization.getHeader());
+      init.signal?.throwIfAborted();
+      const refreshedHeader = await authorization.getHeader();
+      response = await sendFetch(request, init, credentials, refreshedHeader);
     }
     if (response.status === 401) authorization.onUnauthorized?.();
     return response;
   };
 }
 
-export function createApiTransport(options: ApiTransportOptions): ApiTransport {
-  const { baseUrl, credentials } = options;
-  const send = createFetch(options);
-  return {
-    baseUrl,
-    credentials,
-    fetch: send,
-    request: async <T>(path: string, init?: RequestInit) =>
-      readResponse<T>(await send(path, init)),
-  };
+async function sendFetch(
+  request: ApiRequestInfo,
+  init: RequestInit,
+  credentials: ApiTransportOptions['credentials'],
+  authorizationHeader?: string,
+): Promise<Response> {
+  const requestInit = { ...init, credentials };
+  if (authorizationHeader !== undefined) {
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', authorizationHeader);
+    requestInit.headers = headers;
+  }
+
+  try {
+    return await fetch(`${request.baseUrl}${request.path}`, requestInit);
+  } catch (cause) {
+    if (!init.signal?.aborted && cause instanceof TypeError) {
+      throw new ApiNetworkError(request, cause);
+    }
+    throw cause;
+  }
 }

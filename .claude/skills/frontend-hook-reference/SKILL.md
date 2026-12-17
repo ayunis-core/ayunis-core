@@ -9,7 +9,7 @@ This skill defines the canonical patterns for data-access hooks. Every hook that
 
 ## Utilities
 
-- **`extractErrorData`** from `@/shared/api/extract-error-data` — extracts `{ code, message, status, errors }` from Axios errors. Throws if the error is not an `AxiosError` (network failure, cancellation, etc.).
+- **`extractErrorData`** from `@/shared/api/extract-error-data` — extracts `{ code, message, status, errors }` from the transport's `ApiError`; a request that got no response reads as `UNKNOWN_ERROR`. Throws for anything else (a cancellation, a programming error).
 - **`showSuccess` / `showError`** from `@/shared/lib/toast` — user-facing toasts.
 - All user-facing strings use `useTranslation` with the appropriate namespace.
 
@@ -59,7 +59,7 @@ export function useDeleteEntity() {
             showError(t('delete.error'));
         }
       } catch {
-        // Non-AxiosError (network failure, request cancellation, etc.)
+        // Not an API error (request cancellation, etc.)
         showError(t('delete.error'));
       }
     },
@@ -221,7 +221,7 @@ onError: (error) => {
 
 ### 2. The try/catch in `onError` is structural, not optional
 
-`extractErrorData` throws for non-Axios errors (network failures, cancellations). The catch block must always show a generic fallback error.
+`extractErrorData` throws for anything that is not an API error (cancellations, programming errors). The catch block must always show a generic fallback error.
 
 ### 3. Map backend error codes to specific user messages
 
@@ -293,11 +293,11 @@ export default function UsersPage() {
 
 ### 7. Always use the generated client from `@/shared/api`
 
-Never hand-write a request path with `axiosInstance.get`/`post`. Import the Orval-generated function (e.g. `entityControllerExport`) from `@/shared/api`. The generated client is the single source of truth for URLs, typing, and the request/response contract — hand-written paths drift silently when the backend changes.
+Never hand-write a request path with `apiRequest` or `fetch`. Import the Orval-generated function (e.g. `entityControllerExport`) from `@/shared/api`. The generated client is the single source of truth for URLs, typing, and the request/response contract — hand-written paths drift silently when the backend changes.
 
 ```typescript
 // WRONG ✗ — bypasses Orval, hand-written path + untyped response
-const blob = await axiosInstance.get('/admin/users/export', { responseType: 'blob' });
+const blob = await apiRequest<Blob>('/admin/users/export');
 
 // CORRECT ✓ — generated, typed function
 import { entityControllerExport } from '@/shared/api';
@@ -309,10 +309,10 @@ const blob = await entityControllerExport();
 When creating or modifying a hook, verify:
 
 - [ ] `onError` uses `extractErrorData` and switches on `code`
-- [ ] Non-Axios errors caught with fallback `showError`
+- [ ] Errors that are not API errors caught with fallback `showError`
 - [ ] Backend error codes mapped to specific i18n messages
 - [ ] `onSuccess` invalidates relevant query keys
 - [ ] `void` used for fire-and-forget `invalidateQueries`/`router.invalidate()`
 - [ ] User-facing strings go through `useTranslation`, not hardcoded
 - [ ] No API/blob-download logic inlined in a page — it lives in a hook in `api/`
-- [ ] Uses the generated client from `@/shared/api`, not a hand-written `axiosInstance` path
+- [ ] Uses the generated client from `@/shared/api`, not a hand-written `apiRequest` path

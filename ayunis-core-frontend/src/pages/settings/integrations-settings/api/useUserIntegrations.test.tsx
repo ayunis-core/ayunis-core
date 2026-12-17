@@ -11,7 +11,10 @@ import type { McpIntegrationResponseDto } from '@/shared/api/schemas';
 import { useUserIntegrations } from './useUserIntegrations';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 
 const integration: McpIntegrationResponseDto = {
   id: 'personal-integration',

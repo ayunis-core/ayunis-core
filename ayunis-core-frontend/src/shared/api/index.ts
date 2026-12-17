@@ -30,4 +30,4 @@ export type SuperAdminCatalogModelsControllerGetAllCatalogModels200Item =
 export * from './generated/ayunisCoreAPI';
 export * from './generated/ayunisCoreAPI.schemas';
 
-export { customAxiosInstance } from './request';
+export { apiRequest } from './request';

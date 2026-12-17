@@ -1,19 +1,13 @@
-import type { AxiosInstance } from 'axios';
-import {
-  createApiTransport as createFetchTransport,
-  type ApiTransport as FetchTransport,
-  type ApiTransportOptions,
+import type { ApiTransport } from '@ayunis/api-transport';
+export {
+  ApiError,
+  ApiNetworkError,
+  createApiTransport,
+  isApiError,
+  isApiNetworkError,
+  type ApiRequestInfo,
+  type ApiTransport,
 } from '@ayunis/api-transport';
-import { createAxiosClient } from '@ayunis/api-transport/axios';
-
-export type ApiTransport = FetchTransport & { readonly axios: AxiosInstance };
-
-export function createApiTransport(options: ApiTransportOptions): ApiTransport {
-  return {
-    ...createFetchTransport(options),
-    axios: createAxiosClient(options),
-  };
-}
 
 let configuredTransport: ApiTransport | undefined;
 

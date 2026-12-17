@@ -2,7 +2,7 @@ import {
   transferSourceFile as transfer,
   type TransferSourceFileOptions,
 } from '@ayunis/source-upload';
-import { sourceUploadsControllerSign } from '@/shared/api/endpoints';
+import { signSourceUpload } from './sign-source-upload';
 export {
   toSignRequestBody,
   type SignUploadRequest,
@@ -15,6 +15,6 @@ export function transferSourceFile(
 ): Promise<void> {
   return transfer({
     ...options,
-    sign: options.sign ?? sourceUploadsControllerSign,
+    sign: options.sign ?? signSourceUpload,
   });
 }

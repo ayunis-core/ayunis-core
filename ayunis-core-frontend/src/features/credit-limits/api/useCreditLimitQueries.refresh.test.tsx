@@ -11,7 +11,10 @@ import {
   useTeamLimitOverview,
 } from './useCreditLimitQueries';
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 let client: QueryClient;
 let hidden = false;
 function wrapper({ children }: { children: ReactNode }) {

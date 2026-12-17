@@ -1,4 +1,4 @@
-import { AxiosError, type AxiosResponse } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import { describe, expect, it } from 'vitest';
 import { improveTextErrorKey } from './improve-text-error';
 
@@ -7,9 +7,8 @@ const ROUTINE_CODES = {
   anonymousOnly: 'ROUTINE_PROMPT_IMPROVEMENT_UNAVAILABLE',
 };
 
-function failure(code: string): AxiosError {
-  const response = { data: { code }, status: 422 } as AxiosResponse;
-  return new AxiosError('failed', undefined, undefined, undefined, response);
+function failure(code: string): ApiError {
+  return new ApiError(422, { code });
 }
 
 describe('improveTextErrorKey', () => {

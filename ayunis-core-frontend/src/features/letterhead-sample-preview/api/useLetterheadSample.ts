@@ -25,7 +25,7 @@ export function useLetterheadSample(
             draft.continuationPageMargins,
           ),
         },
-        signal,
+        { signal },
       ),
     [draft, language],
   );

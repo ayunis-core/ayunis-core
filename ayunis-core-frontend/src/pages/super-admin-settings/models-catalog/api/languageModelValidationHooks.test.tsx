@@ -1,4 +1,4 @@
-import { AxiosError, AxiosHeaders } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook } from '@testing-library/react';
 import type { UseFormReturn } from 'react-hook-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -67,15 +67,9 @@ vi.mock('react-i18next', () => ({
 }));
 
 function validationError() {
-  return new AxiosError('failed', undefined, undefined, undefined, {
-    status: 400,
-    statusText: 'Bad Request',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-    data: {
-      code: 'VALIDATION_ERROR',
-      errors: [{ field: 'contextWindowSize', constraints: ['isInt'] }],
-    },
+  return new ApiError(400, {
+    code: 'VALIDATION_ERROR',
+    errors: [{ field: 'contextWindowSize', constraints: ['isInt'] }],
   });
 }
 
@@ -119,13 +113,7 @@ describe('language model mutation validation', () => {
     const { form } = formWithSetError();
     renderHook(() => useCreateLanguageModel(form));
 
-    const error = new AxiosError('failed', undefined, undefined, undefined, {
-      status: 409,
-      statusText: 'Conflict',
-      headers: {},
-      config: { headers: new AxiosHeaders() },
-      data: { code: 'MODEL_ALREADY_EXISTS' },
-    });
+    const error = new ApiError(409, { code: 'MODEL_ALREADY_EXISTS' });
     act(() => mocks.createMutationOptions?.onError(error));
 
     expect(mocks.showError).toHaveBeenCalledWith('models.alreadyExists');
@@ -140,15 +128,9 @@ describe('language model mutation validation', () => {
       const { form, setError } = formWithSetError(['gpt-4o', ' gpt ']);
       renderHook(() => useMutationHook(form));
 
-      const error = new AxiosError('failed', undefined, undefined, undefined, {
-        status: 409,
-        statusText: 'Conflict',
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-        data: {
-          code: 'MODEL_ALIAS_ALREADY_EXISTS',
-          metadata: { aliases: ['gpt'] },
-        },
+      const error = new ApiError(409, {
+        code: 'MODEL_ALIAS_ALREADY_EXISTS',
+        metadata: { aliases: ['gpt'] },
       });
       act(() => mutationOptions()?.onError(error));
 
@@ -166,13 +148,7 @@ describe('language model mutation validation', () => {
     const { form, setError } = formWithSetError();
     renderHook(() => useUpdateLanguageModel(form));
 
-    const error = new AxiosError('failed', undefined, undefined, undefined, {
-      status: 400,
-      statusText: 'Bad Request',
-      headers: {},
-      config: { headers: new AxiosHeaders() },
-      data: { code: 'VALIDATION_ERROR' },
-    });
+    const error = new ApiError(400, { code: 'VALIDATION_ERROR' });
     act(() => mocks.updateMutationOptions?.onError(error));
 
     expect(setError).not.toHaveBeenCalled();

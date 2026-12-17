@@ -7,7 +7,7 @@ import {
 export function adventCalendarQueryOptions() {
   return queryOptions({
     queryKey: getAdventCalendarControllerGetCalendarQueryKey(),
-    queryFn: ({ signal }) => adventCalendarControllerGetCalendar(signal),
+    queryFn: ({ signal }) => adventCalendarControllerGetCalendar({ signal }),
   });
 }
 

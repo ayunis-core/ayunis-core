@@ -59,7 +59,12 @@ export function AttachmentFields({
 async function transcribe(audio: Blob, filename: string, signal: AbortSignal) {
   const { text } = await transcriptionsControllerTranscribe(
     { file: new File([audio], filename, { type: audio.type }) },
-    AbortSignal.any([signal, AbortSignal.timeout(TRANSCRIPTION_TIMEOUT_MS)]),
+    {
+      signal: AbortSignal.any([
+        signal,
+        AbortSignal.timeout(TRANSCRIPTION_TIMEOUT_MS),
+      ]),
+    },
   );
   return text;
 }

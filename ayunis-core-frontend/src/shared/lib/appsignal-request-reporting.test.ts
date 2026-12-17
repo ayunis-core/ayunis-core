@@ -1,6 +1,6 @@
+import { ApiError } from '@/shared/api/transport';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Appsignal from '@appsignal/javascript';
-import { AxiosError, AxiosHeaders } from 'axios';
 import {
   installWindowErrorReporting,
   sendErrorReport,
@@ -10,30 +10,19 @@ const originalErrorHandler = window.onerror;
 const originalRejectionHandler = window.onunhandledrejection;
 const fetchMock = vi.fn<typeof fetch>();
 
-function apiError(id = 'private-id'): AxiosError<unknown> {
-  const config = {
-    baseURL: '/api',
-    url: '/threads/' + id + '?token=secret',
-    method: 'patch',
-    headers: new AxiosHeaders({ Authorization: 'secret' }),
-    data: { content: 'private-content' },
-  };
-  return new AxiosError(
-    'Request failed with status code 400',
-    'ERR_BAD_REQUEST',
-    config,
-    {},
+function apiError({
+  path = '/threads/private-id?token=secret',
+  method = 'PATCH',
+  code = 'VALIDATION_ERROR',
+} = {}): ApiError {
+  return new ApiError(
+    400,
     {
-      status: 400,
-      statusText: '',
-      headers: {},
-      config,
-      data: {
-        code: 'VALIDATION_ERROR',
-        message: 'private-message',
-        metadata: { secret: 'private-metadata' },
-      },
+      code,
+      message: 'private-message',
+      metadata: { secret: 'private-metadata' },
     },
+    { method, baseUrl: '/api', path },
   );
 }
 
@@ -72,7 +61,7 @@ afterEach(() => {
 });
 
 describe('AppSignal request reporting', () => {
-  it('sends one enriched unhandled Axios error without request or response data', async () => {
+  it('sends one enriched unhandled API error without request or response data', async () => {
     const client = new Appsignal({ key: 'test-key' });
     installWindowErrorReporting(client);
     reject(apiError());
@@ -98,10 +87,11 @@ describe('AppSignal request reporting', () => {
   it('keeps diagnostics per error when different requests fail together', async () => {
     const client = new Appsignal({ key: 'test-key' });
     installWindowErrorReporting(client);
-    const second = apiError('another-private-id');
-    second.config!.url = '/users/name';
-    second.config!.method = 'put';
-    second.response!.data = { code: 'private-code' };
+    const second = apiError({
+      path: '/users/name',
+      method: 'PUT',
+      code: 'private-code',
+    });
     reject(apiError());
     reject(second);
     await vi.waitFor(() => expect(payloads()).toHaveLength(2));
@@ -179,7 +169,7 @@ describe('AppSignal request reporting', () => {
     expect(previous).toHaveBeenCalledTimes(2);
   });
 
-  it('enriches Axios window errors and preserves the previous handler result', async () => {
+  it('enriches API window errors and preserves the previous handler result', async () => {
     const previous = vi.fn(() => true);
     window.onerror = previous;
     const client = new Appsignal({ key: 'test-key' });

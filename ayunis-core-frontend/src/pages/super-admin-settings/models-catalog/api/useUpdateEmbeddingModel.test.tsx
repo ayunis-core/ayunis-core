@@ -1,4 +1,4 @@
-import { AxiosError, AxiosHeaders } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook } from '@testing-library/react';
 import type { UseFormReturn } from 'react-hook-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -44,13 +44,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 function conflict(data: Record<string, unknown>) {
-  return new AxiosError('failed', undefined, undefined, undefined, {
-    status: 409,
-    statusText: 'Conflict',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-    data,
-  });
+  return new ApiError(409, data);
 }
 
 function renderWithForm() {

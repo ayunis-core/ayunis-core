@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import { renderHook } from '@testing-library/react';
-import { AxiosError, AxiosHeaders } from 'axios';
 import type { UseFormReturn } from 'react-hook-form';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExternalTrainingFormFields } from '@/pages/admin-settings/academy-settings/model/external-training';
@@ -58,14 +58,7 @@ vi.mock('@/shared/lib/toast', () => ({
 }));
 
 function rejection(code: string, metadata?: Record<string, string>) {
-  const headers = new AxiosHeaders();
-  return new AxiosError('rejected', '400', undefined, undefined, {
-    status: 400,
-    statusText: 'Bad Request',
-    headers,
-    config: { headers },
-    data: { code, message: 'rejected', metadata },
-  });
+  return new ApiError(400, { code, message: 'rejected', metadata });
 }
 
 const futureDate = rejection('EXTERNAL_TRAINING_DATE_IN_FUTURE');

@@ -64,7 +64,8 @@ export function trackOAuthIntegrationConnected(
   queryClient
     .query({
       queryKey: getMcpIntegrationsControllerListAvailableQueryKey(),
-      queryFn: ({ signal }) => mcpIntegrationsControllerListAvailable(signal),
+      queryFn: ({ signal }) =>
+        mcpIntegrationsControllerListAvailable({ signal }),
     })
     .then((integrations) => {
       const integration = integrations.find(({ id }) => id === integrationId);

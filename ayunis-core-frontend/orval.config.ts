@@ -10,14 +10,15 @@ export default defineConfig({
         'src/shared/api/generated/ayunisCoreAPI.ts',
       ),
       client: 'react-query',
-      httpClient: 'axios',
+      httpClient: 'fetch',
       mode: 'split',
       clean: true,
       override: {
         mutator: {
           path: resolve(import.meta.dirname, 'src/shared/api/request.ts'),
-          name: 'customAxiosInstance',
+          name: 'apiRequest',
         },
+        fetch: { includeHttpResponseReturnType: false },
       },
     },
   },

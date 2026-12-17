@@ -1,4 +1,10 @@
-import axios, { isAxiosError, type AxiosRequestConfig } from 'axios';
+import {
+  isApiError,
+  isApiNetworkError,
+  type ApiError,
+  type ApiNetworkError,
+  type ApiRequestInfo,
+} from '@/shared/api/transport';
 import endpointTemplates from '@/shared/api/request-endpoint-templates.json';
 
 const methods = new Set([
@@ -31,12 +37,11 @@ function parameterCount(template: string): number {
   return template.split('{').length - 1;
 }
 
-function endpointTemplate(config: AxiosRequestConfig | undefined): string {
-  if (!config?.url) return 'unknown';
+function endpointTemplate(request: ApiRequestInfo | undefined): string {
+  if (!request?.path) return 'unknown';
   try {
-    const base = new URL(config.baseURL || '/', window.location.origin);
-    const uri = axios.getUri({ baseURL: config.baseURL, url: config.url });
-    const url = new URL(uri, window.location.origin);
+    const base = new URL(request.baseUrl || '/', window.location.origin);
+    const url = new URL(request.baseUrl + request.path, window.location.origin);
     const prefix = base.pathname.replace(/\/$/, '');
     if (url.origin !== base.origin || !url.pathname.startsWith(prefix + '/')) {
       return 'unknown';
@@ -69,14 +74,20 @@ function backendCode(data: unknown): string {
     : 'unknown';
 }
 
+export function isRequestError(
+  error: unknown,
+): error is ApiError | ApiNetworkError {
+  return isApiError(error) || isApiNetworkError(error);
+}
+
 export function requestErrorDiagnostics(
   error: unknown,
 ): Record<string, string> | undefined {
-  if (!isAxiosError(error)) return undefined;
-  const method = error.config?.method?.toUpperCase() ?? '';
-  const status = error.response?.status;
+  if (!isRequestError(error)) return undefined;
+  const method = error.request?.method.toUpperCase() ?? '';
+  const status = isApiError(error) ? error.status : undefined;
   return {
-    api_endpoint: endpointTemplate(error.config),
+    api_endpoint: endpointTemplate(error.request),
     api_method: methods.has(method) ? method : 'unknown',
     api_status:
       typeof status === 'number' &&
@@ -85,6 +96,6 @@ export function requestErrorDiagnostics(
       status <= 599
         ? String(status)
         : 'unknown',
-    api_error_code: backendCode(error.response?.data),
+    api_error_code: backendCode(isApiError(error) ? error.body : undefined),
   };
 }

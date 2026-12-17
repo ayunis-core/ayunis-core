@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AxiosError } from 'axios';
 import { academyAccessControllerGetOrgMemberCertificate } from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { saveBlobAs } from '@/shared/lib/save-blob-as';
@@ -11,25 +10,6 @@ const CERTIFICATE_FILE_NAME =
 
 const HTTP_TOO_MANY_REQUESTS = 429;
 
-// A blob request also receives its JSON error body as a Blob, which hides the
-// error code from extractErrorData until it is parsed back.
-async function parseBlobErrorBody(error: unknown): Promise<unknown> {
-  if (
-    !(error instanceof AxiosError) ||
-    !(error.response?.data instanceof Blob)
-  ) {
-    return error;
-  }
-  try {
-    error.response.data = JSON.parse(
-      await error.response.data.text(),
-    ) as unknown;
-  } catch {
-    // A non-JSON body leaves the generic error message in place.
-  }
-  return error;
-}
-
 /** Downloads one member's Teilnahmebestätigung; one download runs at a time. */
 export function useDownloadMemberCertificate() {
   const { t } = useTranslation('admin-settings-academy');
@@ -39,11 +19,9 @@ export function useDownloadMemberCertificate() {
   );
 
   const showDownloadError = useCallback(
-    async (error: unknown) => {
+    (error: unknown) => {
       try {
-        const { code, status } = extractErrorData(
-          await parseBlobErrorBody(error),
-        );
+        const { code, status } = extractErrorData(error);
         if (status === HTTP_TOO_MANY_REQUESTS) {
           showError(t('overview.certificate.rateLimited'));
         } else if (code === 'COMPLETION_NOT_FOUND') {
@@ -68,7 +46,7 @@ export function useDownloadMemberCertificate() {
           await academyAccessControllerGetOrgMemberCertificate(userId);
         saveBlobAs(data, CERTIFICATE_FILE_NAME);
       } catch (error) {
-        await showDownloadError(error);
+        showDownloadError(error);
       } finally {
         downloadInProgress.current = false;
         setDownloadingUserId(null);

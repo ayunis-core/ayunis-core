@@ -124,7 +124,7 @@ These flow through `ApplicationErrorFilter` and arrive at the frontend with thei
 
 #### `extractErrorData` (shared, already exists)
 
-Extracts `code`, `message`, `status`, and `errors` from Axios errors:
+Extracts `code`, `message`, `status`, and `errors` from API errors:
 
 ```typescript
 import extractErrorData from '@/shared/api/extract-error-data';

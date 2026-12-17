@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, isApiError } from './api-error';
+import { ApiError, ApiNetworkError, isApiError } from './api-error';
 import { createApiTransport } from './create-api-transport';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -95,6 +95,7 @@ describe('transport.request', () => {
       status: 404,
       code: 'THREAD_NOT_FOUND',
       body,
+      request: { method: 'GET', baseUrl: '/api', path: '/threads/missing' },
     });
   });
 
@@ -160,19 +161,82 @@ describe('transport.request', () => {
     expect(error).toMatchObject({ status: 401, code: 'UNAUTHORIZED' });
   });
 
-  it('propagates a failed refresh instead of the 401', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(json({ code: 'UNAUTHORIZED' }, 401)),
-    );
-    const failure = new Error('refresh failed');
+  it.each([new Error('refresh failed'), new TypeError('refresh failed')])(
+    'preserves the original %s from a failed refresh',
+    async (failure) => {
+      const send = vi
+        .fn()
+        .mockResolvedValue(json({ code: 'UNAUTHORIZED' }, 401));
+      vi.stubGlobal('fetch', send);
+
+      await expect(
+        bearerTransport({ refresh: () => Promise.reject(failure) }).request(
+          '/threads',
+        ),
+      ).rejects.toBe(failure);
+      expect(send).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each(['request', 'fetch'] as const)(
+    'names the request when %s gets no response',
+    async (method) => {
+      const cause = new TypeError('Failed to fetch');
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(cause));
+
+      const error = await bearerTransport({})
+        [method]('/threads', { method: 'post' })
+        .catch((failure: unknown) => failure);
+
+      expect(error).toBeInstanceOf(ApiNetworkError);
+      expect(error).toMatchObject({
+        message: 'Failed to fetch',
+        request: { method: 'POST', baseUrl: '/api', path: '/threads' },
+        cause,
+      });
+      expect(isApiError(error)).toBe(false);
+    },
+  );
+
+  it('skips refresh when the request is cancelled as the 401 arrives', async () => {
+    const controller = new AbortController();
+    const reason = new DOMException('Aborted', 'AbortError');
+    const refresh = vi.fn(() => Promise.resolve());
+    const onUnauthorized = vi.fn();
+    const send = vi.fn(() => {
+      controller.abort(reason);
+      return Promise.resolve(json({ code: 'UNAUTHORIZED' }, 401));
+    });
+    vi.stubGlobal('fetch', send);
 
     await expect(
-      bearerTransport({ refresh: () => Promise.reject(failure) }).request(
-        '/threads',
-      ),
-    ).rejects.toBe(failure);
+      bearerTransport({ refresh, onUnauthorized }).request('/threads', {
+        signal: controller.signal,
+      }),
+    ).rejects.toBe(reason);
+
+    expect(send).toHaveBeenCalledOnce();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
+
+  it.each(['fetch', 'request'] as const)(
+    'preserves a TypeError abort reason from an in-flight %s',
+    async (method) => {
+      const controller = new AbortController();
+      const reason = new TypeError('Request cancelled');
+      const send = vi.fn(() => {
+        controller.abort(reason);
+        return Promise.reject(reason);
+      });
+      vi.stubGlobal('fetch', send);
+
+      await expect(
+        bearerTransport({})[method]('/threads', { signal: controller.signal }),
+      ).rejects.toBe(reason);
+      expect(send).toHaveBeenCalledOnce();
+    },
+  );
 
   it('rejects with the abort reason when the request is cancelled', async () => {
     vi.stubGlobal(

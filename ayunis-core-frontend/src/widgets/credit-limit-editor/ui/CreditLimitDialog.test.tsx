@@ -1,3 +1,4 @@
+import { ApiError } from '@/shared/api/transport';
 import { CreditLimitScope } from '@/shared/api/schemas';
 import type { CreditLimitEditorTarget } from '@/widgets/credit-limit-editor/model/types';
 import {
@@ -9,7 +10,6 @@ import {
 } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
-import { AxiosError, AxiosHeaders } from 'axios';
 import {
   afterAll,
   beforeAll,
@@ -162,13 +162,7 @@ describe('CreditLimitDialog', () => {
   });
   it('keeps rejected backend amounts and field errors visible', async () => {
     api.setUser.mockRejectedValue(
-      new AxiosError('Invalid', undefined, undefined, undefined, {
-        data: { code: 'INVALID_CREDIT_LIMIT', message: 'Invalid' },
-        status: 400,
-        statusText: 'Bad Request',
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-      }),
+      new ApiError(400, { code: 'INVALID_CREDIT_LIMIT', message: 'Invalid' }),
     );
     renderDialog(5);
     fireEvent.change(screen.getByTestId('credit-limit-input'), {

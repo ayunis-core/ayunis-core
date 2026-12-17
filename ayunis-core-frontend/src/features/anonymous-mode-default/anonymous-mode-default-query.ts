@@ -8,7 +8,7 @@ export function anonymousModeDefaultQueryOptions() {
   return queryOptions({
     queryKey: getOrgChatSettingsControllerGetChatStartDefaultsQueryKey(),
     queryFn: ({ signal }) =>
-      orgChatSettingsControllerGetChatStartDefaults(signal),
+      orgChatSettingsControllerGetChatStartDefaults({ signal }),
     staleTime: 0,
   });
 }

@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook } from '@testing-library/react';
-import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useForgotPassword } from './useForgotPassword';
 
@@ -51,12 +51,6 @@ describe(useForgotPassword.name, () => {
   });
 });
 
-function serviceUnavailableError(): AxiosError {
-  return new AxiosError('Request failed', undefined, undefined, undefined, {
-    data: { code: 'SERVICE_UNAVAILABLE' },
-    status: 503,
-    statusText: 'Service Unavailable',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-  });
+function serviceUnavailableError(): ApiError {
+  return new ApiError(503, { code: 'SERVICE_UNAVAILABLE' });
 }

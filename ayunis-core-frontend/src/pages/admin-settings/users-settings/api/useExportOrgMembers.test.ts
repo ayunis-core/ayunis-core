@@ -1,4 +1,4 @@
-import { AxiosError } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useExportOrgMembers } from './useExportOrgMembers';
@@ -57,12 +57,7 @@ describe('useExportOrgMembers', () => {
   });
 
   it('tells a rate-limited admin to wait instead of reporting a failure', async () => {
-    const error = new AxiosError('Too many exports');
-    error.response = {
-      status: 429,
-      data: new Blob(['{}']),
-      headers: {},
-    } as AxiosError['response'];
+    const error = new ApiError(429, new Blob(['{}']));
     exportCsv.mockRejectedValue(error);
     const { result } = renderHook(() => useExportOrgMembers());
     await act(() => result.current.exportMembers());

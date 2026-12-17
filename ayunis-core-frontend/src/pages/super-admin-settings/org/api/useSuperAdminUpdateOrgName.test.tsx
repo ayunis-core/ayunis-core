@@ -1,4 +1,4 @@
-import { AxiosError, AxiosHeaders } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import type * as SharedApi from '@/shared/api';
 import { act, renderHook } from '@testing-library/react';
 import type { UseFormReturn } from 'react-hook-form';
@@ -51,13 +51,7 @@ vi.mock('react-i18next', () => ({
 const ORG_ID = '11111111-1111-1111-1111-111111111111';
 
 function errorWithBody(body: unknown) {
-  return new AxiosError('failed', undefined, undefined, undefined, {
-    status: 400,
-    statusText: 'Bad Request',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-    data: body,
-  });
+  return new ApiError(400, body);
 }
 
 function renderUpdateOrgName() {
