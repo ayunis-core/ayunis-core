@@ -3,6 +3,7 @@ import {
   SandboxMessageType,
   type ColorScheme,
   type SandboxDataset,
+  type SandboxImage,
   type SlideLayout,
 } from '@ayunis/artifact-sandbox/srcdoc';
 import runtimeUrl from '@ayunis/artifact-sandbox/runtime?url';
@@ -32,6 +33,7 @@ const MEASURE_TIMEOUT_MS = 5_000;
 export interface DeckCheckInput {
   readonly slides: readonly CheckedSlide[];
   readonly datasets: readonly SandboxDataset[];
+  readonly images: readonly SandboxImage[];
   readonly colorScheme: ColorScheme;
   readonly language: string;
   /**
@@ -48,6 +50,7 @@ interface SlideReports {
   rendered: boolean;
   errors: string[];
   unavailableReads: string[];
+  unavailableImages: string[];
 }
 
 interface DeckCheckState extends CheckHooks {
@@ -85,6 +88,7 @@ function recordReport(state: DeckCheckState, data: SandboxReport): boolean {
     if (!slide) return false;
     slide.rendered = true;
     slide.unavailableReads = stringList(data.unavailableDatasets);
+    slide.unavailableImages = stringList(data.unavailableImages);
     return true;
   }
   if (data.type === SandboxMessageType.MeasureSlidesResult) {
@@ -134,6 +138,7 @@ function slideRenders(state: DeckCheckState): Map<string, SlideCheckRender> {
         rendered: reports.rendered,
         errors: [...reports.errors],
         unavailableReads: reports.unavailableReads,
+        unavailableImages: reports.unavailableImages,
         layout: state.layouts?.get(id) ?? null,
       },
     ]),
@@ -143,8 +148,8 @@ function slideRenders(state: DeckCheckState): Map<string, SlideCheckRender> {
 /**
  * Renders the given slides of a deck version like the viewer does, each on
  * its 1280 × 720 stage, and collects per slide what went wrong: errors,
- * datasets read without rows, content outside the stage and text that
- * doesn't fit its box. Only what the sandbox posts is read.
+ * datasets read without rows, images it has none for, content outside the
+ * stage and text that doesn't fit its box. Only what the sandbox posts is read.
  */
 export async function renderDeckCheck(
   input: DeckCheckInput,
@@ -153,7 +158,12 @@ export async function renderDeckCheck(
     reports: new Map(
       input.slides.map(({ id }) => [
         id,
-        { rendered: false, errors: [], unavailableReads: [] },
+        {
+          rendered: false,
+          errors: [],
+          unavailableReads: [],
+          unavailableImages: [],
+        },
       ]),
     ),
     deckErrors: [],
@@ -175,6 +185,10 @@ export async function renderDeckCheck(
     postToSandbox(frame, {
       type: SandboxMessageType.Data,
       datasets: input.datasets,
+    });
+    postToSandbox(frame, {
+      type: SandboxMessageType.Images,
+      images: input.images,
     });
     return false;
   });

@@ -5,6 +5,7 @@ import { FindArtifactDataUseCase } from './find-artifact-data.use-case';
 import { FindArtifactDataQuery } from './find-artifact-data.query';
 import type { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import type { ArtifactDatasetsRepository } from 'src/domain/artifacts/application/ports/artifact-datasets-repository.port';
+import type { ArtifactImagesRepository } from 'src/domain/artifacts/application/ports/artifact-images-repository.port';
 import {
   ArtifactNotFoundError,
   ArtifactVersionNotFoundError,
@@ -96,6 +97,9 @@ describe('FindArtifactDataUseCase', () => {
     useCase = new FindArtifactDataUseCase(
       artifactsRepository as unknown as ArtifactsRepository,
       datasetsRepository as unknown as ArtifactDatasetsRepository,
+      {
+        findByArtifactId: jest.fn().mockResolvedValue([]),
+      } as unknown as ArtifactImagesRepository,
       {
         get: jest.fn(getFromUserContext({ userId: viewerId })),
       } as unknown as ContextService,

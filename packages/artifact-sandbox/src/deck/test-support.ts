@@ -2,6 +2,7 @@ import { act } from 'react';
 import * as React from 'react';
 import { vi } from 'vitest';
 import type { DatasetStore } from '../data/store';
+import { createImageStore, type ImageStore } from '../images/store';
 import { factoryList, runFactories, type ModuleFactory } from '../evaluate';
 import { DECK_LIBRARIES } from '../libraries';
 import type { ParentChannel } from '../messages';
@@ -39,18 +40,28 @@ export function deckChannel() {
   };
 }
 
+/** An image store that already holds the deck's images: none, by default. */
+export function deliveredImages(
+  images: Parameters<ImageStore['receive']>[0] = [],
+): ImageStore {
+  const store = createImageStore();
+  store.receive(images);
+  return store;
+}
+
 /** Compiles, runs and mounts the slides as deck mode does. */
 export async function renderDeck(
   slides: readonly SandboxSlide[],
   store: DatasetStore,
   view?: DeckViewStore,
+  images: ImageStore = deliveredImages(),
 ) {
   const channel = deckChannel();
   const container = document.createElement('div');
   document.body.appendChild(container);
   const deck = await loadDeck(slides, evaluateTogether);
   await act(async () => {
-    mountDeck(container, deck, { store, channel, view });
+    mountDeck(container, deck, { store, images, channel, view });
     await Promise.resolve();
   });
   const stage = (id: string) =>

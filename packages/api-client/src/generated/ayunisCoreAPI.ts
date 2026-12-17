@@ -40000,3 +40000,104 @@ export function useArtifactsControllerFindData<TData = Awaited<ReturnType<typeof
 
 
 
+/**
+ * @summary Get an image a deck shows by its name
+ */
+export const artifactsControllerFindImage = (
+    id: string,
+    name: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<Blob>(
+      {url: `/artifacts/${id}/images/${name}`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      );
+    }
+
+
+
+
+export const getArtifactsControllerFindImageQueryKey = (id: string,
+    name: string,) => {
+    return [
+    `/artifacts/${id}/images/${name}`
+    ] as const;
+    }
+
+
+export const getArtifactsControllerFindImageQueryOptions = <TData = Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError = void>(id: string,
+    name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getArtifactsControllerFindImageQueryKey(id,name);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof artifactsControllerFindImage>>> = ({ signal }) => artifactsControllerFindImage(id,name, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && name !== null && name !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ArtifactsControllerFindImageQueryResult = NonNullable<Awaited<ReturnType<typeof artifactsControllerFindImage>>>
+export type ArtifactsControllerFindImageQueryError = void
+
+
+export function useArtifactsControllerFindImage<TData = Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError = void>(
+ id: string,
+    name: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof artifactsControllerFindImage>>,
+          TError,
+          Awaited<ReturnType<typeof artifactsControllerFindImage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useArtifactsControllerFindImage<TData = Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError = void>(
+ id: string,
+    name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof artifactsControllerFindImage>>,
+          TError,
+          Awaited<ReturnType<typeof artifactsControllerFindImage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useArtifactsControllerFindImage<TData = Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError = void>(
+ id: string,
+    name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get an image a deck shows by its name
+ */
+
+export function useArtifactsControllerFindImage<TData = Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError = void>(
+ id: string,
+    name: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindImage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getArtifactsControllerFindImageQueryOptions(id,name,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+

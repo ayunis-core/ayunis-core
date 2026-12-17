@@ -182,6 +182,17 @@ export function getGeneratedImageResponse(
   );
 }
 
+export function getMessageImageResponse(
+  api: APIRequestContext,
+  threadId: string,
+  messageId: string,
+  index = 0,
+): Promise<APIResponse> {
+  return api.get(
+    `${config.apiURL}/api/threads/${threadId}/messages/${messageId}/images/${index}`,
+  );
+}
+
 export async function deleteThread(
   api: APIRequestContext,
   threadId: string,

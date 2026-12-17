@@ -16,9 +16,15 @@ export interface ParentChannel {
    * a slide ID, no slide can be named.
    */
   readonly postError: (message: string, slideId?: string) => void;
-  /** The datasets the first render read without rows go along, for a check. */
+  /**
+   * The datasets the first render read without rows go along, for a check;
+   * for a deck's slide, the images it showed none for too.
+   */
   readonly reportReady: (
-    unavailableDatasets: readonly string[],
+    unavailable: {
+      readonly datasets: readonly string[];
+      readonly images?: readonly string[];
+    },
     slideId?: string,
   ) => void;
   readonly requestData: () => void;
@@ -65,10 +71,13 @@ export function createParentChannel(appOrigin: string): ParentChannel {
       postError(message);
     },
     postError,
-    reportReady: (unavailableDatasets, slideId) =>
+    reportReady: (unavailable, slideId) =>
       post({
         type: SandboxMessageType.Ready,
-        unavailableDatasets,
+        unavailableDatasets: unavailable.datasets,
+        ...(unavailable.images
+          ? { unavailableImages: unavailable.images }
+          : {}),
         ...slide(slideId),
       }),
     requestData: () => post({ type: SandboxMessageType.DataRequest }),

@@ -7,6 +7,7 @@ import {
   type DeckNavigation,
   type DeckViewState,
   type SandboxDataset,
+  type SandboxImage,
   type SandboxSlide,
 } from '@ayunis/artifact-sandbox/srcdoc';
 import runtimeUrl from '@ayunis/artifact-sandbox/runtime?url';
@@ -29,6 +30,8 @@ interface DeckRendererProps {
   readonly slides: readonly SandboxSlide[];
   /** The datasets of the shown version; undefined while they load. */
   readonly datasets: readonly SandboxDataset[] | undefined;
+  /** The deck's images; undefined while they load. */
+  readonly images: readonly SandboxImage[] | undefined;
   /** What the viewer shows; the sandbox follows it. */
   readonly view: DeckViewState;
   /** A thumbnail click or a key in the sandbox. */
@@ -55,6 +58,14 @@ function postDatasets(
 ): void {
   if (!datasets) return;
   postToSandbox(preview, { type: SandboxMessageType.Data, datasets });
+}
+
+function postImages(
+  preview: HTMLIFrameElement | null,
+  images: readonly SandboxImage[] | undefined,
+): void {
+  if (!images) return;
+  postToSandbox(preview, { type: SandboxMessageType.Images, images });
 }
 
 function SlideErrorList({
@@ -110,6 +121,7 @@ function SlideErrorList({
 export function DeckRenderer({
   slides,
   datasets,
+  images,
   view,
   onNavigate,
   iframeRef,
@@ -173,6 +185,12 @@ export function DeckRenderer({
     postDatasets(iframeRef.current, datasets);
   }, [iframeRef, datasets]);
 
+  const imagesRef = useRef(images);
+  useEffect(() => {
+    imagesRef.current = images;
+    postImages(iframeRef.current, images);
+  }, [iframeRef, images]);
+
   // A view sent while the sandbox starts may be lost, so it is sent again
   // when the sandbox asks for data and when slides report ready.
   const { slideId, presenting } = view;
@@ -227,6 +245,7 @@ export function DeckRenderer({
       }
       if (data.type === SandboxMessageType.DataRequest) {
         postDatasets(iframeRef.current, datasetsRef.current);
+        postImages(iframeRef.current, imagesRef.current);
         postView(iframeRef.current, viewRef.current);
       }
       if (data.type === SandboxMessageType.Ready) {

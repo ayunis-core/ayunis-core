@@ -8,6 +8,7 @@ import { UpdateArtifactCommand } from './update-artifact.command';
 import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/artifacts-repository.port';
 import { ArtifactDatasetBindingService } from 'src/domain/artifacts/application/services/artifact-dataset-binding.service';
 import { ArtifactDatasetsRepository } from 'src/domain/artifacts/application/ports/artifact-datasets-repository.port';
+import { ArtifactImageBindingService } from 'src/domain/artifacts/application/services/artifact-image-binding.service';
 import {
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
@@ -77,6 +78,19 @@ describe('UpdateArtifactUseCase', () => {
             findSummaries: jest.fn().mockResolvedValue([]),
             findByNames: jest.fn().mockResolvedValue([]),
             applyChanges: jest.fn(),
+          },
+        },
+        {
+          provide: ArtifactImageBindingService,
+          useValue: {
+            stage: jest.fn().mockResolvedValue({ upserts: [], removals: [] }),
+            commit: jest.fn(
+              (
+                _artifactId: string,
+                _staged: unknown,
+                write: (prepare: () => Promise<undefined>) => unknown,
+              ) => write(() => Promise.resolve(undefined)),
+            ),
           },
         },
         { provide: ContextService, useValue: mockContextService },
@@ -451,6 +465,19 @@ describe('UpdateArtifactUseCase', () => {
             findSummaries: jest.fn().mockResolvedValue([]),
             findByNames: jest.fn().mockResolvedValue([]),
             applyChanges: jest.fn(),
+          },
+        },
+        {
+          provide: ArtifactImageBindingService,
+          useValue: {
+            stage: jest.fn().mockResolvedValue({ upserts: [], removals: [] }),
+            commit: jest.fn(
+              (
+                _artifactId: string,
+                _staged: unknown,
+                write: (prepare: () => Promise<undefined>) => unknown,
+              ) => write(() => Promise.resolve(undefined)),
+            ),
           },
         },
         { provide: ContextService, useValue: mockContextService },

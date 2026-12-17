@@ -27,6 +27,10 @@ import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifac
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ArtifactDatasetBindingService } from 'src/domain/artifacts/application/services/artifact-dataset-binding.service';
 import { ArtifactDatasetsRepository } from 'src/domain/artifacts/application/ports/artifact-datasets-repository.port';
+import { ArtifactImagesRepository } from 'src/domain/artifacts/application/ports/artifact-images-repository.port';
+import { ArtifactImageBindingService } from 'src/domain/artifacts/application/services/artifact-image-binding.service';
+import type { ArtifactDatasetChanges } from 'src/domain/artifacts/application/models/artifact-dataset-binding.model';
+import type { ArtifactImageChanges } from 'src/domain/artifacts/application/models/artifact-image-binding.model';
 
 @Injectable()
 export class CreateArtifactUseCase {
@@ -39,14 +43,15 @@ export class CreateArtifactUseCase {
     private readonly findLetterheadUseCase: FindLetterheadUseCase,
     private readonly datasetBinding: ArtifactDatasetBindingService,
     private readonly datasetsRepository: ArtifactDatasetsRepository,
+    private readonly imageBinding: ArtifactImageBindingService,
+    private readonly imagesRepository: ArtifactImagesRepository,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedArtifactError)
-  @Transactional()
   async execute(command: CreateArtifactCommand): Promise<Artifact> {
     this.logger.log({ type: command.type }, 'Creating artifact');
 
-    const userId = this.resolveUserId();
+    const { userId, orgId } = getRequiredUserContext(this.contextService);
     const content = prepareContentForWrite(command.type, command.content);
     this.validateContentLength(content);
 
@@ -64,31 +69,51 @@ export class CreateArtifactUseCase {
       userId,
       { bindings: command.datasets },
     );
-    const createdArtifact = await this.artifactsRepository.create(artifact);
-
+    const images = await this.imageBinding.stage(artifact, orgId, {
+      bindings: command.images,
+    });
     const version = new ArtifactVersion({
-      artifactId: createdArtifact.id,
+      artifactId: artifact.id,
       versionNumber: 1,
       content,
       authorType: command.authorType,
       authorId: command.authorType === AuthorType.USER ? userId : null,
       datasetNames: datasets.datasetNames,
     });
-
-    await this.artifactsRepository.addVersion(version);
-    if (datasets.changes) {
-      await this.datasetsRepository.applyChanges(
-        createdArtifact.id,
-        datasets.changes,
-      );
-    }
-
-    return this.withVersion(createdArtifact, version);
+    return this.imageBinding.commit(artifact.id, images, async (prepare) =>
+      this.save({
+        artifact,
+        version,
+        datasetChanges: datasets.changes,
+        imageChanges: await prepare(),
+      }),
+    );
   }
 
-  private resolveUserId(): UUID {
-    const { userId } = getRequiredUserContext(this.contextService);
-    return userId;
+  // The images were uploaded before: an upload can't join the transaction.
+  @Transactional()
+  private async save(params: {
+    artifact: Artifact;
+    version: ArtifactVersion;
+    datasetChanges?: ArtifactDatasetChanges;
+    imageChanges?: ArtifactImageChanges;
+  }): Promise<Artifact> {
+    const { artifact, version } = params;
+    const createdArtifact = await this.artifactsRepository.create(artifact);
+    await this.artifactsRepository.addVersion(version);
+    if (params.datasetChanges) {
+      await this.datasetsRepository.applyChanges(
+        createdArtifact.id,
+        params.datasetChanges,
+      );
+    }
+    if (params.imageChanges) {
+      await this.imagesRepository.applyChanges(
+        createdArtifact.id,
+        params.imageChanges,
+      );
+    }
+    return this.withVersion(createdArtifact, version);
   }
 
   private validateContentLength(content: string): void {

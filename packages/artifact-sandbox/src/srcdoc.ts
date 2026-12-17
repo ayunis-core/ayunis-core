@@ -140,6 +140,7 @@ export {
   type DeckViewState,
   type LayoutEdges,
   type SandboxDataset,
+  type SandboxImage,
   type SandboxSlide,
   type SlideBoxOverflow,
   type SlideLayout,

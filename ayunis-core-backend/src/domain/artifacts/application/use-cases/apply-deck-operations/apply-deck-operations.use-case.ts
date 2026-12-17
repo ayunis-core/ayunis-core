@@ -62,6 +62,8 @@ export class ApplyDeckOperationsUseCase {
         expectedType: ArtifactType.DECK,
         datasets: command.datasets,
         removeDatasets: command.removeDatasets,
+        images: command.images,
+        removeImages: command.removeImages,
       }),
     )) as ArtifactVersion;
 

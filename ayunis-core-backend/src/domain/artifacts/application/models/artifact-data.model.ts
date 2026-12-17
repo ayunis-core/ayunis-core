@@ -22,9 +22,22 @@ export type ArtifactDatasetData =
       readonly status: ArtifactDatasetStatus.UNAVAILABLE;
     };
 
-/** The datasets one version of a JSX artifact reads, as its viewer may see them. */
+/** An image a deck holds; its ID changes when the name is bound to another image. */
+export interface ArtifactImageData {
+  readonly id: UUID;
+  readonly name: string;
+  readonly contentType: string;
+  readonly sizeBytes: number;
+}
+
+/**
+ * What one version of a JSX artifact or a deck reads, as its viewer may see
+ * it: the version's datasets, and for a deck the images it holds. Images
+ * belong to the deck, not to a version.
+ */
 export interface ArtifactData {
   readonly artifactId: UUID;
   readonly versionNumber: number;
   readonly datasets: ArtifactDatasetData[];
+  readonly images: ArtifactImageData[];
 }

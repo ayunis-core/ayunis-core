@@ -1,3 +1,9 @@
+import {
+  createNamedStore,
+  scopeNamedStore,
+  type NamedSnapshot,
+  type NamedStore,
+} from '../named-store';
 import type { DatasetCell, SandboxDataset } from '../protocol';
 
 export type DataStatus = 'loading' | 'ready' | 'unavailable';
@@ -15,20 +21,9 @@ export interface DataResult {
   readonly rows: DataRow[];
 }
 
-export interface DatasetSnapshot {
-  /** Whether the app has delivered the datasets of the shown version. */
-  readonly loaded: boolean;
-  get(name: string): DataResult;
-}
+export type DatasetSnapshot = NamedSnapshot<DataResult>;
 
-export interface DatasetStore {
-  readonly subscribe: (listener: () => void) => () => void;
-  readonly getSnapshot: () => DatasetSnapshot;
-  /** Replaces all datasets; names not listed become unavailable. */
-  readonly receive: (datasets: readonly SandboxDataset[]) => void;
-  /** The names read since the data arrived that it holds no rows for. */
-  readonly unavailableReads: () => string[];
-}
+export type DatasetStore = NamedStore<DataResult, SandboxDataset>;
 
 function emptyResult(status: DataStatus): DataResult {
   return { status, columns: [], rows: [] };
@@ -53,70 +48,21 @@ const LOADING: DatasetSnapshot = {
   get: () => emptyResult('loading'),
 };
 
-function loadedSnapshot(
-  datasets: readonly SandboxDataset[],
-  onUnavailable: (name: string) => void,
-): DatasetSnapshot {
-  const byName = new Map(datasets.map((d) => [d.name, toResult(d)]));
-  return {
-    loaded: true,
-    get: (name) => {
-      const result = byName.get(name) ?? emptyResult('unavailable');
-      if (result.status === 'unavailable') onUnavailable(name);
-      return result;
-    },
-  };
-}
-
 export function createDatasetStore(): DatasetStore {
-  let snapshot = LOADING;
-  const listeners = new Set<() => void>();
-  const unavailable = new Set<string>();
-  return {
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    getSnapshot: () => snapshot,
-    receive: (datasets) => {
-      unavailable.clear();
-      snapshot = loadedSnapshot(datasets, (name) => unavailable.add(name));
-      listeners.forEach((listener) => listener());
-    },
-    unavailableReads: () => [...unavailable],
-  };
+  return createNamedStore({
+    loading: LOADING,
+    unavailable: () => emptyResult('unavailable'),
+    entries: (datasets: readonly SandboxDataset[]) =>
+      datasets.map((dataset): [string, DataResult] => [
+        dataset.name,
+        toResult(dataset),
+      ]),
+  });
 }
 
-/**
- * A view of `store` that keeps its own record of unavailable reads, so each
- * slide of a deck can name the datasets it read without rows.
- */
+/** Each slide of a deck names the datasets it read without rows. */
 export function scopeDatasetStore(store: DatasetStore): DatasetStore {
-  const unavailable = new Set<string>();
-  let source: DatasetSnapshot | undefined;
-  let scoped: DatasetSnapshot = LOADING;
-  const getSnapshot = () => {
-    const current = store.getSnapshot();
-    if (current !== source) {
-      source = current;
-      unavailable.clear();
-      scoped = {
-        loaded: current.loaded,
-        get: (name) => {
-          const result = current.get(name);
-          if (result.status === 'unavailable') unavailable.add(name);
-          return result;
-        },
-      };
-    }
-    return scoped;
-  };
-  return {
-    subscribe: store.subscribe,
-    getSnapshot,
-    receive: store.receive,
-    unavailableReads: () => [...unavailable],
-  };
+  return scopeNamedStore(store, LOADING);
 }
 
 /** The sandbox's one store: the runtime fills it, `useData` reads it. */

@@ -25,6 +25,7 @@
   "/artifacts/{id}",
   "/artifacts/{id}/data",
   "/artifacts/{id}/export",
+  "/artifacts/{id}/images/{name}",
   "/artifacts/{id}/revert",
   "/auth/login",
   "/auth/logout",

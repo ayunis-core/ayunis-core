@@ -7,6 +7,9 @@ import { LocalArtifactsRepository } from './infrastructure/persistence/local/loc
 import { ArtifactDatasetsRepository } from './application/ports/artifact-datasets-repository.port';
 import { LocalArtifactDatasetsRepository } from './infrastructure/persistence/local/local-artifact-datasets.repository';
 import { ArtifactDatasetBindingService } from './application/services/artifact-dataset-binding.service';
+import { ArtifactImagesRepository } from './application/ports/artifact-images-repository.port';
+import { LocalArtifactImagesRepository } from './infrastructure/persistence/local/local-artifact-images.repository';
+import { ArtifactImageBindingService } from './application/services/artifact-image-binding.service';
 import { XlsxSpreadsheetExportService } from 'src/domain/artifacts/infrastructure/adapters/export/xlsx-spreadsheet-export.service';
 import { ArtifactDtoMapper } from './presenters/http/mappers/artifact-dto.mapper';
 import { ArtifactDataDtoMapper } from './presenters/http/mappers/artifact-data-dto.mapper';
@@ -28,6 +31,7 @@ import { ExportArtifactUseCase } from './application/use-cases/export-artifact/e
 import { ApplyEditsToArtifactUseCase } from './application/use-cases/apply-edits-to-artifact/apply-edits-to-artifact.use-case';
 import { ApplyDeckOperationsUseCase } from './application/use-cases/apply-deck-operations/apply-deck-operations.use-case';
 import { FindArtifactDataUseCase } from './application/use-cases/find-artifact-data/find-artifact-data.use-case';
+import { FindArtifactImageUseCase } from './application/use-cases/find-artifact-image/find-artifact-image.use-case';
 import { FindSpreadsheetValuesUseCase } from './application/use-cases/find-spreadsheet-values/find-spreadsheet-values.use-case';
 
 @Module({
@@ -51,6 +55,10 @@ import { FindSpreadsheetValuesUseCase } from './application/use-cases/find-sprea
       useExisting: LocalArtifactDatasetsRepository,
     },
     {
+      provide: ArtifactImagesRepository,
+      useExisting: LocalArtifactImagesRepository,
+    },
+    {
       provide: SpreadsheetExportPort,
       useClass: XlsxSpreadsheetExportService,
     },
@@ -65,8 +73,10 @@ import { FindSpreadsheetValuesUseCase } from './application/use-cases/find-sprea
     RevertArtifactUseCase,
     ExportArtifactUseCase,
     FindArtifactDataUseCase,
+    FindArtifactImageUseCase,
     FindSpreadsheetValuesUseCase,
     ArtifactDatasetBindingService,
+    ArtifactImageBindingService,
     // Mappers
     ArtifactDtoMapper,
     ArtifactDataDtoMapper,

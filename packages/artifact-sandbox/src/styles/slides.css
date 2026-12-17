@@ -249,6 +249,14 @@
     text-align: center;
   }
 
+  .ayunis-slide-image {
+    display: block;
+  }
+  .ayunis-slide-image-loading {
+    border-radius: 8px;
+    background: var(--slide-surface);
+  }
+
   .ayunis-slide-image-missing {
     display: flex;
     flex-direction: column;

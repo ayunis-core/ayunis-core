@@ -22,6 +22,8 @@ import {
 import { getRequiredOrgId } from 'src/common/context/required-context';
 
 export interface ReferenceImageDownload {
+  /** The generated image's ID, or `<messageId>:<index>` for an upload. */
+  ref: string;
   data: Buffer;
   contentType: string;
 }
@@ -97,7 +99,7 @@ export class DownloadReferenceImagesUseCase {
       }
       const data = await this.download(image.storageKey);
       if (this.withinSizeLimit(data, image.storageKey)) {
-        images.push({ data, contentType: image.contentType });
+        images.push({ ref: imageId, data, contentType: image.contentType });
       }
     }
     return images;
@@ -121,7 +123,11 @@ export class DownloadReferenceImagesUseCase {
       );
       const data = await this.download(storagePath);
       if (this.withinSizeLimit(data, storagePath)) {
-        images.push({ data, contentType: content.contentType });
+        images.push({
+          ref: content.getReferenceId(ref.messageId),
+          data,
+          contentType: content.contentType,
+        });
       }
     }
     return images;

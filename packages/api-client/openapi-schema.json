@@ -18581,6 +18581,62 @@
         "summary": "Get the datasets a version of a JSX artifact reads",
         "tags": ["artifacts"]
       }
+    },
+    "/artifacts/{id}/images/{name}": {
+      "get": {
+        "operationId": "ArtifactsController_findImage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the deck",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "required": true,
+            "in": "path",
+            "description": "The name the image is bound to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Artifact or image not found"
+          }
+        },
+        "summary": "Get an image a deck shows by its name",
+        "tags": ["artifacts"]
+      }
     }
   },
   "info": {
@@ -33015,7 +33071,7 @@
         "properties": {
           "artifactId": {
             "type": "string",
-            "description": "The JSX artifact",
+            "description": "The JSX artifact or deck",
             "format": "uuid"
           },
           "versionNumber": {
@@ -33029,9 +33085,16 @@
             "items": {
               "$ref": "#/components/schemas/ArtifactDatasetDataResponseDto"
             }
+          },
+          "images": {
+            "description": "The images a deck holds, fetched one by one from GET /artifacts/:id/images/:name; they belong to the deck, not to a version. Empty for JSX artifacts.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtifactImageDataResponseDto"
+            }
           }
         },
-        "required": ["artifactId", "versionNumber", "datasets"]
+        "required": ["artifactId", "versionNumber", "datasets", "images"]
       },
       "ArtifactDatasetDataResponseDto": {
         "type": "object",
@@ -33100,6 +33163,30 @@
         "type": "string",
         "enum": ["available", "unavailable"],
         "description": "unavailable when a linked spreadsheet was deleted or the viewer cannot open it, or the dataset no longer exists"
+      },
+      "ArtifactImageDataResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Changes whenever the name is bound to another image, so clients can cache the bytes by it",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name the slides show the image by",
+            "example": "townHall"
+          },
+          "contentType": {
+            "type": "string",
+            "example": "image/jpeg"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "example": 524288
+          }
+        },
+        "required": ["id", "name", "contentType", "sizeBytes"]
       }
     }
   }

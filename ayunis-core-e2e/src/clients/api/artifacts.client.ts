@@ -1,9 +1,10 @@
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, APIResponse } from '@playwright/test';
 import type {
   ArtifactDataResponseDto,
   ArtifactResponseDto,
 } from '../generated/ayunisCoreAPI.schemas';
 import { generatedApi } from './generated-api';
+import { config } from '../../config';
 
 export function listThreadArtifacts(
   api: APIRequestContext,
@@ -19,6 +20,14 @@ export function getArtifactData(
   return generatedApi.artifactsControllerFindData(artifactId, undefined, {
     api,
   });
+}
+
+export function getDeckImageResponse(
+  api: APIRequestContext,
+  artifactId: string,
+  name: string,
+): Promise<APIResponse> {
+  return api.get(`${config.apiURL}/api/artifacts/${artifactId}/images/${name}`);
 }
 
 export function getArtifact(

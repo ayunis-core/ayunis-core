@@ -4,6 +4,7 @@ import type { Artifact } from 'src/domain/artifacts/domain/artifact.entity';
 import type { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import type { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import type { ArtifactDatasetChanges } from 'src/domain/artifacts/application/models/artifact-dataset-binding.model';
+import type { ArtifactImageChanges } from 'src/domain/artifacts/application/models/artifact-image-binding.model';
 
 export interface ArtifactsByWorkspaceListOptions {
   search?: string;
@@ -48,7 +49,7 @@ export abstract class ArtifactsRepository {
    * Each call runs in its own transaction so that a unique-constraint failure
    * does not poison the caller's transaction context.
    *
-   * Dataset changes are written in the same transaction.
+   * Dataset and image changes are written in the same transaction.
    *
    * @throws ArtifactVersionConflictError when the version number already exists
    * or when the artifact was concurrently modified.
@@ -58,6 +59,7 @@ export abstract class ArtifactsRepository {
     expectedCurrentVersionNumber: number;
     letterheadId?: UUID | null;
     datasetChanges?: ArtifactDatasetChanges;
+    imageChanges?: ArtifactImageChanges;
   }): Promise<ArtifactVersion>;
   abstract updateLetterheadId(
     artifactId: UUID,

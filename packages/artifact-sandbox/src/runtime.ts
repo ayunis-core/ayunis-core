@@ -5,6 +5,8 @@ import { resolveComponent } from './component';
 import { readContent } from './content';
 import { listenForData } from './data/listen';
 import { datasetStore } from './data/store';
+import { listenForImages } from './images/listen';
+import { imageStore } from './images/store';
 import { loadDeck } from './deck/load-deck';
 import { listenForSlideMeasure } from './deck/measure-slides';
 import { mountDeck } from './deck/mount-deck';
@@ -50,7 +52,8 @@ async function startJsx(
   listenForRuntimeErrors(channel.reportError, datasetStore);
   mountComponent(container, component, {
     store: datasetStore,
-    onReady: () => channel.reportReady(datasetStore.unavailableReads()),
+    onReady: () =>
+      channel.reportReady({ datasets: datasetStore.unavailableReads() }),
   });
 }
 
@@ -68,7 +71,12 @@ async function startDeck(
   );
   listenForRuntimeErrors((message) => channel.postError(message), datasetStore);
   listenForSlideMeasure(channel);
-  mountDeck(container, deck, { store: datasetStore, channel, view });
+  mountDeck(container, deck, {
+    store: datasetStore,
+    images: imageStore,
+    channel,
+    view,
+  });
 }
 
 async function start(channel: ParentChannel): Promise<void> {
@@ -76,6 +84,8 @@ async function start(channel: ParentChannel): Promise<void> {
   const container = prepareDocument();
   listenForPngExport(channel);
   followColorScheme(channel);
+  // Before the data request, which the app answers with the images too.
+  listenForImages(channel, imageStore);
   listenForData(channel, datasetStore);
   try {
     const content = readContent();

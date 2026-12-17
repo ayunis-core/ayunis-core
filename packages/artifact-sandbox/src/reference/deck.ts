@@ -101,20 +101,22 @@ const EXAMPLE_TEXT = DECK_EXAMPLE.slides
 export const DECK_REFERENCE = `<deck_reference>
 A deck is an ordered list of slides. Each slide is its own React module whose \`export default\` component draws one slide on a fixed 1280 × 720 px stage (16:9, PowerPoint's size). Whatever lies outside the stage is cut off, so keep text short: one message per slide, at most about 6 bullets or 8 table rows.
 
-Import from @ayunis/slides; lucide-react for icons and recharts only for a chart SlideChart can't draw. No network, web fonts or web images.
+Import from @ayunis/slides; lucide-react for icons and recharts only for a chart SlideChart can't draw. No network or web fonts; pictures only through SlideImage.
 
 @ayunis/slides, in the Ayunis design:
 - TitleSlide title subtitle note: the opening slide
 - SectionSlide title subtitle: starts a part of the deck
 - ContentSlide title, children: the usual slide
 - ColumnsSlide title columns={[a, b]} or three: content side by side
+- ImageTextSlide title image="name" imagePosition="left|right" children: a picture beside text
 - Slide background: an empty slide for a free layout
 - SlideChart type="column|bar|line|area|pie|doughnut" data={rows or useData(name)} category="category field" series={['field'] or [{ key, label, color }]} stacked legend labels width height: use it for every chart, it stays editable in PowerPoint. bar is horizontal; pie and doughnut use the first series.
+- SlideImage name x y width height fit="cover|contain" alt: a picture bound to the deck under that name with the images parameter. cover fills the box and crops, contain shows the whole picture. A name that isn't bound shows a placeholder.
 - Shape type="rect|roundRect|ellipse|line|arrow" x y width height (line and arrow: x1 y1 x2 y2) fill stroke strokeWidth color, children: text inside
 - useData(name) reads a dataset bound to the deck: { status: 'loading' | 'ready' | 'unavailable', columns, rows }, rows keyed by column name and empty until ready. Derive values from rows, never hard-code them. SlideChart shows a placeholder until its useData result is ready; wrap other parts that use rows in DataState data={result}.
 
 Write text as plain HTML: h3, p, ul/ol/li (a nested list is the second level), table with thead/tbody/tr/th/td. The slide styles it; don't set fonts or font families.
-x and y are px from the stage's top left corner; without them a Shape or chart stays in the flow and fills its parent.
+x and y are px from the stage's top left corner; without them a Shape, chart or picture stays in the flow and fills its parent.
 Colours are the design's: primary, accent, soft, surface, text, muted, border, chart-1 to chart-5. Pass them by name (fill="soft"), or in classes (text-slide-primary, bg-slide-soft). Use Tailwind for layout and spacing (flex, grid, gap-8, mt-6), not for colours.
 
 Example deck:

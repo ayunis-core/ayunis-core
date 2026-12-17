@@ -1,6 +1,7 @@
 import type { UUID } from 'crypto';
 import type { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import type { ArtifactDatasetBinding } from 'src/domain/artifacts/application/models/artifact-dataset-binding.model';
+import type { ArtifactImageBinding } from 'src/domain/artifacts/application/models/artifact-image-binding.model';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 
 export class CreateArtifactCommand {
@@ -11,6 +12,7 @@ export class CreateArtifactCommand {
   readonly authorType: AuthorType;
   readonly letterheadId?: UUID;
   readonly datasets?: readonly ArtifactDatasetBinding[];
+  readonly images?: readonly ArtifactImageBinding[];
 
   constructor(params: {
     threadId: UUID;
@@ -20,6 +22,7 @@ export class CreateArtifactCommand {
     authorType: AuthorType;
     letterheadId?: UUID;
     datasets?: readonly ArtifactDatasetBinding[];
+    images?: readonly ArtifactImageBinding[];
   }) {
     this.threadId = params.threadId;
     this.type = params.type ?? ArtifactType.DOCUMENT;
@@ -28,5 +31,6 @@ export class CreateArtifactCommand {
     this.authorType = params.authorType;
     this.letterheadId = params.letterheadId;
     this.datasets = params.datasets;
+    this.images = params.images;
   }
 }

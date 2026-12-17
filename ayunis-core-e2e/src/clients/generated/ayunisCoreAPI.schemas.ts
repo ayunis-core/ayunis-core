@@ -8751,13 +8751,24 @@ export interface ArtifactDatasetDataResponseDto {
   rows: ((string | number | boolean | null)[])[] | null;
 }
 
+export interface ArtifactImageDataResponseDto {
+  /** Changes whenever the name is bound to another image, so clients can cache the bytes by it */
+  id: string;
+  /** The name the slides show the image by */
+  name: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
 export interface ArtifactDataResponseDto {
-  /** The JSX artifact */
+  /** The JSX artifact or deck */
   artifactId: string;
   /** The version whose datasets are returned */
   versionNumber: number;
   /** The datasets the version reads, in binding order */
   datasets: ArtifactDatasetDataResponseDto[];
+  /** The images a deck holds, fetched one by one from GET /artifacts/:id/images/:name; they belong to the deck, not to a version. Empty for JSX artifacts. */
+  images: ArtifactImageDataResponseDto[];
 }
 
 export type SuperAdminOrgsControllerGetAllOrgsParams = {

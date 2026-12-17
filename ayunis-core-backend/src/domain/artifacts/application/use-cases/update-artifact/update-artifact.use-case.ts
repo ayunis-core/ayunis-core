@@ -25,6 +25,10 @@ import { FindLetterheadUseCase } from 'src/domain/letterheads/application/use-ca
 import { FindLetterheadQuery } from 'src/domain/letterheads/application/use-cases/find-letterhead/find-letterhead.query';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ArtifactDatasetBindingService } from 'src/domain/artifacts/application/services/artifact-dataset-binding.service';
+import {
+  ArtifactImageBindingService,
+  type PrepareImageChanges,
+} from 'src/domain/artifacts/application/services/artifact-image-binding.service';
 
 @Injectable()
 export class UpdateArtifactUseCase {
@@ -35,6 +39,7 @@ export class UpdateArtifactUseCase {
     private readonly contextService: ContextService,
     private readonly findLetterheadUseCase: FindLetterheadUseCase,
     private readonly datasetBinding: ArtifactDatasetBindingService,
+    private readonly imageBinding: ArtifactImageBindingService,
   ) {}
 
   @HandleUnexpectedErrors(UnexpectedArtifactError)
@@ -43,7 +48,7 @@ export class UpdateArtifactUseCase {
   ): Promise<ArtifactVersion | void> {
     this.logger.log({ artifactId: command.artifactId }, 'Updating artifact');
 
-    const userId = this.resolveUserId();
+    const { userId, orgId } = getRequiredUserContext(this.contextService);
 
     if (command.letterheadId) {
       await this.findLetterheadUseCase.execute(
@@ -69,12 +74,13 @@ export class UpdateArtifactUseCase {
 
     const content = prepareContentForWrite(artifact.type, command.content);
     this.validateContentLength(content);
-    return await this.addContentVersion(command, userId, content);
-  }
-
-  private resolveUserId(): UUID {
-    const { userId } = getRequiredUserContext(this.contextService);
-    return userId;
+    const images = await this.imageBinding.stage(artifact, orgId, {
+      bindings: command.images,
+      removals: command.removeImages,
+    });
+    return await this.imageBinding.commit(artifact.id, images, (prepare) =>
+      this.addContentVersion(command, userId, content, prepare),
+    );
   }
 
   private validateContentLength(content: string): void {
@@ -124,6 +130,7 @@ export class UpdateArtifactUseCase {
     command: UpdateArtifactCommand,
     userId: UUID,
     content: string,
+    prepareImages: PrepareImageChanges,
   ): Promise<ArtifactVersion> {
     const authorType = command.authorType ?? AuthorType.USER;
 
@@ -132,25 +139,7 @@ export class UpdateArtifactUseCase {
       logger: this.logger,
       artifactId: command.artifactId,
       buildVersion: async () => {
-        const freshArtifact = await this.artifactsRepository.findById(
-          command.artifactId,
-          userId,
-        );
-        if (!freshArtifact) {
-          throw new ArtifactNotFoundError(command.artifactId);
-        }
-
-        if (
-          command.expectedVersionNumber !== undefined &&
-          command.expectedVersionNumber !== freshArtifact.currentVersionNumber
-        ) {
-          throw new ArtifactExpectedVersionMismatchError(
-            command.artifactId,
-            command.expectedVersionNumber,
-            freshArtifact.currentVersionNumber,
-          );
-        }
-
+        const freshArtifact = await this.findAtExpectedVersion(command, userId);
         const datasets = await this.datasetBinding.prepareForNextVersion(
           freshArtifact,
           userId,
@@ -161,6 +150,7 @@ export class UpdateArtifactUseCase {
           expectedCurrentVersionNumber: freshArtifact.currentVersionNumber,
           letterheadId: command.letterheadId,
           datasetChanges: datasets.changes,
+          imageChanges: await prepareImages(),
           version: new ArtifactVersion({
             artifactId: freshArtifact.id,
             versionNumber: freshArtifact.currentVersionNumber + 1,
@@ -172,5 +162,30 @@ export class UpdateArtifactUseCase {
         };
       },
     });
+  }
+
+  /** Read again in each attempt, so a version saved in the meantime counts. */
+  private async findAtExpectedVersion(
+    command: UpdateArtifactCommand,
+    userId: UUID,
+  ): Promise<Artifact> {
+    const artifact = await this.artifactsRepository.findById(
+      command.artifactId,
+      userId,
+    );
+    if (!artifact) {
+      throw new ArtifactNotFoundError(command.artifactId);
+    }
+    if (
+      command.expectedVersionNumber !== undefined &&
+      command.expectedVersionNumber !== artifact.currentVersionNumber
+    ) {
+      throw new ArtifactExpectedVersionMismatchError(
+        command.artifactId,
+        command.expectedVersionNumber,
+        artifact.currentVersionNumber,
+      );
+    }
+    return artifact;
   }
 }

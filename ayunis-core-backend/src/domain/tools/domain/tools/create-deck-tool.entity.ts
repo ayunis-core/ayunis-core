@@ -4,6 +4,7 @@ import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { deckDatasetsParameter } from 'src/domain/tools/domain/tools/jsx-dataset-params';
+import { deckImagesParameter } from 'src/domain/tools/domain/tools/deck-image-params';
 import { DECK_LIMITS } from 'src/domain/artifacts/domain/artifacts.constants';
 
 const createDeckToolParameters = {
@@ -21,6 +22,7 @@ const createDeckToolParameters = {
       items: { type: 'string' as const },
     },
     datasets: deckDatasetsParameter,
+    images: deckImagesParameter,
   },
   required: ['title', 'slides'],
   additionalProperties: false,
@@ -33,7 +35,7 @@ export class CreateDeckTool extends Tool {
     super({
       name: ToolType.CREATE_DECK,
       description:
-        'Create a presentation (slide deck) that the user flips through next to the chat and can present: one React module per slide, built from @ayunis/slides in the Ayunis design as described in the deck reference. The result names the deck and the ID of every slide, which edit_deck and read_deck take. Bind the data a chart shows with datasets instead of pasting it into the code. Do not use this for letters or reports (use create_document) or for dashboards and interactive views (use create_jsx).',
+        'Create a presentation (slide deck) that the user flips through next to the chat and can present: one React module per slide, built from @ayunis/slides in the Ayunis design as described in the deck reference. The result names the deck and the ID of every slide, which edit_deck and read_deck take. Bind the data a chart shows with datasets instead of pasting it into the code, and the uploaded or generated images the slides show with images. Do not use this for letters or reports (use create_document) or for dashboards and interactive views (use create_jsx).',
       parameters: createDeckToolParameters,
       type: ToolType.CREATE_DECK,
     });

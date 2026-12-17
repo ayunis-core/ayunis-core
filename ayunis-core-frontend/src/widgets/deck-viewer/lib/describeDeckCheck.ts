@@ -1,6 +1,7 @@
 import type {
   LayoutEdges,
   SandboxDataset,
+  SandboxImage,
   SlideBoxOverflow,
   SlideLayout,
 } from '@ayunis/artifact-sandbox/srcdoc';
@@ -22,6 +23,8 @@ export interface DeckCheckSubject {
   readonly selection: SlideSelection;
   /** The version's datasets as the app loaded them; null when that failed. */
   readonly datasets: readonly SandboxDataset[] | null;
+  /** The deck's images as the app loaded them; null when the data failed. */
+  readonly images: readonly SandboxImage[] | null;
   /** Screenshots were meant to go along. */
   readonly screenshots: boolean;
 }
@@ -103,9 +106,27 @@ function readProblems(
   });
 }
 
+function imageProblems(
+  names: readonly string[],
+  images: readonly SandboxImage[] | null,
+): string[] {
+  // Without the data, every image showed as missing; the deck-wide note says so.
+  if (images === null) return [];
+  const byName = new Map(images.map((image) => [image.name, image]));
+  const bound =
+    images.length > 0
+      ? images.map(({ name }) => `"${name}"`).join(', ')
+      : 'none';
+  return names.map((name) =>
+    byName.has(name)
+      ? `It shows image "${name}", which could not be loaded, so the slide shows a placeholder. This is not a problem in the code; bind the image again with edit_deck if it is still in the conversation.`
+      : `It shows image "${name}", but the deck has no image of that name, so the slide shows a placeholder. Bound: ${bound}. Bind it with the images parameter of edit_deck or use a bound name.`,
+  );
+}
+
 function slideProblems(
   slide: SlideCheckRender,
-  datasets: readonly SandboxDataset[] | null,
+  subject: Pick<DeckCheckSubject, 'datasets' | 'images'>,
 ): string[] {
   const unfinished =
     !slide.rendered && slide.errors.length === 0
@@ -117,7 +138,8 @@ function slideProblems(
     ...errorProblems(slide.errors),
     ...unfinished,
     ...layoutProblems(slide.layout),
-    ...readProblems(slide.unavailableReads, datasets),
+    ...readProblems(slide.unavailableReads, subject.datasets),
+    ...imageProblems(slide.unavailableImages, subject.images),
   ];
 }
 
@@ -129,7 +151,7 @@ function canScreenshot(
 
 /**
  * The order screenshots help most in: slides with layout problems, then
- * slides with data problems, then the others. A slide that shows an error
+ * slides with data or image problems, then the others. A slide that shows an error
  * has none, since the error text says it all.
  */
 export function screenshotOrder(
@@ -138,7 +160,9 @@ export function screenshotOrder(
 ): string[] {
   const rank = (slide: SlideCheckRender) => {
     if (hasLayoutProblem(slide.layout)) return 0;
-    return slide.unavailableReads.length > 0 ? 1 : 2;
+    return slide.unavailableReads.length + slide.unavailableImages.length > 0
+      ? 1
+      : 2;
   };
   return slides
     .flatMap(({ id }) => {
@@ -158,6 +182,7 @@ function heading(subject: DeckCheckSubject): string {
     requested: `the ${slides} you asked for, of ${slideCount}`,
     changed: `the ${slides} version ${versionNumber} changed, of ${slideCount}`,
     all: `all ${slideCount} slides`,
+    unchanged: `all ${slideCount} slides, since version ${versionNumber} changed no slide's code (it changed the images or data the slides show, or only moved or deleted slides)`,
   }[selection.reason];
   return `Checked version ${versionNumber} of "${subject.title}" at ${DECK_CHECK_VIEWPORT.width} × ${DECK_CHECK_VIEWPORT.height} px: ${which}.`;
 }
@@ -170,7 +195,7 @@ function deckProblems(
     ...errorProblems(render.deckErrors),
     ...(subject.datasets === null
       ? [
-          "The deck's data could not be loaded, so every dataset showed as unavailable. This is not a problem in the code.",
+          "The deck's data could not be loaded, so every dataset and image showed as unavailable. This is not a problem in the code.",
         ]
       : []),
     ...(render.measured
@@ -186,7 +211,7 @@ function slideLines(subject: DeckCheckSubject, render: RenderedDeck): string[] {
   const fine: string[] = [];
   for (const slide of subject.selection.slides) {
     const checked = render.slides.get(slide.id);
-    const problems = checked ? slideProblems(checked, subject.datasets) : [];
+    const problems = checked ? slideProblems(checked, subject) : [];
     if (problems.length === 0) {
       fine.push(slideName(slide));
       continue;

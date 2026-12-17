@@ -4,6 +4,7 @@ import type { ArtifactsRepository } from 'src/domain/artifacts/application/ports
 import type { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { ArtifactVersionConflictError } from 'src/domain/artifacts/application/artifacts.errors';
 import type { ArtifactDatasetChanges } from 'src/domain/artifacts/application/models/artifact-dataset-binding.model';
+import type { ArtifactImageChanges } from 'src/domain/artifacts/application/models/artifact-image-binding.model';
 
 const MAX_VERSION_RETRIES = 3;
 
@@ -22,6 +23,7 @@ export async function addVersionWithRetry(params: {
     expectedCurrentVersionNumber: number;
     letterheadId?: UUID | null;
     datasetChanges?: ArtifactDatasetChanges;
+    imageChanges?: ArtifactImageChanges;
   }>;
 }): Promise<ArtifactVersion> {
   const { repository, logger, artifactId } = params;

@@ -19,7 +19,8 @@ export interface CheckedSlide extends SandboxSlide {
 }
 
 /** Why the check renders the slides it does. */
-export type SlideSelectionReason = 'requested' | 'changed' | 'all';
+export type SlideSelectionReason =
+  'requested' | 'changed' | 'all' | 'unchanged';
 
 export interface SlideSelection {
   readonly slides: readonly CheckedSlide[];
@@ -34,6 +35,8 @@ export interface SlideCheckRender {
   readonly errors: readonly string[];
   /** Names the slide's first render read with `useData` and got no rows for. */
   readonly unavailableReads: readonly string[];
+  /** Names the slide's first render showed with `SlideImage` and had no image for. */
+  readonly unavailableImages: readonly string[];
   /** Null when the slide didn't render or its layout wasn't measured. */
   readonly layout: SlideLayout | null;
 }

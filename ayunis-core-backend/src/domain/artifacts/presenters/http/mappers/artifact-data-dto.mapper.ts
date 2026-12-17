@@ -7,6 +7,7 @@ import {
 import {
   ArtifactDataResponseDto,
   ArtifactDatasetDataResponseDto,
+  ArtifactImageDataResponseDto,
 } from 'src/domain/artifacts/presenters/http/dtos/artifact-data-response.dto';
 
 @Injectable()
@@ -16,6 +17,9 @@ export class ArtifactDataDtoMapper {
     dto.artifactId = data.artifactId;
     dto.versionNumber = data.versionNumber;
     dto.datasets = data.datasets.map((dataset) => this.toDatasetDto(dataset));
+    dto.images = data.images.map((image) =>
+      Object.assign(new ArtifactImageDataResponseDto(), image),
+    );
     return dto;
   }
 
