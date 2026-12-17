@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { Database, Trash2 } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { ItemGroup } from '@ayunis/ui/components/item';
@@ -11,7 +11,7 @@ import {
 } from '@ayunis/ui/components/tooltip';
 import { useWorkspaceKnowledgeBases } from '@/pages/workspace/api/useWorkspaceKnowledgeBases';
 import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
-import { KnowledgeBaseListItem } from '@/shared/ui/knowledge-base-list-item';
+import { ResourceListItem } from '@/shared/ui/resource-list-item';
 import {
   WorkspaceContextEmpty,
   WorkspaceContextPagination,
@@ -78,20 +78,19 @@ export function WorkspaceKnowledgeTab({
       {knowledgeBases.length > 0 ? (
         <ItemGroup className="gap-2">
           {knowledgeBases.map((knowledgeBase) => (
-            <KnowledgeBaseListItem
+            <ResourceListItem
               key={knowledgeBase.id}
               testId={`workspace-knowledge-base-${knowledgeBase.id}`}
-              title={knowledgeBase.name}
+              renderTitle={(className) => (
+                <Link
+                  to="/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId"
+                  params={{ workspaceId, knowledgeBaseId: knowledgeBase.id }}
+                  className={className}
+                >
+                  {knowledgeBase.name}
+                </Link>
+              )}
               description={knowledgeBase.description}
-              onClick={() =>
-                void navigate({
-                  to: '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId',
-                  params: {
-                    workspaceId,
-                    knowledgeBaseId: knowledgeBase.id,
-                  },
-                })
-              }
               actions={
                 canManage ? (
                   <WorkspaceKnowledgeBaseActions

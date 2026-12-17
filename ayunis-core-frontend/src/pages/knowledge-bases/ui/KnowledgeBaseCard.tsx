@@ -5,9 +5,9 @@ import { PermissionGate } from '@/features/permissions';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { useTranslation } from 'react-i18next';
 import type { KnowledgeBase } from '@/pages/knowledge-bases/model/openapi';
-import { useRouter } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { KnowledgeBaseActivationToggle } from '@/widgets/knowledge-base-activation-toggle';
-import { KnowledgeBaseListItem } from '@/shared/ui/knowledge-base-list-item';
+import { ResourceListItem } from '@/shared/ui/resource-list-item';
 import { useResourceOwnership } from '@/features/resource-ownership';
 
 interface KnowledgeBaseCardProps {
@@ -21,7 +21,6 @@ export default function KnowledgeBaseCard({
   const { t: tOwnership } = useTranslation('ownership');
   const deleteKnowledgeBase = useDeleteKnowledgeBase();
   const { confirm } = useConfirmation();
-  const router = useRouter();
 
   function handleDelete() {
     confirm({
@@ -43,16 +42,18 @@ export default function KnowledgeBaseCard({
     knowledgeBase.ownerType === 'team' || knowledgeBase.ownerType === 'org';
 
   return (
-    <KnowledgeBaseListItem
+    <ResourceListItem
       testId={`knowledge-base-card-${knowledgeBase.id}`}
-      title={knowledgeBase.name}
+      renderTitle={(className) => (
+        <Link
+          to="/knowledge-bases/$id"
+          params={{ id: knowledgeBase.id }}
+          className={className}
+        >
+          {knowledgeBase.name}
+        </Link>
+      )}
       description={knowledgeBase.description}
-      onClick={() =>
-        void router.navigate({
-          to: '/knowledge-bases/$id',
-          params: { id: knowledgeBase.id },
-        })
-      }
       actions={
         <>
           <KnowledgeBaseActivationToggle

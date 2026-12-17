@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { NotebookPen, Trash2 } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { ItemGroup } from '@ayunis/ui/components/item';
@@ -59,7 +59,15 @@ export function WorkspaceRecordingsTab({
               key={recording.id}
               recording={recording}
               testId={`workspace-recording-${recording.id}`}
-              onClick={() => open(recording.id)}
+              renderTitle={(className) => (
+                <Link
+                  to="/recordings/$id"
+                  params={{ id: recording.id }}
+                  className={className}
+                >
+                  {recording.name}
+                </Link>
+              )}
               actions={
                 canManage ? (
                   <Button

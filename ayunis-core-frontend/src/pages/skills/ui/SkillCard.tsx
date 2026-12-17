@@ -15,8 +15,8 @@ import {
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { useTranslation } from 'react-i18next';
 import type { Skill } from '@/pages/skills/model/openapi';
-import { useRouter } from '@tanstack/react-router';
-import { SkillListItem } from '@/shared/ui/skill-list-item';
+import { Link } from '@tanstack/react-router';
+import { ResourceListItem } from '@/shared/ui/resource-list-item';
 import { OnboardingTourTarget, TOUR_TARGET } from '@/widgets/onboarding';
 import { useResourceOwnership } from '@/features/resource-ownership';
 
@@ -36,7 +36,6 @@ export default function SkillCard({
   const setActivation = useSetSkillActivation();
   const setPin = useSetSkillPin();
   const { confirm } = useConfirmation();
-  const router = useRouter();
   const { canManage } = useResourceOwnership('skill');
   const isCollective = skill.ownerType === 'team' || skill.ownerType === 'org';
   // Team and organization state is global, so only managers may switch it.
@@ -63,10 +62,6 @@ export default function SkillCard({
     setPin.mutate({ id: skill.id, isPinned: !skill.isPinned });
   }
 
-  function handleNavigateToDetail() {
-    void router.navigate({ to: '/skills/$id', params: { id: skill.id } });
-  }
-
   const pinButton =
     skill.isActive && canSetState ? (
       <Tooltip>
@@ -74,10 +69,7 @@ export default function SkillCard({
           <Button
             variant="ghost"
             size="icon"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleTogglePinned();
-            }}
+            onClick={handleTogglePinned}
             disabled={setPin.isPending}
             aria-label={
               skill.isPinned ? t('card.unpinLabel') : t('card.pinLabel')
@@ -95,11 +87,14 @@ export default function SkillCard({
     ) : null;
 
   return (
-    <SkillListItem
+    <ResourceListItem
       testId={`skill-card-${skill.id}`}
-      title={skill.name}
+      renderTitle={(className) => (
+        <Link to="/skills/$id" params={{ id: skill.id }} className={className}>
+          {skill.name}
+        </Link>
+      )}
       description={skill.shortDescription}
-      onClick={handleNavigateToDetail}
       actions={
         <>
           <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { Pin, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { ItemGroup } from '@ayunis/ui/components/item';
@@ -12,7 +12,7 @@ import {
 } from '@ayunis/ui/components/tooltip';
 import { useWorkspaceSkills } from '@/pages/workspace/api/useWorkspaceSkills';
 import type { SkillResponseDto } from '@ayunis/api-client/schemas';
-import { SkillListItem } from '@/shared/ui/skill-list-item';
+import { ResourceListItem } from '@/shared/ui/resource-list-item';
 import {
   WorkspaceContextEmpty,
   WorkspaceContextPagination,
@@ -70,17 +70,19 @@ export function WorkspaceSkillsTab({
       {skills.length > 0 ? (
         <ItemGroup className="gap-2">
           {skills.map((skill) => (
-            <SkillListItem
+            <ResourceListItem
               key={skill.id}
               testId={`workspace-skill-${skill.id}`}
-              title={skill.name}
+              renderTitle={(className) => (
+                <Link
+                  to="/workspaces/$workspaceId/skills/$skillId"
+                  params={{ workspaceId, skillId: skill.id }}
+                  className={className}
+                >
+                  {skill.name}
+                </Link>
+              )}
               description={skill.shortDescription}
-              onClick={() =>
-                void navigate({
-                  to: '/workspaces/$workspaceId/skills/$skillId',
-                  params: { workspaceId, skillId: skill.id },
-                })
-              }
               actions={
                 canManage ? (
                   <WorkspaceSkillActions skill={skill} actions={actions} />
