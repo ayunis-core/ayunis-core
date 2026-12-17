@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileAudio } from 'lucide-react';
 import { FileDropzone } from '@ayunis/ui/components/file-dropzone';
+import { Label } from '@ayunis/ui/components/label';
 import {
   Empty,
   EmptyContent,
@@ -11,13 +12,14 @@ import {
   EmptyTitle,
 } from '@ayunis/ui/components/empty';
 import { PendingUploadItems } from '@/shared/ui/pending-upload-items';
-import type { useUploadRecordingAudio } from '@/features/recording-audio';
+import { RecordingTemplateSelect } from '@/features/recording-templates';
+import type { useRecordingAudioUpload } from '@/pages/recording/hooks/useRecordingAudioUpload';
 import {
   ACCEPTED_AUDIO_PICKER_TYPES,
   isAudioFileName,
 } from '@ayunis/chat/upload-policy';
 
-export type RecordingAudioUpload = ReturnType<typeof useUploadRecordingAudio>;
+export type RecordingAudioUpload = ReturnType<typeof useRecordingAudioUpload>;
 
 export function RecordingAudioEmpty({
   canManage,
@@ -50,8 +52,9 @@ function RecordingAudioDropzone({
 }: Readonly<{ audioUpload: RecordingAudioUpload }>) {
   const { t } = useTranslation('recordings');
   const errorId = useId();
+  const templateSelectId = useId();
   const [rejected, setRejected] = useState(false);
-  const { uploadAudio, uploads, isUploading } = audioUpload;
+  const { uploadAudio, uploads, isUploading, template } = audioUpload;
 
   const handleFile = (file: File) => {
     const isAudio = isAudioFileName(file.name);
@@ -61,13 +64,25 @@ function RecordingAudioDropzone({
 
   return (
     <EmptyContent>
+      <div className="grid w-full gap-2 text-left">
+        <Label htmlFor={templateSelectId}>{t('audio.templateLabel')}</Label>
+        <RecordingTemplateSelect
+          id={templateSelectId}
+          templates={template.templates}
+          value={template.templateId}
+          onValueChange={template.pick}
+          workspaceId={template.workspaceId}
+          disabled={isUploading}
+        />
+      </div>
       <FileDropzone
         onFileSelect={handleFile}
         accept={ACCEPTED_AUDIO_PICKER_TYPES}
         icon={<FileAudio />}
         label={t('audio.dropzoneLabel')}
         description={t('audio.dropzoneFormats')}
-        disabled={isUploading}
+        // The upload waits until the template is known.
+        disabled={isUploading || template.templateId === undefined}
         aria-invalid={rejected}
         aria-describedby={rejected ? errorId : undefined}
         data-testid="recording-audio-upload"

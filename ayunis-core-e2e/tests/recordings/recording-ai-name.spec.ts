@@ -191,11 +191,12 @@ test('a summary that fails leaves the placeholder name, and the summary of a suc
     });
     // An upload is refused while the budget is used up, so it runs out
     // after this one was admitted.
-    await uploadRecordingAudio(uploader.api, recording.id, audio(`c-${key}`), () =>
-      updateSuperAdminMonthlyCredits(superAdmin, uploader.orgId, {
-        monthlyCredits: 0,
-      }),
-    );
+    await uploadRecordingAudio(uploader.api, recording.id, audio(`c-${key}`), {
+      beforeComplete: () =>
+        updateSuperAdminMonthlyCredits(superAdmin, uploader.orgId, {
+          monthlyCredits: 0,
+        }),
+    });
 
     expect(
       await untilSummary(uploader.api, recording.id, 'failed'),

@@ -2,13 +2,14 @@ import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { config } from "../../config";
 import type {
   CreateRecordingDto,
-  CreateSourceUploadDto,
+  CreateRecordingUploadDto,
   RecordingResponseDto,
   RecordingSpeakerDto,
   RecordingTranscriptTurnDto,
   RecordingTransferOwnerDto,
 } from "../generated/ayunisCoreAPI.schemas";
 import { generatedApi } from "./generated-api";
+import { BUILT_IN_RECORDING_TEMPLATE_ID } from "./recording-templates.client";
 
 export function createRecording(
   api: APIRequestContext,
@@ -104,13 +105,22 @@ export interface AudioFile {
   buffer: Buffer;
 }
 
-/** The browser's direct upload: reserve, PUT to storage, complete. */
+/**
+ * The browser's direct upload: reserve, PUT to storage, complete. The first
+ * minutes come from the template, the built-in one unless another is given.
+ */
 export async function uploadRecordingAudio(
   api: APIRequestContext,
   recordingId: string,
   file: AudioFile,
-  /** Runs once the upload is admitted and stored, before it is completed. */
-  beforeComplete?: () => Promise<unknown>,
+  {
+    templateId = BUILT_IN_RECORDING_TEMPLATE_ID,
+    beforeComplete,
+  }: {
+    templateId?: string;
+    /** Runs once the upload is admitted and stored, before it is completed. */
+    beforeComplete?: () => Promise<unknown>;
+  } = {},
 ): Promise<RecordingResponseDto> {
   const session = await generatedApi.recordingUploadsControllerCreateUpload(
     recordingId,
@@ -118,6 +128,7 @@ export async function uploadRecordingAudio(
       fileName: file.name,
       mimeType: file.mimeType,
       fileSize: file.buffer.length,
+      templateId,
     },
     { api },
   );
@@ -134,6 +145,7 @@ export async function uploadRecordingAudio(
   return generatedApi.recordingUploadsControllerCompleteUpload(
     recordingId,
     session.id,
+    { templateId },
     { api },
   );
 }
@@ -149,14 +161,42 @@ export async function getRecordingTranscript(
   return turns;
 }
 
+/** Without a `templateId`, the upload is for minutes from the built-in template. */
 export function requestRecordingUpload(
   api: APIRequestContext,
   recordingId: string,
-  upload: CreateSourceUploadDto,
+  {
+    templateId = BUILT_IN_RECORDING_TEMPLATE_ID,
+    ...upload
+  }: Omit<CreateRecordingUploadDto, "templateId"> & { templateId?: string },
   apiURL = config.apiURL,
 ): Promise<APIResponse> {
   return api.post(`${apiURL}/api/recordings/${recordingId}/uploads`, {
-    data: upload,
+    data: { ...upload, templateId },
+  });
+}
+
+export function requestRecordingUploadCompletion(
+  api: APIRequestContext,
+  recordingId: string,
+  uploadId: string,
+  templateId = BUILT_IN_RECORDING_TEMPLATE_ID,
+  apiURL = config.apiURL,
+): Promise<APIResponse> {
+  return api.post(
+    `${apiURL}/api/recordings/${recordingId}/uploads/${uploadId}/complete`,
+    { data: { templateId } },
+  );
+}
+
+/** A raw upload reservation, also one the API must refuse as malformed. */
+export function requestRecordingUploadWithBody(
+  api: APIRequestContext,
+  recordingId: string,
+  body: Record<string, unknown>,
+): Promise<APIResponse> {
+  return api.post(`${config.apiURL}/api/recordings/${recordingId}/uploads`, {
+    data: body,
   });
 }
 

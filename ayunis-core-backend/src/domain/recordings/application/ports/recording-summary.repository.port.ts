@@ -48,14 +48,15 @@ export abstract class RecordingSummaryRepository {
     recordingIds: UUID[],
   ): Promise<Map<UUID, RecordingSummary[]>>;
   /**
-   * Queues the first run of the built-in minutes of the recording that just
-   * got its audio, within the ambient transaction; the run waits for the
-   * transcript.
+   * Queues the first run of the minutes requested with the audio the
+   * recording just got, from the copied template or, for null, the built-in
+   * one, within the ambient transaction; the run waits for the transcript.
    */
   abstract createPending(
     recordingId: UUID,
     runId: UUID,
     triggeredByUserId: UUID,
+    template: CopiedRecordingTemplate | null,
   ): Promise<void>;
   /**
    * Queues the first run of minutes added to a recording after its transcript

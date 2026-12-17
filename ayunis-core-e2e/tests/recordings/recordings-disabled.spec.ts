@@ -11,6 +11,7 @@ import {
   requestRecordingSummaryRetry,
   requestRecordingTranscript,
   requestRecordingUpload,
+  requestRecordingUploadCompletion,
 } from '../../src/clients/api/recordings.client';
 import {
   getRecordingSummaryModelId,
@@ -94,6 +95,17 @@ test('with recordings disabled there are no recording endpoints or pages, and sk
         api,
         recording.id,
         { fileName: `sitzung-${key}.mp3`, mimeType: 'audio/mpeg', fileSize: 1024 },
+        disabledApiUrl,
+      )
+    ).status(),
+  ).toBe(404);
+  expect(
+    (
+      await requestRecordingUploadCompletion(
+        api,
+        recording.id,
+        randomUUID(),
+        BUILT_IN_RECORDING_TEMPLATE_ID,
         disabledApiUrl,
       )
     ).status(),

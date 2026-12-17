@@ -18,8 +18,9 @@ import { FindUsableRecordingTemplateQuery } from './find-usable-recording-templa
 /**
  * The template a meeting's minutes may be generated from: any template the
  * user can read, a workspace template only for meetings of that workspace.
- * The template stays locked until the ambient transaction ends, so it is not
- * deleted before minutes referencing it are stored.
+ * Unless asked not to, the template stays locked until the ambient
+ * transaction ends, so it is not deleted before minutes referencing it are
+ * stored.
  */
 @Injectable()
 export class FindUsableRecordingTemplateUseCase {
@@ -34,7 +35,7 @@ export class FindUsableRecordingTemplateUseCase {
   async execute(
     query: FindUsableRecordingTemplateQuery,
   ): Promise<ReadableRecordingTemplate> {
-    const { templateId, recordingWorkspaceId } = query;
+    const { templateId, recordingWorkspaceId, lock } = query;
     this.logger.log(
       { templateId, recordingWorkspaceId },
       'Finding usable recording template',
@@ -42,9 +43,7 @@ export class FindUsableRecordingTemplateUseCase {
     if (templateId === BUILT_IN_RECORDING_TEMPLATE_ID) {
       return BUILT_IN_RECORDING_TEMPLATE;
     }
-    const template = await this.repository.findById(templateId, {
-      lock: true,
-    });
+    const template = await this.repository.findById(templateId, { lock });
     if (!template) throw new RecordingTemplateNotFoundError(templateId);
     await this.access.requireRead(template);
     if (

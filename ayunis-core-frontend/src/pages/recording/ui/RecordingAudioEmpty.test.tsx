@@ -8,13 +8,31 @@ import {
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+vi.mock('@/features/recording-templates', () => ({
+  RecordingTemplateSelect: () => null,
+}));
 
-function renderManagerView() {
+function renderManagerView(
+  { templateId }: { templateId: string | undefined } = {
+    templateId: '00000000-0000-0000-0000-000000000000',
+  },
+) {
   const uploadAudio = vi.fn<RecordingAudioUpload['uploadAudio']>();
   render(
     <RecordingAudioEmpty
       canManage
-      audioUpload={{ uploadAudio, uploads: [], isUploading: false }}
+      audioUpload={{
+        uploadAudio,
+        uploads: [],
+        isUploading: false,
+        template: {
+          templates: [],
+          templateId,
+          isLoading: false,
+          pick: vi.fn(),
+          workspaceId: undefined,
+        },
+      }}
     />,
   );
   return { uploadAudio };
@@ -45,5 +63,13 @@ describe('RecordingAudioEmpty', () => {
 
     expect(uploadAudio).toHaveBeenCalledTimes(1);
     expect(uploadAudio).toHaveBeenCalledWith(first);
+  });
+
+  it('uploads nothing until the template of the first minutes is known', () => {
+    const { uploadAudio } = renderManagerView({ templateId: undefined });
+
+    dropFiles(new File(['a'], 'sitzung.mp3', { type: 'audio/mpeg' }));
+
+    expect(uploadAudio).not.toHaveBeenCalled();
   });
 });

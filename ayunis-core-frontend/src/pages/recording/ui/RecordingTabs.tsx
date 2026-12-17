@@ -7,7 +7,7 @@ import {
   TabsTrigger,
 } from '@ayunis/ui/components/tabs';
 import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
-import { useUploadRecordingAudio } from '@/features/recording-audio';
+import { useRecordingAudioUpload } from '@/pages/recording/hooks/useRecordingAudioUpload';
 import { RecordingSummaryCard } from './RecordingSummaryCard';
 import { RecordingTranscriptCard } from './RecordingTranscriptCard';
 
@@ -21,9 +21,9 @@ export function RecordingTabs({
   configuration: ReactNode;
 }>) {
   const { t } = useTranslation('recordings');
-  // Held above the tabs, so an upload's progress and the set of minutes
-  // shown survive a tab switch.
-  const audioUpload = useUploadRecordingAudio(recording.id);
+  // Held above the tabs, so an upload's progress, its template and the set
+  // of minutes shown survive a tab switch.
+  const audioUpload = useRecordingAudioUpload(recording, canManage);
   const [selectedSummaryId, setSelectedSummaryId] = useState<string>();
 
   return (
