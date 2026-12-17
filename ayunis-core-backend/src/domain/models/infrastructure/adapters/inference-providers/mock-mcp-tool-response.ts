@@ -1,3 +1,7 @@
+import {
+  activatableIntegrations,
+  mockActivateMcpFirst,
+} from './mock-activate-mcp-response';
 import { mockTextResponse, mockToolCallResponse } from './mock-chunk-responses';
 import type {
   ProviderChunk,
@@ -23,8 +27,11 @@ const CALL_ID_PREFIX = 'mock-mcp-echo-';
  * Calls the offered `echo` (or `echo_file`, with a chat file's source ID)
  * tool of the E2E MCP server with the text after the trigger, then answers
  * with the text of that call's result once it is in the history, so a reply
- * proves the tool really ran (or how it was settled). Without the tool the
- * default reply follows.
+ * proves the tool really ran (or how it was settled). Without the tool it
+ * first activates the integrations `activate_mcp` offers whose name the
+ * message contains; when none is offered or the tool is still missing
+ * afterwards, it answers `mcp-tool-unavailable::activatable=<keys>` with
+ * the integrations the run could activate (`none` for an empty list).
  */
 export function mockMcpToolResponse(
   request: ProviderRequest,
@@ -41,7 +48,14 @@ export function mockMcpToolResponse(
   const tool = request.tools.find((offered) =>
     offered.name.startsWith(script.toolPrefix),
   );
-  if (!tool) return null;
+  if (!tool) {
+    return (
+      mockActivateMcpFirst(request, userText) ??
+      mockTextResponse(
+        `mcp-tool-unavailable::activatable=${activatableIntegrations(request).join(',') || 'none'}`,
+      )
+    );
+  }
   return mockToolCallResponse(
     CALL_ID_PREFIX,
     tool.name,

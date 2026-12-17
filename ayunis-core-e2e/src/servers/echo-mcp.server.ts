@@ -27,6 +27,9 @@ export interface EchoMcpServer {
   // The text of every echo call the server received, in order.
   calls: readonly string[];
   fileCalls: readonly EchoFileCall[];
+  // Every HTTP request the server received, including discovery and rejected
+  // ones.
+  readonly requestCount: number;
   setAcceptedToken(token: string | string[]): void;
   setHtmlResponse(enabled: boolean): void;
   close(): Promise<void>;
@@ -41,6 +44,7 @@ export async function startEchoMcpServer(): Promise<EchoMcpServer> {
   const fileCalls: EchoFileCall[] = [];
   let htmlResponse = false;
   let acceptedToken: string[] | undefined;
+  let requestCount = 0;
   const handler = createMcpHandler(() => {
     const server = new McpServer({ name: "ayunis-e2e-echo", version: "1.0.0" });
     server.registerTool(
@@ -100,6 +104,7 @@ export async function startEchoMcpServer(): Promise<EchoMcpServer> {
   });
   const nodeHandler = toNodeHandler(handler);
   const http = createServer((request, response) => {
+    requestCount += 1;
     if (
       acceptedToken !== undefined &&
       !acceptedToken.some(
@@ -126,6 +131,9 @@ export async function startEchoMcpServer(): Promise<EchoMcpServer> {
     url: `http://127.0.0.1:${port}/mcp`,
     calls,
     fileCalls,
+    get requestCount() {
+      return requestCount;
+    },
     setAcceptedToken(token) {
       acceptedToken = Array.isArray(token) ? token : [token];
     },

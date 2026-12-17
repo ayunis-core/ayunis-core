@@ -118,6 +118,7 @@ function IntegrationBadges({
       icon={<IntegrationIcon integration={item} />}
       label={item.name}
       remove={remove && (() => remove(item.id))}
+      testId={`chat-integration-${item.id}`}
     />
   ));
 }
@@ -147,10 +148,16 @@ function ContextBadge({
   icon,
   label,
   remove,
-}: Readonly<{ icon: ReactNode; label: string; remove?: () => void }>) {
+  testId,
+}: Readonly<{
+  icon: ReactNode;
+  label: string;
+  remove?: () => void;
+  testId?: string;
+}>) {
   const { t } = useTranslation('common');
   return (
-    <Badge variant="secondary">
+    <Badge variant="secondary" data-testid={testId}>
       {icon}
       {label}
       {remove && (

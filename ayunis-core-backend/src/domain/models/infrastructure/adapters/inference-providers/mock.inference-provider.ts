@@ -54,7 +54,9 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * a routine task's trigger ends the routine run, optionally after sending
  * a notification. A trigger whose tool is not offered yet first loads every
  * loadable tool group, as a model loads an on-demand capability; the slow
- * tool preparation never completes its call, so it skips that step.
+ * tool preparation never completes its call, so it skips that step. An MCP
+ * trigger whose tool is not offered first activates the integrations its
+ * message names.
  *
  * The text is emitted as several delta chunks with a small delay between
  * them. An instant single-chunk response completes faster than any real
