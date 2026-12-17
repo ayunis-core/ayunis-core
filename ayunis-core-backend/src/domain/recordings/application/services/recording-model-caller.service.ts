@@ -37,7 +37,7 @@ export function summaryBillingOf(
 
 /**
  * One paid model call of a summary run: admitted, made, and recorded before
- * its reply is returned; fair-use message quotas don't apply. A reply cut
+ * its reply is returned; fair use doesn't apply. A reply cut
  * off at the token limit is returned, not refused, because it is already
  * billed.
  */

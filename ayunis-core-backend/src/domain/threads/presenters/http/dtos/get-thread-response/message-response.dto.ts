@@ -152,8 +152,8 @@ export class ToolResultMessageContentResponseDto extends MessageContentResponseD
 
   @ApiPropertyOptional({
     description:
-      'Error code naming why the tool call failed, when known (e.g. QUOTA_EXCEEDED, IMAGE_CONTENT_POLICY_VIOLATION, CREDIT_BUDGET_EXCEEDED)',
-    example: 'QUOTA_EXCEEDED',
+      'Error code naming why the tool call failed, when known (e.g. FAIR_USE_LIMIT_REACHED, IMAGE_CONTENT_POLICY_VIOLATION, CREDIT_BUDGET_EXCEEDED; older stored results may carry QUOTA_EXCEEDED)',
+    example: 'FAIR_USE_LIMIT_REACHED',
   })
   errorCode?: string;
 }

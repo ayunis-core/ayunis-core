@@ -1,6 +1,5 @@
 import { OpenAIErrorMapper } from './openai-error.mapper';
-import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
-import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
+import { ApiKeyCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { RateLimitExceededError } from 'src/common/errors/rate-limit-exceeded.error';
 import {
@@ -31,15 +30,8 @@ describe('OpenAIErrorMapper', () => {
   const mapper = new OpenAIErrorMapper();
 
   describe('429 → rate_limit_error (regression for AYC-92 / AYC-78 finding I5)', () => {
-    it('maps QuotaExceededError (HTTP 429) to rate_limit_error', () => {
-      const result = mapper.toEnvelope(
-        new QuotaExceededError(
-          QuotaType.FAIR_USE_MESSAGES_MEDIUM,
-          100,
-          3600_000,
-          60,
-        ),
-      );
+    it('maps ApiKeyCreditLimitExceededError (HTTP 429) to rate_limit_error', () => {
+      const result = mapper.toEnvelope(new ApiKeyCreditLimitExceededError());
 
       expect(result.status).toBe(429);
       expect(result.body.error.type).toBe('rate_limit_error');

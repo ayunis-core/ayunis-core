@@ -43,9 +43,8 @@ export class LanguageModel extends Model {
   /** Cost per million output tokens in EUR */
   public readonly outputTokenCost?: number;
   /**
-   * Fair-use tier label assigned by super admins. Drives quota bucket
-   * selection. Optional today; runtime fallback for untiered models is
-   * tracked in AYC-109.
+   * Performance tier assigned by super admins. Shown to users as the
+   * model's category; Max mode accepts only `high`-tier models.
    */
   public readonly tier?: ModelTier;
   /** User-facing description maintained by super admins in the model catalog */

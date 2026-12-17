@@ -64,17 +64,6 @@ export function useRunErrorHandler() {
         case 'RUN_THREAD_BUSY':
           showError(t('chat.errorThreadBusy'));
           break;
-        case 'QUOTA_EXCEEDED': {
-          const retryMinutes = error.details?.retryAfterSeconds
-            ? Math.ceil(Number(error.details.retryAfterSeconds) / 60)
-            : null;
-          showError(
-            retryMinutes
-              ? t('chat.errorQuotaExceededWithTime', { minutes: retryMinutes })
-              : t('chat.errorQuotaExceeded'),
-          );
-          break;
-        }
         case 'FAIR_USE_LIMIT_REACHED':
           showError(fairUseMessage(i18n, fairUseLimitOf(error.details)));
           break;

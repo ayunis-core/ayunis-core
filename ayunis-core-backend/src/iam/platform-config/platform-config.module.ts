@@ -5,10 +5,6 @@ import { PlatformConfigRepositoryPort } from 'src/iam/platform-config/applicatio
 import { PlatformConfigRepository } from './infrastructure/persistence/postgres/platform-config.repository';
 import { GetCreditsPerEuroUseCase } from './application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
 import { SetCreditsPerEuroUseCase } from './application/use-cases/set-credits-per-euro/set-credits-per-euro.use-case';
-import { GetFairUseLimitsUseCase } from './application/use-cases/get-fair-use-limits/get-fair-use-limits.use-case';
-import { SetFairUseLimitUseCase } from './application/use-cases/set-fair-use-limit/set-fair-use-limit.use-case';
-import { SetImageFairUseLimitUseCase } from './application/use-cases/set-image-fair-use-limit/set-image-fair-use-limit.use-case';
-import { SetRecordingFairUseLimitUseCase } from './application/use-cases/set-recording-fair-use-limit/set-recording-fair-use-limit.use-case';
 import { GetAppAlertUseCase } from './application/use-cases/get-app-alert/get-app-alert.use-case';
 import { SetAppAlertUseCase } from './application/use-cases/set-app-alert/set-app-alert.use-case';
 import { GetAcademyMinimumModuleSecondsUseCase } from './application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
@@ -24,13 +20,9 @@ import { GetConsumptionPricesUseCase } from './application/use-cases/get-consump
 import { SetConsumptionPricesUseCase } from './application/use-cases/set-consumption-prices/set-consumption-prices.use-case';
 import { GetFairUseWindowsUseCase } from './application/use-cases/get-fair-use-windows/get-fair-use-windows.use-case';
 import { SetFairUseWindowsUseCase } from './application/use-cases/set-fair-use-windows/set-fair-use-windows.use-case';
-import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([PlatformConfigRecord]),
-    FeatureFlagsModule,
-  ],
+  imports: [TypeOrmModule.forFeature([PlatformConfigRecord])],
   controllers: [SuperAdminPlatformConfigController, AppAlertController],
   providers: [
     {
@@ -39,10 +31,6 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     },
     GetCreditsPerEuroUseCase,
     SetCreditsPerEuroUseCase,
-    GetFairUseLimitsUseCase,
-    SetFairUseLimitUseCase,
-    SetImageFairUseLimitUseCase,
-    SetRecordingFairUseLimitUseCase,
     GetAppAlertUseCase,
     SetAppAlertUseCase,
     GetAcademyMinimumModuleSecondsUseCase,
@@ -58,7 +46,6 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
   ],
   exports: [
     GetCreditsPerEuroUseCase,
-    GetFairUseLimitsUseCase,
     GetAppAlertUseCase,
     GetAcademyMinimumModuleSecondsUseCase,
     GetOparlEmbeddingModelIdUseCase,

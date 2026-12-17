@@ -21,10 +21,11 @@ class FakeSseResponse extends EventEmitter {
   });
 }
 
-class QuotaExceededError extends ApplicationError {
+class FairUseLimitReachedError extends ApplicationError {
   constructor() {
-    super('Quota exceeded', 'QUOTA_EXCEEDED', 403, {
-      retryAfterSeconds: 120,
+    super('Fair use limit reached', 'FAIR_USE_LIMIT_REACHED', 429, {
+      availableAt: '2026-01-01T14:30:00.000Z',
+      window: 'short',
     });
   }
 }
@@ -161,7 +162,7 @@ describe('RunSsePresenter', () => {
   it('writes an execution error event preserving the domain error code', async () => {
     // eslint-disable-next-line require-yield, sonarjs/generator-without-yield
     async function* failingSource(): AsyncGenerator<RunEvent> {
-      throw new QuotaExceededError();
+      throw new FairUseLimitReachedError();
     }
 
     await stream(failingSource());
@@ -173,9 +174,12 @@ describe('RunSsePresenter', () => {
     const payload = JSON.parse(
       (errorFrame as string).split('data: ')[1],
     ) as Record<string, unknown>;
-    expect(payload.code).toBe('QUOTA_EXCEEDED');
-    expect(payload.message).toBe('Quota exceeded');
-    expect(payload.details).toEqual({ retryAfterSeconds: 120 });
+    expect(payload.code).toBe('FAIR_USE_LIMIT_REACHED');
+    expect(payload.message).toBe('Fair use limit reached');
+    expect(payload.details).toEqual({
+      availableAt: '2026-01-01T14:30:00.000Z',
+      window: 'short',
+    });
     expect(JSON.stringify(payload)).not.toContain('    at ');
     expect(response.end).toHaveBeenCalledTimes(1);
   });

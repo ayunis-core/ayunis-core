@@ -46,7 +46,7 @@ rows through the cascade (orgs deletion cascade contract).
   inside `OrgContextRunner` or passes the org explicitly.
 - `ServerAllowsFeatureUseCase(flag)` → true unless server config switches the
   flag Off. For places that serve no known org (the Excel add-in's files and
-  manifest, the recording fair-use limit).
+  manifest).
   `GetServerAllowedFeaturesUseCase()` answers it for every settable flag.
 - `GetFeatureTogglesUseCase(query)` → every `FeatureFlag` for `query.orgId`,
   by default the caller's org: settable flags resolved, the others from
@@ -67,9 +67,7 @@ rows through the cascade (orgs deletion cascade contract).
 
 Both setters refuse with `FeatureFlagSetByServerConfigError` (409) while
 server config sets the flag, since the setting would have no effect
-(`ServerConfigLockService`). The repository reads `orgs` through `OrgRecord`
-instead of importing `OrgsModule`, which depends on this module through
-`CreditRatesModule` and `PlatformConfigModule`: `setOrg` inserts only when the
+(`ServerConfigLockService`). The repository reads `orgs` through `OrgRecord`: `setOrg` inserts only when the
 org exists (`INSERT … SELECT` from `orgs`, upsert on the primary key), and a
 removal checks the org only when there was no row.
 
@@ -90,8 +88,6 @@ it takes the org from `request.user`. A settable flag is resolved for that
 org, any other flag is read from server config. Off, or no signed-in user,
 answers 404. Each module with a gated controller imports
 `FeatureFlagsModule`, whose exports the guard is built from.
-`@RequireServerFeature(flag)` is its counterpart for routes that serve no
-particular org (see Consumers).
 
 ## Consumers
 
@@ -118,10 +114,7 @@ the surface registry's pure helpers.
 Places that serve no known org follow server config only:
 `GetServerAllowedFeaturesUseCase` (`ServerAllowsFeatureUseCase` for every
 settable flag) feeds `serveSurfaces`, the add-in manifest and the early 404
-of the session handoff; `@RequireServerFeature(flag)`
-(`application/guards/server-feature.guard.ts`) answers 404 only while server
-config switches the flag off, and gates the super admin's recording fair-use
-limit, which applies to the whole platform.
+of the session handoff.
 
 ## Super admin endpoints
 

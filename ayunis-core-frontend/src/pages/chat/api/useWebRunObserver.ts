@@ -81,16 +81,6 @@ function notifySendFailure(
 ): void {
   if (error.message.includes('IMAGE_UPLOADS_BUSY')) {
     showError(t('chat.imageUploadsBusy'));
-  } else if (error.message.includes('429')) {
-    const retryMatch = /retryAfterSeconds[":]+(\d+)/.exec(error.message);
-    const retryMinutes = retryMatch
-      ? Math.ceil(parseInt(retryMatch[1], 10) / 60)
-      : null;
-    showError(
-      retryMinutes
-        ? t('chat.errorQuotaExceededWithTime', { minutes: retryMinutes })
-        : t('chat.errorQuotaExceeded'),
-    );
   } else if (error.message.includes('ACADEMY_CERTIFICATE_REQUIRED')) {
     showError(t('chat.academyCertificateRequiredError'));
   } else {

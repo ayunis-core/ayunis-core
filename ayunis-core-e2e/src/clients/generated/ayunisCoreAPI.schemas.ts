@@ -327,7 +327,7 @@ export const ModelWithConfigResponseDtoType = {
 } as const;
 
 /**
- * Fair-use tier label assigned by super admins; drives quota bucket selection. Undefined for embedding models and untiered language models.
+ * Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models. Undefined for embedding models and untiered language models.
  */
 export type ModelWithConfigResponseDtoTier = typeof ModelWithConfigResponseDtoTier[keyof typeof ModelWithConfigResponseDtoTier];
 
@@ -392,7 +392,7 @@ export interface ModelWithConfigResponseDto {
      * @nullable
      */
   chatHistoryAccess: boolean | null;
-  /** Fair-use tier label assigned by super admins; drives quota bucket selection. Undefined for embedding models and untiered language models. */
+  /** Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models. Undefined for embedding models and untiered language models. */
   tier?: ModelWithConfigResponseDtoTier;
   /** User-facing description of the model, shown in the model selector info card. Maintained by super admins. */
   description?: string;
@@ -738,7 +738,7 @@ export const LanguageModelResponseDtoType = {
 } as const;
 
 /**
- * Fair-use tier label assigned by super admins; drives quota bucket selection. Optional today — runtime fallback for untiered models is tracked in AYC-109.
+ * Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models.
  */
 export type LanguageModelResponseDtoTier = typeof LanguageModelResponseDtoTier[keyof typeof LanguageModelResponseDtoTier];
 
@@ -789,7 +789,7 @@ export interface LanguageModelResponseDto {
   inputTokenCost?: number;
   /** Cost per million output tokens in EUR */
   outputTokenCost?: number;
-  /** Fair-use tier label assigned by super admins; drives quota bucket selection. Optional today — runtime fallback for untiered models is tracked in AYC-109. */
+  /** Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models. */
   tier?: LanguageModelResponseDtoTier;
   /** User-facing description of the model, shown in the model selector info card. Maintained by super admins. */
   description?: string;
@@ -994,7 +994,7 @@ export const CreateLanguageModelRequestDtoProvider = {
 } as const;
 
 /**
- * Fair-use tier label assigned by super admins; drives which fair-use quota bucket the model consumes. Optional today — runtime fallback for untiered models is tracked in AYC-109.
+ * Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models.
  */
 export type CreateLanguageModelRequestDtoTier = typeof CreateLanguageModelRequestDtoTier[keyof typeof CreateLanguageModelRequestDtoTier];
 
@@ -1043,7 +1043,7 @@ export interface CreateLanguageModelRequestDto {
      * @nullable
      */
   outputTokenCost?: number | null;
-  /** Fair-use tier label assigned by super admins; drives which fair-use quota bucket the model consumes. Optional today — runtime fallback for untiered models is tracked in AYC-109. */
+  /** Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models. */
   tier?: CreateLanguageModelRequestDtoTier;
   /**
      * User-facing description of the model, shown in the model selector info card. Maintained by super admins.
@@ -1076,7 +1076,7 @@ export const UpdateLanguageModelRequestDtoProvider = {
 } as const;
 
 /**
- * Fair-use tier label assigned by super admins; drives which fair-use quota bucket the model consumes. Optional today — runtime fallback for untiered models is tracked in AYC-109.
+ * Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models.
  */
 export type UpdateLanguageModelRequestDtoTier = typeof UpdateLanguageModelRequestDtoTier[keyof typeof UpdateLanguageModelRequestDtoTier];
 
@@ -1125,7 +1125,7 @@ export interface UpdateLanguageModelRequestDto {
      * @nullable
      */
   outputTokenCost?: number | null;
-  /** Fair-use tier label assigned by super admins; drives which fair-use quota bucket the model consumes. Optional today — runtime fallback for untiered models is tracked in AYC-109. */
+  /** Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models. */
   tier?: UpdateLanguageModelRequestDtoTier;
   /**
      * User-facing description of the model, shown in the model selector info card. Maintained by super admins.
@@ -2939,7 +2939,7 @@ export interface ToolResultMessageContentResponseDto {
   decision?: ToolCallDecision;
   /** Whether the tool call failed. Always false on results stored before failures were recorded. */
   isError: boolean;
-  /** Error code naming why the tool call failed, when known (e.g. QUOTA_EXCEEDED, IMAGE_CONTENT_POLICY_VIOLATION, CREDIT_BUDGET_EXCEEDED) */
+  /** Error code naming why the tool call failed, when known (e.g. FAIR_USE_LIMIT_REACHED, IMAGE_CONTENT_POLICY_VIOLATION, CREDIT_BUDGET_EXCEEDED; older stored results may carry QUOTA_EXCEEDED) */
   errorCode?: string;
 }
 
@@ -5022,84 +5022,6 @@ export interface CreditsPerEuroResponseDto {
 export interface SetCreditsPerEuroRequestDto {
   /** Number of credits per euro of token cost. Must be positive. */
   creditsPerEuro: number;
-}
-
-export interface FairUseTierLimitDto {
-  /** Maximum number of messages allowed within the window */
-  limit: number;
-  /** Sliding window duration in milliseconds */
-  windowMs: number;
-}
-
-export interface FairUseLimitsResponseDto {
-  /** Fair-use limit configured for zero-tier (unrestricted) models. Stored for UI symmetry only — runtime quota enforcement skips ZERO-tier models entirely, so this value is never consulted. */
-  zero: FairUseTierLimitDto;
-  /** Fair-use limit for low-tier (cheap) language models */
-  low: FairUseTierLimitDto;
-  /** Fair-use limit for medium-tier language models */
-  medium: FairUseTierLimitDto;
-  /** Fair-use limit for high-tier (expensive) language models */
-  high: FairUseTierLimitDto;
-  /** Fair-use limit for image generation. Single global bucket (no tiering). */
-  images: FairUseTierLimitDto;
-  /** Fair-use limit for recording uploads, counted per user when an upload starts. Only enforced for organizations that have recordings on. */
-  recordings: FairUseTierLimitDto;
-  /** Whether the recording limit can be set: false while server config switches recordings off, whatever the organizations have set. */
-  recordingsAvailable: boolean;
-}
-
-/**
- * Model tier whose fair-use limit is being updated
- */
-export type SetFairUseLimitRequestDtoTier = typeof SetFairUseLimitRequestDtoTier[keyof typeof SetFairUseLimitRequestDtoTier];
-
-
-export const SetFairUseLimitRequestDtoTier = {
-  zero: 'zero',
-  low: 'low',
-  medium: 'medium',
-  high: 'high',
-} as const;
-
-export interface SetFairUseLimitRequestDto {
-  /** Model tier whose fair-use limit is being updated */
-  tier: SetFairUseLimitRequestDtoTier;
-  /**
-     * Maximum number of messages allowed within the sliding window. Must be a positive integer.
-     * @minimum 1
-     */
-  limit: number;
-  /**
-     * Sliding window duration in milliseconds. Must be a positive integer.
-     * @minimum 1
-     */
-  windowMs: number;
-}
-
-export interface SetImageFairUseLimitRequestDto {
-  /**
-     * Maximum number of images allowed within the sliding window. Must be a positive integer.
-     * @minimum 1
-     */
-  limit: number;
-  /**
-     * Sliding window duration in milliseconds. Must be a positive integer.
-     * @minimum 1
-     */
-  windowMs: number;
-}
-
-export interface SetRecordingFairUseLimitRequestDto {
-  /**
-     * Maximum number of recording uploads a user may start within the sliding window. Must be a positive integer.
-     * @minimum 1
-     */
-  limit: number;
-  /**
-     * Sliding window duration in milliseconds. Must be a positive integer.
-     * @minimum 1
-     */
-  windowMs: number;
 }
 
 export interface SetAppAlertRequestDto {

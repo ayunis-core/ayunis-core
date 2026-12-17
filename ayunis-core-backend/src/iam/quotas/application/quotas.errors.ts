@@ -14,7 +14,6 @@ import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.err
 import type { FairUseWindowName } from 'src/iam/quotas/domain/fair-use-checkpoint';
 
 export enum QuotaErrorCode {
-  QUOTA_EXCEEDED = 'QUOTA_EXCEEDED',
   FAIR_USE_LIMIT_REACHED = 'FAIR_USE_LIMIT_REACHED',
 }
 
@@ -26,28 +25,6 @@ export abstract class QuotaError extends ApplicationError {
     metadata?: ErrorMetadata,
   ) {
     super(message, code, statusCode, metadata);
-  }
-}
-
-export class QuotaExceededError extends QuotaError {
-  constructor(
-    quotaType: string,
-    limit: number,
-    windowMs: number,
-    retryAfterSeconds: number,
-    metadata?: ErrorMetadata,
-  ) {
-    // The message intentionally omits the configured limit and the internal
-    // `quotaType` identifier — both are super-admin-configurable
-    // implementation details that should not leak into logs, HTTP response
-    // bodies, or LLM tool results. Consumers that need the numbers can read
-    // them from `metadata`.
-    super(
-      `Fair use limit reached. Try again in ${Math.ceil(retryAfterSeconds / 60)} minutes.`,
-      QuotaErrorCode.QUOTA_EXCEEDED,
-      HttpStatus.TOO_MANY_REQUESTS,
-      { quotaType, limit, windowMs, retryAfterSeconds, ...metadata },
-    );
   }
 }
 

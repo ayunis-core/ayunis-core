@@ -14,21 +14,11 @@ import {
   ApiUnauthorizedResponse,
   ApiInternalServerErrorResponse,
 } from '@nestjs/swagger';
-import { RequireServerFeature } from 'src/iam/feature-flags/application/guards/server-feature.guard';
-import { ServerAllowsFeatureUseCase } from 'src/iam/feature-flags/application/use-cases/server-allows-feature/server-allows-feature.use-case';
-import { FeatureFlag } from 'src/config/features.config';
 import { SystemRoles } from 'src/iam/authorization/application/decorators/system-roles.decorator';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import { GetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/get-credits-per-euro/get-credits-per-euro.use-case';
 import { SetCreditsPerEuroUseCase } from 'src/iam/platform-config/application/use-cases/set-credits-per-euro/set-credits-per-euro.use-case';
 import { SetCreditsPerEuroCommand } from 'src/iam/platform-config/application/use-cases/set-credits-per-euro/set-credits-per-euro.command';
-import { GetFairUseLimitsUseCase } from 'src/iam/platform-config/application/use-cases/get-fair-use-limits/get-fair-use-limits.use-case';
-import { SetFairUseLimitUseCase } from 'src/iam/platform-config/application/use-cases/set-fair-use-limit/set-fair-use-limit.use-case';
-import { SetFairUseLimitCommand } from 'src/iam/platform-config/application/use-cases/set-fair-use-limit/set-fair-use-limit.command';
-import { SetImageFairUseLimitUseCase } from 'src/iam/platform-config/application/use-cases/set-image-fair-use-limit/set-image-fair-use-limit.use-case';
-import { SetImageFairUseLimitCommand } from 'src/iam/platform-config/application/use-cases/set-image-fair-use-limit/set-image-fair-use-limit.command';
-import { SetRecordingFairUseLimitUseCase } from 'src/iam/platform-config/application/use-cases/set-recording-fair-use-limit/set-recording-fair-use-limit.use-case';
-import { SetRecordingFairUseLimitCommand } from 'src/iam/platform-config/application/use-cases/set-recording-fair-use-limit/set-recording-fair-use-limit.command';
 import { SetAppAlertUseCase } from 'src/iam/platform-config/application/use-cases/set-app-alert/set-app-alert.use-case';
 import { SetAppAlertCommand } from 'src/iam/platform-config/application/use-cases/set-app-alert/set-app-alert.command';
 import { GetAcademyMinimumModuleSecondsUseCase } from 'src/iam/platform-config/application/use-cases/get-academy-minimum-module-seconds/get-academy-minimum-module-seconds.use-case';
@@ -45,10 +35,6 @@ import { AcademyMinimumModuleSecondsDto } from 'src/iam/platform-config/presente
 import { ConsumptionPricesDto } from 'src/iam/platform-config/presenters/http/dtos/consumption-prices.dto';
 import { CreditsPerEuroResponseDto } from 'src/iam/platform-config/presenters/http/dtos/credits-per-euro-response.dto';
 import { SetCreditsPerEuroRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-credits-per-euro-request.dto';
-import { FairUseLimitsResponseDto } from 'src/iam/platform-config/presenters/http/dtos/fair-use-limits-response.dto';
-import { SetFairUseLimitRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-fair-use-limit-request.dto';
-import { SetImageFairUseLimitRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-image-fair-use-limit-request.dto';
-import { SetRecordingFairUseLimitRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-recording-fair-use-limit-request.dto';
 import { SetAppAlertRequestDto } from 'src/iam/platform-config/presenters/http/dtos/set-app-alert-request.dto';
 
 @ApiTags('Super Admin Platform Config')
@@ -60,10 +46,6 @@ export class SuperAdminPlatformConfigController {
   constructor(
     private readonly getCreditsPerEuroUseCase: GetCreditsPerEuroUseCase,
     private readonly setCreditsPerEuroUseCase: SetCreditsPerEuroUseCase,
-    private readonly getFairUseLimitsUseCase: GetFairUseLimitsUseCase,
-    private readonly setFairUseLimitUseCase: SetFairUseLimitUseCase,
-    private readonly setImageFairUseLimitUseCase: SetImageFairUseLimitUseCase,
-    private readonly setRecordingFairUseLimitUseCase: SetRecordingFairUseLimitUseCase,
     private readonly setAppAlertUseCase: SetAppAlertUseCase,
     private readonly getAcademyMinimumModuleSecondsUseCase: GetAcademyMinimumModuleSecondsUseCase,
     private readonly setAcademyMinimumModuleSecondsUseCase: SetAcademyMinimumModuleSecondsUseCase,
@@ -71,7 +53,6 @@ export class SuperAdminPlatformConfigController {
     private readonly setConsumptionPricesUseCase: SetConsumptionPricesUseCase,
     private readonly getFairUseWindowsUseCase: GetFairUseWindowsUseCase,
     private readonly setFairUseWindowsUseCase: SetFairUseWindowsUseCase,
-    private readonly serverAllowsFeatureUseCase: ServerAllowsFeatureUseCase,
   ) {}
 
   @Get('fair-use-windows')
@@ -248,143 +229,6 @@ export class SuperAdminPlatformConfigController {
     });
     await this.setCreditsPerEuroUseCase.execute(command);
     this.logger.log('Successfully updated credits-per-euro configuration');
-  }
-
-  @Get('fair-use-limits')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Get the current fair-use limits',
-    description:
-      'Retrieve the configured fair-use limits: per-tier message limits (zero, low, medium, high), a single global image-generation limit and the per-user recording upload limit. Missing keys fall back to baked-in defaults so this endpoint always returns 200. The zero-tier value is informational only — runtime quota enforcement skips ZERO-tier models entirely. Super admin only.',
-  })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Successfully retrieved fair-use limits',
-    type: FairUseLimitsResponseDto,
-  })
-  @ApiUnauthorizedResponse({
-    description: 'User not authenticated or not authorized as super admin',
-  })
-  @ApiInternalServerErrorResponse({
-    description: 'Internal server error',
-  })
-  async getFairUseLimits(): Promise<FairUseLimitsResponseDto> {
-    this.logger.log('Getting fair-use limits configuration');
-    const limits = await this.getFairUseLimitsUseCase.execute();
-    return {
-      ...limits,
-      recordingsAvailable: this.serverAllowsFeatureUseCase.execute(
-        FeatureFlag.Recordings,
-      ),
-    };
-  }
-
-  @Put('fair-use-limits')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: 'Set the fair-use limit for a single model tier',
-    description:
-      'Update the messages-per-window limit for one model tier (zero, low, medium, or high). Storing a value for the zero tier is permitted but informational — runtime quota enforcement skips ZERO-tier models. Super admin only.',
-  })
-  @ApiResponse({
-    status: HttpStatus.NO_CONTENT,
-    description: 'Successfully updated fair-use limit for the given tier',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid value provided (limit and windowMs must be positive)',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'User not authenticated or not authorized as super admin',
-  })
-  @ApiInternalServerErrorResponse({
-    description: 'Internal server error',
-  })
-  async setFairUseLimit(@Body() dto: SetFairUseLimitRequestDto): Promise<void> {
-    this.logger.log(
-      { tier: dto.tier, limit: dto.limit, windowMs: dto.windowMs },
-      'Setting fair-use limit',
-    );
-    const command = new SetFairUseLimitCommand({
-      tier: dto.tier,
-      limit: dto.limit,
-      windowMs: dto.windowMs,
-    });
-    await this.setFairUseLimitUseCase.execute(command);
-    this.logger.log('Successfully updated fair-use limit');
-  }
-
-  @Put('image-fair-use-limit')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: 'Set the fair-use limit for image generation',
-    description:
-      'Update the images-per-window fair-use limit. Image generation has a single global bucket (no tiering), so this endpoint takes only limit + windowMs. Super admin only.',
-  })
-  @ApiResponse({
-    status: HttpStatus.NO_CONTENT,
-    description: 'Successfully updated image fair-use limit',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid value provided (limit and windowMs must be positive)',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'User not authenticated or not authorized as super admin',
-  })
-  @ApiInternalServerErrorResponse({
-    description: 'Internal server error',
-  })
-  async setImageFairUseLimit(
-    @Body() dto: SetImageFairUseLimitRequestDto,
-  ): Promise<void> {
-    this.logger.log(
-      { limit: dto.limit, windowMs: dto.windowMs },
-      'Setting image fair-use limit',
-    );
-    const command = new SetImageFairUseLimitCommand({
-      limit: dto.limit,
-      windowMs: dto.windowMs,
-    });
-    await this.setImageFairUseLimitUseCase.execute(command);
-    this.logger.log('Successfully updated image fair-use limit');
-  }
-
-  @Put('recording-fair-use-limit')
-  @RequireServerFeature(FeatureFlag.Recordings)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: 'Set the fair-use limit for recording uploads',
-    description:
-      "Update how many recording uploads each user may start per window. Takes effect on the next upload. Not available while server config switches recordings off; the super admin's own organization doesn't matter. Super admin only.",
-  })
-  @ApiResponse({
-    status: HttpStatus.NO_CONTENT,
-    description: 'Successfully updated the recording fair-use limit',
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: 'Invalid value provided (limit and windowMs must be positive)',
-  })
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: 'Server config switches recordings off',
-  })
-  @ApiUnauthorizedResponse({
-    description: 'User not authenticated or not authorized as super admin',
-  })
-  @ApiInternalServerErrorResponse({
-    description: 'Internal server error',
-  })
-  async setRecordingFairUseLimit(
-    @Body() dto: SetRecordingFairUseLimitRequestDto,
-  ): Promise<void> {
-    await this.setRecordingFairUseLimitUseCase.execute(
-      new SetRecordingFairUseLimitCommand({
-        limit: dto.limit,
-        windowMs: dto.windowMs,
-      }),
-    );
   }
 
   @Put('app-alert')

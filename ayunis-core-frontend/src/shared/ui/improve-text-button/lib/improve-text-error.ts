@@ -4,7 +4,6 @@ import extractErrorData from '@/shared/api/extract-error-data';
 import { fairUseLimitOf, fairUseMessage } from '@ayunis/chat/fair-use';
 
 const LIMIT_CODES = new Set([
-  'QUOTA_EXCEEDED',
   'CREDIT_BUDGET_EXCEEDED',
   'USER_CREDIT_LIMIT_EXCEEDED',
   'TEAM_CREDIT_LIMIT_EXCEEDED',

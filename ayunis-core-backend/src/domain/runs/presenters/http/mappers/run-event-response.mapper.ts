@@ -11,7 +11,7 @@ import type {
 
 // The application layer attaches stack traces and raw error strings to
 // error events for logging. Those must stay server-side; everything else
-// (e.g. retryAfterSeconds from ApplicationError metadata) is part of the
+// (e.g. availableAt from ApplicationError metadata) is part of the
 // client contract and passes through.
 const SERVER_ONLY_DETAIL_KEYS = ['stack', 'error'];
 
