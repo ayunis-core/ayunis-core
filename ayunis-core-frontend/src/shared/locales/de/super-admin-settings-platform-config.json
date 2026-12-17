@@ -56,60 +56,6 @@
       "invalid": "Geben Sie eine Zahl größer als 0 ein."
     }
   },
-  "fairUseLimits": {
-    "title": "Fair-Use-Limits",
-    "description": "Pro Stufe gleitende Zeitfenster-Kontingente für Chat-Nachrichten. Jede Stufe hat ihren eigenen Zähler, sodass Nutzer mehr Nachrichten in der günstigen Stufe senden können, ohne das Kontingent der teuren Stufe zu verbrauchen.",
-    "loading": "Wird geladen…",
-    "loadError": "Fair-Use-Limits konnten nicht geladen werden.",
-    "tier": {
-      "zero": "Unbegrenzte Stufe",
-      "low": "Niedrige Stufe",
-      "medium": "Mittlere Stufe",
-      "high": "Hohe Stufe"
-    },
-    "limit": "Nachrichten",
-    "windowHours": "Zeitfenster (Stunden)",
-    "save": "Speichern",
-    "cancel": "Abbrechen",
-    "updateSuccess": "Fair-Use-Limit erfolgreich aktualisiert.",
-    "updateError": "Fair-Use-Limit konnte nicht aktualisiert werden.",
-    "validationError": {
-      "limit": "Nachrichten müssen eine positive Ganzzahl sein.",
-      "windowHours": "Zeitfenster muss mindestens 0,01 Stunden betragen."
-    }
-  },
-  "imageFairUseLimit": {
-    "title": "Fair-Use-Limit für Bildgenerierung",
-    "description": "Globales gleitendes Zeitfenster-Kontingent für die Bildgenerierung über alle Nutzer hinweg.",
-    "loading": "Wird geladen…",
-    "loadError": "Fair-Use-Limit für Bildgenerierung konnte nicht geladen werden.",
-    "limit": "Bilder",
-    "windowHours": "Zeitfenster (Stunden)",
-    "save": "Speichern",
-    "cancel": "Abbrechen",
-    "updateSuccess": "Fair-Use-Limit für Bildgenerierung erfolgreich aktualisiert.",
-    "updateError": "Fair-Use-Limit für Bildgenerierung konnte nicht aktualisiert werden.",
-    "validationError": {
-      "limit": "Bilder müssen eine positive Ganzzahl sein.",
-      "windowHours": "Zeitfenster muss mindestens 0,01 Stunden betragen."
-    }
-  },
-  "recordingFairUseLimit": {
-    "title": "Fair-Use-Limit für das Hochladen von Besprechungen",
-    "description": "Wie viele Besprechungen jeder Nutzer pro Zeitfenster hochladen darf. Abgebrochene oder fehlgeschlagene Uploads zählen mit.",
-    "loading": "Wird geladen…",
-    "loadError": "Fair-Use-Limit für Besprechungen konnte nicht geladen werden.",
-    "limit": "Uploads",
-    "windowHours": "Zeitfenster (Stunden)",
-    "save": "Speichern",
-    "cancel": "Abbrechen",
-    "updateSuccess": "Fair-Use-Limit für Besprechungen erfolgreich aktualisiert.",
-    "updateError": "Fair-Use-Limit für Besprechungen konnte nicht aktualisiert werden.",
-    "validationError": {
-      "limit": "Uploads müssen eine positive Ganzzahl sein.",
-      "windowHours": "Zeitfenster muss mindestens 0,01 Stunden betragen."
-    }
-  },
   "academyMinimumModuleSeconds": {
     "title": "Academy: Mindestzeit pro Videoseite",
     "description": "Wie viele Sekunden jede Videoseite geöffnet und sichtbar sein muss, bevor ein Kapitel abgeschlossen werden kann. Gemessen wird die Zeit auf der Seite, nicht die Wiedergabe des Videos.",

@@ -135,7 +135,7 @@ export class LanguageModelResponseDto {
   @ApiPropertyOptional({
     enum: ModelTier,
     description:
-      'Fair-use tier label assigned by super admins; drives quota bucket selection. Optional today — runtime fallback for untiered models is tracked in AYC-109.',
+      "Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models.",
     example: ModelTier.MEDIUM,
   })
   tier?: ModelTier;

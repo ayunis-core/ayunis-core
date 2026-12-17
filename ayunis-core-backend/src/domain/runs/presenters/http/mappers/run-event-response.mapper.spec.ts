@@ -109,24 +109,25 @@ describe('RunEventResponseMapper', () => {
   it('strips stack traces and raw error strings from error details', () => {
     const event: RunErrorEvent = {
       type: 'error',
-      message: 'Quota exceeded',
+      message: 'Fair use limit reached',
       threadId: THREAD_ID,
       timestamp: TIMESTAMP,
-      code: 'QUOTA_EXCEEDED',
+      code: 'FAIR_USE_LIMIT_REACHED',
       details: {
-        error: 'QuotaExceededError: Quota exceeded',
-        stack: 'QuotaExceededError: Quota exceeded\n    at ExecuteRunUseCase',
-        retryAfterSeconds: 120,
+        error: 'FairUseLimitReachedError: Fair use limit reached',
+        stack:
+          'FairUseLimitReachedError: Fair use limit reached\n    at ExecuteRunUseCase',
+        window: 'short',
       },
     };
 
     expect(mapper.toDto(event)).toEqual({
       type: 'error',
-      message: 'Quota exceeded',
+      message: 'Fair use limit reached',
       threadId: THREAD_ID,
       timestamp: TIMESTAMP,
-      code: 'QUOTA_EXCEEDED',
-      details: { retryAfterSeconds: 120 },
+      code: 'FAIR_USE_LIMIT_REACHED',
+      details: { window: 'short' },
     });
   });
 

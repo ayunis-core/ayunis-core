@@ -22,7 +22,7 @@ import { OpenAIFileContentService } from './application/services/openai-file-con
   imports: [
     // Required to consume the inference and permitted-model use cases.
     ModelsModule,
-    // Required to consume the fair-use and paid-call billing use cases.
+    // Required to consume the paid-call billing use cases.
     QuotasModule,
     // Provides SubscriptionGuard for `@UseGuards(AuthGuard('api-key'),
     // SubscriptionGuard)` so subscription gating runs AFTER api-key auth

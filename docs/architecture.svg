@@ -72,7 +72,7 @@
 
     <rect x="200" y="336" width="116" height="104" rx="8" fill="#ffffff" stroke="#fbbf24"/>
     <text x="258" y="356" text-anchor="middle" class="stepn">2 · Gate</text>
-    <text x="258" y="380" text-anchor="middle" class="step">fair-use quota</text>
+    <text x="258" y="380" text-anchor="middle" class="step">fair-use window</text>
     <text x="258" y="395" text-anchor="middle" class="step">+ credit</text>
     <text x="258" y="410" text-anchor="middle" class="step">budget</text>
 

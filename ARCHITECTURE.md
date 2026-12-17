@@ -131,7 +131,7 @@ available to a surface when its entry grants it.
 | [addons](ayunis-core-backend/src/iam/addons/SUMMARY.md)                       | Add-ons            | Per-org add-on activation managed by super admins                                     |
 | [academy-access](ayunis-core-backend/src/iam/academy-access/SUMMARY.md)       | Access Gate        | Per-org KI-Schulung nach EU AI Act completion requirement for the chat surface        |
 | [feature-flags](ayunis-core-backend/src/iam/feature-flags/SUMMARY.md)         | Feature Gate       | Per-org feature flags: org and platform settings, API gate, super admin API           |
-| [quotas](ayunis-core-backend/src/iam/quotas/SUMMARY.md)                       | Limits             | Fair-use quotas and paid-call billing (credit admission and usage recording)          |
+| [quotas](ayunis-core-backend/src/iam/quotas/SUMMARY.md)                       | Limits             | Fair-use cost windows and paid-call billing (credit admission and usage recording)    |
 | [credit-limits](ayunis-core-backend/src/iam/credit-limits/SUMMARY.md)         | Limits             | Per-user, per-team, and per-API-key monthly credit allowances                         |
 | [credit-rates](ayunis-core-backend/src/iam/credit-rates/SUMMARY.md)           | Pricing            | Named credits-per-euro values super admins assign to orgs; usage is billed at them    |
 | [budget-alerts](ayunis-core-backend/src/iam/budget-alerts/SUMMARY.md)         | Alerts             | Budget-warning and budget-exhausted emails when credit budgets cross usage thresholds |

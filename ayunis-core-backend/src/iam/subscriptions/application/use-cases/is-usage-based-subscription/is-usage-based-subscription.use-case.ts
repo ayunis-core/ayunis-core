@@ -8,7 +8,7 @@ import { UnexpectedSubscriptionError } from 'src/iam/subscriptions/application/s
 
 /**
  * Returns true iff the organization has an active usage-based subscription.
- * Used to short-circuit fair-use quota enforcement for orgs that are already
+ * Used to short-circuit fair-use enforcement for orgs that are already
  * capped by their purchased credit budget.
  */
 @Injectable()

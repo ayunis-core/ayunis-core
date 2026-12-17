@@ -152,7 +152,7 @@ export abstract class BaseLanguageModelRequestDto {
 
   @ApiPropertyOptional({
     description:
-      'Fair-use tier label assigned by super admins; drives which fair-use quota bucket the model consumes. Optional today — runtime fallback for untiered models is tracked in AYC-109.',
+      "Performance tier assigned by super admins; shown to users as the model's category, and Max mode accepts only high-tier models.",
     enum: ModelTier,
     example: ModelTier.MEDIUM,
   })

@@ -25,8 +25,7 @@ import { CollectUsageCommand } from 'src/domain/usage/application/use-cases/coll
 import { TokenConsumption } from 'src/domain/usage/domain/consumptions/token-consumption';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { UsageCategory } from 'src/domain/usage/domain/value-objects/usage-category.enum';
-import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
-import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
+import { ApiKeyCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import {
   InferenceFailedError,
   InferenceTokenLimitError,
@@ -212,12 +211,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
     });
 
     it('does not call inference when the call-boundary gate rejects', async () => {
-      const rejected = new QuotaExceededError(
-        QuotaType.FAIR_USE_MESSAGES_MEDIUM,
-        100,
-        3600_000,
-        60,
-      );
+      const rejected = new ApiKeyCreditLimitExceededError();
       paidCalls.credits.mockRejectedValue(rejected);
 
       await expect(useCase.executeNonStreaming(baseCommand())).rejects.toBe(
@@ -484,12 +478,7 @@ describe('ExecuteOpenAIChatCompletionUseCase', () => {
     });
 
     it('rejects the initial streaming gate before dispatching the SSE source', async () => {
-      const rejected = new QuotaExceededError(
-        QuotaType.FAIR_USE_MESSAGES_MEDIUM,
-        100,
-        3600_000,
-        60,
-      );
+      const rejected = new ApiKeyCreditLimitExceededError();
       paidCalls.credits.mockRejectedValue(rejected);
 
       await expect(
