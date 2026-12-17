@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, History, SquarePen, X } from 'lucide-react';
+import { ArrowUp, History, Maximize2, SquarePen, X } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Card,
@@ -9,8 +9,24 @@ import {
   CardAction,
   CardTitle,
 } from '@ayunis/ui/components/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@ayunis/ui/components/dialog';
+import { Tabs, TabsList, TabsTrigger } from '@ayunis/ui/components/tabs';
 import { cn } from '@ayunis/ui/lib/cn';
-import type { BotSettings } from '@/pages/admin-settings/chatbots-settings/model/chatbots';
+import {
+  placements,
+  type BotSettings,
+} from '@/pages/admin-settings/chatbots-settings/model/chatbots';
+import {
+  PreviewPlacementContext,
+  usePreviewPlacement,
+} from '@/pages/admin-settings/chatbots-settings/model/preview-placement';
 import {
   contrast,
   previewStyle,
@@ -22,34 +38,117 @@ import { VisitorComposer } from './VisitorComposer';
 import { ChatSessionList } from './ChatSessions';
 import { useChatSessions } from '@/pages/admin-settings/chatbots-settings/model/useChatSessions';
 
-export function ChatPreview() {
+export type PreviewView = 'chat' | 'site';
+
+export function ChatPreview({
+  view,
+  onViewChange,
+}: Readonly<{ view: PreviewView; onViewChange: (view: PreviewView) => void }>) {
   const { t } = useTranslation('admin-settings-chatbots');
+  const { control } = useFormContext<BotSettings>();
+  const placement = useWatch({ control, name: 'placement' });
   return (
     <div className="order-first min-w-0 space-y-2 @2xl:order-last @2xl:sticky @2xl:top-20">
-      <InlinePreview />
-      <p className="text-center text-xs text-muted-foreground">
-        {t('design.preview')} · {t('design.demo')}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <Tabs
+          value={view}
+          onValueChange={(next) =>
+            onViewChange(next === 'site' ? 'site' : 'chat')
+          }
+        >
+          <TabsList
+            aria-label={t('previewView.label')}
+            data-testid="bot-preview-view"
+          >
+            <TabsTrigger value="chat">{t('previewView.chat')}</TabsTrigger>
+            <TabsTrigger value="site">{t('previewView.site')}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <FullPreview />
+      </div>
+      <InlinePreview
+        key={`${view}-${placement}`}
+        surface={view === 'site' ? 'site' : 'design'}
+      />
     </div>
   );
 }
 
-type Surface = 'design' | 'site' | 'citizen';
+function FullPreview() {
+  const { t } = useTranslation('admin-settings-chatbots');
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          title={t('previewView.full')}
+          aria-label={t('previewView.full')}
+          data-testid="bot-preview-full"
+        >
+          <Maximize2 />
+        </Button>
+      </DialogTrigger>
+      <SitePreviewContent />
+    </Dialog>
+  );
+}
+
+export function SitePreviewContent() {
+  const { t } = useTranslation('admin-settings-chatbots');
+  const { getValues } = useFormContext<BotSettings>();
+  const [placement, setPlacement] = useState(() => getValues('placement'));
+  return (
+    <DialogContent
+      size="wide"
+      className="h-[min(90dvh,46rem)] grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] max-sm:px-3 sm:w-[calc(100%-2rem)] sm:max-w-5xl"
+    >
+      <DialogHeader>
+        <DialogTitle>{t('sitePreview.title')}</DialogTitle>
+        <DialogDescription>{t('sitePreview.hint')}</DialogDescription>
+      </DialogHeader>
+      <Tabs
+        value={placement}
+        onValueChange={(next) =>
+          setPlacement(placements.find((item) => item === next) ?? placement)
+        }
+      >
+        <TabsList
+          aria-label={t('placement')}
+          data-testid="site-preview-placement"
+        >
+          {placements.map((item) => (
+            <TabsTrigger key={item} value={item}>
+              {t(item)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <PreviewPlacementContext.Provider value={placement}>
+        <InlinePreview key={placement} surface="full" />
+      </PreviewPlacementContext.Provider>
+    </DialogContent>
+  );
+}
+
+type Surface = 'design' | 'site' | 'full' | 'citizen';
 
 const panelHeights: Record<Surface, string> = {
-  design: 'h-[min(38rem,calc(100dvh-12rem))]',
+  design: 'h-[min(38rem,calc(100dvh-15rem))]',
   site: 'h-[22rem]',
+  full: 'h-[min(30rem,calc(100dvh-16rem))]',
   citizen: 'h-[min(30rem,calc(100dvh-12rem))]',
 };
 
 export function InlinePreview({
   surface = 'design',
 }: Readonly<{ surface?: Surface }>) {
-  const { control } = useFormContext<BotSettings>();
-  const placement = useWatch({ control, name: 'placement' });
+  const placement = usePreviewPlacement();
   const [question, setQuestion] = useState<string>();
   const [expanded, setExpanded] = useState(false);
-  const fixed = surface === 'design' || placement === 'inline';
+  const window = surface === 'design';
+  const fixed = window || placement === 'inline';
   function close() {
     setExpanded(false);
     setQuestion(undefined);
@@ -75,11 +174,16 @@ export function InlinePreview({
     ) : (
       launcher
     );
-  if (surface === 'design') return chat;
+  if (window) return chat;
   if (surface === 'citizen') return <CityPage>{chat}</CityPage>;
   return (
     <div
-      className="flex h-[clamp(27rem,calc(100dvh-20rem),36rem)] flex-col overflow-hidden rounded-xl border"
+      className={cn(
+        'flex flex-col overflow-hidden rounded-xl border',
+        surface === 'full'
+          ? 'h-full min-h-0'
+          : 'h-[clamp(27rem,calc(100dvh-20rem),36rem)]',
+      )}
       data-testid="website-preview"
     >
       <CityPage>{chat}</CityPage>
@@ -223,9 +327,9 @@ function PreviewPanel({
       data-testid="bot-preview"
     >
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[inherit]">
-        <CardHeader className="sticky top-0 z-10 shrink-0 items-center gap-y-0 rounded-t-[inherit] border-b border-background/70 bg-background/55 py-3 pb-3! backdrop-blur-xl backdrop-saturate-150">
+        <CardHeader className="sticky top-0 z-10 shrink-0 items-center gap-y-0 rounded-t-[inherit] border-b border-background/70 bg-background/55 px-4 py-3 pb-3! backdrop-blur-xl backdrop-saturate-150">
           <div className="flex min-w-0 items-center gap-2">
-            <BotLogo src={design.logo} />
+            <BotLogo src={design.logo} className="size-7" />
             <CardTitle
               title={design.title.trim() || 'Ayunis Core'}
               className="line-clamp-2 leading-snug wrap-anywhere"
@@ -270,7 +374,7 @@ function PreviewPanel({
             )}
           </CardAction>
         </CardHeader>
-        <div className="relative grid flex-1 grid-cols-1 grid-rows-[minmax(min-content,1fr)] pb-8">
+        <div className="relative grid flex-1 grid-cols-1 grid-rows-[minmax(min-content,1fr)] pb-5">
           {chats.listed ? (
             <ChatSessionList
               sessions={chats.sessions}

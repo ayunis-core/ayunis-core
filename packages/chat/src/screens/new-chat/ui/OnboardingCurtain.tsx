@@ -14,6 +14,7 @@ import {
 } from '#/screens/new-chat/model/use-onboarding-curtain.ts';
 import { useLastDefined } from '#/screens/new-chat/model/use-last-defined.ts';
 import NewChatBackdrop from './NewChatBackdrop';
+import { OnboardingChapter } from './OnboardingChapter';
 import { OnboardingSetupModels } from './OnboardingSetupModels';
 import { OnboardingSetupMemory } from './OnboardingSetupMemory';
 import './onboarding-curtain.css';
@@ -102,19 +103,11 @@ function Video({
 function Chapter({ onContinue }: Readonly<{ onContinue: () => void }>) {
   const { t } = useTranslation('chat');
   return (
-    <button
-      type="button"
-      className="onboarding-curtain__screen onboarding-curtain__chapter"
-      onClick={onContinue}
-      data-testid="onboarding-curtain-chapter"
-    >
-      <h2 className="onboarding-curtain__title onboarding-curtain__title--chapter">
-        {t('newChat.onboardingWelcome.chapter.lead')}{' '}
-        <span className="onboarding-curtain__shimmer">
-          {t('newChat.onboardingWelcome.chapter.highlight')}
-        </span>
-      </h2>
-    </button>
+    <OnboardingChapter
+      lead={t('newChat.onboardingWelcome.chapter.lead')}
+      highlight={t('newChat.onboardingWelcome.chapter.highlight')}
+      onContinue={onContinue}
+    />
   );
 }
 

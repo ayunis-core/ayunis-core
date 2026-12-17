@@ -92,16 +92,12 @@
   "integration": "Embed on a website",
   "integrationHint": "This is how your Ayunisbot appears on the website.",
   "website": "Web address",
-  "setWebsite": "Set website address",
   "siteTitle": "Welcome to Musterstadt",
   "placement": "Placement",
   "bubble": "Chat bubble",
-  "inline": "In the page",
+  "inline": "In page content",
   "requiredWebsite": "Enter a website to enable the Ayunisbot.",
   "invalidWebsite": "Enter an HTTPS address without wildcards.",
-  "activate": "Enable Ayunisbot",
-  "simulation": "Activation is simulated in this prototype.",
-  "setLimit": "Set credit limit",
   "discard": "Discard",
   "usageHint": "This month, {{used}} of {{limit}} credits have been used.",
   "design": {
@@ -113,7 +109,6 @@
     "remove": "Remove question {{count}}",
     "add": "Add question",
     "defaultWelcome": "Hello! How can I help you?",
-    "bubble": "Chat bubble",
     "label": "Chat bubble text",
     "defaultLabel": "Ask a question",
     "position": "Position",
@@ -151,7 +146,7 @@
     "days": "{{count}} days",
     "hint": "Sample data for recent days. Preview chats are excluded.",
     "chats": "Conversations",
-    "questions": "Questions",
+    "questions": "Messages",
     "misses": "Not found in knowledge",
     "open": "Open questions",
     "collect": "Collect open questions",
@@ -167,7 +162,7 @@
     "answered": "Found in knowledge",
     "chatsHint": "Chats with at least one message",
     "questionsHint": "All messages from visitors",
-    "missesHint": "Questions for which the Ayunisbot found nothing in the knowledge collections and referred to the responsible office. The share of all questions is shown next to it."
+    "missesHint": "Messages for which the Ayunisbot found nothing in the knowledge collections and referred to the responsible office. The share of all messages is shown next to it."
   },
   "setup": {
     "editor": "Go to editor",
@@ -203,10 +198,21 @@
     "island": "The input stays visible at the bottom centre. The chat opens with the first question."
   },
   "install": {
-    "title": "Embed code",
-    "hint": "Sample code for this prototype. It does not load a chat. One shared script will serve all Ayunisbots in your organisation.",
-    "script": "Add once to the site template",
-    "placeholder": "Insert where the chat should appear on the page"
+    "hint": "Sample code for the prototype. It does not load a chat.",
+    "script": "Code for your website",
+    "placeholder": "Code for the desired position",
+    "howTo": "How to embed the Ayunisbot",
+    "steps": {
+      "website": "Enter the web address where the Ayunisbot should appear.",
+      "copy": "Copy the code.",
+      "paste": "Paste the code in a place that is loaded on every page of your website, for example the footer. Where you set this depends on your content management system.",
+      "inline": "Paste the second code where the chat window should appear.",
+      "activate": "Activate the Ayunisbot. It then appears on your website."
+    },
+    "forward": "Not sure where the code belongs? Pass it on to the person or company that maintains your website.",
+    "mail": "Pass on by email",
+    "mailSubject": "Embed the Ayunisbot on our website",
+    "mailBody": "Hello,\n\nplease paste this code so that it is loaded on every page of our website, for example in the footer:\n\n{{code}}\n\nThank you."
   },
   "resources": {
     "knowledge": {
@@ -219,9 +225,158 @@
     }
   },
   "demo": {
-    "open": "Open sample website",
     "title": "Sample website",
     "hint": "This is how visitors see your Ayunisbot. The answers are examples."
   },
-  "toInsights": "View insights"
+  "toInsights": "View insights",
+  "limitMessage": "Text when the monthly limit is reached",
+  "defaultLimitMessage": "The chat is not available at the moment. Please contact us directly.",
+  "draftHint": {
+    "title": "Setup",
+    "limit": "Set credit limit",
+    "website": "Enter web address",
+    "knowledge": "Add knowledge",
+    "optional": "(optional)",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "blocked": "Set a credit limit and a web address first.",
+    "limitHint": "The monthly credit limit caps the cost. Once it is reached, the Ayunisbot stops answering and shows your notice.",
+    "limitAction": "Go to credit limit",
+    "websiteHint": "The Ayunisbot only appears on the web address you set here.",
+    "websiteAction": "Go to embedding",
+    "knowledgeHint": "With knowledge collections the Ayunisbot answers from your own content. Without knowledge it only uses the instructions.",
+    "knowledgeAction": "Go to knowledge",
+    "done": ", done",
+    "open": ", open",
+    "design": "Adjust design",
+    "designHint": "Match colour, logo and texts to your website.",
+    "designAction": "Go to design",
+    "test": "Try it out",
+    "testHint": "Ask the Ayunisbot a question in the website preview before visitors do.",
+    "testAction": "Open preview",
+    "embed": "Embed on the website",
+    "embedHint": "The Ayunisbot only appears on your website once the code is there. Copy the code or pass it on.",
+    "embedAction": "Go to embedding"
+  },
+  "previewView": {
+    "label": "Preview view",
+    "chat": "Chat window",
+    "site": "On the website",
+    "full": "Full screen"
+  },
+  "sitePreview": {
+    "title": "Website preview",
+    "hint": "This is how visitors see your Ayunisbot. The answers are examples and do not count towards usage."
+  },
+  "wizard": {
+    "top": "New Ayunisbot",
+    "chapter": {
+      "lead": "Let us set up your Ayunisbot",
+      "highlight": "together.",
+      "done": "“{{name}}” is",
+      "doneHighlight": "ready to test."
+    },
+    "say": {
+      "hello": "Hello! A few questions and your Ayunisbot is ready. You can adjust everything in the tabs afterwards.",
+      "knowledge": "Ayunis Core reads {{site}} as knowledge: the home page and two link levels, including the PDFs they link to. You can upload your own documents under “Knowledge” afterwards.",
+      "summary": "Done! This is what your Ayunisbot looks like:"
+    },
+    "ask": {
+      "purpose": "What should the Ayunisbot help with?",
+      "name": "What should it be called?",
+      "site": "What is the address of your website?",
+      "where": "Where should citizens find it?",
+      "tone": "How should it sound?",
+      "skills": "Which skills should it have?",
+      "model": "Which model should answer?",
+      "design": "What should it look like?",
+      "limit": "How many credits may it use per month?"
+    },
+    "note": {
+      "purpose": "Pick a topic or describe it in your own words.",
+      "name": "The name appears at the top of the chat window.",
+      "site": "Ayunis Core reads the knowledge from there. The chat may also appear there.",
+      "where": "You can change this under “Design” at any time.",
+      "tone": "This becomes part of its instructions.",
+      "skills": "You can add your own skills under “Skills” afterwards.",
+      "model": "“Auto” is suggested. Ayunis Core then picks the suitable model.",
+      "design": "You can change colours, logo and texts under “Design” afterwards.",
+      "limit": "Every Ayunisbot needs a monthly limit. Once it is reached, visitors see a notice until the first of the month."
+    },
+    "ack": {
+      "service": "Good, then it takes care of everything around the citizens’ office.",
+      "law": "Good, then it answers questions about the city’s bylaws.",
+      "tourism": "Nice, then it becomes the trip adviser for guests.",
+      "custom": "Understood. These suggestions fit."
+    },
+    "lead": {
+      "name": "Good, then it is called “{{name}}”.",
+      "site": "Good, then {{site}} is its website.",
+      "where": {
+        "island": "Then a floating bar appears at the bottom centre.",
+        "bubble": "Then a chat bubble appears at the bottom right.",
+        "inline": "Then the chat sits directly in the page content. You will find the code under “Embedding” afterwards."
+      },
+      "tone": "Good, that is how it phrases its answers.",
+      "skills_one": "One skill is included.",
+      "skills_other": "{{count}} skills are included.",
+      "noSkills": "Then without skills for now.",
+      "auto": "Good, then Auto picks the suitable model.",
+      "model": "Good, then {{model}} answers.",
+      "design": {
+        "site": "Colours and font of {{site}} are applied.",
+        "standard": "Then in the Ayunis Core standard."
+      },
+      "limit": "Good, at most {{limit}} credits per month."
+    },
+    "tone": {
+      "friendly": {
+        "label": "Friendly and simple",
+        "rule": "Answer in a friendly, short and simple way."
+      },
+      "formal": {
+        "label": "Factual and formal",
+        "rule": "Answer factually, formally and precisely."
+      },
+      "warm": {
+        "label": "Warm and casual",
+        "rule": "Answer warmly and lively, but briefly."
+      },
+      "customRule": "Tone: {{tone}}."
+    },
+    "customTask": "You answer questions from citizens on the following topic: {{purpose}}",
+    "closing": "Address the person formally. If you are not sure about something, say so and refer to the responsible office.",
+    "design": {
+      "site": {
+        "title": "Like {{site}}"
+      },
+      "standard": {
+        "title": "Ayunis Core standard"
+      }
+    },
+    "auto": "Auto (standard)",
+    "none": "None",
+    "credits": "{{limit}} credits",
+    "perMonth": "{{limit}} credits per month",
+    "limitRequired": "It does not work without a monthly limit: every Ayunisbot needs one. Please give a number, for example 10,000.",
+    "facts": {
+      "name": "Name",
+      "instructions": "Instructions",
+      "site": "Website",
+      "where": "Placement",
+      "tone": "Tone",
+      "knowledge": "Knowledge",
+      "skills": "Skills",
+      "model": "Model",
+      "design": "Design",
+      "limit": "Limit"
+    },
+    "knowledgeFact": "{{site}}, is being read",
+    "draftHint": "It is created as a draft. Citizens can only reach it once you activate it. Test it in the preview first.",
+    "thinking": "One moment …",
+    "reply": "Write a reply …"
+  },
+  "locale": "en-GB",
+  "visitLimitMessage": "Text when the visit limit is reached",
+  "defaultVisitLimitMessage": "The maximum number of messages for this visit has been reached. Please start a new conversation later."
 }

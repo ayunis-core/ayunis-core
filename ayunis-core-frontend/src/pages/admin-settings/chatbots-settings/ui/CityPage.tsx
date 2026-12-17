@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { usePreviewPlacement } from '@/pages/admin-settings/chatbots-settings/model/preview-placement';
 import { Lock } from 'lucide-react';
 import { Skeleton } from '@ayunis/ui/components/skeleton';
 import { cn } from '@ayunis/ui/lib/cn';
@@ -9,10 +10,11 @@ import town from './stadtansicht.avif';
 
 export function CityPage({ children }: Readonly<{ children: ReactNode }>) {
   const { control } = useFormContext<BotSettings>();
-  const [website, placement, side] = useWatch({
+  const [website, side] = useWatch({
     control,
-    name: ['website', 'placement', 'design.side'],
+    name: ['website', 'design.side'],
   });
+  const placement = usePreviewPlacement();
   const inline = placement === 'inline';
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background">
@@ -31,8 +33,10 @@ export function CityPage({ children }: Readonly<{ children: ReactNode }>) {
           data-testid="citizen-page"
         >
           <div className="mx-auto max-w-4xl space-y-10 px-5 py-5 pb-28 @2xl:px-10 @2xl:py-8">
-            <SiteHeader />
-            <Hero />
+            <div className="space-y-6">
+              <SiteHeader />
+              <Hero />
+            </div>
             <Blocks count={3} />
             {inline && (
               <section className="mx-auto max-w-2xl">{children}</section>
@@ -89,7 +93,6 @@ function Hero() {
           <Skeleton className="h-2.5 w-5/6 animate-none" />
           <Skeleton className="h-2.5 w-3/5 animate-none" />
         </div>
-        <Skeleton className="h-8 w-28 animate-none rounded-full" />
       </div>
       <img
         src={town}

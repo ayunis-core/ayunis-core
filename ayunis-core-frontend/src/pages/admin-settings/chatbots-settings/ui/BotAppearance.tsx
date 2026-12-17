@@ -13,12 +13,16 @@ import {
   ItemTitle,
 } from '@ayunis/ui/components/item';
 import { Label } from '@ayunis/ui/components/label';
+import { cn } from '@ayunis/ui/lib/cn';
 import brandIcon from '@/shared/assets/brand/brand-icon-round-light.svg';
 import type { BotSettings } from '@/pages/admin-settings/chatbots-settings/model/chatbots';
 
-export function BotLogo({ src }: Readonly<{ src: string }>) {
+export function BotLogo({
+  src,
+  className,
+}: Readonly<{ src: string; className?: string }>) {
   return (
-    <Avatar className="shrink-0">
+    <Avatar className={cn('shrink-0', className)}>
       <AvatarImage alt="" src={src || brandIcon} />
     </Avatar>
   );

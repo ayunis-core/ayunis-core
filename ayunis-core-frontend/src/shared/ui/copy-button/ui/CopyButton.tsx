@@ -7,12 +7,14 @@ interface CopyButtonProps {
   value: string;
   label: string;
   testId: string;
+  onCopied?: () => void;
 }
 
 export function CopyButton({
   value,
   label,
   testId,
+  onCopied,
 }: Readonly<CopyButtonProps>) {
   const { t } = useTranslation('common');
 
@@ -20,6 +22,7 @@ export function CopyButton({
     try {
       await navigator.clipboard.writeText(value);
       showSuccess(t('common.copy.success'));
+      onCopied?.();
     } catch {
       showError(t('common.copy.error'));
     }

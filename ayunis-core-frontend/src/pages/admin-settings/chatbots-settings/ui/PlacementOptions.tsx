@@ -1,19 +1,26 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { FormField, FormItem } from '@ayunis/ui/components/form';
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@ayunis/ui/components/tabs';
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+} from '@ayunis/ui/components/form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@ayunis/ui/components/select';
 import {
   placements,
   type BotSettings,
 } from '@/pages/admin-settings/chatbots-settings/model/chatbots';
-import { InlinePreview } from './ChatPreview';
 
-export function PlacementOptions() {
+export function PlacementOptions({
+  onChange,
+}: Readonly<{ onChange?: () => void }>) {
   const { t } = useTranslation('admin-settings-chatbots');
   const { control } = useFormContext<BotSettings>();
   return (
@@ -21,35 +28,36 @@ export function PlacementOptions() {
       name="placement"
       control={control}
       render={({ field }) => (
-        <FormItem className="gap-4">
-          <Tabs value={field.value} onValueChange={field.onChange}>
-            <TabsList
-              aria-label={t('placement')}
-              data-testid="bot-placement"
-              className="w-full flex-wrap"
-            >
+        <FormItem>
+          <Select
+            value={field.value}
+            onValueChange={(value) => {
+              field.onChange(value);
+              onChange?.();
+            }}
+          >
+            <FormControl>
+              <SelectTrigger
+                className="w-full"
+                aria-label={t('placement')}
+                data-testid="bot-placement"
+              >
+                <SelectValue />
+              </SelectTrigger>
+            </FormControl>
+            <SelectContent>
               {placements.map((placement) => (
-                <TabsTrigger
+                <SelectItem
                   key={placement}
                   value={placement}
-                  className="h-auto grow"
                   data-testid={`placement-${placement}`}
                 >
-                  <span className="whitespace-normal">{t(placement)}</span>
-                </TabsTrigger>
+                  {t(placement)}
+                </SelectItem>
               ))}
-            </TabsList>
-            {placements.map((placement) => (
-              <TabsContent
-                key={placement}
-                value={placement}
-                className="text-sm text-muted-foreground"
-              >
-                {t(`placementHint.${placement}`)}
-              </TabsContent>
-            ))}
-          </Tabs>
-          <InlinePreview key={field.value} surface="site" />
+            </SelectContent>
+          </Select>
+          <FormDescription>{t(`placementHint.${field.value}`)}</FormDescription>
         </FormItem>
       )}
     />

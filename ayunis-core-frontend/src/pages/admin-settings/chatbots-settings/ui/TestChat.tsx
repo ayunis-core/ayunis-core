@@ -6,6 +6,7 @@ import { Item } from '@ayunis/ui/components/item';
 import type { BotSettings } from '@/pages/admin-settings/chatbots-settings/model/chatbots';
 import { VisitorComposer } from './VisitorComposer';
 import type { PreviewTurn } from '@/pages/admin-settings/chatbots-settings/model/useChatSessions';
+import { useSetupProgress } from '@/pages/admin-settings/chatbots-settings/model/setup-progress';
 import { previewReply } from '@/pages/admin-settings/chatbots-settings/model/test-chat';
 
 export function Conversation({
@@ -43,8 +44,10 @@ export function Conversation({
     return () => clearTimeout(timer);
   }, [thinking, turns.length]);
   const started = turns.length > 0;
+  const { markTested } = useSetupProgress();
   function send(question: string) {
     if (!question || thinking) return;
+    markTested();
     const turn = reply(question);
     if (!started) setBackdrop('exiting');
     setTurns((current) => [...current, turn]);

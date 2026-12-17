@@ -7,6 +7,7 @@ import { defaultColor } from './appearance';
 import {
   placements,
   designSchema,
+  type BotDesign,
   type Chatbot,
   type BotSettings,
 } from './chatbots';
@@ -46,6 +47,8 @@ export function useSettingsSchema() {
       credits: limit,
       monthlyMessages: limit,
       visitMessages: limit,
+      limitMessage: z.string(),
+      visitLimitMessage: z.string(),
       model: z.string().min(1),
       website: draft.shape.website.refine(
         (value) =>
@@ -78,17 +81,23 @@ export function settingsOf(
 ): BotSettings {
   return {
     ...settings,
-    design: design ?? {
-      title: '',
-      welcome: t('design.defaultWelcome'),
-      label: t('design.defaultLabel'),
-      placeholder: t('design.defaultPlaceholder'),
-      side: 'right',
-      logo: '',
-      color: defaultColor,
-      font: 'default',
-      corners: 'default',
-    },
+    design: design ?? defaultDesign(t),
+  };
+}
+
+export function defaultDesign(
+  t: TFunction<'admin-settings-chatbots'>,
+): BotDesign {
+  return {
+    title: '',
+    welcome: t('design.defaultWelcome'),
+    label: t('design.defaultLabel'),
+    placeholder: t('design.defaultPlaceholder'),
+    side: 'right',
+    logo: '',
+    color: defaultColor,
+    font: 'default',
+    corners: 'default',
   };
 }
 
@@ -98,4 +107,44 @@ export function isValidLimit(value: string) {
     Number.isSafeInteger(Number(value)) &&
     Number(value) > 0
   );
+}
+
+export const setupSteps = [
+  'limit',
+  'website',
+  'knowledge',
+  'design',
+  'test',
+  'embed',
+] as const;
+export type SetupStep = (typeof setupSteps)[number];
+export const requiredSteps: readonly SetupStep[] = ['limit', 'website'];
+export const optionalSteps: readonly SetupStep[] = [
+  'knowledge',
+  'design',
+  'test',
+];
+
+export interface SetupState {
+  fields: Pick<BotSettings, 'collections' | 'credits' | 'website' | 'design'>;
+  standardDesign: BotDesign;
+  tested: boolean;
+  embedded: boolean;
+}
+
+export function openSetupSteps({
+  fields,
+  standardDesign,
+  tested,
+  embedded,
+}: SetupState): SetupStep[] {
+  const done: Record<SetupStep, boolean> = {
+    limit: isValidLimit(fields.credits.trim()),
+    website: fields.website.trim().length > 0,
+    knowledge: fields.collections.some((collection) => collection.active),
+    design: JSON.stringify(fields.design) !== JSON.stringify(standardDesign),
+    test: tested,
+    embed: embedded,
+  };
+  return setupSteps.filter((step) => !done[step]);
 }

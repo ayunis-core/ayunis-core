@@ -1,6 +1,7 @@
 import { anonymousModeDefaultQueryOptions } from '@/features/anonymous-mode-default';
 import { createFileRoute } from '@tanstack/react-router';
 import { NewChatPage, NewChatPageNoModelError } from '@/pages/new-chat';
+import { BotSetupChat } from '@/pages/admin-settings/chatbots-settings';
 import { onboardingStageQueryOptions } from '@/features/onboarding-stage';
 import {
   getSubscriptionsControllerHasActiveSubscriptionQueryKey,
@@ -56,6 +57,7 @@ const searchSchema = z.object({
   prompt: searchParamString.optional(),
   attachmentUrl: searchParamString.optional(),
   workspaceId: searchParamString.optional(),
+  botSetup: searchParamString.optional(),
 });
 
 export const Route = createFileRoute('/_authenticated/chat/')({
@@ -102,8 +104,10 @@ export const Route = createFileRoute('/_authenticated/chat/')({
 });
 
 function RouteComponent() {
-  const { modelId, prompt, attachmentUrl, workspaceId } = Route.useSearch();
+  const { modelId, prompt, attachmentUrl, workspaceId, botSetup } =
+    Route.useSearch();
   const { user } = Route.useRouteContext();
+  if (botSetup) return <BotSetupChat />;
   return (
     <NewChatPage
       key={workspaceId ?? 'no-workspace'}

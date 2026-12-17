@@ -4,6 +4,7 @@ import {
   Card,
   CardHeader,
   CardTitle,
+  CardDescription,
   CardContent,
 } from '@ayunis/ui/components/card';
 import {
@@ -30,13 +31,31 @@ import {
 } from '@ayunis/ui/components/accordion';
 import { BotLogoField } from './BotAppearance';
 import { BrandColor } from './BrandColor';
+import { PlacementOptions } from './PlacementOptions';
 
-export function BotDesignTab() {
+export function BotDesignTab({
+  onPlacement,
+}: Readonly<{ onPlacement: () => void }>) {
   const { t } = useTranslation('admin-settings-chatbots');
   const { control } = useFormContext<BotSettings>();
   const placement = useWatch({ control, name: 'placement' });
   return (
     <>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('placement')}</CardTitle>
+          <CardDescription>{t('integrationHint')}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <PlacementOptions onChange={onPlacement} />
+          {placement === 'bubble' && (
+            <div className="grid gap-5 @lg:grid-cols-2">
+              <DesignText name="label" />
+              <BubbleSide />
+            </div>
+          )}
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle>{t('design.appearance')}</CardTitle>
@@ -71,7 +90,6 @@ export function BotDesignTab() {
           <DesignText name="placeholder" />
         </CardContent>
       </Card>
-      {placement === 'bubble' && <LauncherSettings />}
     </>
   );
 }
@@ -103,21 +121,6 @@ function DesignText({
         </FormItem>
       )}
     />
-  );
-}
-
-function LauncherSettings() {
-  const { t } = useTranslation('admin-settings-chatbots');
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('design.bubble')}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <DesignText name="label" />
-        <BubbleSide />
-      </CardContent>
-    </Card>
   );
 }
 

@@ -41,6 +41,8 @@ export interface BotSettings extends DraftFields {
   credits: string;
   monthlyMessages: string;
   visitMessages: string;
+  limitMessage: string;
+  visitLimitMessage: string;
   placement: Placement;
   active: boolean;
 }
@@ -67,6 +69,8 @@ export function newChatbot(
     credits: '',
     monthlyMessages: '',
     visitMessages: '',
+    limitMessage: '',
+    visitLimitMessage: '',
     placement: 'island',
     active: false,
   };

@@ -13,7 +13,16 @@ import { SkillImproveButton } from '@/widgets/skill-improve-button';
 import type { BotSettings } from '@/pages/admin-settings/chatbots-settings/model/chatbots';
 
 type TextField =
-  'name' | 'task' | 'website' | 'credits' | 'monthlyMessages' | 'visitMessages';
+  | 'name'
+  | 'task'
+  | 'website'
+  | 'credits'
+  | 'monthlyMessages'
+  | 'visitMessages'
+  | 'limitMessage'
+  | 'visitLimitMessage';
+
+const longText: TextField[] = ['task', 'limitMessage', 'visitLimitMessage'];
 
 export function BotField({
   name,
@@ -41,7 +50,7 @@ export function BotField({
             )}
           </div>
           <FormControl>
-            {name === 'task' ? (
+            {longText.includes(name) ? (
               <Textarea {...field} placeholder={placeholder} />
             ) : (
               <Input
@@ -60,6 +69,6 @@ export function BotField({
 
 function inputMode(name: TextField) {
   if (name === 'website') return 'url';
-  if (name === 'name' || name === 'task') return 'text';
+  if (name === 'name' || longText.includes(name)) return 'text';
   return 'numeric';
 }

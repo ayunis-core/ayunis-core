@@ -1,6 +1,10 @@
-.onboarding-curtain {
+.onboarding-curtain,
+.onboarding-curtain__chapter {
   --onboarding-curtain-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --onboarding-curtain-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+}
+
+.onboarding-curtain {
   --onboarding-curtain-leave-duration: 0.7s;
 
   position: fixed;

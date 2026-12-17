@@ -1,4 +1,4 @@
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { getModeFromValue } from '@ayunis/chat/model-presentation';
 import { ArrowRight } from 'lucide-react';
@@ -23,7 +23,6 @@ import {
   FormItem,
   FormLabel,
   FormControl,
-  FormDescription,
 } from '@ayunis/ui/components/form';
 import { useLanguageModels } from '@/features/models';
 import { useModelModeDefault } from '@/features/model-mode-defaults';
@@ -33,18 +32,14 @@ import type {
   Chatbot,
   BotSettings,
 } from '@/pages/admin-settings/chatbots-settings/model/chatbots';
-import { Switch } from '@ayunis/ui/components/switch';
 import { Button } from '@ayunis/ui/components/button';
-import { isValidLimit } from '@/pages/admin-settings/chatbots-settings/model/settings';
 import { BotField } from './BotField';
 
 export function BotSettingsTab({
   chatbot,
-  onWebsite,
   onInsights,
 }: Readonly<{
   chatbot: Chatbot;
-  onWebsite: () => void;
   onInsights: () => void;
 }>) {
   const { t, i18n } = useTranslation('admin-settings-chatbots');
@@ -98,60 +93,17 @@ export function BotSettingsTab({
             <BotField name="monthlyMessages" placeholder={t('unlimited')} />
             <BotField name="visitMessages" placeholder={t('unlimited')} />
           </div>
+          <BotField
+            name="limitMessage"
+            placeholder={t('defaultLimitMessage')}
+          />
+          <BotField
+            name="visitLimitMessage"
+            placeholder={t('defaultVisitLimitMessage')}
+          />
         </CardContent>
       </Card>
-      <Activation onWebsite={onWebsite} />
     </>
-  );
-}
-
-function Activation({ onWebsite }: Readonly<{ onWebsite: () => void }>) {
-  const { t } = useTranslation('admin-settings-chatbots');
-  const { control, setFocus } = useFormContext<BotSettings>();
-  const [website, credits] = useWatch({
-    control,
-    name: ['website', 'credits'],
-  });
-  const needsWebsite = !website.trim();
-  const needsLimit = !isValidLimit(credits.trim());
-  const blocked = needsWebsite || needsLimit;
-  return (
-    <Card>
-      <CardContent>
-        <FormField
-          control={control}
-          name="active"
-          render={({ field }) => (
-            <FormItem>
-              <div className="flex items-center justify-between gap-4">
-                <FormLabel>{t('activate')}</FormLabel>
-                <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    disabled={!field.value && blocked}
-                    data-testid="bot-active"
-                  />
-                </FormControl>
-              </div>
-              {blocked ? (
-                <Button
-                  type="button"
-                  className="justify-self-start"
-                  variant="outline"
-                  size="sm"
-                  onClick={needsWebsite ? onWebsite : () => setFocus('credits')}
-                >
-                  {t(needsWebsite ? 'setWebsite' : 'setLimit')}
-                </Button>
-              ) : (
-                <FormDescription>{t('simulation')}</FormDescription>
-              )}
-            </FormItem>
-          )}
-        />
-      </CardContent>
-    </Card>
   );
 }
 

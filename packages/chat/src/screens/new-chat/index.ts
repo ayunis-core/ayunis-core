@@ -10,4 +10,5 @@ export {
   type NewChatPrefill,
   type NewChatProps,
 } from '#/screens/new-chat/ui/new-chat.tsx';
+export { OnboardingChapter } from '#/screens/new-chat/ui/OnboardingChapter.tsx';
 export { NewChatLayout } from '#/screens/new-chat/ui/new-chat-layout.tsx';

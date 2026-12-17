@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import {
   useForm,
@@ -25,14 +25,20 @@ import {
 } from '@/pages/admin-settings/chatbots-settings/model/chatbots';
 import {
   settingsOf,
+  requiredSteps,
   useSettingsSchema,
+  type SetupStep,
 } from '@/pages/admin-settings/chatbots-settings/model/settings';
 import { publishDemoSettings } from '@/pages/admin-settings/chatbots-settings/model/demo-site';
 import { BotSettingsTab } from './BotSettingsTab';
 import { BotSkillsTab } from './BotSkillsTab';
 import { BotKnowledgeTab } from './BotKnowledgeTab';
 import { BotWebsiteTab } from './BotWebsiteTab';
-import { ChatPreview } from './ChatPreview';
+import { ChatPreview, type PreviewView } from './ChatPreview';
+import { DraftChecklist } from './DraftChecklist';
+import { useOpenSteps } from '@/pages/admin-settings/chatbots-settings/model/useOpenSteps';
+import { TestDialog } from './TestDialog';
+import { SetupProgressContext } from '@/pages/admin-settings/chatbots-settings/model/setup-progress';
 import { BotDesignTab } from './BotDesignTab';
 import { BotInsightsTab } from './BotInsightsTab';
 
@@ -83,6 +89,10 @@ export function ChatbotDetail({
     resolver: zodResolver(schema),
   });
   const [tab, setTab] = useBotTab();
+  const [view, setView] = useState<PreviewView>('chat');
+  const [testing, setTesting] = useState(false);
+  const [listed, setListed] = useState<{ tab: string; open: boolean }>();
+  const progress = useSetupProgressState(chatbot.active);
   function save(settings: BotSettings) {
     onSave(settings);
     form.reset(settings);
@@ -91,73 +101,127 @@ export function ChatbotDetail({
     if (errors.website) setTab('embed');
     else setTab('settings');
   }
+  function openStep(step: SetupStep) {
+    if (step === 'test') {
+      setTesting(true);
+      return;
+    }
+    setTab(stepTabs[step]);
+    if (step === 'limit') requestAnimationFrame(() => form.setFocus('credits'));
+  }
+  function toggleActive() {
+    form.setValue('active', !chatbot.active, { shouldDirty: true });
+    void form.handleSubmit(save, showError)();
+  }
   return (
     <Form {...form}>
-      <DemoPublisher />
-      <SettingsLayout
-        breadcrumbs={[
-          {
-            label: t('layout.chatbots'),
-            href: '/admin-settings/chatbots',
-            search: empty ? { empty } : {},
-          },
-          { label: chatbot.name || botText('create') },
-        ]}
-        badge={
-          <Badge variant={status === 'active' ? 'default' : 'secondary'}>
-            {botText(status)}
-          </Badge>
-        }
-        action={<SettingsActions />}
-      >
-        <Tabs
-          value={tab}
-          onValueChange={setTab}
-          className="@container space-y-4"
+      <SetupProgressContext.Provider value={progress}>
+        <DemoPublisher />
+        <SettingsLayout
+          breadcrumbs={[
+            {
+              label: t('layout.chatbots'),
+              href: '/admin-settings/chatbots',
+              search: empty ? { empty } : {},
+            },
+            { label: chatbot.name || botText('create') },
+          ]}
+          badge={
+            <Badge variant={status === 'active' ? 'default' : 'secondary'}>
+              {botText(status)}
+            </Badge>
+          }
+          action={
+            <SettingsActions
+              active={chatbot.active}
+              onToggle={toggleActive}
+              testing={testing}
+              onTesting={setTesting}
+            />
+          }
         >
-          <BotTabs />
-          <div
-            className={
-              tab === 'design'
-                ? 'grid items-start gap-5 @2xl:grid-cols-2'
-                : undefined
-            }
+          <Tabs
+            value={tab}
+            onValueChange={setTab}
+            className="@container space-y-4"
           >
-            <form
-              className="min-w-0"
-              id="bot-settings"
-              onSubmit={(event) =>
-                void form.handleSubmit(save, showError)(event)
+            <BotTabs />
+            {!(chatbot.active && progress.embedded) && (
+              <DraftChecklist
+                expanded={
+                  listed?.tab === tab ? listed.open : tab === 'settings'
+                }
+                onExpandedChange={(open) => setListed({ tab, open })}
+                onStep={openStep}
+              />
+            )}
+            <div
+              className={
+                tab === 'design'
+                  ? 'grid items-start gap-5 @2xl:grid-cols-2'
+                  : undefined
               }
             >
-              <TabsContent value="settings" className="space-y-4">
-                <BotSettingsTab
-                  chatbot={chatbot}
-                  onWebsite={() => setTab('embed')}
-                  onInsights={() => setTab('insights')}
-                />
+              <form
+                className="min-w-0"
+                id="bot-settings"
+                onSubmit={(event) =>
+                  void form.handleSubmit(save, showError)(event)
+                }
+              >
+                <TabsContent value="settings" className="space-y-4">
+                  <BotSettingsTab
+                    chatbot={chatbot}
+                    onInsights={() => setTab('insights')}
+                  />
+                </TabsContent>
+                <TabsContent value="design" className="space-y-4">
+                  <BotDesignTab onPlacement={() => setView('site')} />
+                </TabsContent>
+                <TabsContent value="insights" className="space-y-4">
+                  <BotInsightsTab chatbot={chatbot} />
+                </TabsContent>
+              </form>
+              <TabsContent value="knowledge">
+                <BotKnowledgeTab />
               </TabsContent>
-              <TabsContent value="design" className="space-y-4">
-                <BotDesignTab />
+              <TabsContent value="skills">
+                <BotSkillsTab />
               </TabsContent>
-              <TabsContent value="insights" className="space-y-4">
-                <BotInsightsTab chatbot={chatbot} />
+              <TabsContent value="embed" className="space-y-4">
+                <BotWebsiteTab botId={chatbot.id} />
               </TabsContent>
-            </form>
-            <TabsContent value="knowledge">
-              <BotKnowledgeTab />
-            </TabsContent>
-            <TabsContent value="skills">
-              <BotSkillsTab />
-            </TabsContent>
-            <TabsContent value="embed" className="space-y-4">
-              <BotWebsiteTab botId={chatbot.id} />
-            </TabsContent>
-            {tab === 'design' && <ChatPreview />}
-          </div>
-        </Tabs>
-      </SettingsLayout>
+              {tab === 'design' && (
+                <ChatPreview view={view} onViewChange={setView} />
+              )}
+            </div>
+            {tab !== 'insights' && <SaveRow />}
+          </Tabs>
+        </SettingsLayout>
+      </SetupProgressContext.Provider>
     </Form>
+  );
+}
+
+const stepTabs = {
+  limit: 'settings',
+  website: 'embed',
+  knowledge: 'knowledge',
+  design: 'design',
+  embed: 'embed',
+} as const;
+
+function useSetupProgressState(live: boolean) {
+  const [tested, setTested] = useState(live);
+  const [embedded, setEmbedded] = useState(live);
+  return useMemo(
+    () => ({
+      tested,
+      embedded,
+      markTested: () => setTested(true),
+      markEmbedded: () => setEmbedded(true),
+    }),
+    [tested, embedded],
   );
 }
 
@@ -188,31 +252,53 @@ function BotTabs() {
   );
 }
 
-function SettingsActions() {
+function SettingsActions({
+  active,
+  onToggle,
+  testing,
+  onTesting,
+}: Readonly<{
+  active: boolean;
+  onToggle: () => void;
+  testing: boolean;
+  onTesting: (open: boolean) => void;
+}>) {
   const { t } = useTranslation('admin-settings-chatbots');
-  const {
-    reset,
-    formState: { isDirty },
-  } = useFormContext<BotSettings>();
-  if (!isDirty) return null;
+  const open = useOpenSteps();
+  const blocked = !active && open.some((step) => requiredSteps.includes(step));
   return (
     <>
+      <TestDialog open={testing} onOpenChange={onTesting} />
       <Button
-        variant="ghost"
+        type="button"
         size="sm"
-        onClick={() => reset()}
-        data-testid="bot-discard"
+        variant={active ? 'outline' : 'default'}
+        disabled={blocked}
+        title={blocked ? t('draftHint.blocked') : undefined}
+        onClick={onToggle}
+        data-testid="bot-active"
       >
-        {t('discard')}
+        {t(active ? 'draftHint.deactivate' : 'draftHint.activate')}
       </Button>
+    </>
+  );
+}
+
+function SaveRow() {
+  const { t } = useTranslation('admin-settings-chatbots');
+  const {
+    formState: { isDirty },
+  } = useFormContext<BotSettings>();
+  return (
+    <div className="flex justify-end">
       <Button
         form="bot-settings"
         type="submit"
-        size="sm"
+        disabled={!isDirty}
         data-testid="bot-save"
       >
         {t('save')}
       </Button>
-    </>
+    </div>
   );
 }
