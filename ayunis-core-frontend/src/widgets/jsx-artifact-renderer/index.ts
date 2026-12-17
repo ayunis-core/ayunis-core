@@ -1,6 +1,8 @@
 export { JsxViewer, type JsxFixAction } from './ui/JsxViewer';
+export { checkJsxArtifact } from './model/checkJsxArtifact';
 export {
-  checkJsxArtifact,
-  type JsxCheckContext,
-  type JsxCheckOutcome,
-} from './model/checkJsxArtifact';
+  textOutcome,
+  type ArtifactCheckContext,
+  type ArtifactCheckOutcome,
+} from './model/artifactCheck';
+export { fetchCheckedArtifact } from './api/fetchJsxCheckInputs';

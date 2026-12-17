@@ -13,6 +13,7 @@ import { describeError, type ParentChannel } from '../messages';
 import { ReadySignal } from '../mount';
 import { SLIDE_HEIGHT, SLIDE_WIDTH } from '../protocol';
 import { AYUNIS_DESIGN, designVariables } from '../slides/design';
+import { SLIDE_ERROR_TEST_ID, SLIDE_STAGE_TEST_ID } from './stages';
 
 export type DeckSlide =
   | { readonly id: string; readonly component: ComponentType }
@@ -51,7 +52,7 @@ const FRAME_STYLE: CSSProperties = {
 
 function SlideError({ message }: { readonly message: string }) {
   return (
-    <pre className="ayunis-slide-error" data-testid="slide-error">
+    <pre className="ayunis-slide-error" data-testid={SLIDE_ERROR_TEST_ID}>
       {message}
     </pre>
   );
@@ -133,7 +134,7 @@ function Deck({ entries }: { readonly entries: readonly SlideEntry[] }) {
           >
             <div
               className="ayunis-slide-stage theme-core"
-              data-testid="slide-stage"
+              data-testid={SLIDE_STAGE_TEST_ID}
               style={STAGE_STYLE}
             >
               <SlideContent entry={entry} />

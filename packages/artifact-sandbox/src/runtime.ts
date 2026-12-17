@@ -6,6 +6,7 @@ import { readContent } from './content';
 import { listenForData } from './data/listen';
 import { datasetStore } from './data/store';
 import { loadDeck } from './deck/load-deck';
+import { listenForSlideMeasure } from './deck/measure-slides';
 import { mountDeck } from './deck/mount-deck';
 import { disableWebRtc } from './disable-webrtc';
 import { evaluateModule, evaluateModules } from './evaluate';
@@ -63,6 +64,7 @@ async function startDeck(
     evaluateModules(factories, scope),
   );
   listenForRuntimeErrors((message) => channel.postError(message), datasetStore);
+  listenForSlideMeasure(channel);
   mountDeck(container, deck, { store: datasetStore, channel });
 }
 

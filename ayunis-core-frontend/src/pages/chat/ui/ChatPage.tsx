@@ -43,8 +43,8 @@ import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-
 import { useCheckArtifactTool } from '@/pages/chat/hooks/useCheckArtifactTool';
 import { useJsxFixAction } from '@/pages/chat/hooks/useJsxFixAction';
 import type {
-  JsxCheckContext,
-  JsxCheckOutcome,
+  ArtifactCheckContext,
+  ArtifactCheckOutcome,
 } from '@/widgets/jsx-artifact-renderer';
 
 interface ChatPageProps {
@@ -121,7 +121,7 @@ interface WebChatConfigOptions {
   readonly onCreateWorkspace: (threadId: string) => void;
 }
 
-type WebChatConfig = ChatConfig<JsxCheckContext, JsxCheckOutcome>;
+type WebChatConfig = ChatConfig<ArtifactCheckContext, ArtifactCheckOutcome>;
 
 function useWebChatConfig(
   thread: Thread,
@@ -244,7 +244,7 @@ function useChatSidePanel(
 
 /** Rendered inside `ProductiveOutcomeProvider`, which the outcome tracking reads. */
 function TrackedConversation(
-  props: ConversationProps<JsxCheckContext, JsxCheckOutcome>,
+  props: ConversationProps<ArtifactCheckContext, ArtifactCheckOutcome>,
 ) {
   const trackOutcome = useTrackProductiveOutcome();
   const handleMessageCopied = useCallback(

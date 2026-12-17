@@ -122,6 +122,10 @@
   },
   "deck": {
     "sandboxTitle": "Presentation",
-    "unreadable": "This presentation's content could not be read."
+    "unreadable": "This presentation's content could not be read.",
+    "slideError": "Slide {{position}}",
+    "fix": {
+      "message": "Fix the error on slide {{position}} (ID {{slideId}}) of the presentation \"{{title}}\" (version {{version}}, ID {{id}}):\n\n```\n{{error}}\n```"
+    }
   }
 }

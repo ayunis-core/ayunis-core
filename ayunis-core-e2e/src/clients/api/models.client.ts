@@ -272,30 +272,47 @@ export function getEffectiveLanguageModels(
 }
 
 /**
- * The permitted ID of a language model that can view images, permitting the
- * first available one when none is permitted yet.
+ * The permitted ID of a language model that can, or can't, view images,
+ * permitting the first available one when none is permitted yet.
  */
-export async function permitVisionLanguageModel(
+async function permitLanguageModelWhere(
   api: APIRequestContext,
+  canVision: boolean,
 ): Promise<string> {
-  const visionModels = async () =>
+  const candidates = async () =>
     (await generatedApi.modelsControllerGetAvailableLanguageModels({ api })).filter(
-      (model) => model.canVision && model.isAvailable,
+      (model) => model.canVision === canVision && model.isAvailable,
     );
-  const candidates = await visionModels();
-  const permitted = candidates.find((model) => model.permittedModelId);
+  const available = await candidates();
+  const permitted = available.find((model) => model.permittedModelId);
   if (permitted?.permittedModelId) return permitted.permittedModelId;
-  const [first] = candidates;
-  if (!first) throw new Error('No language model that can view images');
+  const [first] = available;
+  if (!first) {
+    throw new Error(
+      `No language model that ${canVision ? 'can' : "can't"} view images`,
+    );
+  }
   await generatedApi.modelsControllerCreatePermittedModel(
     { modelId: first.modelId },
     { api },
   );
-  const now = (await visionModels()).find((m) => m.modelId === first.modelId);
+  const now = (await candidates()).find((m) => m.modelId === first.modelId);
   if (!now?.permittedModelId) {
     throw new Error(`Model ${first.name} was permitted but has no permittedModelId`);
   }
   return now.permittedModelId;
+}
+
+export function permitVisionLanguageModel(
+  api: APIRequestContext,
+): Promise<string> {
+  return permitLanguageModelWhere(api, true);
+}
+
+export function permitTextOnlyLanguageModel(
+  api: APIRequestContext,
+): Promise<string> {
+  return permitLanguageModelWhere(api, false);
 }
 
 export function getEffectiveDefaultModel(

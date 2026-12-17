@@ -1,4 +1,4 @@
-import { SandboxMessageType } from './protocol';
+import { SandboxMessageType, type SlideLayout } from './protocol';
 
 const ERROR_ELEMENT_ID = '__jsx-error';
 
@@ -18,7 +18,11 @@ export interface ParentChannel {
     slideId?: string,
   ) => void;
   readonly requestData: () => void;
-  readonly reportPng: (result: { dataUrl: string } | { error: string }) => void;
+  /** A slide's image names the slide, so the app can match it. */
+  readonly reportPng: (
+    result: ({ dataUrl: string } | { error: string }) & { slideId?: string },
+  ) => void;
+  readonly reportLayout: (slides: readonly SlideLayout[]) => void;
 }
 
 function errorElement(): HTMLElement {
@@ -64,6 +68,8 @@ export function createParentChannel(appOrigin: string): ParentChannel {
     requestData: () => post({ type: SandboxMessageType.DataRequest }),
     reportPng: (result) =>
       post({ type: SandboxMessageType.ExportPngResult, ...result }),
+    reportLayout: (slides) =>
+      post({ type: SandboxMessageType.MeasureSlidesResult, slides }),
   };
 }
 

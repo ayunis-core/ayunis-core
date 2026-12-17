@@ -3,12 +3,16 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VersionHistory } from '@/widgets/artifact-editor';
 import { ArtifactPanelHeader } from '@/widgets/artifact-panel-header';
+import type { JsxFixAction } from '@/widgets/jsx-artifact-renderer';
 import { useArtifactData } from '@/widgets/jsx-artifact-renderer/api/useArtifactData';
+import { shortenSandboxError } from '@/widgets/jsx-artifact-renderer/lib/shortenSandboxError';
 import { parseDeckSlides } from '@/widgets/deck-viewer/lib/parseDeckSlides';
 import { DeckRenderer } from './DeckRenderer';
 
 interface DeckViewerProps {
   readonly artifact: ArtifactResponseDto;
+  /** Only where a chat can take the request. */
+  readonly fix?: JsxFixAction;
   readonly onClose: () => void;
   readonly onBack: () => void;
   readonly showClose?: boolean;
@@ -16,6 +20,7 @@ interface DeckViewerProps {
 
 export function DeckViewer({
   artifact,
+  fix,
   onClose,
   onBack,
   showClose = true,
@@ -54,7 +59,26 @@ export function DeckViewer({
 
       <div className="flex-1 overflow-hidden">
         {slides ? (
-          <DeckRenderer slides={slides} datasets={datasets} />
+          <DeckRenderer
+            slides={slides}
+            datasets={datasets}
+            isFixDisabled={fix?.disabled}
+            onRequestFix={
+              fix &&
+              ((error) =>
+                fix.request(
+                  t('deck.fix.message', {
+                    title: artifact.title,
+                    version: displayedVersionNumber,
+                    id: artifact.id,
+                    position: error.position,
+                    slideId: error.slideId,
+                    error: shortenSandboxError(error.message),
+                    interpolation: { escapeValue: false },
+                  }),
+                ))
+            }
+          />
         ) : (
           <p
             className="p-4 text-sm text-muted-foreground"
