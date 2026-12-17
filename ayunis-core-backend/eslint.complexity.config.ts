@@ -1,8 +1,7 @@
-// @ts-check
 // Dedicated complexity gate used by the complexity step of the Static Checks CI workflow.
 //
-// This is intentionally separate from eslint.config.mjs:
-//   - eslint.config.mjs keeps `complexity` / `max-lines-per-function` at `warn`
+// This is intentionally separate from eslint.config.ts:
+//   - eslint.config.ts keeps `complexity` / `max-lines-per-function` at `warn`
 //     so the repo-wide backlog stays visible without failing CI lint, and the
 //     pre-commit `--max-warnings=0` run gates changed files locally.
 //   - This config promotes the SAME thresholds to `error` so CI can block PRs
@@ -16,14 +15,15 @@
 //
 // `max-params` is deliberately omitted: NestJS DI constructors legitimately
 // need >5 injected dependencies (it stays a non-blocking `warn` in
-// eslint.config.mjs).
+// eslint.config.ts).
 //
 // The `ignores` list mirrors the exclusion set the old lizard check applied and
-// the override in eslint.config.mjs. Keep the two in sync.
+// the override in eslint.config.ts. Keep the two in sync.
+import { defineConfig } from 'eslint/config';
 import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
 
-export default [
+export default defineConfig(
   {
     ignores: [
       '**/node_modules/**',
@@ -75,4 +75,4 @@ export default [
       ],
     },
   },
-];
+);

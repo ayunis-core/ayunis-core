@@ -88,9 +88,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ayunis-core-backend/.eslintcache
-          key: eslint-backend-${{ hashFiles('pnpm-lock.yaml', 'ayunis-core-backend/.prettierrc', 'ayunis-core-backend/.prettierignore', 'ayunis-core-backend/eslint.config.mjs', 'ayunis-core-backend/tsconfig.json') }}-${{ github.sha }}
+          key: eslint-backend-${{ hashFiles('pnpm-lock.yaml', 'ayunis-core-backend/.prettierrc', 'ayunis-core-backend/.prettierignore', 'ayunis-core-backend/eslint.config.ts', 'ayunis-core-backend/tsconfig.json') }}-${{ github.sha }}
           restore-keys: |
-            eslint-backend-${{ hashFiles('pnpm-lock.yaml', 'ayunis-core-backend/.prettierrc', 'ayunis-core-backend/.prettierignore', 'ayunis-core-backend/eslint.config.mjs', 'ayunis-core-backend/tsconfig.json') }}-
+            eslint-backend-${{ hashFiles('pnpm-lock.yaml', 'ayunis-core-backend/.prettierrc', 'ayunis-core-backend/.prettierignore', 'ayunis-core-backend/eslint.config.ts', 'ayunis-core-backend/tsconfig.json') }}-
 
       - name: Run linter
         run: pnpm run lint --cache --cache-location .eslintcache --cache-strategy content

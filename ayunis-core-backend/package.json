@@ -53,7 +53,7 @@
     "seed:clean": "node dist/src/db/scripts/seed-minimal/seed-manager.js --clean",
     "seed:ts": "pnpm run seed:minimal:ts",
     "seed": "pnpm run seed:minimal",
-    "test:subscription-sync-lifecycle": "NODE_OPTIONS=--experimental-vm-modules jest --config test/jest-subscription-sync-lifecycle.cjs --runInBand",
+    "test:subscription-sync-lifecycle": "NODE_OPTIONS=--experimental-vm-modules jest --config test/jest-subscription-sync-lifecycle.config.ts --runInBand",
     "contracts:fixtures": "ts-node -r tsconfig-paths/register scripts/generate-core-connect-fixtures.ts",
     "contracts:openapi": "ts-node -r tsconfig-paths/register scripts/generate-core-connect-openapi.ts",
     "contracts:test-openapi": "ts-node -r tsconfig-paths/register scripts/build-core-connect-openapi.test.ts",
@@ -252,7 +252,7 @@
     "testEnvironment": "node",
     "workerIdleMemoryLimit": "512MB",
     "setupFiles": [
-      "<rootDir>/../jest.setup.js"
+      "<rootDir>/../jest.setup.ts"
     ],
     "moduleNameMapper": {
       "^src/(.*)$": "<rootDir>/$1",

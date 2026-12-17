@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "examples", "vitest.config.ts", "tsup.config.ts"]
+  "include": ["src", "examples", "vitest.config.ts", "tsup.config.ts", "eslint.config.ts"]
 }

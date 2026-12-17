@@ -1,7 +1,7 @@
-// @ts-check
 import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
-import sonarjs from 'eslint-plugin-sonarjs';
+import { configs as sonarjsConfigs } from 'eslint-plugin-sonarjs';
 import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -86,13 +86,13 @@ const chatModuleImportRestriction = {
     'The models module must not depend on chat modules. Pass @ayunis/inference types or emit an event the chat module listens to.',
 };
 
-export default tseslint.config(
+export default defineConfig(
   {
     ignores: [
-      'eslint.config.mjs',
-      'eslint.complexity.config.mjs',
+      'eslint.config.ts',
+      'eslint.complexity.config.ts',
       '.dependency-cruiser.cjs',
-      'jest.setup.js',
+      'jest.setup.ts',
       '**/node_modules/**',
       '**/dist/**',
       '**/build/**',
@@ -102,7 +102,7 @@ export default tseslint.config(
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
-  sonarjs.configs.recommended,
+  sonarjsConfigs.recommended,
   eslintPluginPrettierRecommended,
   {
     languageOptions: {
@@ -114,7 +114,7 @@ export default tseslint.config(
       sourceType: 'module',
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: import.meta.dirname,
+        tsconfigRootDir: __dirname,
       },
     },
     plugins: {

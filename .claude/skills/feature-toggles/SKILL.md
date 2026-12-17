@@ -22,7 +22,7 @@ New product features that roll out per customer should be settable. Use server-c
 - Module: `ayunis-core-backend/src/iam/feature-flags/` — resolution, guards, use cases, super admin controllers, tables `platform_feature_flags` / `org_feature_flags`
 - Guards: `application/guards/feature.guard.ts` (`@RequireFeature`), `application/guards/server-feature.guard.ts` (`@RequireServerFeature`)
 - Endpoint: `GET /feature-toggles` in `src/app/presenters/http/app.controller.ts` — needs sign-in, answers for the caller's org; DTO `src/app/presenters/http/dtos/feature-toggles-response.dto.ts`
-- ESLint guardrail: `settableFlagConfigReads` in `ayunis-core-backend/eslint.config.mjs`
+- ESLint guardrail: `settableFlagConfigReads` in `ayunis-core-backend/eslint.config.ts`
 - Frontend: `src/features/feature-toggles/` (`useIsFeatureEnabled('<flag>Enabled')`), route loaders via `getFeatureToggles(queryClient)` from `src/app/routes/_authenticated/-routines-enabled-query.ts`, flag names in `src/shared/locales/{de,en}/super-admin-settings-feature-flags.json`
 - Docs: `DEPLOYMENT.md` → "Letting super admins set feature flags", `ayunis-core-backend/.env.example`
 
@@ -52,7 +52,7 @@ Server-config-only flags: `@RequireFeature` reads them from `featuresConfig`; el
 1. Add the member to `FeatureFlag` in `src/config/feature-flag.ts` (value `<camelCase>Enabled`).
 2. Add it to `SETTABLE_FEATURE_FLAGS`.
 3. Add its `SETTABLE_FEATURE_ENV` entry in `features.config.ts`: `FEATURE_<SNAKE_CASE>_ENABLED` and `builtInDefault` (normally `false`). If it cannot work without some infrastructure, add a `SERVER_PREREQUISITES` entry so it is locked off without it.
-4. Add it to the three regexes of `settableFlagConfigReads` in `eslint.config.mjs` (`settableFlagPattern`, the `TemplateLiteral` enum names, the `FEATURE_*_ENABLED` env names).
+4. Add it to the three regexes of `settableFlagConfigReads` in `eslint.config.ts` (`settableFlagPattern`, the `TemplateLiteral` enum names, the `FEATURE_*_ENABLED` env names).
 5. Add the property to `FeatureTogglesResponseDto` with `@ApiProperty`. `GetFeatureTogglesUseCase` returns every flag already.
 6. Gate consumers as in **Reading a settable flag**.
 7. Add the variable empty to `.env.example` and to the settable list in its comment and in `DEPLOYMENT.md` → "Letting super admins set feature flags".

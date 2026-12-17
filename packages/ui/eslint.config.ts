@@ -1,26 +1,21 @@
-// @ts-check
 import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import reactRefreshPlugin from 'eslint-plugin-react-refresh';
-import sonarjs from 'eslint-plugin-sonarjs';
+import { configs as sonarjsConfigs } from 'eslint-plugin-sonarjs';
 import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig(
   {
-    ignores: [
-      'eslint.config.mjs',
-      '**/node_modules/**',
-      '**/dist/**',
-      '**/storybook-static/**',
-    ],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/storybook-static/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
-  sonarjs.configs.recommended,
+  sonarjsConfigs.recommended,
   eslintPluginPrettierRecommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -38,7 +33,10 @@ export default tseslint.config(
     },
     settings: { react: { version: 'detect' } },
     plugins: {
-      'react-hooks': reactHooksPlugin,
+      'react-hooks': {
+        meta: reactHooksPlugin.meta,
+        rules: reactHooksPlugin.rules,
+      },
       'react-refresh': reactRefreshPlugin,
       'unused-imports': unusedImports,
     },

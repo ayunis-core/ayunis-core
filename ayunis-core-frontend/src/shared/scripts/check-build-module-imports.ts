@@ -5,13 +5,15 @@ import { init, parse } from 'es-module-lexer';
 
 const currentFilePath = fileURLToPath(import.meta.url);
 
-export async function findMissingModuleImports(distDirectory) {
+export async function findMissingModuleImports(
+  distDirectory: string,
+): Promise<string[]> {
   await init;
   const assetsDirectory = resolve(distDirectory, 'assets');
   const moduleFiles = readdirSync(assetsDirectory).filter(
     (file) => file.endsWith('.mjs') || /^maplibre-gl-worker-.*\.js$/.test(file),
   );
-  const missingImports = [];
+  const missingImports: string[] = [];
 
   for (const file of moduleFiles) {
     const modulePath = resolve(assetsDirectory, file);
@@ -31,7 +33,11 @@ export async function findMissingModuleImports(distDirectory) {
   return missingImports;
 }
 
-function isDeployedFile(distDirectory, modulePath, specifier) {
+function isDeployedFile(
+  distDirectory: string,
+  modulePath: string,
+  specifier: string,
+): boolean {
   const dependencyUrl = new URL(specifier, pathToFileURL(modulePath));
   dependencyUrl.search = '';
   dependencyUrl.hash = '';

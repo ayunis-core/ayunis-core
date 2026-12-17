@@ -1,29 +1,22 @@
-// @ts-check
 import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
-import sonarjs from 'eslint-plugin-sonarjs';
+import { configs as sonarjsConfigs } from 'eslint-plugin-sonarjs';
 import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig(
   {
-    ignores: [
-      'eslint.config.mjs',
-      '**/node_modules/**',
-      '**/dist/**',
-      '**/coverage/**',
-    ],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
-  sonarjs.configs.recommended,
+  sonarjsConfigs.recommended,
   eslintPluginPrettierRecommended,
   {
     languageOptions: {
-      globals: {
-        ...globals.node,
-      },
+      globals: { ...globals.node },
       ecmaVersion: 'latest',
       sourceType: 'module',
       parserOptions: {
@@ -31,9 +24,7 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
-    plugins: {
-      'unused-imports': unusedImports,
-    },
+    plugins: { 'unused-imports': unusedImports },
   },
   {
     rules: {
@@ -52,6 +43,12 @@ export default tseslint.config(
       '@typescript-eslint/no-duplicate-enum-values': 'error',
       eqeqeq: 'error',
       'unused-imports/no-unused-imports': 'error',
+      complexity: ['warn', 10],
+      'max-lines-per-function': [
+        'warn',
+        { max: 50, skipBlankLines: true, skipComments: true },
+      ],
+      'max-params': ['warn', 5],
       '@typescript-eslint/no-unnecessary-condition': 'warn',
       '@typescript-eslint/prefer-nullish-coalescing': [
         'warn',
@@ -63,7 +60,6 @@ export default tseslint.config(
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
   },
-  // Relaxed rules for test files
   {
     files: ['**/*.spec.ts'],
     rules: {
@@ -79,6 +75,9 @@ export default tseslint.config(
       '@typescript-eslint/require-await': 'off',
       '@typescript-eslint/no-unnecessary-condition': 'off',
       'no-console': 'off',
+      complexity: 'off',
+      'max-lines-per-function': 'off',
+      'max-params': 'off',
     },
   },
 );

@@ -1,5 +1,8 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  // The ESLint config and build scripts run under Node; tsconfig.node.json
+  // checks them with Node types, which the app must not see.
+  "exclude": ["node_modules", "dist", "eslint.config.ts", "src/shared/scripts/**"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

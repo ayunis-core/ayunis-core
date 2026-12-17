@@ -139,7 +139,7 @@ flags and in the Features tab of the org detail page.
 
 ## Guardrail
 
-The backend ESLint config (`settableFlagConfigReads` in `eslint.config.mjs`)
+The backend ESLint config (`settableFlagConfigReads` in `eslint.config.ts`)
 fails on reading a settable flag from config outside this module, `src/config`
 and specs: `features.<flag>` or `settableFeatures` keys,
 `settableFeaturesConfig`, and the flags' `FEATURE_*_ENABLED` variables. The
