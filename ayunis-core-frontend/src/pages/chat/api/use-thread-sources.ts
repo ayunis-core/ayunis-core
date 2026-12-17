@@ -7,8 +7,6 @@ import {
 } from '@tanstack/react-query';
 import {
   getThreadsControllerFindOneQueryKey,
-  threadSourcesControllerCompleteUpload,
-  threadSourcesControllerCreateUpload,
   threadSourcesControllerRemoveSource,
 } from '@/shared/api/endpoints';
 import type { GetThreadResponseDto } from '@/shared/api/schemas';
@@ -24,19 +22,6 @@ interface PendingUpload {
   readonly fileName: string;
   /** Fraction of bytes stored so far, 0..1. */
   readonly progress: number;
-}
-
-function sourceUploadTarget(threadId: string) {
-  return {
-    createSession: (file: File, signal: AbortSignal) =>
-      threadSourcesControllerCreateUpload(
-        threadId,
-        { fileName: file.name, mimeType: file.type, fileSize: file.size },
-        { signal },
-      ),
-    complete: (uploadId: string, signal: AbortSignal) =>
-      threadSourcesControllerCompleteUpload(threadId, uploadId, { signal }),
-  };
 }
 
 type ThreadSource = GetThreadResponseDto['sources'][number];
@@ -70,9 +55,7 @@ function usePendingUploads() {
   const progress = useCallback((id: string, fraction: number) => {
     setUploads((current) =>
       current.map((upload) =>
-        upload.id === id
-          ? { ...upload, progress: Math.max(upload.progress, fraction) }
-          : upload,
+        upload.id === id ? { ...upload, progress: fraction } : upload,
       ),
     );
   }, []);
@@ -98,13 +81,11 @@ function useCreateThreadSource(
       const id = crypto.randomUUID();
       pending.add({ id, fileName: file.name, progress: 0 });
       try {
-        const { uploadSourceFile } = await import('@/shared/api/source-upload');
-        const added = await uploadSourceFile(
-          file,
-          sourceUploadTarget(threadId),
-          new AbortController().signal,
-          (fraction) => pending.progress(id, fraction),
-        );
+        const { createChatUpload } = await import('@/shared/api/source-upload');
+        const upload = createChatUpload(threadId, file, {
+          onTransferProgress: (fraction) => pending.progress(id, fraction),
+        });
+        const added = await upload.start();
         // The thread shows the source (and holds sends while it processes)
         // even if the refresh below fails; it replaces the placeholder.
         queryClient.setQueryData<GetThreadResponseDto>(threadKey, (thread) =>

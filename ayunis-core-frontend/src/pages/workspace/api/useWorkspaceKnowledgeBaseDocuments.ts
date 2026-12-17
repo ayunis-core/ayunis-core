@@ -62,13 +62,13 @@ function useUploadDocument(
   const { t } = useTranslation('knowledge-bases');
   const { upload, uploads, isUploading } = useDirectSourceUpload(
     {
-      createSession: (file, signal) =>
+      createUploadSession: (file, signal) =>
         knowledgeBaseUploadsControllerCreateUpload(
           knowledgeBaseId,
           { fileName: file.name, mimeType: file.type, fileSize: file.size },
           { signal },
         ),
-      complete: (uploadId, signal) =>
+      completeUpload: (uploadId, signal) =>
         knowledgeBaseUploadsControllerCompleteUpload(
           knowledgeBaseId,
           uploadId,

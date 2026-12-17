@@ -21,7 +21,13 @@ vi.mock('@/shared/api/request', async () => {
   return { apiRequest: requestDouble(mocks.request) };
 });
 vi.mock('@/shared/api/source-upload', () => ({
-  uploadSourceFile: mocks.upload,
+  createChatUpload: (
+    _threadId: string,
+    file: File,
+    { parentSignal }: { parentSignal: AbortSignal },
+  ) => ({
+    start: () => mocks.upload(file, parentSignal),
+  }),
 }));
 vi.mock('@ayunis/ui/lib/toast', () => ({ toast: { error: mocks.toast } }));
 vi.mock('react-i18next', () => ({
@@ -218,17 +224,15 @@ describe('useChatStart', () => {
 
   it('stops the other uploads when one fails, says why and starts nothing', async () => {
     const signals: AbortSignal[] = [];
-    mocks.upload.mockImplementation(
-      (file: File, _target: unknown, signal: AbortSignal) => {
-        signals.push(signal);
-        if (file.name === 'broken.pdf') {
-          return Promise.reject(new Error('Unreadable'));
-        }
-        return new Promise((_resolve, reject) =>
-          signal.addEventListener('abort', () => reject(new Error('Aborted'))),
-        );
-      },
-    );
+    mocks.upload.mockImplementation((file: File, signal: AbortSignal) => {
+      signals.push(signal);
+      if (file.name === 'broken.pdf') {
+        return Promise.reject(new Error('Unreadable'));
+      }
+      return new Promise((_resolve, reject) =>
+        signal.addEventListener('abort', () => reject(new Error('Aborted'))),
+      );
+    });
     const chat = setup();
     const { result } = chat.render();
 
@@ -247,7 +251,7 @@ describe('useChatStart', () => {
 
   it('stays quiet when the user stops an upload', async () => {
     mocks.upload.mockImplementation(
-      (_file: File, _target: unknown, signal: AbortSignal) =>
+      (_file: File, signal: AbortSignal) =>
         new Promise((_resolve, reject) =>
           signal.addEventListener('abort', () => reject(new Error('Aborted'))),
         ),

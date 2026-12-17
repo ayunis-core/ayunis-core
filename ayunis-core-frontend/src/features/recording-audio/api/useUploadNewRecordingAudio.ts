@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { uploadSourceFile } from '@/shared/api/source-upload';
+import { createSourceUpload } from '@/shared/api/source-upload';
 import { recordingAudioUploadTarget } from './recording-audio-upload-target';
 import { handleRecordingAudioUploadError } from '@/features/recording-audio/lib/handle-recording-audio-upload-error';
 
@@ -18,11 +18,11 @@ export function useUploadNewRecordingAudio() {
     templateId: string,
   ): Promise<void> => {
     try {
-      await uploadSourceFile(
+      const upload = createSourceUpload(
         file,
         recordingAudioUploadTarget(recordingId, templateId),
-        new AbortController().signal,
       );
+      await upload.start();
     } catch (error) {
       handleRecordingAudioUploadError(error, t, tCommon);
     }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  uploadSourceFile,
-  type DirectSourceUploadTarget,
+  createSourceUpload,
+  type UploadTargetOperations,
 } from '@/shared/api/source-upload';
 
 /** Local placeholder kept until the completed upload is reconciled with server data. */
@@ -37,7 +37,7 @@ interface ScopedSourceUpload extends PendingSourceUpload {
  * nothing lingers in storage.
  */
 export function useDirectSourceUpload<TResult>(
-  target: DirectSourceUploadTarget<TResult>,
+  target: UploadTargetOperations<TResult>,
   callbacks: DirectSourceUploadCallbacks<TResult> = {},
   { scope }: DirectSourceUploadOptions = {},
 ) {
@@ -55,19 +55,15 @@ export function useDirectSourceUpload<TResult>(
 
   const uploadAsync = useCallback(async (file: File): Promise<TResult> => {
     const localId = crypto.randomUUID();
-    const controller = new AbortController();
     // Bound to the resource that received the file: if the host page moves
     // on to another one meanwhile, the result still reconciles the original.
     const uploadTarget = targetRef.current;
     const { onSuccess, onError } = callbacksRef.current;
     const uploadScope = scopeRef.current;
-    // A retried part reports its bytes from zero again; the bar never backs up.
     const setProgress = (progress: number) =>
       setUploads((current) =>
         current.map((upload) =>
-          upload.id === localId
-            ? { ...upload, progress: Math.max(upload.progress, progress) }
-            : upload,
+          upload.id === localId ? { ...upload, progress } : upload,
         ),
       );
     setUploads((current) => [
@@ -76,12 +72,10 @@ export function useDirectSourceUpload<TResult>(
     ]);
 
     try {
-      const result = await uploadSourceFile(
-        file,
-        uploadTarget,
-        controller.signal,
-        setProgress,
-      ).catch((error: unknown) => {
+      const upload = createSourceUpload(file, uploadTarget, {
+        onTransferProgress: setProgress,
+      });
+      const result = await upload.start().catch((error: unknown) => {
         onError?.(error, file);
         throw error;
       });
