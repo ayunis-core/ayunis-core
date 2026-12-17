@@ -1,4 +1,5 @@
 import { RunIntegrationWarning } from 'src/domain/runs/domain/run-integration-warning';
+import { RunFairUseNotice } from 'src/domain/runs/domain/run-fair-use-notice';
 import { RunCompactionStatus } from 'src/domain/runs/domain/run-compaction-status';
 import type { UUID } from 'crypto';
 import {
@@ -8,6 +9,7 @@ import {
 import type {
   RunCompactionEvent,
   RunErrorEvent,
+  RunFairUseNoticeEvent,
   RunIntegrationWarningEvent,
   RunMasksEvent,
   RunMessageEvent,
@@ -37,6 +39,7 @@ export function runStreamItemEvent(
   | RunMasksEvent
   | RunMessageEvent
   | RunIntegrationWarningEvent
+  | RunFairUseNoticeEvent
   | RunCompactionEvent {
   if (item instanceof RunCompactionStatus)
     return {
@@ -52,24 +55,33 @@ export function runStreamItemEvent(
       timestamp: new Date().toISOString(),
       ...item.integration,
     };
-  if (item instanceof RunPiiMasksUpdate) {
+  if (item instanceof RunFairUseNotice)
     return {
-      type: 'masks',
+      type: 'fair_use_notice',
       threadId,
-      masks: item.masks.map((mask) => ({
-        id: mask.id,
-        token: mask.token,
-        value: mask.value,
-        category: mask.category,
-        unmasked: mask.unmasked,
-      })),
       timestamp: new Date().toISOString(),
+      ...item.notice,
     };
-  }
+  if (item instanceof RunPiiMasksUpdate) return runMasksEvent(item, threadId);
   return {
     type: 'message',
     message: item,
     threadId,
+    timestamp: new Date().toISOString(),
+  };
+}
+
+function runMasksEvent(item: RunPiiMasksUpdate, threadId: UUID): RunMasksEvent {
+  return {
+    type: 'masks',
+    threadId,
+    masks: item.masks.map((mask) => ({
+      id: mask.id,
+      token: mask.token,
+      value: mask.value,
+      category: mask.category,
+      unmasked: mask.unmasked,
+    })),
     timestamp: new Date().toISOString(),
   };
 }

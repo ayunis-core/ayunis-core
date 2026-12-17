@@ -15,10 +15,16 @@ export interface FairUseLimit {
 /** The refusal in an API error's `metadata` or a run error event's `details`. */
 export function fairUseLimitOf(details: unknown): FairUseLimit {
   if (typeof details !== 'object' || details === null) return {};
-  const { availableAt, window } = details as Record<string, unknown>;
+  const { availableAt, window, fallbackModelName } = details as Record<
+    string,
+    unknown
+  >;
   return {
     availableAt: typeof availableAt === 'string' ? availableAt : undefined,
     window: window === 'short' || window === 'long' ? window : undefined,
+    ...(typeof fallbackModelName === 'string' && {
+      modelName: fallbackModelName,
+    }),
   };
 }
 

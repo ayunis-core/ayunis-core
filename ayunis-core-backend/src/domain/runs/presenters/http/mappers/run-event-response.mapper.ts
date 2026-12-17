@@ -22,6 +22,7 @@ export class RunEventResponseMapper {
   toDto(event: RunEvent): RunResponse {
     switch (event.type) {
       case 'integration_warning':
+      case 'fair_use_notice':
         return { ...event };
       case 'compaction':
         return {
@@ -68,6 +69,8 @@ export class RunEventResponseMapper {
     switch (event.type) {
       case 'integration_warning':
         return `integration-warning-${event.integrationId}`;
+      case 'fair_use_notice':
+        return 'fair-use-notice';
       case 'compaction':
         return `compaction-${event.timestamp}`;
       case 'message':

@@ -5,6 +5,7 @@ import {
   QueryObserver,
 } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { createInstance, type i18n as I18n } from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   activeThreadRunsQueryKey,
@@ -22,12 +23,20 @@ import type {
   RunExecutionRequest,
   RunRequestObserver,
 } from '@ayunis/chat/runs';
+import common from '@/shared/locales/de/common.json';
 import { useWebRunObserver } from './useWebRunObserver';
 
 type RunEvent = Parameters<NonNullable<RunRequestObserver['onEvent']>>[0];
 
+const { translations } = vi.hoisted(() => {
+  const translations: { i18n?: I18n } = {};
+  return { translations };
+});
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: translations.i18n,
+  }),
 }));
 
 vi.mock('@/shared/lib/toast', () => ({
@@ -104,6 +113,28 @@ describe('useWebRunObserver', () => {
     expect(invalidate).toHaveBeenCalledWith({
       queryKey: getMcpIntegrationsControllerListAvailableQueryKey(),
     });
+  });
+
+  it('tells the user which free model answers until premium models are available again', async () => {
+    const i18n = createInstance();
+    await i18n.init({ lng: 'de', resources: { de: { common } } });
+    translations.i18n = i18n;
+    const observer = observeRun();
+
+    emit(observer, {
+      type: 'fair_use_notice',
+      threadId,
+      timestamp: '2026-12-16T09:00:00.000Z',
+      availableAt: '2026-12-16T13:30:00.000Z',
+      window: 'short',
+      fallbackModelName: 'Mistral Small',
+    });
+
+    expect(showInfo).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^Sie haben Premium-Modelle in den letzten Stunden sehr intensiv genutzt\. Ab .+ wieder verfügbar\. Bis dahin können Sie mit Mistral Small weiterarbeiten\.$/,
+      ),
+    );
   });
 
   it('redirects to login when the session can no longer be renewed', () => {

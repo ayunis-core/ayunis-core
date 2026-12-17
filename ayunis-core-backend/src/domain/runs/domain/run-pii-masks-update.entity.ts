@@ -1,5 +1,6 @@
 import type { RunCompactionStatus } from './run-compaction-status';
 import type { RunIntegrationWarning } from './run-integration-warning';
+import type { RunFairUseNotice } from './run-fair-use-notice';
 import type { Message } from 'src/domain/messages/domain/message.entity';
 import type { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 
@@ -13,4 +14,8 @@ export class RunPiiMasksUpdate {
 }
 
 export type RunStreamItem =
-  Message | RunPiiMasksUpdate | RunIntegrationWarning | RunCompactionStatus;
+  | Message
+  | RunPiiMasksUpdate
+  | RunIntegrationWarning
+  | RunFairUseNotice
+  | RunCompactionStatus;

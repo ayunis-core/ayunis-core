@@ -240,6 +240,7 @@ export class RunMasksResponseDto {
 export type RunResponse =
   | RunCompactionResponseDto
   | RunIntegrationWarningResponseDto
+  | RunFairUseNoticeResponseDto
   | RunSessionResponseDto
   | RunMessageResponseDto
   | RunErrorResponseDto
@@ -258,6 +259,31 @@ export class RunIntegrationWarningResponseDto {
   integrationId: string;
   @ApiProperty()
   integrationName: string;
+}
+
+export class RunFairUseNoticeResponseDto {
+  @ApiProperty({ enum: ['fair_use_notice'] })
+  type: 'fair_use_notice';
+  @ApiProperty()
+  threadId: string;
+  @ApiProperty()
+  timestamp: string;
+  @ApiProperty({
+    description: 'ISO time from which premium models are available again',
+    example: '2026-12-16T14:30:00.000Z',
+  })
+  availableAt: string;
+  @ApiProperty({
+    description:
+      'The fair-use window that sets availableAt: short (hours) or long (days)',
+    enum: ['short', 'long'],
+  })
+  window: 'short' | 'long';
+  @ApiProperty({
+    description: 'Display name of the free model the run continues with',
+    required: false,
+  })
+  fallbackModelName?: string;
 }
 
 export class RunCompactionResponseDto {
