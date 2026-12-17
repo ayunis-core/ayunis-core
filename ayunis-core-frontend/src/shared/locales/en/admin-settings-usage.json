@@ -1,7 +1,9 @@
 {
   "filters": {
     "allProviders": "All Providers",
-    "allModels": "All Models"
+    "allModels": "All Models",
+    "provider": "Provider",
+    "model": "Model"
   },
   "stats": {
     "totalCredits": "Consumed Credits",

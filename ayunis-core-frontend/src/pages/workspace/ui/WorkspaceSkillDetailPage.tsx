@@ -45,6 +45,7 @@ export function WorkspaceSkillDetailPage({
   const { t } = useTranslation('workspace');
   const { t: tSkills } = useTranslation('skills');
   const { t: tSkill } = useTranslation('skill');
+  const { t: tCommon } = useTranslation('common');
   const invalidateResources = useInvalidateWorkspaceResources(workspace.id);
   const navigate = useNavigate();
   const { confirm } = useConfirmation();
@@ -112,6 +113,9 @@ export function WorkspaceSkillDetailPage({
                           <Switch
                             checked={skill.isActive}
                             disabled={isChangingSkillState}
+                            aria-label={tCommon('common.activeSwitch', {
+                              name: skill.name,
+                            })}
                             onCheckedChange={(isActive) =>
                               setSkillActive({ skillId: skill.id, isActive })
                             }

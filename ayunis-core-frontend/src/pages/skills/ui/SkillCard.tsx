@@ -32,6 +32,7 @@ export default function SkillCard({
 }: Readonly<SkillCardProps>) {
   const { t } = useTranslation('skills');
   const { t: tOwnership } = useTranslation('ownership');
+  const { t: tCommon } = useTranslation('common');
   const deleteSkill = useDeleteSkill();
   const setActivation = useSetSkillActivation();
   const setPin = useSetSkillPin();
@@ -109,6 +110,9 @@ export default function SkillCard({
                       checked={skill.isActive}
                       onCheckedChange={handleToggleActive}
                       disabled={setActivation.isPending || !canSetState}
+                      aria-label={tCommon('common.activeSwitch', {
+                        name: skill.name,
+                      })}
                     />
                   </span>
                 </TooltipTrigger>
@@ -121,6 +125,9 @@ export default function SkillCard({
                 checked={skill.isActive}
                 onCheckedChange={handleToggleActive}
                 disabled={setActivation.isPending || !canSetState}
+                aria-label={tCommon('common.activeSwitch', {
+                  name: skill.name,
+                })}
               />
             )}
           </div>

@@ -48,7 +48,7 @@ export function UsageOverviewFilters({
           onProviderChange(value === 'all' ? undefined : value)
         }
       >
-        <SelectTrigger>
+        <SelectTrigger aria-label={t('filters.provider')}>
           <SelectValue placeholder={t('filters.allProviders')} />
         </SelectTrigger>
         <SelectContent>
@@ -67,7 +67,7 @@ export function UsageOverviewFilters({
           onModelChange(value === 'all' ? undefined : value)
         }
       >
-        <SelectTrigger>
+        <SelectTrigger aria-label={t('filters.model')}>
           <SelectValue placeholder={t('filters.allModels')} />
         </SelectTrigger>
         <SelectContent>

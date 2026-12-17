@@ -93,6 +93,7 @@ function OtherRow({
         value={draft.text}
         disabled={choice.disabled}
         placeholder={t('chat.askUser.ownAnswer')}
+        aria-label={t('chat.askUser.ownAnswer')}
         onFocus={() => choose()}
         onChange={(event) => choose(event.target.value)}
         className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"

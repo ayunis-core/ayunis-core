@@ -53,6 +53,9 @@ function AliasRow({
                   field.onChange(event);
                 }}
                 placeholder={t('models.catalog.dialog.aliasPlaceholder')}
+                aria-label={t('models.catalog.dialog.aliasLabel', {
+                  number: index + 1,
+                })}
                 disabled={disabled}
                 data-testid={`model-catalog-alias-${index}`}
               />

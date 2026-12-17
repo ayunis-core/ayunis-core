@@ -202,10 +202,13 @@ function LetterheadFormContent({
             />
 
             <div className="grid gap-2">
-              <Label>{t('letterheads.createDialog.firstPagePdfLabel')}</Label>
+              <Label htmlFor="letterhead-first-page-pdf">
+                {t('letterheads.createDialog.firstPagePdfLabel')}
+              </Label>
               <Input
                 type="file"
                 accept="application/pdf"
+                id="letterhead-first-page-pdf"
                 data-testid="letterhead-first-page-file"
                 disabled={isCreating}
                 onChange={(e) => setFirstPagePdf(e.target.files?.[0] ?? null)}
@@ -238,12 +241,13 @@ function LetterheadFormContent({
               <>
                 {/* Following Pages PDF */}
                 <div className="grid gap-2">
-                  <Label>
+                  <Label htmlFor="letterhead-following-pages-pdf">
                     {t('letterheads.createDialog.followingPagesPdfLabel')}
                   </Label>
                   <Input
                     type="file"
                     accept="application/pdf"
+                    id="letterhead-following-pages-pdf"
                     data-testid="letterhead-continuation-page-file"
                     disabled={isCreating}
                     onChange={(e) =>

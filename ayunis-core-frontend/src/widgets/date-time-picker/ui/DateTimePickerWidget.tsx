@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '@ayunis/ui/components/button';
 import { Input } from '@ayunis/ui/components/input';
 import { Label } from '@ayunis/ui/components/label';
@@ -31,10 +31,14 @@ export function DateTimePickerWidget({
   isStreaming = false,
 }: Readonly<DateTimePickerWidgetProps>) {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const labelId = useId();
 
   return (
     <div className="space-y-2">
-      <Label className={cn('px-1', isStreaming && 'animate-pulse')}>
+      <Label
+        id={labelId}
+        className={cn('px-1', isStreaming && 'animate-pulse')}
+      >
         {label}
       </Label>
 
@@ -69,6 +73,7 @@ export function DateTimePickerWidget({
         <Input
           type="time"
           step="1"
+          aria-labelledby={labelId}
           value={time}
           onChange={(e) => onTimeChange(e.target.value)}
           className={cn(

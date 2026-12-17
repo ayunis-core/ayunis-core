@@ -176,7 +176,8 @@
     "seats": {
       "decrease": "Ein Platz weniger",
       "increase": "Ein Platz mehr"
-    }
+    },
+    "activeSwitch": "{{name}} aktiv"
   },
   "error": {
     "title": "Ein Fehler ist aufgetreten",

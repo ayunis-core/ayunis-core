@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useRef, useCallback, useState, useId } from 'react';
 import { Input } from '@ayunis/ui/components/input';
 import { Label } from '@ayunis/ui/components/label';
 import { Button } from '@ayunis/ui/components/button';
@@ -149,6 +149,7 @@ export function MarginEditor({
   presets,
 }: Readonly<MarginEditorProps>) {
   const { t } = useTranslation('admin-settings-letterheads');
+  const fieldIdPrefix = useId();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pdfPageRef = useRef<pdfjsLib.PDFPageProxy | null>(null);
   const pdfDocRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
@@ -296,10 +297,14 @@ export function MarginEditor({
           <div className="grid grid-cols-2 gap-2">
             {(['top', 'bottom', 'left', 'right'] as const).map((field) => (
               <div key={field} className="space-y-1">
-                <Label className="text-xs text-muted-foreground">
+                <Label
+                  htmlFor={`${fieldIdPrefix}-${field}`}
+                  className="text-xs text-muted-foreground"
+                >
                   {t(`letterheads.createDialog.${field}`)}
                 </Label>
                 <Input
+                  id={`${fieldIdPrefix}-${field}`}
                   type="number"
                   min={0}
                   value={margins[field]}

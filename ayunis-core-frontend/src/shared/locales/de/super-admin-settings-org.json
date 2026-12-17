@@ -381,7 +381,8 @@
     },
     "domains": {
       "add": "Domain hinzufügen",
-      "remove": "Domain entfernen"
+      "remove": "Domain entfernen",
+      "label": "E-Mail-Domain {{number}}"
     },
     "access": {
       "title": "Zugriff und Bereitstellung",
@@ -671,7 +672,8 @@
         "embeddingNamePlaceholder": "z. B. text-embedding-3-small",
         "embeddingDisplayNamePlaceholder": "z. B. Text Embedding 3 Small",
         "imageGenerationNamePlaceholder": "z. B. gpt-image-1",
-        "imageGenerationDisplayNamePlaceholder": "z. B. GPT Image 1"
+        "imageGenerationDisplayNamePlaceholder": "z. B. GPT Image 1",
+        "aliasLabel": "Alias {{number}}"
       },
       "validation": {
         "aliases": {

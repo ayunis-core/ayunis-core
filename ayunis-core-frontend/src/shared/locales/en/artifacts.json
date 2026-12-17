@@ -36,7 +36,8 @@
     "none": "No letterhead",
     "changeError": "Failed to change letterhead.",
     "notFound": "Letterhead not found. It may have been deleted.",
-    "documentNotFound": "Document not found. It may have been deleted."
+    "documentNotFound": "Document not found. It may have been deleted.",
+    "label": "Letterhead"
   },
   "export": {
     "word": "Word",

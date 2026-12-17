@@ -44,6 +44,7 @@ export function IntegrationCard({
   isValidating = false,
 }: Readonly<IntegrationCardProps>) {
   const { t } = useTranslation('admin-settings-integrations');
+  const { t: tCommon } = useTranslation('common');
   const isMarketplace = integration.type === 'marketplace';
   // Integrations with required user credentials cannot be validated by the
   // organization-level connection test.
@@ -75,6 +76,9 @@ export function IntegrationCard({
           checked={integration.enabled}
           onCheckedChange={(checked) => onToggleEnabled(integration, checked)}
           disabled={isTogglingEnabled}
+          aria-label={tCommon('common.activeSwitch', {
+            name: integration.name,
+          })}
         />
         <TestConnectionButton
           integration={integration}

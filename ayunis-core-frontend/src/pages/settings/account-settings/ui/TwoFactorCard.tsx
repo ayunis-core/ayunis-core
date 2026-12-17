@@ -185,6 +185,7 @@ function DisableDialog({
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder={t('account.mfa.codePlaceholder')}
+            aria-label={t('account.mfa.codeLabel')}
             className="font-mono"
           />
           {errorMessage && (

@@ -110,6 +110,7 @@ export function ResourceOwnerCard({
           onValueChange={(key) => void handleSelect(key)}
           disabled={isBusy || options.length < 2}
           grouped={kind !== 'knowledge-base'}
+          ariaLabel={t('owner.label')}
           testId={`${kind}-owner-select`}
         />
       </CardContent>

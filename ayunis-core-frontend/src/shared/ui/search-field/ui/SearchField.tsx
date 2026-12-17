@@ -95,6 +95,7 @@ export function SearchField({
         />
       )}
       <Input
+        aria-label={props['aria-labelledby'] ? undefined : props.placeholder}
         {...props}
         ref={(node) => {
           inputRef.current = node;

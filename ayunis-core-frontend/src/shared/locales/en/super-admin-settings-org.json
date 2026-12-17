@@ -381,7 +381,8 @@
     },
     "domains": {
       "add": "Add domain",
-      "remove": "Remove domain"
+      "remove": "Remove domain",
+      "label": "Email domain {{number}}"
     },
     "access": {
       "title": "Access and provisioning",
@@ -671,7 +672,8 @@
         "embeddingNamePlaceholder": "e.g. text-embedding-3-small",
         "embeddingDisplayNamePlaceholder": "e.g. Text Embedding 3 Small",
         "imageGenerationNamePlaceholder": "e.g. gpt-image-1",
-        "imageGenerationDisplayNamePlaceholder": "e.g. GPT Image 1"
+        "imageGenerationDisplayNamePlaceholder": "e.g. GPT Image 1",
+        "aliasLabel": "Alias {{number}}"
       },
       "validation": {
         "aliases": {

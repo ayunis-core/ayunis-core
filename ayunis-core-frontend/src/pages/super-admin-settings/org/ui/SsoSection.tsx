@@ -85,6 +85,7 @@ function EmailDomainsFields({
                   <Input
                     data-testid={`sso-email-domain-${index}`}
                     placeholder="stadt.example"
+                    aria-label={t('sso.domains.label', { number: index + 1 })}
                     disabled={disabled || index < lockedCount}
                     {...field}
                     onChange={(event) => {

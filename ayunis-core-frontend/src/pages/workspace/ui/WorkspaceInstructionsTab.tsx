@@ -41,6 +41,7 @@ export function WorkspaceInstructionsTab({
         <Textarea
           value={value}
           data-testid="workspace-instruction-input"
+          aria-label={t('context.instructions.title')}
           disabled={isLoading}
           readOnly={!canManage}
           onChange={(event) => {

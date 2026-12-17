@@ -101,6 +101,9 @@ export default function DoorQuizFields({
                     placeholder={t('quiz.answerPlaceholder', {
                       number: answerIndex + 1,
                     })}
+                    aria-label={t('quiz.answerPlaceholder', {
+                      number: answerIndex + 1,
+                    })}
                     disabled={disabled}
                     data-testid={`advent-calendar-quiz-answer-${answerIndex}`}
                   />

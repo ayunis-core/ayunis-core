@@ -40,12 +40,19 @@ export function TwoFactorVerifyForm({
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder={t('twoFactor.verify.recoveryCodePlaceholder')}
+          aria-label={t('twoFactor.verify.recoveryCodeLabel')}
           className="font-mono"
           data-testid="two-factor-recovery-code"
         />
       ) : (
         <div className="flex justify-center">
-          <InputOTP autoFocus maxLength={6} value={code} onChange={setCode}>
+          <InputOTP
+            autoFocus
+            maxLength={6}
+            value={code}
+            onChange={setCode}
+            aria-label={t('twoFactor.verify.codeLabel')}
+          >
             <InputOTPGroup>
               {[0, 1, 2, 3, 4, 5].map((index) => (
                 <InputOTPSlot key={index} index={index} />

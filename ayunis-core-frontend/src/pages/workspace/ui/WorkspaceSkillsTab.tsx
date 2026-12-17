@@ -116,6 +116,7 @@ function WorkspaceSkillActions({
   actions: ReturnType<typeof useWorkspaceContextActions>;
 }>) {
   const { t } = useTranslation('workspace');
+  const { t: tCommon } = useTranslation('common');
   const { deleteSkill, setSkillActive, setSkillPinned, isChangingSkillState } =
     actions;
 
@@ -132,6 +133,9 @@ function WorkspaceSkillActions({
             <span className="inline-flex">
               <Switch
                 data-testid={`workspace-skill-active-${skill.id}`}
+                aria-label={tCommon('common.activeSwitch', {
+                  name: skill.name,
+                })}
                 checked={skill.isActive}
                 disabled={isChangingSkillState}
                 onCheckedChange={(isActive) =>
