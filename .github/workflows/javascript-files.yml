@@ -1,0 +1,21 @@
+name: JavaScript Files
+
+# Code and config are TypeScript. This fails on a tracked .js, .mjs, .cjs or
+# .jsx file that scripts/check-javascript-files.sh does not allow.
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: No new JavaScript files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Check for JavaScript files
+        run: ./scripts/check-javascript-files.sh
