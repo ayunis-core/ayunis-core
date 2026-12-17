@@ -11,10 +11,59 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@ayunis/ui/components/tooltip';
-import { Brain, Loader2, Plug, Plus } from 'lucide-react';
+import { Brain, Check, Loader2, Plug, Plus, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
-import type { ChatMenuStatus as ComposerMenuStatus } from '#/shared/config/chat-config.ts';
+import type {
+  ChatMenuStatus as ComposerMenuStatus,
+  ChatSkillItem,
+} from '#/shared/config/chat-config.ts';
+import { pinnedSkillsFirst } from '#/widgets/composer/lib/pinned-skills-first.ts';
+
+export function SkillsMenuAction({
+  items,
+  status,
+  selectedId,
+  onSelect,
+}: Readonly<{
+  items: readonly ChatSkillItem[];
+  status: ComposerMenuStatus;
+  selectedId?: string;
+  onSelect: (skill: ChatSkillItem) => void;
+}>) {
+  const { t } = useTranslation('common');
+  return (
+    <MenuSub
+      testId="chat-input-skills"
+      trigger={
+        <>
+          <Sparkles className="h-4 w-4" />
+          {t('chatInput.addSkill')}
+        </>
+      }
+    >
+      <MenuStatus
+        status={status}
+        empty={!items.length}
+        emptyKey="chatInput.skillsEmptyState"
+        errorKey="chatInput.skillsLoadError"
+      />
+      {status === 'ready' &&
+        pinnedSkillsFirst(items).map((item) => (
+          <DropdownMenuItem
+            key={item.id}
+            data-testid={`chat-input-skill-${item.id}`}
+            onClick={() => onSelect(item)}
+          >
+            <span className="flex-1 truncate" title={item.name}>
+              {item.name}
+            </span>
+            {selectedId === item.id && <Check className="h-4 w-4 shrink-0" />}
+          </DropdownMenuItem>
+        ))}
+    </MenuSub>
+  );
+}
 
 export function KnowledgeBasesMenuAction({
   items,
@@ -150,13 +199,18 @@ function IntegrationItem({
 
 function MenuSub({
   trigger,
+  testId,
   children,
-}: Readonly<{ trigger: ReactNode; children: ReactNode }>) {
+}: Readonly<{ trigger: ReactNode; testId?: string; children: ReactNode }>) {
   return (
     <DropdownMenuGroup>
       <DropdownMenuSub>
-        <DropdownMenuSubTrigger>{trigger}</DropdownMenuSubTrigger>
-        <DropdownMenuSubContent>{children}</DropdownMenuSubContent>
+        <DropdownMenuSubTrigger data-testid={testId}>
+          {trigger}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className="max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto">
+          {children}
+        </DropdownMenuSubContent>
       </DropdownMenuSub>
     </DropdownMenuGroup>
   );

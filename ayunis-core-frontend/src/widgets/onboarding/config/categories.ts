@@ -134,7 +134,7 @@ export const ONBOARDING_CATEGORIES = [
         action: {
           type: ACTION_TYPE.link,
           to: '/chat',
-          spotlight: TOUR_TARGET.pinnedSkills,
+          spotlight: TOUR_TARGET.chatUpload,
         },
       },
     ],

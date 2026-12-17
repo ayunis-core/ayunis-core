@@ -20,7 +20,6 @@ import {
 import { AcademyGateNotice } from '#/features/model-presentation/index.ts';
 import { OnboardingHint } from './OnboardingHint';
 import { OnboardingCurtain } from './OnboardingCurtain';
-import { PinnedSkills } from './PinnedSkills';
 import { NewChatLayout, type NewChatPhase } from './new-chat-layout';
 import { chatStartRequest } from './new-chat-composer';
 import {
@@ -32,7 +31,6 @@ import type { OnboardingCurtainStart } from '#/screens/new-chat/model/use-onboar
 import { useLastDefined } from '#/screens/new-chat/model/use-last-defined.ts';
 import { UnreadUpdatesPanel } from './new-chat-updates';
 import type { ChatRunLifecycle } from '#/shared/lib/run-lifecycle.ts';
-import { TourTarget } from '#/shared/ui/tour-target.tsx';
 import { useChatStart } from '#/screens/new-chat/model/use-chat-start.ts';
 import { WorkspacePicker } from '#/features/workspaces/index.ts';
 
@@ -112,10 +110,17 @@ function lockedSkills(
   busy: boolean,
 ): ChatSkills | undefined {
   if (!skills) return undefined;
+  const { menu } = skills;
   return {
     ...skills,
     clear: () => {
       if (!busy) skills.clear();
+    },
+    menu: menu && {
+      ...menu,
+      select: (skill) => {
+        if (!busy) menu.select(skill);
+      },
     },
   };
 }
@@ -259,26 +264,6 @@ function NewChatLeading({
   );
 }
 
-function NewChatPinnedSkills({
-  config,
-  busy,
-}: Readonly<{ config: ChatViewConfig; busy: boolean }>) {
-  const pinned = config.skills?.pinned;
-  if (!pinned) return null;
-  return (
-    <TourTarget name={config.tourTargets?.pinnedSkills} settles>
-      <PinnedSkills
-        skills={pinned.items}
-        status={pinned.status}
-        helpUrl={pinned.helpUrl}
-        selectedId={config.skills?.selected?.id}
-        disabled={busy}
-        onSelect={pinned.select}
-      />
-    </TourTarget>
-  );
-}
-
 function NewChatComposerArea({
   props,
   state,
@@ -361,7 +346,6 @@ function NewChatSession(props: NewChatProps) {
             />
           )
         }
-        extras={<NewChatPinnedSkills config={config} busy={chat.busy} />}
         privacyHint={t('newChat.privacyHint')}
         disclaimer={t('chat.inputDisclaimer')}
         isSettling={chat.busy}

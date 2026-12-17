@@ -23,8 +23,6 @@ export interface NewChatLayoutProps {
   readonly composer: ReactNode;
   /** Right under the composer, e.g. what is new. */
   readonly supporting: ReactNode;
-  /** In the dock under the composer, collapsed while settling. */
-  readonly extras: ReactNode;
   readonly privacyHint: string;
   readonly disclaimer: string;
   readonly isSettling: boolean;
@@ -118,7 +116,6 @@ function DockExtras({ props }: Readonly<{ props: NewChatLayoutProps }>) {
       )}
       aria-hidden={settling}
     >
-      {props.extras}
       <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
         <Lock className="h-3 w-3 shrink-0" />
         <span>{props.privacyHint}</span>

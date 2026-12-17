@@ -132,11 +132,11 @@
       "spotlightDescription": "Click the pin icon to attach a skill to new chats."
     },
     "activateSkillInChat": {
-      "title": "Use a pinned skill in chat",
-      "description": "Your pinned skills appear as buttons below the chat input. Click one to use it explicitly in this chat — that way it's guaranteed to be applied.",
+      "title": "Use a skill in chat",
+      "description": "Add a skill to your chat via the plus icon — that way it's guaranteed to be applied. Pinned skills are at the top of the list.",
       "action": "Go to chat",
-      "spotlightTitle": "Pinned skills",
-      "spotlightDescription": "Here are your pinned skills. Click one to use it explicitly in this chat — that way it's guaranteed to be applied."
+      "spotlightTitle": "Add skill",
+      "spotlightDescription": "Use the plus icon to apply a skill explicitly in this chat. Pinned skills are at the top of the list."
     },
     "createKnowledgeBase": {
       "title": "Create a knowledge collection",
