@@ -5,6 +5,7 @@ import { TokenCounterModule } from 'src/common/token-counter/token-counter.modul
 import transcriptionConfig from 'src/config/transcription.config';
 import { ModelsModule } from 'src/domain/models/models.module';
 import { IndexersModule } from 'src/domain/rag/indexers/indexers.module';
+import { RecordingTemplatesModule } from 'src/domain/recording-templates/recording-templates.module';
 import { SourcesModule } from 'src/domain/sources/sources.module';
 import { WorkspacesModule } from 'src/domain/workspaces/workspaces.module';
 import { PermissionsModule } from 'src/iam/permissions/permissions.module';
@@ -74,6 +75,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     TeamsApplicationModule,
     UsersModule,
     forwardRef(() => WorkspacesModule), // Recordings → Workspaces → Threads → Recordings (circular)
+    forwardRef(() => RecordingTemplatesModule), // Recordings → Templates → Workspaces → Threads → Recordings (circular)
     DocumentsModule,
     FeatureFlagsModule,
   ],

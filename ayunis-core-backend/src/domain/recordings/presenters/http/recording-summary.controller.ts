@@ -35,6 +35,7 @@ import { RetryRecordingSummaryCommand } from 'src/domain/recordings/application/
 import { RetryRecordingSummaryUseCase } from 'src/domain/recordings/application/use-cases/retry-recording-summary/retry-recording-summary.use-case';
 import { RequirePermission } from 'src/iam/authorization/application/decorators/permissions.decorator';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
+import { AddRecordingSummaryDto } from 'src/domain/recordings/presenters/http/dtos/add-recording-summary.dto';
 import { EditRecordingSummaryDto } from 'src/domain/recordings/presenters/http/dtos/edit-recording-summary.dto';
 import { ExportRecordingSummaryQueryDto } from 'src/domain/recordings/presenters/http/dtos/export-recording-summary.dto';
 import { RecordingResponseDto } from 'src/domain/recordings/presenters/http/dtos/recording-response.dto';
@@ -79,25 +80,33 @@ export class RecordingSummaryController {
   @RequirePermission(Permission.MANAGE_RECORDINGS)
   @Post(':id/summaries')
   @ApiOperation({
-    summary: 'Add minutes from the built-in template',
+    summary: 'Add minutes from a template',
     description:
-      'Queues minutes from the built-in template for a recording whose transcript is ready, billed to the caller. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.',
+      'Queues minutes from a template the caller can read for a recording whose transcript is ready, billed to the caller. The template’s name and instructions are copied onto them, so later changes to the template do not affect them. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.',
   })
   @ApiParam(RECORDING_ID_PARAM)
   @ApiResponse({ status: 201, type: RecordingSummaryStateDto })
+  @ApiResponse({
+    status: 400,
+    description:
+      'A workspace template chosen for a recording outside that workspace',
+  })
   @ApiResponse({ status: 403, description: 'The recording is read-only' })
-  @ApiResponse({ status: 404, description: 'Recording not found' })
+  @ApiResponse({ status: 404, description: 'Recording or template not found' })
   @ApiResponse({
     status: 409,
     description:
-      'The transcript is not ready, or the recording has minutes from the built-in template',
+      'The transcript is not ready, or the recording has minutes from this template',
   })
   async add(
     @Param('id', ParseUUIDPipe) id: UUID,
+    @Body() dto: AddRecordingSummaryDto,
   ): Promise<RecordingSummaryStateDto> {
-    this.logger.log({ recordingId: id }, 'add');
+    this.logger.log({ recordingId: id, templateId: dto.templateId }, 'add');
     return this.mapper.toSummaryState(
-      await this.addSummary.execute(new AddRecordingSummaryCommand(id)),
+      await this.addSummary.execute(
+        new AddRecordingSummaryCommand(id, dto.templateId),
+      ),
     );
   }
 

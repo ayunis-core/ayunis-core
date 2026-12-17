@@ -6145,8 +6145,12 @@ export const RecordingSummaryFailure = {
 export interface RecordingSummaryStateDto {
   /** Identifies the set of minutes in the summary routes */
   id: string;
-  /** Generated from the built-in template */
+  /** Generated from the built-in template, which is shown under its name in the user’s language */
   builtInTemplate: boolean;
+  /** The template the minutes were generated from; absent for the built-in template and once the template is deleted */
+  templateId?: string;
+  /** The name the template had when the minutes were requested; absent for the built-in template */
+  templateName?: string;
   status: RecordingSummaryState;
   /** Why the summary failed; only when the status is failed */
   failureCode?: RecordingSummaryFailure;
@@ -8657,6 +8661,11 @@ export interface SetRecordingTemplateDefaultDto {
   workspaceId?: string;
   teamId?: string;
   /** The template the owner’s meetings start with; 00000000-0000-0000-0000-000000000000 for the built-in template */
+  templateId: string;
+}
+
+export interface AddRecordingSummaryDto {
+  /** The template the minutes are generated from; 00000000-0000-0000-0000-000000000000 for the built-in template */
   templateId: string;
 }
 

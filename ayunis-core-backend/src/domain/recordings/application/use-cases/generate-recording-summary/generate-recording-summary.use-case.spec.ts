@@ -51,6 +51,13 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     modelName: 'Mistral Large (Mistral)',
     generatedAt: new Date(),
   };
+  // As copied when the minutes were added; the template itself may have
+  // changed or been deleted since.
+  const councilTemplate = {
+    templateId: null,
+    name: 'Ratsprotokoll',
+    instructions: 'Gliedere nach Tagesordnungspunkten.',
+  };
   const suggestedSpeakers = [
     {
       number: 1,
@@ -77,6 +84,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       runId,
       status: RecordingSummaryStatus.RUNNING,
       createdWithRecording: !options.added,
+      template: options.added ? councilTemplate : null,
       triggeredByUserId: options.userDeleted ? null : uploaderId,
       content: options.storedContent,
     });
@@ -143,7 +151,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       recording,
       audio.sourceId,
       Attribution.user(uploaderId),
-      { suggestSpeakers: true },
+      { suggestSpeakers: true, template: null },
     );
     expect(summaries.saveContent).toHaveBeenCalledWith(run, generated);
     expect(suggestions).toEqual(new Map([['speaker_0', 'Anna Weber']]));
@@ -171,7 +179,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       recording,
       audio.sourceId,
       Attribution.organization(),
-      { suggestSpeakers: true },
+      { suggestSpeakers: true, template: null },
     );
     expect(summaries.markReady).toHaveBeenCalledWith(run);
   });
@@ -206,7 +214,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     expect(recordings.replacePendingName).not.toHaveBeenCalled();
   });
 
-  it('writes added minutes without suggesting speaker names or naming the recording', async () => {
+  it('writes added minutes from the template copied onto them, without suggesting speaker names or naming the recording', async () => {
     const { useCase, writer, summaries, recordings, suggestions, indexed } =
       setup({ added: true });
 
@@ -216,7 +224,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       recording,
       audio.sourceId,
       Attribution.user(uploaderId),
-      { suggestSpeakers: false },
+      { suggestSpeakers: false, template: councilTemplate },
     );
     expect(summaries.saveContent).toHaveBeenCalledWith(run, generated);
     expect(suggestions.size).toBe(0);

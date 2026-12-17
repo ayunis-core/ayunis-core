@@ -166,7 +166,9 @@
         "notFound": "Die Besprechung existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
         "alreadyExists": "Die Besprechung hat bereits eine Zusammenfassung aus dieser Vorlage.",
         "transcriptNotReady": "Eine Zusammenfassung kann erst hinzugefügt werden, wenn das Transkript fertig ist.",
-        "noPermission": "Sie dürfen diese Besprechung nicht verwalten."
+        "noPermission": "Sie dürfen diese Besprechung nicht verwalten.",
+        "templateNotFound": "Die Vorlage existiert nicht mehr oder Sie haben keinen Zugriff mehr.",
+        "templateNotUsable": "Vorlagen eines Workspaces können nur für Besprechungen dieses Workspaces verwendet werden."
       },
       "delete": {
         "action": "Löschen",

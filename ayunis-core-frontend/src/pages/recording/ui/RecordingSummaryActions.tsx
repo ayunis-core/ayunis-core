@@ -12,6 +12,7 @@ import {
   useRecordingSummary,
   useRetryRecordingSummary,
 } from '@/pages/recording/api';
+import { recordingSummaryName } from '@/pages/recording/lib/recording-summary-templates';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { EditRecordingSummaryDialog } from './EditRecordingSummaryDialog';
 import { RecordingSummaryCopyButton } from './RecordingSummaryCopyButton';
@@ -53,7 +54,7 @@ export function RecordingSummaryActions({
         </>
       ) : null}
       {canManage ? (
-        <DeleteButton recordingId={recording.id} summaryId={summary.id} />
+        <DeleteButton recordingId={recording.id} summary={summary} />
       ) : null}
     </CardAction>
   );
@@ -111,8 +112,8 @@ function EditButton({
 
 function DeleteButton({
   recordingId,
-  summaryId,
-}: Readonly<{ recordingId: string; summaryId: string }>) {
+  summary,
+}: Readonly<{ recordingId: string; summary: RecordingSummaryStateDto }>) {
   const { t } = useTranslation('recordings');
   const { confirm } = useConfirmation();
   const deleteSummary = useDeleteRecordingSummary(recordingId);
@@ -120,12 +121,12 @@ function DeleteButton({
     confirm({
       title: t('detail.summary.delete.title'),
       description: t('detail.summary.delete.description', {
-        name: t('detail.summary.builtInTemplate'),
+        name: recordingSummaryName(summary, t),
       }),
       confirmText: t('detail.summary.delete.confirm'),
       cancelText: t('detail.summary.delete.cancel'),
       variant: 'destructive',
-      onConfirm: () => deleteSummary.mutate(summaryId),
+      onConfirm: () => deleteSummary.mutate(summary.id),
     });
   return (
     <Button

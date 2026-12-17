@@ -47,31 +47,40 @@ export class RecordingDtoMapper {
   }
 
   toSummaryState(summary: RecordingSummary): RecordingSummaryStateDto {
-    const { id, builtInTemplate } = summary;
+    const set = { id: summary.id, ...this.toTemplate(summary) };
     switch (summary.status) {
       case RecordingSummaryStatus.READY:
         return {
-          id,
-          builtInTemplate,
+          ...set,
           status: RecordingSummaryState.READY,
           modelName: summary.modelName ?? undefined,
           generatedAt: summary.generatedAt ?? undefined,
         };
       case RecordingSummaryStatus.FAILED:
         return {
-          id,
-          builtInTemplate,
+          ...set,
           status: RecordingSummaryState.FAILED,
           failureCode: summary.failure ?? undefined,
         };
       case RecordingSummaryStatus.PENDING:
       case RecordingSummaryStatus.RUNNING:
-        return {
-          id,
-          builtInTemplate,
-          status: RecordingSummaryState.SUMMARIZING,
-        };
+        return { ...set, status: RecordingSummaryState.SUMMARIZING };
     }
+  }
+
+  private toTemplate(
+    summary: RecordingSummary,
+  ): Pick<
+    RecordingSummaryStateDto,
+    'builtInTemplate' | 'templateId' | 'templateName'
+  > {
+    const { template } = summary;
+    if (!template) return { builtInTemplate: true };
+    return {
+      builtInTemplate: false,
+      templateId: template.templateId ?? undefined,
+      templateName: template.name,
+    };
   }
 
   private toOwner(

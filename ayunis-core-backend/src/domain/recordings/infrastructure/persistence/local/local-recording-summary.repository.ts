@@ -16,7 +16,10 @@ import {
 } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import type { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
-import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
+import type {
+  CopiedRecordingTemplate,
+  RecordingSummary,
+} from 'src/domain/recordings/domain/recording-summary.entity';
 import { RecordingSummaryMapper } from './mappers/recording-summary.mapper';
 import { RecordingSummaryRecord } from './schema/recording-summary.record';
 
@@ -81,6 +84,9 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
         id: true,
         recordingId: true,
         builtInTemplate: true,
+        templateId: true,
+        templateName: true,
+        templateInstructions: true,
         createdWithRecording: true,
         runId: true,
         status: true,
@@ -129,6 +135,7 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
     recordingId: UUID,
     runId: UUID,
     triggeredByUserId: UUID,
+    template: CopiedRecordingTemplate | null,
   ): Promise<RecordingSummary | null> {
     const result = await this.repository
       .createQueryBuilder()
@@ -137,7 +144,10 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
       .values({
         id: randomUUID(),
         recordingId,
-        builtInTemplate: true,
+        builtInTemplate: template === null,
+        templateId: template?.templateId ?? null,
+        templateName: template?.name ?? null,
+        templateInstructions: template?.instructions ?? null,
         createdWithRecording: false,
         runId,
         status: RecordingSummaryStatus.PENDING,

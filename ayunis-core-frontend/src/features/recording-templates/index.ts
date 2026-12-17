@@ -1,4 +1,5 @@
 export { useCreateRecordingTemplate } from './api/useCreateRecordingTemplate';
+export { useUsableRecordingTemplates } from './api/useUsableRecordingTemplates';
 export { localizedRecordingTemplate } from './lib/localized-recording-template';
 export { recordingTemplateContentSchema } from './lib/recording-template-content-schema';
 export {
