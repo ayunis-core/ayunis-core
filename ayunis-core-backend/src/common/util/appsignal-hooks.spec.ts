@@ -189,6 +189,14 @@ function createRequestDecompressionError(): Error {
   );
 }
 
+// Built the way send (behind express.static and res.sendFile) fails a Range
+// header that starts past the end of the file.
+function createUnsatisfiableRangeError(): Error {
+  return createHttpError(416, {
+    headers: { 'Content-Range': 'bytes */20' },
+  });
+}
+
 // A real instance of each error an `ignoreErrors` entry claims to suppress.
 // Keyed by suppression id so an entry cannot be added without one.
 const ERROR_SAMPLES: Record<string, () => Error> = {
@@ -212,6 +220,7 @@ const ERROR_SAMPLES: Record<string, () => Error> = {
     }),
   'malformed-json-body': () => tagMalformedJsonBody(createMalformedJsonError()),
   'undecodable-request-body': createRequestDecompressionError,
+  'unsatisfiable-range': createUnsatisfiableRangeError,
   'transport-headers-timeout': () => new undiciErrors.HeadersTimeoutError(),
   'transport-body-timeout': () => new undiciErrors.BodyTimeoutError(),
   'transport-connect-timeout': () => new undiciErrors.ConnectTimeoutError(),
@@ -376,6 +385,22 @@ describe('SUPPRESSIONS registry', () => {
 
       expect(exceptionTypeOf(upstream)).toBe('SyntaxError');
       expect(ignoredErrorTypes).not.toContain('SyntaxError');
+    });
+
+    it('suppresses an unsatisfiable client range but keeps file read failures reportable', () => {
+      const readFailure = createHttpError(
+        500,
+        Object.assign(new Error('EIO: i/o error, read'), { code: 'EIO' }),
+        { expose: false },
+      );
+
+      expect(ignoredErrorTypes).toContain(
+        exceptionTypeOf(createUnsatisfiableRangeError()),
+      );
+      expect(ignoredErrorTypes).not.toContain(exceptionTypeOf(readFailure));
+      expect(ignoredErrorTypes).not.toContain(
+        exceptionTypeOf(createHttpError(500)),
+      );
     });
 
     it('keeps aborted requests reportable', () => {
