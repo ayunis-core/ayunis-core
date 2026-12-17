@@ -18,7 +18,16 @@ import {
 } from 'src/domain/recordings/application/recordings.errors';
 import type { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
 import { RecordingSummaryScheduler } from 'src/domain/recordings/application/services/recording-summary-scheduler.service';
+import type { CopiedRecordingTemplate } from 'src/domain/recordings/domain/recording-summary.entity';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
+import type { ReadableRecordingTemplate } from 'src/domain/recording-templates/application/models/recording-template-owner.model';
+import { RecordingTemplateNotFoundError } from 'src/domain/recording-templates/application/recording-templates.errors';
+import type { FindUsableRecordingTemplateUseCase } from 'src/domain/recording-templates/application/use-cases/find-usable-recording-template/find-usable-recording-template.use-case';
+import {
+  BUILT_IN_RECORDING_TEMPLATE,
+  BUILT_IN_RECORDING_TEMPLATE_ID,
+} from 'src/domain/recording-templates/domain/built-in-recording-template';
+import { TeamRecordingTemplate } from 'src/domain/recording-templates/domain/team-recording-template.entity';
 import { recordingSummary } from 'src/domain/recordings/testing/recording-summary.fixtures';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import { AddRecordingSummaryCommand } from './add-recording-summary.command';
@@ -37,8 +46,9 @@ describe(AddRecordingSummaryUseCase.name, () => {
   function setup(
     options: {
       sourceStatus?: SourceStatus | null;
-      hasBuiltIn?: boolean;
+      hasTemplate?: boolean;
       readOnly?: boolean;
+      template?: ReadableRecordingTemplate | Error;
     } = {},
   ) {
     const audio = new Map<UUID, RecordingAudio>();
@@ -53,14 +63,20 @@ describe(AddRecordingSummaryUseCase.name, () => {
     }
     const summaries = {
       createAdded: jest.fn(
-        (recordingId: UUID, runId: UUID, triggeredByUserId: UUID) =>
+        (
+          recordingId: UUID,
+          runId: UUID,
+          triggeredByUserId: UUID,
+          template: CopiedRecordingTemplate | null,
+        ) =>
           Promise.resolve(
-            options.hasBuiltIn
+            options.hasTemplate
               ? null
               : recordingSummary({
                   recordingId,
                   runId,
                   triggeredByUserId,
+                  template,
                   createdWithRecording: false,
                 }),
           ),
@@ -97,11 +113,26 @@ describe(AddRecordingSummaryUseCase.name, () => {
             systemRole: 'user',
           })[key],
       } as unknown as ContextService,
+      {
+        execute: () =>
+          options.template instanceof Error
+            ? Promise.reject(options.template)
+            : Promise.resolve(options.template ?? BUILT_IN_RECORDING_TEMPLATE),
+      } as unknown as FindUsableRecordingTemplateUseCase,
     );
     return { useCase, summaries, queued };
   }
 
-  const command = new AddRecordingSummaryCommand(recording.id);
+  const command = new AddRecordingSummaryCommand(
+    recording.id,
+    BUILT_IN_RECORDING_TEMPLATE_ID,
+  );
+  const councilTemplate = new TeamRecordingTemplate({
+    orgId,
+    teamId: recording.teamId,
+    name: 'Ratsprotokoll',
+    instructions: 'Gliedere nach Tagesordnungspunkten.',
+  });
 
   it('queues added built-in minutes billed to the manager who asked', async () => {
     const { useCase, queued } = setup();
@@ -110,6 +141,7 @@ describe(AddRecordingSummaryUseCase.name, () => {
 
     expect(added).toMatchObject({
       recordingId: recording.id,
+      template: null,
       createdWithRecording: false,
       triggeredByUserId: managerId,
     });
@@ -148,8 +180,36 @@ describe(AddRecordingSummaryUseCase.name, () => {
     expect(queued).toEqual([]);
   });
 
-  it('refuses built-in minutes while the recording has them', async () => {
-    const { useCase, queued } = setup({ hasBuiltIn: true });
+  it('copies the name and instructions of a stored template onto the minutes', async () => {
+    const { useCase } = setup({ template: councilTemplate });
+
+    const added = await useCase.execute(
+      new AddRecordingSummaryCommand(recording.id, councilTemplate.id),
+    );
+
+    expect(added.template).toEqual({
+      templateId: councilTemplate.id,
+      name: 'Ratsprotokoll',
+      instructions: 'Gliedere nach Tagesordnungspunkten.',
+    });
+  });
+
+  it('adds no minutes from a template the user may not use', async () => {
+    const { useCase, summaries, queued } = setup({
+      template: new RecordingTemplateNotFoundError(councilTemplate.id),
+    });
+
+    await expect(
+      useCase.execute(
+        new AddRecordingSummaryCommand(recording.id, councilTemplate.id),
+      ),
+    ).rejects.toBeInstanceOf(RecordingTemplateNotFoundError);
+    expect(summaries.createAdded).not.toHaveBeenCalled();
+    expect(queued).toEqual([]);
+  });
+
+  it('refuses minutes from a template while the recording has them', async () => {
+    const { useCase, queued } = setup({ hasTemplate: true });
 
     await expect(useCase.execute(command)).rejects.toBeInstanceOf(
       RecordingSummaryAlreadyExistsError,

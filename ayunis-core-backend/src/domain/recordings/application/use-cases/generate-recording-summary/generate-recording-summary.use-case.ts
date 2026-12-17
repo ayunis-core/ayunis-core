@@ -135,7 +135,7 @@ export class GenerateRecordingSummaryUseCase {
       triggeredByUserId
         ? Attribution.user(triggeredByUserId)
         : Attribution.organization(),
-      { suggestSpeakers: createdWithRecording },
+      { suggestSpeakers: createdWithRecording, template: summary.template },
     );
     const saved = await this.store(
       recording.id,

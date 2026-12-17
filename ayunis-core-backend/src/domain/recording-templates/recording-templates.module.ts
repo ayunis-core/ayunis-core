@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ContextModule } from 'src/common/context/context.module';
 import { WorkspacesModule } from 'src/domain/workspaces/workspaces.module';
 import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
@@ -10,6 +10,7 @@ import { ClearRecordingTemplateDefaultUseCase } from './application/use-cases/cl
 import { CreateRecordingTemplateUseCase } from './application/use-cases/create-recording-template/create-recording-template.use-case';
 import { DeleteRecordingTemplateUseCase } from './application/use-cases/delete-recording-template/delete-recording-template.use-case';
 import { FindRecordingTemplateUseCase } from './application/use-cases/find-recording-template/find-recording-template.use-case';
+import { FindUsableRecordingTemplateUseCase } from './application/use-cases/find-usable-recording-template/find-usable-recording-template.use-case';
 import { GetEffectiveRecordingTemplateUseCase } from './application/use-cases/get-effective-recording-template/get-effective-recording-template.use-case';
 import { ListRecordingTemplateDefaultsUseCase } from './application/use-cases/list-recording-template-defaults/list-recording-template-defaults.use-case';
 import { ListRecordingTemplatesUseCase } from './application/use-cases/list-recording-templates/list-recording-templates.use-case';
@@ -27,7 +28,7 @@ import { RecordingTemplatesController } from './presenters/http/recording-templa
     ContextModule,
     PermissionsModule,
     TeamsApplicationModule,
-    WorkspacesModule,
+    forwardRef(() => WorkspacesModule), // Templates → Workspaces → Threads → Recordings → Templates (circular)
     FeatureFlagsModule,
   ],
   providers: [
@@ -35,6 +36,7 @@ import { RecordingTemplatesController } from './presenters/http/recording-templa
     CreateRecordingTemplateUseCase,
     ListRecordingTemplatesUseCase,
     FindRecordingTemplateUseCase,
+    FindUsableRecordingTemplateUseCase,
     UpdateRecordingTemplateUseCase,
     DeleteRecordingTemplateUseCase,
     RecordingTemplateDefaultAccessService,
@@ -49,5 +51,6 @@ import { RecordingTemplatesController } from './presenters/http/recording-templa
     RecordingTemplatesController,
     RecordingTemplateDefaultsController,
   ],
+  exports: [FindUsableRecordingTemplateUseCase],
 })
 export class RecordingTemplatesModule {}

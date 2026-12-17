@@ -1,8 +1,13 @@
-import { useRef, type RefObject } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Loader2, Plus } from 'lucide-react';
 import { Alert, AlertDescription } from '@ayunis/ui/components/alert';
 import { Button } from '@ayunis/ui/components/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@ayunis/ui/components/dropdown-menu';
 import {
   Card,
   CardContent,
@@ -26,6 +31,7 @@ import {
 import { RecordingSpeakers } from './RecordingSpeakers';
 import { RecordingSummaryActions } from './RecordingSummaryActions';
 import { RecordingSummarySwitcher } from './RecordingSummarySwitcher';
+import { RecordingSummaryTemplateItems } from './RecordingSummaryTemplateItems';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
 
 /**
@@ -53,14 +59,13 @@ export function RecordingSummaryCard({
   const add = useAddRecordingSummary(recording.id, onSelectSummary);
   const transcribed =
     recording.status === 'ready' || recording.status === 'summarizing';
-  // Until templates exist, the built-in minutes are the only ones to add.
-  const onAdd =
-    canManage &&
-    transcribed &&
-    !add.isPending &&
-    !summaries.some(({ builtInTemplate }) => builtInTemplate)
-      ? () => add.mutate()
-      : undefined;
+  const addItems =
+    canManage && transcribed && !add.isPending ? (
+      <RecordingSummaryTemplateItems
+        recording={recording}
+        onAdd={(templateId) => add.mutate(templateId)}
+      />
+    ) : undefined;
 
   return (
     <Card
@@ -77,7 +82,7 @@ export function RecordingSummaryCard({
                 summaries={summaries}
                 selected={summary}
                 onSelect={onSelectSummary}
-                onAdd={onAdd}
+                addItems={addItems}
               />
             </CardTitle>
             <RecordingSummaryActions
@@ -108,7 +113,7 @@ export function RecordingSummaryCard({
           />
         ) : null}
         {!summary && transcribed ? (
-          <NoSummary onAdd={onAdd} isAdding={add.isPending} />
+          <NoSummary addItems={addItems} isAdding={add.isPending} />
         ) : null}
         {summary ? null : <RecordingTranscriptionState recording={recording} />}
       </CardContent>
@@ -117,9 +122,9 @@ export function RecordingSummaryCard({
 }
 
 function NoSummary({
-  onAdd,
+  addItems,
   isAdding,
-}: Readonly<{ onAdd?: () => void; isAdding: boolean }>) {
+}: Readonly<{ addItems?: ReactNode; isAdding: boolean }>) {
   const { t } = useTranslation('recordings');
   return (
     <div
@@ -129,17 +134,26 @@ function NoSummary({
       <p className="text-sm text-muted-foreground">
         {t('detail.summary.empty')}
       </p>
-      {onAdd || isAdding ? (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onAdd}
-          disabled={isAdding}
-          data-testid="recording-summary-add"
-        >
-          {isAdding ? <Loader2 className="animate-spin" /> : <Plus />}
-          {t('detail.summary.add.action')}
-        </Button>
+      {addItems || isAdding ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isAdding}
+              data-testid="recording-summary-add"
+            >
+              {isAdding ? <Loader2 className="animate-spin" /> : <Plus />}
+              {t('detail.summary.add.action')}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="max-h-80 overflow-y-auto"
+          >
+            {addItems}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
     </div>
   );

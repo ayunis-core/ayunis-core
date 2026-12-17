@@ -18137,7 +18137,7 @@
     },
     "/recordings/{id}/summaries": {
       "post": {
-        "description": "Queues minutes from the built-in template for a recording whose transcript is ready, billed to the caller. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.",
+        "description": "Queues minutes from a template the caller can read for a recording whose transcript is ready, billed to the caller. The template’s name and instructions are copied onto them, so later changes to the template do not affect them. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.",
         "operationId": "RecordingSummaryController_add",
         "parameters": [
           {
@@ -18151,6 +18151,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRecordingSummaryDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "",
@@ -18162,17 +18172,20 @@
               }
             }
           },
+          "400": {
+            "description": "A workspace template chosen for a recording outside that workspace"
+          },
           "403": {
             "description": "The recording is read-only"
           },
           "404": {
-            "description": "Recording not found"
+            "description": "Recording or template not found"
           },
           "409": {
-            "description": "The transcript is not ready, or the recording has minutes from the built-in template"
+            "description": "The transcript is not ready, or the recording has minutes from this template"
           }
         },
-        "summary": "Add minutes from the built-in template",
+        "summary": "Add minutes from a template",
         "tags": ["recordings"]
       }
     },
@@ -28318,7 +28331,17 @@
           },
           "builtInTemplate": {
             "type": "boolean",
-            "description": "Generated from the built-in template"
+            "description": "Generated from the built-in template, which is shown under its name in the user’s language"
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The template the minutes were generated from; absent for the built-in template and once the template is deleted"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "The name the template had when the minutes were requested; absent for the built-in template",
+            "example": "Ratsprotokoll"
           },
           "status": {
             "allOf": [
@@ -32853,6 +32876,17 @@
           }
         },
         "required": ["ownerType", "templateId"]
+      },
+      "AddRecordingSummaryDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The template the minutes are generated from; 00000000-0000-0000-0000-000000000000 for the built-in template"
+          }
+        },
+        "required": ["templateId"]
       }
     }
   }

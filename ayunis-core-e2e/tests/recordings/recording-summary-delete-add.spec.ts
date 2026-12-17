@@ -6,6 +6,7 @@ import {
   getEffectiveLanguageModels,
   permitEmbeddingModel,
 } from '../../src/clients/api/models.client';
+import { BUILT_IN_RECORDING_TEMPLATE_ID } from '../../src/clients/api/recording-templates.client';
 import {
   createRecording,
   getCreatedSummaryId,
@@ -53,7 +54,13 @@ async function deleteAndAddStatuses(
 ): Promise<number[]> {
   return [
     (await requestRecordingSummaryDeletion(api, recordingId, summaryId)).status(),
-    (await requestRecordingSummaryAddition(api, recordingId)).status(),
+    (
+      await requestRecordingSummaryAddition(
+        api,
+        recordingId,
+        BUILT_IN_RECORDING_TEMPLATE_ID,
+      )
+    ).status(),
   ];
 }
 
@@ -151,7 +158,11 @@ test('readers of team, organization and workspace recordings can neither delete 
     for (const recording of [orgRecording, workspaceRecording]) {
       expect(
         (
-          await requestRecordingSummaryAddition(admin.api, recording.id)
+          await requestRecordingSummaryAddition(
+            admin.api,
+            recording.id,
+            BUILT_IN_RECORDING_TEMPLATE_ID,
+          )
         ).status(),
       ).toBe(409);
     }
@@ -244,13 +255,20 @@ test('a manager deletes the minutes created with a recording, which search and i
           await requestRecordingSummaryAddition(
             admin.api,
             recording.id,
+            BUILT_IN_RECORDING_TEMPLATE_ID,
             disabledApiUrl,
           )
         ).status(),
       ],
     ).toEqual([404, 404]);
     expect(
-      (await requestRecordingSummaryAddition(admin.api, recording.id)).status(),
+      (
+        await requestRecordingSummaryAddition(
+          admin.api,
+          recording.id,
+          BUILT_IN_RECORDING_TEMPLATE_ID,
+        )
+      ).status(),
     ).toBe(409);
 
     await manager.page.goto(`/recordings/${recording.id}`);
@@ -290,6 +308,11 @@ test('a manager deletes the minutes created with a recording, which search and i
     await manager.page.goto(`/recordings/${recording.id}`);
     await manager.page.getByTestId('recording-tab-summary').click();
     await manager.page.getByTestId('recording-summary-add').click();
+    await manager.page
+      .locator(
+        `[data-testid="recording-summary-add-template"][data-template-id="${BUILT_IN_RECORDING_TEMPLATE_ID}"]`,
+      )
+      .click();
     const card = manager.page.getByTestId('recording-summary-card');
     await expect(card).toHaveAttribute(
       'data-summary-status',
@@ -319,7 +342,13 @@ test('a manager deletes the minutes created with a recording, which search and i
     );
     await expect(searchable.answer).toContainText(`${name} (summary)`);
     expect(
-      (await requestRecordingSummaryAddition(admin.api, recording.id)).status(),
+      (
+        await requestRecordingSummaryAddition(
+          admin.api,
+          recording.id,
+          BUILT_IN_RECORDING_TEMPLATE_ID,
+        )
+      ).status(),
     ).toBe(409);
   } finally {
     await manager.context.close();

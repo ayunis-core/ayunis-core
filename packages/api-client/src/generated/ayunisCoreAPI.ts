@@ -38,6 +38,7 @@ import type {
   AddGlobalPiiWhitelistWordsRequestDto,
   AddGlobalPiiWhitelistWordsResponseDto,
   AddOparlSystemDto,
+  AddRecordingSummaryDto,
   AddSyncedLocationDto,
   AddTeamMemberDto,
   AddWebsiteDto,
@@ -39109,17 +39110,20 @@ export const useRecordingSummaryControllerRetry = <TError = void,
     }
 
 /**
- * Queues minutes from the built-in template for a recording whose transcript is ready, billed to the caller. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.
- * @summary Add minutes from the built-in template
+ * Queues minutes from a template the caller can read for a recording whose transcript is ready, billed to the caller. The template’s name and instructions are copied onto them, so later changes to the template do not affect them. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.
+ * @summary Add minutes from a template
  */
 export const recordingSummaryControllerAdd = (
     id: string,
+    addRecordingSummaryDto: AddRecordingSummaryDto,
  signal?: AbortSignal
 ) => {
 
 
       return customAxiosInstance<RecordingSummaryStateDto>(
-      {url: `/recordings/${id}/summaries`, method: 'POST', signal
+      {url: `/recordings/${id}/summaries`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: addRecordingSummaryDto, signal
     },
       );
     }
@@ -39144,9 +39148,9 @@ const {mutation: mutationOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingSummaryControllerAdd>>, RecordingSummaryControllerAddMutationVariables> = (props) => {
-          const {id} = props ?? {};
+          const {id,data} = props ?? {};
 
-          return  recordingSummaryControllerAdd(id,)
+          return  recordingSummaryControllerAdd(id,data,)
         }
 
 
@@ -39157,12 +39161,12 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RecordingSummaryControllerAddMutationResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerAdd>>>
-
+    export type RecordingSummaryControllerAddMutationBody = AddRecordingSummaryDto
     export type RecordingSummaryControllerAddMutationError = void
-    export type RecordingSummaryControllerAddMutationVariables = {id: string}
+    export type RecordingSummaryControllerAddMutationVariables = {id: string;data: AddRecordingSummaryDto}
 
     /**
- * @summary Add minutes from the built-in template
+ * @summary Add minutes from a template
  */
 export const useRecordingSummaryControllerAdd = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerAdd>>, TError,RecordingSummaryControllerAddMutationVariables, TContext>, }

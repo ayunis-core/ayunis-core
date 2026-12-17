@@ -2,10 +2,23 @@ import type { UUID } from 'crypto';
 import type { RecordingSummaryFailure } from './recording-summary-failure.enum';
 import { RecordingSummaryStatus } from './recording-summary-status.enum';
 
+/**
+ * The template minutes were requested with, copied when they were requested,
+ * so editing or deleting the template changes neither their label nor what a
+ * later run generates.
+ */
+export interface CopiedRecordingTemplate {
+  /** Null once the template is deleted. */
+  templateId: UUID | null;
+  name: string;
+  instructions: string;
+}
+
 export interface RecordingSummaryParams {
   id: UUID;
   recordingId: UUID;
-  builtInTemplate: boolean;
+  /** Null for minutes from the built-in template. */
+  template: CopiedRecordingTemplate | null;
   createdWithRecording: boolean;
   runId: UUID;
   status: RecordingSummaryStatus;
@@ -27,8 +40,11 @@ export interface RecordingSummaryParams {
 export class RecordingSummary {
   readonly id: UUID;
   readonly recordingId: UUID;
-  /** Generated from the built-in template; a recording has at most one such set. */
-  readonly builtInTemplate: boolean;
+  /**
+   * Null for minutes from the built-in template. A recording has at most one
+   * set per template, the built-in one included.
+   */
+  readonly template: CopiedRecordingTemplate | null;
   /**
    * Requested with the recording's audio. Only this set suggests speaker
    * names and names the recording; a recording has at most one.
@@ -54,7 +70,7 @@ export class RecordingSummary {
   constructor(params: RecordingSummaryParams) {
     this.id = params.id;
     this.recordingId = params.recordingId;
-    this.builtInTemplate = params.builtInTemplate;
+    this.template = params.template;
     this.createdWithRecording = params.createdWithRecording;
     this.runId = params.runId;
     this.status = params.status;
@@ -65,6 +81,10 @@ export class RecordingSummary {
     this.generatedAt = params.generatedAt ?? null;
     this.failure = params.failure ?? null;
     this.createdAt = params.createdAt;
+  }
+
+  get builtInTemplate(): boolean {
+    return this.template === null;
   }
 
   get isInProgress(): boolean {

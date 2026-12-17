@@ -12,7 +12,7 @@ export function recordingSummary(
   return new RecordingSummary({
     id: randomUUID(),
     recordingId: randomUUID(),
-    builtInTemplate: true,
+    template: null,
     createdWithRecording: true,
     runId: randomUUID(),
     status: RecordingSummaryStatus.PENDING,

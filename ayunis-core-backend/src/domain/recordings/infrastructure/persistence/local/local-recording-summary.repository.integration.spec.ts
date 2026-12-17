@@ -6,6 +6,8 @@ import { typeormConfigRaw } from 'src/config/typeorm.config';
 import { AddRecordingSummaries1794455121468 } from 'src/db/migrations/1794455121468-AddRecordingSummaries';
 import { AllowSeveralRecordingSummaries1797372565054 } from 'src/db/migrations/1797372565054-AllowSeveralRecordingSummaries';
 import { BackfillRecordingSummarySets1797372565055 } from 'src/db/migrations/1797372565055-BackfillRecordingSummarySets';
+import { AddTemplateToRecordingSummaries1797380364674 } from 'src/db/migrations/1797380364674-AddTemplateToRecordingSummaries';
+import type { CopiedRecordingTemplate } from 'src/domain/recordings/domain/recording-summary.entity';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { LocalRecordingSummaryRepository } from './local-recording-summary.repository';
@@ -24,6 +26,9 @@ const summarySchema = new EntitySchema<RecordingSummaryRecord>({
     updatedAt: { type: 'timestamp', updateDate: true },
     recordingId: { type: String },
     builtInTemplate: { type: Boolean },
+    templateId: { type: String, nullable: true },
+    templateName: { type: String, nullable: true },
+    templateInstructions: { type: 'text', nullable: true },
     createdWithRecording: { type: Boolean },
     runId: { type: 'uuid' },
     status: { type: String },
@@ -41,6 +46,7 @@ const PRE_MIGRATION_TABLES = [
   `CREATE TABLE "users" ("id" varchar PRIMARY KEY)`,
   `CREATE TABLE "models" ("id" varchar PRIMARY KEY)`,
   `CREATE TABLE "recordings" ("id" varchar PRIMARY KEY)`,
+  `CREATE TABLE "recording_templates" ("id" varchar PRIMARY KEY)`,
   `CREATE TABLE "sources" ("id" varchar PRIMARY KEY, "recordingId" varchar UNIQUE REFERENCES "recordings"("id") ON DELETE CASCADE)`,
   `CREATE TABLE "source_content_chunks" ("id" varchar PRIMARY KEY, "sourceId" varchar REFERENCES "sources"("id") ON DELETE CASCADE, "content" varchar NOT NULL, "meta" jsonb NOT NULL)`,
 ];
@@ -76,15 +82,27 @@ describe('Recording summary persistence', () => {
   };
   const generated = { ...stored, title: null };
 
-  /** Another set of the recording's minutes, as adding minutes later will create it. */
+  /** Another set of the recording's minutes, from a template that was deleted since. */
   async function addSet(runId: UUID = randomUUID()): Promise<UUID> {
     const id = randomUUID();
     await runner.query(
-      `INSERT INTO "recording_summaries" ("id", "recordingId", "runId", "status", "triggeredByUserId", "createdAt")
-       VALUES ($1, $2, $3, 'pending', $4, now() + interval '1 minute')`,
+      `INSERT INTO "recording_summaries" ("id", "recordingId", "runId", "status", "triggeredByUserId", "templateName", "templateInstructions", "createdAt")
+       VALUES ($1, $2, $3, 'pending', $4, 'Ratsprotokoll', 'Abschnitte.', now() + interval '1 minute')`,
       [id, recordingId, runId, managerId],
     );
     return id;
+  }
+
+  async function storedTemplate(): Promise<CopiedRecordingTemplate> {
+    const templateId = randomUUID();
+    await runner.query(`INSERT INTO "recording_templates" ("id") VALUES ($1)`, [
+      templateId,
+    ]);
+    return {
+      templateId,
+      name: 'Ratsprotokoll',
+      instructions: 'Gliedere nach Tagesordnungspunkten.',
+    };
   }
 
   beforeAll(async () => {
@@ -106,6 +124,7 @@ describe('Recording summary persistence', () => {
       new AddRecordingSummaries1794455121468(),
       new AllowSeveralRecordingSummaries1797372565054(),
       new BackfillRecordingSummarySets1797372565055(),
+      new AddTemplateToRecordingSummaries1797380364674(),
     ]) {
       await migration.up(inSchema(setup, schema));
     }
@@ -180,14 +199,15 @@ describe('Recording summary persistence', () => {
   it('keeps at most one built-in set and one set created with the recording per recording', async () => {
     await start();
 
-    for (const column of ['builtInTemplate', 'createdWithRecording']) {
+    for (const insert of [
+      `INSERT INTO "recording_summaries" ("id", "recordingId", "runId", "status", "builtInTemplate")
+       VALUES ($1, $2, $3, 'pending', true)`,
+      `INSERT INTO "recording_summaries" ("id", "recordingId", "runId", "status", "createdWithRecording", "templateName", "templateInstructions")
+       VALUES ($1, $2, $3, 'pending', true, 'Ratsprotokoll', 'Abschnitte.')`,
+    ]) {
       await runner.query('SAVEPOINT duplicate');
       await expect(
-        runner.query(
-          `INSERT INTO "recording_summaries" ("id", "recordingId", "runId", "status", "${column}")
-           VALUES ($1, $2, $3, 'pending', true)`,
-          [randomUUID(), recordingId, randomUUID()],
-        ),
+        runner.query(insert, [randomUUID(), recordingId, randomUUID()]),
       ).rejects.toThrow(/duplicate key/);
       await runner.query('ROLLBACK TO SAVEPOINT duplicate');
     }
@@ -254,6 +274,11 @@ describe('Recording summary persistence', () => {
       runId: addedRunId,
       status: RecordingSummaryStatus.PENDING,
       builtInTemplate: false,
+      template: {
+        templateId: null,
+        name: 'Ratsprotokoll',
+        instructions: 'Abschnitte.',
+      },
       createdWithRecording: false,
       content: null,
     });
@@ -340,7 +365,7 @@ describe('Recording summary persistence', () => {
     await repository.claim(createdRun);
 
     await expect(
-      repository.createAdded(recordingId, randomUUID(), managerId),
+      repository.createAdded(recordingId, randomUUID(), managerId, null),
     ).resolves.toBeNull();
     await repository.delete(created.id);
     await expect(repository.saveContent(createdRun, generated)).resolves.toBe(
@@ -355,6 +380,7 @@ describe('Recording summary persistence', () => {
       recordingId,
       addedRunId,
       managerId,
+      null,
     );
     expect(added).toMatchObject({
       recordingId,
@@ -369,8 +395,65 @@ describe('Recording summary persistence', () => {
       added,
     ]);
     await expect(
-      repository.createAdded(recordingId, randomUUID(), managerId),
+      repository.createAdded(recordingId, randomUUID(), managerId, null),
     ).resolves.toBeNull();
+  });
+
+  it('adds minutes from a stored template beside the built-in ones with its copied name and instructions, at most once while they exist and again after they were deleted', async () => {
+    await start();
+    const template = await storedTemplate();
+
+    const added = await repository.createAdded(
+      recordingId,
+      randomUUID(),
+      managerId,
+      template,
+    );
+    await expect(
+      repository.createAdded(recordingId, randomUUID(), managerId, template),
+    ).resolves.toBeNull();
+
+    expect(added).toMatchObject({
+      builtInTemplate: false,
+      template,
+      createdWithRecording: false,
+      status: RecordingSummaryStatus.PENDING,
+    });
+    await expect(
+      repository.findOfRecording(recordingId, added!.id),
+    ).resolves.toMatchObject({ template });
+    const listed = await repository.findByRecordingIds([recordingId]);
+    expect(listed.get(recordingId)?.[1]).toMatchObject({ template });
+
+    await repository.delete(added!.id);
+    await expect(
+      repository.createAdded(recordingId, randomUUID(), managerId, template),
+    ).resolves.toMatchObject({ template });
+  });
+
+  it('keeps minutes with their copied name and instructions when their template is deleted', async () => {
+    const template = await storedTemplate();
+    const added = await repository.createAdded(
+      recordingId,
+      randomUUID(),
+      managerId,
+      template,
+    );
+
+    await runner.query(`DELETE FROM "recording_templates" WHERE "id" = $1`, [
+      template.templateId,
+    ]);
+
+    await expect(
+      repository.findOfRecording(recordingId, added!.id),
+    ).resolves.toMatchObject({
+      builtInTemplate: false,
+      template: {
+        templateId: null,
+        name: template.name,
+        instructions: template.instructions,
+      },
+    });
   });
 
   it('writes nothing for a run whose recording was deleted meanwhile', async () => {
