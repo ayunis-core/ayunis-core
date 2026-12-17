@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import type { CitedRecordingSummary } from 'src/domain/recordings/application/models/recording-search.model';
 import type { ThreadSourceCitation } from 'src/domain/runs/application/use-cases/get-thread-source-citation/get-thread-source-citation.use-case';
 import {
   SourceCitationRecordingPosition,
   type SourceCitationRecordingResponseDto,
+  type SourceCitationRecordingSummaryResponseDto,
   type SourceCitationResponseDto,
 } from 'src/domain/runs/presenters/http/dtos/source-citation-response.dto';
 
@@ -33,6 +35,7 @@ export class SourceCitationResponseMapper {
         end: null,
         speakerNumbers: [],
         speakers: [],
+        summary: recording.summary && this.toSummaryDto(recording.summary),
       };
     }
     return {
@@ -42,6 +45,15 @@ export class SourceCitationResponseMapper {
       end: position.end,
       speakerNumbers: position.speakerNumbers,
       speakers: recording.speakers,
+      summary: null,
     };
+  }
+
+  private toSummaryDto(
+    summary: CitedRecordingSummary,
+  ): SourceCitationRecordingSummaryResponseDto {
+    return summary.builtInTemplate
+      ? { builtInTemplate: true }
+      : { builtInTemplate: false, templateName: summary.templateName };
   }
 }

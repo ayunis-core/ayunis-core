@@ -2,10 +2,15 @@ import { Injectable, Logger } from '@nestjs/common';
 import { CountTokensCommand } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.command';
 import { CountTokensUseCase } from 'src/common/token-counter/application/use-cases/count-tokens/count-tokens.use-case';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type { RecordingChatContext } from 'src/domain/recordings/application/models/recording-chat-context.model';
+import type {
+  RecordingChatContext,
+  RecordingChatContextSummary,
+} from 'src/domain/recordings/application/models/recording-chat-context.model';
+import { citedRecordingSummary } from 'src/domain/recordings/application/models/recording-search.model';
 import {
   resolveSpeakerNames,
   speakerName,
+  type RecordingSpeaker,
 } from 'src/domain/recordings/application/models/recording-speaker.model';
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
@@ -13,11 +18,12 @@ import { RecordingSpeakersService } from 'src/domain/recordings/application/serv
 import { FindCitedRecordingQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.query';
 import { FindCitedRecordingUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording/find-cited-recording.use-case';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
+import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { formatTurn } from 'src/domain/transcriptions/domain/transcript-turns';
 import { GetRecordingChatContextQuery } from './get-recording-chat-context.query';
 
 /**
- * The summary and transcript of the recording a chat is about, with its
+ * The minutes and transcript of the recording a chat is about, with its
  * speakers named, under the same conditions as citing it in that chat.
  * Throws `RecordingNotFoundError` otherwise.
  */
@@ -45,10 +51,6 @@ export class GetRecordingChatContextUseCase {
       this.summaries.findByRecordingId(recordingId),
       this.speakers.transcriptOf(recordingId),
     ]);
-    const summary = summaries.find(
-      ({ status, content }) =>
-        status === RecordingSummaryStatus.READY && content !== null,
-    );
     const lines = transcript.turns.map((turn) =>
       resolveSpeakerNames(formatTurn(turn), transcript.speakers),
     );
@@ -59,9 +61,7 @@ export class GetRecordingChatContextUseCase {
     return {
       name: recording.name,
       uploadedAt: recording.uploadedAt,
-      summary: summary?.content
-        ? resolveSpeakerNames(summary.content, transcript.speakers)
-        : null,
+      summaries: generatedSummaries(summaries, transcript.speakers),
       transcriptLines: transcriptOmitted ? [] : lines,
       transcriptOmitted,
       namedSpeakers: transcript.speakers.flatMap(
@@ -78,4 +78,20 @@ export class GetRecordingChatContextUseCase {
       ),
     };
   }
+}
+
+function generatedSummaries(
+  summaries: RecordingSummary[],
+  speakers: RecordingSpeaker[],
+): RecordingChatContextSummary[] {
+  return summaries.flatMap((summary) =>
+    summary.status === RecordingSummaryStatus.READY && summary.content
+      ? [
+          {
+            templateName: citedRecordingSummary(summary).templateName,
+            content: resolveSpeakerNames(summary.content, speakers),
+          },
+        ]
+      : [],
+  );
 }

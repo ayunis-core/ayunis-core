@@ -13,8 +13,14 @@ import {
   SourceCitationNotFoundError,
   UnexpectedRunError,
 } from 'src/domain/runs/application/runs.errors';
-import type { CitedRecording } from 'src/domain/recordings/application/models/recording-search.model';
-import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
+import type {
+  CitedRecording,
+  CitedRecordingSummary,
+} from 'src/domain/recordings/application/models/recording-search.model';
+import {
+  RecordingNotFoundError,
+  RecordingSummaryNotFoundError,
+} from 'src/domain/recordings/application/recordings.errors';
 import { FindCitedRecordingContentQuery } from 'src/domain/recordings/application/use-cases/find-cited-recording-content/find-cited-recording-content.query';
 import {
   FindCitedRecordingContentUseCase,
@@ -54,6 +60,8 @@ export interface ThreadSourceCitation {
         position: TranscriptChunkPosition;
         /** The named speakers of a transcript chunk, by `position.speakerNumbers`. */
         speakers: CitedRecordingSpeaker[];
+        /** The minutes a summary chunk is part of. */
+        summary: CitedRecordingSummary | null;
       })
     | null;
 }
@@ -86,15 +94,16 @@ export class GetThreadSourceCitationUseCase {
     }
     if (target.source.recordingId) {
       const position = target.chunk.transcriptPosition();
-      const { recording, content, speakers } = await this.findCitedRecording(
-        target.source.recordingId,
-        thread,
-        target.chunk.content,
-        position.kind === 'transcript' ? position.speakerNumbers : [],
-      );
+      const { recording, content, speakers, summary } =
+        await this.findCitedRecording(
+          target.source.recordingId,
+          thread,
+          target.chunk.content,
+          position,
+        );
       return this.toResult(
         target,
-        { ...recording, position, speakers },
+        { ...recording, position, speakers, summary },
         content,
       );
     }
@@ -114,7 +123,7 @@ export class GetThreadSourceCitationUseCase {
     recordingId: UUID,
     thread: ThreadCitationContext,
     content: string,
-    speakerNumbers: number[],
+    position: TranscriptChunkPosition,
   ): Promise<CitedRecordingContent> {
     try {
       return await this.findCitedRecordingContentUseCase.execute(
@@ -122,11 +131,14 @@ export class GetThreadSourceCitationUseCase {
           recordingId,
           thread.workspaceId,
           content,
-          speakerNumbers,
+          position,
         ),
       );
     } catch (error) {
-      if (error instanceof RecordingNotFoundError) {
+      if (
+        error instanceof RecordingNotFoundError ||
+        error instanceof RecordingSummaryNotFoundError
+      ) {
         throw new SourceCitationNotFoundError();
       }
       throw error;

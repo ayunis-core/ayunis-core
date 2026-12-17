@@ -65,7 +65,7 @@ export class RecordingSearchTool extends Tool {
         'Search the transcripts and summaries of all meeting recordings the user can read through semantic search. Pass all phrasings or sub-questions as queries in a single call, optionally limited to specific recordings or to recordings uploaded within a time range.',
       descriptionLong: [
         'Use the recording tools BEFORE answering questions about meetings or what was said in them. If the recordings do not contain the answer, say so rather than guessing.',
-        'Each result names its recording (recordingId, recordingName, uploadedAt) and where it lies: a time range of the transcript with its speakers, or the summary of the recording. Speakers appear by the name a user gave them, or as "Speaker N" while unnamed.',
+        'Each result names its recording (recordingId, recordingName, uploadedAt) and where it lies: a time range of the transcript with its speakers, or a summary of the recording. A recording may have several summaries, each written from a template; a summary result names its template. Speakers appear by the name a user gave them, or as "Speaker N" while unnamed.',
         'To search within recordings you already know, pass their recordingId as recordingIds. For what a person said about a topic, list their recordings with recording_list (speaker) and search those. To read what a person said in a meeting, or everything they said, use recording_list_turns instead: the search finds passages by meaning, not by speaker.',
         'Cite every result you use with {{source:<chunkId>|<recording name>}}.',
       ].join(' '),
