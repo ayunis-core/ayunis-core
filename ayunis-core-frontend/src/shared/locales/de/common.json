@@ -72,7 +72,8 @@
     "dragWorkspace": "Arbeitsbereich verschieben",
     "settings": "Einstellungen",
     "showRoutineChats": "Routine-Chats anzeigen",
-    "chatFilter": "Chat-Filter"
+    "chatFilter": "Chat-Filter",
+    "searchChats": "Chats durchsuchen"
   },
   "chatInput": {
     "placeholder": "Wie kann ich heute helfen?",
@@ -160,7 +161,24 @@
       "label": "{{label}} kopieren",
       "success": "In die Zwischenablage kopiert",
       "error": "Kopieren in die Zwischenablage fehlgeschlagen"
-    }
+    },
+    "itemActions": {
+      "edit": "{{name}} bearbeiten",
+      "delete": "{{name}} löschen",
+      "remove": "{{name}} entfernen",
+      "more": "Weitere Aktionen für {{name}}",
+      "openInNewTab": "{{name}} in neuem Tab öffnen"
+    },
+    "monthPicker": {
+      "previous": "Vorheriger Monat",
+      "next": "Nächster Monat"
+    },
+    "seats": {
+      "decrease": "Ein Platz weniger",
+      "increase": "Ein Platz mehr"
+    },
+    "activeSwitch": "{{name}} aktiv",
+    "filterActive": "{{label}}, Filter aktiv"
   },
   "error": {
     "title": "Ein Fehler ist aufgetreten",

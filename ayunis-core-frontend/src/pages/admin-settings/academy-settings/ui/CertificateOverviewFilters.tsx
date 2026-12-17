@@ -80,7 +80,7 @@ export function CertificateOverviewFilters({
           value={status ?? ALL_STATUSES_FILTER_VALUE}
           onValueChange={applyStatus}
         >
-          <SelectTrigger>
+          <SelectTrigger aria-label={t('overview.column.status')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

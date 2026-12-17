@@ -23,6 +23,7 @@ export function OwnerSelect<TSelection extends CreationOwnerSelection>({
   onValueChange,
   disabled = false,
   grouped = false,
+  ariaLabel,
   testId,
 }: Readonly<{
   id?: string;
@@ -32,6 +33,8 @@ export function OwnerSelect<TSelection extends CreationOwnerSelection>({
   disabled?: boolean;
   /** Heads personal, organisation-and-team and workspace options separately. */
   grouped?: boolean;
+  /** Names the select when no visible label points at its id. */
+  ariaLabel?: string;
   testId?: string;
 }>) {
   const { t } = useTranslation('ownership');
@@ -48,7 +51,12 @@ export function OwnerSelect<TSelection extends CreationOwnerSelection>({
 
   return (
     <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-      <SelectTrigger id={id} className="w-full" data-testid={testId}>
+      <SelectTrigger
+        id={id}
+        className="w-full"
+        aria-label={ariaLabel}
+        data-testid={testId}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

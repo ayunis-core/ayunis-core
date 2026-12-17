@@ -39,6 +39,7 @@ export function DocumentItem({
   disabled?: boolean;
 }>) {
   const { t } = useTranslation('knowledge-bases');
+  const { t: tCommon } = useTranslation('common');
   const isWeb = doc.textType === KnowledgeBaseDocumentResponseDtoTextType.web;
   const isProcessing =
     doc.status === KnowledgeBaseDocumentResponseDtoStatus.processing;
@@ -95,6 +96,9 @@ export function DocumentItem({
             size="icon"
             onClick={() => removeDocument(doc.id)}
             disabled={isRemoving}
+            aria-label={tCommon('common.itemActions.remove', {
+              name: doc.name,
+            })}
           >
             <X className="h-4 w-4" />
           </Button>

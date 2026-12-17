@@ -85,6 +85,7 @@ function EmailDomainsFields({
                   <Input
                     data-testid={`sso-email-domain-${index}`}
                     placeholder="stadt.example"
+                    aria-label={t('sso.domains.label', { number: index + 1 })}
                     disabled={disabled || index < lockedCount}
                     {...field}
                     onChange={(event) => {
@@ -114,7 +115,9 @@ function EmailDomainsFields({
         </div>
       ))}
       {typeof arrayError === 'string' && (
-        <p className="text-destructive text-sm font-medium">{arrayError}</p>
+        <p role="alert" className="text-destructive text-sm font-medium">
+          {arrayError}
+        </p>
       )}
       <Button
         type="button"
@@ -196,7 +199,11 @@ export default function SsoSection({ orgId }: Readonly<SsoSectionProps>) {
 
   if (isLoading) return <Skeleton className="h-80 w-full" />;
   if (isError) {
-    return <p className="text-destructive text-sm">{t('sso.loadError')}</p>;
+    return (
+      <p role="alert" className="text-destructive text-sm">
+        {t('sso.loadError')}
+      </p>
+    );
   }
 
   const busy =

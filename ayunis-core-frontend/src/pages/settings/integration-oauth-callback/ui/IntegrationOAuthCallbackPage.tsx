@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { AlertCircle, CheckCircle2, LoaderCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppLayout from '@/layouts/app-layout';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import FullScreenMessageLayout from '@/layouts/full-screen-message-layout/ui/FullScreenMessageLayout';
 import type { CompleteMcpOAuthDto } from '@ayunis/api-client';
 import { Button } from '@ayunis/ui/components/button';
@@ -27,6 +28,7 @@ export default function IntegrationOAuthCallbackPage(
   const status = useCompleteMcpOAuth(props);
   const callbackStatus = resolveCallbackStatus(status);
   const copy = resolveOAuthCallbackCopy(callbackStatus);
+  useDocumentTitle(t(copy.title));
 
   return (
     <AppLayout>

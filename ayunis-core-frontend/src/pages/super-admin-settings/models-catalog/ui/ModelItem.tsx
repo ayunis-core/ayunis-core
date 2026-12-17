@@ -27,6 +27,7 @@ export function ModelItem({
   isDeleting,
 }: Readonly<ModelItemProps>) {
   const { t } = useTranslation('super-admin-settings-org');
+  const { t: tCommon } = useTranslation('common');
   const isLanguage = isLanguageModel(model);
   const isEmbedding = isEmbeddingModel(model);
 
@@ -90,6 +91,9 @@ export function ModelItem({
           variant="ghost"
           size="icon"
           onClick={onEdit}
+          aria-label={tCommon('common.itemActions.edit', {
+            name: model.displayName,
+          })}
           data-testid={`model-catalog-edit-${model.id}`}
         >
           <Pencil className="h-4 w-4" />
@@ -99,6 +103,9 @@ export function ModelItem({
           size="icon"
           onClick={onDelete}
           disabled={isDeleting}
+          aria-label={tCommon('common.itemActions.delete', {
+            name: model.displayName,
+          })}
         >
           <Trash2 className="h-4 w-4" />
         </Button>

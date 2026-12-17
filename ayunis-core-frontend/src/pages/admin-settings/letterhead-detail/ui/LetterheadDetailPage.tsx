@@ -123,13 +123,19 @@ export function LetterheadDetailPage({
               </Label>
               <Input
                 id="lh-name"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'lh-name-error' : undefined}
                 placeholder={t('letterheads.createDialog.namePlaceholder')}
                 {...register('name', {
                   required: t('letterheads.createDialog.nameRequired'),
                 })}
               />
               {errors.name && (
-                <p className="text-sm text-destructive">
+                <p
+                  id="lh-name-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
                   {errors.name.message}
                 </p>
               )}
@@ -168,10 +174,13 @@ export function LetterheadDetailPage({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
-              <Label>{t('letterheads.createDialog.firstPagePdfLabel')}</Label>
+              <Label htmlFor="letterhead-first-page-pdf">
+                {t('letterheads.createDialog.firstPagePdfLabel')}
+              </Label>
               <Input
                 type="file"
                 accept="application/pdf"
+                id="letterhead-first-page-pdf"
                 data-testid="letterhead-first-page-file"
                 onChange={(e) => setFirstPagePdf(e.target.files?.[0] ?? null)}
               />
@@ -206,12 +215,13 @@ export function LetterheadDetailPage({
             {useDifferentFollowingPages && (
               <>
                 <div className="grid gap-2">
-                  <Label>
+                  <Label htmlFor="letterhead-following-pages-pdf">
                     {t('letterheads.createDialog.followingPagesPdfLabel')}
                   </Label>
                   <Input
                     type="file"
                     accept="application/pdf"
+                    id="letterhead-following-pages-pdf"
                     data-testid="letterhead-continuation-page-file"
                     onChange={(e) =>
                       setContinuationPagePdf(e.target.files?.[0] ?? null)

@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useRouter } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { Button } from '@ayunis/ui/components/button';
 import {
   OwnerBadge,
@@ -15,7 +15,6 @@ export default function RecordingCard({
   recording,
 }: Readonly<{ recording: RecordingResponseDto }>) {
   const { t } = useTranslation('recordings');
-  const router = useRouter();
   const { confirm } = useConfirmation();
   const { canManage } = useResourceOwnership('recording');
   const deleteRecording = useDeleteRecording();
@@ -41,12 +40,15 @@ export default function RecordingCard({
           testId={`recording-card-owner-${recording.id}`}
         />
       }
-      onClick={() =>
-        void router.navigate({
-          to: '/recordings/$id',
-          params: { id: recording.id },
-        })
-      }
+      renderTitle={(className) => (
+        <Link
+          to="/recordings/$id"
+          params={{ id: recording.id }}
+          className={className}
+        >
+          {recording.name}
+        </Link>
+      )}
       actions={
         canManage(recording) ? (
           <Button

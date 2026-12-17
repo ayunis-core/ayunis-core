@@ -114,7 +114,8 @@
         "requiredByOrg": "Your organization requires two-factor authentication — it cannot be disabled.",
         "unexpected": "Something went wrong. Please try again.",
         "statusFailed": "Could not load the two-factor status. Please reload the page."
-      }
+      },
+      "codeLabel": "Authenticator or recovery code"
     },
     "sso": {
       "title": "Single sign-on",

@@ -72,7 +72,8 @@
     "dragWorkspace": "Move workspace",
     "settings": "Settings",
     "showRoutineChats": "Show routine chats",
-    "chatFilter": "Chat filter"
+    "chatFilter": "Chat filter",
+    "searchChats": "Search chats"
   },
   "chatInput": {
     "placeholder": "How can I help today?",
@@ -160,7 +161,24 @@
       "label": "Copy {{label}}",
       "success": "Copied to clipboard",
       "error": "Could not copy to clipboard"
-    }
+    },
+    "itemActions": {
+      "edit": "Edit {{name}}",
+      "delete": "Delete {{name}}",
+      "remove": "Remove {{name}}",
+      "more": "More actions for {{name}}",
+      "openInNewTab": "Open {{name}} in a new tab"
+    },
+    "monthPicker": {
+      "previous": "Previous month",
+      "next": "Next month"
+    },
+    "seats": {
+      "decrease": "One seat fewer",
+      "increase": "One seat more"
+    },
+    "activeSwitch": "{{name}} active",
+    "filterActive": "{{label}}, filter active"
   },
   "error": {
     "title": "Something went wrong",

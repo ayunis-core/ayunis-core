@@ -13,7 +13,7 @@ export function MonthPicker({
   month,
   onMonthChange,
 }: Readonly<MonthPickerProps>) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation('common');
 
   const label = new Intl.DateTimeFormat(i18n.language, {
     year: 'numeric',
@@ -42,7 +42,12 @@ export function MonthPicker({
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="icon" onClick={goToPreviousMonth}>
+      <Button
+        variant="outline"
+        size="icon"
+        onClick={goToPreviousMonth}
+        aria-label={t('common.monthPicker.previous')}
+      >
         <ChevronLeft className="h-4 w-4" />
       </Button>
       <span className="min-w-[10rem] text-center text-sm font-medium">
@@ -53,6 +58,7 @@ export function MonthPicker({
         size="icon"
         onClick={goToNextMonth}
         disabled={isCurrentMonth}
+        aria-label={t('common.monthPicker.next')}
       >
         <ChevronRight className="h-4 w-4" />
       </Button>

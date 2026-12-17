@@ -96,6 +96,9 @@ export function CategoryWordSection({
             <Input
               value={input}
               placeholder={t('add.placeholder')}
+              aria-label={t('add.label', {
+                category: t(`categories.${category}.label`),
+              })}
               disabled={isAdding}
               data-testid={`whitelist-word-input-${category}`}
               onChange={(event) => setInput(event.target.value)}

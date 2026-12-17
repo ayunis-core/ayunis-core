@@ -41,6 +41,7 @@ export default function ReleaseNotePage(props: Readonly<ReleaseNotePageProps>) {
         resetKey={releaseNote.id}
         contentHeader={
           <ContentAreaHeader
+            pageHeading={false}
             breadcrumbs={[
               { label: t('page.title'), href: '/news' },
               { label: releaseNote.headline },

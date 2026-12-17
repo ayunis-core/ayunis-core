@@ -52,6 +52,7 @@ export function TrainingDayField({ form }: Readonly<TrainingDayFieldProps>) {
                   type="button"
                   variant="outline"
                   aria-invalid={error !== undefined}
+                  aria-describedby={`${DATE_FIELD_ID}-${error ? 'error' : 'hint'}`}
                   data-testid={DATE_FIELD_ID}
                   data-day={field.value}
                   className={cn(
@@ -85,13 +86,18 @@ export function TrainingDayField({ form }: Readonly<TrainingDayFieldProps>) {
             </Popover>
             {error ? (
               <p
+                id={`${DATE_FIELD_ID}-error`}
+                role="alert"
                 className="text-sm text-destructive"
                 data-testid="academy-external-training-error"
               >
                 {error.message}
               </p>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p
+                id={`${DATE_FIELD_ID}-hint`}
+                className="text-sm text-muted-foreground"
+              >
                 {t('externalTraining.hint')}
               </p>
             )}

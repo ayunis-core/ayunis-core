@@ -1,6 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ListFilter } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
 import { cn } from '@ayunis/ui/lib/cn';
 import {
@@ -9,6 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@ayunis/ui/components/dropdown-menu';
+import { FilterIcon } from '@/shared/ui/filter-icon';
 
 interface InboxReadFilterProps {
   showRead: boolean;
@@ -16,7 +16,12 @@ interface InboxReadFilterProps {
 
 export function InboxReadFilter({ showRead }: Readonly<InboxReadFilterProps>) {
   const { t } = useTranslation('inbox');
+  const { t: tCommon } = useTranslation('common');
   const navigate = useNavigate({ from: '/inbox' });
+  const isActive = !showRead;
+  const label = isActive
+    ? tCommon('common.filterActive', { label: t('filter.read.label') })
+    : t('filter.read.label');
 
   return (
     <DropdownMenu>
@@ -24,15 +29,12 @@ export function InboxReadFilter({ showRead }: Readonly<InboxReadFilterProps>) {
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label={t('filter.read.label')}
-          title={t('filter.read.label')}
+          aria-label={label}
+          title={label}
           data-testid="inbox-read-filter"
-          className={cn(
-            'ml-1 text-muted-foreground',
-            !showRead && 'text-brand',
-          )}
+          className={cn('ml-1 text-muted-foreground', isActive && 'text-brand')}
         >
-          <ListFilter />
+          <FilterIcon active={isActive} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">

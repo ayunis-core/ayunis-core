@@ -114,7 +114,8 @@
         "requiredByOrg": "Ihre Organisation verlangt Zwei-Faktor-Authentifizierung — sie kann nicht deaktiviert werden.",
         "unexpected": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
         "statusFailed": "Zwei-Faktor-Status konnte nicht geladen werden. Bitte laden Sie die Seite neu."
-      }
+      },
+      "codeLabel": "Code aus der Authenticator-App oder Wiederherstellungscode"
     },
     "sso": {
       "title": "Zentrale Anmeldung",

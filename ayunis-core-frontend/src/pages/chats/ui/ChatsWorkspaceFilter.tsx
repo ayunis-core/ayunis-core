@@ -1,4 +1,3 @@
-import { ListFilter } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
@@ -10,6 +9,7 @@ import {
 } from '@ayunis/ui/components/dropdown-menu';
 import { cn } from '@ayunis/ui/lib/cn';
 import type { Workspace } from '@/features/workspaces';
+import { FilterIcon } from '@/shared/ui/filter-icon';
 
 export default function ChatsWorkspaceFilter({
   workspaces,
@@ -19,6 +19,11 @@ export default function ChatsWorkspaceFilter({
   selected: readonly string[];
 }>) {
   const { t } = useTranslation('chats');
+  const { t: tCommon } = useTranslation('common');
+  const isActive = selected.length > 0;
+  const label = isActive
+    ? tCommon('common.filterActive', { label: t('filters.workspaceFilter') })
+    : t('filters.workspaceFilter');
   const navigate = useNavigate({ from: '/chats/' });
 
   const toggle = (workspaceId: string, checked: boolean) => {
@@ -40,12 +45,12 @@ export default function ChatsWorkspaceFilter({
         <Button
           variant="outline"
           size="icon"
-          aria-label={t('filters.workspaceFilter')}
-          title={t('filters.workspaceFilter')}
+          aria-label={label}
+          title={label}
           data-testid="chats-workspace-filter"
-          className={cn(selected.length > 0 && 'text-brand')}
+          className={cn(isActive && 'text-brand')}
         >
-          <ListFilter />
+          <FilterIcon active={isActive} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-80 overflow-y-auto">

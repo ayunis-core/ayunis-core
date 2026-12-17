@@ -53,6 +53,9 @@ function AliasRow({
                   field.onChange(event);
                 }}
                 placeholder={t('models.catalog.dialog.aliasPlaceholder')}
+                aria-label={t('models.catalog.dialog.aliasLabel', {
+                  number: index + 1,
+                })}
                 disabled={disabled}
                 data-testid={`model-catalog-alias-${index}`}
               />
@@ -108,7 +111,9 @@ export function LanguageModelAliasesField({
         />
       ))}
       {listError && (
-        <p className="text-destructive text-sm font-medium">{listError}</p>
+        <p role="alert" className="text-destructive text-sm font-medium">
+          {listError}
+        </p>
       )}
       <Button
         type="button"

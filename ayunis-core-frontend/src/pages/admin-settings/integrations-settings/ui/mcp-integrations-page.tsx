@@ -91,7 +91,7 @@ export function McpIntegrationsPage({
       <SettingsLayout title={tLayout('layout.integrations')}>
         <div className="space-y-4">{sectionsAboveMcp}</div>
         <div className="flex h-full items-center justify-center">
-          <div className="text-center">
+          <div role="alert" className="text-center">
             <AlertCircle className="mx-auto mb-4 h-16 w-16 text-red-600" />
             <h2 className="mb-2 text-2xl font-bold">
               {t('integrations.page.errorLoadingTitle')}

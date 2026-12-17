@@ -109,7 +109,11 @@ function ThreadMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('chat.threadActions')}
+        >
           <MoreVertical className="h-5 w-5 text-primary" />
         </Button>
       </DropdownMenuTrigger>

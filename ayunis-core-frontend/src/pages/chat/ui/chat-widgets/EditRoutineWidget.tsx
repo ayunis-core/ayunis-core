@@ -157,7 +157,7 @@ function EditRoutineForm({
               : t('chat.tools.edit_routine.update')}
           </Button>
           {routineNotFound && (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {t('chat.tools.edit_routine.routineNotFound')}
             </p>
           )}

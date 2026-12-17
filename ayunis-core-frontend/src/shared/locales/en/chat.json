@@ -364,6 +364,8 @@
     "modelUnavailableDescription": "The AI model used in this chat is no longer available, so this conversation cannot be continued. Start a new chat to keep working.",
     "modelProviderFaultWarning": "The model ‘{{modelName}}’ currently has a known provider issue. You can continue this conversation, but responses may fail.",
     "compacting": "Compacting our conversation so we can keep chatting …",
+    "responseStarted": "Writing an answer …",
+    "responseFinished": "Answer finished",
     "inputDisclaimer": "Input not used for training. AI can make mistakes—verify answers.",
     "sourceCitation": {
       "title": "Source citation",
@@ -454,7 +456,8 @@
       "loading": "Loading …",
       "loadFailed": "The request failed. Try again.",
       "retry": "Retry"
-    }
+    },
+    "threadActions": "Chat actions"
   },
   "newChat": {
     "newChat": "New Chat",

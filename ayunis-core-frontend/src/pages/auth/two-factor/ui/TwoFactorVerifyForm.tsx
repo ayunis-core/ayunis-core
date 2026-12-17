@@ -9,6 +9,8 @@ import {
 } from '@ayunis/ui/components/input-otp';
 import { useVerifyMfa } from '@/pages/auth/two-factor/api/useVerifyMfa';
 
+const ERROR_ID = 'two-factor-error';
+
 export function TwoFactorVerifyForm({
   redirect,
 }: Readonly<{ redirect?: string }>) {
@@ -40,12 +42,23 @@ export function TwoFactorVerifyForm({
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder={t('twoFactor.verify.recoveryCodePlaceholder')}
+          aria-label={t('twoFactor.verify.recoveryCodeLabel')}
+          aria-invalid={!!errorMessage}
+          aria-describedby={errorMessage ? ERROR_ID : undefined}
           className="font-mono"
           data-testid="two-factor-recovery-code"
         />
       ) : (
         <div className="flex justify-center">
-          <InputOTP autoFocus maxLength={6} value={code} onChange={setCode}>
+          <InputOTP
+            autoFocus
+            maxLength={6}
+            value={code}
+            onChange={setCode}
+            aria-label={t('twoFactor.verify.codeLabel')}
+            aria-invalid={!!errorMessage}
+            aria-describedby={errorMessage ? ERROR_ID : undefined}
+          >
             <InputOTPGroup>
               {[0, 1, 2, 3, 4, 5].map((index) => (
                 <InputOTPSlot key={index} index={index} />
@@ -55,7 +68,13 @@ export function TwoFactorVerifyForm({
         </div>
       )}
       {errorMessage && (
-        <p className="text-center text-sm text-destructive">{errorMessage}</p>
+        <p
+          id={ERROR_ID}
+          role="alert"
+          className="text-center text-sm text-destructive"
+        >
+          {errorMessage}
+        </p>
       )}
       <Button
         type="submit"

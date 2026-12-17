@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
-import { useReducedMotion } from './useReducedMotion';
+import { useShowcaseStill } from './showcase-motion';
 
 export function useAutoRotate(count: number, intervalMs = 10500) {
   const [index, setIndex] = useState(0);
-  const reduced = useReducedMotion();
+  const still = useShowcaseStill();
 
   useEffect(() => {
-    if (count <= 1 || reduced) {
+    if (count <= 1 || still) {
       return;
     }
     const id = setInterval(() => {
       setIndex((current) => (current + 1) % count);
     }, intervalMs);
     return () => clearInterval(id);
-  }, [count, intervalMs, reduced]);
+  }, [count, intervalMs, still]);
 
   return { index };
 }

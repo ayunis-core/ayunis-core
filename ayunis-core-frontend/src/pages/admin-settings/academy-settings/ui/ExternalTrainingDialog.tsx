@@ -96,7 +96,7 @@ function ExternalTrainingEditor({
               </p>
             )}
             {isError && (
-              <p className="text-sm text-destructive">
+              <p role="alert" className="text-sm text-destructive">
                 {t('externalTraining.error.load')}
               </p>
             )}

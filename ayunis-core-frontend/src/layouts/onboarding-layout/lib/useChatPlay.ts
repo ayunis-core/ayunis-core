@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from './useReducedMotion';
+import { useShowcaseStill } from './showcase-motion';
 
 export type ChatStage = 'typing' | 'thinking' | 'answer' | 'sent';
 
 export function useChatPlay(prompt: string, active: boolean, startDelayMs = 0) {
-  const reduced = useReducedMotion();
-  const [stage, setStage] = useState<ChatStage>(reduced ? 'sent' : 'typing');
-  const [typed, setTyped] = useState(reduced ? prompt : '');
+  const still = useShowcaseStill();
+  const [stage, setStage] = useState<ChatStage>(still ? 'sent' : 'typing');
+  const [typed, setTyped] = useState(still ? prompt : '');
   const timer = useRef<number>(0);
 
   useEffect(() => {
-    if (reduced || !active) {
+    if (still || !active) {
       return;
     }
     let char = 0;
@@ -47,9 +47,9 @@ export function useChatPlay(prompt: string, active: boolean, startDelayMs = 0) {
       cancelAnimationFrame(resetFrame);
       window.clearTimeout(timer.current);
     };
-  }, [active, prompt, reduced, startDelayMs]);
+  }, [active, prompt, still, startDelayMs]);
 
-  if (reduced) {
+  if (still) {
     return { stage: 'sent' as const, typed: prompt };
   }
   return { stage, typed };

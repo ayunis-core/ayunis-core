@@ -12,8 +12,8 @@ import {
 import { Button } from '@ayunis/ui/components/button';
 import { Input } from '@ayunis/ui/components/input';
 import { Label } from '@ayunis/ui/components/label';
-import { useCreateTeam } from '../api/useCreateTeam';
-import type { CreateTeamFormData } from '../model/types';
+import { useCreateTeam } from '@/pages/admin-settings/teams-settings/api/useCreateTeam';
+import type { CreateTeamFormData } from '@/pages/admin-settings/teams-settings/model/types';
 
 interface CreateTeamDialogProps {
   open: boolean;
@@ -66,6 +66,8 @@ export function CreateTeamDialog({
               <Input
                 id="name"
                 placeholder={t('teams.createDialog.namePlaceholder')}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'name-error' : undefined}
                 {...register('name', {
                   required: t('teams.createDialog.nameRequired'),
                   validate: (value) =>
@@ -78,7 +80,11 @@ export function CreateTeamDialog({
                 })}
               />
               {errors.name && (
-                <p className="text-sm text-destructive">
+                <p
+                  id="name-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
                   {errors.name.message}
                 </p>
               )}

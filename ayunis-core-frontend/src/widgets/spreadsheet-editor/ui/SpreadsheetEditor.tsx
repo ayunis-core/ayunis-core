@@ -164,7 +164,10 @@ export const SpreadsheetEditor = forwardRef<
       )}
 
       {!editor.isValid && (
-        <div className="bg-destructive/10 text-destructive border-b px-3 py-1.5 text-xs">
+        <div
+          role="status"
+          className="bg-destructive/10 text-destructive border-b px-3 py-1.5 text-xs"
+        >
           {t('spreadsheet.invalidContent')}
         </div>
       )}

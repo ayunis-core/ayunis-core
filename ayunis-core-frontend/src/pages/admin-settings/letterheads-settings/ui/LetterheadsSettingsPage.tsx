@@ -50,6 +50,7 @@ export function LetterheadsSettingsPage({
   createdLetterheadId,
 }: Readonly<LetterheadsSettingsPageProps>) {
   const { t } = useTranslation('admin-settings-letterheads');
+  const { t: tCommon } = useTranslation('common');
   const { letterheads, isLoading, error } = useLetterheads();
   const navigate = useNavigate({ from: '/admin-settings/letterheads/' });
   const createdIndex = letterheads.findIndex(
@@ -148,17 +149,23 @@ export function LetterheadsSettingsPage({
                       </ItemContent>
                     </Link>
                     <ItemActions>
-                      <Link
-                        to="/admin-settings/letterheads/$id"
-                        params={{ id: lh.id }}
-                      >
-                        <Button variant="ghost" size="icon">
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link
+                          to="/admin-settings/letterheads/$id"
+                          params={{ id: lh.id }}
+                          aria-label={tCommon('common.itemActions.edit', {
+                            name: lh.name,
+                          })}
+                        >
                           <Pencil className="h-4 w-4" />
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
                       <Button
                         variant="destructive-ghost"
                         size="icon"
+                        aria-label={tCommon('common.itemActions.delete', {
+                          name: lh.name,
+                        })}
                         data-testid="letterheads-delete"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -171,6 +178,8 @@ export function LetterheadsSettingsPage({
                         to="/admin-settings/letterheads/$id"
                         params={{ id: lh.id }}
                         className="flex items-center"
+                        tabIndex={-1}
+                        aria-hidden
                       >
                         <ChevronRight className="h-4 w-4 text-muted-foreground" />
                       </Link>

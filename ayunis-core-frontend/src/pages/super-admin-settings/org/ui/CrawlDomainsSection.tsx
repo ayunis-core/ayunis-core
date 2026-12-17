@@ -19,8 +19,8 @@ import {
 import { Button } from '@ayunis/ui/components/button';
 import { Skeleton } from '@ayunis/ui/components/skeleton';
 import { formatDate } from '@/shared/lib/format-date';
-import { useSuperAdminCrawlDomains } from '../api/useSuperAdminCrawlDomains';
-import { useSuperAdminRevokeCrawlDomain } from '../api/useSuperAdminRevokeCrawlDomain';
+import { useSuperAdminCrawlDomains } from '@/pages/super-admin-settings/org/api/useSuperAdminCrawlDomains';
+import { useSuperAdminRevokeCrawlDomain } from '@/pages/super-admin-settings/org/api/useSuperAdminRevokeCrawlDomain';
 import CreateCrawlDomainDialog from './CreateCrawlDomainDialog';
 
 interface CrawlDomainsSectionProps {
@@ -45,7 +45,9 @@ export default function CrawlDomainsSection({
     }
     if (isError) {
       return (
-        <p className="text-destructive text-sm">{t('crawlDomains.error')}</p>
+        <p role="alert" className="text-destructive text-sm">
+          {t('crawlDomains.error')}
+        </p>
       );
     }
     if (domains.length === 0) {

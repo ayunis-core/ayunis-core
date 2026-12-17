@@ -50,6 +50,7 @@ export function SkillPage({
   const { t } = useTranslation('skill');
   const { t: tSkills } = useTranslation('skills');
   const { t: tOwnership } = useTranslation('ownership');
+  const { t: tCommon } = useTranslation('common');
   const deleteSkill = useDeleteSkill();
   const setActivation = useSetSkillActivation();
   const setPin = useSetSkillPin();
@@ -155,6 +156,9 @@ export function SkillPage({
                             })
                           }
                           disabled={setActivation.isPending || !canSetState}
+                          aria-label={tCommon('common.activeSwitch', {
+                            name: skill.name,
+                          })}
                         />
                       </span>
                     </TooltipTrigger>

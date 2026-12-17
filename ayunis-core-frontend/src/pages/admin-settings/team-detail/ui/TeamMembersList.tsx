@@ -25,6 +25,7 @@ export function TeamMembersList({
   members,
 }: Readonly<TeamMembersListProps>) {
   const { t } = useTranslation('admin-settings-teams');
+  const { t: tCommon } = useTranslation('common');
   const { removeTeamMember, removingUserIds } = useRemoveTeamMember(teamId);
   const { canInTeam, canManageTeamRoles, isLoading } = useAuthorization();
   const canManageRoles = !isLoading && canManageTeamRoles(teamId);
@@ -73,6 +74,9 @@ export function TeamMembersList({
                   size="icon"
                   onClick={() => removeTeamMember(member.userId)}
                   disabled={removingUserIds.has(member.userId)}
+                  aria-label={tCommon('common.itemActions.remove', {
+                    name: member.userName,
+                  })}
                   data-testid={`team-member-remove-${member.userId}`}
                 >
                   <Trash2 />

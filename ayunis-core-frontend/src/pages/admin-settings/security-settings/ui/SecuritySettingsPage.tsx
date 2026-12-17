@@ -201,6 +201,8 @@ export function SecuritySettingsPage() {
             </Label>
             <Textarea
               id="cidrs-textarea"
+              aria-invalid={!!validationError}
+              aria-describedby={validationError ? 'cidrs-error' : undefined}
               placeholder={t('ipAllowlist.cidrsPlaceholder')}
               value={displayText}
               onChange={(e) => {
@@ -211,7 +213,11 @@ export function SecuritySettingsPage() {
               className="font-mono text-sm"
             />
             {validationError && (
-              <div className="flex items-center gap-2 text-sm text-destructive">
+              <div
+                id="cidrs-error"
+                role="alert"
+                className="flex items-center gap-2 text-sm text-destructive"
+              >
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{validationError}</span>
               </div>

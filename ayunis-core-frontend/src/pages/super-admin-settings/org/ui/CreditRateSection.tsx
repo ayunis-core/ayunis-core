@@ -36,7 +36,9 @@ export default function CreditRateSection({
     }
     if (isError) {
       return (
-        <p className="text-destructive text-sm">{t('creditRate.loadError')}</p>
+        <p role="alert" className="text-destructive text-sm">
+          {t('creditRate.loadError')}
+        </p>
       );
     }
     return (

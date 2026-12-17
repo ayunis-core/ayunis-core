@@ -14,7 +14,8 @@
     "allDuplicates_one": "This word is already on the list for this data type.",
     "allDuplicates_other": "All {{count}} words are already on the list for this data type.",
     "empty": "Please enter a word.",
-    "error": "Saving the words failed."
+    "error": "Saving the words failed.",
+    "label": "Add words to {{category}}"
   },
   "delete": {
     "success": "Word removed.",

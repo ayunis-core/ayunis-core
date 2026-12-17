@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
@@ -30,6 +30,8 @@ export function MfaEnrollmentPanel({
   errorMessage,
 }: Readonly<Props>) {
   const { t } = useTranslation('common');
+  const codeLabelId = useId();
+  const errorId = useId();
   const [code, setCode] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -78,8 +80,15 @@ export function MfaEnrollmentPanel({
         </div>
       </div>
       <div className="space-y-2">
-        <Label>{t('mfa.enroll.codeLabel')}</Label>
-        <InputOTP maxLength={6} value={code} onChange={setCode}>
+        <Label id={codeLabelId}>{t('mfa.enroll.codeLabel')}</Label>
+        <InputOTP
+          maxLength={6}
+          value={code}
+          onChange={setCode}
+          aria-labelledby={codeLabelId}
+          aria-invalid={!!errorMessage}
+          aria-describedby={errorMessage ? errorId : undefined}
+        >
           <InputOTPGroup>
             {[0, 1, 2, 3, 4, 5].map((index) => (
               <InputOTPSlot key={index} index={index} />
@@ -87,7 +96,9 @@ export function MfaEnrollmentPanel({
           </InputOTPGroup>
         </InputOTP>
         {errorMessage && (
-          <p className="text-sm text-destructive">{errorMessage}</p>
+          <p id={errorId} role="alert" className="text-sm text-destructive">
+            {errorMessage}
+          </p>
         )}
       </div>
       <Button

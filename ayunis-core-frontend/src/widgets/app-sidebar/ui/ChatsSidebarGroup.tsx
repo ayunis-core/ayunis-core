@@ -22,8 +22,13 @@ import { RoutineThreadsFilter } from './RoutineThreadsFilter';
 import { SidebarCollapsibleGroup } from './SidebarCollapsibleGroup';
 
 function ChatsSearchLink() {
+  const { t } = useTranslation('common');
   return (
-    <Link to="/chats" className="text-muted-foreground">
+    <Link
+      to="/chats"
+      className="text-muted-foreground"
+      aria-label={t('sidebar.searchChats')}
+    >
       <Search className="size-4" />
     </Link>
   );

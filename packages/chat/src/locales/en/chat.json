@@ -124,6 +124,8 @@
     "modelUnavailableDescription": "The AI model used in this chat is no longer available, so this conversation cannot be continued. Start a new chat to keep working.",
     "modelProviderFaultWarning": "The model ‘{{modelName}}’ currently has a known provider issue. You can continue this conversation, but responses may fail.",
     "compacting": "Compacting our conversation so we can keep chatting …",
+    "responseStarted": "Writing an answer …",
+    "responseFinished": "Answer finished",
     "deleteThreadTitle": "Delete Chat",
     "deleteThreadDescription": "Are you sure you want to delete this chat? This action cannot be undone.",
     "deleteText": "Delete",
@@ -157,7 +159,8 @@
       "retry": "Retry"
     },
     "errorSendMessage": "Message could not be sent. Please refresh the page and try again.",
-    "errorModeUnavailable": "No model is currently available for this mode. Please choose a model under \"More models\"."
+    "errorModeUnavailable": "No model is currently available for this mode. Please choose a model under \"More models\".",
+    "threadActions": "Chat actions"
   },
   "newChat": {
     "newChat": "New Chat",

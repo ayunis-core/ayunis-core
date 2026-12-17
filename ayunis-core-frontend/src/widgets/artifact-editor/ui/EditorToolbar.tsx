@@ -52,6 +52,7 @@ function ToolbarButton({
       className="h-8 w-8 p-0"
       onClick={onClick}
       title={title}
+      aria-label={title}
     >
       <Icon className="size-4" />
     </Button>

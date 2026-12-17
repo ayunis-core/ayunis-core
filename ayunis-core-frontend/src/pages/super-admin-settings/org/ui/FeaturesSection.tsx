@@ -28,7 +28,9 @@ export default function FeaturesSection({
     }
     if (loadFailed) {
       return (
-        <p className="text-destructive text-sm">{t('features.loadError')}</p>
+        <p role="alert" className="text-destructive text-sm">
+          {t('features.loadError')}
+        </p>
       );
     }
     return (

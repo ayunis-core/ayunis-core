@@ -146,7 +146,10 @@ export function MermaidRenderer({
         </TransformWrapper>
       </div>
       {error && (
-        <div className="border-t border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+        <div
+          role="status"
+          className="border-t border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+        >
           {error}
         </div>
       )}

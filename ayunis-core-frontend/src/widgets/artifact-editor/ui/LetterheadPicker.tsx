@@ -34,7 +34,10 @@ export function LetterheadPicker({
       }
       disabled={disabled}
     >
-      <SelectTrigger className="h-8 w-[160px] text-xs">
+      <SelectTrigger
+        className="h-8 w-[160px] text-xs"
+        aria-label={t('letterhead.label')}
+      >
         <SelectValue placeholder={t('letterhead.none')} />
       </SelectTrigger>
       <SelectContent>

@@ -26,6 +26,7 @@ export function ModuleItem({
   isDeleting,
 }: Readonly<ModuleItemProps>) {
   const { t } = useTranslation('super-admin-settings-academy');
+  const { t: tCommon } = useTranslation('common');
   const {
     attributes,
     listeners,
@@ -65,11 +66,25 @@ export function ModuleItem({
         </ItemContent>
         <ItemActions>
           <Button variant="ghost" size="icon" asChild>
-            <a href={module.loomUrl} target="_blank" rel="noopener noreferrer">
+            <a
+              href={module.loomUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={tCommon('common.itemActions.openInNewTab', {
+                name: module.title,
+              })}
+            >
               <ExternalLink className="h-4 w-4" />
             </a>
           </Button>
-          <Button variant="ghost" size="icon" onClick={onEdit}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onEdit}
+            aria-label={tCommon('common.itemActions.edit', {
+              name: module.title,
+            })}
+          >
             <Pencil className="h-4 w-4" />
           </Button>
           <Button
@@ -77,6 +92,9 @@ export function ModuleItem({
             size="icon"
             onClick={onDelete}
             disabled={isDeleting}
+            aria-label={tCommon('common.itemActions.delete', {
+              name: module.title,
+            })}
           >
             <Trash2 className="h-4 w-4" />
           </Button>

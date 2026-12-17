@@ -144,6 +144,15 @@ body {
   animation: onboarding-shimmer 1.8s linear infinite;
 }
 
+/* The login showcase's pause control freezes its endless loops. */
+.onboarding-aurora[data-paused],
+[data-paused] .animate-onboarding-marquee,
+[data-paused] .onboarding-kenburns,
+[data-paused] .onboarding-shimmer,
+[data-paused] .animate-pulse {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .onboarding-aurora,
   .animate-onboarding-marquee,

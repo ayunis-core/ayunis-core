@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from './useReducedMotion';
+import { useShowcaseStill } from './showcase-motion';
 
 export function useCountUp(
   target: number,
@@ -7,13 +7,13 @@ export function useCountUp(
   startDelayMs = 0,
   durationMs = 1800,
 ): number {
-  const reduced = useReducedMotion();
-  const [value, setValue] = useState(reduced ? target : 0);
+  const still = useShowcaseStill();
+  const [value, setValue] = useState(still ? target : 0);
   const frame = useRef<number>(0);
   const timer = useRef<number>(0);
 
   useEffect(() => {
-    if (reduced || !active) {
+    if (still || !active) {
       return;
     }
     const resetFrame = requestAnimationFrame(() => setValue(0));
@@ -36,7 +36,7 @@ export function useCountUp(
       window.clearTimeout(timer.current);
       cancelAnimationFrame(frame.current);
     };
-  }, [active, reduced, target, startDelayMs, durationMs]);
+  }, [active, still, target, startDelayMs, durationMs]);
 
-  return reduced ? target : value;
+  return still ? target : value;
 }

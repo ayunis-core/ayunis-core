@@ -22,7 +22,11 @@ export default function FeatureFlagsPage() {
       return <Skeleton className="h-48 w-full" />;
     }
     if (loadFailed) {
-      return <p className="text-destructive text-sm">{t('loadError')}</p>;
+      return (
+        <p role="alert" className="text-destructive text-sm">
+          {t('loadError')}
+        </p>
+      );
     }
     return (
       <ItemGroup className="gap-2">

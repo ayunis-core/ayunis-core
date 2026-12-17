@@ -107,6 +107,7 @@ export function MemoryEntryCard({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder={t('memory.contentPlaceholder')}
+              aria-label={t('memory.contentPlaceholder')}
               className="min-h-32 resize-y"
               maxLength={MEMORY_CONTENT_MAX_LENGTH}
               disabled={isSaving}

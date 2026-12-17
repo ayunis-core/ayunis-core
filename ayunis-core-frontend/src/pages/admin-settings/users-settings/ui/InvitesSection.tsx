@@ -50,6 +50,7 @@ export default function InvitesSection({
   paginationSlot,
 }: Readonly<InvitesSectionProps>) {
   const { t } = useTranslation('admin-settings-users');
+  const { t: tCommon } = useTranslation('common');
   const { deleteInvite, isLoading: isDeletingInvite } = useInviteDelete();
   const { deleteAllInvites, isDeleting } = useDeleteAllInvites();
   const { resendInvite, isResending } = useInviteResend();
@@ -201,7 +202,13 @@ export default function InvitesSection({
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
+                        <Button
+                          variant="ghost"
+                          className="h-8 w-8 p-0"
+                          aria-label={tCommon('common.itemActions.more', {
+                            name: invite.email,
+                          })}
+                        >
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

@@ -14,7 +14,8 @@
     "allDuplicates_one": "Dieses Wort steht für diesen Datentyp bereits auf der Liste.",
     "allDuplicates_other": "Alle {{count}} Wörter stehen für diesen Datentyp bereits auf der Liste.",
     "empty": "Bitte ein Wort eingeben.",
-    "error": "Die Wörter konnten nicht gespeichert werden."
+    "error": "Die Wörter konnten nicht gespeichert werden.",
+    "label": "Wörter zu {{category}} hinzufügen"
   },
   "delete": {
     "success": "Wort entfernt.",
