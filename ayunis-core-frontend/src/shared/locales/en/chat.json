@@ -133,6 +133,8 @@
         "create_calendar_event": "Created calendar event",
         "create_skill": "Created skill",
         "edit_skill": "Edited skill",
+        "create_recording_template": "Template created",
+        "edit_recording_template": "Template edited",
         "install_marketplace_skill": "Offered skill install",
         "create_routine": "Created routine",
         "edit_routine": "Edited routine",
@@ -234,6 +236,16 @@
         "error": "Failed to update skill",
         "errorDuplicate": "A skill with this name already exists",
         "skillNotFound": "Could not find this skill. It may have been deleted."
+      },
+      "create_recording_template": {
+        "create": "Create template",
+        "created": "Template created"
+      },
+      "edit_recording_template": {
+        "changeSummary": "Changes",
+        "update": "Save template",
+        "updated": "Template saved",
+        "templateNotFound": "The template could not be found. It may have been deleted."
       },
       "install_marketplace_skill": {
         "title": "Install skill from the marketplace",

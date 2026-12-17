@@ -17,14 +17,20 @@ const MANAGEMENT_PERMISSIONS = [
   "manage_skills",
   "install_marketplace_skills",
   "manage_routines",
+  "manage_recordings",
 ];
-const MANAGEMENT_GROUPS = ["skill_management", "routine_management"];
+const MANAGEMENT_GROUPS = [
+  "skill_management",
+  "routine_management",
+  "recording_template_management",
+];
 const ON_DEMAND_TOOLS = [
   "create_document",
   "code_execution",
   "send_email",
   "create_routine",
   "create_skill",
+  "create_recording_template",
   "add_anonymization_exception",
   "recording_search",
 ];
@@ -90,7 +96,7 @@ test("a new chat offers management tool groups only to users who may manage, and
   }
 });
 
-test("a new chat lists no recording group while recordings are disabled", async ({
+test("a new chat lists no recording or minutes template group while recordings are disabled", async ({
   api,
 }) => {
   const enabled = await reportToolGroups(api, await createChat(api));
@@ -103,5 +109,6 @@ test("a new chat lists no recording group while recordings are disabled", async 
   );
 
   expect(disabled.groups).not.toContain("recordings");
+  expect(disabled.groups).not.toContain("recording_template_management");
   expect(disabled.groups).toContain("code_execution");
 });

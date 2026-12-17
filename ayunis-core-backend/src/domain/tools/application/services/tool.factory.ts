@@ -66,6 +66,8 @@ import { PastChatScope } from 'src/domain/threads/domain/past-chat-scope';
 import { AllowedDomains } from 'src/domain/retrievers/url-retrievers/domain/allowed-domains';
 import { FinishRoutineTool } from 'src/domain/tools/domain/tools/finish-routine-tool.entity';
 import { CreateRoutineTool } from 'src/domain/tools/domain/tools/create-routine-tool.entity';
+import { CreateRecordingTemplateTool } from 'src/domain/tools/domain/tools/create-recording-template-tool.entity';
+import { EditRecordingTemplateTool } from 'src/domain/tools/domain/tools/edit-recording-template-tool.entity';
 import { EditRoutineTool } from 'src/domain/tools/domain/tools/edit-routine-tool.entity';
 import { AddAnonymizationExceptionTool } from 'src/domain/tools/domain/tools/add-anonymization-exception-tool.entity';
 import {
@@ -166,6 +168,14 @@ const RECORDING_TOOLS: Record<string, ToolCreator> = {
     ),
 };
 
+const RECORDING_TEMPLATE_TOOLS: Record<string, ToolCreator> = {
+  [ToolType.CREATE_RECORDING_TEMPLATE]: () => new CreateRecordingTemplateTool(),
+  [ToolType.EDIT_RECORDING_TEMPLATE]: (p) =>
+    new EditRecordingTemplateTool(
+      requireMapContext(p.context, ToolType.EDIT_RECORDING_TEMPLATE),
+    ),
+};
+
 @Injectable()
 export class ToolFactory {
   private readonly creators: Record<string, ToolCreator>;
@@ -176,6 +186,7 @@ export class ToolFactory {
       ...WEB_TOOLS,
       ...OPARL_TOOLS,
       ...RECORDING_TOOLS,
+      ...RECORDING_TEMPLATE_TOOLS,
       [ToolType.HTTP]: (p) => this.createHttpTool(p.config),
       [ToolType.SOURCE_QUERY]: (p) =>
         new SourceQueryTool(

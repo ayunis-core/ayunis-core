@@ -70,6 +70,7 @@ import { SkillUseCapability } from 'src/domain/runs/application/services/run-cap
 import { ToolLoaderCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/tool-loader.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
 import { RoutinesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/routines.capability';
+import { RecordingTemplateManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/recording-template-management.capability';
 import { AnonymizationExceptionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization-exception.capability';
 import { ThreadSourcesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/thread-sources.capability';
 import { WorkspaceInstructionsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/workspace-instructions.capability';
@@ -114,6 +115,7 @@ import { LetterheadsModule } from 'src/domain/letterheads/letterheads.module';
 import { WorkspacesModule } from 'src/domain/workspaces/workspaces.module';
 import { KnowledgeBasesModule } from 'src/domain/knowledge-bases/knowledge-bases.module';
 import { RecordingsModule } from 'src/domain/recordings/recordings.module';
+import { RecordingTemplatesModule } from 'src/domain/recording-templates/recording-templates.module';
 import { OparlModule } from 'src/domain/oparl/oparl.module';
 import { RoutinesModule } from 'src/domain/routines/routines.module';
 import { GetThreadSourceCitationUseCase } from './application/use-cases/get-thread-source-citation/get-thread-source-citation.use-case';
@@ -138,6 +140,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     WorkspacesModule,
     KnowledgeBasesModule,
     RecordingsModule,
+    RecordingTemplatesModule,
     OparlModule,
     NotificationsModule,
     ReleaseNotesModule,
@@ -226,6 +229,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     ToolLoaderCapability,
     SkillManagementCapability,
     RoutinesCapability,
+    RecordingTemplateManagementCapability,
     AnonymizationExceptionCapability,
     ThreadSourcesCapability,
     WorkspaceInstructionsCapability,

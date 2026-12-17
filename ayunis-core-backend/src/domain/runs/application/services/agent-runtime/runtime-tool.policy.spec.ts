@@ -5,6 +5,8 @@ import { CreateDocumentTool } from 'src/domain/tools/domain/tools/create-documen
 import { CreateRoutineTool } from 'src/domain/tools/domain/tools/create-routine-tool.entity';
 import { CreateSkillTool } from 'src/domain/tools/domain/tools/create-skill-tool.entity';
 import { EditRoutineTool } from 'src/domain/tools/domain/tools/edit-routine-tool.entity';
+import { CreateRecordingTemplateTool } from 'src/domain/tools/domain/tools/create-recording-template-tool.entity';
+import { EditRecordingTemplateTool } from 'src/domain/tools/domain/tools/edit-recording-template-tool.entity';
 import { EditSkillTool } from 'src/domain/tools/domain/tools/edit-skill-tool.entity';
 import { FinishRoutineTool } from 'src/domain/tools/domain/tools/finish-routine-tool.entity';
 import { InstallMarketplaceSkillTool } from 'src/domain/tools/domain/tools/install-marketplace-skill-tool.entity';
@@ -42,6 +44,8 @@ describe('runtime tool policy', () => {
       ['install_marketplace_skill', new InstallMarketplaceSkillTool()],
       ['create_routine', new CreateRoutineTool()],
       ['edit_routine', new EditRoutineTool()],
+      ['create_recording_template', new CreateRecordingTemplateTool()],
+      ['edit_recording_template', new EditRecordingTemplateTool()],
     ])('ends the run with the %s call for the client to handle', (_, tool) => {
       expect(isExternallyHandledTool(tool)).toBe(true);
     });
@@ -63,6 +67,8 @@ describe('runtime tool policy', () => {
       ['install_marketplace_skill', new InstallMarketplaceSkillTool()],
       ['create_routine', new CreateRoutineTool()],
       ['edit_routine', new EditRoutineTool()],
+      ['create_recording_template', new CreateRecordingTemplateTool()],
+      ['edit_recording_template', new EditRecordingTemplateTool()],
     ])(
       'keeps the %s call open until the card posts what the user confirmed, so the model continues',
       (_, tool) => {

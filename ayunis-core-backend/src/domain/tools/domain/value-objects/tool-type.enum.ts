@@ -49,6 +49,8 @@ export enum ToolType {
   SEND_NOTIFICATION = 'send_notification',
   CREATE_ROUTINE = 'create_routine',
   EDIT_ROUTINE = 'edit_routine',
+  CREATE_RECORDING_TEMPLATE = 'create_recording_template',
+  EDIT_RECORDING_TEMPLATE = 'edit_recording_template',
   OUTLOOK_READ_EMAIL = 'outlook__read_email',
   OUTLOOK_READ_ATTACHMENT = 'outlook__read_attachment',
   OUTLOOK_DRAFT_EMAIL = 'outlook__draft_email',

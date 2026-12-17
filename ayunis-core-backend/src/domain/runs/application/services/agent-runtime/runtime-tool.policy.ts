@@ -25,6 +25,8 @@ import { EditSkillTool } from 'src/domain/tools/domain/tools/edit-skill-tool.ent
 import { InstallMarketplaceSkillTool } from 'src/domain/tools/domain/tools/install-marketplace-skill-tool.entity';
 import { CreateRoutineTool } from 'src/domain/tools/domain/tools/create-routine-tool.entity';
 import { EditRoutineTool } from 'src/domain/tools/domain/tools/edit-routine-tool.entity';
+import { CreateRecordingTemplateTool } from 'src/domain/tools/domain/tools/create-recording-template-tool.entity';
+import { EditRecordingTemplateTool } from 'src/domain/tools/domain/tools/edit-recording-template-tool.entity';
 
 export function isAcknowledgementOnlyTool(tool: Tool): boolean {
   return (
@@ -58,7 +60,9 @@ function isConfirmedInCardTool(tool: Tool): boolean {
     tool instanceof EditSkillTool ||
     tool instanceof InstallMarketplaceSkillTool ||
     tool instanceof CreateRoutineTool ||
-    tool instanceof EditRoutineTool
+    tool instanceof EditRoutineTool ||
+    tool instanceof CreateRecordingTemplateTool ||
+    tool instanceof EditRecordingTemplateTool
   );
 }
 

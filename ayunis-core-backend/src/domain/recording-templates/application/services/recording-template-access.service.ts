@@ -13,7 +13,18 @@ import { AssertWorkspaceReadAccessUseCase } from 'src/domain/workspaces/applicat
 import { AssertWorkspaceWriteAccessUseCase } from 'src/domain/workspaces/application/use-cases/assert-workspace-write-access/assert-workspace-write-access.use-case';
 import { HasPermissionUseCase } from 'src/iam/permissions/application/use-cases/has-permission/has-permission.use-case';
 import { Permission } from 'src/iam/permissions/domain/value-objects/permission.enum';
+import type {
+  CollectiveOwner,
+  CollectiveOwnerPermissions,
+} from 'src/iam/teams/application/models/collective-owner.model';
+import { GetCollectiveOwnerAccessQuery } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.query';
 import { GetCollectiveOwnerAccessUseCase } from 'src/iam/teams/application/use-cases/get-collective-owner-access/get-collective-owner-access.use-case';
+
+const RECORDING_TEMPLATE_PERMISSIONS: CollectiveOwnerPermissions = {
+  manage: Permission.MANAGE_RECORDINGS,
+  team: Permission.MANAGE_TEAM_RECORDINGS,
+  org: Permission.MANAGE_ORG_RECORDINGS,
+};
 
 /**
  * Who may read and manage a template, decided by its owner with the meeting
@@ -40,17 +51,21 @@ export class RecordingTemplateAccessService extends ResourceAccessService<Record
         workspaceExecution,
       },
       {
-        permissions: {
-          manage: Permission.MANAGE_RECORDINGS,
-          team: Permission.MANAGE_TEAM_RECORDINGS,
-          org: Permission.MANAGE_ORG_RECORDINGS,
-        },
+        permissions: RECORDING_TEMPLATE_PERMISSIONS,
         notFound: (id) => new RecordingTemplateNotFoundError(id),
         // Templates never change owner, so `requireMovable` is not used.
         ownerChangeNotAllowed: (id) => new RecordingTemplateNotFoundError(id),
         organizationOf: (template) => template.orgId,
       },
     );
+  }
+
+  /** Whether the user may manage the templates of a team or the organization. */
+  async canManageCollective(owner: CollectiveOwner): Promise<boolean> {
+    const access = await this.deps.getCollectiveOwnerAccess.execute(
+      new GetCollectiveOwnerAccessQuery(owner, RECORDING_TEMPLATE_PERMISSIONS),
+    );
+    return access.canManage;
   }
 
   ownerOf(template: RecordingTemplate): ResourceOwnerRef {
