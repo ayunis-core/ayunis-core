@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
-import { AxiosError, type AxiosInstance } from 'axios';
-import { createApiTransport } from '@/shared/api/transport';
+import { createApiTransport, getApiTransport } from '@/shared/api/transport';
 import { configureAppApi } from '@/shared/api/client';
 import { DeployGapBanner } from './DeployGapBanner';
 
@@ -17,41 +16,37 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-let axiosInstance: AxiosInstance;
-
 function respondWith(statuses: number[]) {
   let calls = 0;
-  axiosInstance.defaults.adapter = (config) => {
-    const status = statuses[Math.min(calls++, statuses.length - 1)];
-    const response = {
-      data: 'ok',
-      status,
-      statusText: '',
-      headers: {},
-      config,
-    };
-    if (status >= 400) {
-      return Promise.reject(
-        new AxiosError('failed', undefined, config, undefined, response),
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => {
+      const status = statuses[Math.min(calls++, statuses.length - 1)];
+      return Promise.resolve(
+        new Response('"ok"', {
+          status,
+          headers: { 'Content-Type': 'application/json' },
+        }),
       );
-    }
-    return Promise.resolve(response);
-  };
+    }),
+  );
+}
+
+function getThreads() {
+  return getApiTransport().request('/threads');
 }
 
 describe(DeployGapBanner.name, () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    const transport = createApiTransport({
-      baseUrl: '/api',
-      credentials: 'include',
-    });
-    configureAppApi(transport);
-    axiosInstance = transport.axios;
+    configureAppApi(
+      createApiTransport({ baseUrl: '/api', credentials: 'include' }),
+    );
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('appears once a mounted page starts retrying through a deploy restart and clears when it recovers', async () => {
@@ -59,7 +54,7 @@ describe(DeployGapBanner.name, () => {
     render(<DeployGapBanner />);
     expect(screen.queryByRole('status')).toBeNull();
 
-    const request = axiosInstance.get('/threads');
+    const request = getThreads();
     await act(() => vi.advanceTimersByTimeAsync(0));
 
     const status = screen.getByRole('status');
@@ -75,7 +70,7 @@ describe(DeployGapBanner.name, () => {
     respondWith([500]);
     render(<DeployGapBanner />);
 
-    const request = axiosInstance.get('/threads').catch(() => undefined);
+    const request = getThreads().catch(() => undefined);
     await act(() => vi.advanceTimersByTimeAsync(0));
 
     expect(screen.queryByRole('status')).toBeNull();

@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useKnowledgeBases } from './useKnowledgeBases';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({

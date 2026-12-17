@@ -6,7 +6,7 @@ import {
   getLetterheadsControllerFindAllQueryKey,
   getLetterheadsControllerFindOneQueryKey,
 } from '@/shared/api/endpoints';
-import { customAxiosInstance } from '@/shared/api';
+import { apiRequest } from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import type { LetterheadResponseDto } from '@/shared/api/schemas';
 import type { PageMargins } from '@/shared/lib/letterhead-margins';
@@ -64,11 +64,9 @@ export function useUpdateLetterhead(onSuccess?: () => void) {
         formData.append('removeContinuationPage', 'true');
       }
 
-      return customAxiosInstance<LetterheadResponseDto>({
-        url: `/letterheads/${params.id}`,
+      return apiRequest<LetterheadResponseDto>(`/letterheads/${params.id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'multipart/form-data' },
-        data: formData,
+        body: formData,
       });
     },
     onSuccess: async (data, params) => {

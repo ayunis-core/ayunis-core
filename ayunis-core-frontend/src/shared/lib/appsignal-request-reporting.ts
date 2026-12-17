@@ -1,7 +1,9 @@
-import { isAxiosError } from 'axios';
 import type Appsignal from '@appsignal/javascript';
 import { plugin as windowEventsPlugin } from '@appsignal/plugin-window-events';
-import { requestErrorDiagnostics } from '@/shared/api/request-error-diagnostics';
+import {
+  isRequestError,
+  requestErrorDiagnostics,
+} from '@/shared/api/request-error-diagnostics';
 
 export function sendErrorReport(
   client: Appsignal,
@@ -21,10 +23,10 @@ export function installWindowErrorReporting(client: Appsignal): void {
   client.use(windowEventsPlugin());
   const pluginHandler = window.onunhandledrejection;
   const pluginErrorHandler = window.onerror;
-  // The plugin turns the Error into a Span before decorators can read Axios config.
+  // The plugin turns the Error into a Span before decorators can read the failed request.
   window.onunhandledrejection = function (event) {
     const reason: unknown = event.reason;
-    if (isAxiosError(reason)) {
+    if (isRequestError(reason)) {
       void sendErrorReport(client, reason);
       previousHandler?.call(window, event);
     } else {
@@ -35,7 +37,7 @@ export function installWindowErrorReporting(client: Appsignal): void {
     // The plugin drops source/line when it has an Error, and Firefox gives a
     // script parse error an empty stack, leaving the failing script unnamed.
     const stackless = error instanceof Error && !error.stack;
-    if (isAxiosError(error) || stackless) {
+    if (isRequestError(error) || stackless) {
       void sendErrorReport(
         client,
         error,

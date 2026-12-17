@@ -21,7 +21,7 @@ export default function PdfPreviewViewer({
       artifactsControllerExport(
         artifactId,
         { format: 'pdf', versionNumber },
-        signal,
+        { signal },
       ),
     [artifactId, versionNumber],
   );

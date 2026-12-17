@@ -1,4 +1,4 @@
-import { AxiosError } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useExportCertificateOverview } from './useExportCertificateOverview';
@@ -67,12 +67,7 @@ describe('useExportCertificateOverview', () => {
     expect(result.current.isExporting).toBe(false);
   });
   it('explains an exhausted export quota and clears pending state', async () => {
-    const error = new AxiosError('Too many exports');
-    error.response = {
-      status: 429,
-      data: new Blob(['{}']),
-      headers: {},
-    } as AxiosError['response'];
+    const error = new ApiError(429, new Blob(['{}']));
     exportCsv.mockRejectedValue(error);
     const { result } = renderHook(() => useExportCertificateOverview({}));
     await act(() => result.current.exportOverview());

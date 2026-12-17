@@ -1,10 +1,10 @@
+import { ApiError, ApiNetworkError } from '@/shared/api/transport';
 import { CreditLimitScope } from '@/shared/api/schemas';
 import { act, renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AxiosError } from 'axios';
 import { useSaveCreditLimit } from './useSaveCreditLimit';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import type { CreditLimitFields } from '@/widgets/credit-limit-editor/model/types';
@@ -40,6 +40,13 @@ vi.mock('@/shared/lib/toast', () => ({
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+
+function unreachable() {
+  return new ApiNetworkError(
+    { method: 'PUT', baseUrl: '/api', path: '/credit-limits' },
+    new TypeError('Failed to fetch'),
+  );
+}
 
 function wrapper({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -94,27 +101,27 @@ describe('useSaveCreditLimit', () => {
   it.each([
     {
       value: null,
-      error: new AxiosError('Unavailable'),
+      error: unreachable(),
       message: 'creditLimits.remove.error',
-      kind: 'Axios removal',
+      kind: 'network removal',
     },
     {
       value: null,
       error: new Error('Offline'),
       message: 'creditLimits.remove.error',
-      kind: 'non-Axios removal',
+      kind: 'unexpected removal',
     },
     {
       value: 0,
-      error: new AxiosError('Unavailable'),
+      error: unreachable(),
       message: 'creditLimits.set.error',
-      kind: 'Axios save',
+      kind: 'network save',
     },
     {
       value: 0,
       error: new Error('Offline'),
       message: 'creditLimits.set.error',
-      kind: 'non-Axios save',
+      kind: 'unexpected save',
     },
   ])(
     'reports the current operation on $kind failure',
@@ -155,14 +162,10 @@ describe('useSaveCreditLimit', () => {
     expect(api.removeUser).not.toHaveBeenCalled();
   });
   it('maps a rejected backend amount to the form field and keeps the form open', async () => {
-    const error = new AxiosError('Invalid');
-    error.response = {
-      data: { code: 'INVALID_CREDIT_LIMIT', message: 'Invalid amount' },
-      status: 400,
-      statusText: 'Bad Request',
-      headers: {},
-      config: { headers: {} },
-    } as typeof error.response;
+    const error = new ApiError(400, {
+      code: 'INVALID_CREDIT_LIMIT',
+      message: 'Invalid amount',
+    });
     api.setUser.mockRejectedValue(error);
     const { result } = renderHook(
       () => ({

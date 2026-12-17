@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import type { ReactNode } from 'react';
-import { AxiosError } from 'axios';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +13,10 @@ const { request, navigate, invalidate, client } = vi.hoisted(() => ({
   client: { track: vi.fn() },
 }));
 
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 vi.mock('@/shared/lib/openpanel', () => ({ openPanel: client }));
 vi.mock('@/shared/lib/toast', () => ({
   showError: vi.fn(),
@@ -27,14 +30,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 function conflict(code: string) {
-  const error = new AxiosError('Conflict');
-  error.response = {
-    data: { code, message: 'Conflict' },
-    status: 409,
-    statusText: 'Conflict',
-    headers: {},
-    config: { headers: {} },
-  } as typeof error.response;
+  const error = new ApiError(409, { code, message: 'Conflict' });
   return error;
 }
 

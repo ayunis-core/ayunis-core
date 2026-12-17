@@ -1,4 +1,4 @@
-import { AxiosError } from 'axios';
+import { isApiError, isApiNetworkError } from '@/shared/api/transport';
 
 export interface FieldError {
   field: string;
@@ -20,18 +20,25 @@ interface ResponseData {
   metadata?: Record<string, unknown>;
 }
 
+const UNKNOWN_MESSAGE = 'An unknown error occurred';
+
+function responseData(body: unknown): ResponseData {
+  return typeof body === 'object' && body !== null ? body : {};
+}
+
 export default function extractErrorData(error: unknown): ErrorData {
-  if (error instanceof AxiosError) {
-    const responseData = error.response?.data as ResponseData | undefined;
-    const code = responseData?.code;
-    const message = responseData?.message;
+  if (isApiError(error)) {
+    const body = responseData(error.body);
     return {
-      code: code ?? 'UNKNOWN_ERROR',
-      message: message ?? 'An unknown error occurred',
-      status: error.response?.status ?? 500,
-      errors: responseData?.errors,
-      metadata: responseData?.metadata,
+      code: error.code ?? 'UNKNOWN_ERROR',
+      message: body.message ?? UNKNOWN_MESSAGE,
+      status: error.status,
+      errors: body.errors,
+      metadata: body.metadata,
     };
+  }
+  if (isApiNetworkError(error)) {
+    return { code: 'UNKNOWN_ERROR', message: UNKNOWN_MESSAGE, status: 500 };
   }
   throw error;
 }

@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook } from '@testing-library/react';
-import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMfaLoginEnroll } from '@/pages/auth/two-factor/api/useMfaLoginEnroll';
 import { useVerifyMfa } from '@/pages/auth/two-factor/api/useVerifyMfa';
@@ -99,12 +99,6 @@ describe('MFA service unavailable handling', () => {
   });
 });
 
-function serviceUnavailableError(): AxiosError {
-  return new AxiosError('Request failed', undefined, undefined, undefined, {
-    data: { code: 'SERVICE_UNAVAILABLE' },
-    status: 503,
-    statusText: 'Service Unavailable',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-  });
+function serviceUnavailableError(): ApiError {
+  return new ApiError(503, { code: 'SERVICE_UNAVAILABLE' });
 }

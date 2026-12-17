@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook } from '@testing-library/react';
-import { AxiosError, AxiosHeaders } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDownloadMemberCertificate } from './useDownloadMemberCertificate';
 
@@ -18,25 +18,14 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-function blobError(status: number, body: string): AxiosError {
-  const config = { headers: new AxiosHeaders() };
-  return new AxiosError('Request failed', undefined, config, undefined, {
-    status,
-    statusText: '',
-    headers: {},
-    config,
-    data: new Blob([body], { type: 'application/json' }),
-  });
-}
-
 describe('useDownloadMemberCertificate', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('shows the not-completed message when the error body arrives as a blob', async () => {
+  it('shows the not-completed message when the member has no completion', async () => {
     getCertificate.mockRejectedValue(
-      blobError(404, JSON.stringify({ code: 'COMPLETION_NOT_FOUND' })),
+      new ApiError(404, { code: 'COMPLETION_NOT_FOUND' }),
     );
     const { result } = renderHook(() => useDownloadMemberCertificate());
 
@@ -45,8 +34,8 @@ describe('useDownloadMemberCertificate', () => {
     expect(showError).toHaveBeenCalledWith('overview.certificate.notCompleted');
   });
 
-  it('falls back to the generic message for a non-JSON blob body', async () => {
-    getCertificate.mockRejectedValue(blobError(500, 'oops'));
+  it('falls back to the generic message for a non-JSON error body', async () => {
+    getCertificate.mockRejectedValue(new ApiError(500, 'oops'));
     const { result } = renderHook(() => useDownloadMemberCertificate());
 
     await act(() => result.current.downloadCertificate('user-id'));
@@ -96,7 +85,7 @@ describe('useDownloadMemberCertificate', () => {
   });
 
   it('shows a rate-limit message and clears pending state after failure', async () => {
-    getCertificate.mockRejectedValue(blobError(429, '{}'));
+    getCertificate.mockRejectedValue(new ApiError(429, {}));
     const { result } = renderHook(() => useDownloadMemberCertificate());
     await act(() => result.current.downloadCertificate('anna'));
     expect(showError).toHaveBeenCalledWith('overview.certificate.rateLimited');

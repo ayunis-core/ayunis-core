@@ -20,14 +20,14 @@ export function recordingAudioUploadTarget(
           fileSize: file.size,
           templateId,
         },
-        signal,
+        { signal },
       ),
     complete: (uploadId, signal) =>
       recordingUploadsControllerCompleteUpload(
         recordingId,
         uploadId,
         { templateId },
-        signal,
+        { signal },
       ),
   };
 }

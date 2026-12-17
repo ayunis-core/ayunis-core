@@ -1,3 +1,4 @@
+import { ApiError } from '@/shared/api/transport';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -8,7 +9,6 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AxiosError } from 'axios';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import CreateSkillWidget from '@/pages/chat/ui/chat-widgets/CreateSkillWidget';
 import EditSkillWidget from '@/pages/chat/ui/chat-widgets/EditSkillWidget';
@@ -72,17 +72,10 @@ vi.mock('@/shared/api', () => ({
 }));
 
 function duplicateNameError() {
-  const error = new AxiosError('Conflict');
-  error.response = {
-    data: {
-      code: 'DUPLICATE_SKILL_NAME',
-      message: 'A skill with the name "Protokoll" already exists',
-    },
-    status: 409,
-    statusText: 'Conflict',
-    headers: {},
-    config: { headers: {} },
-  } as typeof error.response;
+  const error = new ApiError(409, {
+    code: 'DUPLICATE_SKILL_NAME',
+    message: 'A skill with the name "Protokoll" already exists',
+  });
   return error;
 }
 

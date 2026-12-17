@@ -31,7 +31,10 @@ const { request, showError, showSuccess, invalidate, openPanel } = vi.hoisted(
     openPanel: { track: vi.fn() },
   }),
 );
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 vi.mock('@/shared/lib/openpanel', () => ({ openPanel }));
 vi.mock('@/shared/lib/toast', () => ({
   showError,
@@ -171,8 +174,8 @@ describe('workspace resource regressions', () => {
         params: {
           ownerType: 'workspace',
           workspaceId: 'project',
-          limit: 20,
-          offset: 20,
+          limit: '20',
+          offset: '20',
         },
       }),
     );
@@ -202,8 +205,8 @@ describe('workspace resource regressions', () => {
         params: {
           ownerType: 'workspace',
           workspaceId: 'project',
-          limit: 20,
-          offset: 20,
+          limit: '20',
+          offset: '20',
         },
       }),
     );

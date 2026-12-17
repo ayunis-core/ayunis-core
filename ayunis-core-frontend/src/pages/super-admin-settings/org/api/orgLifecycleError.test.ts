@@ -1,15 +1,9 @@
-import { AxiosError, AxiosHeaders } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import { describe, expect, it } from 'vitest';
 import { orgLifecycleErrorKey } from './orgLifecycleError';
 
 function responseError(code: string) {
-  return new AxiosError('Request failed', undefined, undefined, undefined, {
-    data: { code },
-    status: 400,
-    statusText: 'Bad Request',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-  });
+  return new ApiError(400, { code });
 }
 
 describe('Organisation lifecycle error messages', () => {

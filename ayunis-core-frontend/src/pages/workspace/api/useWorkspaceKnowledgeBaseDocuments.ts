@@ -66,13 +66,13 @@ function useUploadDocument(
         knowledgeBaseUploadsControllerCreateUpload(
           knowledgeBaseId,
           { fileName: file.name, mimeType: file.type, fileSize: file.size },
-          signal,
+          { signal },
         ),
       complete: (uploadId, signal) =>
         knowledgeBaseUploadsControllerCompleteUpload(
           knowledgeBaseId,
           uploadId,
-          signal,
+          { signal },
         ),
     },
     {

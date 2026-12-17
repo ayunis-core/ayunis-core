@@ -463,9 +463,9 @@ uploads, citations, images and thread mutations are limited by ownership and
 workspace membership, not by the session client. Route scopes are the security
 boundary between surfaces.
 
-The Outlook pane sends requests without cookies: the axios client uses the fetch
-adapter with `credentials: 'omit'` and the pane's Bearer token, the streaming
-calls go through `apiFetch`, and API images are fetched into blob URLs because
+The Outlook pane sends requests without cookies: generated requests and the
+streaming calls share one `fetch` transport with `credentials: 'omit'` and the
+pane's Bearer token, and API images are fetched into blob URLs because
 an `<img>` cannot carry a Bearer token. A 401 refreshes the token once (single
 flight, since refresh tokens rotate) and retries.
 

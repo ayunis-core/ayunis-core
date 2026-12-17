@@ -1,8 +1,8 @@
+import { ApiError } from '@/shared/api/transport';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AxiosError, AxiosHeaders } from 'axios';
 import { showError } from '@/shared/lib/toast';
 import { useConfirmChapter } from './useConfirmChapter';
 
@@ -80,12 +80,9 @@ describe('useConfirmChapter', () => {
 
   it('explains and refreshes progress when video pages are still short', async () => {
     confirmChapter.mockRejectedValue(
-      new AxiosError('Conflict', '409', undefined, undefined, {
-        status: 409,
-        statusText: 'Conflict',
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-        data: { code: 'MODULES_BELOW_MINIMUM_TIME', message: 'short' },
+      new ApiError(409, {
+        code: 'MODULES_BELOW_MINIMUM_TIME',
+        message: 'short',
       }),
     );
     const queryClient = new QueryClient();

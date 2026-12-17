@@ -1,15 +1,9 @@
-import { AxiosError, AxiosHeaders } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import { describe, expect, it } from 'vitest';
 import { ownerChangeErrorKey } from './owner-change-error';
 
-function apiError(code: string): AxiosError {
-  return new AxiosError('failed', undefined, undefined, undefined, {
-    data: { code },
-    status: 400,
-    statusText: 'Bad Request',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-  });
+function apiError(code: string): ApiError {
+  return new ApiError(400, { code });
 }
 
 describe('ownerChangeErrorKey', () => {

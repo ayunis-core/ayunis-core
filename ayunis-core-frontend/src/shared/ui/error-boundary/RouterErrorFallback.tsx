@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isAxiosError } from 'axios';
+import { isApiError } from '@/shared/api/transport';
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { ErrorFallback } from './ErrorFallback';
 import { reportError } from '@/shared/lib/appsignal';
@@ -18,11 +18,10 @@ function hasDomainErrorCode(data: unknown): boolean {
 }
 
 function isExpectedResponse(error: unknown): boolean {
-  if (!isAxiosError<unknown>(error) || !error.response) return false;
-  const { status, data } = error.response;
+  if (!isApiError(error)) return false;
   return (
-    unreportedStatuses.has(status) ||
-    (status === 404 && hasDomainErrorCode(data))
+    unreportedStatuses.has(error.status) ||
+    (error.status === 404 && hasDomainErrorCode(error.body))
   );
 }
 

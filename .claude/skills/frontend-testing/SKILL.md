@@ -63,7 +63,8 @@ that decision into a `lib/` function or a hook and test it there instead.
 ## Writing tests
 
 - **Hooks**: use `renderHook` with a real `QueryClient` and mock only the HTTP
-  boundary (`customAxiosInstance` from `@/shared/api/client`). Assert the state
+  boundary (`apiRequest` from `@/shared/api/request`, through `requestDouble`
+  from `@/shared/api/request-double`). Assert the state
   the user would see, such as cache contents or returned data. Do not assert
   that hooks were called. Reference:
   `src/features/routines/api/useRunRoutineNow.test.tsx`.

@@ -21,13 +21,13 @@ export function useUploadDocument(knowledgeBaseId: string) {
         knowledgeBaseUploadsControllerCreateUpload(
           knowledgeBaseId,
           { fileName: file.name, mimeType: file.type, fileSize: file.size },
-          signal,
+          { signal },
         ),
       complete: (uploadId, signal) =>
         knowledgeBaseUploadsControllerCompleteUpload(
           knowledgeBaseId,
           uploadId,
-          signal,
+          { signal },
         ),
     },
     {

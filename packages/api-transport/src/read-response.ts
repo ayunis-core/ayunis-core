@@ -1,4 +1,4 @@
-import { ApiError } from './api-error';
+import { ApiError, type ApiRequestInfo } from './api-error';
 
 function isJson(response: Response): boolean {
   return (response.headers.get('Content-Type') ?? '').includes('json');
@@ -18,9 +18,12 @@ async function errorBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function readResponse<T>(response: Response): Promise<T> {
+export async function readResponse<T>(
+  response: Response,
+  request: ApiRequestInfo,
+): Promise<T> {
   if (!response.ok)
-    throw new ApiError(response.status, await errorBody(response));
+    throw new ApiError(response.status, await errorBody(response), request);
   if (isJson(response)) return parseJson(await response.text()) as T;
   // Nest answers a void handler with 200/201 and no body or content type.
   if (!response.headers.has('Content-Type')) return undefined as T;

@@ -18,9 +18,6 @@ catalogs:
     '@tanstack/react-query':
       specifier: ^5.104.5
       version: 5.104.5
-    axios:
-      specifier: ^1.20.0
-      version: 1.20.0
     lucide-react:
       specifier: ^1.55.0
       version: 1.55.0
@@ -725,9 +722,6 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.35.2
         version: 3.35.2
-      axios:
-        specifier: 'catalog:'
-        version: 1.20.0
       canvas-confetti:
         specifier: 1.9.3
         version: 1.9.3
@@ -1166,10 +1160,6 @@ importers:
         version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.1))
 
   packages/api-transport:
-    dependencies:
-      axios:
-        specifier: 'catalog:'
-        version: 1.20.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1

@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { AxiosError, AxiosHeaders } from 'axios';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoginPage } from '@/pages/auth/login/ui/LoginPage';
@@ -357,12 +357,6 @@ describe(LoginPage.name, () => {
   });
 });
 
-function serviceUnavailableError(): AxiosError {
-  return new AxiosError('Request failed', undefined, undefined, undefined, {
-    data: { code: 'SERVICE_UNAVAILABLE' },
-    status: 503,
-    statusText: 'Service Unavailable',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-  });
+function serviceUnavailableError(): ApiError {
+  return new ApiError(503, { code: 'SERVICE_UNAVAILABLE' });
 }

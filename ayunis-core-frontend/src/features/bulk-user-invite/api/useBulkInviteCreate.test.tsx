@@ -1,6 +1,6 @@
+import { ApiError } from '@/shared/api/transport';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AxiosError, AxiosHeaders } from 'axios';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import type { ReactNode } from 'react';
@@ -64,13 +64,7 @@ async function setup(language: string, orgId?: string) {
 }
 
 function apiError(code: string, metadata?: Record<string, unknown>) {
-  return new AxiosError('Request failed', undefined, undefined, undefined, {
-    data: { code, metadata },
-    status: 400,
-    statusText: 'Bad Request',
-    headers: {},
-    config: { headers: new AxiosHeaders() },
-  });
+  return new ApiError(400, { code, metadata });
 }
 
 const invites = [

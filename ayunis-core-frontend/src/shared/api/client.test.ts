@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  AxiosError,
-  type AxiosInstance,
-  type InternalAxiosRequestConfig,
-} from 'axios';
-import { createApiTransport } from '@/shared/api/transport';
+import { createApiTransport, getApiTransport } from '@/shared/api/transport';
 import { threadsControllerFindAll } from './endpoints';
 import {
   configureAppApi,
@@ -12,17 +7,11 @@ import {
   shouldRetryQuery,
 } from './client';
 
-let axiosInstance: AxiosInstance;
-
-function configureTestTransport(
-  transport: ReturnType<typeof createApiTransport>,
-) {
-  configureAppApi(transport);
-  axiosInstance = transport.axios;
-}
+const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
-  configureTestTransport(
+  vi.stubGlobal('fetch', fetchMock);
+  configureAppApi(
     createApiTransport({
       baseUrl: 'http://localhost:3000/api',
       credentials: 'include',
@@ -30,26 +19,32 @@ beforeEach(() => {
   );
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+  fetchMock.mockReset();
+});
+
+function json(status: number) {
+  return new Response(JSON.stringify('ok'), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
 function respondWith(statuses: number[]) {
-  const calls: InternalAxiosRequestConfig[] = [];
-  axiosInstance.defaults.adapter = (config) => {
-    calls.push(config);
-    const status = statuses[Math.min(calls.length - 1, statuses.length - 1)];
-    const response = {
-      data: 'ok',
-      status,
-      statusText: '',
-      headers: {},
-      config,
-    };
-    if (status >= 400) {
-      return Promise.reject(
-        new AxiosError('failed', undefined, config, undefined, response),
-      );
-    }
-    return Promise.resolve(response);
-  };
-  return calls;
+  fetchMock.mockImplementation(() => {
+    const call = fetchMock.mock.calls.length - 1;
+    return Promise.resolve(json(statuses[Math.min(call, statuses.length - 1)]));
+  });
+  return fetchMock.mock.calls;
+}
+
+function get(path: string, init?: RequestInit) {
+  return getApiTransport().request(path, init);
+}
+
+function sentInit(call = 0): RequestInit {
+  return fetchMock.mock.calls[call][1] ?? {};
 }
 
 describe('deploy-gap retry', () => {
@@ -64,17 +59,17 @@ describe('deploy-gap retry', () => {
   it('retries a GET through a gateway error until the backend is back', async () => {
     const calls = respondWith([502, 503, 504, 200]);
 
-    const request = axiosInstance.get('/threads');
+    const request = get('/threads');
     await vi.runAllTimersAsync();
 
-    await expect(request).resolves.toMatchObject({ data: 'ok' });
+    await expect(request).resolves.toBe('ok');
     expect(calls).toHaveLength(4);
   });
 
   it('gives up after covering roughly thirty seconds', async () => {
     const calls = respondWith([502]);
 
-    const request = axiosInstance.get('/threads');
+    const request = get('/threads');
     const settled = expect(request).rejects.toMatchObject({ status: 502 });
     await vi.advanceTimersByTimeAsync(30_000);
     expect(calls.length).toBeLessThan(7);
@@ -87,7 +82,7 @@ describe('deploy-gap retry', () => {
   it('does not retry writes, which may already have reached the backend', async () => {
     const calls = respondWith([502, 200]);
 
-    const request = axiosInstance.post('/threads');
+    const request = get('/threads', { method: 'POST' });
     const settled = expect(request).rejects.toMatchObject({ status: 502 });
     await vi.runAllTimersAsync();
 
@@ -100,7 +95,7 @@ describe('deploy-gap retry', () => {
     async (status) => {
       const calls = respondWith([status, 200]);
 
-      const request = axiosInstance.get('/threads');
+      const request = get('/threads');
       const settled = expect(request).rejects.toMatchObject({ status });
       await vi.runAllTimersAsync();
 
@@ -113,19 +108,19 @@ describe('deploy-gap retry', () => {
     respondWith([502, 200]);
     expect(isRetryingThroughDeployGap()).toBe(false);
 
-    const request = axiosInstance.get('/threads');
+    const request = get('/threads');
     await vi.advanceTimersByTimeAsync(0);
     expect(isRetryingThroughDeployGap()).toBe(true);
     await vi.runAllTimersAsync();
 
-    await expect(request).resolves.toMatchObject({ data: 'ok' });
+    await expect(request).resolves.toBe('ok');
     expect(isRetryingThroughDeployGap()).toBe(false);
   });
 
   it('clears the deploy-gap retry once retries are exhausted', async () => {
     respondWith([502]);
 
-    const request = axiosInstance.get('/threads');
+    const request = get('/threads');
     const settled = expect(request).rejects.toMatchObject({ status: 502 });
     await vi.runAllTimersAsync();
 
@@ -137,9 +132,7 @@ describe('deploy-gap retry', () => {
     const calls = respondWith([502, 200]);
     const controller = new AbortController();
 
-    const request = axiosInstance.get('/threads', {
-      signal: controller.signal,
-    });
+    const request = get('/threads', { signal: controller.signal });
     const settled = expect(request).rejects.toMatchObject({ status: 502 });
     await vi.advanceTimersByTimeAsync(0);
     controller.abort();
@@ -151,7 +144,6 @@ describe('deploy-gap retry', () => {
 });
 
 describe('bearer transport', () => {
-  const fetchMock = vi.fn<typeof fetch>();
   let token = 'access-1';
   const refreshRejected = vi.fn(async (_token: string) => {
     token = 'access-2';
@@ -159,8 +151,7 @@ describe('bearer transport', () => {
 
   beforeEach(() => {
     token = 'access-1';
-    vi.stubGlobal('fetch', fetchMock);
-    configureTestTransport(
+    configureAppApi(
       createApiTransport({
         baseUrl: 'http://localhost:3000/api',
         credentials: 'omit',
@@ -172,47 +163,34 @@ describe('bearer transport', () => {
     );
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    fetchMock.mockReset();
-    refreshRejected.mockClear();
-  });
+  afterEach(() => refreshRejected.mockClear());
 
-  function sentRequests(): Request[] {
-    return fetchMock.mock.calls.map(([input]) => input as Request);
+  function sentAuthorization(call: number) {
+    return new Headers(sentInit(call).headers).get('Authorization');
   }
 
   it('sends the pane token and no cookies, so a browser session cannot leak into the pane', async () => {
-    fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
+    respondWith([200]);
 
-    await axiosInstance.get('/threads');
+    await get('/threads');
 
-    const [request] = sentRequests();
-    expect(request.credentials).toBe('omit');
-    expect(request.headers.get('Authorization')).toBe('Bearer access-1');
+    expect(sentInit().credentials).toBe('omit');
+    expect(sentAuthorization(0)).toBe('Bearer access-1');
   });
 
   it('refreshes a rejected pane token once and retries with the new one', async () => {
-    fetchMock
-      .mockResolvedValueOnce(new Response('{}', { status: 401 }))
-      .mockResolvedValueOnce(new Response('{}', { status: 200 }));
+    respondWith([401, 200]);
 
-    await axiosInstance.get('/threads');
+    await get('/threads');
 
     expect(refreshRejected).toHaveBeenCalledWith('access-1');
-    expect(sentRequests()[1].headers.get('Authorization')).toBe(
-      'Bearer access-2',
-    );
+    expect(sentAuthorization(1)).toBe('Bearer access-2');
   });
 
   it('gives up when the refreshed token is rejected too', async () => {
-    fetchMock.mockImplementation(
-      async () => new Response('{}', { status: 401 }),
-    );
+    respondWith([401]);
 
-    await expect(axiosInstance.get('/threads')).rejects.toMatchObject({
-      status: 401,
-    });
+    await expect(get('/threads')).rejects.toMatchObject({ status: 401 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
@@ -220,19 +198,13 @@ describe('bearer transport', () => {
 describe('web session', () => {
   it('uses the existing Web session for local generated requests', async () => {
     const calls = respondWith([200]);
+
     await expect(threadsControllerFindAll()).resolves.toBe('ok');
+
     expect(calls).toHaveLength(1);
-    expect(calls[0].withCredentials).toBe(true);
-    expect(calls[0].headers.get('Authorization')).toBeUndefined();
-  });
-
-  it('keeps the cookie session and sends no Authorization header', async () => {
-    const calls = respondWith([200]);
-
-    await axiosInstance.get('/threads');
-
-    expect(calls[0].withCredentials).toBe(true);
-    expect(calls[0].headers.get('Authorization')).toBeUndefined();
+    expect(calls[0][0]).toBe('http://localhost:3000/api/threads');
+    expect(sentInit().credentials).toBe('include');
+    expect(new Headers(sentInit().headers).get('Authorization')).toBeNull();
   });
 });
 

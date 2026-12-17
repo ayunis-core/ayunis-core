@@ -10,7 +10,10 @@ const { request, navigate } = vi.hoisted(() => ({
   navigate: vi.fn(),
 }));
 
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ navigate }),
 }));

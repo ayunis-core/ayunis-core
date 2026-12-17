@@ -1,5 +1,5 @@
 import { getInvitesControllerGetInvitesQueryKey } from '@/shared/api/endpoints';
-import { customAxiosInstance } from '@/shared/api/request';
+import { apiRequest } from '@/shared/api/request';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { showError, showSuccess } from '@/shared/lib/toast';
 import { useRouter } from '@tanstack/react-router';
@@ -11,8 +11,7 @@ interface ResendInviteResponse {
 }
 
 function resendExpiredInvite(inviteId: string): Promise<ResendInviteResponse> {
-  return customAxiosInstance<ResendInviteResponse>({
-    url: `/invites/${inviteId}/resend`,
+  return apiRequest<ResendInviteResponse>(`/invites/${inviteId}/resend`, {
     method: 'POST',
   });
 }

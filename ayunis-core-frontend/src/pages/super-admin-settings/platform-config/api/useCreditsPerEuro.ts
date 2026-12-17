@@ -1,8 +1,8 @@
-import { AxiosError } from 'axios';
+import { isApiError } from '@/shared/api/transport';
 import { useSuperAdminPlatformConfigControllerGetCreditsPerEuro } from '@/shared/api';
 
 function isNotFoundError(error: unknown): boolean {
-  return error instanceof AxiosError && error.response?.status === 404;
+  return isApiError(error) && error.status === 404;
 }
 
 export default function useCreditsPerEuro() {

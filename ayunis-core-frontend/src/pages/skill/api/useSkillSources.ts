@@ -41,10 +41,10 @@ export default function useSkillSources({
         skillSourcesControllerCreateUpload(
           skill.id,
           { fileName: file.name, mimeType: file.type, fileSize: file.size },
-          signal,
+          { signal },
         ),
       complete: (uploadId, signal) =>
-        skillSourcesControllerCompleteUpload(skill.id, uploadId, signal),
+        skillSourcesControllerCompleteUpload(skill.id, uploadId, { signal }),
     },
     {
       onSuccess: async () => {

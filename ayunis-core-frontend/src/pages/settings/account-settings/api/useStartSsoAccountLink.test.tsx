@@ -1,6 +1,6 @@
+import { ApiError } from '@/shared/api/transport';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStartSsoAccountLink } from './useStartSsoAccountLink';
@@ -53,14 +53,7 @@ describe('starting SSO account linking', () => {
   });
 
   it('explains when eligibility changed before the user clicked', async () => {
-    const error = new AxiosError('unavailable');
-    error.response = {
-      data: { code: 'SSO_CONNECTION_NOT_AVAILABLE' },
-      status: 404,
-      statusText: '',
-      headers: {},
-      config: { headers: {} },
-    } as AxiosError['response'];
+    const error = new ApiError(404, { code: 'SSO_CONNECTION_NOT_AVAILABLE' });
     start.mockRejectedValue(error);
     const { result } = renderMutation();
     act(() => result.current.mutate());

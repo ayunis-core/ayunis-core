@@ -32,10 +32,10 @@ function sourceUploadTarget(threadId: string) {
       threadSourcesControllerCreateUpload(
         threadId,
         { fileName: file.name, mimeType: file.type, fileSize: file.size },
-        signal,
+        { signal },
       ),
     complete: (uploadId: string, signal: AbortSignal) =>
-      threadSourcesControllerCompleteUpload(threadId, uploadId, signal),
+      threadSourcesControllerCompleteUpload(threadId, uploadId, { signal }),
   };
 }
 

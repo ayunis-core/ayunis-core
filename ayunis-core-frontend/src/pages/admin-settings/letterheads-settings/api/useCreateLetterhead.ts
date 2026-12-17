@@ -2,7 +2,7 @@ import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { showSuccess, showError } from '@/shared/lib/toast';
 import { getLetterheadsControllerFindAllQueryKey } from '@/shared/api/endpoints';
-import { customAxiosInstance } from '@/shared/api';
+import { apiRequest } from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import type { LetterheadResponseDto } from '@/shared/api/schemas';
 import type { PageMargins } from '@/pages/admin-settings/letterheads-settings/model/types';
@@ -48,11 +48,9 @@ export function useCreateLetterhead(
         JSON.stringify(params.continuationPageMargins),
       );
 
-      return customAxiosInstance<LetterheadResponseDto>({
-        url: '/letterheads',
+      return apiRequest<LetterheadResponseDto>('/letterheads', {
         method: 'POST',
-        headers: { 'Content-Type': 'multipart/form-data' },
-        data: formData,
+        body: formData,
       });
     },
     onSuccess: (letterhead) => {

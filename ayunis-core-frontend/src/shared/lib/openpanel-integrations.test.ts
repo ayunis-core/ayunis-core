@@ -13,7 +13,10 @@ const { request, client } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 vi.mock('./openpanel', () => ({
   get openPanel() {
     return client.current;

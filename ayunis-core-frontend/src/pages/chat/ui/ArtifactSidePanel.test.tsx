@@ -1,6 +1,6 @@
+import { ApiError } from '@/shared/api/transport';
 import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ArtifactPanelHandle } from '@/shared/model/artifact-panel';
 import { ArtifactSidePanel } from './ArtifactSidePanel';
@@ -143,8 +143,7 @@ describe('ArtifactSidePanel', () => {
   });
 
   it('shows a not-found state without retrying a missing artifact', () => {
-    const error = new AxiosError('not found');
-    Object.defineProperty(error, 'response', { value: { status: 404 } });
+    const error = new ApiError(404, undefined);
 
     render(<ArtifactSidePanel {...baseProps} artifact={null} error={error} />);
 

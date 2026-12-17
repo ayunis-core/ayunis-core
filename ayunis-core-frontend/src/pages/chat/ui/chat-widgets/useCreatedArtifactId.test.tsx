@@ -6,7 +6,10 @@ import { useCreatedArtifactId } from './useCreatedArtifactId';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
-vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', async () => {
+  const { requestDouble } = await import('@/shared/api/request-double');
+  return { apiRequest: requestDouble(request) };
+});
 
 const THREAD_ID = 'thread-id';
 const ARTIFACT = {

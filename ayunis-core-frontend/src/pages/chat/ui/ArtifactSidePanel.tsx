@@ -1,5 +1,5 @@
 import { forwardRef, lazy, Suspense, useImperativeHandle, useRef } from 'react';
-import { isAxiosError } from 'axios';
+import { isApiError } from '@/shared/api/transport';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
@@ -82,8 +82,7 @@ export const ArtifactSidePanel = forwardRef<
       onExit();
     },
   }));
-  const hasArtifactNotFoundError =
-    isAxiosError(error) && error.response?.status === 404;
+  const hasArtifactNotFoundError = isApiError(error) && error.status === 404;
   const hasArtifactLoadError = Boolean(error) && !hasArtifactNotFoundError;
 
   if (!artifact) {

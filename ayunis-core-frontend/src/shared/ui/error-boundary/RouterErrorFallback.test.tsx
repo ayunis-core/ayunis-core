@@ -1,5 +1,5 @@
+import { ApiError } from '@/shared/api/transport';
 import { render, screen } from '@testing-library/react';
-import { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { reportError } from '@/shared/lib/appsignal';
 import { RouterErrorFallback } from './RouterErrorFallback';
@@ -12,20 +12,8 @@ vi.mock('@/shared/lib/appsignal', () => ({
   reportError: vi.fn(),
 }));
 
-function responseError(status: number, data: unknown = {}): AxiosError {
-  return new AxiosError(
-    `Request failed with status code ${status}`,
-    'ERR_BAD_RESPONSE',
-    undefined,
-    undefined,
-    {
-      status,
-      statusText: '',
-      headers: {},
-      config: {} as never,
-      data,
-    },
-  );
+function responseError(status: number, data: unknown = {}): ApiError {
+  return new ApiError(status, data);
 }
 
 describe('RouterErrorFallback', () => {

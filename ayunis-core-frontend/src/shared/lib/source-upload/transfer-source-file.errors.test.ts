@@ -1,4 +1,4 @@
-import { AxiosError, AxiosHeaders } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import type { TFunction } from 'i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { transferSourceFile } from '@/shared/api/source-upload';
@@ -80,16 +80,7 @@ describe('real Uppy signing errors', () => {
   ] as const)(
     'preserves %s %s for multipart=%s through transfer and toast mapping',
     async (status, code, multipart) => {
-      const original = new AxiosError('Upload session unavailable');
-      // In a browser axios always attaches the XHR; Uppy keys its rewrapping on it.
-      original.request = new XMLHttpRequest();
-      original.response = {
-        status,
-        statusText: 'Unavailable',
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-        data: { code },
-      };
+      const original = new ApiError(status, { code });
       mocks.sign.mockRejectedValue(original);
       const outcome = transferSourceFile({
         file: new File(['Budget'], 'Budget.pdf', { type: 'application/pdf' }),
@@ -115,16 +106,7 @@ describe('real Uppy signing errors', () => {
   ] as const)(
     'preserves %s %s when a later multipart part cannot be signed',
     async (status, code) => {
-      const original = new AxiosError('Upload session unavailable');
-      // In a browser axios always attaches the XHR; Uppy keys its rewrapping on it.
-      original.request = new XMLHttpRequest();
-      original.response = {
-        status,
-        statusText: 'Unavailable',
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-        data: { code },
-      };
+      const original = new ApiError(status, { code });
       mocks.sign.mockImplementation(
         async (_id, request: { method: string; partNumber?: number }) => {
           if (request.method === 'PUT' && request.partNumber === 2)
@@ -154,7 +136,7 @@ describe('real Uppy signing errors', () => {
           uploadId: 'multipart-1',
           partNumber: 2,
         }),
-        undefined,
+        { signal: undefined },
       );
       handleSourceUploadError(error, t);
       expect(mocks.showError).toHaveBeenCalledWith(

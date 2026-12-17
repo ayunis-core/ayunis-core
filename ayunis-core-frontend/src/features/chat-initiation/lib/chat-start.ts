@@ -67,7 +67,7 @@ async function createThread(
         workspaceId: request.workspaceId,
         origin: request.origin,
       },
-      signal,
+      { signal },
     );
   } catch (error) {
     const key =
@@ -94,10 +94,10 @@ async function uploadSource(
           threadSourcesControllerCreateUpload(
             threadId,
             { fileName: file.name, mimeType: file.type, fileSize: file.size },
-            signal,
+            { signal },
           ),
         complete: (uploadId, signal) =>
-          threadSourcesControllerCompleteUpload(threadId, uploadId, signal),
+          threadSourcesControllerCompleteUpload(threadId, uploadId, { signal }),
       },
       signal,
       (progress) => {
@@ -161,11 +161,9 @@ async function attachResources(
 ): Promise<void> {
   for (const { id } of request.knowledgeBases) {
     signal.throwIfAborted();
-    await threadKnowledgeBasesControllerAddKnowledgeBase(
-      threadId,
-      id,
+    await threadKnowledgeBasesControllerAddKnowledgeBase(threadId, id, {
       signal,
-    ).catch((error: unknown) => {
+    }).catch((error: unknown) => {
       throw new ChatStartError(
         { ns: 'chat', key: 'chat.errorAddKnowledgeBase' },
         error,
@@ -174,11 +172,9 @@ async function attachResources(
   }
   for (const { id } of request.integrations) {
     signal.throwIfAborted();
-    await threadMcpIntegrationsControllerAddMcpIntegration(
-      threadId,
-      id,
+    await threadMcpIntegrationsControllerAddMcpIntegration(threadId, id, {
       signal,
-    ).catch((error: unknown) => {
+    }).catch((error: unknown) => {
       throw new ChatStartError(
         { ns: 'chat', key: 'chat.errorAddIntegration' },
         error,
