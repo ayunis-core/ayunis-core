@@ -134,7 +134,10 @@
     "export": {
       "png": "PNG",
       "pngHint": "Download this slide as PNG",
-      "failed": "Failed to export slide"
+      "failed": "Failed to export slide",
+      "pptx": "PowerPoint",
+      "pptxHint": "Download the presentation as PowerPoint",
+      "pptxFailed": "Failed to export presentation"
     }
   }
 }

@@ -145,3 +145,4 @@ export {
   type SlideBoxOverflow,
   type SlideLayout,
 } from './protocol';
+export type * from './slide-description';

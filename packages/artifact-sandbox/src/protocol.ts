@@ -116,6 +116,13 @@ export const SandboxMessageType = {
   /** `{ slides: SlideLayout[] }`, one per slide that rendered. */
   MeasureSlidesResult: 'deck-measure-result',
   /**
+   * From the app, in deck mode: `{ slideId: string }`, describe that slide
+   * as PowerPoint objects.
+   */
+  DescribeSlide: 'deck-describe',
+  /** `{ slideId: string } & ({ slide: SlideDescription } | { error: string })`. */
+  DescribeSlideResult: 'deck-describe-result',
+  /**
    * From the app, to a deck's viewer: a `DeckViewState`. The app decides
    * which slide is shown; the viewer only asks with `deck-navigate`.
    */

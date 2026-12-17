@@ -110,8 +110,8 @@ CDN.
   the images too and names the images it showed none for in
   `unavailableImages`. The deck viewer sends `deck-navigate` (`{ slideId }`,
   `{ step }` or `{ exit: true }`). It accepts `export-png`,
-  `jsx-color-scheme`, `jsx-data`, `deck-images`, `deck-measure` and `deck-view` only
-  from the app's origin. `export-png` exports the page at `pixelRatio`
+  `jsx-color-scheme`, `jsx-data`, `deck-images`, `deck-measure`,
+  `deck-describe` and `deck-view` only from the app's origin. `export-png` exports the page at `pixelRatio`
   (default 2); with `maxHeight`, as the app's `check_artifact` asks, the
   image covers at least the viewport, so a failed render shows its error,
   and at most `maxHeight`. With a `slideId`, it exports that slide's stage
@@ -124,6 +124,33 @@ CDN.
   box clips it), measured in stage pixels; text in SVG (chart labels) and
   hidden text don't count, nor does a box text leaves only upwards or to the
   left without being clipped.
+- For the PowerPoint export (AYC-2633), `deck-describe` (`{ slideId }`) is
+  answered with `deck-describe-result` (`{ slideId, slide }` or
+  `{ slideId, error }`, types in `src/slide-description.ts`): the slide's
+  stage described as PowerPoint objects in painting order
+  (`src/deck/describe/`), in stage pixels. Text blocks become text boxes
+  with formatted runs (font, size, weight, italic, underline, colour,
+  highlight, letter spacing), alignment, line height and where the text
+  sits in its box; a box's solid fill and borders become its shape (equal
+  borders its outline, a border on fewer sides a bar of its own), with its
+  text when the text is all it holds; simple lists (items of text, also in
+  plain blocks, each line of an item a line of its paragraph) become one
+  text box of bulleted or numbered paragraphs with levels; tables keep
+  their column widths, row heights and each cell's text, fill, borders and
+  padding; images are native pictures (PNG and JPEG as they are, anything
+  else redrawn as PNG; `object-fit: cover` as a crop, with their opacity, a
+  50 % radius as an ellipse); Shape lines and arrows are lines; a solid box
+  filling the stage first is the slide's background. Everything else (SVG
+  such as icons and charts, `SlideChart` for now, canvas, the
+  missing-image placeholder, filters, rotation, scaling, clip paths, masks,
+  blend modes, text shadows, gradient text, a box that cuts off part of its
+  content) is drawn whole as a PNG of its place; a gradient, image
+  background or box shadow is drawn behind the box's, list's or table's
+  content, which stays native. The drawing hides
+  everything else on the stage with `visibility` and takes one html-to-image
+  picture per pass (backgrounds at 1×, the rest at 2×) to cut the parts
+  from. Font names are the first named font of the CSS stack (the default
+  design's stack names "Segoe UI"); the font itself is not decided yet.
 - `./reference` is a dependency-free entry for the backend: the allowed
   modules and the model's reference text with a dashboard (reading a
   dataset with `useData`) and a diagram example (`tsup` builds it to `dist/reference.*`; the backend's `build:deps`
