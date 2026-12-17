@@ -6,7 +6,7 @@ on:
     tags: ['connect-sdk-v*']
     paths:
       - 'packages/core-connect-sdk/**'
-      - 'contracts/core-connect.openapi.json'
+      - 'openapi/core-connect.openapi.json'
       - '.github/workflows/publish-connect-sdk.yml'
       - 'pnpm-lock.yaml'
   workflow_dispatch:
@@ -42,7 +42,7 @@ jobs:
       - run: pnpm --filter core-backend contracts:openapi
       - run: pnpm --filter @ayunis-core/connect-sdk generate
       - name: Verify generated inputs and output
-        run: git diff --exit-code -- contracts/core-connect.openapi.json packages/core-connect-sdk/fixtures/ packages/core-connect-sdk/src/client/generated.ts
+        run: git diff --exit-code -- openapi/core-connect.openapi.json packages/core-connect-sdk/fixtures/ packages/core-connect-sdk/src/client/generated.ts
       - name: Select immutable release version
         id: version
         shell: bash

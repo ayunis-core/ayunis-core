@@ -7,7 +7,7 @@ on:
       - 'ayunis-core-backend/scripts/generate-core-connect-fixtures.ts'
       - '.github/workflows/core-connect-contracts.yml'
       - 'pnpm-lock.yaml'
-      - 'contracts/**'
+      - 'openapi/core-connect.openapi.json'
       - 'ayunis-core-backend/scripts/*core-connect*'
       - 'ayunis-core-backend/src/integrations/core-connect/subscription-sync/presenters/http/**'
   push:
@@ -36,7 +36,7 @@ jobs:
       - run: pnpm --filter core-backend test --runInBand --testPathPatterns=integrations/webhooks
       - run: pnpm --filter core-backend contracts:test-openapi
       - run: pnpm --filter core-backend contracts:openapi
-      - run: git diff --exit-code -- contracts/core-connect.openapi.json
+      - run: git diff --exit-code -- openapi/core-connect.openapi.json
       - name: Pack and verify supported SDK consumers
         run: |
           pnpm --filter @ayunis-core/connect-sdk pack --pack-destination "$RUNNER_TEMP/connect-sdk"
