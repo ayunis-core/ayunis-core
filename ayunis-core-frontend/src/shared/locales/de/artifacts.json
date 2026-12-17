@@ -126,6 +126,15 @@
     "slideError": "Folie {{position}}",
     "fix": {
       "message": "Fehler auf Folie {{position}} (ID {{slideId}}) der Präsentation „{{title}}“ (Version {{version}}, ID {{id}}) beheben:\n\n```\n{{error}}\n```"
+    },
+    "present": "Präsentieren",
+    "previous": "Vorherige Folie",
+    "next": "Nächste Folie",
+    "position": "{{position}} / {{total}}",
+    "export": {
+      "png": "PNG",
+      "pngHint": "Diese Folie als PNG herunterladen",
+      "failed": "Export der Folie fehlgeschlagen"
     }
   }
 }

@@ -114,7 +114,7 @@ export function waitForReports(
   });
 }
 
-function pngFromDataUrl(dataUrl: string): Blob {
+export function pngFromDataUrl(dataUrl: string): Blob {
   const binary = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
   const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
   return new Blob([bytes], { type: 'image/png' });

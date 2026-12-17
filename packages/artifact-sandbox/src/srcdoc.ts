@@ -2,13 +2,27 @@ import {
   SANDBOX_FRAME_TEST_ID,
   SOURCE_ELEMENT_ID,
   type ColorScheme,
+  type DeckViewState,
   type SandboxSlide,
 } from './protocol';
 
-/** One JSX module, or a deck: the ordered slides, each on its own stage. */
+/**
+ * One JSX module, or a deck: the ordered slides, each on its own stage. With
+ * `viewer`, the deck shows the current slide beside its thumbnails and
+ * renders only the slides near what is visible; without it, every slide
+ * renders one below the other, as a check needs.
+ */
 type SandboxContent =
-  | { readonly source: string; readonly slides?: never }
-  | { readonly slides: readonly SandboxSlide[]; readonly source?: never };
+  | {
+      readonly source: string;
+      readonly slides?: never;
+      readonly viewer?: never;
+    }
+  | {
+      readonly slides: readonly SandboxSlide[];
+      readonly viewer?: DeckViewState;
+      readonly source?: never;
+    };
 
 type SandboxDocumentInput = SandboxContent & {
   /** Absolute URL of the built runtime script, served by the app itself. */
@@ -49,7 +63,10 @@ function contentSecurityPolicy(appOrigin: string): string {
 
 function islandContent(content: SandboxContent): unknown {
   if (content.slides === undefined) return content.source;
-  return { slides: content.slides.map(({ id, code }) => ({ id, code })) };
+  const slides = content.slides.map(({ id, code }) => ({ id, code }));
+  if (content.viewer === undefined) return { slides };
+  const { slideId, presenting } = content.viewer;
+  return { slides, viewer: { slideId, presenting } };
 }
 
 function sandboxDocument({
@@ -112,11 +129,15 @@ export function sandboxWindow(
   return wrapper.frames[0] ?? null;
 }
 
+export { deckKeyAction, isTypingTarget, type DeckKeyAction } from './deck/keys';
 export {
   SandboxMessageType,
   SLIDE_HEIGHT,
   SLIDE_WIDTH,
   type ColorScheme,
+  type DeckNavigation,
+  type DeckStep,
+  type DeckViewState,
   type LayoutEdges,
   type SandboxDataset,
   type SandboxSlide,

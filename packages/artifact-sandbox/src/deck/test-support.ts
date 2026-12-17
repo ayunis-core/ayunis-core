@@ -9,6 +9,7 @@ import { createRequire } from '../modules';
 import type { SandboxSlide } from '../protocol';
 import { loadDeck } from './load-deck';
 import { mountDeck } from './mount-deck';
+import type { DeckViewStore } from './view-store';
 
 /**
  * The runtime's deck script, as one function: like the inline script, one
@@ -34,6 +35,7 @@ export function deckChannel() {
     requestData: vi.fn<ParentChannel['requestData']>(),
     reportPng: vi.fn<ParentChannel['reportPng']>(),
     reportLayout: vi.fn<ParentChannel['reportLayout']>(),
+    navigate: vi.fn<ParentChannel['navigate']>(),
   };
 }
 
@@ -41,13 +43,14 @@ export function deckChannel() {
 export async function renderDeck(
   slides: readonly SandboxSlide[],
   store: DatasetStore,
+  view?: DeckViewStore,
 ) {
   const channel = deckChannel();
   const container = document.createElement('div');
   document.body.appendChild(container);
   const deck = await loadDeck(slides, evaluateTogether);
   await act(async () => {
-    mountDeck(container, deck, { store, channel });
+    mountDeck(container, deck, { store, channel, view });
     await Promise.resolve();
   });
   const stage = (id: string) =>

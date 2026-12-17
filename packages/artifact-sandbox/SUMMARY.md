@@ -32,8 +32,23 @@ CDN.
   inline script, the only one the lock below lets run, and a slide whose
   module throws fails on its own. Each slide renders under its own error
   boundary on a fixed 1280 × 720 px stage (`SLIDE_WIDTH` × `SLIDE_HEIGHT`,
-  PowerPoint's 16:9 at 96 dpi), scaled to the frame's width; the slides
-  stand one below the other. A slide may import what a JSX artifact may,
+  PowerPoint's 16:9 at 96 dpi). Without a `viewer` in the data island the
+  slides stand one below the other, scaled to the frame's width, all
+  rendered, as `check_artifact` needs. With `viewer`
+  (`buildSandboxSrcdoc({ slides, viewer: { slideId, presenting } })`), the
+  frame is the deck's viewer (`src/deck/viewer.tsx`): thumbnails, small
+  live copies of the slides, in a rail on the left, and the current slide
+  letterboxed in the rest; presenting, the current slide alone on black.
+  Only the current slide and its neighbours mount on the main stage (and
+  stay once shown); a thumbnail renders once it comes within a rail's
+  height of the visible part, one per task, the closest first, and none
+  while the rail scrolls, so scrolling stays smooth. The app decides which
+  slide is current and sends `deck-view`; a click on a thumbnail and the
+  keys (arrows, Page Up/Down, space, Home/End, Escape while presenting;
+  `deckKeyAction`, which the app shares) only ask with `deck-navigate`.
+  Main-stage slides keep `[data-slide-id]` and `slide-stage`, so
+  `export-png` with a `slideId` finds the current slide; thumbnails carry
+  `data-thumbnail-id`. A slide may import what a JSX artifact may,
   plus `@ayunis/slides`. A slide keeps its light design when the app is
   dark: the stage carries `theme-core`, which restores the light theme
   variables, and the `dark:` variant skips the stage's content.
@@ -82,10 +97,12 @@ CDN.
   `jsx-data-request`, and `export-png-result` in answer to `export-png`. In
   deck mode, every slide sends its own `jsx-ready` or `jsx-error` with its
   `slideId`; an error no slide can be named for (a timer, say) comes
-  without one, and no error covers the whole deck. A JSX artifact's
-  messages have no `slideId`. It
-  accepts `export-png`, `jsx-color-scheme`, `jsx-data` and `deck-measure`
-  only from the app's origin. `export-png` exports the page at `pixelRatio`
+  without one, and no error covers the whole deck; each copy of a slide
+  (thumbnail and main stage) reports. A JSX artifact's messages have no
+  `slideId`. The deck viewer sends `deck-navigate` (`{ slideId }`,
+  `{ step }` or `{ exit: true }`). It accepts `export-png`,
+  `jsx-color-scheme`, `jsx-data`, `deck-measure` and `deck-view` only
+  from the app's origin. `export-png` exports the page at `pixelRatio`
   (default 2); with `maxHeight`, as the app's `check_artifact` asks, the
   image covers at least the viewport, so a failed render shows its error,
   and at most `maxHeight`. With a `slideId`, it exports that slide's stage

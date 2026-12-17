@@ -126,6 +126,15 @@
     "slideError": "Slide {{position}}",
     "fix": {
       "message": "Fix the error on slide {{position}} (ID {{slideId}}) of the presentation \"{{title}}\" (version {{version}}, ID {{id}}):\n\n```\n{{error}}\n```"
+    },
+    "present": "Present",
+    "previous": "Previous slide",
+    "next": "Next slide",
+    "position": "{{position}} / {{total}}",
+    "export": {
+      "png": "PNG",
+      "pngHint": "Download this slide as PNG",
+      "failed": "Failed to export slide"
     }
   }
 }
