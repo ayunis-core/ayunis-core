@@ -43,7 +43,7 @@ export class RecordingResponseDto {
     enum: RecordingStatus,
     enumName: 'RecordingStatus',
     description:
-      'uploading until the audio is stored, then transcribing, summarizing once the transcript is ready, and ready when the summary is done (generated or failed); failed when the transcription failed',
+      'uploading until the audio is stored, then transcribing, summarizing once the transcript is ready while any of its minutes is being written, and ready when all are done (generated or failed); failed when the transcription failed',
   })
   status: RecordingStatus;
 
@@ -54,11 +54,12 @@ export class RecordingResponseDto {
   })
   failureCode?: SourceProcessingErrorCode;
 
-  @ApiPropertyOptional({
-    type: RecordingSummaryStateDto,
-    description: 'The summary, from the moment the transcript is ready',
+  @ApiProperty({
+    type: [RecordingSummaryStateDto],
+    description:
+      'The sets of minutes, the one created with the recording first, then in creation order; empty until the transcript is ready',
   })
-  summary?: RecordingSummaryStateDto;
+  summaries: RecordingSummaryStateDto[];
 
   @ApiProperty({ type: 'string', format: 'date-time' })
   createdAt: Date;

@@ -20,7 +20,7 @@ export interface ReadRecordingSummary {
   speakers: RecordingSpeaker[];
 }
 
-/** A recording's generated summary, for those who may read the recording. */
+/** A recording's generated minutes, for those who may read the recording. */
 @Injectable()
 export class GetRecordingSummaryUseCase {
   private readonly logger = new Logger(GetRecordingSummaryUseCase.name);
@@ -36,16 +36,17 @@ export class GetRecordingSummaryUseCase {
   async execute(
     query: GetRecordingSummaryQuery,
   ): Promise<ReadRecordingSummary> {
-    this.logger.log(
-      { recordingId: query.recordingId },
-      'Reading recording summary',
-    );
-    const recording = await this.recordings.findById(query.recordingId);
-    if (!recording) throw new RecordingNotFoundError(query.recordingId);
+    const { recordingId, summaryId } = query;
+    this.logger.log({ recordingId, summaryId }, 'Reading recording summary');
+    const recording = await this.recordings.findById(recordingId);
+    if (!recording) throw new RecordingNotFoundError(recordingId);
     await this.access.requireRead(recording);
-    const summary = await this.summaries.findByRecordingId(recording.id);
+    const summary = await this.summaries.findOfRecording(
+      recording.id,
+      summaryId,
+    );
     if (summary?.status !== RecordingSummaryStatus.READY) {
-      throw new RecordingSummaryNotFoundError(recording.id);
+      throw new RecordingSummaryNotFoundError(summaryId);
     }
     return {
       summary,

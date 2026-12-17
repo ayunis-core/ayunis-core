@@ -3,6 +3,7 @@ import { permitEmbeddingModel } from '../../src/clients/api/models.client';
 import {
   createRecording,
   getRecording,
+  getCreatedSummaryId,
   getRecordingSummary,
   requestRecordingSummaryEdit,
   uploadRecordingAudio,
@@ -47,11 +48,16 @@ test('a manager edits the summary of a team recording, which replaces its search
     });
     await expect
       .poll(
-        async () => (await getRecording(admin.api, recording.id)).summary?.status,
+        async () => (await getRecording(admin.api, recording.id)).summaries[0]?.status,
         { timeout: 60_000 },
       )
       .toBe('ready');
-    const generated = await getRecordingSummary(admin.api, recording.id);
+    const summaryId = await getCreatedSummaryId(admin.api, recording.id);
+    const generated = await getRecordingSummary(
+      admin.api,
+      recording.id,
+      summaryId,
+    );
     const edited = `## Beschlüsse ${key}\n\nDer Radweg an der Hauptstraße wird gebaut.`;
 
     // A member who may only read the team's recordings cannot edit.
@@ -63,10 +69,17 @@ test('a manager edits the summary of a team recording, which replaces its search
     await expect(memberPage.getByTestId('recording-summary-edit')).toHaveCount(0);
     expect(
       (
-        await requestRecordingSummaryEdit(member.api, recording.id, edited)
+        await requestRecordingSummaryEdit(
+          member.api,
+          recording.id,
+          summaryId,
+          edited,
+        )
       ).status(),
     ).toBe(403);
-    expect(await getRecordingSummary(member.api, recording.id)).toBe(generated);
+    expect(
+      await getRecordingSummary(member.api, recording.id, summaryId),
+    ).toBe(generated);
 
     // The manager edits it in the dialog.
     await adminPage.goto(`/recordings/${recording.id}`);
@@ -84,7 +97,9 @@ test('a manager edits the summary of a team recording, which replaces its search
     );
 
     // Readers get the edited text, and search finds only the edited text.
-    expect(await getRecordingSummary(member.api, recording.id)).toBe(edited);
+    expect(
+      await getRecordingSummary(member.api, recording.id, summaryId),
+    ).toBe(edited);
     const rows = await findRecordingAudioRows(recording.id);
     expect(rows?.summaryIndexContents).toEqual([edited]);
     expect(rows?.indexEntries).toBeGreaterThan(0);

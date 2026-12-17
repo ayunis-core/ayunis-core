@@ -4,6 +4,7 @@ import { login } from '../../src/clients/api/auth.client';
 import { permitEmbeddingModel } from '../../src/clients/api/models.client';
 import {
   createRecording,
+  getCreatedSummaryId,
   getRecording,
   getRecordingSpeakers,
   requestRecordingSpeakerRename,
@@ -75,7 +76,7 @@ async function summaryReady(
   recordingId: string,
 ) {
   await expect
-    .poll(async () => (await getRecording(api, recordingId)).summary?.status, {
+    .poll(async () => (await getRecording(api, recordingId)).summaries[0]?.status, {
       timeout: 60_000,
     })
     .toBe('ready');
@@ -196,7 +197,12 @@ test('a suggested speaker name shows with a sparkle in the summary, the transcri
     await summaryReady(api, recording.id);
     expect(
       (
-        await requestRecordingSummaryEdit(api, recording.id, SUMMARY_WITH_TOKENS)
+        await requestRecordingSummaryEdit(
+          api,
+          recording.id,
+          await getCreatedSummaryId(api, recording.id),
+          SUMMARY_WITH_TOKENS,
+        )
       ).status(),
     ).toBe(200);
 

@@ -41,10 +41,14 @@ export class GetRecordingChatContextUseCase {
     const recording = await this.findCitedRecording.execute(
       new FindCitedRecordingQuery(recordingId, workspaceId),
     );
-    const [summary, transcript] = await Promise.all([
+    const [summaries, transcript] = await Promise.all([
       this.summaries.findByRecordingId(recordingId),
       this.speakers.transcriptOf(recordingId),
     ]);
+    const summary = summaries.find(
+      ({ status, content }) =>
+        status === RecordingSummaryStatus.READY && content !== null,
+    );
     const lines = transcript.turns.map((turn) =>
       resolveSpeakerNames(formatTurn(turn), transcript.speakers),
     );
@@ -55,11 +59,9 @@ export class GetRecordingChatContextUseCase {
     return {
       name: recording.name,
       uploadedAt: recording.uploadedAt,
-      summary:
-        summary?.status === RecordingSummaryStatus.READY &&
-        summary.content !== null
-          ? resolveSpeakerNames(summary.content, transcript.speakers)
-          : null,
+      summary: summary?.content
+        ? resolveSpeakerNames(summary.content, transcript.speakers)
+        : null,
       transcriptLines: transcriptOmitted ? [] : lines,
       transcriptOmitted,
       namedSpeakers: transcript.speakers.flatMap(

@@ -26129,236 +26129,6 @@ export const useRecordingUploadsControllerCompleteUpload = <TError = void,
     }
 
 /**
- * @summary Get a recording's generated summary
- */
-export const recordingSummaryControllerSummary = (
-    id: string,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<RecordingSummaryResponseDto>(
-      {url: `/recordings/${id}/summary`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getRecordingSummaryControllerSummaryQueryKey = (id: string,) => {
-    return [
-    `/recordings/${id}/summary`
-    ] as const;
-    }
-
-
-export const getRecordingSummaryControllerSummaryQueryOptions = <TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getRecordingSummaryControllerSummaryQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>> = ({ signal }) => recordingSummaryControllerSummary(id, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type RecordingSummaryControllerSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>>
-export type RecordingSummaryControllerSummaryQueryError = void
-
-
-export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof recordingSummaryControllerSummary>>,
-          TError,
-          Awaited<ReturnType<typeof recordingSummaryControllerSummary>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof recordingSummaryControllerSummary>>,
-          TError,
-          Awaited<ReturnType<typeof recordingSummaryControllerSummary>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a recording's generated summary
- */
-
-export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getRecordingSummaryControllerSummaryQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * Replaces the summary text and its search index entries, so search, citations and chats about the recording use the edited text.
- * @summary Edit a recording's generated summary
- */
-export const recordingSummaryControllerEdit = (
-    id: string,
-    editRecordingSummaryDto: EditRecordingSummaryDto,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<RecordingSummaryResponseDto>(
-      {url: `/recordings/${id}/summary`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: editRecordingSummaryDto, signal
-    },
-      );
-    }
-
-
-
-
-export const getRecordingSummaryControllerEditMutationKey = () => ['recordingSummaryControllerEdit'] as const;
-
-export const getRecordingSummaryControllerEditMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext> => {
-
-const mutationKey = getRecordingSummaryControllerEditMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, RecordingSummaryControllerEditMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  recordingSummaryControllerEdit(id,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RecordingSummaryControllerEditMutationResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>>
-    export type RecordingSummaryControllerEditMutationBody = EditRecordingSummaryDto
-    export type RecordingSummaryControllerEditMutationError = void
-    export type RecordingSummaryControllerEditMutationVariables = {id: string;data: EditRecordingSummaryDto}
-
-    /**
- * @summary Edit a recording's generated summary
- */
-export const useRecordingSummaryControllerEdit = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof recordingSummaryControllerEdit>>,
-        TError,
-        RecordingSummaryControllerEditMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRecordingSummaryControllerEditMutationOptions(options), queryClient);
-    }
-
-/**
- * Queues a new summary run, billed to the caller. While a run is queued or running, nothing more is queued.
- * @summary Try a failed summary again
- */
-export const recordingSummaryControllerRetry = (
-    id: string,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<RecordingResponseDto>(
-      {url: `/recordings/${id}/summary/retry`, method: 'POST', signal
-    },
-      );
-    }
-
-
-
-
-export const getRecordingSummaryControllerRetryMutationKey = () => ['recordingSummaryControllerRetry'] as const;
-
-export const getRecordingSummaryControllerRetryMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>, TError,RecordingSummaryControllerRetryMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>, TError,RecordingSummaryControllerRetryMutationVariables, TContext> => {
-
-const mutationKey = getRecordingSummaryControllerRetryMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>, RecordingSummaryControllerRetryMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  recordingSummaryControllerRetry(id,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RecordingSummaryControllerRetryMutationResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>>
-
-    export type RecordingSummaryControllerRetryMutationError = void
-    export type RecordingSummaryControllerRetryMutationVariables = {id: string}
-
-    /**
- * @summary Try a failed summary again
- */
-export const useRecordingSummaryControllerRetry = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>, TError,RecordingSummaryControllerRetryMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof recordingSummaryControllerRetry>>,
-        TError,
-        RecordingSummaryControllerRetryMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRecordingSummaryControllerRetryMutationOptions(options), queryClient);
-    }
-
-/**
  * Create a new skill template. Only accessible to super admins.
  * @summary Create a new skill template
  */
@@ -36995,108 +36765,6 @@ export const useSuperAdminAdventCalendarControllerSetEnabled = <TError = unknown
     }
 
 /**
- * @summary Download a recording's generated summary as Word or PDF
- */
-export const recordingSummaryControllerExport = (
-    id: string,
-    params: RecordingSummaryControllerExportParams,
- signal?: AbortSignal
-) => {
-
-
-      return customAxiosInstance<Blob>(
-      {url: `/recordings/${id}/summary/export`, method: 'GET',
-        params,
-        responseType: 'blob', signal
-    },
-      );
-    }
-
-
-
-
-export const getRecordingSummaryControllerExportQueryKey = (id: string,
-    params?: RecordingSummaryControllerExportParams,) => {
-    return [
-    `/recordings/${id}/summary/export`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getRecordingSummaryControllerExportQueryOptions = <TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(id: string,
-    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getRecordingSummaryControllerExportQueryKey(id,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingSummaryControllerExport>>> = ({ signal }) => recordingSummaryControllerExport(id,params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type RecordingSummaryControllerExportQueryResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerExport>>>
-export type RecordingSummaryControllerExportQueryError = void
-
-
-export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
- id: string,
-    params: RecordingSummaryControllerExportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof recordingSummaryControllerExport>>,
-          TError,
-          Awaited<ReturnType<typeof recordingSummaryControllerExport>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
- id: string,
-    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof recordingSummaryControllerExport>>,
-          TError,
-          Awaited<ReturnType<typeof recordingSummaryControllerExport>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
- id: string,
-    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Download a recording's generated summary as Word or PDF
- */
-
-export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
- id: string,
-    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getRecordingSummaryControllerExportQueryOptions(id,params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
  * Only changes the name mapping: the summary and the search index are not rewritten.
  * @summary Name a speaker of a recording's transcript, or clear its name
  */
@@ -39011,5 +38679,353 @@ export const useOrgExternalTrainingImportControllerImportExternalTraining = <TEr
         TContext
       > => {
       return useMutation(getOrgExternalTrainingImportControllerImportExternalTrainingMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get one set of a recording's generated minutes
+ */
+export const recordingSummaryControllerSummary = (
+    id: string,
+    summaryId: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingSummaryResponseDto>(
+      {url: `/recordings/${id}/summaries/${summaryId}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingSummaryControllerSummaryQueryKey = (id: string,
+    summaryId: string,) => {
+    return [
+    `/recordings/${id}/summaries/${summaryId}`
+    ] as const;
+    }
+
+
+export const getRecordingSummaryControllerSummaryQueryOptions = <TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(id: string,
+    summaryId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRecordingSummaryControllerSummaryQueryKey(id,summaryId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>> = ({ signal }) => recordingSummaryControllerSummary(id,summaryId, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && summaryId !== null && summaryId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RecordingSummaryControllerSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>>
+export type RecordingSummaryControllerSummaryQueryError = void
+
+
+export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(
+ id: string,
+    summaryId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingSummaryControllerSummary>>,
+          TError,
+          Awaited<ReturnType<typeof recordingSummaryControllerSummary>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(
+ id: string,
+    summaryId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingSummaryControllerSummary>>,
+          TError,
+          Awaited<ReturnType<typeof recordingSummaryControllerSummary>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(
+ id: string,
+    summaryId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get one set of a recording's generated minutes
+ */
+
+export function useRecordingSummaryControllerSummary<TData = Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError = void>(
+ id: string,
+    summaryId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerSummary>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRecordingSummaryControllerSummaryQueryOptions(id,summaryId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Replaces the text of these minutes and their search index entries, so search, citations and chats about the recording use the edited text.
+ * @summary Edit one set of a recording's generated minutes
+ */
+export const recordingSummaryControllerEdit = (
+    id: string,
+    summaryId: string,
+    editRecordingSummaryDto: EditRecordingSummaryDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingSummaryResponseDto>(
+      {url: `/recordings/${id}/summaries/${summaryId}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: editRecordingSummaryDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingSummaryControllerEditMutationKey = () => ['recordingSummaryControllerEdit'] as const;
+
+export const getRecordingSummaryControllerEditMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext> => {
+
+const mutationKey = getRecordingSummaryControllerEditMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, RecordingSummaryControllerEditMutationVariables> = (props) => {
+          const {id,summaryId,data} = props ?? {};
+
+          return  recordingSummaryControllerEdit(id,summaryId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingSummaryControllerEditMutationResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>>
+    export type RecordingSummaryControllerEditMutationBody = EditRecordingSummaryDto
+    export type RecordingSummaryControllerEditMutationError = void
+    export type RecordingSummaryControllerEditMutationVariables = {id: string;summaryId: string;data: EditRecordingSummaryDto}
+
+    /**
+ * @summary Edit one set of a recording's generated minutes
+ */
+export const useRecordingSummaryControllerEdit = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerEdit>>, TError,RecordingSummaryControllerEditMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingSummaryControllerEdit>>,
+        TError,
+        RecordingSummaryControllerEditMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingSummaryControllerEditMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Download one set of a recording's generated minutes as Word or PDF
+ */
+export const recordingSummaryControllerExport = (
+    id: string,
+    summaryId: string,
+    params: RecordingSummaryControllerExportParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<Blob>(
+      {url: `/recordings/${id}/summaries/${summaryId}/export`, method: 'GET',
+        params,
+        responseType: 'blob', signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingSummaryControllerExportQueryKey = (id: string,
+    summaryId: string,
+    params?: RecordingSummaryControllerExportParams,) => {
+    return [
+    `/recordings/${id}/summaries/${summaryId}/export`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRecordingSummaryControllerExportQueryOptions = <TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(id: string,
+    summaryId: string,
+    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRecordingSummaryControllerExportQueryKey(id,summaryId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingSummaryControllerExport>>> = ({ signal }) => recordingSummaryControllerExport(id,summaryId,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && summaryId !== null && summaryId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RecordingSummaryControllerExportQueryResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerExport>>>
+export type RecordingSummaryControllerExportQueryError = void
+
+
+export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
+ id: string,
+    summaryId: string,
+    params: RecordingSummaryControllerExportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingSummaryControllerExport>>,
+          TError,
+          Awaited<ReturnType<typeof recordingSummaryControllerExport>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
+ id: string,
+    summaryId: string,
+    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingSummaryControllerExport>>,
+          TError,
+          Awaited<ReturnType<typeof recordingSummaryControllerExport>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
+ id: string,
+    summaryId: string,
+    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Download one set of a recording's generated minutes as Word or PDF
+ */
+
+export function useRecordingSummaryControllerExport<TData = Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError = void>(
+ id: string,
+    summaryId: string,
+    params: RecordingSummaryControllerExportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingSummaryControllerExport>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRecordingSummaryControllerExportQueryOptions(id,summaryId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Queues a new run of these minutes, billed to the caller. While a run is queued or running, nothing more is queued.
+ * @summary Try failed minutes again
+ */
+export const recordingSummaryControllerRetry = (
+    id: string,
+    summaryId: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingResponseDto>(
+      {url: `/recordings/${id}/summaries/${summaryId}/retry`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingSummaryControllerRetryMutationKey = () => ['recordingSummaryControllerRetry'] as const;
+
+export const getRecordingSummaryControllerRetryMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>, TError,RecordingSummaryControllerRetryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>, TError,RecordingSummaryControllerRetryMutationVariables, TContext> => {
+
+const mutationKey = getRecordingSummaryControllerRetryMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>, RecordingSummaryControllerRetryMutationVariables> = (props) => {
+          const {id,summaryId} = props ?? {};
+
+          return  recordingSummaryControllerRetry(id,summaryId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingSummaryControllerRetryMutationResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>>
+
+    export type RecordingSummaryControllerRetryMutationError = void
+    export type RecordingSummaryControllerRetryMutationVariables = {id: string;summaryId: string}
+
+    /**
+ * @summary Try failed minutes again
+ */
+export const useRecordingSummaryControllerRetry = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerRetry>>, TError,RecordingSummaryControllerRetryMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingSummaryControllerRetry>>,
+        TError,
+        RecordingSummaryControllerRetryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingSummaryControllerRetryMutationOptions(options), queryClient);
     }
 

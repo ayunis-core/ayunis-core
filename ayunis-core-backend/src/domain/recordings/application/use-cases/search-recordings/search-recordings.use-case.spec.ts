@@ -131,7 +131,7 @@ describe(SearchRecordingsUseCase.name, () => {
   it('names the speakers of transcript and summary matches as they are named now, without reindexing', async () => {
     const summaryChunk = new TextSourceContentChunk({
       content: '## Teilnehmende\n\n- {{speaker:1}}\n- {{speaker:2}}',
-      meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND },
+      meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND, summaryId: randomUUID() },
     });
     const { useCase } = setup({
       chunks: [transcriptChunk(), summaryChunk],

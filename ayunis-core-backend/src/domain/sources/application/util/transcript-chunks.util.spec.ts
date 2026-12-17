@@ -25,13 +25,14 @@ describe('TextSourceContentChunk.transcriptPosition', () => {
     });
   });
 
-  it('marks a chunk of the summary', () => {
+  it('marks a chunk of a summary with the summary it is part of', () => {
+    const summaryId = '8b0d7f3e-2c1a-4e5b-9f6d-1a2b3c4d5e6f';
     const chunk = new TextSourceContentChunk({
       content: '## Beschlüsse\n- Der Haushalt 2026 ist beschlossen.',
-      meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND },
+      meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND, summaryId },
     });
 
-    expect(chunk.transcriptPosition()).toEqual({ kind: 'summary' });
+    expect(chunk.transcriptPosition()).toEqual({ kind: 'summary', summaryId });
   });
 });
 

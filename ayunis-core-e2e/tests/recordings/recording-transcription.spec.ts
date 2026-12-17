@@ -176,7 +176,7 @@ test('deleting a recording while it is transcribed removes its original from sto
     const transcribing = await getRecording(api, recording.id);
     expect(transcribing.status).toBe('transcribing');
     // Its summary waits for the transcript and is not shown before it.
-    expect(transcribing.summary).toBeUndefined();
+    expect(transcribing.summaries).toEqual([]);
 
     expect(
       (await requestRecordingDeletion(api, recording.id)).status(),

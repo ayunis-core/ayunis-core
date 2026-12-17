@@ -17,15 +17,21 @@ import {
  */
 export function RecordingSummaryCopyButton({
   recordingId,
+  summaryId,
   renderedRef,
 }: Readonly<{
   recordingId: string;
+  summaryId: string;
   renderedRef: RefObject<HTMLDivElement | null>;
 }>) {
   const { t } = useTranslation('recordings');
   const { t: tCommon } = useTranslation('common');
   const { t: tChat } = useTranslation('chat');
-  const { content, speakers } = useRecordingSummary(recordingId, true);
+  const { content, speakers } = useRecordingSummary(
+    recordingId,
+    summaryId,
+    true,
+  );
 
   const copy = async () => {
     if (!content) return;

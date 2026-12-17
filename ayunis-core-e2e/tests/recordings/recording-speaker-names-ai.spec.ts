@@ -6,6 +6,7 @@ import {
 } from '../../src/clients/api/models.client';
 import {
   createRecording,
+  getCreatedSummaryId,
   requestRecordingSpeakerRename,
   requestRecordingSummaryEdit,
 } from '../../src/clients/api/recordings.client';
@@ -103,6 +104,7 @@ test('the AI reads the speakers of a team recording by name, in search results, 
         await requestRecordingSummaryEdit(
           admin.api,
           council.id,
+          await getCreatedSummaryId(admin.api, council.id),
           SUMMARY_WITH_TOKENS,
         )
       ).status(),

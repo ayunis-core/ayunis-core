@@ -3,6 +3,7 @@ import type { APIResponse } from '@playwright/test';
 import { permitEmbeddingModel } from '../../src/clients/api/models.client';
 import {
   createRecording,
+  getCreatedSummaryId,
   getRecording,
   getRecordingSpeakers,
   getRecordingTranscript,
@@ -59,7 +60,7 @@ test('managers name the speakers of a team recording, readers see the names but 
     await expect
       .poll(
         async () =>
-          (await getRecording(admin.api, recording.id)).summary?.status,
+          (await getRecording(admin.api, recording.id)).summaries[0]?.status,
         { timeout: 60_000 },
       )
       .toBe('ready');
@@ -82,6 +83,7 @@ test('managers name the speakers of a team recording, readers see the names but 
 
     // An organization member outside the team and a user of another
     // organization neither read nor name its speakers.
+    const summaryId = await getCreatedSummaryId(admin.api, recording.id);
     for (const stranger of [outsider.api, api]) {
       expect(
         (
@@ -97,7 +99,9 @@ test('managers name the speakers of a team recording, readers see the names but 
         (await requestRecordingTranscript(stranger, recording.id)).status(),
       ).toBe(404);
       expect(
-        (await requestRecordingSummary(stranger, recording.id)).status(),
+        (
+          await requestRecordingSummary(stranger, recording.id, summaryId)
+        ).status(),
       ).toBe(404);
     }
     await expectNames(null, null);

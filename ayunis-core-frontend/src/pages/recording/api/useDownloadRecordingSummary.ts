@@ -5,9 +5,10 @@ import type { RecordingSummaryExportFormat } from '@ayunis/api-client/schemas';
 import { saveBlobAs } from '@/shared/lib/save-blob-as';
 import { showError } from '@/shared/lib/toast';
 
-/** Saves the generated summary as a Word or PDF file named after the recording. */
+/** Saves generated minutes as a Word or PDF file named after the recording. */
 export function useDownloadRecordingSummary(
   recordingId: string,
+  summaryId: string,
   recordingName: string,
 ) {
   const { t } = useTranslation('recordings');
@@ -17,9 +18,11 @@ export function useDownloadRecordingSummary(
     if (isDownloading) return;
     setIsDownloading(true);
     try {
-      const file = await recordingSummaryControllerExport(recordingId, {
-        format,
-      });
+      const file = await recordingSummaryControllerExport(
+        recordingId,
+        summaryId,
+        { format },
+      );
       saveBlobAs(file, `${recordingName}.${format}`);
     } catch {
       showError(t('detail.summary.download.error'));

@@ -1,7 +1,7 @@
 import { randomUUID, type UUID } from 'crypto';
 import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
+import { recordingSummary } from 'src/domain/recordings/testing/recording-summary.fixtures';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
-import { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { toTranscriptTurns } from 'src/domain/transcriptions/domain/transcript-turns';
 import { GetRecordingChatContextQuery } from './get-recording-chat-context.query';
 import { GetRecordingChatContextUseCase } from './get-recording-chat-context.use-case';
@@ -27,9 +27,8 @@ describe(GetRecordingChatContextUseCase.name, () => {
   ];
 
   function summary(status: RecordingSummaryStatus) {
-    return new RecordingSummary({
+    return recordingSummary({
       recordingId,
-      runId: randomUUID(),
       status,
       triggeredByUserId: null,
       content:
@@ -58,7 +57,7 @@ describe(GetRecordingChatContextUseCase.name, () => {
     const summaries = {
       findByRecordingId: jest
         .fn()
-        .mockResolvedValue(summaryStatus && summary(summaryStatus)),
+        .mockResolvedValue(summaryStatus ? [summary(summaryStatus)] : []),
     };
     const speakers = {
       transcriptOf: jest.fn().mockResolvedValue({

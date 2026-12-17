@@ -3,10 +3,16 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { randomUUID, type UUID } from 'crypto';
-import { In, Repository, type EntityManager } from 'typeorm';
+import {
+  In,
+  Repository,
+  type EntityManager,
+  type FindOptionsOrder,
+} from 'typeorm';
 import {
   RecordingSummaryRepository,
   type GeneratedRecordingSummary,
+  type RecordingSummaryRun,
 } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import type { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
@@ -18,6 +24,12 @@ const IN_PROGRESS = [
   RecordingSummaryStatus.PENDING,
   RecordingSummaryStatus.RUNNING,
 ];
+
+const SET_ORDER: FindOptionsOrder<RecordingSummaryRecord> = {
+  createdWithRecording: 'DESC',
+  createdAt: 'ASC',
+  id: 'ASC',
+};
 
 @Injectable()
 export class LocalRecordingSummaryRepository extends RecordingSummaryRepository {
@@ -38,18 +50,34 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
     );
   }
 
-  async findByRecordingId(recordingId: UUID): Promise<RecordingSummary | null> {
-    const record = await this.repository.findOne({ where: { recordingId } });
+  async findOfRecording(
+    recordingId: UUID,
+    summaryId: UUID,
+  ): Promise<RecordingSummary | null> {
+    const record = await this.repository.findOne({
+      where: { id: summaryId, recordingId },
+    });
     return record ? this.mapper.toDomain(record) : null;
+  }
+
+  async findByRecordingId(recordingId: UUID): Promise<RecordingSummary[]> {
+    const records = await this.repository.find({
+      where: { recordingId },
+      order: SET_ORDER,
+    });
+    return records.map((record) => this.mapper.toDomain(record));
   }
 
   async findByRecordingIds(
     recordingIds: UUID[],
-  ): Promise<Map<UUID, RecordingSummary>> {
+  ): Promise<Map<UUID, RecordingSummary[]>> {
     if (recordingIds.length === 0) return new Map();
     const records = await this.repository.find({
       select: {
+        id: true,
         recordingId: true,
+        builtInTemplate: true,
+        createdWithRecording: true,
         runId: true,
         status: true,
         triggeredByUserId: true,
@@ -57,15 +85,18 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
         modelName: true,
         generatedAt: true,
         failure: true,
+        createdAt: true,
       },
       where: { recordingId: In(recordingIds) },
+      order: SET_ORDER,
     });
-    return new Map(
-      records.map((record) => [
-        record.recordingId,
-        this.mapper.toDomain(record),
-      ]),
-    );
+    const byRecording = new Map<UUID, RecordingSummary[]>();
+    for (const record of records) {
+      const summaries = byRecording.get(record.recordingId) ?? [];
+      summaries.push(this.mapper.toDomain(record));
+      byRecording.set(record.recordingId, summaries);
+    }
+    return byRecording;
   }
 
   async createPending(
@@ -80,6 +111,8 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
       .values({
         id: randomUUID(),
         recordingId,
+        builtInTemplate: true,
+        createdWithRecording: true,
         runId,
         status: RecordingSummaryStatus.PENDING,
         triggeredByUserId,
@@ -88,10 +121,8 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
       .execute();
   }
 
-  async findPendingForAudio(
-    audioSourceId: UUID,
-  ): Promise<RecordingSummary | null> {
-    const record = await this.repository
+  async findPendingForAudio(audioSourceId: UUID): Promise<RecordingSummary[]> {
+    const records = await this.repository
       .createQueryBuilder('summary')
       .innerJoin(
         'sources',
@@ -102,12 +133,14 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
       .andWhere('summary.status = :status', {
         status: RecordingSummaryStatus.PENDING,
       })
-      .getOne();
-    return record ? this.mapper.toDomain(record) : null;
+      .orderBy('summary.createdWithRecording', 'DESC')
+      .addOrderBy('summary.createdAt', 'ASC')
+      .getMany();
+    return records.map((record) => this.mapper.toDomain(record));
   }
 
   restartFailed(
-    recordingId: UUID,
+    summaryId: UUID,
     runId: UUID,
     triggeredByUserId: UUID,
   ): Promise<RecordingSummary | null> {
@@ -118,51 +151,45 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
         triggeredByUserId,
         failure: null,
       },
-      { recordingId, statuses: [RecordingSummaryStatus.FAILED] },
+      { summaryId, statuses: [RecordingSummaryStatus.FAILED] },
     );
   }
 
-  claim(recordingId: UUID, runId: UUID): Promise<RecordingSummary | null> {
+  claim(run: RecordingSummaryRun): Promise<RecordingSummary | null> {
     // A run left running by a worker that died is claimed again on redelivery.
     return this.updateReturning(
       { status: RecordingSummaryStatus.RUNNING },
-      { recordingId, runId, statuses: IN_PROGRESS },
+      { ...run, statuses: IN_PROGRESS },
     );
   }
 
   async saveContent(
-    recordingId: UUID,
-    runId: UUID,
+    run: RecordingSummaryRun,
     { content, modelId, modelName, generatedAt }: GeneratedRecordingSummary,
   ): Promise<boolean> {
     return (
       (await this.updateReturning(
         { content, modelId, modelName, generatedAt },
-        {
-          recordingId,
-          runId,
-          statuses: [RecordingSummaryStatus.RUNNING],
-        },
+        { ...run, statuses: [RecordingSummaryStatus.RUNNING] },
       )) !== null
     );
   }
 
-  async replaceContent(recordingId: UUID, content: string): Promise<boolean> {
+  async replaceContent(summaryId: UUID, content: string): Promise<boolean> {
     return (
       (await this.updateReturning(
         { content },
-        { recordingId, statuses: [RecordingSummaryStatus.READY] },
+        { summaryId, statuses: [RecordingSummaryStatus.READY] },
       )) !== null
     );
   }
 
-  async markReady(recordingId: UUID, runId: UUID): Promise<boolean> {
+  async markReady(run: RecordingSummaryRun): Promise<boolean> {
     return (
       (await this.updateReturning(
         { status: RecordingSummaryStatus.READY },
         {
-          recordingId,
-          runId,
+          ...run,
           statuses: [RecordingSummaryStatus.RUNNING],
           withContent: true,
         },
@@ -171,14 +198,13 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
   }
 
   async markFailed(
-    recordingId: UUID,
-    runId: UUID,
+    run: RecordingSummaryRun,
     failure: RecordingSummaryFailure,
   ): Promise<boolean> {
     return (
       (await this.updateReturning(
         { status: RecordingSummaryStatus.FAILED, failure },
-        { recordingId, runId, statuses: IN_PROGRESS },
+        { ...run, statuses: IN_PROGRESS },
       )) !== null
     );
   }
@@ -186,18 +212,23 @@ export class LocalRecordingSummaryRepository extends RecordingSummaryRepository 
   private async updateReturning(
     values: Partial<RecordingSummaryRecord>,
     where: {
-      recordingId: UUID;
+      summaryId?: UUID;
       runId?: UUID;
       statuses: RecordingSummaryStatus[];
       withContent?: boolean;
     },
   ): Promise<RecordingSummary | null> {
+    if (!where.summaryId && !where.runId) {
+      throw new Error('A summary write needs its summary or run');
+    }
     const query = this.repository
       .createQueryBuilder()
       .update(RecordingSummaryRecord)
       .set(values)
-      .where('"recordingId" = :recordingId', { recordingId: where.recordingId })
-      .andWhere('status IN (:...statuses)', { statuses: where.statuses });
+      .where('status IN (:...statuses)', { statuses: where.statuses });
+    if (where.summaryId) {
+      query.andWhere('id = :summaryId', { summaryId: where.summaryId });
+    }
     if (where.runId) query.andWhere('"runId" = :runId', { runId: where.runId });
     if (where.withContent) query.andWhere('content IS NOT NULL');
     const result = await query.returning('*').execute();

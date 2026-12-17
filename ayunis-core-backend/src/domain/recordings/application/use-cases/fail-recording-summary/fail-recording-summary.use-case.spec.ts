@@ -14,7 +14,7 @@ import { FailRecordingSummaryCommand } from './fail-recording-summary.command';
 import { FailRecordingSummaryUseCase } from './fail-recording-summary.use-case';
 
 describe(FailRecordingSummaryUseCase.name, () => {
-  const recordingId = randomUUID();
+  const summaryId = randomUUID();
   const runId = randomUUID();
 
   it.each([
@@ -63,12 +63,11 @@ describe(FailRecordingSummaryUseCase.name, () => {
     );
 
     await useCase.execute(
-      new FailRecordingSummaryCommand(recordingId, runId, error),
+      new FailRecordingSummaryCommand(runId, summaryId, error),
     );
 
     expect(summaries.markFailed).toHaveBeenCalledWith(
-      recordingId,
-      runId,
+      { summaryId, runId },
       failure,
     );
   });

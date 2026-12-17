@@ -2,7 +2,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { UseFormReturn } from 'react-hook-form';
 import {
-  getRecordingSummaryControllerSummaryQueryKey,
   getRecordingsControllerTranscriptQueryKey,
   useRecordingsControllerRenameSpeaker,
 } from '@ayunis/api-client/endpoints';
@@ -22,7 +21,7 @@ const ERROR_KEYS: Record<string, string> = {
   UNAUTHORIZED_ACCESS: 'detail.speakers.rename.noPermission',
 };
 
-/** Names a speaker, or clears its name; the summary and transcript show it at once. */
+/** Names a speaker, or clears its name; every set of minutes and the transcript show it at once. */
 export function useRenameRecordingSpeaker(
   recordingId: string,
   form: UseFormReturn<RenameRecordingSpeakerFormFields>,
@@ -36,8 +35,12 @@ export function useRenameRecordingSpeaker(
       getRecordingsControllerTranscriptQueryKey(recordingId),
       (transcript) => transcript && { ...transcript, speakers },
     );
-    queryClient.setQueryData<RecordingSummaryResponseDto>(
-      getRecordingSummaryControllerSummaryQueryKey(recordingId),
+    const summaryKeyPrefix = `/recordings/${recordingId}/summaries/`;
+    queryClient.setQueriesData<RecordingSummaryResponseDto>(
+      {
+        predicate: ({ queryKey: [key] }) =>
+          typeof key === 'string' && key.startsWith(summaryKeyPrefix),
+      },
       (summary) => summary && { ...summary, speakers },
     );
   };

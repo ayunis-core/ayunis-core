@@ -7,7 +7,7 @@ import type { Recording } from 'src/domain/recordings/domain/recording';
 import { FindUsersByIdsQuery } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.query';
 import { FindUsersByIdsUseCase } from 'src/iam/users/application/use-cases/find-users-by-ids/find-users-by-ids.use-case';
 
-/** Adds the creator's name, the uploaded audio and the summary to recordings, in one lookup each. */
+/** Adds the creator's name, the uploaded audio and the summaries to recordings, in one lookup each. */
 @Injectable()
 export class RecordingDetailsService {
   constructor(
@@ -29,7 +29,7 @@ export class RecordingDetailsService {
         ? (names.get(recording.createdByUserId) ?? null)
         : null,
       audio: audio.get(recording.id) ?? null,
-      summary: summaries.get(recording.id) ?? null,
+      summaries: summaries.get(recording.id) ?? [],
     }));
   }
 

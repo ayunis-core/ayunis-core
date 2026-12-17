@@ -12,12 +12,14 @@ import type { EditRecordingSummaryFormValues } from '@/pages/recording/model/edi
 
 const ERROR_KEYS: Record<string, string> = {
   RECORDING_NOT_FOUND: 'detail.summary.edit.notFound',
+  RECORDING_SUMMARY_NOT_FOUND: 'detail.summary.edit.notFound',
   RECORDING_SUMMARY_NOT_EDITABLE: 'detail.summary.edit.notEditable',
   UNAUTHORIZED_ACCESS: 'detail.summary.edit.noPermission',
 };
 
 export function useEditRecordingSummary(
   recordingId: string,
+  summaryId: string,
   form: UseFormReturn<EditRecordingSummaryFormValues>,
   onSuccess: () => void,
 ) {
@@ -28,7 +30,7 @@ export function useEditRecordingSummary(
     mutation: {
       onSuccess: (summary) => {
         queryClient.setQueryData(
-          getRecordingSummaryControllerSummaryQueryKey(recordingId),
+          getRecordingSummaryControllerSummaryQueryKey(recordingId, summaryId),
           summary,
         );
         showSuccess(t('detail.summary.edit.success'));
@@ -56,7 +58,7 @@ export function useEditRecordingSummary(
 
   return {
     editSummary: (values: EditRecordingSummaryFormValues) =>
-      mutation.mutate({ id: recordingId, data: values }),
+      mutation.mutate({ id: recordingId, summaryId, data: values }),
     isSaving: mutation.isPending,
   };
 }

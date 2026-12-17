@@ -8,10 +8,11 @@ import type { TextSourceContentChunk } from 'src/domain/sources/domain/source-co
 import { IndexTranscriptSummaryCommand } from './index-transcript-summary.command';
 
 /**
- * Makes a transcript's summary searchable under the transcript's source, in
- * chunks marked as summary (`TRANSCRIPT_SUMMARY_CHUNK_KIND`). A transcript is
- * summarized once: when it already has summary chunks nothing is added, so a
- * retried job does not index it twice. Chunks and index entries are written
+ * Makes one of a transcript's summaries searchable under the transcript's
+ * source, in chunks marked as part of that summary
+ * (`TRANSCRIPT_SUMMARY_CHUNK_KIND` with its id). A summary is indexed once:
+ * when it already has chunks nothing is added, so a retried job does not
+ * index it twice. Chunks and index entries are written
  * in one transaction holding the source's row lock, so a deleted source gets
  * neither. Returns false when the source is gone or neither READY nor
  * REINDEXING.
@@ -28,18 +29,25 @@ export class IndexTranscriptSummaryUseCase {
   @HandleUnexpectedErrors(UnexpectedSourceError)
   async execute(command: IndexTranscriptSummaryCommand): Promise<boolean> {
     this.logger.log(
-      { sourceId: command.sourceId },
+      { sourceId: command.sourceId, summaryId: command.summaryId },
       'Indexing transcript summary',
     );
-    return this.index(command, this.indexer.chunks(command.summary));
+    return this.index(
+      command,
+      this.indexer.chunks(command.summaryId, command.summary),
+    );
   }
 
   @Transactional()
   private async index(
-    { sourceId, orgId }: IndexTranscriptSummaryCommand,
+    { sourceId, orgId, summaryId }: IndexTranscriptSummaryCommand,
     chunks: TextSourceContentChunk[],
   ): Promise<boolean> {
-    const outcome = await this.transcripts.addSummaryChunks(sourceId, chunks);
+    const outcome = await this.transcripts.addSummaryChunks(
+      sourceId,
+      summaryId,
+      chunks,
+    );
     if (outcome === 'source_gone') return false;
     if (outcome === 'added') await this.indexer.ingest(sourceId, orgId, chunks);
     return true;

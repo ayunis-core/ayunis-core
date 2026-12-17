@@ -7,6 +7,7 @@ import { RecordingRepository } from 'src/domain/recordings/application/ports/rec
 import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import {
   RecordingNotFoundError,
+  RecordingSummaryNotFoundError,
   RecordingSummaryNotRetryableError,
   UnexpectedRecordingError,
 } from 'src/domain/recordings/application/recordings.errors';
@@ -15,7 +16,7 @@ import { RecordingSummaryScheduler } from 'src/domain/recordings/application/ser
 import { RetryRecordingSummaryCommand } from './retry-recording-summary.command';
 
 /**
- * "Try again" on a failed summary: a new run, billed to the user who asked.
+ * "Try again" on failed minutes: a new run, billed to the user who asked.
  * Asking again while that run is queued or running starts nothing; a
  * generated summary is never replaced. It does not count towards the
  * recording upload limit.
@@ -34,17 +35,18 @@ export class RetryRecordingSummaryUseCase {
 
   @HandleUnexpectedErrors(UnexpectedRecordingError)
   async execute(command: RetryRecordingSummaryCommand): Promise<void> {
-    this.logger.log(
-      { recordingId: command.recordingId },
-      'Retrying recording summary',
-    );
+    const { recordingId, summaryId } = command;
+    this.logger.log({ recordingId, summaryId }, 'Retrying recording summary');
     const { userId } = getRequiredUserContext(this.context);
-    const recording = await this.recordings.findById(command.recordingId);
-    if (!recording) throw new RecordingNotFoundError(command.recordingId);
+    const recording = await this.recordings.findById(recordingId);
+    if (!recording) throw new RecordingNotFoundError(recordingId);
     await this.access.requireWrite(recording);
+    if (!(await this.summaries.findOfRecording(recording.id, summaryId))) {
+      throw new RecordingSummaryNotFoundError(summaryId);
+    }
 
     const restarted = await this.summaries.restartFailed(
-      recording.id,
+      summaryId,
       randomUUID(),
       userId,
     );
@@ -52,9 +54,12 @@ export class RetryRecordingSummaryUseCase {
       await this.scheduler.schedule(restarted, recording.orgId, userId);
       return;
     }
-    const current = await this.summaries.findByRecordingId(recording.id);
+    const current = await this.summaries.findOfRecording(
+      recording.id,
+      summaryId,
+    );
     if (!current?.isInProgress) {
-      throw new RecordingSummaryNotRetryableError(recording.id);
+      throw new RecordingSummaryNotRetryableError(summaryId);
     }
   }
 }

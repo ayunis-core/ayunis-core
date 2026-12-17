@@ -21,6 +21,7 @@ import { IndexTranscriptSummaryUseCase } from './index-transcript-summary.use-ca
 
 const SOURCE_ID = '11111111-1111-1111-1111-111111111111' as UUID;
 const ORG_ID = '22222222-2222-2222-2222-222222222222' as UUID;
+const SUMMARY_ID = '33333333-3333-3333-3333-333333333333' as UUID;
 
 describe('IndexTranscriptSummaryUseCase', () => {
   it('keeps a summary written while the org has no embedding model, for the next model to index', async () => {
@@ -52,7 +53,12 @@ describe('IndexTranscriptSummaryUseCase', () => {
 
     await expect(
       useCase.execute(
-        new IndexTranscriptSummaryCommand(SOURCE_ID, ORG_ID, '## Beschlüsse'),
+        new IndexTranscriptSummaryCommand(
+          SOURCE_ID,
+          ORG_ID,
+          SUMMARY_ID,
+          '## Beschlüsse',
+        ),
       ),
     ).resolves.toBe(true);
     expect(reindexRepository.recordEmbeddingModel).toHaveBeenCalledWith(
