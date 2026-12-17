@@ -59,7 +59,7 @@ function useUploadDocument(
   knowledgeBaseId: string,
   refresh: () => Promise<void>,
 ) {
-  const { t } = useTranslation('knowledge-bases');
+  const { t, i18n } = useTranslation('knowledge-bases');
   const { upload, uploads, isUploading } = useDirectSourceUpload(
     {
       createSession: (file, signal) =>
@@ -77,7 +77,7 @@ function useUploadDocument(
     },
     {
       onSuccess: refresh,
-      onError: (error) => handleSourceUploadError(error, t),
+      onError: (error) => handleSourceUploadError(error, t, i18n),
     },
     { scope: knowledgeBaseId },
   );

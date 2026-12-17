@@ -20,6 +20,8 @@ import { PreflightCheckUseCase } from 'src/domain/retrievers/file-retrievers/app
 import { PreflightCheckCommand } from 'src/domain/retrievers/file-retrievers/application/use-cases/preflight-check/preflight-check.command';
 import { UnexpectedSourceError } from 'src/domain/sources/application/sources.errors';
 import { classifySourceProcessingError } from 'src/domain/sources/application/util/classify-source-processing-error.util';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 import { StartDocumentProcessingCommand } from './start-document-processing.command';
 
 @Injectable()
@@ -34,6 +36,7 @@ export class StartDocumentProcessingUseCase {
     private readonly enqueueDocumentProcessingUseCase: EnqueueDocumentProcessingUseCase,
     private readonly embeddingReadiness: EmbeddingReadinessService,
     private readonly preflightCheckUseCase: PreflightCheckUseCase,
+    private readonly checkFairUse: CheckFairUseUseCase,
     private readonly contextService: ContextService,
   ) {}
 
@@ -47,6 +50,11 @@ export class StartDocumentProcessingUseCase {
       const userId = this.contextService.get('userId');
       if (!userId) throw new Error('userId is required');
 
+      // The legacy multipart uploads' share of the upload session's check: no
+      // price, so refused at a window even when embedding or OCR is free.
+      await this.checkFairUse.execute(
+        new CheckFairUseQuery({ orgId, userId }, null),
+      );
       await this.embeddingReadiness.assertOrgCanEmbed(orgId);
 
       // OCR would reject an oversized PDF only after the upload round trip —

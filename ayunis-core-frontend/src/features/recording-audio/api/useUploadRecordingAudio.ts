@@ -15,7 +15,7 @@ export function useUploadRecordingAudio(
   templateId: string,
 ) {
   const { t } = useTranslation('recordings');
-  const { t: tCommon } = useTranslation('common');
+  const { t: tCommon, i18n } = useTranslation('common');
   const queryClient = useQueryClient();
 
   const { upload, uploads, isUploading } = useDirectSourceUpload(
@@ -27,7 +27,8 @@ export function useUploadRecordingAudio(
           recording,
         );
       },
-      onError: (error) => handleRecordingAudioUploadError(error, t, tCommon),
+      onError: (error) =>
+        handleRecordingAudioUploadError(error, t, tCommon, i18n),
     },
     { scope: recordingId },
   );

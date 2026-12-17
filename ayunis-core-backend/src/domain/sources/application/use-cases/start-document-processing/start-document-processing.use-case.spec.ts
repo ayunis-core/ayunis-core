@@ -23,6 +23,9 @@ import {
   StorageUnavailableError,
   UploadFailedError,
 } from 'src/domain/storage/application/storage.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import type { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 
 describe('StartDocumentProcessingUseCase', () => {
   let useCase: StartDocumentProcessingUseCase;
@@ -34,6 +37,7 @@ describe('StartDocumentProcessingUseCase', () => {
   let mockEmbeddingReadiness: jest.Mocked<EmbeddingReadinessService>;
   let mockPreflightCheckUseCase: jest.Mocked<PreflightCheckUseCase>;
   let mockContextService: jest.Mocked<ContextService>;
+  let mockCheckFairUse: { execute: jest.Mock };
 
   const userId = '11111111-1111-1111-1111-111111111111' as UUID;
   const orgId = '22222222-2222-2222-2222-222222222222' as UUID;
@@ -79,6 +83,8 @@ describe('StartDocumentProcessingUseCase', () => {
       execute: jest.fn().mockResolvedValue(undefined),
     } as unknown as jest.Mocked<PreflightCheckUseCase>;
 
+    mockCheckFairUse = { execute: jest.fn().mockResolvedValue(undefined) };
+
     mockContextService = {
       get: jest.fn().mockImplementation((key: string) => {
         if (key === 'orgId') return orgId;
@@ -117,6 +123,7 @@ describe('StartDocumentProcessingUseCase', () => {
           useValue: mockPreflightCheckUseCase,
         },
         { provide: ContextService, useValue: mockContextService },
+        { provide: CheckFairUseUseCase, useValue: mockCheckFairUse },
       ],
     }).compile();
 
@@ -231,6 +238,35 @@ describe('StartDocumentProcessingUseCase', () => {
 
     // MinIO file should be cleaned up
     expect(mockDeleteObjectUseCase.execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a user at a fair-use window before creating a source or storing the file, even with a free embedding model', async () => {
+    const refusal = new FairUseLimitReachedError({
+      availableAt: '2026-12-17T14:30:00.000Z',
+      window: 'short',
+    });
+    // Like the policy for a user above a window: free work passes, work
+    // without a price of its own does not.
+    mockCheckFairUse.execute.mockImplementation(
+      ({ principal, pricing }: CheckFairUseQuery) =>
+        principal.userId === userId && (!pricing || pricing.isPaid)
+          ? Promise.reject(refusal)
+          : Promise.resolve(),
+    );
+
+    await expect(
+      useCase.execute(
+        new StartDocumentProcessingCommand({
+          fileData: Buffer.from('fake pdf content'),
+          fileName: 'Protokoll.pdf',
+          fileType: 'application/pdf',
+          priority: OcrPriority.INTERACTIVE,
+        }),
+      ),
+    ).rejects.toBe(refusal);
+    expect(mockCreateProcessingSourceUseCase.execute).not.toHaveBeenCalled();
+    expect(mockUploadObjectUseCase.execute).not.toHaveBeenCalled();
+    expect(mockEnqueueDocumentProcessingUseCase.execute).not.toHaveBeenCalled();
   });
 
   it('should reject before creating a source when the preflight check fails', async () => {

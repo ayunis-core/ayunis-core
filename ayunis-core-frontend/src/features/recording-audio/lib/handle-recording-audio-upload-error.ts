@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { i18n as I18n, TFunction } from 'i18next';
 import extractErrorData from '@/shared/api/extract-error-data';
 import handleSourceUploadError from '@/shared/lib/handle-source-upload-error';
 import { showError } from '@/shared/lib/toast';
@@ -11,33 +11,23 @@ const ERROR_KEYS: Record<string, string> = {
 
 /**
  * `tRecordings` reads the `recordings` namespace, `tCommon` the `common` one
- * with the shared upload messages (type, size, interrupted upload, …).
+ * with the shared upload messages (type, size, interrupted upload, fair use, …).
  */
 export function handleRecordingAudioUploadError(
   error: unknown,
   tRecordings: TFunction,
   tCommon: TFunction,
+  i18n: I18n,
 ): void {
   try {
-    const { code, metadata } = extractErrorData(error);
+    const { code } = extractErrorData(error);
     const key = ERROR_KEYS[code];
     if (key) {
       showError(tRecordings(key));
       return;
     }
-    if (code === 'QUOTA_EXCEEDED') {
-      const retryAfterSeconds = Number(metadata?.retryAfterSeconds);
-      showError(
-        retryAfterSeconds > 0
-          ? tRecordings('audio.uploadLimitReachedWithTime', {
-              minutes: Math.ceil(retryAfterSeconds / 60),
-            })
-          : tRecordings('audio.uploadLimitReached'),
-      );
-      return;
-    }
   } catch {
     // Not an API error; the shared handler reports it generically.
   }
-  handleSourceUploadError(error, tCommon);
+  handleSourceUploadError(error, tCommon, i18n);
 }

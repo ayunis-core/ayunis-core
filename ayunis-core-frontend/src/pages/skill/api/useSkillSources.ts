@@ -20,7 +20,7 @@ export default function useSkillSources({
 }: {
   skill: SkillResponseDto;
 }) {
-  const { t } = useTranslation('skill');
+  const { t, i18n } = useTranslation('skill');
   const queryClient = useQueryClient();
   const processingPollInterval = useProcessingPollInterval(skill.id);
 
@@ -53,7 +53,7 @@ export default function useSkillSources({
           queryKey: [`/skills/${skill.id}/sources`],
         });
       },
-      onError: (error) => handleSourceUploadError(error, t),
+      onError: (error) => handleSourceUploadError(error, t, i18n),
     },
     { scope: skill.id },
   );

@@ -8,7 +8,8 @@ import {
   EmptyFileDataError,
   UnsupportedFileTypeError,
 } from 'src/domain/sources/application/sources.errors';
-import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import type { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
 import { UserCreditLimitExceededError } from 'src/iam/credit-limits/application/credit-limits.errors';
 import type { EnsureCreditsAvailableQuery } from 'src/iam/quotas/application/use-cases/ensure-credits-available/ensure-credits-available.query';
@@ -36,6 +37,7 @@ describe('CreateSourceUploadSessionUseCase', () => {
   const ensureCreditsAvailable = {
     execute: jest.fn().mockResolvedValue(undefined),
   };
+  const fairUse = { execute: jest.fn().mockResolvedValue(undefined) };
   const AUDIO_MAX = 200 * 1024 * 1024;
   const PDF_MAX = 100 * 1024 * 1024;
   const useCase = new CreateSourceUploadSessionUseCase(
@@ -43,6 +45,7 @@ describe('CreateSourceUploadSessionUseCase', () => {
     assertOrgActive as never,
     embeddingReadiness as never,
     ensureCreditsAvailable as never,
+    fairUse as never,
     createOwnerContext() as unknown as ContextService,
     { maxUploadBytes: AUDIO_MAX } as ConfigType<typeof transcriptionConfig>,
     { pdfMaxBytes: PDF_MAX },
@@ -67,6 +70,11 @@ describe('CreateSourceUploadSessionUseCase', () => {
       ...overrides,
     });
   }
+
+  const audioFor = (targetType: SourceUploadTargetType) =>
+    targetType === SourceUploadTargetType.RECORDING
+      ? { fileName: 'sitzung.mp3', mimeType: 'audio/mpeg' }
+      : {};
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -258,44 +266,29 @@ describe('CreateSourceUploadSessionUseCase', () => {
     ]);
   });
 
-  it('admits an upload only after its checks passed, so a refused file is not charged', async () => {
-    const admit = jest.fn().mockResolvedValue(undefined);
+  it.each(Object.values(SourceUploadTargetType))(
+    'refuses a %s upload while the uploader has reached a fair-use window, even with a free embedding model',
+    async (targetType) => {
+      const refusal = new FairUseLimitReachedError({
+        availableAt: '2026-12-16T14:30:00.000Z',
+        window: 'short',
+      });
+      // Like the policy for a user above a window: free work passes, work
+      // without a price of its own does not.
+      fairUse.execute.mockImplementationOnce(
+        ({ principal, pricing }: CheckFairUseQuery) =>
+          principal.userId === UPLOAD_USER_ID && (!pricing || pricing.isPaid)
+            ? Promise.reject(refusal)
+            : Promise.resolve(),
+      );
 
-    await expect(
-      useCase.execute(
-        command({
-          targetType: SourceUploadTargetType.RECORDING,
-          fileName: 'sitzung.mp3',
-          mimeType: 'audio/mpeg',
-          fileSize: AUDIO_MAX + 1,
-          admit,
-        }),
-      ),
-    ).rejects.toMatchObject({ code: 'FILE_TOO_LARGE' });
-    expect(admit).not.toHaveBeenCalled();
-  });
-
-  it('reserves no session when the caller refuses to admit the upload', async () => {
-    const refusal = new QuotaExceededError(
-      'FAIR_USE_RECORDINGS',
-      5,
-      3600000,
-      60,
-    );
-
-    await expect(
-      useCase.execute(
-        command({
-          targetType: SourceUploadTargetType.RECORDING,
-          fileName: 'sitzung.mp3',
-          mimeType: 'audio/mpeg',
-          admit: () => Promise.reject(refusal),
-        }),
-      ),
-    ).rejects.toBe(refusal);
-    expect(sessions.save).not.toHaveBeenCalled();
-    expect(countedTags()).toEqual([]);
-  });
+      await expect(
+        useCase.execute(command({ targetType, ...audioFor(targetType) })),
+      ).rejects.toBe(refusal);
+      expect(sessions.save).not.toHaveBeenCalled();
+      expect(countedTags()).toEqual([]);
+    },
+  );
 
   it('does not count an upload that was rejected before a session existed', async () => {
     await expect(
@@ -306,7 +299,7 @@ describe('CreateSourceUploadSessionUseCase', () => {
   });
 
   it.each(Object.values(SourceUploadTargetType))(
-    'refuses a %s upload while the credits are exhausted, without charging the fair-use quota',
+    'refuses a %s upload while the credits are exhausted',
     async (targetType) => {
       const refusal = new CreditBudgetExceededError({
         orgId: UPLOAD_ORG_ID,
@@ -314,21 +307,10 @@ describe('CreateSourceUploadSessionUseCase', () => {
         monthlyCredits: 1000,
       });
       ensureCreditsAvailable.execute.mockRejectedValueOnce(refusal);
-      const admit = jest.fn().mockResolvedValue(undefined);
-      const audio = targetType === SourceUploadTargetType.RECORDING;
 
       await expect(
-        useCase.execute(
-          command({
-            targetType,
-            ...(audio
-              ? { fileName: 'sitzung.mp3', mimeType: 'audio/mpeg' }
-              : {}),
-            admit,
-          }),
-        ),
+        useCase.execute(command({ targetType, ...audioFor(targetType) })),
       ).rejects.toBe(refusal);
-      expect(admit).not.toHaveBeenCalled();
       expect(sessions.save).not.toHaveBeenCalled();
     },
   );

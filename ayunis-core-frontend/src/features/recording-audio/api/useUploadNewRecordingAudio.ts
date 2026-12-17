@@ -10,7 +10,7 @@ import { handleRecordingAudioUploadError } from '@/features/recording-audio/lib/
  */
 export function useUploadNewRecordingAudio() {
   const { t } = useTranslation('recordings');
-  const { t: tCommon } = useTranslation('common');
+  const { t: tCommon, i18n } = useTranslation('common');
 
   return async (
     recordingId: string,
@@ -24,7 +24,7 @@ export function useUploadNewRecordingAudio() {
         new AbortController().signal,
       );
     } catch (error) {
-      handleRecordingAudioUploadError(error, t, tCommon);
+      handleRecordingAudioUploadError(error, t, tCommon, i18n);
     }
   };
 }

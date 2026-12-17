@@ -1,4 +1,9 @@
+import type { i18n as I18n } from 'i18next';
 import { toast } from '@ayunis/ui/lib/toast';
+import {
+  fairUseLimitOf,
+  fairUseMessage,
+} from '#/shared/lib/fair-use-message.ts';
 
 const SOURCE_UPLOAD_ERROR_KEYS: Readonly<Record<string, string>> = {
   INVALID_FILE_TYPE: 'sources.invalidFileTypeError',
@@ -44,6 +49,21 @@ function apiErrorResponse(error: unknown): ApiErrorResponse | undefined {
     code: typeof code === 'string' ? code : 'UNKNOWN_ERROR',
     status: response?.status ?? 500,
   };
+}
+
+/**
+ * The message for work refused by fair use, with the time it is available
+ * again; `undefined` for any other error.
+ */
+export function fairUseRefusalMessage(
+  error: unknown,
+  i18n: I18n,
+): string | undefined {
+  if (apiErrorResponse(error)?.code !== 'FAIR_USE_LIMIT_REACHED') {
+    return undefined;
+  }
+  const { response } = error as { response: { data: { metadata?: unknown } } };
+  return fairUseMessage(i18n, fairUseLimitOf(response.data.metadata));
 }
 
 export function sourceUploadErrorKey(error: unknown): string {

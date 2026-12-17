@@ -19,7 +19,6 @@ import {
   countRecordingSummaryRows,
   findRecordingAudioRows,
   findRecordingAudioSourceId,
-  findRecordingUploadCount,
   findRecordingUsageModels,
 } from '../../src/clients/database.client';
 import { createRecordingAccessFixture } from '../../src/factories/recording-access.factory';
@@ -186,7 +185,7 @@ test('readers of team, organization and workspace recordings can neither delete 
   }
 });
 
-test('a manager deletes the minutes created with a recording, which search and its chat then lose, and adds them again: generated anew, billed to the manager and not counted as an upload, and only once', async ({
+test('a manager deletes the minutes created with a recording, which search and its chat then lose, and adds them again: generated anew, billed to the manager, and only once', async ({
   browser,
   mail,
 }) => {
@@ -222,7 +221,6 @@ test('a manager deletes the minutes created with a recording, which search and i
     const audioSourceId = (await findRecordingAudioSourceId(recording.id))!;
     const uploaderUsage = await findRecordingUsageModels(member.id);
     expect(uploaderUsage).toEqual([modelReply, modelReply]);
-    expect(await findRecordingUploadCount(member.id)).toBe(1);
 
     // Before: search finds the minutes, and a chat about the recording has them.
     const found = await searchRecordingsInNewChat(manager.page, admin.api, {
@@ -327,8 +325,6 @@ test('a manager deletes the minutes created with a recording, which search and i
     ).toContainText(modelReply);
     expect(await findRecordingUsageModels(admin.id)).toEqual([modelReply]);
     expect(await findRecordingUsageModels(member.id)).toEqual(uploaderUsage);
-    expect(await findRecordingUploadCount(admin.id)).toBeNull();
-    expect(await findRecordingUploadCount(member.id)).toBe(1);
     expect(await getRecording(admin.api, recording.id)).toMatchObject({
       name,
       status: 'ready',
