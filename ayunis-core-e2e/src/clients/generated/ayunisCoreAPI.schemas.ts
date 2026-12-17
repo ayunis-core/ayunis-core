@@ -8574,6 +8574,72 @@ export interface ImportOrgExternalTrainingResponseDto {
   results: ExternalTrainingImportResultDto[];
 }
 
+export type RecordingTemplateOwnerType = typeof RecordingTemplateOwnerType[keyof typeof RecordingTemplateOwnerType];
+
+
+export const RecordingTemplateOwnerType = {
+  personal: 'personal',
+  workspace: 'workspace',
+  team: 'team',
+  org: 'org',
+} as const;
+
+export interface CreateRecordingTemplateDto {
+  /**
+     * No leading/trailing whitespace, no consecutive spaces, no control characters. Max 100 characters.
+     * @minLength 1
+     * @maxLength 100
+     */
+  name: string;
+  /** What the minutes contain and how they are written: sections, tone, length */
+  instructions: string;
+  ownerType: RecordingTemplateOwnerType;
+  workspaceId?: string;
+  teamId?: string;
+}
+
+/**
+ * builtIn for the read-only template everyone can read, whose name and instructions are English
+ */
+export type RecordingTemplateResponseOwnerType = typeof RecordingTemplateResponseOwnerType[keyof typeof RecordingTemplateResponseOwnerType];
+
+
+export const RecordingTemplateResponseOwnerType = {
+  builtIn: 'builtIn',
+  personal: 'personal',
+  workspace: 'workspace',
+  team: 'team',
+  org: 'org',
+} as const;
+
+export interface RecordingTemplateResponseDto {
+  /** The built-in template has the reserved id 00000000-0000-0000-0000-000000000000 */
+  id: string;
+  /** builtIn for the read-only template everyone can read, whose name and instructions are English */
+  ownerType: RecordingTemplateResponseOwnerType;
+  /** The owning workspace of workspace templates */
+  workspaceId?: string;
+  /** The owning team of team templates */
+  teamId?: string;
+  name: string;
+  instructions: string;
+}
+
+export interface RecordingTemplateListResponseDto {
+  data: RecordingTemplateResponseDto[];
+}
+
+export interface UpdateRecordingTemplateDto {
+  /**
+     * No leading/trailing whitespace, no consecutive spaces, no control characters. Max 100 characters.
+     * @minLength 1
+     * @maxLength 100
+     */
+  name: string;
+  /** What the minutes contain and how they are written: sections, tone, length */
+  instructions: string;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan
@@ -9223,4 +9289,20 @@ export type RecordingSummaryControllerExportParams = {
  */
 format: RecordingSummaryExportFormat;
 };
+
+export type RecordingTemplatesControllerFindAllParams = {
+/**
+ * personal lists the built-in template, the own templates and those of the user’s teams and organization
+ */
+ownerType: RecordingTemplatesControllerFindAllOwnerType;
+workspaceId?: string;
+};
+
+export type RecordingTemplatesControllerFindAllOwnerType = typeof RecordingTemplatesControllerFindAllOwnerType[keyof typeof RecordingTemplatesControllerFindAllOwnerType];
+
+
+export const RecordingTemplatesControllerFindAllOwnerType = {
+  personal: 'personal',
+  workspace: 'workspace',
+} as const;
 

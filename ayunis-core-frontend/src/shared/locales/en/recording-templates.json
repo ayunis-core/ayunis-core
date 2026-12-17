@@ -1,0 +1,82 @@
+{
+  "manage": "Manage templates",
+  "page": {
+    "title": "Templates",
+    "workspaceEmpty": "This workspace has no templates yet."
+  },
+  "builtIn": {
+    "badge": "Predefined",
+    "section": "Predefined",
+    "readOnly": "The predefined template cannot be changed. Copy it to adapt it.",
+    "name": "Standard minutes",
+    "instructions": "Write the minutes in Markdown with exactly these sections, in this order, each as a level-2 heading:\n1. Subject: the purpose of the meeting in one or two sentences.\n2. Participants: every speaker, each with the role the transcript gives them, if any.\n3. Topics discussed: the topics in the order they came up, each with its essential points.\n4. Decisions: every decision taken, with the result of a vote when it is stated.\n5. Action items: every task, with the person responsible when stated and the due date when mentioned.\n6. Open points: questions left unresolved or postponed.\n\nWhen a section has no content, say so in one short sentence instead of leaving it out."
+  },
+  "createDialog": {
+    "buttonText": "Create template",
+    "title": "Create template",
+    "description": "Describe what the minutes contain and how they are written: sections, tone, length. Minutes are always written from the transcript only and in the language of the meeting.",
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Council minutes",
+      "instructionsLabel": "Instructions",
+      "instructionsPlaceholder": "e.g. Sections: agenda items, decisions with the vote, tasks. Formal language, at most one page."
+    },
+    "buttons": {
+      "cancel": "Cancel",
+      "create": "Create",
+      "creating": "Creating..."
+    }
+  },
+  "copyDialog": {
+    "title": "Copy template",
+    "description": "Creates a new template from this one, which you can then change.",
+    "name": "{{name}} (copy)"
+  },
+  "validation": {
+    "nameRequired": "Name is required",
+    "nameTooLong": "The name can have at most 100 characters",
+    "nameSpaces": "The name must not start or end with a space or contain two spaces in a row",
+    "instructionsRequired": "Instructions are required"
+  },
+  "create": {
+    "success": "Template created",
+    "error": "The template could not be created. Please try again.",
+    "validationError": "Please check the name and instructions and try again.",
+    "noPermission": "You are not allowed to create a template for this owner."
+  },
+  "detail": {
+    "copy": "Copy",
+    "delete": "Delete"
+  },
+  "properties": {
+    "title": "Template",
+    "description": "The name and the instructions the minutes are written with.",
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Council minutes",
+      "instructionsLabel": "Instructions",
+      "instructionsPlaceholder": "e.g. Sections: agenda items, decisions with the vote, tasks. Formal language, at most one page."
+    },
+    "buttons": {
+      "save": "Save",
+      "saving": "Saving..."
+    }
+  },
+  "update": {
+    "success": "Template saved",
+    "error": "The template could not be saved. Please try again.",
+    "validationError": "Please check the name and instructions and try again.",
+    "notFound": "The template no longer exists or you have lost access.",
+    "noPermission": "You are not allowed to change this template."
+  },
+  "delete": {
+    "confirmTitle": "Delete template",
+    "confirmDescription": "Delete \"{{name}}\"? Minutes already written with it stay as they are.",
+    "confirmText": "Delete",
+    "cancelText": "Cancel",
+    "success": "Template deleted",
+    "error": "The template could not be deleted. Please try again.",
+    "notFound": "The template no longer exists or you have lost access.",
+    "noPermission": "You are not allowed to delete this template."
+  }
+}

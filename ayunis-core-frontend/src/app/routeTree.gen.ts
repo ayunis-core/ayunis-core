@@ -81,6 +81,8 @@ import { Route as AuthenticatedAdminSettingsLetterheadsIdRouteImport } from './r
 import { Route as AuthenticatedAdminSettingsModelsIndexRouteImport } from './routes/_authenticated/admin-settings.models.index'
 import { Route as AuthenticatedAdminSettingsTeamsIndexRouteImport } from './routes/_authenticated/admin-settings.teams.index'
 import { Route as AuthenticatedAdminSettingsTeamsIdRouteImport } from './routes/_authenticated/admin-settings.teams.$id'
+import { Route as AuthenticatedRecordingsTemplatesIndexRouteImport } from './routes/_authenticated/recordings.templates.index'
+import { Route as AuthenticatedRecordingsTemplatesTemplateIdRouteImport } from './routes/_authenticated/recordings.templates.$templateId'
 import { Route as AuthenticatedSuperAdminSettingsAcademyIndexRouteImport } from './routes/_authenticated/super-admin-settings.academy.index'
 import { Route as AuthenticatedSuperAdminSettingsAdventCalendarIndexRouteImport } from './routes/_authenticated/super-admin-settings.advent-calendar.index'
 import { Route as AuthenticatedSuperAdminSettingsAnonymizationIndexRouteImport } from './routes/_authenticated/super-admin-settings.anonymization.index'
@@ -101,6 +103,8 @@ import { Route as AuthenticatedAdminSettingsModelsTeamsIdRouteImport } from './r
 import { Route as AuthenticatedSettingsIntegrationsOauthCallbackRouteImport } from './routes/_authenticated/settings.integrations_.oauth.callback'
 import { Route as AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRouteImport } from './routes/_authenticated/workspaces_.$workspaceId.knowledge-bases.$knowledgeBaseId'
 import { Route as AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRouteImport } from './routes/_authenticated/workspaces_.$workspaceId.skills.$skillId'
+import { Route as AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRouteImport } from './routes/_authenticated/workspaces_.$workspaceId.recordings.templates.index'
+import { Route as AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRouteImport } from './routes/_authenticated/workspaces_.$workspaceId.recordings.templates.$templateId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -510,6 +514,18 @@ const AuthenticatedAdminSettingsTeamsIdRoute =
     path: '/teams/$id',
     getParentRoute: () => AuthenticatedAdminSettingsRoute,
   } as any)
+const AuthenticatedRecordingsTemplatesIndexRoute =
+  AuthenticatedRecordingsTemplatesIndexRouteImport.update({
+    id: '/recordings/templates/',
+    path: '/recordings/templates/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedRecordingsTemplatesTemplateIdRoute =
+  AuthenticatedRecordingsTemplatesTemplateIdRouteImport.update({
+    id: '/recordings/templates/$templateId',
+    path: '/recordings/templates/$templateId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSuperAdminSettingsAcademyIndexRoute =
   AuthenticatedSuperAdminSettingsAcademyIndexRouteImport.update({
     id: '/academy/',
@@ -632,6 +648,20 @@ const AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRoute =
     path: '/workspaces/$workspaceId/skills/$skillId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRoute =
+  AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRouteImport.update({
+    id: '/workspaces_/$workspaceId/recordings/templates/',
+    path: '/workspaces/$workspaceId/recordings/templates/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRoute =
+  AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRouteImport.update(
+    {
+      id: '/workspaces_/$workspaceId/recordings/templates/$templateId',
+      path: '/workspaces/$workspaceId/recordings/templates/$templateId',
+      getParentRoute: () => AuthenticatedRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -700,6 +730,7 @@ export interface FileRoutesByFullPath {
   '/admin-settings/integrations/office-add-ins': typeof AuthenticatedAdminSettingsIntegrationsOfficeAddInsRoute
   '/admin-settings/letterheads/$id': typeof AuthenticatedAdminSettingsLetterheadsIdRoute
   '/admin-settings/teams/$id': typeof AuthenticatedAdminSettingsTeamsIdRoute
+  '/recordings/templates/$templateId': typeof AuthenticatedRecordingsTemplatesTemplateIdRoute
   '/super-admin-settings/credit-rates/$id': typeof AuthenticatedSuperAdminSettingsCreditRatesIdRoute
   '/super-admin-settings/orgs/$id': typeof AuthenticatedSuperAdminSettingsOrgsIdRoute
   '/workspaces/$workspaceId/members': typeof AuthenticatedWorkspacesWorkspaceIdMembersRoute
@@ -708,6 +739,7 @@ export interface FileRoutesByFullPath {
   '/admin-settings/letterheads/': typeof AuthenticatedAdminSettingsLetterheadsIndexRoute
   '/admin-settings/models/': typeof AuthenticatedAdminSettingsModelsIndexRoute
   '/admin-settings/teams/': typeof AuthenticatedAdminSettingsTeamsIndexRoute
+  '/recordings/templates/': typeof AuthenticatedRecordingsTemplatesIndexRoute
   '/super-admin-settings/academy/': typeof AuthenticatedSuperAdminSettingsAcademyIndexRoute
   '/super-admin-settings/advent-calendar/': typeof AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute
   '/super-admin-settings/anonymization/': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
@@ -725,6 +757,8 @@ export interface FileRoutesByFullPath {
   '/settings/integrations/oauth/callback': typeof AuthenticatedSettingsIntegrationsOauthCallbackRoute
   '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId': typeof AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute
   '/workspaces/$workspaceId/skills/$skillId': typeof AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRoute
+  '/workspaces/$workspaceId/recordings/templates/$templateId': typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRoute
+  '/workspaces/$workspaceId/recordings/templates/': typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -790,6 +824,7 @@ export interface FileRoutesByTo {
   '/admin-settings/integrations/office-add-ins': typeof AuthenticatedAdminSettingsIntegrationsOfficeAddInsRoute
   '/admin-settings/letterheads/$id': typeof AuthenticatedAdminSettingsLetterheadsIdRoute
   '/admin-settings/teams/$id': typeof AuthenticatedAdminSettingsTeamsIdRoute
+  '/recordings/templates/$templateId': typeof AuthenticatedRecordingsTemplatesTemplateIdRoute
   '/super-admin-settings/credit-rates/$id': typeof AuthenticatedSuperAdminSettingsCreditRatesIdRoute
   '/super-admin-settings/orgs/$id': typeof AuthenticatedSuperAdminSettingsOrgsIdRoute
   '/workspaces/$workspaceId/members': typeof AuthenticatedWorkspacesWorkspaceIdMembersRoute
@@ -798,6 +833,7 @@ export interface FileRoutesByTo {
   '/admin-settings/letterheads': typeof AuthenticatedAdminSettingsLetterheadsIndexRoute
   '/admin-settings/models': typeof AuthenticatedAdminSettingsModelsIndexRoute
   '/admin-settings/teams': typeof AuthenticatedAdminSettingsTeamsIndexRoute
+  '/recordings/templates': typeof AuthenticatedRecordingsTemplatesIndexRoute
   '/super-admin-settings/academy': typeof AuthenticatedSuperAdminSettingsAcademyIndexRoute
   '/super-admin-settings/advent-calendar': typeof AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute
   '/super-admin-settings/anonymization': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
@@ -815,6 +851,8 @@ export interface FileRoutesByTo {
   '/settings/integrations/oauth/callback': typeof AuthenticatedSettingsIntegrationsOauthCallbackRoute
   '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId': typeof AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute
   '/workspaces/$workspaceId/skills/$skillId': typeof AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRoute
+  '/workspaces/$workspaceId/recordings/templates/$templateId': typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRoute
+  '/workspaces/$workspaceId/recordings/templates': typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -885,6 +923,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-settings/integrations/office-add-ins': typeof AuthenticatedAdminSettingsIntegrationsOfficeAddInsRoute
   '/_authenticated/admin-settings/letterheads/$id': typeof AuthenticatedAdminSettingsLetterheadsIdRoute
   '/_authenticated/admin-settings/teams/$id': typeof AuthenticatedAdminSettingsTeamsIdRoute
+  '/_authenticated/recordings/templates/$templateId': typeof AuthenticatedRecordingsTemplatesTemplateIdRoute
   '/_authenticated/super-admin-settings/credit-rates/$id': typeof AuthenticatedSuperAdminSettingsCreditRatesIdRoute
   '/_authenticated/super-admin-settings/orgs/$id': typeof AuthenticatedSuperAdminSettingsOrgsIdRoute
   '/_authenticated/workspaces_/$workspaceId/members': typeof AuthenticatedWorkspacesWorkspaceIdMembersRoute
@@ -893,6 +932,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-settings/letterheads/': typeof AuthenticatedAdminSettingsLetterheadsIndexRoute
   '/_authenticated/admin-settings/models/': typeof AuthenticatedAdminSettingsModelsIndexRoute
   '/_authenticated/admin-settings/teams/': typeof AuthenticatedAdminSettingsTeamsIndexRoute
+  '/_authenticated/recordings/templates/': typeof AuthenticatedRecordingsTemplatesIndexRoute
   '/_authenticated/super-admin-settings/academy/': typeof AuthenticatedSuperAdminSettingsAcademyIndexRoute
   '/_authenticated/super-admin-settings/advent-calendar/': typeof AuthenticatedSuperAdminSettingsAdventCalendarIndexRoute
   '/_authenticated/super-admin-settings/anonymization/': typeof AuthenticatedSuperAdminSettingsAnonymizationIndexRoute
@@ -910,6 +950,8 @@ export interface FileRoutesById {
   '/_authenticated/settings/integrations_/oauth/callback': typeof AuthenticatedSettingsIntegrationsOauthCallbackRoute
   '/_authenticated/workspaces_/$workspaceId/knowledge-bases/$knowledgeBaseId': typeof AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute
   '/_authenticated/workspaces_/$workspaceId/skills/$skillId': typeof AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRoute
+  '/_authenticated/workspaces_/$workspaceId/recordings/templates/$templateId': typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRoute
+  '/_authenticated/workspaces_/$workspaceId/recordings/templates/': typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -980,6 +1022,7 @@ export interface FileRouteTypes {
     | '/admin-settings/integrations/office-add-ins'
     | '/admin-settings/letterheads/$id'
     | '/admin-settings/teams/$id'
+    | '/recordings/templates/$templateId'
     | '/super-admin-settings/credit-rates/$id'
     | '/super-admin-settings/orgs/$id'
     | '/workspaces/$workspaceId/members'
@@ -988,6 +1031,7 @@ export interface FileRouteTypes {
     | '/admin-settings/letterheads/'
     | '/admin-settings/models/'
     | '/admin-settings/teams/'
+    | '/recordings/templates/'
     | '/super-admin-settings/academy/'
     | '/super-admin-settings/advent-calendar/'
     | '/super-admin-settings/anonymization/'
@@ -1005,6 +1049,8 @@ export interface FileRouteTypes {
     | '/settings/integrations/oauth/callback'
     | '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId'
     | '/workspaces/$workspaceId/skills/$skillId'
+    | '/workspaces/$workspaceId/recordings/templates/$templateId'
+    | '/workspaces/$workspaceId/recordings/templates/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1070,6 +1116,7 @@ export interface FileRouteTypes {
     | '/admin-settings/integrations/office-add-ins'
     | '/admin-settings/letterheads/$id'
     | '/admin-settings/teams/$id'
+    | '/recordings/templates/$templateId'
     | '/super-admin-settings/credit-rates/$id'
     | '/super-admin-settings/orgs/$id'
     | '/workspaces/$workspaceId/members'
@@ -1078,6 +1125,7 @@ export interface FileRouteTypes {
     | '/admin-settings/letterheads'
     | '/admin-settings/models'
     | '/admin-settings/teams'
+    | '/recordings/templates'
     | '/super-admin-settings/academy'
     | '/super-admin-settings/advent-calendar'
     | '/super-admin-settings/anonymization'
@@ -1095,6 +1143,8 @@ export interface FileRouteTypes {
     | '/settings/integrations/oauth/callback'
     | '/workspaces/$workspaceId/knowledge-bases/$knowledgeBaseId'
     | '/workspaces/$workspaceId/skills/$skillId'
+    | '/workspaces/$workspaceId/recordings/templates/$templateId'
+    | '/workspaces/$workspaceId/recordings/templates'
   id:
     | '__root__'
     | '/'
@@ -1164,6 +1214,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-settings/integrations/office-add-ins'
     | '/_authenticated/admin-settings/letterheads/$id'
     | '/_authenticated/admin-settings/teams/$id'
+    | '/_authenticated/recordings/templates/$templateId'
     | '/_authenticated/super-admin-settings/credit-rates/$id'
     | '/_authenticated/super-admin-settings/orgs/$id'
     | '/_authenticated/workspaces_/$workspaceId/members'
@@ -1172,6 +1223,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-settings/letterheads/'
     | '/_authenticated/admin-settings/models/'
     | '/_authenticated/admin-settings/teams/'
+    | '/_authenticated/recordings/templates/'
     | '/_authenticated/super-admin-settings/academy/'
     | '/_authenticated/super-admin-settings/advent-calendar/'
     | '/_authenticated/super-admin-settings/anonymization/'
@@ -1189,6 +1241,8 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/integrations_/oauth/callback'
     | '/_authenticated/workspaces_/$workspaceId/knowledge-bases/$knowledgeBaseId'
     | '/_authenticated/workspaces_/$workspaceId/skills/$skillId'
+    | '/_authenticated/workspaces_/$workspaceId/recordings/templates/$templateId'
+    | '/_authenticated/workspaces_/$workspaceId/recordings/templates/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1719,6 +1773,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSettingsTeamsIdRouteImport
       parentRoute: typeof AuthenticatedAdminSettingsRoute
     }
+    '/_authenticated/recordings/templates/': {
+      id: '/_authenticated/recordings/templates/'
+      path: '/recordings/templates'
+      fullPath: '/recordings/templates/'
+      preLoaderRoute: typeof AuthenticatedRecordingsTemplatesIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/recordings/templates/$templateId': {
+      id: '/_authenticated/recordings/templates/$templateId'
+      path: '/recordings/templates/$templateId'
+      fullPath: '/recordings/templates/$templateId'
+      preLoaderRoute: typeof AuthenticatedRecordingsTemplatesTemplateIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/super-admin-settings/academy/': {
       id: '/_authenticated/super-admin-settings/academy/'
       path: '/academy'
@@ -1857,6 +1925,20 @@ declare module '@tanstack/react-router' {
       path: '/workspaces/$workspaceId/skills/$skillId'
       fullPath: '/workspaces/$workspaceId/skills/$skillId'
       preLoaderRoute: typeof AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/workspaces_/$workspaceId/recordings/templates/': {
+      id: '/_authenticated/workspaces_/$workspaceId/recordings/templates/'
+      path: '/workspaces/$workspaceId/recordings/templates'
+      fullPath: '/workspaces/$workspaceId/recordings/templates/'
+      preLoaderRoute: typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/workspaces_/$workspaceId/recordings/templates/$templateId': {
+      id: '/_authenticated/workspaces_/$workspaceId/recordings/templates/$templateId'
+      path: '/workspaces/$workspaceId/recordings/templates/$templateId'
+      fullPath: '/workspaces/$workspaceId/recordings/templates/$templateId'
+      preLoaderRoute: typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
   }
@@ -2036,10 +2118,14 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSkillsIndexRoute: typeof AuthenticatedSkillsIndexRoute
   AuthenticatedWorkspacesIndexRoute: typeof AuthenticatedWorkspacesIndexRoute
   AuthenticatedAcademyChapterIdCompleteRoute: typeof AuthenticatedAcademyChapterIdCompleteRoute
+  AuthenticatedRecordingsTemplatesTemplateIdRoute: typeof AuthenticatedRecordingsTemplatesTemplateIdRoute
   AuthenticatedWorkspacesWorkspaceIdMembersRoute: typeof AuthenticatedWorkspacesWorkspaceIdMembersRoute
+  AuthenticatedRecordingsTemplatesIndexRoute: typeof AuthenticatedRecordingsTemplatesIndexRoute
   AuthenticatedSettingsIntegrationsOauthCallbackRoute: typeof AuthenticatedSettingsIntegrationsOauthCallbackRoute
   AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute: typeof AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute
   AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRoute: typeof AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRoute
+  AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRoute: typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRoute
+  AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRoute: typeof AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -2077,14 +2163,22 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedWorkspacesIndexRoute: AuthenticatedWorkspacesIndexRoute,
   AuthenticatedAcademyChapterIdCompleteRoute:
     AuthenticatedAcademyChapterIdCompleteRoute,
+  AuthenticatedRecordingsTemplatesTemplateIdRoute:
+    AuthenticatedRecordingsTemplatesTemplateIdRoute,
   AuthenticatedWorkspacesWorkspaceIdMembersRoute:
     AuthenticatedWorkspacesWorkspaceIdMembersRoute,
+  AuthenticatedRecordingsTemplatesIndexRoute:
+    AuthenticatedRecordingsTemplatesIndexRoute,
   AuthenticatedSettingsIntegrationsOauthCallbackRoute:
     AuthenticatedSettingsIntegrationsOauthCallbackRoute,
   AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute:
     AuthenticatedWorkspacesWorkspaceIdKnowledgeBasesKnowledgeBaseIdRoute,
   AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRoute:
     AuthenticatedWorkspacesWorkspaceIdSkillsSkillIdRoute,
+  AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRoute:
+    AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesTemplateIdRoute,
+  AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRoute:
+    AuthenticatedWorkspacesWorkspaceIdRecordingsTemplatesIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
