@@ -58,7 +58,7 @@ export class ThreadMcpIntegrationsController {
   ): Promise<void> {
     this.logger.log({ threadId, mcpIntegrationId }, 'addMcpIntegration');
     await this.addMcpIntegrationToThreadUseCase.execute(
-      new AddMcpIntegrationToThreadCommand(threadId, mcpIntegrationId),
+      new AddMcpIntegrationToThreadCommand(threadId, [mcpIntegrationId]),
     );
   }
 

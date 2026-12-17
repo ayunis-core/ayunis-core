@@ -1,198 +1,70 @@
-import type { TestingModule } from '@nestjs/testing';
+import { randomUUID, type UUID } from 'crypto';
+import type { ContextService } from 'src/common/context/services/context.service';
 import { getFromUserContext } from 'src/common/context/testing/context.fixtures';
-import { Test } from '@nestjs/testing';
-
-import { AddMcpIntegrationToThreadUseCase } from './add-mcp-integration-to-thread.use-case';
-import { AddMcpIntegrationToThreadCommand } from './add-mcp-integration-to-thread.command';
-import { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
-import { ContextService } from 'src/common/context/services/context.service';
-import { Thread } from 'src/domain/threads/domain/thread.entity';
-import { ThreadNotFoundError } from 'src/domain/threads/application/threads.errors';
-import { GetMcpIntegrationsByIdsUseCase } from 'src/domain/mcp/application/use-cases/get-mcp-integrations-by-ids/get-mcp-integrations-by-ids.use-case';
 import { McpIntegrationNotFoundError } from 'src/domain/mcp/application/mcp.errors';
+import type { GetMcpIntegrationsByIdsUseCase } from 'src/domain/mcp/application/use-cases/get-mcp-integrations-by-ids/get-mcp-integrations-by-ids.use-case';
 import type { McpIntegration } from 'src/domain/mcp/domain/mcp-integration.entity';
-import type { UUID } from 'crypto';
+import type { ThreadsRepository } from 'src/domain/threads/application/ports/threads.repository.port';
+import { AddMcpIntegrationToThreadCommand } from './add-mcp-integration-to-thread.command';
+import { AddMcpIntegrationToThreadUseCase } from './add-mcp-integration-to-thread.use-case';
 
 describe('AddMcpIntegrationToThreadUseCase', () => {
+  const userId = randomUUID();
+  const threadId = randomUUID();
+  const hubspot = randomUUID();
+  const openProject = randomUUID();
+  const otherOrgIntegration = randomUUID();
+
+  let addMcpIntegrations: jest.Mock;
   let useCase: AddMcpIntegrationToThreadUseCase;
-  let threadsRepository: jest.Mocked<ThreadsRepository>;
-  let getMcpIntegrationsByIdsUseCase: jest.Mocked<GetMcpIntegrationsByIdsUseCase>;
 
-  const mockUserId = '123e4567-e89b-12d3-a456-426614174000' as UUID;
-
-  const mockOrgId = '223e4567-e89b-12d3-a456-426614174999' as UUID;
-  const mockThreadId = '123e4567-e89b-12d3-a456-426614174001' as UUID;
-  const mockMcpIntegrationId = '123e4567-e89b-12d3-a456-426614174002' as UUID;
-  const mockMcpIntegrationId2 = '123e4567-e89b-12d3-a456-426614174003' as UUID;
-
-  const mockIntegration = (id: UUID): McpIntegration =>
-    ({ id }) as McpIntegration;
-
-  beforeAll(async () => {
-    const mockThreadsRepository = {
-      findOne: jest.fn(),
-      updateMcpIntegrations: jest.fn(),
-    };
-
-    const mockContextService = {
-      get: jest.fn(
-        getFromUserContext({ userId: mockUserId, orgId: mockOrgId }),
+  beforeEach(() => {
+    addMcpIntegrations = jest.fn().mockResolvedValue(undefined);
+    // GetMcpIntegrationsByIdsUseCase returns only the caller's org's integrations.
+    const ownOrg = new Set<UUID>([hubspot, openProject]);
+    const getMcpIntegrationsByIds = {
+      execute: jest.fn(({ integrationIds }: { integrationIds: UUID[] }) =>
+        Promise.resolve(
+          integrationIds
+            .filter((id) => ownOrg.has(id))
+            .map((id) => ({ id }) as McpIntegration),
+        ),
       ),
-    } as unknown as jest.Mocked<ContextService>;
-
-    const mockGetMcpIntegrationsByIdsUseCase = {
-      execute: jest.fn(),
-    };
-
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        AddMcpIntegrationToThreadUseCase,
-        { provide: ThreadsRepository, useValue: mockThreadsRepository },
-        { provide: ContextService, useValue: mockContextService },
-        {
-          provide: GetMcpIntegrationsByIdsUseCase,
-          useValue: mockGetMcpIntegrationsByIdsUseCase,
-        },
-      ],
-    }).compile();
-
-    useCase = module.get(AddMcpIntegrationToThreadUseCase);
-    threadsRepository = module.get(ThreadsRepository);
-    getMcpIntegrationsByIdsUseCase = module.get(GetMcpIntegrationsByIdsUseCase);
+    } as unknown as GetMcpIntegrationsByIdsUseCase;
+    useCase = new AddMcpIntegrationToThreadUseCase(
+      { addMcpIntegrations } as unknown as ThreadsRepository,
+      {
+        get: jest.fn(getFromUserContext({ userId, orgId: randomUUID() })),
+      } as unknown as ContextService,
+      getMcpIntegrationsByIds,
+    );
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('should add an MCP integration to a thread with no existing integrations', async () => {
-    const thread = new Thread({
-      id: mockThreadId,
-      userId: mockUserId,
-      messages: [],
-      mcpIntegrationIds: [],
-    });
-
-    threadsRepository.findOne.mockResolvedValue(thread);
-    threadsRepository.updateMcpIntegrations.mockResolvedValue(undefined);
-    getMcpIntegrationsByIdsUseCase.execute.mockResolvedValue([
-      mockIntegration(mockMcpIntegrationId),
-    ]);
-
-    const command = new AddMcpIntegrationToThreadCommand(
-      mockThreadId,
-      mockMcpIntegrationId,
+  it('attaches several integrations of the org at once, each once', async () => {
+    await useCase.execute(
+      new AddMcpIntegrationToThreadCommand(threadId, [
+        hubspot,
+        openProject,
+        hubspot,
+      ]),
     );
 
-    await useCase.execute(command);
-
-    expect(threadsRepository.updateMcpIntegrations).toHaveBeenCalledWith({
-      threadId: mockThreadId,
-      userId: mockUserId,
-      mcpIntegrationIds: [mockMcpIntegrationId],
+    expect(addMcpIntegrations).toHaveBeenCalledWith({
+      threadId,
+      userId,
+      mcpIntegrationIds: [hubspot, openProject],
     });
   });
 
-  it('should append an MCP integration to a thread with existing integrations', async () => {
-    const thread = new Thread({
-      id: mockThreadId,
-      userId: mockUserId,
-      messages: [],
-      mcpIntegrationIds: [mockMcpIntegrationId],
-    });
-
-    threadsRepository.findOne.mockResolvedValue(thread);
-    threadsRepository.updateMcpIntegrations.mockResolvedValue(undefined);
-    getMcpIntegrationsByIdsUseCase.execute.mockResolvedValue([
-      mockIntegration(mockMcpIntegrationId2),
-    ]);
-
-    const command = new AddMcpIntegrationToThreadCommand(
-      mockThreadId,
-      mockMcpIntegrationId2,
-    );
-
-    await useCase.execute(command);
-
-    expect(threadsRepository.updateMcpIntegrations).toHaveBeenCalledWith({
-      threadId: mockThreadId,
-      userId: mockUserId,
-      mcpIntegrationIds: [mockMcpIntegrationId, mockMcpIntegrationId2],
-    });
-  });
-
-  it('should not duplicate an MCP integration that is already assigned', async () => {
-    const thread = new Thread({
-      id: mockThreadId,
-      userId: mockUserId,
-      messages: [],
-      mcpIntegrationIds: [mockMcpIntegrationId],
-    });
-
-    threadsRepository.findOne.mockResolvedValue(thread);
-    threadsRepository.updateMcpIntegrations.mockResolvedValue(undefined);
-
-    const command = new AddMcpIntegrationToThreadCommand(
-      mockThreadId,
-      mockMcpIntegrationId,
-    );
-
-    await useCase.execute(command);
-
-    expect(threadsRepository.updateMcpIntegrations).not.toHaveBeenCalled();
-  });
-
-  it('should throw ThreadNotFoundError when thread does not exist', async () => {
-    threadsRepository.findOne.mockResolvedValue(null);
-
-    const command = new AddMcpIntegrationToThreadCommand(
-      mockThreadId,
-      mockMcpIntegrationId,
-    );
-
-    await expect(useCase.execute(command)).rejects.toThrow(ThreadNotFoundError);
-  });
-
-  it('should throw McpIntegrationNotFoundError when the integration does not exist', async () => {
-    const thread = new Thread({
-      id: mockThreadId,
-      userId: mockUserId,
-      messages: [],
-      mcpIntegrationIds: [],
-    });
-
-    threadsRepository.findOne.mockResolvedValue(thread);
-    getMcpIntegrationsByIdsUseCase.execute.mockResolvedValue([]);
-
-    const command = new AddMcpIntegrationToThreadCommand(
-      mockThreadId,
-      mockMcpIntegrationId,
-    );
-
-    await expect(useCase.execute(command)).rejects.toThrow(
-      McpIntegrationNotFoundError,
-    );
-    expect(threadsRepository.updateMcpIntegrations).not.toHaveBeenCalled();
-  });
-
-  it('should not validate the integration when it is already assigned', async () => {
-    const thread = new Thread({
-      id: mockThreadId,
-      userId: mockUserId,
-      messages: [],
-      mcpIntegrationIds: [mockMcpIntegrationId],
-    });
-
-    threadsRepository.findOne.mockResolvedValue(thread);
-
-    const command = new AddMcpIntegrationToThreadCommand(
-      mockThreadId,
-      mockMcpIntegrationId,
-    );
-
-    await useCase.execute(command);
-
-    expect(getMcpIntegrationsByIdsUseCase.execute).not.toHaveBeenCalled();
-    expect(threadsRepository.updateMcpIntegrations).not.toHaveBeenCalled();
+  it('attaches none of them when one belongs to another org', async () => {
+    await expect(
+      useCase.execute(
+        new AddMcpIntegrationToThreadCommand(threadId, [
+          hubspot,
+          otherOrgIntegration,
+        ]),
+      ),
+    ).rejects.toBeInstanceOf(McpIntegrationNotFoundError);
+    expect(addMcpIntegrations).not.toHaveBeenCalled();
   });
 });

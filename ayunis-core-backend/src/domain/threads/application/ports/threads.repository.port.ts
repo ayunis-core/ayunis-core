@@ -85,6 +85,18 @@ export interface AddLoadedCapabilityIdsParams {
   capabilityIds: readonly string[];
 }
 
+export interface AddMcpIntegrationsParams {
+  threadId: UUID;
+  userId: UUID;
+  mcpIntegrationIds: readonly UUID[];
+}
+
+export interface UpdateMcpIntegrationsParams {
+  threadId: UUID;
+  userId: UUID;
+  mcpIntegrationIds: UUID[];
+}
+
 export abstract class ThreadsRepository {
   abstract create(thread: Thread): Promise<Thread>;
   abstract findOne(id: UUID, userId: UUID): Promise<Thread | null>;
@@ -188,11 +200,15 @@ export abstract class ThreadsRepository {
     sourceIds: UUID[];
     maxSources: number;
   }): Promise<void>;
-  abstract updateMcpIntegrations(params: {
-    threadId: UUID;
-    userId: UUID;
-    mcpIntegrationIds: UUID[];
-  }): Promise<void>;
+  /**
+   * Attaches the given integrations the thread does not hold yet. One
+   * statement, so concurrent adds never drop each other's entries.
+   * Throws `ThreadNotFoundError` when the user cannot reach the thread.
+   */
+  abstract addMcpIntegrations(params: AddMcpIntegrationsParams): Promise<void>;
+  abstract updateMcpIntegrations(
+    params: UpdateMcpIntegrationsParams,
+  ): Promise<void>;
   abstract addKnowledgeBaseAssignment(params: {
     threadId: UUID;
     userId: UUID;
