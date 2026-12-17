@@ -1,5 +1,7 @@
-import { MCP_CONNECTION_UNAVAILABLE_MESSAGE } from 'src/domain/mcp/application/mcp-runtime-connection.error';
-import { mcpIntegrationWarning } from 'src/domain/runs/application/util/mcp-integration-warning.util';
+import {
+  toToolFailure,
+  type ToolFailure,
+} from 'src/domain/runs/application/util/tool-failure.util';
 import type { IntegrationWarning } from 'src/domain/runs/domain/run-integration-warning';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -16,7 +18,6 @@ import {
   isExternallyHandledTool,
   isHybridArtifactTool,
 } from 'src/domain/runs/application/services/agent-runtime/runtime-tool.policy';
-import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
 import { AnonymizeTextForThreadCommand } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.command';
 import type { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
@@ -138,6 +139,7 @@ export class ToolResultCollectorService {
           content.name,
           REJECTED_TOOL_RESULT,
           decision,
+          {},
         ),
         piiMasks: null,
         succeeded: false,
@@ -155,6 +157,7 @@ export class ToolResultCollectorService {
     const outcome = result.succeeded ? 'success' : 'error';
     this.emitToolCompleted(context.executionPath, outcome, content.name);
     result.content.decision = decision;
+    result.content.isError ||= !result.succeeded;
     return result;
   }
 
@@ -432,7 +435,13 @@ export class ToolResultCollectorService {
     }
 
     return {
-      content: new ToolResultMessageContent(content.id, content.name, result),
+      content: new ToolResultMessageContent(
+        content.id,
+        content.name,
+        result,
+        undefined,
+        outcome.succeeded ? undefined : { code: outcome.errorCode },
+      ),
       succeeded: outcome.succeeded,
       ...(outcome.integrationWarning && {
         integrationWarning: outcome.integrationWarning,
@@ -445,11 +454,7 @@ export class ToolResultCollectorService {
     tool: Tool,
     content: ToolUseMessageContent,
     context: ToolProcessingContext,
-  ): Promise<{
-    result: string;
-    succeeded: boolean;
-    integrationWarning?: IntegrationWarning;
-  }> {
+  ): Promise<ToolFailure & { succeeded: boolean }> {
     try {
       return {
         result: await this.executeToolUseCase.execute(
@@ -458,18 +463,7 @@ export class ToolResultCollectorService {
         succeeded: true,
       };
     } catch (error) {
-      const warning = mcpIntegrationWarning(error, tool);
-      if (warning)
-        return {
-          result: MCP_CONNECTION_UNAVAILABLE_MESSAGE,
-          succeeded: false,
-          integrationWarning: warning,
-        };
-      const result =
-        error instanceof ToolExecutionFailedError && error.exposeToLLM
-          ? `The tool didn't provide any result due to the following error in tool usage: ${error.message}`
-          : "The tool didn't provide any result due to an unknown error";
-      return { result, succeeded: false };
+      return { ...toToolFailure(error, tool), succeeded: false };
     }
   }
 

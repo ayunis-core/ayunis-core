@@ -189,6 +189,7 @@ export class HookRunner {
     toolCall: ToolCallSummary;
     result: string;
     isError: boolean;
+    errorCode?: string;
     outcome: ToolCallOutcome;
     isLastToolCall: boolean;
     endsRun: boolean;

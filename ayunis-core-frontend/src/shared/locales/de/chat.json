@@ -162,6 +162,9 @@
         "use_tool": "{{tool}} verwendet",
         "create_file": "Datei erstellt",
         "ask_user": "Rückfrage gestellt"
+      },
+      "failedActions": {
+        "generate_image": "Bild nicht generiert"
       }
     },
     "routine": {
@@ -348,6 +351,11 @@
       "generate_image": {
         "generating": "Bild wird generiert…",
         "error": "Generiertes Bild konnte nicht geladen werden",
+        "generationFailed": "Bild konnte nicht generiert werden",
+        "failureReasons": {
+          "quota": "Sie haben das Limit für Bildgenerierungen erreicht. Bitte versuchen Sie es später erneut.",
+          "contentPolicy": "Die Beschreibung wurde von der Inhaltsrichtlinie blockiert. Bitte formulieren Sie sie um."
+        },
         "altFallback": "Generiertes Bild",
         "openPreview": "Bildvorschau öffnen",
         "download": "Bild herunterladen",

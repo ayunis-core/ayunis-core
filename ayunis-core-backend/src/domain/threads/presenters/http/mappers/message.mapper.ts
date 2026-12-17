@@ -224,6 +224,8 @@ export class MessageDtoMapper {
       toolName: content.toolName,
       result: content.result,
       ...(content.decision && { decision: content.decision }),
+      isError: content.isError,
+      ...(content.errorCode && { errorCode: content.errorCode }),
     };
   }
 }

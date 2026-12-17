@@ -8,7 +8,8 @@ import type { ToolCallDecision } from '@ayunis/api-client';
 
 type Message = GetThreadResponseDto['messages'][number];
 
-export type StepStatus = 'in_progress' | 'done' | 'error';
+/** `error` is a malformed call that never ran; `failed` a call that ran and failed. */
+export type StepStatus = 'in_progress' | 'done' | 'error' | 'failed';
 
 export interface SourceProcessingTimelineStep {
   kind: 'source_processing';
@@ -36,6 +37,7 @@ export type TimelineStep =
       result?: string;
       /** How the user decided a call that required confirmation. */
       decision?: ToolCallDecision;
+      errorCode?: string;
       status: StepStatus;
     }
   | {

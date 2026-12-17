@@ -30,6 +30,7 @@ export enum ModelErrorCode {
   MULTIPLE_IMAGE_GENERATION_MODELS_NOT_ALLOWED = 'MULTIPLE_IMAGE_GENERATION_MODELS_NOT_ALLOWED',
   IMAGE_GENERATION_MODEL_PROVIDER_NOT_SUPPORTED = 'IMAGE_GENERATION_MODEL_PROVIDER_NOT_SUPPORTED',
   IMAGE_GENERATION_FAILED = 'IMAGE_GENERATION_FAILED',
+  IMAGE_CONTENT_POLICY_VIOLATION = 'IMAGE_CONTENT_POLICY_VIOLATION',
   UNEXPECTED_MODEL_ERROR = 'UNEXPECTED_MODEL_ERROR',
   DUPLICATE_PERMITTED_MODEL = 'DUPLICATE_PERMITTED_MODEL',
   DUPLICATE_TEAM_PERMITTED_MODEL = 'DUPLICATE_TEAM_PERMITTED_MODEL',
@@ -438,6 +439,17 @@ export class ImageGenerationFailedError extends ModelError {
       `Image generation failed: ${reason}`,
       ModelErrorCode.IMAGE_GENERATION_FAILED,
       500,
+      metadata,
+    );
+  }
+}
+
+export class ImageContentPolicyViolationError extends ModelError {
+  constructor(metadata?: ErrorMetadata) {
+    super(
+      'Image generation failed: The image could not be generated because the prompt was flagged by the content policy. Please revise your prompt and try again.',
+      ModelErrorCode.IMAGE_CONTENT_POLICY_VIOLATION,
+      422,
       metadata,
     );
   }

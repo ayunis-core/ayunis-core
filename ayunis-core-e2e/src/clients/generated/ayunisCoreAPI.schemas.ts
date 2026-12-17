@@ -2937,6 +2937,10 @@ export interface ToolResultMessageContentResponseDto {
   result: string;
   /** The user's decision when this result answers a call that required confirmation */
   decision?: ToolCallDecision;
+  /** Whether the tool call failed. Always false on results stored before failures were recorded. */
+  isError: boolean;
+  /** Error code naming why the tool call failed, when known (e.g. QUOTA_EXCEEDED, IMAGE_CONTENT_POLICY_VIOLATION, CREDIT_BUDGET_EXCEEDED) */
+  errorCode?: string;
 }
 
 export interface ToolResultMessageResponseDto {

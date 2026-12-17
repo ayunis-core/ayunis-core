@@ -157,6 +157,7 @@ export function getToolActionLabel(
   toolUse: ToolUseMessageContent,
   t: TFunction,
   toolCards: ToolCards = EMPTY_TOOL_CARDS,
+  failed?: boolean,
 ): ToolActionLabel {
   const params = (toolUse.params as Record<string, unknown> | undefined) ?? {};
   const name = toolUse.name;
@@ -168,7 +169,7 @@ export function getToolActionLabel(
       : undefined;
     const target =
       list ?? firstString(action.targetParams?.map((key) => params[key]) ?? []);
-    return { verb: t(action.labelKey), target };
+    return { verb: t(actionLabelKey(action, failed)), target };
   }
 
   const verb = t(`chat.tools.${name}`, {
@@ -177,6 +178,10 @@ export function getToolActionLabel(
     }),
   });
   return { verb, target: firstString(Object.values(params)) };
+}
+
+function actionLabelKey(action: ToolAction, failed?: boolean): string {
+  return (failed && action.failedLabelKey) || action.labelKey;
 }
 
 function firstString(values: readonly unknown[]): string | undefined {

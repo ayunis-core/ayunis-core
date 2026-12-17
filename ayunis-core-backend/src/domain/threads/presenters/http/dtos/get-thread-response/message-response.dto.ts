@@ -142,6 +142,20 @@ export class ToolResultMessageContentResponseDto extends MessageContentResponseD
     example: ToolCallDecision.CONFIRMED,
   })
   decision?: ToolCallDecision;
+
+  @ApiProperty({
+    description:
+      'Whether the tool call failed. Always false on results stored before failures were recorded.',
+    example: false,
+  })
+  isError: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Error code naming why the tool call failed, when known (e.g. QUOTA_EXCEEDED, IMAGE_CONTENT_POLICY_VIOLATION, CREDIT_BUDGET_EXCEEDED)',
+    example: 'QUOTA_EXCEEDED',
+  })
+  errorCode?: string;
 }
 
 export class ThinkingMessageContentResponseDto extends MessageContentResponseDto {

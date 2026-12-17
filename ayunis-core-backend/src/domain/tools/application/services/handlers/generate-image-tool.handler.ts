@@ -338,6 +338,7 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
       throw new ToolExecutionFailedError({
         toolName,
         message: error.message,
+        reasonCode: error.code,
         exposeToLLM: true,
       });
     }

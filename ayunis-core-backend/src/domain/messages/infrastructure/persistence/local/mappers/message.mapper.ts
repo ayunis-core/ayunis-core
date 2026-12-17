@@ -78,6 +78,7 @@ function contentToRecord(content: MessageContent): MessageContentData {
       toolName: content.toolName,
       result: content.result,
       ...(content.decision && { decision: content.decision }),
+      ...(content.isError && { isError: true, errorCode: content.errorCode }),
     };
   }
   if (content instanceof ThinkingMessageContent) {
@@ -189,6 +190,7 @@ function toolContentToDomain(
       content.toolName,
       content.result,
       content.decision,
+      content.isError ? { code: content.errorCode } : undefined,
     );
   }
   throw new Error(INVALID_CONTENT);

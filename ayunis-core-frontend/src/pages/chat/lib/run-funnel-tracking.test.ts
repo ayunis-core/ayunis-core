@@ -34,7 +34,15 @@ function toolResult(id: string, name: string, result: string): Message {
     threadId: 'thread',
     createdAt: '2026-11-11T08:00:02Z',
     role: 'tool',
-    content: [{ type: 'tool_result', toolId: id, toolName: name, result }],
+    content: [
+      {
+        type: 'tool_result',
+        toolId: id,
+        toolName: name,
+        result,
+        isError: false,
+      },
+    ],
   };
 }
 

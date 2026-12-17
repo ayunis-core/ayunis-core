@@ -145,7 +145,7 @@ function StatusIcon({ status, logoUrl, logoAlt }: Readonly<StatusIconProps>) {
       <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin text-muted-foreground" />
     );
   }
-  if (status === 'error') {
+  if (status === 'error' || status === 'failed') {
     return <AlertCircle className="h-4 w-4 flex-shrink-0 text-destructive" />;
   }
   if (logoUrl) {
@@ -214,7 +214,12 @@ function toolStepLabel(
   if (step.status === 'error') return t('chat.timeline.invalidToolCall');
   if (step.toolUse.name.length === 0)
     return t('chat.timeline.preparingToolCall');
-  const action = getToolActionLabel(step.toolUse, t, toolCards);
+  const action = getToolActionLabel(
+    step.toolUse,
+    t,
+    toolCards,
+    step.status === 'failed',
+  );
   return action.target ? `${action.verb}: ${action.target}` : action.verb;
 }
 

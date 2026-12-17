@@ -1,5 +1,4 @@
-import { MCP_CONNECTION_UNAVAILABLE_MESSAGE } from 'src/domain/mcp/application/mcp-runtime-connection.error';
-import { mcpIntegrationWarning } from 'src/domain/runs/application/util/mcp-integration-warning.util';
+import { toToolFailure } from 'src/domain/runs/application/util/tool-failure.util';
 import { MCP_INTEGRATION_WARNING_EVENT } from 'src/domain/runs/domain/run-integration-warning';
 import type {
   JsonSchema,
@@ -13,7 +12,6 @@ import type { UUID } from 'crypto';
 import { Tool as BackendTool } from 'src/domain/tools/domain/tool.entity';
 import { ExecuteToolUseCase } from 'src/domain/tools/application/use-cases/execute-tool/execute-tool.use-case';
 import { ExecuteToolCommand } from 'src/domain/tools/application/use-cases/execute-tool/execute-tool.command';
-import { ToolExecutionFailedError } from 'src/domain/tools/application/tools.errors';
 import { ApplicationError } from 'src/common/errors/base.error';
 import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
 import { AnonymizeTextForThreadUseCase } from 'src/domain/thread-pii-masks/application/use-cases/anonymize-text-for-thread/anonymize-text-for-thread.use-case';
@@ -38,6 +36,7 @@ const DISPLAY_ACK = 'Tool has been displayed successfully';
 interface ToolExecutionOutcome {
   result: string;
   succeeded: boolean;
+  errorCode?: string;
 }
 
 /**
@@ -143,6 +142,7 @@ export class BackendToolAdapter {
           ? DISPLAY_ACK
           : result,
       isError: !outcome.succeeded,
+      ...(outcome.errorCode && { errorCode: outcome.errorCode }),
     };
   }
 
@@ -201,24 +201,14 @@ export class BackendToolAdapter {
       if (error instanceof ApplicationError && isCreditExhaustion(error)) {
         throw creditRefusal(error, runtime.toolCallId);
       }
-      const warning = mcpIntegrationWarning(error, tool);
-      if (warning) {
-        runtime.emit({ name: MCP_INTEGRATION_WARNING_EVENT, data: warning });
-        return {
-          result: MCP_CONNECTION_UNAVAILABLE_MESSAGE,
-          succeeded: false,
-        };
+      const { integrationWarning, ...failure } = toToolFailure(error, tool);
+      if (integrationWarning) {
+        runtime.emit({
+          name: MCP_INTEGRATION_WARNING_EVENT,
+          data: integrationWarning,
+        });
       }
-      if (error instanceof ToolExecutionFailedError && error.exposeToLLM) {
-        return {
-          result: `The tool didn't provide any result due to the following error in tool usage: ${error.message}`,
-          succeeded: false,
-        };
-      }
-      return {
-        result: `The tool didn't provide any result due to an unknown error`,
-        succeeded: false,
-      };
+      return { ...failure, succeeded: false };
     }
   }
 }

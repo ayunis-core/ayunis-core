@@ -56,8 +56,15 @@ export function answerWithoutRunning(
             call.name,
             REJECTED_TOOL_RESULT,
             ToolCallDecision.REJECTED,
+            {},
           )
-        : new ToolResultMessageContent(call.id, call.name, NOT_RUN_TOOL_RESULT),
+        : new ToolResultMessageContent(
+            call.id,
+            call.name,
+            NOT_RUN_TOOL_RESULT,
+            undefined,
+            {},
+          ),
     );
 }
 
