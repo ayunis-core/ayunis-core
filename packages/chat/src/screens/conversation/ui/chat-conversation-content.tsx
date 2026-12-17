@@ -28,6 +28,7 @@ import {
   UserMessage,
   ConversationMessageImage,
   ResponseStartOrb,
+  ResponseStatusAnnouncer,
   RoutineNudgeNotice,
   ReadAloudAction,
 } from '#/widgets/message-list/index.ts';
@@ -170,6 +171,9 @@ export function ChatConversationContent(props: ContentProps) {
           </ToolCallResultContext.Provider>
         </ToolCallConfirmationContext.Provider>
       </SourceCitationProvider>
+      <ResponseStatusAnnouncer
+        isResponding={isStreaming || props.pendingSubmission !== null}
+      />
       {citation && (
         <SourceCitationDialog
           threadId={threadId}

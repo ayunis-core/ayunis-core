@@ -13,4 +13,5 @@ export { ConversationMessageImage } from '#/widgets/message-list/ui/Conversation
 export { ReadAloudAction } from '#/widgets/message-list/ui/ReadAloudAction.tsx';
 export { ResponseStartOrb } from '#/widgets/message-list/ui/ResponseStartOrb.tsx';
 export { CompactionStatus } from '#/widgets/message-list/ui/CompactionStatus.tsx';
+export { ResponseStatusAnnouncer } from '#/widgets/message-list/ui/ResponseStatusAnnouncer.tsx';
 export { RoutineNudgeNotice } from '#/widgets/message-list/ui/RoutineNudgeNotice.tsx';
