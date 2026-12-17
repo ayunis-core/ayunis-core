@@ -4,7 +4,9 @@ import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 import type { Source } from 'src/domain/sources/domain/source.entity';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 
-const MAX_SOURCE_IDS = 20;
+// Matches the chat source limit (ThreadsConstants.MAX_SOURCES), so one call
+// can search every file attached to a chat.
+const MAX_SOURCE_IDS = 50;
 const MAX_QUERIES = 5;
 
 interface SourceQueryToolParameters {

@@ -5,7 +5,7 @@ import { SourceQueryTool } from './source-query-tool.entity';
 
 describe('SourceQueryTool', () => {
   const sources = Array.from(
-    { length: 21 },
+    { length: 51 },
     (_, index) =>
       new FileSource({
         id: randomUUID(),
@@ -49,12 +49,23 @@ describe('SourceQueryTool', () => {
     ).toThrow(/parameter 'sourceIds.1' must be one of/);
   });
 
-  it('rejects more than twenty files', () => {
+  it('accepts every file of a full chat in one call', () => {
+    const tool = new SourceQueryTool(sources);
+
+    expect(
+      tool.validateParams({
+        sourceIds: sourceIds.slice(0, 50),
+        queries: ['Kündigungsfrist'],
+      }).sourceIds,
+    ).toHaveLength(50);
+  });
+
+  it('rejects more than fifty files', () => {
     const tool = new SourceQueryTool(sources);
 
     expect(() =>
       tool.validateParams({ sourceIds, queries: ['Kündigungsfrist'] }),
-    ).toThrow(/'sourceIds' must NOT have more than 20 items/);
+    ).toThrow(/'sourceIds' must NOT have more than 50 items/);
   });
 
   it('rejects more than five queries', () => {

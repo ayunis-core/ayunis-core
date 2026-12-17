@@ -193,7 +193,7 @@
     "fileSourceServiceBusyError": "The document processing service is busy. Please try again later.",
     "fileSourceTimeoutError": "Document processing timed out. The file may be too complex.",
     "fileSourceUnreadableError": "Document could not be read. It may be corrupted.",
-    "sourceLimitExceededError": "A chat can have at most 20 sources. Please remove one before adding another.",
+    "sourceLimitExceededError": "A chat can have at most 50 sources. Please remove one before adding another.",
     "noEmbeddingModelError": "No embedding model is enabled. Please ask your administrator to enable one before uploading files.",
     "embeddingModelUnavailableError": "The enabled embedding model can't be used. Please ask your administrator to check its configuration.",
     "uploading": "Uploading… {{percent}}%",
