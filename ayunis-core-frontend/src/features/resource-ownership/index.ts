@@ -10,6 +10,7 @@ export {
   ownerKey,
   ownerOf,
 } from './lib/ownership';
+export type { OwnerSectionOwner } from './lib/owner-sections';
 export type {
   CreationOwnerSelection,
   OwnedResource,

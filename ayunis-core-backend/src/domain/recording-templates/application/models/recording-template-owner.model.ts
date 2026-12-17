@@ -4,6 +4,7 @@ import type { AbstractRecordingTemplateParams } from 'src/domain/recording-templ
 import type { BuiltInRecordingTemplate } from 'src/domain/recording-templates/domain/built-in-recording-template';
 import { OrgRecordingTemplate } from 'src/domain/recording-templates/domain/org-recording-template.entity';
 import { PersonalRecordingTemplate } from 'src/domain/recording-templates/domain/personal-recording-template.entity';
+import type { RecordingTemplateDefaultOwner } from 'src/domain/recording-templates/domain/recording-template-default.entity';
 import type { RecordingTemplate } from 'src/domain/recording-templates/domain/recording-template';
 import { TeamRecordingTemplate } from 'src/domain/recording-templates/domain/team-recording-template.entity';
 import { WorkspaceRecordingTemplate } from 'src/domain/recording-templates/domain/workspace-recording-template.entity';
@@ -41,5 +42,21 @@ export function recordingTemplateOwnedBy(
       return new TeamRecordingTemplate({ ...params, teamId: owner.teamId });
     case 'org':
       return new OrgRecordingTemplate(params);
+  }
+}
+
+/** The owner of a default, with the acting user's IDs for a person and the organization. */
+export function recordingTemplateDefaultOwner(
+  owner: RecordingTemplateOwner,
+  user: { userId: UUID; orgId: UUID },
+): RecordingTemplateDefaultOwner {
+  switch (owner.type) {
+    case 'personal':
+      return { type: 'personal', userId: user.userId };
+    case 'org':
+      return { type: 'org', orgId: user.orgId };
+    case 'workspace':
+    case 'team':
+      return owner;
   }
 }

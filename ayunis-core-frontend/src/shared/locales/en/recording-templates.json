@@ -78,5 +78,31 @@
     "error": "The template could not be deleted. Please try again.",
     "notFound": "The template no longer exists or you have lost access.",
     "noPermission": "You are not allowed to delete this template."
+  },
+  "defaults": {
+    "badge": "Default: {{owner}}",
+    "marker": "Default: {{name}}",
+    "markerInherited": "Default: {{name}} (organisation)",
+    "menu": {
+      "trigger": "Set as default",
+      "label": "Set as default for",
+      "workspace": "This workspace"
+    },
+    "workspaceSelect": {
+      "label": "Default",
+      "orgDefault": "Organisation default ({{name}})"
+    },
+    "set": {
+      "success": "Default set",
+      "error": "The default could not be set. Please try again.",
+      "notFound": "The template no longer exists or you have lost access.",
+      "noPermission": "You are not allowed to set this default.",
+      "notAllowed": "This template cannot be the default here."
+    },
+    "clear": {
+      "success": "Default reset",
+      "error": "The default could not be reset. Please try again.",
+      "noPermission": "You are not allowed to reset this default."
+    }
   }
 }

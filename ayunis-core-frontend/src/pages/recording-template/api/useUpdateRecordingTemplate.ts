@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import {
+  getRecordingTemplateDefaultsControllerFindAllQueryKey,
   getRecordingTemplatesControllerFindAllQueryKey,
   getRecordingTemplatesControllerFindOneQueryKey,
   recordingTemplatesControllerUpdate,
@@ -42,6 +43,10 @@ export function useUpdateRecordingTemplate(templateId: string) {
       });
       void queryClient.invalidateQueries({
         queryKey: getRecordingTemplatesControllerFindAllQueryKey(),
+      });
+      // Defaults show the template's name.
+      void queryClient.invalidateQueries({
+        queryKey: getRecordingTemplateDefaultsControllerFindAllQueryKey(),
       });
       void router.invalidate();
     },

@@ -8644,6 +8644,26 @@ export interface UpdateRecordingTemplateDto {
   instructions: string;
 }
 
+export interface RecordingTemplateDefaultResponseDto {
+  ownerType: RecordingTemplateOwnerType;
+  workspaceId?: string;
+  teamId?: string;
+  template: RecordingTemplateResponseDto;
+}
+
+export interface RecordingTemplateDefaultListResponseDto {
+  /** Only owners with a stored default whose template the user can read */
+  data: RecordingTemplateDefaultResponseDto[];
+}
+
+export interface SetRecordingTemplateDefaultDto {
+  ownerType: RecordingTemplateOwnerType;
+  workspaceId?: string;
+  teamId?: string;
+  /** The template the owner’s meetings start with; 00000000-0000-0000-0000-000000000000 for the built-in template */
+  templateId: string;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan
@@ -9309,4 +9329,32 @@ export const RecordingTemplatesControllerFindAllOwnerType = {
   personal: 'personal',
   workspace: 'workspace',
 } as const;
+
+export type RecordingTemplateDefaultsControllerFindAllParams = {
+/**
+ * personal lists the defaults of the user, their teams and organization; workspace those of the workspace and the organization
+ */
+ownerType: RecordingTemplateDefaultsControllerFindAllOwnerType;
+workspaceId?: string;
+};
+
+export type RecordingTemplateDefaultsControllerFindAllOwnerType = typeof RecordingTemplateDefaultsControllerFindAllOwnerType[keyof typeof RecordingTemplateDefaultsControllerFindAllOwnerType];
+
+
+export const RecordingTemplateDefaultsControllerFindAllOwnerType = {
+  personal: 'personal',
+  workspace: 'workspace',
+} as const;
+
+export type RecordingTemplateDefaultsControllerClearParams = {
+ownerType: RecordingTemplateOwnerType;
+workspaceId?: string;
+teamId?: string;
+};
+
+export type RecordingTemplateDefaultsControllerFindEffectiveParams = {
+ownerType: RecordingTemplateOwnerType;
+workspaceId?: string;
+teamId?: string;
+};
 
