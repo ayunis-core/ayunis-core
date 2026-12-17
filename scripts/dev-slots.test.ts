@@ -16,20 +16,47 @@ import {
   stopAllSlots,
   stopSlot,
   suggestAvailableSlots,
-} from "./dev-slots-lib.mjs";
-import { restartSlot, startSlot } from "./dev-slots-lifecycle.mjs";
-import { deleteSlotData } from "./dev-slots-cleanup.mjs";
+  type ListenerDiagnostic,
+  type RunCommand,
+  type RunOptions,
+  type SlotRecord,
+} from "./dev-slots-lib.ts";
+import {
+  restartSlot,
+  startSlot,
+  type RestartSlotOptions,
+  type StartSlotOptions,
+} from "./dev-slots-lifecycle.ts";
+import {
+  deleteSlotData,
+  type DeleteSlotDataOptions,
+} from "./dev-slots-cleanup.ts";
 import {
   inspectWorktreeRemoval,
   removeWorktree,
-} from "./dev-slots-worktree.mjs";
+  type RemovalCandidate,
+  type RemovalInspection,
+  type RemoveWorktreeOptions,
+} from "./dev-slots-worktree.ts";
+import type { SlotsResponse } from "./dev-slots-api.ts";
 import {
   createSlotsHandler,
   disableDuring,
   selectableSlots,
   startActionLabel,
   updateNotice,
-} from "./dev-slots-ui.mjs";
+} from "./dev-slots-ui.ts";
+
+interface RunCall {
+  command: string;
+  args: string[];
+  options?: RunOptions | undefined;
+}
+
+interface HandlerResult<Body> {
+  status?: number | undefined;
+  body: Body;
+}
 
 test("parseWorktrees keeps branch and detached checkout information", () => {
   const worktrees = parseWorktrees(`worktree /repo/main
@@ -166,7 +193,7 @@ test("inspectUnmanagedListeners does not recommend dev down for an untracked loc
   });
 
   assert.equal(
-    diagnostics[0].recommendation,
+    diagnostics[0]?.recommendation,
     "This process is inside the checkout but is not tracked; inspect it manually.",
   );
 });
@@ -269,7 +296,7 @@ test("buildSlotRecords only marks the frontend open when it is running", async (
     diagnose: async () => [],
   });
 
-  assert.equal(record.frontendRunning, false);
+  assert.equal(record?.frontendRunning, false);
 });
 
 test("buildSlotRecords allows a stopped checkout to move away from an orphan listener", async () => {
@@ -293,12 +320,13 @@ test("buildSlotRecords allows a stopped checkout to move away from an orphan lis
         "Backend: stopped port 3080 occupied by unmanaged PID 42\nFrontend: stopped",
     }),
     isDirty: async () => false,
-    diagnose: async () => [{ owner: { kind: "orphan", worktree: null } }],
+    diagnose: async () =>
+      [{ owner: { kind: "orphan", worktree: null } }] as ListenerDiagnostic[],
   });
 
-  assert.equal(record.startAllowed, false);
-  assert.equal(record.reassignAllowed, true);
-  assert.equal(record.deleteDataAllowed, false);
+  assert.equal(record?.startAllowed, false);
+  assert.equal(record?.reassignAllowed, true);
+  assert.equal(record?.deleteDataAllowed, false);
 });
 
 test("buildSlotRecords allows managed unhealthy infrastructure to be stopped", async () => {
@@ -327,9 +355,9 @@ test("buildSlotRecords allows managed unhealthy infrastructure to be stopped", a
     diagnose: async () => [],
   });
 
-  assert.equal(record.stopAllowed, true);
-  assert.equal(record.releaseAllowed, false);
-  assert.equal(record.deleteDataAllowed, true);
+  assert.equal(record?.stopAllowed, true);
+  assert.equal(record?.releaseAllowed, false);
+  assert.equal(record?.deleteDataAllowed, true);
 });
 
 test("runCommand does not force the local Infisical fallback", async () => {
@@ -384,14 +412,14 @@ test("updateNotice clears stale error styling on success", () => {
 test("a safely stopped slot offers its current slot and verified-free alternatives", () => {
   assert.deepEqual(
     selectableSlots(
-      { slot: 4, startAllowed: true, reassignAllowed: false },
+      { slot: 4, startAllowed: true, reassignAllowed: false } as SlotRecord,
       [6, 7],
     ),
     [4, 6, 7],
   );
   assert.deepEqual(
     selectableSlots(
-      { slot: 4, startAllowed: false, reassignAllowed: true },
+      { slot: 4, startAllowed: false, reassignAllowed: true } as SlotRecord,
       [6, 7],
     ),
     [6, 7],
@@ -407,7 +435,7 @@ test("stopSlot refuses a slot claimed by more than one worktree", async () => {
   const records = [
     { id: "one", slot: 2, conflict: true, worktree: "/repo/one" },
     { id: "two", slot: 2, conflict: true, worktree: "/repo/two" },
-  ];
+  ] as SlotRecord[];
   let called = false;
 
   await assert.rejects(
@@ -416,6 +444,7 @@ test("stopSlot refuses a slot claimed by more than one worktree", async () => {
       records,
       run: async () => {
         called = true;
+        return "";
       },
     }),
     /claimed by multiple worktrees/,
@@ -436,9 +465,10 @@ test("stopSlot refuses to partially stop a slot with unmanaged listeners", async
           worktree: "/repo/owner",
           detail: "Backend: stopped port 3080 occupied by unmanaged PID 42",
         },
-      ],
+      ] as SlotRecord[],
       run: async () => {
         called = true;
+        return "";
       },
     }),
     /unmanaged process owns a slot port/,
@@ -447,19 +477,21 @@ test("stopSlot refuses to partially stop a slot with unmanaged listeners", async
 });
 
 test("stopSlot runs the owning checkout's dev command", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   const record = {
     id: "owner",
     slot: 4,
     conflict: false,
     worktree: "/repo/owner",
-  };
+  } as SlotRecord;
 
   await stopSlot({
     id: "owner",
     records: [record],
-    run: async (command, args, options) =>
-      calls.push({ command, args, options }),
+    run: async (command, args, options) => {
+      calls.push({ command, args, options });
+      return "";
+    },
   });
 
   assert.deepEqual(calls, [
@@ -490,8 +522,8 @@ test("stopAllSlots stops only safe records and continues after failures", async 
       detail: "Backend: unhealthy",
     },
     { id: "fails", slot: 5, branch: "fails", summary: "running", detail: "" },
-  ];
-  const attempted = [];
+  ] as SlotRecord[];
+  const attempted: string[] = [];
 
   const result = await stopAllSlots({
     records,
@@ -521,7 +553,7 @@ test("stopAllSlots stops only safe records and continues after failures", async 
 });
 
 test("deleteSlotData requires exact confirmation and removes only the slot compose data", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   const records = [
     {
       id: "owner",
@@ -530,7 +562,7 @@ test("deleteSlotData requires exact confirmation and removes only the slot compo
       worktree: "/repo/owner",
       deleteDataAllowed: true,
     },
-  ];
+  ] as SlotRecord[];
 
   await assert.rejects(
     deleteSlotData({ id: "owner", confirmation: "DELETE", records }),
@@ -540,8 +572,13 @@ test("deleteSlotData requires exact confirmation and removes only the slot compo
     deleteSlotData({
       id: "blocked",
       confirmation: "DELETE SLOT 6",
-      records: [{ ...records[0], id: "blocked", deleteDataAllowed: false }],
-      run: async () => calls.push("unexpected"),
+      records: [
+        { ...records[0], id: "blocked", deleteDataAllowed: false },
+      ] as SlotRecord[],
+      run: async () => {
+        calls.push({ command: "unexpected", args: [] });
+        return "";
+      },
     }),
     /Stop the slot/,
   );
@@ -549,12 +586,14 @@ test("deleteSlotData requires exact confirmation and removes only the slot compo
     id: "owner",
     confirmation: "DELETE SLOT 6",
     records,
-    run: async (command, args, options) =>
-      calls.push({ command, args, options }),
+    run: async (command, args, options) => {
+      calls.push({ command, args, options });
+      return "";
+    },
   });
 
-  assert.equal(calls[0].command, "docker");
-  assert.deepEqual(calls[0].args, [
+  assert.equal(calls[0]?.command, "docker");
+  assert.deepEqual(calls[0]?.args, [
     "compose",
     "-f",
     "/repo/owner/compose.dev.yml",
@@ -563,16 +602,16 @@ test("deleteSlotData requires exact confirmation and removes only the slot compo
     "down",
     "--volumes",
   ]);
-  assert.equal(calls[0].options.cwd, "/repo/owner");
-  assert.equal(calls[0].options.env.POSTGRES_HOST_PORT, "5492");
-  assert.equal(calls[0].options.env.MINIO_HOST_PORT, "9060");
-  assert.equal(calls[0].options.env.MINIO_ROOT_USER, "placeholder");
-  assert.equal(calls[0].options.env.MINIO_ROOT_PASSWORD, "placeholder");
-  assert.equal(calls[0].options.env.REDIS_PASSWORD, "placeholder");
+  assert.equal(calls[0]?.options?.cwd, "/repo/owner");
+  assert.equal(calls[0]?.options?.env?.POSTGRES_HOST_PORT, "5492");
+  assert.equal(calls[0]?.options?.env?.MINIO_HOST_PORT, "9060");
+  assert.equal(calls[0]?.options?.env?.MINIO_ROOT_USER, "placeholder");
+  assert.equal(calls[0]?.options?.env?.MINIO_ROOT_PASSWORD, "placeholder");
+  assert.equal(calls[0]?.options?.env?.REDIS_PASSWORD, "placeholder");
 });
 
 test("inspectWorktreeRemoval allows only a stopped clean published checkout with no slot resources", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   const result = await inspectWorktreeRemoval({
     record: {
       slot: 6,
@@ -583,7 +622,7 @@ test("inspectWorktreeRemoval allows only a stopped clean published checkout with
       prunable: false,
       conflict: false,
       detail: "Backend: stopped\nFrontend: stopped",
-    },
+    } as RemovalCandidate,
     repoDir: "/repo/dashboard",
     primaryWorktree: "/repo/main",
     run: async (command, args, options) => {
@@ -600,7 +639,7 @@ test("inspectWorktreeRemoval allows only a stopped clean published checkout with
     removeWorktreeBlockedReason: null,
     upstream: "origin/feat/review",
   });
-  assert.deepEqual(calls.at(-1).args, [
+  assert.deepEqual(calls.at(-1)?.args, [
     "network",
     "ls",
     "-q",
@@ -619,8 +658,11 @@ test("inspectWorktreeRemoval blocks protected, dirty, detached, and uncleaned wo
     prunable: false,
     conflict: false,
     detail: "Backend: stopped\nFrontend: stopped",
-  };
-  const inspect = (record, run = async () => "") =>
+  } as RemovalCandidate;
+  const inspect = (
+    record: RemovalCandidate,
+    run: RunCommand = async () => "",
+  ) =>
     inspectWorktreeRemoval({
       record,
       repoDir: "/repo/dashboard",
@@ -630,20 +672,20 @@ test("inspectWorktreeRemoval blocks protected, dirty, detached, and uncleaned wo
 
   assert.match(
     (await inspect({ ...base, worktree: "/repo/dashboard" }))
-      .removeWorktreeBlockedReason,
+      .removeWorktreeBlockedReason!,
     /serving the dashboard/,
   );
   assert.match(
     (await inspect({ ...base, worktree: "/repo/main" }))
-      .removeWorktreeBlockedReason,
+      .removeWorktreeBlockedReason!,
     /primary checkout/,
   );
   assert.match(
-    (await inspect({ ...base, dirty: true })).removeWorktreeBlockedReason,
+    (await inspect({ ...base, dirty: true })).removeWorktreeBlockedReason!,
     /dirty/,
   );
   assert.match(
-    (await inspect({ ...base, detached: true })).removeWorktreeBlockedReason,
+    (await inspect({ ...base, detached: true })).removeWorktreeBlockedReason!,
     /detached/,
   );
   assert.match(
@@ -654,7 +696,7 @@ test("inspectWorktreeRemoval blocks protected, dirty, detached, and uncleaned wo
         if (command === "git") return "0";
         return args[0] === "volume" ? "ayunis-dev-6_postgres-data" : "";
       })
-    ).removeWorktreeBlockedReason,
+    ).removeWorktreeBlockedReason!,
     /Delete slot data first/,
   );
 });
@@ -669,8 +711,8 @@ test("inspectWorktreeRemoval blocks unpublished and ahead branches", async () =>
     prunable: false,
     conflict: false,
     detail: "Backend: stopped\nFrontend: stopped",
-  };
-  const inspect = (run) =>
+  } as RemovalCandidate;
+  const inspect = (run: RunCommand) =>
     inspectWorktreeRemoval({
       record,
       repoDir: "/repo/dashboard",
@@ -683,7 +725,7 @@ test("inspectWorktreeRemoval blocks unpublished and ahead branches", async () =>
       await inspect(async () => {
         throw new Error("no upstream");
       })
-    ).removeWorktreeBlockedReason,
+    ).removeWorktreeBlockedReason!,
     /published upstream/,
   );
   assert.match(
@@ -693,17 +735,18 @@ test("inspectWorktreeRemoval blocks unpublished and ahead branches", async () =>
         if (command === "git") return "2";
         return "";
       })
-    ).removeWorktreeBlockedReason,
+    ).removeWorktreeBlockedReason!,
     /2 unpushed commits/,
   );
 });
 
 test("removeWorktree rechecks safety, requires exact confirmation, and never forces removal", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   const records = [
     { id: "owner", slot: 6, branch: "feat/review", worktree: "/repo/review" },
-  ];
-  const inspect = async () => ({ removeWorktreeAllowed: true });
+  ] as SlotRecord[];
+  const inspect = async () =>
+    ({ removeWorktreeAllowed: true }) as RemovalInspection;
 
   await assert.rejects(
     removeWorktree({
@@ -722,8 +765,10 @@ test("removeWorktree rechecks safety, requires exact confirmation, and never for
     repoDir: "/repo",
     inspect,
     readSlot: async () => 6,
-    run: async (command, args, options) =>
-      calls.push({ command, args, options }),
+    run: async (command, args, options) => {
+      calls.push({ command, args, options });
+      return "";
+    },
   });
 
   assert.deepEqual(calls, [
@@ -748,13 +793,13 @@ test("removeWorktree refuses a checkout that became dirty after inventory", asyn
       confirmation: "REMOVE WORKTREE 6",
       records: [
         { id: "owner", slot: 6, worktree: "/repo/review", dirty: false },
-      ],
+      ] as SlotRecord[],
       repoDir: "/repo",
       readSlot: async () => 6,
       inspect: async ({ record }) => ({
         removeWorktreeAllowed: !record.dirty,
         removeWorktreeBlockedReason: "The worktree became dirty.",
-      }),
+      }) as RemovalInspection,
       run: async (command, args) => {
         if (args[0] === "status") return "?? untracked-file";
         if (command === "git") removed = true;
@@ -772,11 +817,14 @@ test("removeWorktree refuses a changed slot claim before running git", async () 
     removeWorktree({
       id: "owner",
       confirmation: "REMOVE WORKTREE 6",
-      records: [{ id: "owner", slot: 6, worktree: "/repo/review" }],
+      records: [
+        { id: "owner", slot: 6, worktree: "/repo/review" },
+      ] as SlotRecord[],
       repoDir: "/repo",
       readSlot: async () => 7,
       run: async () => {
         ran = true;
+        return "";
       },
     }),
     /selected slot changed/,
@@ -800,7 +848,7 @@ test("releaseSlotClaim removes only a stopped checkout's slot selection", async 
         summary: "stopped",
         detail: "Backend:   stopped\nFrontend:  stopped",
       },
-    ],
+    ] as SlotRecord[],
   });
 
   await assert.rejects(access(slotFile), { code: "ENOENT" });
@@ -823,7 +871,7 @@ test("releaseSlotClaim preserves a running checkout's slot selection", async () 
           summary: "running",
           detail: "Backend:   running\nFrontend:  stopped",
         },
-      ],
+      ] as SlotRecord[],
     }),
     /still has a managed service running/,
   );
@@ -866,7 +914,7 @@ test("listListeningPorts keeps partial lsof output from exit code 1", async () =
 });
 
 test("startSlot starts a stopped checkout in the selected mode", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   await startSlot({
     id: "owner",
     targetSlot: 4,
@@ -879,9 +927,11 @@ test("startSlot starts a stopped checkout in the selected mode", async () => {
         worktree: "/repo/owner",
         detail: "Backend: stopped\nFrontend: stopped",
       },
-    ],
-    run: async (command, args, options) =>
-      calls.push({ command, args, options }),
+    ] as SlotRecord[],
+    run: async (command, args, options) => {
+      calls.push({ command, args, options });
+      return "";
+    },
   });
 
   assert.deepEqual(calls, [
@@ -894,7 +944,7 @@ test("startSlot starts a stopped checkout in the selected mode", async () => {
 });
 
 test("startSlot accepts an existing slot 1 claim", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   await startSlot({
     id: "owner",
     targetSlot: 1,
@@ -907,15 +957,18 @@ test("startSlot accepts an existing slot 1 claim", async () => {
         worktree: "/repo/owner",
         detail: "Backend: stopped\nFrontend: stopped",
       },
-    ],
-    run: async (command, args) => calls.push({ command, args }),
+    ] as SlotRecord[],
+    run: async (command, args) => {
+      calls.push({ command, args });
+      return "";
+    },
   });
 
-  assert.deepEqual(calls[0].args, ["up", "--slot", "1"]);
+  assert.deepEqual(calls[0]?.args, ["up", "--slot", "1"]);
 });
 
 test("startSlot can move a stopped conflicting checkout to a verified free slot", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   await startSlot({
     id: "owner",
     targetSlot: 6,
@@ -929,12 +982,15 @@ test("startSlot can move a stopped conflicting checkout to a verified free slot"
         detail: "Backend: stopped\nFrontend: stopped",
       },
       { id: "other", slot: 5, worktree: "/repo/other" },
-    ],
+    ] as SlotRecord[],
     ensureAvailable: async (slot) => assert.equal(slot, 6),
-    run: async (command, args) => calls.push({ command, args }),
+    run: async (command, args) => {
+      calls.push({ command, args });
+      return "";
+    },
   });
 
-  assert.deepEqual(calls[0].args, ["up", "--slot", "6"]);
+  assert.deepEqual(calls[0]?.args, ["up", "--slot", "6"]);
 });
 
 test("startSlot rejects reassignment while an unmanaged local process remains", async () => {
@@ -956,10 +1012,11 @@ test("startSlot rejects reassignment while an unmanaged local process remains", 
             { owner: { kind: "active-worktree", worktree: "/repo/owner" } },
           ],
         },
-      ],
+      ] as SlotRecord[],
       ensureAvailable: async () => {},
       run: async () => {
         started = true;
+        return "";
       },
     }),
     /unmanaged process inside this worktree/,
@@ -968,7 +1025,7 @@ test("startSlot rejects reassignment while an unmanaged local process remains", 
 });
 
 test("startSlot tears down old managed infrastructure before an ordinary reassignment", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   await startSlot({
     id: "owner",
     targetSlot: 6,
@@ -981,19 +1038,21 @@ test("startSlot tears down old managed infrastructure before an ordinary reassig
         worktree: "/repo/owner",
         detail: "Docker infra: running\nBackend: stopped\nFrontend: stopped",
       },
-    ],
+    ] as SlotRecord[],
     ensureAvailable: async (slot) => assert.equal(slot, 6),
-    run: async (command, args, options) =>
-      calls.push({ command, args, options }),
+    run: async (command, args, options) => {
+      calls.push({ command, args, options });
+      return "";
+    },
   });
 
-  assert.equal(calls[0].command, "docker");
-  assert.deepEqual(calls[0].args.slice(-1), ["down"]);
-  assert.deepEqual(calls[1].args, ["up", "--slot", "6"]);
+  assert.equal(calls[0]?.command, "docker");
+  assert.deepEqual(calls[0]?.args.slice(-1), ["down"]);
+  assert.deepEqual(calls[1]?.args, ["up", "--slot", "6"]);
 });
 
 test("startSlot stops old managed infrastructure before moving away from an unmanaged listener", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   await startSlot({
     id: "owner",
     targetSlot: 6,
@@ -1007,14 +1066,16 @@ test("startSlot stops old managed infrastructure before moving away from an unma
         detail:
           "Backend: stopped port 3050 occupied by unmanaged PID 42\nFrontend: stopped",
       },
-    ],
+    ] as SlotRecord[],
     ensureAvailable: async (slot) => assert.equal(slot, 6),
-    run: async (command, args, options) =>
-      calls.push({ command, args, options }),
+    run: async (command, args, options) => {
+      calls.push({ command, args, options });
+      return "";
+    },
   });
 
-  assert.equal(calls[0].command, "docker");
-  assert.deepEqual(calls[0].args, [
+  assert.equal(calls[0]?.command, "docker");
+  assert.deepEqual(calls[0]?.args, [
     "compose",
     "-f",
     "/repo/owner/compose.dev.yml",
@@ -1022,8 +1083,8 @@ test("startSlot stops old managed infrastructure before moving away from an unma
     "ayunis-dev-5",
     "down",
   ]);
-  assert.equal(calls[0].options.env.POSTGRES_HOST_PORT, "5482");
-  assert.deepEqual(calls[1].args, ["up", "--slot", "6"]);
+  assert.equal(calls[0]?.options?.env?.POSTGRES_HOST_PORT, "5482");
+  assert.deepEqual(calls[1]?.args, ["up", "--slot", "6"]);
 });
 
 test("startSlot rejects a target whose ports overlap another claim", async () => {
@@ -1043,10 +1104,11 @@ test("startSlot rejects a target whose ports overlap another claim", async () =>
           detail: "Backend: stopped\nFrontend: stopped",
         },
         { id: "other", slot: 2, worktree: "/repo/other" },
-      ],
+      ] as SlotRecord[],
       run: async (command) => {
         if (command === "lsof") return "";
         started = true;
+        return "";
       },
     }),
     /shares ports with claimed slot 2/,
@@ -1056,7 +1118,7 @@ test("startSlot rejects a target whose ports overlap another claim", async () =>
 });
 
 test("restartSlot stops before starting with the selected mode", async () => {
-  const calls = [];
+  const calls: RunCall[] = [];
   await restartSlot({
     id: "owner",
     mode: "anonymisation",
@@ -1068,8 +1130,11 @@ test("restartSlot stops before starting with the selected mode", async () => {
         worktree: "/repo/owner",
         detail: "Backend: running\nFrontend: running",
       },
-    ],
-    run: async (command, args) => calls.push({ command, args }),
+    ] as SlotRecord[],
+    run: async (command, args) => {
+      calls.push({ command, args });
+      return "";
+    },
   });
 
   assert.deepEqual(
@@ -1088,14 +1153,14 @@ test("slot UI API protects lifecycle mutations with its session token", async ()
     conflict: false,
     summary: "running",
     worktree: "/repo/owner",
-  };
+  } as SlotRecord;
   let stops = 0;
   let releases = 0;
-  const dataDeletions = [];
-  const worktreeRemovals = [];
+  const dataDeletions: DeleteSlotDataOptions[] = [];
+  const worktreeRemovals: RemoveWorktreeOptions[] = [];
   let batchStops = 0;
-  const starts = [];
-  const restarts = [];
+  const starts: StartSlotOptions[] = [];
+  const restarts: RestartSlotOptions[] = [];
   const handler = createSlotsHandler({
     repoDir: "/repo",
     token: "test-token",
@@ -1120,14 +1185,24 @@ test("slot UI API protects lifecycle mutations with its session token", async ()
       batchStops += 1;
       return { stopped: [], skipped: [], failed: [] };
     },
-    start: async (request) => starts.push(request),
-    restart: async (request) => restarts.push(request),
+    start: async (request) => {
+      starts.push(request);
+      return "";
+    },
+    restart: async (request) => {
+      restarts.push(request);
+      return "";
+    },
     available: async () => [6, 7],
     logs: async () => "backend log",
   });
-  const request = (method, url, headers = {}) =>
-    new Promise((resolve) => {
-      const response = {
+  const request = (
+    method: string,
+    url: string,
+    headers: Record<string, string> = {},
+  ) =>
+    new Promise<HandlerResult<unknown>>((resolve) => {
+      const response: SlotsResponse & { status?: number } = {
         writeHead(status) {
           this.status = status;
         },
@@ -1235,7 +1310,7 @@ test("slot UI API protects lifecycle mutations with its session token", async ()
     { "x-dev-slots-token": "test-token" },
   );
   assert.equal(acceptedRestart.status, 200);
-  assert.equal(restarts[0].mode, "anonymisation");
+  assert.equal(restarts[0]?.mode, "anonymisation");
 });
 
 test("slot UI rejects non-loopback hosts before serving its session token", async () => {
@@ -1244,8 +1319,8 @@ test("slot UI rejects non-loopback hosts before serving its session token", asyn
     token: "test-token",
     discover: async () => [],
   });
-  const response = await new Promise((resolve) => {
-    const target = {
+  const response = await new Promise<HandlerResult<string>>((resolve) => {
+    const target: SlotsResponse & { status?: number } = {
       writeHead(status) {
         this.status = status;
       },

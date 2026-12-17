@@ -1,0 +1,41 @@
+name: Dev Tooling
+
+# The ./dev slot tools (scripts/dev-slots-*.ts) run directly with Node, so
+# nothing else type-checks or tests them.
+on:
+  pull_request:
+    paths:
+      - 'dev'
+      - 'scripts/*.ts'
+      - 'scripts/package.json'
+      - 'scripts/tsconfig.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/dev-tooling.yml'
+      - '.github/actions/setup-node-pnpm/action.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dev-slots:
+    name: Dev slots
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+        with:
+          install-args: --frozen-lockfile --filter ayunis-core-workspace
+
+      - name: Typecheck
+        run: pnpm exec tsc -p scripts
+
+      - name: Test
+        run: node --test scripts/dev-slots.test.ts

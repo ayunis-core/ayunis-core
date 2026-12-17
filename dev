@@ -833,6 +833,13 @@ _show_log() {
   fi
 }
 
+# The slot tools are TypeScript that Node runs directly, without a build step.
+_slots_tool() {
+  [ "$(node -p 'Boolean(process.features.typescript)' 2>/dev/null)" = true ] \
+    || die "node $(node --version 2>/dev/null) cannot run TypeScript files; use the version in .nvmrc"
+  node "$REPO_DIR/scripts/dev-slots-ui.ts" "$@"
+}
+
 # ── Dispatch ──────────────────────────────────────────────────────────────
 
 case "$COMMAND" in
@@ -840,8 +847,8 @@ case "$COMMAND" in
   down)   cmd_down ;;
   status) cmd_status ;;
   logs)   cmd_logs "$@" ;;
-  slots)  node "$REPO_DIR/scripts/dev-slots-ui.mjs" list ;;
-  ui)     node "$REPO_DIR/scripts/dev-slots-ui.mjs" serve "$@" ;;
+  slots)  _slots_tool list ;;
+  ui)     _slots_tool serve "$@" ;;
   help|--help|-h)
     echo "Usage: ./dev <up|down|status|logs|slots|ui> [options]"
     echo ""
