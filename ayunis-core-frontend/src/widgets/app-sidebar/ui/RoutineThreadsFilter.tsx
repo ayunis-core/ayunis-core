@@ -1,4 +1,3 @@
-import { ListFilter } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@ayunis/ui/lib/cn';
 import {
@@ -7,6 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@ayunis/ui/components/dropdown-menu';
+import { FilterIcon } from '@/shared/ui/filter-icon';
 
 interface RoutineThreadsFilterProps {
   showRoutineThreads: boolean;
@@ -18,6 +18,10 @@ export function RoutineThreadsFilter({
   onShowRoutineThreadsChange,
 }: Readonly<RoutineThreadsFilterProps>) {
   const { t } = useTranslation('common');
+  const isActive = !showRoutineThreads;
+  const label = isActive
+    ? t('common.filterActive', { label: t('sidebar.chatFilter') })
+    : t('sidebar.chatFilter');
 
   return (
     <DropdownMenu>
@@ -26,14 +30,12 @@ export function RoutineThreadsFilter({
         <span
           role="button"
           tabIndex={0}
-          aria-label={t('sidebar.chatFilter')}
+          aria-label={label}
+          title={label}
           data-testid="sidebar-chats-filter"
-          className={cn(
-            'text-muted-foreground',
-            !showRoutineThreads && 'text-brand',
-          )}
+          className={cn('text-muted-foreground', isActive && 'text-brand')}
         >
-          <ListFilter className="size-4" />
+          <FilterIcon active={isActive} className="size-4" />
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

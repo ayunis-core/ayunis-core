@@ -1,4 +1,3 @@
-import { ListFilter } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
 import {
@@ -9,6 +8,7 @@ import {
 } from '@ayunis/ui/components/dropdown-menu';
 import { cn } from '@ayunis/ui/lib/cn';
 import { useMyTeams } from '@/features/permissions';
+import { FilterIcon } from '@/shared/ui/filter-icon';
 import type { OwnerSelection } from '@/features/resource-ownership';
 import type { RecordingOwnerFilterOption } from '@/pages/recordings/lib/recording-timeline';
 
@@ -23,6 +23,11 @@ export default function RecordingsOwnerFilter({
 }>) {
   const { t } = useTranslation('recordings');
   const { t: tOwnership } = useTranslation('ownership');
+  const { t: tCommon } = useTranslation('common');
+  const isActive = selected.size > 0;
+  const label = isActive
+    ? tCommon('common.filterActive', { label: t('list.filter') })
+    : t('list.filter');
   const { teams } = useMyTeams();
 
   const labelOf = (owner: OwnerSelection): string => {
@@ -53,12 +58,12 @@ export default function RecordingsOwnerFilter({
         <Button
           variant="outline"
           size="icon"
-          aria-label={t('list.filter')}
-          title={t('list.filter')}
+          aria-label={label}
+          title={label}
           data-testid="recordings-owner-filter"
-          className={cn(selected.size > 0 && 'text-brand')}
+          className={cn(isActive && 'text-brand')}
         >
-          <ListFilter />
+          <FilterIcon active={isActive} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

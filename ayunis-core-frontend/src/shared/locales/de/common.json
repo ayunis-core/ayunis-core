@@ -177,7 +177,8 @@
       "decrease": "Ein Platz weniger",
       "increase": "Ein Platz mehr"
     },
-    "activeSwitch": "{{name}} aktiv"
+    "activeSwitch": "{{name}} aktiv",
+    "filterActive": "{{label}}, Filter aktiv"
   },
   "error": {
     "title": "Ein Fehler ist aufgetreten",

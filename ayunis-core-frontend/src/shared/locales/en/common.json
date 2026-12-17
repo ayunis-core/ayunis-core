@@ -177,7 +177,8 @@
       "decrease": "One seat fewer",
       "increase": "One seat more"
     },
-    "activeSwitch": "{{name}} active"
+    "activeSwitch": "{{name}} active",
+    "filterActive": "{{label}}, filter active"
   },
   "error": {
     "title": "Something went wrong",
