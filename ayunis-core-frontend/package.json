@@ -94,6 +94,7 @@
     "tailwindcss": "catalog:",
     "zod": "^4.5.4",
     "@ayunis/api-transport": "workspace:*",
+    "@ayunis/source-upload": "workspace:*",
     "@ayunis/run-client": "workspace:*"
   },
   "devDependencies": {

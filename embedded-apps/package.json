@@ -37,7 +37,8 @@
     "remark-gfm": "^4.0.1",
     "@ayunis/run-client": "workspace:*",
     "zod": "^4.5.4",
-    "@ayunis/api-transport": "workspace:*"
+    "@ayunis/api-transport": "workspace:*",
+    "@ayunis/source-upload": "workspace:*"
   },
   "devDependencies": {
     "orval": "^8.28.1",

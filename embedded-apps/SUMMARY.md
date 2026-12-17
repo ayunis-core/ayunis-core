@@ -103,4 +103,4 @@ Run `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, and
 `pnpm deps:check` from this project. Build target selection and HTML/output
 paths are in `vite.config.ts`.
 
-Generic HTTP transport construction and signed uploads use `@ayunis/api-transport`; this project owns its configured transport and generated endpoints. Conversation React adapters delegate tool eligibility, coordination, reconciliation and reattachment policy to `@ayunis/run-client`. Markdown/token parsing, progress visuals, history rows and prompt-edit presentation use `@ayunis/ui/blocks/*`; app labels, data and callbacks stay local.
+Generic HTTP transport construction uses `@ayunis/api-transport` and signed uploads use `@ayunis/source-upload`; this project owns its configured transport and generated endpoints. Conversation React adapters delegate tool eligibility, coordination, reconciliation and reattachment policy to `@ayunis/run-client`. Markdown/token parsing, progress visuals, history rows and prompt-edit presentation use `@ayunis/ui/blocks/*`; app labels, data and callbacks stay local.

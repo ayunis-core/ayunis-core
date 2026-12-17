@@ -1,7 +1,7 @@
 import {
   uploadSourceFile as upload,
   type DirectSourceUploadTarget as UploadTarget,
-} from '@ayunis/api-transport/uploads';
+} from '@ayunis/source-upload';
 import {
   sourceUploadsControllerAbort,
   sourceUploadsControllerSign,
