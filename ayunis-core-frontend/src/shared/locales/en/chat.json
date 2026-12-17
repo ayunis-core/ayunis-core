@@ -140,6 +140,7 @@
         "send_notification": "Sent notification",
         "activate_skill": "Activated skill",
         "load_tools": "Loaded tools",
+        "activate_mcp": "Activated integration",
         "get_memory": "Read memory",
         "set_memory": "Updated memory",
         "chat_list": "Listed past chats",
@@ -186,6 +187,7 @@
       "code_execution": "Calculate",
       "activate_skill": "Activate skill",
       "load_tools": "Load tools",
+      "activate_mcp": "Activate integration",
       "knowledge_query": "Search knowledge base",
       "knowledge_get_text": "Read knowledge base document",
       "read_document": {

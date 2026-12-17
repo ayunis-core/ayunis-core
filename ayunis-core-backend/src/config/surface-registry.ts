@@ -86,6 +86,7 @@ export const SURFACE_REGISTRY = {
         'adoption',
         'memory',
         'chatHistory',
+        'mcpActivation',
         'mcp',
       ],
     },

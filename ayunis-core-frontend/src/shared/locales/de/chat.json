@@ -140,6 +140,7 @@
         "send_notification": "Benachrichtigung gesendet",
         "activate_skill": "Fähigkeit aktiviert",
         "load_tools": "Werkzeuge geladen",
+        "activate_mcp": "Integration aktiviert",
         "get_memory": "Gedächtnis gelesen",
         "set_memory": "Gedächtnis aktualisiert",
         "chat_list": "Frühere Chats aufgelistet",
@@ -186,6 +187,7 @@
       "code_execution": "Berechnung ausführen",
       "activate_skill": "Fähigkeit aktivieren",
       "load_tools": "Werkzeuge laden",
+      "activate_mcp": "Integration aktivieren",
       "knowledge_query": "Wissen abrufen",
       "knowledge_get_text": "Wissen abrufen",
       "read_document": {

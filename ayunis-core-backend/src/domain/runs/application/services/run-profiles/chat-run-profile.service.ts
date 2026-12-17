@@ -17,6 +17,7 @@ import { RecordingsCapability } from 'src/domain/runs/application/services/run-c
 import { OparlCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/oparl.capability';
 import { LegalReferencesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/legal-references.capability';
 import { McpCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp.capability';
+import { McpActivationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/mcp-activation.capability';
 import { SkillUseCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-use.capability';
 import { SkillManagementCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/skill-management.capability';
 import { RoutinesCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/routines.capability';
@@ -98,6 +99,7 @@ export class ChatRunProfile implements RunProfile {
     private readonly adoption: AdoptionCapability,
     private readonly memory: MemoryCapability,
     private readonly chatHistory: ChatHistoryCapability,
+    private readonly mcpActivation: McpActivationCapability,
     private readonly mcp: McpCapability,
   ) {}
 

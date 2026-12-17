@@ -15,6 +15,7 @@ import { McpIntegrationToolHandler } from 'src/domain/tools/application/services
 import { McpIntegrationResourceHandler } from 'src/domain/tools/application/services/handlers/mcp-integration-resource.handler';
 import { ActivateSkillToolHandler } from 'src/domain/tools/application/services/handlers/activate-skill-tool.handler';
 import { LoadToolsToolHandler } from 'src/domain/tools/application/services/handlers/load-tools-tool.handler';
+import { ActivateMcpToolHandler } from 'src/domain/tools/application/services/handlers/activate-mcp-tool.handler';
 import { KnowledgeQueryToolHandler } from 'src/domain/tools/application/services/handlers/knowledge-query-tool.handler';
 import { KnowledgeGetTextToolHandler } from 'src/domain/tools/application/services/handlers/knowledge-get-text-tool.handler';
 import { RecordingSearchToolHandler } from 'src/domain/tools/application/services/handlers/recording-search-tool.handler';
@@ -52,6 +53,7 @@ import { McpIntegrationTool } from 'src/domain/tools/domain/tools/mcp-integratio
 import { McpIntegrationResource } from 'src/domain/tools/domain/tools/mcp-integration-resource.entity';
 import { ActivateSkillTool } from 'src/domain/tools/domain/tools/activate-skill-tool.entity';
 import { LoadToolsTool } from 'src/domain/tools/domain/tools/load-tools-tool.entity';
+import { ActivateMcpTool } from 'src/domain/tools/domain/tools/activate-mcp-tool.entity';
 import { KnowledgeQueryTool } from 'src/domain/tools/domain/tools/knowledge-query-tool.entity';
 import { KnowledgeGetTextTool } from 'src/domain/tools/domain/tools/knowledge-get-text-tool.entity';
 import { RecordingSearchTool } from 'src/domain/tools/domain/tools/recording-search-tool.entity';
@@ -96,6 +98,7 @@ const TOOL_HANDLER_PAIRS: readonly (readonly [
   [McpIntegrationResource, McpIntegrationResourceHandler],
   [ActivateSkillTool, ActivateSkillToolHandler],
   [LoadToolsTool, LoadToolsToolHandler],
+  [ActivateMcpTool, ActivateMcpToolHandler],
   [KnowledgeQueryTool, KnowledgeQueryToolHandler],
   [KnowledgeGetTextTool, KnowledgeGetTextToolHandler],
   [RecordingSearchTool, RecordingSearchToolHandler],

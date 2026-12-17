@@ -19,6 +19,7 @@ const BUILT_IN_TOOL_NAMES: ReadonlySet<string> = new Set<string>([
   'code_execution',
   'activate_skill',
   'load_tools',
+  'activate_mcp',
   'marketplace_search',
   'get_memory',
   'set_memory',

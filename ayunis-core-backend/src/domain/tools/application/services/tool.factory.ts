@@ -1,5 +1,6 @@
 import { CreateFileTool } from 'src/domain/tools/domain/tools/create-file-tool.entity';
 import { Injectable } from '@nestjs/common';
+import type { UUID } from 'crypto';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolConfig } from 'src/domain/tools/domain/tool-config.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
@@ -25,6 +26,7 @@ import { LineChartTool } from 'src/domain/tools/domain/tools/line-chart-tool.ent
 import { PieChartTool } from 'src/domain/tools/domain/tools/pie-chart-tool.entity';
 import { DataSource } from 'src/domain/sources/domain/sources/data-source.entity';
 import { ActivateSkillTool } from 'src/domain/tools/domain/tools/activate-skill-tool.entity';
+import { ActivateMcpTool } from 'src/domain/tools/domain/tools/activate-mcp-tool.entity';
 import {
   LoadableToolGroups,
   LoadToolsTool,
@@ -166,6 +168,19 @@ const RECORDING_TOOLS: Record<string, ToolCreator> = {
     ),
 };
 
+const ACTIVATION_TOOLS: Record<string, ToolCreator> = {
+  [ToolType.ACTIVATE_SKILL]: (p) =>
+    new ActivateSkillTool(
+      requireMapContext(p.context, ToolType.ACTIVATE_SKILL),
+    ),
+  [ToolType.LOAD_TOOLS]: (p) =>
+    new LoadToolsTool(requireLoadableToolGroups(p.context)),
+  [ToolType.ACTIVATE_MCP]: (p) =>
+    new ActivateMcpTool(
+      requireMapContext<UUID>(p.context, ToolType.ACTIVATE_MCP),
+    ),
+};
+
 @Injectable()
 export class ToolFactory {
   private readonly creators: Record<string, ToolCreator>;
@@ -176,6 +191,7 @@ export class ToolFactory {
       ...WEB_TOOLS,
       ...OPARL_TOOLS,
       ...RECORDING_TOOLS,
+      ...ACTIVATION_TOOLS,
       [ToolType.HTTP]: (p) => this.createHttpTool(p.config),
       [ToolType.SOURCE_QUERY]: (p) =>
         new SourceQueryTool(
@@ -189,12 +205,6 @@ export class ToolFactory {
         new CodeExecutionTool(
           requireArrayContext(p.context, DataSource, ToolType.CODE_EXECUTION),
         ),
-      [ToolType.ACTIVATE_SKILL]: (p) =>
-        new ActivateSkillTool(
-          requireMapContext(p.context, ToolType.ACTIVATE_SKILL),
-        ),
-      [ToolType.LOAD_TOOLS]: (p) =>
-        new LoadToolsTool(requireLoadableToolGroups(p.context)),
       [ToolType.EDIT_SKILL]: (p) =>
         new EditSkillTool(requireMapContext(p.context, ToolType.EDIT_SKILL)),
       [ToolType.EDIT_ROUTINE]: (p) =>
@@ -303,12 +313,12 @@ function requireKnowledgeBaseContext(
   });
 }
 
-function requireMapContext(
+function requireMapContext<V extends string = string>(
   context: unknown,
   toolType: ToolType,
-): Map<string, string> {
+): Map<string, V> {
   if (context instanceof Map) {
-    return context as Map<string, string>;
+    return context as Map<string, V>;
   }
   throw new ToolInvalidContextError({
     toolType,
