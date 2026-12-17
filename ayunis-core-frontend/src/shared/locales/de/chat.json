@@ -107,6 +107,7 @@
     "readAloud": "Vorlesen",
     "stopReadingAloud": "Vorlesen beenden",
     "readAloudError": "Die Nachricht konnte nicht vorgelesen werden.",
+    "scrollToBottom": "Zur neuesten Nachricht springen",
     "timeline": {
       "working": "Arbeite…",
       "thoughtProcess": "Gedankengang",
