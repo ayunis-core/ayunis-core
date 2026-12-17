@@ -241,6 +241,9 @@
     "dropzoneLabel": "Audiodatei hierher ziehen oder klicken",
     "dropzoneFormats": "MP3, M4A, WAV oder WebM",
     "replaceFile": "Ersetzen",
-    "removeFile": "Datei entfernen"
+    "removeFile": "Datei entfernen",
+    "templateLabel": "Vorlage",
+    "templateNotFound": "Die Vorlage existiert nicht mehr oder Sie haben keinen Zugriff mehr. Wählen Sie eine andere.",
+    "templateNotUsable": "Vorlagen eines Arbeitsbereichs können nur für Besprechungen dieses Arbeitsbereichs verwendet werden."
   }
 }

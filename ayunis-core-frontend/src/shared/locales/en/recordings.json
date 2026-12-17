@@ -241,6 +241,9 @@
     "dropzoneLabel": "Drag an audio file here or click",
     "dropzoneFormats": "MP3, M4A, WAV or WebM",
     "replaceFile": "Replace",
-    "removeFile": "Remove file"
+    "removeFile": "Remove file",
+    "templateLabel": "Template",
+    "templateNotFound": "The template no longer exists or you have lost access to it. Choose another one.",
+    "templateNotUsable": "Templates of a workspace can only be used for meetings of that workspace."
   }
 }

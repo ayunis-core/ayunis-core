@@ -39,8 +39,13 @@ export function WorkspaceRecordingsTab({
           <RecordingCreateDialog
             buttonText={t('context.recordings.create')}
             buttonTestId="workspace-recording-create"
-            onCreate={async ({ name, file }) => {
-              const recording = await createRecording({ name, file });
+            workspaceId={workspaceId}
+            onCreate={async ({ name, file, templateId }) => {
+              const recording = await createRecording({
+                name,
+                file,
+                templateId,
+              });
               open(recording.id);
             }}
           />

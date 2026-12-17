@@ -208,10 +208,12 @@ test('with the org budget used up the summary fails and the transcript stays; re
       member.api,
       recording.id,
       audio(`haushaltsausschuss-${key}`),
-      () =>
-        updateSuperAdminMonthlyCredits(superAdmin, fixture.org.orgId, {
-          monthlyCredits: 0,
-        }),
+      {
+        beforeComplete: () =>
+          updateSuperAdminMonthlyCredits(superAdmin, fixture.org.orgId, {
+            monthlyCredits: 0,
+          }),
+      },
     );
     await fixture.setUserRecordingPermissions(['manage_recordings']);
     await expect

@@ -12,16 +12,20 @@ import { isOwnedRecordingTemplate } from '@/features/recording-templates/model/t
  * user's personal, organisation and team templates. The backend applies the
  * same rule.
  */
-export function useUsableRecordingTemplates(workspaceId: string | undefined): {
+export function useUsableRecordingTemplates(
+  workspaceId: string | undefined,
+  enabled = true,
+): {
   templates: RecordingTemplateResponseDto[];
   isLoading: boolean;
 } {
   const readable = useRecordingTemplatesControllerFindAll(
     personalRecordingTemplateListParams,
+    { query: { enabled } },
   );
   const ofWorkspace = useRecordingTemplatesControllerFindAll(
     workspaceRecordingTemplateListParams(workspaceId ?? ''),
-    { query: { enabled: workspaceId !== undefined } },
+    { query: { enabled: enabled && workspaceId !== undefined } },
   );
   const personalScope = readable.data?.data ?? [];
   return {
