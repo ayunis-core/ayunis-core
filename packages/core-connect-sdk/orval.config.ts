@@ -2,7 +2,7 @@ import { defineConfig } from "orval";
 
 export default defineConfig({
   core: {
-    input: "../../contracts/core-connect.openapi.json",
+    input: "../../openapi/core-connect.openapi.json",
     output: {
       target: "./src/client/generated.ts",
       client: "axios-functions",
