@@ -1,13 +1,19 @@
 import { act, renderHook } from '@testing-library/react';
+import { createInstance, type i18n as I18n } from 'i18next';
 import { describe, expect, it, vi } from 'vitest';
 import type { RunErrorResponseDto } from '@ayunis/api-client/schemas';
+import common from '@/shared/locales/de/common.json';
 import { useRunErrorHandler } from './useRunErrorHandler';
 
-const { showError } = vi.hoisted(() => ({ showError: vi.fn() }));
+const { showError, translations } = vi.hoisted(() => {
+  const translations: { i18n?: I18n } = {};
+  return { showError: vi.fn(), translations };
+});
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
+    i18n: translations.i18n,
   }),
 }));
 
@@ -204,5 +210,29 @@ describe('useRunErrorHandler', () => {
     act(() => result.current(error));
 
     expect(showError).toHaveBeenCalledWith('chat.errorInferenceTimeout');
+  });
+
+  it('tells a user refused by fair use when premium models are available again', async () => {
+    const instance = createInstance();
+    await instance.init({ lng: 'de', resources: { de: { common } } });
+    translations.i18n = instance;
+    const { result } = renderHook(() => useRunErrorHandler());
+    const error: RunErrorResponseDto = {
+      type: 'error',
+      message:
+        'Fair use limit reached. Available again at 2026-12-19T13:30:00.000Z.',
+      threadId: 'thread-1',
+      timestamp: '2026-12-16T09:00:00.000Z',
+      code: 'FAIR_USE_LIMIT_REACHED',
+      details: { availableAt: '2026-12-19T13:30:00.000Z', window: 'short' },
+    };
+
+    act(() => result.current(error));
+
+    expect(showError).toHaveBeenLastCalledWith(
+      expect.stringMatching(
+        /^Sie haben Premium-Modelle in den letzten Stunden sehr intensiv genutzt\. Ab .+ wieder verfügbar\.$/,
+      ),
+    );
   });
 });

@@ -63,6 +63,7 @@ import {
   NoActiveSubscriptionError,
 } from 'src/iam/subscriptions/application/subscription.errors';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
 import {
   ApiKeyCreditLimitExceededError,
   TeamCreditLimitExceededError,
@@ -1098,6 +1099,33 @@ describe('adaptRunEventsToStream', () => {
       code,
       metadata,
       constructor: ErrorType,
+    });
+  });
+
+  it('ends a run stopped by the fair-use ceiling with the time it is available again', async () => {
+    const metadata = {
+      availableAt: '2026-12-16T14:30:00.000Z',
+      window: 'short',
+      modelTurn: 3,
+    };
+
+    await expect(
+      collect(
+        eventsFrom([
+          {
+            type: 'error',
+            code: 'FAIR_USE_LIMIT_REACHED',
+            message: 'Fair use limit reached.',
+            details: metadata,
+          },
+          { type: 'run_end', status: 'error', usage: {} },
+        ]),
+      ),
+    ).rejects.toMatchObject({
+      code: 'FAIR_USE_LIMIT_REACHED',
+      statusCode: 429,
+      metadata,
+      constructor: FairUseLimitReachedError,
     });
   });
 

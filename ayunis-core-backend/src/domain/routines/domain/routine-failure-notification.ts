@@ -33,6 +33,8 @@ const REASON_SENTENCES: Readonly<Record<string, string>> = {
     'Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren.',
   NO_ACTIVE_SUBSCRIPTION:
     'Ihre Organisation hat kein aktives Abonnement. Schließen Sie einen kostenpflichtigen Tarif ab, um fortzufahren.',
+  FAIR_USE_LIMIT_REACHED:
+    'Sie haben Premium-Modelle zuletzt sehr intensiv genutzt.',
   ROUTINE_OWNER_LOCKED: 'Ihr Konto ist gesperrt.',
   ROUTINE_INTEGRATION_UNAVAILABLE:
     'Eine aktivierte Integration ist nicht verfügbar.',

@@ -11,9 +11,11 @@ import {
   NoActiveSubscriptionError,
 } from 'src/iam/subscriptions/application/subscription.errors';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
+import type { FairUseWindowName } from 'src/iam/quotas/domain/fair-use-checkpoint';
 
 export enum QuotaErrorCode {
   QUOTA_EXCEEDED = 'QUOTA_EXCEEDED',
+  FAIR_USE_LIMIT_REACHED = 'FAIR_USE_LIMIT_REACHED',
 }
 
 export abstract class QuotaError extends ApplicationError {
@@ -45,6 +47,30 @@ export class QuotaExceededError extends QuotaError {
       QuotaErrorCode.QUOTA_EXCEEDED,
       HttpStatus.TOO_MANY_REQUESTS,
       { quotaType, limit, windowMs, retryAfterSeconds, ...metadata },
+    );
+  }
+}
+
+export interface FairUseLimitMetadata extends ErrorMetadata {
+  /** ISO time from which the user's paid work is admitted again. */
+  availableAt: string;
+  /** The window that sets `availableAt`. */
+  window: FairUseWindowName;
+}
+
+/**
+ * Paid work refused while the user's cost reaches a fair-use window. Window
+ * amounts, lengths and the user's cost stay out of the message and metadata,
+ * so they reach neither HTTP bodies, run events nor tool results; users only
+ * learn when premium work is available again.
+ */
+export class FairUseLimitReachedError extends QuotaError {
+  constructor(metadata: FairUseLimitMetadata) {
+    super(
+      `Fair use limit reached. Available again at ${metadata.availableAt}.`,
+      QuotaErrorCode.FAIR_USE_LIMIT_REACHED,
+      HttpStatus.TOO_MANY_REQUESTS,
+      metadata,
     );
   }
 }

@@ -32,6 +32,7 @@ describe('ConversationSummarizer', () => {
     summarizer = new ConversationSummarizer(
       paidCalls.admitPaidCall,
       paidCalls.recordPaidCall,
+      paidCalls.checkFairUse,
     );
   });
 
@@ -69,6 +70,7 @@ describe('ConversationSummarizer', () => {
     expect(summary).toBe(SUMMARY);
     expect(paidCalls.steps).toEqual([
       'admit',
+      'fair-use',
       'provider',
       'record',
       'returned',
@@ -106,6 +108,6 @@ describe('ConversationSummarizer', () => {
     paidCalls.usage.mockRejectedValue(failure);
 
     await expect(summarizer.summarize(aCall())).rejects.toBe(failure);
-    expect(paidCalls.steps).toEqual(['admit', 'provider']);
+    expect(paidCalls.steps).toEqual(['admit', 'fair-use', 'provider']);
   });
 });

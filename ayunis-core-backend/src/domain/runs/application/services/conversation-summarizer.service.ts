@@ -15,8 +15,11 @@ import type { Billing } from 'src/iam/quotas/application/models/billing.model';
 import { TokenPricing } from 'src/iam/quotas/application/models/call-pricing.model';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
 import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
+import { FairUseCheckpoint } from 'src/iam/quotas/domain/fair-use-checkpoint';
 
 /** Ends a summary call that never finishes, so the run can trim instead. */
 const SUMMARY_TIMEOUT_MS = 600_000;
@@ -39,21 +42,27 @@ interface SummaryResponse {
 
 /**
  * Writes a conversation summary as one paid call outside the runtime loop:
- * admitted like every model call of the run and recorded as usage of the
- * run's model for the run's user. Throws when there is no usable summary. A
- * paid call that reports no usage does not hand out its result, or the
- * budget its admission checked would never be charged.
+ * admitted like every model call of the run, including the fair-use
+ * ceiling, and recorded as usage of the run's model for the run's user.
+ * Throws when there is no usable summary. A paid call that reports no usage
+ * does not hand out its result, or the budget its admission checked would
+ * never be charged.
  */
 @Injectable()
 export class ConversationSummarizer {
   constructor(
     private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
     private readonly recordPaidCallUseCase: RecordPaidCallUseCase,
+    private readonly checkFairUseUseCase: CheckFairUseUseCase,
   ) {}
 
   async summarize(call: ConversationSummaryCall): Promise<string> {
+    const pricing = TokenPricing.of(call.model);
     await this.admitPaidCallUseCase.execute(
-      new AdmitPaidCallCommand(billingOf(call), TokenPricing.of(call.model)),
+      new AdmitPaidCallCommand(billingOf(call), pricing),
+    );
+    await this.checkFairUseUseCase.execute(
+      new CheckFairUseQuery(call.principal, pricing, FairUseCheckpoint.IN_RUN),
     );
     const response: SummaryResponse = {
       text: '',

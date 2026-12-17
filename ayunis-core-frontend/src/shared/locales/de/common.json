@@ -315,5 +315,15 @@
     "limitReached": "Ihr Nutzungslimit ist erreicht. Der Text bleibt unverändert.",
     "trialCreditsExhausted": "Ihre Test-Credits sind aufgebraucht. Wechseln Sie zu einem kostenpflichtigen Tarif, um fortzufahren.",
     "noActiveSubscription": "Ihre Organisation hat kein aktives Abonnement. Schließen Sie einen kostenpflichtigen Tarif ab, um fortzufahren."
+  },
+  "fairUse": {
+    "intensiveUse": {
+      "short": "Sie haben Premium-Modelle in den letzten Stunden sehr intensiv genutzt.",
+      "long": "Sie haben Premium-Modelle in den letzten Tagen sehr intensiv genutzt.",
+      "recently": "Sie haben Premium-Modelle zuletzt sehr intensiv genutzt."
+    },
+    "availableAgain": "Ab {{time}} wieder verfügbar.",
+    "continueWith": "Bis dahin können Sie mit {{model}} weiterarbeiten.",
+    "dateAndTime": "{{date}} um {{time}}"
   }
 }

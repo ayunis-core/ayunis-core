@@ -315,5 +315,15 @@
     "limitReached": "You have reached your usage limit. Your text is unchanged.",
     "trialCreditsExhausted": "Your trial credits are used up. Upgrade to a paid plan to continue.",
     "noActiveSubscription": "Your organization has no active subscription. Get a paid plan to continue."
+  },
+  "fairUse": {
+    "intensiveUse": {
+      "short": "You have used premium models very intensively in the last few hours.",
+      "long": "You have used premium models very intensively in the last few days.",
+      "recently": "You have recently used premium models very intensively."
+    },
+    "availableAgain": "Available again from {{time}}.",
+    "continueWith": "Until then, you can continue with {{model}}.",
+    "dateAndTime": "{{date}} at {{time}}"
   }
 }

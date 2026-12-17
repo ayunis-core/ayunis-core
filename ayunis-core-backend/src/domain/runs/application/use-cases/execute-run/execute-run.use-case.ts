@@ -137,6 +137,7 @@ export class ExecuteRunUseCase {
     const admitted = await this.runModelAdmission.admit(
       found.thread,
       command.profile,
+      command.input,
       { userId, orgId },
     );
     const activated = await this.activateSkillIfRequested(

@@ -23,11 +23,7 @@ import { RunPiiMasksUpdate } from 'src/domain/runs/domain/run-pii-masks-update.e
 import { ThreadPiiMask } from 'src/domain/thread-pii-masks/domain/thread-pii-mask.entity';
 import { PiiCategory } from 'src/common/anonymization/domain/pii-category.enum';
 import type { Message } from 'src/domain/messages/domain/message.entity';
-import {
-  QuotaExceededError,
-  QuotaErrorCode,
-} from 'src/iam/quotas/application/quotas.errors';
-import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
 import { setError } from '@appsignal/nodejs';
 import { ProviderTimeoutError } from 'src/common/errors/provider.errors';
 
@@ -340,7 +336,10 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
 
     it('does not start a title when the run is rejected before streaming', async () => {
       executeRunUseCase.execute.mockRejectedValue(
-        new QuotaExceededError(QuotaType.FAIR_USE_MESSAGES_HIGH, 1, 1, 1),
+        new FairUseLimitReachedError({
+          availableAt: '2026-12-16T14:30:00.000Z',
+          window: 'short',
+        }),
       );
 
       await drain(useCase.execute(firstRunCommand()));
@@ -432,21 +431,14 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
         streaming: true,
       });
 
-    // Pins the catch-block contract: when the inner ExecuteRunUseCase throws
-    // a QuotaExceededError, the wrapper must convert it to an SSE error event
-    // that carries `code: QUOTA_EXCEEDED` plus the full metadata payload
-    // (retryAfterSeconds, limit, windowMs, quotaType) so the frontend can
-    // render a tier-aware rate-limit message without the raw enum identifier
-    // leaking into `event.message`.
-    it('emits a QUOTA_EXCEEDED error event with retry metadata', async () => {
-      const limit = 200;
-      const windowMs = 60 * 60 * 1000;
-      const retryAfterSeconds = 1800;
-      const quotaType = QuotaType.FAIR_USE_MESSAGES_HIGH;
-
+    // Pins the catch-block contract the chat maps: a fair-use refusal becomes
+    // an SSE error event with `code: FAIR_USE_LIMIT_REACHED` and only the
+    // time premium work is available again and the window that sets it.
+    it('emits a FAIR_USE_LIMIT_REACHED error event with only the release time and window', async () => {
       executeRunUseCase.execute.mockRejectedValue(
-        new QuotaExceededError(quotaType, limit, windowMs, retryAfterSeconds, {
-          currentCount: 201,
+        new FairUseLimitReachedError({
+          availableAt: '2026-12-16T14:30:00.000Z',
+          window: 'long',
         }),
       );
 
@@ -457,27 +449,12 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
       );
       expect(errorEvents).toHaveLength(1);
       const [errorEvent] = errorEvents;
-
-      expect(errorEvent.code).toBe(QuotaErrorCode.QUOTA_EXCEEDED);
+      expect(errorEvent.code).toBe('FAIR_USE_LIMIT_REACHED');
       expect(errorEvent.threadId).toBe(threadId);
-
-      // The metadata payload from QuotaExceededError must be spread into
-      // `details` so SSE consumers can branch on retryAfterSeconds etc.
-      expect(errorEvent.details).toEqual(
-        expect.objectContaining({
-          retryAfterSeconds,
-          limit,
-          windowMs,
-          quotaType,
-          currentCount: 201,
-        }),
-      );
-
-      // The user-facing message must not leak super-admin-configurable
-      // implementation details — neither the raw enum identifier nor the
-      // configured limit. Numeric values stay in `details` for SSE consumers.
-      expect(errorEvent.message).not.toContain(quotaType);
-      expect(errorEvent.message).not.toContain(String(limit));
+      expect(errorEvent.details).toEqual({
+        availableAt: '2026-12-16T14:30:00.000Z',
+        window: 'long',
+      });
 
       // Session frame discipline: open -> error -> close.
       expect(events[0]).toEqual(
@@ -524,7 +501,10 @@ describe('ExecuteRunAndSetTitleUseCase', () => {
     it('does not report expected client errors to AppSignal', async () => {
       (setError as jest.Mock).mockClear();
       executeRunUseCase.execute.mockRejectedValue(
-        new QuotaExceededError(QuotaType.FAIR_USE_MESSAGES_HIGH, 1, 1, 1),
+        new FairUseLimitReachedError({
+          availableAt: '2026-12-16T14:30:00.000Z',
+          window: 'short',
+        }),
       );
 
       await drain(useCase.execute(command()));

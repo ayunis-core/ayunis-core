@@ -1,2 +1,2 @@
 export { ImproveTextButton } from './ui/ImproveTextButton';
-export { improveTextErrorKey } from './lib/improve-text-error';
+export { improveTextErrorMessage } from './lib/improve-text-error';

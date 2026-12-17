@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { Badge } from '@ayunis/ui/components/badge';
-import { failureReasonKey } from '@/features/routines/lib/failure-reason';
+import { failureReasonText } from '@/features/routines/lib/failure-reason';
 import { formatRunTime } from '@/features/routines/lib/format-run-time';
 import type { Routine } from '@/features/routines/model/openapi';
 import { RoutineRunStatus } from '@/features/routines/model/openapi';
@@ -9,7 +9,7 @@ import { RoutineRunStatus } from '@/features/routines/model/openapi';
 export function RoutineRunStatusLine({
   routine,
 }: Readonly<{ routine: Routine }>) {
-  const { t } = useTranslation('routines');
+  const { t, i18n } = useTranslation('routines');
   const status = routine.lastRunStatus;
 
   if (status === null) {
@@ -52,7 +52,7 @@ export function RoutineRunStatusLine({
       )}
       {explained && (
         <span className="text-muted-foreground">
-          {t(failureReasonKey(routine.lastRunFailureReason))}
+          {failureReasonText(routine.lastRunFailureReason, i18n)}
         </span>
       )}
     </span>

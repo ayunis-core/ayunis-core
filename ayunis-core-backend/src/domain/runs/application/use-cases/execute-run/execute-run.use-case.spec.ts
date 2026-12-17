@@ -134,8 +134,8 @@ import { RunContextBudgetExceededError } from 'src/domain/runs/application/runs.
 import { ExecuteRunUseCase } from './execute-run.use-case';
 import { RunAssemblyService } from 'src/domain/runs/application/services/run-assembly.service';
 import { CreditBudgetExceededError } from 'src/iam/subscriptions/application/subscription.errors';
-import { QuotaExceededError } from 'src/iam/quotas/application/quotas.errors';
-import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
+import { FairUseCheckpoint } from 'src/iam/quotas/domain/fair-use-checkpoint';
 import { UNANSWERED_TOOL_CALL_RESULT } from 'src/domain/messages/application/util/pair-tool-results.util';
 
 const threadId = '123e4567-e89b-12d3-a456-426614174000' as UUID;
@@ -470,6 +470,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
   const usageHookFactory = new UsageHookFactory(paidCalls.recordPaidCall);
   const creditGateHookFactory = new CreditGateHookFactory(
     paidCalls.admitPaidCall,
+    paidCalls.checkFairUse,
   );
   const toolUsageHookFactory = new ToolUsageHookFactory(eventEmitter);
   const toolResultCollector = overrides.toolResultCollector ?? {
@@ -501,6 +502,7 @@ function buildHarness(overrides: HarnessOptions = {}): Harness {
       new ConversationSummarizer(
         paidCalls.admitPaidCall,
         paidCalls.recordPaidCall,
+        paidCalls.checkFairUse,
       ),
     ),
     contextBudgetHookFactory,
@@ -874,24 +876,72 @@ describe('ExecuteRunUseCase', () => {
     );
   });
 
-  it('makes no model call and seeds nothing when the fair-use quota is used up', async () => {
+  it('makes no model call and seeds nothing when a fair-use window is reached', async () => {
     const { useCase, fairUse, provider, createUser } = buildHarness();
     fairUse.mockRejectedValue(
-      new QuotaExceededError(
-        QuotaType.FAIR_USE_MESSAGES_MEDIUM,
-        10,
-        3_600_000,
-        60,
-      ),
+      new FairUseLimitReachedError({
+        availableAt: '2026-12-16T14:30:00.000Z',
+        window: 'short',
+      }),
     );
 
     await expect(
       (async () => drain(await useCase.execute(userCommand())))(),
-    ).rejects.toBeInstanceOf(QuotaExceededError);
+    ).rejects.toBeInstanceOf(FairUseLimitReachedError);
 
-    expect(fairUse).toHaveBeenCalledWith({ userId, orgId }, expect.anything());
+    expect(fairUse).toHaveBeenCalledWith(
+      expect.objectContaining({
+        principal: { userId, orgId },
+        checkpoint: FairUseCheckpoint.START,
+      }),
+    );
     expect(createUser).not.toHaveBeenCalled();
     expect(provider.requests).toHaveLength(0);
+  });
+
+  it('lets a tool result continue an accepted run above a window, up to the in-run ceiling', async () => {
+    const lastMessage = {
+      content: [
+        new ToolUseMessageContent('chart-1', 'bar_chart', { title: 'Budget' }),
+      ],
+    } as unknown as Message;
+    const toolResultCollector = {
+      collectToolResults: jest.fn().mockResolvedValue({
+        contents: [
+          new ToolResultMessageContent(
+            'chart-1',
+            'bar_chart',
+            'Chart displayed',
+          ),
+        ],
+        piiMasks: null,
+      }),
+    } as unknown as ToolResultCollectorService;
+    const { useCase, fairUse, provider } = buildHarness({
+      lastMessage,
+      toolResultCollector,
+    });
+    // The user's cost is between the amount and 1.2 times it.
+    fairUse.mockImplementation(async (query) => {
+      if (query.checkpoint === FairUseCheckpoint.START) {
+        throw new FairUseLimitReachedError({
+          availableAt: '2026-12-16T14:30:00.000Z',
+          window: 'short',
+        });
+      }
+    });
+    const continuation = new ExecuteRunCommand({
+      profile: { id: 'chat' },
+      threadId,
+      input: new RunToolResultInput('chart-1', 'bar_chart', 'Chart displayed'),
+    });
+
+    await drain(await useCase.execute(continuation));
+
+    expect(provider.requests.length).toBeGreaterThan(0);
+    await expect(
+      (async () => drain(await useCase.execute(userCommand())))(),
+    ).rejects.toBeInstanceOf(FairUseLimitReachedError);
   });
 
   it('removes the seeded message when the first paid call is rejected', async () => {

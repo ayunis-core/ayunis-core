@@ -1,4 +1,7 @@
+import type { i18n as I18n } from 'i18next';
+import { AxiosError } from 'axios';
 import extractErrorData from '@/shared/api/extract-error-data';
+import { fairUseLimitOf, fairUseMessage } from '@ayunis/chat/fair-use';
 
 const LIMIT_CODES = new Set([
   'QUOTA_EXCEEDED',
@@ -30,4 +33,19 @@ export function improveTextErrorKey(
     return 'improveText.noActiveSubscription';
   if (code && LIMIT_CODES.has(code)) return 'improveText.limitReached';
   return 'improveText.error';
+}
+
+/** The message for a failed rewrite, in `i18n`'s current language. */
+export function improveTextErrorMessage(
+  error: unknown,
+  codes: { emptyAnswer: string; anonymousOnly: string },
+  i18n: I18n,
+): string {
+  if (error instanceof AxiosError) {
+    const { code, metadata } = extractErrorData(error);
+    if (code === 'FAIR_USE_LIMIT_REACHED') {
+      return fairUseMessage(i18n, fairUseLimitOf(metadata));
+    }
+  }
+  return i18n.t(improveTextErrorKey(error, codes), { ns: 'common' });
 }

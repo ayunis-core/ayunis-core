@@ -9,6 +9,7 @@ import {
   CreditBudgetExceededError,
   NoActiveSubscriptionError,
 } from 'src/iam/subscriptions/application/subscription.errors';
+import { FairUseLimitReachedError } from 'src/iam/quotas/application/quotas.errors';
 import { TrialCreditsExhaustedError } from 'src/iam/trials/application/trial.errors';
 
 type RunErrorEvent = Extract<RunEvent, { type: 'error' }>;
@@ -40,6 +41,15 @@ const CREDIT_POLICY_ERROR_FACTORIES = new Map<
   [
     'NO_ACTIVE_SUBSCRIPTION',
     (event) => new NoActiveSubscriptionError(event.details),
+  ],
+  [
+    'FAIR_USE_LIMIT_REACHED',
+    (event) =>
+      new FairUseLimitReachedError({
+        ...event.details,
+        availableAt: String(event.details?.availableAt),
+        window: event.details?.window === 'long' ? 'long' : 'short',
+      }),
   ],
 ]);
 
