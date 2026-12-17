@@ -7,6 +7,7 @@ on:
       - 'embedded-apps/**'
       - 'packages/ui/**'
       - 'packages/api-transport/**'
+      - 'packages/source-upload/**'
       - 'packages/run-client/**'
       - 'packages/spreadsheet-format/**'
       - 'pnpm-lock.yaml'
@@ -20,6 +21,7 @@ on:
       - 'embedded-apps/**'
       - 'packages/ui/**'
       - 'packages/api-transport/**'
+      - 'packages/source-upload/**'
       - 'packages/run-client/**'
       - 'packages/spreadsheet-format/**'
       - 'pnpm-lock.yaml'
@@ -75,6 +77,10 @@ jobs:
 
       - name: Check HTTP helpers
         working-directory: packages/api-transport
+        run: pnpm run typecheck && pnpm run lint && pnpm run deps:check && pnpm test
+
+      - name: Check source uploads
+        working-directory: packages/source-upload
         run: pnpm run typecheck && pnpm run lint && pnpm run deps:check && pnpm test
 
       - name: Check run client

@@ -22,7 +22,8 @@ ayunis-core/
 ├── packages/agent-extensions/ # Composable capabilities and resource lifetime
 ├── packages/ui/               # Design-system primitives and presentational blocks
 ├── packages/run-client/       # Framework-independent run lifecycle and tool coordination
-├── packages/api-transport/      # HTTP transport and upload mechanics
+├── packages/api-transport/      # HTTP transport
+├── packages/source-upload/      # Signed direct-to-storage uploads
 ├── ARCHITECTURE.md            # This file
 ├── AGENTS.md                  # AI coding agent guidelines
 └── docker-compose.yml         # Local dev infrastructure
@@ -183,7 +184,8 @@ Each frontend owns its generated API client: Web in
 `embedded-apps/src/shared/api`. Embedded OpenAPI is selected from backend
 surface-scope metadata, plus the explicit cookie-session handoff operation.
 Each application configures one transport for generated requests and streams.
-`packages/api-transport` supplies transport construction and upload mechanics;
+`packages/api-transport` supplies transport construction and
+`packages/source-upload` the upload mechanics;
 credentials and generated endpoint bindings remain application-owned.
 `packages/run-client` supplies tool coordination, message reconciliation and
 reattachment policy; application React hooks bind those mechanics to their UI.

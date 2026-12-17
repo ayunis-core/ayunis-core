@@ -16,7 +16,7 @@ The chat input and the recording dialogs import the audio file types the backend
 
 The full API contract lives in the repo-root `openapi/core.openapi.json`, with generated code in `src/shared/api/generated/`. Imports use local API entry points.
 
-`@ayunis/api-transport` owns generic HTTP construction and signed upload mechanics. Generated endpoints, credential configuration and configured transport instances remain frontend-owned.
+`@ayunis/api-transport` owns generic HTTP construction and `@ayunis/source-upload` the signed upload mechanics. Generated endpoints, credential configuration and configured transport instances remain frontend-owned.
 
 Web owns its API transport and generated DTOs in `shared/api`. Conversation protocol and connection lifecycle come from `@ayunis/run-client`; Web-specific React hooks, draft state, Markdown, and tool presentation live in this frontend. Presentational code and attachment blocks come from `@ayunis/ui/blocks/*`.
 

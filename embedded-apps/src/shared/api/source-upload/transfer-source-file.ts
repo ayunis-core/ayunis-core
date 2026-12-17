@@ -1,13 +1,13 @@
 import {
   transferSourceFile as transfer,
   type TransferSourceFileOptions,
-} from '@ayunis/api-transport/uploads';
+} from '@ayunis/source-upload';
 import { sourceUploadsControllerSign } from '@/shared/api/endpoints';
 export {
   toSignRequestBody,
   type SignUploadRequest,
   type UploadRequestToSign,
-} from '@ayunis/api-transport/uploads';
+} from '@ayunis/source-upload';
 
 export function transferSourceFile(
   options: Omit<TransferSourceFileOptions, 'sign'> &
