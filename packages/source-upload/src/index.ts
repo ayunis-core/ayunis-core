@@ -1,16 +1,10 @@
-export {
-  uploadSourceFile,
-  type DirectSourceUploadTarget,
-} from './upload-source-file';
-export {
-  transferSourceFile,
-  toSignRequestBody,
-  type SignUploadRequest,
-  type TransferSourceFileOptions,
-  type UploadRequestToSign,
-} from './transfer-source-file';
+export { createSourceUpload } from './source-upload';
+export { SourceUploadTransferError } from './source-upload-transfer-error';
 export type {
+  SourceUpload,
+  SourceUploadOptions,
+  SourceUploadSettings,
+  StorageRequest,
+  UploadOperations,
   UploadSession,
-  UploadSignRequestBody,
-  SignedUploadUrl,
 } from './upload-contracts';

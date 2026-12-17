@@ -3,15 +3,15 @@ import {
   recordingUploadsControllerCreateUpload,
 } from '@/shared/api/endpoints';
 import type { RecordingResponseDto } from '@/shared/api/schemas';
-import type { DirectSourceUploadTarget } from '@/shared/api/source-upload';
+import type { UploadTargetOperations } from '@/shared/api/source-upload';
 
 /** The template the recording's first minutes come from travels with the upload. */
 export function recordingAudioUploadTarget(
   recordingId: string,
   templateId: string,
-): DirectSourceUploadTarget<RecordingResponseDto> {
+): UploadTargetOperations<RecordingResponseDto> {
   return {
-    createSession: (file, signal) =>
+    createUploadSession: (file, signal) =>
       recordingUploadsControllerCreateUpload(
         recordingId,
         {
@@ -22,7 +22,7 @@ export function recordingAudioUploadTarget(
         },
         { signal },
       ),
-    complete: (uploadId, signal) =>
+    completeUpload: (uploadId, signal) =>
       recordingUploadsControllerCompleteUpload(
         recordingId,
         uploadId,

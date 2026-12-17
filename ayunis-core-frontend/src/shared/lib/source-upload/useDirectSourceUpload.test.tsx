@@ -1,3 +1,4 @@
+import { SourceUploadTransferError } from '@ayunis/source-upload';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDirectSourceUpload } from './useDirectSourceUpload';
@@ -32,13 +33,13 @@ const completed = { id: 'source-1' };
 function setup(onSuccess: () => Promise<void>) {
   const onError = vi.fn();
   const target = {
-    createSession: vi.fn(async () => ({
+    createUploadSession: vi.fn(async () => ({
       id: 'upload-1',
       multipart: false,
       partSizeBytes: 8 * 1024 * 1024,
       expiresAt: '2026-11-05T20:00:00Z',
     })),
-    complete: vi.fn(async () => completed),
+    completeUpload: vi.fn(async () => completed),
   };
   const hook = renderHook(() =>
     useDirectSourceUpload(target, { onSuccess, onError }),
@@ -78,13 +79,13 @@ describe('upload handoff', () => {
   it('hides an in-flight upload from another scope and reconciles it against its own', async () => {
     const reconciled: string[] = [];
     const target = {
-      createSession: vi.fn(async () => ({
+      createUploadSession: vi.fn(async () => ({
         id: 'upload-1',
         multipart: false,
         partSizeBytes: 8 * 1024 * 1024,
         expiresAt: '2026-11-05T20:00:00Z',
       })),
-      complete: vi.fn(async () => completed),
+      completeUpload: vi.fn(async () => completed),
     };
     let finishTransfer!: () => void;
     mocks.transfer.mockImplementation(
@@ -139,12 +140,31 @@ describe('upload handoff', () => {
     expect(result.current.uploads).toHaveLength(0);
   });
 
+  it('reports a storage transfer error with its cause and cleans up the session', async () => {
+    const { result, onError } = setup(vi.fn());
+    const cause = new Error('Storage connection dropped');
+    mocks.transfer.mockRejectedValueOnce(cause);
+
+    await act(async () => {
+      const pending = result.current.uploadAsync(file);
+      await expect(pending).rejects.toBeInstanceOf(SourceUploadTransferError);
+      await expect(pending).rejects.toMatchObject({ cause });
+    });
+
+    expect(mocks.abort).toHaveBeenCalledWith('upload-1');
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ cause }),
+      file,
+    );
+    expect(result.current.uploads).toHaveLength(0);
+  });
+
   it('aborts the known session and preserves a completion failure', async () => {
     const { result, target, onError } = setup(
       vi.fn().mockResolvedValue(undefined),
     );
     const original = new Error('completion unavailable');
-    target.complete.mockRejectedValue(original);
+    target.completeUpload.mockRejectedValue(original);
     mocks.abort.mockRejectedValue(new Error('cleanup unavailable'));
     let failure: unknown;
     await act(async () => {

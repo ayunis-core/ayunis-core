@@ -1,8 +1,6 @@
 import {
   threadKnowledgeBasesControllerAddKnowledgeBase,
   threadMcpIntegrationsControllerAddMcpIntegration,
-  threadSourcesControllerCompleteUpload,
-  threadSourcesControllerCreateUpload,
   threadsControllerCreate,
 } from '@/shared/api/endpoints';
 import type { GetThreadResponseDto, ModelMode } from '@/shared/api/schemas';
@@ -84,28 +82,13 @@ async function uploadSource(
   report: (status: NewChatSourceStatus) => void,
   signal: AbortSignal,
 ): Promise<ThreadSource[]> {
-  const { uploadSourceFile } = await import('@/shared/api/source-upload');
-  let reported = 0;
+  const { createChatUpload } = await import('@/shared/api/source-upload');
   try {
-    const added = await uploadSourceFile(
-      source.file,
-      {
-        createSession: (file, signal) =>
-          threadSourcesControllerCreateUpload(
-            threadId,
-            { fileName: file.name, mimeType: file.type, fileSize: file.size },
-            { signal },
-          ),
-        complete: (uploadId, signal) =>
-          threadSourcesControllerCompleteUpload(threadId, uploadId, { signal }),
-      },
-      signal,
-      (progress) => {
-        // A retried part reports from zero again; never show it going back.
-        reported = Math.max(reported, progress);
-        report({ kind: 'uploading', progress: reported });
-      },
-    );
+    const upload = createChatUpload(threadId, source.file, {
+      parentSignal: signal,
+      onTransferProgress: (progress) => report({ kind: 'uploading', progress }),
+    });
+    const added = await upload.start();
     report({ kind: 'processing' });
     return added;
   } catch (error) {

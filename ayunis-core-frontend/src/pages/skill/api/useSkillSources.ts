@@ -37,13 +37,13 @@ export default function useSkillSources({
 
   const { upload, uploads, isUploading } = useDirectSourceUpload(
     {
-      createSession: (file, signal) =>
+      createUploadSession: (file, signal) =>
         skillSourcesControllerCreateUpload(
           skill.id,
           { fileName: file.name, mimeType: file.type, fileSize: file.size },
           { signal },
         ),
-      complete: (uploadId, signal) =>
+      completeUpload: (uploadId, signal) =>
         skillSourcesControllerCompleteUpload(skill.id, uploadId, { signal }),
     },
     {

@@ -55,8 +55,10 @@ vi.mock('@/widgets/chat-messages/index', async (importOriginal) => {
     },
   };
 });
-const sourceUpload = vi.hoisted(() => ({ uploadSourceFile: vi.fn() }));
-vi.mock('@/shared/api/source-upload', () => sourceUpload);
+const sourceUpload = vi.hoisted(() => ({ start: vi.fn() }));
+vi.mock('@/shared/api/source-upload', () => ({
+  createChatUpload: () => ({ start: sourceUpload.start }),
+}));
 
 beforeAll(async () => {
   Element.prototype.scrollIntoView ??= () => undefined;
@@ -1763,7 +1765,7 @@ describe('shared chat composition', () => {
         'GET /threads/first': refreshThread,
         'GET /threads/first/sources/progress': [],
       });
-      sourceUpload.uploadSourceFile.mockResolvedValue([
+      sourceUpload.start.mockResolvedValue([
         {
           id: 'source-1',
           threadId: first.id,

@@ -4,7 +4,7 @@ import type {
   SourceUploadSessionResponseDto,
   UrlSourceResponseDto,
 } from '@/shared/api/schemas';
-import type { SignUploadRequest } from '@/shared/api/source-upload';
+import type { UploadTargetOperations } from '@/shared/api/source-upload';
 
 type ThreadSourceResponse =
   FileSourceResponseDto | UrlSourceResponseDto | CSVDataSourceResponseDto;
@@ -23,12 +23,16 @@ export interface AttachmentSourceApi {
   createUpload(
     threadId: string,
     file: File,
+    signal: AbortSignal,
   ): Promise<SourceUploadSessionResponseDto>;
   completeUpload(
     threadId: string,
-    uploadId: string,
+    uploadSessionId: string,
+    signal: AbortSignal,
   ): Promise<AttachmentSource[]>;
-  signUpload: SignUploadRequest;
+  signUpload: NonNullable<
+    UploadTargetOperations<unknown>['signStorageRequest']
+  >;
   abortUpload(uploadId: string): Promise<void>;
   listSources(threadId: string): Promise<AttachmentSource[]>;
 }
@@ -51,11 +55,6 @@ function toFile({ name, contentType, base64 }: AttachmentFile): File {
 
 function aborted(): DOMException {
   return new DOMException('Aborted', 'AbortError');
-}
-
-/** `uploadSourceFile` always wants a signal; a run without one never aborts. */
-function neverAborts(): AbortSignal {
-  return new AbortController().signal;
 }
 
 const wait = (ms: number, signal?: AbortSignal) =>
@@ -130,12 +129,7 @@ export async function addAttachmentAsSource(
   const key = reuseKey(threadId, attachment);
   let added = uploadedSources.get(key);
   if (!added) {
-    const uploaded = await upload(
-      api,
-      threadId,
-      attachment,
-      signal ?? neverAborts(),
-    );
+    const uploaded = await upload(api, threadId, attachment, signal);
     if (typeof uploaded === 'string') return uploaded;
     added = uploaded;
     uploadedSources.set(key, added);
@@ -167,22 +161,25 @@ async function upload(
   api: AttachmentSourceApi,
   threadId: string,
   attachment: AttachmentFile,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<AttachmentSource[] | string> {
   // Uppy and the S3 multipart machinery are only needed for an attachment,
   // which most chats never have; keep them out of the pane's first load.
-  const { uploadSourceFile } = await import('@/shared/api/source-upload');
+  const { createSourceUpload } = await import('@/shared/api/source-upload');
   try {
-    return await uploadSourceFile(
-      toFile(attachment),
-      {
-        createSession: (file) => api.createUpload(threadId, file),
-        complete: (uploadId) => api.completeUpload(threadId, uploadId),
-        sign: (uploadId, body, abort) => api.signUpload(uploadId, body, abort),
-        abort: (uploadId) => api.abortUpload(uploadId),
-      },
-      signal,
-    );
+    const operations: UploadTargetOperations<AttachmentSource[]> = {
+      createUploadSession: (file, signal) =>
+        api.createUpload(threadId, file, signal),
+      completeUpload: (uploadSessionId, signal) =>
+        api.completeUpload(threadId, uploadSessionId, signal),
+      signStorageRequest: (uploadSessionId, request, signal) =>
+        api.signUpload(uploadSessionId, request, signal),
+      abortUploadSession: (uploadSessionId) => api.abortUpload(uploadSessionId),
+    };
+    const upload = createSourceUpload(toFile(attachment), operations, {
+      parentSignal: signal,
+    });
+    return await upload.start();
   } catch (cause) {
     if (httpStatus(cause) === 413) {
       return JSON.stringify({

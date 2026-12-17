@@ -8,8 +8,11 @@ import {
 
 // The transfer itself is the shared direct-upload library's, tested there;
 // here only the pane's wiring around it is under test.
-const uploadSourceFile = vi.hoisted(() => vi.fn());
-vi.mock('@/shared/api/source-upload', () => ({ uploadSourceFile }));
+const uploadResult = vi.hoisted(() => vi.fn());
+const createSourceUpload = vi.hoisted(() =>
+  vi.fn(() => ({ start: uploadResult })),
+);
+vi.mock('@/shared/api/source-upload', () => ({ createSourceUpload }));
 
 const pdf = {
   name: 'Antrag.pdf',
@@ -59,8 +62,9 @@ function fakeApi(listed: AttachmentSource[][]) {
 
 describe('addAttachmentAsSource', () => {
   beforeEach(() => {
-    uploadSourceFile.mockReset();
-    uploadSourceFile.mockResolvedValue([source('processing')]);
+    uploadResult.mockReset();
+    createSourceUpload.mockClear();
+    uploadResult.mockResolvedValue([source('processing')]);
   });
 
   afterEach(() => {
@@ -93,7 +97,7 @@ describe('addAttachmentAsSource', () => {
     await addAttachmentAsSource(api, 'reuse-thread', pdf);
     const second = await addAttachmentAsSource(api, 'reuse-thread', pdf);
 
-    expect(uploadSourceFile).toHaveBeenCalledTimes(1);
+    expect(uploadResult).toHaveBeenCalledTimes(1);
     expect(JSON.parse(second)).toMatchObject({
       attachedAsSources: [{ id: 'source-1', name: 'Antrag.pdf' }],
     });
@@ -105,7 +109,7 @@ describe('addAttachmentAsSource', () => {
     await addAttachmentAsSource(api, 'collision-thread', pdf);
     await addAttachmentAsSource(api, 'collision-thread', sameNameOtherMail);
 
-    expect(uploadSourceFile).toHaveBeenCalledTimes(2);
+    expect(uploadResult).toHaveBeenCalledTimes(2);
   });
 
   it('stops polling when the run is aborted', async () => {
@@ -134,28 +138,35 @@ describe('addAttachmentAsSource', () => {
 
     await addAttachmentAsSource(api, 'upload-thread', pdf);
 
-    const [file, target] = uploadSourceFile.mock.calls[0] as [
+    const [file, operations] = createSourceUpload.mock.calls[0] as unknown as [
       File,
       {
-        createSession: (file: File) => unknown;
-        complete: (uploadId: string) => unknown;
+        createUploadSession: (file: File, signal: AbortSignal) => unknown;
+        completeUpload: (
+          uploadSessionId: string,
+          signal: AbortSignal,
+        ) => unknown;
       },
     ];
     expect(file.name).toBe('Antrag.pdf');
-    await target.createSession(file);
-    await target.complete('upload-1');
-    expect(api.createUpload).toHaveBeenCalledWith('upload-thread', file);
+    const { signal } = new AbortController();
+    await operations.createUploadSession(file, signal);
+    await operations.completeUpload('upload-1', signal);
+    expect(api.createUpload).toHaveBeenCalledWith(
+      'upload-thread',
+      file,
+      signal,
+    );
     expect(api.completeUpload).toHaveBeenCalledWith(
       'upload-thread',
       'upload-1',
+      signal,
     );
   });
 
   it('tells the model why an oversized attachment was refused', async () => {
     const api = fakeApi([]);
-    uploadSourceFile.mockRejectedValueOnce(
-      new ApiError(413, 'Payload Too Large'),
-    );
+    uploadResult.mockRejectedValueOnce(new ApiError(413, 'Payload Too Large'));
 
     const result = await addAttachmentAsSource(api, 'oversized-thread', pdf);
 
@@ -184,20 +195,20 @@ describe('addAttachmentAsSource', () => {
 
     // The sources were on the thread already; uploading again would spend
     // another of its slots.
-    expect(uploadSourceFile).toHaveBeenCalledTimes(1);
+    expect(uploadResult).toHaveBeenCalledTimes(1);
     expect(JSON.parse(retried)).toMatchObject({
       attachedAsSources: [{ id: 'source-1' }],
     });
   });
 
   it('reuses every sheet of a workbook, not only the first', async () => {
-    uploadSourceFile.mockResolvedValue(sheets('processing'));
+    uploadResult.mockResolvedValue(sheets('processing'));
     const api = fakeApi([sheets('ready'), sheets('ready')]);
 
     const first = await addAttachmentAsSource(api, 'workbook-thread', pdf);
     const second = await addAttachmentAsSource(api, 'workbook-thread', pdf);
 
-    expect(uploadSourceFile).toHaveBeenCalledTimes(1);
+    expect(uploadResult).toHaveBeenCalledTimes(1);
     const ids = (text: string) =>
       (
         JSON.parse(text) as { attachedAsSources: { id: string }[] }
