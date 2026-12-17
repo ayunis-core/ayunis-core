@@ -22,6 +22,8 @@ import { GetAdventCalendarEnabledUseCase } from './application/use-cases/get-adv
 import { SetAdventCalendarEnabledUseCase } from './application/use-cases/set-advent-calendar-enabled/set-advent-calendar-enabled.use-case';
 import { GetConsumptionPricesUseCase } from './application/use-cases/get-consumption-prices/get-consumption-prices.use-case';
 import { SetConsumptionPricesUseCase } from './application/use-cases/set-consumption-prices/set-consumption-prices.use-case';
+import { GetFairUseWindowsUseCase } from './application/use-cases/get-fair-use-windows/get-fair-use-windows.use-case';
+import { SetFairUseWindowsUseCase } from './application/use-cases/set-fair-use-windows/set-fair-use-windows.use-case';
 import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
 
 @Module({
@@ -51,6 +53,8 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     SetAdventCalendarEnabledUseCase,
     GetConsumptionPricesUseCase,
     SetConsumptionPricesUseCase,
+    GetFairUseWindowsUseCase,
+    SetFairUseWindowsUseCase,
   ],
   exports: [
     GetCreditsPerEuroUseCase,
@@ -62,6 +66,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     GetAdventCalendarEnabledUseCase,
     SetAdventCalendarEnabledUseCase,
     GetConsumptionPricesUseCase,
+    GetFairUseWindowsUseCase,
   ],
 })
 export class PlatformConfigModule {}

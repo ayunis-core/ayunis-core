@@ -4,6 +4,7 @@ import AcademyMinimumModuleSecondsSection from './AcademyMinimumModuleSecondsSec
 import ConsumptionPricesSection from './ConsumptionPricesSection';
 import CreditsPerEuroSection from './CreditsPerEuroSection';
 import FairUseLimitsSection from './FairUseLimitsSection';
+import FairUseWindowsSection from './FairUseWindowsSection';
 import ImageGenerationFairUseSection from './ImageGenerationFairUseSection';
 import RecordingFairUseSection from './RecordingFairUseSection';
 
@@ -15,6 +16,7 @@ export default function PlatformConfigPage() {
       <div className="space-y-6">
         <CreditsPerEuroSection />
         <ConsumptionPricesSection />
+        <FairUseWindowsSection />
         <FairUseLimitsSection />
         <ImageGenerationFairUseSection />
         <RecordingFairUseSection />

@@ -8707,6 +8707,26 @@ export interface CreateRecordingUploadDto {
   templateId: string;
 }
 
+export interface FairUseWindowDto {
+  /**
+     * Length of the sliding window in milliseconds.
+     * @minimum 1
+     */
+  lengthMs: number;
+  /**
+     * Provider cost in EUR a user's usage may reach within the window.
+     * @exclusiveMinimum 0
+     */
+  amountEur: number;
+}
+
+export interface FairUseWindowsDto {
+  /** Short window that catches bursts. Defaults to 5 h / €8. */
+  short: FairUseWindowDto;
+  /** Long window that bounds the cost per seat. Defaults to 7 d / €25. */
+  long: FairUseWindowDto;
+}
+
 export type SuperAdminOrgsControllerGetAllOrgsParams = {
 /**
  * Filter by derived lifecycle status: archived, then paying, then expired, then trial, otherwise no-plan

@@ -30,4 +30,10 @@ export enum PlatformConfigKey {
   // Prices of consumption outside the model catalog; unset means no price.
   TRANSCRIPTION_EUR_PER_MINUTE = 'TRANSCRIPTION_EUR_PER_MINUTE',
   OCR_EUR_PER_PAGE = 'OCR_EUR_PER_PAGE',
+  // Cost-based fair-use windows. Deliberately not prefixed FAIR_USE_ so that
+  // removing the legacy FAIR_USE_* message-count rows can't match them.
+  COST_WINDOW_SHORT_LENGTH_MS = 'COST_WINDOW_SHORT_LENGTH_MS',
+  COST_WINDOW_SHORT_AMOUNT_EUR = 'COST_WINDOW_SHORT_AMOUNT_EUR',
+  COST_WINDOW_LONG_LENGTH_MS = 'COST_WINDOW_LONG_LENGTH_MS',
+  COST_WINDOW_LONG_AMOUNT_EUR = 'COST_WINDOW_LONG_AMOUNT_EUR',
 }

@@ -18537,6 +18537,64 @@
         "summary": "The template a new meeting of the owner starts with: the owner’s default, else the organization’s, else the built-in template",
         "tags": ["recording-templates"]
       }
+    },
+    "/super-admin/platform-config/fair-use-windows": {
+      "get": {
+        "description": "Length and EUR amount of the short and the long sliding window that limit what the usage of a user in a seat-based or trial organization may cost. An unset or invalid value reads as its default. Super admin only.",
+        "operationId": "SuperAdminPlatformConfigController_getFairUseWindows",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the fair-use windows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairUseWindowsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "User not authenticated or not authorized as super admin"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Get the fair-use cost windows",
+        "tags": ["Super Admin Platform Config"]
+      },
+      "put": {
+        "description": "Replaces both windows. Takes effect on the next request. Super admin only.",
+        "operationId": "SuperAdminPlatformConfigController_setFairUseWindows",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FairUseWindowsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successfully updated the fair-use windows"
+          },
+          "400": {
+            "description": "Invalid value provided (length must be a whole number of milliseconds above 0, amount a number above 0)"
+          },
+          "401": {
+            "description": "User not authenticated or not authorized as super admin"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "summary": "Set the fair-use cost windows",
+        "tags": ["Super Admin Platform Config"]
+      }
     }
   },
   "info": {
@@ -32965,6 +33023,47 @@
           }
         },
         "required": ["builtInTemplate"]
+      },
+      "FairUseWindowDto": {
+        "type": "object",
+        "properties": {
+          "lengthMs": {
+            "type": "number",
+            "description": "Length of the sliding window in milliseconds.",
+            "example": 18000000,
+            "minimum": 1
+          },
+          "amountEur": {
+            "type": "number",
+            "description": "Provider cost in EUR a user's usage may reach within the window.",
+            "example": 8,
+            "exclusiveMinimum": true,
+            "minimum": 0
+          }
+        },
+        "required": ["lengthMs", "amountEur"]
+      },
+      "FairUseWindowsDto": {
+        "type": "object",
+        "properties": {
+          "short": {
+            "description": "Short window that catches bursts. Defaults to 5 h / €8.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FairUseWindowDto"
+              }
+            ]
+          },
+          "long": {
+            "description": "Long window that bounds the cost per seat. Defaults to 7 d / €25.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FairUseWindowDto"
+              }
+            ]
+          }
+        },
+        "required": ["short", "long"]
       }
     }
   }
