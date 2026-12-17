@@ -71,7 +71,46 @@ export interface SlideBoxOverflow {
   readonly clipped: boolean;
 }
 
-/** What a rendered slide's layout gets wrong, measured on its stage. */
+/**
+ * What a part of a slide the PowerPoint export draws as a picture is: a
+ * chart drawn with recharts, a `SlideChart` it can't rebuild, a React
+ * Flow diagram, an icon, another SVG drawing, a canvas, embedded content, a
+ * box drawn whole for an effect or because it cuts off part of its content,
+ * or the gradient, background image or shadow behind a box's content.
+ */
+export const DRAWN_PART_KINDS = [
+  'chart',
+  'slideChart',
+  'diagram',
+  'icon',
+  'drawing',
+  'canvas',
+  'embed',
+  'filter',
+  'clipPath',
+  'mask',
+  'blendMode',
+  'textShadow',
+  'gradientText',
+  'transform',
+  'clipped',
+  'gradient',
+  'backgroundImage',
+  'shadow',
+] as const;
+
+export type DrawnPartKind = (typeof DRAWN_PART_KINDS)[number];
+
+export interface SlideDrawnPart {
+  readonly kind: DrawnPartKind;
+  /** The start of the text the part holds or lies behind; null without text. */
+  readonly text: string | null;
+}
+
+/**
+ * What a rendered slide's layout gets wrong, measured on its stage, and
+ * what of it becomes a picture in PowerPoint.
+ */
 export interface SlideLayout {
   readonly slideId: string;
   /**
@@ -85,6 +124,8 @@ export interface SlideLayout {
     readonly beyond: LayoutEdges;
   } | null;
   readonly overflowing: readonly SlideBoxOverflow[];
+  /** The parts the PowerPoint export draws as pictures, in painting order. */
+  readonly drawn: readonly SlideDrawnPart[];
 }
 
 /**

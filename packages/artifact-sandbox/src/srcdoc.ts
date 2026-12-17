@@ -131,6 +131,7 @@ export function sandboxWindow(
 
 export { deckKeyAction, isTypingTarget, type DeckKeyAction } from './deck/keys';
 export {
+  DRAWN_PART_KINDS,
   SandboxMessageType,
   SLIDE_HEIGHT,
   SLIDE_WIDTH,
@@ -138,11 +139,13 @@ export {
   type DeckNavigation,
   type DeckStep,
   type DeckViewState,
+  type DrawnPartKind,
   type LayoutEdges,
   type SandboxDataset,
   type SandboxImage,
   type SandboxSlide,
   type SlideBoxOverflow,
+  type SlideDrawnPart,
   type SlideLayout,
 } from './protocol';
 export type * from './slide-description';

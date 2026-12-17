@@ -1,18 +1,7 @@
-// Drawings and embedded content PowerPoint has no object for.
-const DRAWN_TAGS = new Set([
-  'svg',
-  'canvas',
-  'video',
-  'iframe',
-  'object',
-  'embed',
-]);
+// Embedded content PowerPoint has no object for.
+const EMBEDDED_TAGS = new Set(['video', 'iframe', 'object', 'embed']);
 
-/**
- * Kit parts drawn as pictures for now: charts (AYC-2634 makes them native)
- * and the placeholder of a missing image.
- */
-const DRAWN_PARTS = '[data-slide-chart], [data-slide-image-missing]';
+const MISSING_IMAGE = '[data-slide-image-missing]';
 
 const CONNECTORS =
   'svg[data-slide-shape="line"], svg[data-slide-shape="arrow"]';
@@ -49,41 +38,60 @@ function cutsOffContent(element: Element, style: CSSStyleDeclaration): boolean {
   );
 }
 
-function hasEffect(style: CSSStyleDeclaration): boolean {
-  return (
-    style.filter !== 'none' ||
-    style.backdropFilter !== 'none' ||
-    style.clipPath !== 'none' ||
-    (style.maskImage !== '' && style.maskImage !== 'none') ||
-    style.mixBlendMode !== 'normal' ||
-    style.textShadow !== 'none' ||
-    style.backgroundClip === 'text' ||
-    !onlyMoves(style)
-  );
+/** Why PowerPoint can't show the element as it is, so it becomes a picture. */
+export type DrawnReason =
+  | 'svg'
+  | 'canvas'
+  | 'embed'
+  | 'missingImage'
+  | 'filter'
+  | 'clipPath'
+  | 'mask'
+  | 'blendMode'
+  | 'textShadow'
+  | 'gradientText'
+  | 'transform'
+  | 'clipped';
+
+function effect(style: CSSStyleDeclaration): DrawnReason | null {
+  if (style.filter !== 'none' || style.backdropFilter !== 'none') {
+    return 'filter';
+  }
+  if (style.clipPath !== 'none') return 'clipPath';
+  if (style.maskImage !== '' && style.maskImage !== 'none') return 'mask';
+  if (style.mixBlendMode !== 'normal') return 'blendMode';
+  if (style.textShadow !== 'none') return 'textShadow';
+  if (style.backgroundClip === 'text') return 'gradientText';
+  return onlyMoves(style) ? null : 'transform';
 }
 
-function isDrawn(element: Element, style: CSSStyleDeclaration): boolean {
-  return (
-    DRAWN_TAGS.has(element.localName) ||
-    element.matches(DRAWN_PARTS) ||
-    hasEffect(style) ||
-    cutsOffContent(element, style)
-  );
+/** Null for an element the export can describe as PowerPoint objects. */
+export function drawnReason(
+  element: Element,
+  style: CSSStyleDeclaration,
+): DrawnReason | null {
+  if (element.localName === 'svg') return 'svg';
+  if (element.localName === 'canvas') return 'canvas';
+  if (EMBEDDED_TAGS.has(element.localName)) return 'embed';
+  if (element.matches(MISSING_IMAGE)) return 'missingImage';
+  return effect(style) ?? (cutsOffContent(element, style) ? 'clipped' : null);
 }
 
-type ElementKind = 'connector' | 'drawn' | 'picture' | 'table' | 'list' | 'box';
+type ElementKind =
+  'connector' | 'drawn' | 'chart' | 'picture' | 'table' | 'list' | 'box';
 
 /**
  * How the export describes an element: a native line, a picture of the
- * element and everything in it, a native picture, table or list, or a box
- * whose own painting and content are described one by one.
+ * element and everything in it, a native chart, picture, table or list, or
+ * a box whose own painting and content are described one by one.
  */
 export function elementKind(
   element: Element,
   style: CSSStyleDeclaration,
 ): ElementKind {
   if (element.matches(CONNECTORS)) return 'connector';
-  if (isDrawn(element, style)) return 'drawn';
+  if (drawnReason(element, style)) return 'drawn';
+  if (element.matches('[data-slide-chart]')) return 'chart';
   if (element instanceof HTMLImageElement) return 'picture';
   if (element instanceof HTMLTableElement && style.display === 'table') {
     return 'table';

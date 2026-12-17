@@ -76,7 +76,7 @@ export default function Slide() {
   const budget = useData('budget');
   return (
     <ContentSlide title="Investment keeps rising">
-      <SlideChart type="column" data={budget} category="year" series={[{ key: 'investment', label: 'Investment' }, { key: 'operations', label: 'Operations' }]} stacked labels width={780} height={440} />
+      <SlideChart type="column" data={budget} category="year" series={[{ key: 'investment', label: 'Investment' }, { key: 'operations', label: 'Operations' }]} stacked labels valueTitle="EUR m" width={780} height={440} />
       <Shape type="roundRect" x={880} y={150} width={336} height={90} fill="soft" color="primary">Draft, not yet adopted</Shape>
     </ContentSlide>
   );
@@ -110,7 +110,7 @@ Import from @ayunis/slides; lucide-react for icons and recharts only for a chart
 - ColumnsSlide title columns={[a, b]} or three: content side by side
 - ImageTextSlide title image="name" imagePosition="left|right" children: a picture beside text
 - Slide background: an empty slide for a free layout
-- SlideChart type="column|bar|line|area|pie|doughnut" data={rows or useData(name)} category="category field" series={['field'] or [{ key, label, color }]} stacked legend labels width height: use it for every chart, it stays editable in PowerPoint. bar is horizontal; pie and doughnut use the first series.
+- SlideChart type="column|bar|line|area|pie|doughnut" data={rows or useData(name)} category="category field" series={['field'] or [{ key, label, color }]} stacked legend labels categoryTitle valueTitle width height: use it for every chart, it stays an editable chart in PowerPoint. bar is horizontal; pie and doughnut use the first series and have no axis titles.
 - SlideImage name x y width height fit="cover|contain" alt: a picture bound to the deck under that name with the images parameter. cover fills the box and crops, contain shows the whole picture. A name that isn't bound shows a placeholder.
 - Shape type="rect|roundRect|ellipse|line|arrow" x y width height (line and arrow: x1 y1 x2 y2) fill stroke strokeWidth color, children: text inside
 - useData(name) reads a dataset bound to the deck: { status: 'loading' | 'ready' | 'unavailable', columns, rows }, rows keyed by column name and empty until ready. Derive values from rows, never hard-code them. SlideChart shows a placeholder until its useData result is ready; wrap other parts that use rows in DataState data={result}.

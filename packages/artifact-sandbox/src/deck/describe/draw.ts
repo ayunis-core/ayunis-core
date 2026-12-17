@@ -79,6 +79,20 @@ function crop(
 }
 
 /**
+ * A chart PowerPoint gets natively is hidden like everything else; leaving
+ * its drawing out of the copy html-to-image makes saves most of the time
+ * a slide with a chart takes. Its own box keeps its size, so nothing moves.
+ */
+function withoutNativeCharts(parts: readonly PendingDrawing[]) {
+  const drawn = (chart: Element) =>
+    parts.some((part) => part.pass === 'whole' && part.element.contains(chart));
+  return (node: Node) => {
+    const parent = node.parentElement;
+    return !parent?.matches('[data-slide-chart]') || drawn(parent);
+  };
+}
+
+/**
  * Draws the parts of one pass in a single picture of the stage, with
  * nothing else showing, and cuts each part out of it.
  */
@@ -99,6 +113,7 @@ async function drawPass(
       width: SLIDE_WIDTH,
       height: SLIDE_HEIGHT,
       style: { transform: 'none' },
+      filter: withoutNativeCharts(parts),
       // The sandbox has no web fonts, and reading every style sheet for
       // them on each drawing is slow.
       skipFonts: true,

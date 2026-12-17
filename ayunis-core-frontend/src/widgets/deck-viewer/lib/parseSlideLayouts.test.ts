@@ -18,6 +18,14 @@ describe('parseSlideLayouts', () => {
             beyond: { bottom: 30 },
             clipped: 'yes',
           })),
+          drawn: [
+            { kind: 'icon', text: null },
+            { kind: 'script', text: 'not a part' },
+            ...Array.from({ length: 20 }, () => ({
+              kind: 'gradient',
+              text: 'y'.repeat(5_000),
+            })),
+          ],
         },
         { slideId: 'not-checked', outside: null, overflowing: [] },
       ],
@@ -36,5 +44,9 @@ describe('parseSlideLayouts', () => {
     });
     expect(budget?.overflowing).toHaveLength(5);
     expect(budget?.overflowing[0].clipped).toBe(false);
+    expect(budget?.drawn).toHaveLength(12);
+    expect(budget?.drawn[0]).toEqual({ kind: 'icon', text: null });
+    expect(budget?.drawn.map(({ kind }) => kind)).not.toContain('script');
+    expect(budget?.drawn[1].text?.length).toBeLessThanOrEqual(121);
   });
 });

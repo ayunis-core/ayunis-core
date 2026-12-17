@@ -4,6 +4,7 @@ import type {
   StageBox,
 } from '../../slide-description';
 import { boxDecoration, type BoxDecoration } from './box';
+import { describeChart } from './chart';
 import { elementKind, hasDrawnBackground } from './classify';
 import { describeColor, fade } from './colors';
 import { px, type ToStage } from './geometry';
@@ -214,6 +215,22 @@ function walkTable(
   walkAll(described.embedded, state, opacity);
 }
 
+/**
+ * The chart's own painting behind it, then the chart, or a picture of it.
+ * A PowerPoint chart has no opacity of its own, so a faded one is drawn.
+ */
+function walkChart(
+  element: Element,
+  style: CSSStyleDeclaration,
+  state: WalkState,
+  opacity: number,
+): void {
+  const chart = opacity < 1 ? null : describeChart(element, state.toStage);
+  if (!chart) return pushDrawing(element, style, 'whole', state);
+  pushOwnPainting(element, style, state, opacity);
+  state.entries.push(chart);
+}
+
 function walkPicture(
   image: HTMLImageElement,
   state: WalkState,
@@ -235,6 +252,7 @@ export function walk(
   const kind = elementKind(element, style);
   if (kind === 'connector') return pushConnector(element, state, opacity);
   if (kind === 'drawn') return pushDrawing(element, style, 'whole', state);
+  if (kind === 'chart') return walkChart(element, style, state, opacity);
   if (kind === 'picture') {
     return walkPicture(element as HTMLImageElement, state, opacity);
   }

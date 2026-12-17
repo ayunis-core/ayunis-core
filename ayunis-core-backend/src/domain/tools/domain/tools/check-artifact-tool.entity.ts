@@ -47,7 +47,7 @@ export class CheckArtifactTool extends Tool {
       name: ToolType.CHECK_ARTIFACT,
       description:
         "Render a version of a JSX artifact or slides of a deck in the user's browser, the way the user sees them, and report what went wrong: runtime errors, imports that failed, and datasets the code reads that are unavailable or not bound. " +
-        'For a deck, it renders each checked slide on its 1280 × 720 px stage and reports per slide also content that runs past the slide, text that does not fit its box, and images that are missing or not bound. ' +
+        'For a deck, it renders each checked slide on its 1280 × 720 px stage and reports per slide also content that runs past the slide, text that does not fit its box, images that are missing or not bound, and the parts that become images in the PowerPoint export. ' +
         'If you can view images, the result also has a screenshot of the rendered artifact at 1280 px width, or of up to 4 checked slides. ' +
         'Call it after every create_jsx, update_jsx, edit_jsx, create_deck and edit_deck with the artifact ID and the version from that result.',
       parameters: checkArtifactToolParameters,

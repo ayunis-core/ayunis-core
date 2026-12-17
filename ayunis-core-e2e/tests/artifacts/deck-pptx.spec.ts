@@ -78,14 +78,13 @@ export default function Slide() {
     </ContentSlide>
   );
 }`,
-  `import { ContentSlide, Shape, SlideChart } from "@ayunis/slides";
-
-const rows = [{ year: "2025", invest: 3.6 }, { year: "2026", invest: 4.4 }, { year: "2027", invest: 5.2 }];
+  `import { ContentSlide, Shape, SlideChart, useData } from "@ayunis/slides";
 
 export default function Slide() {
+  const investments = useData("investitionen");
   return (
     <ContentSlide title="Investitionen steigen">
-      <SlideChart type="column" data={rows} category="year" series={[{ key: "invest", label: "Investitionen" }]} width={760} height={420} />
+      <SlideChart type="bar" data={investments} category="jahr" series={[{ key: "betrag", label: "Investitionen" }]} labels valueTitle="Mio. €" width={760} height={420} />
       <Shape type="roundRect" x={880} y={180} width={336} height={96} fill="soft" color="primary">Entwurf, noch nicht beschlossen</Shape>
     </ContentSlide>
   );
@@ -134,6 +133,16 @@ export default function Slide() {
 }`,
 ];
 
+const INVESTMENTS = {
+  name: 'investitionen',
+  columns: ['jahr', 'betrag'],
+  rows: [
+    ['2025', 3.6],
+    ['2026', 0],
+    ['2027', 5.2],
+  ],
+};
+
 // The stage is 1280 × 720 px at 96 px per inch; an inch is 914400 EMU.
 const EMU_PER_PX = 914400 / 96;
 
@@ -154,13 +163,22 @@ async function uploadPhoto(api: APIRequestContext, chat: string) {
   return `${message.id}:0`;
 }
 
-/** The slides' XML, in deck order. */
-async function exportDeck(page: Page, api: APIRequestContext): Promise<string[]> {
+interface ExportedDeck {
+  /** The slides' XML, in deck order. */
+  readonly slides: string[];
+  readonly zip: JSZip;
+}
+
+async function exportDeck(
+  page: Page,
+  api: APIRequestContext,
+): Promise<ExportedDeck> {
   const chat = await createChat(api);
   await addThreadPiiMask(chat, 'person_name', 1, 'Erika Mustermann');
   const deckId = await createArtifactWithTool(api, chat, 'create_deck', {
     title: 'Haushalt 2027',
     slides: COUNCIL_DECK,
+    datasets: [INVESTMENTS],
     images: [{ name: 'rathaus', image_ref: await uploadPhoto(api, chat) }],
   });
   await page.goto(`/chats/${chat}?artifactId=${deckId}`);
@@ -172,11 +190,55 @@ async function exportDeck(page: Page, api: APIRequestContext): Promise<string[]>
   const path = await download.path();
   await download.saveAs(test.info().outputPath('Haushalt 2027.pptx'));
   const zip = await JSZip.loadAsync(await readFile(path));
-  return Promise.all(
+  const slides = await Promise.all(
     COUNCIL_DECK.map((_, index) =>
       zip.file(`ppt/slides/slide${index + 1}.xml`)!.async('string'),
     ),
   );
+  return { slides, zip };
+}
+
+/**
+ * Where a part's relation of the given type points, from the package root.
+ * Targets are relative to the `ppt` folder's parts, or absolute.
+ */
+async function relationTarget(zip: JSZip, relations: string, type: string) {
+  const xml = await zip.file(relations)!.async('string');
+  const pattern = new RegExp(
+    `Type="[^"]*/${type}" Target="(?:\\.\\.|/ppt)/([^"]+)"`,
+  );
+  const target = pattern.exec(xml)?.[1];
+  if (!target) throw new Error(`${relations} has no ${type}`);
+  return `ppt/${target}`;
+}
+
+/** The chart on the slide (1-based) and the data sheet it was made from. */
+async function chartOf(zip: JSZip, slide: number) {
+  const chart = await relationTarget(
+    zip,
+    `ppt/slides/_rels/slide${slide}.xml.rels`,
+    'chart',
+  );
+  const workbook = await relationTarget(
+    zip,
+    chart.replace(/(chart\d+\.xml)$/, '_rels/$1.rels'),
+    'package',
+  );
+  const book = await JSZip.loadAsync(
+    await zip.file(workbook)!.async('arraybuffer'),
+  );
+  return {
+    xml: await zip.file(chart)!.async('string'),
+    sheet: await book.file('xl/worksheets/sheet1.xml')!.async('string'),
+  };
+}
+
+/** The text of a chart's points in a cache (`c:cat` or `c:val`). */
+function chartPoints(xml: string, cache: 'cat' | 'val'): string[] {
+  const block = new RegExp(`<c:${cache}>.*?</c:${cache}>`, 's').exec(xml);
+  return [
+    ...(block?.[0] ?? '').matchAll(/<c:pt idx="\d+"><c:v>([^<]*)<\/c:v>/g),
+  ].map(([, value]) => value);
 }
 
 /** The text of the slide's shapes, one entry per shape. */
@@ -206,12 +268,12 @@ function paragraphs(xml: string): { level: number; text: string }[] {
   }));
 }
 
-test('exports the council deck with native titles, bullets, table cells and photos, and pictures for icons and gradients', async ({
+test('exports the council deck with native titles, bullets, table cells, photos and a chart from a dataset, and pictures for icons and gradients', async ({
   page,
   api,
 }) => {
   test.setTimeout(120_000);
-  const slides = await exportDeck(page, api);
+  const { slides, zip } = await exportDeck(page, api);
 
   // Titles are text in shapes, at the slide's margin.
   expect(shapeTexts(slides[0])).toContain('Haushalt 2027');
@@ -238,11 +300,22 @@ test('exports the council deck with native titles, bullets, table cells and phot
     expect(table).toContain(`<a:t>${cell}</a:t>`);
   }
 
-  // Icons, the chart and the gradient are pictures; their text stays native.
+  // The bar chart is a native chart with the dataset's values, also in the
+  // data sheet PowerPoint's chart data editor opens.
+  expect(slides[5]).toMatch(/<p:graphicFrame>.*<c:chart /s);
+  expect(slides[5]).not.toContain('<p:pic>');
+  expect(shapeTexts(slides[5])).toContain('Entwurf, noch nicht beschlossen');
+  const chart = await chartOf(zip, 6);
+  expect(chart.xml).toContain('<c:barDir val="bar"/>');
+  expect(chartPoints(chart.xml, 'cat')).toEqual(['2025', '2026', '2027']);
+  expect(chartPoints(chart.xml, 'val')).toEqual(['3.6', '0', '5.2']);
+  expect(chart.xml).toContain('<c:v>Investitionen</c:v>');
+  expect(chart.xml).toContain('<a:t>Mio. €</a:t>');
+  expect(chart.sheet).toContain('<c r="B3"><v>0</v></c>');
+
+  // Icons and the gradient are pictures; their text stays native.
   expect(slides[6]).toContain('<p:pic>');
   expect(shapeTexts(slides[6])).toContain('Termine rund um die Uhr');
-  expect(slides[5]).toContain('<p:pic>');
-  expect(shapeTexts(slides[5])).toContain('Entwurf, noch nicht beschlossen');
   expect(slides[7]).toContain('<p:pic>');
   expect(shapeTexts(slides[7])).toContain('Ein Rathaus für alle');
 
