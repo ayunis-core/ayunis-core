@@ -46,12 +46,13 @@ export class RecordingDtoMapper {
     };
   }
 
-  private toSummaryState(summary: RecordingSummary): RecordingSummaryStateDto {
-    const { id } = summary;
+  toSummaryState(summary: RecordingSummary): RecordingSummaryStateDto {
+    const { id, builtInTemplate } = summary;
     switch (summary.status) {
       case RecordingSummaryStatus.READY:
         return {
           id,
+          builtInTemplate,
           status: RecordingSummaryState.READY,
           modelName: summary.modelName ?? undefined,
           generatedAt: summary.generatedAt ?? undefined,
@@ -59,12 +60,17 @@ export class RecordingDtoMapper {
       case RecordingSummaryStatus.FAILED:
         return {
           id,
+          builtInTemplate,
           status: RecordingSummaryState.FAILED,
           failureCode: summary.failure ?? undefined,
         };
       case RecordingSummaryStatus.PENDING:
       case RecordingSummaryStatus.RUNNING:
-        return { id, status: RecordingSummaryState.SUMMARIZING };
+        return {
+          id,
+          builtInTemplate,
+          status: RecordingSummaryState.SUMMARIZING,
+        };
     }
   }
 

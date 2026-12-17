@@ -48,9 +48,10 @@ export interface WrittenRecordingSummary {
 
 /**
  * Writes a recording's summary with the org's summary model, after a call
- * that suggests names for its speakers. Both are paid calls billed to the
- * organization and attributed to `attribution` (see `RecordingModelCaller`). A transcript beyond the
- * model's context window is refused before either call.
+ * that suggests names for its speakers when asked to. Both are paid calls
+ * billed to the organization and attributed to `attribution` (see
+ * `RecordingModelCaller`). A transcript beyond the model's context window is
+ * refused before either call.
  */
 @Injectable()
 export class RecordingSummaryWriter {
@@ -66,6 +67,7 @@ export class RecordingSummaryWriter {
     recording: Recording,
     audioSourceId: UUID,
     attribution: SummaryAttribution,
+    { suggestSpeakers }: { suggestSpeakers: boolean },
   ): Promise<WrittenRecordingSummary> {
     const { model } = await this.resolveModel.execute();
     const turns = await this.transcriptTurns(recording, audioSourceId);
@@ -74,12 +76,14 @@ export class RecordingSummaryWriter {
     const recordingName = recording.namePending ? null : recording.name;
     const transcriptInput = recordingSummaryInput(recordingName, lines);
     this.ensureFits(model, transcriptInput);
-    const suggested = await this.suggester.suggest(
-      model,
-      billing,
-      transcriptInput,
-      recordingSpeakers(turns, new Map()),
-    );
+    const suggested = suggestSpeakers
+      ? await this.suggester.suggest(
+          model,
+          billing,
+          transcriptInput,
+          recordingSpeakers(turns, new Map()),
+        )
+      : [];
     // Whether the transcript is too long is decided before the paid
     // suggestion call: a summary input the named speakers would push beyond
     // the context window is written without them instead of being refused.

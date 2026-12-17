@@ -231,6 +231,7 @@ import type {
   RecordingSpeakersResponseDto,
   RecordingSummaryControllerExportParams,
   RecordingSummaryResponseDto,
+  RecordingSummaryStateDto,
   RecordingTranscriptResponseDto,
   RecordingTransferOwnerDto,
   RecordingsControllerFindAllParams,
@@ -38853,6 +38854,74 @@ export const useRecordingSummaryControllerEdit = <TError = void,
     }
 
 /**
+ * Deletes these minutes in any state, with their search index entries. The recording and its transcript stay.
+ * @summary Delete one set of a recording's minutes
+ */
+export const recordingSummaryControllerDelete = (
+    id: string,
+    summaryId: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/recordings/${id}/summaries/${summaryId}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingSummaryControllerDeleteMutationKey = () => ['recordingSummaryControllerDelete'] as const;
+
+export const getRecordingSummaryControllerDeleteMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerDelete>>, TError,RecordingSummaryControllerDeleteMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerDelete>>, TError,RecordingSummaryControllerDeleteMutationVariables, TContext> => {
+
+const mutationKey = getRecordingSummaryControllerDeleteMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingSummaryControllerDelete>>, RecordingSummaryControllerDeleteMutationVariables> = (props) => {
+          const {id,summaryId} = props ?? {};
+
+          return  recordingSummaryControllerDelete(id,summaryId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingSummaryControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerDelete>>>
+
+    export type RecordingSummaryControllerDeleteMutationError = void
+    export type RecordingSummaryControllerDeleteMutationVariables = {id: string;summaryId: string}
+
+    /**
+ * @summary Delete one set of a recording's minutes
+ */
+export const useRecordingSummaryControllerDelete = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerDelete>>, TError,RecordingSummaryControllerDeleteMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingSummaryControllerDelete>>,
+        TError,
+        RecordingSummaryControllerDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingSummaryControllerDeleteMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Download one set of a recording's generated minutes as Word or PDF
  */
 export const recordingSummaryControllerExport = (
@@ -39027,5 +39096,72 @@ export const useRecordingSummaryControllerRetry = <TError = void,
         TContext
       > => {
       return useMutation(getRecordingSummaryControllerRetryMutationOptions(options), queryClient);
+    }
+
+/**
+ * Queues minutes from the built-in template for a recording whose transcript is ready, billed to the caller. They do not rename the recording or suggest speaker names, and do not count towards the recording upload limit.
+ * @summary Add minutes from the built-in template
+ */
+export const recordingSummaryControllerAdd = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingSummaryStateDto>(
+      {url: `/recordings/${id}/summaries`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingSummaryControllerAddMutationKey = () => ['recordingSummaryControllerAdd'] as const;
+
+export const getRecordingSummaryControllerAddMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerAdd>>, TError,RecordingSummaryControllerAddMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerAdd>>, TError,RecordingSummaryControllerAddMutationVariables, TContext> => {
+
+const mutationKey = getRecordingSummaryControllerAddMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingSummaryControllerAdd>>, RecordingSummaryControllerAddMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  recordingSummaryControllerAdd(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingSummaryControllerAddMutationResult = NonNullable<Awaited<ReturnType<typeof recordingSummaryControllerAdd>>>
+
+    export type RecordingSummaryControllerAddMutationError = void
+    export type RecordingSummaryControllerAddMutationVariables = {id: string}
+
+    /**
+ * @summary Add minutes from the built-in template
+ */
+export const useRecordingSummaryControllerAdd = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingSummaryControllerAdd>>, TError,RecordingSummaryControllerAddMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingSummaryControllerAdd>>,
+        TError,
+        RecordingSummaryControllerAddMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingSummaryControllerAddMutationOptions(options), queryClient);
     }
 

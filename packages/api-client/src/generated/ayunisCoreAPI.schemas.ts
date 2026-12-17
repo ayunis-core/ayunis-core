@@ -6149,6 +6149,8 @@ export const RecordingSummaryFailure = {
 export interface RecordingSummaryStateDto {
   /** Identifies the set of minutes in the summary routes */
   id: string;
+  /** Generated from the built-in template */
+  builtInTemplate: boolean;
   status: RecordingSummaryState;
   /** Why the summary failed; only when the status is failed */
   failureCode?: RecordingSummaryFailure;

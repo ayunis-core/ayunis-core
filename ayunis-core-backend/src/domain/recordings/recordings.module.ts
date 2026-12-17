@@ -28,6 +28,8 @@ import { FailRecordingSummaryUseCase } from './application/use-cases/fail-record
 import { GenerateRecordingSummaryUseCase } from './application/use-cases/generate-recording-summary/generate-recording-summary.use-case';
 import { GetRecordingSummaryUseCase } from './application/use-cases/get-recording-summary/get-recording-summary.use-case';
 import { RetryRecordingSummaryUseCase } from './application/use-cases/retry-recording-summary/retry-recording-summary.use-case';
+import { AddRecordingSummaryUseCase } from './application/use-cases/add-recording-summary/add-recording-summary.use-case';
+import { DeleteRecordingSummaryUseCase } from './application/use-cases/delete-recording-summary/delete-recording-summary.use-case';
 import { CompleteRecordingUploadUseCase } from './application/use-cases/complete-recording-upload/complete-recording-upload.use-case';
 import { CreateRecordingUploadUseCase } from './application/use-cases/create-recording-upload/create-recording-upload.use-case';
 import { GetRecordingTranscriptUseCase } from './application/use-cases/get-recording-transcript/get-recording-transcript.use-case';
@@ -96,6 +98,8 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     RecordingModelCaller,
     RecordingSpeakerSuggester,
     RetryRecordingSummaryUseCase,
+    AddRecordingSummaryUseCase,
+    DeleteRecordingSummaryUseCase,
     GenerateRecordingSummaryUseCase,
     FailRecordingSummaryUseCase,
     GetRecordingSummaryUseCase,

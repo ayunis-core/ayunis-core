@@ -9,6 +9,8 @@ export enum RecordingErrorCode {
   SUMMARY_NOT_FOUND = 'RECORDING_SUMMARY_NOT_FOUND',
   SUMMARY_NOT_RETRYABLE = 'RECORDING_SUMMARY_NOT_RETRYABLE',
   SUMMARY_NOT_EDITABLE = 'RECORDING_SUMMARY_NOT_EDITABLE',
+  SUMMARY_ALREADY_EXISTS = 'RECORDING_SUMMARY_ALREADY_EXISTS',
+  TRANSCRIPT_NOT_READY = 'RECORDING_TRANSCRIPT_NOT_READY',
   TRANSCRIPT_TOO_LONG = 'RECORDING_TRANSCRIPT_TOO_LONG',
   TRANSCRIPT_EMPTY = 'RECORDING_TRANSCRIPT_EMPTY',
   SUMMARY_GENERATION_FAILED = 'RECORDING_SUMMARY_GENERATION_FAILED',
@@ -104,6 +106,30 @@ export class RecordingSummaryNotEditableError extends RecordingError {
       RecordingErrorCode.SUMMARY_NOT_EDITABLE,
       409,
       { summaryId },
+    );
+  }
+}
+
+/** A recording has at most one set of minutes per template. */
+export class RecordingSummaryAlreadyExistsError extends RecordingError {
+  constructor(recordingId: string) {
+    super(
+      'The recording already has minutes from this template',
+      RecordingErrorCode.SUMMARY_ALREADY_EXISTS,
+      409,
+      { recordingId },
+    );
+  }
+}
+
+/** Minutes are added only once the transcript is ready. */
+export class RecordingTranscriptNotReadyError extends RecordingError {
+  constructor(recordingId: string) {
+    super(
+      'The recording has no transcript yet',
+      RecordingErrorCode.TRANSCRIPT_NOT_READY,
+      409,
+      { recordingId },
     );
   }
 }

@@ -334,6 +334,45 @@ describe('Recording summary persistence', () => {
     });
   });
 
+  it('adds built-in minutes billed to the caller only while the recording has none, and again after they were deleted, whose old run then writes nothing', async () => {
+    const created = await start();
+    const createdRun = { summaryId: created.id, runId: created.runId };
+    await repository.claim(createdRun);
+
+    await expect(
+      repository.createAdded(recordingId, randomUUID(), managerId),
+    ).resolves.toBeNull();
+    await repository.delete(created.id);
+    await expect(repository.saveContent(createdRun, generated)).resolves.toBe(
+      false,
+    );
+    await expect(
+      repository.markFailed(createdRun, RecordingSummaryFailure.PROVIDER_ERROR),
+    ).resolves.toBe(false);
+
+    const addedRunId = randomUUID();
+    const added = await repository.createAdded(
+      recordingId,
+      addedRunId,
+      managerId,
+    );
+    expect(added).toMatchObject({
+      recordingId,
+      builtInTemplate: true,
+      createdWithRecording: false,
+      runId: addedRunId,
+      status: RecordingSummaryStatus.PENDING,
+      triggeredByUserId: managerId,
+      content: null,
+    });
+    await expect(repository.findByRecordingId(recordingId)).resolves.toEqual([
+      added,
+    ]);
+    await expect(
+      repository.createAdded(recordingId, randomUUID(), managerId),
+    ).resolves.toBeNull();
+  });
+
   it('writes nothing for a run whose recording was deleted meanwhile', async () => {
     const { id: summaryId, runId } = await start();
     const run = { summaryId, runId };

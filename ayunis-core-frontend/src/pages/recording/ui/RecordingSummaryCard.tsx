@@ -1,11 +1,10 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Loader2, Pencil, RotateCcw } from 'lucide-react';
+import { AlertCircle, Loader2, Plus } from 'lucide-react';
 import { Alert, AlertDescription } from '@ayunis/ui/components/alert';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Card,
-  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -16,67 +15,81 @@ import type {
 } from '@ayunis/api-client/schemas';
 import { Markdown } from '@/widgets/markdown';
 import {
+  useAddRecordingSummary,
   useRecordingSummary,
-  useRetryRecordingSummary,
 } from '@/pages/recording/api';
 import { getRecordingSummaryFailureReason } from '@/pages/recording/lib/recording-summary-failure';
 import {
   RecordingAudioEmpty,
   type RecordingAudioUpload,
 } from './RecordingAudioEmpty';
-import { EditRecordingSummaryDialog } from './EditRecordingSummaryDialog';
-import { RecordingSummaryCopyButton } from './RecordingSummaryCopyButton';
 import { RecordingSpeakers } from './RecordingSpeakers';
-import { RecordingSummaryDownloadMenu } from './RecordingSummaryDownloadMenu';
+import { RecordingSummaryActions } from './RecordingSummaryActions';
+import { RecordingSummarySwitcher } from './RecordingSummarySwitcher';
 import { RecordingTranscriptionState } from './RecordingTranscriptionState';
 
 /**
- * The minutes generated from the transcript with the recording's audio, or
- * why they are missing.
+ * One of the recording's sets of minutes, chosen in the switcher, or why
+ * there are none.
  */
 export function RecordingSummaryCard({
   recording,
   canManage,
   audioUpload,
+  selectedSummaryId,
+  onSelectSummary,
 }: Readonly<{
   recording: RecordingResponseDto;
   canManage: boolean;
   audioUpload: RecordingAudioUpload;
+  selectedSummaryId: string | undefined;
+  onSelectSummary: (summaryId: string) => void;
 }>) {
   const { t } = useTranslation('recordings');
-  const summary = recording.summaries.at(0);
+  const { summaries } = recording;
+  const summary =
+    summaries.find(({ id }) => id === selectedSummaryId) ?? summaries.at(0);
   const renderedRef = useRef<HTMLDivElement>(null);
+  const add = useAddRecordingSummary(recording.id, onSelectSummary);
+  const transcribed =
+    recording.status === 'ready' || recording.status === 'summarizing';
+  // Until templates exist, the built-in minutes are the only ones to add.
+  const onAdd =
+    canManage &&
+    transcribed &&
+    !add.isPending &&
+    !summaries.some(({ builtInTemplate }) => builtInTemplate)
+      ? () => add.mutate()
+      : undefined;
 
   return (
     <Card
       className="min-h-0"
       data-testid="recording-summary-card"
+      data-summary-id={summary?.id}
       data-summary-status={summary?.status}
     >
       <CardHeader>
-        <CardTitle>{t('detail.summary.title')}</CardTitle>
-        {summary?.status === 'failed' && canManage ? (
-          <CardAction>
-            <RetryButton recordingId={recording.id} summaryId={summary.id} />
-          </CardAction>
-        ) : null}
-        {summary?.status === 'ready' ? (
-          <CardAction className="flex gap-2">
-            {canManage ? (
-              <EditButton recordingId={recording.id} summaryId={summary.id} />
-            ) : null}
-            <RecordingSummaryCopyButton
-              recordingId={recording.id}
-              summaryId={summary.id}
+        {summary ? (
+          <>
+            <CardTitle>
+              <RecordingSummarySwitcher
+                summaries={summaries}
+                selected={summary}
+                onSelect={onSelectSummary}
+                onAdd={onAdd}
+              />
+            </CardTitle>
+            <RecordingSummaryActions
+              recording={recording}
+              summary={summary}
+              canManage={canManage}
               renderedRef={renderedRef}
             />
-            <RecordingSummaryDownloadMenu
-              recordingId={recording.id}
-              summaryId={summary.id}
-              recordingName={recording.name}
-            />
-          </CardAction>
-        ) : null}
+          </>
+        ) : (
+          <CardTitle>{t('detail.summary.title')}</CardTitle>
+        )}
       </CardHeader>
       <CardContent className="min-h-0 overflow-y-auto">
         {recording.status === 'uploading' ? (
@@ -87,16 +100,48 @@ export function RecordingSummaryCard({
         ) : null}
         {summary ? (
           <SummaryState
+            key={summary.id}
             recordingId={recording.id}
             summary={summary}
             canManage={canManage}
             renderedRef={renderedRef}
           />
-        ) : (
-          <RecordingTranscriptionState recording={recording} />
-        )}
+        ) : null}
+        {!summary && transcribed ? (
+          <NoSummary onAdd={onAdd} isAdding={add.isPending} />
+        ) : null}
+        {summary ? null : <RecordingTranscriptionState recording={recording} />}
       </CardContent>
     </Card>
+  );
+}
+
+function NoSummary({
+  onAdd,
+  isAdding,
+}: Readonly<{ onAdd?: () => void; isAdding: boolean }>) {
+  const { t } = useTranslation('recordings');
+  return (
+    <div
+      className="flex flex-col items-start gap-3"
+      data-testid="recording-summary-empty"
+    >
+      <p className="text-sm text-muted-foreground">
+        {t('detail.summary.empty')}
+      </p>
+      {onAdd || isAdding ? (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onAdd}
+          disabled={isAdding}
+          data-testid="recording-summary-add"
+        >
+          {isAdding ? <Loader2 className="animate-spin" /> : <Plus />}
+          {t('detail.summary.add.action')}
+        </Button>
+      ) : null}
+    </div>
   );
 }
 
@@ -159,56 +204,6 @@ function SummaryState({
           </div>
         </RecordingSpeakers>
       ) : null}
-    </>
-  );
-}
-
-function RetryButton({
-  recordingId,
-  summaryId,
-}: Readonly<{ recordingId: string; summaryId: string }>) {
-  const { t } = useTranslation('recordings');
-  const retry = useRetryRecordingSummary(recordingId, summaryId);
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => retry.mutate()}
-      disabled={retry.isPending}
-      data-testid="recording-summary-retry"
-    >
-      {retry.isPending ? <Loader2 className="animate-spin" /> : <RotateCcw />}
-      {t('detail.summary.retry')}
-    </Button>
-  );
-}
-
-function EditButton({
-  recordingId,
-  summaryId,
-}: Readonly<{ recordingId: string; summaryId: string }>) {
-  const { t } = useTranslation('recordings');
-  const [open, setOpen] = useState(false);
-  const { content } = useRecordingSummary(recordingId, summaryId, true);
-  return (
-    <>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setOpen(true)}
-        disabled={content === undefined}
-        data-testid="recording-summary-edit"
-      >
-        <Pencil />
-        {t('detail.summary.edit.action')}
-      </Button>
-      <EditRecordingSummaryDialog
-        recordingId={recordingId}
-        summaryId={summaryId}
-        content={content ?? ''}
-        open={open}
-        onOpenChange={setOpen}
-      />
     </>
   );
 }

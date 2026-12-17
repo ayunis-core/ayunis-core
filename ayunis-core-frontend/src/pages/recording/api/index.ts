@@ -1,4 +1,6 @@
+export { useAddRecordingSummary } from './useAddRecordingSummary';
 export { useChangeRecordingOwner } from './useChangeRecordingOwner';
+export { useDeleteRecordingSummary } from './useDeleteRecordingSummary';
 export { useDownloadRecordingSummary } from './useDownloadRecordingSummary';
 export { useEditRecordingSummary } from './useEditRecordingSummary';
 export { useRenameRecording } from './useRenameRecording';

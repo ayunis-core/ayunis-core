@@ -1,0 +1,79 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { Transactional } from '@nestjs-cls/transactional';
+import { randomUUID, type UUID } from 'crypto';
+import { getRequiredUserContext } from 'src/common/context/required-context';
+import { ContextService } from 'src/common/context/services/context.service';
+import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
+import { RecordingRepository } from 'src/domain/recordings/application/ports/recording.repository.port';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
+import {
+  RecordingNotFoundError,
+  RecordingSummaryAlreadyExistsError,
+  RecordingTranscriptNotReadyError,
+  UnexpectedRecordingError,
+} from 'src/domain/recordings/application/recordings.errors';
+import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
+import { RecordingSummaryScheduler } from 'src/domain/recordings/application/services/recording-summary-scheduler.service';
+import type { Recording } from 'src/domain/recordings/domain/recording';
+import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
+import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
+import { AddRecordingSummaryCommand } from './add-recording-summary.command';
+
+const TRANSCRIBED = [SourceStatus.READY, SourceStatus.REINDEXING];
+
+/**
+ * "Add minutes": built-in minutes for a recording whose transcript is ready,
+ * billed to the user who asked. They neither suggest speaker names nor name
+ * the recording, and do not count towards the recording upload limit.
+ */
+@Injectable()
+export class AddRecordingSummaryUseCase {
+  private readonly logger = new Logger(AddRecordingSummaryUseCase.name);
+
+  constructor(
+    private readonly recordings: RecordingRepository,
+    private readonly summaries: RecordingSummaryRepository,
+    private readonly access: RecordingAccessService,
+    private readonly scheduler: RecordingSummaryScheduler,
+    private readonly context: ContextService,
+  ) {}
+
+  @HandleUnexpectedErrors(UnexpectedRecordingError)
+  async execute(
+    command: AddRecordingSummaryCommand,
+  ): Promise<RecordingSummary> {
+    const { recordingId } = command;
+    this.logger.log({ recordingId }, 'Adding recording summary');
+    const { userId } = getRequiredUserContext(this.context);
+    const recording = await this.recordings.findById(recordingId);
+    if (!recording) throw new RecordingNotFoundError(recordingId);
+    await this.access.requireWrite(recording);
+    const summary = await this.create(recording, userId);
+    // Queued once the minutes are committed, so the job finds them.
+    await this.scheduler.schedule(summary, recording.orgId, userId);
+    return summary;
+  }
+
+  @Transactional()
+  private async create(
+    recording: Recording,
+    userId: UUID,
+  ): Promise<RecordingSummary> {
+    if (!(await this.recordings.findById(recording.id, { lock: true }))) {
+      throw new RecordingNotFoundError(recording.id);
+    }
+    const audio = (await this.recordings.findAudio([recording.id])).get(
+      recording.id,
+    );
+    if (!audio || !TRANSCRIBED.includes(audio.sourceStatus)) {
+      throw new RecordingTranscriptNotReadyError(recording.id);
+    }
+    const summary = await this.summaries.createAdded(
+      recording.id,
+      randomUUID(),
+      userId,
+    );
+    if (!summary) throw new RecordingSummaryAlreadyExistsError(recording.id);
+    return summary;
+  }
+}

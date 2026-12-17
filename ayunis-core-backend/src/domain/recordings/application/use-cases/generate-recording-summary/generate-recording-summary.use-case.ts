@@ -17,19 +17,21 @@ import {
 import type { Recording } from 'src/domain/recordings/domain/recording';
 import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
+import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
 import { IndexTranscriptSummaryCommand } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.command';
 import { IndexTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.use-case';
 import { Attribution } from 'src/domain/usage/domain/value-objects/attribution';
 import { GenerateRecordingSummaryCommand } from './generate-recording-summary.command';
 
 /**
- * One attempt of a summary run: generate the summary, store it with the
- * speaker names suggested for it, index it with the transcript and mark it
- * ready. A summary that was stored before an attempt failed is indexed
- * without being generated (and billed) again, and no names are suggested
- * again. When the run was superseded or its recording deleted, the attempt
- * stops at the next step and writes nothing; errors are left to the caller,
- * which decides between retrying and failing the run.
+ * One attempt of a summary run: generate the summary, store it (for the
+ * minutes created with the recording, with the speaker names suggested for
+ * it and its title as the recording's name), index it with the transcript
+ * and mark it ready. A summary that was stored before an attempt failed is
+ * indexed without being generated (and billed) again, and no names are
+ * suggested again. When the run was superseded, or its minutes or recording
+ * deleted, the attempt stops at the next step and writes nothing; errors are
+ * left to the caller, which decides between retrying and failing the run.
  */
 @Injectable()
 export class GenerateRecordingSummaryUseCase {
@@ -65,11 +67,37 @@ export class GenerateRecordingSummaryUseCase {
     const content =
       summary.content ?? (await this.generate(recording, audio, summary));
     if (content === null) return;
+    await this.index(recording, audio, run, content);
+  }
+
+  // The recording and then the minutes are locked, in the order a deletion
+  // of the minutes takes them, so minutes deleted meanwhile get no chunks and
+  // minutes deleted afterwards take theirs along.
+  @Transactional()
+  private async index(
+    recording: Recording,
+    audio: RecordingAudio,
+    run: { summaryId: UUID; runId: UUID },
+    content: string,
+  ): Promise<void> {
+    if (!(await this.recordings.findById(recording.id, { lock: true }))) return;
+    const current = await this.summaries.findOfRecording(
+      recording.id,
+      run.summaryId,
+      { lock: true },
+    );
+    if (
+      current?.runId !== run.runId ||
+      current.status !== RecordingSummaryStatus.RUNNING
+    ) {
+      this.logger.log(run, 'Run superseded, finished or deleted');
+      return;
+    }
     const indexed = await this.indexTranscriptSummary.execute(
       new IndexTranscriptSummaryCommand(
         audio.sourceId,
         recording.orgId,
-        summary.id,
+        run.summaryId,
         content,
       ),
     );
@@ -98,41 +126,45 @@ export class GenerateRecordingSummaryUseCase {
   private async generate(
     recording: Recording,
     audio: RecordingAudio,
-    { id, runId, triggeredByUserId }: RecordingSummary,
+    summary: RecordingSummary,
   ): Promise<string | null> {
+    const { id, runId, triggeredByUserId, createdWithRecording } = summary;
     const written = await this.writer.write(
       recording,
       audio.sourceId,
       triggeredByUserId
         ? Attribution.user(triggeredByUserId)
         : Attribution.organization(),
+      { suggestSpeakers: createdWithRecording },
     );
     const saved = await this.store(
       recording.id,
       { summaryId: id, runId },
       written,
+      createdWithRecording,
     );
     return saved ? written.summary.content : null;
   }
 
-  // The suggestions and the title are stored only with the text, which a
-  // later attempt or run never generates again, so names are suggested once
-  // per recording. A name a person set meanwhile is kept. The title names the
-  // recording only while its name is pending: a rename, which ends the
-  // pending state, wins whenever it happens. The recording is locked before
-  // its summary, in the order a deletion takes them, so the two cannot
-  // deadlock.
+  // Only the minutes created with the recording suggest speaker names and
+  // name the recording. The suggestions and the title are stored only with
+  // the text, which a later attempt or run never generates again, so names
+  // are suggested once per recording. A name a person set meanwhile is kept.
+  // The title names the recording only while its name is pending: a rename,
+  // which ends the pending state, wins whenever it happens. The recording is
+  // locked before its summary, in the order deleting the recording or the
+  // minutes takes them, so they cannot deadlock.
   @Transactional()
   private async store(
     recordingId: UUID,
     run: RecordingSummaryRun,
     { summary, suggestedSpeakers }: WrittenRecordingSummary,
+    createdWithRecording: boolean,
   ): Promise<boolean> {
-    if (summary.title) {
-      await this.recordings.findById(recordingId, { lock: true });
-    }
+    await this.recordings.findById(recordingId, { lock: true });
     const saved = await this.summaries.saveContent(run, summary);
     if (!saved) return false;
+    if (!createdWithRecording) return true;
     await this.speakerNames.suggestNames(
       recordingId,
       new Map(suggestedSpeakers.map(({ label, name }) => [label, name])),
