@@ -6,6 +6,7 @@ import { RecordingSummaryRepository } from 'src/domain/recordings/application/po
 import {
   RecordingNotFoundError,
   RecordingSummaryNotEditableError,
+  RecordingSummaryNotFoundError,
   UnexpectedRecordingError,
 } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingAccessService } from 'src/domain/recordings/application/services/recording-access.service';
@@ -14,7 +15,7 @@ import { ReplaceTranscriptSummaryUseCase } from 'src/domain/sources/application/
 import { EditRecordingSummaryCommand } from './edit-recording-summary.command';
 
 /**
- * Replaces a generated summary with the user's text, together with its
+ * Replaces generated minutes with the user's text, together with their
  * search chunks and index entries, in one transaction: search, citations and
  * chats about the recording all read the edited text, or the edit fails as a
  * whole.
@@ -33,19 +34,19 @@ export class EditRecordingSummaryUseCase {
   @HandleUnexpectedErrors(UnexpectedRecordingError)
   @Transactional()
   async execute(command: EditRecordingSummaryCommand): Promise<string> {
-    const { recordingId, content } = command;
-    this.logger.log({ recordingId }, 'Editing recording summary');
+    const { recordingId, summaryId, content } = command;
+    this.logger.log({ recordingId, summaryId }, 'Editing recording summary');
     const recording = await this.recordings.findById(recordingId);
     if (!recording) throw new RecordingNotFoundError(recordingId);
     await this.access.requireWrite(recording);
+    if (!(await this.summaries.findOfRecording(recordingId, summaryId))) {
+      throw new RecordingSummaryNotFoundError(summaryId);
+    }
     const audio = (await this.recordings.findAudio([recordingId])).get(
       recordingId,
     );
-    if (
-      !audio ||
-      !(await this.summaries.replaceContent(recordingId, content))
-    ) {
-      throw new RecordingSummaryNotEditableError(recordingId);
+    if (!audio || !(await this.summaries.replaceContent(summaryId, content))) {
+      throw new RecordingSummaryNotEditableError(summaryId);
     }
     // Rolls the content back when the audio source is gone with its
     // recording, or no longer indexed after a failed re-index.
@@ -53,10 +54,11 @@ export class EditRecordingSummaryUseCase {
       new IndexTranscriptSummaryCommand(
         audio.sourceId,
         recording.orgId,
+        summaryId,
         content,
       ),
     );
-    if (!indexed) throw new RecordingSummaryNotEditableError(recordingId);
+    if (!indexed) throw new RecordingSummaryNotEditableError(summaryId);
     return content;
   }
 }

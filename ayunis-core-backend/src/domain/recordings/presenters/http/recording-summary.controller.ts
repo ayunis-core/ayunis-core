@@ -43,7 +43,14 @@ const RECORDING_ID_PARAM = {
   format: 'uuid',
 } as const;
 
-/** A recording's summary, generated in the background once it is transcribed. */
+const SUMMARY_ID_PARAM = {
+  name: 'summaryId',
+  description: 'The UUID of one set of the recording minutes',
+  type: 'string',
+  format: 'uuid',
+} as const;
+
+/** A recording's minutes, generated in the background once it is transcribed. */
 @ApiTags('recordings')
 @RequireFeature(FeatureFlag.Recordings)
 @Controller('recordings')
@@ -59,28 +66,32 @@ export class RecordingSummaryController {
     private readonly mapper: RecordingDtoMapper,
   ) {}
 
-  @Get(':id/summary')
-  @ApiOperation({ summary: "Get a recording's generated summary" })
+  @Get(':id/summaries/:summaryId')
+  @ApiOperation({ summary: "Get one set of a recording's generated minutes" })
   @ApiParam(RECORDING_ID_PARAM)
+  @ApiParam(SUMMARY_ID_PARAM)
   @ApiResponse({ status: 200, type: RecordingSummaryResponseDto })
   @ApiResponse({
     status: 404,
-    description: 'Recording not found, or its summary is not generated',
+    description: 'Recording or minutes not found, or not generated',
   })
   async summary(
     @Param('id', ParseUUIDPipe) id: UUID,
+    @Param('summaryId', ParseUUIDPipe) summaryId: UUID,
   ): Promise<RecordingSummaryResponseDto> {
     const { summary, speakers } = await this.getSummary.execute(
-      new GetRecordingSummaryQuery(id),
+      new GetRecordingSummaryQuery(id, summaryId),
     );
     return { content: summary.content ?? '', speakers };
   }
 
-  @Get(':id/summary/export')
+  @Get(':id/summaries/:summaryId/export')
   @ApiOperation({
-    summary: "Download a recording's generated summary as Word or PDF",
+    summary:
+      "Download one set of a recording's generated minutes as Word or PDF",
   })
   @ApiParam(RECORDING_ID_PARAM)
+  @ApiParam(SUMMARY_ID_PARAM)
   @ApiResponse({
     status: 200,
     description: 'The summary document, titled with the recording name',
@@ -92,16 +103,20 @@ export class RecordingSummaryController {
   })
   @ApiResponse({
     status: 404,
-    description: 'Recording not found, or its summary is not generated',
+    description: 'Recording or minutes not found, or not generated',
   })
   async export(
     @Param('id', ParseUUIDPipe) id: UUID,
+    @Param('summaryId', ParseUUIDPipe) summaryId: UUID,
     @Query() query: ExportRecordingSummaryQueryDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    this.logger.log({ recordingId: id, format: query.format }, 'export');
+    this.logger.log(
+      { recordingId: id, summaryId, format: query.format },
+      'export',
+    );
     const file = await this.exportSummary.execute(
-      new ExportRecordingSummaryQuery(id, query.format),
+      new ExportRecordingSummaryQuery(id, summaryId, query.format),
     );
     const fileName = `${file.name}.${query.format}`;
     const asciiName = fileName.replace(/[^\x20-\x7e]|["\\]/g, '_');
@@ -113,53 +128,59 @@ export class RecordingSummaryController {
   }
 
   @RequirePermission(Permission.MANAGE_RECORDINGS)
-  @Put(':id/summary')
+  @Put(':id/summaries/:summaryId')
   @ApiOperation({
-    summary: "Edit a recording's generated summary",
+    summary: "Edit one set of a recording's generated minutes",
     description:
-      'Replaces the summary text and its search index entries, so search, citations and chats about the recording use the edited text.',
+      'Replaces the text of these minutes and their search index entries, so search, citations and chats about the recording use the edited text.',
   })
   @ApiParam(RECORDING_ID_PARAM)
+  @ApiParam(SUMMARY_ID_PARAM)
   @ApiResponse({ status: 200, type: RecordingSummaryResponseDto })
   @ApiResponse({ status: 400, description: 'Empty or too long summary' })
   @ApiResponse({ status: 403, description: 'The recording is read-only' })
-  @ApiResponse({ status: 404, description: 'Recording not found' })
+  @ApiResponse({ status: 404, description: 'Recording or minutes not found' })
   @ApiResponse({
     status: 409,
-    description: 'The summary is not generated, or is being written',
+    description: 'The minutes are not generated, or are being written',
   })
   async edit(
     @Param('id', ParseUUIDPipe) id: UUID,
+    @Param('summaryId', ParseUUIDPipe) summaryId: UUID,
     @Body() dto: EditRecordingSummaryDto,
   ): Promise<RecordingSummaryResponseDto> {
-    this.logger.log({ recordingId: id }, 'edit');
+    this.logger.log({ recordingId: id, summaryId }, 'edit');
     await this.editSummary.execute(
-      new EditRecordingSummaryCommand(id, dto.content),
+      new EditRecordingSummaryCommand(id, summaryId, dto.content),
     );
-    return this.summary(id);
+    return this.summary(id, summaryId);
   }
 
   @RequirePermission(Permission.MANAGE_RECORDINGS)
-  @Post(':id/summary/retry')
+  @Post(':id/summaries/:summaryId/retry')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Try a failed summary again',
+    summary: 'Try failed minutes again',
     description:
-      'Queues a new summary run, billed to the caller. While a run is queued or running, nothing more is queued.',
+      'Queues a new run of these minutes, billed to the caller. While a run is queued or running, nothing more is queued.',
   })
   @ApiParam(RECORDING_ID_PARAM)
+  @ApiParam(SUMMARY_ID_PARAM)
   @ApiResponse({ status: 200, type: RecordingResponseDto })
   @ApiResponse({ status: 403, description: 'The recording is read-only' })
-  @ApiResponse({ status: 404, description: 'Recording not found' })
+  @ApiResponse({ status: 404, description: 'Recording or minutes not found' })
   @ApiResponse({
     status: 409,
-    description: 'The summary is generated, or the transcript is not ready',
+    description: 'The minutes are generated',
   })
   async retry(
     @Param('id', ParseUUIDPipe) id: UUID,
+    @Param('summaryId', ParseUUIDPipe) summaryId: UUID,
   ): Promise<RecordingResponseDto> {
-    this.logger.log({ recordingId: id }, 'retry');
-    await this.retrySummary.execute(new RetryRecordingSummaryCommand(id));
+    this.logger.log({ recordingId: id, summaryId }, 'retry');
+    await this.retrySummary.execute(
+      new RetryRecordingSummaryCommand(id, summaryId),
+    );
     return this.mapper.toDto(
       await this.findRecording.execute(new FindRecordingQuery(id)),
     );

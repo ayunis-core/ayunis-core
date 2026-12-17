@@ -6102,7 +6102,7 @@ export interface CreateRecordingDto {
 }
 
 /**
- * uploading until the audio is stored, then transcribing, summarizing once the transcript is ready, and ready when the summary is done (generated or failed); failed when the transcription failed
+ * uploading until the audio is stored, then transcribing, summarizing once the transcript is ready while any of its minutes is being written, and ready when all are done (generated or failed); failed when the transcription failed
  */
 export type RecordingStatus = typeof RecordingStatus[keyof typeof RecordingStatus];
 
@@ -6143,6 +6143,8 @@ export const RecordingSummaryFailure = {
 } as const;
 
 export interface RecordingSummaryStateDto {
+  /** Identifies the set of minutes in the summary routes */
+  id: string;
   status: RecordingSummaryState;
   /** Why the summary failed; only when the status is failed */
   failureCode?: RecordingSummaryFailure;
@@ -6175,12 +6177,12 @@ export interface RecordingResponseDto {
      * @nullable
      */
   creatorName: string | null;
-  /** uploading until the audio is stored, then transcribing, summarizing once the transcript is ready, and ready when the summary is done (generated or failed); failed when the transcription failed */
+  /** uploading until the audio is stored, then transcribing, summarizing once the transcript is ready while any of its minutes is being written, and ready when all are done (generated or failed); failed when the transcription failed */
   status: RecordingStatus;
   /** Why the transcription failed; only when the status is failed */
   failureCode?: SourceProcessingErrorCode;
-  /** The summary, from the moment the transcript is ready */
-  summary?: RecordingSummaryStateDto;
+  /** The sets of minutes, the one created with the recording first, then in creation order; empty until the transcript is ready */
+  summaries: RecordingSummaryStateDto[];
   createdAt: string;
   updatedAt: string;
 }
@@ -9197,13 +9199,6 @@ export type SuperAdminAdventCalendarControllerUploadDoorImageBody = {
   file: Blob | File;
 };
 
-export type RecordingSummaryControllerExportParams = {
-/**
- * The document format
- */
-format: RecordingSummaryExportFormat;
-};
-
 export type SuperAdminUsageControllerGetCategoryUsageParams = {
 startDate?: string;
 endDate?: string;
@@ -9218,5 +9213,12 @@ limit?: number;
  * Number of organizations to skip
  */
 offset?: number;
+};
+
+export type RecordingSummaryControllerExportParams = {
+/**
+ * The document format
+ */
+format: RecordingSummaryExportFormat;
 };
 

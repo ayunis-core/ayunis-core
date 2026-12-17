@@ -5,6 +5,7 @@ const NO_SPEAKERS: RecordingSpeakerDto[] = [];
 
 export function useRecordingSummary(
   recordingId: string,
+  summaryId: string,
   isGenerated: boolean,
 ): {
   content: string | undefined;
@@ -13,6 +14,7 @@ export function useRecordingSummary(
 } {
   const { data, isLoading } = useRecordingSummaryControllerSummary(
     recordingId,
+    summaryId,
     { query: { enabled: isGenerated } },
   );
   return {

@@ -24,7 +24,11 @@ export class RecordingSummaryProducer extends RecordingSummaryQueue {
 
   async enqueue(job: RecordingSummaryJobData): Promise<void> {
     this.logger.log(
-      { recordingId: job.recordingId, runId: job.runId },
+      {
+        recordingId: job.recordingId,
+        summaryId: job.summaryId,
+        runId: job.runId,
+      },
       'Enqueuing recording summary',
     );
     // BullMQ ignores an add whose job id still exists.

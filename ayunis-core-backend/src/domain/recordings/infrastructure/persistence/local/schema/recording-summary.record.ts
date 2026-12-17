@@ -1,12 +1,5 @@
 import type { UUID } from 'crypto';
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToOne,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseRecord } from 'src/common/db/base-record';
 import { ModelRecord } from 'src/domain/models/infrastructure/persistence/local-models/schema/model.record';
 import { RecordingSummaryFailure } from 'src/domain/recordings/domain/recording-summary-failure.enum';
@@ -15,13 +8,22 @@ import { UserRecord } from 'src/iam/users/infrastructure/persistence/local/schem
 import { RecordingRecord } from './recording.record';
 
 @Entity('recording_summaries')
+@Index(['recordingId'], { unique: true, where: '"builtInTemplate"' })
+@Index(['recordingId'], { unique: true, where: '"createdWithRecording"' })
 export class RecordingSummaryRecord extends BaseRecord {
   @Column()
+  @Index()
   recordingId: UUID;
 
-  @OneToOne(() => RecordingRecord, { onDelete: 'CASCADE', nullable: false })
+  @ManyToOne(() => RecordingRecord, { onDelete: 'CASCADE', nullable: false })
   @JoinColumn({ name: 'recordingId' })
   recording: RecordingRecord;
+
+  @Column({ default: false })
+  builtInTemplate: boolean;
+
+  @Column({ default: false })
+  createdWithRecording: boolean;
 
   @Column({ type: 'uuid' })
   runId: UUID;

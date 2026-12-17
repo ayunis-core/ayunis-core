@@ -72,38 +72,38 @@ export class RecordingSpeakerNotFoundError extends RecordingError {
   }
 }
 
-/** The recording has no generated summary (yet). */
+/** The recording has no such summary, or it is not generated (yet). */
 export class RecordingSummaryNotFoundError extends RecordingError {
-  constructor(recordingId: string) {
+  constructor(summaryId: string) {
     super(
-      'The recording has no summary',
+      'The recording has no such generated summary',
       RecordingErrorCode.SUMMARY_NOT_FOUND,
       404,
-      { recordingId },
+      { summaryId },
     );
   }
 }
 
 /** Only a failed summary is tried again; a generated one is not replaced. */
 export class RecordingSummaryNotRetryableError extends RecordingError {
-  constructor(recordingId: string) {
+  constructor(summaryId: string) {
     super(
       'Only a failed summary can be tried again',
       RecordingErrorCode.SUMMARY_NOT_RETRYABLE,
       409,
-      { recordingId },
+      { summaryId },
     );
   }
 }
 
 /** Only a generated summary can be edited, not one being written or failed. */
 export class RecordingSummaryNotEditableError extends RecordingError {
-  constructor(recordingId: string) {
+  constructor(summaryId: string) {
     super(
       'Only a generated summary can be edited',
       RecordingErrorCode.SUMMARY_NOT_EDITABLE,
       409,
-      { recordingId },
+      { summaryId },
     );
   }
 }

@@ -128,7 +128,7 @@ test('a recording whose uploader was deleted while it was transcribed is transcr
 
     await expect
       .poll(
-        async () => (await getRecording(admin.api, recording.id)).summary?.status,
+        async () => (await getRecording(admin.api, recording.id)).summaries[0]?.status,
         TIMEOUT,
       )
       .toBe('ready');

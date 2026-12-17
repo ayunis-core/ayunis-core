@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { permitEmbeddingModel } from "../../src/clients/api/models.client";
 import {
   createRecording,
+  getCreatedSummaryId,
   getRecording,
   requestRecordingSummaryExport,
   uploadRecordingAudio,
@@ -44,14 +45,19 @@ test("a reader of a team recording downloads its summary as Word and PDF; a memb
     await expect
       .poll(
         async () =>
-          (await getRecording(admin.api, recording.id)).summary?.status,
+          (await getRecording(admin.api, recording.id)).summaries[0]?.status,
         { timeout: 60_000 },
       )
       .toBe("ready");
 
     expect(
       (
-        await requestRecordingSummaryExport(outsider.api, recording.id, "pdf")
+        await requestRecordingSummaryExport(
+          outsider.api,
+          recording.id,
+          await getCreatedSummaryId(admin.api, recording.id),
+          "pdf",
+        )
       ).status(),
     ).toBe(404);
 

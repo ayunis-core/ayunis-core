@@ -14,8 +14,8 @@ import type {
   RecordingSummaryRepository,
 } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import type { RecordingSummaryWriter } from 'src/domain/recordings/application/services/recording-summary-writer.service';
+import { recordingSummary } from 'src/domain/recordings/testing/recording-summary.fixtures';
 import { RecordingSummaryStatus } from 'src/domain/recordings/domain/recording-summary-status.enum';
-import { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
 import { SourceStatus } from 'src/domain/sources/domain/source-status.enum';
 import type { IndexTranscriptSummaryCommand } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.command';
@@ -29,6 +29,8 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
   const orgId = randomUUID();
   const uploaderId = randomUUID();
   const runId = randomUUID();
+  const summaryId = randomUUID();
+  const run = { summaryId, runId };
   const recording = new TeamRecording({
     name: 'Bauausschuss',
     orgId,
@@ -67,7 +69,8 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       userDeleted?: boolean;
     } = {},
   ) {
-    const summary = new RecordingSummary({
+    const summary = recordingSummary({
+      id: summaryId,
       recordingId: recording.id,
       runId,
       status: RecordingSummaryStatus.RUNNING,
@@ -122,7 +125,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     return { useCase, summaries, recordings, writer, indexed, suggestions };
   }
 
-  const command = new GenerateRecordingSummaryCommand(recording.id, runId);
+  const command = new GenerateRecordingSummaryCommand(runId, summaryId);
 
   it("bills the run to its user, stores the summary with its suggested speaker names, offers its title as the recording's name and indexes it with the transcript", async () => {
     const { useCase, summaries, recordings, writer, indexed, suggestions } =
@@ -135,20 +138,21 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       audio.sourceId,
       Attribution.user(uploaderId),
     );
-    expect(summaries.saveContent).toHaveBeenCalledWith(
-      recording.id,
-      runId,
-      generated,
-    );
+    expect(summaries.saveContent).toHaveBeenCalledWith(run, generated);
     expect(suggestions).toEqual(new Map([['speaker_0', 'Anna Weber']]));
     expect(recordings.replacePendingName).toHaveBeenCalledWith(
       recording.id,
       'Haushalt 2027',
     );
     expect(indexed).toEqual([
-      { sourceId: audio.sourceId, orgId, summary: generated.content },
+      {
+        sourceId: audio.sourceId,
+        orgId,
+        summaryId,
+        summary: generated.content,
+      },
     ]);
-    expect(summaries.markReady).toHaveBeenCalledWith(recording.id, runId);
+    expect(summaries.markReady).toHaveBeenCalledWith(run);
   });
 
   it('generates the summary of a run whose user was deleted, billed to the organization', async () => {
@@ -161,7 +165,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       audio.sourceId,
       Attribution.organization(),
     );
-    expect(summaries.markReady).toHaveBeenCalledWith(recording.id, runId);
+    expect(summaries.markReady).toHaveBeenCalledWith(run);
   });
 
   it('indexes a summary an earlier attempt stored without generating and billing it again, suggesting names again or naming the recording', async () => {
@@ -201,8 +205,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
 
     expect(writer.write).not.toHaveBeenCalled();
     expect(summaries.markFailed).toHaveBeenCalledWith(
-      recording.id,
-      runId,
+      run,
       RecordingSummaryFailure.SUMMARY_FAILED,
     );
   });

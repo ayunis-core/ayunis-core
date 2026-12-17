@@ -18,14 +18,8 @@ export class FailRecordingSummaryUseCase {
   @HandleUnexpectedErrors(UnexpectedRecordingError)
   async execute(command: FailRecordingSummaryCommand): Promise<void> {
     const failure = recordingSummaryFailureOf(command.error);
-    this.logger.log(
-      { recordingId: command.recordingId, runId: command.runId, failure },
-      'Recording summary failed',
-    );
-    await this.summaries.markFailed(
-      command.recordingId,
-      command.runId,
-      failure,
-    );
+    const { summaryId, runId } = command;
+    this.logger.log({ summaryId, runId, failure }, 'Recording summary failed');
+    await this.summaries.markFailed({ summaryId, runId }, failure);
   }
 }

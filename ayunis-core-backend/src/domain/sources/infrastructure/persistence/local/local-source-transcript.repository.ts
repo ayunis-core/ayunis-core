@@ -85,13 +85,15 @@ export class LocalSourceTranscriptRepository extends SourceTranscriptRepository 
 
   async addSummaryChunks(
     sourceId: UUID,
+    summaryId: UUID,
     chunks: TextSourceContentChunk[],
   ): Promise<SummaryChunksOutcome> {
     if (!(await this.lockIndexedSource(sourceId))) return 'source_gone';
     const summarized: unknown[] = await this.repository.manager.query(
       `SELECT 1 FROM source_content_chunks
-       WHERE "sourceId" = $1 AND meta->>'kind' = $2 LIMIT 1`,
-      [sourceId, TRANSCRIPT_SUMMARY_CHUNK_KIND],
+       WHERE "sourceId" = $1 AND meta->>'kind' = $2 AND meta->>'summaryId' = $3
+       LIMIT 1`,
+      [sourceId, TRANSCRIPT_SUMMARY_CHUNK_KIND, summaryId],
     );
     if (summarized.length > 0) return 'already_added';
     await this.insertChunks(sourceId, chunks);
@@ -100,14 +102,16 @@ export class LocalSourceTranscriptRepository extends SourceTranscriptRepository 
 
   async replaceSummaryChunks(
     sourceId: UUID,
+    summaryId: UUID,
     chunks: TextSourceContentChunk[],
   ): Promise<UUID[] | null> {
     if (!(await this.lockIndexedSource(sourceId))) return null;
     const [removed]: [{ id: UUID }[], number] =
       await this.repository.manager.query(
         `DELETE FROM source_content_chunks
-         WHERE "sourceId" = $1 AND meta->>'kind' = $2 RETURNING id`,
-        [sourceId, TRANSCRIPT_SUMMARY_CHUNK_KIND],
+         WHERE "sourceId" = $1 AND meta->>'kind' = $2 AND meta->>'summaryId' = $3
+         RETURNING id`,
+        [sourceId, TRANSCRIPT_SUMMARY_CHUNK_KIND, summaryId],
       );
     await this.insertChunks(sourceId, chunks);
     return removed.map(({ id }) => id);

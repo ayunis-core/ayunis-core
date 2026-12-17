@@ -132,10 +132,12 @@ describe('Recording transcript segments', () => {
   });
 
   describe('summary chunks', () => {
-    const summaryChunk = (content: string) =>
+    const summaryId = randomUUID();
+    const otherSummaryId = randomUUID();
+    const summaryChunk = (content: string, ofSummary = summaryId) =>
       new TextSourceContentChunk({
         content,
-        meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND },
+        meta: { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND, summaryId: ofSummary },
       });
 
     async function inTransaction<T>(
@@ -187,6 +189,7 @@ describe('Recording transcript segments', () => {
       await insert(transcriptIds[1], sourceId, { start: 2, end: 4 });
       await insert(randomUUID(), sourceId, {
         kind: TRANSCRIPT_SUMMARY_CHUNK_KIND,
+        summaryId,
       });
       await insert(randomUUID(), otherId, { start: 0, end: 2 });
 
@@ -204,7 +207,7 @@ describe('Recording transcript segments', () => {
       });
     });
 
-    it('adds a summary to a ready transcript once, so a retried job does not index it twice', async () => {
+    it('adds each summary of a ready transcript once, so a retried job does not index it twice and another summary is indexed beside it', async () => {
       const sourceId = randomUUID();
       await dataSource
         .getRepository('SourceRecord')
@@ -212,7 +215,7 @@ describe('Recording transcript segments', () => {
 
       await expect(
         inTransaction((repo) =>
-          repo.addSummaryChunks(sourceId, [
+          repo.addSummaryChunks(sourceId, summaryId, [
             summaryChunk('## Thema'),
             summaryChunk('## Beschlüsse'),
           ]),
@@ -220,12 +223,22 @@ describe('Recording transcript segments', () => {
       ).resolves.toBe('added');
       await expect(
         inTransaction((repo) =>
-          repo.addSummaryChunks(sourceId, [summaryChunk('## Anders')]),
+          repo.addSummaryChunks(sourceId, summaryId, [
+            summaryChunk('## Anders'),
+          ]),
         ),
       ).resolves.toBe('already_added');
+      await expect(
+        inTransaction((repo) =>
+          repo.addSummaryChunks(sourceId, otherSummaryId, [
+            summaryChunk('## Entscheidungen', otherSummaryId),
+          ]),
+        ),
+      ).resolves.toBe('added');
 
       await expect(summaryContents(sourceId)).resolves.toEqual([
         '## Beschlüsse',
+        '## Entscheidungen',
         '## Thema',
       ]);
     });
@@ -238,7 +251,9 @@ describe('Recording transcript segments', () => {
 
       await expect(
         inTransaction((repo) =>
-          repo.addSummaryChunks(sourceId, [summaryChunk('## Thema')]),
+          repo.addSummaryChunks(sourceId, summaryId, [
+            summaryChunk('## Thema'),
+          ]),
         ),
       ).resolves.toBe('added');
       await expect(summaryContents(sourceId)).resolves.toEqual(['## Thema']);
@@ -253,20 +268,29 @@ describe('Recording transcript segments', () => {
       for (const sourceId of [processingId, randomUUID()]) {
         await expect(
           inTransaction((repo) =>
-            repo.addSummaryChunks(sourceId, [summaryChunk('## Thema')]),
+            repo.addSummaryChunks(sourceId, summaryId, [
+              summaryChunk('## Thema'),
+            ]),
           ),
         ).resolves.toBe('source_gone');
         await expect(summaryContents(sourceId)).resolves.toEqual([]);
       }
     });
 
-    it("replaces an edited summary's chunks and keeps the transcript chunks", async () => {
+    it("replaces an edited summary's chunks and keeps the transcript chunks and the transcript's other summaries", async () => {
       const sourceId = randomUUID();
       await dataSource
         .getRepository('SourceRecord')
         .insert({ id: sourceId, status: 'ready' });
       const generated = [summaryChunk('## Thema'), summaryChunk('## Alt')];
-      await inTransaction((repo) => repo.addSummaryChunks(sourceId, generated));
+      await inTransaction((repo) =>
+        repo.addSummaryChunks(sourceId, summaryId, generated),
+      );
+      await inTransaction((repo) =>
+        repo.addSummaryChunks(sourceId, otherSummaryId, [
+          summaryChunk('## Andere Vorlage', otherSummaryId),
+        ]),
+      );
       const transcriptChunkId = randomUUID();
       await dataSource.query(
         `INSERT INTO "${schemaName}".source_content_chunks (id, content, meta, "sourceId")
@@ -275,11 +299,16 @@ describe('Recording transcript segments', () => {
       );
 
       const removed = await inTransaction((repo) =>
-        repo.replaceSummaryChunks(sourceId, [summaryChunk('## Neu')]),
+        repo.replaceSummaryChunks(sourceId, summaryId, [
+          summaryChunk('## Neu'),
+        ]),
       );
 
       expect(new Set(removed)).toEqual(new Set(generated.map(({ id }) => id)));
-      await expect(summaryContents(sourceId)).resolves.toEqual(['## Neu']);
+      await expect(summaryContents(sourceId)).resolves.toEqual([
+        '## Andere Vorlage',
+        '## Neu',
+      ]);
       const [transcript]: { id: string }[] = await dataSource.query(
         `SELECT id FROM "${schemaName}".source_content_chunks WHERE id = $1`,
         [transcriptChunkId],
@@ -296,7 +325,9 @@ describe('Recording transcript segments', () => {
       for (const sourceId of [processingId, randomUUID()]) {
         await expect(
           inTransaction((repo) =>
-            repo.replaceSummaryChunks(sourceId, [summaryChunk('## Neu')]),
+            repo.replaceSummaryChunks(sourceId, summaryId, [
+              summaryChunk('## Neu'),
+            ]),
           ),
         ).resolves.toBeNull();
         await expect(summaryContents(sourceId)).resolves.toEqual([]);

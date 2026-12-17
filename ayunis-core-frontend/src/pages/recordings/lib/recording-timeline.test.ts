@@ -15,6 +15,7 @@ const recording = (
   name,
   creatorName: null,
   status: 'ready',
+  summaries: [],
   createdAt,
   updatedAt: createdAt,
   ...owner,

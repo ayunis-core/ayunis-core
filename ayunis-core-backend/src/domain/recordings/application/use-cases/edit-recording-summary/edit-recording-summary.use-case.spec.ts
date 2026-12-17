@@ -7,7 +7,11 @@ jest.mock('@nestjs-cls/transactional', () => ({
 
 import { randomUUID } from 'crypto';
 import { UnauthorizedAccessError } from 'src/common/errors/unauthorized-access.error';
-import { RecordingSummaryNotEditableError } from 'src/domain/recordings/application/recordings.errors';
+import {
+  RecordingSummaryNotEditableError,
+  RecordingSummaryNotFoundError,
+} from 'src/domain/recordings/application/recordings.errors';
+import { recordingSummary } from 'src/domain/recordings/testing/recording-summary.fixtures';
 import { TeamRecording } from 'src/domain/recordings/domain/team-recording.entity';
 import { EditRecordingSummaryCommand } from './edit-recording-summary.command';
 import { EditRecordingSummaryUseCase } from './edit-recording-summary.use-case';
@@ -20,13 +24,21 @@ describe(EditRecordingSummaryUseCase.name, () => {
     teamId: randomUUID(),
     createdByUserId: randomUUID(),
   });
+  const summary = recordingSummary({ recordingId: recording.id });
   const command = new EditRecordingSummaryCommand(
     recording.id,
+    summary.id,
     '## Beschlüsse\n\nDer Radweg wird gebaut.',
   );
 
-  function setup({ readOnly = false, ready = true, indexed = true } = {}) {
+  function setup({
+    readOnly = false,
+    exists = true,
+    ready = true,
+    indexed = true,
+  } = {}) {
     const summaries = {
+      findOfRecording: jest.fn().mockResolvedValue(exists ? summary : null),
       replaceContent: jest.fn().mockResolvedValue(ready),
     };
     const replaceTranscriptSummary = {
@@ -49,22 +61,35 @@ describe(EditRecordingSummaryUseCase.name, () => {
     return { useCase, summaries, replaceTranscriptSummary };
   }
 
-  it('stores the edited summary and replaces its search index under the audio', async () => {
+  it('stores the edited minutes and replaces their search index under the audio', async () => {
     const { useCase, summaries, replaceTranscriptSummary } = setup();
 
     await expect(useCase.execute(command)).resolves.toBe(command.content);
 
     expect(summaries.replaceContent).toHaveBeenCalledWith(
-      recording.id,
+      summary.id,
       command.content,
     );
     expect(replaceTranscriptSummary.execute).toHaveBeenCalledWith(
       expect.objectContaining({
         sourceId,
         orgId: recording.orgId,
+        summaryId: summary.id,
         summary: command.content,
       }),
     );
+  });
+
+  it('changes nothing for minutes the recording does not have', async () => {
+    const { useCase, summaries, replaceTranscriptSummary } = setup({
+      exists: false,
+    });
+
+    await expect(useCase.execute(command)).rejects.toThrow(
+      RecordingSummaryNotFoundError,
+    );
+    expect(summaries.replaceContent).not.toHaveBeenCalled();
+    expect(replaceTranscriptSummary.execute).not.toHaveBeenCalled();
   });
 
   it('refuses a user who may only read the recording, before changing anything', async () => {

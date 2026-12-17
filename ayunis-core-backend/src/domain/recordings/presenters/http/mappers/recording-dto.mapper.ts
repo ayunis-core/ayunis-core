@@ -23,9 +23,12 @@ export class RecordingDtoMapper {
     recording,
     creatorName,
     audio,
-    summary,
+    summaries,
   }: RecordingDetails): RecordingResponseDto {
-    const status = recordingStatusOf({ audio, summary });
+    const status = recordingStatusOf({ audio, summaries });
+    const transcribed =
+      status === RecordingStatus.SUMMARIZING ||
+      status === RecordingStatus.READY;
     return {
       id: recording.id,
       name: recording.name,
@@ -35,32 +38,33 @@ export class RecordingDtoMapper {
       ...(status === RecordingStatus.FAILED && {
         failureCode: audio?.failureCode ?? undefined,
       }),
-      ...(summary &&
-        (status === RecordingStatus.SUMMARIZING ||
-          status === RecordingStatus.READY) && {
-          summary: this.toSummaryState(summary),
-        }),
+      summaries: transcribed
+        ? summaries.map((summary) => this.toSummaryState(summary))
+        : [],
       createdAt: recording.createdAt,
       updatedAt: recording.updatedAt,
     };
   }
 
   private toSummaryState(summary: RecordingSummary): RecordingSummaryStateDto {
+    const { id } = summary;
     switch (summary.status) {
       case RecordingSummaryStatus.READY:
         return {
+          id,
           status: RecordingSummaryState.READY,
           modelName: summary.modelName ?? undefined,
           generatedAt: summary.generatedAt ?? undefined,
         };
       case RecordingSummaryStatus.FAILED:
         return {
+          id,
           status: RecordingSummaryState.FAILED,
           failureCode: summary.failure ?? undefined,
         };
       case RecordingSummaryStatus.PENDING:
       case RecordingSummaryStatus.RUNNING:
-        return { status: RecordingSummaryState.SUMMARIZING };
+        return { id, status: RecordingSummaryState.SUMMARIZING };
     }
   }
 

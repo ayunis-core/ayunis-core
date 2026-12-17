@@ -42,7 +42,7 @@ export async function uploadSearchableAudio(
       async () => {
         const recording = await getRecording(api, recordingId);
         return withSummary
-          ? recording.summary?.status === 'ready'
+          ? recording.summaries[0]?.status === 'ready'
           : ['summarizing', 'ready'].includes(recording.status);
       },
       { timeout: 90_000 },

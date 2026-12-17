@@ -31,7 +31,11 @@ export class TextSourceContentChunk {
   transcriptPosition(): TranscriptChunkPosition {
     const { meta } = this;
     if (meta.kind === TRANSCRIPT_SUMMARY_CHUNK_KIND) {
-      return { kind: TRANSCRIPT_SUMMARY_CHUNK_KIND };
+      return {
+        kind: TRANSCRIPT_SUMMARY_CHUNK_KIND,
+        summaryId:
+          typeof meta.summaryId === 'string' ? (meta.summaryId as UUID) : null,
+      };
     }
     return {
       kind: 'transcript',

@@ -17,8 +17,8 @@ import {
 import { TextSourceContentChunk } from 'src/domain/sources/domain/source-content-chunk.entity';
 
 /**
- * Splits a transcript's summary into chunks marked as summary and writes or
- * removes their index entries under the transcript's source. Without a
+ * Splits a transcript's summary into chunks marked as part of that summary
+ * and writes or removes their index entries under the transcript's source. Without a
  * permitted embedding model the chunks are kept and the source records no
  * model, so the next permitted one indexes them.
  */
@@ -31,9 +31,10 @@ export class TranscriptSummaryIndexer {
     private readonly reindexRepository: SourceReindexRepository,
   ) {}
 
-  chunks(summary: string): TextSourceContentChunk[] {
+  chunks(summaryId: UUID, summary: string): TextSourceContentChunk[] {
     const meta: TranscriptSummaryChunkMeta = {
       kind: TRANSCRIPT_SUMMARY_CHUNK_KIND,
+      summaryId,
     };
     return this.splitText
       .execute(

@@ -7,8 +7,8 @@ import { UnexpectedSourceError } from 'src/domain/sources/application/sources.er
 import { IndexTranscriptSummaryCommand } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.command';
 
 /**
- * Replaces the searchable summary of a transcript, for an edited summary:
- * its summary chunks and their index entries go, the new ones are written,
+ * Replaces one searchable summary of a transcript, for an edited summary:
+ * that summary's chunks and their index entries go, the new ones are written,
  * in one transaction holding the source's row lock, so a search never finds
  * both or neither, and a re-index running meanwhile reads one of them.
  * Returns false when the source is gone or neither READY nor REINDEXING.
@@ -27,12 +27,14 @@ export class ReplaceTranscriptSummaryUseCase {
   async execute({
     sourceId,
     orgId,
+    summaryId,
     summary,
   }: IndexTranscriptSummaryCommand): Promise<boolean> {
-    this.logger.log({ sourceId }, 'Replacing transcript summary');
-    const chunks = this.indexer.chunks(summary);
+    this.logger.log({ sourceId, summaryId }, 'Replacing transcript summary');
+    const chunks = this.indexer.chunks(summaryId, summary);
     const removed = await this.transcripts.replaceSummaryChunks(
       sourceId,
+      summaryId,
       chunks,
     );
     if (removed === null) return false;

@@ -28,11 +28,13 @@ import {
 
 export function EditRecordingSummaryDialog({
   recordingId,
+  summaryId,
   content,
   open,
   onOpenChange,
 }: Readonly<{
   recordingId: string;
+  summaryId: string;
   content: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -44,6 +46,7 @@ export function EditRecordingSummaryDialog({
   });
   const { editSummary, isSaving } = useEditRecordingSummary(
     recordingId,
+    summaryId,
     form,
     () => onOpenChange(false),
   );

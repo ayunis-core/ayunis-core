@@ -11,11 +11,17 @@ import { useDownloadRecordingSummary } from '@/pages/recording/api';
 
 export function RecordingSummaryDownloadMenu({
   recordingId,
+  summaryId,
   recordingName,
-}: Readonly<{ recordingId: string; recordingName: string }>) {
+}: Readonly<{
+  recordingId: string;
+  summaryId: string;
+  recordingName: string;
+}>) {
   const { t } = useTranslation('recordings');
   const { download, isDownloading } = useDownloadRecordingSummary(
     recordingId,
+    summaryId,
     recordingName,
   );
 

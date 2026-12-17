@@ -10,8 +10,11 @@ export interface RecordingDetails {
   creatorName: string | null;
   /** Null until an upload of the audio has completed. */
   audio: RecordingAudio | null;
-  /** Null until the transcript is ready. */
-  summary: RecordingSummary | null;
+  /**
+   * The sets of minutes, the one created with the recording first, then in
+   * creation order; none until the transcript is ready.
+   */
+  summaries: RecordingSummary[];
 }
 
 const STATUS_BY_SOURCE_STATUS: Record<SourceStatus, RecordingStatus> = {
@@ -24,11 +27,12 @@ const STATUS_BY_SOURCE_STATUS: Record<SourceStatus, RecordingStatus> = {
 
 export function recordingStatusOf({
   audio,
-  summary,
-}: Pick<RecordingDetails, 'audio' | 'summary'>): RecordingStatus {
+  summaries,
+}: Pick<RecordingDetails, 'audio' | 'summaries'>): RecordingStatus {
   if (!audio) return RecordingStatus.UPLOADING;
   const status = STATUS_BY_SOURCE_STATUS[audio.sourceStatus];
-  return status === RecordingStatus.READY && summary?.isInProgress
+  return status === RecordingStatus.READY &&
+    summaries.some((summary) => summary.isInProgress)
     ? RecordingStatus.SUMMARIZING
     : status;
 }
