@@ -4966,6 +4966,11 @@ export interface NotificationResponseDto {
      * @nullable
      */
   mcpIntegrationId: string | null;
+  /**
+     * The knowledge base made available to the user; the notification is deleted with it
+     * @nullable
+     */
+  knowledgeBaseId: string | null;
   /** @nullable */
   readAt: string | null;
   createdAt: string;

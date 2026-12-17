@@ -32,13 +32,19 @@ export interface IntegrationNotificationSubject {
   mcpIntegrationId: UUID;
 }
 
+export interface KnowledgeBaseNotificationSubject {
+  kind: NotificationSubject.KNOWLEDGE_BASE;
+  knowledgeBaseId: UUID;
+}
+
 /** What every recipient's notification links to; it decides the type. */
 export type NotifyUsersSubject =
   | RoutineNotificationSubject
   | WorkspaceNotificationSubject
   | SkillNotificationSubject
   | TeamNotificationSubject
-  | IntegrationNotificationSubject;
+  | IntegrationNotificationSubject
+  | KnowledgeBaseNotificationSubject;
 
 /** The subjects of changes in the organization, all of type `organization`. */
 export type OrganizationNotificationSubject = Exclude<

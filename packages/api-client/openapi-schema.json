@@ -26069,6 +26069,12 @@
             "nullable": true,
             "description": "The integration the user has to set up; the notification is deleted with it"
           },
+          "knowledgeBaseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The knowledge base made available to the user; the notification is deleted with it"
+          },
           "readAt": {
             "format": "date-time",
             "type": "string",
@@ -26092,6 +26098,7 @@
           "skillId",
           "teamId",
           "mcpIntegrationId",
+          "knowledgeBaseId",
           "readAt",
           "createdAt"
         ]

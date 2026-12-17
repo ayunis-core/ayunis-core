@@ -76,6 +76,7 @@ function notification(
     skillId: null,
     teamId: null,
     mcpIntegrationId: null,
+    knowledgeBaseId: null,
     readAt: '2026-11-07T08:00:00.000Z',
     createdAt: '2026-11-07T06:35:00.000Z',
     ...overrides,

@@ -47,6 +47,7 @@ function aNotification(
     skillId: null,
     teamId: null,
     mcpIntegrationId: null,
+    knowledgeBaseId: null,
     readAt,
     createdAt: '2026-11-07T08:00:00.000Z',
     ...overrides,
