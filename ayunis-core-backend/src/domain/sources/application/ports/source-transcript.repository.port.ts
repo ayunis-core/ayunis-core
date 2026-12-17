@@ -38,4 +38,13 @@ export abstract class SourceTranscriptRepository {
     summaryId: UUID,
     chunks: TextSourceContentChunk[],
   ): Promise<UUID[] | null>;
+  /**
+   * Removes a summary's chunks, locking the source until the ambient
+   * transaction ends, whatever its status. Returns the ids of the removed
+   * chunks.
+   */
+  abstract removeSummaryChunks(
+    sourceId: UUID,
+    summaryId: UUID,
+  ): Promise<UUID[]>;
 }

@@ -67,6 +67,8 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       contentSaved?: boolean;
       audioGone?: boolean;
       userDeleted?: boolean;
+      added?: boolean;
+      deletedBeforeIndexing?: boolean;
     } = {},
   ) {
     const summary = recordingSummary({
@@ -74,6 +76,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       recordingId: recording.id,
       runId,
       status: RecordingSummaryStatus.RUNNING,
+      createdWithRecording: !options.added,
       triggeredByUserId: options.userDeleted ? null : uploaderId,
       content: options.storedContent,
     });
@@ -84,6 +87,9 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       saveContent: jest.fn().mockResolvedValue(options.contentSaved ?? true),
       markReady: jest.fn().mockResolvedValue(true),
       markFailed: jest.fn().mockResolvedValue(true),
+      findOfRecording: jest
+        .fn()
+        .mockResolvedValue(options.deletedBeforeIndexing ? null : summary),
     };
     const recordings = {
       findById: jest.fn().mockResolvedValue(recording),
@@ -137,6 +143,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       recording,
       audio.sourceId,
       Attribution.user(uploaderId),
+      { suggestSpeakers: true },
     );
     expect(summaries.saveContent).toHaveBeenCalledWith(run, generated);
     expect(suggestions).toEqual(new Map([['speaker_0', 'Anna Weber']]));
@@ -164,6 +171,7 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
       recording,
       audio.sourceId,
       Attribution.organization(),
+      { suggestSpeakers: true },
     );
     expect(summaries.markReady).toHaveBeenCalledWith(run);
   });
@@ -196,6 +204,38 @@ describe(GenerateRecordingSummaryUseCase.name, () => {
     expect(indexed).toEqual([]);
     expect(summaries.markReady).not.toHaveBeenCalled();
     expect(recordings.replacePendingName).not.toHaveBeenCalled();
+  });
+
+  it('writes added minutes without suggesting speaker names or naming the recording', async () => {
+    const { useCase, writer, summaries, recordings, suggestions, indexed } =
+      setup({ added: true });
+
+    await useCase.execute(command);
+
+    expect(writer.write).toHaveBeenCalledWith(
+      recording,
+      audio.sourceId,
+      Attribution.user(uploaderId),
+      { suggestSpeakers: false },
+    );
+    expect(summaries.saveContent).toHaveBeenCalledWith(run, generated);
+    expect(suggestions.size).toBe(0);
+    expect(recordings.replacePendingName).not.toHaveBeenCalled();
+    expect(indexed.map(({ summaryId: id }) => id)).toEqual([summaryId]);
+    expect(summaries.markReady).toHaveBeenCalledWith(run);
+  });
+
+  it('indexes nothing and completes nothing when the minutes were deleted after their text was stored', async () => {
+    const { useCase, summaries, indexed } = setup({
+      deletedBeforeIndexing: true,
+    });
+
+    await useCase.execute(command);
+
+    expect(summaries.saveContent).toHaveBeenCalled();
+    expect(indexed).toEqual([]);
+    expect(summaries.markReady).not.toHaveBeenCalled();
+    expect(summaries.markFailed).not.toHaveBeenCalled();
   });
 
   it('fails a claimed run whose audio is gone instead of leaving it running', async () => {

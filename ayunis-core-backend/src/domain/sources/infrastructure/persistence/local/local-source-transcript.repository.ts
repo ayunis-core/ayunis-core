@@ -117,6 +117,21 @@ export class LocalSourceTranscriptRepository extends SourceTranscriptRepository 
     return removed.map(({ id }) => id);
   }
 
+  async removeSummaryChunks(sourceId: UUID, summaryId: UUID): Promise<UUID[]> {
+    await this.repository.manager.query(
+      'SELECT 1 FROM sources WHERE id = $1 FOR UPDATE',
+      [sourceId],
+    );
+    const [removed]: [{ id: UUID }[], number] =
+      await this.repository.manager.query(
+        `DELETE FROM source_content_chunks
+         WHERE "sourceId" = $1 AND meta->>'kind' = $2 AND meta->>'summaryId' = $3
+         RETURNING id`,
+        [sourceId, TRANSCRIPT_SUMMARY_CHUNK_KIND, summaryId],
+      );
+    return removed.map(({ id }) => id);
+  }
+
   // A source being re-indexed takes the summary too: the re-index re-reads
   // the chunks under this same lock before replacing the index.
   private async lockIndexedSource(sourceId: UUID): Promise<boolean> {

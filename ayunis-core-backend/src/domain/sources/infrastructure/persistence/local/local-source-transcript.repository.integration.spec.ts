@@ -316,6 +316,38 @@ describe('Recording transcript segments', () => {
       expect(transcript).toEqual({ id: transcriptChunkId });
     });
 
+    it("removes a deleted summary's chunks whatever the transcript's state, and keeps its other summaries", async () => {
+      const sourceId = randomUUID();
+      await dataSource
+        .getRepository('SourceRecord')
+        .insert({ id: sourceId, status: 'ready' });
+      const generated = [summaryChunk('## Thema'), summaryChunk('## Alt')];
+      await inTransaction((repo) =>
+        repo.addSummaryChunks(sourceId, summaryId, generated),
+      );
+      await inTransaction((repo) =>
+        repo.addSummaryChunks(sourceId, otherSummaryId, [
+          summaryChunk('## Andere Vorlage', otherSummaryId),
+        ]),
+      );
+      // A re-index that failed leaves the source failed with its chunks.
+      await dataSource
+        .getRepository('SourceRecord')
+        .update({ id: sourceId }, { status: 'failed' });
+
+      const removed = await inTransaction((repo) =>
+        repo.removeSummaryChunks(sourceId, summaryId),
+      );
+
+      expect(new Set(removed)).toEqual(new Set(generated.map(({ id }) => id)));
+      await expect(summaryContents(sourceId)).resolves.toEqual([
+        '## Andere Vorlage',
+      ]);
+      await expect(
+        inTransaction((repo) => repo.removeSummaryChunks(sourceId, summaryId)),
+      ).resolves.toEqual([]);
+    });
+
     it('replaces nothing on a transcript that is gone or not ready', async () => {
       const processingId = randomUUID();
       await dataSource

@@ -70,6 +70,7 @@ import { GetSourceTranscriptSegmentsUseCase } from 'src/domain/sources/applicati
 import { GetSourceTranscriptTurnsUseCase } from 'src/domain/sources/application/use-cases/get-source-transcript-turns/get-source-transcript-turns.use-case';
 import { IndexTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/index-transcript-summary/index-transcript-summary.use-case';
 import { ReplaceTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/replace-transcript-summary/replace-transcript-summary.use-case';
+import { DeleteTranscriptSummaryUseCase } from 'src/domain/sources/application/use-cases/delete-transcript-summary/delete-transcript-summary.use-case';
 import { TranscriptSummaryIndexer } from 'src/domain/sources/application/services/transcript-summary-indexer.service';
 import { SourceUploadsController } from './presenters/http/source-uploads.controller';
 import { CheckSourceFileAcceptanceUseCase } from './application/use-cases/check-source-file-acceptance/check-source-file-acceptance.use-case';
@@ -166,6 +167,7 @@ const SOURCE_UPLOAD_USE_CASES = [
     GetSourceTranscriptTurnsUseCase,
     IndexTranscriptSummaryUseCase,
     ReplaceTranscriptSummaryUseCase,
+    DeleteTranscriptSummaryUseCase,
     TranscriptSummaryIndexer,
     CreateProcessingSourceUseCase,
     MarkSourceFailedUseCase,
@@ -204,6 +206,7 @@ const SOURCE_UPLOAD_USE_CASES = [
     GetSourceTranscriptTurnsUseCase,
     IndexTranscriptSummaryUseCase,
     ReplaceTranscriptSummaryUseCase,
+    DeleteTranscriptSummaryUseCase,
     CreateProcessingSourceUseCase,
     MarkSourceFailedUseCase,
     EnqueueDocumentProcessingUseCase,

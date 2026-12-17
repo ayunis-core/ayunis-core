@@ -162,6 +162,7 @@
   "/recordings/{id}",
   "/recordings/{id}/owner",
   "/recordings/{id}/speakers",
+  "/recordings/{id}/summaries",
   "/recordings/{id}/summaries/{summaryId}",
   "/recordings/{id}/summaries/{summaryId}/export",
   "/recordings/{id}/summaries/{summaryId}/retry",

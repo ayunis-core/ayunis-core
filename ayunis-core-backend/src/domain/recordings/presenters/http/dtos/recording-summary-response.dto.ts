@@ -19,6 +19,11 @@ export class RecordingSummaryStateDto {
   id: UUID;
 
   @ApiProperty({
+    description: 'Generated from the built-in template',
+  })
+  builtInTemplate: boolean;
+
+  @ApiProperty({
     enum: RecordingSummaryState,
     enumName: 'RecordingSummaryState',
   })

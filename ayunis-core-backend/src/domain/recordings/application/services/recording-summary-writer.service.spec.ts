@@ -183,8 +183,14 @@ describe(RecordingSummaryWriter.name, () => {
     };
   }
 
+  const suggesting = { suggestSpeakers: true };
   const write = (writer: RecordingSummaryWriter) =>
-    writer.write(recording, audioSourceId, Attribution.user(billedUserId));
+    writer.write(
+      recording,
+      audioSourceId,
+      Attribution.user(billedUserId),
+      suggesting,
+    );
 
   it('bills the speaker suggestion and the summary of the speaker-labelled transcript to the given user, with the summary model', async () => {
     const { writer, summaryModel, admitted, collectUsage, inputOf } = setup();
@@ -224,10 +230,36 @@ describe(RecordingSummaryWriter.name, () => {
     }
   });
 
+  it('writes added minutes without the paid speaker-suggestion call', async () => {
+    const { writer, inferences, collectUsage, inputOf } = setup();
+
+    const { summary, suggestedSpeakers } = await writer.write(
+      recording,
+      audioSourceId,
+      Attribution.user(billedUserId),
+      { suggestSpeakers: false },
+    );
+
+    expect(inferences.map(({ instructions }) => instructions)).toEqual([
+      RECORDING_SUMMARY_INSTRUCTIONS,
+    ]);
+    expect(collectUsage.execute).toHaveBeenCalledTimes(1);
+    expect(suggestedSpeakers).toEqual([]);
+    expect(inputOf(RECORDING_SUMMARY_INSTRUCTIONS)).not.toContain(
+      'Named speakers',
+    );
+    expect(summary.content).toBe('## Subject\n\nBudget 2027');
+  });
+
   it("bills a run whose user was deleted to the organization: admitted against the org budget only, recorded as the organization's usage", async () => {
     const { writer, summaryModel, admitted, collectUsage } = setup();
 
-    await writer.write(recording, audioSourceId, Attribution.organization());
+    await writer.write(
+      recording,
+      audioSourceId,
+      Attribution.organization(),
+      suggesting,
+    );
 
     expect(admitted).toEqual([{ orgId }, { orgId }]);
     const organizationUsage = new CollectUsageCommand({
@@ -252,7 +284,12 @@ describe(RecordingSummaryWriter.name, () => {
       createdByUserId: randomUUID(),
     });
 
-    await writer.write(pending, audioSourceId, Attribution.user(billedUserId));
+    await writer.write(
+      pending,
+      audioSourceId,
+      Attribution.user(billedUserId),
+      suggesting,
+    );
 
     for (const instructions of [
       RECORDING_SPEAKER_SUGGESTION_INSTRUCTIONS,
