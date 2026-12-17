@@ -38,6 +38,9 @@ import { CreateJsxToolHandler } from 'src/domain/tools/application/services/hand
 import { UpdateJsxToolHandler } from 'src/domain/tools/application/services/handlers/update-jsx-tool.handler';
 import { EditJsxToolHandler } from 'src/domain/tools/application/services/handlers/edit-jsx-tool.handler';
 import { ReadJsxToolHandler } from 'src/domain/tools/application/services/handlers/read-jsx-tool.handler';
+import { CreateDeckToolHandler } from 'src/domain/tools/application/services/handlers/create-deck-tool.handler';
+import { EditDeckToolHandler } from 'src/domain/tools/application/services/handlers/edit-deck-tool.handler';
+import { ReadDeckToolHandler } from 'src/domain/tools/application/services/handlers/read-deck-tool.handler';
 import { InspectDataToolHandler } from 'src/domain/tools/application/services/handlers/inspect-data-tool.handler';
 import { MarketplaceSearchToolHandler } from 'src/domain/tools/application/services/handlers/marketplace-search-tool.handler';
 import { SendNotificationToolHandler } from 'src/domain/tools/application/services/handlers/send-notification-tool.handler';
@@ -81,6 +84,9 @@ import { CreateJsxTool } from 'src/domain/tools/domain/tools/create-jsx-tool.ent
 import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
 import { EditJsxTool } from 'src/domain/tools/domain/tools/edit-jsx-tool.entity';
 import { ReadJsxTool } from 'src/domain/tools/domain/tools/read-jsx-tool.entity';
+import { CreateDeckTool } from 'src/domain/tools/domain/tools/create-deck-tool.entity';
+import { EditDeckTool } from 'src/domain/tools/domain/tools/edit-deck-tool.entity';
+import { ReadDeckTool } from 'src/domain/tools/domain/tools/read-deck-tool.entity';
 import { InspectDataTool } from 'src/domain/tools/domain/tools/inspect-data-tool.entity';
 import { MarketplaceSearchTool } from 'src/domain/tools/domain/tools/marketplace-search-tool.entity';
 import { SendNotificationTool } from 'src/domain/tools/domain/tools/send-notification-tool.entity';
@@ -131,6 +137,9 @@ const TOOL_HANDLER_PAIRS: readonly (readonly [
   [UpdateJsxTool, UpdateJsxToolHandler],
   [EditJsxTool, EditJsxToolHandler],
   [ReadJsxTool, ReadJsxToolHandler],
+  [CreateDeckTool, CreateDeckToolHandler],
+  [EditDeckTool, EditDeckToolHandler],
+  [ReadDeckTool, ReadDeckToolHandler],
   [InspectDataTool, InspectDataToolHandler],
   [MarketplaceSearchTool, MarketplaceSearchToolHandler],
   [SendNotificationTool, SendNotificationToolHandler],

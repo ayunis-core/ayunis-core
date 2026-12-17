@@ -15,6 +15,7 @@ import { RunCapabilityContextFactory } from 'src/domain/runs/application/service
 import { AnonymizationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization.capability';
 import { ArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/artifacts.capability';
 import { InteractiveArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/interactive-artifacts.capability';
+import { SlideDecksCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/slide-decks.capability';
 import { AskUserCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/ask-user.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
@@ -63,6 +64,7 @@ import { GuideFeature } from 'src/domain/threads/domain/guide-feature.enum';
 import { UserRole } from 'src/common/context/role.object';
 import { SystemRole } from 'src/common/context/system-role.enum';
 import {
+  DeckArtifact,
   DiagramArtifact,
   JsxArtifact,
 } from 'src/domain/artifacts/domain/artifact.entity';
@@ -151,6 +153,7 @@ function buildChatProfile(
     new FilesChartsMapCapability(assembleTool),
     new ArtifactsCapability(artifactTools),
     new InteractiveArtifactsCapability(artifactTools),
+    new SlideDecksCapability(artifactTools),
     new SkillUseCapability(assembleTool),
     new SkillManagementCapability(
       { enabled: false } as never,
@@ -295,6 +298,7 @@ describe('ChatRunProfile', () => {
       'files_charts_map',
       'artifacts',
       'interactive_artifacts',
+      'slide_decks',
       'skill_management',
       'routine_management',
       'image_generation',
@@ -477,6 +481,44 @@ describe('ChatRunProfile', () => {
     );
     expect(names).not.toContain(ToolType.CREATE_DOCUMENT);
     expect(capabilityCatalog.map((entry) => entry.id)).toContain('artifacts');
+  });
+
+  it('keeps the deck tools without loading in a chat that has a deck, without the document tools, and offers inspect_data once next to the JSX tools', async () => {
+    const thread = aThread();
+    const deck = new DeckArtifact({
+      threadId: thread.id,
+      userId: TEST_USER_ID,
+      title: 'Haushalt 2027',
+      currentVersionNumber: 2,
+    });
+    const dashboard = new JsxArtifact({
+      threadId: thread.id,
+      userId: TEST_USER_ID,
+      title: 'Wartezeiten Bürgerbüro',
+    });
+
+    const deckOnly = await assembleChat({ thread, artifacts: [deck] });
+    const both = await assembleChat({ thread, artifacts: [deck, dashboard] });
+
+    const names = deckOnly.tools.map((tool) => tool.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        ToolType.CREATE_DECK,
+        ToolType.EDIT_DECK,
+        ToolType.READ_DECK,
+        ToolType.INSPECT_DATA,
+      ]),
+    );
+    expect(names).not.toContain(ToolType.CREATE_DOCUMENT);
+    expect(deckOnly.instructions).toMatch(
+      new RegExp(
+        `<edit_deck>[\\s\\S]*- ${deck.id}: "Haushalt 2027" \\(current version 2\\)[\\s\\S]*</edit_deck>`,
+      ),
+    );
+    expect(deckOnly.instructions).toContain('<deck_reference>');
+    const bothNames = both.tools.map((tool) => tool.name);
+    expect(bothNames).toContain(ToolType.INSPECT_DATA);
+    expect(new Set(bothNames).size).toBe(bothNames.length);
   });
 
   it('offers the recording tools without loading in a chat started from a recording', async () => {

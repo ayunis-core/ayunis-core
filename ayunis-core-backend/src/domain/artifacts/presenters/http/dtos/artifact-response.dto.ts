@@ -57,7 +57,7 @@ export class ArtifactResponseDto {
 
   @ApiProperty({
     description:
-      'The kind of artifact — document (HTML), diagram (mermaid), spreadsheet, or jsx (sandboxed React component)',
+      'The kind of artifact — document (HTML), diagram (mermaid), spreadsheet, jsx (sandboxed React component), or deck (slides as JSON: { slides: [{ id, code }] })',
     enum: ArtifactType,
     example: ArtifactType.DOCUMENT,
   })

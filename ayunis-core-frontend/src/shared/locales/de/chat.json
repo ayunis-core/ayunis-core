@@ -21,7 +21,8 @@
         "document": "Dokument",
         "spreadsheet": "Tabelle",
         "diagram": "Diagramm",
-        "jsx": "Interaktive Ansicht"
+        "jsx": "Interaktive Ansicht",
+        "deck": "Präsentation"
       },
       "loadErrorTitle": "Inhalt konnte nicht geladen werden",
       "loadErrorDescription": "Der Inhalt konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
@@ -131,6 +132,9 @@
         "update_jsx": "Interaktive Ansicht aktualisiert",
         "edit_jsx": "Interaktive Ansicht bearbeitet",
         "read_jsx": "Interaktive Ansicht gelesen",
+        "create_deck": "Präsentation erstellt",
+        "edit_deck": "Präsentation bearbeitet",
+        "read_deck": "Präsentation gelesen",
         "chart": "Diagramm erstellt",
         "map": "Karte erstellt",
         "generate_image": "Bild generiert",
@@ -367,6 +371,25 @@
         "available": "Interaktive Ansicht verfügbar",
         "unavailable": "Interaktive Ansicht konnte nicht geöffnet werden",
         "openInEditor": "Interaktive Ansicht öffnen"
+      },
+      "create_deck": {
+        "title": "Präsentation",
+        "created": "Präsentation erstellt",
+        "generating": "Präsentation wird generiert…",
+        "openInEditor": "Präsentation öffnen"
+      },
+      "edit_deck": {
+        "title": "Präsentation bearbeitet",
+        "updated": "Präsentation bearbeitet",
+        "generating": "Änderungen werden angewendet…",
+        "openInEditor": "Präsentation öffnen"
+      },
+      "read_deck": {
+        "title": "Präsentation",
+        "reading": "Präsentation wird gelesen…",
+        "available": "Präsentation verfügbar",
+        "unavailable": "Präsentation konnte nicht geöffnet werden",
+        "openInEditor": "Präsentation öffnen"
       },
       "create_calendar_event": {
         "title": "Titel",

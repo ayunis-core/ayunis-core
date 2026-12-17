@@ -68,6 +68,7 @@ export const SURFACE_REGISTRY = {
         'filesChartsMap',
         'artifacts',
         'interactiveArtifacts',
+        'slideDecks',
         'skillUse',
         'skillManagement',
         'routines',

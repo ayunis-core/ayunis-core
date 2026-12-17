@@ -1,3 +1,5 @@
+import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
+
 export const ARTIFACT_DEFAULT_LIST_LIMIT = 20;
 export const ARTIFACT_MAX_LIST_LIMIT = 100;
 
@@ -18,4 +20,22 @@ export const ARTIFACT_DATASET_LIMITS = {
   maxInlineBytes: 32_000,
 } as const;
 
+/** The artifact types whose code reads bound datasets with `useData`. */
+export const DATASET_ARTIFACT_TYPES: ReadonlySet<ArtifactType> = new Set([
+  ArtifactType.JSX,
+  ArtifactType.DECK,
+]);
+
 export const ARTIFACT_DATASET_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
+
+/**
+ * Deck limits. A slide is one 1280 × 720 stage, so its code stays short;
+ * `read_deck` returns whole slides, and a tool result holds about 30,000
+ * characters.
+ */
+export const DECK_LIMITS = {
+  maxSlides: 50,
+  maxSlideCodeLength: 12_000,
+} as const;
+
+export const DECK_SLIDE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;

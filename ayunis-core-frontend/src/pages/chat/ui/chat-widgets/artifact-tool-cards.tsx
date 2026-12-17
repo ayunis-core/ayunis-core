@@ -15,8 +15,12 @@ import CreateJsxWidget from './CreateJsxWidget';
 import UpdateJsxWidget from './UpdateJsxWidget';
 import EditJsxWidget from './EditJsxWidget';
 import ReadJsxWidget from './ReadJsxWidget';
+import CreateDeckWidget from './CreateDeckWidget';
+import EditDeckWidget from './EditDeckWidget';
+import ReadDeckWidget from './ReadDeckWidget';
 
-export type ArtifactFamily = 'document' | 'diagram' | 'spreadsheet' | 'jsx';
+export type ArtifactFamily =
+  'document' | 'diagram' | 'spreadsheet' | 'jsx' | 'deck';
 
 interface ArtifactWidgetProps {
   readonly content: ToolCardProps['toolUse'];
@@ -114,5 +118,16 @@ export const artifactToolCards = {
   }),
   read_jsx: artifactCard(ReadJsxWidget, 'chat.timeline.actions.read_jsx', {
     artifactFamily: 'jsx',
+  }),
+  create_deck: artifactCard(
+    CreateDeckWidget,
+    'chat.timeline.actions.create_deck',
+    { createsArtifact: true },
+  ),
+  edit_deck: artifactCard(EditDeckWidget, 'chat.timeline.actions.edit_deck', {
+    artifactFamily: 'deck',
+  }),
+  read_deck: artifactCard(ReadDeckWidget, 'chat.timeline.actions.read_deck', {
+    artifactFamily: 'deck',
   }),
 };

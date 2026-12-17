@@ -3,6 +3,7 @@ import {
   FileText,
   GitBranch,
   LayoutDashboard,
+  Presentation,
   Table2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -31,6 +32,7 @@ const artifactIcons: Record<ArtifactResponseDtoType, LucideIcon> = {
   spreadsheet: Table2,
   diagram: GitBranch,
   jsx: LayoutDashboard,
+  deck: Presentation,
 };
 
 interface ArtifactListSidePanelProps {

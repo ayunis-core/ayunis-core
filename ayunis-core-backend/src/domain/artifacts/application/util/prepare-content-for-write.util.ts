@@ -1,6 +1,7 @@
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import { sanitizeHtmlContent } from 'src/common/util/sanitize-html-content';
 import { SpreadsheetContent } from 'src/domain/artifacts/domain/value-objects/spreadsheet-content';
+import { DeckContent } from 'src/domain/artifacts/domain/value-objects/deck-content';
 
 type ContentNormalizer = (content: string) => string;
 
@@ -12,6 +13,8 @@ const CONTENT_NORMALIZERS = {
     SpreadsheetContent.parse(content).serialize(),
   [ArtifactType.DIAGRAM]: identity,
   [ArtifactType.JSX]: identity,
+  [ArtifactType.DECK]: (content: string) =>
+    DeckContent.parse(content).serialize(),
 } satisfies Record<ArtifactType, ContentNormalizer>;
 
 export function prepareContentForWrite(

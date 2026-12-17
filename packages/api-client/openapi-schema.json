@@ -12835,7 +12835,7 @@
             "in": "query",
             "description": "Filter by type",
             "schema": {
-              "enum": ["document", "diagram", "spreadsheet", "jsx"],
+              "enum": ["document", "diagram", "spreadsheet", "jsx", "deck"],
               "type": "string"
             }
           },
@@ -28863,8 +28863,8 @@
           },
           "type": {
             "type": "string",
-            "description": "The kind of artifact — document (HTML), diagram (mermaid), spreadsheet, or jsx (sandboxed React component)",
-            "enum": ["document", "diagram", "spreadsheet", "jsx"],
+            "description": "The kind of artifact — document (HTML), diagram (mermaid), spreadsheet, jsx (sandboxed React component), or deck (slides as JSON: { slides: [{ id, code }] })",
+            "enum": ["document", "diagram", "spreadsheet", "jsx", "deck"],
             "example": "document"
           },
           "threadId": {

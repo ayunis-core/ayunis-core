@@ -119,5 +119,9 @@
       "message": "Fix the error in the interactive view \"{{title}}\" (version {{version}}, ID {{id}}):\n\n```\n{{error}}\n```",
       "busy": "The assistant is still answering. Try again once the answer is complete."
     }
+  },
+  "deck": {
+    "sandboxTitle": "Presentation",
+    "unreadable": "This presentation's content could not be read."
   }
 }

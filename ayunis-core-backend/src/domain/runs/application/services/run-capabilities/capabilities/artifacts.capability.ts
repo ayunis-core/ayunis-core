@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ArtifactToolAssemblerService } from 'src/domain/runs/application/services/artifact-tool-assembler.service';
-import { JsxArtifact } from 'src/domain/artifacts/domain/artifact.entity';
+import {
+  DeckArtifact,
+  JsxArtifact,
+} from 'src/domain/artifacts/domain/artifact.entity';
 import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
 import {
   PromptSlot,
@@ -45,12 +48,15 @@ export class ArtifactsCapability implements RunCapability {
   /**
    * A thread with artifacts keeps the tools that update them, also a thread
    * from before artifacts were loaded on demand. JSX artifacts are changed
-   * through `InteractiveArtifactsCapability`.
+   * through `InteractiveArtifactsCapability`, decks through
+   * `SlideDecksCapability`.
    */
   isRequiredBy(context: RunCapabilityContext): Promise<boolean> {
     return this.artifactToolAssembler.threadHasArtifacts(
       context.thread,
-      (artifact) => !(artifact instanceof JsxArtifact),
+      (artifact) =>
+        !(artifact instanceof JsxArtifact) &&
+        !(artifact instanceof DeckArtifact),
     );
   }
 

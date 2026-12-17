@@ -21,7 +21,8 @@
         "document": "Document",
         "spreadsheet": "Table",
         "diagram": "Diagram",
-        "jsx": "Interactive view"
+        "jsx": "Interactive view",
+        "deck": "Presentation"
       },
       "loadErrorTitle": "Content could not be loaded",
       "loadErrorDescription": "The content could not be loaded. Please try again.",
@@ -131,6 +132,9 @@
         "update_jsx": "Updated interactive view",
         "edit_jsx": "Edited interactive view",
         "read_jsx": "Read interactive view",
+        "create_deck": "Created presentation",
+        "edit_deck": "Edited presentation",
+        "read_deck": "Read presentation",
         "chart": "Created chart",
         "map": "Created map",
         "generate_image": "Generated image",
@@ -367,6 +371,25 @@
         "available": "Interactive view available",
         "unavailable": "Interactive view could not be opened",
         "openInEditor": "Open interactive view"
+      },
+      "create_deck": {
+        "title": "Presentation",
+        "created": "Presentation created",
+        "generating": "Generating presentation…",
+        "openInEditor": "Open presentation"
+      },
+      "edit_deck": {
+        "title": "Presentation edited",
+        "updated": "Presentation edited",
+        "generating": "Applying changes…",
+        "openInEditor": "Open presentation"
+      },
+      "read_deck": {
+        "title": "Presentation",
+        "reading": "Reading presentation…",
+        "available": "Presentation available",
+        "unavailable": "Presentation could not be opened",
+        "openInEditor": "Open presentation"
       },
       "create_calendar_event": {
         "title": "Title",

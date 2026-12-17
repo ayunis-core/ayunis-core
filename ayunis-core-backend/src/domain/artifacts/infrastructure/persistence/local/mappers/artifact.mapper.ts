@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   Artifact,
+  DeckArtifact,
   DiagramArtifact,
   DocumentArtifact,
   JsxArtifact,
@@ -11,15 +12,20 @@ import { DocumentArtifactRecord } from 'src/domain/artifacts/infrastructure/pers
 import { DiagramArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/diagram-artifact.record';
 import { SpreadsheetArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/spreadsheet-artifact.record';
 import { JsxArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/jsx-artifact.record';
+import { DeckArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/deck-artifact.record';
 import { ArtifactVersionMapper } from './artifact-version.mapper';
 
 type PlainArtifactClass =
-  typeof DiagramArtifact | typeof SpreadsheetArtifact | typeof JsxArtifact;
+  | typeof DiagramArtifact
+  | typeof SpreadsheetArtifact
+  | typeof JsxArtifact
+  | typeof DeckArtifact;
 
 type PlainArtifactRecordClass =
   | typeof DiagramArtifactRecord
   | typeof SpreadsheetArtifactRecord
-  | typeof JsxArtifactRecord;
+  | typeof JsxArtifactRecord
+  | typeof DeckArtifactRecord;
 
 // Artifact types without type-specific columns map field for field.
 const PLAIN_ARTIFACT_TYPES: readonly (readonly [
@@ -29,6 +35,7 @@ const PLAIN_ARTIFACT_TYPES: readonly (readonly [
   [DiagramArtifact, DiagramArtifactRecord],
   [SpreadsheetArtifact, SpreadsheetArtifactRecord],
   [JsxArtifact, JsxArtifactRecord],
+  [DeckArtifact, DeckArtifactRecord],
 ];
 
 @Injectable()
@@ -39,6 +46,7 @@ export class ArtifactMapper {
   toDomain(record: DiagramArtifactRecord): DiagramArtifact;
   toDomain(record: SpreadsheetArtifactRecord): SpreadsheetArtifact;
   toDomain(record: JsxArtifactRecord): JsxArtifact;
+  toDomain(record: DeckArtifactRecord): DeckArtifact;
   toDomain(record: ArtifactRecord): Artifact;
   toDomain(record: ArtifactRecord): Artifact {
     const params = {
@@ -71,6 +79,7 @@ export class ArtifactMapper {
   toRecord(domain: DiagramArtifact): DiagramArtifactRecord;
   toRecord(domain: SpreadsheetArtifact): SpreadsheetArtifactRecord;
   toRecord(domain: JsxArtifact): JsxArtifactRecord;
+  toRecord(domain: DeckArtifact): DeckArtifactRecord;
   toRecord(domain: Artifact): ArtifactRecord;
   toRecord(domain: Artifact): ArtifactRecord {
     const record = this.createRecord(domain);

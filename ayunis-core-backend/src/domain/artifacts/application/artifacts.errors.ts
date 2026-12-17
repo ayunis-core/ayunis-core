@@ -150,7 +150,7 @@ export class ArtifactNotExportableError extends ArtifactError {
 export class ArtifactDatasetsNotSupportedError extends ArtifactError {
   constructor(artifactType: string, metadata?: ErrorMetadata) {
     super(
-      `Datasets can only be bound to JSX artifacts, not to ${artifactType} artifacts`,
+      `Datasets can only be bound to JSX artifacts and decks, not to ${artifactType} artifacts`,
       ArtifactErrorCode.ARTIFACT_DATASETS_NOT_SUPPORTED,
       400,
       { artifactType, ...metadata },

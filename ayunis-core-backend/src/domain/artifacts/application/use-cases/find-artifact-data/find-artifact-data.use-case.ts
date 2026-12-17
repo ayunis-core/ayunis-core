@@ -17,16 +17,17 @@ import { evaluateSpreadsheetValues } from 'src/domain/artifacts/application/util
 import type { Artifact } from 'src/domain/artifacts/domain/artifact.entity';
 import type { ArtifactDataset } from 'src/domain/artifacts/domain/artifact-dataset.entity';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
+import { DATASET_ARTIFACT_TYPES } from 'src/domain/artifacts/domain/artifacts.constants';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { FindArtifactDataQuery } from './find-artifact-data.query';
 
 /**
- * The datasets a version of a JSX artifact reads. Access to the JSX artifact
- * is checked first; each linked spreadsheet is then read with the viewer's
- * own access, so a spreadsheet the viewer cannot open, or one that was
- * deleted, is reported as unavailable without failing the other datasets.
+ * The datasets a version of a JSX artifact or a deck reads. Access to the
+ * artifact is checked first; each linked spreadsheet is then read with the
+ * viewer's own access, so a spreadsheet the viewer cannot open, or one that
+ * was deleted, is reported as unavailable without failing the other datasets.
  */
 @Injectable()
 export class FindArtifactDataUseCase {
@@ -53,10 +54,10 @@ export class FindArtifactDataUseCase {
     if (!artifact) {
       throw new ArtifactNotFoundError(query.artifactId);
     }
-    if (artifact.type !== ArtifactType.JSX) {
+    if (!DATASET_ARTIFACT_TYPES.has(artifact.type)) {
       throw new ArtifactTypeMismatchError(
         artifact.id,
-        ArtifactType.JSX,
+        `${ArtifactType.JSX} or ${ArtifactType.DECK}`,
         artifact.type,
       );
     }

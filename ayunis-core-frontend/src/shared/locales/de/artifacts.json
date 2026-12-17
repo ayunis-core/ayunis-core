@@ -119,5 +119,9 @@
       "message": "Fehler in der interaktiven Ansicht „{{title}}“ (Version {{version}}, ID {{id}}) beheben:\n\n```\n{{error}}\n```",
       "busy": "Der Assistent antwortet noch. Versuchen Sie es erneut, wenn die Antwort fertig ist."
     }
+  },
+  "deck": {
+    "sandboxTitle": "Präsentation",
+    "unreadable": "Der Inhalt dieser Präsentation konnte nicht gelesen werden."
   }
 }

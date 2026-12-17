@@ -11,6 +11,7 @@ import { FindArtifactWithVersionsQuery } from 'src/domain/artifacts/application/
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 import {
   Artifact,
+  DeckArtifact,
   DiagramArtifact,
   DocumentArtifact,
   JsxArtifact,
@@ -23,7 +24,7 @@ import { buildLetterheadSuffix } from 'src/domain/runs/application/util/letterhe
 /**
  * Assembles the artifact tools for a thread: documents, diagrams and
  * spreadsheets for `ArtifactsCapability`, JSX artifacts for
- * `InteractiveArtifactsCapability`.
+ * `InteractiveArtifactsCapability`, decks for `SlideDecksCapability`.
  */
 @Injectable()
 export class ArtifactToolAssemblerService {
@@ -93,30 +94,60 @@ export class ArtifactToolAssemblerService {
     const jsxArtifacts = (await this.findThreadArtifacts(thread)).filter(
       (a) => a instanceof JsxArtifact,
     );
+    return [
+      await this.assembleTool(ToolType.CREATE_JSX),
+      ...(await this.assembleListedTools(
+        [ToolType.UPDATE_JSX, ToolType.EDIT_JSX, ToolType.READ_JSX],
+        jsxArtifacts,
+        'JSX artifacts',
+      )),
+      await this.assembleTool(ToolType.INSPECT_DATA),
+      await this.assembleTool(ToolType.CHECK_ARTIFACT),
+    ];
+  }
+
+  /**
+   * Like the JSX tools, edit_deck and read_deck are offered before the thread
+   * has a deck, so the run that creates one can keep working on it.
+   */
+  async assembleDeckTools(thread: Thread): Promise<Tool[]> {
+    const decks = (await this.findThreadArtifacts(thread)).filter(
+      (a) => a instanceof DeckArtifact,
+    );
+    return [
+      await this.assembleTool(ToolType.CREATE_DECK),
+      ...(await this.assembleListedTools(
+        [ToolType.EDIT_DECK, ToolType.READ_DECK],
+        decks,
+        'decks',
+      )),
+      await this.assembleTool(ToolType.INSPECT_DATA),
+    ];
+  }
+
+  /** Appends the thread's artifacts with their current version to each tool. */
+  private async assembleListedTools(
+    types: readonly ToolType[],
+    artifacts: readonly Artifact[],
+    label: string,
+  ): Promise<Tool[]> {
     const listing =
-      jsxArtifacts.length > 0
-        ? `\n\nAvailable JSX artifacts in this conversation:\n${jsxArtifacts
+      artifacts.length > 0
+        ? `\n\nAvailable ${label} in this conversation:\n${artifacts
             .map(
               (a) =>
                 `- ${a.id}: "${a.title}" (current version ${a.currentVersionNumber})`,
             )
             .join('\n')}`
         : '';
-
-    const tools = [await this.assembleTool(ToolType.CREATE_JSX)];
-    for (const type of [
-      ToolType.UPDATE_JSX,
-      ToolType.EDIT_JSX,
-      ToolType.READ_JSX,
-    ]) {
+    const tools: Tool[] = [];
+    for (const type of types) {
       const tool = await this.assembleTool(type);
       if (listing) {
         tool.descriptionLong = `${tool.descriptionLong ?? tool.description}${listing}`;
       }
       tools.push(tool);
     }
-    tools.push(await this.assembleTool(ToolType.INSPECT_DATA));
-    tools.push(await this.assembleTool(ToolType.CHECK_ARTIFACT));
     return tools;
   }
 

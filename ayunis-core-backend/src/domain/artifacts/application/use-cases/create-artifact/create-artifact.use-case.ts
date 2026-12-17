@@ -5,6 +5,7 @@ import { ArtifactsRepository } from 'src/domain/artifacts/application/ports/arti
 import { CreateArtifactCommand } from './create-artifact.command';
 import {
   Artifact,
+  DeckArtifact,
   DiagramArtifact,
   DocumentArtifact,
   JsxArtifact,
@@ -121,6 +122,8 @@ export class CreateArtifactUseCase {
         return new SpreadsheetArtifact(base);
       case ArtifactType.JSX:
         return new JsxArtifact(base);
+      case ArtifactType.DECK:
+        return new DeckArtifact(base);
     }
   }
 
@@ -146,6 +149,9 @@ export class CreateArtifactUseCase {
     }
     if (artifact instanceof JsxArtifact) {
       return new JsxArtifact(base);
+    }
+    if (artifact instanceof DeckArtifact) {
+      return new DeckArtifact(base);
     }
     return new DiagramArtifact(base);
   }

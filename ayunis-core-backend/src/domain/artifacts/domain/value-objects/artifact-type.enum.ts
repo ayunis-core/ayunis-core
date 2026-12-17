@@ -3,4 +3,5 @@ export enum ArtifactType {
   DIAGRAM = 'diagram',
   SPREADSHEET = 'spreadsheet',
   JSX = 'jsx',
+  DECK = 'deck',
 }
