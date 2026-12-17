@@ -103,12 +103,18 @@ function CardHeader({
   );
 }
 
+type CardTitleProps = {
+  /** Heading level for the card's place in the page outline. */
+  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'div';
+} & React.ComponentProps<'h2'>;
+
 function CardTitle({
   className,
+  as: Comp = 'h2',
   ...props
-}: React.ComponentProps<'div'>): React.ReactElement {
+}: CardTitleProps): React.ReactElement {
   return (
-    <div
+    <Comp
       data-slot="card-title"
       className={cn(
         'leading-none font-semibold tracking-[-0.015em]',

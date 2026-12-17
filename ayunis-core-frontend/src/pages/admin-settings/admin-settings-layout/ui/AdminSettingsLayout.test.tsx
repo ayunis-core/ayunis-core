@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import SettingsLayout from './AdminSettingsLayout';
 
@@ -57,9 +57,11 @@ describe('admin settings breadcrumbs', () => {
     expect(
       screen.getByRole('link', { name: 'Models' }).getAttribute('href'),
     ).toBe('/admin-settings/models');
-    expect(screen.getByText('Finance').getAttribute('aria-current')).toBe(
-      'page',
-    );
+    expect(
+      within(screen.getByRole('navigation'))
+        .getByText('Finance')
+        .getAttribute('aria-current'),
+    ).toBe('page');
   });
 
   it('keeps existing single-title pages unchanged', () => {
@@ -68,7 +70,11 @@ describe('admin settings breadcrumbs', () => {
         <p>User directory</p>
       </SettingsLayout>,
     );
-    expect(screen.getByText('Users').getAttribute('aria-current')).toBe('page');
+    expect(
+      within(screen.getByRole('navigation'))
+        .getByText('Users')
+        .getAttribute('aria-current'),
+    ).toBe('page');
     expect(screen.getByRole('navigation').querySelector('a')).toBeNull();
   });
 });

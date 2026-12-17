@@ -83,7 +83,10 @@ export default function AdventCalendarPage({
       <ContentAreaLayout
         fullWidth
         contentHeader={
-          <ContentAreaHeader breadcrumbs={[{ label: t('page.title') }]} />
+          <ContentAreaHeader
+            pageHeading={false}
+            breadcrumbs={[{ label: t('page.title') }]}
+          />
         }
         contentArea={content}
       />

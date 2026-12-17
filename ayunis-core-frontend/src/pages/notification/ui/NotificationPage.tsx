@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import {
   CalendarClock,
   FolderOpen,
@@ -88,6 +89,7 @@ export default function NotificationPage(
 
 function NotificationHeading({ notification }: Readonly<NotificationProps>) {
   const { t } = useTranslation('inbox');
+  useDocumentTitle(notification.headline);
   return (
     <header className="flex gap-3">
       <NotificationTypeIcon type={notification.type} className="mt-1 size-5" />

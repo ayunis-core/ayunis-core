@@ -13,6 +13,7 @@ export default function OnboardingPage() {
       <ContentAreaLayout
         contentHeader={
           <ContentAreaHeader
+            pageHeading={false}
             breadcrumbs={[{ label: t('page.title') }]}
             action={<HelpLink path="getting-started/" />}
           />

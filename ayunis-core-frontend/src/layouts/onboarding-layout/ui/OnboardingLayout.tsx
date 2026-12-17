@@ -14,6 +14,7 @@ import {
 
 // Static
 import brandFullLight from '@/shared/assets/brand/brand-full-light.svg';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { OnboardingShowcase } from './OnboardingShowcase';
 
 interface OnboardingLayoutProps {
@@ -30,6 +31,7 @@ export default function OnboardingLayout({
   footer,
 }: Readonly<OnboardingLayoutProps>) {
   const { t } = useTranslation('auth');
+  useDocumentTitle(title);
 
   return (
     <div className="h-screen flex">
@@ -49,7 +51,10 @@ export default function OnboardingLayout({
             {/* Form Card */}
             <Card variant="plain" className="mx-auto max-w-md py-6">
               <CardHeader className="space-y-1">
-                <CardTitle className="text-2xl text-center font-semibold">
+                <CardTitle
+                  as="h1"
+                  className="text-2xl text-center font-semibold"
+                >
                   {title}
                 </CardTitle>
                 {description && (

@@ -29,6 +29,7 @@ import AppLayout from '@/layouts/app-layout';
 import { useArtifactActions } from '@/pages/chat/hooks/useArtifactActions';
 import { useKnowledgeBaseAttachment } from '@/pages/chat/api/useKnowledgeBaseAttachment';
 import { useMcpIntegrationAttachment } from '@/pages/chat/api/useMcpIntegrationAttachment';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { ChatSidePanel } from './ChatSidePanel';
 import { useChatSidePanelTransitions } from '@/pages/chat/hooks/useChatSidePanelTransitions';
 import { useChatSidePanelState } from '@/pages/chat/hooks/useChatSidePanelState';
@@ -55,6 +56,8 @@ export default function ChatPage({
   const { data: thread = initialThread } = useThreadsControllerFindOne(
     initialThread.id,
   );
+  const { t } = useTranslation('chat');
+  useDocumentTitle(thread.title || t('chat.untitled'));
   const artifactPanelRef = useRef<ArtifactPanelHandle>(null);
   const [threadMasks, setThreadMasks] =
     useState<Pick<ChatThreadState, 'id' | 'piiMasks'>>();

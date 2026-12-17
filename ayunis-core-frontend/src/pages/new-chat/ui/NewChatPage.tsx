@@ -50,6 +50,7 @@ export default function NewChatPage({
       <div className="absolute inset-0 isolate flex flex-col overflow-hidden">
         <div className="sticky top-0 z-10 mb-1.5 w-full shrink-0 bg-background px-3 pt-2">
           <ContentAreaHeader
+            pageHeading={false}
             breadcrumbs={[{ label: t('newChat.newChat') }]}
             action={
               <>

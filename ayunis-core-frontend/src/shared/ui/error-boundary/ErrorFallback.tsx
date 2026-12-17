@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 interface Props {
   onReset: () => void;
@@ -7,6 +8,7 @@ interface Props {
 
 export function ErrorFallback({ onReset }: Readonly<Props>) {
   const { t } = useTranslation('common');
+  useDocumentTitle(t('error.title'));
 
   const handleReload = () => {
     window.location.reload();

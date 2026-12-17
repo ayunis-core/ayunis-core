@@ -60,6 +60,7 @@ export function ConversationHeader({
   const displayTitle = title || t('chat.untitled');
   return (
     <header className={classes.header}>
+      <h1 className="sr-only">{displayTitle}</h1>
       <div className="flex min-w-0 flex-1 items-center gap-2 lg:pl-2">
         <SidebarToggle />
         <HeaderTrail

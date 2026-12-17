@@ -99,6 +99,7 @@ export default function WorkspacePage({
       <ContentAreaLayout
         contentHeader={
           <ContentAreaHeader
+            pageHeading={false}
             breadcrumbs={[
               { label: t('page.breadcrumb'), href: '/workspaces' },
               { label: workspace.name },
