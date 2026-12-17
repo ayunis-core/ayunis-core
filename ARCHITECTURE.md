@@ -90,6 +90,7 @@ available to a surface when its entry grants it.
 | [knowledge-bases](ayunis-core-backend/src/domain/knowledge-bases/SUMMARY.md)         | AI Context     | Owner-aware personal, workspace, team and org document collections                                            |
 | [ownership](ayunis-core-backend/src/domain/ownership/SUMMARY.md)                     | Ownership      | Shared owner types, owner-based access and owner constraints for skills, knowledge bases and recordings       |
 | [recordings](ayunis-core-backend/src/domain/recordings/SUMMARY.md)                   | Meetings       | Meeting recordings owned by a user, workspace, team or the org: transcript, summary and search in chat        |
+| [recording-templates](ayunis-core-backend/src/domain/recording-templates/SUMMARY.md) | Meetings       | Minutes templates owned by a user, workspace, team or the org, plus the read-only built-in template           |
 | [sources](ayunis-core-backend/src/domain/sources/SUMMARY.md)                         | Documents      | File and URL data sources                                                                                     |
 | [artifacts](ayunis-core-backend/src/domain/artifacts/SUMMARY.md)                     | Artifacts      | Versioned documents, diagrams and spreadsheets in chats, with Word, PDF, XLSX and CSV export                  |
 | [documents](ayunis-core-backend/src/domain/documents/SUMMARY.md)                     | Word/PDF       | HTML to Word or PDF on an optional letterhead, and the organization's document typography defaults            |

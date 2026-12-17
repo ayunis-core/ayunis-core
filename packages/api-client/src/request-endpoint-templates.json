@@ -158,6 +158,8 @@
   "/openai-compat/v1/models",
   "/openai-compat/v1/models/{model}",
   "/permissions/me",
+  "/recording-templates",
+  "/recording-templates/{id}",
   "/recordings",
   "/recordings/{id}",
   "/recordings/{id}/owner",

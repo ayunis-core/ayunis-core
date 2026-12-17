@@ -11,3 +11,4 @@ export {
   type CreateRecordingFormData,
   type CreateRecordingSubmission,
 } from './ui/RecordingCreateDialog';
+export { RecordingTemplateCreateDialog } from './ui/RecordingTemplateCreateDialog';

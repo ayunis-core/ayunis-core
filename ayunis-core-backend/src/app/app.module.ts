@@ -20,6 +20,7 @@ import { ThreadsModule } from 'src/domain/threads/threads.module';
 import { RunsModule } from 'src/domain/runs/runs.module';
 import { RoutinesModule } from 'src/domain/routines/routines.module';
 import { RecordingsModule } from 'src/domain/recordings/recordings.module';
+import { RecordingTemplatesModule } from 'src/domain/recording-templates/recording-templates.module';
 import { NotificationsModule } from 'src/domain/notifications/notifications.module';
 import { ReleaseNotesModule } from 'src/domain/release-notes/release-notes.module';
 import { AdventCalendarModule } from 'src/domain/advent-calendar/advent-calendar.module';
@@ -88,6 +89,7 @@ import { GetServerAllowedFeaturesUseCase } from 'src/iam/feature-flags/applicati
     RunsModule,
     RoutinesModule,
     RecordingsModule,
+    RecordingTemplatesModule,
     NotificationsModule,
     ReleaseNotesModule,
     SplitterModule,

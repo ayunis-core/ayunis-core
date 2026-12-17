@@ -93,6 +93,7 @@ import type {
   CreatePermittedModelDto,
   CreatePredefinedIntegrationDto,
   CreateRecordingDto,
+  CreateRecordingTemplateDto,
   CreateRoutineDto,
   CreateSkillDto,
   CreateSkillTemplateDto,
@@ -232,6 +233,9 @@ import type {
   RecordingSummaryControllerExportParams,
   RecordingSummaryResponseDto,
   RecordingSummaryStateDto,
+  RecordingTemplateListResponseDto,
+  RecordingTemplateResponseDto,
+  RecordingTemplatesControllerFindAllParams,
   RecordingTranscriptResponseDto,
   RecordingTransferOwnerDto,
   RecordingsControllerFindAllParams,
@@ -378,6 +382,7 @@ import type {
   UpdatePasswordDto,
   UpdatePermittedModelDto,
   UpdatePiiWhitelistRequestDto,
+  UpdateRecordingTemplateDto,
   UpdateRetentionPolicyRequestDto,
   UpdateRolePermissionsDto,
   UpdateRoutineDto,
@@ -39163,5 +39168,395 @@ export const useRecordingSummaryControllerAdd = <TError = void,
         TContext
       > => {
       return useMutation(getRecordingSummaryControllerAddMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Create a minutes template
+ */
+export const recordingTemplatesControllerCreate = (
+    createRecordingTemplateDto: CreateRecordingTemplateDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingTemplateResponseDto>(
+      {url: `/recording-templates`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createRecordingTemplateDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplatesControllerCreateMutationKey = () => ['recordingTemplatesControllerCreate'] as const;
+
+export const getRecordingTemplatesControllerCreateMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerCreate>>, TError,RecordingTemplatesControllerCreateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerCreate>>, TError,RecordingTemplatesControllerCreateMutationVariables, TContext> => {
+
+const mutationKey = getRecordingTemplatesControllerCreateMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingTemplatesControllerCreate>>, RecordingTemplatesControllerCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordingTemplatesControllerCreate(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingTemplatesControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof recordingTemplatesControllerCreate>>>
+    export type RecordingTemplatesControllerCreateMutationBody = CreateRecordingTemplateDto
+    export type RecordingTemplatesControllerCreateMutationError = void
+    export type RecordingTemplatesControllerCreateMutationVariables = {data: CreateRecordingTemplateDto}
+
+    /**
+ * @summary Create a minutes template
+ */
+export const useRecordingTemplatesControllerCreate = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerCreate>>, TError,RecordingTemplatesControllerCreateMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingTemplatesControllerCreate>>,
+        TError,
+        RecordingTemplatesControllerCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingTemplatesControllerCreateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary List the built-in template and the templates of the user, their teams and organization, or the templates of a workspace
+ */
+export const recordingTemplatesControllerFindAll = (
+    params: RecordingTemplatesControllerFindAllParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingTemplateListResponseDto>(
+      {url: `/recording-templates`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplatesControllerFindAllQueryKey = (params?: RecordingTemplatesControllerFindAllParams,) => {
+    return [
+    `/recording-templates`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRecordingTemplatesControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError = unknown>(params: RecordingTemplatesControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRecordingTemplatesControllerFindAllQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>> = ({ signal }) => recordingTemplatesControllerFindAll(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RecordingTemplatesControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>>
+export type RecordingTemplatesControllerFindAllQueryError = unknown
+
+
+export function useRecordingTemplatesControllerFindAll<TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError = unknown>(
+ params: RecordingTemplatesControllerFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingTemplatesControllerFindAll<TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError = unknown>(
+ params: RecordingTemplatesControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingTemplatesControllerFindAll<TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError = unknown>(
+ params: RecordingTemplatesControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List the built-in template and the templates of the user, their teams and organization, or the templates of a workspace
+ */
+
+export function useRecordingTemplatesControllerFindAll<TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError = unknown>(
+ params: RecordingTemplatesControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindAll>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRecordingTemplatesControllerFindAllQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get a minutes template, or the built-in one
+ */
+export const recordingTemplatesControllerFindOne = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingTemplateResponseDto>(
+      {url: `/recording-templates/${id}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplatesControllerFindOneQueryKey = (id: string,) => {
+    return [
+    `/recording-templates/${id}`
+    ] as const;
+    }
+
+
+export const getRecordingTemplatesControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRecordingTemplatesControllerFindOneQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>> = ({ signal }) => recordingTemplatesControllerFindOne(id, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RecordingTemplatesControllerFindOneQueryResult = NonNullable<Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>>
+export type RecordingTemplatesControllerFindOneQueryError = void
+
+
+export function useRecordingTemplatesControllerFindOne<TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError = void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingTemplatesControllerFindOne<TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>,
+          TError,
+          Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingTemplatesControllerFindOne<TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a minutes template, or the built-in one
+ */
+
+export function useRecordingTemplatesControllerFindOne<TData = Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError = void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplatesControllerFindOne>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRecordingTemplatesControllerFindOneQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Change the name and instructions of a template
+ */
+export const recordingTemplatesControllerUpdate = (
+    id: string,
+    updateRecordingTemplateDto: UpdateRecordingTemplateDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingTemplateResponseDto>(
+      {url: `/recording-templates/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateRecordingTemplateDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplatesControllerUpdateMutationKey = () => ['recordingTemplatesControllerUpdate'] as const;
+
+export const getRecordingTemplatesControllerUpdateMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerUpdate>>, TError,RecordingTemplatesControllerUpdateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerUpdate>>, TError,RecordingTemplatesControllerUpdateMutationVariables, TContext> => {
+
+const mutationKey = getRecordingTemplatesControllerUpdateMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingTemplatesControllerUpdate>>, RecordingTemplatesControllerUpdateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  recordingTemplatesControllerUpdate(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingTemplatesControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof recordingTemplatesControllerUpdate>>>
+    export type RecordingTemplatesControllerUpdateMutationBody = UpdateRecordingTemplateDto
+    export type RecordingTemplatesControllerUpdateMutationError = void
+    export type RecordingTemplatesControllerUpdateMutationVariables = {id: string;data: UpdateRecordingTemplateDto}
+
+    /**
+ * @summary Change the name and instructions of a template
+ */
+export const useRecordingTemplatesControllerUpdate = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerUpdate>>, TError,RecordingTemplatesControllerUpdateMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingTemplatesControllerUpdate>>,
+        TError,
+        RecordingTemplatesControllerUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingTemplatesControllerUpdateMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Delete a template; existing minutes stay
+ */
+export const recordingTemplatesControllerDelete = (
+    id: string,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/recording-templates/${id}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplatesControllerDeleteMutationKey = () => ['recordingTemplatesControllerDelete'] as const;
+
+export const getRecordingTemplatesControllerDeleteMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerDelete>>, TError,RecordingTemplatesControllerDeleteMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerDelete>>, TError,RecordingTemplatesControllerDeleteMutationVariables, TContext> => {
+
+const mutationKey = getRecordingTemplatesControllerDeleteMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingTemplatesControllerDelete>>, RecordingTemplatesControllerDeleteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  recordingTemplatesControllerDelete(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingTemplatesControllerDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof recordingTemplatesControllerDelete>>>
+
+    export type RecordingTemplatesControllerDeleteMutationError = void
+    export type RecordingTemplatesControllerDeleteMutationVariables = {id: string}
+
+    /**
+ * @summary Delete a template; existing minutes stay
+ */
+export const useRecordingTemplatesControllerDelete = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplatesControllerDelete>>, TError,RecordingTemplatesControllerDeleteMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingTemplatesControllerDelete>>,
+        TError,
+        RecordingTemplatesControllerDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingTemplatesControllerDeleteMutationOptions(options), queryClient);
     }
 

@@ -60,7 +60,9 @@ import enKnowledgeBases from './shared/locales/en/knowledge-bases.json';
 import deKnowledgeBases from './shared/locales/de/knowledge-bases.json';
 import enOwnership from './shared/locales/en/ownership.json';
 import enRecordings from './shared/locales/en/recordings.json';
+import enRecordingTemplates from './shared/locales/en/recording-templates.json';
 import deRecordings from './shared/locales/de/recordings.json';
+import deRecordingTemplates from './shared/locales/de/recording-templates.json';
 import deOwnership from './shared/locales/de/ownership.json';
 import enSuperAdminSettingsSkills from './shared/locales/en/super-admin-settings-skills.json';
 import deSuperAdminSettingsSkills from './shared/locales/de/super-admin-settings-skills.json';
@@ -146,6 +148,7 @@ const resources = {
     'knowledge-bases': enKnowledgeBases,
     ownership: enOwnership,
     recordings: enRecordings,
+    'recording-templates': enRecordingTemplates,
     'super-admin-settings-skills': enSuperAdminSettingsSkills,
     'super-admin-settings-credit-rates': enSuperAdminSettingsCreditRates,
     'super-admin-settings-super-admins': enSuperAdminSettingsSuperAdmins,
@@ -203,6 +206,7 @@ const resources = {
     'knowledge-bases': deKnowledgeBases,
     ownership: deOwnership,
     recordings: deRecordings,
+    'recording-templates': deRecordingTemplates,
     'super-admin-settings-skills': deSuperAdminSettingsSkills,
     'super-admin-settings-credit-rates': deSuperAdminSettingsCreditRates,
     'super-admin-settings-super-admins': deSuperAdminSettingsSuperAdmins,
