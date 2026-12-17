@@ -1,3 +1,10 @@
+/** A dataset an example reads, as the app would deliver it. */
+export interface ReferenceDataset {
+  readonly name: string;
+  readonly columns: readonly string[];
+  readonly rows: readonly (readonly (string | number)[])[];
+}
+
 /** The dataset the dashboard example reads; the tests render the example with it. */
 export const DASHBOARD_EXAMPLE_DATA = {
   name: 'visits',

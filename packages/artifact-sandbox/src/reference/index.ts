@@ -2,7 +2,15 @@ import {
   DASHBOARD_EXAMPLE,
   DASHBOARD_EXAMPLE_DATA,
   DIAGRAM_EXAMPLE,
+  type ReferenceDataset,
 } from './examples';
+
+export {
+  DECK_EXAMPLE,
+  DECK_REFERENCE,
+  type DeckReferenceExample,
+} from './deck';
+export type { ReferenceDataset } from './examples';
 
 /** The modules a JSX artifact may import; the runtime resolves exactly these. */
 export const ALLOWED_MODULES = [
@@ -15,14 +23,18 @@ export const ALLOWED_MODULES = [
 
 export type AllowedModule = (typeof ALLOWED_MODULES)[number];
 
+/** The modules a deck's slide may import. */
+export const DECK_ALLOWED_MODULES = [
+  ...ALLOWED_MODULES,
+  '@ayunis/slides',
+] as const;
+
+export type DeckAllowedModule = (typeof DECK_ALLOWED_MODULES)[number];
+
 export interface ReferenceExample {
   readonly source: string;
   /** The datasets the example reads, as the app would deliver them. */
-  readonly datasets: readonly {
-    readonly name: string;
-    readonly columns: readonly string[];
-    readonly rows: readonly (readonly (string | number)[])[];
-  }[];
+  readonly datasets: readonly ReferenceDataset[];
 }
 
 export const REFERENCE_EXAMPLES: Readonly<Record<string, ReferenceExample>> = {

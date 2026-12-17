@@ -1,0 +1,173 @@
+/* Decks: the stages in the frame, and the base styles plain HTML gets on a
+   slide. Everything reads the --slide-* design variables set on the stage. */
+@layer components {
+  .ayunis-deck {
+    padding: 24px;
+  }
+  .ayunis-deck-slides {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .ayunis-deck-slide {
+    border-radius: 6px;
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .ayunis-slide-stage {
+    color-scheme: light;
+    background: var(--slide-background);
+    color: var(--slide-text);
+    font-family: var(--slide-font);
+    font-size: var(--slide-body-size);
+    line-height: 1.35;
+  }
+
+  .ayunis-slide-stage :where(h1, h2, h3) {
+    margin: 0 0 0.4em;
+    font-family: var(--slide-heading-font);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .ayunis-slide-stage h1 {
+    font-size: var(--slide-title-size);
+    font-weight: 700;
+  }
+  .ayunis-slide-stage h2 {
+    font-size: var(--slide-heading-size);
+    font-weight: 700;
+  }
+  .ayunis-slide-stage h3 {
+    font-size: var(--slide-subheading-size);
+    font-weight: 600;
+  }
+  .ayunis-slide-stage p {
+    margin: 0 0 0.6em;
+  }
+  .ayunis-slide-stage :where(ul, ol) {
+    margin: 0 0 0.6em;
+    padding-left: 1.3em;
+  }
+  .ayunis-slide-stage ul {
+    list-style: disc;
+  }
+  .ayunis-slide-stage ol {
+    list-style: decimal;
+  }
+  .ayunis-slide-stage :where(ul, ol) :where(ul, ol) {
+    margin: 0.2em 0 0;
+    font-size: 0.85em;
+  }
+  .ayunis-slide-stage ul ul {
+    list-style: circle;
+  }
+  .ayunis-slide-stage li {
+    margin: 0.25em 0;
+  }
+  .ayunis-slide-stage li::marker {
+    color: var(--slide-primary);
+  }
+  .ayunis-slide-stage table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--slide-small-size);
+  }
+  .ayunis-slide-stage th {
+    padding: 10px 14px;
+    background: var(--slide-primary);
+    color: var(--slide-on-primary);
+    font-weight: 600;
+    text-align: left;
+  }
+  .ayunis-slide-stage td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--slide-border);
+  }
+  .ayunis-slide-stage tbody tr:nth-child(even) td {
+    background: var(--slide-surface);
+  }
+
+  .ayunis-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--slide-padding);
+  }
+  .ayunis-slide-heading {
+    color: var(--slide-primary);
+  }
+  .ayunis-slide-body {
+    flex: 1;
+    min-height: 0;
+  }
+  .ayunis-slide-columns {
+    display: grid;
+    gap: var(--slide-gap);
+  }
+  .ayunis-slide-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .ayunis-slide-title,
+  .ayunis-slide-section {
+    justify-content: center;
+  }
+  .ayunis-slide-title {
+    color: var(--slide-on-primary);
+  }
+  .ayunis-slide-section h1 {
+    color: var(--slide-primary);
+  }
+  .ayunis-slide-lead {
+    font-size: var(--slide-subheading-size);
+    opacity: 0.85;
+  }
+  .ayunis-slide-note {
+    margin-top: var(--slide-gap);
+    font-size: var(--slide-small-size);
+    opacity: 0.75;
+  }
+
+  .ayunis-slide-shape {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .ayunis-slide-image-missing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 2px dashed var(--slide-border);
+    border-radius: 8px;
+    background: var(--slide-surface);
+    color: var(--slide-muted);
+    font-size: var(--slide-small-size);
+  }
+  .ayunis-slide-image-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ayunis-slide-error {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 32px;
+    overflow: auto;
+    background: #fff5f5;
+    color: #991b1b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 18px;
+    white-space: pre-wrap;
+  }
+}

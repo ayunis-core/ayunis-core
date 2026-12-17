@@ -27,7 +27,7 @@ class HoldErrors extends Component<
   }
 }
 
-function ReadySignal({
+export function ReadySignal({
   store,
   onReady,
   children,

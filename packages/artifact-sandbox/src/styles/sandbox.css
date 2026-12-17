@@ -3,8 +3,16 @@
 @import 'tailwindcss';
 @import '@ayunis/ui/styles.css';
 @import '@xyflow/react/dist/style.css' layer(components);
+@import './slides.css';
 
 @source '../kit';
+@source '../slides';
+
+/* A slide keeps the light design when the app is dark: the stage restores
+   the light variables (theme-core), and dark: variants skip its content.
+   :where() keeps the variant's specificity, so in a JSX artifact a dark:
+   utility still ties with hover: or focus: ones as before. */
+@custom-variant dark (&:is(.dark *):not(:where(.ayunis-slide-stage *)));
 
 html.dark {
   color-scheme: dark;

@@ -7,6 +7,7 @@ function channel(): ParentChannel {
   return {
     appOrigin: 'https://app.example',
     reportError: vi.fn(),
+    postError: vi.fn(),
     reportReady: vi.fn(),
     reportPng: vi.fn(),
     requestData: vi.fn(),
@@ -23,7 +24,7 @@ describe('listenForRuntimeErrors', () => {
   it('ignores an error from code that ran on the empty rows before the data arrived, and reports later ones', () => {
     const parent = channel();
     const store = createDatasetStore();
-    listenForRuntimeErrors(parent, store);
+    listenForRuntimeErrors(parent.reportError, store);
 
     throwAsync('rows[0] is undefined');
     expect(parent.reportError).not.toHaveBeenCalled();

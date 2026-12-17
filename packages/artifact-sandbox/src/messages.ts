@@ -5,9 +5,18 @@ const ERROR_ELEMENT_ID = '__jsx-error';
 export interface ParentChannel {
   /** The app's origin, which serves the runtime and embeds the sandbox. */
   readonly appOrigin: string;
+  /** Shows the error over the whole page and tells the app. */
   readonly reportError: (message: string) => void;
+  /**
+   * Only tells the app; a deck shows a slide's error on that slide. Without
+   * a slide ID, no slide can be named.
+   */
+  readonly postError: (message: string, slideId?: string) => void;
   /** The datasets the first render read without rows go along, for a check. */
-  readonly reportReady: (unavailableDatasets: readonly string[]) => void;
+  readonly reportReady: (
+    unavailableDatasets: readonly string[],
+    slideId?: string,
+  ) => void;
   readonly requestData: () => void;
   readonly reportPng: (result: { dataUrl: string } | { error: string }) => void;
 }
@@ -32,16 +41,26 @@ export function createParentChannel(appOrigin: string): ParentChannel {
   // The parent is the script-less wrapper; the app embeds the wrapper.
   const post = (message: Record<string, unknown>) =>
     window.parent.parent.postMessage(message, appOrigin);
+  // JSX artifacts' messages keep their shape: no slideId key at all.
+  const slide = (slideId: string | undefined) =>
+    slideId === undefined ? {} : { slideId };
+  const postError = (message: string, slideId?: string) =>
+    post({ type: SandboxMessageType.Error, message, ...slide(slideId) });
   return {
     appOrigin,
     reportError: (message) => {
       const element = errorElement();
       element.textContent = message;
       element.style.display = 'block';
-      post({ type: SandboxMessageType.Error, message });
+      postError(message);
     },
-    reportReady: (unavailableDatasets) =>
-      post({ type: SandboxMessageType.Ready, unavailableDatasets }),
+    postError,
+    reportReady: (unavailableDatasets, slideId) =>
+      post({
+        type: SandboxMessageType.Ready,
+        unavailableDatasets,
+        ...slide(slideId),
+      }),
     requestData: () => post({ type: SandboxMessageType.DataRequest }),
     reportPng: (result) =>
       post({ type: SandboxMessageType.ExportPngResult, ...result }),

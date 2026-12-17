@@ -1,7 +1,7 @@
 # Artifact sandbox
 
-`@ayunis/artifact-sandbox` is the runtime that renders a JSX artifact inside
-the preview iframe. Vite builds it into one classic script,
+`@ayunis/artifact-sandbox` is the runtime that renders a JSX artifact, or a
+deck of slides, inside the preview iframe. Vite builds it into one classic script,
 `dist/artifact-sandbox.js`, bundling React, sucrase, `@tailwindcss/browser`,
 html-to-image and the libraries an artifact may import. The app serves that
 file itself: the frontend imports it with `?url` and nothing is loaded from a
@@ -15,7 +15,9 @@ CDN.
   document holds a Content Security Policy, the artifact source in a
   non-executing JSON data island, and a `<script src>` for the runtime. The policy allows scripts and styles only from the app origin
   plus `'unsafe-inline'`, images only from `data:`/`blob:`, and no
-  connections. It has no `'unsafe-eval'`.
+  connections. It has no `'unsafe-eval'`. The island holds the JSX source,
+  or, for a deck (`buildSandboxSrcdoc({ slides })`), the ordered
+  `{ id, code }` slides.
 - `./runtime` reads the data island, compiles the source with sucrase (`jsx`
   and `imports`), runs it as an inline `<script>`, and mounts the default
   export or, for older artifacts, a top-level `App`. `require` resolves only
@@ -23,6 +25,30 @@ CDN.
   models know) and `@ayunis/ui`; other imports fail with an error that names
   the allowed modules. A stylesheet import of an allowed library resolves to
   nothing, because its CSS is already loaded.
+- Deck mode (`src/deck/`): each slide is compiled on its own, and its
+  factory is parsed with acorn, because sucrase accepts code the browser
+  rejects (a `const` declared twice). A slide that fails there shows its
+  error, and the others still run. The runnable slides then run from one
+  inline script, the only one the lock below lets run, and a slide whose
+  module throws fails on its own. Each slide renders under its own error
+  boundary on a fixed 1280 × 720 px stage (`SLIDE_WIDTH` × `SLIDE_HEIGHT`,
+  PowerPoint's 16:9 at 96 dpi), scaled to the frame's width; the slides
+  stand one below the other. A slide may import what a JSX artifact may,
+  plus `@ayunis/slides`. A slide keeps its light design when the app is
+  dark: the stage carries `theme-core`, which restores the light theme
+  variables, and the `dark:` variant skips the stage's content.
+- `@ayunis/slides` (`src/slides/`): `Slide` and the layouts `TitleSlide`,
+  `SectionSlide`, `ContentSlide`, `ColumnsSlide` (two or three) and
+  `ImageTextSlide`; `SlideChart` (bar, column, line, area, pie, doughnut
+  with recharts, from rows or a `useData` result); `Shape` (rect,
+  roundRect, ellipse, line, arrow); `SlideImage`, which shows a placeholder
+  until decks can bind images; `useData` and `DataState`. The Ayunis
+  default design is one `SlideDesign` (`slides/design.ts`) of colours,
+  fonts, sizes and spacing that the stage sets as `--slide-*` variables, so
+  another design can replace it. The font is not decided yet; the default
+  is the app's system font stack. Plain headings, paragraphs, lists and
+  tables are styled by the stage (`styles/slides.css`), and
+  `text-slide-<colour>` classes give the design's colours.
 - `@ayunis/ui` here is the kit in `src/kit/`: a curated re-export of
   `packages/ui` components plus `KpiCard`, `DataState` and `useData`.
   `packages/ui` itself is unchanged.
@@ -53,7 +79,11 @@ CDN.
   origin: `jsx-ready` after the first commit that has the data (so an export
   or a check sees it) with `unavailableDatasets`, the names that render read
   with `useData` and got no rows for, `jsx-error` with a message,
-  `jsx-data-request`, and `export-png-result` in answer to `export-png`. It
+  `jsx-data-request`, and `export-png-result` in answer to `export-png`. In
+  deck mode, every slide sends its own `jsx-ready` or `jsx-error` with its
+  `slideId`; an error no slide can be named for (a timer, say) comes
+  without one, and no error covers the whole deck. A JSX artifact's
+  messages have no `slideId`. It
   accepts `export-png`, `jsx-color-scheme` and `jsx-data` only from the app's
   origin. `export-png` exports the page at `pixelRatio` (default 2); with
   `maxHeight`, as the app's `check_artifact` asks, the image covers at least
@@ -61,9 +91,11 @@ CDN.
 - `./reference` is a dependency-free entry for the backend: the allowed
   modules and the model's reference text with a dashboard (reading a
   dataset with `useData`) and a diagram example (`tsup` builds it to `dist/reference.*`; the backend's `build:deps`
-  runs only `build:reference`). `src/reference-examples.test.ts` compiles and
-  renders every example and fails when one imports a name the kit or a
-  library doesn't export.
+  runs only `build:reference`). For decks it exports `DECK_ALLOWED_MODULES`
+  and `DECK_REFERENCE` separately, with an example deck (`DECK_EXAMPLE`).
+  `src/reference-examples.test.ts` compiles and renders every example, the
+  deck in deck mode, and fails when one imports a name the kit or a library
+  doesn't export.
 
 The preview iframe must be `sandbox="allow-scripts"` without
 `allow-same-origin`. The app shell's `frame-src` (backend `serve-surfaces.ts`)
