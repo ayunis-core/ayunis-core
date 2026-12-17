@@ -1,4 +1,4 @@
-import { getApiTransport } from '@/shared/api/transport';
+import { notServed, serveRequests, type ServedRequest } from './serve-requests';
 import type {
   ActiveThreadRunResponseDto,
   GetThreadResponseDto,
@@ -26,17 +26,9 @@ const DEFAULTS: Record<string, unknown> = {
   'GET /chat-settings/chat-start-defaults': { anonymousModeByDefault: false },
 };
 
-export interface ServedRequest {
-  readonly method: string;
-  readonly url: string;
-  readonly params?: Record<string, unknown>;
-  readonly data: unknown;
-}
+export type { ServedRequest };
 
-interface ServedConfig {
-  readonly params?: unknown;
-  readonly data?: unknown;
-}
+type ServedConfig = Pick<ServedRequest, 'params' | 'data'>;
 
 type Route = (request: ServedConfig) => unknown;
 
@@ -80,10 +72,8 @@ function listItem(chat: GetThreadResponseDto): GetThreadsResponseDtoItem {
 type Chats = Map<string, GetThreadResponseDto>;
 
 function listPage(chats: Chats, { params }: ServedConfig) {
-  const { limit = 20, offset = 0 } = (params ?? {}) as {
-    limit?: number;
-    offset?: number;
-  };
+  const limit = Number(params.limit ?? 20);
+  const offset = Number(params.offset ?? 0);
   const all = [...chats.values()].reverse().map(listItem);
   return {
     data: all.slice(offset, offset + limit),
@@ -119,28 +109,12 @@ type Answer = (method: string, url: string, config: ServedConfig) => unknown;
 
 /** Answers the configured transport's requests; `undefined` answers 404. */
 function serveOnTransport(answer: Answer, requests: ServedRequest[]) {
-  getApiTransport().axios.defaults.adapter = (config) => {
-    const method = (config.method ?? 'get').toUpperCase();
-    const url = config.url ?? '';
-    const params = config.params as Record<string, unknown> | undefined;
-    requests.push({ method, url, params, data: config.data });
-    const data = answer(method, url, config);
-    if (data === undefined) {
-      return Promise.reject(
-        Object.assign(new Error(`Not served: ${method} ${url}`), {
-          isAxiosError: true,
-          response: { status: 404, data: { code: 'NOT_FOUND' } },
-        }),
-      );
-    }
-    return Promise.resolve({
-      data,
-      status: 200,
-      statusText: 'OK',
-      headers: {},
-      config,
-    });
-  };
+  serveRequests((request) => {
+    requests.push(request);
+    const data = answer(request.method, request.url, request);
+    if (data === undefined) throw notServed(request);
+    return data;
+  });
 }
 
 /**

@@ -2,10 +2,8 @@ import {
   uploadSourceFile as upload,
   type DirectSourceUploadTarget as UploadTarget,
 } from '@ayunis/source-upload';
-import {
-  sourceUploadsControllerAbort,
-  sourceUploadsControllerSign,
-} from '@/shared/api/endpoints';
+import { sourceUploadsControllerAbort } from '@/shared/api/endpoints';
+import { signSourceUpload } from './sign-source-upload';
 
 export type DirectSourceUploadTarget<TResult> = Omit<
   UploadTarget<TResult>,
@@ -23,8 +21,9 @@ export function uploadSourceFile<TResult>(
     file,
     {
       ...target,
-      sign: target.sign ?? sourceUploadsControllerSign,
-      abort: target.abort ?? sourceUploadsControllerAbort,
+      sign: target.sign ?? signSourceUpload,
+      abort:
+        target.abort ?? ((uploadId) => sourceUploadsControllerAbort(uploadId)),
     },
     signal,
     onProgress,

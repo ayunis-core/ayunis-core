@@ -1,3 +1,4 @@
+import { isApiError } from '@/shared/api/transport';
 import { toast } from '@ayunis/ui/lib/toast';
 
 const SOURCE_UPLOAD_ERROR_KEYS: Readonly<Record<string, string>> = {
@@ -33,17 +34,8 @@ interface ApiErrorResponse {
 }
 
 function apiErrorResponse(error: unknown): ApiErrorResponse | undefined {
-  if (typeof error !== 'object' || error === null) return undefined;
-  if (!('isAxiosError' in error) || error.isAxiosError !== true)
-    return undefined;
-  const { response } = error as {
-    response?: { status?: number; data?: { code?: unknown } };
-  };
-  const code = response?.data?.code;
-  return {
-    code: typeof code === 'string' ? code : 'UNKNOWN_ERROR',
-    status: response?.status ?? 500,
-  };
+  if (!isApiError(error)) return undefined;
+  return { code: error.code ?? 'UNKNOWN_ERROR', status: error.status };
 }
 
 export function sourceUploadErrorKey(error: unknown): string {

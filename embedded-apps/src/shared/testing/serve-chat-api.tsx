@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { getApiTransport } from '@/shared/api/transport';
+import { notServed, serveRequests, type ServedRequest } from './serve-requests';
 import { getThreadsControllerFindOneQueryKey } from '@/shared/api/endpoints';
 import type { GetThreadResponseDto } from '@/shared/api/schemas';
 
@@ -53,11 +53,7 @@ function servedThread(method: string, url: string) {
   return id ? servedThreads.get(id) : undefined;
 }
 
-export interface ServedRequest {
-  readonly method: string;
-  readonly url: string;
-  readonly data: unknown;
-}
+export type { ServedRequest };
 
 /**
  * Answers requests on the configured API transport by `METHOD /path` with a
@@ -67,34 +63,18 @@ export interface ServedRequest {
 export function serveChatApi(routes: Record<string, unknown> = {}) {
   const served = { ...CHAT_DEFAULTS, ...routes };
   const requests: ServedRequest[] = [];
-  getApiTransport().axios.defaults.adapter = async (config) => {
-    const method = (config.method ?? 'get').toUpperCase();
-    const url = config.url ?? '';
-    requests.push({ method, url, data: config.data });
-    const key = `${method} ${url}`;
-    const thread = key in served ? undefined : servedThread(method, url);
-    if (thread) {
-      return {
-        data: thread,
-        status: 200,
-        statusText: 'OK',
-        headers: {},
-        config,
-      };
-    }
-    if (!(key in served)) {
-      throw Object.assign(new Error(`Not served: ${key}`), {
-        isAxiosError: true,
-        response: { status: 404, data: { code: 'NOT_FOUND' } },
-      });
-    }
+  serveRequests((request) => {
+    requests.push(request);
+    const key = `${request.method} ${request.url}`;
+    const thread =
+      key in served ? undefined : servedThread(request.method, request.url);
+    if (thread) return thread;
+    if (!(key in served)) throw notServed(request);
     const route = served[key];
-    const data: unknown =
-      typeof route === 'function'
-        ? await (route as (request: typeof config) => unknown)(config)
-        : route;
-    return { data, status: 200, statusText: 'OK', headers: {}, config };
-  };
+    return typeof route === 'function'
+      ? (route as (request: ServedRequest) => unknown)(request)
+      : route;
+  });
   return requests;
 }
 

@@ -90,9 +90,9 @@ describe('createOfficeAddinSession', () => {
     session.onEnd(onEnd);
     await session.signIn(tokens(1));
 
-    await expect(
-      session.transport.axios.get('/threads'),
-    ).rejects.toBeInstanceOf(OfficeAddinSessionExpiredError);
+    await expect(session.transport.request('/threads')).rejects.toBeInstanceOf(
+      OfficeAddinSessionExpiredError,
+    );
 
     expect(onEnd).toHaveBeenCalledWith('expired');
     expect(window.localStorage.getItem(REFRESH_TOKEN_KEY)).toBeNull();

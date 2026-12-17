@@ -477,7 +477,7 @@ describe('a host configuring the chat only through ChatConfig', () => {
       ({ method, url }) => method === 'GET' && url === '/threads',
     );
     expect(listed.map(({ params }) => params)).toEqual([
-      { limit: 20, offset: 0 },
+      { limit: '20', offset: '0' },
     ]);
   });
 

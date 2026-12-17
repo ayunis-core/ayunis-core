@@ -1,15 +1,12 @@
-import axios, {
-  type AxiosInstance,
-  type InternalAxiosRequestConfig,
-} from 'axios';
+import { readResponse } from './read-response';
 
-interface HttpAuthorization {
+export interface HttpAuthorization {
   getHeader(): string | Promise<string>;
   refresh?(this: void, rejectedHeader: string): Promise<void>;
   onUnauthorized?(this: void): void;
 }
 
-interface ApiTransportOptions {
+export interface ApiTransportOptions {
   baseUrl: string;
   credentials: 'include' | 'omit';
   authorization?: HttpAuthorization;
@@ -18,40 +15,9 @@ interface ApiTransportOptions {
 export interface ApiTransport {
   readonly baseUrl: string;
   readonly credentials: ApiTransportOptions['credentials'];
-  readonly axios: AxiosInstance;
   fetch(this: void, path: string, init?: RequestInit): Promise<Response>;
-}
-
-type AuthorizationRetryConfig = InternalAxiosRequestConfig & {
-  authorizationRetried?: boolean;
-};
-
-function refreshAxiosAuthorization(
-  client: AxiosInstance,
-  refresh: NonNullable<HttpAuthorization['refresh']>,
-  onUnauthorized: HttpAuthorization['onUnauthorized'],
-) {
-  client.interceptors.response.use(undefined, async (error: unknown) => {
-    if (!axios.isAxiosError(error) || error.response?.status !== 401) {
-      throw error;
-    }
-    const config: AuthorizationRetryConfig | undefined = error.config;
-    const rejected = config?.headers.get('Authorization');
-    if (
-      !config ||
-      config.authorizationRetried ||
-      typeof rejected !== 'string'
-    ) {
-      onUnauthorized?.();
-      throw error;
-    }
-    await refresh(rejected);
-    const retry: AuthorizationRetryConfig = {
-      ...config,
-      authorizationRetried: true,
-    };
-    return client(retry);
-  });
+  /** Resolves the parsed body; a non-2xx answer rejects with an `ApiError`. */
+  request<T>(this: void, path: string, init?: RequestInit): Promise<T>;
 }
 
 function createFetch({
@@ -82,33 +48,13 @@ function createFetch({
 }
 
 export function createApiTransport(options: ApiTransportOptions): ApiTransport {
-  const { baseUrl, credentials, authorization } = options;
-  const client = axios.create({
-    baseURL: baseUrl,
-    withCredentials: credentials === 'include',
-    // Nest expects array params as repeated keys, without brackets.
-    paramsSerializer: { indexes: null },
-  });
-
-  if (credentials === 'omit' || authorization) {
-    client.interceptors.request.use(async (config) => {
-      if (credentials === 'omit') {
-        // XHR sends same-origin cookies regardless of withCredentials.
-        config.adapter = 'fetch';
-        config.withCredentials = false;
-      }
-      if (authorization)
-        config.headers.set('Authorization', await authorization.getHeader());
-      return config;
-    });
-  }
-  if (authorization?.refresh) {
-    refreshAxiosAuthorization(
-      client,
-      authorization.refresh,
-      authorization.onUnauthorized,
-    );
-  }
-
-  return { baseUrl, credentials, axios: client, fetch: createFetch(options) };
+  const { baseUrl, credentials } = options;
+  const send = createFetch(options);
+  return {
+    baseUrl,
+    credentials,
+    fetch: send,
+    request: async <T>(path: string, init?: RequestInit) =>
+      readResponse<T>(await send(path, init)),
+  };
 }

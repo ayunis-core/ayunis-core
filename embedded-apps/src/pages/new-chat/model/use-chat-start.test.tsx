@@ -1,3 +1,4 @@
+import { ApiError } from '@/shared/api/transport';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -16,7 +17,12 @@ const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
 }));
 vi.mock('@/shared/api/request', () => ({
-  customAxiosInstance: mocks.request,
+  apiRequest: (url: string, init: RequestInit = {}) =>
+    mocks.request({
+      method: init.method ?? 'GET',
+      url,
+      data: typeof init.body === 'string' ? JSON.parse(init.body) : init.body,
+    }),
 }));
 vi.mock('@/shared/api/source-upload', () => ({
   uploadSourceFile: mocks.upload,
@@ -269,10 +275,9 @@ describe('useChatStart', () => {
   });
 
   it('says why when the chat cannot be created in its mode and reports nothing', async () => {
-    mocks.request.mockRejectedValue({
-      isAxiosError: true,
-      response: { status: 409, data: { code: 'MODEL_MODE_UNAVAILABLE' } },
-    });
+    mocks.request.mockRejectedValue(
+      new ApiError(409, { code: 'MODEL_MODE_UNAVAILABLE' }),
+    );
     const chat = setup();
     const { result } = chat.render();
 

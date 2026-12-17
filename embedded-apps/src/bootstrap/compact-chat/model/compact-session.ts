@@ -1,3 +1,4 @@
+import { isApiError } from '@/shared/api/transport';
 import { QueryClient } from '@tanstack/react-query';
 import {
   activeRunsControllerCancel,
@@ -20,15 +21,7 @@ export interface CompactChatSession {
 }
 
 function isMissing(error: unknown): boolean {
-  if (!error || typeof error !== 'object' || !('response' in error))
-    return false;
-  const response = error.response;
-  return Boolean(
-    response &&
-    typeof response === 'object' &&
-    'status' in response &&
-    response.status === 404,
-  );
+  return isApiError(error) && error.status === 404;
 }
 
 export function createCompactSession(fetch: CompactChatSession['fetch']) {

@@ -25,7 +25,12 @@ const mocks = vi.hoisted(() => ({
   request: vi.fn<(config: ServedConfig) => Promise<unknown>>(),
 }));
 vi.mock('@/shared/api/request', () => ({
-  customAxiosInstance: mocks.request,
+  apiRequest: (url: string, init: RequestInit = {}) =>
+    mocks.request({
+      method: init.method ?? 'GET',
+      url,
+      data: typeof init.body === 'string' ? JSON.parse(init.body) : init.body,
+    }),
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
