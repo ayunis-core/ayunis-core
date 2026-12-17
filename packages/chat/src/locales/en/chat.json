@@ -158,7 +158,8 @@
       "retry": "Retry"
     },
     "errorSendMessage": "Message could not be sent. Please refresh the page and try again.",
-    "errorModeUnavailable": "No model is currently available for this mode. Please choose a model under \"More models\"."
+    "errorModeUnavailable": "No model is currently available for this mode. Please choose a model under \"More models\".",
+    "threadActions": "Chat actions"
   },
   "newChat": {
     "newChat": "New Chat",

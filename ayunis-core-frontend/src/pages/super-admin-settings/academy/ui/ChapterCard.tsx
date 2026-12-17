@@ -55,6 +55,7 @@ export function ChapterCard({
   isDeletingModule,
 }: Readonly<ChapterCardProps>) {
   const { t } = useTranslation('super-admin-settings-academy');
+  const { t: tCommon } = useTranslation('common');
   const {
     attributes,
     listeners,
@@ -127,7 +128,14 @@ export function ChapterCard({
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <Button variant="ghost" size="icon" onClick={onEdit}>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onEdit}
+                aria-label={tCommon('common.itemActions.edit', {
+                  name: chapter.title,
+                })}
+              >
                 <Pencil className="h-4 w-4" />
               </Button>
               <Button
@@ -135,6 +143,9 @@ export function ChapterCard({
                 size="icon"
                 onClick={onDelete}
                 disabled={isDeletingChapter}
+                aria-label={tCommon('common.itemActions.delete', {
+                  name: chapter.title,
+                })}
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

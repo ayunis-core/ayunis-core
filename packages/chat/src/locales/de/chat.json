@@ -158,7 +158,8 @@
       "retry": "Erneut versuchen"
     },
     "errorSendMessage": "Nachricht konnte nicht gesendet werden. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
-    "errorModeUnavailable": "Für diesen Modus ist gerade kein Modell verfügbar. Bitte wählen Sie ein Modell unter „Weitere Modelle“."
+    "errorModeUnavailable": "Für diesen Modus ist gerade kein Modell verfügbar. Bitte wählen Sie ein Modell unter „Weitere Modelle“.",
+    "threadActions": "Chat-Aktionen"
   },
   "newChat": {
     "newChat": "Neuer Chat",

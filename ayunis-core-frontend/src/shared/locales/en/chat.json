@@ -455,7 +455,8 @@
       "loading": "Loading …",
       "loadFailed": "The request failed. Try again.",
       "retry": "Retry"
-    }
+    },
+    "threadActions": "Chat actions"
   },
   "newChat": {
     "newChat": "New Chat",

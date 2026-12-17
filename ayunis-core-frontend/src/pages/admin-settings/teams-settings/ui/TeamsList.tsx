@@ -21,6 +21,7 @@ interface TeamsListProps {
 
 export function TeamsList({ teams, onEditTeam }: Readonly<TeamsListProps>) {
   const { t } = useTranslation('admin-settings-teams');
+  const { t: tCommon } = useTranslation('common');
   const { deleteTeam, isDeleting } = useDeleteTeam();
 
   return (
@@ -60,6 +61,9 @@ export function TeamsList({ teams, onEditTeam }: Readonly<TeamsListProps>) {
                   e.stopPropagation();
                   onEditTeam(team);
                 }}
+                aria-label={tCommon('common.itemActions.edit', {
+                  name: team.name,
+                })}
                 data-testid={`teams-edit-${team.id}`}
               >
                 <Pencil className="h-4 w-4" />
@@ -74,6 +78,9 @@ export function TeamsList({ teams, onEditTeam }: Readonly<TeamsListProps>) {
                   deleteTeam(team.id);
                 }}
                 disabled={isDeleting}
+                aria-label={tCommon('common.itemActions.delete', {
+                  name: team.name,
+                })}
                 data-testid={`teams-delete-${team.id}`}
               >
                 <Trash2 />
@@ -83,6 +90,8 @@ export function TeamsList({ teams, onEditTeam }: Readonly<TeamsListProps>) {
               to="/admin-settings/teams/$id"
               params={{ id: team.id }}
               className="flex items-center"
+              tabIndex={-1}
+              aria-hidden
             >
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
             </Link>

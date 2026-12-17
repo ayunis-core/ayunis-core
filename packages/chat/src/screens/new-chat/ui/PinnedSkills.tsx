@@ -43,7 +43,12 @@ function PinHelpLink({
     <Tooltip>
       <TooltipTrigger asChild>
         <Button variant="ghost" size="icon" asChild>
-          <a href={url} target="_blank" rel="noopener noreferrer">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t('common.helpLink')}
+          >
             <CircleHelp className="h-4 w-4" />
           </a>
         </Button>

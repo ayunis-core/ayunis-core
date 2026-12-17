@@ -29,6 +29,7 @@ export default function LicenseSeatsUpdateDialog({
   isPending,
 }: Readonly<LicenseSeatsUpdateDialogProps>) {
   const { t } = useTranslation(translationNamespace);
+  const { t: tCommon } = useTranslation('common');
   const [selectedSeats, setSelectedSeats] = useState(
     subscription.noOfSeats ?? 1,
   );
@@ -66,6 +67,7 @@ export default function LicenseSeatsUpdateDialog({
             size="icon"
             onClick={handleDecreaseSeats}
             disabled={selectedSeats <= 1}
+            aria-label={tCommon('common.seats.decrease')}
           >
             <Minus className="h-4 w-4" />
           </Button>
@@ -77,7 +79,12 @@ export default function LicenseSeatsUpdateDialog({
             </span>
           </div>
 
-          <Button variant="outline" size="icon" onClick={handleIncreaseSeats}>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleIncreaseSeats}
+            aria-label={tCommon('common.seats.increase')}
+          >
             <Plus className="h-4 w-4" />
           </Button>
         </div>

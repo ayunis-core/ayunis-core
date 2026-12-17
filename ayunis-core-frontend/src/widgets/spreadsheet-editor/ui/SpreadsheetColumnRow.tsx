@@ -67,6 +67,7 @@ export function SpreadsheetColumnRow({
         className="h-7 w-7 shrink-0 p-0"
         onClick={() => onDelete(index)}
         title={t('spreadsheet.toolbar.deleteColumn')}
+        aria-label={t('spreadsheet.toolbar.deleteColumn')}
       >
         <Trash2 className="size-3.5" />
       </Button>

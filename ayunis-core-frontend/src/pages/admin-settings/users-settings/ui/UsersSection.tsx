@@ -77,6 +77,7 @@ export default function UsersSection({
   paginationSlot,
 }: Readonly<UsersSectionProps>) {
   const { t } = useTranslation('admin-settings-users');
+  const { t: tCommon } = useTranslation('common');
   const { t: tAccountLock } = useTranslation('common', {
     keyPrefix: 'accountLock',
   });
@@ -285,6 +286,9 @@ export default function UsersSection({
                         variant="ghost"
                         className="h-8 w-8 p-0"
                         disabled={isUserLoading(user.id)}
+                        aria-label={tCommon('common.itemActions.more', {
+                          name: user.name,
+                        })}
                         data-testid="admin-user-actions"
                       >
                         <MoreHorizontal className="h-4 w-4" />

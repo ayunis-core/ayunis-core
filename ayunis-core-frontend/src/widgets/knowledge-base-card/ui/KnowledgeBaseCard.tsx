@@ -212,6 +212,7 @@ function SourceItem({
   translationNamespace: string;
 }>) {
   const { t } = useTranslation(translationNamespace);
+  const { t: tCommon } = useTranslation('common');
   const isProcessing = source.status === 'processing';
   const isFailed = source.status === 'failed';
   const isReindexing = source.status === 'reindexing';
@@ -255,6 +256,7 @@ function SourceItem({
             size="icon"
             onClick={() => onRemove(source.id)}
             disabled={removeDisabled}
+            aria-label={tCommon('sources.removeFile', { name: source.name })}
           >
             <X className="h-4 w-4" />
           </Button>

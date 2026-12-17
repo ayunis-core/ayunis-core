@@ -455,7 +455,8 @@
       "loading": "Wird geladen …",
       "loadFailed": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
       "retry": "Erneut versuchen"
-    }
+    },
+    "threadActions": "Chat-Aktionen"
   },
   "newChat": {
     "newChat": "Neuer Chat",

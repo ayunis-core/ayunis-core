@@ -30,6 +30,7 @@ export function SkillTemplateItem({
   isToggling,
 }: Readonly<SkillTemplateItemProps>) {
   const { t } = useTranslation('super-admin-settings-skills');
+  const { t: tCommon } = useTranslation('common');
 
   return (
     <Item>
@@ -58,7 +59,14 @@ export function SkillTemplateItem({
             }
           />
         </div>
-        <Button variant="ghost" size="icon" onClick={onEdit}>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onEdit}
+          aria-label={tCommon('common.itemActions.edit', {
+            name: template.name,
+          })}
+        >
           <Pencil className="h-4 w-4" />
         </Button>
         <Button
@@ -66,6 +74,9 @@ export function SkillTemplateItem({
           size="icon"
           onClick={onDelete}
           disabled={isDeleting}
+          aria-label={tCommon('common.itemActions.delete', {
+            name: template.name,
+          })}
         >
           <Trash2 className="h-4 w-4" />
         </Button>

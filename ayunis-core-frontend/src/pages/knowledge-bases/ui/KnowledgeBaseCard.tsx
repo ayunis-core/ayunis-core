@@ -19,6 +19,7 @@ export default function KnowledgeBaseCard({
 }: Readonly<KnowledgeBaseCardProps>) {
   const { t } = useTranslation('knowledge-bases');
   const { t: tOwnership } = useTranslation('ownership');
+  const { t: tCommon } = useTranslation('common');
   const deleteKnowledgeBase = useDeleteKnowledgeBase();
   const { confirm } = useConfirmation();
 
@@ -72,6 +73,9 @@ export default function KnowledgeBaseCard({
                 size="icon"
                 onClick={handleDelete}
                 disabled={deleteKnowledgeBase.isPending}
+                aria-label={tCommon('common.itemActions.delete', {
+                  name: knowledgeBase.name,
+                })}
               >
                 <Trash2 />
               </Button>
