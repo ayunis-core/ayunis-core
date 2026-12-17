@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AxiosError, type AxiosResponse } from 'axios';
+import { ApiError } from '@/shared/api/transport';
 import {
   addAttachmentAsSource,
   type AttachmentSource,
@@ -154,9 +154,7 @@ describe('addAttachmentAsSource', () => {
   it('tells the model why an oversized attachment was refused', async () => {
     const api = fakeApi([]);
     uploadSourceFile.mockRejectedValueOnce(
-      new AxiosError('Payload Too Large', 'ERR_BAD_REQUEST', undefined, null, {
-        status: 413,
-      } as AxiosResponse),
+      new ApiError(413, 'Payload Too Large'),
     );
 
     const result = await addAttachmentAsSource(api, 'oversized-thread', pdf);

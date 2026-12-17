@@ -65,7 +65,7 @@ async function createThread(
         workspaceId: request.workspaceId,
         origin: request.origin,
       },
-      signal,
+      { signal },
     );
   } catch (error) {
     const key =
@@ -92,10 +92,10 @@ async function uploadSource(
           threadSourcesControllerCreateUpload(
             threadId,
             { fileName: file.name, mimeType: file.type, fileSize: file.size },
-            signal,
+            { signal },
           ),
         complete: (uploadId, signal) =>
-          threadSourcesControllerCompleteUpload(threadId, uploadId, signal),
+          threadSourcesControllerCompleteUpload(threadId, uploadId, { signal }),
       },
       signal,
       (progress) => {

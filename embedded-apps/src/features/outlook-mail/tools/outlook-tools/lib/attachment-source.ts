@@ -1,4 +1,3 @@
-import { isAxiosError } from 'axios';
 import type {
   CSVDataSourceResponseDto,
   FileSourceResponseDto,
@@ -194,12 +193,9 @@ async function upload(
   }
 }
 
-/** The pane's fetch errors carry `status`, the app's axios errors `response`. */
 function httpStatus(cause: unknown): number | undefined {
   if (typeof cause !== 'object' || cause === null) return undefined;
-  if ('status' in cause && typeof cause.status === 'number') {
-    return cause.status;
-  }
-  if (isAxiosError(cause)) return cause.response?.status;
-  return undefined;
+  return 'status' in cause && typeof cause.status === 'number'
+    ? cause.status
+    : undefined;
 }

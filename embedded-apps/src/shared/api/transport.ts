@@ -1,5 +1,10 @@
 import type { ApiTransport } from '@ayunis/api-transport';
-export { createApiTransport, type ApiTransport } from '@ayunis/api-transport';
+export {
+  ApiError,
+  createApiTransport,
+  isApiError,
+  type ApiTransport,
+} from '@ayunis/api-transport';
 
 let configuredTransport: ApiTransport | undefined;
 

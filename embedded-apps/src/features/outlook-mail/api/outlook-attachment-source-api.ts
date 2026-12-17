@@ -18,7 +18,7 @@ export const outlookAttachmentSourceApi: AttachmentSourceApi = {
   completeUpload: (threadId, uploadId) =>
     threadSourcesControllerCompleteUpload(threadId, uploadId),
   signUpload: (uploadId, body, signal) =>
-    sourceUploadsControllerSign(uploadId, body, signal),
+    sourceUploadsControllerSign(uploadId, body, { signal }),
   abortUpload: (uploadId) => sourceUploadsControllerAbort(uploadId),
   listSources: (threadId) => threadSourcesControllerGetThreadSources(threadId),
 };

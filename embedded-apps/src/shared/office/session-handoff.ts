@@ -3,8 +3,8 @@ import type { SessionHandoffRequestDtoClient } from '@/shared/api/schemas';
 import {
   configureApiTransport,
   createApiTransport,
+  isApiError,
 } from '@/shared/api/transport';
-import { isAxiosError } from 'axios';
 import type { OfficeDialogMessage } from '@/shared/office/dialog-message';
 import { officeReady, officeUi } from '@/shared/office/office';
 
@@ -60,6 +60,6 @@ function setStatus(element: HTMLElement | null, message: string): void {
 }
 
 function errorCode(error: unknown): string {
-  if (!isAxiosError<{ code?: string } | null>(error)) return 'NETWORK_ERROR';
-  return error.response?.data?.code ?? 'UNKNOWN_ERROR';
+  if (!isApiError(error)) return 'NETWORK_ERROR';
+  return error.code ?? 'UNKNOWN_ERROR';
 }

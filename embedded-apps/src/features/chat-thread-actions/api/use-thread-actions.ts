@@ -22,7 +22,7 @@ export function useRenameThread(
       threadsControllerUpdateTitle(
         threadId,
         { title },
-        lifecycle.getSessionSignal(),
+        { signal: lifecycle.getSessionSignal() },
       ),
     onSuccess: (_data, { threadId }) => {
       for (const queryKey of [
@@ -51,7 +51,9 @@ function useThreadDeletion(
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (threadId: string) =>
-      threadsControllerDelete(threadId, lifecycle.getSessionSignal()),
+      threadsControllerDelete(threadId, {
+        signal: lifecycle.getSessionSignal(),
+      }),
     onSuccess: (_data, threadId) => {
       config.drafts?.write(threadId, '');
       notices.onDeleted?.();

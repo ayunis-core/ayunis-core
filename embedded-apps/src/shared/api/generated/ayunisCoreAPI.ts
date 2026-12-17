@@ -71,8 +71,10 @@ import type {
   UrlSourceResponseDto
 } from './ayunisCoreAPI.schemas.ts';
 
-import { customAxiosInstance } from '../request.ts';
+import { apiRequest } from '../request.ts';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
@@ -91,23 +93,35 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getLogoutControllerLogoutUrl = () => {
+
+
+
+
+  return `/auth/logout`
+}
+
 /**
  * Revokes the session of the refresh cookie and clears the cookies. Without a refresh cookie, a token client sends its refresh token in the body and no cookies are written.
  * @summary Revoke the current session and log out
  */
-export const logoutControllerLogout = (
-    logoutRequestDto?: LogoutRequestDto,
- signal?: AbortSignal
-) => {
+export const logoutControllerLogout = async (logoutRequestDto?: LogoutRequestDto, options?: Parameters<typeof apiRequest>[1]): Promise<LogoutResponseDto> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<LogoutResponseDto>(getLogoutControllerLogoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(logoutRequestDto)
+  }
+);}
 
-      return customAxiosInstance<LogoutResponseDto>(
-      {url: `/auth/logout`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: logoutRequestDto, signal
-    },
-      );
-    }
 
 
 
@@ -115,15 +129,15 @@ export const logoutControllerLogout = (
 export const getLogoutControllerLogoutMutationKey = () => ['logoutControllerLogout'] as const;
 
 export const getLogoutControllerLogoutMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutControllerLogout>>, TError,LogoutControllerLogoutMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutControllerLogout>>, TError,LogoutControllerLogoutMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof logoutControllerLogout>>, TError,LogoutControllerLogoutMutationVariables, TContext> => {
 
 const mutationKey = getLogoutControllerLogoutMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -131,7 +145,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof logoutControllerLogout>>, LogoutControllerLogoutMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  logoutControllerLogout(data,)
+          return  logoutControllerLogout(data,requestOptions)
         }
 
 
@@ -150,7 +164,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Revoke the current session and log out
  */
 export const useLogoutControllerLogout = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutControllerLogout>>, TError,LogoutControllerLogoutMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutControllerLogout>>, TError,LogoutControllerLogoutMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof logoutControllerLogout>>,
         TError,
@@ -160,23 +174,35 @@ export const useLogoutControllerLogout = <TError = unknown,
       return useMutation(getLogoutControllerLogoutMutationOptions(options), queryClient);
     }
 
+export const getAuthenticationControllerRefreshUrl = () => {
+
+
+
+
+  return `/auth/refresh`
+}
+
 /**
  * Refresh expired access tokens using the refresh token stored in cookies and set new authentication cookies. Without a refresh cookie, a token client sends its refresh token in the body and receives the new tokens in the body; no cookies are written on that path.
  * @summary Refresh authentication tokens
  */
-export const authenticationControllerRefresh = (
-    refreshTokenRequestDto?: RefreshTokenRequestDto,
- signal?: AbortSignal
-) => {
+export const authenticationControllerRefresh = async (refreshTokenRequestDto?: RefreshTokenRequestDto, options?: Parameters<typeof apiRequest>[1]): Promise<SuccessResponseDto | SessionTokensResponseDto> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<SuccessResponseDto | SessionTokensResponseDto>(getAuthenticationControllerRefreshUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(refreshTokenRequestDto)
+  }
+);}
 
-      return customAxiosInstance<SuccessResponseDto | SessionTokensResponseDto>(
-      {url: `/auth/refresh`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: refreshTokenRequestDto, signal
-    },
-      );
-    }
 
 
 
@@ -184,15 +210,15 @@ export const authenticationControllerRefresh = (
 export const getAuthenticationControllerRefreshMutationKey = () => ['authenticationControllerRefresh'] as const;
 
 export const getAuthenticationControllerRefreshMutationOptions = <TError = ErrorResponseDto,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authenticationControllerRefresh>>, TError,AuthenticationControllerRefreshMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authenticationControllerRefresh>>, TError,AuthenticationControllerRefreshMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof authenticationControllerRefresh>>, TError,AuthenticationControllerRefreshMutationVariables, TContext> => {
 
 const mutationKey = getAuthenticationControllerRefreshMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -200,7 +226,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof authenticationControllerRefresh>>, AuthenticationControllerRefreshMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  authenticationControllerRefresh(data,)
+          return  authenticationControllerRefresh(data,requestOptions)
         }
 
 
@@ -219,7 +245,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Refresh authentication tokens
  */
 export const useAuthenticationControllerRefresh = <TError = ErrorResponseDto,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authenticationControllerRefresh>>, TError,AuthenticationControllerRefreshMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authenticationControllerRefresh>>, TError,AuthenticationControllerRefreshMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof authenticationControllerRefresh>>,
         TError,
@@ -229,21 +255,29 @@ export const useAuthenticationControllerRefresh = <TError = ErrorResponseDto,
       return useMutation(getAuthenticationControllerRefreshMutationOptions(options), queryClient);
     }
 
+export const getAuthenticationControllerMeUrl = () => {
+
+
+
+
+  return `/auth/me`
+}
+
 /**
  * Get the current authenticated user's email and role. If access token is expired but refresh token is valid, automatically refreshes tokens and sets new cookies.
  * @summary Get current user information
  */
-export const authenticationControllerMe = (
+export const authenticationControllerMe = async ( options?: Parameters<typeof apiRequest>[1]): Promise<MeResponseDto> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<MeResponseDto>(getAuthenticationControllerMeUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<MeResponseDto>(
-      {url: `/auth/me`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -255,16 +289,16 @@ export const getAuthenticationControllerMeQueryKey = () => {
     }
 
 
-export const getAuthenticationControllerMeQueryOptions = <TData = Awaited<ReturnType<typeof authenticationControllerMe>>, TError = ErrorResponseDto>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationControllerMe>>, TError, TData>>, }
+export const getAuthenticationControllerMeQueryOptions = <TData = Awaited<ReturnType<typeof authenticationControllerMe>>, TError = ErrorResponseDto>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationControllerMe>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getAuthenticationControllerMeQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authenticationControllerMe>>> = ({ signal }) => authenticationControllerMe(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof authenticationControllerMe>>> = ({ signal }) => authenticationControllerMe({ signal, ...requestOptions });
 
 
 
@@ -284,7 +318,7 @@ export function useAuthenticationControllerMe<TData = Awaited<ReturnType<typeof 
           TError,
           Awaited<ReturnType<typeof authenticationControllerMe>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAuthenticationControllerMe<TData = Awaited<ReturnType<typeof authenticationControllerMe>>, TError = ErrorResponseDto>(
@@ -294,11 +328,11 @@ export function useAuthenticationControllerMe<TData = Awaited<ReturnType<typeof 
           TError,
           Awaited<ReturnType<typeof authenticationControllerMe>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAuthenticationControllerMe<TData = Awaited<ReturnType<typeof authenticationControllerMe>>, TError = ErrorResponseDto>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationControllerMe>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationControllerMe>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -306,7 +340,7 @@ export function useAuthenticationControllerMe<TData = Awaited<ReturnType<typeof 
  */
 
 export function useAuthenticationControllerMe<TData = Awaited<ReturnType<typeof authenticationControllerMe>>, TError = ErrorResponseDto>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationControllerMe>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authenticationControllerMe>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -323,20 +357,28 @@ export function useAuthenticationControllerMe<TData = Awaited<ReturnType<typeof 
 
 
 
+export const getAcademyAccessControllerGetStatusUrl = () => {
+
+
+
+
+  return `/academy-access/status`
+}
+
 /**
  * @summary Whether the current user may use Ayunis Core chat, and why not
  */
-export const academyAccessControllerGetStatus = (
+export const academyAccessControllerGetStatus = async ( options?: Parameters<typeof apiRequest>[1]): Promise<AcademyAccessStatusResponseDto> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<AcademyAccessStatusResponseDto>(getAcademyAccessControllerGetStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<AcademyAccessStatusResponseDto>(
-      {url: `/academy-access/status`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -348,16 +390,16 @@ export const getAcademyAccessControllerGetStatusQueryKey = () => {
     }
 
 
-export const getAcademyAccessControllerGetStatusQueryOptions = <TData = Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError, TData>>, }
+export const getAcademyAccessControllerGetStatusQueryOptions = <TData = Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getAcademyAccessControllerGetStatusQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof academyAccessControllerGetStatus>>> = ({ signal }) => academyAccessControllerGetStatus(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof academyAccessControllerGetStatus>>> = ({ signal }) => academyAccessControllerGetStatus({ signal, ...requestOptions });
 
 
 
@@ -377,7 +419,7 @@ export function useAcademyAccessControllerGetStatus<TData = Awaited<ReturnType<t
           TError,
           Awaited<ReturnType<typeof academyAccessControllerGetStatus>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAcademyAccessControllerGetStatus<TData = Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError = void>(
@@ -387,11 +429,11 @@ export function useAcademyAccessControllerGetStatus<TData = Awaited<ReturnType<t
           TError,
           Awaited<ReturnType<typeof academyAccessControllerGetStatus>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAcademyAccessControllerGetStatus<TData = Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -399,7 +441,7 @@ export function useAcademyAccessControllerGetStatus<TData = Awaited<ReturnType<t
  */
 
 export function useAcademyAccessControllerGetStatus<TData = Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof academyAccessControllerGetStatus>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -416,28 +458,34 @@ export function useAcademyAccessControllerGetStatus<TData = Awaited<ReturnType<t
 
 
 
+export const getTranscriptionsControllerTranscribeUrl = () => {
+
+
+
+
+  return `/transcriptions`
+}
+
 /**
  * Upload an audio file and receive the transcribed text. Supports webm, mp4, mp3, wav, and m4a formats.
  * @summary Transcribe audio file to text
  */
-export const transcriptionsControllerTranscribe = (
-    transcriptionsControllerTranscribeBody: TranscriptionsControllerTranscribeBody,
- signal?: AbortSignal
-) => {
-
-      const formData = new FormData();
+export const transcriptionsControllerTranscribe = async (transcriptionsControllerTranscribeBody: TranscriptionsControllerTranscribeBody, options?: Parameters<typeof apiRequest>[1]): Promise<TranscriptionResponseDto> => {
+    const formData = new FormData();
 formData.append(`file`, transcriptionsControllerTranscribeBody.file);
 if(transcriptionsControllerTranscribeBody.language !== undefined) {
  formData.append(`language`, transcriptionsControllerTranscribeBody.language);
  }
 
-      return customAxiosInstance<TranscriptionResponseDto>(
-      {url: `/transcriptions`, method: 'POST',
-      headers: {'Content-Type': 'multipart/form-data', },
-       data: formData, signal
-    },
-      );
-    }
+  return apiRequest<TranscriptionResponseDto>(getTranscriptionsControllerTranscribeUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
 
 
 
@@ -445,15 +493,15 @@ if(transcriptionsControllerTranscribeBody.language !== undefined) {
 export const getTranscriptionsControllerTranscribeMutationKey = () => ['transcriptionsControllerTranscribe'] as const;
 
 export const getTranscriptionsControllerTranscribeMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>, TError,TranscriptionsControllerTranscribeMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>, TError,TranscriptionsControllerTranscribeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>, TError,TranscriptionsControllerTranscribeMutationVariables, TContext> => {
 
 const mutationKey = getTranscriptionsControllerTranscribeMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -461,7 +509,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>, TranscriptionsControllerTranscribeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  transcriptionsControllerTranscribe(data,)
+          return  transcriptionsControllerTranscribe(data,requestOptions)
         }
 
 
@@ -480,7 +528,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Transcribe audio file to text
  */
 export const useTranscriptionsControllerTranscribe = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>, TError,TranscriptionsControllerTranscribeMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>, TError,TranscriptionsControllerTranscribeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>,
         TError,
@@ -490,22 +538,32 @@ export const useTranscriptionsControllerTranscribe = <TError = void,
       return useMutation(getTranscriptionsControllerTranscribeMutationOptions(options), queryClient);
     }
 
+export const getThreadMessagesControllerDownloadUrl = (threadId: string,
+    messageId: string,
+    index: number,) => {
+
+
+
+
+  return `/threads/${threadId}/messages/${messageId}/images/${index}`
+}
+
 /**
  * @summary Download an image attached to a message
  */
-export const threadMessagesControllerDownload = (
-    threadId: string,
+export const threadMessagesControllerDownload = async (threadId: string,
     messageId: string,
-    index: number,
- signal?: AbortSignal
-) => {
+    index: number, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getThreadMessagesControllerDownloadUrl(threadId,messageId,index),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<void>(
-      {url: `/threads/${threadId}/messages/${messageId}/images/${index}`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -521,16 +579,16 @@ export const getThreadMessagesControllerDownloadQueryKey = (threadId: string,
 
 export const getThreadMessagesControllerDownloadQueryOptions = <TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(threadId: string,
     messageId: string,
-    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, }
+    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getThreadMessagesControllerDownloadQueryKey(threadId,messageId,index);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadMessagesControllerDownload>>> = ({ signal }) => threadMessagesControllerDownload(threadId,messageId,index, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadMessagesControllerDownload>>> = ({ signal }) => threadMessagesControllerDownload(threadId,messageId,index, { signal, ...requestOptions });
 
 
 
@@ -552,7 +610,7 @@ export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<t
           TError,
           Awaited<ReturnType<typeof threadMessagesControllerDownload>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(
@@ -564,13 +622,13 @@ export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<t
           TError,
           Awaited<ReturnType<typeof threadMessagesControllerDownload>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(
  threadId: string,
     messageId: string,
-    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, }
+    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -580,7 +638,7 @@ export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<t
 export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError = void>(
  threadId: string,
     messageId: string,
-    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, }
+    index: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadMessagesControllerDownload>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -597,20 +655,28 @@ export function useThreadMessagesControllerDownload<TData = Awaited<ReturnType<t
 
 
 
+export const getThreadSourcesControllerGetProcessingProgressUrl = (id: string,) => {
+
+
+
+
+  return `/threads/${id}/sources/progress`
+}
+
 /**
  * @summary Get actual processing stages and counts for the thread attachments
  */
-export const threadSourcesControllerGetProcessingProgress = (
-    id: string,
- signal?: AbortSignal
-) => {
+export const threadSourcesControllerGetProcessingProgress = async (id: string, options?: Parameters<typeof apiRequest>[1]): Promise<SourceProcessingProgressDto[]> => {
+
+  return apiRequest<SourceProcessingProgressDto[]>(getThreadSourcesControllerGetProcessingProgressUrl(id),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<SourceProcessingProgressDto[]>(
-      {url: `/threads/${id}/sources/progress`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -622,16 +688,16 @@ export const getThreadSourcesControllerGetProcessingProgressQueryKey = (id: stri
     }
 
 
-export const getThreadSourcesControllerGetProcessingProgressQueryOptions = <TData = Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError, TData>>, }
+export const getThreadSourcesControllerGetProcessingProgressQueryOptions = <TData = Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getThreadSourcesControllerGetProcessingProgressQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>> = ({ signal }) => threadSourcesControllerGetProcessingProgress(id, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>> = ({ signal }) => threadSourcesControllerGetProcessingProgress(id, { signal, ...requestOptions });
 
 
 
@@ -651,7 +717,7 @@ export function useThreadSourcesControllerGetProcessingProgress<TData = Awaited<
           TError,
           Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadSourcesControllerGetProcessingProgress<TData = Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError = unknown>(
@@ -661,11 +727,11 @@ export function useThreadSourcesControllerGetProcessingProgress<TData = Awaited<
           TError,
           Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadSourcesControllerGetProcessingProgress<TData = Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -673,7 +739,7 @@ export function useThreadSourcesControllerGetProcessingProgress<TData = Awaited<
  */
 
 export function useThreadSourcesControllerGetProcessingProgress<TData = Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetProcessingProgress>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -690,20 +756,28 @@ export function useThreadSourcesControllerGetProcessingProgress<TData = Awaited<
 
 
 
+export const getThreadSourcesControllerGetThreadSourcesUrl = (id: string,) => {
+
+
+
+
+  return `/threads/${id}/sources`
+}
+
 /**
  * @summary Get all sources for a thread
  */
-export const threadSourcesControllerGetThreadSources = (
-    id: string,
- signal?: AbortSignal
-) => {
+export const threadSourcesControllerGetThreadSources = async (id: string, options?: Parameters<typeof apiRequest>[1]): Promise<(FileSourceResponseDto | UrlSourceResponseDto | CSVDataSourceResponseDto)[]> => {
+
+  return apiRequest<(FileSourceResponseDto | UrlSourceResponseDto | CSVDataSourceResponseDto)[]>(getThreadSourcesControllerGetThreadSourcesUrl(id),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<(FileSourceResponseDto | UrlSourceResponseDto | CSVDataSourceResponseDto)[]>(
-      {url: `/threads/${id}/sources`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -715,16 +789,16 @@ export const getThreadSourcesControllerGetThreadSourcesQueryKey = (id: string,) 
     }
 
 
-export const getThreadSourcesControllerGetThreadSourcesQueryOptions = <TData = Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError, TData>>, }
+export const getThreadSourcesControllerGetThreadSourcesQueryOptions = <TData = Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getThreadSourcesControllerGetThreadSourcesQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>> = ({ signal }) => threadSourcesControllerGetThreadSources(id, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>> = ({ signal }) => threadSourcesControllerGetThreadSources(id, { signal, ...requestOptions });
 
 
 
@@ -744,7 +818,7 @@ export function useThreadSourcesControllerGetThreadSources<TData = Awaited<Retur
           TError,
           Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadSourcesControllerGetThreadSources<TData = Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError = void>(
@@ -754,11 +828,11 @@ export function useThreadSourcesControllerGetThreadSources<TData = Awaited<Retur
           TError,
           Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadSourcesControllerGetThreadSources<TData = Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -766,7 +840,7 @@ export function useThreadSourcesControllerGetThreadSources<TData = Awaited<Retur
  */
 
 export function useThreadSourcesControllerGetThreadSources<TData = Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourcesControllerGetThreadSources>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -783,24 +857,36 @@ export function useThreadSourcesControllerGetThreadSources<TData = Awaited<Retur
 
 
 
+export const getThreadSourcesControllerCreateUploadUrl = (id: string,) => {
+
+
+
+
+  return `/threads/${id}/uploads`
+}
+
 /**
  * Checks access, limits and file type, then reserves an upload the browser transfers straight to object storage via the /source-uploads endpoints. Complete it with POST /threads/{id}/uploads/{uploadId}/complete.
  * @summary Create a direct file upload for a thread
  */
-export const threadSourcesControllerCreateUpload = (
-    id: string,
-    createSourceUploadDto: CreateSourceUploadDto,
- signal?: AbortSignal
-) => {
+export const threadSourcesControllerCreateUpload = async (id: string,
+    createSourceUploadDto: CreateSourceUploadDto, options?: Parameters<typeof apiRequest>[1]): Promise<SourceUploadSessionResponseDto> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<SourceUploadSessionResponseDto>(getThreadSourcesControllerCreateUploadUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createSourceUploadDto)
+  }
+);}
 
-      return customAxiosInstance<SourceUploadSessionResponseDto>(
-      {url: `/threads/${id}/uploads`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createSourceUploadDto, signal
-    },
-      );
-    }
 
 
 
@@ -808,15 +894,15 @@ export const threadSourcesControllerCreateUpload = (
 export const getThreadSourcesControllerCreateUploadMutationKey = () => ['threadSourcesControllerCreateUpload'] as const;
 
 export const getThreadSourcesControllerCreateUploadMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCreateUpload>>, TError,ThreadSourcesControllerCreateUploadMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCreateUpload>>, TError,ThreadSourcesControllerCreateUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCreateUpload>>, TError,ThreadSourcesControllerCreateUploadMutationVariables, TContext> => {
 
 const mutationKey = getThreadSourcesControllerCreateUploadMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -824,7 +910,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadSourcesControllerCreateUpload>>, ThreadSourcesControllerCreateUploadMutationVariables> = (props) => {
           const {id,data} = props ?? {};
 
-          return  threadSourcesControllerCreateUpload(id,data,)
+          return  threadSourcesControllerCreateUpload(id,data,requestOptions)
         }
 
 
@@ -843,7 +929,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Create a direct file upload for a thread
  */
 export const useThreadSourcesControllerCreateUpload = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCreateUpload>>, TError,ThreadSourcesControllerCreateUploadMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCreateUpload>>, TError,ThreadSourcesControllerCreateUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof threadSourcesControllerCreateUpload>>,
         TError,
@@ -853,22 +939,31 @@ export const useThreadSourcesControllerCreateUpload = <TError = void,
       return useMutation(getThreadSourcesControllerCreateUploadMutationOptions(options), queryClient);
     }
 
+export const getThreadSourcesControllerCompleteUploadUrl = (id: string,
+    uploadId: string,) => {
+
+
+
+
+  return `/threads/${id}/uploads/${uploadId}/complete`
+}
+
 /**
  * Verifies the stored file, creates the processing source(s) and queues them. Safe to repeat: a second call returns the same sources.
  * @summary Complete a direct file upload and attach its sources
  */
-export const threadSourcesControllerCompleteUpload = (
-    id: string,
-    uploadId: string,
- signal?: AbortSignal
-) => {
+export const threadSourcesControllerCompleteUpload = async (id: string,
+    uploadId: string, options?: Parameters<typeof apiRequest>[1]): Promise<(FileSourceResponseDto | UrlSourceResponseDto | CSVDataSourceResponseDto)[]> => {
+
+  return apiRequest<(FileSourceResponseDto | UrlSourceResponseDto | CSVDataSourceResponseDto)[]>(getThreadSourcesControllerCompleteUploadUrl(id,uploadId),
+  {
+    ...options,
+    method: 'POST'
 
 
-      return customAxiosInstance<(FileSourceResponseDto | UrlSourceResponseDto | CSVDataSourceResponseDto)[]>(
-      {url: `/threads/${id}/uploads/${uploadId}/complete`, method: 'POST', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -876,15 +971,15 @@ export const threadSourcesControllerCompleteUpload = (
 export const getThreadSourcesControllerCompleteUploadMutationKey = () => ['threadSourcesControllerCompleteUpload'] as const;
 
 export const getThreadSourcesControllerCompleteUploadMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCompleteUpload>>, TError,ThreadSourcesControllerCompleteUploadMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCompleteUpload>>, TError,ThreadSourcesControllerCompleteUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCompleteUpload>>, TError,ThreadSourcesControllerCompleteUploadMutationVariables, TContext> => {
 
 const mutationKey = getThreadSourcesControllerCompleteUploadMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -892,7 +987,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadSourcesControllerCompleteUpload>>, ThreadSourcesControllerCompleteUploadMutationVariables> = (props) => {
           const {id,uploadId} = props ?? {};
 
-          return  threadSourcesControllerCompleteUpload(id,uploadId,)
+          return  threadSourcesControllerCompleteUpload(id,uploadId,requestOptions)
         }
 
 
@@ -911,7 +1006,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Complete a direct file upload and attach its sources
  */
 export const useThreadSourcesControllerCompleteUpload = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCompleteUpload>>, TError,ThreadSourcesControllerCompleteUploadMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerCompleteUpload>>, TError,ThreadSourcesControllerCompleteUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof threadSourcesControllerCompleteUpload>>,
         TError,
@@ -921,21 +1016,30 @@ export const useThreadSourcesControllerCompleteUpload = <TError = void,
       return useMutation(getThreadSourcesControllerCompleteUploadMutationOptions(options), queryClient);
     }
 
+export const getThreadSourcesControllerRemoveSourceUrl = (id: string,
+    sourceId: string,) => {
+
+
+
+
+  return `/threads/${id}/sources/${sourceId}`
+}
+
 /**
  * @summary Remove a source from a thread
  */
-export const threadSourcesControllerRemoveSource = (
-    id: string,
-    sourceId: string,
- signal?: AbortSignal
-) => {
+export const threadSourcesControllerRemoveSource = async (id: string,
+    sourceId: string, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getThreadSourcesControllerRemoveSourceUrl(id,sourceId),
+  {
+    ...options,
+    method: 'DELETE'
 
 
-      return customAxiosInstance<void>(
-      {url: `/threads/${id}/sources/${sourceId}`, method: 'DELETE', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -943,15 +1047,15 @@ export const threadSourcesControllerRemoveSource = (
 export const getThreadSourcesControllerRemoveSourceMutationKey = () => ['threadSourcesControllerRemoveSource'] as const;
 
 export const getThreadSourcesControllerRemoveSourceMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerRemoveSource>>, TError,ThreadSourcesControllerRemoveSourceMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerRemoveSource>>, TError,ThreadSourcesControllerRemoveSourceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerRemoveSource>>, TError,ThreadSourcesControllerRemoveSourceMutationVariables, TContext> => {
 
 const mutationKey = getThreadSourcesControllerRemoveSourceMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -959,7 +1063,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadSourcesControllerRemoveSource>>, ThreadSourcesControllerRemoveSourceMutationVariables> = (props) => {
           const {id,sourceId} = props ?? {};
 
-          return  threadSourcesControllerRemoveSource(id,sourceId,)
+          return  threadSourcesControllerRemoveSource(id,sourceId,requestOptions)
         }
 
 
@@ -978,7 +1082,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Remove a source from a thread
  */
 export const useThreadSourcesControllerRemoveSource = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerRemoveSource>>, TError,ThreadSourcesControllerRemoveSourceMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadSourcesControllerRemoveSource>>, TError,ThreadSourcesControllerRemoveSourceMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof threadSourcesControllerRemoveSource>>,
         TError,
@@ -988,21 +1092,43 @@ export const useThreadSourcesControllerRemoveSource = <TError = void,
       return useMutation(getThreadSourcesControllerRemoveSourceMutationOptions(options), queryClient);
     }
 
+export const getThreadsControllerFindAllUrl = (params?: ThreadsControllerFindAllParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["workspaceIds"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/threads?${stringifiedParams}` : `/threads`
+}
+
 /**
  * @summary Get all threads for the current user
  */
-export const threadsControllerFindAll = (
-    params?: ThreadsControllerFindAllParams,
- signal?: AbortSignal
-) => {
+export const threadsControllerFindAll = async (params?: ThreadsControllerFindAllParams, options?: Parameters<typeof apiRequest>[1]): Promise<GetThreadsResponseDto> => {
+
+  return apiRequest<GetThreadsResponseDto>(getThreadsControllerFindAllUrl(params),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<GetThreadsResponseDto>(
-      {url: `/threads`, method: 'GET',
-        params, signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -1014,16 +1140,16 @@ export const getThreadsControllerFindAllQueryKey = (params?: ThreadsControllerFi
     }
 
 
-export const getThreadsControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof threadsControllerFindAll>>, TError = void>(params?: ThreadsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindAll>>, TError, TData>>, }
+export const getThreadsControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof threadsControllerFindAll>>, TError = void>(params?: ThreadsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindAll>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getThreadsControllerFindAllQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadsControllerFindAll>>> = ({ signal }) => threadsControllerFindAll(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadsControllerFindAll>>> = ({ signal }) => threadsControllerFindAll(params, { signal, ...requestOptions });
 
 
 
@@ -1043,7 +1169,7 @@ export function useThreadsControllerFindAll<TData = Awaited<ReturnType<typeof th
           TError,
           Awaited<ReturnType<typeof threadsControllerFindAll>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadsControllerFindAll<TData = Awaited<ReturnType<typeof threadsControllerFindAll>>, TError = void>(
@@ -1053,11 +1179,11 @@ export function useThreadsControllerFindAll<TData = Awaited<ReturnType<typeof th
           TError,
           Awaited<ReturnType<typeof threadsControllerFindAll>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadsControllerFindAll<TData = Awaited<ReturnType<typeof threadsControllerFindAll>>, TError = void>(
- params?: ThreadsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindAll>>, TError, TData>>, }
+ params?: ThreadsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindAll>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -1065,7 +1191,7 @@ export function useThreadsControllerFindAll<TData = Awaited<ReturnType<typeof th
  */
 
 export function useThreadsControllerFindAll<TData = Awaited<ReturnType<typeof threadsControllerFindAll>>, TError = void>(
- params?: ThreadsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindAll>>, TError, TData>>, }
+ params?: ThreadsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindAll>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1082,22 +1208,34 @@ export function useThreadsControllerFindAll<TData = Awaited<ReturnType<typeof th
 
 
 
+export const getThreadsControllerCreateUrl = () => {
+
+
+
+
+  return `/threads`
+}
+
 /**
  * @summary Create a new thread
  */
-export const threadsControllerCreate = (
-    createThreadDto: CreateThreadDto,
- signal?: AbortSignal
-) => {
+export const threadsControllerCreate = async (createThreadDto: CreateThreadDto, options?: Parameters<typeof apiRequest>[1]): Promise<GetThreadResponseDto> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<GetThreadResponseDto>(getThreadsControllerCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createThreadDto)
+  }
+);}
 
-      return customAxiosInstance<GetThreadResponseDto>(
-      {url: `/threads`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createThreadDto, signal
-    },
-      );
-    }
 
 
 
@@ -1105,15 +1243,15 @@ export const threadsControllerCreate = (
 export const getThreadsControllerCreateMutationKey = () => ['threadsControllerCreate'] as const;
 
 export const getThreadsControllerCreateMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerCreate>>, TError,ThreadsControllerCreateMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerCreate>>, TError,ThreadsControllerCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof threadsControllerCreate>>, TError,ThreadsControllerCreateMutationVariables, TContext> => {
 
 const mutationKey = getThreadsControllerCreateMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1121,7 +1259,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadsControllerCreate>>, ThreadsControllerCreateMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  threadsControllerCreate(data,)
+          return  threadsControllerCreate(data,requestOptions)
         }
 
 
@@ -1140,7 +1278,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Create a new thread
  */
 export const useThreadsControllerCreate = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerCreate>>, TError,ThreadsControllerCreateMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerCreate>>, TError,ThreadsControllerCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof threadsControllerCreate>>,
         TError,
@@ -1150,20 +1288,28 @@ export const useThreadsControllerCreate = <TError = void,
       return useMutation(getThreadsControllerCreateMutationOptions(options), queryClient);
     }
 
+export const getThreadsControllerFindOneUrl = (id: string,) => {
+
+
+
+
+  return `/threads/${id}`
+}
+
 /**
  * @summary Get a thread by ID
  */
-export const threadsControllerFindOne = (
-    id: string,
- signal?: AbortSignal
-) => {
+export const threadsControllerFindOne = async (id: string, options?: Parameters<typeof apiRequest>[1]): Promise<GetThreadResponseDto> => {
+
+  return apiRequest<GetThreadResponseDto>(getThreadsControllerFindOneUrl(id),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<GetThreadResponseDto>(
-      {url: `/threads/${id}`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -1175,16 +1321,16 @@ export const getThreadsControllerFindOneQueryKey = (id: string,) => {
     }
 
 
-export const getThreadsControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof threadsControllerFindOne>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindOne>>, TError, TData>>, }
+export const getThreadsControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof threadsControllerFindOne>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getThreadsControllerFindOneQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadsControllerFindOne>>> = ({ signal }) => threadsControllerFindOne(id, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadsControllerFindOne>>> = ({ signal }) => threadsControllerFindOne(id, { signal, ...requestOptions });
 
 
 
@@ -1204,7 +1350,7 @@ export function useThreadsControllerFindOne<TData = Awaited<ReturnType<typeof th
           TError,
           Awaited<ReturnType<typeof threadsControllerFindOne>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadsControllerFindOne<TData = Awaited<ReturnType<typeof threadsControllerFindOne>>, TError = void>(
@@ -1214,11 +1360,11 @@ export function useThreadsControllerFindOne<TData = Awaited<ReturnType<typeof th
           TError,
           Awaited<ReturnType<typeof threadsControllerFindOne>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadsControllerFindOne<TData = Awaited<ReturnType<typeof threadsControllerFindOne>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindOne>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -1226,7 +1372,7 @@ export function useThreadsControllerFindOne<TData = Awaited<ReturnType<typeof th
  */
 
 export function useThreadsControllerFindOne<TData = Awaited<ReturnType<typeof threadsControllerFindOne>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindOne>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadsControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1243,20 +1389,28 @@ export function useThreadsControllerFindOne<TData = Awaited<ReturnType<typeof th
 
 
 
+export const getThreadsControllerDeleteUrl = (id: string,) => {
+
+
+
+
+  return `/threads/${id}`
+}
+
 /**
  * @summary Delete a thread
  */
-export const threadsControllerDelete = (
-    id: string,
- signal?: AbortSignal
-) => {
+export const threadsControllerDelete = async (id: string, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getThreadsControllerDeleteUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
 
 
-      return customAxiosInstance<void>(
-      {url: `/threads/${id}`, method: 'DELETE', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -1264,15 +1418,15 @@ export const threadsControllerDelete = (
 export const getThreadsControllerDeleteMutationKey = () => ['threadsControllerDelete'] as const;
 
 export const getThreadsControllerDeleteMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerDelete>>, TError,ThreadsControllerDeleteMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerDelete>>, TError,ThreadsControllerDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof threadsControllerDelete>>, TError,ThreadsControllerDeleteMutationVariables, TContext> => {
 
 const mutationKey = getThreadsControllerDeleteMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1280,7 +1434,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadsControllerDelete>>, ThreadsControllerDeleteMutationVariables> = (props) => {
           const {id} = props ?? {};
 
-          return  threadsControllerDelete(id,)
+          return  threadsControllerDelete(id,requestOptions)
         }
 
 
@@ -1299,7 +1453,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Delete a thread
  */
 export const useThreadsControllerDelete = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerDelete>>, TError,ThreadsControllerDeleteMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerDelete>>, TError,ThreadsControllerDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof threadsControllerDelete>>,
         TError,
@@ -1309,23 +1463,35 @@ export const useThreadsControllerDelete = <TError = void,
       return useMutation(getThreadsControllerDeleteMutationOptions(options), queryClient);
     }
 
+export const getThreadsControllerUpdateTitleUrl = (id: string,) => {
+
+
+
+
+  return `/threads/${id}/title`
+}
+
 /**
  * @summary Update a thread title
  */
-export const threadsControllerUpdateTitle = (
-    id: string,
-    updateThreadTitleDto: UpdateThreadTitleDto,
- signal?: AbortSignal
-) => {
+export const threadsControllerUpdateTitle = async (id: string,
+    updateThreadTitleDto: UpdateThreadTitleDto, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<void>(getThreadsControllerUpdateTitleUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateThreadTitleDto)
+  }
+);}
 
-      return customAxiosInstance<void>(
-      {url: `/threads/${id}/title`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: updateThreadTitleDto, signal
-    },
-      );
-    }
 
 
 
@@ -1333,15 +1499,15 @@ export const threadsControllerUpdateTitle = (
 export const getThreadsControllerUpdateTitleMutationKey = () => ['threadsControllerUpdateTitle'] as const;
 
 export const getThreadsControllerUpdateTitleMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUpdateTitle>>, TError,ThreadsControllerUpdateTitleMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUpdateTitle>>, TError,ThreadsControllerUpdateTitleMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUpdateTitle>>, TError,ThreadsControllerUpdateTitleMutationVariables, TContext> => {
 
 const mutationKey = getThreadsControllerUpdateTitleMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1349,7 +1515,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadsControllerUpdateTitle>>, ThreadsControllerUpdateTitleMutationVariables> = (props) => {
           const {id,data} = props ?? {};
 
-          return  threadsControllerUpdateTitle(id,data,)
+          return  threadsControllerUpdateTitle(id,data,requestOptions)
         }
 
 
@@ -1368,7 +1534,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Update a thread title
  */
 export const useThreadsControllerUpdateTitle = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUpdateTitle>>, TError,ThreadsControllerUpdateTitleMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUpdateTitle>>, TError,ThreadsControllerUpdateTitleMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof threadsControllerUpdateTitle>>,
         TError,
@@ -1378,21 +1544,30 @@ export const useThreadsControllerUpdateTitle = <TError = void,
       return useMutation(getThreadsControllerUpdateTitleMutationOptions(options), queryClient);
     }
 
+export const getThreadsControllerUnmaskPiiMaskUrl = (id: string,
+    maskId: string,) => {
+
+
+
+
+  return `/threads/${id}/pii-masks/${maskId}/unmask`
+}
+
 /**
  * @summary Permanently unmask one PII mask dictionary entry of a thread; the value is revealed to the model and no longer masked in this thread
  */
-export const threadsControllerUnmaskPiiMask = (
-    id: string,
-    maskId: string,
- signal?: AbortSignal
-) => {
+export const threadsControllerUnmaskPiiMask = async (id: string,
+    maskId: string, options?: Parameters<typeof apiRequest>[1]): Promise<PiiMaskResponseDto[]> => {
+
+  return apiRequest<PiiMaskResponseDto[]>(getThreadsControllerUnmaskPiiMaskUrl(id,maskId),
+  {
+    ...options,
+    method: 'POST'
 
 
-      return customAxiosInstance<PiiMaskResponseDto[]>(
-      {url: `/threads/${id}/pii-masks/${maskId}/unmask`, method: 'POST', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -1400,15 +1575,15 @@ export const threadsControllerUnmaskPiiMask = (
 export const getThreadsControllerUnmaskPiiMaskMutationKey = () => ['threadsControllerUnmaskPiiMask'] as const;
 
 export const getThreadsControllerUnmaskPiiMaskMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUnmaskPiiMask>>, TError,ThreadsControllerUnmaskPiiMaskMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUnmaskPiiMask>>, TError,ThreadsControllerUnmaskPiiMaskMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUnmaskPiiMask>>, TError,ThreadsControllerUnmaskPiiMaskMutationVariables, TContext> => {
 
 const mutationKey = getThreadsControllerUnmaskPiiMaskMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1416,7 +1591,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadsControllerUnmaskPiiMask>>, ThreadsControllerUnmaskPiiMaskMutationVariables> = (props) => {
           const {id,maskId} = props ?? {};
 
-          return  threadsControllerUnmaskPiiMask(id,maskId,)
+          return  threadsControllerUnmaskPiiMask(id,maskId,requestOptions)
         }
 
 
@@ -1435,7 +1610,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Permanently unmask one PII mask dictionary entry of a thread; the value is revealed to the model and no longer masked in this thread
  */
 export const useThreadsControllerUnmaskPiiMask = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUnmaskPiiMask>>, TError,ThreadsControllerUnmaskPiiMaskMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadsControllerUnmaskPiiMask>>, TError,ThreadsControllerUnmaskPiiMaskMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof threadsControllerUnmaskPiiMask>>,
         TError,
@@ -1445,24 +1620,35 @@ export const useThreadsControllerUnmaskPiiMask = <TError = void,
       return useMutation(getThreadsControllerUnmaskPiiMaskMutationOptions(options), queryClient);
     }
 
+export const getSpeechControllerSynthesizeUrl = () => {
+
+
+
+
+  return `/speech`
+}
+
 /**
  * Streams the text as MP3 speech while it is generated. The voice matches the detected language of the text, or the UI language when the text is too short or its language has no voice.
  * @summary Read text aloud
  */
-export const speechControllerSynthesize = (
-    synthesizeSpeechDto: SynthesizeSpeechDto,
- signal?: AbortSignal
-) => {
+export const speechControllerSynthesize = async (synthesizeSpeechDto: SynthesizeSpeechDto, options?: Parameters<typeof apiRequest>[1]): Promise<Blob> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<Blob>(getSpeechControllerSynthesizeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(synthesizeSpeechDto)
+  }
+);}
 
-      return customAxiosInstance<Blob>(
-      {url: `/speech`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: synthesizeSpeechDto,
-        responseType: 'blob', signal
-    },
-      );
-    }
 
 
 
@@ -1470,15 +1656,15 @@ export const speechControllerSynthesize = (
 export const getSpeechControllerSynthesizeMutationKey = () => ['speechControllerSynthesize'] as const;
 
 export const getSpeechControllerSynthesizeMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof speechControllerSynthesize>>, TError,SpeechControllerSynthesizeMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof speechControllerSynthesize>>, TError,SpeechControllerSynthesizeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof speechControllerSynthesize>>, TError,SpeechControllerSynthesizeMutationVariables, TContext> => {
 
 const mutationKey = getSpeechControllerSynthesizeMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1486,7 +1672,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof speechControllerSynthesize>>, SpeechControllerSynthesizeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  speechControllerSynthesize(data,)
+          return  speechControllerSynthesize(data,requestOptions)
         }
 
 
@@ -1505,7 +1691,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Read text aloud
  */
 export const useSpeechControllerSynthesize = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof speechControllerSynthesize>>, TError,SpeechControllerSynthesizeMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof speechControllerSynthesize>>, TError,SpeechControllerSynthesizeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof speechControllerSynthesize>>,
         TError,
@@ -1515,24 +1701,36 @@ export const useSpeechControllerSynthesize = <TError = void,
       return useMutation(getSpeechControllerSynthesizeMutationOptions(options), queryClient);
     }
 
+export const getSourceUploadsControllerSignUrl = (id: string,) => {
+
+
+
+
+  return `/source-uploads/${id}/sign`
+}
+
 /**
  * Returns a short-lived pre-signed URL for the given S3 request on the upload's server-chosen key. Call again to retry after the URL expired.
  * @summary Sign one storage request of a direct upload
  */
-export const sourceUploadsControllerSign = (
-    id: string,
-    signSourceUploadRequestDto: SignSourceUploadRequestDto,
- signal?: AbortSignal
-) => {
+export const sourceUploadsControllerSign = async (id: string,
+    signSourceUploadRequestDto: SignSourceUploadRequestDto, options?: Parameters<typeof apiRequest>[1]): Promise<SignedUploadUrlResponseDto> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<SignedUploadUrlResponseDto>(getSourceUploadsControllerSignUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(signSourceUploadRequestDto)
+  }
+);}
 
-      return customAxiosInstance<SignedUploadUrlResponseDto>(
-      {url: `/source-uploads/${id}/sign`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: signSourceUploadRequestDto, signal
-    },
-      );
-    }
 
 
 
@@ -1540,15 +1738,15 @@ export const sourceUploadsControllerSign = (
 export const getSourceUploadsControllerSignMutationKey = () => ['sourceUploadsControllerSign'] as const;
 
 export const getSourceUploadsControllerSignMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerSign>>, TError,SourceUploadsControllerSignMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerSign>>, TError,SourceUploadsControllerSignMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerSign>>, TError,SourceUploadsControllerSignMutationVariables, TContext> => {
 
 const mutationKey = getSourceUploadsControllerSignMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1556,7 +1754,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof sourceUploadsControllerSign>>, SourceUploadsControllerSignMutationVariables> = (props) => {
           const {id,data} = props ?? {};
 
-          return  sourceUploadsControllerSign(id,data,)
+          return  sourceUploadsControllerSign(id,data,requestOptions)
         }
 
 
@@ -1575,7 +1773,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Sign one storage request of a direct upload
  */
 export const useSourceUploadsControllerSign = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerSign>>, TError,SourceUploadsControllerSignMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerSign>>, TError,SourceUploadsControllerSignMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof sourceUploadsControllerSign>>,
         TError,
@@ -1585,21 +1783,29 @@ export const useSourceUploadsControllerSign = <TError = void,
       return useMutation(getSourceUploadsControllerSignMutationOptions(options), queryClient);
     }
 
+export const getSourceUploadsControllerAbortUrl = (id: string,) => {
+
+
+
+
+  return `/source-uploads/${id}`
+}
+
 /**
  * A no-op for uploads that were already completed.
  * @summary Abort an upload and discard what was transferred
  */
-export const sourceUploadsControllerAbort = (
-    id: string,
- signal?: AbortSignal
-) => {
+export const sourceUploadsControllerAbort = async (id: string, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getSourceUploadsControllerAbortUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
 
 
-      return customAxiosInstance<void>(
-      {url: `/source-uploads/${id}`, method: 'DELETE', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -1607,15 +1813,15 @@ export const sourceUploadsControllerAbort = (
 export const getSourceUploadsControllerAbortMutationKey = () => ['sourceUploadsControllerAbort'] as const;
 
 export const getSourceUploadsControllerAbortMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerAbort>>, TError,SourceUploadsControllerAbortMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerAbort>>, TError,SourceUploadsControllerAbortMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerAbort>>, TError,SourceUploadsControllerAbortMutationVariables, TContext> => {
 
 const mutationKey = getSourceUploadsControllerAbortMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1623,7 +1829,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof sourceUploadsControllerAbort>>, SourceUploadsControllerAbortMutationVariables> = (props) => {
           const {id} = props ?? {};
 
-          return  sourceUploadsControllerAbort(id,)
+          return  sourceUploadsControllerAbort(id,requestOptions)
         }
 
 
@@ -1642,7 +1848,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Abort an upload and discard what was transferred
  */
 export const useSourceUploadsControllerAbort = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerAbort>>, TError,SourceUploadsControllerAbortMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sourceUploadsControllerAbort>>, TError,SourceUploadsControllerAbortMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof sourceUploadsControllerAbort>>,
         TError,
@@ -1652,20 +1858,28 @@ export const useSourceUploadsControllerAbort = <TError = void,
       return useMutation(getSourceUploadsControllerAbortMutationOptions(options), queryClient);
     }
 
+export const getActiveRunsControllerFindActiveUrl = () => {
+
+
+
+
+  return `/runs/active`
+}
+
 /**
  * @summary List the current user’s runs in progress
  */
-export const activeRunsControllerFindActive = (
+export const activeRunsControllerFindActive = async ( options?: Parameters<typeof apiRequest>[1]): Promise<ActiveThreadRunResponseDto[]> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<ActiveThreadRunResponseDto[]>(getActiveRunsControllerFindActiveUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<ActiveThreadRunResponseDto[]>(
-      {url: `/runs/active`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -1677,16 +1891,16 @@ export const getActiveRunsControllerFindActiveQueryKey = () => {
     }
 
 
-export const getActiveRunsControllerFindActiveQueryOptions = <TData = Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError, TData>>, }
+export const getActiveRunsControllerFindActiveQueryOptions = <TData = Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getActiveRunsControllerFindActiveQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activeRunsControllerFindActive>>> = ({ signal }) => activeRunsControllerFindActive(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activeRunsControllerFindActive>>> = ({ signal }) => activeRunsControllerFindActive({ signal, ...requestOptions });
 
 
 
@@ -1706,7 +1920,7 @@ export function useActiveRunsControllerFindActive<TData = Awaited<ReturnType<typ
           TError,
           Awaited<ReturnType<typeof activeRunsControllerFindActive>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useActiveRunsControllerFindActive<TData = Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError = unknown>(
@@ -1716,11 +1930,11 @@ export function useActiveRunsControllerFindActive<TData = Awaited<ReturnType<typ
           TError,
           Awaited<ReturnType<typeof activeRunsControllerFindActive>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useActiveRunsControllerFindActive<TData = Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -1728,7 +1942,7 @@ export function useActiveRunsControllerFindActive<TData = Awaited<ReturnType<typ
  */
 
 export function useActiveRunsControllerFindActive<TData = Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerFindActive>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1745,21 +1959,29 @@ export function useActiveRunsControllerFindActive<TData = Awaited<ReturnType<typ
 
 
 
+export const getActiveRunsControllerAttachUrl = (threadId: string,) => {
+
+
+
+
+  return `/runs/threads/${threadId}/events`
+}
+
 /**
  * Streams the run from its start (the latest snapshot of each message) and then live until it ends. Leaving does not stop the run. Responds 204 when the thread has no run in progress.
  * @summary Attach to the run in progress on a thread
  */
-export const activeRunsControllerAttach = (
-    threadId: string,
- signal?: AbortSignal
-) => {
+export const activeRunsControllerAttach = async (threadId: string, options?: Parameters<typeof apiRequest>[1]): Promise<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto | void> => {
+
+  return apiRequest<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto | void>(getActiveRunsControllerAttachUrl(threadId),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto | void>(
-      {url: `/runs/threads/${threadId}/events`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -1771,16 +1993,16 @@ export const getActiveRunsControllerAttachQueryKey = (threadId: string,) => {
     }
 
 
-export const getActiveRunsControllerAttachQueryOptions = <TData = Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError = unknown>(threadId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError, TData>>, }
+export const getActiveRunsControllerAttachQueryOptions = <TData = Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError = unknown>(threadId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getActiveRunsControllerAttachQueryKey(threadId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof activeRunsControllerAttach>>> = ({ signal }) => activeRunsControllerAttach(threadId, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof activeRunsControllerAttach>>> = ({ signal }) => activeRunsControllerAttach(threadId, { signal, ...requestOptions });
 
 
 
@@ -1800,7 +2022,7 @@ export function useActiveRunsControllerAttach<TData = Awaited<ReturnType<typeof 
           TError,
           Awaited<ReturnType<typeof activeRunsControllerAttach>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useActiveRunsControllerAttach<TData = Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError = unknown>(
@@ -1810,11 +2032,11 @@ export function useActiveRunsControllerAttach<TData = Awaited<ReturnType<typeof 
           TError,
           Awaited<ReturnType<typeof activeRunsControllerAttach>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useActiveRunsControllerAttach<TData = Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError = unknown>(
- threadId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError, TData>>, }
+ threadId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -1822,7 +2044,7 @@ export function useActiveRunsControllerAttach<TData = Awaited<ReturnType<typeof 
  */
 
 export function useActiveRunsControllerAttach<TData = Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError = unknown>(
- threadId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError, TData>>, }
+ threadId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof activeRunsControllerAttach>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -1839,21 +2061,29 @@ export function useActiveRunsControllerAttach<TData = Awaited<ReturnType<typeof 
 
 
 
+export const getActiveRunsControllerCancelUrl = (threadId: string,) => {
+
+
+
+
+  return `/runs/threads/${threadId}/cancel`
+}
+
 /**
  * The run rolls back its unfinished turn. Succeeds when there is nothing to stop.
  * @summary Stop the run in progress on a thread
  */
-export const activeRunsControllerCancel = (
-    threadId: string,
- signal?: AbortSignal
-) => {
+export const activeRunsControllerCancel = async (threadId: string, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
+
+  return apiRequest<void>(getActiveRunsControllerCancelUrl(threadId),
+  {
+    ...options,
+    method: 'POST'
 
 
-      return customAxiosInstance<void>(
-      {url: `/runs/threads/${threadId}/cancel`, method: 'POST', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -1861,15 +2091,15 @@ export const activeRunsControllerCancel = (
 export const getActiveRunsControllerCancelMutationKey = () => ['activeRunsControllerCancel'] as const;
 
 export const getActiveRunsControllerCancelMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activeRunsControllerCancel>>, TError,ActiveRunsControllerCancelMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activeRunsControllerCancel>>, TError,ActiveRunsControllerCancelMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof activeRunsControllerCancel>>, TError,ActiveRunsControllerCancelMutationVariables, TContext> => {
 
 const mutationKey = getActiveRunsControllerCancelMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1877,7 +2107,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof activeRunsControllerCancel>>, ActiveRunsControllerCancelMutationVariables> = (props) => {
           const {threadId} = props ?? {};
 
-          return  activeRunsControllerCancel(threadId,)
+          return  activeRunsControllerCancel(threadId,requestOptions)
         }
 
 
@@ -1896,7 +2126,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Stop the run in progress on a thread
  */
 export const useActiveRunsControllerCancel = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activeRunsControllerCancel>>, TError,ActiveRunsControllerCancelMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activeRunsControllerCancel>>, TError,ActiveRunsControllerCancelMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof activeRunsControllerCancel>>,
         TError,
@@ -1906,16 +2136,20 @@ export const useActiveRunsControllerCancel = <TError = unknown,
       return useMutation(getActiveRunsControllerCancelMutationOptions(options), queryClient);
     }
 
+export const getRunsControllerSendMessageUrl = () => {
+
+
+
+
+  return `/runs/send-message`
+}
+
 /**
  * Sends a user message (with optional image attachments) and returns a server-sent events stream with the AI response. Images are processed transactionally with the message.
  * @summary Send a message with optional images and receive streaming response
  */
-export const runsControllerSendMessage = (
-    runsControllerSendMessageBody: RunsControllerSendMessageBody,
- signal?: AbortSignal
-) => {
-
-      const formData = new FormData();
+export const runsControllerSendMessage = async (runsControllerSendMessageBody: RunsControllerSendMessageBody, options?: Parameters<typeof apiRequest>[1]): Promise<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto> => {
+    const formData = new FormData();
 formData.append(`threadId`, runsControllerSendMessageBody.threadId);
 if(runsControllerSendMessageBody.text !== undefined) {
  formData.append(`text`, runsControllerSendMessageBody.text);
@@ -1942,13 +2176,15 @@ if(runsControllerSendMessageBody.streaming !== undefined) {
  formData.append(`streaming`, runsControllerSendMessageBody.streaming.toString())
  }
 
-      return customAxiosInstance<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto>(
-      {url: `/runs/send-message`, method: 'POST',
-      headers: {'Content-Type': 'multipart/form-data', },
-       data: formData, signal
-    },
-      );
-    }
+  return apiRequest<RunSessionResponseDto | RunMessageResponseDto | RunErrorResponseDto | RunThreadResponseDto | RunMasksResponseDto | RunIntegrationWarningResponseDto | RunCompactionResponseDto>(getRunsControllerSendMessageUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
 
 
 
@@ -1956,15 +2192,15 @@ if(runsControllerSendMessageBody.streaming !== undefined) {
 export const getRunsControllerSendMessageMutationKey = () => ['runsControllerSendMessage'] as const;
 
 export const getRunsControllerSendMessageMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runsControllerSendMessage>>, TError,RunsControllerSendMessageMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runsControllerSendMessage>>, TError,RunsControllerSendMessageMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof runsControllerSendMessage>>, TError,RunsControllerSendMessageMutationVariables, TContext> => {
 
 const mutationKey = getRunsControllerSendMessageMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -1972,7 +2208,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof runsControllerSendMessage>>, RunsControllerSendMessageMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  runsControllerSendMessage(data,)
+          return  runsControllerSendMessage(data,requestOptions)
         }
 
 
@@ -1991,7 +2227,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Send a message with optional images and receive streaming response
  */
 export const useRunsControllerSendMessage = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runsControllerSendMessage>>, TError,RunsControllerSendMessageMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runsControllerSendMessage>>, TError,RunsControllerSendMessageMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof runsControllerSendMessage>>,
         TError,
@@ -2001,21 +2237,30 @@ export const useRunsControllerSendMessage = <TError = void,
       return useMutation(getRunsControllerSendMessageMutationOptions(options), queryClient);
     }
 
+export const getThreadSourceCitationsControllerGetSourceCitationUrl = (threadId: string,
+    chunkId: string,) => {
+
+
+
+
+  return `/threads/${threadId}/source-chunks/${chunkId}`
+}
+
 /**
  * @summary Get a source citation in a thread
  */
-export const threadSourceCitationsControllerGetSourceCitation = (
-    threadId: string,
-    chunkId: string,
- signal?: AbortSignal
-) => {
+export const threadSourceCitationsControllerGetSourceCitation = async (threadId: string,
+    chunkId: string, options?: Parameters<typeof apiRequest>[1]): Promise<SourceCitationResponseDto> => {
+
+  return apiRequest<SourceCitationResponseDto>(getThreadSourceCitationsControllerGetSourceCitationUrl(threadId,chunkId),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<SourceCitationResponseDto>(
-      {url: `/threads/${threadId}/source-chunks/${chunkId}`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -2029,16 +2274,16 @@ export const getThreadSourceCitationsControllerGetSourceCitationQueryKey = (thre
 
 
 export const getThreadSourceCitationsControllerGetSourceCitationQueryOptions = <TData = Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError = void>(threadId: string,
-    chunkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError, TData>>, }
+    chunkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getThreadSourceCitationsControllerGetSourceCitationQueryKey(threadId,chunkId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>> = ({ signal }) => threadSourceCitationsControllerGetSourceCitation(threadId,chunkId, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>> = ({ signal }) => threadSourceCitationsControllerGetSourceCitation(threadId,chunkId, { signal, ...requestOptions });
 
 
 
@@ -2059,7 +2304,7 @@ export function useThreadSourceCitationsControllerGetSourceCitation<TData = Awai
           TError,
           Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadSourceCitationsControllerGetSourceCitation<TData = Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError = void>(
@@ -2070,12 +2315,12 @@ export function useThreadSourceCitationsControllerGetSourceCitation<TData = Awai
           TError,
           Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useThreadSourceCitationsControllerGetSourceCitation<TData = Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError = void>(
  threadId: string,
-    chunkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError, TData>>, }
+    chunkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -2084,7 +2329,7 @@ export function useThreadSourceCitationsControllerGetSourceCitation<TData = Awai
 
 export function useThreadSourceCitationsControllerGetSourceCitation<TData = Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError = void>(
  threadId: string,
-    chunkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError, TData>>, }
+    chunkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof threadSourceCitationsControllerGetSourceCitation>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2101,20 +2346,28 @@ export function useThreadSourceCitationsControllerGetSourceCitation<TData = Awai
 
 
 
+export const getModelModeDefaultsControllerGetDefaultSelectionUrl = () => {
+
+
+
+
+  return `/models/default-selection`
+}
+
 /**
  * @summary What a new chat preselects: the caller's default mode or model
  */
-export const modelModeDefaultsControllerGetDefaultSelection = (
+export const modelModeDefaultsControllerGetDefaultSelection = async ( options?: Parameters<typeof apiRequest>[1]): Promise<DefaultModelSelectionResponseDto> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<DefaultModelSelectionResponseDto>(getModelModeDefaultsControllerGetDefaultSelectionUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<DefaultModelSelectionResponseDto>(
-      {url: `/models/default-selection`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -2126,16 +2379,16 @@ export const getModelModeDefaultsControllerGetDefaultSelectionQueryKey = () => {
     }
 
 
-export const getModelModeDefaultsControllerGetDefaultSelectionQueryOptions = <TData = Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError, TData>>, }
+export const getModelModeDefaultsControllerGetDefaultSelectionQueryOptions = <TData = Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getModelModeDefaultsControllerGetDefaultSelectionQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>> = ({ signal }) => modelModeDefaultsControllerGetDefaultSelection(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>> = ({ signal }) => modelModeDefaultsControllerGetDefaultSelection({ signal, ...requestOptions });
 
 
 
@@ -2155,7 +2408,7 @@ export function useModelModeDefaultsControllerGetDefaultSelection<TData = Awaite
           TError,
           Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useModelModeDefaultsControllerGetDefaultSelection<TData = Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError = unknown>(
@@ -2165,11 +2418,11 @@ export function useModelModeDefaultsControllerGetDefaultSelection<TData = Awaite
           TError,
           Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useModelModeDefaultsControllerGetDefaultSelection<TData = Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -2177,7 +2430,7 @@ export function useModelModeDefaultsControllerGetDefaultSelection<TData = Awaite
  */
 
 export function useModelModeDefaultsControllerGetDefaultSelection<TData = Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModeDefaultsControllerGetDefaultSelection>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2194,20 +2447,28 @@ export function useModelModeDefaultsControllerGetDefaultSelection<TData = Awaite
 
 
 
+export const getModelModesControllerGetModelModesUrl = () => {
+
+
+
+
+  return `/models/modes`
+}
+
 /**
  * @summary Which model each mode currently resolves to for the current user
  */
-export const modelModesControllerGetModelModes = (
+export const modelModesControllerGetModelModes = async ( options?: Parameters<typeof apiRequest>[1]): Promise<ModelModeResolutionResponseDto[]> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<ModelModeResolutionResponseDto[]>(getModelModesControllerGetModelModesUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<ModelModeResolutionResponseDto[]>(
-      {url: `/models/modes`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -2219,16 +2480,16 @@ export const getModelModesControllerGetModelModesQueryKey = () => {
     }
 
 
-export const getModelModesControllerGetModelModesQueryOptions = <TData = Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError, TData>>, }
+export const getModelModesControllerGetModelModesQueryOptions = <TData = Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getModelModesControllerGetModelModesQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelModesControllerGetModelModes>>> = ({ signal }) => modelModesControllerGetModelModes(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelModesControllerGetModelModes>>> = ({ signal }) => modelModesControllerGetModelModes({ signal, ...requestOptions });
 
 
 
@@ -2248,7 +2509,7 @@ export function useModelModesControllerGetModelModes<TData = Awaited<ReturnType<
           TError,
           Awaited<ReturnType<typeof modelModesControllerGetModelModes>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useModelModesControllerGetModelModes<TData = Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError = unknown>(
@@ -2258,11 +2519,11 @@ export function useModelModesControllerGetModelModes<TData = Awaited<ReturnType<
           TError,
           Awaited<ReturnType<typeof modelModesControllerGetModelModes>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useModelModesControllerGetModelModes<TData = Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -2270,7 +2531,7 @@ export function useModelModesControllerGetModelModes<TData = Awaited<ReturnType<
  */
 
 export function useModelModesControllerGetModelModes<TData = Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelModesControllerGetModelModes>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2287,21 +2548,29 @@ export function useModelModesControllerGetModelModes<TData = Awaited<ReturnType<
 
 
 
+export const getModelsControllerGetPermittedLanguageModelsUrl = () => {
+
+
+
+
+  return `/models/permitted/language-models`
+}
+
 /**
  * Returns the effective set of language models for the current user, considering team overrides. If the user is in any team with model override enabled, only those teams' models are returned (union). Otherwise, org-level models are returned.
  * @summary Get effective permitted language models for the current user
  */
-export const modelsControllerGetPermittedLanguageModels = (
+export const modelsControllerGetPermittedLanguageModels = async ( options?: Parameters<typeof apiRequest>[1]): Promise<PermittedLanguageModelResponseDto[]> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<PermittedLanguageModelResponseDto[]>(getModelsControllerGetPermittedLanguageModelsUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<PermittedLanguageModelResponseDto[]>(
-      {url: `/models/permitted/language-models`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -2313,16 +2582,16 @@ export const getModelsControllerGetPermittedLanguageModelsQueryKey = () => {
     }
 
 
-export const getModelsControllerGetPermittedLanguageModelsQueryOptions = <TData = Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError, TData>>, }
+export const getModelsControllerGetPermittedLanguageModelsQueryOptions = <TData = Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getModelsControllerGetPermittedLanguageModelsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>> = ({ signal }) => modelsControllerGetPermittedLanguageModels(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>> = ({ signal }) => modelsControllerGetPermittedLanguageModels({ signal, ...requestOptions });
 
 
 
@@ -2342,7 +2611,7 @@ export function useModelsControllerGetPermittedLanguageModels<TData = Awaited<Re
           TError,
           Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useModelsControllerGetPermittedLanguageModels<TData = Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError = void>(
@@ -2352,11 +2621,11 @@ export function useModelsControllerGetPermittedLanguageModels<TData = Awaited<Re
           TError,
           Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useModelsControllerGetPermittedLanguageModels<TData = Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -2364,7 +2633,7 @@ export function useModelsControllerGetPermittedLanguageModels<TData = Awaited<Re
  */
 
 export function useModelsControllerGetPermittedLanguageModels<TData = Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerGetPermittedLanguageModels>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2381,20 +2650,28 @@ export function useModelsControllerGetPermittedLanguageModels<TData = Awaited<Re
 
 
 
+export const getModelsControllerIsEmbeddingModelEnabledUrl = () => {
+
+
+
+
+  return `/models/embedding/enabled`
+}
+
 /**
  * @summary Check if an embedding model is enabled for this org
  */
-export const modelsControllerIsEmbeddingModelEnabled = (
+export const modelsControllerIsEmbeddingModelEnabled = async ( options?: Parameters<typeof apiRequest>[1]): Promise<EmbeddingModelEnabledResponseDto> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<EmbeddingModelEnabledResponseDto>(getModelsControllerIsEmbeddingModelEnabledUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<EmbeddingModelEnabledResponseDto>(
-      {url: `/models/embedding/enabled`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -2406,16 +2683,16 @@ export const getModelsControllerIsEmbeddingModelEnabledQueryKey = () => {
     }
 
 
-export const getModelsControllerIsEmbeddingModelEnabledQueryOptions = <TData = Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError, TData>>, }
+export const getModelsControllerIsEmbeddingModelEnabledQueryOptions = <TData = Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getModelsControllerIsEmbeddingModelEnabledQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>> = ({ signal }) => modelsControllerIsEmbeddingModelEnabled(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>> = ({ signal }) => modelsControllerIsEmbeddingModelEnabled({ signal, ...requestOptions });
 
 
 
@@ -2435,7 +2712,7 @@ export function useModelsControllerIsEmbeddingModelEnabled<TData = Awaited<Retur
           TError,
           Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useModelsControllerIsEmbeddingModelEnabled<TData = Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError = void>(
@@ -2445,11 +2722,11 @@ export function useModelsControllerIsEmbeddingModelEnabled<TData = Awaited<Retur
           TError,
           Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useModelsControllerIsEmbeddingModelEnabled<TData = Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -2457,7 +2734,7 @@ export function useModelsControllerIsEmbeddingModelEnabled<TData = Awaited<Retur
  */
 
 export function useModelsControllerIsEmbeddingModelEnabled<TData = Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof modelsControllerIsEmbeddingModelEnabled>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2474,20 +2751,28 @@ export function useModelsControllerIsEmbeddingModelEnabled<TData = Awaited<Retur
 
 
 
+export const getOrgChatSettingsControllerGetChatStartDefaultsUrl = () => {
+
+
+
+
+  return `/chat-settings/chat-start-defaults`
+}
+
 /**
  * @summary Get chat-start defaults for the authenticated organization member
  */
-export const orgChatSettingsControllerGetChatStartDefaults = (
+export const orgChatSettingsControllerGetChatStartDefaults = async ( options?: Parameters<typeof apiRequest>[1]): Promise<ChatStartDefaultsResponseDto> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<ChatStartDefaultsResponseDto>(getOrgChatSettingsControllerGetChatStartDefaultsUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<ChatStartDefaultsResponseDto>(
-      {url: `/chat-settings/chat-start-defaults`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -2499,16 +2784,16 @@ export const getOrgChatSettingsControllerGetChatStartDefaultsQueryKey = () => {
     }
 
 
-export const getOrgChatSettingsControllerGetChatStartDefaultsQueryOptions = <TData = Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError, TData>>, }
+export const getOrgChatSettingsControllerGetChatStartDefaultsQueryOptions = <TData = Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getOrgChatSettingsControllerGetChatStartDefaultsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>> = ({ signal }) => orgChatSettingsControllerGetChatStartDefaults(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>> = ({ signal }) => orgChatSettingsControllerGetChatStartDefaults({ signal, ...requestOptions });
 
 
 
@@ -2528,7 +2813,7 @@ export function useOrgChatSettingsControllerGetChatStartDefaults<TData = Awaited
           TError,
           Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useOrgChatSettingsControllerGetChatStartDefaults<TData = Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError = unknown>(
@@ -2538,11 +2823,11 @@ export function useOrgChatSettingsControllerGetChatStartDefaults<TData = Awaited
           TError,
           Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useOrgChatSettingsControllerGetChatStartDefaults<TData = Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -2550,7 +2835,7 @@ export function useOrgChatSettingsControllerGetChatStartDefaults<TData = Awaited
  */
 
 export function useOrgChatSettingsControllerGetChatStartDefaults<TData = Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof orgChatSettingsControllerGetChatStartDefaults>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2567,20 +2852,28 @@ export function useOrgChatSettingsControllerGetChatStartDefaults<TData = Awaited
 
 
 
+export const getArtifactsControllerFindOneUrl = (id: string,) => {
+
+
+
+
+  return `/artifacts/${id}`
+}
+
 /**
  * @summary Get an artifact by ID with all versions
  */
-export const artifactsControllerFindOne = (
-    id: string,
- signal?: AbortSignal
-) => {
+export const artifactsControllerFindOne = async (id: string, options?: Parameters<typeof apiRequest>[1]): Promise<ArtifactResponseDto> => {
+
+  return apiRequest<ArtifactResponseDto>(getArtifactsControllerFindOneUrl(id),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<ArtifactResponseDto>(
-      {url: `/artifacts/${id}`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -2592,16 +2885,16 @@ export const getArtifactsControllerFindOneQueryKey = (id: string,) => {
     }
 
 
-export const getArtifactsControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError, TData>>, }
+export const getArtifactsControllerFindOneQueryOptions = <TData = Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getArtifactsControllerFindOneQueryKey(id);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof artifactsControllerFindOne>>> = ({ signal }) => artifactsControllerFindOne(id, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof artifactsControllerFindOne>>> = ({ signal }) => artifactsControllerFindOne(id, { signal, ...requestOptions });
 
 
 
@@ -2621,7 +2914,7 @@ export function useArtifactsControllerFindOne<TData = Awaited<ReturnType<typeof 
           TError,
           Awaited<ReturnType<typeof artifactsControllerFindOne>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useArtifactsControllerFindOne<TData = Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError = void>(
@@ -2631,11 +2924,11 @@ export function useArtifactsControllerFindOne<TData = Awaited<ReturnType<typeof 
           TError,
           Awaited<ReturnType<typeof artifactsControllerFindOne>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useArtifactsControllerFindOne<TData = Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -2643,7 +2936,7 @@ export function useArtifactsControllerFindOne<TData = Awaited<ReturnType<typeof 
  */
 
 export function useArtifactsControllerFindOne<TData = Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError = void>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError, TData>>, }
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof artifactsControllerFindOne>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2660,20 +2953,28 @@ export function useArtifactsControllerFindOne<TData = Awaited<ReturnType<typeof 
 
 
 
+export const getAppControllerFeatureTogglesUrl = () => {
+
+
+
+
+  return `/feature-toggles`
+}
+
 /**
  * @summary Get the feature toggle states for the caller's organization
  */
-export const appControllerFeatureToggles = (
+export const appControllerFeatureToggles = async ( options?: Parameters<typeof apiRequest>[1]): Promise<FeatureTogglesResponseDto> => {
 
- signal?: AbortSignal
-) => {
+  return apiRequest<FeatureTogglesResponseDto>(getAppControllerFeatureTogglesUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
-      return customAxiosInstance<FeatureTogglesResponseDto>(
-      {url: `/feature-toggles`, method: 'GET', signal
-    },
-      );
-    }
+  }
+);}
+
 
 
 
@@ -2685,16 +2986,16 @@ export const getAppControllerFeatureTogglesQueryKey = () => {
     }
 
 
-export const getAppControllerFeatureTogglesQueryOptions = <TData = Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError, TData>>, }
+export const getAppControllerFeatureTogglesQueryOptions = <TData = Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getAppControllerFeatureTogglesQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerFeatureToggles>>> = ({ signal }) => appControllerFeatureToggles(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof appControllerFeatureToggles>>> = ({ signal }) => appControllerFeatureToggles({ signal, ...requestOptions });
 
 
 
@@ -2714,7 +3015,7 @@ export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof
           TError,
           Awaited<ReturnType<typeof appControllerFeatureToggles>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError = unknown>(
@@ -2724,11 +3025,11 @@ export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof
           TError,
           Awaited<ReturnType<typeof appControllerFeatureToggles>>
         > , 'initialData'
-      >, }
+      >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -2736,7 +3037,7 @@ export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof
  */
 
 export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof appControllerFeatureToggles>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -2753,24 +3054,37 @@ export function useAppControllerFeatureToggles<TData = Awaited<ReturnType<typeof
 
 
 
+export const getThreadMessagesControllerEditUrl = (threadId: string,
+    messageId: string,) => {
+
+
+
+
+  return `/threads/${threadId}/messages/${messageId}`
+}
+
 /**
  * @summary Edit the text of a prompt the user sent; the rest of the chat stays as it is
  */
-export const threadMessagesControllerEdit = (
-    threadId: string,
+export const threadMessagesControllerEdit = async (threadId: string,
     messageId: string,
-    editUserMessageDto: EditUserMessageDto,
- signal?: AbortSignal
-) => {
+    editUserMessageDto: EditUserMessageDto, options?: Parameters<typeof apiRequest>[1]): Promise<void> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<void>(getThreadMessagesControllerEditUrl(threadId,messageId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(editUserMessageDto)
+  }
+);}
 
-      return customAxiosInstance<void>(
-      {url: `/threads/${threadId}/messages/${messageId}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: editUserMessageDto, signal
-    },
-      );
-    }
 
 
 
@@ -2778,15 +3092,15 @@ export const threadMessagesControllerEdit = (
 export const getThreadMessagesControllerEditMutationKey = () => ['threadMessagesControllerEdit'] as const;
 
 export const getThreadMessagesControllerEditMutationOptions = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, TError,ThreadMessagesControllerEditMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, TError,ThreadMessagesControllerEditMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, TError,ThreadMessagesControllerEditMutationVariables, TContext> => {
 
 const mutationKey = getThreadMessagesControllerEditMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2794,7 +3108,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, ThreadMessagesControllerEditMutationVariables> = (props) => {
           const {threadId,messageId,data} = props ?? {};
 
-          return  threadMessagesControllerEdit(threadId,messageId,data,)
+          return  threadMessagesControllerEdit(threadId,messageId,data,requestOptions)
         }
 
 
@@ -2813,7 +3127,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Edit the text of a prompt the user sent; the rest of the chat stays as it is
  */
 export const useThreadMessagesControllerEdit = <TError = void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, TError,ThreadMessagesControllerEditMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof threadMessagesControllerEdit>>, TError,ThreadMessagesControllerEditMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof threadMessagesControllerEdit>>,
         TError,
@@ -2823,23 +3137,35 @@ export const useThreadMessagesControllerEdit = <TError = void,
       return useMutation(getThreadMessagesControllerEditMutationOptions(options), queryClient);
     }
 
+export const getSessionHandoffControllerHandoffUrl = () => {
+
+
+
+
+  return `/auth/session/handoff`
+}
+
 /**
  * Authenticates the refresh cookie, starts a separate session bound to the given client and returns its tokens in the body. The cookie session and its cookies stay as they are. Used by the Office add-in dialog after a regular login.
  * @summary Start a token client session from the cookie session
  */
-export const sessionHandoffControllerHandoff = (
-    sessionHandoffRequestDto: SessionHandoffRequestDto,
- signal?: AbortSignal
-) => {
+export const sessionHandoffControllerHandoff = async (sessionHandoffRequestDto: SessionHandoffRequestDto, options?: Parameters<typeof apiRequest>[1]): Promise<SessionTokensResponseDto> => {
 
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return apiRequest<SessionTokensResponseDto>(getSessionHandoffControllerHandoffUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(sessionHandoffRequestDto)
+  }
+);}
 
-      return customAxiosInstance<SessionTokensResponseDto>(
-      {url: `/auth/session/handoff`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: sessionHandoffRequestDto, signal
-    },
-      );
-    }
 
 
 
@@ -2847,15 +3173,15 @@ export const sessionHandoffControllerHandoff = (
 export const getSessionHandoffControllerHandoffMutationKey = () => ['sessionHandoffControllerHandoff'] as const;
 
 export const getSessionHandoffControllerHandoffMutationOptions = <TError = ErrorResponseDto,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, TError,SessionHandoffControllerHandoffMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, TError,SessionHandoffControllerHandoffMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, TError,SessionHandoffControllerHandoffMutationVariables, TContext> => {
 
 const mutationKey = getSessionHandoffControllerHandoffMutationKey();
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -2863,7 +3189,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, SessionHandoffControllerHandoffMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  sessionHandoffControllerHandoff(data,)
+          return  sessionHandoffControllerHandoff(data,requestOptions)
         }
 
 
@@ -2882,7 +3208,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Start a token client session from the cookie session
  */
 export const useSessionHandoffControllerHandoff = <TError = ErrorResponseDto,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, TError,SessionHandoffControllerHandoffMutationVariables, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>, TError,SessionHandoffControllerHandoffMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof sessionHandoffControllerHandoff>>,
         TError,
