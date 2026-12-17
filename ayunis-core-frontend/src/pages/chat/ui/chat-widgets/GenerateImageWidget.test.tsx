@@ -14,6 +14,7 @@ import { generatedImageBackdropStyle } from './generated-image-backdrop';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
+    i18n: { t: (key: string) => key },
   }),
 }));
 

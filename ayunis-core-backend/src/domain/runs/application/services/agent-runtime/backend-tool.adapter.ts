@@ -1,5 +1,6 @@
 import { toToolFailure } from 'src/domain/runs/application/util/tool-failure.util';
 import { MCP_INTEGRATION_WARNING_EVENT } from 'src/domain/runs/domain/run-integration-warning';
+import { FAIR_USE_NOTICE_EVENT } from 'src/domain/runs/domain/run-fair-use-notice';
 import type {
   JsonSchema,
   Tool as RuntimeTool,
@@ -201,11 +202,20 @@ export class BackendToolAdapter {
       if (error instanceof ApplicationError && isCreditExhaustion(error)) {
         throw creditRefusal(error, runtime.toolCallId);
       }
-      const { integrationWarning, ...failure } = toToolFailure(error, tool);
+      const { integrationWarning, fairUseNotice, ...failure } = toToolFailure(
+        error,
+        tool,
+      );
       if (integrationWarning) {
         runtime.emit({
           name: MCP_INTEGRATION_WARNING_EVENT,
           data: integrationWarning,
+        });
+      }
+      if (fairUseNotice) {
+        runtime.emit({
+          name: FAIR_USE_NOTICE_EVENT,
+          data: fairUseNotice.notice,
         });
       }
       return { ...failure, succeeded: false };

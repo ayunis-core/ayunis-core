@@ -26,14 +26,17 @@ import {
   reportedTokens,
   TokenPricing,
 } from 'src/iam/quotas/application/models/call-pricing.model';
-import { isCreditExhaustion } from 'src/iam/quotas/application/quotas.errors';
+import {
+  FairUseLimitReachedError,
+  isCreditExhaustion,
+} from 'src/iam/quotas/application/quotas.errors';
 import { AdmitPaidCallCommand } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.command';
 import { AdmitPaidCallUseCase } from 'src/iam/quotas/application/use-cases/admit-paid-call/admit-paid-call.use-case';
 import { RecordPaidCallCommand } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.command';
 import { RecordPaidCallUseCase } from 'src/iam/quotas/application/use-cases/record-paid-call/record-paid-call.use-case';
-import { CheckQuotaUseCase } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.use-case';
-import { CheckQuotaQuery } from 'src/iam/quotas/application/use-cases/check-quota/check-quota.query';
-import { QuotaType } from 'src/iam/quotas/domain/quota-type.enum';
+import { CheckFairUseUseCase } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.use-case';
+import { CheckFairUseQuery } from 'src/iam/quotas/application/use-cases/check-fair-use/check-fair-use.query';
+import { FairUseCheckpoint } from 'src/iam/quotas/domain/fair-use-checkpoint';
 import type { ImageGenerationModel } from 'src/domain/models/domain/models/image-generation.model';
 import { ImageGenerationFailedError } from 'src/domain/models/application/models.errors';
 import {
@@ -71,7 +74,7 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     private readonly admitPaidCallUseCase: AdmitPaidCallUseCase,
     private readonly recordPaidCallUseCase: RecordPaidCallUseCase,
     private readonly contextService: ContextService,
-    private readonly checkQuotaUseCase: CheckQuotaUseCase,
+    private readonly checkFairUseUseCase: CheckFairUseUseCase,
   ) {
     super();
   }
@@ -103,8 +106,8 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
         new GetPermittedImageGenerationModelQuery({ orgId: context.orgId }),
       );
 
-    // Before the quota check: reference failures are exposed to the model
-    // for a corrected retry, which must not find its fair-use slot burned.
+    // Before the fair-use check: reference failures are exposed to the model
+    // for a corrected retry, so they must reach it before a refusal.
     const referenceImages = await this.resolveReferenceImages(
       validatedInput,
       context,
@@ -153,7 +156,7 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     await this.admitPaidCallUseCase.execute(
       new AdmitPaidCallCommand(billing, pricing),
     );
-    const result = await this.checkQuotaAndGenerate(request);
+    const result = await this.checkFairUseAndGenerate(request, pricing);
     await this.recordPaidCallUseCase.execute(
       new RecordPaidCallCommand({
         billing,
@@ -166,18 +169,20 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
     return result;
   }
 
-  // After model and reference resolution (their errors trump quota and
-  // consume no slot) and credit admission (a refused call must not burn a
-  // slot), but before the provider call (a quota miss must not spend tokens).
-  private async checkQuotaAndGenerate({
-    model,
-    input,
-    referenceImages,
-    orgId,
-    userId,
-  }: GenerationRequest): Promise<GenerateImageResult> {
-    await this.checkQuotaUseCase.execute(
-      new CheckQuotaQuery(userId, orgId, QuotaType.FAIR_USE_IMAGES),
+  // After model and reference resolution (their errors trump a refusal) and
+  // credit admission, but before the provider call (a refusal must not spend
+  // tokens). A generation is work the user starts, so it is refused at the
+  // window's amount; a free image model is never refused.
+  private async checkFairUseAndGenerate(
+    { model, input, referenceImages, orgId, userId }: GenerationRequest,
+    pricing: TokenPricing,
+  ): Promise<GenerateImageResult> {
+    await this.checkFairUseUseCase.execute(
+      new CheckFairUseQuery(
+        { userId, orgId },
+        pricing,
+        FairUseCheckpoint.START,
+      ),
     );
     return this.generateImageUseCase.execute(
       new GenerateImageCommand({
@@ -322,9 +327,12 @@ export class GenerateImageToolHandler extends ToolExecutionHandler {
 
   private handleError(error: unknown, toolName: string): never {
     // A credit refusal stays itself so the run ends with the credit error
-    // the chat shows for every other refused paid call.
+    // the chat shows for every other refused paid call. A fair-use refusal
+    // stays itself so the run can show the user its notice next to the tool
+    // error the model gets.
     if (
       error instanceof ToolExecutionFailedError ||
+      error instanceof FairUseLimitReachedError ||
       isCreditExhaustion(error)
     ) {
       throw error;

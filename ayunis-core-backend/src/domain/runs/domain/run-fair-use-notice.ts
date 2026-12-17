@@ -12,3 +12,6 @@ export interface FairUseNotice {
 export class RunFairUseNotice {
   constructor(public readonly notice: FairUseNotice) {}
 }
+
+/** Custom runtime event of a tool whose paid work fair use refused. */
+export const FAIR_USE_NOTICE_EVENT = 'fair_use_notice';

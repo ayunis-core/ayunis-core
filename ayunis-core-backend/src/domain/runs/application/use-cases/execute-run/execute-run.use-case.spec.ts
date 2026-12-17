@@ -47,6 +47,7 @@ import { findOpenToolCalls } from 'src/domain/runs/application/util/open-tool-ca
 import { MapMessagesToInferenceUseCase } from 'src/domain/messages/application/use-cases/map-messages-to-inference/map-messages-to-inference.use-case';
 import { RuntimeHistoryMaterializer as RealRuntimeHistoryMaterializer } from 'src/domain/runs/application/services/agent-runtime/runtime-history-materializer.service';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
+import { GenerateImageTool } from 'src/domain/tools/domain/tools/generate-image-tool.entity';
 import { MAX_ANONYMOUS_TOOL_RESULT_LENGTH } from 'src/common/util/tool-result-limits';
 import { McpTool } from 'src/domain/mcp/domain/mcp-tool.entity';
 import type { FindThreadUseCase } from 'src/domain/threads/application/use-cases/find-thread/find-thread.use-case';
@@ -1020,6 +1021,38 @@ describe('ExecuteRunUseCase', () => {
       );
     });
 
+    it('streams one notice, naming the free model, when an image generation on the free model is refused as well', async () => {
+      const executeTool = jest
+        .fn()
+        .mockRejectedValue(
+          new FairUseLimitReachedError({ availableAt, window: 'short' }),
+        );
+      const { useCase } = refusedHarness({
+        mode: ModelMode.AUTO,
+        backendTools: [new GenerateImageTool()],
+        backendToolAdapter: realBackendToolAdapter(executeTool),
+        turns: [
+          toolCallTurn({
+            id: 'image-1',
+            name: ToolType.GENERATE_IMAGE,
+            input: { prompt: 'Rathaus im Winter' },
+          }),
+          textTurn('Bilder sind ab 14:30 wieder möglich.'),
+        ],
+      });
+
+      const items = await drain(await useCase.execute(userCommand()));
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(items.filter((item) => item instanceof RunFairUseNotice)).toEqual([
+        new RunFairUseNotice({
+          availableAt,
+          window: 'short',
+          fallbackModelName: 'Mistral Small',
+        }),
+      ]);
+    });
+
     it('continues an Auto chat on the free model when a tool result is refused above the in-run ceiling', async () => {
       const lastMessage = {
         content: [new ToolUseMessageContent('ask-1', 'ask_user', {})],
@@ -1130,6 +1163,92 @@ describe('ExecuteRunUseCase', () => {
         FairUseLimitReachedError,
       );
       expect(provider.requests).toHaveLength(0);
+    });
+  });
+
+  describe('when fair use refuses an image generation', () => {
+    const availableAt = '2026-12-16T14:30:00.000Z';
+    const refusal = new FairUseLimitReachedError({
+      availableAt,
+      window: 'short',
+    });
+    const imageCall = (index: number, id: string, prompt: string) => ({
+      index,
+      id,
+      name: ToolType.GENERATE_IMAGE,
+      argumentsDelta: JSON.stringify({ prompt }),
+    });
+
+    it('answers the calls with the refusal as a tool error, streams one notice and lets the model answer', async () => {
+      const executeTool = jest.fn().mockRejectedValue(refusal);
+      const { useCase, provider, createToolResult } = buildHarness({
+        backendTools: [new GenerateImageTool()],
+        backendToolAdapter: realBackendToolAdapter(executeTool),
+        turns: [
+          [
+            {
+              toolCallDeltas: [
+                imageCall(0, 'image-1', 'Rathaus im Winter'),
+                imageCall(1, 'image-2', 'Rathaus im Sommer'),
+              ],
+            },
+            { finishReason: 'tool_calls' },
+          ],
+          textTurn('Bilder sind ab 14:30 wieder möglich.'),
+        ],
+      });
+
+      const items = await drain(await useCase.execute(userCommand()));
+
+      expect(items.filter((item) => item instanceof RunFairUseNotice)).toEqual([
+        new RunFairUseNotice({ availableAt, window: 'short' }),
+      ]);
+      const toolError = `The tool didn't provide any result due to the following error in tool usage: ${refusal.message}`;
+      expect(createToolResult).toHaveBeenCalledWith(
+        expect.objectContaining({
+          content: [
+            expect.objectContaining({
+              toolId: 'image-1',
+              result: toolError,
+              errorCode: 'FAIR_USE_LIMIT_REACHED',
+            }),
+            expect.objectContaining({
+              toolId: 'image-2',
+              result: toolError,
+              errorCode: 'FAIR_USE_LIMIT_REACHED',
+            }),
+          ],
+        }),
+      );
+      expect(provider.requests).toHaveLength(2);
+    });
+
+    it('streams the notice when settling the open calls of a continued run refuses one', async () => {
+      const lastMessage = {
+        content: [new ToolUseMessageContent('ask-1', 'ask_user', {})],
+      } as unknown as Message;
+      const toolResultCollector = {
+        collectToolResults: jest.fn().mockResolvedValue({
+          contents: [new ToolResultMessageContent('ask-1', 'ask_user', 'Ja')],
+          piiMasks: null,
+          fairUseNotice: new RunFairUseNotice({ availableAt, window: 'short' }),
+        }),
+      } as unknown as ToolResultCollectorService;
+      const { useCase } = buildHarness({ lastMessage, toolResultCollector });
+
+      const items = await drain(
+        await useCase.execute(
+          new ExecuteRunCommand({
+            profile: { id: 'chat' },
+            threadId,
+            input: new RunToolResultInput('ask-1', 'ask_user', 'Ja'),
+          }),
+        ),
+      );
+
+      expect(items).toContainEqual(
+        new RunFairUseNotice({ availableAt, window: 'short' }),
+      );
     });
   });
 

@@ -1,4 +1,4 @@
-import { integrationWarningItems } from 'src/domain/runs/domain/run-integration-warning';
+import { runNotices } from 'src/domain/runs/application/util/run-notices.util';
 import type { UUID } from 'crypto';
 import type {
   PreparedRun,
@@ -259,8 +259,11 @@ export class ExecuteRunUseCase {
         yield new RunPiiMasksUpdate(seeded.masks);
       }
       yield* seeded.messages;
-      yield* runNotices(prepared, seeded);
-      const outcome = yield* this.streamRuntime(prepared, own, signal);
+      const fairUseNoticeSent = yield* runNotices(prepared, seeded);
+      const outcome = yield* this.streamRuntime(prepared, own, {
+        signal,
+        fairUseNoticeSent,
+      });
       cleanupRequired = cleanupRequired && outcome === 'aborted';
       return outcome;
     } catch (error) {
@@ -279,7 +282,10 @@ export class ExecuteRunUseCase {
   private async *streamRuntime(
     prepared: PreparedRun,
     own: OwnMessage,
-    signal?: AbortSignal,
+    {
+      signal,
+      fairUseNoticeSent,
+    }: { signal?: AbortSignal; fairUseNoticeSent: boolean },
   ): AsyncGenerator<RunStreamItem, RunExecutionOutcome, void> {
     const started = await this.runAssemblyService.assemble(
       prepared,
@@ -294,6 +300,7 @@ export class ExecuteRunUseCase {
         integrations: prepared.toolIntegrations,
         models: started.models,
         awaitingClientResultToolNames: prepared.awaitingClientResultToolNames,
+        fairUseNoticeSent,
         persistCompaction: (compaction) =>
           this.threadCompactionRecorder.record(prepared.thread.id, compaction),
       },
@@ -449,7 +456,7 @@ export class ExecuteRunUseCase {
             (text) => this.anonymizeUserText(prepared, text),
           )
         : { input, masks: null };
-    const { contents, piiMasks, integrationWarnings } =
+    const { contents, piiMasks, integrationWarnings, fairUseNotice } =
       await this.toolResultCollectorService.collectToolResults({
         thread: prepared.thread,
         tools: prepared.backendTools,
@@ -469,6 +476,7 @@ export class ExecuteRunUseCase {
       messages: [message],
       masks: piiMasks ?? safeInput.masks,
       integrationWarnings,
+      fairUseNotice,
     };
   }
 
@@ -487,13 +495,4 @@ export class ExecuteRunUseCase {
     );
     return message;
   }
-}
-
-function* runNotices(
-  prepared: PreparedRun,
-  seeded: SeededInput,
-): Generator<RunStreamItem> {
-  if (prepared.fairUseNotice) yield prepared.fairUseNotice;
-  yield* integrationWarningItems(prepared.integrationWarnings);
-  yield* integrationWarningItems(seeded.integrationWarnings);
 }

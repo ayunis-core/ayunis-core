@@ -3,6 +3,11 @@ import {
   MCP_INTEGRATION_WARNING_EVENT,
   type IntegrationWarning,
 } from 'src/domain/runs/domain/run-integration-warning';
+import {
+  FAIR_USE_NOTICE_EVENT,
+  RunFairUseNotice,
+  type FairUseNotice,
+} from 'src/domain/runs/domain/run-fair-use-notice';
 import type { Logger } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import type {
@@ -68,6 +73,8 @@ export interface RunEventStreamOptions {
   throttle?: SnapshotThrottle;
   awaitingClientResultToolNames?: ReadonlySet<string>;
   persistCompaction?: (compaction: FinishedCompaction) => Promise<void>;
+  /** The run already streamed a fair-use notice before the runtime started. */
+  fairUseNoticeSent?: boolean;
 }
 
 /** Delays mapped errors until runtime terminal hooks have completed. */
@@ -113,6 +120,7 @@ class RunEventTranslator {
   private readonly assistant: AssistantTurnAccumulator;
   private pendingError: ApplicationError | null = null;
   private outcome: RunExecutionOutcome | undefined;
+  private fairUseNoticeSent: boolean;
 
   constructor(
     private readonly threadId: UUID,
@@ -124,6 +132,7 @@ class RunEventTranslator {
       threadId,
       options.integrations,
     );
+    this.fairUseNoticeSent = options.fairUseNoticeSent ?? false;
   }
 
   hasUnsentSnapshot(): boolean {
@@ -150,9 +159,17 @@ class RunEventTranslator {
       toSideStreamItem(item, this.logger, this.options.models);
     if (translated instanceof ApplicationError) {
       this.pendingError = translated;
-    } else if (translated) {
+    } else if (translated && !this.repeatsFairUseNotice(translated)) {
       yield translated;
     }
+  }
+
+  // Parallel or repeated refused tool calls tell the user only once per run.
+  private repeatsFairUseNotice(item: RunStreamItem): boolean {
+    if (!(item instanceof RunFairUseNotice)) return false;
+    const repeated = this.fairUseNoticeSent;
+    this.fairUseNoticeSent = true;
+    return repeated;
   }
 
   /** Mirrors what the persistence hook stores for the tool phase. */
@@ -305,6 +322,8 @@ function toCustomStreamItem(
   switch (event.name) {
     case MCP_INTEGRATION_WARNING_EVENT:
       return new RunIntegrationWarning(event.data as IntegrationWarning);
+    case FAIR_USE_NOTICE_EVENT:
+      return new RunFairUseNotice(event.data as FairUseNotice);
     case THREAD_PII_MASKS_EVENT:
       return new RunPiiMasksUpdate(event.data as ThreadPiiMask[]);
     case COMPACTION_STARTED_EVENT:

@@ -15,7 +15,7 @@ import { saveBlobAs } from '@/shared/lib/save-blob-as';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import ImageGenerationLoader from './ImageGenerationLoader';
 import { generatedImageBackdropStyle } from './generated-image-backdrop';
-import { imageGenerationFailureReasonKey } from './image-generation-failure';
+import { imageGenerationFailureReason } from './image-generation-failure';
 
 const MAX_AUTO_RETRIES = 2;
 const RETRY_BASE_DELAY_MS = 1000;
@@ -50,16 +50,15 @@ export default function GenerateImageWidget({
   threadId,
   isStreaming = false,
 }: GenerateImageWidgetProps) {
-  const { t } = useTranslation('chat');
+  const { t, i18n } = useTranslation('chat');
   const prompt =
     typeof content.params.prompt === 'string' ? content.params.prompt : '';
 
   if (failure) {
-    const reasonKey = imageGenerationFailureReasonKey(failure.errorCode);
     return (
       <ImageErrorCard
         title={t('chat.tools.generate_image.generationFailed')}
-        detail={reasonKey ? t(reasonKey) : undefined}
+        detail={imageGenerationFailureReason(failure.errorCode, i18n)}
         testId="generate-image-failed"
       />
     );
