@@ -376,6 +376,8 @@
       "recording": {
         "uploaded": "Hochgeladen am {{date}}",
         "summary": "Aus der Zusammenfassung",
+        "summaryOf": "Aus der Zusammenfassung „{{template}}“",
+        "builtInTemplate": "Standardprotokoll",
         "timeRange": "{{start}}–{{end}}",
         "speaker": "Sprecher {{number}}",
         "open": "Besprechung öffnen"

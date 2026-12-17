@@ -3,18 +3,21 @@ import type { UUID } from 'crypto';
 import { getRequiredUserContext } from 'src/common/context/required-context';
 import { ContextService } from 'src/common/context/services/context.service';
 import { HandleUnexpectedErrors } from 'src/common/decorators/handle-unexpected-errors.decorator';
-import type {
-  RecordingSearchResult,
-  SearchableRecording,
+import {
+  citedRecordingSummary,
+  type RecordingSearchResult,
+  type SearchableRecording,
 } from 'src/domain/recordings/application/models/recording-search.model';
 import {
   resolveSpeakerNames,
   speakerName,
   type RecordingSpeaker,
 } from 'src/domain/recordings/application/models/recording-speaker.model';
+import { RecordingSummaryRepository } from 'src/domain/recordings/application/ports/recording-summary.repository.port';
 import { UnexpectedRecordingError } from 'src/domain/recordings/application/recordings.errors';
 import { RecordingSpeakersService } from 'src/domain/recordings/application/services/recording-speakers.service';
 import { SearchableRecordingsService } from 'src/domain/recordings/application/services/searchable-recordings.service';
+import type { RecordingSummary } from 'src/domain/recordings/domain/recording-summary.entity';
 import { SearchMultiContentQuery } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.query';
 import { SearchContentUseCase } from 'src/domain/rag/indexers/application/use-cases/search-content/search-content.use-case';
 import type { IndexMatch } from 'src/domain/rag/indexers/domain/index-match.entity';
@@ -26,6 +29,12 @@ import { SearchRecordingsQuery } from './search-recordings.query';
 
 const MAX_MATCHES_PER_QUERY = 10;
 const MAX_TOTAL_MATCHES = 20;
+
+interface FoundChunk {
+  chunk: TextSourceContentChunk;
+  recording: SearchableRecording;
+  matchedQueries: string[];
+}
 
 /**
  * Searches the transcripts and summaries of every recording the user can read
@@ -41,6 +50,7 @@ export class SearchRecordingsUseCase {
     private readonly searchContent: SearchContentUseCase,
     private readonly findContentChunks: FindContentChunksByIdsUseCase,
     private readonly speakers: RecordingSpeakersService,
+    private readonly summaries: RecordingSummaryRepository,
     private readonly context: ContextService,
   ) {}
 
@@ -80,6 +90,27 @@ export class SearchRecordingsUseCase {
     recordings: SearchableRecording[],
   ): Promise<RecordingSearchResult[]> {
     if (matches.length === 0) return [];
+    const found = await this.findChunks(matches, recordings);
+    const [speakers, summaries] = await Promise.all([
+      this.speakersOf(found.map(({ recording }) => recording.id)),
+      this.summariesOf(found),
+    ]);
+    return found.flatMap((match) => {
+      const speakersOfMatch = speakers.get(match.recording.id) ?? [];
+      const position = match.chunk.transcriptPosition();
+      if (position.kind === 'transcript') {
+        return [toResult(match, speakersOfMatch, null)];
+      }
+      const summary = position.summaryId && summaries.get(position.summaryId);
+      // Minutes deleted since the index was searched are left out.
+      return summary ? [toResult(match, speakersOfMatch, summary)] : [];
+    });
+  }
+
+  private async findChunks(
+    matches: IndexMatch[],
+    recordings: SearchableRecording[],
+  ): Promise<FoundChunk[]> {
     const chunks = await this.findContentChunks.execute(
       new FindContentChunksByIdsQuery(
         matches.map(({ entry }) => entry.relatedChunkId),
@@ -89,23 +120,27 @@ export class SearchRecordingsUseCase {
     const recordingsByAudio = new Map(
       recordings.map((recording) => [recording.audioSourceId, recording]),
     );
-    const found = matches.flatMap(({ entry, matchedQueries }) => {
+    return matches.flatMap(({ entry, matchedQueries }) => {
       const withSource = chunksById.get(entry.relatedChunkId);
       const recording =
         withSource && recordingsByAudio.get(withSource.sourceId);
       if (!withSource || !recording) return [];
       return [{ chunk: withSource.chunk, recording, matchedQueries }];
     });
-    const speakers = await this.speakersOf(
-      found.map(({ recording }) => recording.id),
-    );
-    return found.map(({ chunk, recording, matchedQueries }) =>
-      toResult(
-        chunk,
-        recording,
-        speakers.get(recording.id) ?? [],
-        matchedQueries,
-      ),
+  }
+
+  /** The sets of minutes, by id, of the recordings with summary matches. */
+  private async summariesOf(
+    found: FoundChunk[],
+  ): Promise<Map<UUID, RecordingSummary>> {
+    const recordingIds = found
+      .filter(({ chunk }) => chunk.transcriptPosition().kind === 'summary')
+      .map(({ recording }) => recording.id);
+    const byRecording = await this.summaries.findByRecordingIds([
+      ...new Set(recordingIds),
+    ]);
+    return new Map(
+      [...byRecording.values()].flat().map((summary) => [summary.id, summary]),
     );
   }
 
@@ -122,10 +157,9 @@ export class SearchRecordingsUseCase {
 }
 
 function toResult(
-  chunk: TextSourceContentChunk,
-  recording: SearchableRecording,
+  { chunk, recording, matchedQueries }: FoundChunk,
   speakers: RecordingSpeaker[],
-  matchedQueries: string[],
+  summary: RecordingSummary | null,
 ): RecordingSearchResult {
   const position = chunk.transcriptPosition();
   return {
@@ -137,6 +171,7 @@ function toResult(
       uploadedAt: recording.uploadedAt,
     },
     position,
+    summary: summary && citedRecordingSummary(summary),
     speakers:
       position.kind === 'transcript'
         ? position.speakerNumbers.map((number) => speakerName(number, speakers))

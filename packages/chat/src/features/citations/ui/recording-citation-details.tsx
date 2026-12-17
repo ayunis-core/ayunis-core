@@ -50,7 +50,13 @@ function RecordingPosition({
 }: Readonly<{ recording: SourceCitationRecordingResponseDto }>) {
   const { t } = useTranslation('chat');
   if (recording.position === 'summary') {
-    return t('chat.sourceCitation.recording.summary');
+    const { summary } = recording;
+    if (!summary) return t('chat.sourceCitation.recording.summary');
+    return t('chat.sourceCitation.recording.summaryOf', {
+      template: summary.builtInTemplate
+        ? t('chat.sourceCitation.recording.builtInTemplate')
+        : (summary.templateName ?? ''),
+    });
   }
   const range = t('chat.sourceCitation.recording.timeRange', {
     start: formatTranscriptTime(recording.start ?? 0),

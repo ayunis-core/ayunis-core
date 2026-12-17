@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export enum SourceCitationRecordingPosition {
   TRANSCRIPT = 'transcript',
@@ -41,6 +41,21 @@ export class SourceCitationRecordingSpeakerResponseDto {
     example: 'Daniel Benner',
   })
   name: string | null;
+}
+
+export class SourceCitationRecordingSummaryResponseDto {
+  @ApiProperty({
+    description:
+      'Generated from the built-in template, which is shown under its name in the user’s language',
+  })
+  builtInTemplate: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'The name the template had when the minutes were requested; absent for the built-in template',
+    example: 'Ratsprotokoll',
+  })
+  templateName?: string;
 }
 
 export class SourceCitationRecordingResponseDto {
@@ -87,6 +102,14 @@ export class SourceCitationRecordingResponseDto {
       'Speakers of the transcript chunk with their names, as the chunk content names them',
   })
   speakers: SourceCitationRecordingSpeakerResponseDto[];
+
+  @ApiProperty({
+    type: SourceCitationRecordingSummaryResponseDto,
+    nullable: true,
+    description:
+      'The set of minutes a summary chunk is part of; null for a transcript chunk',
+  })
+  summary: SourceCitationRecordingSummaryResponseDto | null;
 }
 
 export class SourceCitationResponseDto {

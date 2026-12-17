@@ -145,6 +145,8 @@
       "recording": {
         "uploaded": "Uploaded on {{date}}",
         "summary": "From the summary",
+        "summaryOf": "From the summary “{{template}}”",
+        "builtInTemplate": "Standard minutes",
         "timeRange": "{{start}}–{{end}}",
         "speaker": "Speaker {{number}}",
         "open": "Open meeting"

@@ -26,7 +26,13 @@ describe(GetRecordingChatContextUseCase.name, () => {
     },
   ];
 
-  function summary(status: RecordingSummaryStatus) {
+  const council = {
+    templateId: randomUUID(),
+    name: 'Ratsprotokoll',
+    instructions: 'Gliedere nach Tagesordnungspunkten.',
+  };
+
+  function builtIn(status: RecordingSummaryStatus) {
     return recordingSummary({
       recordingId,
       status,
@@ -38,9 +44,22 @@ describe(GetRecordingChatContextUseCase.name, () => {
     });
   }
 
+  function fromCouncilTemplate(status: RecordingSummaryStatus) {
+    return recordingSummary({
+      recordingId,
+      template: council,
+      createdWithRecording: false,
+      status,
+      content:
+        status === RecordingSummaryStatus.READY
+          ? '## TOP 1\n\n{{speaker:3}} stellt den Haushalt vor.'
+          : null,
+    });
+  }
+
   function setup({
     found = true,
-    summaryStatus = RecordingSummaryStatus.READY,
+    sets = [builtIn(RecordingSummaryStatus.READY)],
     transcriptTokens = 100,
   } = {}) {
     const findCited = {
@@ -55,9 +74,7 @@ describe(GetRecordingChatContextUseCase.name, () => {
       ),
     };
     const summaries = {
-      findByRecordingId: jest
-        .fn()
-        .mockResolvedValue(summaryStatus ? [summary(summaryStatus)] : []),
+      findByRecordingId: jest.fn().mockResolvedValue(sets),
     };
     const speakers = {
       transcriptOf: jest.fn().mockResolvedValue({
@@ -99,13 +116,19 @@ describe(GetRecordingChatContextUseCase.name, () => {
     1000,
   );
 
-  it('returns the generated summary and the transcript as speaker lines, with the speakers named as they are named now and which names are suggestions', async () => {
+  it('returns the generated minutes and the transcript as speaker lines, with the speakers named as they are named now and which names are suggestions', async () => {
     const { useCase } = setup();
 
     await expect(useCase.execute(query)).resolves.toEqual({
       name: 'Bauausschuss',
       uploadedAt,
-      summary: '## Betreff\n\nDaniel Benner leitet, Speaker 2 protokolliert.',
+      summaries: [
+        {
+          templateName: 'Standard minutes',
+          content:
+            '## Betreff\n\nDaniel Benner leitet, Speaker 2 protokolliert.',
+        },
+      ],
       transcriptLines: [
         '[00:00:00.000 - 00:00:02.000] Daniel Benner: Ich eröffne die Sitzung.',
         '[00:00:02.500 - 00:00:03.000] Speaker 2: Danke.',
@@ -119,24 +142,38 @@ describe(GetRecordingChatContextUseCase.name, () => {
     });
   });
 
-  it('leaves out a transcript over the token budget but keeps the summary', async () => {
+  it('leaves out a transcript over the token budget but keeps the minutes', async () => {
     const { useCase } = setup({ transcriptTokens: 1001 });
 
     await expect(useCase.execute(query)).resolves.toMatchObject({
-      summary: expect.stringContaining('## Betreff') as string,
+      summaries: [{ content: expect.stringContaining('## Betreff') as string }],
       transcriptLines: [],
       transcriptOmitted: true,
     });
   });
 
-  it('gives no summary while it is still being written', async () => {
+  it('gives every generated set of minutes in the recording order, each by the name its template had, and none still being written or failed', async () => {
     const { useCase } = setup({
-      summaryStatus: RecordingSummaryStatus.RUNNING,
+      sets: [
+        builtIn(RecordingSummaryStatus.READY),
+        fromCouncilTemplate(RecordingSummaryStatus.READY),
+        fromCouncilTemplate(RecordingSummaryStatus.RUNNING),
+        fromCouncilTemplate(RecordingSummaryStatus.FAILED),
+      ],
     });
 
-    await expect(useCase.execute(query)).resolves.toMatchObject({
-      summary: null,
-    });
+    const { summaries } = await useCase.execute(query);
+
+    expect(summaries).toEqual([
+      {
+        templateName: 'Standard minutes',
+        content: '## Betreff\n\nDaniel Benner leitet, Speaker 2 protokolliert.',
+      },
+      {
+        templateName: 'Ratsprotokoll',
+        content: '## TOP 1\n\nAnna Weber stellt den Haushalt vor.',
+      },
+    ]);
   });
 
   it('is not found when the chat could not cite the recording', async () => {

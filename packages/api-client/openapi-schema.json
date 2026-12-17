@@ -29806,6 +29806,16 @@
             "items": {
               "$ref": "#/components/schemas/SourceCitationRecordingSpeakerResponseDto"
             }
+          },
+          "summary": {
+            "nullable": true,
+            "description": "The set of minutes a summary chunk is part of; null for a transcript chunk",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceCitationRecordingSummaryResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -29816,7 +29826,8 @@
           "start",
           "end",
           "speakerNumbers",
-          "speakers"
+          "speakers",
+          "summary"
         ]
       },
       "SourceCitationResponseDto": {
@@ -32929,6 +32940,21 @@
           }
         },
         "required": ["fileName", "mimeType", "fileSize", "templateId"]
+      },
+      "SourceCitationRecordingSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "builtInTemplate": {
+            "type": "boolean",
+            "description": "Generated from the built-in template, which is shown under its name in the user’s language"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "The name the template had when the minutes were requested; absent for the built-in template",
+            "example": "Ratsprotokoll"
+          }
+        },
+        "required": ["builtInTemplate"]
       }
     }
   }

@@ -82,6 +82,7 @@ function toToolResult(result: RecordingSearchResult) {
       end: formatTimestamp(position.end),
       speakers: result.speakers,
     }),
+    ...(result.summary && { template: result.summary.templateName }),
     matchedQueries: result.matchedQueries,
   };
 }

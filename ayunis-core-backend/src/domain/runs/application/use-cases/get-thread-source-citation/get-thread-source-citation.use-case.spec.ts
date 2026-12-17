@@ -23,7 +23,10 @@ import {
   KnowledgeBaseNotFoundError,
 } from 'src/domain/knowledge-bases/application/knowledge-bases.errors';
 import type { FindCitedRecordingContentUseCase } from 'src/domain/recordings/application/use-cases/find-cited-recording-content/find-cited-recording-content.use-case';
-import { RecordingNotFoundError } from 'src/domain/recordings/application/recordings.errors';
+import {
+  RecordingNotFoundError,
+  RecordingSummaryNotFoundError,
+} from 'src/domain/recordings/application/recordings.errors';
 import { GetThreadSourceCitationQuery } from './get-thread-source-citation.query';
 import { GetThreadSourceCitationUseCase } from './get-thread-source-citation.use-case';
 
@@ -442,6 +445,17 @@ describe('GetThreadSourceCitationUseCase', () => {
       };
     }
 
+    function summaryTarget(): SourceCitationTarget {
+      return {
+        chunk: new TextSourceContentChunk({
+          id: chunkId,
+          content: '## Beschlüsse\n\nDer Haushalt ist beschlossen.',
+          meta: { kind: 'summary', summaryId: randomUUID() },
+        }),
+        source: { ...target({ recordingId }).source, name: 'sitzung.mp3' },
+      };
+    }
+
     it('returns the recording, the time range and the text with its speakers named while the recording search can still find it in this chat', async () => {
       const named =
         '[00:00:01.600 - 00:00:02.800] Daniel Benner: Danke, wir beginnen mit dem Haushalt.';
@@ -450,6 +464,7 @@ describe('GetThreadSourceCitationUseCase', () => {
         recording,
         content: named,
         speakers,
+        summary: null,
       });
 
       const result = await executeFor(
@@ -467,13 +482,14 @@ describe('GetThreadSourceCitationUseCase', () => {
           speakerNumbers: [2],
         },
         speakers,
+        summary: null,
       });
       expect(findCitedRecordingContentUseCase.execute).toHaveBeenCalledWith(
         expect.objectContaining({
           recordingId,
           workspaceId,
           content: transcriptTarget().chunk.content,
-          speakerNumbers: [2],
+          position: expect.objectContaining({ speakerNumbers: [2] }) as never,
         }),
       );
     });
@@ -484,6 +500,16 @@ describe('GetThreadSourceCitationUseCase', () => {
       );
 
       await expect(executeFor(thread(), transcriptTarget())).rejects.toThrow(
+        SourceCitationNotFoundError,
+      );
+    });
+
+    it('returns the citation 404 once the cited minutes are deleted', async () => {
+      findCitedRecordingContentUseCase.execute.mockRejectedValue(
+        new RecordingSummaryNotFoundError(randomUUID()),
+      );
+
+      await expect(executeFor(thread(), summaryTarget())).rejects.toThrow(
         SourceCitationNotFoundError,
       );
     });

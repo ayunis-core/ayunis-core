@@ -3,11 +3,13 @@ import type { ProviderChunk, ProviderRequest } from '@ayunis/inference';
 const QUOTE_RECORDING_PROMPT = 'E2E quote recording speakers';
 const USAGE = { inputTokens: 0, outputTokens: 0 } as const;
 const TRANSCRIPT_SPEAKER = /^\[[^\]\n]*\] ([^:\n]+): /gm;
+const SUMMARY = /<summary template="([^"]*)">([\s\S]*?)<\/summary>/g;
 
 /**
  * Answers the trigger with how the recording a chat is about names its
  * speakers, read from the system prompt, so E2E can prove what reaches the
- * model: `recording-speakers::<transcript speakers>|<summary on one line>`.
+ * model: `recording-speakers::<transcript speakers>` followed by
+ * `|<template>: <summary on one line>` per set of minutes.
  */
 export function mockQuoteRecordingSpeakersResponse(
   request: ProviderRequest,
@@ -24,9 +26,12 @@ export function mockQuoteRecordingSpeakersResponse(
   const speakers = new Set(
     [...transcript.matchAll(TRANSCRIPT_SPEAKER)].map((match) => match[1]),
   );
-  const summary = /<summary>([\s\S]*?)<\/summary>/.exec(recording)?.[1] ?? '';
+  const summaries = [...recording.matchAll(SUMMARY)].map(
+    ([, template, content]) =>
+      `|${template}: ${content.trim().replace(/\s+/g, ' ')}`,
+  );
   return textResponse(
-    `recording-speakers::${[...speakers].join(', ')}|${summary.trim().replace(/\s+/g, ' ')}`,
+    `recording-speakers::${[...speakers].join(', ')}${summaries.join('')}`,
   );
 }
 
