@@ -9,7 +9,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@ayunis/ui/components/item';
-import { cn } from '@ayunis/ui/lib/cn';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import type { PiiWhitelistEntryDto } from '@ayunis/api-client';
 import { usePiiMasks } from '@/widgets/markdown';
@@ -48,7 +47,7 @@ export default function AddAnonymizationExceptionWidget({
   return (
     <Item
       variant="outline"
-      className={cn('my-2 w-full', !exception && 'animate-pulse')}
+      className="my-2 w-full"
       data-testid="anonymization-exception-widget"
     >
       <ItemMedia variant="icon">

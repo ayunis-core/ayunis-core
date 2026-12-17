@@ -1,12 +1,10 @@
 import { Button } from '@ayunis/ui/components/button';
-import { cn } from '@ayunis/ui/lib/cn';
 import { FileText, ExternalLink, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface DocumentWidgetCardProps {
   readonly contentKey: string;
   readonly contentId: string;
-  readonly isStreaming?: boolean;
   readonly title: string;
   readonly statusLabel: ReactNode;
   readonly buttonLabel: string;
@@ -18,7 +16,6 @@ interface DocumentWidgetCardProps {
 export function DocumentWidgetCard({
   contentKey,
   contentId,
-  isStreaming = false,
   title,
   statusLabel,
   buttonLabel,
@@ -32,23 +29,11 @@ export function DocumentWidgetCard({
       key={`${contentKey}-${contentId}`}
     >
       <div className="flex items-center gap-3">
-        <div
-          className={cn(
-            'flex size-10 items-center justify-center rounded-lg bg-primary/10',
-            isStreaming && 'animate-pulse',
-          )}
-        >
+        <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
           <Icon className="size-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <p
-            className={cn(
-              'text-sm font-medium truncate',
-              isStreaming && 'animate-pulse',
-            )}
-          >
-            {title}
-          </p>
+          <p className="text-sm font-medium truncate">{title}</p>
           <p className="text-xs text-muted-foreground">{statusLabel}</p>
         </div>
         <Button

@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
 import { Form } from '@ayunis/ui/components/form';
-import { cn } from '@ayunis/ui/lib/cn';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import {
   formFieldsToUpdateDto,
@@ -46,7 +45,7 @@ export default function EditRoutineWidget({
 
   return (
     <div
-      className={cn('my-2 w-full space-y-4', isStreaming && 'animate-pulse')}
+      className="my-2 w-full space-y-4"
       key={`${content.name}-${content.id}`}
       data-testid="edit-routine-widget"
     >

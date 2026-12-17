@@ -6,7 +6,6 @@ import { Input } from '@ayunis/ui/components/input';
 import { Textarea } from '@ayunis/ui/components/textarea';
 import { Button } from '@ayunis/ui/components/button';
 import { Switch } from '@ayunis/ui/components/switch';
-import { cn } from '@ayunis/ui/lib/cn';
 import { useThreadWorkspaceId } from '@/pages/chat/api/useThreadWorkspaceId';
 import { useCreateSkillFromChat } from '@/pages/chat/api/useCreateSkillFromChat';
 import {
@@ -16,12 +15,10 @@ import {
 
 export default function CreateSkillWidget({
   content,
-  isStreaming = false,
   threadId,
   result,
 }: Readonly<{
   content: ToolUseMessageContent;
-  isStreaming?: boolean;
   threadId?: string;
   /** The call's result; none while it waits for the user to confirm. */
   result?: string;
@@ -83,14 +80,11 @@ export default function CreateSkillWidget({
       key={`${content.name}-${content.id}`}
     >
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`create-skill-name-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`create-skill-name-${content.id}`}>
           {t('chat.tools.create_skill.name')}
         </Label>
         <Input
-          className={cn('w-full', isStreaming && 'animate-pulse')}
+          className="w-full"
           id={`create-skill-name-${content.id}`}
           placeholder={t('chat.tools.create_skill.namePlaceholder')}
           value={name}
@@ -100,14 +94,11 @@ export default function CreateSkillWidget({
       </div>
 
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`create-skill-description-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`create-skill-description-${content.id}`}>
           {t('chat.tools.create_skill.shortDescription')}
         </Label>
         <Input
-          className={cn('w-full', isStreaming && 'animate-pulse')}
+          className="w-full"
           id={`create-skill-description-${content.id}`}
           placeholder={t('chat.tools.create_skill.shortDescriptionPlaceholder')}
           value={shortDescription}
@@ -117,10 +108,7 @@ export default function CreateSkillWidget({
       </div>
 
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`create-skill-instructions-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`create-skill-instructions-${content.id}`}>
           {t('chat.tools.create_skill.instructions')}
         </Label>
         <Textarea
@@ -128,7 +116,7 @@ export default function CreateSkillWidget({
           placeholder={t('chat.tools.create_skill.instructionsPlaceholder')}
           value={instructions}
           onChange={(e) => setInstructions(e.target.value)}
-          className={cn('h-40', isStreaming && 'animate-pulse')}
+          className="h-40"
           disabled={created}
         />
       </div>
@@ -139,12 +127,8 @@ export default function CreateSkillWidget({
           checked={isActive}
           onCheckedChange={setIsActive}
           disabled={created}
-          className={cn(isStreaming && 'animate-pulse')}
         />
-        <Label
-          htmlFor={`create-skill-active-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`create-skill-active-${content.id}`}>
           {t('chat.tools.create_skill.active')}
         </Label>
       </div>
@@ -157,7 +141,6 @@ export default function CreateSkillWidget({
           disabled={
             !isValid || mutation.isPending || created || !outcome.canConfirm
           }
-          className={cn(isStreaming && 'animate-pulse')}
         >
           {created
             ? t('chat.tools.create_skill.created')

@@ -54,7 +54,6 @@ export default function CreateSpreadsheetWidget({
     <DocumentWidgetCard
       contentKey={content.name}
       contentId={content.id}
-      isStreaming={isStreaming}
       title={title ? title : t('chat.tools.create_spreadsheet.title')}
       statusLabel={statusLabel}
       buttonLabel={t('chat.tools.create_spreadsheet.openInEditor')}

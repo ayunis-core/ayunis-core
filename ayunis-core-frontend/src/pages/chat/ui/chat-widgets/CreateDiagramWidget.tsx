@@ -68,7 +68,6 @@ export default function CreateDiagramWidget({
     <DocumentWidgetCard
       contentKey={content.name}
       contentId={content.id}
-      isStreaming={isStreaming}
       title={params.title || t('chat.tools.create_diagram.title')}
       statusLabel={statusLabel}
       buttonLabel={t('chat.tools.create_diagram.openInEditor')}

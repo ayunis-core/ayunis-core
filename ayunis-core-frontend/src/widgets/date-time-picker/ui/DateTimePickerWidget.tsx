@@ -9,7 +9,6 @@ import {
 } from '@ayunis/ui/components/popover';
 import { Calendar } from '@ayunis/ui/components/calendar';
 import { ChevronDownIcon } from 'lucide-react';
-import { cn } from '@ayunis/ui/lib/cn';
 
 interface DateTimePickerWidgetProps {
   label: string;
@@ -18,7 +17,6 @@ interface DateTimePickerWidgetProps {
   onDateChange: (date?: Date) => void;
   onTimeChange: (time: string) => void;
   selectDatePlaceholder: string;
-  isStreaming?: boolean;
 }
 
 export function DateTimePickerWidget({
@@ -28,25 +26,19 @@ export function DateTimePickerWidget({
   onDateChange,
   onTimeChange,
   selectDatePlaceholder,
-  isStreaming = false,
 }: Readonly<DateTimePickerWidgetProps>) {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
   return (
     <div className="space-y-2">
-      <Label className={cn('px-1', isStreaming && 'animate-pulse')}>
-        {label}
-      </Label>
+      <Label className="px-1">{label}</Label>
 
       <div className="flex gap-4">
         <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              className={cn(
-                'w-40 justify-between font-normal',
-                isStreaming && 'animate-pulse',
-              )}
+              className="w-40 justify-between font-normal"
             >
               {date ? date.toLocaleDateString() : selectDatePlaceholder}
               <ChevronDownIcon />
@@ -71,10 +63,7 @@ export function DateTimePickerWidget({
           step="1"
           value={time}
           onChange={(e) => onTimeChange(e.target.value)}
-          className={cn(
-            'bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none',
-            isStreaming && 'animate-pulse',
-          )}
+          className="bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
         />
       </div>
     </div>

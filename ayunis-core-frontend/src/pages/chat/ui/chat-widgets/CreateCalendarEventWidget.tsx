@@ -1,7 +1,6 @@
 // Types
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import type { CalendarEventInput } from '@/pages/chat/api/useGenerateIcs';
-import { cn } from '@ayunis/ui/lib/cn';
 
 // Utils
 import { useMemo, useState, useEffect } from 'react';
@@ -43,10 +42,8 @@ function parseTimeFromIso(
 
 export default function CreateCalendarEventWidget({
   content,
-  isStreaming = false,
 }: Readonly<{
   content: ToolUseMessageContent;
-  isStreaming?: boolean;
 }>) {
   const { t } = useTranslation('chat');
   const { generate } = useGenerateIcs();
@@ -163,15 +160,12 @@ export default function CreateCalendarEventWidget({
       key={`${content.name}-${content.id}`}
     >
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`calendar-title-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`calendar-title-${content.id}`}>
           {t('chat.tools.create_calendar_event.title')}
         </Label>
         <Input
           id={`calendar-title-${content.id}`}
-          className={cn('w-full', isStreaming && 'animate-pulse')}
+          className="w-full"
           placeholder={t('chat.tools.create_calendar_event.titlePlaceholder')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -179,15 +173,12 @@ export default function CreateCalendarEventWidget({
       </div>
 
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`calendar-description-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`calendar-description-${content.id}`}>
           {t('chat.tools.create_calendar_event.description')}
         </Label>
         <Textarea
           id={`calendar-description-${content.id}`}
-          className={cn('h-32', isStreaming && 'animate-pulse')}
+          className="h-32"
           placeholder={t(
             'chat.tools.create_calendar_event.descriptionPlaceholder',
           )}
@@ -197,15 +188,12 @@ export default function CreateCalendarEventWidget({
       </div>
 
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`calendar-location-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`calendar-location-${content.id}`}>
           {t('chat.tools.create_calendar_event.location')}
         </Label>
         <Input
           id={`calendar-location-${content.id}`}
-          className={cn('w-full', isStreaming && 'animate-pulse')}
+          className="w-full"
           placeholder={t(
             'chat.tools.create_calendar_event.locationPlaceholder',
           )}
@@ -227,7 +215,6 @@ export default function CreateCalendarEventWidget({
               defaultValue: 'Select date',
             },
           )}
-          isStreaming={isStreaming}
         />
         <DateTimePickerWidget
           label={t('chat.tools.create_calendar_event.end')}
@@ -241,7 +228,6 @@ export default function CreateCalendarEventWidget({
               defaultValue: 'Select date',
             },
           )}
-          isStreaming={isStreaming}
         />
       </div>
 
@@ -249,7 +235,6 @@ export default function CreateCalendarEventWidget({
         <Button
           onClick={downloadIcs}
           disabled={!title || !startDate || !endDate || isInvalidRange}
-          className={cn(isStreaming && 'animate-pulse')}
         >
           {t('chat.tools.create_calendar_event.downloadIcs')}
         </Button>

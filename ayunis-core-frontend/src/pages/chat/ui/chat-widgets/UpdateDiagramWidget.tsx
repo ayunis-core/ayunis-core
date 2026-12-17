@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-import type { ToolUseMessageContent } from '../../model/openapi';
+import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { useTranslation } from 'react-i18next';
 import { Check, Workflow } from 'lucide-react';
 import { DocumentWidgetCard } from './DocumentWidgetCard';
@@ -47,7 +47,6 @@ export default function UpdateDiagramWidget({
     <DocumentWidgetCard
       contentKey={content.name}
       contentId={content.id}
-      isStreaming={isStreaming}
       title={t('chat.tools.update_diagram.title')}
       statusLabel={getStatusLabel(artifactId, isStreaming, t)}
       buttonLabel={t('chat.tools.update_diagram.openInEditor')}
