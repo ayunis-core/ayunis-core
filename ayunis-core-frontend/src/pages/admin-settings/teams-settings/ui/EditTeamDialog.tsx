@@ -12,8 +12,11 @@ import {
 import { Button } from '@ayunis/ui/components/button';
 import { Input } from '@ayunis/ui/components/input';
 import { Label } from '@ayunis/ui/components/label';
-import { useUpdateTeam } from '../api/useUpdateTeam';
-import type { Team, UpdateTeamFormData } from '../model/types';
+import { useUpdateTeam } from '@/pages/admin-settings/teams-settings/api/useUpdateTeam';
+import type {
+  Team,
+  UpdateTeamFormData,
+} from '@/pages/admin-settings/teams-settings/model/types';
 
 interface EditTeamDialogProps {
   team: Team | null;
@@ -72,6 +75,8 @@ export function EditTeamDialog({
               <Input
                 id="name"
                 placeholder={t('teams.editDialog.namePlaceholder')}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'name-error' : undefined}
                 {...register('name', {
                   required: t('teams.editDialog.nameRequired'),
                   validate: (value) =>
@@ -84,7 +89,11 @@ export function EditTeamDialog({
                 })}
               />
               {errors.name && (
-                <p className="text-sm text-destructive">
+                <p
+                  id="name-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
                   {errors.name.message}
                 </p>
               )}

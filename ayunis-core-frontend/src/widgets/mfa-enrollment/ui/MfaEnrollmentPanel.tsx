@@ -31,6 +31,7 @@ export function MfaEnrollmentPanel({
 }: Readonly<Props>) {
   const { t } = useTranslation('common');
   const codeLabelId = useId();
+  const errorId = useId();
   const [code, setCode] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -85,6 +86,8 @@ export function MfaEnrollmentPanel({
           value={code}
           onChange={setCode}
           aria-labelledby={codeLabelId}
+          aria-invalid={!!errorMessage}
+          aria-describedby={errorMessage ? errorId : undefined}
         >
           <InputOTPGroup>
             {[0, 1, 2, 3, 4, 5].map((index) => (
@@ -93,7 +96,9 @@ export function MfaEnrollmentPanel({
           </InputOTPGroup>
         </InputOTP>
         {errorMessage && (
-          <p className="text-sm text-destructive">{errorMessage}</p>
+          <p id={errorId} role="alert" className="text-sm text-destructive">
+            {errorMessage}
+          </p>
         )}
       </div>
       <Button

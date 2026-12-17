@@ -177,7 +177,7 @@ export default function EditSkillWidget({
             : t('chat.tools.edit_skill.update')}
         </Button>
         {skillNotFound && (
-          <p className="text-sm text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             {t('chat.tools.edit_skill.skillNotFound')}
           </p>
         )}

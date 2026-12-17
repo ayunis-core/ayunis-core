@@ -143,10 +143,15 @@ function RenameTitleField({
           value={title}
           maxLength={MAX_TITLE_LENGTH + 1}
           aria-invalid={tooLong}
+          aria-describedby={tooLong ? `${id}-error` : undefined}
           onChange={(event) => onTitle(event.target.value)}
         />
         {tooLong && (
-          <p className="text-sm text-destructive">
+          <p
+            id={`${id}-error`}
+            role="alert"
+            className="text-sm text-destructive"
+          >
             {t('sidebar.renameThreadMaxLengthError', {
               max: MAX_TITLE_LENGTH,
             })}

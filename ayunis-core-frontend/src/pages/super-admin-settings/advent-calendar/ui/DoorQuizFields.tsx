@@ -124,7 +124,9 @@ export default function DoorQuizFields({
             </div>
             <FormMessage />
             {answersError && (
-              <p className="text-sm text-destructive">{answersError}</p>
+              <p role="alert" className="text-sm text-destructive">
+                {answersError}
+              </p>
             )}
             <Button
               type="button"

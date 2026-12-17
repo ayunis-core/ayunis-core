@@ -24,6 +24,8 @@ import {
 import { useMfa } from '@/pages/settings/account-settings/api/useMfa';
 import { SettingsFieldRow } from '@/pages/settings/settings-layout';
 
+const DISABLE_ERROR_ID = 'two-factor-disable-error';
+
 export function TwoFactorCard() {
   const { t } = useTranslation('settings');
   const mfa = useMfa();
@@ -186,10 +188,18 @@ function DisableDialog({
             onChange={(e) => setCode(e.target.value)}
             placeholder={t('account.mfa.codePlaceholder')}
             aria-label={t('account.mfa.codeLabel')}
+            aria-invalid={!!errorMessage}
+            aria-describedby={errorMessage ? DISABLE_ERROR_ID : undefined}
             className="font-mono"
           />
           {errorMessage && (
-            <p className="text-sm text-destructive">{errorMessage}</p>
+            <p
+              id={DISABLE_ERROR_ID}
+              role="alert"
+              className="text-sm text-destructive"
+            >
+              {errorMessage}
+            </p>
           )}
           <Button
             type="submit"

@@ -52,7 +52,7 @@ export default function SkillKnowledgeBasesCard({
             </>
           ) : (
             <div className="flex flex-col items-center justify-center p-8 text-center">
-              <p className="mb-4 text-sm text-destructive">
+              <p role="alert" className="mb-4 text-sm text-destructive">
                 {t('knowledgeBases.errors.failedToLoad')}
               </p>
               <Button variant="link" onClick={data.refetch}>

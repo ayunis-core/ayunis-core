@@ -100,7 +100,7 @@ export default function GenerateImageWidget({
             <ImageIcon className="size-5 text-destructive" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-destructive">
+            <p role="alert" className="text-sm font-medium text-destructive">
               {t('chat.tools.generate_image.error')}
             </p>
             {prompt && (

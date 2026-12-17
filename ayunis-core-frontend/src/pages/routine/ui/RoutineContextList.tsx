@@ -46,7 +46,7 @@ export function RoutineContextList({
   if (isError) {
     return (
       <div className="flex flex-col items-center gap-2 p-4 text-center">
-        <p className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {t('detail.context.loadError')}
         </p>
         <Button variant="link" onClick={onRetry}>

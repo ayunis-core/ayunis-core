@@ -73,10 +73,18 @@ export function PiiCategoryRow({
               disabled={disabled}
               placeholder={placeholder}
               className="text-sm"
+              aria-invalid={!!error}
+              aria-describedby={
+                error ? `pii-pattern-${category}-error` : undefined
+              }
               onChange={(e) => onChange({ ...row, pattern: e.target.value })}
             />
             {error ? (
-              <div className="flex items-center gap-2 text-sm text-destructive">
+              <div
+                id={`pii-pattern-${category}-error`}
+                role="alert"
+                className="flex items-center gap-2 text-sm text-destructive"
+              >
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>

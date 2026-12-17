@@ -86,7 +86,7 @@ export default function McpIntegrationsCard({
         </CardHeader>
         <CardContent>
           <div className="flex flex-col items-center justify-center p-8 text-center">
-            <p className="text-sm text-destructive mb-4">
+            <p role="alert" className="text-sm text-destructive mb-4">
               {translations.failedToLoad}
             </p>
             <button

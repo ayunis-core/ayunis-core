@@ -111,7 +111,9 @@ export function LanguageModelAliasesField({
         />
       ))}
       {listError && (
-        <p className="text-destructive text-sm font-medium">{listError}</p>
+        <p role="alert" className="text-destructive text-sm font-medium">
+          {listError}
+        </p>
       )}
       <Button
         type="button"

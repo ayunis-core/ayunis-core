@@ -43,7 +43,11 @@ export default function AddonsSection({ orgId }: Readonly<AddonsSectionProps>) {
       );
     }
     if (isError) {
-      return <p className="text-destructive text-sm">{t('addons.error')}</p>;
+      return (
+        <p role="alert" className="text-destructive text-sm">
+          {t('addons.error')}
+        </p>
+      );
     }
     return (
       <div className="space-y-4">

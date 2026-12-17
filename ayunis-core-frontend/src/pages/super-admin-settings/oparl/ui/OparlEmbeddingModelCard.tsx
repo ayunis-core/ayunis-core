@@ -57,7 +57,7 @@ export function OparlEmbeddingModelCard() {
           </SelectContent>
         </Select>
         {isError && (
-          <p className="text-sm text-destructive">
+          <p role="alert" className="text-sm text-destructive">
             {t('embeddingModel.loadError')}
           </p>
         )}

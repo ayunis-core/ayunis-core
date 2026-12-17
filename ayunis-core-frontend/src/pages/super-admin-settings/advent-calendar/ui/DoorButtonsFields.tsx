@@ -47,7 +47,11 @@ export default function DoorButtonsFields({
           onRemove={() => remove(index)}
         />
       ))}
-      {rootError && <p className="text-sm text-destructive">{rootError}</p>}
+      {rootError && (
+        <p role="alert" className="text-sm text-destructive">
+          {rootError}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {BUTTON_KINDS.map((kind) => (
           <Button

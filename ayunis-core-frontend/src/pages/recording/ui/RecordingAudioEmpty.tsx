@@ -76,6 +76,7 @@ function RecordingAudioDropzone({
       {rejected ? (
         <p
           id={errorId}
+          role="alert"
           className="text-sm text-destructive"
           data-testid="recording-audio-not-audio"
         >

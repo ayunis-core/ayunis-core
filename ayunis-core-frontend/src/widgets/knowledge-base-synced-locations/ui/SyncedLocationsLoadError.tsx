@@ -7,6 +7,7 @@ export function SyncedLocationsLoadError({
   const { t } = useTranslation('knowledge-bases');
   return (
     <div
+      role="alert"
       className="mb-2 flex items-center gap-1 text-sm text-destructive"
       data-testid="knowledge-base-synced-locations-load-error"
     >

@@ -123,13 +123,19 @@ export function LetterheadDetailPage({
               </Label>
               <Input
                 id="lh-name"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'lh-name-error' : undefined}
                 placeholder={t('letterheads.createDialog.namePlaceholder')}
                 {...register('name', {
                   required: t('letterheads.createDialog.nameRequired'),
                 })}
               />
               {errors.name && (
-                <p className="text-sm text-destructive">
+                <p
+                  id="lh-name-error"
+                  role="alert"
+                  className="text-sm text-destructive"
+                >
                   {errors.name.message}
                 </p>
               )}
