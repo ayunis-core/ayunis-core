@@ -40,7 +40,9 @@ export function ComposerActions(props: ComposerControls) {
           <ComposerSkillBadge {...props} />
         </>
       }
-      model={<ComposerModelControl {...props} />}
+      model={
+        props.features.hideModel ? null : <ComposerModelControl {...props} />
+      }
       trailing={
         <>
           <ComposerVoiceControl {...props} />
@@ -102,6 +104,7 @@ function ComposerAnonymousControl({ features }: ComposerControls) {
       onAnonymousChange={anonymous.onChange}
       isDisabled={anonymous.disabled}
       isEnforced={anonymous.isEnforced}
+      hints={anonymous.hints}
     />
   );
 }

@@ -20,6 +20,7 @@ import { Route as onboardingRegisterRouteImport } from './routes/(onboarding)/re
 import { Route as onboardingTwoFactorRouteImport } from './routes/(onboarding)/two-factor'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin-settings'
 import { Route as AuthenticatedAdventCalendarRouteImport } from './routes/_authenticated/advent-calendar'
+import { Route as AuthenticatedChatbotDemoRouteImport } from './routes/_authenticated/chatbot-demo'
 import { Route as AuthenticatedInboxRouteImport } from './routes/_authenticated/inbox'
 import { Route as AuthenticatedInstallRouteImport } from './routes/_authenticated/install'
 import { Route as AuthenticatedSuperAdminSettingsRouteImport } from './routes/_authenticated/super-admin-settings'
@@ -39,6 +40,7 @@ import { Route as AuthenticatedAdminSettingsIndexRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminSettingsAcademyRouteImport } from './routes/_authenticated/admin-settings.academy'
 import { Route as AuthenticatedAdminSettingsAnonymizationRouteImport } from './routes/_authenticated/admin-settings.anonymization'
 import { Route as AuthenticatedAdminSettingsApiKeysRouteImport } from './routes/_authenticated/admin-settings.api-keys'
+import { Route as AuthenticatedAdminSettingsChatbotsRouteImport } from './routes/_authenticated/admin-settings.chatbots'
 import { Route as AuthenticatedAdminSettingsInstructionsRouteImport } from './routes/_authenticated/admin-settings.instructions'
 import { Route as AuthenticatedAdminSettingsOparlRouteImport } from './routes/_authenticated/admin-settings.oparl'
 import { Route as AuthenticatedAdminSettingsRetentionRouteImport } from './routes/_authenticated/admin-settings.retention'
@@ -158,6 +160,12 @@ const AuthenticatedAdventCalendarRoute =
     path: '/advent-calendar',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedChatbotDemoRoute =
+  AuthenticatedChatbotDemoRouteImport.update({
+    id: '/chatbot-demo',
+    path: '/chatbot-demo',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedInboxRoute = AuthenticatedInboxRouteImport.update({
   id: '/inbox',
   path: '/inbox',
@@ -261,6 +269,12 @@ const AuthenticatedAdminSettingsApiKeysRoute =
   AuthenticatedAdminSettingsApiKeysRouteImport.update({
     id: '/api-keys',
     path: '/api-keys',
+    getParentRoute: () => AuthenticatedAdminSettingsRoute,
+  } as any)
+const AuthenticatedAdminSettingsChatbotsRoute =
+  AuthenticatedAdminSettingsChatbotsRouteImport.update({
+    id: '/chatbots',
+    path: '/chatbots',
     getParentRoute: () => AuthenticatedAdminSettingsRoute,
   } as any)
 const AuthenticatedAdminSettingsInstructionsRoute =
@@ -644,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/two-factor': typeof onboardingTwoFactorRoute
   '/admin-settings': typeof AuthenticatedAdminSettingsRouteWithChildren
   '/advent-calendar': typeof AuthenticatedAdventCalendarRoute
+  '/chatbot-demo': typeof AuthenticatedChatbotDemoRoute
   '/inbox': typeof AuthenticatedInboxRouteWithChildren
   '/install': typeof AuthenticatedInstallRoute
   '/super-admin-settings': typeof AuthenticatedSuperAdminSettingsRouteWithChildren
@@ -661,6 +676,7 @@ export interface FileRoutesByFullPath {
   '/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
   '/admin-settings/api-keys': typeof AuthenticatedAdminSettingsApiKeysRoute
+  '/admin-settings/chatbots': typeof AuthenticatedAdminSettingsChatbotsRoute
   '/admin-settings/instructions': typeof AuthenticatedAdminSettingsInstructionsRoute
   '/admin-settings/oparl': typeof AuthenticatedAdminSettingsOparlRoute
   '/admin-settings/retention': typeof AuthenticatedAdminSettingsRetentionRoute
@@ -736,6 +752,7 @@ export interface FileRoutesByTo {
   '/register': typeof onboardingRegisterRoute
   '/two-factor': typeof onboardingTwoFactorRoute
   '/advent-calendar': typeof AuthenticatedAdventCalendarRoute
+  '/chatbot-demo': typeof AuthenticatedChatbotDemoRoute
   '/install': typeof AuthenticatedInstallRoute
   '/account/activate': typeof onboardingAccountActivateRoute
   '/excel/handoff': typeof onboardingExcelHandoffRoute
@@ -751,6 +768,7 @@ export interface FileRoutesByTo {
   '/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
   '/admin-settings/api-keys': typeof AuthenticatedAdminSettingsApiKeysRoute
+  '/admin-settings/chatbots': typeof AuthenticatedAdminSettingsChatbotsRoute
   '/admin-settings/instructions': typeof AuthenticatedAdminSettingsInstructionsRoute
   '/admin-settings/oparl': typeof AuthenticatedAdminSettingsOparlRoute
   '/admin-settings/retention': typeof AuthenticatedAdminSettingsRetentionRoute
@@ -829,6 +847,7 @@ export interface FileRoutesById {
   '/(onboarding)/two-factor': typeof onboardingTwoFactorRoute
   '/_authenticated/admin-settings': typeof AuthenticatedAdminSettingsRouteWithChildren
   '/_authenticated/advent-calendar': typeof AuthenticatedAdventCalendarRoute
+  '/_authenticated/chatbot-demo': typeof AuthenticatedChatbotDemoRoute
   '/_authenticated/inbox': typeof AuthenticatedInboxRouteWithChildren
   '/_authenticated/install': typeof AuthenticatedInstallRoute
   '/_authenticated/super-admin-settings': typeof AuthenticatedSuperAdminSettingsRouteWithChildren
@@ -846,6 +865,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-settings/academy': typeof AuthenticatedAdminSettingsAcademyRoute
   '/_authenticated/admin-settings/anonymization': typeof AuthenticatedAdminSettingsAnonymizationRoute
   '/_authenticated/admin-settings/api-keys': typeof AuthenticatedAdminSettingsApiKeysRoute
+  '/_authenticated/admin-settings/chatbots': typeof AuthenticatedAdminSettingsChatbotsRoute
   '/_authenticated/admin-settings/instructions': typeof AuthenticatedAdminSettingsInstructionsRoute
   '/_authenticated/admin-settings/oparl': typeof AuthenticatedAdminSettingsOparlRoute
   '/_authenticated/admin-settings/retention': typeof AuthenticatedAdminSettingsRetentionRoute
@@ -924,6 +944,7 @@ export interface FileRouteTypes {
     | '/two-factor'
     | '/admin-settings'
     | '/advent-calendar'
+    | '/chatbot-demo'
     | '/inbox'
     | '/install'
     | '/super-admin-settings'
@@ -941,6 +962,7 @@ export interface FileRouteTypes {
     | '/admin-settings/academy'
     | '/admin-settings/anonymization'
     | '/admin-settings/api-keys'
+    | '/admin-settings/chatbots'
     | '/admin-settings/instructions'
     | '/admin-settings/oparl'
     | '/admin-settings/retention'
@@ -1016,6 +1038,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/two-factor'
     | '/advent-calendar'
+    | '/chatbot-demo'
     | '/install'
     | '/account/activate'
     | '/excel/handoff'
@@ -1031,6 +1054,7 @@ export interface FileRouteTypes {
     | '/admin-settings/academy'
     | '/admin-settings/anonymization'
     | '/admin-settings/api-keys'
+    | '/admin-settings/chatbots'
     | '/admin-settings/instructions'
     | '/admin-settings/oparl'
     | '/admin-settings/retention'
@@ -1108,6 +1132,7 @@ export interface FileRouteTypes {
     | '/(onboarding)/two-factor'
     | '/_authenticated/admin-settings'
     | '/_authenticated/advent-calendar'
+    | '/_authenticated/chatbot-demo'
     | '/_authenticated/inbox'
     | '/_authenticated/install'
     | '/_authenticated/super-admin-settings'
@@ -1125,6 +1150,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-settings/academy'
     | '/_authenticated/admin-settings/anonymization'
     | '/_authenticated/admin-settings/api-keys'
+    | '/_authenticated/admin-settings/chatbots'
     | '/_authenticated/admin-settings/instructions'
     | '/_authenticated/admin-settings/oparl'
     | '/_authenticated/admin-settings/retention'
@@ -1292,6 +1318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdventCalendarRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/chatbot-demo': {
+      id: '/_authenticated/chatbot-demo'
+      path: '/chatbot-demo'
+      fullPath: '/chatbot-demo'
+      preLoaderRoute: typeof AuthenticatedChatbotDemoRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/inbox': {
       id: '/_authenticated/inbox'
       path: '/inbox'
@@ -1423,6 +1456,13 @@ declare module '@tanstack/react-router' {
       path: '/api-keys'
       fullPath: '/admin-settings/api-keys'
       preLoaderRoute: typeof AuthenticatedAdminSettingsApiKeysRouteImport
+      parentRoute: typeof AuthenticatedAdminSettingsRoute
+    }
+    '/_authenticated/admin-settings/chatbots': {
+      id: '/_authenticated/admin-settings/chatbots'
+      path: '/chatbots'
+      fullPath: '/admin-settings/chatbots'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsChatbotsRouteImport
       parentRoute: typeof AuthenticatedAdminSettingsRoute
     }
     '/_authenticated/admin-settings/instructions': {
@@ -1866,6 +1906,7 @@ interface AuthenticatedAdminSettingsRouteChildren {
   AuthenticatedAdminSettingsAcademyRoute: typeof AuthenticatedAdminSettingsAcademyRoute
   AuthenticatedAdminSettingsAnonymizationRoute: typeof AuthenticatedAdminSettingsAnonymizationRoute
   AuthenticatedAdminSettingsApiKeysRoute: typeof AuthenticatedAdminSettingsApiKeysRoute
+  AuthenticatedAdminSettingsChatbotsRoute: typeof AuthenticatedAdminSettingsChatbotsRoute
   AuthenticatedAdminSettingsInstructionsRoute: typeof AuthenticatedAdminSettingsInstructionsRoute
   AuthenticatedAdminSettingsOparlRoute: typeof AuthenticatedAdminSettingsOparlRoute
   AuthenticatedAdminSettingsRetentionRoute: typeof AuthenticatedAdminSettingsRetentionRoute
@@ -1894,6 +1935,8 @@ const AuthenticatedAdminSettingsRouteChildren: AuthenticatedAdminSettingsRouteCh
       AuthenticatedAdminSettingsAnonymizationRoute,
     AuthenticatedAdminSettingsApiKeysRoute:
       AuthenticatedAdminSettingsApiKeysRoute,
+    AuthenticatedAdminSettingsChatbotsRoute:
+      AuthenticatedAdminSettingsChatbotsRoute,
     AuthenticatedAdminSettingsInstructionsRoute:
       AuthenticatedAdminSettingsInstructionsRoute,
     AuthenticatedAdminSettingsOparlRoute: AuthenticatedAdminSettingsOparlRoute,
@@ -2008,6 +2051,7 @@ const AuthenticatedSuperAdminSettingsRouteWithChildren =
 interface AuthenticatedRouteChildren {
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRouteWithChildren
   AuthenticatedAdventCalendarRoute: typeof AuthenticatedAdventCalendarRoute
+  AuthenticatedChatbotDemoRoute: typeof AuthenticatedChatbotDemoRoute
   AuthenticatedInboxRoute: typeof AuthenticatedInboxRouteWithChildren
   AuthenticatedInstallRoute: typeof AuthenticatedInstallRoute
   AuthenticatedSuperAdminSettingsRoute: typeof AuthenticatedSuperAdminSettingsRouteWithChildren
@@ -2045,6 +2089,7 @@ interface AuthenticatedRouteChildren {
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRouteWithChildren,
   AuthenticatedAdventCalendarRoute: AuthenticatedAdventCalendarRoute,
+  AuthenticatedChatbotDemoRoute: AuthenticatedChatbotDemoRoute,
   AuthenticatedInboxRoute: AuthenticatedInboxRouteWithChildren,
   AuthenticatedInstallRoute: AuthenticatedInstallRoute,
   AuthenticatedSuperAdminSettingsRoute:

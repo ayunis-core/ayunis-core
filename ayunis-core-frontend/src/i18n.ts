@@ -16,6 +16,8 @@ import enAdminSettingsUsers from './shared/locales/en/admin-settings-users.json'
 import deAdminSettingsUsers from './shared/locales/de/admin-settings-users.json';
 import enAdminSettingsIntegrations from './shared/locales/en/admin-settings-integrations.json';
 import deAdminSettingsIntegrations from './shared/locales/de/admin-settings-integrations.json';
+import enAdminSettingsChatbots from './shared/locales/en/admin-settings-chatbots.json';
+import deAdminSettingsChatbots from './shared/locales/de/admin-settings-chatbots.json';
 import enAdminSettingsUsage from './shared/locales/en/admin-settings-usage.json';
 import deAdminSettingsUsage from './shared/locales/de/admin-settings-usage.json';
 import enAdminSettingsTeams from './shared/locales/en/admin-settings-teams.json';
@@ -123,6 +125,7 @@ const resources = {
     'admin-settings-models': enAdminSettingsModels,
     'admin-settings-users': enAdminSettingsUsers,
     'admin-settings-integrations': enAdminSettingsIntegrations,
+    'admin-settings-chatbots': enAdminSettingsChatbots,
     'admin-settings-usage': enAdminSettingsUsage,
     'admin-settings-teams': enAdminSettingsTeams,
     'admin-settings-credit-limits': enAdminSettingsCreditLimits,
@@ -180,6 +183,7 @@ const resources = {
     'admin-settings-models': deAdminSettingsModels,
     'admin-settings-users': deAdminSettingsUsers,
     'admin-settings-integrations': deAdminSettingsIntegrations,
+    'admin-settings-chatbots': deAdminSettingsChatbots,
     'admin-settings-usage': deAdminSettingsUsage,
     'admin-settings-teams': deAdminSettingsTeams,
     'admin-settings-credit-limits': deAdminSettingsCreditLimits,

@@ -3,3 +3,4 @@ export {
   EmptyStateMarketplace,
   type EmptyStateMarketplaceEntry,
 } from './ui/EmptyStateMarketplace';
+export { EmptyStateHero } from './ui/EmptyStateHero';

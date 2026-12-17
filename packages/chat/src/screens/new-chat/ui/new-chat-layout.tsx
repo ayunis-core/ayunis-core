@@ -109,6 +109,7 @@ function DockExtras({ props }: Readonly<{ props: NewChatLayoutProps }>) {
   const settling = props.isSettling;
   const narrow = props.layout === 'narrow';
   if (narrow && settling) return null;
+  if (!props.privacyHint && !props.extras) return null;
   return (
     <div
       className={cn(

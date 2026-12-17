@@ -11,6 +11,7 @@ import {
   KeyRound,
   ShieldCheck,
   MessageSquareText,
+  MessageSquareMore,
   Trash2,
   GraduationCap,
   Landmark,
@@ -88,6 +89,11 @@ export function AdminSettingsSidebar() {
           to: '/admin-settings/integrations',
           icon: <Plug />,
           label: t('layout.integrations'),
+        },
+        {
+          to: '/admin-settings/chatbots',
+          icon: <MessageSquareMore />,
+          label: t('layout.chatbots'),
         },
         {
           to: '/admin-settings/instructions',

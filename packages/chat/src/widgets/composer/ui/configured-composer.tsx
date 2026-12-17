@@ -173,6 +173,8 @@ function useConfiguredComposerHandle(
   submission: ReturnType<typeof useSubmission>,
 ) {
   useImperativeHandle(forwardedRef, () => ({
+    getImageNames: () =>
+      submission.images.pendingImages.map(({ file }) => file.name),
     setMessage: props.draft.setMessage,
     sendMessage: submission.submit,
     restoreFailedSubmission: (text, files) => {
@@ -206,6 +208,7 @@ function ComposerBody({
       onRemoveImage={state.submission.images.removeImage}
       textarea={{
         ...state.textarea,
+        autoFocus: props.autoFocus,
         onFocus: () => state.setFocused(true),
         onBlur: () => state.setFocused(false),
       }}

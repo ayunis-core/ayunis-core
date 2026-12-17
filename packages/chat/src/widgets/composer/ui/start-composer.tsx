@@ -15,6 +15,7 @@ import { resolveSelectedModel } from '#/features/model-presentation/index.ts';
 import type { ChatConfig } from '#/shared/config/chat-config.ts';
 import { ConfiguredComposer } from './configured-composer';
 import type {
+  ComposerAnonymousHints,
   ComposerFeatures,
   ComposerModelControl,
   ConfiguredComposerRef,
@@ -52,6 +53,7 @@ export interface NewChatStart extends SendMessageInput {
 }
 
 export interface StartComposerHandle {
+  readonly getDraft: () => { text: string; fileNames: string[] };
   readonly setMessage: (message: string) => void;
   readonly sendMessage: (message: string) => void;
   readonly addFiles: (files: File[]) => void;
@@ -73,6 +75,10 @@ export interface StartComposerProps {
   /** A model id or `mode:<mode>` preferred over the user's default, e.g. from a link. */
   readonly initialModel?: string;
   readonly placeholder?: string;
+  readonly autoFocus?: boolean;
+  readonly modelPicker?: boolean;
+  readonly voiceInput?: boolean;
+  readonly anonymousHints?: ComposerAnonymousHints;
   /** A start is in flight. */
   readonly busy: boolean;
   readonly onStart: (start: NewChatStart, accepted: () => void) => void;
@@ -151,17 +157,19 @@ function useNewChatComposer(props: StartComposerProps) {
   const canStart = ready && Boolean(resolved.modelId);
   const features: ComposerFeatures = {
     model: control,
+    hideModel: props.modelPicker === false,
     anonymous: {
       isAnonymous: anonymous.isAnonymous,
       isEnforced: resolved.isAnonymousEnforced,
       disabled: anonymous.pending,
       onChange: anonymous.choose,
+      hints: props.anonymousHints,
     },
     sources: sources.items,
     removeSource: sources.remove,
     uploadFiles: environment.documents ? sources.add : undefined,
     imageAttachments: Boolean(resolved.model?.canVision),
-    voice: environment.voice,
+    voice: environment.voice && props.voiceInput !== false,
     sendDisabled: !canStart,
   };
   return {
@@ -204,6 +212,16 @@ function useSelectionReport(
   }, [modelId, mode, isAnonymous, canStart]);
 }
 
+function draftFileNames(
+  files: readonly NewChatSourceFile[],
+  composer: ConfiguredComposerRef | null,
+) {
+  return [
+    ...files.map(({ name }) => name),
+    ...(composer?.getImageNames() ?? []),
+  ];
+}
+
 /** The composer of a chat that doesn't exist yet; its owner starts the chat. */
 export const StartComposer = forwardRef<
   StartComposerHandle,
@@ -218,6 +236,10 @@ export const StartComposer = forwardRef<
   const composerRef = useRef<ConfiguredComposerRef>(null);
   useSelectionReport(chat, props.onSelectionChange);
   useImperativeHandle(ref, () => ({
+    getDraft: () => ({
+      text: draft.message,
+      fileNames: draftFileNames(chat.sources.files, composerRef.current),
+    }),
     setMessage: draft.setMessage,
     sendMessage: (message) => composerRef.current?.sendMessage(message),
     addFiles: chat.sources.add,
@@ -230,6 +252,7 @@ export const StartComposer = forwardRef<
       threadId={props.draftKey ?? 'new-chat'}
       draft={draft}
       placeholder={props.placeholder}
+      autoFocus={props.autoFocus}
       isSubmitting={props.busy}
       isStreaming={false}
       isCheckingForRun={false}

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 interface SettingsLayoutProps {
   children: React.ReactNode;
   action?: React.ReactNode;
+  badge?: React.ReactNode;
   title?: string;
   breadcrumbs?: BreadcrumbEntry[];
 }
@@ -16,6 +17,7 @@ interface SettingsLayoutProps {
 export default function SettingsLayout({
   children,
   action,
+  badge,
   title,
   breadcrumbs,
 }: Readonly<SettingsLayoutProps>) {
@@ -24,6 +26,7 @@ export default function SettingsLayout({
     <ContentAreaHeader
       breadcrumbs={breadcrumbs ?? [{ label: title ?? t('layout.title') }]}
       action={action}
+      badge={badge}
     />
   );
 

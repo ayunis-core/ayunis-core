@@ -70,7 +70,7 @@ function ComposerTextarea({
       {...textarea}
       minRows={1}
       maxRows={10}
-      autoFocus
+      autoFocus={textarea.autoFocus ?? true}
       readOnly={state === 'submitting'}
       className={cn(
         'chat-input-shell__textarea border-0 border-none bg-transparent rounded-none resize-none focus:outline-none p-0',

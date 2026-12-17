@@ -1,0 +1,227 @@
+{
+  "empty": {
+    "title": "Your first Ayunisbot",
+    "description": "Your Ayunisbot answers questions on your website around the clock. Visitors can chat without signing in.",
+    "setup": "Purpose",
+    "setupHint": "Decide what your Ayunisbot should help with.",
+    "knowledge": "Sources",
+    "knowledgeHint": "Connect knowledge bases, websites or documents.",
+    "publish": "Launch",
+    "publishHint": "Test your Ayunisbot and embed it on your site."
+  },
+  "create": "Create Ayunisbot",
+  "name": "Name",
+  "placeholder": "e.g. Citizen services",
+  "cancel": "Cancel",
+  "active": "Active",
+  "draft": "Draft",
+  "usage": "Usage in {{month}}",
+  "credits": "{{used}} / {{limit}} credits",
+  "task": "Purpose",
+  "taskHint": "e.g. Answer questions about office hours and appointments.",
+  "sourceHint": "e.g. musterstadt.de/services",
+  "requiredName": "Enter a name.",
+  "requiredTask": "Describe what your Ayunisbot should do.",
+  "edit": "Edit draft",
+  "save": "Save",
+  "close": "Close",
+  "examples": {
+    "hours": {
+      "question": "When are you open?",
+      "answer": "The Musterstadt citizens’ office is open Monday to Friday from 8 am to noon and on Thursdays from 2 to 6 pm."
+    },
+    "appointment": {
+      "question": "How do I book a visit?",
+      "answer": "Select “Book a visit” on the citizens’ office website. Choose your service and an available time."
+    },
+    "location": {
+      "question": "Where is the office?",
+      "answer": "The citizens’ office is on the ground floor of the town hall at Marktplatz 1, Musterstadt."
+    },
+    "tourism": {
+      "question": "What can I do here?",
+      "answer": "Start at the market square and follow the old town trail to the city museum. The walk takes about 45 minutes."
+    },
+    "events": {
+      "question": "When is market day?",
+      "answer": "The weekly market runs from 8 am to 1 pm on Saturdays in the market square."
+    },
+    "law": {
+      "question": "Where can I find the bylaws?",
+      "answer": "The city's website lists bylaws and ordinances by topic under Local law."
+    },
+    "fees": {
+      "question": "Where can I find the fees?",
+      "answer": "Look for the fee schedule under Local law."
+    }
+  },
+  "test": {
+    "fallback": "I don’t have reliable information on that. Please contact the relevant office directly.",
+    "title": "Test Ayunisbot",
+    "reset": "New chat",
+    "source": "Source · {{source}}",
+    "anonymousOn": "Anonymous mode is on: personal details such as names or addresses are removed before processing. Your conversation is not stored.",
+    "anonymousOff": "Anonymous mode is off. When on, personal details are removed before processing. Your conversation is not stored.",
+    "previewOnly": "This is a preview with sample answers. The Ayunisbot gives real answers once it is active. Try one of the sample questions.",
+    "history": "Recent chats",
+    "noHistory": "No chats in this browser yet.",
+    "back": "Back"
+  },
+  "tabs": {
+    "settings": "Settings",
+    "knowledge": "Knowledge",
+    "embed": "Embed",
+    "design": "Design",
+    "insights": "Insights",
+    "skills": "Skills"
+  },
+  "organizationDefault": "Organisation default",
+  "general": "General",
+  "instructions": "Instructions",
+  "limitReached": "Monthly limit reached",
+  "limits": "Usage limits",
+  "limitHint": "Set a monthly credit limit before activation. Message limits are optional.",
+  "creditLabel": "Credits per month",
+  "limitPlaceholder": "e.g. 10000",
+  "monthlyMessages": "Messages per month",
+  "visitMessages": "Messages per visit",
+  "unlimited": "Unlimited",
+  "requiredLimit": "Set a credit limit for an active Ayunisbot.",
+  "invalidLimit": "Enter a whole number greater than zero.",
+  "documents": "Documents",
+  "integration": "Embed on a website",
+  "integrationHint": "This is how your Ayunisbot appears on the website.",
+  "website": "Web address",
+  "setWebsite": "Set website address",
+  "siteTitle": "Welcome to Musterstadt",
+  "placement": "Placement",
+  "bubble": "Chat bubble",
+  "inline": "In the page",
+  "requiredWebsite": "Enter a website to enable the Ayunisbot.",
+  "invalidWebsite": "Enter an HTTPS address without wildcards.",
+  "activate": "Enable Ayunisbot",
+  "simulation": "Activation is simulated in this prototype.",
+  "setLimit": "Set credit limit",
+  "discard": "Discard",
+  "usageHint": "This month, {{used}} of {{limit}} credits have been used.",
+  "design": {
+    "chat": "Chat window",
+    "preview": "Preview",
+    "demo": "Sample replies",
+    "title": "Title",
+    "welcome": "Welcome message",
+    "remove": "Remove question {{count}}",
+    "add": "Add question",
+    "defaultWelcome": "Hello! How can I help you?",
+    "bubble": "Chat bubble",
+    "label": "Chat bubble text",
+    "defaultLabel": "Ask a question",
+    "position": "Position",
+    "left": "Bottom left",
+    "right": "Bottom right",
+    "logo": "Logo",
+    "upload": "Upload your own logo",
+    "removeLogo": "Remove",
+    "logoFormats": "PNG, JPG or SVG up to 1 MB",
+    "logoError": "Choose a valid image up to 1 MB.",
+    "appearance": "Appearance",
+    "advanced": "Font and corners",
+    "color": "Primary color",
+    "contrast": "Contrast {{ratio}} ∶ 1 with {{color}} text",
+    "white": "white",
+    "black": "black",
+    "font": "Font",
+    "corners": "Corners",
+    "default": "Ayunis Core",
+    "website": "Same as your website",
+    "arial": "Arial",
+    "georgia": "Georgia",
+    "round": "Round",
+    "square": "Square",
+    "ownLogo": "Your logo",
+    "logoHint": "Shown in the header of the chat window.",
+    "defaultLogoHint": "Default. Shown in the header of the chat window.",
+    "customColor": "Choose a custom colour",
+    "credit": "Powered by Ayunis Core",
+    "placeholder": "Input placeholder",
+    "defaultPlaceholder": "Ask a question or fill in a form …"
+  },
+  "stats": {
+    "title": "Usage",
+    "days": "{{count}} days",
+    "hint": "Sample data for recent days. Preview chats are excluded.",
+    "chats": "Conversations",
+    "questions": "Questions",
+    "misses": "Not found in knowledge",
+    "open": "Open questions",
+    "collect": "Collect open questions",
+    "empty": "No open questions in this period.",
+    "stop": "Stop collecting questions?",
+    "start": "Collect open questions?",
+    "clear": "Saving will clear collected questions.",
+    "privacy": "Only unanswered questions are anonymized and kept for 30 days. Check with your privacy team before enabling this.",
+    "off": "Disable",
+    "on": "Enable",
+    "addKnowledge": "Add knowledge",
+    "noLimit": "No monthly credit limit set yet.",
+    "answered": "Found in knowledge",
+    "chatsHint": "Chats with at least one message",
+    "questionsHint": "All messages from visitors",
+    "missesHint": "Questions for which the Ayunisbot found nothing in the knowledge collections and referred to the responsible office. The share of all questions is shown next to it."
+  },
+  "setup": {
+    "editor": "Go to editor",
+    "describe": "What should your Ayunisbot help with?",
+    "askKnowledge": "Which knowledge bases should your Ayunisbot use?",
+    "next": "Continue",
+    "skip": "Skip",
+    "askName": "What would you like to call your Ayunisbot?",
+    "service": {
+      "title": "Answer questions about the citizens’ office",
+      "task": "Answer questions about opening hours, appointments and required documents at the citizens’ office."
+    },
+    "law": {
+      "title": "Explain local bylaws",
+      "task": "Explain local bylaws in plain language and refer to the relevant sections."
+    },
+    "tourism": {
+      "title": "Recommend places to visit",
+      "task": "Recommend local sights and events to visitors based on their interests."
+    },
+    "review": "Review your Ayunisbot",
+    "reviewHint": "You can edit these details here. Your Ayunisbot stays a draft until you activate it.",
+    "later": "Set before activation",
+    "test": "Create and test",
+    "confirm": "Cancel setup?",
+    "discardHint": "Your answers and selected knowledge sources will be lost.",
+    "resume": "Continue setup"
+  },
+  "island": "Floating bar",
+  "placementHint": {
+    "bubble": "Clicking the bubble in the bottom corner opens the chat.",
+    "inline": "The chat is part of the page content and scrolls with the page.",
+    "island": "The input stays visible at the bottom centre. The chat opens with the first question."
+  },
+  "install": {
+    "title": "Embed code",
+    "hint": "Sample code for this prototype. It does not load a chat. One shared script will serve all Ayunisbots in your organisation.",
+    "script": "Add once to the site template",
+    "placeholder": "Insert where the chat should appear on the page"
+  },
+  "resources": {
+    "knowledge": {
+      "title": "No knowledge collections",
+      "empty": "No knowledge collections have been created for this Ayunisbot yet."
+    },
+    "skills": {
+      "title": "No skills",
+      "empty": "No skills have been created for this Ayunisbot yet."
+    }
+  },
+  "demo": {
+    "open": "Open sample website",
+    "title": "Sample website",
+    "hint": "This is how visitors see your Ayunisbot. The answers are examples."
+  },
+  "toInsights": "View insights"
+}

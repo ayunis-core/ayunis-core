@@ -40,7 +40,9 @@ export function InfoHint({
             <Info />
           </Button>
         </TooltipTrigger>
-        <TooltipContent className="max-w-xs">{hint}</TooltipContent>
+        <TooltipContent className="max-w-xs text-wrap" collisionPadding={8}>
+          {hint}
+        </TooltipContent>
       </Tooltip>
     </span>
   );

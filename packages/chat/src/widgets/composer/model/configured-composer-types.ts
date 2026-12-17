@@ -33,11 +33,18 @@ export interface ComposerAnonymousControl {
   readonly isEnforced?: boolean;
   readonly disabled?: boolean;
   readonly onChange?: (isAnonymous: boolean) => void;
+  readonly hints?: ComposerAnonymousHints;
+}
+
+export interface ComposerAnonymousHints {
+  readonly enabled: string;
+  readonly disabled: string;
 }
 
 /** What the conversation or new-chat composer resolved from the shared data. */
 export interface ComposerFeatures {
   readonly model: ComposerModelControl;
+  readonly hideModel?: boolean;
   readonly anonymous: ComposerAnonymousControl;
   readonly sources: readonly ChatSourceAttachment[];
   readonly removeSource: (sourceId: string) => void;
@@ -49,6 +56,7 @@ export interface ComposerFeatures {
 }
 
 export interface ConfiguredComposerRef {
+  readonly getImageNames: () => string[];
   readonly setMessage: (message: string) => void;
   readonly sendMessage: (message: string) => void;
   readonly restoreFailedSubmission: (text: string, files: File[]) => boolean;
@@ -61,6 +69,7 @@ export interface ConfiguredComposerProps {
   readonly isSubmitting?: boolean;
   readonly sentPrompts?: readonly string[];
   readonly placeholder?: string;
+  readonly autoFocus?: boolean;
   readonly draft: ReturnType<typeof useChatDraft>;
   readonly isStreaming: boolean;
   readonly isCheckingForRun: boolean;

@@ -27,12 +27,14 @@ export interface SkillKnowledgeBaseItem {
 
 export function SkillKnowledgeBasesCard({
   knowledgeBases,
+  description,
   assignedIds,
   onToggle,
   disabled = false,
   isPending = false,
 }: Readonly<{
   knowledgeBases: SkillKnowledgeBaseItem[];
+  description?: string;
   assignedIds: string[];
   onToggle: (knowledgeBaseId: string) => void;
   disabled?: boolean;
@@ -46,7 +48,9 @@ export function SkillKnowledgeBasesCard({
     <Card>
       <CardHeader>
         <CardTitle>{t('knowledgeBases.title')}</CardTitle>
-        <CardDescription>{t('knowledgeBases.description')}</CardDescription>
+        <CardDescription>
+          {description ?? t('knowledgeBases.description')}
+        </CardDescription>
         <CardAction>
           <HelpLink path="skills/knowledge-collections/" variant="icon" />
         </CardAction>

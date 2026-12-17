@@ -1,0 +1,227 @@
+{
+  "empty": {
+    "title": "Ihr erster Ayunisbot",
+    "description": "Ihr Ayunisbot beantwortet Fragen auf Ihrer Webseite rund um die Uhr – ganz ohne Anmeldung.",
+    "setup": "Aufgabe",
+    "setupHint": "Legen Sie fest, wobei Ihr Ayunisbot helfen soll.",
+    "knowledge": "Quellen",
+    "knowledgeHint": "Verbinden Sie Wissenssammlungen, Webseiten oder Dokumente.",
+    "publish": "Start",
+    "publishHint": "Testen Sie den Ayunisbot und binden Sie ihn ein."
+  },
+  "create": "Ayunisbot erstellen",
+  "name": "Name",
+  "placeholder": "z. B. Bürgerservice",
+  "cancel": "Abbrechen",
+  "active": "Aktiv",
+  "draft": "Entwurf",
+  "usage": "Verbrauch im {{month}}",
+  "credits": "{{used}} / {{limit}} Credits",
+  "task": "Aufgabe",
+  "taskHint": "z. B. Fragen zu Öffnungszeiten und Terminen im Bürgerbüro beantworten.",
+  "sourceHint": "z. B. musterstadt.de/buergerbuero",
+  "requiredName": "Geben Sie einen Namen ein.",
+  "requiredTask": "Beschreiben Sie kurz die Aufgabe.",
+  "edit": "Entwurf bearbeiten",
+  "save": "Speichern",
+  "close": "Schließen",
+  "examples": {
+    "hours": {
+      "question": "Wann haben Sie geöffnet?",
+      "answer": "Das Bürgerbüro in Musterstadt ist montags bis freitags von 8 bis 12 Uhr geöffnet. Donnerstags können Sie auch von 14 bis 18 Uhr vorbeikommen."
+    },
+    "appointment": {
+      "question": "Wie buche ich einen Termin?",
+      "answer": "Wählen Sie auf der Webseite des Bürgerbüros „Termin buchen“. Dort wählen Sie Ihr Anliegen und einen freien Termin aus."
+    },
+    "location": {
+      "question": "Wo ist das Bürgerbüro?",
+      "answer": "Sie finden das Bürgerbüro im Erdgeschoss des Rathauses am Marktplatz 1 in Musterstadt."
+    },
+    "tourism": {
+      "question": "Was kann ich hier erleben?",
+      "answer": "Starten Sie am Marktplatz und folgen Sie dem Altstadtrundweg bis zum Stadtmuseum. Der Spaziergang dauert etwa 45 Minuten."
+    },
+    "events": {
+      "question": "Wann ist Wochenmarkt?",
+      "answer": "Der Wochenmarkt findet samstags von 8 bis 13 Uhr auf dem Marktplatz statt."
+    },
+    "law": {
+      "question": "Wo finde ich die Satzungen?",
+      "answer": "Auf der Webseite der Stadt finden Sie unter „Ortsrecht“ die Satzungen und Verordnungen nach Themen sortiert."
+    },
+    "fees": {
+      "question": "Wo stehen die Gebühren?",
+      "answer": "Im Bereich „Ortsrecht“ finden Sie die Gebührensatzung und das Gebührenverzeichnis."
+    }
+  },
+  "test": {
+    "fallback": "Dazu habe ich keine verlässlichen Informationen. Bitte wenden Sie sich direkt an die zuständige Stelle.",
+    "title": "Ayunisbot testen",
+    "reset": "Neuer Chat",
+    "source": "Quelle · {{source}}",
+    "anonymousOn": "Anonymer Modus ist an: Persönliche Angaben wie Namen oder Adressen werden vor der Verarbeitung entfernt. Ihr Gespräch wird nicht gespeichert.",
+    "anonymousOff": "Anonymer Modus ist aus. Eingeschaltet werden persönliche Angaben vor der Verarbeitung entfernt. Ihr Gespräch wird nicht gespeichert.",
+    "previewOnly": "Dies ist eine Vorschau mit Beispielantworten. Echte Antworten gibt der Ayunisbot, sobald er aktiv ist. Probieren Sie eine der Beispielfragen.",
+    "history": "Letzte Chats",
+    "noHistory": "Noch keine Chats in diesem Browser.",
+    "back": "Zurück"
+  },
+  "tabs": {
+    "settings": "Einstellungen",
+    "knowledge": "Wissen",
+    "embed": "Einbindung",
+    "design": "Design",
+    "insights": "Auswertung",
+    "skills": "Fähigkeiten"
+  },
+  "organizationDefault": "Organisationsstandard",
+  "general": "Allgemein",
+  "instructions": "Anweisungen",
+  "limitReached": "Monatslimit erreicht",
+  "limits": "Nutzungslimits",
+  "limitHint": "Legen Sie vor der Aktivierung ein monatliches Creditlimit fest. Nachrichtenlimits sind optional.",
+  "creditLabel": "Credits pro Monat",
+  "limitPlaceholder": "z. B. 10000",
+  "monthlyMessages": "Nachrichten pro Monat",
+  "visitMessages": "Nachrichten pro Besuch",
+  "unlimited": "Unbegrenzt",
+  "requiredLimit": "Legen Sie für einen aktiven Ayunisbot ein Creditlimit fest.",
+  "invalidLimit": "Geben Sie eine ganze Zahl größer als null ein.",
+  "documents": "Dokumente",
+  "integration": "Auf der Webseite einbinden",
+  "integrationHint": "So erscheint Ihr Ayunisbot auf der Webseite.",
+  "website": "Webadresse",
+  "setWebsite": "Webadresse festlegen",
+  "siteTitle": "Willkommen in Musterstadt",
+  "placement": "Darstellung",
+  "bubble": "Chatblase",
+  "inline": "Im Seiteninhalt",
+  "requiredWebsite": "Geben Sie zum Aktivieren eine Webadresse ein.",
+  "invalidWebsite": "Geben Sie eine HTTPS-Adresse ohne Platzhalter ein.",
+  "activate": "Ayunisbot aktivieren",
+  "simulation": "Die Aktivierung wird im Prototyp nur simuliert.",
+  "setLimit": "Creditlimit festlegen",
+  "discard": "Verwerfen",
+  "usageHint": "Diesen Monat wurden {{used}} von {{limit}} Credits verbraucht.",
+  "design": {
+    "chat": "Chatfenster",
+    "preview": "Vorschau",
+    "demo": "Beispielantworten",
+    "title": "Titel",
+    "welcome": "Begrüßung",
+    "remove": "Frage {{count}} entfernen",
+    "add": "Frage hinzufügen",
+    "defaultWelcome": "Guten Tag! Wie kann ich Ihnen helfen?",
+    "bubble": "Chatblase",
+    "label": "Text der Chatblase",
+    "defaultLabel": "Frage stellen",
+    "position": "Position",
+    "left": "Unten links",
+    "right": "Unten rechts",
+    "logo": "Logo",
+    "upload": "Eigenes Logo hochladen",
+    "removeLogo": "Entfernen",
+    "logoFormats": "PNG, JPG oder SVG bis 1 MB",
+    "logoError": "Wählen Sie ein gültiges Bild mit maximal 1 MB.",
+    "appearance": "Erscheinungsbild",
+    "advanced": "Schrift und Ecken",
+    "color": "Hauptfarbe",
+    "contrast": "Kontrast {{ratio}} ∶ 1 mit {{color}} Schrift",
+    "white": "weißer",
+    "black": "schwarzer",
+    "font": "Schrift",
+    "corners": "Ecken",
+    "default": "Ayunis Core",
+    "website": "Wie Ihre Webseite",
+    "arial": "Arial",
+    "georgia": "Georgia",
+    "round": "Rund",
+    "square": "Eckig",
+    "ownLogo": "Eigenes Logo",
+    "logoHint": "Erscheint im Kopf des Chatfensters.",
+    "defaultLogoHint": "Standard. Erscheint im Kopf des Chatfensters.",
+    "customColor": "Eigene Farbe wählen",
+    "credit": "Betrieben mit Ayunis Core",
+    "placeholder": "Platzhalter im Eingabefeld",
+    "defaultPlaceholder": "Frage stellen oder Antrag ausfüllen …"
+  },
+  "stats": {
+    "title": "Nutzung",
+    "days": "{{count}} Tage",
+    "hint": "Beispieldaten für die letzten Tage. Die Vorschau zählt nicht mit.",
+    "chats": "Gespräche",
+    "questions": "Fragen",
+    "misses": "Nicht im Wissen gefunden",
+    "open": "Offene Fragen",
+    "collect": "Offene Fragen sammeln",
+    "empty": "Keine offenen Fragen in diesem Zeitraum.",
+    "stop": "Sammlung beenden?",
+    "start": "Offene Fragen sammeln?",
+    "clear": "Beim Speichern werden die gesammelten Fragen entfernt.",
+    "privacy": "Nur unbeantwortete Fragen werden für 30 Tage anonymisiert gespeichert. Stimmen Sie die Nutzung vorab mit Ihrer Datenschutzstelle ab.",
+    "off": "Deaktivieren",
+    "on": "Aktivieren",
+    "addKnowledge": "Wissen ergänzen",
+    "noLimit": "Noch kein monatliches Creditlimit festgelegt.",
+    "answered": "Im Wissen gefunden",
+    "chatsHint": "Chats mit mindestens einer Nachricht",
+    "questionsHint": "Alle Nachrichten von Besuchern",
+    "missesHint": "Fragen, zu denen der Ayunisbot nichts in den Wissenssammlungen fand und an die zuständige Stelle verwiesen hat. Daneben steht der Anteil an allen Fragen."
+  },
+  "setup": {
+    "editor": "Zum Editor",
+    "describe": "Wobei soll Ihr Ayunisbot helfen?",
+    "askKnowledge": "Welche Wissenssammlungen soll Ihr Ayunisbot nutzen?",
+    "next": "Weiter",
+    "skip": "Überspringen",
+    "askName": "Wie soll Ihr Ayunisbot heißen?",
+    "service": {
+      "title": "Fragen zum Bürgerbüro beantworten",
+      "task": "Beantworte Fragen zu Öffnungszeiten, Terminen und benötigten Unterlagen im Bürgerbüro."
+    },
+    "law": {
+      "title": "Städtische Satzungen erklären",
+      "task": "Erkläre die Satzungen der Stadt in einfacher Sprache und verweise auf die passenden Abschnitte."
+    },
+    "tourism": {
+      "title": "Ausflugsziele empfehlen",
+      "task": "Empfiehl Gästen passende Ausflugsziele und Veranstaltungen in unserer Stadt."
+    },
+    "review": "Ayunisbot prüfen",
+    "reviewHint": "Sie können die Angaben hier ändern. Der Ayunisbot bleibt bis zur Aktivierung ein Entwurf.",
+    "later": "Vor Aktivierung festlegen",
+    "test": "Erstellen und testen",
+    "confirm": "Einrichtung abbrechen?",
+    "discardHint": "Ihre bisherigen Antworten und die Auswahl der Wissensquellen gehen verloren.",
+    "resume": "Weiter einrichten"
+  },
+  "island": "Schwebende Leiste",
+  "placementHint": {
+    "bubble": "Ein Klick auf die Chatblase in der unteren Ecke öffnet das Chatfenster.",
+    "inline": "Das Chatfenster ist direkt im Seiteninhalt sichtbar und scrollt mit der Seite.",
+    "island": "Die Eingabe bleibt unten mittig sichtbar. Mit der ersten Frage öffnet sich der Chat."
+  },
+  "install": {
+    "title": "Einbindungscode",
+    "hint": "Beispielcode für den Prototyp. Er lädt keinen Chat. Später genügt ein gemeinsamer Code für alle Ayunisbots Ihrer Organisation.",
+    "script": "Einmal in die Seitenvorlage einfügen",
+    "placeholder": "An der gewünschten Stelle auf der Seite einfügen"
+  },
+  "resources": {
+    "knowledge": {
+      "title": "Keine Wissenssammlungen",
+      "empty": "Für diesen Ayunisbot wurden noch keine Wissenssammlungen erstellt."
+    },
+    "skills": {
+      "title": "Keine Fähigkeiten",
+      "empty": "Für diesen Ayunisbot wurden noch keine Fähigkeiten erstellt."
+    }
+  },
+  "demo": {
+    "open": "Beispiel-Webseite öffnen",
+    "title": "Beispiel-Webseite",
+    "hint": "So sehen Besucherinnen und Besucher Ihren Ayunisbot. Die Antworten sind Beispiele."
+  },
+  "toInsights": "Zur Auswertung"
+}

@@ -12,6 +12,7 @@ interface AnonymousButtonProps {
   onAnonymousChange?: (isAnonymous: boolean) => void;
   isDisabled?: boolean;
   isEnforced?: boolean;
+  hints?: { readonly enabled: string; readonly disabled: string };
 }
 
 export function AnonymousButton({
@@ -19,6 +20,7 @@ export function AnonymousButton({
   onAnonymousChange,
   isDisabled,
   isEnforced = false,
+  hints,
 }: Readonly<AnonymousButtonProps>) {
   const { t } = useTranslation('common');
 
@@ -51,7 +53,10 @@ export function AnonymousButton({
           <ShieldCheck className="h-4 w-4" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{getTooltipContent()}</TooltipContent>
+      <TooltipContent className={hints ? 'max-w-xs' : undefined}>
+        {hints?.[effectiveIsAnonymous ? 'enabled' : 'disabled'] ??
+          getTooltipContent()}
+      </TooltipContent>
     </Tooltip>
   );
 }
