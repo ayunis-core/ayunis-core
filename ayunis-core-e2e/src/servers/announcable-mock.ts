@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import process from "node:process";
 import { URL } from "node:url";
 
@@ -43,7 +43,7 @@ const server = createServer((request, response) => {
 
 server.listen(port, "127.0.0.1");
 
-function sendJson(response, status, body) {
+function sendJson(response: ServerResponse, status: number, body: unknown) {
   response.writeHead(status, { "content-type": "application/json" });
   response.end(JSON.stringify(body));
 }

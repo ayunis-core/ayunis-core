@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import process from "node:process";
 import { URL } from "node:url";
 
@@ -91,12 +91,12 @@ const server = createServer((request, response) => {
 
 server.listen(port, "127.0.0.1");
 
-function sendJson(response, status, body) {
+function sendJson(response: ServerResponse, status: number, body: unknown) {
   response.writeHead(status, { "content-type": "application/json" });
   response.end(JSON.stringify(body));
 }
 
-function catalogueLists() {
+function catalogueLists(): Record<string, unknown> {
   return {
     "/api/skills": page(skills),
     "/api/skill-categories": [],
@@ -108,11 +108,11 @@ function catalogueLists() {
   };
 }
 
-function page(data) {
+function page(data: unknown[]) {
   return { data, total: data.length, page: 1, limit: 100, totalPages: 1 };
 }
 
-function routine(fields) {
+function routine(fields: Record<string, unknown> & { identifier: string }) {
   return {
     id: "6a2f9c1e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
     description: null,

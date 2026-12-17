@@ -1,4 +1,4 @@
-// The Microsoft Graph stand-in (src/servers/graph-mock.mjs) the e2e backend
+// The Microsoft Graph stand-in (src/servers/graph-mock.ts) the e2e backend
 // syncs SharePoint from (MICROSOFT_GRAPH_URL).
 const graphMockURL = process.env.E2E_GRAPH_URL ?? 'http://127.0.0.1:3195';
 

@@ -441,13 +441,13 @@ jobs:
 
       - name: Start Mistral OCR and speech contract server
         run: |
-          nohup node ayunis-core-e2e/src/servers/mistral-ocr-mock.mjs > mistral-ocr-mock.log 2>&1 &
+          nohup node ayunis-core-e2e/src/servers/mistral-ocr-mock.ts > mistral-ocr-mock.log 2>&1 &
           timeout 30 bash -c 'until curl -sf http://127.0.0.1:3199/health; do sleep 1; done' \
             || { cat mistral-ocr-mock.log; exit 1; }
 
       - name: Start Announcable stand-in
         run: |
-          nohup node ayunis-core-e2e/src/servers/announcable-mock.mjs > announcable-mock.log 2>&1 &
+          nohup node ayunis-core-e2e/src/servers/announcable-mock.ts > announcable-mock.log 2>&1 &
           timeout 30 bash -c 'until curl -sf http://127.0.0.1:3198/health; do sleep 1; done' \
             || { cat announcable-mock.log; exit 1; }
 
@@ -462,19 +462,19 @@ jobs:
 
       - name: Start Marketplace stand-in
         run: |
-          nohup node ayunis-core-e2e/src/servers/marketplace-mock.mjs > marketplace-mock.log 2>&1 &
+          nohup node ayunis-core-e2e/src/servers/marketplace-mock.ts > marketplace-mock.log 2>&1 &
           timeout 30 bash -c 'until curl -sf http://127.0.0.1:3197/health; do sleep 1; done' \
             || { cat marketplace-mock.log; exit 1; }
 
       - name: Start Entra stand-in
         run: |
-          nohup node ayunis-core-e2e/src/servers/entra-mock.mjs > entra-mock.log 2>&1 &
+          nohup node ayunis-core-e2e/src/servers/entra-mock.ts > entra-mock.log 2>&1 &
           timeout 30 bash -c 'until curl -sf http://127.0.0.1:3196/health; do sleep 1; done' \
             || { cat entra-mock.log; exit 1; }
 
       - name: Start Microsoft Graph stand-in
         run: |
-          nohup node ayunis-core-e2e/src/servers/graph-mock.mjs > graph-mock.log 2>&1 &
+          nohup node ayunis-core-e2e/src/servers/graph-mock.ts > graph-mock.log 2>&1 &
           timeout 30 bash -c 'until curl -sf http://127.0.0.1:3195/health; do sleep 1; done' \
             || { cat graph-mock.log; exit 1; }
 

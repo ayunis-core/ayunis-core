@@ -18,7 +18,7 @@ import { createOrg } from "../../src/factories/org.factory";
 import { createUser } from "../../src/factories/user.factory";
 import { test, expect } from "../../src/fixtures/test";
 
-// Served by the Marketplace stand-in (src/servers/marketplace-mock.mjs).
+// Served by the Marketplace stand-in (src/servers/marketplace-mock.ts).
 const MARKETPLACE_SKILL = "e2e-sitzungsprotokoll";
 const emptySession = { cookies: [], origins: [] };
 
