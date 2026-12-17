@@ -68,8 +68,8 @@ as the `preview` commit status on the PR.
 While the `app` container restarts (about 13–18s on staging), the reverse proxy
 has no upstream for both the frontend and the API. Open tabs retry their API
 reads, but a page load or refresh in that window gets the proxy's bare 502.
-`deploy/maintenance/updating.html` replaces that with a self-contained page
-that reloads the same URL every 5 seconds until the app is back.
+`nginx-loader.html` in the repository root replaces that with a self-contained
+page that reloads the same URL every 5 seconds until the app is back.
 
 - **Internal and production** run Caddy, configured in ayunis-infra
   (`servers/<server>/edge/`). Their Caddyfile holds requests for up to 30s
@@ -87,9 +87,9 @@ blocks) in the block that proxies to the app:
 error_page 502 503 504 /__ayunis_updating.html;
 location = /__ayunis_updating.html {
     internal;
-    root /home/ayunis/apps/ayunis-core/deploy/maintenance;
+    root /home/ayunis/apps/ayunis-core;
     # Missing file (e.g. before a release ships it) falls back to the plain 502.
-    try_files /updating.html =502;
+    try_files /nginx-loader.html =502;
     add_header Cache-Control "no-store" always;
 }
 ```
@@ -108,8 +108,8 @@ nginx (`www-data`) must be able to pass through the home directory to read the
 page. Grant it traverse-only access, then check and reload:
 
 ```bash
-sudo setfacl -m u:www-data:x /home/ayunis /home/ayunis/apps /home/ayunis/apps/ayunis-core /home/ayunis/apps/ayunis-core/deploy /home/ayunis/apps/ayunis-core/deploy/maintenance
-sudo -u www-data test -r /home/ayunis/apps/ayunis-core/deploy/maintenance/updating.html && echo readable
+sudo setfacl -m u:www-data:x /home/ayunis /home/ayunis/apps /home/ayunis/apps/ayunis-core
+sudo -u www-data test -r /home/ayunis/apps/ayunis-core/nginx-loader.html && echo readable
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
