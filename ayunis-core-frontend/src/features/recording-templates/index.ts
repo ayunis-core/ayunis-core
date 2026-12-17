@@ -2,6 +2,12 @@ export { useCreateRecordingTemplate } from './api/useCreateRecordingTemplate';
 export { localizedRecordingTemplate } from './lib/localized-recording-template';
 export { recordingTemplateContentSchema } from './lib/recording-template-content-schema';
 export {
+  appliedRecordingTemplateDefault,
+  BUILT_IN_RECORDING_TEMPLATE_ID,
+  recordingTemplateDefaultOwners,
+} from './lib/recording-template-defaults';
+export type { AppliedRecordingTemplateDefault } from './lib/recording-template-defaults';
+export {
   personalRecordingTemplateListParams,
   workspaceRecordingTemplateListParams,
 } from './lib/recording-template-scopes';

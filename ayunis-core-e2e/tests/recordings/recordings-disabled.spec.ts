@@ -27,11 +27,17 @@ import {
   BUILT_IN_RECORDING_TEMPLATE_ID,
   createRecordingTemplate,
   getRecordingTemplate,
+  requestEffectiveRecordingTemplate,
   requestRecordingTemplate,
   requestRecordingTemplateCreation,
+  requestRecordingTemplateDefaultChange,
+  requestRecordingTemplateDefaultClear,
+  requestRecordingTemplateDefaults,
   requestRecordingTemplateDeletion,
   requestRecordingTemplates,
   requestRecordingTemplateUpdate,
+  setRecordingTemplateDefault,
+  listRecordingTemplateDefaults,
 } from '../../src/clients/api/recording-templates.client';
 import { requestFeatureToggles } from '../../src/clients/api/routines.client';
 import { permitEmbeddingModel } from '../../src/clients/api/models.client';
@@ -168,7 +174,7 @@ test('with recordings disabled there are no recording endpoints or pages, and sk
   expect((await requestRecording(api, recording.id)).status()).toBe(200);
 });
 
-test('with recordings disabled the template endpoints and pages are not reachable and existing templates are kept', async ({
+test('with recordings disabled the template and default endpoints and pages are not reachable and existing templates and defaults are kept', async ({
   api,
   page,
 }) => {
@@ -178,45 +184,69 @@ test('with recordings disabled the template endpoints and pages are not reachabl
     name: `Ratsprotokoll ${key}`,
     instructions: 'Abschnitte: Tagesordnung, Beschlüsse, Aufgaben.',
   });
-  const workspace = await generatedApi.workspacesControllerCreate(
-    { name: `Vorlagen ${key}`, icon: 'building-2' },
-    { api },
-  );
-  const content = { name: `Geändert ${key}`, instructions: 'Kurz.' };
-
-  for (const response of [
-    requestRecordingTemplates(api, { ownerType: 'personal' }, disabledApiUrl),
-    requestRecordingTemplates(
-      api,
-      { ownerType: 'workspace', workspaceId: workspace.id },
-      disabledApiUrl,
-    ),
-    requestRecordingTemplate(api, template.id, disabledApiUrl),
-    requestRecordingTemplate(api, BUILT_IN_RECORDING_TEMPLATE_ID, disabledApiUrl),
-    requestRecordingTemplateCreation(
-      api,
-      { ownerType: 'personal', ...content },
-      disabledApiUrl,
-    ),
-    requestRecordingTemplateUpdate(api, template.id, content, disabledApiUrl),
-    requestRecordingTemplateDeletion(api, template.id, disabledApiUrl),
-  ]) {
-    expect((await response).status()).toBe(404);
-  }
-
-  for (const path of [
-    '/recordings/templates',
-    `/recordings/templates/${template.id}`,
-    `/workspaces/${workspace.id}/recordings/templates`,
-  ]) {
-    await page.goto(`${disabledBaseUrl}${path}`);
-    await expect(page).toHaveURL(/\/chat$/);
-  }
-
-  expect(await getRecordingTemplate(api, template.id)).toMatchObject({
-    name: template.name,
-    instructions: template.instructions,
+  const personal = { ownerType: 'personal' as const };
+  await setRecordingTemplateDefault(api, {
+    ...personal,
+    templateId: template.id,
   });
+  // The worker organization is shared, so its admin's default is reset.
+  try {
+    const workspace = await generatedApi.workspacesControllerCreate(
+      { name: `Vorlagen ${key}`, icon: 'building-2' },
+      { api },
+    );
+    const content = { name: `Geändert ${key}`, instructions: 'Kurz.' };
+
+    for (const response of [
+      requestRecordingTemplates(api, { ownerType: 'personal' }, disabledApiUrl),
+      requestRecordingTemplates(
+        api,
+        { ownerType: 'workspace', workspaceId: workspace.id },
+        disabledApiUrl,
+      ),
+      requestRecordingTemplate(api, template.id, disabledApiUrl),
+      requestRecordingTemplate(api, BUILT_IN_RECORDING_TEMPLATE_ID, disabledApiUrl),
+      requestRecordingTemplateCreation(
+        api,
+        { ownerType: 'personal', ...content },
+        disabledApiUrl,
+      ),
+      requestRecordingTemplateUpdate(api, template.id, content, disabledApiUrl),
+      requestRecordingTemplateDeletion(api, template.id, disabledApiUrl),
+      requestRecordingTemplateDefaults(api, personal, disabledApiUrl),
+      requestEffectiveRecordingTemplate(api, personal, disabledApiUrl),
+      requestRecordingTemplateDefaultChange(
+        api,
+        { ...personal, templateId: BUILT_IN_RECORDING_TEMPLATE_ID },
+        disabledApiUrl,
+      ),
+      requestRecordingTemplateDefaultClear(api, personal, disabledApiUrl),
+    ]) {
+      expect((await response).status()).toBe(404);
+    }
+
+    for (const path of [
+      '/recordings/templates',
+      `/recordings/templates/${template.id}`,
+      `/workspaces/${workspace.id}/recordings/templates`,
+    ]) {
+      await page.goto(`${disabledBaseUrl}${path}`);
+      await expect(page).toHaveURL(/\/chat$/);
+    }
+
+    expect(await getRecordingTemplate(api, template.id)).toMatchObject({
+      name: template.name,
+      instructions: template.instructions,
+    });
+    expect(await listRecordingTemplateDefaults(api)).toContainEqual(
+      expect.objectContaining({
+        ownerType: 'personal',
+        template: expect.objectContaining({ id: template.id }),
+      }),
+    );
+  } finally {
+    await requestRecordingTemplateDefaultClear(api, personal);
+  }
 });
 
 // Changes the MANAGER role of its own organization, so it cannot affect the

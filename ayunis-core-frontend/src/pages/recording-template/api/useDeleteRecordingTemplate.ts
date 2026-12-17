@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import {
+  getRecordingTemplateDefaultsControllerFindAllQueryKey,
   getRecordingTemplatesControllerFindAllQueryKey,
   getRecordingTemplatesControllerFindOneQueryKey,
   recordingTemplatesControllerDelete,
@@ -29,6 +30,10 @@ export function useDeleteRecordingTemplate(
     onSuccess: async () => {
       void queryClient.invalidateQueries({
         queryKey: getRecordingTemplatesControllerFindAllQueryKey(),
+      });
+      // Defaults pointing at the template went with it.
+      void queryClient.invalidateQueries({
+        queryKey: getRecordingTemplateDefaultsControllerFindAllQueryKey(),
       });
       showSuccess(t('delete.success'));
       await (workspaceId

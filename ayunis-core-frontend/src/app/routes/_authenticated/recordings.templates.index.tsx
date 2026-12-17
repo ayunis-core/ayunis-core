@@ -2,9 +2,11 @@ import { createFileRoute } from '@tanstack/react-router';
 import { RecordingTemplatesPage } from '@/pages/recording-templates';
 import {
   getMyPermissionsControllerGetMineQueryKey,
+  getRecordingTemplateDefaultsControllerFindAllQueryKey,
   getRecordingTemplatesControllerFindAllQueryKey,
   getTeamsControllerListMyTeamsQueryKey,
   myPermissionsControllerGetMine,
+  recordingTemplateDefaultsControllerFindAll,
   recordingTemplatesControllerFindAll,
   teamsControllerListMyTeams,
 } from '@ayunis/api-client/endpoints';
@@ -17,13 +19,22 @@ export const Route = createFileRoute('/_authenticated/recordings/templates/')({
     await requireRecordingsEnabled(queryClient);
     // Teams and permissions name the team sections and decide who may create
     // for which owner, so they are loaded before the first paint.
-    const [templates] = await Promise.all([
+    const [templates, defaults] = await Promise.all([
       queryClient.query({
         queryKey: getRecordingTemplatesControllerFindAllQueryKey(
           personalRecordingTemplateListParams,
         ),
         queryFn: () =>
           recordingTemplatesControllerFindAll(
+            personalRecordingTemplateListParams,
+          ),
+      }),
+      queryClient.query({
+        queryKey: getRecordingTemplateDefaultsControllerFindAllQueryKey(
+          personalRecordingTemplateListParams,
+        ),
+        queryFn: () =>
+          recordingTemplateDefaultsControllerFindAll(
             personalRecordingTemplateListParams,
           ),
       }),
@@ -36,11 +47,11 @@ export const Route = createFileRoute('/_authenticated/recordings/templates/')({
         queryFn: () => myPermissionsControllerGetMine(),
       }),
     ]);
-    return { templates: templates.data };
+    return { templates: templates.data, defaults: defaults.data };
   },
 });
 
 function RouteComponent() {
-  const { templates } = Route.useLoaderData();
-  return <RecordingTemplatesPage templates={templates} />;
+  const { templates, defaults } = Route.useLoaderData();
+  return <RecordingTemplatesPage templates={templates} defaults={defaults} />;
 }

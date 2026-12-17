@@ -18347,6 +18347,170 @@
         "summary": "Delete a template; existing minutes stay",
         "tags": ["recording-templates"]
       }
+    },
+    "/recording-template-defaults": {
+      "get": {
+        "operationId": "RecordingTemplateDefaultsController_findAll",
+        "parameters": [
+          {
+            "name": "ownerType",
+            "required": true,
+            "in": "query",
+            "description": "personal lists the defaults of the user, their teams and organization; workspace those of the workspace and the organization",
+            "schema": {
+              "type": "string",
+              "enum": ["personal", "workspace"]
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingTemplateDefaultListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the stored defaults of the user, their teams and organization, or of a workspace and the organization",
+        "tags": ["recording-templates"]
+      },
+      "put": {
+        "operationId": "RecordingTemplateDefaultsController_set",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRecordingTemplateDefaultDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "The template cannot be this owner’s default"
+          },
+          "403": {
+            "description": "The owner is not manageable"
+          },
+          "404": {
+            "description": "Owner or template not found"
+          }
+        },
+        "summary": "Set an owner’s default template",
+        "tags": ["recording-templates"]
+      },
+      "delete": {
+        "operationId": "RecordingTemplateDefaultsController_clear",
+        "parameters": [
+          {
+            "name": "ownerType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RecordingTemplateOwnerType"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "The owner is not manageable"
+          },
+          "404": {
+            "description": "Owner not found"
+          }
+        },
+        "summary": "Clear an owner’s default; the organization’s default, else the built-in template, applies again",
+        "tags": ["recording-templates"]
+      }
+    },
+    "/recording-template-defaults/effective": {
+      "get": {
+        "operationId": "RecordingTemplateDefaultsController_findEffective",
+        "parameters": [
+          {
+            "name": "ownerType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RecordingTemplateOwnerType"
+            }
+          },
+          {
+            "name": "workspaceId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingTemplateResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Owner not found"
+          }
+        },
+        "summary": "The template a new meeting of the owner starts with: the owner’s default, else the organization’s, else the built-in template",
+        "tags": ["recording-templates"]
+      }
     }
   },
   "info": {
@@ -32616,6 +32780,69 @@
           }
         },
         "required": ["name", "instructions"]
+      },
+      "RecordingTemplateDefaultListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Only owners with a stored default whose template the user can read",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordingTemplateDefaultResponseDto"
+            }
+          }
+        },
+        "required": ["data"]
+      },
+      "RecordingTemplateDefaultResponseDto": {
+        "type": "object",
+        "properties": {
+          "ownerType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordingTemplateOwnerType"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "template": {
+            "$ref": "#/components/schemas/RecordingTemplateResponseDto"
+          }
+        },
+        "required": ["ownerType", "template"]
+      },
+      "SetRecordingTemplateDefaultDto": {
+        "type": "object",
+        "properties": {
+          "ownerType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecordingTemplateOwnerType"
+              }
+            ]
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "teamId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The template the owner’s meetings start with; 00000000-0000-0000-0000-000000000000 for the built-in template"
+          }
+        },
+        "required": ["ownerType", "templateId"]
       }
     }
   }

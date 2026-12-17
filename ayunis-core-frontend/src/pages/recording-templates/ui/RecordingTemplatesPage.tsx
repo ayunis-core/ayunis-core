@@ -1,52 +1,37 @@
 import { useTranslation } from 'react-i18next';
-import { LayoutTemplate } from 'lucide-react';
 import type {
+  RecordingTemplateDefaultResponseDto,
   RecordingTemplateResponseDto,
   WorkspaceResponseDto,
 } from '@ayunis/api-client/schemas';
 import AppLayout from '@/layouts/app-layout';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
-import { isOwnedRecordingTemplate } from '@/features/recording-templates';
-import { OwnerSections } from '@/features/resource-ownership';
 import { getWorkspaceAccess } from '@/features/workspaces';
 import ContentAreaHeader, {
   type BreadcrumbEntry,
 } from '@/widgets/content-area-header/ui/ContentAreaHeader';
-import { EmptyState } from '@/widgets/empty-state';
 import { CreateRecordingTemplateButton } from './CreateRecordingTemplateButton';
-import { RecordingTemplateListItem } from './RecordingTemplateListItem';
+import { OwnerRecordingTemplates } from './OwnerRecordingTemplates';
+import { WorkspaceRecordingTemplates } from './WorkspaceRecordingTemplates';
 
 /**
  * From the Meetings page: the built-in template, then the personal,
  * organisation and team templates by owner. From a workspace: only its
- * templates.
+ * templates. Each owner shows its default.
  */
 export function RecordingTemplatesPage({
   templates,
+  defaults,
   workspace,
+  orgTemplates = [],
 }: Readonly<{
   templates: RecordingTemplateResponseDto[];
+  defaults: RecordingTemplateDefaultResponseDto[];
   workspace?: WorkspaceResponseDto;
+  /** In a workspace: the built-in and organisation templates it may default to. */
+  orgTemplates?: RecordingTemplateResponseDto[];
 }>) {
-  const { t } = useTranslation('recording-templates');
-  const { t: tRecordings } = useTranslation('recordings');
-  const { t: tWorkspace } = useTranslation('workspace');
-
-  const breadcrumbs: BreadcrumbEntry[] = workspace
-    ? [
-        { label: tWorkspace('page.breadcrumb'), href: '/workspaces' },
-        { label: workspace.name, href: `/workspaces/${workspace.id}` },
-        {
-          label: tWorkspace('page.recordingsTab'),
-          href: `/workspaces/${workspace.id}`,
-          search: { tab: 'recordings' },
-        },
-        { label: t('page.title') },
-      ]
-    : [
-        { label: tRecordings('page.title'), href: '/recordings' },
-        { label: t('page.title') },
-      ];
+  const breadcrumbs = useListBreadcrumbs(workspace);
 
   return (
     <AppLayout>
@@ -66,9 +51,17 @@ export function RecordingTemplatesPage({
         }
         contentArea={
           workspace ? (
-            <WorkspaceTemplates templates={templates} workspace={workspace} />
+            <WorkspaceRecordingTemplates
+              templates={templates}
+              orgTemplates={orgTemplates}
+              defaults={defaults}
+              workspace={workspace}
+            />
           ) : (
-            <OwnerTemplates templates={templates} />
+            <OwnerRecordingTemplates
+              templates={templates}
+              defaults={defaults}
+            />
           )
         }
       />
@@ -76,64 +69,26 @@ export function RecordingTemplatesPage({
   );
 }
 
-function OwnerTemplates({
-  templates,
-}: Readonly<{ templates: RecordingTemplateResponseDto[] }>) {
+function useListBreadcrumbs(
+  workspace?: WorkspaceResponseDto,
+): BreadcrumbEntry[] {
   const { t } = useTranslation('recording-templates');
-  const builtIn = templates.filter(
-    (template) => !isOwnedRecordingTemplate(template),
-  );
-  return (
-    <div className="space-y-6" data-testid="recording-templates-list">
-      <section
-        className="space-y-3"
-        data-testid="recording-templates-section-builtIn"
-      >
-        <h2 className="text-sm font-medium text-muted-foreground">
-          {t('builtIn.section')}
-        </h2>
-        {builtIn.map((template) => (
-          <RecordingTemplateListItem key={template.id} template={template} />
-        ))}
-      </section>
-      <OwnerSections
-        items={templates.filter(isOwnedRecordingTemplate)}
-        testIdPrefix="recording-templates"
-        renderItem={(template) => (
-          <RecordingTemplateListItem key={template.id} template={template} />
-        )}
-      />
-    </div>
-  );
-}
-
-function WorkspaceTemplates({
-  templates,
-  workspace,
-}: Readonly<{
-  templates: RecordingTemplateResponseDto[];
-  workspace: WorkspaceResponseDto;
-}>) {
-  const { t } = useTranslation('recording-templates');
-  if (templates.length === 0) {
-    return (
-      <EmptyState
-        testId="recording-templates-empty"
-        icon={LayoutTemplate}
-        title={t('page.title')}
-        description={t('page.workspaceEmpty')}
-      />
-    );
+  const { t: tRecordings } = useTranslation('recordings');
+  const { t: tWorkspace } = useTranslation('workspace');
+  if (!workspace) {
+    return [
+      { label: tRecordings('page.title'), href: '/recordings' },
+      { label: t('page.title') },
+    ];
   }
-  return (
-    <div className="space-y-3" data-testid="recording-templates-list">
-      {templates.map((template) => (
-        <RecordingTemplateListItem
-          key={template.id}
-          template={template}
-          workspaceId={workspace.id}
-        />
-      ))}
-    </div>
-  );
+  return [
+    { label: tWorkspace('page.breadcrumb'), href: '/workspaces' },
+    { label: workspace.name, href: `/workspaces/${workspace.id}` },
+    {
+      label: tWorkspace('page.recordingsTab'),
+      href: `/workspaces/${workspace.id}`,
+      search: { tab: 'recordings' },
+    },
+    { label: t('page.title') },
+  ];
 }

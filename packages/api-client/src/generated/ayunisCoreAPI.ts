@@ -233,6 +233,10 @@ import type {
   RecordingSummaryControllerExportParams,
   RecordingSummaryResponseDto,
   RecordingSummaryStateDto,
+  RecordingTemplateDefaultListResponseDto,
+  RecordingTemplateDefaultsControllerClearParams,
+  RecordingTemplateDefaultsControllerFindAllParams,
+  RecordingTemplateDefaultsControllerFindEffectiveParams,
   RecordingTemplateListResponseDto,
   RecordingTemplateResponseDto,
   RecordingTemplatesControllerFindAllParams,
@@ -292,6 +296,7 @@ import type {
   SetOrgUsageVisibilityRequestDto,
   SetRecordingFairUseLimitRequestDto,
   SetRecordingSummaryModelDto,
+  SetRecordingTemplateDefaultDto,
   SetSkillActivationDto,
   SetSkillPinDto,
   SetTeamDefaultModelDto,
@@ -39559,4 +39564,327 @@ export const useRecordingTemplatesControllerDelete = <TError = void,
       > => {
       return useMutation(getRecordingTemplatesControllerDeleteMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary List the stored defaults of the user, their teams and organization, or of a workspace and the organization
+ */
+export const recordingTemplateDefaultsControllerFindAll = (
+    params: RecordingTemplateDefaultsControllerFindAllParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingTemplateDefaultListResponseDto>(
+      {url: `/recording-template-defaults`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplateDefaultsControllerFindAllQueryKey = (params?: RecordingTemplateDefaultsControllerFindAllParams,) => {
+    return [
+    `/recording-template-defaults`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRecordingTemplateDefaultsControllerFindAllQueryOptions = <TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError = unknown>(params: RecordingTemplateDefaultsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRecordingTemplateDefaultsControllerFindAllQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>> = ({ signal }) => recordingTemplateDefaultsControllerFindAll(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RecordingTemplateDefaultsControllerFindAllQueryResult = NonNullable<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>>
+export type RecordingTemplateDefaultsControllerFindAllQueryError = unknown
+
+
+export function useRecordingTemplateDefaultsControllerFindAll<TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError = unknown>(
+ params: RecordingTemplateDefaultsControllerFindAllParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingTemplateDefaultsControllerFindAll<TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError = unknown>(
+ params: RecordingTemplateDefaultsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>,
+          TError,
+          Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingTemplateDefaultsControllerFindAll<TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError = unknown>(
+ params: RecordingTemplateDefaultsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List the stored defaults of the user, their teams and organization, or of a workspace and the organization
+ */
+
+export function useRecordingTemplateDefaultsControllerFindAll<TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError = unknown>(
+ params: RecordingTemplateDefaultsControllerFindAllParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindAll>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRecordingTemplateDefaultsControllerFindAllQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Set an owner’s default template
+ */
+export const recordingTemplateDefaultsControllerSet = (
+    setRecordingTemplateDefaultDto: SetRecordingTemplateDefaultDto,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/recording-template-defaults`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setRecordingTemplateDefaultDto, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplateDefaultsControllerSetMutationKey = () => ['recordingTemplateDefaultsControllerSet'] as const;
+
+export const getRecordingTemplateDefaultsControllerSetMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerSet>>, TError,RecordingTemplateDefaultsControllerSetMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerSet>>, TError,RecordingTemplateDefaultsControllerSetMutationVariables, TContext> => {
+
+const mutationKey = getRecordingTemplateDefaultsControllerSetMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerSet>>, RecordingTemplateDefaultsControllerSetMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordingTemplateDefaultsControllerSet(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingTemplateDefaultsControllerSetMutationResult = NonNullable<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerSet>>>
+    export type RecordingTemplateDefaultsControllerSetMutationBody = SetRecordingTemplateDefaultDto
+    export type RecordingTemplateDefaultsControllerSetMutationError = void
+    export type RecordingTemplateDefaultsControllerSetMutationVariables = {data: SetRecordingTemplateDefaultDto}
+
+    /**
+ * @summary Set an owner’s default template
+ */
+export const useRecordingTemplateDefaultsControllerSet = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerSet>>, TError,RecordingTemplateDefaultsControllerSetMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingTemplateDefaultsControllerSet>>,
+        TError,
+        RecordingTemplateDefaultsControllerSetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingTemplateDefaultsControllerSetMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Clear an owner’s default; the organization’s default, else the built-in template, applies again
+ */
+export const recordingTemplateDefaultsControllerClear = (
+    params: RecordingTemplateDefaultsControllerClearParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/recording-template-defaults`, method: 'DELETE',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplateDefaultsControllerClearMutationKey = () => ['recordingTemplateDefaultsControllerClear'] as const;
+
+export const getRecordingTemplateDefaultsControllerClearMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerClear>>, TError,RecordingTemplateDefaultsControllerClearMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerClear>>, TError,RecordingTemplateDefaultsControllerClearMutationVariables, TContext> => {
+
+const mutationKey = getRecordingTemplateDefaultsControllerClearMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerClear>>, RecordingTemplateDefaultsControllerClearMutationVariables> = (props) => {
+          const {params} = props ?? {};
+
+          return  recordingTemplateDefaultsControllerClear(params,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordingTemplateDefaultsControllerClearMutationResult = NonNullable<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerClear>>>
+
+    export type RecordingTemplateDefaultsControllerClearMutationError = void
+    export type RecordingTemplateDefaultsControllerClearMutationVariables = {params: RecordingTemplateDefaultsControllerClearParams}
+
+    /**
+ * @summary Clear an owner’s default; the organization’s default, else the built-in template, applies again
+ */
+export const useRecordingTemplateDefaultsControllerClear = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerClear>>, TError,RecordingTemplateDefaultsControllerClearMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordingTemplateDefaultsControllerClear>>,
+        TError,
+        RecordingTemplateDefaultsControllerClearMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordingTemplateDefaultsControllerClearMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary The template a new meeting of the owner starts with: the owner’s default, else the organization’s, else the built-in template
+ */
+export const recordingTemplateDefaultsControllerFindEffective = (
+    params: RecordingTemplateDefaultsControllerFindEffectiveParams,
+ signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<RecordingTemplateResponseDto>(
+      {url: `/recording-template-defaults/effective`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getRecordingTemplateDefaultsControllerFindEffectiveQueryKey = (params?: RecordingTemplateDefaultsControllerFindEffectiveParams,) => {
+    return [
+    `/recording-template-defaults/effective`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getRecordingTemplateDefaultsControllerFindEffectiveQueryOptions = <TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError = void>(params: RecordingTemplateDefaultsControllerFindEffectiveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRecordingTemplateDefaultsControllerFindEffectiveQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>> = ({ signal }) => recordingTemplateDefaultsControllerFindEffective(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RecordingTemplateDefaultsControllerFindEffectiveQueryResult = NonNullable<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>>
+export type RecordingTemplateDefaultsControllerFindEffectiveQueryError = void
+
+
+export function useRecordingTemplateDefaultsControllerFindEffective<TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError = void>(
+ params: RecordingTemplateDefaultsControllerFindEffectiveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>,
+          TError,
+          Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingTemplateDefaultsControllerFindEffective<TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError = void>(
+ params: RecordingTemplateDefaultsControllerFindEffectiveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>,
+          TError,
+          Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRecordingTemplateDefaultsControllerFindEffective<TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError = void>(
+ params: RecordingTemplateDefaultsControllerFindEffectiveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The template a new meeting of the owner starts with: the owner’s default, else the organization’s, else the built-in template
+ */
+
+export function useRecordingTemplateDefaultsControllerFindEffective<TData = Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError = void>(
+ params: RecordingTemplateDefaultsControllerFindEffectiveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof recordingTemplateDefaultsControllerFindEffective>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRecordingTemplateDefaultsControllerFindEffectiveQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
