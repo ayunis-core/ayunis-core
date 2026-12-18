@@ -125,8 +125,8 @@
       "mistral": "Gehostet in der EU bei Mistral.",
       "scaleway": "Gehostet in der EU bei Scaleway.",
       "otc": "Gehostet in Deutschland in der Open Telekom Cloud.",
+      "melious": "Gehostet in Deutschland bei Melious.",
       "stackit": "Gehostet in Deutschland bei Stackit.",
-      "synaforce": "Gehostet in Deutschland in der souveränen Cloud von Ayunis.",
       "ayunis": "Gehostet in Deutschland in der souveränen Cloud von Ayunis.",
       "ollama": "Selbst gehostet über Ollama."
     }

@@ -12,7 +12,7 @@ import {
 describe('model provider metadata', () => {
   it('returns backend hosted-in values for providers', () => {
     expect(
-      getHostedInByProvider(ModelProviderInfoResponseDtoProvider.synaforce),
+      getHostedInByProvider(ModelProviderInfoResponseDtoProvider.ayunis),
     ).toBe(ModelProviderInfoResponseDtoHostedIn.AYUNIS);
     expect(
       getHostedInByProvider(ModelProviderInfoResponseDtoProvider.ollama),

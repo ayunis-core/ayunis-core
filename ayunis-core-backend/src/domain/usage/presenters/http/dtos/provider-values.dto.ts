@@ -14,9 +14,6 @@ export class ProviderValuesDto {
   @ApiPropertyOptional({ description: 'Credits for Ollama' })
   ollama?: number;
 
-  @ApiPropertyOptional({ description: 'Credits for Synaforce' })
-  synaforce?: number;
-
   @ApiPropertyOptional({ description: 'Credits for Ayunis (internal)' })
   ayunis?: number;
 }

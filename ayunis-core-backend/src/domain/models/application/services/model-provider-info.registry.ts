@@ -12,12 +12,12 @@ const MODEL_PROVIDER_CONFIG_KEYS: Readonly<Record<ModelProvider, string>> = {
   [ModelProvider.BEDROCK]: 'models.bedrock.awsRegion',
   [ModelProvider.MISTRAL]: 'models.mistral.apiKey',
   [ModelProvider.OLLAMA]: 'models.ollama.baseURL',
-  [ModelProvider.SYNAFORCE]: 'models.synaforce.baseURL',
   [ModelProvider.AYUNIS]: 'models.ayunis.baseURL',
   [ModelProvider.AZURE]: 'models.azure.apiKey',
   [ModelProvider.GEMINI]: 'models.gemini.apiKey',
   [ModelProvider.STACKIT]: 'models.stackit.apiKey',
   [ModelProvider.SCALEWAY]: 'models.scaleway.apiKey',
+  [ModelProvider.MELIOUS]: 'models.melious.apiKey',
 };
 
 @Injectable()

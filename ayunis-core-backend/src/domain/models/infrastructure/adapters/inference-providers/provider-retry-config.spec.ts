@@ -6,12 +6,12 @@ import { AzureInferenceProviderFactory } from './azure.inference-provider';
 import { BedrockInferenceProviderFactory } from './bedrock.inference-provider';
 import { GeminiInferenceProviderFactory } from './gemini.inference-provider';
 import { LocalOllamaInferenceProviderFactory } from './local-ollama.inference-provider';
+import { MeliousInferenceProviderFactory } from './melious.inference-provider';
 import { MistralInferenceProviderFactory } from './mistral.inference-provider';
 import { OpenAIInferenceProviderFactory } from './openai.inference-provider';
 import { OtcInferenceProviderFactory } from './otc.inference-provider';
 import { ScalewayInferenceProviderFactory } from './scaleway.inference-provider';
 import { StackitInferenceProviderFactory } from './stackit.inference-provider';
-import { SynaforceInferenceProviderFactory } from './synaforce.inference-provider';
 import type { Model } from 'src/domain/models/domain/model.entity';
 
 const anthropicMock = jest.fn<ModelProvider, [unknown]>();
@@ -107,6 +107,11 @@ const factories: Array<{
     providerFactory: openaiMock,
   },
   {
+    name: 'Melious',
+    Factory: MeliousInferenceProviderFactory,
+    providerFactory: openaiMock,
+  },
+  {
     name: 'local Ollama',
     Factory: LocalOllamaInferenceProviderFactory,
     providerFactory: ollamaMock,
@@ -114,11 +119,6 @@ const factories: Array<{
   {
     name: 'Ayunis Ollama',
     Factory: AyunisOllamaInferenceProviderFactory,
-    providerFactory: ollamaMock,
-  },
-  {
-    name: 'Synaforce',
-    Factory: SynaforceInferenceProviderFactory,
     providerFactory: ollamaMock,
   },
 ];

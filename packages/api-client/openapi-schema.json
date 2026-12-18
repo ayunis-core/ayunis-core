@@ -19080,13 +19080,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "The provider of the model"
           },
@@ -19196,13 +19196,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "The model provider identifier",
             "example": "openai"
@@ -19286,13 +19286,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "The provider of the model"
           },
@@ -19406,13 +19406,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "The provider of the model"
           },
@@ -19479,13 +19479,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "The provider of the model"
           },
@@ -19643,13 +19643,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "The provider of the model",
             "example": "openai"
@@ -19773,13 +19773,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "The provider of the model",
             "example": "openai"
@@ -20061,13 +20061,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "example": "openai"
           },
@@ -20179,13 +20179,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "example": "openai"
           },
@@ -20288,13 +20288,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "example": "openai"
           },
@@ -20354,13 +20354,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "example": "openai"
           },
@@ -22988,13 +22988,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ]
           },
           "displayName": {
@@ -26586,13 +26586,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "Model provider"
           },
@@ -26649,10 +26649,6 @@
           "ollama": {
             "type": "number",
             "description": "Credits for Ollama"
-          },
-          "synaforce": {
-            "type": "number",
-            "description": "Credits for Synaforce"
           },
           "ayunis": {
             "type": "number",
@@ -26804,13 +26800,13 @@
               "bedrock",
               "mistral",
               "ollama",
-              "synaforce",
               "ayunis",
               "otc",
               "azure",
               "gemini",
               "stackit",
-              "scaleway"
+              "scaleway",
+              "melious"
             ],
             "description": "Model provider"
           },

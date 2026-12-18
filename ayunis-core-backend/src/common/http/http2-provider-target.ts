@@ -14,11 +14,11 @@ const CONFIGURED_ENDPOINTS = [
   ['retrieval.mistral.serverUrl', 'mistral'],
   ['embeddings.mistral.serverUrl', 'mistral'],
   ['models.ollama.baseURL', 'ollama'],
-  ['models.synaforce.baseURL', 'synaforce'],
   ['models.ayunis.baseURL', 'ayunis'],
   ['models.otc.baseURL', 'otc'],
   ['models.stackit.baseURL', 'stackit'],
   ['models.scaleway.baseURL', 'scaleway'],
+  ['models.melious.baseURL', 'melious'],
 ] as const;
 
 export interface Http2ProviderTarget {

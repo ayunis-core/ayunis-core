@@ -63,9 +63,9 @@ import { LocalOllamaInferenceProviderFactory } from 'src/domain/models/infrastru
 import { MistralInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/mistral.inference-provider';
 import { OpenAIInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/openai.inference-provider';
 import { OtcInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/otc.inference-provider';
+import { MeliousInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/melious.inference-provider';
 import { ScalewayInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/scaleway.inference-provider';
 import { StackitInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/stackit.inference-provider';
-import { SynaforceInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/synaforce.inference-provider';
 import { MockInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/mock.inference-provider';
 import { InferenceProviderRegistry } from 'src/domain/models/application/services/inference-provider.registry';
 import { InferenceCallService } from './application/services/inference-call.service';
@@ -147,12 +147,12 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
     BedrockInferenceProviderFactory,
     GeminiInferenceProviderFactory,
     LocalOllamaInferenceProviderFactory,
+    MeliousInferenceProviderFactory,
     MistralInferenceProviderFactory,
     OpenAIInferenceProviderFactory,
     OtcInferenceProviderFactory,
     ScalewayInferenceProviderFactory,
     StackitInferenceProviderFactory,
-    SynaforceInferenceProviderFactory,
     MockInferenceProviderFactory,
     {
       provide: InferenceProviderRegistry,
@@ -163,12 +163,12 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
         bedrockFactory: BedrockInferenceProviderFactory,
         geminiFactory: GeminiInferenceProviderFactory,
         localOllamaFactory: LocalOllamaInferenceProviderFactory,
+        meliousFactory: MeliousInferenceProviderFactory,
         mistralFactory: MistralInferenceProviderFactory,
         openAIFactory: OpenAIInferenceProviderFactory,
         otcFactory: OtcInferenceProviderFactory,
         scalewayFactory: ScalewayInferenceProviderFactory,
         stackitFactory: StackitInferenceProviderFactory,
-        synaforceFactory: SynaforceInferenceProviderFactory,
         mockFactory: MockInferenceProviderFactory,
         configService: ConfigService,
       ) => {
@@ -177,7 +177,6 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
         registry.register(ModelProvider.OPENAI, openAIFactory);
         registry.register(ModelProvider.MISTRAL, mistralFactory);
         registry.register(ModelProvider.OLLAMA, localOllamaFactory);
-        registry.register(ModelProvider.SYNAFORCE, synaforceFactory);
         registry.register(ModelProvider.AYUNIS, ayunisOllamaFactory);
         registry.register(ModelProvider.OTC, otcFactory);
         registry.register(ModelProvider.BEDROCK, bedrockFactory);
@@ -185,6 +184,7 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
         registry.register(ModelProvider.GEMINI, geminiFactory);
         registry.register(ModelProvider.STACKIT, stackitFactory);
         registry.register(ModelProvider.SCALEWAY, scalewayFactory);
+        registry.register(ModelProvider.MELIOUS, meliousFactory);
         registry.registerMockFactory(mockFactory);
         return registry;
       },
@@ -195,12 +195,12 @@ import { FeatureFlagsModule } from 'src/iam/feature-flags/feature-flags.module';
         BedrockInferenceProviderFactory,
         GeminiInferenceProviderFactory,
         LocalOllamaInferenceProviderFactory,
+        MeliousInferenceProviderFactory,
         MistralInferenceProviderFactory,
         OpenAIInferenceProviderFactory,
         OtcInferenceProviderFactory,
         ScalewayInferenceProviderFactory,
         StackitInferenceProviderFactory,
-        SynaforceInferenceProviderFactory,
         MockInferenceProviderFactory,
         ConfigService,
       ],

@@ -101,9 +101,9 @@ async function openChat(
   try {
     signal?.throwIfAborted();
     // ollama-js 0.6.3 cannot cancel an in-flight client.chat setup call yet
-    // (https://github.com/ollama/ollama-js/pull/288; AYC-1018). ollama, ayunis,
-    // and synaforce share this adapter; pre-call, backoff, and active-stream
-    // aborts work.
+    // (https://github.com/ollama/ollama-js/pull/288; AYC-1018). ollama and
+    // ayunis share this adapter; pre-call, backoff, and active-stream aborts
+    // work.
     return await retry(() => client.chat(params), maxRetries, signal);
   } catch (error) {
     throw normalizeProviderError(error, {

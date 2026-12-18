@@ -35,11 +35,6 @@ export const MODEL_PROVIDER_INFOS: Readonly<
     displayName: 'Ollama',
     hostedIn: ModelProviderLocation.SELF_HOSTED,
   },
-  [ModelProvider.SYNAFORCE]: {
-    provider: ModelProvider.SYNAFORCE,
-    displayName: 'Ayunis Sovereign Cloud',
-    hostedIn: ModelProviderLocation.AYUNIS,
-  },
   [ModelProvider.AYUNIS]: {
     provider: ModelProvider.AYUNIS,
     displayName: 'Ayunis',
@@ -64,5 +59,10 @@ export const MODEL_PROVIDER_INFOS: Readonly<
     provider: ModelProvider.SCALEWAY,
     displayName: 'Scaleway',
     hostedIn: ModelProviderLocation.EU,
+  },
+  [ModelProvider.MELIOUS]: {
+    provider: ModelProvider.MELIOUS,
+    displayName: 'Melious',
+    hostedIn: ModelProviderLocation.DE,
   },
 };

@@ -143,6 +143,7 @@ const usageCollectedDataSchema = z
       "gemini",
       "stackit",
       "scaleway",
+      "melious",
     ]),
     // Product category, consumption kind and its quantity in `unit`. Optional
     // only for Core versions that predate the ledger.
