@@ -4,7 +4,7 @@
 
 Serves the manifests that Microsoft 365 and Exchange admins deploy to install
 Ayunis Core as an Office add-in. Outlook is always available; Excel follows
-the ExcelAddin feature flag.
+the ExcelAddin feature flag and Word the WordAddin feature flag.
 
 ## Serving manifests
 
@@ -19,7 +19,7 @@ download. Only a rendered manifest gets
 
 `OFFICE_ADDIN_MANIFESTS` maps every surface whose registry entry has a
 `manifest` to its renderer; the compiler requires an entry for each.
-Task-pane hosts (Excel; later Word and PowerPoint) are one `TaskPaneHost`
+Task-pane hosts (Excel and Word; later PowerPoint) are one `TaskPaneHost`
 value rendered by `renderTaskPaneManifest`: name, localized display name
 and description, permissions, add-in ID namespace, manifest version,
 Office host and requirement set. Outlook is a `MailApp`
@@ -49,6 +49,15 @@ minimum for the values-only used-range reads performed by the task pane.
 Excel uses its own stable deployment-derived add-in ID namespace, so it can be
 installed beside Outlook and staging can be installed beside production. Its
 icons are served by the Excel build under `/excel/assets`.
+
+## Word manifest
+
+`GET /api/office-addins/word/manifest.xml` returns 404 while server config
+switches the Word add-in off. When enabled it renders a `TaskPaneApp` for the
+`Document` host with WordApi 1.1, matching the Word pane's startup check, and
+`ReadWriteDocument` permissions. Its Home-ribbon button loads
+`/word/taskpane.html`, and its icons are served by the Word build under
+`/word/assets`. Word's stable deployment-derived ID uses its own namespace.
 
 ## Outlook manifest
 

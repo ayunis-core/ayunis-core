@@ -11,6 +11,7 @@
     "connectorsEnabled": "Verbindungen",
     "oparlEnabled": "Ratsinformationssysteme (OParl)",
     "excelAddinEnabled": "Excel-Add-in",
+    "wordAddinEnabled": "Word-Add-in",
     "readAloudEnabled": "Vorlesen"
   },
   "setting": {

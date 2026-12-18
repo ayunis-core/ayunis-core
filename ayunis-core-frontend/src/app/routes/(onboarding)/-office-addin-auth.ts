@@ -15,6 +15,11 @@ const OFFICE_ADDIN_AUTH_CONFIG = {
     handoffPath: '/outlook/handoff',
     dialogPath: '/outlook/dialog.html',
   },
+  word: {
+    client: SessionHandoffRequestDtoClient.word,
+    handoffPath: '/word/handoff',
+    dialogPath: '/word/dialog.html',
+  },
 } as const;
 
 export type OfficeAddinSurface = keyof typeof OFFICE_ADDIN_AUTH_CONFIG;
@@ -59,4 +64,5 @@ function createOfficeAddinAuthContract(surface: OfficeAddinSurface) {
 export const officeAddinAuth = {
   excel: createOfficeAddinAuthContract('excel'),
   outlook: createOfficeAddinAuthContract('outlook'),
+  word: createOfficeAddinAuthContract('word'),
 } as const;

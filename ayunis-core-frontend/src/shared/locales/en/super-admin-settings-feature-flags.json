@@ -11,6 +11,7 @@
     "connectorsEnabled": "Connections",
     "oparlEnabled": "Council information (OParl)",
     "excelAddinEnabled": "Excel add-in",
+    "wordAddinEnabled": "Word add-in",
     "readAloudEnabled": "Read aloud"
   },
   "setting": {

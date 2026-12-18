@@ -6,17 +6,17 @@ Centralized environment-based configuration factories for all backend services a
 token disables service access without preventing the rest of Core from booting.
 
 `surface-registry.ts` declares sign-in, run capabilities, client tools, feature
-flags, static prefixes, framing and manifest paths for web, Outlook, Excel
-and the planned website surface. Session client IDs come from the token entries. The
+flags, static prefixes, framing and manifest paths for web, Outlook, Excel,
+Word and the planned website surface. Session client IDs come from the token entries. The
 server uses the registry keys to find the built surfaces and the prefixes to
-route requests. Outlook and Excel use `webShellPaths` for their login and
+route requests. Outlook, Excel and Word use `webShellPaths` for their login and
 handoff routes. Framing can use a validated environment key or an asynchronous
 request resolver. Outlook is available by default; Excel follows the
-settable ExcelAddin flag. The registry's helpers (`isSurfaceEnabled`,
+settable ExcelAddin flag and Word the settable WordAddin flag. The registry's helpers (`isSurfaceEnabled`,
 `getTokenSurfaceScopes`) take the flags as resolved by the caller: per org for
-a signed-in user, by server config alone where no org is known. Excel alone receives the
-`artifacts:read` token scope used by its spreadsheet proposal card to fetch the
-exact artifact returned by `create_spreadsheet`; Outlook remains denied on the
+a signed-in user, by server config alone where no org is known. Excel and Word receive the
+`artifacts:read` token scope used by their proposal cards to fetch the
+exact artifact returned by the tool; Outlook remains denied on the
 artifact detail route.
 
 The other configuration files cover environment bootstrap and config factories.

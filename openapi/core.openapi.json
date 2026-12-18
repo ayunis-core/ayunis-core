@@ -18617,6 +18617,11 @@
             "type": "boolean",
             "description": "The independently deployed Excel add-in surface is available",
             "default": false
+          },
+          "wordAddinEnabled": {
+            "type": "boolean",
+            "description": "The independently deployed Word add-in surface is available",
+            "default": false
           }
         },
         "required": [
@@ -18628,7 +18633,8 @@
           "memoryEnabled",
           "connectorsEnabled",
           "oparlEnabled",
-          "excelAddinEnabled"
+          "excelAddinEnabled",
+          "wordAddinEnabled"
         ]
       },
       "CreateOrgRequestDto": {
@@ -23675,7 +23681,7 @@
       },
       "SessionClient": {
         "type": "string",
-        "enum": ["outlook", "excel"]
+        "enum": ["outlook", "excel", "word"]
       },
       "GetThreadsResponseDto": {
         "type": "object",
@@ -31023,7 +31029,7 @@
           "client": {
             "type": "string",
             "description": "Token client that takes over the session",
-            "enum": ["outlook", "excel"],
+            "enum": ["outlook", "excel", "word"],
             "example": "outlook"
           }
         },
@@ -32533,6 +32539,7 @@
           "connectorsEnabled",
           "oparlEnabled",
           "excelAddinEnabled",
+          "wordAddinEnabled",
           "readAloudEnabled"
         ]
       },

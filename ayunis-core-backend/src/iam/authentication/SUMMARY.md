@@ -31,11 +31,11 @@ same IP budget as refresh) gives the Office add-in pane its own session,
 authenticated by the dialog's cookie session. `HandOffSessionUseCase` validates
 the refresh cookie like a refresh would, forks a separate family bound to the
 requested client, and returns its tokens without changing the cookie session.
-The handoff is accepted only from the frontend origin. Excel follows the
-ExcelAddin flag of the user's org: while server config switches it off, the
+The handoff is accepted only from the frontend origin. Excel and Word each follow their
+own flag of the user's org: while server config switches it off, the
 controller answers 404 before reading the cookie; while it is off for the
 user's org, `HandOffSessionUseCase` refuses with 404
-`HANDOFF_CLIENT_NOT_ENABLED` before forking a session. Existing Excel tokens
-of such an org retain only `session` scope for `/auth/me`, refresh, and
+`HANDOFF_CLIENT_NOT_ENABLED` before forking a session. Existing tokens of that surface
+for such an org retain only `session` scope for `/auth/me`, refresh, and
 logout; Outlook remains fully available. Body-token refresh and logout are accepted only
 without a refresh cookie, remain client-bound, and write no cookies.

@@ -57,6 +57,12 @@ export class UpdateArtifactUseCase {
     }
 
     const isDocument = artifact instanceof DocumentArtifact;
+    if (
+      command.documentThreadId &&
+      (!isDocument || artifact.threadId !== command.documentThreadId)
+    ) {
+      throw new ArtifactNotFoundError(command.artifactId);
+    }
     this.assertLetterheadAllowed(command, artifact, isDocument);
 
     if (command.content === undefined) {

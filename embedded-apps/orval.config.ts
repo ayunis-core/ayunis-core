@@ -3,9 +3,14 @@ import { defineConfig } from 'orval';
 
 export default defineConfig({
   api: {
-    input: { target: resolve(import.meta.dirname, '../openapi/embedded.openapi.json') },
+    input: {
+      target: resolve(import.meta.dirname, '../openapi/embedded.openapi.json'),
+    },
     output: {
-      target: resolve(import.meta.dirname, 'src/shared/api/generated/ayunisCoreAPI.ts'),
+      target: resolve(
+        import.meta.dirname,
+        'src/shared/api/generated/ayunisCoreAPI.ts',
+      ),
       client: 'react-query',
       httpClient: 'axios',
       mode: 'split',

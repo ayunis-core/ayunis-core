@@ -2,7 +2,7 @@ import {
   transferSourceFile as transfer,
   type TransferSourceFileOptions,
 } from '@ayunis/api-transport/uploads';
-import { sourceUploadsControllerSign } from '../endpoints';
+import { sourceUploadsControllerSign } from '@/shared/api/endpoints';
 export {
   toSignRequestBody,
   type SignUploadRequest,

@@ -34,7 +34,13 @@ function embeddedPath(path: PathItemObject, scopes: ReadonlySet<string>) {
     const scope: unknown = (
       operation as { 'x-surface-scope'?: unknown } | undefined
     )?.['x-surface-scope'];
-    if (typeof scope === 'string' && scopes.has(scope)) {
+    const bootstrap = (
+      operation as { 'x-embedded-bootstrap'?: boolean } | undefined
+    )?.['x-embedded-bootstrap'];
+    if (
+      bootstrap === true ||
+      (typeof scope === 'string' && scopes.has(scope))
+    ) {
       selected[method] = operation;
     }
   }

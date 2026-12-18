@@ -16,6 +16,7 @@ export function OfficeAddinsPage() {
   const { t } = useTranslation('admin-settings-integrations');
   const { t: tLayout } = useTranslation('admin-settings-layout');
   const excelEnabled = useIsFeatureEnabled('excelAddinEnabled');
+  const wordEnabled = useIsFeatureEnabled('wordAddinEnabled');
 
   return (
     <SettingsLayout
@@ -31,6 +32,7 @@ export function OfficeAddinsPage() {
         <OfficeAddinDeployment />
         <OfficeAddinCard host="outlook" />
         {excelEnabled ? <OfficeAddinCard host="excel" /> : null}
+        {wordEnabled ? <OfficeAddinCard host="word" /> : null}
         <Item variant="muted" data-testid="office-add-ins-coming-soon">
           <ItemMedia variant="icon">
             <Sparkles />

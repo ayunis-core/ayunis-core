@@ -12,6 +12,7 @@ export const SETTABLE_FEATURE_FLAGS = [
   FeatureFlag.Connectors,
   FeatureFlag.Oparl,
   FeatureFlag.ExcelAddin,
+  FeatureFlag.WordAddin,
   FeatureFlag.ReadAloud,
 ] as const;
 
