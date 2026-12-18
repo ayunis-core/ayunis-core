@@ -3,7 +3,11 @@
     "target": "ES2022",
     "jsx": "react-jsx",
     "module": "ESNext",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
@@ -15,13 +19,33 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
-      "@ayunis/ui/components": ["./src/components"],
-      "@ayunis/ui/components/*": ["./src/components/*"],
-      "@ayunis/ui/hooks": ["./src/hooks"],
-      "@ayunis/ui/hooks/*": ["./src/hooks/*"],
-      "@ayunis/ui/lib": ["./src/lib"],
-      "@ayunis/ui/lib/*": ["./src/lib/*"]
+      "@ayunis/ui/components": [
+        "./src/components"
+      ],
+      "@ayunis/ui/components/*": [
+        "./src/components/*"
+      ],
+      "@ayunis/ui/hooks": [
+        "./src/hooks"
+      ],
+      "@ayunis/ui/hooks/*": [
+        "./src/hooks/*"
+      ],
+      "@ayunis/ui/lib": [
+        "./src/lib"
+      ],
+      "@ayunis/ui/lib/*": [
+        "./src/lib/*"
+      ],
+      "@ayunis/ui/blocks/*": [
+        "./src/blocks/*/index.ts"
+      ]
     }
   },
-  "include": [".storybook/**/*.ts", ".storybook/**/*.tsx", "src/**/*.ts", "src/**/*.tsx"]
+  "include": [
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ]
 }
