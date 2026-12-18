@@ -49,7 +49,8 @@ export default function Box() {
   );
 }`;
 
-// The example deck of the slide reference: a check must find nothing on it.
+// The layouts of the slide reference's example deck: a check must find
+// nothing on them.
 const PRIORITIES_SLIDE = `import { ContentSlide } from "@ayunis/slides";
 
 export default function Slide() {
@@ -96,15 +97,40 @@ export default function Slide() {
   );
 }`;
 
-const CHART_SLIDE = `import { ContentSlide, Shape, SlideChart, useData } from "@ayunis/slides";
+const AGENDA_SLIDE = `import { AgendaSlide } from "@ayunis/slides";
+
+export default function Slide() {
+  return <AgendaSlide title="Tagesordnung" items={["Der Entwurf auf einen Blick", "Investitionen", "Was sich ändert", "Nächste Schritte"]} />;
+}`;
+
+const FIGURES_SLIDE = `import { KeyFiguresSlide } from "@ayunis/slides";
+
+export default function Slide() {
+  return (
+    <KeyFiguresSlide
+      title="Der Entwurf auf einen Blick"
+      figures={[
+        { value: "20,1 Mio.", label: "Haushalt in EUR", detail: "+5,8 % gegenüber 2026" },
+        { value: "21 %", label: "Investitionsquote", detail: "2026: 18 %" },
+        { value: "0", label: "Neue Kredite", detail: "Finanziert aus Rücklagen" },
+      ]}
+    >
+      Quelle: Haushaltsentwurf, Januar 2027
+    </KeyFiguresSlide>
+  );
+}`;
+
+const CHART_SLIDE = `import { ChartSlide, SlideChart, useData } from "@ayunis/slides";
 
 export default function Slide() {
   const budget = useData("budget");
   return (
-    <ContentSlide title="Investitionen steigen weiter">
-      <SlideChart type="column" data={budget} category="year" series={[{ key: "investment", label: "Investitionen" }, { key: "operations", label: "Betrieb" }]} stacked labels height={440} />
-      <Shape type="roundRect" x={900} y={150} width={300} height={90} fill="soft" color="primary">Entwurf, noch nicht beschlossen</Shape>
-    </ContentSlide>
+    <ChartSlide
+      title="Investitionen steigen weiter"
+      chart={<SlideChart type="column" data={budget} category="year" series={[{ key: "investment", label: "Investitionen" }, { key: "operations", label: "Betrieb" }]} stacked labels valueTitle="Mio. EUR" />}
+    >
+      <ul><li>Investitionen wachsen jedes Jahr</li><li>Betrieb steigt langsamer</li><li>Entwurf, noch nicht beschlossen</li></ul>
+    </ChartSlide>
   );
 }`;
 
@@ -213,10 +239,12 @@ test('finds nothing on the reference deck, names what becomes an image in PowerP
     title: 'Haushalt 2027',
     slides: [
       TITLE_SLIDE,
-      PRIORITIES_SLIDE,
+      AGENDA_SLIDE,
+      FIGURES_SLIDE,
+      CHART_SLIDE,
       COLUMNS_SLIDE,
       TABLE_SLIDE,
-      CHART_SLIDE,
+      PRIORITIES_SLIDE,
       RAW_CHART_SLIDE,
     ],
     datasets: [BUDGET_DATASET],
@@ -231,12 +259,12 @@ test('finds nothing on the reference deck, names what becomes an image in PowerP
   expect(first).not.toContain('Problems');
   expect(first).not.toContain('[images:');
   // Only the last slide has parts PowerPoint shows as pictures; the
-  // SlideChart on slide 5 stays a chart.
+  // SlideChart on slide 4 stays a chart.
   expect(first).toContain('Becomes an image in PowerPoint');
   expect(first).toContain(
-    `slide 6 (ID ${ids[5]}): an icon; a chart drawn with recharts`,
+    `slide 8 (ID ${ids[7]}): an icon; a chart drawn with recharts`,
   );
-  expect(first).not.toContain(`slide 5 (ID ${ids[4]}):`);
+  expect(first).not.toContain(`slide 4 (ID ${ids[3]}):`);
 
   await callToolInThread(api, chat, 'edit_deck', {
     artifact_id: deckId,
@@ -245,9 +273,9 @@ test('finds nothing on the reference deck, names what becomes an image in PowerP
   });
   await page.reload();
   const second = await checkDeck(page, { artifact_id: deckId });
-  expect(second).toContain('the slide version 2 changed, of 6');
+  expect(second).toContain('the slide version 2 changed, of 8');
   expect(second).toContain(`Problems on slide 4 (ID ${ids[3]})`);
-  for (const unchanged of [ids[0], ids[1], ids[2], ids[4], ids[5]]) {
+  for (const unchanged of ids.filter((id) => id !== ids[3])) {
     expect(second).not.toContain(unchanged);
   }
   expect(second).not.toContain('Becomes an image in PowerPoint');

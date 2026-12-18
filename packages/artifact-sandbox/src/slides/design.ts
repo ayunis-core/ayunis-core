@@ -27,7 +27,10 @@ export type SlideColor = (typeof SLIDE_COLORS)[number];
 export interface SlideDesign {
   readonly colors: Readonly<Record<SlideColor, string>>;
   readonly fonts: { readonly heading: string; readonly body: string };
-  /** In px on the 1280 × 720 stage. */
+  /**
+   * In px on the 1280 × 720 stage; PowerPoint gets 0.75 pt per px, so body
+   * text at 32 px is 24 pt.
+   */
   readonly fontSizes: {
     readonly title: number;
     readonly heading: number;
@@ -61,8 +64,8 @@ export const AYUNIS_DESIGN: SlideDesign = {
     'chart-5': '#85878a',
   },
   fonts: { heading: SYSTEM_FONT, body: SYSTEM_FONT },
-  fontSizes: { title: 60, heading: 40, subheading: 28, body: 24, small: 18 },
-  spacing: { page: 64, gap: 32 },
+  fontSizes: { title: 72, heading: 48, subheading: 36, body: 32, small: 24 },
+  spacing: { page: 64, gap: 40 },
 };
 
 export const CHART_COLORS: readonly SlideColor[] = [

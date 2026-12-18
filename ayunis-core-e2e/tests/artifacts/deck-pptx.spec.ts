@@ -275,11 +275,11 @@ test('exports the council deck with native titles, bullets, table cells, photos 
   test.setTimeout(120_000);
   const { slides, zip } = await exportDeck(page, api);
 
-  // Titles are text in shapes, at the slide's margin.
+  // Titles are text in shapes, at the slide's margin under the accent bar.
   expect(shapeTexts(slides[0])).toContain('Haushalt 2027');
   const title = shapeAt(slides[2], 'Schwerpunkte 2027');
   expect(title.x).toBeCloseTo(64, -1);
-  expect(title.y).toBeCloseTo(64, -1);
+  expect(title.y).toBeCloseTo(92, -1);
 
   // Bullets keep their levels; the numbered list stays numbered.
   expect(paragraphs(slides[2])).toEqual(

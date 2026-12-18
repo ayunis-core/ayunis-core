@@ -171,7 +171,7 @@
     list-style: circle;
   }
   .ayunis-slide-stage li {
-    margin: 0.25em 0;
+    margin: 0.3em 0;
   }
   .ayunis-slide-stage li::marker {
     color: var(--slide-primary);
@@ -182,14 +182,14 @@
     font-size: var(--slide-small-size);
   }
   .ayunis-slide-stage th {
-    padding: 10px 14px;
+    padding: 10px 16px;
     background: var(--slide-primary);
     color: var(--slide-on-primary);
     font-weight: 600;
     text-align: left;
   }
   .ayunis-slide-stage td {
-    padding: 10px 14px;
+    padding: 10px 16px;
     border-bottom: 1px solid var(--slide-border);
   }
   .ayunis-slide-stage tbody tr:nth-child(even) td {
@@ -203,15 +203,42 @@
     flex-direction: column;
     padding: var(--slide-padding);
   }
-  .ayunis-slide-heading {
-    color: var(--slide-primary);
+  /* The accent bar over a heading; a real element so the export keeps it. */
+  .ayunis-slide-accent {
+    flex: none;
+    width: 64px;
+    height: 8px;
+    margin-bottom: 20px;
+    background: var(--slide-primary);
   }
+  .ayunis-slide-header {
+    flex: none;
+    margin-bottom: 24px;
+  }
+  .ayunis-slide-stage .ayunis-slide-heading {
+    margin: 0;
+    color: var(--slide-text);
+  }
+
+  /* Content sits in the middle of the space under the heading, so a slide
+     with little on it doesn't leave its lower half empty. `safe` keeps
+     content that doesn't fit under the heading: it runs past the bottom,
+     where check_artifact reports it, instead of over the heading. */
   .ayunis-slide-body {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    justify-content: safe center;
     min-height: 0;
+  }
+  .ayunis-slide-body > :last-child,
+  .ayunis-slide-card > :last-child,
+  .ayunis-slide-centered > :last-child {
+    margin-bottom: 0;
   }
   .ayunis-slide-columns {
     display: grid;
+    align-content: safe center;
     gap: var(--slide-gap);
   }
   .ayunis-slide-column {
@@ -220,25 +247,184 @@
     min-width: 0;
     min-height: 0;
   }
+  .ayunis-slide-centered {
+    justify-content: safe center;
+  }
+  .ayunis-slide-card {
+    padding: 32px 36px;
+    border-radius: 16px;
+    background: var(--slide-surface);
+  }
+  .ayunis-slide-stage .ayunis-slide-card h3 {
+    color: var(--slide-primary);
+  }
 
   .ayunis-slide-title,
   .ayunis-slide-section {
-    justify-content: center;
+    justify-content: safe center;
+    padding-left: 112px;
   }
   .ayunis-slide-title {
     color: var(--slide-on-primary);
+  }
+  .ayunis-slide-title h1,
+  .ayunis-slide-section h1 {
+    max-width: 900px;
+  }
+  .ayunis-slide-title .ayunis-slide-accent {
+    background: var(--slide-on-primary);
+  }
+  /* A band of the accent colour along the right edge of the title slide. */
+  .ayunis-slide-title-band {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 100%;
+    background: var(--slide-accent);
+  }
+  .ayunis-slide-section-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 100%;
+    background: var(--slide-primary);
   }
   .ayunis-slide-section h1 {
     color: var(--slide-primary);
   }
   .ayunis-slide-lead {
+    max-width: 820px;
     font-size: var(--slide-subheading-size);
     opacity: 0.85;
   }
   .ayunis-slide-note {
-    margin-top: var(--slide-gap);
+    position: absolute;
+    bottom: var(--slide-padding);
+    left: 112px;
+    margin: 0;
     font-size: var(--slide-small-size);
     opacity: 0.75;
+  }
+
+  .ayunis-slide-figures {
+    display: grid;
+    gap: var(--slide-gap);
+  }
+  .ayunis-slide-figure {
+    display: flex;
+    flex-direction: column;
+    padding-top: 40px;
+    padding-bottom: 40px;
+    border-top: 8px solid var(--slide-primary);
+    border-radius: 0;
+  }
+  .ayunis-slide-stage .ayunis-slide-figure-value {
+    margin: 0 0 12px;
+    color: var(--slide-primary);
+    font-family: var(--slide-heading-font);
+    font-size: calc(var(--slide-heading-size) * 1.15);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .ayunis-slide-stage .ayunis-slide-figure-label {
+    margin: 0;
+    font-weight: 600;
+  }
+  .ayunis-slide-stage .ayunis-slide-figure-detail {
+    margin: 8px 0 0;
+    color: var(--slide-muted);
+    font-size: var(--slide-small-size);
+  }
+  .ayunis-slide-footnote {
+    margin-top: 28px;
+    color: var(--slide-muted);
+    font-size: var(--slide-small-size);
+  }
+
+  .ayunis-slide-agenda {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    font-size: var(--slide-subheading-size);
+  }
+  .ayunis-slide-agenda-item {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .ayunis-slide-agenda-number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--slide-soft);
+    color: var(--slide-primary);
+    font-size: var(--slide-small-size);
+    font-weight: 700;
+  }
+  .ayunis-slide-agenda-item[data-current] .ayunis-slide-agenda-number {
+    background: var(--slide-primary);
+    color: var(--slide-on-primary);
+  }
+  .ayunis-slide-agenda-item[data-current] .ayunis-slide-agenda-text {
+    color: var(--slide-primary);
+    font-weight: 700;
+  }
+
+  .ayunis-slide-chart {
+    display: flex;
+    flex-direction: column;
+  }
+  .ayunis-slide-chart-plot {
+    flex: 1;
+    min-height: 0;
+  }
+  .ayunis-slide-stage .ayunis-slide-chart-legend {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 28px;
+    margin: 12px 0 0;
+    padding: 0;
+    color: var(--slide-text);
+    font-size: var(--slide-small-size);
+    list-style: none;
+  }
+  .ayunis-slide-stage .ayunis-slide-chart-legend li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+  .ayunis-slide-chart-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+  }
+
+  .ayunis-slide-chart-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--slide-gap);
+  }
+  .ayunis-slide-chart-layout[data-takeaways] {
+    grid-template-columns: 1fr 400px;
+  }
+  .ayunis-slide-chart-area {
+    min-width: 0;
+    min-height: 0;
+  }
+  .ayunis-slide-takeaways {
+    align-self: center;
+  }
+  .ayunis-slide-stage .ayunis-slide-takeaways li {
+    margin: 0.5em 0;
   }
 
   .ayunis-slide-shape {

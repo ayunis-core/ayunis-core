@@ -53,20 +53,30 @@ CDN.
   dark: the stage carries `theme-core`, which restores the light theme
   variables, and the `dark:` variant skips the stage's content.
 - `@ayunis/slides` (`src/slides/`): `Slide` and the layouts `TitleSlide`,
-  `SectionSlide`, `ContentSlide`, `ColumnsSlide` (two or three) and
-  `ImageTextSlide`; `SlideChart` (bar, column, line, area, pie, doughnut
-  with recharts, from rows or a `useData` result, with optional axis titles;
-  pies run clockwise from 12 o'clock, as PowerPoint draws them); `Shape` (rect,
-  roundRect, ellipse, line, arrow); `SlideImage` (and `ImageTextSlide`),
-  which shows an image bound to the deck by its name (`fit` cover or
-  contain), an empty box while the images load and a placeholder naming
-  it when the deck has none of that name; `useData` and `DataState`. The Ayunis
-  default design is one `SlideDesign` (`slides/design.ts`) of colours,
-  fonts, sizes and spacing that the stage sets as `--slide-*` variables, so
-  another design can replace it. The font is not decided yet; the default
-  is the app's system font stack. Plain headings, paragraphs, lists and
-  tables are styled by the stage (`styles/slides.css`), and
-  `text-slide-<colour>` classes give the design's colours.
+  `SectionSlide`, `AgendaSlide` (numbered parts, one highlighted),
+  `KeyFiguresSlide` (two to four numbers on cards), `ChartSlide` (a chart
+  with takeaways beside it), `ContentSlide`, `ColumnsSlide` (two or three
+  columns on cards) and `ImageTextSlide`; `SlideChart` (bar, column, line,
+  area, pie, doughnut with recharts, from rows or a `useData` result, with
+  optional axis titles; pies run clockwise from 12 o'clock, as PowerPoint
+  draws them); `Shape` (rect, roundRect, ellipse, line, arrow); `SlideImage`
+  (and `ImageTextSlide`), which shows an image bound to the deck by its name
+  (`fit` cover or contain), an empty box while the images load and a
+  placeholder naming it when the deck has none of that name; `useData` and
+  `DataState`. The layouts put a heading under an accent bar and centre
+  their content in the space below it. Their decoration (accent bars,
+  cards, bands, number circles) is made of elements with solid fills, so the
+  PowerPoint export keeps it as native shapes. The Ayunis default design is
+  one `SlideDesign` (`slides/design.ts`) of colours, fonts, sizes and
+  spacing that the stage sets as `--slide-*` variables, so another design
+  can replace it. Its sizes are for projection: body text 32 px (24 pt),
+  table and chart text 24 px (18 pt). The font is not decided yet; the
+  default is the app's system font stack. Plain headings, paragraphs, lists
+  and tables are styled by the stage (`styles/slides.css`), and
+  `text-slide-<colour>` classes give the design's colours. recharts measures
+  with getBoundingClientRect, which returns scaled-down sizes on a stage
+  scaled to its frame, so `SlideChart` computes its y-axis width itself
+  (`axis-width.ts`) and draws its legend in HTML (`chart-legend.tsx`).
 - `@ayunis/ui` here is the kit in `src/kit/`: a curated re-export of
   `packages/ui` components plus `KpiCard`, `DataState` and `useData`.
   `packages/ui` itself is unchanged.

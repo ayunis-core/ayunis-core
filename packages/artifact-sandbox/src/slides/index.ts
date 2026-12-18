@@ -6,6 +6,7 @@ export {
   Slide,
   TitleSlide,
 } from './slide';
+export { AgendaSlide, ChartSlide, KeyFiguresSlide } from './layouts';
 export { Shape } from './shape';
 export { SlideChart } from './slide-chart';
 export { SlideImage } from './slide-image';

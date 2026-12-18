@@ -32,9 +32,14 @@ export function Slide({
   );
 }
 
-function SlideHeading({ title }: { readonly title?: ReactNode }) {
+// The accent is an element rather than a pseudo-element, because the
+// PowerPoint export only sees elements.
+export function SlideHeading({ title }: { readonly title?: ReactNode }) {
   return title === undefined ? null : (
-    <h2 className="ayunis-slide-heading">{title}</h2>
+    <div className="ayunis-slide-header">
+      <div className="ayunis-slide-accent" />
+      <h2 className="ayunis-slide-heading">{title}</h2>
+    </div>
   );
 }
 
@@ -48,6 +53,8 @@ export interface TitleSlideProps {
 export function TitleSlide({ title, subtitle, note }: TitleSlideProps) {
   return (
     <Slide background="primary" className="ayunis-slide-title">
+      <div className="ayunis-slide-title-band" />
+      <div className="ayunis-slide-accent" />
       <h1>{title}</h1>
       {subtitle !== undefined && (
         <p className="ayunis-slide-lead">{subtitle}</p>
@@ -65,6 +72,8 @@ export interface SectionSlideProps {
 export function SectionSlide({ title, subtitle }: SectionSlideProps) {
   return (
     <Slide background="soft" className="ayunis-slide-section">
+      <div className="ayunis-slide-section-bar" />
+      <div className="ayunis-slide-accent" />
       <h1>{title}</h1>
       {subtitle !== undefined && (
         <p className="ayunis-slide-lead">{subtitle}</p>
@@ -102,7 +111,7 @@ export function ColumnsSlide({ title, columns }: ColumnsSlideProps) {
         style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}
       >
         {columns.map((column, index) => (
-          <div key={index} className="ayunis-slide-column">
+          <div key={index} className="ayunis-slide-column ayunis-slide-card">
             {column}
           </div>
         ))}
@@ -140,7 +149,9 @@ export function ImageTextSlide({
         style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}
       >
         {imagePosition === 'left' && picture}
-        <div className="ayunis-slide-column">{children}</div>
+        <div className="ayunis-slide-column ayunis-slide-centered">
+          {children}
+        </div>
         {imagePosition === 'right' && picture}
       </div>
     </Slide>
