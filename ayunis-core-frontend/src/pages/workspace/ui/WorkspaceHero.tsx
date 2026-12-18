@@ -1,4 +1,4 @@
-import { WorkspaceIcon } from '@ayunis/chat/workspaces';
+import { WorkspaceIcon } from '@/features/chat-workspaces';
 import type { Workspace } from '@/features/workspaces';
 
 interface WorkspaceHeroProps {

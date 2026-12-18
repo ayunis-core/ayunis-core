@@ -7,7 +7,7 @@ import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import InstallMarketplaceSkillWidget from '@/pages/chat/ui/chat-widgets/InstallMarketplaceSkillWidget';
 
 // Rendered inside a conversation that can take the card's result.
-vi.mock('@ayunis/chat/tool-cards', () => ({
+vi.mock('@/shared/lib/tool-cards', () => ({
   useToolCallResult: () => ({ canSubmit: true, submit: vi.fn() }),
 }));
 

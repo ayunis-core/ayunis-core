@@ -1,4 +1,4 @@
-import { createToolCardRegistry } from '@ayunis/chat/tool-cards';
+import { createToolCardRegistry } from '@/shared/lib/tool-cards';
 import {
   artifactToolCards,
   type ArtifactFamily,

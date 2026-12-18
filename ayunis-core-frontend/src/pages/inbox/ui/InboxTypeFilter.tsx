@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Badge } from '@ayunis/ui/components/badge';
 import { Button } from '@ayunis/ui/components/button';
-import { NotificationTypeIcon } from '@ayunis/chat/notifications';
+import { NotificationTypeIcon } from '@/features/chat-notifications';
 import type { NotificationType } from '@/shared/api/schemas';
 
 interface InboxTypeFilterProps {

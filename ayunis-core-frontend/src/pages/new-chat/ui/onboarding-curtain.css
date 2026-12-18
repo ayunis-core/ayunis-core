@@ -1,0 +1,223 @@
+.onboarding-curtain {
+  --onboarding-curtain-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --onboarding-curtain-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --onboarding-curtain-leave-duration: 0.7s;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  animation: onboarding-curtain-in 0.6s var(--onboarding-curtain-ease-out) both;
+}
+
+.onboarding-curtain[data-phase='leaving'] {
+  pointer-events: none;
+  animation: onboarding-curtain-out var(--onboarding-curtain-leave-duration)
+    var(--onboarding-curtain-ease-in) both;
+}
+
+.onboarding-curtain__screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+  padding: 4rem 1.5rem 12vh;
+  text-align: center;
+}
+
+.onboarding-curtain__screen > * {
+  animation: onboarding-curtain-blur-up 1.3s var(--onboarding-curtain-ease-out)
+    both;
+}
+
+.onboarding-curtain__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.onboarding-curtain__title {
+  max-width: 64rem;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.onboarding-curtain__subtitle {
+  max-width: 40rem;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+}
+
+/* The greeting: the mark comes first, the words settle after it. */
+.onboarding-curtain__mark {
+  width: 7rem;
+  color: var(--brand);
+  animation-duration: 1.6s;
+}
+
+.onboarding-curtain__greeting > :nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+.onboarding-curtain__greeting > :nth-child(3) {
+  animation-delay: 1.4s;
+}
+
+.onboarding-curtain__video > :nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.onboarding-curtain__video > :nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+.onboarding-curtain__video {
+  gap: 2rem;
+}
+
+.onboarding-curtain__video .onboarding-curtain__title {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+}
+
+.onboarding-curtain__player {
+  width: min(52rem, 100%);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  background: var(--muted);
+  box-shadow: 0 30px 80px -40px
+    color-mix(in oklab, var(--brand) 55%, transparent);
+}
+
+.onboarding-curtain__player video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.onboarding-curtain__setup {
+  gap: 2rem;
+  overflow-y: auto;
+}
+
+.onboarding-curtain__setup .onboarding-curtain__title {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+}
+
+.onboarding-curtain__setup > :nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.onboarding-curtain__setup > :nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.onboarding-curtain__models {
+  width: min(28rem, 100%);
+  max-height: 45vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--background);
+  text-align: left;
+}
+
+.onboarding-curtain__benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(34rem, 100%);
+}
+
+.onboarding-curtain__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.onboarding-curtain__chapter {
+  cursor: pointer;
+}
+
+.onboarding-curtain__shimmer {
+  background: linear-gradient(
+      100deg,
+      var(--brand) 35%,
+      color-mix(in oklab, var(--brand) 40%, var(--background)) 50%,
+      var(--brand) 65%
+    )
+    0 0 / 250% 100% no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation:
+    onboarding-curtain-blur-up 1.4s var(--onboarding-curtain-ease-out) 0.5s both,
+    onboarding-curtain-shimmer 2.8s ease-in-out 1.6s infinite;
+}
+
+@media (min-width: 768px) {
+  .onboarding-curtain__shimmer {
+    display: block;
+  }
+}
+
+.onboarding-curtain__skip {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 2;
+  animation: onboarding-curtain-in 0.6s var(--onboarding-curtain-ease-out) 1.5s
+    both;
+}
+
+@keyframes onboarding-curtain-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes onboarding-curtain-out {
+  to {
+    opacity: 0;
+    filter: blur(12px);
+  }
+}
+
+/* No end keyframe: the element's own styles, such as a disabled button's
+   opacity, stay in effect once it has settled. */
+@keyframes onboarding-curtain-blur-up {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translate3d(0, 24px, 0);
+  }
+}
+
+@keyframes onboarding-curtain-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-curtain,
+  .onboarding-curtain *,
+  .onboarding-curtain *::before,
+  .onboarding-curtain *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

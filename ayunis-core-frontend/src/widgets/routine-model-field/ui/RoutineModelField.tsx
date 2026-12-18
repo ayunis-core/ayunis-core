@@ -30,7 +30,7 @@ import {
   getModeFromValue,
   getModeValue,
   resolveModeModel,
-} from '@ayunis/chat/model-presentation';
+} from '@/features/chat-model-presentation';
 
 /** The routine's model: the user's default, a mode, or a permitted model. */
 export function RoutineModelField({

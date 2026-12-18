@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getNotificationsControllerFindOneQueryKey } from '@/shared/api/endpoints';
 import type { GetThreadResponseDto } from '@/shared/api/schemas';
-import type { ChatStarted } from '@ayunis/chat/surface';
+import type { ChatStarted } from '@/shared/config/chat-config';
 import { useWebChatStarted } from './useWebChatStarted';
 
 const mocks = vi.hoisted(() => ({ navigate: vi.fn(), track: vi.fn() }));

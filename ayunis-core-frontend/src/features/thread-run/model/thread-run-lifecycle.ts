@@ -1,4 +1,4 @@
-import { createChatRunLifecycle } from '@ayunis/chat/runs';
+import { createChatRunLifecycle } from '@/shared/lib/run-lifecycle';
 import { threadRunEndpoints } from '@/features/chat-surface';
 import {
   clearWaitingMessage,

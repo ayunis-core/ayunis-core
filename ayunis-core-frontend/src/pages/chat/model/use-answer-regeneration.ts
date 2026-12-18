@@ -1,0 +1,45 @@
+import { useCallback, useLayoutEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { getThreadsControllerFindOneQueryKey } from '@/shared/api/endpoints';
+import type { useChatThreadState } from '@/shared/lib/use-chat-thread-state';
+import { dropCachedMessages } from '@/pages/chat/api/drop-cached-messages';
+import { lastAnswerIds } from '@/pages/chat/lib/last-answer';
+
+interface AnswerRegenerationOptions {
+  readonly threadId: string;
+  readonly state: ReturnType<typeof useChatThreadState>;
+  readonly isBusy: () => boolean;
+  readonly beginRun: () => void;
+  readonly regenerateAnswer: () => Promise<void>;
+}
+
+/**
+ * Replaces the last answer with a new one. The old answer leaves the chat at
+ * once; once the run ended the stored chat is read again, so an answer the
+ * server kept (a refused or stopped request) comes back. The callback keeps
+ * its identity, so the memoized answers receiving it do not re-render.
+ */
+export function useAnswerRegeneration(options: AnswerRegenerationOptions) {
+  const queryClient = useQueryClient();
+  async function regenerate() {
+    const { threadId, state } = options;
+    if (options.isBusy()) return;
+    const answer = lastAnswerIds(state.messages);
+    if (answer.size === 0) return;
+    options.beginRun();
+    state.setMessages((messages) =>
+      messages.filter(({ id }) => !answer.has(id)),
+    );
+    dropCachedMessages(queryClient, threadId, answer);
+    await options.regenerateAnswer();
+    await queryClient.invalidateQueries({
+      queryKey: getThreadsControllerFindOneQueryKey(threadId),
+      exact: true,
+    });
+  }
+  const latest = useRef(regenerate);
+  useLayoutEffect(() => {
+    latest.current = regenerate;
+  });
+  return useCallback(() => void latest.current(), []);
+}

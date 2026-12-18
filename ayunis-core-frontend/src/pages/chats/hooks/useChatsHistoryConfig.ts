@@ -1,5 +1,5 @@
 import { useRouter } from '@tanstack/react-router';
-import type { ChatViewConfig } from '@ayunis/chat/surface';
+import type { ChatViewConfig } from '@/shared/config/chat-config';
 import { threadRunEndpoints } from '@/features/chat-surface';
 import {
   isFavorite,

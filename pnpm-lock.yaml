@@ -820,15 +820,12 @@ importers:
       '@appsignal/plugin-window-events':
         specifier: ^1.0.26
         version: 1.0.26
-      '@ayunis/api-client':
-        specifier: workspace:*
-        version: link:../packages/api-client
       '@ayunis/api-transport':
         specifier: workspace:*
         version: link:../packages/api-transport
-      '@ayunis/chat':
+      '@ayunis/run-client':
         specifier: workspace:*
-        version: link:../packages/chat
+        version: link:../packages/run-client
       '@ayunis/spreadsheet-format':
         specifier: workspace:*
         version: link:../packages/spreadsheet-format
@@ -937,9 +934,6 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.35.2
         version: 3.35.2
-      '@types/react-syntax-highlighter':
-        specifier: ^15.5.13
-        version: 15.5.13
       axios:
         specifier: 'catalog:'
         version: 1.20.0
@@ -1052,6 +1046,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.0)
+      '@types/react-syntax-highlighter':
+        specifier: ^15.5.13
+        version: 15.5.13
       '@uppy/aws-s3':
         specifier: ^6.3.1
         version: 6.3.1(@uppy/core@6.3.1)

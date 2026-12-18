@@ -10,7 +10,7 @@ import {
   FormMessage,
 } from '@ayunis/ui/components/form';
 import { Textarea } from '@ayunis/ui/components/textarea';
-import { ProcessingGlow } from '@ayunis/chat/composer';
+import { ProcessingGlow } from '@ayunis/ui/blocks/processing-glow';
 import { RoutineInternetAccessField } from '@/features/routines/ui/RoutineInternetAccessField';
 import { RoutineScheduleField } from '@/features/routines/ui/RoutineScheduleField';
 import { RoutineInputField } from '@/features/routines/ui/RoutineInputField';

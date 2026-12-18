@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
-import { chatHistoryQuery } from '@ayunis/chat/surface';
+import { chatHistoryQuery } from '@/shared/api/history-query';
 import { ChatsPage } from '@/pages/chats';
 import { searchParamString } from '@/shared/lib/search-params';
 

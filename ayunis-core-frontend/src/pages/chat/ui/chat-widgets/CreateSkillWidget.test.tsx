@@ -14,7 +14,7 @@ const { createSkill, threadWorkspace, submitToolResult, toolResults } =
     toolResults: { canSubmit: true },
   }));
 
-vi.mock('@ayunis/chat/tool-cards', () => ({
+vi.mock('@/shared/lib/tool-cards', () => ({
   useToolCallResult: () => ({
     canSubmit: toolResults.canSubmit,
     submit: submitToolResult,

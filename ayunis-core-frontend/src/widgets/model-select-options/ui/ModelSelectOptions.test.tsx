@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type * as ModelPresentation from '@ayunis/chat/model-presentation';
+import type * as ModelPresentation from '@/features/chat-model-presentation';
 import type { ModelOption } from './ModelSelectOptions';
 import ModelSelectOptions from './ModelSelectOptions';
 
@@ -57,7 +57,7 @@ vi.mock('@ayunis/ui/components/select', () => ({
   SelectSeparator: () => <hr />,
 }));
 
-vi.mock('@ayunis/chat/model-presentation', async (importOriginal) => ({
+vi.mock('@/features/chat-model-presentation', async (importOriginal) => ({
   ...(await importOriginal<typeof ModelPresentation>()),
   ModelProviderFaultIndicator: () => (
     <span data-testid="model-provider-fault-indicator" />

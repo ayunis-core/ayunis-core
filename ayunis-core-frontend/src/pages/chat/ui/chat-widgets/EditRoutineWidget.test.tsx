@@ -22,7 +22,7 @@ import EditRoutineWidget from '@/pages/chat/ui/chat-widgets/EditRoutineWidget';
 // Rendered inside a conversation that can take the card's result.
 import { outcomeResult } from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 
-vi.mock('@ayunis/chat/tool-cards', () => ({
+vi.mock('@/shared/lib/tool-cards', () => ({
   useToolCallResult: () => ({ canSubmit: true, submit: vi.fn() }),
 }));
 

@@ -6,7 +6,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@ayunis/ui/components/sidebar';
-import { formatUnreadCount } from '@ayunis/chat/notifications';
+import { formatUnreadCount } from '@/features/chat-notifications';
 import { useUnreadNotificationCount } from '@/features/notifications';
 
 /** Not tied to manage_routines: notifications stay readable without it. */

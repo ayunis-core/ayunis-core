@@ -14,7 +14,7 @@ import CreateSkillWidget from '@/pages/chat/ui/chat-widgets/CreateSkillWidget';
 import EditSkillWidget from '@/pages/chat/ui/chat-widgets/EditSkillWidget';
 
 // Rendered inside a conversation that can take the card's result.
-vi.mock('@ayunis/chat/tool-cards', () => ({
+vi.mock('@/shared/lib/tool-cards', () => ({
   useToolCallResult: () => ({ canSubmit: true, submit: vi.fn() }),
 }));
 

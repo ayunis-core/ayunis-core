@@ -34,7 +34,10 @@ import type { LanguageModelResponseDto } from '@/shared/api';
 import { reorderVisibleEntries } from '@/pages/super-admin-settings/models-catalog/lib/reorder-visible-entries';
 import { useModelModeEntries } from '@/pages/super-admin-settings/models-catalog/api/useModelModeEntries';
 import { ModeModelRow } from './ModeModelRow';
-import { ProviderFlag, type ModelMode } from '@ayunis/chat/model-presentation';
+import {
+  ProviderFlag,
+  type ModelMode,
+} from '@/features/chat-model-presentation';
 
 const restrictToVerticalAxis: Modifier = ({ transform }) => ({
   ...transform,

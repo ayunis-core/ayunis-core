@@ -11,7 +11,7 @@ import { Textarea } from '@ayunis/ui/components/textarea';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
-import { ProcessingGlow } from '@ayunis/chat/composer';
+import { ProcessingGlow } from '@/widgets/chat-input/ui/ProcessingGlow';
 
 interface ShortDescriptionFieldProps<TFieldValues extends FieldValues> {
   control: Control<TFieldValues>;

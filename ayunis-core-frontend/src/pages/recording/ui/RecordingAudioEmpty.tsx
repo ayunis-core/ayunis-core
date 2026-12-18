@@ -17,7 +17,7 @@ import type { useRecordingAudioUpload } from '@/pages/recording/hooks/useRecordi
 import {
   ACCEPTED_AUDIO_PICKER_TYPES,
   isAudioFileName,
-} from '@ayunis/chat/upload-policy';
+} from '@/shared/lib/source-upload/document-upload-policy';
 
 export type RecordingAudioUpload = ReturnType<typeof useRecordingAudioUpload>;
 
