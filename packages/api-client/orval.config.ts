@@ -3,7 +3,7 @@ import { defineConfig } from 'orval';
 export default defineConfig({
   api: {
     input: {
-      target: './openapi-schema.json',
+      target: '../../openapi/core.openapi.json',
     },
     output: {
       target: './src/generated',

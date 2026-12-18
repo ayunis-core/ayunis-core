@@ -3,3 +3,5 @@ dist
 build
 src/app/routeTree.gen.ts
 src/pages/advent-calendar/assets/*.json
+
+src/shared/api/generated/
