@@ -1,18 +1,52 @@
 import { Buffer } from "node:buffer";
-import { createServer } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
 import process from "node:process";
 
 const port = Number(process.env.E2E_MISTRAL_OCR_PORT ?? 3199);
 
-const extractionCounts = new Map();
-const speech = { requests: [], hold: false, releases: [] };
+interface SpeechRequest {
+  input: unknown;
+  voiceId: unknown;
+  model: unknown;
+}
+
+interface SpeechBody {
+  stream?: unknown;
+  response_format?: unknown;
+  input?: unknown;
+  voice_id?: unknown;
+  model?: unknown;
+}
+
+interface OcrBody {
+  document?: { type?: string; document_url?: string };
+  include_image_base64?: unknown;
+  bbox_annotation_format?: {
+    type?: string;
+    json_schema?: { name?: string };
+  };
+}
+
+const extractionCounts = new Map<string, number>();
+const speech = {
+  requests: [] as SpeechRequest[],
+  hold: false,
+  releases: [] as (() => void)[],
+};
 // Recordings whose file name carries this marker are answered only once a
 // test releases them, so it can act while the transcription is running.
 const HELD_TRANSCRIPTION_MARKER = "transcription-hold";
 // In recordings whose file name carries this marker, the first speaker
 // introduces themselves, so the mock model suggests their name.
 const SPEAKER_INTRODUCTION_MARKER = "speaker-introduction";
-const transcriptions = { requests: [], held: new Map() };
+const transcriptions = {
+  requests: [] as { fileName: string; diarize: boolean }[],
+  held: new Map<string, () => void>(),
+};
 // Recordings whose file name carries this marker say the mock model's slow
 // response trigger, so their summary is written only after a delay and a
 // test can act while it runs.
@@ -20,35 +54,39 @@ const SLOW_SUMMARY_MARKER = "summary-slow";
 const SLOW_RESPONSE_TRIGGER = "E2E slow response";
 
 const server = createServer(async (request, response) => {
-  if (request.method === "GET" && request.url === "/health") {
+  const url = request.url ?? "/";
+  if (request.method === "GET" && url === "/health") {
     return sendJson(response, 200, { status: "ok" });
   }
 
-  if (request.method === "GET" && request.url.startsWith("/extractions/")) {
-    const marker = request.url.slice("/extractions/".length);
+  if (request.method === "GET" && url.startsWith("/extractions/")) {
+    const marker = url.slice("/extractions/".length);
     return sendJson(response, 200, {
       count: extractionCounts.get(marker) ?? 0,
     });
   }
 
-  if (request.url.startsWith("/speech/")) {
+  if (url.startsWith("/speech/")) {
     return handleSpeechControl(request, response);
   }
 
-  if (request.url.startsWith("/transcription/")) {
+  if (url.startsWith("/transcription/")) {
     return handleTranscriptionControl(request, response);
   }
 
-  if (request.method === "POST" && request.url === "/v1/audio/transcriptions") {
+  if (request.method === "POST" && url === "/v1/audio/transcriptions") {
     return transcribe(request, response);
   }
 
-  if (request.method === "POST" && request.url === "/v1/audio/speech") {
-    return streamSpeech(JSON.parse(await readBody(request)), response);
+  if (request.method === "POST" && url === "/v1/audio/speech") {
+    return streamSpeech(
+      JSON.parse(await readBody(request)) as SpeechBody,
+      response,
+    );
   }
 
-  if (request.method === "POST" && request.url === "/v1/ocr") {
-    const body = JSON.parse(await readBody(request));
+  if (request.method === "POST" && url === "/v1/ocr") {
+    const body = JSON.parse(await readBody(request)) as OcrBody;
     if (body.document?.type !== "document_url") {
       return sendJson(response, 400, {
         message: "Expected the document inline as a document_url",
@@ -79,12 +117,12 @@ const server = createServer(async (request, response) => {
 
 server.listen(port, "127.0.0.1");
 
-function decodeDocument(documentUrl) {
+function decodeDocument(documentUrl: string | undefined) {
   const base64 = String(documentUrl ?? "").split(";base64,")[1] ?? "";
   return Buffer.from(base64, "base64").toString("latin1");
 }
 
-function requestsImageTextAnnotations(body) {
+function requestsImageTextAnnotations(body: OcrBody) {
   return (
     body?.include_image_base64 === false &&
     body?.bbox_annotation_format?.type === "json_schema" &&
@@ -121,7 +159,10 @@ function ocrResponse() {
 // Test controls for the read-aloud journey: inspect the received requests,
 // and hold a stream open after its first audio so a test can observe
 // playback that started before the audio was complete.
-function handleSpeechControl(request, response) {
+function handleSpeechControl(
+  request: IncomingMessage,
+  response: ServerResponse,
+) {
   if (request.method === "GET" && request.url === "/speech/requests") {
     return sendJson(response, 200, speech.requests);
   }
@@ -147,7 +188,7 @@ function releaseHeldSpeech() {
   for (const release of speech.releases.splice(0)) release();
 }
 
-async function streamSpeech(body, response) {
+async function streamSpeech(body: SpeechBody, response: ServerResponse) {
   if (body.stream !== true || body.response_format !== "mp3") {
     return sendJson(response, 400, {
       message: "Expected a streamed MP3 speech request",
@@ -165,7 +206,7 @@ async function streamSpeech(body, response) {
   const half = frames.length / 2;
   sendAudioDelta(response, Buffer.concat(frames.slice(0, half)));
   if (speech.hold) {
-    await new Promise((resolve) => speech.releases.push(resolve));
+    await new Promise<void>((resolve) => speech.releases.push(resolve));
   }
   if (response.destroyed) return;
   sendAudioDelta(response, Buffer.concat(frames.slice(half)));
@@ -178,7 +219,7 @@ async function streamSpeech(body, response) {
   response.end();
 }
 
-function sendAudioDelta(response, audio) {
+function sendAudioDelta(response: ServerResponse, audio: Buffer) {
   response.write(
     `event: speech.audio.delta\ndata: ${JSON.stringify({
       type: "speech.audio.delta",
@@ -189,7 +230,7 @@ function sendAudioDelta(response, audio) {
 
 // Silent MPEG-1 Layer III frames (128 kbit/s, 44.1 kHz, mono): a valid header
 // with empty side information decodes to 26 ms of silence each.
-function silentMp3Frames(count) {
+function silentMp3Frames(count: number) {
   const frame = Buffer.alloc(417);
   frame.set([0xff, 0xfb, 0x90, 0xc0]);
   return Array.from({ length: count }, () => frame);
@@ -197,7 +238,7 @@ function silentMp3Frames(count) {
 
 // A short council meeting with two speakers, as Voxtral returns it with
 // diarization and segment timestamps.
-async function transcribe(request, response) {
+async function transcribe(request: IncomingMessage, response: ServerResponse) {
   const body = (await readRawBody(request)).toString("latin1");
   const fileName = body.match(/filename="([^"]*)"/)?.[1] ?? "";
   transcriptions.requests.push({
@@ -205,7 +246,7 @@ async function transcribe(request, response) {
     diarize: /name="diarize"\r\n\r\ntrue/.test(body),
   });
   if (fileName.includes(HELD_TRANSCRIPTION_MARKER)) {
-    await new Promise((resolve) => {
+    await new Promise<void>((resolve) => {
       transcriptions.held.set(fileName, resolve);
       request.on("close", resolve);
     });
@@ -248,7 +289,10 @@ async function transcribe(request, response) {
   });
 }
 
-async function handleTranscriptionControl(request, response) {
+async function handleTranscriptionControl(
+  request: IncomingMessage,
+  response: ServerResponse,
+) {
   if (request.method === "GET" && request.url === "/transcription/requests") {
     return sendJson(response, 200, transcriptions.requests);
   }
@@ -256,24 +300,26 @@ async function handleTranscriptionControl(request, response) {
     return sendJson(response, 200, [...transcriptions.held.keys()]);
   }
   if (request.method === "POST" && request.url === "/transcription/release") {
-    const { fileName } = JSON.parse(await readBody(request));
+    const { fileName } = JSON.parse(await readBody(request)) as {
+      fileName: string;
+    };
     transcriptions.held.get(fileName)?.();
     return sendJson(response, 200, {});
   }
   return sendJson(response, 404, { message: "Not found" });
 }
 
-function sendJson(response, status, body) {
+function sendJson(response: ServerResponse, status: number, body: unknown) {
   response.writeHead(status, { "content-type": "application/json" });
   response.end(JSON.stringify(body));
 }
 
-async function readBody(request) {
+async function readBody(request: IncomingMessage) {
   return (await readRawBody(request)).toString("utf8");
 }
 
-async function readRawBody(request) {
-  const chunks = [];
-  for await (const chunk of request) chunks.push(chunk);
+async function readRawBody(request: IncomingMessage) {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
   return Buffer.concat(chunks);
 }

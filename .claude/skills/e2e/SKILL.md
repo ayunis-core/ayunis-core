@@ -69,7 +69,7 @@ MISTRAL_TRANSCRIPTION_SERVER_URL=http://127.0.0.1:3199
 FEATURE_READ_ALOUD_ENABLED=true
 
 # bounded lifetime, like every extra process (dev-environment)
-(timeout 1800 node ayunis-core-e2e/src/servers/mistral-ocr-mock.mjs > /tmp/<task>/mistral-mock.log 2>&1 &)
+(timeout 1800 node ayunis-core-e2e/src/servers/mistral-ocr-mock.ts > /tmp/<task>/mistral-mock.log 2>&1 &)
 curl -sf http://127.0.0.1:3199/health
 ```
 

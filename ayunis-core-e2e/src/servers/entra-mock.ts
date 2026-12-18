@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import process from "node:process";
 import { URL, URLSearchParams } from "node:url";
 
@@ -24,7 +24,7 @@ const server = createServer((request, response) => {
     return sendJson(response, 404, { message: "Not found" });
   }
   let body = "";
-  request.on("data", (chunk) => (body += chunk));
+  request.on("data", (chunk: Buffer) => (body += chunk.toString()));
   request.on("end", () => {
     const scope = new URLSearchParams(body).get("scope");
     if (tenant !== CONNECTED_TENANT_ID) {
@@ -45,13 +45,13 @@ const server = createServer((request, response) => {
 
 server.listen(port, "127.0.0.1");
 
-function unsignedJwt(payload) {
-  const part = (value) =>
+function unsignedJwt(payload: Record<string, unknown>) {
+  const part = (value: unknown) =>
     Buffer.from(JSON.stringify(value)).toString("base64url");
   return `${part({ alg: "none", typ: "JWT" })}.${part(payload)}.e2e`;
 }
 
-function sendJson(response, status, body) {
+function sendJson(response: ServerResponse, status: number, body: unknown) {
   response.writeHead(status, { "content-type": "application/json" });
   response.end(JSON.stringify(body));
 }

@@ -10,7 +10,7 @@ import { createOrg } from '../../src/factories/org.factory';
 import { createMemberSession } from '../../src/factories/user.factory';
 import { expect, test } from '../../src/fixtures/test';
 
-// Keep in sync with CONNECTED_TENANT_ID in src/servers/entra-mock.mjs: the
+// Keep in sync with CONNECTED_TENANT_ID in src/servers/entra-mock.ts: the
 // Entra stand-in grants this tenant's app Sites.Selected and
 // Files.SelectedOperations.Selected, and knows no other tenant.
 const CONNECTED_TENANT_ID = 'e2e0c0de-1a2b-4c3d-8e4f-5a6b7c8d9e0f';

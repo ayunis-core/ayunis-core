@@ -2,7 +2,7 @@ import { requestFeatureToggles } from "../../src/clients/api/routines.client";
 import { findSyncedReleaseNote } from "../../src/clients/database.client";
 import { test, expect } from "../../src/fixtures/test";
 
-// The note the Announcable stand-in serves (src/servers/announcable-mock.mjs),
+// The note the Announcable stand-in serves (src/servers/announcable-mock.ts),
 // which the backend reads with ANNOUNCABLE_URL (.github/workflows/e2e-tests.yml).
 const E2E_ANNOUNCABLE_NOTE_ID = "e2e0c0de-7a2b-4c1d-9e8f-1a2b3c4d5e6f";
 

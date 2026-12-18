@@ -13,7 +13,7 @@ import { createUser } from "../../src/factories/user.factory";
 import { test, expect } from "../../src/fixtures/test";
 import { searchMarketplaceInNewChat } from "../../src/flows/marketplace-search.flow";
 
-// Served by the Marketplace stand-in (src/servers/marketplace-mock.mjs).
+// Served by the Marketplace stand-in (src/servers/marketplace-mock.ts).
 const SKILL_INSTALL_LINK = "/install?skill=e2e-sitzungsprotokoll";
 const ROUTINE_INSTALL_LINK = "/install?routine=e2e-amtsblatt";
 const ONLY_ROUTINES = { type: "routine" } as const;

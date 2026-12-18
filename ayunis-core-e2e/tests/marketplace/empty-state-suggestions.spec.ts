@@ -3,7 +3,7 @@ import { getMarketplaceConfig } from "../../src/clients/api/marketplace.client";
 import { createOrg } from "../../src/factories/org.factory";
 import { test, expect } from "../../src/fixtures/test";
 
-// Marked `suggested` in the Marketplace stand-in (src/servers/marketplace-mock.mjs);
+// Marked `suggested` in the Marketplace stand-in (src/servers/marketplace-mock.ts);
 // its other entries are not.
 const SUGGESTED_SKILL = "e2e-sitzungsprotokoll";
 const SUGGESTED_ROUTINE = "e2e-amtsblatt";
