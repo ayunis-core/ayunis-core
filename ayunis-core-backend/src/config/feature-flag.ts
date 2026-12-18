@@ -26,4 +26,9 @@ export enum FeatureFlag {
   Oparl = 'oparlEnabled',
   /** Off until the Excel add-in has passed the internal rollout. */
   ExcelAddin = 'excelAddinEnabled',
+  /**
+   * Off until released: the assistant creating and changing presentations.
+   * Decks that already exist stay viewable and exportable.
+   */
+  SlideDecks = 'slideDecksEnabled',
 }

@@ -5,7 +5,7 @@ Decides per org whether a settable feature is on, and gates the API on it.
 ## Settable flags
 
 `SETTABLE_FEATURE_FLAGS` (`domain/settable-feature-flag.ts`): Recordings,
-Memory, Connectors, OParl, ExcelAddin and ReadAloud. Voice, external
+Memory, Connectors, OParl, ExcelAddin, ReadAloud and SlideDecks. Voice, external
 subscriptions and release notes are not settable and stay plain server config
 in `src/config/features.config.ts`. The `FeatureFlag` enum lives in
 `src/config/feature-flag.ts` so this module and the config can both import it

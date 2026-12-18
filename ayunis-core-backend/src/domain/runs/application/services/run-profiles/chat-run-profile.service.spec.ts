@@ -135,6 +135,7 @@ function buildChatProfile(
       FeatureFlag.Recordings,
       FeatureFlag.Oparl,
       FeatureFlag.Memory,
+      FeatureFlag.SlideDecks,
     ],
   });
   return new ChatRunProfile(
@@ -153,7 +154,7 @@ function buildChatProfile(
     new FilesChartsMapCapability(assembleTool),
     new ArtifactsCapability(artifactTools),
     new InteractiveArtifactsCapability(artifactTools),
-    new SlideDecksCapability(artifactTools),
+    new SlideDecksCapability(artifactTools, featureFlags),
     new SkillUseCapability(assembleTool),
     new SkillManagementCapability(
       { enabled: false } as never,

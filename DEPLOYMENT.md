@@ -441,6 +441,11 @@ At least one must be configured:
   Nothing is synced until a super admin adds a system.
   `INGESTION_OPARL_CONCURRENCY` sets how many OParl jobs (system syncs and
   document jobs) run at once per process (default `3`).
+- `FEATURE_SLIDE_DECKS_ENABLED`: `true` lets the assistant create and change
+  presentations (slide decks) for every organization; any other value turns
+  that off for all. Off by default; unset, the feature flag settings decide (see
+  [Letting super admins set feature flags](#letting-super-admins-set-feature-flags)).
+  Decks that already exist stay viewable and exportable while it is off.
 - `OCR_MAX_CONCURRENCY`: OCR requests in flight per process (default `4`). The
   batches of one long PDF run in parallel and may use every slot, so the total
   against the Mistral account is this value times the number of API and worker
@@ -666,8 +671,9 @@ Microsoft 365 subscribers only.
 
 ### Letting super admins set feature flags
 
-Super admins set Recordings, Memory, Connections, OParl, the Excel add-in and
-Read aloud under Super admin settings → Feature flags, without a restart. For
+Super admins set Recordings, Memory, Connections, OParl, the Excel add-in,
+Read aloud and Slide decks under Super admin settings → Feature flags, without
+a restart. For
 an organization the first level that sets a flag wins: the
 `FEATURE_*_ENABLED` variable in `ayunis-core-backend/.env` (`true` is on, any
 other value off), the organization's own setting, the platform setting, else
@@ -680,7 +686,8 @@ To hand a flag to the UI on a host:
 1. Delete its line from `ayunis-core-backend/.env`, or leave it empty:
    `FEATURE_RECORDINGS_ENABLED`, `FEATURE_MEMORY_ENABLED`,
    `FEATURE_CONNECTORS_ENABLED`, `FEATURE_OPARL_ENABLED`,
-   `FEATURE_EXCEL_ADDIN_ENABLED`, `FEATURE_READ_ALOUD_ENABLED`.
+   `FEATURE_EXCEL_ADDIN_ENABLED`, `FEATURE_READ_ALOUD_ENABLED`,
+   `FEATURE_SLIDE_DECKS_ENABLED`.
 2. Restart the backend.
 3. Check that the flag is no longer locked on the Feature flags page.
 
