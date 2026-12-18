@@ -1,12 +1,13 @@
 import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-plugin-prettier/recommended';
-import sonarjs from 'eslint-plugin-sonarjs';
+import { configs as sonarjsConfigs } from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig(
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
-  sonarjs.configs.recommended,
+  sonarjsConfigs.recommended,
   prettier,
   {
     languageOptions: {
@@ -21,15 +22,15 @@ export default tseslint.config(
       complexity: ['warn', 10],
       'max-lines-per-function': [
         'warn',
-        { max: 50, skipBlankLines: true, skipComments: true }
-      ]
-    }
+        { max: 50, skipBlankLines: true, skipComments: true },
+      ],
+    },
   },
   {
     files: ['src/**/*.test.ts'],
     rules: {
       complexity: 'off',
-      'max-lines-per-function': 'off'
-    }
-  }
+      'max-lines-per-function': 'off',
+    },
+  },
 );

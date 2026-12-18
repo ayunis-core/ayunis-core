@@ -4,9 +4,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { findMissingModuleImports } from './check-build-module-imports.mjs';
+import { findMissingModuleImports } from './check-build-module-imports.ts';
 
-const temporaryDirectories = [];
+const temporaryDirectories: string[] = [];
 
 afterEach(() => {
   for (const directory of temporaryDirectories) {
@@ -60,6 +60,6 @@ function createDist() {
   return distDirectory;
 }
 
-function writeModule(distDirectory, name, source) {
+function writeModule(distDirectory: string, name: string, source: string) {
   writeFileSync(join(distDirectory, 'assets', name), source);
 }

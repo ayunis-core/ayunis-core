@@ -195,7 +195,7 @@ jobs:
           echo "Checking ${#files[@]} changed files"
           ./scripts/check-duplication.sh ayunis-core-frontend "${files[@]}"
 
-      # Same thresholds and exclusions as eslint.config.mjs, via the dedicated
+      # Same thresholds and exclusions as the backend eslint.config.ts, via the dedicated
       # complexity config. Runs from the repo root so its globs resolve against
       # repo-relative paths for backend, package and app files alike.
       - name: Complexity of changed files
@@ -208,7 +208,7 @@ jobs:
           printf '%s\0' "${files[@]}" \
             | xargs -0 --no-run-if-empty ayunis-core-backend/node_modules/.bin/eslint \
                 --no-config-lookup \
-                --config ayunis-core-backend/eslint.complexity.config.mjs \
+                --config ayunis-core-backend/eslint.complexity.config.ts \
                 --no-warn-ignored
 
       # A package resolved at two versions gives its consumer a different
