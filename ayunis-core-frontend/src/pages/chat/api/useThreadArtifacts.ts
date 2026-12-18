@@ -1,4 +1,4 @@
-import { useArtifactsControllerFindByThread } from '@ayunis/api-client';
+import { useArtifactsControllerFindByThread } from '@/shared/api';
 
 export function useThreadArtifacts(threadId: string) {
   const query = useArtifactsControllerFindByThread(threadId, {

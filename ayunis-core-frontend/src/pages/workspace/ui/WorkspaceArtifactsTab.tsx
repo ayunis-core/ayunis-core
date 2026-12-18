@@ -15,7 +15,7 @@ import {
   ItemGroup,
   ItemTitle,
 } from '@ayunis/ui/components/item';
-import { useArtifactsControllerFindByWorkspace } from '@ayunis/api-client/endpoints';
+import { useArtifactsControllerFindByWorkspace } from '@/shared/api/endpoints';
 import { CONTEXT_PAGE_SIZE, pageTotal } from './WorkspaceContextList.model';
 import {
   WorkspaceContextEmpty,

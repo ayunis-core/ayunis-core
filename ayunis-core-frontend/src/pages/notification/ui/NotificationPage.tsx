@@ -26,7 +26,7 @@ import {
 import {
   NotificationType,
   type NotificationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import config from '@/shared/config';
 import { trackNotificationOpened } from '@/shared/lib/openpanel-opens';
 import { useNotification } from '@/pages/notification/api/useNotification';

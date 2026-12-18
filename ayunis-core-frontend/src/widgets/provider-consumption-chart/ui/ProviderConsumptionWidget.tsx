@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { ProviderTimeSeriesRowDto } from '@ayunis/api-client/schemas';
+import type { ProviderTimeSeriesRowDto } from '@/shared/api/schemas';
 import { buildProviderChartData } from '@/widgets/provider-consumption-chart/lib/buildProviderChartData';
 import { ProviderConsumptionChart } from './ProviderConsumptionChart';
 import { ProviderConsumptionLoading } from './ProviderConsumptionLoading';

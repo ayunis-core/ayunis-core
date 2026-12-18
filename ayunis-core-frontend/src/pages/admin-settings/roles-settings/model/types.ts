@@ -1,4 +1,4 @@
-import type { RolePermissionSetDtoPermissionsItem } from '@ayunis/api-client';
+import type { RolePermissionSetDtoPermissionsItem } from '@/shared/api';
 
 export type Permission = RolePermissionSetDtoPermissionsItem;
 

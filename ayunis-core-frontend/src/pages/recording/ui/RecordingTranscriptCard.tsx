@@ -10,7 +10,7 @@ import {
 import type {
   RecordingResponseDto,
   RecordingTranscriptTurnDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { SpeakerName } from '@/widgets/markdown';
 import { useRecordingTranscript } from '@/pages/recording/api';
 import type { TranscriptTextPart } from '@/pages/recording/lib/transcript-search';

@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 import type {
   AcademyChapterResponseDto,
   CourseModuleResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import {
   Card,
   CardContent,

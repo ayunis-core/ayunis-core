@@ -1,9 +1,9 @@
 import {
   recordingUploadsControllerCompleteUpload,
   recordingUploadsControllerCreateUpload,
-} from '@ayunis/api-client/endpoints';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
-import type { DirectSourceUploadTarget } from '@ayunis/api-client/source-upload';
+} from '@/shared/api/endpoints';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
+import type { DirectSourceUploadTarget } from '@/shared/api/source-upload';
 
 /** The template the recording's first minutes come from travels with the upload. */
 export function recordingAudioUploadTarget(

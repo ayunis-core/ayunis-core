@@ -4,7 +4,7 @@ import {
   useTeamsControllerCreateTeam,
   getTeamsControllerListTeamsQueryKey,
   getTeamsControllerListMyTeamsQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type { CreateTeamFormData } from '@/pages/admin-settings/teams-settings/model/types';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';

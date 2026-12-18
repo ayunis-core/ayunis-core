@@ -7,8 +7,8 @@ import {
   routineKnowledgeBasesControllerRemove,
   useKnowledgeBasesControllerFindAll,
   useRoutineKnowledgeBasesControllerList,
-} from '@ayunis/api-client/endpoints';
-import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { KnowledgeBaseResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { personalKnowledgeBaseListParams } from '@/shared/api/knowledge-base-scopes';
 import { showError } from '@/shared/lib/toast';

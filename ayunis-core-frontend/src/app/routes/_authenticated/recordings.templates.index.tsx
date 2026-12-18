@@ -9,7 +9,7 @@ import {
   recordingTemplateDefaultsControllerFindAll,
   recordingTemplatesControllerFindAll,
   teamsControllerListMyTeams,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { personalRecordingTemplateListParams } from '@/features/recording-templates';
 import { requireRecordingsEnabled } from './-recordings-enabled';
 

@@ -1,4 +1,4 @@
-import { useMcpIntegrationsControllerListAvailable } from '@ayunis/api-client/endpoints';
+import { useMcpIntegrationsControllerListAvailable } from '@/shared/api/endpoints';
 
 interface UseAvailableIntegrationsOptions {
   enabled?: boolean;

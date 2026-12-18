@@ -6,7 +6,7 @@ import { useUserMemory } from './useUserMemory';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

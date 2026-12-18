@@ -1,7 +1,7 @@
 import {
   useUserControllerUpdateUserRole,
   getUserControllerGetUsersInOrganizationQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { showError, showSuccess } from '@/shared/lib/toast';

@@ -9,7 +9,7 @@ const { exportArtifact, client } = vi.hoisted(() => ({
   client: { track: vi.fn() },
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   artifactsControllerExport: exportArtifact,
 }));
 vi.mock('@/shared/lib/openpanel', () => ({ openPanel: client }));

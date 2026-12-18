@@ -3,7 +3,7 @@ import type {
   PredefinedConfigResponseDto,
   CreatePredefinedIntegrationDto,
   UpdateMcpIntegrationDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import type { McpOAuthClientInput } from '@/shared/lib/mcp-oauth';
 
 export type McpIntegration = McpIntegrationResponseDto;

@@ -1,7 +1,7 @@
 import {
   useTeamsControllerListTeams,
   useUserControllerGetUsersInOrganization,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import {
   useDefaultUserLimit,
   useTeamLimitOverview,

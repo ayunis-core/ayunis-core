@@ -1,4 +1,4 @@
-import type { CreditRateResponseDto } from '@ayunis/api-client';
+import type { CreditRateResponseDto } from '@/shared/api';
 import type { CreditRateFormFields } from '@/pages/super-admin-settings/credit-rates/model/types';
 
 export function toCreditRateFormFields(

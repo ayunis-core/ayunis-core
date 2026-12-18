@@ -28,7 +28,7 @@ const api = vi.hoisted(() => ({
   defaultLimit: vi.fn(),
   userUsage: vi.fn(),
 }));
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   useUserControllerGetUsersInOrganization: api.users,
   useTeamsControllerListTeams: api.teams,
   useCreditLimitsControllerGetUserLimits: api.userLimits,

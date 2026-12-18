@@ -1,4 +1,4 @@
-import type { MarketplaceConfigResponseDto } from '@ayunis/api-client/schemas';
+import type { MarketplaceConfigResponseDto } from '@/shared/api/schemas';
 
 export function marketplaceIntegrationsUrl({
   enabled,

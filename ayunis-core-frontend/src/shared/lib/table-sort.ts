@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SortOrder } from '@ayunis/api-client';
+import { SortOrder } from '@/shared/api';
 
 export interface TableSort<Field extends string> {
   sortBy?: Field;

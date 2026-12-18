@@ -16,7 +16,7 @@ import {
   getMcpToolAllowancesControllerListQueryKey,
   getThreadsControllerFindAllQueryKey,
   getThreadsControllerFindOneQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { showError, showInfo } from '@/shared/lib/toast';
 import type {
   RunExecutionRequest,

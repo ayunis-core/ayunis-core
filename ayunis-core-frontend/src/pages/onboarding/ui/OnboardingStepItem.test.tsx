@@ -68,7 +68,7 @@ vi.mock('@/widgets/onboarding', async (importOriginal) => {
   };
 });
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   useKnowledgeBasesControllerFindAll: () => ({
     data: mocks.knowledgeBases && { data: mocks.knowledgeBases },
   }),

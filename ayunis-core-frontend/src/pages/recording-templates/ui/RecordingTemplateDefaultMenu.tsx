@@ -3,7 +3,7 @@ import { Check, Ellipsis } from 'lucide-react';
 import type {
   RecordingTemplateDefaultResponseDto,
   RecordingTemplateResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { Button } from '@ayunis/ui/components/button';
 import {
   DropdownMenu,

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SubscriptionResponseDto } from '@ayunis/api-client';
+import type { SubscriptionResponseDto } from '@/shared/api';
 import SubscriptionCancellationSection from './SubscriptionCancellationSection';
 
 vi.mock('react-i18next', () => ({

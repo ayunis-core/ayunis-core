@@ -3,7 +3,7 @@ import { anonymousModeDefaultQueryOptions } from '@/features/anonymous-mode-defa
 import {
   getModelsControllerIsEmbeddingModelEnabledQueryKey,
   modelsControllerIsEmbeddingModelEnabled,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type { ChatStarterDefaults } from '@/widgets/chat-starter/ui/ChatStarter';
 import {
   defaultModelSelectionQueryOptions,

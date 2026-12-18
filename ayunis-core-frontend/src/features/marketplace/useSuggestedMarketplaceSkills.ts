@@ -1,4 +1,4 @@
-import { useMarketplaceControllerListSuggestedSkills } from '@ayunis/api-client/endpoints';
+import { useMarketplaceControllerListSuggestedSkills } from '@/shared/api/endpoints';
 import { useSkillMarketplaceUrl } from './useSkillMarketplaceUrl';
 
 export function useSuggestedMarketplaceSkills() {

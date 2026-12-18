@@ -1,7 +1,7 @@
 import {
   AdventCalendarDoorState,
   type AdventCalendarDoorResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 /** The server's door state, plus "opened" in this browser. */
 export type AdventDoorDisplayState = AdventCalendarDoorState | 'opened';

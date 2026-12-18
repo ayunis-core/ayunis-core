@@ -10,7 +10,7 @@ import {
   type AdventCalendarLinkButtonDto,
   type AdventCalendarPromptButtonDto,
   type AdventCalendarQuizButtonDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { AdventCalendarQuiz } from './AdventCalendarQuiz';
 
 const IN_APP_PATH = /^\/(?!\/)/;

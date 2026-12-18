@@ -18,7 +18,7 @@ import { useThreadArtifacts } from '@/pages/chat/api/useThreadArtifacts';
 import type {
   ArtifactResponseDto,
   ArtifactResponseDtoType,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 const artifactIcons: Record<ArtifactResponseDtoType, LucideIcon> = {
   document: FileText,

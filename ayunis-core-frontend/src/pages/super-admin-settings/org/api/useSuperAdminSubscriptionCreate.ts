@@ -1,4 +1,4 @@
-import { useSuperAdminSubscriptionsControllerCreateSubscription } from '@ayunis/api-client';
+import { useSuperAdminSubscriptionsControllerCreateSubscription } from '@/shared/api';
 import { invalidateOrgSubscriptionQueries } from './invalidateOrgSubscriptionQueries';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';

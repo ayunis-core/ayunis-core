@@ -1,4 +1,4 @@
-import { useMcpToolAllowancesControllerList } from '@ayunis/api-client';
+import { useMcpToolAllowancesControllerList } from '@/shared/api';
 
 export function useMcpToolAllowances() {
   const { data, isLoading, isError, refetch } =

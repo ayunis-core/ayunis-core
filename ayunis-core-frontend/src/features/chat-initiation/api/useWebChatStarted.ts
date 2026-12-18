@@ -6,8 +6,8 @@ import {
   getThreadsControllerFindOneQueryKey,
   getWorkspacesControllerFindAllQueryKey,
   getWorkspacesControllerFindOneQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { NotificationResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { NotificationResponseDto } from '@/shared/api/schemas';
 import type { ChatStarted, ChatStartOrigin } from '@ayunis/chat/surface';
 import {
   threadInteractionContext,

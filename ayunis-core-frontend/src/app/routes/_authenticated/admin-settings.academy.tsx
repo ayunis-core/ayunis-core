@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { AcademySettingsPage } from '@/pages/admin-settings/academy-settings';
 import { isAcademyAddonActive } from '@/features/academy';
 import { createAuthorization } from '@/features/permissions';
-import { MeResponseDtoRole } from '@ayunis/api-client';
+import { MeResponseDtoRole } from '@/shared/api';
 import {
   addonsControllerList,
   getAddonsControllerListQueryKey,
@@ -11,8 +11,8 @@ import {
   getAcademyAccessControllerListOrgCertificatesQueryKey,
   academyAccessControllerGetOrgSettings,
   getAcademyAccessControllerGetOrgSettingsQueryKey,
-} from '@ayunis/api-client/endpoints';
-import { CertificateValidityStatus } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import { CertificateValidityStatus } from '@/shared/api/schemas';
 import { isStatusReachable } from '@/pages/admin-settings/academy-settings';
 import { searchParamString } from '@/shared/lib/search-params';
 

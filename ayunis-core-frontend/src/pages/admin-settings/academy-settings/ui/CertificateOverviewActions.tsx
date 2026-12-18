@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
 import { Button } from '@ayunis/ui/components/button';
-import type { CertificateValidityStatus } from '@ayunis/api-client/schemas';
+import type { CertificateValidityStatus } from '@/shared/api/schemas';
 import { ExternalTrainingImport } from './ExternalTrainingImport';
 import { useExportCertificateOverview } from '@/pages/admin-settings/academy-settings/api/useExportCertificateOverview';
 

@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@ayunis/ui/components/dropdown-menu';
-import type { OrgCertificateStatusResponseDto } from '@ayunis/api-client/schemas';
+import type { OrgCertificateStatusResponseDto } from '@/shared/api/schemas';
 import {
   hasExternalTraining,
   hasParticipationConfirmation,

@@ -4,7 +4,7 @@ import {
   authenticationControllerMe,
   getAuthenticationControllerMeQueryKey,
   ssoLoginControllerDiscover,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { queryOptions } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/_authenticated/settings/account')({

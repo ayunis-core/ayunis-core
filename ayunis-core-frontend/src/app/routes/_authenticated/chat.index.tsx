@@ -9,8 +9,8 @@ import {
   modelsControllerIsEmbeddingModelEnabled,
   getModelsControllerGetAvailableLanguageModelsQueryKey,
   modelsControllerGetAvailableLanguageModels,
-} from '@ayunis/api-client';
-import type { OnboardingStageResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api';
+import type { OnboardingStageResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { z } from 'zod';
 import { defaultModelSelectionQueryOptions } from '@/widgets/model-select-options';

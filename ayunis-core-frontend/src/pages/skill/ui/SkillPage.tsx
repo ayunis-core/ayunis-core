@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import type { SkillResponseDto } from '@ayunis/api-client/schemas';
+import type { SkillResponseDto } from '@/shared/api/schemas';
 import ContentAreaHeader from '@/widgets/content-area-header/ui/ContentAreaHeader';
 import ContentAreaLayout from '@/layouts/content-area-layout/ui/ContentAreaLayout';
 import { SkillPropertiesCard } from '@/widgets/resource-properties-card';
@@ -25,7 +25,7 @@ import {
   skillsControllerUpdate,
   getSkillsControllerFindAllQueryKey,
   getSkillsControllerFindOneQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import {
   useSetSkillActivation,
   useSetSkillPin,

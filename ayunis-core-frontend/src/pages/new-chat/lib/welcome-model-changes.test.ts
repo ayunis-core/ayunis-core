@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client/schemas';
+import type { ModelWithConfigResponseDto } from '@/shared/api/schemas';
 import { welcomeModelChanges } from './welcome-model-changes';
 
 function model(

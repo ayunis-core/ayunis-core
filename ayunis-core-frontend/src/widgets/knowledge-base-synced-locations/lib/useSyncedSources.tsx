@@ -4,7 +4,7 @@ import { FolderSync, Globe } from 'lucide-react';
 import {
   ConnectorProduct,
   type SyncedLocationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { useRemoveSyncedLocation } from '@/widgets/knowledge-base-synced-locations/api/useRemoveSyncedLocation';
 import { useSyncLocationNow } from '@/widgets/knowledge-base-synced-locations/api/useSyncLocationNow';
 import { useSyncedLocations } from '@/widgets/knowledge-base-synced-locations/api/useSyncedLocations';

@@ -4,7 +4,7 @@ import {
   getSuperAdminSubscriptionsControllerGetSubscriptionHistoryQueryKey,
   getSuperAdminSubscriptionsControllerGetSubscriptionQueryKey,
   getSuperAdminTrialsControllerGetTrialByOrgIdQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { invalidateOrgLifecycleQueries } from './invalidateOrgLifecycleQueries';
 
 export function invalidateOrgSubscriptionQueries(

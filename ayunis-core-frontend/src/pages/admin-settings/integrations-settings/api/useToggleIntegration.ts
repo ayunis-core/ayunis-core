@@ -6,7 +6,7 @@ import {
   useMcpIntegrationsControllerEnable,
   useMcpIntegrationsControllerDisable,
   getMcpIntegrationsControllerListQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type { McpIntegration } from '@/pages/admin-settings/integrations-settings/model/types';
 import extractErrorData from '@/shared/api/extract-error-data';
 

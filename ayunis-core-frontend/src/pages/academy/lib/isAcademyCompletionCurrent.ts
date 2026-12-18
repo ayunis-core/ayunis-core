@@ -1,4 +1,4 @@
-import type { AcademyProgressResponseDto } from '@ayunis/api-client/schemas';
+import type { AcademyProgressResponseDto } from '@/shared/api/schemas';
 
 type CompletionDates = Pick<
   AcademyProgressResponseDto,

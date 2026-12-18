@@ -4,8 +4,8 @@ import type {
   PaginatedTeamMembersResponseDto,
   PermittedLanguageModelResponseDto,
   TeamRolePermissionSetDto,
-} from '@ayunis/api-client/schemas';
-import { UpdateTeamMemberRoleDtoRole } from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
+import { UpdateTeamMemberRoleDtoRole } from '@/shared/api/schemas';
 
 export type TeamDetail = TeamResponseDto;
 export type TeamMember = TeamMemberResponseDto;

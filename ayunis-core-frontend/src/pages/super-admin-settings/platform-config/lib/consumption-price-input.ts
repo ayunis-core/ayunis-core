@@ -1,4 +1,4 @@
-import type { ConsumptionPricesDto } from '@ayunis/api-client/schemas';
+import type { ConsumptionPricesDto } from '@/shared/api/schemas';
 import type { ConsumptionPricesFormValues } from '@/pages/super-admin-settings/platform-config/model/types';
 
 // An empty field means no price; it must never become 0, which is a price.

@@ -4,7 +4,7 @@ import { Copy, Trash2 } from 'lucide-react';
 import type {
   RecordingTemplateResponseDto,
   WorkspaceResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { Badge } from '@ayunis/ui/components/badge';
 import { Button } from '@ayunis/ui/components/button';
 import AppLayout from '@/layouts/app-layout';

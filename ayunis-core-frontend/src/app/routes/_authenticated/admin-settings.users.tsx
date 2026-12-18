@@ -6,8 +6,8 @@ import {
   invitesControllerGetInvites,
   getUserControllerGetUsersInOrganizationQueryKey,
   userControllerGetUsersInOrganization,
-} from '@ayunis/api-client/endpoints';
-import { InvitesSortField, OrgUsersSortField } from '@ayunis/api-client';
+} from '@/shared/api/endpoints';
+import { InvitesSortField, OrgUsersSortField } from '@/shared/api';
 import { sortFieldSchema, sortOrderSchema } from '@/shared/lib/table-sort';
 import { searchParamString } from '@/shared/lib/search-params';
 

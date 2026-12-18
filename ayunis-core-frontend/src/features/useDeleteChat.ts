@@ -6,7 +6,7 @@ import {
   useThreadsControllerDelete,
   getThreadsControllerFindAllQueryKey,
   getFavoritesControllerFindAllQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { abortActiveThreadRun } from '@/features/thread-run';
 

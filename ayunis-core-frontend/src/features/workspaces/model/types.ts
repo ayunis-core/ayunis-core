@@ -1,3 +1,3 @@
-import type { WorkspaceResponseDto } from '@ayunis/api-client/schemas';
+import type { WorkspaceResponseDto } from '@/shared/api/schemas';
 
 export type Workspace = WorkspaceResponseDto;

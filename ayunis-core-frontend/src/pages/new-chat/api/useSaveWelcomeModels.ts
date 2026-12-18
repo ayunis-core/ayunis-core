@@ -8,8 +8,8 @@ import {
   getOnboardingControllerGetOnboardingStageQueryKey,
   modelsControllerCreatePermittedModel,
   modelsControllerDeletePermittedModel,
-} from '@ayunis/api-client';
-import type { ModelWithConfigResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api';
+import type { ModelWithConfigResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError } from '@/shared/lib/toast';
 import { welcomeModelChanges } from '@/pages/new-chat/lib/welcome-model-changes';

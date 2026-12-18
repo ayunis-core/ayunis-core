@@ -2,7 +2,7 @@ import {
   useMfaControllerGetOrgRequirement,
   useMfaControllerUpdateOrgRequirement,
   getMfaControllerGetOrgRequirementQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { useQueryClient } from '@tanstack/react-query';
 import { showSuccess, showError } from '@/shared/lib/toast';
 import { useTranslation } from 'react-i18next';

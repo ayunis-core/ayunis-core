@@ -1,6 +1,6 @@
 import { useImproveSkillText } from '@/features/skill-actions';
 import { ImproveTextButton } from '@/shared/ui/improve-text-button';
-import type { ImproveSkillTextDtoField } from '@ayunis/api-client/schemas';
+import type { ImproveSkillTextDtoField } from '@/shared/api/schemas';
 
 interface SkillImproveButtonProps {
   field: ImproveSkillTextDtoField;

@@ -3,7 +3,7 @@ import type {
   KnowledgeBaseDocumentResponseDto,
   KnowledgeBaseDocumentResponseDtoStatus,
   SyncedLocationResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { partitionDocuments } from './partition-documents';
 
 const doc = (

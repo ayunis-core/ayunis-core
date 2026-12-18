@@ -6,7 +6,7 @@ import { Progress } from '@ayunis/ui/components/progress';
 import { Button } from '@ayunis/ui/components/button';
 import { Skeleton } from '@ayunis/ui/components/skeleton';
 import { useMe } from '@/widgets/app-sidebar/api/useMe';
-import { MeResponseDtoRole } from '@ayunis/api-client';
+import { MeResponseDtoRole } from '@/shared/api';
 import { Alert, AlertDescription } from '@ayunis/ui/components/alert';
 import { useConfirmation } from '@/widgets/confirmation-modal';
 import { useOnboarding, useOnboardingProgress } from '@/widgets/onboarding';

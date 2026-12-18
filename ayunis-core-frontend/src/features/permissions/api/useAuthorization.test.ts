@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MeResponseDtoRole } from '@ayunis/api-client';
+import { MeResponseDtoRole } from '@/shared/api';
 import { useAuthorization } from './useAuthorization';
 
 const mocks = vi.hoisted(() => ({
@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   useMyTeams: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client', () => ({
+vi.mock('@/shared/api', () => ({
   MeResponseDtoRole: {
     admin: 'admin',
     manager: 'manager',

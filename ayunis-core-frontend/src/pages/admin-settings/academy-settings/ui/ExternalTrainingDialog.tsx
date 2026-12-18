@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from '@ayunis/ui/components/dialog';
 import { Button } from '@ayunis/ui/components/button';
-import type { OrgMemberExternalTrainingResponseDto } from '@ayunis/api-client/schemas';
+import type { OrgMemberExternalTrainingResponseDto } from '@/shared/api/schemas';
 import {
   useIsSavingExternalTraining,
   useMemberExternalTraining,

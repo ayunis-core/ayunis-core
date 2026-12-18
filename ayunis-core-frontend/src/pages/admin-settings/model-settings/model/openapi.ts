@@ -1,3 +1,3 @@
-import type { CreatePermittedModelDto } from '@ayunis/api-client';
+import type { CreatePermittedModelDto } from '@/shared/api';
 
 export type Model = CreatePermittedModelDto;

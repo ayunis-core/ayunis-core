@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type {
   RecordingTemplateDefaultResponseDto,
   RecordingTemplateResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { Label } from '@ayunis/ui/components/label';
 import {
   Select,

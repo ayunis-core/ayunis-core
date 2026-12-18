@@ -4,7 +4,7 @@ import {
   LanguageModelResponseDtoProvider,
   LanguageModelResponseDtoType,
   type LanguageModelResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { ModelItem } from './ModelItem';
 
 vi.mock('react-i18next', () => ({

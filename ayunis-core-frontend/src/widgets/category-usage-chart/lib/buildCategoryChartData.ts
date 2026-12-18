@@ -2,7 +2,7 @@ import type { ChartConfig } from '@ayunis/ui/components/chart';
 import {
   UsageCategory,
   type CategoryUsageResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export const CATEGORY_ORDER: UsageCategory[] = [
   UsageCategory.chat,

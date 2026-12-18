@@ -17,7 +17,7 @@ import { useThreadAiContext } from '@/pages/chat/api/useThreadAiContext';
 import type {
   ThreadAiContextKnowledgeBaseResponseDto,
   ThreadAiContextSkillResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 interface ChatContextSidePanelProps {
   readonly threadId: string;

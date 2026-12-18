@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { letterheadsControllerPreview } from '@ayunis/api-client/endpoints';
+import { letterheadsControllerPreview } from '@/shared/api/endpoints';
 import type { LetterheadSampleDraft } from '@/features/letterhead-sample-preview/model/letterhead-sample-draft';
 
 export function useLetterheadSample(

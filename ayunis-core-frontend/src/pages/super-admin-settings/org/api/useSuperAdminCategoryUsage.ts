@@ -1,7 +1,7 @@
 import {
   useSuperAdminUsageControllerGetCategoryUsage,
   type SuperAdminUsageControllerGetCategoryUsageParams,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function useSuperAdminCategoryUsage(
   orgId: string,

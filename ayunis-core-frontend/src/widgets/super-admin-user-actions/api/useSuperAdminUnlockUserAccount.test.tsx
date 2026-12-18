@@ -16,7 +16,7 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ invalidate: mocks.invalidateRouter }),
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   getSuperAdminUserListControllerGetAllUsersQueryKey: () => ['all-users'],
   getSuperAdminUsersControllerGetUsersByOrgIdQueryKey: (orgId: string) => [
     'org-users',

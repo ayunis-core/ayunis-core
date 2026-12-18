@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getRecordingTemplatesControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
+import { getRecordingTemplatesControllerFindOneQueryKey } from '@/shared/api/endpoints';
 import { useDeleteRecordingTemplate } from './useDeleteRecordingTemplate';
 
 const { request, navigate } = vi.hoisted(() => ({
@@ -10,7 +10,7 @@ const { request, navigate } = vi.hoisted(() => ({
   navigate: vi.fn(),
 }));
 
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ navigate }),
 }));

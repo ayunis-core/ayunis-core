@@ -25,7 +25,7 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries }),
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   getAcademyAccessControllerListOrgCertificatesQueryKey: () => ['list'],
   useOrgExternalTrainingImportControllerImportExternalTraining: ({
     mutation,

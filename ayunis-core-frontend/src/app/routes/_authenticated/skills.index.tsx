@@ -7,7 +7,7 @@ import {
   getTeamsControllerListMyTeamsQueryKey,
   myPermissionsControllerGetMine,
   getMyPermissionsControllerGetMineQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { personalSkillListParams } from '@/shared/api/skill-scopes';
 import { loadChatStarterDefaults } from '@/widgets/chat-starter';
 

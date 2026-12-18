@@ -5,7 +5,7 @@ import extractErrorData from '@/shared/api/extract-error-data';
 import {
   useSuperAdminPlatformConfigControllerSetImageFairUseLimit,
   getSuperAdminPlatformConfigControllerGetFairUseLimitsQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { windowHoursToMs } from './fair-use-limits-conversion';
 
 export interface SetImageFairUseLimitInput {

@@ -1,9 +1,9 @@
 import { parse } from 'papaparse';
-import { ExternalTrainingImportOutcome } from '@ayunis/api-client/schemas';
+import { ExternalTrainingImportOutcome } from '@/shared/api/schemas';
 import type {
   ExternalTrainingImportResultDto,
   ExternalTrainingImportRowDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 /** The backend's limit; a larger file is refused before it is sent. */
 export const TRAINING_IMPORT_MAX_ROWS = 1000;

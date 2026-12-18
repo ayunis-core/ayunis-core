@@ -6,7 +6,7 @@ import {
   getModelModeDefaultsControllerGetDefaultSelectionQueryKey,
   getTeamPermittedModelsControllerListTeamImageGenerationModelsQueryKey,
   getTeamPermittedModelsControllerListTeamPermittedModelsQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { invalidateTeamModelAccessQueries } from './invalidateTeamModelAccessQueries';
 
 describe(invalidateTeamModelAccessQueries.name, () => {

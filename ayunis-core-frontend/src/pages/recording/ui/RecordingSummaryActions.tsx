@@ -6,7 +6,7 @@ import { CardAction } from '@ayunis/ui/components/card';
 import type {
   RecordingResponseDto,
   RecordingSummaryStateDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import {
   useDeleteRecordingSummary,
   useRecordingSummary,

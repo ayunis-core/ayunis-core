@@ -2,8 +2,8 @@ import type { QueryClient } from '@tanstack/react-query';
 import {
   getMcpIntegrationsControllerListAvailableQueryKey,
   mcpIntegrationsControllerListAvailable,
-} from '@ayunis/api-client/endpoints';
-import type { McpIntegrationResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { McpIntegrationResponseDto } from '@/shared/api/schemas';
 import { hasOAuthConfiguration } from '@/shared/lib/mcp-oauth';
 import { openPanel } from '@/shared/lib/openpanel';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';

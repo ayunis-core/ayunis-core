@@ -14,7 +14,7 @@ import {
   FormMessage,
 } from '@ayunis/ui/components/form';
 import { Input } from '@ayunis/ui/components/input';
-import type { RecordingTemplateResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingTemplateResponseDto } from '@/shared/api/schemas';
 import {
   RecordingTemplateSelect,
   useRecordingTemplateChoice,

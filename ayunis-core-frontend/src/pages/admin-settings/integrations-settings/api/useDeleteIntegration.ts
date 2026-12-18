@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   useMcpIntegrationsControllerDelete,
   getMcpIntegrationsControllerListQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import extractErrorData from '@/shared/api/extract-error-data';
 
 export function useDeleteIntegration(onSuccess?: () => void) {

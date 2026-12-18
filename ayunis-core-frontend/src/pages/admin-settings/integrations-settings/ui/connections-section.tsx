@@ -13,10 +13,7 @@ import {
 } from '@ayunis/ui/components/item';
 import { Skeleton } from '@ayunis/ui/components/skeleton';
 import { useConnectors } from '@/pages/admin-settings/integrations-settings/api/useConnectors';
-import {
-  ConnectorStatus,
-  type ConnectorProduct,
-} from '@ayunis/api-client/schemas';
+import { ConnectorStatus, type ConnectorProduct } from '@/shared/api/schemas';
 
 const connectorPages = {
   microsoft_365: '/admin-settings/integrations/microsoft-365',

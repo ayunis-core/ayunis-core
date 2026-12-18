@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react';
 import type {
   NotificationResponseDto,
   ReleaseNoteResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import {
   trackOpenPanelEvent,
   type NotificationEntryPoint,

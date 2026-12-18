@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { OrgCertificateStatusResponseDto } from '@ayunis/api-client/schemas';
+import type { OrgCertificateStatusResponseDto } from '@/shared/api/schemas';
 import { CertificateOverviewTable } from './CertificateOverviewTable';
 
 vi.mock('react-i18next', () => ({

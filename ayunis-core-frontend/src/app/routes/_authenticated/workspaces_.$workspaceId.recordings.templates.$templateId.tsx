@@ -7,7 +7,7 @@ import {
   myPermissionsControllerGetMine,
   recordingTemplatesControllerFindOne,
   workspacesControllerFindOne,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { requireRecordingsEnabled } from './-recordings-enabled';
 
 export const Route = createFileRoute(

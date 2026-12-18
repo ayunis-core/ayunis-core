@@ -4,7 +4,7 @@ import type {
   RecordingTemplateDefaultResponseDto,
   RecordingTemplateResponseDto,
   WorkspaceResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { useMyPermissions } from '@/features/permissions';
 import { getWorkspaceAccess } from '@/features/workspaces';
 import { EmptyState } from '@/widgets/empty-state';

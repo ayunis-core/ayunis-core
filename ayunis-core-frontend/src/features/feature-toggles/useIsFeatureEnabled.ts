@@ -1,4 +1,4 @@
-import type { FeatureTogglesResponseDto } from '@ayunis/api-client/schemas';
+import type { FeatureTogglesResponseDto } from '@/shared/api/schemas';
 import { useFeatureToggles } from './useFeatureToggles';
 
 export function useIsFeatureEnabled(

@@ -1,4 +1,4 @@
-import type { PiiCategory } from '@ayunis/api-client';
+import type { PiiCategory } from '@/shared/api';
 
 export {
   DISPLAYED_PII_CATEGORIES,

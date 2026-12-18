@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PermittedLanguageModelResponseDto } from '@ayunis/api-client/schemas';
+import type { PermittedLanguageModelResponseDto } from '@/shared/api/schemas';
 import { threadRunLifecycle } from '@/features/thread-run';
 import {
   renderWithQueryClient,

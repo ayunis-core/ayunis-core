@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
+import type { KnowledgeBaseResponseDto } from '@/shared/api/schemas';
 import { routineKnowledgeBaseRows } from './routine-knowledge-base-rows';
 
 const knowledgeBase = (id: string, name: string) =>

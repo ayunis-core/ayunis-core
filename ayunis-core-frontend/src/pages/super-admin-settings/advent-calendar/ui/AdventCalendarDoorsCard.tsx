@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@ayunis/ui/components/card';
-import type { SuperAdminAdventCalendarDoorResponseDto } from '@ayunis/api-client/schemas';
+import type { SuperAdminAdventCalendarDoorResponseDto } from '@/shared/api/schemas';
 import DoorEditor from './DoorEditor';
 
 interface AdventCalendarDoorsCardProps {

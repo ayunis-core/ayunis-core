@@ -12,7 +12,7 @@ import type {
   OrgLifecycleCountsDto,
   OrgLifecycleFilter as OrgLifecycleFilterValue,
   OrgsSortField,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import type { TableSort } from '@/shared/lib/table-sort';
 import { useNavigate } from '@tanstack/react-router';
 

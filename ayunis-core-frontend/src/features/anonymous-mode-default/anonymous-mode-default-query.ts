@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import {
   orgChatSettingsControllerGetChatStartDefaults,
   getOrgChatSettingsControllerGetChatStartDefaultsQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function anonymousModeDefaultQueryOptions() {
   return queryOptions({

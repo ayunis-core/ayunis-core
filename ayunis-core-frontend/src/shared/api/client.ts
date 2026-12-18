@@ -7,7 +7,7 @@ import {
   configureApiTransport,
   createApiTransport,
   type ApiTransport,
-} from '@ayunis/api-client/transport';
+} from '@/shared/api/transport';
 import config from '@/shared/config';
 
 // The proxy answers 502-504 while the single app container restarts during a

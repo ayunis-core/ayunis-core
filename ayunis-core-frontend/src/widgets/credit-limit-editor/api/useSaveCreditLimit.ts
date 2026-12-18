@@ -1,4 +1,4 @@
-import { CreditLimitScope } from '@ayunis/api-client/schemas';
+import { CreditLimitScope } from '@/shared/api/schemas';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import {
   getCreditLimitsControllerGetDefaultUserLimitQueryKey,
   getCreditLimitsControllerGetTeamLimitsQueryKey,
   getCreditLimitsControllerGetUserLimitsQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';

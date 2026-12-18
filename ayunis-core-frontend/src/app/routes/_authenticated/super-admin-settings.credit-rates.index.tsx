@@ -3,7 +3,7 @@ import CreditRatesPage from '@/pages/super-admin-settings/credit-rates';
 import {
   getSuperAdminCreditRatesControllerFindAllQueryKey,
   superAdminCreditRatesControllerFindAll,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export const Route = createFileRoute(
   '/_authenticated/super-admin-settings/credit-rates/',

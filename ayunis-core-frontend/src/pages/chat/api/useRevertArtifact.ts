@@ -3,7 +3,7 @@ import {
   getArtifactsControllerFindOneQueryKey,
   getArtifactsControllerFindByThreadQueryKey,
   getArtifactsControllerFindByWorkspaceQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface UseRevertArtifactOptions {

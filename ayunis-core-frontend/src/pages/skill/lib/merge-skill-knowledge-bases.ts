@@ -1,4 +1,4 @@
-import type { KnowledgeBaseResponseDto } from '@ayunis/api-client/schemas';
+import type { KnowledgeBaseResponseDto } from '@/shared/api/schemas';
 
 /**
  * Merges the knowledge bases the viewer may link with the ones assigned to the

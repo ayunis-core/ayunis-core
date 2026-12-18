@@ -16,7 +16,7 @@ vi.mock('@tanstack/react-query', () => ({
 vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ navigate: vi.fn() }),
 }));
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   getMcpIntegrationsControllerListQueryKey: () => ['integrations'],
   useMcpIntegrationsControllerInstallFromMarketplace: (options: {
     mutation: { onError: (error: unknown) => void };

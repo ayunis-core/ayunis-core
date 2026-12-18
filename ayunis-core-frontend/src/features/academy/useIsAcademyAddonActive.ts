@@ -1,7 +1,7 @@
 import {
   useAddonsControllerList,
   getAddonsControllerListQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import { isAcademyAddonActive } from './isAcademyAddonActive';
 
 /**

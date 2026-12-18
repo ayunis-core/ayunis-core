@@ -1,4 +1,4 @@
-import type { RecordingTemplateResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingTemplateResponseDto } from '@/shared/api/schemas';
 import type { OwnerSelection } from '@/features/resource-ownership';
 
 export interface RecordingTemplateContent {

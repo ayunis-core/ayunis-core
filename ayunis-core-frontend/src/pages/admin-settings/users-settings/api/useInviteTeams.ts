@@ -1,4 +1,4 @@
-import { useTeamsControllerListTeams } from '@ayunis/api-client';
+import { useTeamsControllerListTeams } from '@/shared/api';
 
 export function useInviteTeams(enabled: boolean) {
   const query = useTeamsControllerListTeams({ query: { enabled } });

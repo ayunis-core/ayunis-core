@@ -9,7 +9,7 @@ import {
   EmptyTitle,
 } from '@ayunis/ui/components/empty';
 import { Skeleton } from '@ayunis/ui/components/skeleton';
-import type { CategoryUsageResponseDto } from '@ayunis/api-client/schemas';
+import type { CategoryUsageResponseDto } from '@/shared/api/schemas';
 import { buildCategoryChartData } from '@/widgets/category-usage-chart/lib/buildCategoryChartData';
 import { CategoryUsageCard } from './CategoryUsageCard';
 import { CategoryUsageChart } from './CategoryUsageChart';

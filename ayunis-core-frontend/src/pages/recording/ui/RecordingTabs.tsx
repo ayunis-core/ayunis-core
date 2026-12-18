@@ -6,7 +6,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@ayunis/ui/components/tabs';
-import type { RecordingResponseDto } from '@ayunis/api-client/schemas';
+import type { RecordingResponseDto } from '@/shared/api/schemas';
 import { useRecordingAudioUpload } from '@/pages/recording/hooks/useRecordingAudioUpload';
 import { RecordingSummaryCard } from './RecordingSummaryCard';
 import { RecordingTranscriptCard } from './RecordingTranscriptCard';

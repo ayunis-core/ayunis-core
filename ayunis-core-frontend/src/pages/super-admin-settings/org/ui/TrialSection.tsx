@@ -9,7 +9,7 @@ import {
 import { Badge } from '@ayunis/ui/components/badge';
 import { Button } from '@ayunis/ui/components/button';
 import { useTranslation } from 'react-i18next';
-import type { SuperAdminTrialResponseDto } from '@ayunis/api-client';
+import type { SuperAdminTrialResponseDto } from '@/shared/api';
 import { format } from 'date-fns';
 import UpdateTrialDialog from './UpdateTrialDialog';
 

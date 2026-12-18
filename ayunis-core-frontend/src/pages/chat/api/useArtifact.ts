@@ -1,4 +1,4 @@
-import { useArtifactsControllerFindOne } from '@ayunis/api-client';
+import { useArtifactsControllerFindOne } from '@/shared/api';
 
 export function useArtifact(artifactId: string | null) {
   const query = useArtifactsControllerFindOne(artifactId ?? '', {

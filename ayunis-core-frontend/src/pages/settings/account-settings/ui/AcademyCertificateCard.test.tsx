@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AcademyAccessMode } from '@ayunis/api-client/schemas';
+import { AcademyAccessMode } from '@/shared/api/schemas';
 import type * as AcademyFeature from '@/features/academy';
 import { AcademyCertificateCard } from '@/pages/settings/account-settings/ui/AcademyCertificateCard';
 

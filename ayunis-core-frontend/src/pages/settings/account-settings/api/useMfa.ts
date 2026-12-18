@@ -7,8 +7,8 @@ import {
   useMfaControllerConfirm,
   useMfaControllerDisable,
   getMfaControllerGetStatusQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { MfaSetupResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { MfaSetupResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { showError, showSuccess } from '@/shared/lib/toast';
 

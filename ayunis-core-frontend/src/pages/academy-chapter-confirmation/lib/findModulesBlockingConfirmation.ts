@@ -2,7 +2,7 @@ import type {
   AcademyChapterResponseDto,
   AcademyProgressResponseDto,
   CourseModuleResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function findModulesBlockingConfirmation(
   chapter: AcademyChapterResponseDto,

@@ -13,7 +13,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@ayunis/ui/components/dropdown-menu';
-import type { RecordingSummaryStateDto } from '@ayunis/api-client/schemas';
+import type { RecordingSummaryStateDto } from '@/shared/api/schemas';
 import { recordingSummaryName } from '@/pages/recording/lib/recording-summary-templates';
 
 /** Picks the set of minutes the Summary tab shows, or adds one from a template. */

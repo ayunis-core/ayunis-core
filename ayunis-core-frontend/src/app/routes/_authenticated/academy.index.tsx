@@ -6,7 +6,7 @@ import {
   getAddonsControllerListQueryKey,
   academyChaptersControllerGetChapters,
   getAcademyChaptersControllerGetChaptersQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export const Route = createFileRoute('/_authenticated/academy/')({
   component: RouteComponent,

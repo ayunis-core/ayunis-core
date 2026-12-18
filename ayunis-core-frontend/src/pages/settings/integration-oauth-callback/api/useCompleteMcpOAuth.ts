@@ -4,7 +4,7 @@ import {
   getMcpIntegrationsControllerListAvailableQueryKey,
   mcpIntegrationsControllerCompleteOAuth,
   type CompleteMcpOAuthDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { trackOAuthIntegrationConnected } from '@/shared/lib/openpanel-integrations';
 
 export function useCompleteMcpOAuth(data: CompleteMcpOAuthDto) {

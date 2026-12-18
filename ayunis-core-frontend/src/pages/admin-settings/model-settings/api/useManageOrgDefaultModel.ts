@@ -5,7 +5,7 @@ import {
   getModelsControllerGetPermittedLanguageModelsQueryKey,
   type ModelWithConfigResponseDto,
   useModelsDefaultsControllerManageOrgDefaultModel,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import {
   clearModelModeDefaultCache,
   getModelModeDefaultQueryKey,

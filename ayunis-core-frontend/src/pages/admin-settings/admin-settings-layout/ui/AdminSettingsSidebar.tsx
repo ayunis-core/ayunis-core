@@ -23,7 +23,7 @@ import {
 import { useIsAcademyAddonActive } from '@/features/academy';
 import { useIsFeatureEnabled } from '@/features/feature-toggles';
 import { useHasCreditBudget } from '@/features/credit-limits';
-import { MeResponseDtoRole } from '@ayunis/api-client';
+import { MeResponseDtoRole } from '@/shared/api';
 import {
   allowedSettingsSections,
   useAuthorization,

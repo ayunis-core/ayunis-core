@@ -7,7 +7,7 @@ import {
   useSuperAdminAcademyChaptersControllerUpdateChapter,
   getSuperAdminAcademyChaptersControllerGetChaptersQueryKey,
   type UpdateChapterRequestDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import type { ChapterFormValues } from '@/pages/super-admin-settings/academy/model/chapterFormSchema';

@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import {
   useMcpIntegrationsControllerCreateCustom,
   getMcpIntegrationsControllerListQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type {
   CreateCustomIntegrationFormData,
   McpIntegration,
 } from '@/pages/admin-settings/integrations-settings/model/types';
-import type { CreateCustomIntegrationDto } from '@ayunis/api-client/schemas';
+import type { CreateCustomIntegrationDto } from '@/shared/api/schemas';
 import { upsertIntegration } from '@/pages/admin-settings/integrations-settings/lib/integration-pages';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { trackProbedIntegrationConnection } from '@/shared/lib/openpanel-integrations';

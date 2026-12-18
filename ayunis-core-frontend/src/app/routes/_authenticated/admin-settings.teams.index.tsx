@@ -3,7 +3,7 @@ import { TeamsSettingsPage } from '@/pages/admin-settings/teams-settings';
 import {
   teamsControllerListTeams,
   getTeamsControllerListTeamsQueryKey,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 
 export const Route = createFileRoute('/_authenticated/admin-settings/teams/')({
   component: RouteComponent,

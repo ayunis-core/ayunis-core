@@ -1,7 +1,7 @@
 import {
   useSkillsControllerFindAll,
   useWorkspaceContextControllerFindContext,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type { ChatMenuStatus, ChatPinnedSkill } from '@ayunis/chat/surface';
 import { personalSkillListParams } from '@/shared/api/skill-scopes';
 

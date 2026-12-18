@@ -6,8 +6,8 @@ import {
   useApiKeysControllerCreateApiKey,
   getApiKeysControllerListApiKeysQueryKey,
   getApiKeyUsageControllerGetApiKeyUsageQueryKey,
-} from '@ayunis/api-client/endpoints';
-import type { CreateApiKeyResponseDto } from '@ayunis/api-client/schemas';
+} from '@/shared/api/endpoints';
+import type { CreateApiKeyResponseDto } from '@/shared/api/schemas';
 import extractErrorData from '@/shared/api/extract-error-data';
 import { setValidationErrors } from '@/shared/lib/set-validation-errors';
 import { showError, showSuccess } from '@/shared/lib/toast';

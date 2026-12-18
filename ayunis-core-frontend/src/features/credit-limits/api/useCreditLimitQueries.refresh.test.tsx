@@ -11,7 +11,7 @@ import {
   useTeamLimitOverview,
 } from './useCreditLimitQueries';
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('@ayunis/api-client/request', () => ({ customAxiosInstance: request }));
+vi.mock('@/shared/api/request', () => ({ customAxiosInstance: request }));
 let client: QueryClient;
 let hidden = false;
 function wrapper({ children }: { children: ReactNode }) {

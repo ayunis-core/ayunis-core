@@ -14,7 +14,7 @@ vi.mock('@/features/sso', () => ({
   beginSso,
 }));
 
-vi.mock('@ayunis/api-client/endpoints', () => ({
+vi.mock('@/shared/api/endpoints', () => ({
   useInvitesControllerAcceptInvite: () => ({
     mutate,
     isPending: false,

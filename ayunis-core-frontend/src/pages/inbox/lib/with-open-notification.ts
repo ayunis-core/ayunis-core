@@ -1,7 +1,7 @@
 import type {
   NotificationResponseDto,
   NotificationType,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 interface ListOrder {
   type?: NotificationType;

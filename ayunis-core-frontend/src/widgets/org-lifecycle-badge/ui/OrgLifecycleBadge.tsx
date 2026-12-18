@@ -1,6 +1,6 @@
 import { Badge } from '@ayunis/ui/components/badge';
 import { useTranslation } from 'react-i18next';
-import type { OrgLifecycleStatus } from '@ayunis/api-client';
+import type { OrgLifecycleStatus } from '@/shared/api';
 
 const VARIANT: Record<
   OrgLifecycleStatus,

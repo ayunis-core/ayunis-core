@@ -5,7 +5,7 @@ import {
   getSuperAdminPermittedModelsControllerGetAvailableEmbeddingModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetAvailableImageGenerationModelsQueryKey,
   getSuperAdminPermittedModelsControllerGetPermittedModelsQueryKey,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 
 export function invalidatePermittedModelQueries(
   queryClient: QueryClient,

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext } from 'react';
 import type { ReactNode } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { getThreadsControllerFindOneQueryKey } from '@ayunis/api-client/endpoints';
-import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
+import { getThreadsControllerFindOneQueryKey } from '@/shared/api/endpoints';
+import type { GetThreadResponseDto } from '@/shared/api/schemas';
 import {
   threadInteractionContext,
   trackOpenPanelEvent,

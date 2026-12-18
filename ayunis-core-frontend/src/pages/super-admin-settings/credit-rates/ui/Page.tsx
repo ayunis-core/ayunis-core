@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type {
   CreditRateOverviewResponseDto,
   CreditRateResponseDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { Button } from '@ayunis/ui/components/button';
 import {
   Card,

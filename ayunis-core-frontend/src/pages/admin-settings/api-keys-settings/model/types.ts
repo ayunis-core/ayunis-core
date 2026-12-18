@@ -1,7 +1,7 @@
 import type {
   ApiKeyCreditLimitItemDto,
   ApiKeyResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 
 export type ApiKey = ApiKeyResponseDto;
 export type ApiKeyCreditLimit = ApiKeyCreditLimitItemDto;

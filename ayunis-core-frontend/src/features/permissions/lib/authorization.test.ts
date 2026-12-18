@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MeResponseDtoRole } from '@ayunis/api-client';
+import { MeResponseDtoRole } from '@/shared/api';
 import { createAuthorization } from './authorization';
 
 describe('createAuthorization', () => {

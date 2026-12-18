@@ -4,11 +4,11 @@ import {
   useMemoryControllerDelete,
   useMemoryControllerFindAll,
   useMemoryControllerUpsert,
-} from '@ayunis/api-client/endpoints';
+} from '@/shared/api/endpoints';
 import type {
   MemoryEntryResponseDto,
   MemoryResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { showError, showSuccess } from '@/shared/lib/toast';

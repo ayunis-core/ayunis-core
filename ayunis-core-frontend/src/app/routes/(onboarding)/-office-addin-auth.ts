@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
-import { SessionHandoffRequestDtoClient } from '@ayunis/api-client/schemas';
+import { SessionHandoffRequestDtoClient } from '@/shared/api/schemas';
 import z from 'zod';
 import { meQueryOptions } from '@/shared/api/me-query-options';
 

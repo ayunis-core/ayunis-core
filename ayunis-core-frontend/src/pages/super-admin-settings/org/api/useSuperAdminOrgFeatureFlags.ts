@@ -1,4 +1,4 @@
-import { useSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlags } from '@ayunis/api-client';
+import { useSuperAdminOrgFeatureFlagsControllerGetOrgFeatureFlags } from '@/shared/api';
 
 export function useSuperAdminOrgFeatureFlags(orgId: string) {
   const { data, isLoading, isError, isFetching } =

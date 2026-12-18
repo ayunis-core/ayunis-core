@@ -2,7 +2,7 @@ import {
   useSuperAdminManagementControllerPromoteToSuperAdmin,
   getSuperAdminManagementControllerListSuperAdminsQueryKey,
   type PromoteToSuperAdminDto,
-} from '@ayunis/api-client';
+} from '@/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';

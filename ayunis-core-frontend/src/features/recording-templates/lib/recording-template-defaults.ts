@@ -1,7 +1,7 @@
 import type {
   RecordingTemplateDefaultResponseDto,
   RecordingTemplateResponseDto,
-} from '@ayunis/api-client/schemas';
+} from '@/shared/api/schemas';
 import {
   ownerKey,
   type CreationOwnerSelection,
