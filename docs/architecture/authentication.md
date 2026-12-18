@@ -394,7 +394,7 @@ repeated valid notifications are idempotent.
 
 ## Token clients
 
-The [shared API client](../../packages/api-client/README.md) receives its
+The frontend-owned API clients (`ayunis-core-frontend/src/shared/api` and `embedded-apps/src/shared/api`) receive their
 transport from the app entry point. The web uses cookies, and Office add-in
 panes supply bearer authorization and a single-flight refresh callback.
 The same transport supplies credentials for generated and streamed requests.
