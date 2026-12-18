@@ -4,8 +4,8 @@ import type {
   FileSourceResponseDto,
   SourceUploadSessionResponseDto,
   UrlSourceResponseDto,
-} from '@ayunis/api-client/schemas';
-import type { SignUploadRequest } from '@ayunis/api-client/source-upload';
+} from '@embedded-api/schemas';
+import type { SignUploadRequest } from '@embedded-api/source-upload';
 
 type ThreadSourceResponse =
   FileSourceResponseDto | UrlSourceResponseDto | CSVDataSourceResponseDto;
@@ -172,7 +172,7 @@ async function upload(
 ): Promise<AttachmentSource[] | string> {
   // Uppy and the S3 multipart machinery are only needed for an attachment,
   // which most chats never have; keep them out of the pane's first load.
-  const { uploadSourceFile } = await import('@ayunis/api-client/source-upload');
+  const { uploadSourceFile } = await import('@embedded-api/source-upload');
   try {
     return await uploadSourceFile(
       toFile(attachment),

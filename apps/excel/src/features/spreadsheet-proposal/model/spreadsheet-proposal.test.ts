@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ArtifactResponseDto } from "@ayunis/api-client/schemas";
+import type { ArtifactResponseDto } from "@embedded-api/schemas";
 import {
   artifactIdFromSpreadsheetResult,
   createExcelSpreadsheetProposal,

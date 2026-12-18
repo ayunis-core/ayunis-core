@@ -36,7 +36,7 @@ import {
   type CallItemKeys,
 } from '@/outlook/lib/use-outlook-tool-dispatch';
 import { outlookAttachmentSourceApi } from '@/outlook/api/outlook-attachment-source-api';
-import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
+import type { GetThreadResponseDto } from '@embedded-api/schemas';
 type Message = GetThreadResponseDto['messages'][number];
 import type {
   OutlookToolBridge,

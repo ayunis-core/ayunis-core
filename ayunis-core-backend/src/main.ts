@@ -6,6 +6,7 @@ import './config/env';
 // Crash handlers - self-register on import; must run before the AppModule
 // import evaluates the whole application graph
 import './common/process/process-crash-handlers';
+import { createEmbeddedApiDocument } from 'src/app/presenters/http/embedded-api-document';
 // Utils
 import 'reflect-metadata';
 import type { Server } from 'http';
@@ -218,7 +219,15 @@ class Bootstrap {
       );
     }
 
+    const embedded = createEmbeddedApiDocument(document);
+    for (const path of Object.values(document.paths)) {
+      for (const operation of Object.values(path)) {
+        if (operation && typeof operation === 'object')
+          delete (operation as Record<string, unknown>)['x-surface-scope'];
+      }
+    }
     SwaggerModule.setup('api/docs', app, document);
+    SwaggerModule.setup('api/embedded-docs', app, embedded);
   }
 }
 

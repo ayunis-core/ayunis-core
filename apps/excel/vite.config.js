@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: '/excel/',
   plugins: [react(), tailwindcss()],
-  resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
+  resolve: { alias: { '@': resolve(import.meta.dirname, 'src'), '@embedded-api': resolve(import.meta.dirname, '../../embedded-apps/src/shared/api') } },
   build: {
     sourcemap: 'hidden',
     rolldownOptions: {
