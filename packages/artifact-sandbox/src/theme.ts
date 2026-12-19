@@ -12,7 +12,8 @@ const SLIDE_COLOR_THEME = `@theme inline {\n${SLIDE_COLORS.map(
 /**
  * The same theme for @tailwindcss/browser, which compiles the classes the
  * artifact code writes. Preflight and the kit's classes are already in the
- * build-time CSS. The browser build cannot load plugins or scan files.
+ * build-time CSS. The browser build cannot import packages, load plugins or
+ * scan files.
  */
 const BROWSER_TAILWIND_INPUT = [
   // Without preflight its output would order utilities before base, and its
@@ -20,7 +21,7 @@ const BROWSER_TAILWIND_INPUT = [
   '@layer theme, base, components, utilities;',
   '@import "tailwindcss/theme.css" layer(theme);',
   '@import "tailwindcss/utilities.css" layer(utilities);',
-  uiStyles.replace(/^@(source|plugin)\b.*$/gm, ''),
+  uiStyles.replace(/^@(import|source|plugin)\b.*$/gm, ''),
   SLIDE_COLOR_THEME,
   // As in sandbox.css: dark: variants skip a slide's content.
   '@custom-variant dark (&:is(.dark *):not(:where(.ayunis-slide-stage *)));',

@@ -50,7 +50,7 @@
     "radix-ui": "^1.6.1",
     "react-day-picker": "^9.13.2",
     "tailwind-merge": "^3.0.2",
-    "tailwindcss-animate": "^1.0.7"
+    "tw-animate-css": "^1.5.0"
   },
   "peerDependencies": {
     "react": "^19.2.7",
