@@ -5,7 +5,6 @@ import { LanguageModel } from 'src/domain/models/domain/models/language.model';
 import { ModelProvider as ModelProviderName } from 'src/domain/models/domain/value-objects/model-provider.enum';
 import { AyunisOllamaInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/ayunis-ollama.inference-provider';
 import { LocalOllamaInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/local-ollama.inference-provider';
-import { SynaforceInferenceProviderFactory } from 'src/domain/models/infrastructure/adapters/inference-providers/synaforce.inference-provider';
 
 const ollamaMock = jest.fn<ModelProvider, [unknown]>();
 
@@ -18,7 +17,6 @@ type HandlerConstructor = new (configService: ConfigService) => object;
 const ollamaHandlers: Array<{ name: string; Handler: HandlerConstructor }> = [
   { name: 'local Ollama', Handler: LocalOllamaInferenceProviderFactory },
   { name: 'Ayunis Ollama', Handler: AyunisOllamaInferenceProviderFactory },
-  { name: 'Synaforce', Handler: SynaforceInferenceProviderFactory },
 ];
 
 function languageModel(contextWindowSize: number): LanguageModel {

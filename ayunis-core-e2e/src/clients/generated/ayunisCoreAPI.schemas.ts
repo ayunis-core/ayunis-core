@@ -307,13 +307,13 @@ export const ModelWithConfigResponseDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -412,13 +412,13 @@ export const ModelProviderInfoResponseDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -476,13 +476,13 @@ export const PermittedLanguageModelResponseDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -572,13 +572,13 @@ export const PermittedEmbeddingModelResponseDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -629,13 +629,13 @@ export const PermittedImageGenerationModelResponseDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -720,13 +720,13 @@ export const LanguageModelResponseDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -809,13 +809,13 @@ export const EmbeddingModelResponseDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -986,13 +986,13 @@ export const CreateLanguageModelRequestDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -1068,13 +1068,13 @@ export const UpdateLanguageModelRequestDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -1150,13 +1150,13 @@ export const CreateEmbeddingModelRequestDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -1209,13 +1209,13 @@ export const UpdateEmbeddingModelRequestDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 /**
@@ -2970,13 +2970,13 @@ export const ModelResponseDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 export interface ModelResponseDto {
@@ -5205,13 +5205,13 @@ export const ModelDistributionDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 export interface ModelDistributionDto {
@@ -5243,8 +5243,6 @@ export interface ProviderValuesDto {
   mistral?: number;
   /** Credits for Ollama */
   ollama?: number;
-  /** Credits for Synaforce */
-  synaforce?: number;
   /** Credits for Ayunis (internal) */
   ayunis?: number;
 }
@@ -5324,13 +5322,13 @@ export const ProviderUsageDtoProvider = {
   bedrock: 'bedrock',
   mistral: 'mistral',
   ollama: 'ollama',
-  synaforce: 'synaforce',
   ayunis: 'ayunis',
   otc: 'otc',
   azure: 'azure',
   gemini: 'gemini',
   stackit: 'stackit',
   scaleway: 'scaleway',
+  melious: 'melious',
 } as const;
 
 export interface ProviderUsageDto {

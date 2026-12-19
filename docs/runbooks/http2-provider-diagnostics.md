@@ -10,7 +10,7 @@ A failure record is emitted only for a known provider hostname or an endpoint
 configured under `models`, `retrieval.mistral.serverUrl`, or
 `embeddings.mistral.serverUrl`. The scope includes
 Mistral, Anthropic, OpenAI, Gemini, regional Bedrock runtime hosts, and configured
-Azure/Ollama/Ayunis/Synaforce/OTC/Stackit/Scaleway hosts. A hostname shared by
+Azure/Ollama/Ayunis/OTC/Stackit/Scaleway/Melious hosts. A hostname shared by
 multiple configured providers is labeled `shared` rather than attributed to one.
 The allowlist is resolved during module initialization; endpoint changes require
 the normal application restart.

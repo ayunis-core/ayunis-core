@@ -70,7 +70,7 @@ export interface AzureProviderOptions {
 /**
  * A minimal OpenAI Chat Completions ModelProvider. The host supplies
  * selection and credentials. Text, tool calls, finish reason and usage are
- * mapped; reasoning/thinking deltas are out of scope for this provider.
+ * mapped, plus the `reasoning_content` deltas of OpenAI-compatible servers.
  */
 export const openai = (options: OpenAIProviderOptions): ModelProvider => {
   const client = new OpenAI({

@@ -16,12 +16,12 @@ const PROVIDER_LABELS: Record<ModelProvider, string> = {
   bedrock: 'AWS Bedrock',
   mistral: 'Mistral',
   ollama: 'Ollama',
-  synaforce: 'Synaforce',
   ayunis: 'Ayunis',
   azure: 'MS Azure',
   gemini: 'Gemini',
   stackit: 'Stackit',
   scaleway: 'Scaleway',
+  melious: 'Melious',
 };
 
 /**

@@ -18,8 +18,6 @@ const PROVIDER_HOSTED_IN: Record<ModelProvider, HostedIn> = {
     ModelProviderInfoResponseDtoHostedIn.EU,
   [ModelProviderInfoResponseDtoProvider.ollama]:
     ModelProviderInfoResponseDtoHostedIn.SELF_HOSTED,
-  [ModelProviderInfoResponseDtoProvider.synaforce]:
-    ModelProviderInfoResponseDtoHostedIn.AYUNIS,
   [ModelProviderInfoResponseDtoProvider.ayunis]:
     ModelProviderInfoResponseDtoHostedIn.AYUNIS,
   [ModelProviderInfoResponseDtoProvider.azure]:
@@ -30,6 +28,8 @@ const PROVIDER_HOSTED_IN: Record<ModelProvider, HostedIn> = {
     ModelProviderInfoResponseDtoHostedIn.DE,
   [ModelProviderInfoResponseDtoProvider.scaleway]:
     ModelProviderInfoResponseDtoHostedIn.EU,
+  [ModelProviderInfoResponseDtoProvider.melious]:
+    ModelProviderInfoResponseDtoHostedIn.DE,
 };
 
 // Flag rendering uses inline SVGs (see ProviderFlag) rather than Unicode flag

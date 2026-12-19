@@ -30,12 +30,6 @@ export const modelsConfig = registerAs('models', () => ({
   ollama: {
     baseURL: process.env.OLLAMA_BASE_URL,
   },
-  synaforce: {
-    baseURL:
-      process.env.NODE_ENV === 'production'
-        ? process.env.SYNAFORCE_BASE_URL
-        : process.env.OLLAMA_BASE_URL,
-  },
   ayunis: {
     baseURL: process.env.AYUNIS_BASE_URL,
     authToken: process.env.AYUNIS_AUTH_TOKEN,
@@ -61,5 +55,9 @@ export const modelsConfig = registerAs('models', () => ({
   scaleway: {
     apiKey: process.env.SCALEWAY_API_KEY,
     baseURL: 'https://api.scaleway.ai/v1',
+  },
+  melious: {
+    apiKey: process.env.MELIOUS_API_KEY,
+    baseURL: 'https://api.melious.ai/v1',
   },
 }));

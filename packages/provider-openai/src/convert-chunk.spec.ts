@@ -21,6 +21,21 @@ describe('convertChunk', () => {
     ).toEqual({ textDelta: 'Hello' });
   });
 
+  it('converts a reasoning_content delta to a thinking delta', () => {
+    expect(
+      convertChunk(
+        chunk({
+          choices: [
+            {
+              index: 0,
+              delta: { content: null, reasoning_content: 'Let me think' },
+            },
+          ],
+        }),
+      ),
+    ).toEqual({ thinkingDelta: 'Let me think' });
+  });
+
   it('converts tool_call deltas, carrying id, name and arguments', () => {
     expect(
       convertChunk(

@@ -125,8 +125,8 @@
       "mistral": "Hosted in the EU by Mistral.",
       "scaleway": "Hosted in the EU by Scaleway.",
       "otc": "Hosted in Germany on Open Telekom Cloud.",
+      "melious": "Hosted in Germany by Melious.",
       "stackit": "Hosted in Germany by Stackit.",
-      "synaforce": "Hosted in Germany on Ayunis sovereign cloud.",
       "ayunis": "Hosted in Germany on Ayunis sovereign cloud.",
       "ollama": "Self-hosted via Ollama."
     }

@@ -6,6 +6,12 @@ import type {
   ToolNameCodec,
 } from '@ayunis/inference';
 
+// Not in OpenAI's schema: OpenAI-compatible servers for open-weight reasoning
+// models (vLLM, SGLang, Melious) stream the reasoning in this delta field.
+type CompatibleDelta = ChatCompletionChunk.Choice.Delta & {
+  reasoning_content?: string | null;
+};
+
 /**
  * Converts one OpenAI Chat Completions stream chunk to a provider-agnostic
  * chunk. Returns null for chunks that carry nothing usable. Usage arrives in
@@ -21,6 +27,11 @@ export const convertChunk = (
   // A trailing usage-only chunk carries an empty choices array.
   const choice = chunk.choices.at(0);
   if (choice) {
+    const delta: CompatibleDelta = choice.delta;
+    if (delta.reasoning_content) {
+      result.thinkingDelta = delta.reasoning_content;
+      carriesSomething = true;
+    }
     if (choice.delta.content) {
       result.textDelta = choice.delta.content;
       carriesSomething = true;
