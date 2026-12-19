@@ -6,7 +6,6 @@ import {
   BarChart,
   CartesianGrid,
   LabelList,
-  Legend,
   Line,
   LineChart,
   Pie,
@@ -24,6 +23,8 @@ import {
   type ChartSeries,
   type SlideChartType,
 } from './chart-registry';
+import { yAxisWidth } from './axis-width';
+import { ChartLegend } from './chart-legend';
 import { chartPaletteColor, slideColor } from './design';
 import { placementStyle, type Placement } from './placement';
 
@@ -62,7 +63,6 @@ const TICK = {
   fill: 'var(--slide-muted)',
   fontSize: 'var(--slide-small-size)',
 };
-const LEGEND_STYLE: CSSProperties = { fontSize: 'var(--slide-small-size)' };
 const LABEL_STYLE = {
   fill: 'var(--slide-text)',
   fontSize: 'var(--slide-small-size)',
@@ -158,13 +158,43 @@ function yAxisTitle(title: string | null) {
   };
 }
 
-function CartesianSlideChart(input: ChartInput) {
-  const { type, rows, category, series, legend } = input;
-  const horizontal = type === 'bar';
-  const Chart = CARTESIAN_CHARTS[type as keyof typeof CARTESIAN_CHARTS];
-  const [xTitle, yTitle] = horizontal
+function axisTitles(input: ChartInput): [string | null, string | null] {
+  return input.type === 'bar'
     ? [input.valueTitle, input.categoryTitle]
     : [input.categoryTitle, input.valueTitle];
+}
+
+// Called as a function: the axes stay plain elements in the chart's children.
+function cartesianAxes(input: ChartInput) {
+  const [xTitle, yTitle] = axisTitles(input);
+  return input.type === 'bar' ? (
+    <>
+      <XAxis type="number" tick={TICK} {...xAxisTitle(xTitle)} />
+      <YAxis
+        type="category"
+        dataKey={input.category}
+        tick={TICK}
+        width={yAxisWidth(input, 'category')}
+        {...yAxisTitle(yTitle)}
+      />
+    </>
+  ) : (
+    <>
+      <XAxis dataKey={input.category} tick={TICK} {...xAxisTitle(xTitle)} />
+      <YAxis
+        tick={TICK}
+        width={yAxisWidth(input, 'value')}
+        {...yAxisTitle(yTitle)}
+      />
+    </>
+  );
+}
+
+function CartesianSlideChart(input: ChartInput) {
+  const { type, rows, series } = input;
+  const horizontal = type === 'bar';
+  const Chart = CARTESIAN_CHARTS[type as keyof typeof CARTESIAN_CHARTS];
+  const [, yTitle] = axisTitles(input);
   return (
     <Chart
       data={[...rows]}
@@ -183,38 +213,14 @@ function CartesianSlideChart(input: ChartInput) {
         vertical={horizontal}
         horizontal={!horizontal}
       />
-      {horizontal ? (
-        <>
-          <XAxis type="number" tick={TICK} {...xAxisTitle(xTitle)} />
-          <YAxis
-            type="category"
-            dataKey={category}
-            tick={TICK}
-            width="auto"
-            {...yAxisTitle(yTitle)}
-          />
-        </>
-      ) : (
-        <>
-          <XAxis dataKey={category} tick={TICK} {...xAxisTitle(xTitle)} />
-          <YAxis tick={TICK} width="auto" {...yAxisTitle(yTitle)} />
-        </>
-      )}
-      {legend && <Legend wrapperStyle={LEGEND_STYLE} />}
+      {cartesianAxes(input)}
       {series.map((entry) => seriesElement(input, entry))}
     </Chart>
   );
 }
 
 /** Each slice takes its colour from its row's `fill`. */
-function PieSlideChart({
-  type,
-  rows,
-  category,
-  series,
-  legend,
-  labels,
-}: ChartInput) {
+function PieSlideChart({ type, rows, category, series, labels }: ChartInput) {
   const [first] = series;
   const slices = rows.map((row, index) => ({
     ...row,
@@ -236,7 +242,6 @@ function PieSlideChart({
           isAnimationActive={false}
         />
       )}
-      {legend && <Legend wrapperStyle={LEGEND_STYLE} />}
     </PieChart>
   );
 }
@@ -286,7 +291,14 @@ export function SlideChart(props: SlideChartProps) {
       className={cn('ayunis-slide-chart', className)}
       style={boxStyle}
     >
-      {pie ? <PieSlideChart {...input} /> : <CartesianSlideChart {...input} />}
+      <div className="ayunis-slide-chart-plot">
+        {pie ? (
+          <PieSlideChart {...input} />
+        ) : (
+          <CartesianSlideChart {...input} />
+        )}
+      </div>
+      {input.legend && <ChartLegend input={input} />}
     </div>
   );
 }
