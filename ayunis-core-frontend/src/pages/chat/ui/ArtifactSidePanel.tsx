@@ -62,7 +62,7 @@ interface ArtifactSidePanelProps {
   readonly onLetterheadChange: (letterheadId: string | null) => void;
   readonly isExporting?: boolean;
   readonly showClose?: boolean;
-  /** Offers to have the chat's assistant fix a JSX artifact's rendering error. */
+  /** Offers to have the chat's assistant fix an interactive view's or a slide's rendering error. */
   readonly jsxFix?: JsxFixAction;
 }
 
@@ -199,6 +199,7 @@ export const ArtifactSidePanel = forwardRef<
           <LazyDeckViewer
             key={artifact.id}
             artifact={artifact}
+            fix={jsxFix}
             onClose={onClose}
             onBack={onBack}
             showClose={showClose}

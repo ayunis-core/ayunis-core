@@ -50,7 +50,7 @@
         "oparl_list": "Ratsinformationen aufgelistet",
         "code_execution": "Berechnung ausgeführt",
         "inspect_data": "Daten angesehen",
-        "check_artifact": "Interaktive Ansicht geprüft",
+        "check_artifact": "Darstellung geprüft",
         "http": "HTTP-Anfrage ausgeführt",
         "use_tool": "{{tool}} verwendet",
         "create_file": "Datei erstellt",

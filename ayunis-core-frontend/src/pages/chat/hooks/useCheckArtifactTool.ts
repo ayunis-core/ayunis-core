@@ -6,22 +6,21 @@ import { createClientToolRegistry } from '@ayunis/chat/surface';
 import { useTheme } from '@/features/theme';
 import type { Thread } from '@/pages/chat/model/openapi';
 import type {
-  JsxCheckContext,
-  JsxCheckOutcome,
+  ArtifactCheckContext,
+  ArtifactCheckOutcome,
 } from '@/widgets/jsx-artifact-renderer';
 
 const CHECK_ARTIFACT_TOOL = 'check_artifact';
 
 const checkArtifactTools = createClientToolRegistry<
-  JsxCheckContext,
-  JsxCheckOutcome
+  ArtifactCheckContext,
+  ArtifactCheckOutcome
 >({
   [CHECK_ARTIFACT_TOOL]: {
     // Loaded on first use, like the panel that renders the preview.
     execute: async ({ params }, context) => {
-      const { checkJsxArtifact } =
-        await import('@/widgets/jsx-artifact-renderer');
-      return checkJsxArtifact(params, context);
+      const { checkArtifact } = await import('@/pages/chat/lib/check-artifact');
+      return checkArtifact(params, context);
     },
   },
 });
@@ -41,7 +40,7 @@ function useScreenshotAllowed(thread: Thread): boolean {
 /** Runs the model's `check_artifact` calls in this browser. */
 export function useCheckArtifactTool(
   thread: Thread,
-): ClientToolDispatch<JsxCheckContext, JsxCheckOutcome> {
+): ClientToolDispatch<ArtifactCheckContext, ArtifactCheckOutcome> {
   const { i18n } = useTranslation();
   const { resolvedTheme } = useTheme();
   const screenshot = useScreenshotAllowed(thread);
@@ -63,8 +62,8 @@ export function useCheckArtifactTool(
       registry: checkArtifactTools,
       async invoke(execute, call, signal) {
         const outcome = await execute(call, { ...context.current, signal });
-        return outcome.screenshot
-          ? { result: outcome.result, images: [outcome.screenshot] }
+        return outcome.screenshots.length > 0
+          ? { result: outcome.result, images: outcome.screenshots }
           : outcome.result;
       },
     }),

@@ -1,5 +1,6 @@
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
 import { validateToolParams } from 'src/common/validators/tool-params.validator';
+import { DECK_LIMITS } from 'src/domain/artifacts/domain/artifacts.constants';
 import { Tool } from 'src/domain/tools/domain/tool.entity';
 import { ToolType } from 'src/domain/tools/domain/value-objects/tool-type.enum';
 
@@ -9,13 +10,21 @@ const checkArtifactToolParameters = {
     artifact_id: {
       type: 'string' as const,
       format: 'uuid' as const,
-      description: 'The UUID of the JSX artifact to check',
+      description: 'The UUID of the JSX artifact or deck to check',
     },
     version: {
       type: 'integer' as const,
       minimum: 1,
       description:
-        'The version to check, from your latest create_jsx, update_jsx or edit_jsx result. Defaults to the current version.',
+        'The version to check, from your latest create_jsx, update_jsx, edit_jsx, create_deck or edit_deck result. Defaults to the current version.',
+    },
+    slide_ids: {
+      type: 'array' as const,
+      minItems: 1,
+      maxItems: DECK_LIMITS.maxSlides,
+      items: { type: 'string' as const },
+      description:
+        'Decks only: the IDs of the slides to check. Defaults to the slides the version changed compared with the version before, or every slide of a new deck.',
     },
   },
   required: ['artifact_id'],
@@ -27,18 +36,20 @@ type CheckArtifactToolParameters = FromSchema<
 >;
 
 /**
- * Renders a JSX artifact in the user's browser and reports what went wrong.
- * The web chat posts the diagnostics as the call's result, with a screenshot
- * for a model that can view images outside anonymous chats.
+ * Renders a JSX artifact, or slides of a deck, in the user's browser and
+ * reports what went wrong. The web chat posts the diagnostics as the call's
+ * result, with screenshots for a model that can view images outside
+ * anonymous chats.
  */
 export class CheckArtifactTool extends Tool {
   constructor() {
     super({
       name: ToolType.CHECK_ARTIFACT,
       description:
-        "Render a version of a JSX artifact in the user's browser, the way the user sees it, and report what went wrong: runtime errors, imports that failed, and datasets the code reads that are unavailable or not bound. " +
-        'If you can view images, the result also has a screenshot of the rendered artifact at 1280 px width. ' +
-        'Call it after every create_jsx, update_jsx and edit_jsx with the artifact ID and the version from that result.',
+        "Render a version of a JSX artifact or slides of a deck in the user's browser, the way the user sees them, and report what went wrong: runtime errors, imports that failed, and datasets the code reads that are unavailable or not bound. " +
+        'For a deck, it renders each checked slide on its 1280 × 720 px stage and reports per slide also content that runs past the slide and text that does not fit its box. ' +
+        'If you can view images, the result also has a screenshot of the rendered artifact at 1280 px width, or of up to 4 checked slides. ' +
+        'Call it after every create_jsx, update_jsx, edit_jsx, create_deck and edit_deck with the artifact ID and the version from that result.',
       parameters: checkArtifactToolParameters,
       type: ToolType.CHECK_ARTIFACT,
     });

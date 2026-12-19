@@ -50,7 +50,7 @@
         "oparl_list": "Listed council information",
         "code_execution": "Calculated",
         "inspect_data": "Inspected data",
-        "check_artifact": "Checked interactive view",
+        "check_artifact": "Checked rendering",
         "http": "Made HTTP request",
         "use_tool": "Used {{tool}}",
         "create_file": "Created file",

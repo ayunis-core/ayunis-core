@@ -26,6 +26,7 @@ function channel(): ParentChannel {
     postError: vi.fn(),
     reportReady: vi.fn(),
     reportPng: vi.fn(),
+    reportLayout: vi.fn(),
     requestData: vi.fn(),
   };
 }

@@ -19,7 +19,7 @@ export interface JsxCheckSubject {
   readonly screenshotFailed: boolean;
 }
 
-function errorProblems(errors: readonly string[]): string[] {
+export function errorProblems(errors: readonly string[]): string[] {
   const problems = errors.slice(0, MAX_ERRORS).map((error) => {
     const text = shortenSandboxError(error);
     return NAMED_ERROR.test(text) ? text : `Error: ${text}`;

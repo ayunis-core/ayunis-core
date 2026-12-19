@@ -24,6 +24,40 @@ export interface SandboxDataset {
   readonly rows: readonly (readonly DatasetCell[])[] | null;
 }
 
+/** How far something reaches past each edge of a box, in stage pixels. */
+export interface LayoutEdges {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+/** Text that doesn't fit the box it is in, although it is on the stage. */
+export interface SlideBoxOverflow {
+  /** The start of the text. */
+  readonly text: string;
+  readonly box: { readonly width: number; readonly height: number };
+  readonly beyond: LayoutEdges;
+  /** The box hides what doesn't fit; otherwise it runs over what follows. */
+  readonly clipped: boolean;
+}
+
+/** What a rendered slide's layout gets wrong, measured on its stage. */
+export interface SlideLayout {
+  readonly slideId: string;
+  /**
+   * Content reaching past the stage, which cuts it off: the start of each
+   * text, how many images, charts or other graphics, and how far it reaches
+   * past each edge. Null when everything is on the stage.
+   */
+  readonly outside: {
+    readonly texts: readonly string[];
+    readonly graphics: number;
+    readonly beyond: LayoutEdges;
+  } | null;
+  readonly overflowing: readonly SlideBoxOverflow[];
+}
+
 /**
  * In deck mode, `jsx-ready` and `jsx-error` also carry the `slideId` they
  * belong to. A `jsx-error` without one came from code no slide can be named
@@ -38,11 +72,18 @@ export const SandboxMessageType = {
   /** From the sandbox: `{ message: string }`. */
   Error: 'jsx-error',
   /**
-   * From the app: `{ pixelRatio?: number; maxHeight?: number }`. With
-   * `maxHeight`, the image covers at least the viewport and at most that.
+   * From the app: `{ pixelRatio?: number; maxHeight?: number; slideId?: string }`.
+   * With `maxHeight`, the image covers at least the viewport and at most
+   * that. With `slideId`, it is that slide's stage at 1280 × 720 times
+   * `pixelRatio`, and the result names the slide.
    */
   ExportPng: 'export-png',
+  /** `{ dataUrl: string } | { error: string }`, plus the request's `slideId`. */
   ExportPngResult: 'export-png-result',
+  /** From the app, in deck mode: measure the rendered slides' layout. */
+  MeasureSlides: 'deck-measure',
+  /** `{ slides: SlideLayout[] }`, one per slide that rendered. */
+  MeasureSlidesResult: 'deck-measure-result',
   /** From the app: `{ scheme: 'light' | 'dark' }`. */
   ColorScheme: 'jsx-color-scheme',
   /** From the sandbox once it listens for data; the app answers with `jsx-data`. */

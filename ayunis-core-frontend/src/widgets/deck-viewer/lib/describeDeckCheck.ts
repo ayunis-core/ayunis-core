@@ -1,0 +1,265 @@
+import type {
+  LayoutEdges,
+  SandboxDataset,
+  SlideBoxOverflow,
+  SlideLayout,
+} from '@ayunis/artifact-sandbox/srcdoc';
+import { errorProblems } from '@/widgets/jsx-artifact-renderer/lib/describeJsxCheck';
+import {
+  DECK_CHECK_READY_TIMEOUT_MS,
+  DECK_CHECK_VIEWPORT,
+  MAX_DECK_CHECK_SCREENSHOTS,
+  type CheckedSlide,
+  type DeckCheckRender,
+  type SlideCheckRender,
+  type SlideSelection,
+} from '@/widgets/deck-viewer/model/deckCheck';
+
+export interface DeckCheckSubject {
+  readonly title: string;
+  readonly versionNumber: number;
+  readonly slideCount: number;
+  readonly selection: SlideSelection;
+  /** The version's datasets as the app loaded them; null when that failed. */
+  readonly datasets: readonly SandboxDataset[] | null;
+  /** Screenshots were meant to go along. */
+  readonly screenshots: boolean;
+}
+
+type RenderedDeck = Omit<DeckCheckRender, 'screenshots'>;
+
+const EDGES = ['top', 'right', 'bottom', 'left'] as const;
+
+function slideName(slide: CheckedSlide): string {
+  return `slide ${slide.position} (ID ${slide.id})`;
+}
+
+function quoted(texts: readonly string[]): string {
+  return texts.map((text) => `"${text}"`).join(', ');
+}
+
+function edgeList(edges: LayoutEdges): string {
+  return EDGES.filter((edge) => edges[edge] > 0)
+    .map((edge) => `${edge} edge by ${edges[edge]} px`)
+    .join(' and ');
+}
+
+function hasLayoutProblem(layout: SlideLayout | null): boolean {
+  return (
+    layout !== null &&
+    (layout.outside !== null || layout.overflowing.length > 0)
+  );
+}
+
+function outsideProblem(outside: NonNullable<SlideLayout['outside']>): string {
+  const parts = [
+    ...(outside.texts.length > 0 ? [`the text ${quoted(outside.texts)}`] : []),
+    ...(outside.graphics === 1 ? ['an image, chart or other graphic'] : []),
+    ...(outside.graphics > 1
+      ? [`${outside.graphics} images, charts or other graphics`]
+      : []),
+  ];
+  return `Content runs past the slide's ${edgeList(outside.beyond)}, where the slide cuts it off: ${parts.join(' and ')}.`;
+}
+
+function overflowProblem(overflow: SlideBoxOverflow): string {
+  const consequence = overflow.clipped
+    ? 'the box cuts it off'
+    : 'it runs over what follows';
+  return `The text "${overflow.text}" doesn't fit its ${overflow.box.width} × ${overflow.box.height} px box: it reaches past the box's ${edgeList(overflow.beyond)}, and ${consequence}.`;
+}
+
+function layoutProblems(layout: SlideLayout | null): string[] {
+  if (layout === null) return [];
+  return [
+    ...(layout.outside ? [outsideProblem(layout.outside)] : []),
+    ...layout.overflowing.map(overflowProblem),
+  ];
+}
+
+function readProblems(
+  reads: readonly string[],
+  datasets: readonly SandboxDataset[] | null,
+): string[] {
+  // Without the data, every read came back empty; the deck-wide note says so.
+  if (datasets === null) return [];
+  const byName = new Map(datasets.map((dataset) => [dataset.name, dataset]));
+  const bound =
+    datasets.length > 0
+      ? datasets.map(({ name }) => `"${name}"`).join(', ')
+      : 'none';
+  return reads.flatMap((name) => {
+    const dataset = byName.get(name);
+    if (!dataset) {
+      return [
+        `It reads dataset "${name}" with useData, but this version has no dataset of that name. Bound: ${bound}.`,
+      ];
+    }
+    return dataset.status === 'unavailable'
+      ? [
+          `It reads dataset "${name}", which is unavailable: it links a spreadsheet that was deleted or the user can't open, or its data no longer exists. The slide shows a placeholder.`,
+        ]
+      : [];
+  });
+}
+
+function slideProblems(
+  slide: SlideCheckRender,
+  datasets: readonly SandboxDataset[] | null,
+): string[] {
+  const unfinished =
+    !slide.rendered && slide.errors.length === 0
+      ? [
+          `The slide did not finish rendering within ${DECK_CHECK_READY_TIMEOUT_MS / 1000} seconds and reported no error.`,
+        ]
+      : [];
+  return [
+    ...errorProblems(slide.errors),
+    ...unfinished,
+    ...layoutProblems(slide.layout),
+    ...readProblems(slide.unavailableReads, datasets),
+  ];
+}
+
+function canScreenshot(
+  slide: SlideCheckRender | undefined,
+): slide is SlideCheckRender {
+  return slide !== undefined && slide.rendered && slide.errors.length === 0;
+}
+
+/**
+ * The order screenshots help most in: slides with layout problems, then
+ * slides with data problems, then the others. A slide that shows an error
+ * has none, since the error text says it all.
+ */
+export function screenshotOrder(
+  slides: readonly CheckedSlide[],
+  render: RenderedDeck,
+): string[] {
+  const rank = (slide: SlideCheckRender) => {
+    if (hasLayoutProblem(slide.layout)) return 0;
+    return slide.unavailableReads.length > 0 ? 1 : 2;
+  };
+  return slides
+    .flatMap(({ id }) => {
+      const slide = render.slides.get(id);
+      return canScreenshot(slide) ? [{ id, rank: rank(slide) }] : [];
+    })
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, MAX_DECK_CHECK_SCREENSHOTS)
+    .map(({ id }) => id);
+}
+
+function heading(subject: DeckCheckSubject): string {
+  const { selection, versionNumber, slideCount } = subject;
+  const count = selection.slides.length;
+  const slides = count === 1 ? 'slide' : `${count} slides`;
+  const which = {
+    requested: `the ${slides} you asked for, of ${slideCount}`,
+    changed: `the ${slides} version ${versionNumber} changed, of ${slideCount}`,
+    all: `all ${slideCount} slides`,
+  }[selection.reason];
+  return `Checked version ${versionNumber} of "${subject.title}" at ${DECK_CHECK_VIEWPORT.width} × ${DECK_CHECK_VIEWPORT.height} px: ${which}.`;
+}
+
+function deckProblems(
+  subject: DeckCheckSubject,
+  render: RenderedDeck,
+): string[] {
+  return [
+    ...errorProblems(render.deckErrors),
+    ...(subject.datasets === null
+      ? [
+          "The deck's data could not be loaded, so every dataset showed as unavailable. This is not a problem in the code.",
+        ]
+      : []),
+    ...(render.measured
+      ? []
+      : [
+          "The slides' layout could not be measured, so content outside the slides and text that doesn't fit its box were not checked.",
+        ]),
+  ];
+}
+
+function slideLines(subject: DeckCheckSubject, render: RenderedDeck): string[] {
+  const lines: string[] = [];
+  const fine: string[] = [];
+  for (const slide of subject.selection.slides) {
+    const checked = render.slides.get(slide.id);
+    const problems = checked ? slideProblems(checked, subject.datasets) : [];
+    if (problems.length === 0) {
+      fine.push(slideName(slide));
+      continue;
+    }
+    lines.push(
+      `Problems on ${slideName(slide)}:`,
+      ...problems.map((problem) => `- ${problem}`),
+    );
+  }
+  if (fine.length > 0) lines.push(`No problems on ${fine.join(', ')}.`);
+  return lines;
+}
+
+function screenshotLines(
+  subject: DeckCheckSubject,
+  render: DeckCheckRender,
+): string[] {
+  if (!subject.screenshots) return [];
+  const names = new Map(
+    subject.selection.slides.map(({ id, position }) => [
+      id,
+      `slide ${position}`,
+    ]),
+  );
+  const list = (ids: readonly string[]) =>
+    ids.map((id) => names.get(id) ?? id).join(', ');
+  const taken = render.screenshots.filter(({ png }) => png !== null);
+  const failed = render.screenshots.filter(({ png }) => png === null);
+  const shown = new Set(render.screenshots.map(({ slideId }) => slideId));
+  const omitted = subject.selection.slides
+    .filter(({ id }) => !shown.has(id) && canScreenshot(render.slides.get(id)))
+    .map(({ id }) => id);
+  const lines: string[] = [];
+  if (taken.length > 0) {
+    lines.push(
+      `Screenshots attached, in this order: ${list(taken.map(({ slideId }) => slideId))}.`,
+    );
+  }
+  if (failed.length > 0) {
+    lines.push(
+      `No screenshot of ${list(failed.map(({ slideId }) => slideId))}: it could not be taken.`,
+    );
+  }
+  if (omitted.length > 0) {
+    lines.push(
+      `No screenshots of ${list(omitted)}: a check attaches at most ${MAX_DECK_CHECK_SCREENSHOTS}. Check them with slide_ids to see them.`,
+    );
+  }
+  return lines;
+}
+
+/** The check's result for the model: what went wrong on which slide. */
+export function describeDeckCheck(
+  subject: DeckCheckSubject,
+  render: DeckCheckRender,
+): string {
+  const { unknownIds } = subject.selection;
+  const lines = [heading(subject)];
+  if (unknownIds.length > 0) {
+    lines.push(
+      `Version ${subject.versionNumber} has no slides with these IDs, so they were not checked: ${quoted(unknownIds)}.`,
+    );
+  }
+  const deck = deckProblems(subject, render);
+  if (deck.length > 0) {
+    lines.push(
+      'Problems not tied to one slide:',
+      ...deck.map((problem) => `- ${problem}`),
+    );
+  }
+  lines.push(
+    ...slideLines(subject, render),
+    ...screenshotLines(subject, render),
+  );
+  return lines.join('\n');
+}

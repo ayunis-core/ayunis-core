@@ -122,6 +122,7 @@ export class ArtifactToolAssemblerService {
         'decks',
       )),
       await this.assembleTool(ToolType.INSPECT_DATA),
+      await this.assembleTool(ToolType.CHECK_ARTIFACT),
     ];
   }
 

@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import type { SlideLayout } from '@ayunis/artifact-sandbox/srcdoc';
+import type {
+  CheckedSlide,
+  DeckCheckRender,
+  SlideCheckRender,
+} from '@/widgets/deck-viewer/model/deckCheck';
+import { describeDeckCheck, screenshotOrder } from './describeDeckCheck';
+
+const slide = (id: string, position: number): CheckedSlide => ({
+  id,
+  code: '',
+  position,
+});
+
+const fine: SlideCheckRender = {
+  rendered: true,
+  errors: [],
+  unavailableReads: [],
+  layout: null,
+};
+
+const crowded = (slideId: string): SlideLayout => ({
+  slideId,
+  outside: {
+    texts: ['Bürgerbeteiligung 2027'],
+    graphics: 0,
+    beyond: { top: 0, right: 0, bottom: 96, left: 0 },
+  },
+  overflowing: [],
+});
+
+function deckRender(
+  slides: Record<string, Partial<SlideCheckRender>>,
+): Omit<DeckCheckRender, 'screenshots'> {
+  return {
+    slides: new Map(
+      Object.entries(slides).map(([id, render]) => [
+        id,
+        { ...fine, ...render },
+      ]),
+    ),
+    deckErrors: [],
+    measured: true,
+  };
+}
+
+describe('screenshotOrder', () => {
+  it('takes at most four screenshots, slides with layout problems first, and none of a slide that shows an error', () => {
+    const slides = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, index) =>
+      slide(id, index + 1),
+    );
+    const render = deckRender({
+      a: {},
+      b: { errors: ['TypeError: boom'] },
+      c: {},
+      d: { unavailableReads: ['budget'] },
+      e: { layout: crowded('e') },
+      f: {},
+    });
+
+    expect(screenshotOrder(slides, render)).toEqual(['e', 'd', 'a', 'c']);
+  });
+});
+
+describe('describeDeckCheck', () => {
+  it('names each problem under its slide and lists the slides without problems together', () => {
+    const slides = [slide('title', 1), slide('budget', 2), slide('end', 3)];
+    const result = describeDeckCheck(
+      {
+        title: 'Haushalt 2027',
+        versionNumber: 2,
+        slideCount: 3,
+        selection: { slides, reason: 'all', unknownIds: [] },
+        datasets: [],
+        screenshots: false,
+      },
+      {
+        ...deckRender({
+          title: {},
+          budget: { layout: crowded('budget') },
+          end: {
+            rendered: false,
+            errors: ['ReferenceError: x is not defined'],
+          },
+        }),
+        screenshots: [],
+      },
+    );
+
+    const lines = result.split('\n');
+    const budget = lines.indexOf('Problems on slide 2 (ID budget):');
+    expect(lines[budget + 1]).toContain('bottom edge by 96 px');
+    const end = lines.indexOf('Problems on slide 3 (ID end):');
+    expect(lines[end + 1]).toContain('ReferenceError: x is not defined');
+    expect(lines).toContain('No problems on slide 1 (ID title).');
+  });
+});

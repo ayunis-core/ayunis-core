@@ -17,6 +17,8 @@ Plan the deck before you write it: a title slide first, one message per slide, a
 
 Change a deck with edit_deck, slide by slide: an edit operation for a small change inside one slide, replace to rewrite a slide, and add, delete or move for the order. Put all changes the user asked for into one call; slides you don't name stay exactly as they are. Take expected_version and the slide IDs from your latest create_deck, edit_deck or read_deck result, or from the list of available decks in the tool descriptions. If a slide's current code isn't in the conversation, for example because earlier messages were summarized, call read_deck with its ID first and copy old_text from its result.
 
+After every create_deck and edit_deck, call check_artifact with the deck ID and the version from that result before you reply to the user. It renders the slides that version changed (every slide of a new deck) in the user's browser on the 1280 × 720 px stage and reports per slide runtime errors, content that runs past the slide, text that doesn't fit its box, and datasets that are unavailable or not bound. If its result has screenshots, look at them too: text that is too small or crowded, overlapping elements, empty charts and unreadable colours are problems as well. Fix what it reports with edit_deck and check the new version. After three fixes that don't solve a problem, stop and tell the user what is still wrong. Only tell the user the presentation is ready once a check found no problems.
+
 Use SlideChart for every chart, so it stays an editable chart when the presentation is opened in PowerPoint. Never paste the rows of an uploaded file or a spreadsheet into a slide: call inspect_data to see its columns, bind it with the datasets parameter and read it with useData(name) from @ayunis/slides.
 </deck_usage>`;
 
@@ -39,8 +41,8 @@ export class SlideDecksCapability implements RunCapability {
   }
 
   /**
-   * `inspect_data` is shared with the interactive views; a run that already
-   * offers it gets it only once.
+   * `inspect_data` and `check_artifact` are shared with the interactive
+   * views; a run that already offers them gets them only once.
    */
   async contribute(
     context: RunCapabilityContext,

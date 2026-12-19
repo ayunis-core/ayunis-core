@@ -483,7 +483,7 @@ describe('ChatRunProfile', () => {
     expect(capabilityCatalog.map((entry) => entry.id)).toContain('artifacts');
   });
 
-  it('keeps the deck tools without loading in a chat that has a deck, without the document tools, and offers inspect_data once next to the JSX tools', async () => {
+  it('keeps the deck tools and check_artifact without loading in a chat that has a deck, without the document tools, and offers inspect_data and check_artifact once next to the JSX tools', async () => {
     const thread = aThread();
     const deck = new DeckArtifact({
       threadId: thread.id,
@@ -507,6 +507,7 @@ describe('ChatRunProfile', () => {
         ToolType.EDIT_DECK,
         ToolType.READ_DECK,
         ToolType.INSPECT_DATA,
+        ToolType.CHECK_ARTIFACT,
       ]),
     );
     expect(names).not.toContain(ToolType.CREATE_DOCUMENT);
@@ -517,7 +518,9 @@ describe('ChatRunProfile', () => {
     );
     expect(deckOnly.instructions).toContain('<deck_reference>');
     const bothNames = both.tools.map((tool) => tool.name);
-    expect(bothNames).toContain(ToolType.INSPECT_DATA);
+    expect(bothNames).toEqual(
+      expect.arrayContaining([ToolType.INSPECT_DATA, ToolType.CHECK_ARTIFACT]),
+    );
     expect(new Set(bothNames).size).toBe(bothNames.length);
   });
 

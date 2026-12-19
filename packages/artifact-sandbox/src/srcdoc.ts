@@ -117,6 +117,9 @@ export {
   SLIDE_HEIGHT,
   SLIDE_WIDTH,
   type ColorScheme,
+  type LayoutEdges,
   type SandboxDataset,
   type SandboxSlide,
+  type SlideBoxOverflow,
+  type SlideLayout,
 } from './protocol';

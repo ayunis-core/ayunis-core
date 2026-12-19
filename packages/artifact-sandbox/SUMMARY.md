@@ -84,10 +84,20 @@ CDN.
   `slideId`; an error no slide can be named for (a timer, say) comes
   without one, and no error covers the whole deck. A JSX artifact's
   messages have no `slideId`. It
-  accepts `export-png`, `jsx-color-scheme` and `jsx-data` only from the app's
-  origin. `export-png` exports the page at `pixelRatio` (default 2); with
-  `maxHeight`, as the app's `check_artifact` asks, the image covers at least
-  the viewport, so a failed render shows its error, and at most `maxHeight`.
+  accepts `export-png`, `jsx-color-scheme`, `jsx-data` and `deck-measure`
+  only from the app's origin. `export-png` exports the page at `pixelRatio`
+  (default 2); with `maxHeight`, as the app's `check_artifact` asks, the
+  image covers at least the viewport, so a failed render shows its error,
+  and at most `maxHeight`. With a `slideId`, it exports that slide's stage
+  at 1280 × 720 times `pixelRatio`, whatever scale the deck shows it at, and
+  the result names the slide. In deck mode, `deck-measure` is answered with
+  `deck-measure-result` once the fonts have loaded (`src/deck/measure-slides.ts`):
+  per rendered slide, the text and graphics that reach past the stage (with
+  how far past each edge) and the boxes too small for their text (the text's
+  start, the box's size, how far the text reaches past it and whether the
+  box clips it), measured in stage pixels; text in SVG (chart labels) and
+  hidden text don't count, nor does a box text leaves only upwards or to the
+  left without being clipped.
 - `./reference` is a dependency-free entry for the backend: the allowed
   modules and the model's reference text with a dashboard (reading a
   dataset with `useData`) and a diagram example (`tsup` builds it to `dist/reference.*`; the backend's `build:deps`
