@@ -6,7 +6,8 @@ export interface ParentChannel {
   /** The app's origin, which serves the runtime and embeds the sandbox. */
   readonly appOrigin: string;
   readonly reportError: (message: string) => void;
-  readonly reportReady: () => void;
+  /** The datasets the first render read without rows go along, for a check. */
+  readonly reportReady: (unavailableDatasets: readonly string[]) => void;
   readonly requestData: () => void;
   readonly reportPng: (result: { dataUrl: string } | { error: string }) => void;
 }
@@ -39,7 +40,8 @@ export function createParentChannel(appOrigin: string): ParentChannel {
       element.style.display = 'block';
       post({ type: SandboxMessageType.Error, message });
     },
-    reportReady: () => post({ type: SandboxMessageType.Ready }),
+    reportReady: (unavailableDatasets) =>
+      post({ type: SandboxMessageType.Ready, unavailableDatasets }),
     requestData: () => post({ type: SandboxMessageType.DataRequest }),
     reportPng: (result) =>
       post({ type: SandboxMessageType.ExportPngResult, ...result }),

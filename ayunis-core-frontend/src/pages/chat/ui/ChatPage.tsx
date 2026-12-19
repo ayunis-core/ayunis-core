@@ -40,6 +40,12 @@ import {
 } from '@/shared/lib/openpanel-outcomes';
 import { useWebRunObserver } from '@/pages/chat/api/useWebRunObserver';
 import { chatToolCards } from '@/pages/chat/ui/agent-run-timeline/lib/tool-card-registrations';
+import { useCheckArtifactTool } from '@/pages/chat/hooks/useCheckArtifactTool';
+import { useJsxFixAction } from '@/pages/chat/hooks/useJsxFixAction';
+import type {
+  JsxCheckContext,
+  JsxCheckOutcome,
+} from '@/widgets/jsx-artifact-renderer';
 
 interface ChatPageProps {
   readonly sessionKey: string;
@@ -115,11 +121,13 @@ interface WebChatConfigOptions {
   readonly onCreateWorkspace: (threadId: string) => void;
 }
 
+type WebChatConfig = ChatConfig<JsxCheckContext, JsxCheckOutcome>;
+
 function useWebChatConfig(
   thread: Thread,
   sessionKey: string,
   { sidePanel, onThreadState, onCreateWorkspace }: WebChatConfigOptions,
-): ChatConfig {
+): WebChatConfig {
   const { transitions } = sidePanel;
   const data = useWebConversationData(thread, onCreateWorkspace);
   const contextSummary = useContextHintSummary(thread.id, thread.workspaceId);
@@ -139,6 +147,7 @@ function useWebChatConfig(
       open: () => transitions.changeTab('context'),
     },
     toolCards: chatToolCards,
+    clientTools: useCheckArtifactTool(thread),
     tourTargets: WEB_CHAT_TOUR_TARGETS,
     events: {
       ...useWebConversationEvents(),
@@ -196,6 +205,7 @@ function useChatSidePanel(
     initialArtifactId,
     thread.workspaceId,
   );
+  const jsxFix = useJsxFixAction(thread.id);
   const { handleLetterheadChange } = useLetterheadChange({
     artifactId: actions.artifactPanel.artifact?.id ?? '',
     threadId: thread.id,
@@ -222,6 +232,7 @@ function useChatSidePanel(
         onExport: actions.handleExportArtifact,
         onLetterheadChange: handleLetterheadChange,
         isExporting: actions.isExporting,
+        jsxFix,
       }}
       onSelectArtifact={transitions.openArtifactPanel}
       onTabChange={transitions.changeTab}
@@ -232,7 +243,9 @@ function useChatSidePanel(
 }
 
 /** Rendered inside `ProductiveOutcomeProvider`, which the outcome tracking reads. */
-function TrackedConversation(props: ConversationProps) {
+function TrackedConversation(
+  props: ConversationProps<JsxCheckContext, JsxCheckOutcome>,
+) {
   const trackOutcome = useTrackProductiveOutcome();
   const handleMessageCopied = useCallback(
     (role: 'user' | 'assistant') => {

@@ -137,6 +137,7 @@ const textToolActions: ReadonlyMap<string, ToolAction> = new Map([
   ],
   ['code_execution', { labelKey: 'chat.timeline.actions.code_execution' }],
   ['inspect_data', { labelKey: 'chat.timeline.actions.inspect_data' }],
+  ['check_artifact', { labelKey: 'chat.timeline.actions.check_artifact' }],
   ['load_tools', { labelKey: 'chat.timeline.actions.load_tools' }],
   [
     'activate_mcp',

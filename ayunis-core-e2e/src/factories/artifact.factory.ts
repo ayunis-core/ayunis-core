@@ -7,11 +7,13 @@ import { callToolInThread } from '../clients/api/runs.client';
 export async function createChat(
   api: APIRequestContext,
   workspaceId?: string,
+  permittedModelId?: string,
 ): Promise<string> {
-  const model = await getEffectiveDefaultModel(api);
-  if (!model) throw new Error('The user has no default model');
+  const modelId =
+    permittedModelId ?? (await getEffectiveDefaultModel(api))?.id;
+  if (!modelId) throw new Error('The user has no default model');
   const thread = await generatedApi.threadsControllerCreate(
-    { modelId: model.id, isAnonymous: false, workspaceId },
+    { modelId, isAnonymous: false, workspaceId },
     { api },
   );
   return thread.id;

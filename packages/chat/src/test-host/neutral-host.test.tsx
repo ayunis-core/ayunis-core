@@ -173,10 +173,11 @@ function renderHost(
     events: { onNewChat: vi.fn() },
     ...config,
   };
-  return render(
+  const view = render(
     <NeutralHost config={chatConfig} lifecycle={lifecycle} initial={initial} />,
     { wrapper },
   );
+  return { ...view, lifecycle };
 }
 
 async function openThreadMenu() {
@@ -406,6 +407,34 @@ describe('a host configuring the chat only through ChatConfig', () => {
       },
       expect.any(AbortSignal),
     );
+  });
+
+  it('sends a message the host asks for through the open chat, but not while an answer runs', async () => {
+    const pending = stream();
+    const request = vi.fn<RunEndpoints['send']>(() =>
+      Promise.resolve(pending.response),
+    );
+    const { lifecycle } = renderHost(
+      { send: request },
+      { kind: 'thread', threadId: 'first' },
+    );
+    await screen.findByTestId('input');
+
+    expect(lifecycle.requestMessage('second', 'Fix the preview')).toBe(false);
+    let accepted = false;
+    await waitFor(() => {
+      accepted ||= lifecycle.requestMessage('first', 'Fix the preview');
+      expect(accepted).toBe(true);
+    });
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ threadId: 'first', text: 'Fix the preview' }),
+      expect.any(AbortSignal),
+    );
+    await emit(() => pending.push(text('first', 'a1', 'Fixing')));
+    expect(lifecycle.requestMessage('first', 'Fix it again')).toBe(false);
+
+    await emit(() => pending.close());
+    expect(request).toHaveBeenCalledOnce();
   });
 
   it('renames a chat in the conversation and lists it under its new name', async () => {

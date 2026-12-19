@@ -116,6 +116,7 @@ export class ArtifactToolAssemblerService {
       tools.push(tool);
     }
     tools.push(await this.assembleTool(ToolType.INSPECT_DATA));
+    tools.push(await this.assembleTool(ToolType.CHECK_ARTIFACT));
     return tools;
   }
 

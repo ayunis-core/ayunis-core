@@ -41,7 +41,8 @@
     "type": {
       "document": "Dokument",
       "diagram": "Diagramm",
-      "spreadsheet": "Tabelle"
+      "spreadsheet": "Tabelle",
+      "jsx": "Interaktive Ansicht"
     }
   },
   "chat": {

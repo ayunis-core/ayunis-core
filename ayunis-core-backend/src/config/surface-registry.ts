@@ -93,6 +93,7 @@ export const SURFACE_REGISTRY = {
     },
     clientTools: [
       ToolType.ASK_USER,
+      ToolType.CHECK_ARTIFACT,
       ToolType.SEND_EMAIL,
       ToolType.CREATE_CALENDAR_EVENT,
       ToolType.CREATE_SKILL,

@@ -122,6 +122,32 @@ describe('mountComponent', () => {
     expect(container.textContent).toBe('2 rows');
   });
 
+  it('names the datasets the component read without rows by the time it reports ready, so a check can tell the model', async () => {
+    const store = createDatasetStore();
+    let unavailableAtReady: string[] = [];
+    const Dashboard = () => {
+      const visits = useData('visits');
+      const budget = useData('budget');
+      return createElement('p', null, visits.status + budget.status);
+    };
+
+    await act(async () => {
+      mountComponent(document.createElement('div'), Dashboard, {
+        store,
+        onReady: () => {
+          unavailableAtReady = store.unavailableReads();
+        },
+      });
+      await Promise.resolve();
+    });
+    await act(async () => {
+      store.receive([VISITS]);
+      await Promise.resolve();
+    });
+
+    expect(unavailableAtReady).toEqual(['budget']);
+  });
+
   it('renders code and effects that assume rows with their data once it arrives, instead of failing on the empty rows', async () => {
     const store = createDatasetStore();
     const container = document.createElement('div');

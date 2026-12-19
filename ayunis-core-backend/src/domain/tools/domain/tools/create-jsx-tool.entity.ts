@@ -28,7 +28,7 @@ export class CreateJsxTool extends Tool {
   constructor() {
     super({
       name: ToolType.CREATE_JSX,
-      description: `Create a new interactive React artifact that the user views in a sandboxed preview: a dashboard, an interactive diagram, a widget, a landing page or a clickable mockup. Build it from the Ayunis kit, recharts charts, lucide icons and React Flow diagrams as described in the JSX artifact reference; no other libraries and no network calls. Bind the data the component shows with datasets instead of pasting it into the code; call inspect_data first to learn the columns of a data source or spreadsheet. Do not use this for regular conversational answers, for text documents (use create_document), for a single chart (use bar_chart, line_chart or pie_chart) or for a static flowchart (use create_diagram).`,
+      description: `Create a new interactive React artifact that the user opens as an interactive view next to the chat: a dashboard, an interactive diagram, a widget, a landing page or a clickable mockup. Build it from the Ayunis kit, recharts charts, lucide icons and React Flow diagrams as described in the JSX artifact reference; no other libraries and no network calls. Bind the data the component shows with datasets instead of pasting it into the code; call inspect_data first to learn the columns of a data source or spreadsheet. Do not use this for regular conversational answers, for text documents (use create_document), for a single chart (use bar_chart, line_chart or pie_chart) or for a static flowchart (use create_diagram).`,
       parameters: createJsxToolParameters,
       type: ToolType.CREATE_JSX,
     });

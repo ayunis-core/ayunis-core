@@ -27,6 +27,7 @@ import { OutlookDraftEmailTool } from 'src/domain/tools/domain/tools/outlook/out
 import { OutlookMoveEmailToComposerTool } from 'src/domain/tools/domain/tools/outlook/outlook-move-email-to-composer-tool.entity';
 import { OutlookSaveEmailToDraftTool } from 'src/domain/tools/domain/tools/outlook/outlook-save-email-to-draft-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
+import { CheckArtifactTool } from 'src/domain/tools/domain/tools/check-artifact-tool.entity';
 import {
   isAcknowledgementOnlyTool,
   isAwaitingClientResultTool,
@@ -117,6 +118,13 @@ describe('runtime tool policy', () => {
 
   it('keeps the Excel read call open until the pane posts its result', () => {
     const tool = new ExcelReadRangeTool();
+
+    expect(isExternallyHandledTool(tool)).toBe(true);
+    expect(isAwaitingClientResultTool(tool)).toBe(true);
+  });
+
+  it('keeps the check_artifact call open until the web chat posts its diagnostics, so the model can fix what it reports', () => {
+    const tool = new CheckArtifactTool();
 
     expect(isExternallyHandledTool(tool)).toBe(true);
     expect(isAwaitingClientResultTool(tool)).toBe(true);

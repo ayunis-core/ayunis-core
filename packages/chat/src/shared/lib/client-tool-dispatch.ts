@@ -12,7 +12,17 @@ import type {
 } from '#/shared/model/client-tools.ts';
 import type { RunMessagePayload } from './run-endpoints';
 
-export type ClientToolResult = NonNullable<RunMessagePayload['toolResult']>;
+/** What a client tool posts: its text result and any images for the model. */
+export type ClientToolResult = NonNullable<RunMessagePayload['toolResult']> & {
+  readonly images?: readonly File[];
+};
+
+/**
+ * An executor's result for the model. The images go to the model with the
+ * text for the continuing run only; the thread stores only the text.
+ */
+export type ClientToolOutput =
+  string | { readonly result: string; readonly images: readonly File[] };
 
 export interface ClientToolDispatch<Context, Outcome> {
   readonly registry: ReadonlyMap<
@@ -23,7 +33,7 @@ export interface ClientToolDispatch<Context, Outcome> {
     execute: ClientToolExecutor<Context, Outcome>,
     call: ClientToolCall,
     signal: AbortSignal,
-  ) => Promise<string | undefined>;
+  ) => Promise<ClientToolOutput | undefined>;
   /** A changed context cancels outstanding work, even on the same thread. */
   readonly contextKey?: unknown;
   /** The default is a tool whose result continues the run. */
@@ -81,9 +91,12 @@ export async function executeToolBatch<Context, Outcome>(
       !canInvoke(call, dispatch, sendsResult && next !== undefined)
     )
       continue;
-    const result = await dispatch.invoke(execute, call, signal);
-    if (sendsResult && result !== undefined) {
-      next = { toolId: call.id, toolName: call.name, result };
+    const output = await dispatch.invoke(execute, call, signal);
+    if (sendsResult && output !== undefined) {
+      next =
+        typeof output === 'string'
+          ? { toolId: call.id, toolName: call.name, result: output }
+          : { toolId: call.id, toolName: call.name, ...output };
     }
   }
   return next;

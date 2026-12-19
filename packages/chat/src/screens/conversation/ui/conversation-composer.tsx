@@ -1,4 +1,10 @@
-import { useMemo, type ComponentProps, type RefObject } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  type ComponentProps,
+  type RefObject,
+} from 'react';
 import type { GetThreadResponseDto } from '@ayunis/api-client/schemas';
 import { sentPrompts } from '#/screens/conversation/lib/sent-prompts.ts';
 import type { ChatViewConfig } from '#/shared/config/chat-config.ts';
@@ -32,6 +38,10 @@ export function ConversationComposer(props: ConversationComposerProps) {
     [run.messages, run.piiMasks, pendingSubmission],
   );
   const composer = useThreadComposer(thread);
+  useHostMessageRequests(
+    props,
+    !composer.unavailable && !composer.features.sendDisabled,
+  );
   if (composer.unavailable) {
     return <UnavailableModelNotice onNewChat={config.events.onNewChat} />;
   }
@@ -56,6 +66,29 @@ export function ConversationComposer(props: ConversationComposerProps) {
         onStop={conversationStop(props)}
       />
     </>
+  );
+}
+
+/** Sends what the host asks for like a typed message, when one could be sent now. */
+function useHostMessageRequests(
+  props: ConversationComposerProps,
+  canSend: boolean,
+) {
+  const { lifecycle, thread } = props;
+  const handle = useEffectEvent((text: string): boolean => {
+    const { run, pendingSubmission, isDeferred } = props;
+    const busy =
+      run.isStreaming ||
+      run.isCheckingForRun ||
+      pendingSubmission !== null ||
+      isDeferred;
+    if (!canSend || busy) return false;
+    conversationSend(props)({ text }, () => undefined);
+    return true;
+  });
+  useEffect(
+    () => lifecycle.subscribeToMessageRequests(thread.id, handle),
+    [lifecycle, thread.id],
   );
 }
 

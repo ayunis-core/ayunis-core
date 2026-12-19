@@ -1,13 +1,23 @@
 import type { ArtifactResponseDto } from '@ayunis/api-client';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { JsxRenderer } from './JsxRenderer';
 import { JsxExportButton } from './JsxExportButton';
 import { useArtifactData } from '@/widgets/jsx-artifact-renderer/api/useArtifactData';
+import { shortenSandboxError } from '@/widgets/jsx-artifact-renderer/lib/shortenSandboxError';
 import { VersionHistory } from '@/widgets/artifact-editor';
 import { ArtifactPanelHeader } from '@/widgets/artifact-panel-header';
 
+export interface JsxFixAction {
+  /** Sends the prefilled message to the chat. */
+  readonly request: (message: string) => void;
+  readonly disabled: boolean;
+}
+
 interface JsxViewerProps {
   readonly artifact: ArtifactResponseDto;
+  /** Only where a chat can take the request. */
+  readonly fix?: JsxFixAction;
   readonly onClose: () => void;
   readonly onBack: () => void;
   readonly showClose?: boolean;
@@ -15,6 +25,7 @@ interface JsxViewerProps {
 
 export function JsxViewer({
   artifact,
+  fix,
   onClose,
   onBack,
   showClose = true,
@@ -23,6 +34,7 @@ export function JsxViewer({
     null,
   );
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const { t } = useTranslation('artifacts');
 
   const displayedVersionNumber =
     userSelectedVersion ?? artifact.currentVersionNumber;
@@ -64,6 +76,20 @@ export function JsxViewer({
           source={source}
           datasets={datasets}
           iframeRef={iframeRef}
+          isFixDisabled={fix?.disabled}
+          onRequestFix={
+            fix &&
+            ((error) =>
+              fix.request(
+                t('jsx.fix.message', {
+                  title: artifact.title,
+                  version: displayedVersionNumber,
+                  id: artifact.id,
+                  error: shortenSandboxError(error),
+                  interpolation: { escapeValue: false },
+                }),
+              ))
+          }
         />
       </div>
 

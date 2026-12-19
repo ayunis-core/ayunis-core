@@ -1,4 +1,4 @@
-import { Check, Code } from 'lucide-react';
+import { Check, LayoutDashboard } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
@@ -44,7 +44,7 @@ export default function ReadJsxWidget({
       buttonLabel={t('chat.tools.read_jsx.openInEditor')}
       artifactId={artifactId}
       onOpen={() => artifactId && onOpenArtifact?.(artifactId)}
-      icon={Code}
+      icon={LayoutDashboard}
     />
   );
 }

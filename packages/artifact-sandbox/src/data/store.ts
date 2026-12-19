@@ -26,6 +26,8 @@ export interface DatasetStore {
   readonly getSnapshot: () => DatasetSnapshot;
   /** Replaces all datasets; names not listed become unavailable. */
   readonly receive: (datasets: readonly SandboxDataset[]) => void;
+  /** The names read since the data arrived that it holds no rows for. */
+  readonly unavailableReads: () => string[];
 }
 
 function emptyResult(status: DataStatus): DataResult {
@@ -51,17 +53,25 @@ const LOADING: DatasetSnapshot = {
   get: () => emptyResult('loading'),
 };
 
-function loadedSnapshot(datasets: readonly SandboxDataset[]): DatasetSnapshot {
+function loadedSnapshot(
+  datasets: readonly SandboxDataset[],
+  onUnavailable: (name: string) => void,
+): DatasetSnapshot {
   const byName = new Map(datasets.map((d) => [d.name, toResult(d)]));
   return {
     loaded: true,
-    get: (name) => byName.get(name) ?? emptyResult('unavailable'),
+    get: (name) => {
+      const result = byName.get(name) ?? emptyResult('unavailable');
+      if (result.status === 'unavailable') onUnavailable(name);
+      return result;
+    },
   };
 }
 
 export function createDatasetStore(): DatasetStore {
   let snapshot = LOADING;
   const listeners = new Set<() => void>();
+  const unavailable = new Set<string>();
   return {
     subscribe: (listener) => {
       listeners.add(listener);
@@ -69,9 +79,11 @@ export function createDatasetStore(): DatasetStore {
     },
     getSnapshot: () => snapshot,
     receive: (datasets) => {
-      snapshot = loadedSnapshot(datasets);
+      unavailable.clear();
+      snapshot = loadedSnapshot(datasets, (name) => unavailable.add(name));
       listeners.forEach((listener) => listener());
     },
+    unavailableReads: () => [...unavailable],
   };
 }
 

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { useTranslation } from 'react-i18next';
-import { Check, Code } from 'lucide-react';
+import { Check, LayoutDashboard } from 'lucide-react';
 import { DocumentWidgetCard } from './DocumentWidgetCard';
 import { useUpdateArtifactWidget } from './useUpdateArtifactWidget';
 
@@ -53,7 +53,7 @@ export default function UpdateJsxWidget({
       buttonLabel={t('chat.tools.update_jsx.openInEditor')}
       artifactId={artifactId || null}
       onOpen={handleOpen}
-      icon={Code}
+      icon={LayoutDashboard}
     />
   );
 }
