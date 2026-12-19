@@ -20,3 +20,27 @@ export function getArtifactData(
     api,
   });
 }
+
+export function getArtifact(
+  api: APIRequestContext,
+  artifactId: string,
+): Promise<ArtifactResponseDto> {
+  return generatedApi.artifactsControllerFindOne(artifactId, { api });
+}
+
+export interface DeckSlide {
+  id: string;
+  code: string;
+}
+
+/** The slides of one stored version of a deck. */
+export function deckSlides(
+  artifact: ArtifactResponseDto,
+  versionNumber = artifact.currentVersionNumber,
+): DeckSlide[] {
+  const version = artifact.versions?.find(
+    (candidate) => candidate.versionNumber === versionNumber,
+  );
+  if (!version) throw new Error(`Deck has no version ${versionNumber}`);
+  return (JSON.parse(version.content) as { slides: DeckSlide[] }).slides;
+}

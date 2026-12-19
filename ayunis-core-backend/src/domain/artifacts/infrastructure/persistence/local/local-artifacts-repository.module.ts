@@ -5,6 +5,7 @@ import { DocumentArtifactRecord } from 'src/domain/artifacts/infrastructure/pers
 import { DiagramArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/diagram-artifact.record';
 import { SpreadsheetArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/spreadsheet-artifact.record';
 import { JsxArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/jsx-artifact.record';
+import { DeckArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/deck-artifact.record';
 import { ArtifactVersionRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-version.record';
 import { ArtifactDatasetRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-dataset.record';
 import { LocalArtifactsRepository } from './local-artifacts.repository';
@@ -21,6 +22,7 @@ import { ArtifactDatasetMapper } from 'src/domain/artifacts/infrastructure/persi
       DiagramArtifactRecord,
       SpreadsheetArtifactRecord,
       JsxArtifactRecord,
+      DeckArtifactRecord,
       ArtifactVersionRecord,
       ArtifactDatasetRecord,
     ]),

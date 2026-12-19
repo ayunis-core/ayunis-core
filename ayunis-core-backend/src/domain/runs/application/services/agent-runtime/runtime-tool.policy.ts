@@ -18,6 +18,7 @@ import { UpdateDocumentTool } from 'src/domain/tools/domain/tools/update-documen
 import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spreadsheet-tool.entity';
 import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
 import { EditJsxTool } from 'src/domain/tools/domain/tools/edit-jsx-tool.entity';
+import { EditDeckTool } from 'src/domain/tools/domain/tools/edit-deck-tool.entity';
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
@@ -131,7 +132,8 @@ export function requiresExclusiveExecution(tool: Tool): boolean {
     tool instanceof UpdateDiagramTool ||
     tool instanceof UpdateSpreadsheetTool ||
     tool instanceof UpdateJsxTool ||
-    tool instanceof EditJsxTool
+    tool instanceof EditJsxTool ||
+    tool instanceof EditDeckTool
   );
 }
 

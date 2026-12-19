@@ -2,12 +2,14 @@ import { randomUUID } from 'crypto';
 import { ArtifactMapper } from './artifact.mapper';
 import { ArtifactVersionMapper } from './artifact-version.mapper';
 import {
+  DeckArtifact,
   DocumentArtifact,
   JsxArtifact,
 } from 'src/domain/artifacts/domain/artifact.entity';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
 import { DocumentArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/document-artifact.record';
 import { JsxArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/jsx-artifact.record';
+import { DeckArtifactRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/deck-artifact.record';
 import { ArtifactVersionRecord } from 'src/domain/artifacts/infrastructure/persistence/local/schema/artifact-version.record';
 import { AuthorType } from 'src/domain/artifacts/domain/value-objects/author-type.enum';
 
@@ -173,6 +175,30 @@ describe('ArtifactMapper', () => {
       expect(reconstructed.id).toBe(original.id);
       expect(reconstructed.title).toBe(original.title);
       expect(reconstructed.versions[0].content).toBe(version.content);
+    });
+  });
+
+  describe('DeckArtifact round-trip', () => {
+    it('should map DeckArtifactRecord to DeckArtifact and back', () => {
+      const original = new DeckArtifact({
+        id: artifactId,
+        threadId,
+        userId,
+        title: 'Haushalt 2027',
+        currentVersionNumber: 1,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      const record = mapper.toRecord(original);
+      expect(record).toBeInstanceOf(DeckArtifactRecord);
+
+      record.createdAt = now;
+      record.updatedAt = now;
+      const reconstructed = mapper.toDomain(record);
+
+      expect(reconstructed).toBeInstanceOf(DeckArtifact);
+      expect(reconstructed.title).toBe(original.title);
     });
   });
 

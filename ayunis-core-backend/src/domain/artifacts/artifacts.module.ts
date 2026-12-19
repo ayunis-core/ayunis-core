@@ -26,6 +26,7 @@ import { FindArtifactWithVersionsUseCase } from './application/use-cases/find-ar
 import { RevertArtifactUseCase } from './application/use-cases/revert-artifact/revert-artifact.use-case';
 import { ExportArtifactUseCase } from './application/use-cases/export-artifact/export-artifact.use-case';
 import { ApplyEditsToArtifactUseCase } from './application/use-cases/apply-edits-to-artifact/apply-edits-to-artifact.use-case';
+import { ApplyDeckOperationsUseCase } from './application/use-cases/apply-deck-operations/apply-deck-operations.use-case';
 import { FindArtifactDataUseCase } from './application/use-cases/find-artifact-data/find-artifact-data.use-case';
 import { FindSpreadsheetValuesUseCase } from './application/use-cases/find-spreadsheet-values/find-spreadsheet-values.use-case';
 
@@ -57,6 +58,7 @@ import { FindSpreadsheetValuesUseCase } from './application/use-cases/find-sprea
     CreateArtifactUseCase,
     UpdateArtifactUseCase,
     ApplyEditsToArtifactUseCase,
+    ApplyDeckOperationsUseCase,
     FindArtifactsByThreadUseCase,
     FindArtifactsByWorkspaceUseCase,
     FindArtifactWithVersionsUseCase,
@@ -76,6 +78,7 @@ import { FindSpreadsheetValuesUseCase } from './application/use-cases/find-sprea
     CreateArtifactUseCase,
     UpdateArtifactUseCase,
     ApplyEditsToArtifactUseCase,
+    ApplyDeckOperationsUseCase,
     FindSpreadsheetValuesUseCase,
   ],
 })

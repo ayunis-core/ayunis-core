@@ -20,7 +20,10 @@ import {
   ArtifactDatasetsLimitExceededError,
   InvalidArtifactDatasetError,
 } from 'src/domain/artifacts/domain/artifact-dataset.errors';
-import { ARTIFACT_DATASET_LIMITS } from 'src/domain/artifacts/domain/artifacts.constants';
+import {
+  ARTIFACT_DATASET_LIMITS,
+  DATASET_ARTIFACT_TYPES,
+} from 'src/domain/artifacts/domain/artifacts.constants';
 import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 
 export interface DatasetRequest {
@@ -78,7 +81,7 @@ export class ArtifactDatasetBindingService {
     artifact: Artifact,
     request: DatasetRequest,
   ): boolean {
-    if (artifact.type === ArtifactType.JSX) return true;
+    if (DATASET_ARTIFACT_TYPES.has(artifact.type)) return true;
     if (hasChanges(request)) {
       throw new ArtifactDatasetsNotSupportedError(artifact.type);
     }

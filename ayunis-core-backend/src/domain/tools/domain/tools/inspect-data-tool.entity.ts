@@ -31,10 +31,10 @@ export class InspectDataTool extends Tool {
   constructor() {
     super({
       name: ToolType.INSPECT_DATA,
-      description: `Look at the structure of a CSV data source or a spreadsheet artifact before you build an interactive artifact on it: its columns with their types, the row count and the first ${INSPECT_DATA_SAMPLE_ROWS} rows. Give exactly one of data_source_id or spreadsheet_artifact_id.`,
+      description: `Look at the structure of a CSV data source or a spreadsheet artifact before you build an interactive artifact or a deck on it: its columns with their types, the row count and the first ${INSPECT_DATA_SAMPLE_ROWS} rows. Give exactly one of data_source_id or spreadsheet_artifact_id.`,
       descriptionLong:
         `inspect_data returns the column names, a type per column (number, text, boolean, empty or mixed), the row count and the first ${INSPECT_DATA_SAMPLE_ROWS} rows. ` +
-        'Spreadsheet formulas are evaluated. Use it to write the component against the real column names and types, then bind the data with the datasets parameter of create_jsx, update_jsx or edit_jsx. ' +
+        'Spreadsheet formulas are evaluated. Use it to write the component or slide against the real column names and types, then bind the data with the datasets parameter of create_jsx, update_jsx, edit_jsx, create_deck or edit_deck. ' +
         'It never returns all rows: for totals, statistics or other calculations over the data use code_execution.',
       parameters: inspectDataToolParameters,
       type: ToolType.INSPECT_DATA,

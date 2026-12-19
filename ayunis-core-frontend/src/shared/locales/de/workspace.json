@@ -42,7 +42,8 @@
       "document": "Dokument",
       "diagram": "Diagramm",
       "spreadsheet": "Tabelle",
-      "jsx": "Interaktive Ansicht"
+      "jsx": "Interaktive Ansicht",
+      "deck": "Präsentation"
     }
   },
   "chat": {

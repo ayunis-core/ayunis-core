@@ -53,6 +53,7 @@ import { UnmaskedTermsService } from './application/services/unmasked-terms.serv
 import { AnonymizationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization.capability';
 import { ArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/artifacts.capability';
 import { InteractiveArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/interactive-artifacts.capability';
+import { SlideDecksCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/slide-decks.capability';
 import { ReplyLanguageCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/reply-language.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
@@ -210,6 +211,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     AnonymizationCapability,
     ArtifactsCapability,
     InteractiveArtifactsCapability,
+    SlideDecksCapability,
     BehaviorCapability,
     ReplyLanguageCapability,
     OutlookAddInCapability,

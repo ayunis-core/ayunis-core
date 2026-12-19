@@ -60,6 +60,9 @@ import { CreateJsxTool } from 'src/domain/tools/domain/tools/create-jsx-tool.ent
 import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
 import { EditJsxTool } from 'src/domain/tools/domain/tools/edit-jsx-tool.entity';
 import { ReadJsxTool } from 'src/domain/tools/domain/tools/read-jsx-tool.entity';
+import { CreateDeckTool } from 'src/domain/tools/domain/tools/create-deck-tool.entity';
+import { EditDeckTool } from 'src/domain/tools/domain/tools/edit-deck-tool.entity';
+import { ReadDeckTool } from 'src/domain/tools/domain/tools/read-deck-tool.entity';
 import { CheckArtifactTool } from 'src/domain/tools/domain/tools/check-artifact-tool.entity';
 import { InspectDataTool } from 'src/domain/tools/domain/tools/inspect-data-tool.entity';
 import { MapTool } from 'src/domain/tools/domain/tools/map-tool.entity';
@@ -115,6 +118,9 @@ const SIMPLE_TOOLS: Record<string, () => Tool> = {
   [ToolType.UPDATE_JSX]: () => new UpdateJsxTool(),
   [ToolType.EDIT_JSX]: () => new EditJsxTool(),
   [ToolType.READ_JSX]: () => new ReadJsxTool(),
+  [ToolType.CREATE_DECK]: () => new CreateDeckTool(),
+  [ToolType.EDIT_DECK]: () => new EditDeckTool(),
+  [ToolType.READ_DECK]: () => new ReadDeckTool(),
   [ToolType.INSPECT_DATA]: () => new InspectDataTool(),
   [ToolType.CHECK_ARTIFACT]: () => new CheckArtifactTool(),
   [ToolType.MARKETPLACE_SEARCH]: () => new MarketplaceSearchTool(),

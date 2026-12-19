@@ -6430,7 +6430,7 @@ export interface ArtifactVersionResponseDto {
 }
 
 /**
- * The kind of artifact — document (HTML), diagram (mermaid), spreadsheet, or jsx (sandboxed React component)
+ * The kind of artifact — document (HTML), diagram (mermaid), spreadsheet, jsx (sandboxed React component), or deck (slides as JSON: { slides: [{ id, code }] })
  */
 export type ArtifactResponseDtoType = typeof ArtifactResponseDtoType[keyof typeof ArtifactResponseDtoType];
 
@@ -6440,12 +6440,13 @@ export const ArtifactResponseDtoType = {
   diagram: 'diagram',
   spreadsheet: 'spreadsheet',
   jsx: 'jsx',
+  deck: 'deck',
 } as const;
 
 export interface ArtifactResponseDto {
   /** Unique identifier of the artifact */
   id: string;
-  /** The kind of artifact — document (HTML), diagram (mermaid), spreadsheet, or jsx (sandboxed React component) */
+  /** The kind of artifact — document (HTML), diagram (mermaid), spreadsheet, jsx (sandboxed React component), or deck (slides as JSON: { slides: [{ id, code }] }) */
   type: ArtifactResponseDtoType;
   /** The thread this artifact belongs to */
   threadId: string;
@@ -9311,6 +9312,7 @@ export const ArtifactsControllerFindByWorkspaceType = {
   diagram: 'diagram',
   spreadsheet: 'spreadsheet',
   jsx: 'jsx',
+  deck: 'deck',
 } as const;
 
 export type ArtifactsControllerExportParams = {

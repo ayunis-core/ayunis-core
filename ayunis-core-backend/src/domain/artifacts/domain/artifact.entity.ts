@@ -100,3 +100,18 @@ export class JsxArtifact extends Artifact {
     super({ ...params, type: ArtifactType.JSX });
   }
 }
+
+export class DeckArtifact extends Artifact {
+  constructor(params: {
+    id?: UUID;
+    threadId: UUID;
+    userId: UUID;
+    title: string;
+    currentVersionNumber?: number;
+    versions?: ArtifactVersion[];
+    createdAt?: Date;
+    updatedAt?: Date;
+  }) {
+    super({ ...params, type: ArtifactType.DECK });
+  }
+}

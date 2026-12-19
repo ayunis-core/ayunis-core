@@ -33,6 +33,12 @@ const LazyJsxViewer = lazy(() =>
   })),
 );
 
+const LazyDeckViewer = lazy(() =>
+  import('@/widgets/deck-viewer').then((m) => ({
+    default: m.DeckViewer,
+  })),
+);
+
 const LazySpreadsheetEditor = lazy(() =>
   import('@/widgets/spreadsheet-editor').then((m) => ({
     default: m.SpreadsheetEditor,
@@ -183,6 +189,16 @@ export const ArtifactSidePanel = forwardRef<
             key={artifact.id}
             artifact={artifact}
             fix={jsxFix}
+            onClose={onClose}
+            onBack={onBack}
+            showClose={showClose}
+          />
+        );
+      case 'deck':
+        return (
+          <LazyDeckViewer
+            key={artifact.id}
+            artifact={artifact}
             onClose={onClose}
             onBack={onBack}
             showClose={showClose}
