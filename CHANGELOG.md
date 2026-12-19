@@ -1,5 +1,46 @@
 # Changelog
 
+## [2.102.0](https://github.com/ayunis-core/ayunis-core/compare/v2.101.0...v2.102.0) (2026-12-19)
+
+
+### Features
+
+* **artifacts:** add interactive dashboards and diagrams (AYC-2603) ([#2954](https://github.com/ayunis-core/ayunis-core/issues/2954)) ([d5fc61b](https://github.com/ayunis-core/ayunis-core/commit/d5fc61b12854f2c03ce9270407e0f4a5eb580194))
+* **artifacts:** add slide decks with powerpoint export (AYC-2634) ([#2983](https://github.com/ayunis-core/ayunis-core/issues/2983)) ([fea769d](https://github.com/ayunis-core/ayunis-core/commit/fea769dda845aeb5f01f2a50d41ac33d8b87d5a3))
+* **chat:** let the ai activate integrations on demand (AYC-2609) ([#2948](https://github.com/ayunis-core/ayunis-core/issues/2948)) ([26f130e](https://github.com/ayunis-core/ayunis-core/commit/26f130ee08ce9287a8b2dd98577bb6f5b10f7342))
+* **chat:** show a jump-to-latest arrow when viewing earlier messages (AYC-2012) ([#2945](https://github.com/ayunis-core/ayunis-core/issues/2945)) ([bbf8b0f](https://github.com/ayunis-core/ayunis-core/commit/bbf8b0fb406417569d3069176992456936d4bb57))
+* **models:** add melious provider and retire synaforce (AYC-2655) ([#2986](https://github.com/ayunis-core/ayunis-core/issues/2986)) ([2b54e6b](https://github.com/ayunis-core/ayunis-core/commit/2b54e6b8633548733073d4770d24fa88c6219d74))
+* **recordings:** add minutes templates for meetings (AYC-2588) ([#2932](https://github.com/ayunis-core/ayunis-core/issues/2932)) ([b311c12](https://github.com/ayunis-core/ayunis-core/commit/b311c12dc3645e7473434df269de8c2913f53323))
+
+
+### Bug Fixes
+
+* **chat:** show failed image generations as failed (AYC-2337) ([#2951](https://github.com/ayunis-core/ayunis-core/issues/2951)) ([436096f](https://github.com/ayunis-core/ayunis-core/commit/436096f19d80a06a1d0ee8ab91b9a5d577d27637))
+* **errors:** stop reporting unsatisfiable range requests as incidents (AYC-2340) ([#2750](https://github.com/ayunis-core/ayunis-core/issues/2750)) ([c3ebf46](https://github.com/ayunis-core/ayunis-core/commit/c3ebf46bebfd4e3ccf7f25ab40d9c3d559044a61))
+* **threads:** raise chat source limit to 50 (AYC-2626) ([#2958](https://github.com/ayunis-core/ayunis-core/issues/2958)) ([eda5af7](https://github.com/ayunis-core/ayunis-core/commit/eda5af7318817e98290338ddf1963871d326739f))
+
+
+### Documentation
+
+* **repo:** remove the legacy _docs planning folder (AYC-000) ([#2965](https://github.com/ayunis-core/ayunis-core/issues/2965)) ([250d3ef](https://github.com/ayunis-core/ayunis-core/commit/250d3ef7435d5a24d3c32451f2a1db1a0e2141c7))
+
+
+### Tests
+
+* **e2e:** cover activating integrations on demand (AYC-2610) ([#2952](https://github.com/ayunis-core/ayunis-core/issues/2952)) ([026272a](https://github.com/ayunis-core/ayunis-core/commit/026272a87997ef653379001f2a51c403164e5a69))
+
+
+### Miscellaneous
+
+* **connect-sdk:** keep the core connect api spec in the root openapi folder (AYC-000) ([#2960](https://github.com/ayunis-core/ayunis-core/issues/2960)) ([93a5455](https://github.com/ayunis-core/ayunis-core/commit/93a5455f37bd7b476d3340eb21f3d3d62d64497e))
+* **deploy:** keep the nginx update loader in the repository root (AYC-000) ([#2964](https://github.com/ayunis-core/ayunis-core/issues/2964)) ([fb39ec5](https://github.com/ayunis-core/ayunis-core/commit/fb39ec5982d9569abff59276f10735f027c2c32a))
+* **deps:** bump vite to 8.3.8 for the dev-server advisory (AYC-000) ([#2972](https://github.com/ayunis-core/ayunis-core/issues/2972)) ([b429a28](https://github.com/ayunis-core/ayunis-core/commit/b429a2832c3777d6abb256ccc62ed83f6ab0d3e1))
+
+
+### CI/CD
+
+* **e2e:** skip the merge-queue checks for release commits (AYC-000) ([#2957](https://github.com/ayunis-core/ayunis-core/issues/2957)) ([8150b12](https://github.com/ayunis-core/ayunis-core/commit/8150b1237b7fa99d0b2585fe9ef7fedb62949830))
+
 ## [2.101.0](https://github.com/ayunis-core/ayunis-core/compare/v2.100.0...v2.101.0) (2026-12-16)
 
 
