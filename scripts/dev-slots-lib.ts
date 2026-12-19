@@ -1,18 +1,45 @@
-import { execFile as execFileCallback } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, unlink } from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
 
-const execFile = promisify(execFileCallback);
+import { runCommand } from "./dev-slots-command.ts";
+import { inspectUnmanagedListeners } from "./dev-slots-listeners.ts";
+import type {
+  Worktree,
+  StatusSummary,
+  WorktreeStatus,
+  RunCommand,
+  CommandFailure,
+  SlotRecordBase,
+  SlotRecord,
+  SuggestAvailableSlotsOptions,
+  BuildSlotRecordsOptions,
+  SlotActionOptions,
+  StopSlotOptions,
+  StopAllSlotsOptions,
+  BatchSlotRecord,
+  StopAllResult,
+} from "./dev-slots-types.ts";
 
-export function parseWorktrees(output) {
+export type * from "./dev-slots-types.ts";
+export { runCommand } from "./dev-slots-command.ts";
+export {
+  classifyProcessOwner,
+  inspectUnmanagedListeners,
+  parseUnmanagedListeners,
+} from "./dev-slots-listeners.ts";
+
+function isCommandFailure(error: unknown): error is CommandFailure {
+  return error instanceof Error;
+}
+
+export function parseWorktrees(output: string): Worktree[] {
   return output
     .trim()
     .split(/\n\s*\n/)
     .filter(Boolean)
     .map((block) => {
-      const fields = new Map();
+      const fields = new Map<string, string | true>();
       for (const line of block.split("\n")) {
         const separator = line.indexOf(" ");
         const key = separator === -1 ? line : line.slice(0, separator);
@@ -33,14 +60,14 @@ export function parseWorktrees(output) {
     });
 }
 
-function slotId(worktree, slot) {
+function slotId(worktree: string, slot: number): string {
   return createHash("sha256")
     .update(`${worktree}:${slot}`)
     .digest("hex")
     .slice(0, 16);
 }
 
-async function readSelectedSlot(worktree) {
+async function readSelectedSlot(worktree: string): Promise<number | null> {
   try {
     const value = (
       await readFile(path.join(worktree, ".dev", "slot"), "utf8")
@@ -51,144 +78,36 @@ async function readSelectedSlot(worktree) {
   }
 }
 
-export function classifyStatus(detail) {
+export function classifyStatus(detail: string): StatusSummary {
   if (/unhealthy|occupied by unmanaged/i.test(detail)) return "attention";
   if (/Backend:\s+running|Frontend:\s+running/i.test(detail)) return "running";
   if (!/Docker infra:\s+not running/i.test(detail)) return "running";
   return "stopped";
 }
 
-export function parseUnmanagedListeners(detail) {
-  const listeners = [];
-  for (const line of detail.split("\n")) {
-    const match = line.match(
-      /^\s*(Backend|Frontend):.*port\s+(\d+).*unmanaged PID\s+([\d\s,]+)/i,
-    );
-    if (!match) continue;
-    for (const pid of match[3].match(/\d+/g) ?? []) {
-      listeners.push({
-        service: match[1][0].toUpperCase() + match[1].slice(1).toLowerCase(),
-        port: Number(match[2]),
-        pid: Number(pid),
-      });
-    }
-  }
-  return listeners;
-}
-
-export function classifyProcessOwner(cwd, worktrees) {
-  if (cwd.includes("/.git/wt/trash/")) {
-    return {
-      kind: "orphan",
-      label: "Trashed orphan",
-      worktree: null,
-      branch: null,
-    };
-  }
-  if (cwd.includes(" (deleted)")) {
-    return {
-      kind: "orphan",
-      label: "Deleted-directory orphan",
-      worktree: null,
-      branch: null,
-    };
-  }
-  const owner = [...worktrees]
-    .sort((left, right) => right.path.length - left.path.length)
-    .find(
-      (worktree) =>
-        cwd === worktree.path || cwd.startsWith(`${worktree.path}${path.sep}`),
-    );
-  if (owner) {
-    return {
-      kind: "active-worktree",
-      label: "Active worktree",
-      worktree: owner.path,
-      branch: owner.branch,
-    };
-  }
-  return {
-    kind: "unknown",
-    label: "Unknown owner",
-    worktree: null,
-    branch: null,
-  };
-}
-
-function ownerRecommendation(owner, claimWorktree) {
-  if (owner.worktree === claimWorktree) {
-    return "This process is inside the checkout but is not tracked; inspect it manually.";
-  }
-  if (owner.kind === "active-worktree")
-    return "Stop this slot from the owning worktree.";
-  if (owner.kind === "orphan")
-    return "This process is eligible for guarded orphan cleanup.";
-  return "Inspect this process manually before taking action.";
-}
-
-async function inspectProcess(listener, worktrees, claimWorktree, run) {
-  const read = async (command, args) => {
-    try {
-      return await run(command, args);
-    } catch {
-      return "";
-    }
-  };
-  const [command, lsofOutput] = await Promise.all([
-    read("ps", ["-o", "command=", "-p", String(listener.pid)]),
-    read("lsof", ["-a", "-p", String(listener.pid), "-d", "cwd", "-Fn"]),
-  ]);
-  const cwd =
-    lsofOutput
-      .split("\n")
-      .find((line) => line.startsWith("n"))
-      ?.slice(1) ?? "";
-  const owner = classifyProcessOwner(cwd, worktrees);
-  return {
-    ...listener,
-    command: command || "Process exited or command unavailable",
-    cwd: cwd || "Working directory unavailable",
-    owner,
-    recommendation: ownerRecommendation(owner, claimWorktree),
-  };
-}
-
-export async function inspectUnmanagedListeners({
-  detail,
-  worktrees,
-  claimWorktree = null,
-  run = runCommand,
-}) {
-  return Promise.all(
-    parseUnmanagedListeners(detail).map((listener) =>
-      inspectProcess(listener, worktrees, claimWorktree, run),
-    ),
-  );
-}
-
-function unmanagedListener(detail) {
+function unmanagedListener(detail: string | undefined): boolean {
   return /occupied by unmanaged PID/i.test(detail ?? "");
 }
 
-function servicesStopped(detail) {
+function servicesStopped(detail: string | undefined): boolean {
   return (
     /Backend:\s+stopped/i.test(detail ?? "") &&
     /Frontend:\s+stopped/i.test(detail ?? "")
   );
 }
 
-function claimCanBeReleased(record) {
+function claimCanBeReleased(record: SlotRecordBase): boolean {
   return (
     servicesStopped(record.detail) &&
     (record.summary === "stopped" || record.conflict)
   );
 }
 
-function hasManagedService(detail) {
+function hasManagedService(detail: string | undefined): boolean {
   return /(Backend|Frontend):\s+(running|unhealthy)/i.test(detail ?? "");
 }
 
-function hasUnhealthyInfrastructure(detail) {
+function hasUnhealthyInfrastructure(detail: string | undefined): boolean {
   return (detail ?? "")
     .split("\n")
     .some(
@@ -197,7 +116,7 @@ function hasUnhealthyInfrastructure(detail) {
     );
 }
 
-export function slotPorts(slot) {
+export function slotPorts(slot: number): number[] {
   const offset = slot * 10;
   return [3000, 3001, 5432, 9000, 9001, 1025, 1080, 8080, 8002, 6379, 3100].map(
     (base) => base + offset,
@@ -209,9 +128,9 @@ export function suggestAvailableSlots({
   listeningPorts,
   first = 2,
   last = 20,
-}) {
+}: SuggestAvailableSlotsOptions): number[] {
   const claimedPorts = new Set(records.flatMap(({ slot }) => slotPorts(slot)));
-  const available = [];
+  const available: number[] = [];
   for (let slot = first; slot <= last; slot += 1) {
     if (
       slotPorts(slot).some(
@@ -225,12 +144,14 @@ export function suggestAvailableSlots({
   return available;
 }
 
-export async function listListeningPorts(run = runCommand) {
-  let output;
+export async function listListeningPorts(
+  run: RunCommand = runCommand,
+): Promise<Set<number>> {
+  let output: string;
   try {
     output = await run("lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-Fn"]);
   } catch (error) {
-    if (error.code === 1) output = String(error.stdout ?? "");
+    if (isCommandFailure(error) && error.code === 1) output = String(error.stdout ?? "");
     else throw error;
   }
   return new Set(
@@ -242,38 +163,42 @@ export async function listListeningPorts(run = runCommand) {
   );
 }
 
-export async function findAvailableSlots(records) {
+export async function findAvailableSlots(
+  records: SlotRecord[],
+): Promise<number[]> {
   return suggestAvailableSlots({
     records,
     listeningPorts: await listListeningPorts(),
   });
 }
 
-export async function runCommand(command, args, options = {}) {
-  const result = await execFile(command, args, {
-    maxBuffer: 16 * 1024 * 1024,
-    ...options,
-    encoding: "utf8",
-    env: { ...process.env, ...options.env },
-  });
-  return result.stdout.trim();
-}
-
-export async function inspectWorktree({ worktree, slot }) {
+export async function inspectWorktree({
+  worktree,
+}: {
+  worktree: string;
+  slot: number;
+}): Promise<WorktreeStatus> {
   try {
     const detail = await runCommand(path.join(worktree, "dev"), ["status"], {
       cwd: worktree,
     });
     return { summary: classifyStatus(detail), detail };
   } catch (error) {
-    const detail = [error.stdout, error.stderr, error.message]
+    const failure: Partial<CommandFailure> = isCommandFailure(error)
+      ? error
+      : {};
+    const detail = [failure.stdout, failure.stderr, failure.message]
       .filter(Boolean)
       .join("\n");
     return { summary: "attention", detail };
   }
 }
 
-export async function isWorktreeDirty({ worktree }) {
+export async function isWorktreeDirty({
+  worktree,
+}: {
+  worktree: string;
+}): Promise<boolean> {
   try {
     return Boolean(
       await runCommand("git", ["status", "--short"], { cwd: worktree }),
@@ -289,7 +214,7 @@ export async function buildSlotRecords({
   isDirty = isWorktreeDirty,
   diagnose = inspectUnmanagedListeners,
   inspectRemoval = async () => ({}),
-}) {
+}: BuildSlotRecordsOptions): Promise<SlotRecord[]> {
   const candidates = (
     await Promise.all(
       worktrees.map(async (worktree) => ({
@@ -297,14 +222,17 @@ export async function buildSlotRecords({
         slot: await readSelectedSlot(worktree.path),
       })),
     )
-  ).filter(({ slot }) => slot !== null);
+  ).filter(
+    (candidate): candidate is Worktree & { slot: number } =>
+      candidate.slot !== null,
+  );
 
-  const counts = new Map();
+  const counts = new Map<number, number>();
   for (const { slot } of candidates)
     counts.set(slot, (counts.get(slot) ?? 0) + 1);
 
   return Promise.all(
-    candidates.map(async (worktree) => {
+    candidates.map(async (worktree): Promise<SlotRecord> => {
       const [{ summary, detail }, dirty] = await Promise.all([
         inspect({ worktree: worktree.path, slot: worktree.slot }),
         isDirty({ worktree: worktree.path }),
@@ -314,8 +242,8 @@ export async function buildSlotRecords({
         worktrees,
         claimWorktree: worktree.path,
       });
-      const conflict = counts.get(worktree.slot) > 1;
-      const record = {
+      const conflict = (counts.get(worktree.slot) ?? 0) > 1;
+      const record: SlotRecordBase = {
         id: slotId(worktree.path, worktree.slot),
         slot: worktree.slot,
         worktree: worktree.path,
@@ -369,14 +297,18 @@ export async function buildSlotRecords({
   );
 }
 
-export async function discoverSlots(repoDir) {
+export async function discoverSlots(repoDir: string): Promise<SlotRecord[]> {
   const output = await runCommand("git", ["worktree", "list", "--porcelain"], {
     cwd: repoDir,
   });
   return buildSlotRecords({ worktrees: parseWorktrees(output) });
 }
 
-export async function stopSlot({ id, records, run = runCommand }) {
+export async function stopSlot({
+  id,
+  records,
+  run = runCommand,
+}: StopSlotOptions): Promise<string> {
   const record = records.find((candidate) => candidate.id === id);
   if (!record)
     throw new Error("Slot owner no longer exists. Refresh and try again.");
@@ -395,7 +327,7 @@ export async function stopSlot({ id, records, run = runCommand }) {
   );
 }
 
-function canStopRecord(record) {
+function canStopRecord(record: SlotRecord): boolean {
   if (record.stopAllowed !== undefined) return record.stopAllowed;
   return (
     !record.conflict &&
@@ -406,12 +338,18 @@ function canStopRecord(record) {
   );
 }
 
-function batchRecord(record, extra = {}) {
+function batchRecord(
+  record: SlotRecord,
+  extra: { error?: string } = {},
+): BatchSlotRecord {
   return { id: record.id, slot: record.slot, branch: record.branch, ...extra };
 }
 
-export async function stopAllSlots({ records, stop = stopSlot }) {
-  const result = { stopped: [], skipped: [], failed: [] };
+export async function stopAllSlots({
+  records,
+  stop = stopSlot,
+}: StopAllSlotsOptions): Promise<StopAllResult> {
+  const result: StopAllResult = { stopped: [], skipped: [], failed: [] };
   for (const record of records) {
     if (!canStopRecord(record)) {
       result.skipped.push(batchRecord(record));
@@ -428,7 +366,10 @@ export async function stopAllSlots({ records, stop = stopSlot }) {
   return result;
 }
 
-export async function releaseSlotClaim({ id, records }) {
+export async function releaseSlotClaim({
+  id,
+  records,
+}: SlotActionOptions): Promise<string> {
   const record = records.find((candidate) => candidate.id === id);
   if (!record)
     throw new Error("Slot owner no longer exists. Refresh and try again.");
@@ -445,7 +386,7 @@ export async function releaseSlotClaim({ id, records }) {
   return `Slot ${record.slot} claim released for ${record.worktree}.`;
 }
 
-export async function readSlotLogs(record) {
+export async function readSlotLogs(record: SlotRecord): Promise<string> {
   return runCommand(
     path.join(record.worktree, "dev"),
     ["logs", "--tail", "120", "all"],

@@ -4,10 +4,31 @@ import http from "node:http";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { createSlotsHandler as createApiHandler } from "./dev-slots-api.mjs";
-import { discoverSlotsWithRemoval } from "./dev-slots-worktree.mjs";
+import {
+  createSlotsHandler as createApiHandler,
+  type SlotsHandler,
+  type SlotsHandlerOptions,
+} from "./dev-slots-api.ts";
+import type { SlotRecord } from "./dev-slots-lib.ts";
+import { discoverSlotsWithRemoval } from "./dev-slots-worktree.ts";
 
-export async function disableDuring(button, action) {
+/** The subset of a DOM button that `disableDuring` toggles. */
+export interface ActionButton {
+  disabled: boolean;
+}
+
+/** The subset of a DOM element that `updateNotice` writes. */
+export interface Notice {
+  textContent: string | null;
+  style: { color: string };
+}
+
+export type DashboardOptions = Omit<SlotsHandlerOptions, "renderPage">;
+
+export async function disableDuring<T>(
+  button: ActionButton,
+  action: () => Promise<T>,
+): Promise<T> {
   button.disabled = true;
   try {
     return await action();
@@ -17,21 +38,31 @@ export async function disableDuring(button, action) {
   }
 }
 
-export function updateNotice(notice, message, isError = false) {
+export function updateNotice(
+  notice: Notice,
+  message: string,
+  isError = false,
+): void {
   notice.textContent = message;
   notice.style.color = isError ? "#ff9aa8" : "";
 }
 
-export function selectableSlots(slot, availableSlots) {
+export function selectableSlots(
+  slot: Pick<SlotRecord, "slot" | "startAllowed">,
+  availableSlots: number[],
+): number[] {
   const alternatives = availableSlots.filter((choice) => choice !== slot.slot);
   return slot.startAllowed ? [slot.slot, ...alternatives] : alternatives;
 }
 
-export function startActionLabel(currentSlot, targetSlot) {
+export function startActionLabel(
+  currentSlot: number,
+  targetSlot: number,
+): string {
   return currentSlot === targetSlot ? "Start" : "Reassign & start";
 }
 
-function page(token) {
+function page(token: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -409,15 +440,17 @@ function page(token) {
 </html>`;
 }
 
-export function createSlotsHandler(options) {
+export function createSlotsHandler(options: DashboardOptions): SlotsHandler {
   return createApiHandler({ ...options, renderPage: page });
 }
 
-export function createSlotsServer(options) {
+export function createSlotsServer(options: DashboardOptions): http.Server {
   return http.createServer(createSlotsHandler(options));
 }
 
-export async function main(args = process.argv.slice(2)) {
+export async function main(
+  args: string[] = process.argv.slice(2),
+): Promise<void> {
   const repoDir = path.resolve(import.meta.dirname, "..");
   const command = args[0] ?? "serve";
   if (command === "list") {
@@ -444,7 +477,9 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   main().catch((error) => {
-    process.stderr.write(`ERROR: ${error.message}\n`);
+    process.stderr.write(
+      `ERROR: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
     process.exitCode = 1;
   });
 }
