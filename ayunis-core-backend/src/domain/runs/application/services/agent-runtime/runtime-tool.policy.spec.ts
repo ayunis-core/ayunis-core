@@ -17,6 +17,8 @@ import { EditDocumentTool } from 'src/domain/tools/domain/tools/edit-document-to
 import { UpdateDiagramTool } from 'src/domain/tools/domain/tools/update-diagram-tool.entity';
 import { CreateSpreadsheetTool } from 'src/domain/tools/domain/tools/create-spreadsheet-tool.entity';
 import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spreadsheet-tool.entity';
+import { CreateJsxTool } from 'src/domain/tools/domain/tools/create-jsx-tool.entity';
+import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
 import { WebsiteContentTool } from 'src/domain/tools/domain/tools/website-content-tool.entity';
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
@@ -134,6 +136,16 @@ describe('runtime tool policy', () => {
   it('preserves the create_spreadsheet result for exact artifact access', () => {
     expect(isHybridArtifactTool(new CreateSpreadsheetTool())).toBe(false);
   });
+
+  it.each([
+    ['create_jsx', new CreateJsxTool()],
+    ['update_jsx', new UpdateJsxTool()],
+  ])(
+    'returns the artifact ID and version from %s to the model, so it can update the artifact in the same run',
+    (_, tool) => {
+      expect(isHybridArtifactTool(tool)).toBe(false);
+    },
+  );
 
   describe(requiresExclusiveExecution.name, () => {
     it.each([

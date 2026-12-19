@@ -13,6 +13,7 @@ import {
   Artifact,
   DiagramArtifact,
   DocumentArtifact,
+  JsxArtifact,
   SpreadsheetArtifact,
 } from 'src/domain/artifacts/domain/artifact.entity';
 import { FindAllLetterheadsUseCase } from 'src/domain/letterheads/application/use-cases/find-all-letterheads/find-all-letterheads.use-case';
@@ -20,8 +21,8 @@ import type { Letterhead } from 'src/domain/letterheads/domain/letterhead.entity
 import { buildLetterheadSuffix } from 'src/domain/runs/application/util/letterhead-suffix.util';
 
 /**
- * Assembles artifact-related tools (document + diagram + spreadsheet) for a
- * thread, used by `ArtifactsCapability`.
+ * Assembles artifact-related tools (document + diagram + spreadsheet + jsx)
+ * for a thread, used by `ArtifactsCapability`.
  */
 @Injectable()
 export class ArtifactToolAssemblerService {
@@ -80,7 +81,29 @@ export class ArtifactToolAssemblerService {
           return `- ${a.id}: "${a.title}" (current version ${a.currentVersionNumber})${warning}`;
         },
       )),
+      await this.assembleCreateTool(ToolType.CREATE_JSX),
+      await this.assembleUpdateJsxTool(
+        threadArtifacts.filter((a) => a instanceof JsxArtifact),
+      ),
     ];
+  }
+
+  /**
+   * Offered before the thread has a JSX artifact, so the run that creates one
+   * can update it with the ID and version from the create_jsx result.
+   */
+  private async assembleUpdateJsxTool(artifacts: Artifact[]): Promise<Tool> {
+    const tool = await this.assembleToolsUseCase.execute(
+      new AssembleToolCommand({ type: ToolType.UPDATE_JSX }),
+    );
+    if (artifacts.length > 0) {
+      const lines = artifacts.map(
+        (a) =>
+          `- ${a.id}: "${a.title}" (current version ${a.currentVersionNumber})`,
+      );
+      tool.descriptionLong = `${tool.descriptionLong ?? tool.description}\n\nAvailable JSX artifacts in this conversation:\n${lines.join('\n')}`;
+    }
+    return tool;
   }
 
   private async assembleCreateTool(type: ToolType): Promise<Tool> {

@@ -11,6 +11,7 @@ const CONTENT_NORMALIZERS = {
   [ArtifactType.SPREADSHEET]: (content: string) =>
     SpreadsheetContent.parse(content).serialize(),
   [ArtifactType.DIAGRAM]: identity,
+  [ArtifactType.JSX]: identity,
 } satisfies Record<ArtifactType, ContentNormalizer>;
 
 export function prepareContentForWrite(

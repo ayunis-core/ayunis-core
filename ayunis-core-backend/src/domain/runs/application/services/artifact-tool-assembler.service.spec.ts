@@ -122,6 +122,12 @@ describe('ArtifactToolAssemblerService', () => {
     expect(names).toContain(ToolType.CREATE_SPREADSHEET);
   });
 
+  it('offers update_jsx before the thread has a JSX artifact, so the run that creates one can update it', async () => {
+    const tools = await service.assembleArtifactTools(thread);
+
+    expect(toolNames(tools)).toContain(ToolType.UPDATE_JSX);
+  });
+
   it('should not offer update_diagram or update_spreadsheet on an empty thread', async () => {
     const tools = await service.assembleArtifactTools(thread);
 

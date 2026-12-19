@@ -26,6 +26,12 @@ const LazyDiagramViewer = lazy(() =>
   })),
 );
 
+const LazyJsxViewer = lazy(() =>
+  import('@/widgets/jsx-artifact-renderer').then((m) => ({
+    default: m.JsxViewer,
+  })),
+);
+
 const LazySpreadsheetEditor = lazy(() =>
   import('@/widgets/spreadsheet-editor').then((m) => ({
     default: m.SpreadsheetEditor,
@@ -160,6 +166,16 @@ export const ArtifactSidePanel = forwardRef<
       case 'diagram':
         return (
           <LazyDiagramViewer
+            key={artifact.id}
+            artifact={artifact}
+            onClose={onClose}
+            onBack={onBack}
+            showClose={showClose}
+          />
+        );
+      case 'jsx':
+        return (
+          <LazyJsxViewer
             key={artifact.id}
             artifact={artifact}
             onClose={onClose}
