@@ -144,8 +144,12 @@ export class LocalWorkspacesRepository extends WorkspacesRepository {
     query: SelectQueryBuilder<WorkspaceRecord>,
     sort: WorkspaceSortKey,
   ): void {
+    // skip/take with joins orders a distinct-ids subquery, which reads any
+    // dotted order key as alias.property, so expressions are ordered by alias.
     if (sort === 'name') {
-      query.orderBy('LOWER(workspace.name)', 'ASC');
+      query
+        .addSelect('LOWER(workspace.name)', 'name_sort_key')
+        .orderBy('name_sort_key', 'ASC');
       return;
     }
     if (sort === 'createdAt') {
