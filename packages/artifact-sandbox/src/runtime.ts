@@ -8,6 +8,7 @@ import { datasetStore } from './data/store';
 import { loadDeck } from './deck/load-deck';
 import { listenForSlideMeasure } from './deck/measure-slides';
 import { mountDeck } from './deck/mount-deck';
+import { listenForDeckView } from './deck/view-store';
 import { disableWebRtc } from './disable-webrtc';
 import { evaluateModule, evaluateModules } from './evaluate';
 import { listenForPngExport } from './export-png';
@@ -21,7 +22,7 @@ import { DECK_LIBRARIES, LIBRARIES } from './libraries';
 import { createRequire } from './modules';
 import { mountComponent } from './mount';
 import { listenForRuntimeErrors } from './runtime-errors';
-import type { SandboxSlide } from './protocol';
+import type { DeckViewState, SandboxSlide } from './protocol';
 import { followColorScheme, installStyles } from './theme';
 
 function prepareDocument(): HTMLElement {
@@ -56,16 +57,18 @@ async function startJsx(
 /** Each slide shows its own errors, so nothing covers the whole deck. */
 async function startDeck(
   slides: readonly SandboxSlide[],
+  viewer: DeckViewState | null,
   channel: ParentChannel,
   container: HTMLElement,
 ): Promise<void> {
+  const view = viewer ? listenForDeckView(channel, viewer) : undefined;
   const scope = { require: createRequire(DECK_LIBRARIES), React };
   const deck = await loadDeck(slides, (factories) =>
     evaluateModules(factories, scope),
   );
   listenForRuntimeErrors((message) => channel.postError(message), datasetStore);
   listenForSlideMeasure(channel);
-  mountDeck(container, deck, { store: datasetStore, channel });
+  mountDeck(container, deck, { store: datasetStore, channel, view });
 }
 
 async function start(channel: ParentChannel): Promise<void> {
@@ -77,7 +80,7 @@ async function start(channel: ParentChannel): Promise<void> {
   try {
     const content = readContent();
     if (content.mode === 'deck') {
-      await startDeck(content.slides, channel, container);
+      await startDeck(content.slides, content.viewer, channel, container);
     } else {
       await startJsx(content.source, channel, container);
     }

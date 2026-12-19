@@ -14,6 +14,25 @@ export interface SandboxSlide {
 export const SLIDE_WIDTH = 1280;
 export const SLIDE_HEIGHT = 720;
 
+/** Where the viewer moves from the current slide. */
+export type DeckStep = 'previous' | 'next' | 'first' | 'last';
+
+/** What a deck's viewer asks the app for: a slide, a step, or to stop presenting. */
+export type DeckNavigation =
+  | { readonly slideId: string }
+  | { readonly step: DeckStep }
+  | { readonly exit: true };
+
+/**
+ * What a deck's viewer shows: the current slide, with the thumbnails beside
+ * it, or alone and letterboxed while the app presents it full screen. A
+ * slide ID the deck doesn't have shows the first slide.
+ */
+export interface DeckViewState {
+  readonly slideId: string | null;
+  readonly presenting: boolean;
+}
+
 export type DatasetCell = string | number | boolean | null;
 
 /** A dataset as the app hands it to the sandbox: one entry of `GET /artifacts/:id/data`. */
@@ -84,6 +103,13 @@ export const SandboxMessageType = {
   MeasureSlides: 'deck-measure',
   /** `{ slides: SlideLayout[] }`, one per slide that rendered. */
   MeasureSlidesResult: 'deck-measure-result',
+  /**
+   * From the app, to a deck's viewer: a `DeckViewState`. The app decides
+   * which slide is shown; the viewer only asks with `deck-navigate`.
+   */
+  DeckView: 'deck-view',
+  /** From a deck's viewer, after a click on a thumbnail or a key: a `DeckNavigation`. */
+  DeckNavigate: 'deck-navigate',
   /** From the app: `{ scheme: 'light' | 'dark' }`. */
   ColorScheme: 'jsx-color-scheme',
   /** From the sandbox once it listens for data; the app answers with `jsx-data`. */

@@ -1,4 +1,8 @@
-import { SandboxMessageType, type SlideLayout } from './protocol';
+import {
+  SandboxMessageType,
+  type DeckNavigation,
+  type SlideLayout,
+} from './protocol';
 
 const ERROR_ELEMENT_ID = '__jsx-error';
 
@@ -23,6 +27,8 @@ export interface ParentChannel {
     result: ({ dataUrl: string } | { error: string }) & { slideId?: string },
   ) => void;
   readonly reportLayout: (slides: readonly SlideLayout[]) => void;
+  /** The app decides what a deck's viewer shows; the viewer only asks. */
+  readonly navigate: (request: DeckNavigation) => void;
 }
 
 function errorElement(): HTMLElement {
@@ -70,6 +76,8 @@ export function createParentChannel(appOrigin: string): ParentChannel {
       post({ type: SandboxMessageType.ExportPngResult, ...result }),
     reportLayout: (slides) =>
       post({ type: SandboxMessageType.MeasureSlidesResult, slides }),
+    navigate: (request) =>
+      post({ type: SandboxMessageType.DeckNavigate, ...request }),
   };
 }
 

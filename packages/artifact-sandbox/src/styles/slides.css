@@ -15,6 +15,114 @@
     box-shadow: var(--ui-shadow-sm);
   }
 
+  /* The viewer: thumbnails on the left, the current slide letterboxed in
+     the rest. Presenting, only the slide shows, on black. */
+  .ayunis-deck-viewer {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--muted);
+  }
+  .ayunis-deck-rail {
+    position: relative;
+    flex: none;
+    width: clamp(104px, 24%, 200px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-right: 1px solid var(--border);
+    background: var(--background);
+  }
+  .ayunis-deck-thumbnails {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 12px 12px 6px;
+    list-style: none;
+  }
+  .ayunis-deck-thumbnail-item {
+    display: flex;
+    gap: 6px;
+  }
+  .ayunis-deck-thumbnail-number {
+    flex: none;
+    width: 1.5em;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    line-height: 1;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .ayunis-deck-thumbnail {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 4px;
+    outline: 1px solid var(--border);
+    background: var(--background);
+  }
+  .ayunis-deck-thumbnail[data-current] {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+  .ayunis-deck-thumbnail-select {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ayunis-deck-thumbnail-select:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .ayunis-deck-current {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+  }
+  .ayunis-deck-fit {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  .ayunis-deck-current-frame {
+    position: relative;
+    flex: none;
+    width: calc(1280px * var(--slide-scale, 1));
+    height: calc(720px * var(--slide-scale, 1));
+    overflow: hidden;
+    border-radius: 6px;
+    box-shadow: var(--ui-shadow-sm);
+  }
+  .ayunis-deck-current-slide {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+  .ayunis-deck-current-slide[data-current] {
+    visibility: visible;
+  }
+  .ayunis-deck-viewer[data-presenting] {
+    background: #000;
+  }
+  .ayunis-deck-viewer[data-presenting] .ayunis-deck-rail {
+    display: none;
+  }
+  .ayunis-deck-viewer[data-presenting] .ayunis-deck-current {
+    padding: 0;
+  }
+  .ayunis-deck-viewer[data-presenting] .ayunis-deck-current-frame {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
   .ayunis-slide-stage {
     color-scheme: light;
     background: var(--slide-background);

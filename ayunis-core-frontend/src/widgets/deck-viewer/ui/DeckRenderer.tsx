@@ -1,18 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   buildSandboxSrcdoc,
   SandboxMessageType,
   sandboxWindow,
+  type DeckNavigation,
+  type DeckViewState,
   type SandboxDataset,
   type SandboxSlide,
 } from '@ayunis/artifact-sandbox/srcdoc';
 import runtimeUrl from '@ayunis/artifact-sandbox/runtime?url';
 import { Button } from '@ayunis/ui/components/button';
+import { cn } from '@ayunis/ui/lib/cn';
 import { Wrench } from 'lucide-react';
 import { useTheme } from '@/features/theme';
 import { postToSandbox } from '@/widgets/jsx-artifact-renderer/lib/postToSandbox';
 import { shortenSandboxError } from '@/widgets/jsx-artifact-renderer/lib/shortenSandboxError';
+import { parseNavigation } from '@/widgets/deck-viewer/lib/deckNavigation';
 
 /** A slide that reported a rendering error, with its 1-based position. */
 export interface SlideError {
@@ -25,9 +29,24 @@ interface DeckRendererProps {
   readonly slides: readonly SandboxSlide[];
   /** The datasets of the shown version; undefined while they load. */
   readonly datasets: readonly SandboxDataset[] | undefined;
+  /** What the viewer shows; the sandbox follows it. */
+  readonly view: DeckViewState;
+  /** A thumbnail click or a key in the sandbox. */
+  readonly onNavigate: (request: DeckNavigation) => void;
+  readonly iframeRef: RefObject<HTMLIFrameElement | null>;
+  /** The element presentation mode shows full screen: the sandbox alone. */
+  readonly presentationRef: RefObject<HTMLDivElement | null>;
   /** Offers to have the assistant fix a slide's rendering error. */
   readonly onRequestFix?: (error: SlideError) => void;
   readonly isFixDisabled?: boolean;
+}
+
+function postView(preview: HTMLIFrameElement | null, view: DeckViewState) {
+  postToSandbox(preview, {
+    type: SandboxMessageType.DeckView,
+    slideId: view.slideId,
+    presenting: view.presenting,
+  });
 }
 
 function postDatasets(
@@ -82,19 +101,23 @@ function SlideErrorList({
 }
 
 /**
- * Renders a deck's slides one below the other in the sandbox's deck mode.
- * Each slide shows its own errors on its stage; where the assistant can fix
- * them, the slides with an error are listed below the frame with the fix
- * action. An error the sandbox can't name a slide for is shown on its own.
+ * Shows a deck in the sandbox's viewer: thumbnails and the current slide, or
+ * the current slide alone while presenting. Each slide shows its own errors
+ * on its stage; where the assistant can fix them, the slides with an error
+ * are listed below the frame with the fix action. An error the sandbox
+ * can't name a slide for is shown on its own.
  */
 export function DeckRenderer({
   slides,
   datasets,
+  view,
+  onNavigate,
+  iframeRef,
+  presentationRef,
   onRequestFix,
   isFixDisabled = false,
 }: DeckRendererProps) {
   const { t, i18n } = useTranslation('artifacts');
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [deckError, setDeckError] = useState<string | null>(null);
   const [slideErrors, setSlideErrors] = useState<ReadonlyMap<string, string>>(
     new Map(),
@@ -102,12 +125,13 @@ export function DeckRenderer({
   const { resolvedTheme } = useTheme();
 
   // Like JsxRenderer: new slides mount a new sandbox, which starts in the
-  // current mode and language; later mode changes arrive by message.
+  // current mode, language and view; later changes arrive by message.
   const language = i18n.resolvedLanguage ?? i18n.language;
   const [mounted, setMounted] = useState({
     slides,
     scheme: resolvedTheme,
     language,
+    view,
     key: 0,
   });
   if (mounted.slides !== slides) {
@@ -115,6 +139,7 @@ export function DeckRenderer({
       slides,
       scheme: resolvedTheme,
       language,
+      view,
       key: mounted.key + 1,
     });
     setDeckError(null);
@@ -125,6 +150,7 @@ export function DeckRenderer({
     () =>
       buildSandboxSrcdoc({
         slides: mounted.slides,
+        viewer: mounted.view,
         runtimeUrl: new URL(runtimeUrl, window.location.href).href,
         colorScheme: mounted.scheme,
         language: mounted.language,
@@ -139,13 +165,38 @@ export function DeckRenderer({
       type: SandboxMessageType.ColorScheme,
       scheme: resolvedTheme,
     });
-  }, [resolvedTheme]);
+  }, [iframeRef, resolvedTheme]);
 
   const datasetsRef = useRef(datasets);
   useEffect(() => {
     datasetsRef.current = datasets;
     postDatasets(iframeRef.current, datasets);
-  }, [datasets]);
+  }, [iframeRef, datasets]);
+
+  // A view sent while the sandbox starts may be lost, so it is sent again
+  // when the sandbox asks for data and when slides report ready.
+  const { slideId, presenting } = view;
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = { slideId, presenting };
+    postView(iframeRef.current, viewRef.current);
+  }, [iframeRef, slideId, presenting]);
+
+  // A new version replaces the frame, and the keys lose the focus they had
+  // in it; while presenting, they get it back.
+  useEffect(() => {
+    if (
+      viewRef.current.presenting &&
+      document.activeElement === document.body
+    ) {
+      presentationRef.current?.focus();
+    }
+  }, [presentationRef, mounted.key]);
+
+  const navigateRef = useRef(onNavigate);
+  useEffect(() => {
+    navigateRef.current = onNavigate;
+  }, [onNavigate]);
 
   useEffect(() => {
     // A slide keeps its first error; it is the one its stage shows.
@@ -165,6 +216,8 @@ export function DeckRenderer({
         type?: string;
         message?: string;
         slideId?: unknown;
+        step?: unknown;
+        exit?: unknown;
       };
       if (
         data.type === SandboxMessageType.Error &&
@@ -174,17 +227,23 @@ export function DeckRenderer({
       }
       if (data.type === SandboxMessageType.DataRequest) {
         postDatasets(iframeRef.current, datasetsRef.current);
+        postView(iframeRef.current, viewRef.current);
       }
       if (data.type === SandboxMessageType.Ready) {
         postToSandbox(iframeRef.current, {
           type: SandboxMessageType.ColorScheme,
           scheme: schemeRef.current,
         });
+        postView(iframeRef.current, viewRef.current);
+      }
+      if (data.type === SandboxMessageType.DeckNavigate) {
+        const request = parseNavigation(data);
+        if (request) navigateRef.current(request);
       }
     };
     window.addEventListener('message', handler);
     return () => window.removeEventListener('message', handler);
-  }, []);
+  }, [iframeRef]);
 
   const listedErrors = mounted.slides.flatMap((slide, index) => {
     const message = slideErrors.get(slide.id);
@@ -195,15 +254,25 @@ export function DeckRenderer({
 
   return (
     <div className="flex h-full flex-col">
-      <iframe
-        ref={iframeRef}
-        key={mounted.key}
-        title={t('deck.sandboxTitle')}
-        sandbox="allow-scripts"
-        srcDoc={srcdoc}
-        data-testid="deck-preview"
-        className="w-full flex-1 border-0 bg-muted"
-      />
+      <div
+        ref={presentationRef}
+        tabIndex={-1}
+        className={cn(
+          'min-h-0 flex-1 outline-none',
+          presenting && 'fixed inset-0 z-50 bg-black',
+        )}
+        data-testid="deck-presentation"
+      >
+        <iframe
+          ref={iframeRef}
+          key={mounted.key}
+          title={t('deck.sandboxTitle')}
+          sandbox="allow-scripts"
+          srcDoc={srcdoc}
+          data-testid="deck-preview"
+          className="block size-full border-0 bg-muted"
+        />
+      </div>
       {onRequestFix && listedErrors.length > 0 && (
         <SlideErrorList
           errors={listedErrors}

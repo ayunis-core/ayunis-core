@@ -3,6 +3,7 @@ import { parseContent } from './content';
 import {
   SANDBOX_FRAME_TEST_ID,
   SOURCE_ELEMENT_ID,
+  type DeckViewState,
   type SandboxSlide,
 } from './protocol';
 import { buildSandboxSrcdoc, sandboxWindow } from './srcdoc';
@@ -26,12 +27,15 @@ function policyDirectives(doc: Document): Map<string, string> {
   );
 }
 
-function build(content: string | readonly SandboxSlide[]) {
+function build(
+  content: string | readonly SandboxSlide[],
+  viewer?: DeckViewState,
+) {
   const wrapper = parse(
     buildSandboxSrcdoc({
       ...(typeof content === 'string'
         ? { source: content }
-        : { slides: content }),
+        : { slides: content, viewer }),
       runtimeUrl: RUNTIME_URL,
       colorScheme: 'light',
       language: 'de',
@@ -63,7 +67,25 @@ describe('buildSandboxSrcdoc', () => {
     ];
     const island = build(slides).sandbox.getElementById(SOURCE_ELEMENT_ID);
 
-    expect(parseContent(island?.textContent)).toEqual({ mode: 'deck', slides });
+    expect(parseContent(island?.textContent)).toEqual({
+      mode: 'deck',
+      slides,
+      viewer: null,
+    });
+  });
+
+  it('starts a deck’s viewer on the slide and in the mode the app shows', () => {
+    const slides = [{ id: 'a', code: 'export default () => <p>one</p>;' }];
+    const viewer = { slideId: 'a', presenting: true };
+    const island = build(slides, viewer).sandbox.getElementById(
+      SOURCE_ELEMENT_ID,
+    );
+
+    expect(parseContent(island?.textContent)).toEqual({
+      mode: 'deck',
+      slides,
+      viewer,
+    });
   });
 
   it('loads only the app-served runtime and gives the code no network access', () => {

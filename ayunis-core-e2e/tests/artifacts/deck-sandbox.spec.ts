@@ -101,7 +101,7 @@ async function openDeck(
   return { deck, slideIds };
 }
 
-test('renders every slide of a council deck scaled to the panel, with a chart of an uploaded CSV', async ({
+test('shows a thumbnail of every slide of a council deck and the chosen slide scaled to the panel, with a chart of an uploaded CSV', async ({
   page,
   api,
 }) => {
@@ -153,15 +153,16 @@ test('renders every slide of a council deck scaled to the panel, with a chart of
     chat,
   );
 
-  await expect(deck.getByTestId('slide-stage')).toHaveCount(10);
+  await expect(deck.getByTestId('deck-thumbnail')).toHaveCount(10);
+  await deck.getByTestId('deck-thumbnail').nth(5).click();
   const chart = deck.locator(`[data-slide-id="${slideIds[5]}"]`);
+  await expect(chart).toHaveAttribute('data-current', 'true');
   await expect(chart.locator('.recharts-label-list')).toContainText(['12']);
   await expect(chart.locator('.recharts-label-list')).toContainText(['18']);
   await expect(deck.getByTestId('slide-error')).toHaveCount(0);
 
-  const first = deck.locator(`[data-slide-id="${slideIds[0]}"]`);
-  const frame = await first.boundingBox();
-  const stage = await first.getByTestId('slide-stage').boundingBox();
+  const frame = await chart.boundingBox();
+  const stage = await chart.getByTestId('slide-stage').boundingBox();
   expect(frame && stage).toBeTruthy();
   expect(stage!.width).toBeLessThan(1280);
   expect(Math.abs(stage!.width - frame!.width)).toBeLessThan(1);
@@ -179,11 +180,12 @@ test('keeps a deck away from the app and the network, and runs no script a slide
 }) => {
   const foreignRequests = watchForeignPreviewRequests(page);
 
-  const { deck } = await openDeck(page, api, {
+  const { deck, slideIds } = await openDeck(page, api, {
     slides: [TITLE_SLIDE, PROBE_SLIDE],
   });
+  const probes = deck.locator(`[data-slide-id="${slideIds[1]}"]`);
   for (const probe of ['cookie', 'parent', 'fetch', 'script']) {
-    await expect(deck.getByTestId(`probe-${probe}`)).toHaveText('blocked');
+    await expect(probes.getByTestId(`probe-${probe}`)).toHaveText('blocked');
   }
 
   expect(foreignRequests).toEqual([]);
@@ -201,8 +203,9 @@ test('shows a broken slide’s error on that slide only and renders the others',
       OK_SLIDE('slide-ok-last'),
     ],
   });
+  // Every thumbnail is in view, so each slide shows there.
   const slide = (index: number) =>
-    deck.locator(`[data-slide-id="${slideIds[index]}"]`);
+    deck.locator(`[data-thumbnail-id="${slideIds[index]}"]`);
 
   await expect(slide(0).getByTestId('slide-ok-first')).toBeVisible();
   await expect(slide(3).getByTestId('slide-ok-last')).toBeVisible();

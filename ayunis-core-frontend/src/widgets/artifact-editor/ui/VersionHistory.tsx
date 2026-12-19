@@ -65,6 +65,7 @@ export function VersionHistory({
         type="button"
         className="hover:bg-muted flex w-full items-center gap-2 px-3 py-2 text-sm font-medium"
         onClick={() => setIsOpen(!isOpen)}
+        data-testid="version-history-toggle"
       >
         <History className="size-4" />
         <span>{t('versionHistory.title', { count: versions.length })}</span>
@@ -137,6 +138,8 @@ export function VersionHistory({
                       version: version.versionNumber,
                     })}
                     onClick={() => onSelect(version.versionNumber)}
+                    data-testid="version-history-select"
+                    data-version={version.versionNumber}
                   />
                 )}
                 {versionDetails}

@@ -3,7 +3,7 @@ import type { EvaluatedModule } from '../evaluate';
 import { describeError } from '../messages';
 import type { SandboxSlide } from '../protocol';
 import { compileSlides } from './compile-slides';
-import type { DeckSlide } from './mount-deck';
+import type { DeckSlide } from './slide-stage';
 
 /** Runs the slides' factories, all from one script; see `evaluateModules`. */
 export type EvaluateFactories = (

@@ -1,5 +1,7 @@
 import type { ArtifactResponseDto } from '@ayunis/api-client';
-import { useMemo, useState } from 'react';
+import { Button } from '@ayunis/ui/components/button';
+import { Presentation } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VersionHistory } from '@/widgets/artifact-editor';
 import { ArtifactPanelHeader } from '@/widgets/artifact-panel-header';
@@ -7,7 +9,10 @@ import type { JsxFixAction } from '@/widgets/jsx-artifact-renderer';
 import { useArtifactData } from '@/widgets/jsx-artifact-renderer/api/useArtifactData';
 import { shortenSandboxError } from '@/widgets/jsx-artifact-renderer/lib/shortenSandboxError';
 import { parseDeckSlides } from '@/widgets/deck-viewer/lib/parseDeckSlides';
-import { DeckRenderer } from './DeckRenderer';
+import { useDeckView } from '@/widgets/deck-viewer/lib/useDeckView';
+import { DeckExportButton } from './DeckExportButton';
+import { DeckNavigationBar } from './DeckNavigationBar';
+import { DeckRenderer, type SlideError } from './DeckRenderer';
 
 interface DeckViewerProps {
   readonly artifact: ArtifactResponseDto;
@@ -16,6 +21,27 @@ interface DeckViewerProps {
   readonly onClose: () => void;
   readonly onBack: () => void;
   readonly showClose?: boolean;
+}
+
+function useSlideFix(
+  artifact: ArtifactResponseDto,
+  version: number,
+  fix: JsxFixAction | undefined,
+) {
+  const { t } = useTranslation('artifacts');
+  if (!fix) return undefined;
+  return (error: SlideError) =>
+    fix.request(
+      t('deck.fix.message', {
+        title: artifact.title,
+        version,
+        id: artifact.id,
+        position: error.position,
+        slideId: error.slideId,
+        error: shortenSandboxError(error.message),
+        interpolation: { escapeValue: false },
+      }),
+    );
 }
 
 export function DeckViewer({
@@ -43,6 +69,9 @@ export function DeckViewer({
     artifact.id,
     selectedVersion?.versionNumber,
   );
+  const view = useDeckView(slides);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const requestFix = useSlideFix(artifact, displayedVersionNumber, fix);
 
   return (
     <div className="flex h-full flex-col overflow-hidden border-l">
@@ -52,42 +81,69 @@ export function DeckViewer({
             {artifact.title}
           </h3>
         }
+        actions={
+          slides && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={slides.length === 0}
+                onClick={view.startPresenting}
+                data-testid="deck-present"
+              >
+                <Presentation className="mr-1 size-3.5" />
+                {t('deck.present')}
+              </Button>
+              <DeckExportButton
+                key={displayedVersionNumber}
+                iframeRef={iframeRef}
+                slideId={view.currentSlideId}
+                position={view.current + 1}
+                title={artifact.title}
+              />
+            </>
+          )
+        }
         onBack={onBack}
         onClose={onClose}
         showClose={showClose}
       />
 
-      <div className="flex-1 overflow-hidden">
-        {slides ? (
-          <DeckRenderer
-            slides={slides}
-            datasets={datasets}
-            isFixDisabled={fix?.disabled}
-            onRequestFix={
-              fix &&
-              ((error) =>
-                fix.request(
-                  t('deck.fix.message', {
-                    title: artifact.title,
-                    version: displayedVersionNumber,
-                    id: artifact.id,
-                    position: error.position,
-                    slideId: error.slideId,
-                    error: shortenSandboxError(error.message),
-                    interpolation: { escapeValue: false },
-                  }),
-                ))
-            }
+      {slides ? (
+        // Keys pressed in the sandbox arrive as `deck-navigate` instead.
+        <div
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
+          onKeyDown={view.onKeyDown}
+        >
+          <div className="min-h-0 flex-1">
+            <DeckRenderer
+              slides={slides}
+              datasets={datasets}
+              view={{
+                slideId: view.currentSlideId ?? null,
+                presenting: view.presenting,
+              }}
+              onNavigate={view.navigate}
+              iframeRef={iframeRef}
+              presentationRef={view.presentationRef}
+              isFixDisabled={fix?.disabled}
+              onRequestFix={requestFix}
+            />
+          </div>
+          <DeckNavigationBar
+            current={view.current}
+            total={slides.length}
+            onStep={(step) => view.navigate({ step })}
           />
-        ) : (
-          <p
-            className="p-4 text-sm text-muted-foreground"
-            data-testid="deck-unreadable"
-          >
-            {t('deck.unreadable')}
-          </p>
-        )}
-      </div>
+        </div>
+      ) : (
+        <p
+          className="flex-1 p-4 text-sm text-muted-foreground"
+          data-testid="deck-unreadable"
+        >
+          {t('deck.unreadable')}
+        </p>
+      )}
 
       {artifact.versions && artifact.versions.length > 0 && (
         <VersionHistory

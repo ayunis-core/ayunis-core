@@ -11,6 +11,7 @@ function channel(): ParentChannel {
     reportReady: vi.fn(),
     reportPng: vi.fn(),
     reportLayout: vi.fn(),
+    navigate: vi.fn(),
     requestData: vi.fn(),
   };
 }
