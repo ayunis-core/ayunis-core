@@ -8,6 +8,8 @@ import {
   CardHeader,
 } from '@ayunis/ui/components/card';
 import { cn } from '@ayunis/ui/lib/cn';
+import type { DataResult } from '../data/store';
+import { DataPlaceholder } from './data-state';
 
 type Trend = 'up' | 'down' | 'flat';
 type Tone = 'positive' | 'negative' | 'neutral';
@@ -21,6 +23,8 @@ export interface KpiCardProps {
   readonly tone?: Tone;
   readonly description?: ReactNode;
   readonly icon?: ComponentType<{ className?: string }>;
+  /** The `useData` result the value is computed from; shows a placeholder until it is ready. */
+  readonly data?: DataResult;
   readonly className?: string;
 }
 
@@ -61,15 +65,43 @@ function KpiChange({
   );
 }
 
-export function KpiCard({
-  title,
+function KpiValue({
   value,
   change,
-  trend = 'flat',
+  trend,
   tone,
   description,
+}: Pick<KpiCardProps, 'value' | 'change' | 'tone' | 'description'> & {
+  readonly trend: Trend;
+}) {
+  return (
+    <>
+      <div className="text-2xl font-semibold tracking-[-0.015em] tabular-nums">
+        {value}
+      </div>
+      {(change !== undefined || description !== undefined) && (
+        <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+          {change !== undefined && (
+            <KpiChange
+              change={change}
+              trend={trend}
+              tone={tone ?? DEFAULT_TONES[trend]}
+            />
+          )}
+          {description}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function KpiCard({
+  title,
   icon: Icon,
+  data,
   className,
+  trend = 'flat',
+  ...valueProps
 }: KpiCardProps) {
   return (
     <Card className={className}>
@@ -82,20 +114,10 @@ export function KpiCard({
         )}
       </CardHeader>
       <CardContent className="space-y-1">
-        <div className="text-2xl font-semibold tracking-[-0.015em] tabular-nums">
-          {value}
-        </div>
-        {(change !== undefined || description !== undefined) && (
-          <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-            {change !== undefined && (
-              <KpiChange
-                change={change}
-                trend={trend}
-                tone={tone ?? DEFAULT_TONES[trend]}
-              />
-            )}
-            {description}
-          </div>
+        {data && data.status !== 'ready' ? (
+          <DataPlaceholder status={data.status} />
+        ) : (
+          <KpiValue trend={trend} {...valueProps} />
         )}
       </CardContent>
     </Card>

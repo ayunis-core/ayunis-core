@@ -2,6 +2,7 @@ import type { ArtifactResponseDto } from '@ayunis/api-client';
 import { useRef, useState } from 'react';
 import { JsxRenderer } from './JsxRenderer';
 import { JsxExportButton } from './JsxExportButton';
+import { useArtifactData } from '@/widgets/jsx-artifact-renderer/api/useArtifactData';
 import { VersionHistory } from '@/widgets/artifact-editor';
 import { ArtifactPanelHeader } from '@/widgets/artifact-panel-header';
 
@@ -31,6 +32,10 @@ export function JsxViewer({
   );
 
   const source = selectedVersion?.content ?? '';
+  const { datasets } = useArtifactData(
+    artifact.id,
+    selectedVersion?.versionNumber,
+  );
 
   return (
     <div className="flex h-full flex-col overflow-hidden border-l">
@@ -55,7 +60,11 @@ export function JsxViewer({
       />
 
       <div className="flex-1 overflow-hidden">
-        <JsxRenderer source={source} iframeRef={iframeRef} />
+        <JsxRenderer
+          source={source}
+          datasets={datasets}
+          iframeRef={iframeRef}
+        />
       </div>
 
       {artifact.versions && artifact.versions.length > 0 && (
