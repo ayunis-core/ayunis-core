@@ -1,17 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import extractErrorData from '@/shared/api/extract-error-data';
 import {
-  getWorkspacesControllerFindOneQueryKey,
   skillsControllerActivate,
   skillsControllerCreate,
   skillsControllerDelete,
   skillsControllerPin,
-  workspaceContextControllerUpdateInstruction,
 } from '@ayunis/api-client/endpoints';
 import type { CreateSkillDto } from '@ayunis/api-client/schemas';
 import { trackOpenPanelEvent } from '@/shared/lib/openpanel-events';
-import { showError, showSuccess } from '@/shared/lib/toast';
+import { showError } from '@/shared/lib/toast';
 import { useInvalidateWorkspaceResources } from './useInvalidateWorkspaceResources';
 
 type WorkspaceSkillInput = Omit<
@@ -20,8 +18,7 @@ type WorkspaceSkillInput = Omit<
 >;
 
 export function useWorkspaceContextActions(workspaceId: string) {
-  const { t } = useTranslation(['skills', 'workspace']);
-  const queryClient = useQueryClient();
+  const { t } = useTranslation('skills');
   const invalidateContext = useInvalidateWorkspaceResources(workspaceId);
 
   const createSkill = useMutation({
@@ -68,19 +65,6 @@ export function useWorkspaceContextActions(workspaceId: string) {
     onSuccess: invalidateContext,
     onError: () => showError(t('togglePinned.error', { ns: 'skills' })),
   });
-  const updateInstruction = useMutation({
-    mutationFn: (instruction: string | null) =>
-      workspaceContextControllerUpdateInstruction(workspaceId, { instruction }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: getWorkspacesControllerFindOneQueryKey(workspaceId),
-      });
-      void invalidateContext();
-      showSuccess(t('context.instructions.saveSuccess', { ns: 'workspace' }));
-    },
-    onError: () =>
-      showError(t('context.instructions.saveError', { ns: 'workspace' })),
-  });
 
   return {
     createSkill: createSkill.mutateAsync,
@@ -88,8 +72,6 @@ export function useWorkspaceContextActions(workspaceId: string) {
     setSkillActive: setSkillActive.mutate,
     setSkillPinned: setSkillPinned.mutate,
     isChangingSkillState: setSkillActive.isPending || setSkillPinned.isPending,
-    updateInstruction: updateInstruction.mutateAsync,
-    isSavingInstruction: updateInstruction.isPending,
   };
 }
 
