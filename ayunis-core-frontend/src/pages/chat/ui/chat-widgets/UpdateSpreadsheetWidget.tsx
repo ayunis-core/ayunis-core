@@ -1,4 +1,4 @@
-import type { ToolUseMessageContent } from '../../model/openapi';
+import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { useTranslation } from 'react-i18next';
 import { Check, Table } from 'lucide-react';
 import { DocumentWidgetCard } from './DocumentWidgetCard';
@@ -38,7 +38,6 @@ export default function UpdateSpreadsheetWidget({
     <DocumentWidgetCard
       contentKey={content.name}
       contentId={content.id}
-      isStreaming={isStreaming}
       title={t('chat.tools.update_spreadsheet.title')}
       statusLabel={statusLabel}
       buttonLabel={t('chat.tools.update_spreadsheet.openInEditor')}

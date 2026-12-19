@@ -12,7 +12,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@ayunis/ui/components/item';
-import { cn } from '@ayunis/ui/lib/cn';
 import { PermissionGate } from '@/features/permissions';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { useInstallMarketplaceSkillFromChat } from '@/pages/chat/api/useInstallMarketplaceSkillFromChat';
@@ -52,7 +51,7 @@ export default function InstallMarketplaceSkillWidget({
   return (
     <Item
       variant="outline"
-      className={cn('my-2 w-full', isStreaming && 'animate-pulse')}
+      className="my-2 w-full"
       data-testid="marketplace-install-widget"
     >
       <ItemMedia variant="icon">

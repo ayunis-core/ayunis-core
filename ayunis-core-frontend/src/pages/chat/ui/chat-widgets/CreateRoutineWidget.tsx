@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@ayunis/ui/components/button';
 import { Form } from '@ayunis/ui/components/form';
-import { cn } from '@ayunis/ui/lib/cn';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import {
   formFieldsToCreateDto,
@@ -25,11 +24,9 @@ import { useCardOutcome } from '@/pages/chat/ui/chat-widgets/useCardOutcome';
 
 export default function CreateRoutineWidget({
   content,
-  isStreaming = false,
   result,
 }: Readonly<{
   content: ToolUseMessageContent;
-  isStreaming?: boolean;
   /** The call's result; none while it waits for the user to confirm. */
   result?: string;
 }>) {
@@ -40,7 +37,7 @@ export default function CreateRoutineWidget({
 
   return (
     <div
-      className={cn('my-2 w-full', isStreaming && 'animate-pulse')}
+      className="my-2 w-full"
       key={`${content.name}-${content.id}`}
       data-testid="create-routine-widget"
     >

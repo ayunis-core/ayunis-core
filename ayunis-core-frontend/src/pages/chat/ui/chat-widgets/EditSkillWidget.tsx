@@ -5,7 +5,6 @@ import { Label } from '@ayunis/ui/components/label';
 import { Input } from '@ayunis/ui/components/input';
 import { Textarea } from '@ayunis/ui/components/textarea';
 import { Button } from '@ayunis/ui/components/button';
-import { cn } from '@ayunis/ui/lib/cn';
 import { useThreadWorkspaceId } from '@/pages/chat/api/useThreadWorkspaceId';
 import {
   reportedOutcome,
@@ -105,25 +104,17 @@ export default function EditSkillWidget({
       key={`${content.name}-${content.id}`}
     >
       {params.change_summary && (
-        <p
-          className={cn(
-            'text-sm text-muted-foreground',
-            isStreaming && 'animate-pulse',
-          )}
-        >
+        <p className="text-sm text-muted-foreground">
           {t('chat.tools.edit_skill.changeSummary')}: {params.change_summary}
         </p>
       )}
 
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`edit-skill-name-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`edit-skill-name-${content.id}`}>
           {t('chat.tools.edit_skill.name')}
         </Label>
         <Input
-          className={cn('w-full', isStreaming && 'animate-pulse')}
+          className="w-full"
           id={`edit-skill-name-${content.id}`}
           placeholder={t('chat.tools.edit_skill.namePlaceholder')}
           value={name}
@@ -133,14 +124,11 @@ export default function EditSkillWidget({
       </div>
 
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`edit-skill-description-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`edit-skill-description-${content.id}`}>
           {t('chat.tools.edit_skill.shortDescription')}
         </Label>
         <Input
-          className={cn('w-full', isStreaming && 'animate-pulse')}
+          className="w-full"
           id={`edit-skill-description-${content.id}`}
           placeholder={t('chat.tools.edit_skill.shortDescriptionPlaceholder')}
           value={shortDescription}
@@ -150,10 +138,7 @@ export default function EditSkillWidget({
       </div>
 
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`edit-skill-instructions-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`edit-skill-instructions-${content.id}`}>
           {t('chat.tools.edit_skill.instructions')}
         </Label>
         <Textarea
@@ -161,7 +146,7 @@ export default function EditSkillWidget({
           placeholder={t('chat.tools.edit_skill.instructionsPlaceholder')}
           value={instructions}
           onChange={(e) => setInstructions(e.target.value)}
-          className={cn('h-40', isStreaming && 'animate-pulse')}
+          className="h-40"
           disabled={updated}
         />
       </div>
@@ -170,7 +155,6 @@ export default function EditSkillWidget({
         <Button
           onClick={() => updateSkill({ name, shortDescription, instructions })}
           disabled={!isValid || isPending || updated || !outcome.canConfirm}
-          className={cn(isStreaming && 'animate-pulse')}
         >
           {updated
             ? t('chat.tools.edit_skill.updated')

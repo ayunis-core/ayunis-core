@@ -56,7 +56,6 @@ export default function ReadDocumentWidget({
     <DocumentWidgetCard
       contentKey={content.name}
       contentId={content.id}
-      isStreaming={isStreaming}
       title={readResult?.title ?? t('chat.tools.read_document.title')}
       statusLabel={statusLabel}
       buttonLabel={t('chat.tools.read_document.openInEditor')}

@@ -1,4 +1,4 @@
-import type { ToolUseMessageContent } from '../../model/openapi';
+import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { DocumentWidgetCard } from './DocumentWidgetCard';
@@ -49,7 +49,6 @@ export default function EditDocumentWidget({
     <DocumentWidgetCard
       contentKey={content.name}
       contentId={content.id}
-      isStreaming={isStreaming}
       title={t('chat.tools.edit_document.title')}
       statusLabel={getStatusLabel()}
       buttonLabel={t('chat.tools.edit_document.openInEditor')}

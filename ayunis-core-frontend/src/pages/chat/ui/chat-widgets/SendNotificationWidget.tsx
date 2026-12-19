@@ -9,7 +9,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from '@ayunis/ui/components/item';
-import { cn } from '@ayunis/ui/lib/cn';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { Markdown } from '@/widgets/markdown';
 import { sentNotificationFromToolResult } from '@/pages/chat/lib/sent-notification';
@@ -39,7 +38,7 @@ export default function SendNotificationWidget({
   return (
     <Item
       variant="outline"
-      className={cn('my-2 w-full items-start', isStreaming && 'animate-pulse')}
+      className="my-2 w-full items-start"
       data-testid="send-notification-widget"
     >
       <ItemMedia variant="icon">

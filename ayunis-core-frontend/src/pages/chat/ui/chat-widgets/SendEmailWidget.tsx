@@ -6,16 +6,13 @@ import { Input } from '@ayunis/ui/components/input';
 import { Textarea } from '@ayunis/ui/components/textarea';
 import { Button } from '@ayunis/ui/components/button';
 import { Mail } from 'lucide-react';
-import { cn } from '@ayunis/ui/lib/cn';
 import { usePiiMasks, resolvePiiTokens } from '@/widgets/markdown';
 import { useTrackProductiveOutcome } from '@/shared/lib/openpanel-outcomes';
 
 export default function SendEmailWidget({
   content,
-  isStreaming = false,
 }: Readonly<{
   content: ToolUseMessageContent;
-  isStreaming?: boolean;
 }>) {
   const { t } = useTranslation('chat');
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- content.params may be undefined during streaming even if typed as required
@@ -78,14 +75,11 @@ export default function SendEmailWidget({
       key={`${content.name}-${content.id}`}
     >
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`send-email-to-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`send-email-to-${content.id}`}>
           {t('chat.tools.send_email.to')}
         </Label>
         <Input
-          className={cn('w-full', isStreaming && 'animate-pulse')}
+          className="w-full"
           id={`send-email-to-${content.id}`}
           placeholder={t('chat.tools.send_email.toPlaceholder')}
           value={to}
@@ -93,14 +87,11 @@ export default function SendEmailWidget({
         />
       </div>
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`send-email-subject-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`send-email-subject-${content.id}`}>
           {t('chat.tools.send_email.subject')}
         </Label>
         <Input
-          className={cn('w-full', isStreaming && 'animate-pulse')}
+          className="w-full"
           id={`send-email-subject-${content.id}`}
           placeholder={t('chat.tools.send_email.subjectPlaceholder')}
           value={subject}
@@ -108,10 +99,7 @@ export default function SendEmailWidget({
         />
       </div>
       <div className="space-y-2 w-full">
-        <Label
-          htmlFor={`send-email-body-${content.id}`}
-          className={cn(isStreaming && 'animate-pulse')}
-        >
+        <Label htmlFor={`send-email-body-${content.id}`}>
           {t('chat.tools.send_email.body')}
         </Label>
         <Textarea
@@ -119,11 +107,11 @@ export default function SendEmailWidget({
           placeholder={t('chat.tools.send_email.bodyPlaceholder')}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          className={cn('h-40', isStreaming && 'animate-pulse')}
+          className="h-40"
         />
       </div>
       <div className="w-full flex gap-2">
-        <Button asChild className={cn(isStreaming && 'animate-pulse')}>
+        <Button asChild>
           <a
             href={mailtoHref}
             target="_blank"
@@ -140,7 +128,6 @@ export default function SendEmailWidget({
           </a>
         </Button>
         <Button
-          className={cn(isStreaming && 'animate-pulse')}
           type="button"
           variant="secondary"
           onClick={() => {

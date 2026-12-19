@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { Button } from '@ayunis/ui/components/button';
 import { Loader2, Mic } from 'lucide-react';
-import { cn } from '@ayunis/ui/lib/cn';
 import {
   Tooltip,
   TooltipContent,
@@ -120,7 +119,7 @@ function ToolbarMicrophone({
             type="button"
             variant={recording ? 'destructive' : 'outline'}
             size="icon"
-            className={cn('rounded-full', recording && 'animate-pulse')}
+            className="rounded-full"
             aria-label={label}
             data-testid="chat-input-microphone"
             onClick={toggle}

@@ -39,28 +39,23 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
       labelKey: 'chat.timeline.actions.send_email',
       targetParams: ['subject', 'to'],
     },
-    render: ({ toolUse, isStreaming }) => (
-      <SendEmailWidget content={toolUse} isStreaming={isStreaming} />
-    ),
+    render: ({ toolUse }) => <SendEmailWidget content={toolUse} />,
   },
   create_calendar_event: {
     action: {
       labelKey: 'chat.timeline.actions.create_calendar_event',
       targetParams: ['title'],
     },
-    render: ({ toolUse, isStreaming }) => (
-      <CreateCalendarEventWidget content={toolUse} isStreaming={isStreaming} />
-    ),
+    render: ({ toolUse }) => <CreateCalendarEventWidget content={toolUse} />,
   },
   create_skill: {
     action: {
       labelKey: 'chat.timeline.actions.create_skill',
       targetParams: ['name'],
     },
-    render: ({ toolUse, isStreaming, threadId, result }) => (
+    render: ({ toolUse, threadId, result }) => (
       <CreateSkillWidget
         content={toolUse}
-        isStreaming={isStreaming}
         threadId={threadId}
         result={result}
       />
@@ -85,12 +80,8 @@ export const chatToolCards = createToolCardRegistry<ArtifactFamily>({
       labelKey: 'chat.timeline.actions.create_routine',
       targetParams: ['name'],
     },
-    render: ({ toolUse, isStreaming, result }) => (
-      <CreateRoutineWidget
-        content={toolUse}
-        isStreaming={isStreaming}
-        result={result}
-      />
+    render: ({ toolUse, result }) => (
+      <CreateRoutineWidget content={toolUse} result={result} />
     ),
   },
   edit_routine: {
