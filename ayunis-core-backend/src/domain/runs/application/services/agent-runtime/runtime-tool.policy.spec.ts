@@ -16,6 +16,7 @@ import { UpdateDocumentTool } from 'src/domain/tools/domain/tools/update-documen
 import { EditDocumentTool } from 'src/domain/tools/domain/tools/edit-document-tool.entity';
 import { UpdateDiagramTool } from 'src/domain/tools/domain/tools/update-diagram-tool.entity';
 import { CreateSpreadsheetTool } from 'src/domain/tools/domain/tools/create-spreadsheet-tool.entity';
+import { EditJsxTool } from 'src/domain/tools/domain/tools/edit-jsx-tool.entity';
 import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spreadsheet-tool.entity';
 import { CreateJsxTool } from 'src/domain/tools/domain/tools/create-jsx-tool.entity';
 import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
@@ -140,8 +141,9 @@ describe('runtime tool policy', () => {
   it.each([
     ['create_jsx', new CreateJsxTool()],
     ['update_jsx', new UpdateJsxTool()],
+    ['edit_jsx', new EditJsxTool()],
   ])(
-    'returns the artifact ID and version from %s to the model, so it can update the artifact in the same run',
+    'returns the artifact ID and version from %s to the model, so it can keep working on the artifact in the same run',
     (_, tool) => {
       expect(isHybridArtifactTool(tool)).toBe(false);
     },
@@ -154,6 +156,7 @@ describe('runtime tool policy', () => {
       ['edit_document', new EditDocumentTool()],
       ['update_diagram', new UpdateDiagramTool()],
       ['update_spreadsheet', new UpdateSpreadsheetTool()],
+      ['edit_jsx', new EditJsxTool()],
     ])('runs %s apart from its sibling calls', (_, tool) => {
       expect(requiresExclusiveExecution(tool)).toBe(true);
     });

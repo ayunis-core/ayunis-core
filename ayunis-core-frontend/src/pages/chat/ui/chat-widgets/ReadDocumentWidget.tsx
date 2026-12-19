@@ -3,31 +3,13 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ToolUseMessageContent } from '@/pages/chat/model/openapi';
 import { DocumentWidgetCard } from './DocumentWidgetCard';
+import { parseReadArtifactResult } from './read-artifact-result';
 
 interface ReadDocumentWidgetProps {
   readonly content: ToolUseMessageContent;
   readonly result?: string;
   readonly isStreaming?: boolean;
   readonly onOpenArtifact?: (artifactId: string) => void;
-}
-
-interface ReadDocumentResult {
-  artifactId: string;
-  title: string;
-}
-
-function parseReadResult(result?: string): ReadDocumentResult | null {
-  if (!result) return null;
-  try {
-    const parsed: unknown = JSON.parse(result);
-    if (!parsed || typeof parsed !== 'object') return null;
-    const { artifactId, title } = parsed as Record<string, unknown>;
-    return typeof artifactId === 'string' && typeof title === 'string'
-      ? { artifactId, title }
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 export default function ReadDocumentWidget({
@@ -37,7 +19,7 @@ export default function ReadDocumentWidget({
   onOpenArtifact,
 }: Readonly<ReadDocumentWidgetProps>) {
   const { t } = useTranslation('chat');
-  const readResult = parseReadResult(result);
+  const readResult = parseReadArtifactResult(result);
   const artifactId = readResult?.artifactId ?? null;
   let statusLabel: ReactNode = t('chat.tools.read_document.unavailable');
   if (isStreaming) {

@@ -17,6 +17,7 @@ import { UpdateDiagramTool } from 'src/domain/tools/domain/tools/update-diagram-
 import { UpdateDocumentTool } from 'src/domain/tools/domain/tools/update-document-tool.entity';
 import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spreadsheet-tool.entity';
 import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
+import { EditJsxTool } from 'src/domain/tools/domain/tools/edit-jsx-tool.entity';
 import { OutlookReadEmailTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-email-tool.entity';
 import { OutlookReadAttachmentTool } from 'src/domain/tools/domain/tools/outlook/outlook-read-attachment-tool.entity';
 import { ExcelReadRangeTool } from 'src/domain/tools/domain/tools/excel/excel-read-range-tool.entity';
@@ -101,8 +102,8 @@ export function awaitsClientResult(
  * Hybrid artifact tools hide their backend result behind a display
  * acknowledgement. create_spreadsheet preserves its result so consumers can
  * use the returned artifact ID for an exact, scoped detail request, and
- * create_jsx and update_jsx so the model can keep working on the artifact
- * in the same run.
+ * create_jsx, update_jsx and edit_jsx so the model can keep working on the
+ * artifact in the same run with the returned ID and version.
  */
 export function isHybridArtifactTool(tool: Tool): boolean {
   return (
@@ -127,7 +128,8 @@ export function requiresExclusiveExecution(tool: Tool): boolean {
     tool instanceof EditDocumentTool ||
     tool instanceof UpdateDiagramTool ||
     tool instanceof UpdateSpreadsheetTool ||
-    tool instanceof UpdateJsxTool
+    tool instanceof UpdateJsxTool ||
+    tool instanceof EditJsxTool
   );
 }
 

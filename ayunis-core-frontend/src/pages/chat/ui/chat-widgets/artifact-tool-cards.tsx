@@ -13,6 +13,8 @@ import CreateSpreadsheetWidget from './CreateSpreadsheetWidget';
 import UpdateSpreadsheetWidget from './UpdateSpreadsheetWidget';
 import CreateJsxWidget from './CreateJsxWidget';
 import UpdateJsxWidget from './UpdateJsxWidget';
+import EditJsxWidget from './EditJsxWidget';
+import ReadJsxWidget from './ReadJsxWidget';
 
 export type ArtifactFamily = 'document' | 'diagram' | 'spreadsheet' | 'jsx';
 
@@ -107,4 +109,10 @@ export const artifactToolCards = {
     'chat.timeline.actions.update_jsx',
     { artifactFamily: 'jsx' },
   ),
+  edit_jsx: artifactCard(EditJsxWidget, 'chat.timeline.actions.edit_jsx', {
+    artifactFamily: 'jsx',
+  }),
+  read_jsx: artifactCard(ReadJsxWidget, 'chat.timeline.actions.read_jsx', {
+    artifactFamily: 'jsx',
+  }),
 };

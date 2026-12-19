@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ArtifactToolAssemblerService } from 'src/domain/runs/application/services/artifact-tool-assembler.service';
+import { JsxArtifact } from 'src/domain/artifacts/domain/artifact.entity';
 import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
 import {
   PromptSlot,
@@ -35,7 +36,7 @@ Use Excel formulas for totals and derived cells: a cell whose string value start
 export class ArtifactsCapability implements RunCapability {
   readonly id = 'artifacts';
   readonly description =
-    'Create, edit and read documents (letters, reports, drafts to export as Word/PDF), mermaid diagrams (flowcharts, org charts, sequence diagrams), spreadsheets (tables to edit or export to Excel) and interactive React previews (landing pages, widgets, mockups) that the user views and edits next to the chat. Load it right away, without asking first, whenever the user asks you to write a letter, report or other document, or asks for a diagram, a table to edit or an interactive preview (Dokument, Brief, Schreiben, Bericht, Vorlage, Entwurf, Ablaufdiagramm, Organigramm, Tabelle, Excel).';
+    'Create, edit and read documents (letters, reports, drafts to export as Word/PDF), mermaid diagrams (flowcharts, org charts, sequence diagrams) and spreadsheets (tables to edit or export to Excel) that the user views and edits next to the chat. Load it right away, without asking first, whenever the user asks you to write a letter, report or other document, or asks for a diagram or a table to edit (Dokument, Brief, Schreiben, Bericht, Vorlage, Entwurf, Ablaufdiagramm, Organigramm, Tabelle, Excel).';
 
   constructor(
     private readonly artifactToolAssembler: ArtifactToolAssemblerService,
@@ -43,10 +44,14 @@ export class ArtifactsCapability implements RunCapability {
 
   /**
    * A thread with artifacts keeps the tools that update them, also a thread
-   * from before artifacts were loaded on demand.
+   * from before artifacts were loaded on demand. JSX artifacts are changed
+   * through `InteractiveArtifactsCapability`.
    */
   isRequiredBy(context: RunCapabilityContext): Promise<boolean> {
-    return this.artifactToolAssembler.threadHasArtifacts(context.thread);
+    return this.artifactToolAssembler.threadHasArtifacts(
+      context.thread,
+      (artifact) => !(artifact instanceof JsxArtifact),
+    );
   }
 
   // The usage guidance is contributed even when the model cannot use tools;

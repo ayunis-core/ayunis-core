@@ -6,12 +6,14 @@ import {
   ArtifactEditNotFoundError,
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
+  ArtifactTypeMismatchError,
   ArtifactVersionNotFoundError,
   UnexpectedArtifactError,
 } from 'src/domain/artifacts/application/artifacts.errors';
 import { ArtifactContentTooLargeError } from 'src/domain/artifacts/domain/artifact-content.errors';
 import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import { ArtifactVersion } from 'src/domain/artifacts/domain/artifact-version.entity';
+import type { Artifact } from 'src/domain/artifacts/domain/artifact.entity';
 import { ContextService } from 'src/common/context/services/context.service';
 import { UpdateArtifactUseCase } from 'src/domain/artifacts/application/use-cases/update-artifact/update-artifact.use-case';
 import { UpdateArtifactCommand } from 'src/domain/artifacts/application/use-cases/update-artifact/update-artifact.command';
@@ -51,18 +53,8 @@ export class ApplyEditsToArtifactUseCase {
       throw new ArtifactNotFoundError(command.artifactId);
     }
 
-    if (
-      command.expectedVersionNumber !== undefined &&
-      command.expectedVersionNumber !== artifact.currentVersionNumber
-    ) {
-      throw new ArtifactExpectedVersionMismatchError(
-        command.artifactId,
-        command.expectedVersionNumber,
-        artifact.currentVersionNumber,
-      );
-    }
+    this.assertExpectations(command, artifact);
 
-    // Find current version content
     const currentVersion = artifact.versions.find(
       (v) => v.versionNumber === artifact.currentVersionNumber,
     );
@@ -75,16 +67,42 @@ export class ApplyEditsToArtifactUseCase {
 
     const content = this.applyEdits(currentVersion.content, command.edits);
 
-    // Sanitize and save using UpdateArtifactUseCase
+    // The edits were computed from this version; a version saved in the
+    // meantime must fail the write instead of being silently overwritten.
     const updateCommand = new UpdateArtifactCommand({
       artifactId: command.artifactId,
       content: content,
       authorType: command.authorType,
+      expectedVersionNumber: artifact.currentVersionNumber,
+      expectedType: command.expectedType,
     });
 
     const result = await this.updateArtifactUseCase.execute(updateCommand);
     // Content is always provided here so result is always an ArtifactVersion
     return result as ArtifactVersion;
+  }
+
+  private assertExpectations(
+    command: ApplyEditsToArtifactCommand,
+    artifact: Artifact,
+  ): void {
+    if (command.expectedType && command.expectedType !== artifact.type) {
+      throw new ArtifactTypeMismatchError(
+        artifact.id,
+        command.expectedType,
+        artifact.type,
+      );
+    }
+    if (
+      command.expectedVersionNumber !== undefined &&
+      command.expectedVersionNumber !== artifact.currentVersionNumber
+    ) {
+      throw new ArtifactExpectedVersionMismatchError(
+        command.artifactId,
+        command.expectedVersionNumber,
+        artifact.currentVersionNumber,
+      );
+    }
   }
 
   private applyEdits(

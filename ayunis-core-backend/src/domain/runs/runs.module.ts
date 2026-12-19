@@ -52,6 +52,7 @@ import { RunModelAdmissionService } from 'src/domain/runs/application/services/r
 import { UnmaskedTermsService } from './application/services/unmasked-terms.service';
 import { AnonymizationCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/anonymization.capability';
 import { ArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/artifacts.capability';
+import { InteractiveArtifactsCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/interactive-artifacts.capability';
 import { ReplyLanguageCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/reply-language.capability';
 import { BehaviorCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/behavior.capability';
 import { CodeExecutionCapability } from 'src/domain/runs/application/services/run-capabilities/capabilities/code-execution.capability';
@@ -208,6 +209,7 @@ import { ThreadSourceCitationsController } from './presenters/http/thread-source
     RoutineRunProfile,
     AnonymizationCapability,
     ArtifactsCapability,
+    InteractiveArtifactsCapability,
     BehaviorCapability,
     ReplyLanguageCapability,
     OutlookAddInCapability,

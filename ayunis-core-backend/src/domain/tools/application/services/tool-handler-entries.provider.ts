@@ -36,6 +36,8 @@ import { CreateSpreadsheetToolHandler } from 'src/domain/tools/application/servi
 import { UpdateSpreadsheetToolHandler } from 'src/domain/tools/application/services/handlers/update-spreadsheet-tool.handler';
 import { CreateJsxToolHandler } from 'src/domain/tools/application/services/handlers/create-jsx-tool.handler';
 import { UpdateJsxToolHandler } from 'src/domain/tools/application/services/handlers/update-jsx-tool.handler';
+import { EditJsxToolHandler } from 'src/domain/tools/application/services/handlers/edit-jsx-tool.handler';
+import { ReadJsxToolHandler } from 'src/domain/tools/application/services/handlers/read-jsx-tool.handler';
 import { MarketplaceSearchToolHandler } from 'src/domain/tools/application/services/handlers/marketplace-search-tool.handler';
 import { SendNotificationToolHandler } from 'src/domain/tools/application/services/handlers/send-notification-tool.handler';
 import { AddAnonymizationExceptionToolHandler } from 'src/domain/tools/application/services/handlers/add-anonymization-exception-tool.handler';
@@ -76,6 +78,8 @@ import { CreateSpreadsheetTool } from 'src/domain/tools/domain/tools/create-spre
 import { UpdateSpreadsheetTool } from 'src/domain/tools/domain/tools/update-spreadsheet-tool.entity';
 import { CreateJsxTool } from 'src/domain/tools/domain/tools/create-jsx-tool.entity';
 import { UpdateJsxTool } from 'src/domain/tools/domain/tools/update-jsx-tool.entity';
+import { EditJsxTool } from 'src/domain/tools/domain/tools/edit-jsx-tool.entity';
+import { ReadJsxTool } from 'src/domain/tools/domain/tools/read-jsx-tool.entity';
 import { MarketplaceSearchTool } from 'src/domain/tools/domain/tools/marketplace-search-tool.entity';
 import { SendNotificationTool } from 'src/domain/tools/domain/tools/send-notification-tool.entity';
 import { AddAnonymizationExceptionTool } from 'src/domain/tools/domain/tools/add-anonymization-exception-tool.entity';
@@ -123,6 +127,8 @@ const TOOL_HANDLER_PAIRS: readonly (readonly [
   [UpdateSpreadsheetTool, UpdateSpreadsheetToolHandler],
   [CreateJsxTool, CreateJsxToolHandler],
   [UpdateJsxTool, UpdateJsxToolHandler],
+  [EditJsxTool, EditJsxToolHandler],
+  [ReadJsxTool, ReadJsxToolHandler],
   [MarketplaceSearchTool, MarketplaceSearchToolHandler],
   [SendNotificationTool, SendNotificationToolHandler],
   [AddAnonymizationExceptionTool, AddAnonymizationExceptionToolHandler],

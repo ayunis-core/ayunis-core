@@ -1,0 +1,49 @@
+import { Injectable } from '@nestjs/common';
+import { ArtifactToolAssemblerService } from 'src/domain/runs/application/services/artifact-tool-assembler.service';
+import { JsxArtifact } from 'src/domain/artifacts/domain/artifact.entity';
+import type { RunCapabilityContext } from 'src/domain/runs/application/models/run-capabilities/run-capability-context.model';
+import {
+  PromptSlot,
+  type CapabilityContribution,
+  type RunCapability,
+} from 'src/domain/runs/application/models/run-capabilities/run-capability.model';
+
+const INTERACTIVE_ARTIFACT_USAGE = `<interactive_artifact_usage>
+Use create_jsx when the user asks for something interactive or richer than a document, table or static diagram: a dashboard, an interactive diagram or visualisation, a widget, a landing page or a clickable mockup. For a single chart, prefer bar_chart, line_chart or pie_chart; for a static flowchart, prefer create_diagram.
+
+To change an existing JSX artifact, prefer edit_jsx: it replaces only the passages you name and keeps the rest of the code intact. Use update_jsx only to rewrite most of the component. Take expected_version from your latest create_jsx, update_jsx, edit_jsx or read_jsx result, or from the list of available JSX artifacts in the tool descriptions. If you do not have the artifact's current code in the conversation, for example because earlier messages were summarized, call read_jsx first and copy old_text from its result.
+</interactive_artifact_usage>`;
+
+@Injectable()
+export class InteractiveArtifactsCapability implements RunCapability {
+  readonly id = 'interactive_artifacts';
+  readonly description =
+    'Create, edit and read interactive React artifacts — dashboards, interactive diagrams and visualisations, widgets, landing pages and clickable mockups — that the user views in a sandboxed preview next to the chat. Load it right away, without asking first, whenever the user asks for a dashboard, something interactive or an interactive preview (Dashboard, interaktiv, interaktive Grafik, Klick-Prototyp, Vorschau). Not for letters, reports, tables to edit or static diagrams.';
+
+  constructor(
+    private readonly artifactToolAssembler: ArtifactToolAssemblerService,
+  ) {}
+
+  /** A thread with a JSX artifact keeps the tools that change it. */
+  isRequiredBy(context: RunCapabilityContext): Promise<boolean> {
+    return this.artifactToolAssembler.threadHasArtifacts(
+      context.thread,
+      (artifact) => artifact instanceof JsxArtifact,
+    );
+  }
+
+  async contribute(
+    context: RunCapabilityContext,
+  ): Promise<CapabilityContribution> {
+    if (!context.model.canUseTools) return {};
+    const tools = await this.artifactToolAssembler.assembleJsxTools(
+      context.thread,
+    );
+    return {
+      tools,
+      sections: [
+        { slot: PromptSlot.TOOL_USAGE, content: INTERACTIVE_ARTIFACT_USAGE },
+      ],
+    };
+  }
+}

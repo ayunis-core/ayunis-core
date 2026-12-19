@@ -10,7 +10,9 @@ import {
   ArtifactEditNotFoundError,
   ArtifactExpectedVersionMismatchError,
   ArtifactNotFoundError,
+  ArtifactTypeMismatchError,
 } from 'src/domain/artifacts/application/artifacts.errors';
+import { ArtifactType } from 'src/domain/artifacts/domain/value-objects/artifact-type.enum';
 import { ArtifactContentTooLargeError } from 'src/domain/artifacts/domain/artifact-content.errors';
 import { ARTIFACT_MAX_CONTENT_LENGTH } from 'src/domain/artifacts/domain/artifacts.constants';
 import { DocumentArtifact } from 'src/domain/artifacts/domain/artifact.entity';
@@ -275,6 +277,47 @@ describe('ApplyEditsToArtifactUseCase', () => {
 
       const result = await useCase.execute(command);
       expect(result).toBe(mockVersion);
+    });
+
+    it('refuses edits meant for a JSX artifact on an artifact of another type', async () => {
+      artifactsRepository.findByIdWithVersions.mockResolvedValue(
+        createArtifactWithVersions('<p>Hello world</p>'),
+      );
+
+      const command = new ApplyEditsToArtifactCommand({
+        artifactId: mockArtifactId,
+        edits: [{ oldText: 'world', newText: 'universe' }],
+        authorType: AuthorType.ASSISTANT,
+        expectedVersionNumber: 1,
+        expectedType: ArtifactType.JSX,
+      });
+
+      await expect(useCase.execute(command)).rejects.toThrow(
+        ArtifactTypeMismatchError,
+      );
+      expect(updateArtifactUseCase.execute).not.toHaveBeenCalled();
+    });
+
+    it('writes the edits only onto the version they were computed from, so a concurrent save is not overwritten', async () => {
+      artifactsRepository.findByIdWithVersions.mockResolvedValue(
+        createArtifactWithVersions('<p>Hello world</p>'),
+      );
+      updateArtifactUseCase.execute.mockRejectedValue(
+        new ArtifactExpectedVersionMismatchError(mockArtifactId, 1, 2),
+      );
+
+      const command = new ApplyEditsToArtifactCommand({
+        artifactId: mockArtifactId,
+        edits: [{ oldText: 'world', newText: 'universe' }],
+        authorType: AuthorType.ASSISTANT,
+      });
+
+      await expect(useCase.execute(command)).rejects.toThrow(
+        ArtifactExpectedVersionMismatchError,
+      );
+      expect(updateArtifactUseCase.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ expectedVersionNumber: 1 }),
+      );
     });
 
     it('should throw ArtifactNotFoundError when artifact does not exist', async () => {

@@ -19,7 +19,7 @@ const updateJsxToolParameters = {
     expected_version: {
       type: 'integer' as const,
       description:
-        'The version number you expect the artifact to be at. Pass the version from your last create/update result. The operation will fail if the artifact has been modified since.',
+        'The version number you expect the artifact to be at: the version from your latest create_jsx, update_jsx, edit_jsx or read_jsx result, or the current version shown in the list of available JSX artifacts in the tool descriptions. The operation fails if the artifact has changed since.',
     },
   },
   required: ['artifact_id', 'content', 'expected_version'],
@@ -33,13 +33,12 @@ export class UpdateJsxTool extends Tool {
     super({
       name: ToolType.UPDATE_JSX,
       description:
-        'Update an existing JSX artifact with a new React component source. Use this when the user asks you to modify or revise an existing JSX artifact.',
+        'Replace the whole source of an existing JSX artifact, creating a new version. Use it to rewrite most of the component; for targeted changes use edit_jsx.',
       descriptionLong:
         'Use update_jsx when a JSX artifact already exists in the conversation (was previously created with create_jsx). ' +
         'Use create_jsx instead when the user wants a brand new component. ' +
-        'Always provide the full updated source, not a partial diff — components are usually small enough that full replacement is fine. ' +
-        'You must pass expected_version with the version number from your last tool result. ' +
-        'If the artifact was modified since then, the operation will fail.',
+        'Always provide the full updated source, not a partial diff. For changes to a few passages, edit_jsx is faster and cannot drop unrelated code. ' +
+        'If the operation fails with a version conflict, call read_jsx and retry with the current version.',
       parameters: updateJsxToolParameters,
       type: ToolType.UPDATE_JSX,
     });

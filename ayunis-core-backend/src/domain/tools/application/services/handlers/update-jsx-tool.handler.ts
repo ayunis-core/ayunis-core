@@ -13,6 +13,7 @@ import {
   ArtifactExpectedVersionMismatchError,
   ArtifactTypeMismatchError,
 } from 'src/domain/artifacts/application/artifacts.errors';
+import { jsxVersionConflictError } from 'src/domain/tools/application/util/jsx-tool-errors.util';
 import { UUID } from 'crypto';
 
 @Injectable()
@@ -50,10 +51,11 @@ export class UpdateJsxToolHandler extends ToolExecutionHandler {
         throw error;
       }
 
-      if (
-        error instanceof ArtifactExpectedVersionMismatchError ||
-        error instanceof ArtifactTypeMismatchError
-      ) {
+      if (error instanceof ArtifactExpectedVersionMismatchError) {
+        throw jsxVersionConflictError(tool.name, error);
+      }
+
+      if (error instanceof ArtifactTypeMismatchError) {
         throw new ToolExecutionFailedError({
           toolName: tool.name,
           message: error.message,
