@@ -1,0 +1,41 @@
+{
+  "name": "@ayunis/artifact-sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./runtime": "./dist/artifact-sandbox.js",
+    "./srcdoc": "./src/srcdoc.ts"
+  },
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "deps:check": "madge --circular --extensions ts src"
+  },
+  "dependencies": {
+    "@tailwindcss/browser": "^4.3.3",
+    "html-to-image": "^1.11.13",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "sucrase": "^3.35.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.9.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "eslint-plugin-sonarjs": "^4.2.1",
+    "globals": "^16.5.0",
+    "jsdom": "^29.1.1",
+    "madge": "^8.0.0",
+    "prettier": "^3.9.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.68.0",
+    "vite": "^8.3.5",
+    "vitest": "^4.1.11"
+  }
+}

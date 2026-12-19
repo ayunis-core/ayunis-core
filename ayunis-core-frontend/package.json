@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "vite --port 3001",
     "start": "vite --port 3001",
-    "build:deps": "pnpm --filter @ayunis/spreadsheet-format run build",
+    "build:deps": "pnpm --filter @ayunis/spreadsheet-format --filter @ayunis/artifact-sandbox run build",
     "build": "pnpm run build:deps && vite build && node src/shared/scripts/check-build-module-imports.ts && tsc && tsc -p tsconfig.node.json",
     "serve": "vite preview",
     "test": "vitest run",
@@ -30,6 +30,7 @@
     "@appsignal/javascript": "^1.6.1",
     "@appsignal/plugin-window-events": "^1.0.26",
     "@ayunis/api-client": "workspace:*",
+    "@ayunis/artifact-sandbox": "workspace:*",
     "@ayunis/chat": "workspace:*",
     "@ayunis/spreadsheet-format": "workspace:*",
     "@ayunis/ui": "workspace:*",

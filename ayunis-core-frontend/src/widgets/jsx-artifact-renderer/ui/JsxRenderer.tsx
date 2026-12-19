@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  buildSandboxSrcdoc,
+  sandboxWindow,
+} from '@ayunis/artifact-sandbox/srcdoc';
+import runtimeUrl from '@ayunis/artifact-sandbox/runtime?url';
 import { cn } from '@ayunis/ui/lib/cn';
-import { buildSandboxSrcdoc } from '@/widgets/jsx-artifact-renderer/lib/buildSandboxSrcdoc';
 
 interface JsxRendererProps {
   readonly source: string;
@@ -30,15 +34,21 @@ export function JsxRenderer({
     setError(null);
   }
 
-  const srcdoc = useMemo(() => buildSandboxSrcdoc(source), [source]);
+  const srcdoc = useMemo(
+    () =>
+      buildSandboxSrcdoc({
+        source,
+        runtimeUrl: new URL(runtimeUrl, window.location.href).href,
+      }),
+    [source],
+  );
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       // The sandbox has no allow-same-origin, so its messages carry the
       // opaque origin "null"; the source check pins them to our iframe.
       if (event.origin !== 'null') return;
-      // eslint-disable-next-line sonarjs/different-types-comparison -- MessageEventSource and Window | null do overlap at runtime; TS narrowing gets confused
-      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (event.source !== sandboxWindow(iframeRef.current)) return;
       const data = event.data as { type?: string; message?: string };
       if (data.type === 'jsx-error' && typeof data.message === 'string') {
         setError(data.message);
@@ -59,6 +69,7 @@ export function JsxRenderer({
         title={t('jsx.sandboxTitle')}
         sandbox="allow-scripts"
         srcDoc={srcdoc}
+        data-testid="jsx-artifact-preview"
         className="flex-1 w-full border-0 bg-background"
       />
       {error && (

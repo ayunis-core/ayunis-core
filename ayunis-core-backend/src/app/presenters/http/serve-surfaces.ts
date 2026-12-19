@@ -7,6 +7,7 @@ import express, {
 } from 'express';
 import { join } from 'node:path';
 import { frameOrigins, isFrameOrigin } from 'src/config/frame-origins';
+import { FRAME_SOURCES } from 'src/config/frame-sources';
 import {
   isSurfaceEnabled,
   SURFACE_REGISTRY,
@@ -141,8 +142,12 @@ function setHtmlHeaders(
 ): void {
   // Restored tabs can reuse an old shell whose hashed assets are gone.
   res.setHeader('Cache-Control', 'no-store');
+  // Helmet only covers Nest routes, so this is the pages' whole policy.
+  // frame-src limits every frame on the page, including one that untrusted
+  // content inside it navigates.
   res.setHeader(
     'Content-Security-Policy',
-    `frame-ancestors ${["'self'", ...origins].join(' ')}`,
+    `frame-ancestors ${["'self'", ...origins].join(' ')}; ` +
+      `frame-src ${FRAME_SOURCES.join(' ')}`,
   );
 }

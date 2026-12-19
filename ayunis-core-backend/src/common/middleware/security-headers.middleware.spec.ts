@@ -67,7 +67,7 @@ describe('SecurityHeadersMiddleware', () => {
     const policy = await contentSecurityPolicy();
 
     expect(policy).toContain(
-      "frame-src 'self' https://www.loom.com https://player.vimeo.com https://supercut.ai",
+      "frame-src 'self' https://www.loom.com https://loom.com https://player.vimeo.com https://supercut.ai",
     );
   });
 

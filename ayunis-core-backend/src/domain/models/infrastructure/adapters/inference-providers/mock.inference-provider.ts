@@ -7,6 +7,7 @@ import { mockRecordingSpeakerSuggestionResponse } from './mock-recording-speaker
 import { mockOparlResponse } from './mock-oparl-response';
 import { mockImageEditResponse } from './mock-image-edit-response';
 import { mockCreateFileResponse } from './mock-create-file-response';
+import { mockCreateJsxResponse } from './mock-create-jsx-response';
 import { mockCodeExecutionResponse } from './mock-code-execution-response';
 import { mockToolPreparationResponse } from './mock-tool-preparation-response';
 import { mockFinishRoutineResponse } from './mock-finish-routine-response';
@@ -45,7 +46,8 @@ import type { Model } from 'src/domain/models/domain/model.entity';
  * inline-document echo, the headline of the notification a chat is
  * about, routine widget proposals, an anonymization exception, a call to
  * the E2E MCP server's tool,
- * the Outlook and Excel panes' quick actions, a slow answer or compaction
+ * the Outlook and Excel panes' quick actions, a JSX artifact with the
+ * spec's own source, a slow answer or compaction
  * summary, a recording search, list or turn listing, a recording's speaker
  * name suggestion (recognized by its instructions),
  * memory writes and reports, past-chat tool calls and reports, a
@@ -157,6 +159,7 @@ function mockExternalToolResponse(
 ): AsyncIterable<ProviderChunk> | null {
   return (
     mockAnonymizationExceptionResponse(request, userText) ??
+    mockCreateJsxResponse(request, userText) ??
     mockMcpToolResponse(request, userText) ??
     mockOutlookToolResponse(request, userText) ??
     mockExcelToolResponse(request, userText) ??

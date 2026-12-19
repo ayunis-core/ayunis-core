@@ -1,0 +1,90 @@
+import { SANDBOX_FRAME_TEST_ID, SOURCE_ELEMENT_ID } from './protocol';
+
+interface SandboxDocumentInput {
+  readonly source: string;
+  /** Absolute URL of the built runtime script, served by the app itself. */
+  readonly runtimeUrl: string;
+}
+
+/**
+ * Escaping every `<` as `\u003c` keeps `</script` and `<!--` out of the data
+ * island; `JSON.parse` on the read side restores the exact source.
+ */
+function encodeForDataIsland(input: string): string {
+  return JSON.stringify(input).replace(/</g, '\\u003c');
+}
+
+function escapeAttribute(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+}
+
+function contentSecurityPolicy(appOrigin: string): string {
+  return [
+    "default-src 'none'",
+    `script-src ${appOrigin} 'unsafe-inline'`,
+    `style-src ${appOrigin} 'unsafe-inline'`,
+    `font-src ${appOrigin}`,
+    'img-src data: blob:',
+    "connect-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ');
+}
+
+function sandboxDocument({ source, runtimeUrl }: SandboxDocumentInput): string {
+  const runtime = new URL(runtimeUrl);
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(runtime.origin)}" />
+</head>
+<body>
+<script type="application/json" id="${SOURCE_ELEMENT_ID}">${encodeForDataIsland(source)}</script>
+<script src="${escapeAttribute(runtime.href)}"></script>
+</body>
+</html>`;
+}
+
+/**
+ * Builds the document for the preview iframe, which must be
+ * `sandbox="allow-scripts"` without `allow-same-origin`: the opaque origin
+ * keeps the code away from the app's cookies, storage and DOM.
+ *
+ * The artifact runs one frame deeper, inside a script-less wrapper. A frame's
+ * navigation is checked against its parent's `frame-src`, so the wrapper's
+ * `frame-src 'none'` keeps the code from navigating its own frame anywhere,
+ * including to the video hosts the app itself may frame. The sandboxed code
+ * cannot navigate the wrapper.
+ */
+export function buildSandboxSrcdoc(input: SandboxDocumentInput): string {
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="frame-src 'none'" />
+<style>html, body { margin: 0; height: 100%; overflow: hidden; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
+</head>
+<body>
+<iframe sandbox="allow-scripts" data-testid="${SANDBOX_FRAME_TEST_ID}" srcdoc="${escapeAttribute(sandboxDocument(input))}"></iframe>
+</body>
+</html>`;
+}
+
+/**
+ * The window the artifact runs in, inside the preview iframe's wrapper, or
+ * null while the wrapper has not created it yet.
+ *
+ * The wrapper is cross-origin to the app: reading a frame index it doesn't
+ * have throws a SecurityError, while `length` is always readable.
+ */
+export function sandboxWindow(
+  preview: HTMLIFrameElement | null,
+): Window | null {
+  const wrapper = preview?.contentWindow;
+  if (!wrapper || wrapper.length === 0) return null;
+  return wrapper.frames[0] ?? null;
+}
