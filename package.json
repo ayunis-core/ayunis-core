@@ -24,7 +24,13 @@
       "@golevelup/nestjs-discovery": "7.1.0",
       "tsup>esbuild": "^0.28.0",
       "mermaid>dompurify": "^3.4.17"
+    },
+    "patchedDependencies": {
+      "pdf-parse@1.1.4": "patches/pdf-parse@1.1.4.patch"
     }
+  },
+  "patchedDependenciesNotes": {
+    "pdf-parse": "Its bundled PDF.js 1.10.100 rethrows a page's text-extraction error inside a promise chain nobody holds, after already delivering it to the caller, so a PDF page whose content stream fails to inflate from its first block ended in an unhandled rejection (AYC-1809). The patch removes the rethrow, as later PDF.js releases do. Covered by npm-pdf-parse-file-retriever.corrupt-stream.spec.ts. Remove when pdf-parse is replaced or upgraded past a PDF.js build with the rethrow."
   },
   "overridesNotes": {
     "basic-ftp": "Patches GHSA-5rq4-664w-9x2c (path traversal). Transitive via puppeteer-core → @puppeteer/browsers → proxy-agent → pac-proxy-agent → get-uri. Not reachable in our code (html-document-export.service.ts uses system Chromium via executablePath, never downloads browsers, no proxy config), but blocks the CI security audit. Remove when @puppeteer/browsers bumps get-uri past the vulnerable range — verify with `pnpm why basic-ftp` after any puppeteer-core upgrade.",

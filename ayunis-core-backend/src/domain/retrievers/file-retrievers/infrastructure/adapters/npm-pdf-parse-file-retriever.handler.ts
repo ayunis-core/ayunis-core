@@ -22,7 +22,7 @@ const PDFJS_DOCUMENT_ERRORS = new Set<string>(PDFJS_DOCUMENT_ERROR_NAMES);
 const CORRUPT_PDF_MESSAGE_RULES = [
   {
     reason: 'invalid_flate_stream',
-    pattern: /bad block header in flate stream/i,
+    pattern: /in flate stream/i,
   },
 ] as const;
 type CorruptPdfReason = (typeof CORRUPT_PDF_MESSAGE_RULES)[number]['reason'];
@@ -116,9 +116,7 @@ export class NpmPdfParseFileRetrieverHandler extends FileRetrieverHandler {
       // The local parser needs the whole document; a file kept on disk is
       // read only here, when OCR is unavailable or could not use it.
       const data = file.local ? await readFile(file.local.path) : file.fileData;
-      if (options?.splitPages) return await this.readPages(data);
-      const pdf = await parsePdf(new Uint8Array(data));
-      return new FileRetrieverResult([new FileRetrieverPage(pdf.text, 1)]);
+      return await this.read(data, options?.splitPages ?? false);
     } catch (error) {
       const failure = classifyMalformedPdfError(error);
       if (failure) {
@@ -135,21 +133,37 @@ export class NpmPdfParseFileRetrieverHandler extends FileRetrieverHandler {
     }
   }
 
-  private async readPages(data: Buffer): Promise<FileRetrieverResult> {
+  private async read(
+    data: Buffer,
+    splitPages: boolean,
+  ): Promise<FileRetrieverResult> {
     const texts = new Map<number, string>();
+    const pageFailures: Error[] = [];
     const pdf = await parsePdf(new Uint8Array(data), {
       pagerender: async (page: PdfPageProxy) => {
-        const text = await renderPage(page);
-        texts.set(page.pageIndex + 1, text);
-        return text;
+        try {
+          const text = await renderPage(page);
+          texts.set(page.pageIndex + 1, text);
+          return text;
+        } catch (error) {
+          // pdf-parse swallows this and goes on with the next page.
+          if (error instanceof Error) pageFailures.push(error);
+          throw error;
+        }
       },
     });
     // A page pdf-parse could not render stays, without text.
-    const pages = Array.from(
-      { length: pdf.numpages },
-      (_, index) =>
-        new FileRetrieverPage(texts.get(index + 1) ?? '', index + 1),
-    );
+    const pages = splitPages
+      ? Array.from(
+          { length: pdf.numpages },
+          (_, index) =>
+            new FileRetrieverPage(texts.get(index + 1) ?? '', index + 1),
+        )
+      : [new FileRetrieverPage(pdf.text, 1)];
+    if (pages.every((page) => page.text.trim() === '')) {
+      const malformed = pageFailures.find(classifyMalformedPdfError);
+      if (malformed) throw malformed;
+    }
     return new FileRetrieverResult(pages);
   }
 }
